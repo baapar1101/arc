@@ -23,6 +23,8 @@ def oauth_ui_strings(tr: Translator, *, client_html: str = "") -> Dict[str, str]
         "MCP_OAUTH_TITLE": g("MCP_OAUTH_TITLE", "Secure connection | Hesabix"),
         "MCP_OAUTH_EYEBROW": g("MCP_OAUTH_EYEBROW", "Hesabix · Connect to AI"),
         "MCP_OAUTH_H1": g("MCP_OAUTH_H1", "Secure account connection"),
+        "MCP_OAUTH_H1_SUPPORT": g("MCP_OAUTH_H1_SUPPORT", "Support desk connection"),
+        "MCP_OAUTH_EYEBROW_SUPPORT": g("MCP_OAUTH_EYEBROW_SUPPORT", "Hesabix · Support MCP"),
         "MCP_OAUTH_INTRO": intro,
         "MCP_OAUTH_TRUST": g("MCP_OAUTH_TRUST", "Your sign-in happens directly in Hesabix"),
         "MCP_OAUTH_STEPS_ARIA": g("MCP_OAUTH_STEPS_ARIA", "Connection steps"),
@@ -82,6 +84,22 @@ def oauth_ui_strings(tr: Translator, *, client_html: str = "") -> Dict[str, str]
             "MCP_OAUTH_CONSENT_HINT",
             "Choose the business and access level. Only selected items are granted to this connection.",
         ),
+        "MCP_OAUTH_SUPPORT_INTRO": apply_format(
+            g(
+                "MCP_OAUTH_SUPPORT_INTRO",
+                default="{client} is requesting access to the Hesabix support desk. This is not bound to a customer business.",
+            ),
+            client=client_html or "{client}",
+        ),
+        "MCP_OAUTH_SUPPORT_CONSENT_HINT": g(
+            "MCP_OAUTH_SUPPORT_CONSENT_HINT",
+            "Choose support-desk tools for this operator. No customer business is required.",
+        ),
+        "MCP_OAUTH_NOT_OPERATOR": g(
+            "MCP_OAUTH_NOT_OPERATOR",
+            "This account is not a support operator.",
+        ),
+        "MCP_OAUTH_CAT_SUPPORT": g("MCP_OAUTH_CAT_SUPPORT", "Support"),
         "MCP_OAUTH_BUSINESS_LABEL": g("MCP_OAUTH_BUSINESS_LABEL", "Business"),
         "MCP_OAUTH_BUSINESS_PLACEHOLDER": g(
             "MCP_OAUTH_BUSINESS_PLACEHOLDER",

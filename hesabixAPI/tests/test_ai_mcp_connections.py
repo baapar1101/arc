@@ -30,6 +30,8 @@ def test_client_kind_from_oauth_metadata_url():
     assert mcp_client_kind("https://chatgpt.com/.well-known/oauth-client", oauth=True) == "chatgpt"
     assert mcp_client_kind("https://chat.openai.com/oauth", oauth=True) == "chatgpt"
     assert mcp_client_kind("https://claude.ai/oauth/callback", oauth=True) == "claude"
+    assert mcp_client_kind("https://cursor.com/oauth", oauth=True) == "cursor"
+    assert mcp_client_kind("https://cursor.sh/oauth", oauth=True) == "cursor"
     assert mcp_client_kind("https://example.com/client", oauth=True) == "oauth"
 
 

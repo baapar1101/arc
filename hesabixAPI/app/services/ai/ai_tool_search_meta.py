@@ -625,6 +625,30 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
         "aliases": ("پاسخ تیکت", "جواب تیکت"),
         "examples": ("به این تیکت پاسخ بده",),
     },
+    "close_support_ticket": {
+        "aliases": ("بستن تیکت", "بسته کردن تیکت"),
+        "examples": ("تیکت را ببند",),
+    },
+    "reopen_support_ticket": {
+        "aliases": ("بازگشایی تیکت", "باز کردن تیکت"),
+        "examples": ("تیکت را دوباره باز کن",),
+    },
+    "list_support_ticket_attachments": {
+        "aliases": ("پیوست تیکت", "فایل تیکت"),
+        "examples": ("پیوست‌های این تیکت کدام‌اند",),
+    },
+    "get_support_ticket_attachment": {
+        "aliases": ("دانلود پیوست تیکت", "فایل پیوست تیکت"),
+        "examples": ("مشخصات پیوست این تیکت چیست",),
+    },
+    "suggest_support_ticket_reply": {
+        "aliases": ("پیشنهاد پاسخ تیکت", "پیش‌نویس پاسخ تیکت"),
+        "examples": ("برای این تیکت یک پاسخ پیشنهادی بده",),
+    },
+    "update_support_ticket_category": {
+        "aliases": ("دسته‌بندی تیکت", "تغییر دسته تیکت"),
+        "examples": ("دسته این تیکت را عوض کن",),
+    },
 }
 
 

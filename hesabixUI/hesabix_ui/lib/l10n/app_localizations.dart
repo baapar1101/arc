@@ -66,7 +66,8 @@ import 'app_localizations_tr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -74,7 +75,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -86,12 +88,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -101,7 +104,7 @@ abstract class AppLocalizations {
     Locale('ps'),
     Locale('ar'),
     Locale('tr'),
-    Locale('ckb')
+    Locale('ckb'),
   ];
 
   /// No description provided for @quickSalesPluginLocked.
@@ -870,7 +873,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Requested: {total} | Found: {found} | Will update: {willUpdate}'**
-  String bulkDefaultWarehousePreviewSummary(String total, String found, String willUpdate);
+  String bulkDefaultWarehousePreviewSummary(
+    String total,
+    String found,
+    String willUpdate,
+  );
 
   /// No description provided for @bulkDefaultWarehouseSkippedCount.
   ///
@@ -894,7 +901,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Requested: {total} | Found: {found} | Updated: {updated} | Skipped: {skipped}'**
-  String bulkDefaultWarehouseApplySummary(String total, String found, String updated, String skipped);
+  String bulkDefaultWarehouseApplySummary(
+    String total,
+    String found,
+    String updated,
+    String skipped,
+  );
 
   /// No description provided for @bulkDefaultWarehouseReasonAlreadySet.
   ///
@@ -1272,7 +1284,10 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Rem. pr./int.: {principal} / {interest}'**
-  String loanFacilityRemainingPrincipalInterest(String principal, String interest);
+  String loanFacilityRemainingPrincipalInterest(
+    String principal,
+    String interest,
+  );
 
   /// No description provided for @loanFacilityRecordPayment.
   ///
@@ -5336,6 +5351,12 @@ abstract class AppLocalizations {
   /// **'Claude'**
   String get aiMcpClientClaude;
 
+  /// No description provided for @aiMcpClientCursor.
+  ///
+  /// In en, this message translates to:
+  /// **'Cursor'**
+  String get aiMcpClientCursor;
+
   /// No description provided for @aiMcpClientOauth.
   ///
   /// In en, this message translates to:
@@ -5928,7 +5949,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Required: {required} · Available: {available} · Shortfall: {shortfall}'**
-  String pluginMarketplaceInsufficientFundsBody(String required, String available, String shortfall);
+  String pluginMarketplaceInsufficientFundsBody(
+    String required,
+    String available,
+    String shortfall,
+  );
 
   /// No description provided for @pluginMarketplaceGoToWallet.
   ///
@@ -30204,7 +30229,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{percent}% — {received} of {total}'**
-  String androidUpdateDownloadProgress(int percent, String received, String total);
+  String androidUpdateDownloadProgress(
+    int percent,
+    String received,
+    String total,
+  );
 
   /// No description provided for @androidUpdateDownloadCancelled.
   ///
@@ -30546,7 +30575,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{percent}% — {received} of {total}'**
-  String windowsUpdateDownloadProgress(int percent, String received, String total);
+  String windowsUpdateDownloadProgress(
+    int percent,
+    String received,
+    String total,
+  );
 
   /// No description provided for @windowsUpdateDownloadCancelled.
   ///
@@ -35202,7 +35235,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Each request sends up to {applied} items (plugin cap {bridge}; selected batch size {choice}).'**
-  String woocommerceHubBulkEffectiveHint(String applied, String bridge, String choice);
+  String woocommerceHubBulkEffectiveHint(
+    String applied,
+    String bridge,
+    String choice,
+  );
 
   /// No description provided for @woocommerceHubBulkBatchSizeLabel.
   ///
@@ -40068,7 +40105,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Printer {pw}×{ph} mm · design {dw}×{dh} mm — output uses design size'**
-  String barcodeLabelPrinterSizeMismatch(String pw, String ph, String dw, String dh);
+  String barcodeLabelPrinterSizeMismatch(
+    String pw,
+    String ph,
+    String dw,
+    String dh,
+  );
 
   /// No description provided for @barcodeLabelLivePreview.
   ///
@@ -46038,7 +46080,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{status} · ext {extension} · {seconds} sec'**
-  String telephonyCallListSubtitle(String status, String extension, String seconds);
+  String telephonyCallListSubtitle(
+    String status,
+    String extension,
+    String seconds,
+  );
 
   /// No description provided for @telephonyMappingSaved.
   ///
@@ -46104,7 +46150,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Total {total} · answered {answered} · missed {missed} · outbound {outbound}'**
-  String telephonyOperatorStats(String total, String answered, String missed, String outbound);
+  String telephonyOperatorStats(
+    String total,
+    String answered,
+    String missed,
+    String outbound,
+  );
 
   /// No description provided for @telephonyQueueWaitTalk.
   ///
@@ -46164,7 +46215,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{role} · mode {mode}{team}{fallback}'**
-  String telephonyMappingLine(String role, String mode, String team, String fallback);
+  String telephonyMappingLine(
+    String role,
+    String mode,
+    String team,
+    String fallback,
+  );
 
   /// No description provided for @telephonySoftphoneForPbx.
   ///
@@ -49230,7 +49286,14 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Person {p0} — total {p1}{p2}{p3}{p4}{p5}'**
-  String procPersonP0TotalP1P2P3P4P5(String p0, String p1, String p2, String p3, String p4, String p5);
+  String procPersonP0TotalP1P2P3P4P5(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+  );
 
   /// No description provided for @procApproveAndCommit.
   ///
@@ -49344,7 +49407,16 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Ordered {p0}, price {p1}, discount {p2}, tax {p3}, accepted {p4}, invoiced {p5}{p6}{p7}'**
-  String procOrderedP0PriceP1DiscountP2TaxP3AcceptedP4InvoicedP5P6P7(String p0, String p1, String p2, String p3, String p4, String p5, String p6, String p7);
+  String procOrderedP0PriceP1DiscountP2TaxP3AcceptedP4InvoicedP5P6P7(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+    String p6,
+    String p7,
+  );
 
   /// No description provided for @procReceive.
   ///
@@ -49392,7 +49464,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Qty {p0}{p1}{p2}{p3}{p4}'**
-  String procQtyP0P1P2P3P4(String p0, String p1, String p2, String p3, String p4);
+  String procQtyP0P1P2P3P4(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+  );
 
   /// No description provided for @procOpenTechnical.
   ///
@@ -49446,7 +49524,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'No supplier profile yet. The person record stays in People; this list only stores approval status.'**
-  String get procNoSupplierProfileYetThePersonRecordStaysInPeopleThisListOnlyStoresApprovalSt;
+  String
+  get procNoSupplierProfileYetThePersonRecordStaysInPeopleThisListOnlyStoresApprovalSt;
 
   /// No description provided for @procScore.
   ///
@@ -49518,7 +49597,16 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Original {p0} — available {p1} — transfer hold {p2} — committed {p3} — unit {p4} — project {p5} — cost center {p6}'**
-  String procOriginalP0AvailableP1TransferHoldP2CommittedP3UnitP4ProjectP5CostCenterP6(String p0, String p1, String p2, String p3, String p4, String p5, String p6);
+  String
+  procOriginalP0AvailableP1TransferHoldP2CommittedP3UnitP4ProjectP5CostCenterP6(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+    String p6,
+  );
 
   /// No description provided for @procWarning.
   ///
@@ -49542,7 +49630,16 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Ends {p0} — ceiling {p1} — released {p2}{p3}{p4}{p5}{p6}{p7}'**
-  String procEndsP0CeilingP1ReleasedP2P3P4P5P6P7(String p0, String p1, String p2, String p3, String p4, String p5, String p6, String p7);
+  String procEndsP0CeilingP1ReleasedP2P3P4P5P6P7(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+    String p6,
+    String p7,
+  );
 
   /// No description provided for @procActivate.
   ///
@@ -49572,7 +49669,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'No open suggestion. Refresh creates a draft need only after you convert it, never an order.'**
-  String get procNoOpenSuggestionRefreshCreatesADraftNeedOnlyAfterYouConvertItNeverAnOrder;
+  String
+  get procNoOpenSuggestionRefreshCreatesADraftNeedOnlyAfterYouConvertItNeverAnOrder;
 
   /// No description provided for @procInternalProductSources.
   ///
@@ -49590,7 +49688,15 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Suggested {p0} — on hand {p1} — open PO {p2} — lead time {p3} days — source {p4} — last price {p5}. The reorder point is for the whole product, not each warehouse.'**
-  String procSuggestedP0OnHandP1OpenPOP2LeadTimeP3DaysSourceP4LastPriceP5TheReorderPointI(String p0, String p1, String p2, String p3, String p4, String p5);
+  String
+  procSuggestedP0OnHandP1OpenPOP2LeadTimeP3DaysSourceP4LastPriceP5TheReorderPointI(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+  );
 
   /// No description provided for @procCreateNeed.
   ///
@@ -49854,7 +49960,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Approver user ids in order, comma separated. Empty uses the default approver, or anyone with permission'**
-  String get procApproverUserIdsInOrderCommaSeparatedEmptyUsesTheDefaultApproverOrAnyoneWithP;
+  String
+  get procApproverUserIdsInOrderCommaSeparatedEmptyUsesTheDefaultApproverOrAnyoneWithP;
 
   /// No description provided for @procOrderFromNeed.
   ///
@@ -50154,7 +50261,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{p0} — {p1}\\nQuality {p2}, delivery {p3}, price {p4}'**
-  String procP0P1NQualityP2DeliveryP3PriceP4(String p0, String p1, String p2, String p3, String p4);
+  String procP0P1NQualityP2DeliveryP3PriceP4(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+  );
 
   /// No description provided for @procBid.
   ///
@@ -50598,7 +50711,10 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Hi {name}, your loyalty reward is ready: {voucher_code}'**
-  String clubHiNameYourLoyaltyRewardIsReadyVoucherCode(Object name, Object voucher_code);
+  String clubHiNameYourLoyaltyRewardIsReadyVoucherCode(
+    Object name,
+    Object voucher_code,
+  );
 
   /// No description provided for @clubLoyaltyCampaign.
   ///
@@ -50724,13 +50840,18 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Messages are sent only to customers with email consent and a saved email address.'**
-  String get clubMessagesAreSentOnlyToCustomersWithEmailConsentAndASavedEmailAddress;
+  String
+  get clubMessagesAreSentOnlyToCustomersWithEmailConsentAndASavedEmailAddress;
 
   /// No description provided for @clubVariablesNamePointsVoucherCode.
   ///
   /// In en, this message translates to:
   /// **'Variables: {name}, {points}, {voucher_code}'**
-  String clubVariablesNamePointsVoucherCode(Object name, Object points, Object voucher_code);
+  String clubVariablesNamePointsVoucherCode(
+    Object name,
+    Object points,
+    Object voucher_code,
+  );
 
   /// No description provided for @clubAudiencePreview.
   ///
@@ -50778,7 +50899,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Rewards will be issued to eligible members. SMS will be sent only to members who consented.'**
-  String get clubRewardsWillBeIssuedToEligibleMembersSMSWillBeSentOnlyToMembersWhoConsented;
+  String
+  get clubRewardsWillBeIssuedToEligibleMembersSMSWillBeSentOnlyToMembersWhoConsented;
 
   /// No description provided for @clubRunResults.
   ///
@@ -51336,7 +51458,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Import completed; {p0} receipt(s) and {p1} issue(s) with {p2} warehouse line(s) were posted.'**
-  String importDlgImportCompletedP0ReceiptSAndP1IssueSWithP2WarehouseLineSWerePosted(String p0, String p1, String p2);
+  String
+  importDlgImportCompletedP0ReceiptSAndP1IssueSWithP2WarehouseLineSWerePosted(
+    String p0,
+    String p1,
+    String p2,
+  );
 
   /// No description provided for @importDlgAutoCreateCategory.
   ///
@@ -51534,7 +51661,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Cost depends on SMS segments and admin pricing; insufficient wallet stops the workflow.'**
-  String get wfNodeCostDependsOnSMSSegmentsAndAdminPricingInsufficientWalletStopsTheWorkflow;
+  String
+  get wfNodeCostDependsOnSMSSegmentsAndAdminPricingInsufficientWalletStopsTheWorkflow;
 
   /// No description provided for @wfNodeCostEstimateRawTemplate.
   ///
@@ -58674,13 +58802,21 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Available {p0} · Pending {p1} · {p2}'**
-  String aAdminOperationsPagesAvailableP0PendingP1P2(String p0, String p1, String p2);
+  String aAdminOperationsPagesAvailableP0PendingP1P2(
+    String p0,
+    String p1,
+    String p2,
+  );
 
   /// No description provided for @aAdminOperationsPagesBusinessP0ReportP1P2.
   ///
   /// In en, this message translates to:
   /// **'Business {p0} · report {p1} · {p2}'**
-  String aAdminOperationsPagesBusinessP0ReportP1P2(String p0, String p1, String p2);
+  String aAdminOperationsPagesBusinessP0ReportP1P2(
+    String p0,
+    String p1,
+    String p2,
+  );
 
   /// No description provided for @aAdminOperationsPagesPluginLicenseExpiry.
   ///
@@ -58752,7 +58888,10 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Reasoning language mismatch: {p0} · Tool errors: {p1}'**
-  String aAdminOperationsPagesReasoningLanguageMismatchP0ToolErrors(String p0, String p1);
+  String aAdminOperationsPagesReasoningLanguageMismatchP0ToolErrors(
+    String p0,
+    String p1,
+  );
 
   /// No description provided for @aAdminOperationsPagesLoading.
   ///
@@ -60378,7 +60517,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Applying {p0} of {p1} (ok: {p2} | failed: {p3})'**
-  String aDocumentMonetizationPageApplyingP0OfP1OkP2(String p0, String p1, String p2, String p3);
+  String aDocumentMonetizationPageApplyingP0OfP1OkP2(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+  );
 
   /// No description provided for @aDocumentMonetizationPageOkP0FailedP1.
   ///
@@ -60390,7 +60534,10 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Policy applied (ok: {p0} | failed: {p1})'**
-  String aDocumentMonetizationPagePolicyAppliedOkP0FailedP1(String p0, String p1);
+  String aDocumentMonetizationPagePolicyAppliedOkP0FailedP1(
+    String p0,
+    String p1,
+  );
 
   /// No description provided for @aDocumentMonetizationPageApplyingP0OfP1.
   ///
@@ -60798,7 +60945,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Sync finished. New plugins: {p0}, updated: {p1}, new plans: {p2}, reactivated: {p3}'**
-  String aMarketplacePluginsAdminPageSyncFinishedNewPluginsP0Updated(String p0, String p1, String p2, String p3);
+  String aMarketplacePluginsAdminPageSyncFinishedNewPluginsP0Updated(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+  );
 
   /// No description provided for @aMarketplacePluginsAdminPageSyncFailedP0.
   ///
@@ -61248,7 +61400,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Notification templates waiting for review'**
-  String get aNotificationModerationQueuePageNotificationTemplatesWaitingForReview;
+  String
+  get aNotificationModerationQueuePageNotificationTemplatesWaitingForReview;
 
   /// No description provided for @aNotificationModerationQueuePageReviewedByAi.
   ///
@@ -61992,7 +62145,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{p0} (active {p1} · grace {p2})'**
-  String aSupportBillingStatsAdminP0ActiveP1GraceP2(String p0, String p1, String p2);
+  String aSupportBillingStatsAdminP0ActiveP1GraceP2(
+    String p0,
+    String p1,
+    String p2,
+  );
 
   /// No description provided for @aSupportBillingStatsAdminExpiringIn7Days.
   ///
@@ -62118,7 +62275,15 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Period {p0} · avg usage {p1}{p2}{p3}{p4}{p5}{p6}'**
-  String aSupportBillingStatsAdminPeriodP0AvgUsageP1P2(String p0, String p1, String p2, String p3, String p4, String p5, String p6);
+  String aSupportBillingStatsAdminPeriodP0AvgUsageP1P2(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+    String p6,
+  );
 
   /// No description provided for @aSupportBillingStatsAdminHybridQuotaDetails.
   ///
@@ -63738,7 +63903,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Only lowercase letters, numbers, and underscore'**
-  String get aNotificationTemplatesAdminPageOnlyLowercaseLettersNumbersAndUnderscore;
+  String
+  get aNotificationTemplatesAdminPageOnlyLowercaseLettersNumbersAndUnderscore;
 
   /// No description provided for @aNotificationTemplatesAdminPageChannel.
   ///
@@ -63798,7 +63964,10 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Delete the “{p0}” ({p1}) template? This cannot be undone.'**
-  String aNotificationTemplatesAdminPageDeleteTheP0P1TemplateThis(String p0, String p1);
+  String aNotificationTemplatesAdminPageDeleteTheP0P1TemplateThis(
+    String p0,
+    String p1,
+  );
 
   /// No description provided for @aNotificationTemplatesAdminPageTemplateDeleted.
   ///
@@ -63893,7 +64062,7 @@ abstract class AppLocalizations {
   /// No description provided for @aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce.
   ///
   /// In en, this message translates to:
-  /// **'This token is shown only once. Store it as a Bearer credential in your AI assistant.'**
+  /// **'This token is shown only once. Use it only as a Bearer credential for manual or local MCP clients. ChatGPT, Claude, and Cursor Custom MCP use OAuth and do not need this token.'**
   String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce;
 
   /// No description provided for @aSupportMcpConnectionsPageTokenCopied.
@@ -63923,8 +64092,32 @@ abstract class AppLocalizations {
   /// No description provided for @aSupportMcpConnectionsPageAddThisServerUrlAsA.
   ///
   /// In en, this message translates to:
-  /// **'Add this server URL as a custom MCP in ChatGPT or Claude and use the Bearer token only on this endpoint. This connection is not bound to a customer business.'**
+  /// **'For ChatGPT, Claude, and Cursor Custom MCP, add only this server URL. Those clients sign in with OAuth and will not ask for a customer business. Create a manual token only for local MCP clients that accept a Bearer credential.'**
   String get aSupportMcpConnectionsPageAddThisServerUrlAsA;
+
+  /// No description provided for @aSupportMcpConnectionsPageServerUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server URL'**
+  String get aSupportMcpConnectionsPageServerUrl;
+
+  /// No description provided for @aSupportMcpConnectionsPageToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearer token'**
+  String get aSupportMcpConnectionsPageToken;
+
+  /// No description provided for @aSupportMcpConnectionsPageConnectionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection name'**
+  String get aSupportMcpConnectionsPageConnectionName;
+
+  /// No description provided for @aSupportMcpConnectionsPageRevokeAllBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All support-desk MCP connections for this operator will be revoked immediately. ChatGPT, Claude, Cursor, and manual tokens are included.'**
+  String get aSupportMcpConnectionsPageRevokeAllBody;
 
   /// No description provided for @invTxRial.
   ///
@@ -67308,7 +67501,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'BOM #{p0} · material warehouse #{p1} · product warehouse #{p2}'**
-  String invLeftBomP0MaterialWarehouseP1Product(String p0, String p1, String p2);
+  String invLeftBomP0MaterialWarehouseP1Product(
+    String p0,
+    String p1,
+    String p2,
+  );
 
   /// No description provided for @invLeftTotalAfterRowsP0.
   ///
@@ -73452,7 +73649,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{p0}: sales {p1}, returns {p2}, net {p3}, margin {p4}'**
-  String crm360P0SalesP1ReturnsP2Net(String p0, String p1, String p2, String p3, String p4);
+  String crm360P0SalesP1ReturnsP2Net(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+  );
 
   /// No description provided for @crm360ConfirmedSales.
   ///
@@ -77688,7 +77891,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Accounting: {p0} — location total: {p1} — difference: {p2}'**
-  String whLocAccountingP0LocationTotalP1Difference(String p0, String p1, String p2);
+  String whLocAccountingP0LocationTotalP1Difference(
+    String p0,
+    String p1,
+    String p2,
+  );
 
   /// No description provided for @whLocDeletePlacement.
   ///
@@ -81090,7 +81297,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{p0} at {p1} · output {p2} · {p3}'**
-  String hscriptSchedP0AtP1OutputP2P3(String p0, String p1, String p2, String p3);
+  String hscriptSchedP0AtP1OutputP2P3(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+  );
 
   /// No description provided for @hscriptSchedScheduleP0.
   ///
@@ -91944,7 +92156,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{p0} — stock: {p1}, needed: {p2}, shortage: {p3}'**
-  String qsShortP0StockP1NeededP2Shortage(String p0, String p1, String p2, String p3);
+  String qsShortP0StockP1NeededP2Shortage(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+  );
 
   /// No description provided for @qsShortTheStockShortageWorkflowIsNot.
   ///
@@ -93223,112 +93440,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marketplace plugin revenue'**
   String get walPageMarketplacePluginRevenue;
-
-  /// No description provided for @qsCountPhysicalCountToCorrectStock.
-  String get qsCountPhysicalCountToCorrectStock;
-
-  /// No description provided for @qsCountCountedQuantityInTheBaseUnit.
-  String get qsCountCountedQuantityInTheBaseUnit;
-
-  /// No description provided for @qsCountEnterTheCountedQuantity.
-  String get qsCountEnterTheCountedQuantity;
-
-  /// No description provided for @qsCountIConfirmTheCountAndThere.
-  String get qsCountIConfirmTheCountAndThere;
-
-  /// No description provided for @qsCountConfirmAndPostTheCorrection.
-  String get qsCountConfirmAndPostTheCorrection;
-
-  /// No description provided for @qsSeveralResultsForP0.
-  String qsSeveralResultsForP0(String p0);
-
-  /// No description provided for @rptOnDesktopUseTheDownloadPdf.
-  String get rptOnDesktopUseTheDownloadPdf;
-
-  /// No description provided for @rptHtmlPreviewIsOnlyAvailableOn.
-  String get rptHtmlPreviewIsOnlyAvailableOn;
-
-  /// No description provided for @err404ThePageWasNotFound.
-  String get err404ThePageWasNotFound;
-
-  /// No description provided for @err404ThePageYouAreLookingFor.
-  String get err404ThePageYouAreLookingFor;
-
-  /// No description provided for @err404Home.
-  String get err404Home;
-
-  /// No description provided for @permYouDoNotHavePermissionTo.
-  String get permYouDoNotHavePermissionTo;
-
-  /// No description provided for @paper58mmReceipt.
-  String get paper58mmReceipt;
-
-  /// No description provided for @paper60cmReceipt.
-  String get paper60cmReceipt;
-
-  /// No description provided for @paper80cmReceipt.
-  String get paper80cmReceipt;
-
-  /// No description provided for @paper100cmReceipt.
-  String get paper100cmReceipt;
-
-  /// No description provided for @apiPdfResponseEmpty.
-  String get apiPdfResponseEmpty;
-
-  /// No description provided for @apiPdfErrorInsteadOfPdf.
-  String get apiPdfErrorInsteadOfPdf;
-
-  /// No description provided for @apiPdfFileInvalid.
-  String get apiPdfFileInvalid;
-
-  /// No description provided for @hscriptInvalidPdfResponse.
-  String get hscriptInvalidPdfResponse;
-
-  /// No description provided for @hscriptInvalidExcelResponse.
-  String get hscriptInvalidExcelResponse;
-
-  /// No description provided for @jobBackgroundFailed.
-  String get jobBackgroundFailed;
-
-  /// No description provided for @jobTimedOutP0.
-  String jobTimedOutP0(String p0);
-
-  /// No description provided for @dateJalaliWithGregorianP0P1.
-  String dateJalaliWithGregorianP0P1(String p0, String p1);
-
-  /// No description provided for @mapAttributionOsmMimaps.
-  String get mapAttributionOsmMimaps;
-
-  /// No description provided for @emailWelcomeHtmlTitle.
-  String get emailWelcomeHtmlTitle;
-
-  /// No description provided for @emailWelcomeHtmlHelloP0.
-  String emailWelcomeHtmlHelloP0(String p0);
-
-  /// No description provided for @emailWelcomeHtmlBody.
-  String get emailWelcomeHtmlBody;
-
-  /// No description provided for @emailWelcomeHtmlSignoff.
-  String get emailWelcomeHtmlSignoff;
-
-  /// No description provided for @emailWelcomeHtmlTeam.
-  String get emailWelcomeHtmlTeam;
-
-  /// No description provided for @emailResetHtmlTitle.
-  String get emailResetHtmlTitle;
-
-  /// No description provided for @emailResetHtmlBody.
-  String get emailResetHtmlBody;
-
-  /// No description provided for @emailResetHtmlButton.
-  String get emailResetHtmlButton;
-
-  /// No description provided for @emailResetHtmlExpiry.
-  String get emailResetHtmlExpiry;
-
-  /// No description provided for @quickLinkDefaultTitle.
-  String get quickLinkDefaultTitle;
-
 
   /// No description provided for @walPageErrorLoadingWalletP0.
   ///
@@ -96767,9 +96878,220 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **' (free space: {p0} GB, required: {p1} GB)'**
   String errStorageDetailsP0P1(String p0, String p1);
+
+  /// No description provided for @qsCountPhysicalCountToCorrectStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical count to correct stock'**
+  String get qsCountPhysicalCountToCorrectStock;
+
+  /// No description provided for @qsCountCountedQuantityInTheBaseUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted quantity in the base unit'**
+  String get qsCountCountedQuantityInTheBaseUnit;
+
+  /// No description provided for @qsCountEnterTheCountedQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the counted quantity'**
+  String get qsCountEnterTheCountedQuantity;
+
+  /// No description provided for @qsCountIConfirmTheCountAndThere.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm the count and there is no unposted stock movement.'**
+  String get qsCountIConfirmTheCountAndThere;
+
+  /// No description provided for @qsCountConfirmAndPostTheCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and post the correction'**
+  String get qsCountConfirmAndPostTheCorrection;
+
+  /// No description provided for @qsSeveralResultsForP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Several results for {p0}'**
+  String qsSeveralResultsForP0(String p0);
+
+  /// No description provided for @rptOnDesktopUseTheDownloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'On desktop, use the Download PDF button; the file is saved to the Downloads folder.'**
+  String get rptOnDesktopUseTheDownloadPdf;
+
+  /// No description provided for @rptHtmlPreviewIsOnlyAvailableOn.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML preview is only available on the web.'**
+  String get rptHtmlPreviewIsOnlyAvailableOn;
+
+  /// No description provided for @err404ThePageWasNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The page was not found'**
+  String get err404ThePageWasNotFound;
+
+  /// No description provided for @err404ThePageYouAreLookingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'The page you are looking for does not exist or has been removed. Check the address or use the button below.'**
+  String get err404ThePageYouAreLookingFor;
+
+  /// No description provided for @err404Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get err404Home;
+
+  /// No description provided for @permYouDoNotHavePermissionTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to view this page.'**
+  String get permYouDoNotHavePermissionTo;
+
+  /// No description provided for @paper58mmReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'58 mm (receipt)'**
+  String get paper58mmReceipt;
+
+  /// No description provided for @paper60cmReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'6 cm (receipt)'**
+  String get paper60cmReceipt;
+
+  /// No description provided for @paper80cmReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'8 cm (receipt)'**
+  String get paper80cmReceipt;
+
+  /// No description provided for @paper100cmReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'10 cm (receipt)'**
+  String get paper100cmReceipt;
+
+  /// No description provided for @apiPdfResponseEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF response is empty'**
+  String get apiPdfResponseEmpty;
+
+  /// No description provided for @apiPdfErrorInsteadOfPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an error instead of a PDF'**
+  String get apiPdfErrorInsteadOfPdf;
+
+  /// No description provided for @apiPdfFileInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The received file is not a valid PDF'**
+  String get apiPdfFileInvalid;
+
+  /// No description provided for @hscriptInvalidPdfResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid PDF response'**
+  String get hscriptInvalidPdfResponse;
+
+  /// No description provided for @hscriptInvalidExcelResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Excel response'**
+  String get hscriptInvalidExcelResponse;
+
+  /// No description provided for @jobBackgroundFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Background job failed'**
+  String get jobBackgroundFailed;
+
+  /// No description provided for @jobTimedOutP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out. Job id: {p0}'**
+  String jobTimedOutP0(String p0);
+
+  /// No description provided for @dateJalaliWithGregorianP0P1.
+  ///
+  /// In en, this message translates to:
+  /// **'{p0} (Gregorian: {p1})'**
+  String dateJalaliWithGregorianP0P1(String p0, String p1);
+
+  /// No description provided for @mapAttributionOsmMimaps.
+  ///
+  /// In en, this message translates to:
+  /// **'© OpenStreetMap · © Mimaps'**
+  String get mapAttributionOsmMimaps;
+
+  /// No description provided for @emailWelcomeHtmlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Hesabix'**
+  String get emailWelcomeHtmlTitle;
+
+  /// No description provided for @emailWelcomeHtmlHelloP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {p0},'**
+  String emailWelcomeHtmlHelloP0(String p0);
+
+  /// No description provided for @emailWelcomeHtmlBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Hesabix! We hope you have a great experience.'**
+  String get emailWelcomeHtmlBody;
+
+  /// No description provided for @emailWelcomeHtmlSignoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Regards'**
+  String get emailWelcomeHtmlSignoff;
+
+  /// No description provided for @emailWelcomeHtmlTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'The Hesabix team'**
+  String get emailWelcomeHtmlTeam;
+
+  /// No description provided for @emailResetHtmlTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password recovery'**
+  String get emailResetHtmlTitle;
+
+  /// No description provided for @emailResetHtmlBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the link below to reset your password:'**
+  String get emailResetHtmlBody;
+
+  /// No description provided for @emailResetHtmlButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get emailResetHtmlButton;
+
+  /// No description provided for @emailResetHtmlExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is valid for 1 hour.'**
+  String get emailResetHtmlExpiry;
+
+  /// No description provided for @quickLinkDefaultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get quickLinkDefaultTitle;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -96778,38 +97100,52 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar', 'ckb', 'en', 'fa', 'ps', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'ckb',
+    'en',
+    'fa',
+    'ps',
+    'tr',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'fa': {
-  switch (locale.countryCode) {
-    case 'AF': return AppLocalizationsFaAf();
-   }
-  break;
-   }
+    case 'fa':
+      {
+        switch (locale.countryCode) {
+          case 'AF':
+            return AppLocalizationsFaAf();
+        }
+        break;
+      }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar': return AppLocalizationsAr();
-    case 'ckb': return AppLocalizationsCkb();
-    case 'en': return AppLocalizationsEn();
-    case 'fa': return AppLocalizationsFa();
-    case 'ps': return AppLocalizationsPs();
-    case 'tr': return AppLocalizationsTr();
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'ckb':
+      return AppLocalizationsCkb();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fa':
+      return AppLocalizationsFa();
+    case 'ps':
+      return AppLocalizationsPs();
+    case 'tr':
+      return AppLocalizationsTr();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

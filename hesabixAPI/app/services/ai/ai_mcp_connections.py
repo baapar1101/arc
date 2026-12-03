@@ -30,6 +30,8 @@ def mcp_client_kind(oauth_client_id: str | None, *, oauth: bool) -> str:
         return "chatgpt"
     if "claude.ai" in host or "anthropic.com" in host:
         return "claude"
+    if "cursor.com" in host or "cursor.sh" in host:
+        return "cursor"
     return "oauth"
 
 
@@ -289,6 +291,7 @@ def apply_permissions_to_grant(
     *,
     tool_permissions: list[str] | None,
     enable_writes: bool,
+    key_type: str = "mcp",
 ) -> None:
     now = datetime.utcnow()
     scope_json = access_scope_payload(enable_writes)
@@ -297,7 +300,7 @@ def apply_permissions_to_grant(
         keys = (
             db.query(ApiKey)
             .filter(
-                ApiKey.key_type == "mcp",
+                ApiKey.key_type == key_type,
                 ApiKey.oauth_grant_id == row.oauth_grant_id,
                 ApiKey.revoked_at.is_(None),
             )

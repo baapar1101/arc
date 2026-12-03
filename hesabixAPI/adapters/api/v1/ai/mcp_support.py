@@ -10,7 +10,8 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from sqlalchemy.orm import Session
 
-from adapters.api.v1.ai.mcp_oauth import _base_url
+from adapters.api.v1.ai.mcp_oauth import _base_url, _support_resource
+from app.core.i18n import DEFAULT_LOCALE, negotiate_locale
 from adapters.db.models.user import User
 from adapters.db.repositories.api_key_repo import ApiKeyRepository
 from adapters.db.session import get_db
@@ -24,7 +25,10 @@ from app.services.ai.ai_mcp_support_connections import (
     SUPPORT_MCP_READ_SCOPE,
     create_support_connection,
     list_support_connections,
+    revoke_all_support_connections,
     revoke_support_connection,
+    support_connection_catalog_payload,
+    update_support_connection_permissions,
 )
 from app.services.ai.ai_mcp_support_service import SERVER_NAME, handle_support_mcp_request
 
@@ -32,10 +36,6 @@ router = APIRouter(prefix="/ai/mcp/support", tags=["هوش مصنوعی-MCP پش
 logger = logging.getLogger(__name__)
 _LEGACY_VERSIONS = {"2025-11-25", "2025-06-18", "2025-03-26"}
 _MODERN_VERSIONS = {"2026-07-28"}
-
-
-def _support_resource(request: Request) -> str:
-    return _base_url(request) + request.url_for("mcp_support_jsonrpc_endpoint").path
 
 
 def _scopes(row) -> set[str]:
@@ -97,7 +97,7 @@ def get_mcp_support_context(request: Request, db: Session = Depends(get_db)) -> 
     ctx = AuthContext(
         user=user,
         api_key_id=row.id,
-        language="fa",
+        language=negotiate_locale(request.headers.get("accept-language")) or DEFAULT_LOCALE,
         calendar_type="jalali" if request.headers.get("X-Calendar-Type", "jalali").lower() != "gregorian" else "gregorian",
         timezone=request.headers.get("X-Timezone"),
         business_id=None,
@@ -115,7 +115,11 @@ def get_mcp_support_context(request: Request, db: Session = Depends(get_db)) -> 
             headers={"WWW-Authenticate": f'Bearer error="invalid_token", resource_metadata="{resource_metadata}"'},
         )
     ctx.mcp_scopes = _scopes(row) or {SUPPORT_MCP_READ_SCOPE, "ai:tools:write"}
-    ctx.mcp_tool_permissions = None
+    ctx.mcp_tool_permissions = (
+        set(row.mcp_tool_permissions)
+        if row.mcp_tool_permissions is not None
+        else None
+    )
     ctx.mcp_connection_id = row.id
     ctx.mcp_channel = "support"
     origin = request.headers.get("origin")
@@ -233,8 +237,56 @@ def list_support_mcp_connections(
             "items": list_support_connections(db, ctx),
             "server_url": _support_resource(request),
             "authorization": "Bearer",
+            "oauth": True,
             "channel": "support",
+            "clients": {
+                "chatgpt_claude_cursor": "oauth",
+                "manual": "bearer",
+            },
         },
+        request,
+    )
+
+
+@router.post("/connections/revoke-all", summary="لغو همه اتصال‌های MCP میز پشتیبانی")
+@require_app_permission("support_operator")
+def revoke_all_support_mcp_connections(
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    return success_response(revoke_all_support_connections(db, ctx), request)
+
+
+@router.get("/connections/{connection_id}/catalog", summary="کاتالوگ ابزار اتصال MCP پشتیبانی")
+@require_app_permission("support_operator")
+def get_support_mcp_connection_catalog(
+    connection_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    return success_response(support_connection_catalog_payload(db, ctx, connection_id), request)
+
+
+@router.patch("/connections/{connection_id}", summary="تغییر دسترسی اتصال MCP پشتیبانی")
+@require_app_permission("support_operator")
+def patch_support_mcp_connection(
+    connection_id: int,
+    request: Request,
+    body: Dict[str, Any] = Body(default_factory=dict),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    return success_response(
+        update_support_connection_permissions(
+            db,
+            ctx,
+            connection_id,
+            tool_permissions_raw=(body or {}).get("tool_permissions"),
+            enable_writes_raw=(body or {}).get("enable_writes"),
+            unrestricted_tools_raw=(body or {}).get("unrestricted_tools"),
+        ),
         request,
     )
 

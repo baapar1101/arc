@@ -89,6 +89,13 @@ def mcp_support_visible_definitions(
         and bool(function.allowed_roles & operator_roles)
         and not bool(function.allowed_roles & business_roles)
     ]
+    allowed_tools = getattr(ctx, "mcp_tool_permissions", None)
+    if allowed_tools is not None:
+        definitions = [
+            item
+            for item in definitions
+            if str((item.get("function") or {}).get("name", "")) in allowed_tools
+        ]
     return registry, definitions
 
 

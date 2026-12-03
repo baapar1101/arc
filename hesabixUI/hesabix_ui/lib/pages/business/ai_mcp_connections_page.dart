@@ -87,6 +87,8 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
         return t.aiMcpClientChatgpt;
       case 'claude':
         return t.aiMcpClientClaude;
+      case 'cursor':
+        return t.aiMcpClientCursor;
       case 'manual':
         return t.aiMcpClientManual;
       default:

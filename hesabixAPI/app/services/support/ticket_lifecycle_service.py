@@ -62,6 +62,28 @@ class TicketLifecycleService:
         self.db.commit()
         return self.ticket_repo.get_ticket_with_details(ticket_id, user_id)
 
+    def close_by_operator(self, ticket_id: int, actor_id: int) -> Ticket:
+        ticket = self.access.get_operator_ticket(ticket_id)
+        if ticket.status and ticket.status.is_final:
+            raise ApiError("TICKET_ALREADY_CLOSED", "TICKET_ALREADY_CLOSED", http_status=409)
+        closed_status = self._find_closed_status()
+        return self.update_status(
+            ticket_id=ticket_id,
+            status_id=closed_status.id,
+            actor_id=actor_id,
+        )
+
+    def reopen_by_operator(self, ticket_id: int, actor_id: int) -> Ticket:
+        ticket = self.access.get_operator_ticket(ticket_id)
+        if not ticket.status or not ticket.status.is_final:
+            raise ApiError("TICKET_ALREADY_OPEN", "TICKET_ALREADY_OPEN", http_status=409)
+        open_status = self._find_open_status()
+        return self.update_status(
+            ticket_id=ticket_id,
+            status_id=open_status.id,
+            actor_id=actor_id,
+        )
+
     def reopen_by_user(self, ticket_id: int, user_id: int) -> Ticket:
         ticket = self.access.get_user_ticket(ticket_id, user_id)
         if not ticket.status or not ticket.status.is_final:
@@ -106,6 +128,26 @@ class TicketLifecycleService:
             actor_id=actor_id,
             old_value={"status_id": old_status_id, "assigned_operator_id": old_operator_id},
             new_value={"status_id": status_id, "assigned_operator_id": assigned_operator_id},
+        )
+        self.db.commit()
+        return self.ticket_repo.get_operator_ticket_with_details(ticket_id)
+
+    def update_category(self, ticket_id: int, category_id: int, actor_id: int) -> Ticket:
+        ticket = self.access.get_operator_ticket(ticket_id)
+        from adapters.db.models.support.category import Category
+
+        category = self.db.query(Category).filter(Category.id == category_id, Category.is_active.is_(True)).first()
+        if not category:
+            raise ApiError("CATEGORY_NOT_FOUND", "CATEGORY_NOT_FOUND", http_status=400)
+        old_category_id = ticket.category_id
+        ticket.category_id = category_id
+        self.db.commit()
+        self.events.record(
+            ticket_id,
+            "category_changed",
+            actor_id=actor_id,
+            old_value={"category_id": old_category_id},
+            new_value={"category_id": category_id},
         )
         self.db.commit()
         return self.ticket_repo.get_operator_ticket_with_details(ticket_id)

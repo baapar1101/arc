@@ -30,11 +30,20 @@ class TicketEventService:
         self.db.flush()
         return event
 
-    def list_for_ticket(self, ticket_id: int, limit: int = 50) -> list[TicketEvent]:
-        return (
+    def list_for_ticket(
+        self,
+        ticket_id: int,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> list[TicketEvent]:
+        query = (
             self.db.query(TicketEvent)
             .filter(TicketEvent.ticket_id == ticket_id)
             .order_by(TicketEvent.created_at.desc())
-            .limit(limit)
-            .all()
         )
+        if offset:
+            query = query.offset(max(0, int(offset)))
+        return query.limit(limit).all()
+
+    def count_for_ticket(self, ticket_id: int) -> int:
+        return self.db.query(TicketEvent).filter(TicketEvent.ticket_id == ticket_id).count()

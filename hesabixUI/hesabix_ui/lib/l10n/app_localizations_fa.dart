@@ -9,15 +9,13 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
-  String get quickSalesPluginLocked =>
-      'برای استفاده از فروش سریع، افزونه را برای این کسب‌وکار فعال کنید.';
+  String get quickSalesPluginLocked => 'برای استفاده از فروش سریع، افزونه را برای این کسب‌وکار فعال کنید.';
 
   @override
   String get quickSalesViewInMarketplace => 'مشاهده در بازار افزونه‌ها';
 
   @override
-  String get quickSalesLicenseStatusError =>
-      'وضعیت افزونهٔ فروش سریع در دسترس نیست. دوباره تلاش کنید.';
+  String get quickSalesLicenseStatusError => 'وضعیت افزونهٔ فروش سریع در دسترس نیست. دوباره تلاش کنید.';
 
   @override
   String get appTitle => 'حسابیکس';
@@ -2697,6 +2695,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiMcpClientClaude => 'Claude';
+
+  @override
+  String get aiMcpClientCursor => 'Cursor';
 
   @override
   String get aiMcpClientOauth => 'دستیار OAuth';
@@ -33247,7 +33248,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aSupportMcpConnectionsPageMcpConnectionToken => 'توکن اتصال MCP';
 
   @override
-  String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce => 'این توکن فقط همین یک‌بار نمایش داده می‌شود. آن را در دستیار هوش مصنوعی به‌صورت Bearer ذخیره کنید.';
+  String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce => 'این توکن فقط همین یک‌بار نمایش داده می‌شود. آن را فقط برای کلاینت‌های دستی یا محلی به‌صورت Bearer استفاده کنید. ChatGPT، Claude و Cursor Custom MCP با OAuth وارد می‌شوند و به این توکن نیاز ندارند.';
 
   @override
   String get aSupportMcpConnectionsPageTokenCopied => 'توکن کپی شد';
@@ -33262,7 +33263,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aSupportMcpConnectionsPageNewConnection => 'اتصال جدید';
 
   @override
-  String get aSupportMcpConnectionsPageAddThisServerUrlAsA => 'آدرس سرور را در ChatGPT یا Claude به‌عنوان Custom MCP اضافه کنید و توکن Bearer را فقط روی همین نشانی استفاده کنید. این اتصال به کسب‌وکار مشتری وصل نیست.';
+  String get aSupportMcpConnectionsPageAddThisServerUrlAsA => 'برای ChatGPT، Claude و Cursor Custom MCP فقط همین آدرس سرور را اضافه کنید. آن کلاینت‌ها با OAuth وارد می‌شوند و کسب‌وکار مشتری را نمی‌پرسند. توکن دستی را فقط برای کلاینت‌های محلی که Bearer می‌پذیرند بسازید.';
+
+  @override
+  String get aSupportMcpConnectionsPageServerUrl => 'آدرس سرور';
+
+  @override
+  String get aSupportMcpConnectionsPageToken => 'توکن Bearer';
+
+  @override
+  String get aSupportMcpConnectionsPageConnectionName => 'نام اتصال';
+
+  @override
+  String get aSupportMcpConnectionsPageRevokeAllBody => 'همه اتصال‌های MCP میز پشتیبانی این اپراتور فوراً باطل می‌شوند؛ شامل ChatGPT، Claude، Cursor و توکن‌های دستی.';
 
   @override
   String get invTxRial => 'ریال';
@@ -49336,88 +49349,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get walPageMarketplacePluginRevenue => 'واریز فروش افزونه';
 
   @override
-  String get qsCountPhysicalCountToCorrectStock => 'شمارش فیزیکی برای اصلاح موجودی';
-
-  @override
-  String get qsCountCountedQuantityInTheBaseUnit => 'مقدار شمارش‌شده به واحد اصلی';
-
-  @override
-  String get qsCountEnterTheCountedQuantity => 'مقدار شمارش‌شده را وارد کنید';
-
-  @override
-  String get qsCountIConfirmTheCountAndThere =>
-      'شمارش را تأیید می‌کنم و گردش ثبت‌نشده‌ای وجود ندارد.';
-
-  @override
-  String get qsCountConfirmAndPostTheCorrection => 'تأیید و ثبت اصلاح';
-
-  @override
-  String qsSeveralResultsForP0(String p0) => 'چند نتیجه برای «$p0»';
-
-  @override
-  String get rptOnDesktopUseTheDownloadPdf =>
-      'برای مشاهدهٔ PDF در دسکتاپ، از دکمهٔ «دانلود PDF» استفاده کنید؛ فایل در پوشهٔ Downloads ذخیره می‌شود.';
-
-  @override
-  String get rptHtmlPreviewIsOnlyAvailableOn =>
-      'پیش‌نمایش HTML فقط در نسخه وب در دسترس است.';
-
-  @override
-  String get err404ThePageWasNotFound => 'صفحه مورد نظر یافت نشد';
-  @override
-  String get err404ThePageYouAreLookingFor => 'متأسفانه صفحه‌ای که به دنبال آن هستید وجود ندارد یا حذف شده است. لطفاً آدرس را بررسی کنید یا از دکمه زیر استفاده کنید.';
-  @override
-  String get err404Home => 'صفحه نخست';
-  @override
-  String get permYouDoNotHavePermissionTo => 'شما دسترسی لازم برای مشاهده این صفحه را ندارید.';
-  @override
-  String get paper58mmReceipt => '۵۸ میلی‌متر (فیش)';
-  @override
-  String get paper60cmReceipt => '۶ سانتی‌متر (فیش)';
-  @override
-  String get paper80cmReceipt => '۸ سانتی‌متر (فیش)';
-  @override
-  String get paper100cmReceipt => '۱۰ سانتی‌متر (فیش)';
-  @override
-  String get apiPdfResponseEmpty => 'پاسخ PDF خالی است';
-  @override
-  String get apiPdfErrorInsteadOfPdf => 'سرور به‌جای PDF پاسخ خطا برگرداند';
-  @override
-  String get apiPdfFileInvalid => 'فایل دریافتی PDF معتبر نیست';
-  @override
-  String get hscriptInvalidPdfResponse => 'پاسخ PDF نامعتبر است';
-  @override
-  String get hscriptInvalidExcelResponse => 'پاسخ Excel نامعتبر است';
-  @override
-  String get jobBackgroundFailed => 'خطا در اجرای کار پس‌زمینه';
-  @override
-  String jobTimedOutP0(String p0) => 'زمان انتظار به پایان رسید. شناسه کار: $p0';
-  @override
-  String dateJalaliWithGregorianP0P1(String p0, String p1) => '$p0 (میلادی: $p1)';
-  @override
-  String get mapAttributionOsmMimaps => '© OpenStreetMap · © می‌مپس';
-  @override
-  String get emailWelcomeHtmlTitle => 'خوش آمدید به حسابیکس';
-  @override
-  String emailWelcomeHtmlHelloP0(String p0) => 'سلام $p0،';
-  @override
-  String get emailWelcomeHtmlBody => 'به حسابیکس خوش آمدید! امیدواریم تجربه خوبی داشته باشید.';
-  @override
-  String get emailWelcomeHtmlSignoff => 'با احترام';
-  @override
-  String get emailWelcomeHtmlTeam => 'تیم حسابیکس';
-  @override
-  String get emailResetHtmlTitle => 'بازیابی رمز عبور';
-  @override
-  String get emailResetHtmlBody => 'برای بازیابی رمز عبور روی لینک زیر کلیک کنید:';
-  @override
-  String get emailResetHtmlButton => 'بازیابی رمز عبور';
-  @override
-  String get emailResetHtmlExpiry => 'این لینک تا 1 ساعت معتبر است.';
-  @override
-  String get quickLinkDefaultTitle => 'لینک';
-
-  @override
   String walPageErrorLoadingWalletP0(String p0) {
     return 'خطا در بارگذاری wallet: $p0';
   }
@@ -51339,11 +51270,133 @@ class AppLocalizationsFa extends AppLocalizations {
   String errStorageDetailsP0P1(String p0, String p1) {
     return ' (فضای آزاد: $p0 گیگابایت، حجم موردنیاز: $p1 گیگابایت)';
   }
+
+  @override
+  String get qsCountPhysicalCountToCorrectStock => 'شمارش فیزیکی برای اصلاح موجودی';
+
+  @override
+  String get qsCountCountedQuantityInTheBaseUnit => 'مقدار شمارش‌شده به واحد اصلی';
+
+  @override
+  String get qsCountEnterTheCountedQuantity => 'مقدار شمارش‌شده را وارد کنید';
+
+  @override
+  String get qsCountIConfirmTheCountAndThere => 'شمارش را تأیید می‌کنم و گردش ثبت‌نشده‌ای وجود ندارد.';
+
+  @override
+  String get qsCountConfirmAndPostTheCorrection => 'تأیید و ثبت اصلاح';
+
+  @override
+  String qsSeveralResultsForP0(String p0) {
+    return 'چند نتیجه برای «$p0»';
+  }
+
+  @override
+  String get rptOnDesktopUseTheDownloadPdf => 'برای مشاهدهٔ PDF در دسکتاپ، از دکمهٔ «دانلود PDF» استفاده کنید؛ فایل در پوشهٔ Downloads ذخیره می‌شود.';
+
+  @override
+  String get rptHtmlPreviewIsOnlyAvailableOn => 'پیش‌نمایش HTML فقط در نسخه وب در دسترس است.';
+
+  @override
+  String get err404ThePageWasNotFound => 'صفحه مورد نظر یافت نشد';
+
+  @override
+  String get err404ThePageYouAreLookingFor => 'متأسفانه صفحه‌ای که به دنبال آن هستید وجود ندارد یا حذف شده است. لطفاً آدرس را بررسی کنید یا از دکمه زیر استفاده کنید.';
+
+  @override
+  String get err404Home => 'صفحه نخست';
+
+  @override
+  String get permYouDoNotHavePermissionTo => 'شما دسترسی لازم برای مشاهده این صفحه را ندارید.';
+
+  @override
+  String get paper58mmReceipt => '۵۸ میلی‌متر (فیش)';
+
+  @override
+  String get paper60cmReceipt => '۶ سانتی‌متر (فیش)';
+
+  @override
+  String get paper80cmReceipt => '۸ سانتی‌متر (فیش)';
+
+  @override
+  String get paper100cmReceipt => '۱۰ سانتی‌متر (فیش)';
+
+  @override
+  String get apiPdfResponseEmpty => 'پاسخ PDF خالی است';
+
+  @override
+  String get apiPdfErrorInsteadOfPdf => 'سرور به‌جای PDF پاسخ خطا برگرداند';
+
+  @override
+  String get apiPdfFileInvalid => 'فایل دریافتی PDF معتبر نیست';
+
+  @override
+  String get hscriptInvalidPdfResponse => 'پاسخ PDF نامعتبر است';
+
+  @override
+  String get hscriptInvalidExcelResponse => 'پاسخ Excel نامعتبر است';
+
+  @override
+  String get jobBackgroundFailed => 'خطا در اجرای کار پس‌زمینه';
+
+  @override
+  String jobTimedOutP0(String p0) {
+    return 'زمان انتظار به پایان رسید. شناسه کار: $p0';
+  }
+
+  @override
+  String dateJalaliWithGregorianP0P1(String p0, String p1) {
+    return '$p0 (میلادی: $p1)';
+  }
+
+  @override
+  String get mapAttributionOsmMimaps => '© OpenStreetMap · © می‌مپس';
+
+  @override
+  String get emailWelcomeHtmlTitle => 'خوش آمدید به حسابیکس';
+
+  @override
+  String emailWelcomeHtmlHelloP0(String p0) {
+    return 'سلام $p0،';
+  }
+
+  @override
+  String get emailWelcomeHtmlBody => 'به حسابیکس خوش آمدید! امیدواریم تجربه خوبی داشته باشید.';
+
+  @override
+  String get emailWelcomeHtmlSignoff => 'با احترام';
+
+  @override
+  String get emailWelcomeHtmlTeam => 'تیم حسابیکس';
+
+  @override
+  String get emailResetHtmlTitle => 'بازیابی رمز عبور';
+
+  @override
+  String get emailResetHtmlBody => 'برای بازیابی رمز عبور روی لینک زیر کلیک کنید:';
+
+  @override
+  String get emailResetHtmlButton => 'بازیابی رمز عبور';
+
+  @override
+  String get emailResetHtmlExpiry => 'این لینک تا 1 ساعت معتبر است.';
+
+  @override
+  String get quickLinkDefaultTitle => 'لینک';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
 class AppLocalizationsFaAf extends AppLocalizationsFa {
   AppLocalizationsFaAf(): super('fa_AF');
+
+  @override
+  String get quickSalesPluginLocked => 'برای استفاده از فروش سریع، افزونه را برای این کسب‌وکار فعال کنید.';
+
+  @override
+  String get quickSalesViewInMarketplace => 'مشاهده در بازار افزونه‌ها';
+
+  @override
+  String get quickSalesLicenseStatusError => 'وضعیت افزونهٔ فروش سریع در دسترس نیست. دوباره تلاش کنید.';
 
   @override
   String get appTitle => 'حسابیکس';
@@ -54023,6 +54076,9 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiMcpClientClaude => 'Claude';
+
+  @override
+  String get aiMcpClientCursor => 'Cursor';
 
   @override
   String get aiMcpClientOauth => 'دستیار OAuth';
@@ -84570,7 +84626,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportMcpConnectionsPageMcpConnectionToken => 'توکن اتصال MCP';
 
   @override
-  String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce => 'این توکن فقط همین یک‌بار نمایش داده می‌شود. آن را در دستیار هوش مصنوعی به‌صورت Bearer ذخیره کنید.';
+  String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce => 'این توکن فقط همین یک‌بار نمایش داده می‌شود. آن را فقط برای کلاینت‌های دستی یا محلی به‌صورت Bearer استفاده کنید. ChatGPT، Claude و Cursor Custom MCP با OAuth وارد می‌شوند و به این توکن نیاز ندارند.';
 
   @override
   String get aSupportMcpConnectionsPageTokenCopied => 'توکن کپی شد';
@@ -84585,7 +84641,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportMcpConnectionsPageNewConnection => 'اتصال جدید';
 
   @override
-  String get aSupportMcpConnectionsPageAddThisServerUrlAsA => 'آدرس سرور را در ChatGPT یا Claude به‌عنوان Custom MCP اضافه کنید و توکن Bearer را فقط روی همین نشانی استفاده کنید. این اتصال به کسب‌وکار مشتری وصل نیست.';
+  String get aSupportMcpConnectionsPageAddThisServerUrlAsA => 'برای ChatGPT، Claude و Cursor Custom MCP فقط همین آدرس سرور را اضافه کنید. آن کلاینت‌ها با OAuth وارد می‌شوند و کسب‌وکار مشتری را نمی‌پرسند. توکن دستی را فقط برای کلاینت‌های محلی که Bearer می‌پذیرند بسازید.';
+
+  @override
+  String get aSupportMcpConnectionsPageServerUrl => 'آدرس سرور';
+
+  @override
+  String get aSupportMcpConnectionsPageToken => 'توکن Bearer';
+
+  @override
+  String get aSupportMcpConnectionsPageConnectionName => 'نام اتصال';
+
+  @override
+  String get aSupportMcpConnectionsPageRevokeAllBody => 'همه اتصال‌های MCP میز پشتیبانی این اپراتور فوراً باطل می‌شوند؛ شامل ChatGPT، Claude، Cursor و توکن‌های دستی.';
 
   @override
   String get invTxRial => 'ریال';
@@ -100659,88 +100727,6 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get walPageMarketplacePluginRevenue => 'واریز فروش افزونه';
 
   @override
-  String get qsCountPhysicalCountToCorrectStock => 'شمارش فیزیکی برای اصلاح موجودی';
-
-  @override
-  String get qsCountCountedQuantityInTheBaseUnit => 'مقدار شمارش‌شده به واحد اصلی';
-
-  @override
-  String get qsCountEnterTheCountedQuantity => 'مقدار شمارش‌شده را وارد کنید';
-
-  @override
-  String get qsCountIConfirmTheCountAndThere =>
-      'شمارش را تأیید می‌کنم و گردش ثبت‌نشده‌ای وجود ندارد.';
-
-  @override
-  String get qsCountConfirmAndPostTheCorrection => 'تأیید و ثبت اصلاح';
-
-  @override
-  String qsSeveralResultsForP0(String p0) => 'چند نتیجه برای «$p0»';
-
-  @override
-  String get rptOnDesktopUseTheDownloadPdf =>
-      'برای مشاهدهٔ PDF در دسکتاپ، از دکمهٔ «دانلود PDF» استفاده کنید؛ فایل در پوشهٔ Downloads ذخیره می‌شود.';
-
-  @override
-  String get rptHtmlPreviewIsOnlyAvailableOn =>
-      'پیش‌نمایش HTML فقط در نسخه وب در دسترس است.';
-
-  @override
-  String get err404ThePageWasNotFound => 'صفحه مورد نظر یافت نشد';
-  @override
-  String get err404ThePageYouAreLookingFor => 'متأسفانه صفحه‌ای که به دنبال آن هستید وجود ندارد یا حذف شده است. لطفاً آدرس را بررسی کنید یا از دکمه زیر استفاده کنید.';
-  @override
-  String get err404Home => 'صفحه نخست';
-  @override
-  String get permYouDoNotHavePermissionTo => 'شما دسترسی لازم برای مشاهده این صفحه را ندارید.';
-  @override
-  String get paper58mmReceipt => '۵۸ میلی‌متر (فیش)';
-  @override
-  String get paper60cmReceipt => '۶ سانتی‌متر (فیش)';
-  @override
-  String get paper80cmReceipt => '۸ سانتی‌متر (فیش)';
-  @override
-  String get paper100cmReceipt => '۱۰ سانتی‌متر (فیش)';
-  @override
-  String get apiPdfResponseEmpty => 'پاسخ PDF خالی است';
-  @override
-  String get apiPdfErrorInsteadOfPdf => 'سرور به‌جای PDF پاسخ خطا برگرداند';
-  @override
-  String get apiPdfFileInvalid => 'فایل دریافتی PDF معتبر نیست';
-  @override
-  String get hscriptInvalidPdfResponse => 'پاسخ PDF نامعتبر است';
-  @override
-  String get hscriptInvalidExcelResponse => 'پاسخ Excel نامعتبر است';
-  @override
-  String get jobBackgroundFailed => 'خطا در اجرای کار پس‌زمینه';
-  @override
-  String jobTimedOutP0(String p0) => 'زمان انتظار به پایان رسید. شناسه کار: $p0';
-  @override
-  String dateJalaliWithGregorianP0P1(String p0, String p1) => '$p0 (میلادی: $p1)';
-  @override
-  String get mapAttributionOsmMimaps => '© OpenStreetMap · © می‌مپس';
-  @override
-  String get emailWelcomeHtmlTitle => 'خوش آمدید به حسابیکس';
-  @override
-  String emailWelcomeHtmlHelloP0(String p0) => 'سلام $p0،';
-  @override
-  String get emailWelcomeHtmlBody => 'به حسابیکس خوش آمدید! امیدواریم تجربه خوبی داشته باشید.';
-  @override
-  String get emailWelcomeHtmlSignoff => 'با احترام';
-  @override
-  String get emailWelcomeHtmlTeam => 'تیم حسابیکس';
-  @override
-  String get emailResetHtmlTitle => 'بازیابی رمز عبور';
-  @override
-  String get emailResetHtmlBody => 'برای بازیابی رمز عبور روی لینک زیر کلیک کنید:';
-  @override
-  String get emailResetHtmlButton => 'بازیابی رمز عبور';
-  @override
-  String get emailResetHtmlExpiry => 'این لینک تا 1 ساعت معتبر است.';
-  @override
-  String get quickLinkDefaultTitle => 'لینک';
-
-  @override
   String walPageErrorLoadingWalletP0(String p0) {
     return 'خطا در بارگذاری wallet: $p0';
   }
@@ -102662,4 +102648,117 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String errStorageDetailsP0P1(String p0, String p1) {
     return ' (فضای آزاد: $p0 گیگابایت، حجم موردنیاز: $p1 گیگابایت)';
   }
+
+  @override
+  String get qsCountPhysicalCountToCorrectStock => 'شمارش فیزیکی برای اصلاح موجودی';
+
+  @override
+  String get qsCountCountedQuantityInTheBaseUnit => 'مقدار شمارش‌شده به واحد اصلی';
+
+  @override
+  String get qsCountEnterTheCountedQuantity => 'مقدار شمارش‌شده را وارد کنید';
+
+  @override
+  String get qsCountIConfirmTheCountAndThere => 'شمارش را تأیید می‌کنم و گردش ثبت‌نشده‌ای وجود ندارد.';
+
+  @override
+  String get qsCountConfirmAndPostTheCorrection => 'تأیید و ثبت اصلاح';
+
+  @override
+  String qsSeveralResultsForP0(String p0) {
+    return 'چند نتیجه برای «$p0»';
+  }
+
+  @override
+  String get rptOnDesktopUseTheDownloadPdf => 'برای مشاهدهٔ PDF در دسکتاپ، از دکمهٔ «دانلود PDF» استفاده کنید؛ فایل در پوشهٔ Downloads ذخیره می‌شود.';
+
+  @override
+  String get rptHtmlPreviewIsOnlyAvailableOn => 'پیش‌نمایش HTML فقط در نسخه وب در دسترس است.';
+
+  @override
+  String get err404ThePageWasNotFound => 'صفحه مورد نظر یافت نشد';
+
+  @override
+  String get err404ThePageYouAreLookingFor => 'متأسفانه صفحه‌ای که به دنبال آن هستید وجود ندارد یا حذف شده است. لطفاً آدرس را بررسی کنید یا از دکمه زیر استفاده کنید.';
+
+  @override
+  String get err404Home => 'صفحه نخست';
+
+  @override
+  String get permYouDoNotHavePermissionTo => 'شما دسترسی لازم برای مشاهده این صفحه را ندارید.';
+
+  @override
+  String get paper58mmReceipt => '۵۸ میلی‌متر (فیش)';
+
+  @override
+  String get paper60cmReceipt => '۶ سانتی‌متر (فیش)';
+
+  @override
+  String get paper80cmReceipt => '۸ سانتی‌متر (فیش)';
+
+  @override
+  String get paper100cmReceipt => '۱۰ سانتی‌متر (فیش)';
+
+  @override
+  String get apiPdfResponseEmpty => 'پاسخ PDF خالی است';
+
+  @override
+  String get apiPdfErrorInsteadOfPdf => 'سرور به‌جای PDF پاسخ خطا برگرداند';
+
+  @override
+  String get apiPdfFileInvalid => 'فایل دریافتی PDF معتبر نیست';
+
+  @override
+  String get hscriptInvalidPdfResponse => 'پاسخ PDF نامعتبر است';
+
+  @override
+  String get hscriptInvalidExcelResponse => 'پاسخ Excel نامعتبر است';
+
+  @override
+  String get jobBackgroundFailed => 'خطا در اجرای کار پس‌زمینه';
+
+  @override
+  String jobTimedOutP0(String p0) {
+    return 'زمان انتظار به پایان رسید. شناسه کار: $p0';
+  }
+
+  @override
+  String dateJalaliWithGregorianP0P1(String p0, String p1) {
+    return '$p0 (میلادی: $p1)';
+  }
+
+  @override
+  String get mapAttributionOsmMimaps => '© OpenStreetMap · © می‌مپس';
+
+  @override
+  String get emailWelcomeHtmlTitle => 'خوش آمدید به حسابیکس';
+
+  @override
+  String emailWelcomeHtmlHelloP0(String p0) {
+    return 'سلام $p0،';
+  }
+
+  @override
+  String get emailWelcomeHtmlBody => 'به حسابیکس خوش آمدید! امیدواریم تجربه خوبی داشته باشید.';
+
+  @override
+  String get emailWelcomeHtmlSignoff => 'با احترام';
+
+  @override
+  String get emailWelcomeHtmlTeam => 'تیم حسابیکس';
+
+  @override
+  String get emailResetHtmlTitle => 'بازیابی رمز عبور';
+
+  @override
+  String get emailResetHtmlBody => 'برای بازیابی رمز عبور روی لینک زیر کلیک کنید:';
+
+  @override
+  String get emailResetHtmlButton => 'بازیابی رمز عبور';
+
+  @override
+  String get emailResetHtmlExpiry => 'این لینک تا 1 ساعت معتبر است.';
+
+  @override
+  String get quickLinkDefaultTitle => 'لینک';
 }

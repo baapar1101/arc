@@ -1503,7 +1503,9 @@ def create_app() -> FastAPI:
             route = request.scope.get("route")
             route_template = getattr(route, "path", request.url.path)
             is_connector_route = (
-                route_template.endswith("/ai/mcp")
+                route_template.rstrip("/").endswith("/ai/mcp")
+                or route_template.rstrip("/").endswith("/ai/mcp/support")
+                or "/ai/mcp/support" in route_template
                 or "/ai/mcp/oauth/" in route_template
                 or "oauth-protected-resource" in route_template
                 or route_template.endswith("/persons")

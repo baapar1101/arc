@@ -146,12 +146,16 @@ def reply_as_operator(
     actor_user: Any,
     content: str,
     is_internal: bool = False,
+    attachment_ids: Optional[List[int]] = None,
 ) -> Dict[str, Any]:
     access = TicketAccessService(db)
     ticket = access.get_operator_ticket(ticket_id)
     if not is_internal:
         access.assert_ticket_open(ticket)
     text = (content or "").strip()
+    ids = [int(item) for item in (attachment_ids or []) if int(item) > 0]
+    if not text and ids:
+        text = "📎 پیوست فایل"
     if not text:
         raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
     if len(text) > REPLY_MAX_CHARS:
@@ -164,6 +168,10 @@ def reply_as_operator(
         content=text,
         is_internal=is_internal,
     )
+    if ids:
+        from app.services.support.support_attachment_service import SupportAttachmentService
+
+        SupportAttachmentService(db).attach_to_message(ticket_id, message.id, ids)
     if not ticket.assigned_operator_id:
         TicketRepository(db).assign_ticket(ticket_id, actor_id)
 
@@ -216,16 +224,42 @@ def update_status(
     if not old:
         raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
     old_status_name = old.status.name if old.status else "نامشخص"
-    assignee = assigned_operator_id or actor_id
     updated = TicketLifecycleService(db).update_status(
         ticket_id=ticket_id,
         status_id=status_id,
         actor_id=actor_id,
-        assigned_operator_id=assignee,
+        assigned_operator_id=assigned_operator_id,
     )
     new_status_name = updated.status.name if updated.status else "نامشخص"
     if old.status_id != status_id:
         _notify_status_changed(db, updated, _operator_display_name(actor_user), old_status_name, new_status_name)
+    return ticket_response_dict(updated, db)
+
+
+def update_category(db: Session, *, ticket_id: int, category_id: int, actor_id: int) -> Dict[str, Any]:
+    updated = TicketLifecycleService(db).update_category(ticket_id, category_id, actor_id)
+    return ticket_response_dict(updated, db)
+
+
+def close_ticket(db: Session, *, ticket_id: int, actor_id: int, actor_user: Any) -> Dict[str, Any]:
+    old = TicketRepository(db).get_operator_ticket_with_details(ticket_id)
+    if not old:
+        raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
+    old_status_name = old.status.name if old.status else "نامشخص"
+    updated = TicketLifecycleService(db).close_by_operator(ticket_id, actor_id)
+    new_status_name = updated.status.name if updated.status else "نامشخص"
+    _notify_status_changed(db, updated, _operator_display_name(actor_user), old_status_name, new_status_name)
+    return ticket_response_dict(updated, db)
+
+
+def reopen_ticket(db: Session, *, ticket_id: int, actor_id: int, actor_user: Any) -> Dict[str, Any]:
+    old = TicketRepository(db).get_operator_ticket_with_details(ticket_id)
+    if not old:
+        raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
+    old_status_name = old.status.name if old.status else "نامشخص"
+    updated = TicketLifecycleService(db).reopen_by_operator(ticket_id, actor_id)
+    new_status_name = updated.status.name if updated.status else "نامشخص"
+    _notify_status_changed(db, updated, _operator_display_name(actor_user), old_status_name, new_status_name)
     return ticket_response_dict(updated, db)
 
 
