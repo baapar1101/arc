@@ -1,0 +1,5 @@
+# MIME types برای فونت‌ها — بعضی مرورگرها بدون این فونت را لود نمی‌کنند
+<IfModule mod_mime.c>
+    AddType font/woff2 .woff2
+    AddType font/woff .woff
+</IfModule>

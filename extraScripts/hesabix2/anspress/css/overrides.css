@@ -1,0 +1,1025 @@
+/**
+ * استایل‌های AnsPress — سازگار با hesabix2
+ */
+
+/* رای‌دهی */
+#anspress .ap-vote {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.25rem;
+}
+#anspress .ap-vote .ap-vote-net {
+	font-size: 1.25rem;
+	font-weight: 700;
+	color: var(--slate-700);
+}
+#anspress .ap-vote .ap-vote-up.active,
+#anspress .ap-vote .ap-vote-down.active {
+	color: var(--brand-600);
+}
+#anspress .ap-vote a {
+	color: var(--slate-400);
+	transition: color 0.2s;
+}
+#anspress .ap-vote a:hover {
+	color: var(--brand-500);
+}
+
+/* تب مرتب‌سازی پاسخ‌ها */
+#anspress .ap-answers-tab {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+#anspress .ap-answers-tab li {
+	margin: 0;
+}
+#anspress .ap-answers-tab a {
+	display: inline-block;
+	padding: 0.5rem 1rem;
+	border-radius: 0.5rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--slate-600);
+	background: var(--slate-50);
+	text-decoration: none;
+	transition: background 0.2s, color 0.2s;
+}
+#anspress .ap-answers-tab a:hover {
+	background: var(--light-100);
+	color: var(--brand-600);
+}
+#anspress .ap-answers-tab li.active a {
+	background: var(--brand-500);
+	color: #fff;
+}
+
+/* دکمه انتخاب بهترین پاسخ */
+#anspress .ap-btn-select {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.5rem 1rem;
+	border-radius: 0.5rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	background: var(--light-100);
+	color: var(--brand-600);
+	text-decoration: none;
+	border: 1px solid var(--light-200);
+	transition: all 0.2s;
+}
+#anspress .ap-btn-select:hover {
+	background: var(--light-200);
+}
+#anspress .ap-btn-select.active {
+	background: var(--success-500);
+	color: #fff;
+	border-color: var(--success-500);
+}
+
+/* دراپ‌داون عملیات */
+#anspress .ap-dropdown-menu {
+	background: #fff;
+	border: 1px solid var(--slate-200);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-md);
+	padding: 0.5rem 0;
+}
+#anspress .ap-dropdown-menu a,
+#anspress .ap-dropdown-menu button {
+	display: block;
+	width: 100%;
+	padding: 0.5rem 1rem;
+	text-align: right;
+	color: var(--slate-700);
+	text-decoration: none;
+	font-size: 0.875rem;
+	border: none;
+	background: none;
+	cursor: pointer;
+}
+#anspress .ap-dropdown-menu a:hover,
+#anspress .ap-dropdown-menu button:hover {
+	background: var(--light-50);
+	color: var(--brand-600);
+}
+
+/* کامنت‌ها */
+#anspress .ap-post-comments {
+	margin-top: 1rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--slate-100);
+}
+
+/* صفحه‌بندی پاسخ‌ها */
+#anspress .ap-pagination {
+	margin: 1.5rem 0;
+}
+#anspress .ap-pagination .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.25rem;
+	height: 2.25rem;
+	padding: 0 0.5rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--slate-700);
+	background: var(--slate-50);
+	border: 1px solid var(--slate-200);
+	border-radius: var(--radius);
+	text-decoration: none;
+	margin: 0 0.25rem;
+	transition: all 0.2s;
+}
+#anspress .ap-pagination .page-numbers:hover,
+#anspress .ap-pagination .page-numbers.current {
+	background: var(--brand-500);
+	color: #fff;
+	border-color: var(--brand-500);
+}
+
+/* line-clamp برای خلاصه سوال */
+.line-clamp-3 {
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+/* نوشتن عمودی برای نوار خصوصی */
+.writing-mode-vertical {
+	writing-mode: vertical-rl;
+}
+
+/* هیرو و کارت‌های پرسش و پاسخ — کلاس‌های اضافی در style.css قالب */
+#anspress .ap-answer-card {
+	transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+#anspress .ap-answer-card:hover {
+	border-color: rgba(14, 165, 233, 0.15);
+}
+#anspress .ap-avatar img {
+	border-radius: 9999px;
+	display: block;
+}
+
+/* صفحه‌بندی لیست سوالات — هم‌ارتفاع با دکمه‌های قالب Hesabix2 */
+#anspress .hesabix2-ap-pagination-wrap .ap-pagination .page-numbers {
+	min-width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 0.75rem;
+	font-weight: 600;
+}
+#anspress .hesabix2-ap-pagination-wrap .ap-pagination .page-numbers.current {
+	background: var(--brand-500);
+	color: #fff;
+	border-color: var(--brand-500);
+}
+
+/* فوکوس دسترسی‌پذیر — placeholder ادیتور پاسخ */
+#anspress .ap-dummy-placeholder:focus-visible {
+	outline: 2px solid var(--brand-500);
+	outline-offset: 2px;
+}
+
+#anspress .ap-meta,
+#anspress .ap-question-meta,
+#anspress .ap-sorting-tab {
+	font-family: inherit;
+}
+
+/* =====================================================================
+ * Hesabix2 — ظاهر پرسش‌وپاسخ (ریست تعارض با main.css افزونه)
+ * ===================================================================== */
+
+#anspress .hesabix2-ap-single .ap-content,
+#anspress .hesabix2-ap-single #question.ap-content,
+#anspress .hesabix2-ap-answer .ap-content.ap-answer-card {
+	padding-right: 0 !important;
+	padding-left: 0 !important;
+	position: relative;
+}
+
+#anspress .hesabix2-ap-single .ap-single-vote,
+#anspress .hesabix2-ap-answer .ap-single-vote {
+	position: relative !important;
+	top: auto !important;
+	right: auto !important;
+	left: auto !important;
+	inset-inline-end: auto !important;
+	inset-inline-start: auto !important;
+}
+
+/* رأی — vote-up / vote-down / net-vote-count */
+#anspress .ap-vote.net-vote {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 0.35rem;
+	min-width: 2.75rem;
+}
+
+#anspress .ap-vote.net-vote .vote-up,
+#anspress .ap-vote.net-vote .vote-down {
+	width: 2.5rem !important;
+	height: 2.5rem !important;
+	line-height: 1 !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	border-radius: 0.625rem !important;
+	border: 1px solid var(--slate-200) !important;
+	background: linear-gradient(180deg, #fff 0%, var(--slate-50) 100%) !important;
+	color: var(--slate-500) !important;
+	box-shadow: var(--shadow-sm);
+	transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+#anspress .ap-vote.net-vote .vote-up:hover,
+#anspress .ap-vote.net-vote .vote-down:hover:not(.disable) {
+	border-color: var(--brand-400) !important;
+	color: var(--brand-600) !important;
+}
+
+#anspress .ap-vote.net-vote .vote-up.active,
+#anspress .ap-vote.net-vote .vote-up.voted:not(.disable) {
+	border-color: var(--success-400) !important;
+	color: var(--success-500) !important;
+	background: rgba(5, 150, 105, 0.08) !important;
+}
+
+#anspress .ap-vote.net-vote .vote-down.active,
+#anspress .ap-vote.net-vote .vote-down.voted:not(.disable) {
+	border-color: rgba(239, 68, 68, 0.45) !important;
+	color: #dc2626 !important;
+	background: rgba(239, 68, 68, 0.06) !important;
+}
+
+#anspress .ap-vote.net-vote .vote-up.disable,
+#anspress .ap-vote.net-vote .vote-down.disable {
+	opacity: 0.38;
+	cursor: not-allowed !important;
+}
+
+#anspress .ap-vote.net-vote .net-vote-count {
+	font-size: 1.0625rem !important;
+	font-weight: 700;
+	color: var(--slate-700) !important;
+	line-height: 1.3 !important;
+	height: auto !important;
+	min-height: 1.5rem;
+	padding: 0.15rem 0 !important;
+}
+
+/* متادیتای سوال */
+#anspress .hesabix2-ap-single .ap-filters-bar .ap-question-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+}
+
+#anspress .ap-question-meta .ap-display-meta-item {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 0.35rem;
+	margin-inline: 0 !important;
+	padding: 0.35rem 0.75rem;
+	font-size: 0.8125rem !important;
+	line-height: 1.35;
+	color: var(--slate-600);
+	background: #fff;
+	border: 1px solid var(--slate-100);
+	border-radius: 9999px;
+}
+
+#anspress .ap-question-meta .ap-display-meta-item i::before {
+	color: var(--brand-500) !important;
+}
+
+#anspress .ap-question-meta .ap-display-meta-item.solved {
+	background: rgba(5, 150, 105, 0.1);
+	border-color: rgba(5, 150, 105, 0.25);
+	color: var(--success-500);
+	font-weight: 600;
+}
+
+#anspress .ap-question-meta .ap-display-meta-item.featured {
+	background: rgba(14, 165, 233, 0.1);
+	border-color: rgba(14, 165, 233, 0.25);
+	color: var(--brand-600);
+	font-weight: 600;
+}
+
+/* فوتر کارت */
+#anspress .hesabix2-ap-single .ap-post-footer,
+#anspress .hesabix2-ap-answer .ap-post-footer {
+	display: flex !important;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.62rem;
+	clear: none !important;
+}
+
+#anspress .hesabix2-ap-single .ap-post-footer > *,
+#anspress .hesabix2-ap-answer .ap-post-footer > * {
+	float: none !important;
+	display: inline-flex !important;
+	align-items: center;
+	vertical-align: middle;
+}
+
+#anspress postActions.ap-dropdown {
+	vertical-align: middle;
+}
+
+#anspress postActions.ap-dropdown button.ap-actions-handle.ap-dropdown-toggle.ap-btn {
+	width: 2.625rem !important;
+	height: 2.625rem !important;
+	min-width: 2.625rem;
+	padding: 0 !important;
+	border-radius: 0.75rem !important;
+	border: 1px solid var(--slate-200) !important;
+	background: var(--slate-50) !important;
+	box-shadow: var(--shadow-sm);
+	color: var(--slate-600);
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+}
+
+#anspress postActions.ap-dropdown.open button.ap-actions-handle.ap-dropdown-toggle {
+	border-color: var(--brand-400) !important;
+	color: var(--brand-600);
+	background: #fff !important;
+}
+
+/* محتوای نوشته */
+#anspress .ap-q-content.question-content,
+#anspress .ap-answer-content.ap-q-content,
+#anspress .hesabix2-ap-single .ap-q-content {
+	font-size: 1rem;
+	line-height: 1.75;
+	word-wrap: break-word;
+	overflow-wrap: anywhere;
+}
+
+#anspress .ap-q-content p,
+#anspress .ap-answer-content p {
+	margin: 0 0 1em;
+}
+
+#anspress .ap-q-content p:last-child,
+#anspress .ap-answer-content p:last-child {
+	margin-bottom: 0;
+}
+
+#anspress .ap-q-content a,
+#anspress .ap-answer-content a {
+	color: var(--brand-600);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+#anspress .ap-q-content a:hover,
+#anspress .ap-answer-content a:hover {
+	color: var(--brand-500);
+}
+
+#anspress .ap-q-content h2,
+#anspress .ap-q-content h3,
+#anspress .ap-q-content h4,
+#anspress .ap-answer-content h2,
+#anspress .ap-answer-content h3,
+#anspress .ap-answer-content h4 {
+	color: var(--slate-800);
+	font-weight: 700;
+	line-height: 1.35;
+	margin: 1.25em 0 0.5em;
+}
+
+#anspress .ap-q-content ul,
+#anspress .ap-q-content ol,
+#anspress .ap-answer-content ul,
+#anspress .ap-answer-content ol {
+	margin: 0.5em 0 1em;
+	padding-inline-start: 1.25rem;
+}
+
+#anspress .ap-q-content blockquote,
+#anspress .ap-answer-content blockquote {
+	margin: 1em 0;
+	padding: 0.85rem 1rem;
+	border-inline-start: 4px solid var(--brand-400);
+	background: rgba(14, 165, 233, 0.06);
+	border-radius: 0 var(--radius) var(--radius) 0;
+	color: var(--slate-700);
+}
+
+#anspress .ap-q-content pre,
+#anspress .ap-answer-content pre,
+#anspress .ap-q-content code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.875em;
+}
+
+#anspress .ap-q-content pre,
+#anspress .ap-answer-content pre {
+	background: var(--slate-900);
+	color: #e2e8f0;
+	padding: 1rem;
+	border-radius: var(--radius);
+	overflow-x: auto;
+	max-width: 100%;
+}
+
+#anspress .ap-q-content :not(pre) > code,
+#anspress .ap-answer-content :not(pre) > code {
+	background: var(--slate-100);
+	padding: 0.12em 0.4em;
+	border-radius: 0.375rem;
+}
+
+#anspress .ap-q-content img,
+#anspress .ap-q-content iframe,
+#anspress .ap-answer-content img,
+#anspress .ap-answer-content iframe {
+	max-width: 100% !important;
+	height: auto;
+	border-radius: var(--radius-lg);
+}
+
+#anspress .ap-q-content figure,
+#anspress .ap-answer-content figure {
+	margin: 1em 0;
+}
+
+#anspress .hesabix2-ap-answers .ap-sorting-tab {
+	border-bottom-color: var(--slate-200);
+	margin-bottom: 0;
+}
+
+/* فرم پاسخ */
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form #ap-drop-area.ap-cell.ap-form-c {
+	margin-left: 0 !important;
+	margin-inline-start: 0 !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form .ap-cell-inner {
+	border: none !important;
+	box-shadow: none !important;
+	background: transparent !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form.ap-minimal-editor .ap-minimal-placeholder {
+	background: transparent;
+	min-height: 8rem !important;
+	position: relative;
+}
+
+/* تا کلیک باز کردن ادیتور در RTL و با پرنت flex از دست نرود */
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form.ap-minimal-editor .ap-editor-fade {
+	position: absolute !important;
+	inset: 0 !important;
+	width: auto !important;
+	height: auto !important;
+	z-index: 2;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+	pointer-events: auto;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form.ap-minimal-editor .ap-dummy-placeholder {
+	position: relative;
+	z-index: 3;
+}
+
+/* جعبهٔ خط‌چین واقعاً کلیک را می‌گیرد؛ لایهٔ fade پشتیبان است */
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form #ap-form-main {
+	background: var(--slate-50);
+	border: 1px solid var(--slate-100);
+	border-radius: var(--radius-lg);
+	overflow: visible;
+	padding: 1rem 1.125rem 1.25rem;
+}
+
+/* فرم پاسخ: id واقعی افزونه form#answer (نه form_answer) */
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 1rem;
+	margin: 0;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-form-group {
+	margin-bottom: 0 !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-field-post_content > .ap-form-label {
+	display: block !important;
+	margin: 0 0 0.35rem;
+	padding: 0;
+	font-size: 0.9375rem !important;
+	font-weight: 700 !important;
+	color: var(--slate-800) !important;
+	letter-spacing: -0.01em;
+	line-height: 1.35;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-field-post_content.ap-form-group > .ap-field-desc {
+	margin: 0.62rem 0 0 !important;
+	padding: 0.62rem 0.85rem !important;
+	font-size: 0.8125rem !important;
+	line-height: 1.55 !important;
+	color: var(--slate-600) !important;
+	background: var(--slate-50) !important;
+	border: 1px solid var(--slate-100) !important;
+	border-radius: var(--radius) !important;
+}
+
+/* ردیف دکمه‌های درج رسانه / درج کد + ادیتور */
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-editor {
+	display: flex !important;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.62rem !important;
+	margin: 0 !important;
+	padding: 0.75rem !important;
+	background: #fff;
+	border: 1px solid var(--slate-200);
+	border-radius: var(--radius-lg);
+	overflow: visible;
+	box-shadow: var(--shadow-sm);
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-editor > .wp-editor-wrap {
+	flex: 1 1 100%;
+	width: 100% !important;
+	min-width: 0 !important;
+	margin: 0.25rem 0 0 !important;
+	border: 1px solid var(--slate-200) !important;
+	border-radius: var(--radius);
+	overflow: visible;
+	background: #fff;
+	box-shadow: none;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-btn-insertimage,
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-btn-insertcode {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	flex: 0 0 auto;
+	margin: 0 !important;
+	padding: 0.45rem 0.92rem !important;
+	min-height: 2.375rem !important;
+	border-radius: var(--radius) !important;
+	border: 1px solid var(--slate-200) !important;
+	background: linear-gradient(180deg, #fff 0%, var(--slate-50) 100%) !important;
+	color: var(--slate-700) !important;
+	font-size: 0.8125rem !important;
+	font-weight: 600 !important;
+	box-shadow: var(--shadow-sm);
+	line-height: 1.2 !important;
+	transition: border-color 0.15s, color 0.15s, box-shadow 0.15s, background 0.15s !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-btn-insertimage i::before,
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-btn-insertcode i::before {
+	font-size: 1rem !important;
+	line-height: 1 !important;
+	color: var(--brand-500) !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-btn-insertimage:hover,
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-btn-insertcode:hover {
+	border-color: var(--brand-400) !important;
+	background: rgba(14, 165, 233, 0.06) !important;
+	color: var(--brand-700) !important;
+	box-shadow: 0 1px 4px rgba(14, 165, 233, 0.12);
+}
+
+/* فقط حالت تصویری: تب متن خام Quicktags خاموش است؛ پنهان برای اطمینان */
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .wp-switch-editor.switch-html,
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .quicktags-toolbar {
+	display: none !important;
+}
+
+/* گزینهٔ پاسخ خصوصی و فیلدهای ناشناس */
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-field-type-checkbox label {
+	display: inline-flex !important;
+	align-items: center;
+	gap: 0.5rem;
+	cursor: pointer;
+	font-weight: 500;
+	font-size: 0.9375rem;
+	line-height: 1.45;
+	color: var(--slate-700);
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-field-type-checkbox.ap-form-group {
+	padding: 0.75rem 1rem !important;
+	background: #fff;
+	border: 1px solid var(--slate-100);
+	border-radius: var(--radius);
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-field-type-input:not(.ap-field-type-hidden) label {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	font-weight: 500;
+	color: var(--slate-700);
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-field-type-input input.ap-form-control:not([type='hidden']) {
+	padding: 0.5rem 0.85rem !important;
+	border-radius: var(--radius) !important;
+	border: 1px solid var(--slate-200) !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .ap-form-errors {
+	margin: 0 0 0.25rem;
+	padding: 0.62rem 0.85rem;
+	background: rgba(239, 68, 68, 0.08);
+	border: 1px solid rgba(239, 68, 68, 0.25);
+	border-radius: var(--radius);
+	color: var(--slate-800);
+	font-weight: 500;
+	font-size: 0.875rem;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] button.ap-btn.ap-btn-submit {
+	align-self: flex-start;
+	margin-top: 0.25rem !important;
+	padding: 0.65rem 1.5rem !important;
+	box-shadow: 0 4px 14px -4px rgba(14, 165, 233, 0.45), 0 2px 4px rgba(15, 23, 42, 0.06);
+	transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] button.ap-btn.ap-btn-submit:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 18px -4px rgba(14, 165, 233, 0.5), 0 4px 8px rgba(15, 23, 42, 0.08);
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form #ap-form-main .mce-toolbar-grp,
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-toolbar-grp {
+	background: var(--light-50) !important;
+	border-bottom: 1px solid var(--slate-200) !important;
+	padding: 4px 6px !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-toolbar .mce-btn,
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form #ap-form-main .mce-toolbar .mce-btn {
+	margin: 2px !important;
+	border-radius: 0.5rem !important;
+	border: 1px solid transparent !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-toolbar .mce-btn:hover,
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-toolbar .mce-btn:focus,
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-toolbar .mce-btn.mce-active {
+	background: #fff !important;
+	border-color: var(--slate-200) !important;
+	box-shadow: var(--shadow-sm) !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-toolbar .mce-btn i {
+	color: var(--slate-600) !important;
+}
+
+/* دکمهٔ «کد» داخل TinyMCE (اپکد) — برجستهٔ ملایم */
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-i-apcode::before {
+	color: var(--violet-500) !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-widget.mce-btn[aria-label*='code'],
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-btn .mce-i-apcode {
+	filter: none;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-toolbar .mce-btn.mce-active .mce-i-apcode::before {
+	color: var(--brand-600) !important;
+}
+
+/* ناحیهٔ ویرایش iframe */
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-edit-area {
+	border-radius: 0 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px) !important;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form form#answer[apform] .mce-container-body .mce-edit-area iframe {
+	min-height: 220px !important;
+}
+
+/* مودال «درج کد» (SyntaxHighlighter) */
+#anspress .ap-modal [apcodeform],
+#anspress .ap-modal form[apcodeform] {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	text-align: start;
+}
+
+#anspress .ap-modal [apcodeform] .ap-form-group,
+#anspress .ap-modal form[apcodeform] .ap-form-group,
+#anspress .ap-modal [apcodeform] .ap-from-group,
+#anspress .ap-modal form[apcodeform] .ap-from-group {
+	margin: 0 !important;
+}
+
+#anspress .ap-modal [apcodeform] .ap-form-label,
+#anspress .ap-modal form[apcodeform] .ap-form-label {
+	display: block;
+	margin-bottom: 0.35rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--slate-700);
+}
+
+#anspress .ap-modal [apcodeform] .ap-form-control,
+#anspress .ap-modal form[apcodeform] .ap-form-control,
+#anspress .ap-modal [apcodeform] select.ap-form-control,
+#anspress .ap-modal [apcodeform] textarea#ap-code-textarea {
+	width: 100% !important;
+	max-width: 100% !important;
+	border-radius: var(--radius) !important;
+	border: 1px solid var(--slate-200) !important;
+	padding: 0.5rem 0.75rem !important;
+	font-size: 0.875rem !important;
+	line-height: 1.55 !important;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+}
+
+#anspress .ap-modal [apcodeform] textarea#ap-code-textarea {
+	min-height: 9rem !important;
+	resize: vertical;
+}
+
+#anspress .ap-modal [apcodeform] button[type='submit'].ap-btn,
+#anspress .ap-modal form[apcodeform] button[type='submit'].ap-btn {
+	align-self: flex-start !important;
+	margin-top: 0.25rem !important;
+	min-height: 2.625rem !important;
+	padding: 0.45rem 1.25rem !important;
+	border-radius: var(--radius-lg) !important;
+	font-weight: 600 !important;
+	background: var(--brand-500) !important;
+	border: none !important;
+	color: #fff !important;
+	box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form .quicktags-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	align-items: center;
+	padding: 0.62rem !important;
+	background: var(--light-50);
+	border-radius: var(--radius) var(--radius) 0 0;
+	border-bottom: 1px solid var(--slate-200);
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form .quicktags-toolbar .ed_button {
+	border-radius: 0.375rem !important;
+	border-color: var(--slate-200) !important;
+	padding: 0.35rem 0.62rem !important;
+	font-weight: 500;
+	color: var(--slate-700);
+	transition: border-color 0.15s, background 0.15s;
+}
+
+#anspress .hesabix2-ap-answer-form, #answer-form-c.hesabix2-ap-answer-form .quicktags-toolbar .ed_button:hover {
+	border-color: var(--brand-400) !important;
+	background: #fff !important;
+	color: var(--brand-600);
+}
+
+#anspress textarea.ap-form-control,
+#anspress #ap-form-main textarea.wp-editor-area,
+#anspress .ap-field-description textarea {
+	border-radius: var(--radius) !important;
+	border-color: var(--slate-200) !important;
+	min-height: 10rem !important;
+	font-size: 0.9375rem !important;
+	line-height: 1.65 !important;
+}
+
+#anspress .ap-form-submit .ap-btn-submit,
+#anspress form#answer[apform] button[type='submit'].ap-btn,
+#answer-form-c form#answer[apform] button[type='submit'].ap-btn,
+#anspress .ap-btn-submit.answer-btn {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.25rem !important;
+	border-radius: var(--radius-lg) !important;
+	font-weight: 600 !important;
+	background: var(--brand-500) !important;
+	border: none !important;
+	color: #fff !important;
+	box-shadow: 0 1px 3px rgba(14, 165, 233, 0.35);
+}
+
+#anspress .ap-form-submit .ap-btn-submit:hover,
+#anspress form#answer[apform] button[type='submit'].ap-btn:hover,
+#answer-form-c form#answer[apform] button[type='submit'].ap-btn:hover {
+	background: var(--brand-600) !important;
+}
+
+#anspress .ap-form-cancel,
+#anspress .ap-fields-wrap-cancel {
+	border-radius: var(--radius) !important;
+	border: 1px solid var(--slate-200) !important;
+	background: #fff !important;
+	padding: 0.4rem 0.85rem !important;
+	font-weight: 500 !important;
+	color: var(--slate-600) !important;
+}
+
+/* کامنت‌ها */
+#anspress apcomments.have-comments {
+	display: block;
+	margin-top: 1rem;
+	padding-top: 1rem;
+}
+
+#anspress apcomment {
+	display: grid !important;
+	grid-template-columns: auto 1fr;
+	gap: 0.62rem 0.85rem;
+	padding: 0.85rem !important;
+	margin: 0 0 0.5rem !important;
+	background: var(--slate-50);
+	border: 1px solid var(--slate-100) !important;
+	border-radius: var(--radius-lg) !important;
+	border-bottom-style: solid !important;
+	align-items: start;
+}
+
+#anspress apcomment:nth-child(2n) {
+	background: #fff !important;
+}
+
+#anspress apcomment .ap-avatar {
+	float: none !important;
+	margin-right: 0 !important;
+}
+
+#anspress apcomment .ap-avatar img {
+	display: block;
+	border-radius: 9999px;
+	border: 2px solid #fff;
+	box-shadow: var(--shadow-sm);
+}
+
+#anspress apcomment .comment-inner {
+	overflow: visible !important;
+}
+
+#anspress apcomment .comment-header {
+	font-weight: 600 !important;
+	font-size: 0.8125rem !important;
+	color: var(--slate-700) !important;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.35rem;
+}
+
+#anspress apcomment .ap-comment-actions {
+	float: none !important;
+	order: -1;
+	margin-inline-start: auto;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+#anspress apcomment .ap-comment-actions > a {
+	margin-inline-start: 0 !important;
+	font-size: 0.75rem;
+	padding: 0.2rem 0.5rem;
+	border-radius: 0.375rem;
+	color: var(--brand-600) !important;
+	background: rgba(14, 165, 233, 0.08);
+	text-decoration: none !important;
+}
+
+#anspress apcomment .ap-comment-content {
+	font-size: 0.875rem !important;
+	line-height: 1.6;
+	color: var(--slate-700);
+	grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+	#anspress apcomment .ap-comment-content {
+		grid-column: 2;
+	}
+}
+
+#anspress .ap-comments-footer .ap-view-comments {
+	display: inline-block;
+	margin-top: 0.5rem;
+	padding: 0.4rem 0.75rem;
+	background: rgba(249, 115, 22, 0.1);
+	border: 1px solid rgba(249, 115, 22, 0.25);
+	border-radius: var(--radius);
+	color: #c2410c !important;
+	font-weight: 600;
+	font-size: 0.8125rem !important;
+}
+
+#anspress a.ap-btn-newcomment {
+	float: none !important;
+	display: inline-flex !important;
+	align-items: center;
+	gap: 0.35rem;
+	margin-top: 0.85rem !important;
+	padding: 0.52rem 1rem !important;
+	font-size: 0.875rem !important;
+	font-weight: 600 !important;
+	border-radius: var(--radius-lg) !important;
+	background: #fff !important;
+	border: 2px solid var(--brand-500) !important;
+	color: var(--brand-600) !important;
+	text-decoration: none !important;
+	transition: background 0.2s, color 0.2s;
+}
+
+#anspress a.ap-btn-newcomment:hover {
+	background: var(--brand-500) !important;
+	border-color: var(--brand-500) !important;
+	color: #fff !important;
+}
+
+/* مودال */
+#anspress .ap-modal .ap-modal-header,
+.ap-modal .ap-modal-header {
+	background: var(--light-50);
+	border-bottom: 1px solid var(--slate-200);
+	font-family: inherit;
+}
+
+#anspress .ap-modal .ap-modal-body,
+.ap-modal .ap-modal-body {
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+}
+
+#anspress .hesabix2-ap-answers-pagination .ap-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 0.38rem;
+	margin: 0;
+}
+
+/* لیست سوالات — باکس آمار کنار هر کارت */
+#anspress .hesabix2-ap-item .hesabix2-ap-item-stats > div {
+	background: linear-gradient(180deg, var(--slate-50) 0%, #fff 100%);
+	border: 1px solid var(--slate-100);
+	border-radius: var(--radius-lg);
+	padding: 0.62rem 0.85rem;
+	min-width: 4.75rem;
+	text-align: center;
+	box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 639px) {
+	#anspress .hesabix2-ap-single .ap-content > .flex.gap-6,
+	#anspress .hesabix2-ap-answer .ap-content > .flex.gap-6 {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	#anspress .hesabix2-ap-single .ap-content > .flex.gap-6 > div:has(.ap-single-vote),
+	#anspress .hesabix2-ap-answer .ap-content > .flex.gap-6 > div:has(.ap-single-vote) {
+		order: -1;
+		display: flex;
+		justify-content: center;
+		width: 100%;
+	}
+
+	#anspress .ap-vote.net-vote {
+		flex-direction: row;
+		justify-content: center;
+	}
+}

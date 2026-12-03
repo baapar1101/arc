@@ -1,0 +1,323 @@
+/**
+ * Hesabix2 × WooCommerce — mini-cart و badge هدر (همهٔ صفحات فرانت)
+ */
+
+.hesabix-wc-header-cart {
+	position: relative;
+	justify-content: center;
+}
+
+body .hesabix-wc-header-cart__badge--count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.35rem;
+	height: 1.35rem;
+	padding: 0 0.38rem !important;
+	font-size: 0.6875rem !important;
+	font-weight: 800 !important;
+	line-height: 1 !important;
+	border-radius: 999px !important;
+	background: linear-gradient(135deg, var(--accent-500), #ea580c) !important;
+	color: #fff !important;
+	box-shadow: 0 6px 12px rgba(249, 115, 22, 0.32);
+	position: absolute;
+	top: -0.2rem;
+	inset-inline-end: -0.1rem;
+	z-index: 1;
+}
+
+.hesabix-wc-mini-cart__trigger .hesabix-wc-header-cart__counts {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 0.25rem;
+	min-height: 1rem;
+	vertical-align: middle;
+}
+
+.hesabix-wc-mobile-cart .hesabix-wc-header-cart__badge--count {
+	position: static;
+}
+
+/* -------------------------------------------------------------------------
+   مینی‌سبد هدر — موقعیت، انیمیشن، لیست (سازگار با mini-cart.php ووکامرس ۱۰)
+   ------------------------------------------------------------------------- */
+
+.hesabix-wc-mini-cart-wrap {
+	isolation: isolate;
+}
+
+.hesabix-wc-mini-cart-panel {
+	position: absolute;
+	top: calc(100% + 0.375rem);
+	inset-inline-end: 0;
+	width: min(22.5rem, calc(100vw - 2rem));
+	z-index: 130;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transform: translateY(-0.35rem);
+	transform-origin: top center;
+	transition:
+		opacity 0.18s ease,
+		visibility 0.18s ease,
+		transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+	box-shadow:
+		0 1px 0 rgba(255, 255, 255, 0.84) inset,
+		0 24px 50px rgba(15, 23, 42, 0.14),
+		0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hesabix-wc-mini-cart-panel {
+		transition-duration: 0.01ms;
+		transform: none;
+	}
+}
+
+.hesabix-wc-mini-cart-wrap.is-open .hesabix-wc-mini-cart-panel {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transform: translateY(0);
+}
+
+.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__head {
+	padding-inline: 1.1rem !important;
+	padding-block: 0.9rem 1rem !important;
+}
+
+.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__body {
+	padding-inline: 1rem !important;
+	padding-block: 0.75rem 1.05rem !important;
+}
+
+.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__foot {
+	padding: 1rem 1rem 1.1rem !important;
+	gap: 0.7rem !important;
+}
+
+.hesabix-wc-mini-cart__trigger:focus-visible {
+	outline: 2px solid var(--brand-500);
+	outline-offset: 2px;
+}
+
+.hesabix-wc-mini-cart-panel__pill--empty {
+	min-width: 2.5rem;
+	min-height: 1.5rem;
+	border-radius: 999px;
+	background: var(--slate-100);
+	border: 1px dashed var(--slate-200);
+}
+
+.hesabix-wc-mini-cart__frag--inner {
+	min-height: 2.5rem;
+}
+
+.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart {
+	margin: 0;
+	padding: 0;
+	background: transparent;
+}
+
+.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .cart_list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .cart_list li.mini_cart_item {
+	position: relative;
+	margin: 0;
+	padding: 0.75rem 0.6rem 0.75rem 0.75rem;
+	padding-inline-end: 2.25rem;
+	border: 1px solid var(--slate-100);
+	border-radius: var(--radius-lg);
+	background: #fff;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .cart_list li.mini_cart_item:hover {
+	border-color: var(--brand-200);
+	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.hesabix-wc-mini-cart-panel__body .mini_cart_item a.remove.remove_from_cart_button {
+	position: absolute;
+	top: 0.45rem;
+	inset-inline-end: 0.45rem;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	min-width: 1.625rem !important;
+	min-height: 1.625rem !important;
+	width: auto !important;
+	height: auto !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	font-size: 1.075rem !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	color: var(--slate-400) !important;
+	text-indent: unset !important;
+	overflow: visible !important;
+	text-decoration: none !important;
+	border-radius: var(--radius);
+	transition: background 0.14s ease, color 0.14s ease;
+}
+
+.hesabix-wc-mini-cart-panel__body .mini_cart_item a.remove.remove_from_cart_button:hover {
+	color: #dc2626 !important;
+	background: rgba(239, 68, 68, 0.09);
+}
+
+.hesabix-wc-mini-cart-panel__body .mini_cart_item > a:not(.remove) {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.65rem;
+	min-width: 0;
+	flex: 1 1 auto;
+	font-weight: 600;
+	font-size: 0.8125rem !important;
+	line-height: 1.45 !important;
+	color: var(--slate-800) !important;
+	text-decoration: none !important;
+	word-break: break-word;
+}
+
+.hesabix-wc-mini-cart-panel__body .mini_cart_item > a:not(.remove):hover {
+	color: var(--brand-600) !important;
+}
+
+.hesabix-wc-mini-cart-panel__body .mini_cart_item > a:not(.remove) img {
+	flex: 0 0 3rem;
+	width: 3rem !important;
+	height: auto !important;
+	aspect-ratio: 1 / 1;
+	object-fit: cover;
+	float: none !important;
+	max-width: 3rem !important;
+	display: inline-block !important;
+	margin: 0 !important;
+	border-radius: var(--radius);
+	border: 1px solid var(--slate-100);
+	vertical-align: top;
+}
+
+.hesabix-wc-mini-cart-panel__body .mini_cart_item dl.variation {
+	margin: 0.35rem 0 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.2rem 0.5rem;
+	font-size: 0.76rem;
+	color: var(--slate-500);
+	clear: both;
+}
+
+.hesabix-wc-mini-cart-panel__body .mini_cart_item dl.variation dt {
+	clear: none;
+	float: none;
+	margin: 0;
+	font-weight: 600;
+}
+
+.hesabix-wc-mini-cart-panel__body .mini_cart_item dl.variation dd {
+	margin: 0;
+	padding: 0;
+	word-break: break-word;
+}
+
+.hesabix-wc-mini-cart-panel__body .mini_cart_item span.quantity {
+	display: inline-flex !important;
+	flex-wrap: wrap;
+	align-items: center;
+	margin: 0.45rem 0 0 !important;
+	padding: 0.35rem 0.5rem !important;
+	font-size: 0.78125rem !important;
+	font-weight: 700;
+	color: var(--slate-600);
+	font-variant-numeric: tabular-nums;
+	background: linear-gradient(to bottom right, var(--slate-50), #ffffff);
+	border: 1px solid var(--slate-100);
+	border-radius: var(--radius-lg);
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* اگر ورودی شمارنده جای متنٔ «۳ × قیمت» استفاده شود */
+.hesabix-wc-mini-cart-panel__body .mini_cart_item span.quantity .qty {
+	width: auto;
+	min-width: 2.65rem !important;
+	min-height: 1.875rem !important;
+	text-align: center !important;
+	border-radius: var(--radius) !important;
+	border: 1px solid var(--slate-200) !important;
+	font-size: 0.8125rem !important;
+	font-weight: 600;
+	padding: 0.15rem !important;
+	direction: ltr;
+	font-variant-numeric: tabular-nums;
+}
+
+/* جمع جزء — ساختار: <strong>برچسب</strong> + مبلغ */
+.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .total {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.35rem;
+	margin: 0.75rem 0 0;
+	padding: 0.75rem 0 0 !important;
+	border-top: 1px solid var(--slate-100);
+	font-size: 0.84375rem;
+	line-height: 1.4;
+	font-weight: 700;
+	color: var(--slate-800);
+	background: transparent;
+}
+
+.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart .total strong {
+	flex: 1 1 auto;
+	font-weight: 800;
+	color: var(--slate-600);
+	min-width: fit-content;
+}
+
+.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart__empty-message {
+	margin: 1rem 0 !important;
+	padding: 1.15rem !important;
+	text-align: center;
+	font-size: 0.875rem !important;
+	font-weight: 500;
+	line-height: 1.65;
+	color: var(--slate-500);
+	border: 1px dashed var(--slate-200);
+	border-radius: var(--radius-lg);
+	background: linear-gradient(to bottom, var(--slate-50), #fff);
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* دکمه‌های پیش‌فرض زیر مجموع پنهان — فوتِ پنل دکمه دارد */
+.hesabix-wc-mini-cart-panel__body .woocommerce-mini-cart__buttons {
+	display: none !important;
+}
+
+.hesabix-wc-mini-cart-panel__foot a {
+	word-break: break-word;
+}
+
+.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__foot {
+	flex-shrink: 0;
+}
+
+.hesabix-wc-mini-cart-panel .hesabix-wc-mini-cart-panel__body {
+	flex: 1 1 auto;
+	min-height: 0;
+}
