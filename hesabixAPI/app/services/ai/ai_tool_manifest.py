@@ -946,6 +946,10 @@ TOOL_MANIFEST: Dict[str, Dict[str, Any]] = {
     'search_activity_logs': {
         'domains': ('misc',),
     },
+    'search_business_knowledge': {
+        'domains': ('memory',),
+        'aliases': ('دانشنامه', 'سیاست', 'رویه', 'دستورالعمل', 'knowledge base'),
+    },
     'search_categories': {
         'domains': ('products_write',),
         'companion_tools': ('create_product_category', 'get_product_category_tree'),

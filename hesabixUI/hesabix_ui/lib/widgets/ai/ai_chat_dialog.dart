@@ -2736,6 +2736,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                     _stream.contextUsagePercent,
                                 contextHistorySummarized:
                                     _stream.contextHistorySummarized,
+                                billedInputTokens: _stream.billedInputTokens,
+                                cacheHitRatio: _stream.cacheHitRatio,
                                 messagesLoading: _messagesLoading,
                                 sending: _sending,
                                 disabled: !_canUseAi,

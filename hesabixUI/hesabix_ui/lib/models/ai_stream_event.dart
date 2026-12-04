@@ -390,6 +390,9 @@ class AIStreamContextUsage {
   final int? semiStaticTokens;
   final int? insightsTokens;
   final int? runtimeTokens;
+  final int? billedInputTokens;
+  final double? cacheHitRatio;
+  final int? schemaK;
 
   const AIStreamContextUsage({
     this.estimatedTokens,
@@ -402,6 +405,9 @@ class AIStreamContextUsage {
     this.semiStaticTokens,
     this.insightsTokens,
     this.runtimeTokens,
+    this.billedInputTokens,
+    this.cacheHitRatio,
+    this.schemaK,
   });
 
   factory AIStreamContextUsage.fromJson(Map<String, dynamic> json) {
@@ -416,6 +422,9 @@ class AIStreamContextUsage {
       semiStaticTokens: json['semi_static_tokens'] as int?,
       insightsTokens: json['insights_tokens'] as int?,
       runtimeTokens: json['runtime_tokens'] as int?,
+      billedInputTokens: json['billed_input_tokens'] as int?,
+      cacheHitRatio: (json['cache_hit_ratio'] as num?)?.toDouble(),
+      schemaK: json['schema_k'] as int?,
     );
   }
 }

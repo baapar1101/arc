@@ -42,6 +42,7 @@ class AIUsageMeterMixin:
             input_tokens,
             output_tokens,
             model_code=effective_model,
+            usage=usage,
         )
         try:
             provider_name = self.get_effective_provider_type()
@@ -68,6 +69,7 @@ class AIUsageMeterMixin:
         input_tokens: int,
         output_tokens: int,
         model_code: Optional[str] = None,
+        usage: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         بررسی سهمیه و شارژ:
@@ -80,6 +82,24 @@ class AIUsageMeterMixin:
         # Validation
         if input_tokens < 0 or output_tokens < 0:
             raise ApiError("INVALID_TOKEN_COUNT", "INVALID_TOKEN_COUNT", http_status=400)
+
+        from app.services.ai.ai_cache_billing import (
+            billed_input_tokens,
+            cache_tokens_from_usage,
+            cached_included_in_input,
+        )
+
+        cache_read, cache_created = cache_tokens_from_usage(usage)
+        provider_type = None
+        cfg = getattr(self, "config", None)
+        if cfg is not None:
+            provider_type = getattr(cfg, "provider", None)
+        input_tokens = billed_input_tokens(
+            input_tokens,
+            cache_read_tokens=cache_read,
+            cache_creation_tokens=cache_created,
+            cached_included_in_input=cached_included_in_input(provider_type),
+        )
         
         # دسترسی‌های سیستمی (اپراتور/سوپرادمین) بدون نیاز به اشتراک
         if self.ctx.can_access_support_operator() or self.ctx.is_superadmin():

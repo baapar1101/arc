@@ -51,7 +51,7 @@ def test_production_flags_stay_off():
     assert ADAPTIVE_DISCOVERY_K is False
     assert ADAPTIVE_K_ROLLOUT_PERCENT == 0
     assert HYBRID_TOOL_DISCOVERY is False
-    assert progressive_rollout_allows(1) is False
+    assert progressive_rollout_allows(None) is False
 
 
 def test_confidence_is_not_authorization():

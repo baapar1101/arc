@@ -9,28 +9,35 @@ class AIChatContextBar extends StatelessWidget {
   final double? usageRatio;
   final double? usagePercent;
   final bool historySummarized;
+  final int? billedInputTokens;
+  final double? cacheHitRatio;
 
   const AIChatContextBar({
     super.key,
     this.usageRatio,
     this.usagePercent,
     this.historySummarized = false,
+    this.billedInputTokens,
+    this.cacheHitRatio,
   });
 
   @override
   Widget build(BuildContext context) {
     final ratio = usageRatio;
-    if (ratio == null || ratio <= 0) {
+    final hasBilling = cacheHitRatio != null || billedInputTokens != null;
+    if ((ratio == null || ratio <= 0) && !hasBilling) {
       return const SizedBox.shrink();
     }
-    if (!historySummarized && ratio < AIChatDesign.contextBarMinRatio) {
+    if (!hasBilling &&
+        !historySummarized &&
+        (ratio ?? 0) < AIChatDesign.contextBarMinRatio) {
       return const SizedBox.shrink();
     }
 
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final pct = usagePercent ?? (ratio * 100);
-    final clamped = ratio.clamp(0.0, 1.0);
+    final pct = usagePercent ?? ((ratio ?? 0) * 100);
+    final clamped = (ratio ?? 0).clamp(0.0, 1.0);
     final color = clamped >= 0.9
         ? scheme.error
         : clamped >= 0.75
@@ -66,16 +73,35 @@ class AIChatContextBar extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 4),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: clamped,
-              minHeight: 4,
-              backgroundColor: scheme.surfaceContainerHighest,
-              color: color,
+          if (cacheHitRatio != null || billedInputTokens != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                [
+                  if (cacheHitRatio != null)
+                    appL10n().aiCtxCacheHitP0(
+                      (cacheHitRatio! * 100).clamp(0, 100).toStringAsFixed(0),
+                    ),
+                  if (billedInputTokens != null)
+                    appL10n().aiCtxBilledInputP0('$billedInputTokens'),
+                ].join(' · '),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ),
-          ),
+          if (clamped > 0) ...[
+            const SizedBox(height: 4),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: clamped,
+                minHeight: 4,
+                backgroundColor: scheme.surfaceContainerHighest,
+                color: color,
+              ),
+            ),
+          ],
         ],
       ),
     );

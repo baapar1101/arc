@@ -53,7 +53,7 @@ def test_production_canary_starts_at_zero():
     assert ADAPTIVE_K_ROLLOUT_PERCENT == 0
     assert HYBRID_TOOL_DISCOVERY is False
     assert MAX_DISCOVERY_RETRIES == 1
-    assert progressive_rollout_allows(1) is False
+    assert progressive_rollout_allows(None) is False
     assigned = resolve_adaptive_assignment(business_id=7, user_id=9)
     assert assigned.enabled is False
     assert assigned.arm == "control"

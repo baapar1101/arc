@@ -9684,3 +9684,6 @@ msgid "AI_VF_MAX_MEMORY_ITEMS"
 msgstr "At most {max} memory items are allowed. Delete older items first."
 msgid "AI_VF_FILTER_USE_SEARCH"
 msgstr "Filter '{prop}' is not allowed for entity '{entity}'. Use the search parameter, not filters.property={prop}."
+
+msgid "AI_VE_b7e41c90a2d5"
+msgstr "Knowledge search query is required"

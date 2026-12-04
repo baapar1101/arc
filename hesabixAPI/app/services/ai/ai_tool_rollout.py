@@ -11,6 +11,7 @@ from typing import AbstractSet, Optional, Set
 from app.services.ai.ai_constants import (
     MAX_DISCOVERY_RETRIES,
     PROGRESSIVE_CANARY_PERCENT,
+    PROGRESSIVE_CANARY_SALT,
     PROGRESSIVE_ROLLOUT_STAGE,
     PROGRESSIVE_SCHEMA_LOADING,
 )
@@ -31,23 +32,41 @@ from app.services.ai.ai_tool_discovery_telemetry import (
 STAGES = ("off", "eval", "canary", "majority", "full")
 
 
-def progressive_rollout_allows(business_id: Optional[int] = None) -> bool:
-    """Master flag still wins. Stage only narrows who sees progressive K."""
-    if not PROGRESSIVE_SCHEMA_LOADING:
+def _progressive_canary_percent() -> int:
+    import os
+
+    from app.services.ai.ai_tool_canary import clamp_rollout_percent
+
+    env_pct = os.getenv("HESABIX_PROGRESSIVE_SCHEMA_PERCENT")
+    if env_pct is not None and str(env_pct).strip() != "":
+        return clamp_rollout_percent(env_pct)
+    return clamp_rollout_percent(PROGRESSIVE_CANARY_PERCENT)
+
+
+def progressive_rollout_allows(
+    business_id: Optional[int] = None,
+    user_id: Optional[int] = None,
+) -> bool:
+    """Master flag can force everyone on. Independent percent canary still works when flag is off."""
+    if PROGRESSIVE_SCHEMA_LOADING:
+        stage = (PROGRESSIVE_ROLLOUT_STAGE or "off").strip().lower()
+        if stage == "full":
+            return True
+        if stage == "majority" and business_id is not None:
+            return int(business_id) % 100 < 50
+        if stage == "canary" and business_id is not None:
+            return int(business_id) % 100 < max(0, min(100, int(PROGRESSIVE_CANARY_PERCENT)))
+    pct = _progressive_canary_percent()
+    if pct <= 0 or business_id is None:
         return False
-    stage = (PROGRESSIVE_ROLLOUT_STAGE or "off").strip().lower()
-    if stage in {"off", "eval"}:
-        return False
-    if stage == "full":
-        return True
-    if business_id is None:
-        return False
-    bucket = int(business_id) % 100
-    if stage == "canary":
-        return bucket < max(0, min(100, int(PROGRESSIVE_CANARY_PERCENT)))
-    if stage == "majority":
-        return bucket < 50
-    return False
+    from app.services.ai.ai_tool_canary import stable_canary_bucket
+
+    bucket = stable_canary_bucket(
+        business_id=business_id,
+        user_id=user_id,
+        salt=PROGRESSIVE_CANARY_SALT,
+    )
+    return bucket < pct
 
 
 @dataclass

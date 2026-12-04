@@ -344,7 +344,9 @@ class AIAgentAction(ActionHandler):
         output_tokens = usage.get("output_tokens", 0)
         if input_tokens or output_tokens:
             try:
-                charge_result = ai_service.check_quota_and_charge(input_tokens, output_tokens)
+                charge_result = ai_service.check_quota_and_charge(
+                    input_tokens, output_tokens, usage=usage
+                )
                 ai_service.log_usage(
                     provider=ai_service.config.provider if ai_service.config else "openai",
                     model=ai_service.config.model_name if ai_service.config else "gpt-4",

@@ -104,14 +104,22 @@ def _strip_leading_greeting(user_query: Optional[str]) -> str:
     return stripped or text
 
 
+def query_prefers_knowledge_tool(user_query: Optional[str]) -> bool:
+    """فقط وقتی کلیدواژهٔ دانشنامه/سیاست آمده؛ سوال بلند کافی نیست."""
+    q = (user_query or "").strip()
+    if len(q) < 8:
+        return False
+    return bool(_KNOWLEDGE_HINTS.search(q))
+
+
 def query_needs_knowledge(user_query: Optional[str]) -> bool:
-    """آیا جستجوی دانشنامه (embedding) برای این سوال ارزش تأخیر دارد؟"""
+    """آیا جستجوی دانشنامه برای این سوال ارزش دارد؟"""
     q = (user_query or "").strip()
     if len(q) < 12:
         return False
     if _GREETING_ONLY.match(q) and len(q) < 48:
         return False
-    if _KNOWLEDGE_HINTS.search(q):
+    if query_prefers_knowledge_tool(q):
         return True
     if any(
         token in q
@@ -272,6 +280,22 @@ def ranking_intent_domains(
                 found |= prev
                 break
     return found - _RANKING_WEAK_DOMAINS
+
+
+def ranking_intent_domains_ranked(
+    user_query: Optional[str],
+    history_messages: Optional[List[dict]] = None,
+) -> List[str]:
+    """دامنه‌های intent به ترتیب اولین تطبیق کلیدواژه — برای skill-first top-N."""
+    found = ranking_intent_domains(user_query, history_messages)
+    ordered: List[str] = []
+    for _pattern, category in _KEYWORD_CATEGORIES:
+        if category in found and category not in ordered:
+            ordered.append(category)
+    for extra in found:
+        if extra not in ordered:
+            ordered.append(extra)
+    return ordered
 
 
 def query_targets_tool_domain(user_query: Optional[str]) -> bool:

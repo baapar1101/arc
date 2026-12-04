@@ -155,6 +155,7 @@ def test_anthropic_system_blocks_cache_control_on_static():
     blocks = build_anthropic_system_blocks(policy)
     assert blocks is not None
     assert blocks[0]["cache_control"]["type"] == "ephemeral"
+    assert blocks[0]["cache_control"].get("ttl") == "1h"
     assert "cache_control" not in blocks[1]
 
 
@@ -170,7 +171,9 @@ def test_anthropic_system_blocks_cache_control_on_semi_static():
     assert blocks is not None
     assert len(blocks) == 3
     assert blocks[0]["cache_control"]["type"] == "ephemeral"
+    assert blocks[0]["cache_control"].get("ttl") == "1h"
     assert blocks[1]["cache_control"]["type"] == "ephemeral"
+    assert "ttl" not in blocks[1]["cache_control"]
     assert "cache_control" not in blocks[2]
 
 
@@ -217,6 +220,20 @@ def test_normalize_openai_usage_cached_tokens():
     assert details.cache_read_tokens == 512
     ctx = usage_context_fields(details)
     assert ctx["prompt_cache_read_tokens"] == 512
+    assert ctx["cache_hit"] == ctx["prompt_cache_hit_ratio"]
+    assert ctx["cache_hit"] > 0
+
+
+def test_usage_context_fields_include_zero_cache_hit():
+    ctx = usage_context_fields(
+        LLMUsageDetails(
+            input_tokens=100,
+            output_tokens=10,
+            total_tokens=110,
+        )
+    )
+    assert ctx["cache_hit"] == 0.0
+    assert ctx["prompt_cache_hit_ratio"] == 0.0
 
 
 def test_coerce_structured_from_legacy_string():

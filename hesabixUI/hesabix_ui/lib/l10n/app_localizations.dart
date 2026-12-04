@@ -70261,6 +70261,11 @@ abstract class AppLocalizations {
   /// **'Read assistant memory'**
   String get aiToolReadMemory;
 
+  /// No description provided for @aiToolSearchBusinessKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Search business knowledge'**
+  String get aiToolSearchBusinessKnowledge;
 
   /// No description provided for @aiToolUpsertMemoryEntry.
   ///
@@ -94755,6 +94760,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History summarized'**
   String get aiCtxHistorySummarized;
+
+  /// No description provided for @aiCtxCacheHitP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache hit: {p0}%'**
+  String aiCtxCacheHitP0(String p0);
+
+  /// No description provided for @aiCtxBilledInputP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed input: {p0}'**
+  String aiCtxBilledInputP0(String p0);
 
   /// No description provided for @supActNoDataToDisplay.
   ///

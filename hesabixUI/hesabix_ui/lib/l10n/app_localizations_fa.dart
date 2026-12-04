@@ -36664,6 +36664,8 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get aiToolReadMemory => 'خواندن حافظه دستیار';
 
+  @override
+  String get aiToolSearchBusinessKnowledge => 'جستجوی دانشنامه';
 
   @override
   String get aiToolUpsertMemoryEntry => 'ذخیره در حافظه';
@@ -50079,6 +50081,16 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiCtxHistorySummarized => 'تاریخچه خلاصه شد';
+  @override
+  String aiCtxCacheHitP0(String p0) {
+    return 'کش: $p0٪';
+  }
+
+  @override
+  String aiCtxBilledInputP0(String p0) {
+    return 'ورودی صورتحساب: $p0';
+  }
+
 
   @override
   String get supActNoDataToDisplay => 'داده‌ای برای نمایش وجود ندارد';
@@ -88049,6 +88061,8 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get aiToolReadMemory => 'خواندن حافظه دستیار';
 
+  @override
+  String get aiToolSearchBusinessKnowledge => 'جستجوی دانشنامه';
 
   @override
   String get aiToolUpsertMemoryEntry => 'ذخیره در حافظه';
@@ -101464,6 +101478,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiCtxHistorySummarized => 'تاریخچه خلاصه شد';
+  @override
+  String aiCtxCacheHitP0(String p0) {
+    return 'کش: $p0٪';
+  }
+
+  @override
+  String aiCtxBilledInputP0(String p0) {
+    return 'ورودی صورتحساب: $p0';
+  }
+
 
   @override
   String get supActNoDataToDisplay => 'داده‌ای برای نمایش وجود ندارد';

@@ -115,6 +115,36 @@ def _usage_log_context(
             cache_read_tokens=int(usage.get("cache_read_input_tokens", 0) or 0),
         )
         ctx.update(usage_context_fields(details))
+        from app.services.ai.ai_cache_billing import (
+            billed_input_tokens,
+            cache_tokens_from_usage,
+            cached_included_in_input,
+        )
+
+        cache_read, cache_created = cache_tokens_from_usage(usage)
+        try:
+            provider_type = ai_service.get_effective_provider_type()
+        except Exception:
+            provider_type = None
+        ctx["billed_input_tokens"] = billed_input_tokens(
+            details.input_tokens,
+            cache_read_tokens=cache_read,
+            cache_creation_tokens=cache_created,
+            cached_included_in_input=cached_included_in_input(provider_type),
+        )
+        ctx["raw_input_tokens"] = details.input_tokens
+        if usage.get("schema_k") is not None:
+            ctx["schema_k"] = usage.get("schema_k")
+        if usage.get("cache_hit_ratio") is not None:
+            ctx["cache_hit"] = usage.get("cache_hit_ratio")
+    load = getattr(ai_service, "_last_schema_load", None)
+    if load is not None and "schema_k" not in ctx:
+        try:
+            ctx["schema_k"] = len(load.names())
+        except Exception:
+            pass
+    if getattr(ai_service, "_skill_first_applied", False):
+        ctx["skill_first"] = True
     return ctx or None
 
 
@@ -1469,7 +1499,10 @@ async def send_message(
             messages=messages,
         )
         charge_result = commit_ai_service.check_quota_and_charge(
-            input_tokens, output_tokens, model_code=commit_ai_service.get_effective_model_code()
+            input_tokens,
+            output_tokens,
+            model_code=commit_ai_service.get_effective_model_code(),
+            usage=usage,
         )
         
         fc_meta = response.get("_function_calls")
@@ -1799,6 +1832,7 @@ async def _persist_stream_assistant_message(
                 input_tokens,
                 output_tokens,
                 model_code=new_ai_service.get_effective_model_code(),
+                usage=usage,
             )
             provider_name, model_code = _usage_provider_and_model(new_ai_service)
             new_ai_service.log_usage(
@@ -2867,7 +2901,10 @@ async def regenerate_last_response(
             messages=messages,
         )
         charge_result = commit_ai_service.check_quota_and_charge(
-            input_tokens, output_tokens, model_code=commit_ai_service.get_effective_model_code()
+            input_tokens,
+            output_tokens,
+            model_code=commit_ai_service.get_effective_model_code(),
+            usage=usage,
         )
         persist_content, persist_calls, persist_results = _prepare_assistant_persist_fields(
             response["message"]["content"] or "",
@@ -3105,7 +3142,10 @@ async def edit_user_message(
             messages=messages,
         )
         charge_result = commit_ai_service.check_quota_and_charge(
-            input_tokens, output_tokens, model_code=commit_ai_service.get_effective_model_code()
+            input_tokens,
+            output_tokens,
+            model_code=commit_ai_service.get_effective_model_code(),
+            usage=usage,
         )
         persist_content, persist_calls, persist_results = _prepare_assistant_persist_fields(
             response["message"]["content"] or "",

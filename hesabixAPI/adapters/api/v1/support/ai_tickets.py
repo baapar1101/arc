@@ -174,7 +174,9 @@ async def suggest_ai_reply(
     input_tokens = usage.get("input_tokens", 0)
     output_tokens = usage.get("output_tokens", 0)
     
-    charge_result = ai_service.check_quota_and_charge(input_tokens, output_tokens)
+    charge_result = ai_service.check_quota_and_charge(
+        input_tokens, output_tokens, usage=usage
+    )
     
     # ثبت لاگ استفاده
     ai_service.log_usage(

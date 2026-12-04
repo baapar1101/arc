@@ -66,6 +66,8 @@ class AIChatThreadView extends StatelessWidget {
   final double? contextUsageRatio;
   final double? contextUsagePercent;
   final bool contextHistorySummarized;
+  final int? billedInputTokens;
+  final double? cacheHitRatio;
   final List<GlobalKey>? messageKeys;
   final int? businessId;
   final bool suppressApprovalToolChips;
@@ -151,6 +153,8 @@ class AIChatThreadView extends StatelessWidget {
     this.contextUsageRatio,
     this.contextUsagePercent,
     this.contextHistorySummarized = false,
+    this.billedInputTokens,
+    this.cacheHitRatio,
     this.messageKeys,
     this.availableModels = const [],
     this.selectedModelCode,
@@ -347,6 +351,8 @@ class AIChatThreadView extends StatelessWidget {
           usageRatio: contextUsageRatio,
           usagePercent: contextUsagePercent,
           historySummarized: contextHistorySummarized,
+          billedInputTokens: billedInputTokens,
+          cacheHitRatio: cacheHitRatio,
         ),
         if (creditWarningMessage != null)
           AIChatCreditHint(

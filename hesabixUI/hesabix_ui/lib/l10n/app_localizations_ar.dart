@@ -53585,6 +53585,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiCtxHistorySummarized => 'History summarized';
 
   @override
+  String aiCtxCacheHitP0(String p0) {
+    return 'Cache hit: $p0%';
+  }
+
+  @override
+  String aiCtxBilledInputP0(String p0) {
+    return 'Billed input: $p0';
+  }
+
+  @override
   String get supActNoDataToDisplay => 'No data to display';
 
   @override

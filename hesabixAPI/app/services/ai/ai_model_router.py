@@ -315,12 +315,14 @@ class AIModelRouterMixin:
         )
 
         fingerprint = getattr(self, "_tool_context_fingerprint", "") or ""
+        breakpoint_index = getattr(self, "_tool_cache_breakpoint_index", None)
         ctx_policy = resolve_provider_context_policy(
             self.get_effective_provider_type(),
             fingerprint=fingerprint,
             openai_official=openai_supports_prompt_cache(
                 getattr(provider, "api_base_url", None)
             ),
+            cache_breakpoint_index=breakpoint_index,
         )
         merged = dict(merged or {})
         merged["tool_context"] = ctx_policy.to_dict()

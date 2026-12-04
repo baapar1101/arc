@@ -39160,6 +39160,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiToolReadMemory => 'Read assistant memory';
 
+  @override
+  String get aiToolSearchBusinessKnowledge => 'Search business knowledge';
 
   @override
   String get aiToolUpsertMemoryEntry => 'Save to memory';
@@ -53586,6 +53588,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiCtxHistorySummarized => 'History summarized';
+
+  @override
+  String aiCtxCacheHitP0(String p0) {
+    return 'Cache hit: $p0%';
+  }
+
+  @override
+  String aiCtxBilledInputP0(String p0) {
+    return 'Billed input: $p0';
+  }
 
   @override
   String get supActNoDataToDisplay => 'No data to display';

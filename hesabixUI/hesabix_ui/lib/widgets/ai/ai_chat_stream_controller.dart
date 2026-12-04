@@ -25,6 +25,8 @@ class AIChatStreamController extends ChangeNotifier {
   double? contextUsageRatio;
   double? contextUsagePercent;
   bool contextHistorySummarized = false;
+  int? billedInputTokens;
+  double? cacheHitRatio;
   AIStreamAgentBudget? agentBudget;
   String? runId;
   DateTime? startedAt;
@@ -145,6 +147,12 @@ class AIChatStreamController extends ChangeNotifier {
       contextUsageRatio = chunk.contextUsage!.usageRatio;
       contextUsagePercent = chunk.contextUsage!.usagePercent;
       contextHistorySummarized = chunk.contextUsage!.historySummarized;
+      if (chunk.contextUsage!.billedInputTokens != null) {
+        billedInputTokens = chunk.contextUsage!.billedInputTokens;
+      }
+      if (chunk.contextUsage!.cacheHitRatio != null) {
+        cacheHitRatio = chunk.contextUsage!.cacheHitRatio;
+      }
       notifyListeners();
       return;
     }
@@ -249,6 +257,19 @@ class AIChatStreamController extends ChangeNotifier {
 
   void applyDoneMetadata(AIStreamChunk chunk) {
     var changed = false;
+    final usage = chunk.usage;
+    if (usage != null) {
+      final billed = usage['billed_input_tokens'];
+      if (billed is num) {
+        billedInputTokens = billed.toInt();
+        changed = true;
+      }
+      final hit = usage['cache_hit_ratio'];
+      if (hit is num) {
+        cacheHitRatio = hit.toDouble();
+        changed = true;
+      }
+    }
     if (chunk.agentBudget != null) {
       agentBudget = chunk.agentBudget;
       changed = true;

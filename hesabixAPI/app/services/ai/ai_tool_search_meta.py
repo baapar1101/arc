@@ -511,6 +511,11 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
         "aliases": ("حافظه دستیار", "چی درباره من می‌دانی"),
         "examples": ("چی درباره من می‌دانی؟",),
     },
+    "search_business_knowledge": {
+        "aliases": ("دانشنامه", "سیاست", "رویه", "دستورالعمل", "مقررات", "knowledge base", "policy"),
+        "examples": ("سیاست مرجوعی چیست؟", "رویه تسویه در دانشنامه"),
+        "keywords": ("دانشنامه", "سیاست", "رویه", "راهنما", "policy", "procedure"),
+    },
     "upsert_memory_entry": {
         "aliases": ("به خاطر بسپار", "ذخیره در حافظه", "remember this", "remember I prefer", "یادت باشه"),
         "examples": ("یادت باشه گزارش‌ها را به تومان بدهی", "remember this: invoices in toman"),

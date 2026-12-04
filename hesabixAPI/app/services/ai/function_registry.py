@@ -386,6 +386,9 @@ class AIFunctionRegistry:
         from app.services.ai.ai_function_extensions_memory import register_memory_functions
 
         register_memory_functions(self)
+        from app.services.ai.ai_function_extensions_knowledge import register_knowledge_functions
+
+        register_knowledge_functions(self)
         from app.services.ai.ai_function_extensions_session_todos import (
             register_session_todo_functions,
         )

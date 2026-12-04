@@ -123,10 +123,9 @@ def validate_curator_op(op: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], s
         return None, "bad_key"
 
     user_explicit = bool(op.get("user_explicit") or op.get("actor") == "user_explicit")
-    if kind == "instruction" and not user_explicit:
-        return None, "instruction_not_explicit"
-    if kind == "instruction" and key != "instruction":
-        key = "instruction"
+    if kind == "instruction":
+        # Blob = custom instructions. Only user tools / pin_user_memory_text write it.
+        return None, "instruction_reserved_for_user"
 
     if action == "delete":
         return (
