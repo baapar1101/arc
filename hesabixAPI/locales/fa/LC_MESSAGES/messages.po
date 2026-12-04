@@ -1104,7 +1104,7 @@ msgid "DLQ_NOT_FOUND"
 msgstr "DLQ یافت نشد"
 
 msgid "SOFTPHONE_SESSION_NOT_FOUND"
-msgstr "سشن Softphone یافت نشد"
+msgstr "سشن سافت‌فون یافت نشد"
 
 msgid "RECORDING_NOT_FOUND"
 msgstr "ضبط تماس یافت نشد"
@@ -1176,10 +1176,10 @@ msgid "NO_LEAD_STAGE"
 msgstr "مرحله سرنخ یافت نشد"
 
 msgid "SOFTPHONE_NO_EXTENSION"
-msgstr "برای Softphone باید داخلی به کاربر نگاشت شده باشد"
+msgstr "برای سافت‌فون باید داخلی به کاربر نگاشت شده باشد"
 
 msgid "SOFTPHONE_DESK_MODE"
-msgstr "حالت این کاربر desk است؛ از Click-to-Call استفاده کنید یا حالت را به relay/direct تغییر دهید"
+msgstr "حالت این کاربر desk است؛ از تماس با کلیک استفاده کنید یا حالت را به relay/direct تغییر دهید"
 
 msgid "SOFTPHONE_RELAY_DISABLED"
 msgstr "حالت رله روی این PBX غیرفعال است"
@@ -1191,22 +1191,22 @@ msgid "SOFTPHONE_TUNNEL_OFFLINE"
 msgstr "تونل رسانه Connector قطع است. روی سرور تلفن Connector را به‌روز و سرویس را ری‌استارت کنید"
 
 msgid "SOFTPHONE_CAPACITY"
-msgstr "سقف سشن همزمان Softphone پر است"
+msgstr "سقف سشن همزمان سافت‌فون پر است"
 
 msgid "SOFTPHONE_SESSION_ENDED"
-msgstr "سشن Softphone پایان یافته است"
+msgstr "سشن سافت‌فون پایان یافته است"
 
 msgid "SOFTPHONE_NO_SESSION"
-msgstr "سشن Softphone فعال نیست"
+msgstr "سشن سافت‌فون فعال نیست"
 
 msgid "SOFTPHONE_MODE"
 msgstr "خروجی relay فقط در حالت relay مجاز است"
 
 msgid "SOFTPHONE_SESSION_STATE"
-msgstr "سشن برای تماس آماده نیست. ابتدا Softphone را آنلاین کنید تا WebSocket وصل شود"
+msgstr "سشن برای تماس آماده نیست. ابتدا سافت‌فون را آنلاین کنید تا WebSocket وصل شود"
 
 msgid "SOFTPHONE_WS_REQUIRED"
-msgstr "کانال Softphone روی Media Edge ثبت نشده است. صفحه را رفرش کنید و دوباره آنلاین شوید"
+msgstr "کانال سافت‌فون روی Media Edge ثبت نشده است. صفحه را رفرش کنید و دوباره آنلاین شوید"
 
 msgid "SOFTPHONE_INVALID_SESSION"
 msgstr "سشن نامعتبر است"
@@ -1218,10 +1218,10 @@ msgid "SOFTPHONE_INVALID_TICKET"
 msgstr "بلیت رسانه نامعتبر است"
 
 msgid "SOFTPHONE_MEDIA_EDGE_REQUIRED"
-msgstr "درخواست Softphone باید به Media Edge برسد. مسیر nginx برای /softphone و /ws/telephony را بررسی کنید"
+msgstr "درخواست سافت‌فون باید به Media Edge برسد. مسیر nginx برای /softphone و /ws/telephony را بررسی کنید"
 
 msgid "SOFTPHONE_FORBIDDEN"
-msgstr "دسترسی Softphone ندارید"
+msgstr "دسترسی سافت‌فون ندارید"
 
 msgid "RECORDING_LISTEN_FORBIDDEN"
 msgstr "مجوز گوش دادن به ضبط مکالمه را ندارید"

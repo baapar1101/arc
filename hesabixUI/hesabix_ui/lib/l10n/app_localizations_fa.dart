@@ -2667,7 +2667,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiMcpConnectionsSubtitle => 'دسترسی ChatGPT و Claude به این کسب‌وکار را ببینید، کم کنید یا قطع کنید.';
 
   @override
-  String get aiMcpConnectHint => 'در ChatGPT یک Custom MCP server بسازید و این آدرس را وارد کنید. بعد از تأیید دسترسی، اتصال اینجا دیده می‌شود تا بتوانید آن را تغییر دهید یا قطع کنید.';
+  String get aiMcpConnectHint => 'در ChatGPT یک سرور MCP سفارشی بسازید و این آدرس را وارد کنید. بعد از تأیید دسترسی، اتصال اینجا دیده می‌شود تا بتوانید آن را تغییر دهید یا قطع کنید.';
 
   @override
   String get aiMcpServerUrlLabel => 'آدرس سرور MCP';
@@ -3855,7 +3855,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get eventHistory => 'تاریخچه رویدادها';
 
   @override
-  String get viewStorage => 'View Storage';
+  String get viewStorage => 'مشاهده فضای ذخیره‌سازی';
 
   @override
   String get deleteFiles => 'فایل‌ها';
@@ -5784,10 +5784,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get reportTemplateFieldDescription => 'توضیحات';
 
   @override
-  String get reportTemplateModuleKeyLabel => 'module_key';
+  String get reportTemplateModuleKeyLabel => 'کلید ماژول';
 
   @override
-  String get reportTemplateSubtypeLabel => 'subtype';
+  String get reportTemplateSubtypeLabel => 'زیرنوع';
 
   @override
   String get reportTemplateModuleKeyTooltip => 'شناسهٔ ماژول گزارش ارسالی به API.';
@@ -7175,7 +7175,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get addTable => 'افزودن جدول';
 
   @override
-  String get textWithVariable => 'متن (variable)';
+  String get textWithVariable => 'متن (متغیر)';
 
   @override
   String get alignment => 'تراز';
@@ -9870,10 +9870,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get workflowToolbarShowGrid => 'نمایش Grid';
 
   @override
-  String get workflowToolbarDisableSnapToGrid => 'غیرفعال کردن Snap to Grid';
+  String get workflowToolbarDisableSnapToGrid => 'غیرفعال کردن چسبیدن به شبکه';
 
   @override
-  String get workflowToolbarEnableSnapToGrid => 'فعال کردن Snap to Grid';
+  String get workflowToolbarEnableSnapToGrid => 'فعال کردن چسبیدن به شبکه';
 
   @override
   String get workflowToolbarAlignmentTools => 'ابزارهای تراز';
@@ -15659,7 +15659,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get windowsExitConfirmAction => 'بستن';
 
   @override
-  String get windowsSoftphoneStayInTrayTitle => 'Softphone آنلاین است';
+  String get windowsSoftphoneStayInTrayTitle => 'سافت‌فون آنلاین است';
 
   @override
   String get windowsSoftphoneStayInTrayMessage => 'پنجره به سینی سیستم می‌رود تا تماس‌های ورودی همچنان زنگ بخورند.';
@@ -15977,7 +15977,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get apiKeyNameLabel => 'نام کلید';
 
   @override
-  String get apiKeyNameHint => 'مثال: Production API Key';
+  String get apiKeyNameHint => 'مثال: کلید API اصلی';
 
   @override
   String get apiKeyScopeLabel => 'محدوده دسترسی (JSON)';
@@ -17571,7 +17571,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get basalamSettingsEnableWebhook => 'فعال‌سازی وب‌هوک';
 
   @override
-  String get basalamSettingsWebhookSecret => 'Webhook Secret';
+  String get basalamSettingsWebhookSecret => 'رمز وب‌هوک';
 
   @override
   String get basalamSettingsEnableChat => 'فعال‌سازی چت';
@@ -22843,7 +22843,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyMenu => 'مرکز تماس';
 
   @override
-  String get telephonySubtitle => 'اتصال Issabel/Asterisk · Screen Pop · Click-to-Call';
+  String get telephonySubtitle => 'اتصال Issabel/Asterisk · نمایش مخاطب · تماس با کلیک';
 
   @override
   String get telephonyDialer => 'شماره‌گیر';
@@ -22951,10 +22951,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyCreateExtFirst => 'ابتدا داخلی تعریف کنید';
 
   @override
-  String get telephonyMapExtSoftphone => 'نگاشت داخلی / Softphone';
+  String get telephonyMapExtSoftphone => 'نگاشت داخلی / سافت‌فون';
 
   @override
-  String get telephonyEditSoftphoneMapping => 'ویرایش نگاشت Softphone';
+  String get telephonyEditSoftphoneMapping => 'ویرایش نگاشت سافت‌فون';
 
   @override
   String get telephonyBusinessUser => 'کاربر کسب‌وکار';
@@ -22966,10 +22966,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyEndpointMode => 'حالت endpoint';
 
   @override
-  String get telephonyEndpointModeHint => 'relay = Softphone داخل اپ · desk = تلفن رومیزی · direct = PJSIP/WebRTC';
+  String get telephonyEndpointModeHint => 'relay = سافت‌فون داخل اپ · desk = تلفن رومیزی · direct = PJSIP/WebRTC';
 
   @override
-  String get telephonyEndpointRelay => 'Relay (Softphone داخل حسابیکس)';
+  String get telephonyEndpointRelay => 'Relay (سافت‌فون داخل حسابیکس)';
 
   @override
   String get telephonyEndpointDesk => 'Desk (تلفن SIP خارجی)';
@@ -23008,13 +23008,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonySoftphoneDirectHint => 'رجیستر مستقیم WebRTC/PJSIP (نیاز به دسترسی شبکه به PBX)';
 
   @override
-  String get telephonyMaxSoftphoneSessions => 'سقف سشن همزمان Softphone';
+  String get telephonyMaxSoftphoneSessions => 'سقف سشن همزمان سافت‌فون';
 
   @override
   String get telephonyAudiosocketPort => 'پورت AudioSocket محلی Connector';
 
   @override
-  String get telephonySoftphoneSettingsSaved => 'تنظیمات Softphone ذخیره شد';
+  String get telephonySoftphoneSettingsSaved => 'تنظیمات سافت‌فون ذخیره شد';
 
   @override
   String get telephonySettingsTitle => 'تنظیمات مرکز تماس';
@@ -23032,16 +23032,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonySetupStepsTitle => 'مراحل راه‌اندازی';
 
   @override
-  String get telephonySetupSteps => '۱) مرکز تلفن بسازید و توکن را کپی کنید\n۲) روی سرور Issabel/Asterisk دستور نصب را اجرا کنید\n۳) داخلی‌ها را تعریف و به کاربران وصل کنید\n۴) برای Softphone داخل‌برنامه: حالت endpoint را روی Relay بگذارید';
+  String get telephonySetupSteps => '۱) مرکز تلفن بسازید و توکن را کپی کنید\n۲) روی سرور Issabel/Asterisk دستور نصب را اجرا کنید\n۳) داخلی‌ها را تعریف و به کاربران وصل کنید\n۴) برای سافت‌فون داخل‌برنامه: حالت endpoint را روی Relay بگذارید';
 
   @override
-  String get telephonyRelaySetupTitle => 'راه‌اندازی Softphone Relay';
+  String get telephonyRelaySetupTitle => 'راه‌اندازی سافت‌فون Relay';
 
   @override
-  String get telephonyRelaySetupBody => 'پس از نصب Connector، روی سرور تلفن:\n• pip install -r requirements-softphone.txt\n• MEDIA_TUNNEL_ENABLED=1 و AUDIOSOCKET_PORT=9092 در .env\n• hesabix-pbx restart\nسپس نگاشت کاربر را Relay کنید و از صفحه Softphone آنلاین شوید.';
+  String get telephonyRelaySetupBody => 'پس از نصب Connector، روی سرور تلفن:\n• pip install -r requirements-softphone.txt\n• MEDIA_TUNNEL_ENABLED=1 و AUDIOSOCKET_PORT=9092 در .env\n• hesabix-pbx restart\nسپس نگاشت کاربر را Relay کنید و از صفحه سافت‌فون آنلاین شوید.';
 
   @override
-  String get telephonyOpenSoftphone => 'باز کردن Softphone';
+  String get telephonyOpenSoftphone => 'باز کردن سافت‌فون';
 
   @override
   String get telephonyOneLineIssabelInstall => 'نصب یک‌خطی روی Issabel';
@@ -23134,7 +23134,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyExclusive => 'انحصاری';
 
   @override
-  String get telephonyUserExtMapping => 'نگاشت کاربر ↔ داخلی / Softphone';
+  String get telephonyUserExtMapping => 'نگاشت کاربر ↔ داخلی / سافت‌فون';
 
   @override
   String get telephonyUserExtMappingHint => 'هر داخلی پیش‌فرض مال یک کاربر است. از لیست کاربر کسب‌وکار انتخاب کنید.';
@@ -23278,7 +23278,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonySoftphoneTitle => 'سافت‌فون';
 
   @override
-  String get telephonySoftphoneBranded => 'Softphone حسابیکس';
+  String get telephonySoftphoneBranded => 'سافت‌فون حسابیکس';
 
   @override
   String get telephonySoftphoneHelp => 'رسانه از طریق افزونه Connector (Relay) منتقل می‌شود؛ نیازی به باز کردن پورت PBX به اینترنت نیست. میکروفون و پخش روی همین صفحه فعال می‌شود.';
@@ -23308,7 +23308,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyInactive => 'غیرفعال';
 
   @override
-  String get telephonyDisconnectSoftphone => 'قطع Softphone';
+  String get telephonyDisconnectSoftphone => 'قطع سافت‌فون';
 
   @override
   String get telephonyGoOnlineRelay => 'آنلاین شدن (Relay)';
@@ -23329,10 +23329,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyMicrophone => 'میکروفون';
 
   @override
-  String get telephonyDeskDialer => 'شماره‌گیر Click-to-Call (حالت Desk)';
+  String get telephonyDeskDialer => 'شماره‌گیر تماس با کلیک (حالت Desk)';
 
   @override
-  String get telephonyConfigureExtSoftphone => 'تنظیم حالت داخلی / Softphone';
+  String get telephonyConfigureExtSoftphone => 'تنظیم حالت داخلی / سافت‌فون';
 
   @override
   String get telephonyBackToHub => 'بازگشت به مرکز تماس';
@@ -23362,22 +23362,22 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyConnEnded => 'پایان سشن';
 
   @override
-  String get telephonyBarConnecting => 'Softphone در حال اتصال';
+  String get telephonyBarConnecting => 'سافت‌فون در حال اتصال';
 
   @override
-  String get telephonyBarReady => 'Softphone آماده';
+  String get telephonyBarReady => 'سافت‌فون آماده';
 
   @override
-  String get telephonyBarRinging => 'Softphone: زنگ';
+  String get telephonyBarRinging => 'سافت‌فون: زنگ';
 
   @override
-  String get telephonyBarInCall => 'Softphone: مکالمه';
+  String get telephonyBarInCall => 'سافت‌فون: مکالمه';
 
   @override
-  String get telephonyBarReconnecting => 'Softphone: اتصال مجدد';
+  String get telephonyBarReconnecting => 'سافت‌فون: اتصال مجدد';
 
   @override
-  String get telephonyBarError => 'Softphone: خطا';
+  String get telephonyBarError => 'سافت‌فون: خطا';
 
   @override
   String get telephonyPresenceRinging => 'زنگ می‌خورد';
@@ -23401,7 +23401,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyConfigureExtension => 'تنظیم داخلی';
 
   @override
-  String get telephonyAnswerSoftphone => 'پاسخ Softphone';
+  String get telephonyAnswerSoftphone => 'پاسخ سافت‌فون';
 
   @override
   String get telephonyDeclineCall => 'رد تماس';
@@ -23410,13 +23410,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyUnmute => 'رفع بی‌صدایی';
 
   @override
-  String get telephonySoftphoneOnline => 'Softphone آنلاین است';
+  String get telephonySoftphoneOnline => 'سافت‌فون آنلاین است';
 
   @override
   String get telephonyPluginInactiveTitle => 'افزونه اتصال به استریسک و ایزابل فعال نیست';
 
   @override
-  String get telephonyPluginInactiveBody => 'برای Screen Pop، Click-to-Call و تاریخچه تماس، این افزونه را از بازار افزونه‌ها فعال کنید.';
+  String get telephonyPluginInactiveBody => 'برای نمایش مخاطب، تماس با کلیک و تاریخچه تماس، این افزونه را از بازار افزونه‌ها فعال کنید.';
 
   @override
   String get telephonyIncomingCall => 'تماس ورودی';
@@ -23500,7 +23500,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyPlacingCall => 'در حال برقراری تماس…';
 
   @override
-  String get telephonyIncomingSoftphone => 'تماس ورودی Softphone';
+  String get telephonyIncomingSoftphone => 'تماس ورودی سافت‌فون';
 
   @override
   String get telephonyRingingNow => 'در حال زنگ خوردن…';
@@ -23560,16 +23560,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyApiKeyMissing => 'کلید API یافت نشد';
 
   @override
-  String get telephonyIncompleteSession => 'سشن Softphone ناقص برگشت';
+  String get telephonyIncompleteSession => 'سشن سافت‌فون ناقص برگشت';
 
   @override
-  String get telephonyGoOnlineFirst => 'ابتدا Softphone را آنلاین کنید';
+  String get telephonyGoOnlineFirst => 'ابتدا سافت‌فون را آنلاین کنید';
 
   @override
-  String get telephonyChannelNotConnected => 'کانال Softphone وصل نیست؛ دوباره آنلاین شوید';
+  String get telephonyChannelNotConnected => 'کانال سافت‌فون وصل نیست؛ دوباره آنلاین شوید';
 
   @override
-  String get telephonyNoSession => 'سشن Softphone نیست';
+  String get telephonyNoSession => 'سشن سافت‌فون نیست';
 
   @override
   String get telephonyShowHesabix => 'نمایش حسابیکس';
@@ -23578,13 +23578,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyExit => 'خروج';
 
   @override
-  String get telephonySoftphoneOnlineTooltip => 'Softphone آنلاین';
+  String get telephonySoftphoneOnlineTooltip => 'سافت‌فون آنلاین';
 
   @override
-  String get telephonyIncomingChannelName => 'تماس ورودی Softphone';
+  String get telephonyIncomingChannelName => 'تماس ورودی سافت‌فون';
 
   @override
-  String get telephonyIncomingChannelDesc => 'اعلان تمام‌صفحه تماس ورودی وقتی Softphone آنلاین است';
+  String get telephonyIncomingChannelDesc => 'اعلان تمام‌صفحه تماس ورودی وقتی سافت‌فون آنلاین است';
 
   @override
   String get telephonyMicDenied => 'دسترسی میکروفون داده نشد';
@@ -23605,16 +23605,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telephonyPermSupervise => 'سرپرستی تیم/بخش';
 
   @override
-  String get telephonyPermClickToCall => 'Click-to-Call';
+  String get telephonyPermClickToCall => 'تماس با کلیک';
 
   @override
-  String get telephonyPermSoftphone => 'Softphone داخل‌برنامه';
+  String get telephonyPermSoftphone => 'سافت‌فون داخل‌برنامه';
 
   @override
-  String get telephonyPermSoftphoneManage => 'مدیریت Softphone و حالت رسانه';
+  String get telephonyPermSoftphoneManage => 'مدیریت سافت‌فون و حالت رسانه';
 
   @override
-  String get telephonyPermSoftphoneQuality => 'مشاهده کیفیت Softphone';
+  String get telephonyPermSoftphoneQuality => 'مشاهده کیفیت سافت‌فون';
 
   @override
   String get telephonyPermListen => 'پخش ضبط مکالمات در محدوده مجاز';
@@ -23660,7 +23660,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String telephonySoftphoneExt(String ext) {
-    return 'Softphone · داخلی $ext';
+    return 'سافت‌فون · داخلی $ext';
   }
 
   @override
@@ -23745,7 +23745,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String telephonySoftphoneForPbx(String name) {
-    return 'Softphone — $name';
+    return 'سافت‌فون — $name';
   }
 
   @override
@@ -26283,13 +26283,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get basalamRawJSON => 'JSON خام';
 
   @override
-  String get basalamLocalWins => 'local_wins';
+  String get basalamLocalWins => 'نسخهٔ حسابیکس';
 
   @override
-  String get basalamRemoteWins => 'remote_wins';
+  String get basalamRemoteWins => 'نسخهٔ باسلام';
 
   @override
-  String get basalamDiscard => 'discard';
+  String get basalamDiscard => 'رد کردن';
 
   @override
   String basalamManualSyncDoneP0(String p0) {
@@ -26390,13 +26390,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get basalamResolveLimit => 'تعداد حل تضاد';
 
   @override
-  String get basalamResolveLocalWins => 'حل با local_wins';
+  String get basalamResolveLocalWins => 'حل با نسخهٔ حسابیکس';
 
   @override
-  String get basalamResolveRemoteWins => 'حل با remote_wins';
+  String get basalamResolveRemoteWins => 'حل با نسخهٔ باسلام';
 
   @override
-  String get basalamDiscardConflicts => 'رد تضادها (discard)';
+  String get basalamDiscardConflicts => 'رد تضادها';
 
   @override
   String get basalamClearConflictQueue => 'پاک‌سازی صف تضادها';
@@ -26485,22 +26485,22 @@ class AppLocalizationsFa extends AppLocalizations {
   String get importDlgAutoCreateAttribute => 'ایجاد خودکار ویژگی';
 
   @override
-  String get importDlgResolvedCategory => 'Resolve دسته‌بندی';
+  String get importDlgResolvedCategory => 'تطبیق دسته‌بندی';
 
   @override
-  String get importDlgResolvedWarehouse => 'Resolve انبار';
+  String get importDlgResolvedWarehouse => 'تطبیق انبار';
 
   @override
-  String get importDlgResolvedTaxType => 'Resolve نوع مالیات';
+  String get importDlgResolvedTaxType => 'تطبیق نوع مالیات';
 
   @override
-  String get importDlgResolvedTaxUnit => 'Resolve واحد مالیاتی';
+  String get importDlgResolvedTaxUnit => 'تطبیق واحد مالیاتی';
 
   @override
-  String get importDlgResolvedAttributes => 'Resolve ویژگی‌ها';
+  String get importDlgResolvedAttributes => 'تطبیق ویژگی‌ها';
 
   @override
-  String get importDlgResolvedCurrency => 'Resolve ارز';
+  String get importDlgResolvedCurrency => 'تطبیق ارز';
 
   @override
   String get importDlgWouldCreateCategories => 'ایجادشدنی دسته‌بندی';
@@ -26530,7 +26530,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get importDlgUnchangedWarehouseLines => 'خط بدون تغییر';
 
   @override
-  String get importDlgDryRunDetails => 'جزئیات بررسی (Dry-run)';
+  String get importDlgDryRunDetails => 'جزئیات بررسی آزمایشی';
 
   @override
   String importDlgShowingP0RowsOfP1(String p0, String p1) {
@@ -26544,10 +26544,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get importDlgWouldCreate2 => 'ایجادشدنی‌ها';
 
   @override
-  String get importDlgResolved2 => 'Resolve شده‌ها';
+  String get importDlgResolved2 => 'تطبیق‌شده‌ها';
 
   @override
-  String get importDlgResolved => 'Resolve: ';
+  String get importDlgResolved => 'تطبیق: ';
 
   @override
   String get importDlgWouldCreate => 'ایجادشدنی: ';
@@ -33254,7 +33254,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aSupportMcpConnectionsPageMcpConnectionToken => 'توکن اتصال MCP';
 
   @override
-  String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce => 'این توکن فقط همین یک‌بار نمایش داده می‌شود. آن را فقط برای کلاینت‌های دستی یا محلی به‌صورت Bearer استفاده کنید. ChatGPT، Claude و Cursor Custom MCP با OAuth وارد می‌شوند و به این توکن نیاز ندارند.';
+  String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce => 'این توکن فقط همین یک‌بار نمایش داده می‌شود. آن را فقط برای کلاینت‌های دستی یا محلی به‌صورت Bearer استفاده کنید. ChatGPT، Claude و MCP سفارشی Cursor با OAuth وارد می‌شوند و به این توکن نیاز ندارند.';
 
   @override
   String get aSupportMcpConnectionsPageTokenCopied => 'توکن کپی شد';
@@ -33269,7 +33269,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aSupportMcpConnectionsPageNewConnection => 'اتصال جدید';
 
   @override
-  String get aSupportMcpConnectionsPageAddThisServerUrlAsA => 'برای ChatGPT، Claude و Cursor Custom MCP فقط همین آدرس سرور را اضافه کنید. آن کلاینت‌ها با OAuth وارد می‌شوند و کسب‌وکار مشتری را نمی‌پرسند. توکن دستی را فقط برای کلاینت‌های محلی که Bearer می‌پذیرند بسازید.';
+  String get aSupportMcpConnectionsPageAddThisServerUrlAsA => 'برای ChatGPT، Claude و MCP سفارشی Cursor فقط همین آدرس سرور را اضافه کنید. آن کلاینت‌ها با OAuth وارد می‌شوند و کسب‌وکار مشتری را نمی‌پرسند. توکن دستی را فقط برای کلاینت‌های محلی که Bearer می‌پذیرند بسازید.';
 
   @override
   String get aSupportMcpConnectionsPageServerUrl => 'آدرس سرور';
@@ -50535,7 +50535,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get keepAlBackgroundServiceForNotificationsWhenThe => 'سرویس پس‌زمینه برای دریافت اعلان‌ها وقتی برنامه بسته است';
 
   @override
-  String get keepAlSoftphoneOnline => 'Softphone آنلاین';
+  String get keepAlSoftphoneOnline => 'سافت‌فون آنلاین';
 
   @override
   String get keepAlReadyToReceiveCalls => 'آماده دریافت تماس';
@@ -51409,13 +51409,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   AppLocalizationsFaAf(): super('fa_AF');
 
   @override
-  String get quickSalesPluginLocked => 'برای استفاده از فروش سریع، افزونه را برای این کسب‌وکار فعال کنید.';
+  String get quickSalesPluginLocked => 'برای استفاده از فروش سریع، افزونه را برای این تجارت فعال کنید.';
 
   @override
   String get quickSalesViewInMarketplace => 'مشاهده در بازار افزونه‌ها';
 
   @override
-  String get quickSalesLicenseStatusError => 'وضعیت افزونهٔ فروش سریع در دسترس نیست. دوباره تلاش کنید.';
+  String get quickSalesLicenseStatusError => 'وضعیت افزونهٔ فروش سریع در دسترس نیست. دوباره کوشش کنید.';
 
   @override
   String get appTitle => 'حسابیکس';
@@ -51433,10 +51433,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get submit => 'ثبت';
 
   @override
-  String get loginFailed => 'ورود ناموفق بود. لطفاً دوباره تلاش کنید.';
+  String get loginFailed => 'ورود ناکام بود. لطفاً دوباره کوشش کنید.';
 
   @override
-  String get homeWelcome => 'ورود موفقیت‌آمیز!';
+  String get homeWelcome => 'ورود موفقانه!';
 
   @override
   String get language => 'زبان';
@@ -51463,13 +51463,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get mobile => 'موبایل';
 
   @override
-  String get registerSuccess => 'عضویت با موفقیت انجام شد.';
+  String get registerSuccess => 'عضویت موفقانه انجام شد.';
 
   @override
   String get forgotSent => 'لینک بازیابی به ایمیل ارسال شد.';
 
   @override
-  String get identifier => 'ایمیل یا شماره موبایل';
+  String get identifier => 'ایمیل یا نمبر موبایل';
 
   @override
   String get theme => 'تم';
@@ -51514,10 +51514,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get welcomeTitle => 'حسابداری ابری حسابیکس';
 
   @override
-  String get welcomeSubtitle => 'حسابداری هوشمند، امن و همیشه در دسترس برای کسب‌وکار شما.';
+  String get welcomeSubtitle => 'حسابداری هوشمند، امن و همیشه در دسترس برای تجارت شما.';
 
   @override
-  String get brandTagline => 'امور مالی‌تان را هر جا و هر زمان با اطمینان مدیریت کنید.';
+  String get brandTagline => 'مدیریت مالی هرجا و هر زمان با اطمینان.';
 
   @override
   String get authSignInTitle => 'ورود به حساب';
@@ -51529,7 +51529,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get authSignUpTitle => 'ایجاد حساب جدید';
 
   @override
-  String get authSignUpStepContactHint => 'ایمیل یا شماره موبایل خود را وارد کنید. حداقل یکی الزامی است.';
+  String get authSignUpStepContactHint => 'ایمیل یا نمبر موبایل خود را وارد کنید. حداقل یکی ضروری است.';
 
   @override
   String get authForgotTitle => 'بازیابی رمز عبور';
@@ -51580,10 +51580,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get captcha => 'کد امنیتی';
 
   @override
-  String get refresh => 'به‌روزرسانی';
+  String get refresh => 'تازه‌سازی';
 
   @override
-  String get captchaRequired => 'کد امنیتی الزامی است.';
+  String get captchaRequired => 'کد امنیتی ضروری است.';
 
   @override
   String get acceptTermsPrefix => 'من با ';
@@ -51607,13 +51607,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get sendReset => 'ارسال کد بازیابی';
 
   @override
-  String get registerFailed => 'عضویت ناموفق بود. لطفاً دوباره تلاش کنید.';
+  String get registerFailed => 'عضویت ناکام بود. لطفاً دوباره کوشش کنید.';
 
   @override
-  String get resetFailed => 'ارسال کد بازیابی ناموفق بود. لطفاً دوباره تلاش کنید.';
+  String get resetFailed => 'ارسال کد بازیابی ناکام بود. لطفاً دوباره کوشش کنید.';
 
   @override
-  String get fixFormErrors => 'لطفاً خطاهای فرم را برطرف کنید.';
+  String get fixFormErrors => 'لطفاً خطاهای فورم را برطرف کنید.';
 
   @override
   String get dashboard => 'داشبورد';
@@ -51754,16 +51754,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get error => 'خطا';
 
   @override
-  String get bulkDefaultWarehouseTitle => 'تغییر گروهی انبار پیش‌فرض';
+  String get bulkDefaultWarehouseTitle => 'تغییر گروهی گدام پیش‌فرض';
 
   @override
-  String get bulkDefaultWarehouseAction => 'تغییر انبار پیش‌فرض';
+  String get bulkDefaultWarehouseAction => 'تغییر گدام پیش‌فرض';
 
   @override
-  String get bulkDefaultWarehouseNewWarehouseLabel => 'انبار جدید';
+  String get bulkDefaultWarehouseNewWarehouseLabel => 'گدام جدید';
 
   @override
-  String get bulkDefaultWarehouseClearOption => 'پاک کردن انبار پیش‌فرض';
+  String get bulkDefaultWarehouseClearOption => 'پاک کردن گدام پیش‌فرض';
 
   @override
   String get bulkDefaultWarehouseScopeLabel => 'دامنه اعمال:';
@@ -51772,16 +51772,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bulkDefaultWarehouseScopeAll => 'همه موارد انتخاب‌شده';
 
   @override
-  String get bulkDefaultWarehouseScopeTrackInventoryTrue => 'فقط کالاهای انبارداری';
+  String get bulkDefaultWarehouseScopeTrackInventoryTrue => 'فقط اجناس گدام‌داری';
 
   @override
-  String get bulkDefaultWarehouseScopeTrackInventoryFalse => 'فقط کالاهای غیرانبارداری';
+  String get bulkDefaultWarehouseScopeTrackInventoryFalse => 'فقط اجناس غیرگدام‌داری';
 
   @override
   String get bulkDefaultWarehouseConfirmTitle => 'اعمال تغییر';
 
   @override
-  String get bulkDefaultWarehouseConfirmMessage => 'آیا از اعمال تغییر انبار پیش‌فرض برای کالاهای انتخاب‌شده مطمئن هستید؟';
+  String get bulkDefaultWarehouseConfirmMessage => 'آیا از اعمال تغییر گدام پیش‌فرض برای اجناس انتخاب‌شده مطمئن هستید؟';
 
   @override
   String bulkDefaultWarehouseApplySuccess(String count) {
@@ -51790,7 +51790,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String bulkDefaultWarehouseSelectedCount(int count) {
-    return 'تعداد کالاهای انتخاب‌شده: $count';
+    return 'تعداد اجناس انتخاب‌شده: $count';
   }
 
   @override
@@ -51808,7 +51808,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String bulkDefaultWarehouseForcedServiceNull(int count) {
-    return 'خدماتی که انبار پیش‌فرض ندارند (به‌صورت خودکار): $count';
+    return 'خدماتی که گدام پیش‌فرض ندارند (به‌صورت خودکار): $count';
   }
 
   @override
@@ -51826,19 +51826,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bulkDefaultWarehouseReasonNotFound => 'پیدا نشد';
 
   @override
-  String get bulkDefaultWarehouseReasonServiceAlreadyNull => 'خدمت است و انبار پیش‌فرض ندارد';
+  String get bulkDefaultWarehouseReasonServiceAlreadyNull => 'خدمت است و گدام پیش‌فرض ندارد';
 
   @override
   String get bulkDefaultWarehouseReasonUnknown => 'نامشخص';
 
   @override
-  String get newBusiness => 'کسب‌وکار جدید';
+  String get newBusiness => 'تجارت جدید';
 
   @override
-  String get businesses => 'کسب‌وکارها';
+  String get businesses => 'تجارت‌ها';
 
   @override
-  String get deleteBusiness => 'حذف کسب و کار';
+  String get deleteBusiness => 'حذف تجارت';
 
   @override
   String get loanFacilities => 'تسهیلات دریافتی';
@@ -51850,7 +51850,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get loanFacilitySearchTitlesLabel => 'جست‌وجو در عنوان';
 
   @override
-  String get loanFacilityEmptyState => 'قراردادی یافت نشد. با «افزودن» قرارداد جدید بسازید.';
+  String get loanFacilityEmptyState => 'قراردادی پیدا نشد. با «افزودن» قرارداد جدید بسازید.';
 
   @override
   String get loanFacilityLoadMore => 'بیشتر';
@@ -51859,7 +51859,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get loanFacilityValidationTitleRequired => 'عنوان لازم است';
 
   @override
-  String get loanFacilityValidationSelectCurrency => 'ارز را انتخاب کنید';
+  String get loanFacilityValidationSelectCurrency => 'اسعار را انتخاب کنید';
 
   @override
   String get loanFacilityValidationPrincipalInvalid => 'مبلغ اصل معتبر وارد کنید';
@@ -51874,10 +51874,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get loanFacilityFieldTitle => 'عنوان *';
 
   @override
-  String get loanFacilityFieldCurrency => 'ارز *';
+  String get loanFacilityFieldCurrency => 'اسعار *';
 
   @override
-  String get loanFacilityFieldCurrencyHint => 'انتخاب ارز';
+  String get loanFacilityFieldCurrencyHint => 'انتخاب اسعار';
 
   @override
   String get loanFacilityFieldPrincipal => 'اصل وام *';
@@ -51908,7 +51908,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String loanFacilityCurrencyId(String id) {
-    return 'ارز #$id';
+    return 'اسعار #$id';
   }
 
   @override
@@ -51951,7 +51951,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get loanFacilityPaymentRecorded => 'پرداخت ثبت شد';
 
   @override
-  String get loanFacilityRetry => 'تلاش مجدد';
+  String get loanFacilityRetry => 'کوشش مجدد';
 
   @override
   String get loanFacilityTooltipEdit => 'ویرایش';
@@ -51966,7 +51966,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get loanFacilitySummaryStatus => 'وضعیت';
 
   @override
-  String get loanFacilitySummaryCurrency => 'ارز';
+  String get loanFacilitySummaryCurrency => 'اسعار';
 
   @override
   String get loanFacilitySummaryPrincipal => 'اصل وام';
@@ -52074,22 +52074,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get apiErrorLoanFacilityHasPayments => 'به‌دلیل وجود پرداخت، این عمل مجاز نیست.';
 
   @override
-  String get apiErrorLoanInvalidCurrency => 'ارز الزامی است یا نامعتبر است.';
+  String get apiErrorLoanInvalidCurrency => 'اسعار ضروری است یا نامعتبر است.';
 
   @override
   String get apiErrorLoanInvalidPrincipal => 'مبلغ اصل باید مثبت باشد.';
 
   @override
-  String get apiErrorLoanContractDateRequired => 'تاریخ قرارداد الزامی است یا نامعتبر است.';
+  String get apiErrorLoanContractDateRequired => 'تاریخ قرارداد ضروری است یا نامعتبر است.';
 
   @override
   String get apiErrorLoanInvalidScheduleMethod => 'شیوهٔ اقساط باید آنویتی یا اصل مساوی باشد.';
 
   @override
-  String get apiErrorLoanInvalidInstallmentCount => 'تعداد اقساط الزامی است و باید حداقل ۱ باشد.';
+  String get apiErrorLoanInvalidInstallmentCount => 'تعداد اقساط ضروری است و باید حداقل ۱ باشد.';
 
   @override
-  String get apiErrorLoanFirstDueRequired => 'تاریخ سررسید اولین قسط الزامی است.';
+  String get apiErrorLoanFirstDueRequired => 'تاریخ سررسید اولین قسط ضروری است.';
 
   @override
   String get apiErrorLoanBadSchedulePayload => 'تعداد اقساط یا تاریخ سررسید نامعتبر است.';
@@ -52098,13 +52098,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get apiErrorLoanBankRequiredAccounting => 'برای ثبت سند حسابداری، حساب بانکی لازم است.';
 
   @override
-  String get apiErrorLoanBankCurrencyMismatch => 'ارز حساب بانکی باید با ارز قرارداد یکسان باشد.';
+  String get apiErrorLoanBankCurrencyMismatch => 'اسعار حساب بانکی باید با اسعار قرارداد یکسان باشد.';
 
   @override
   String get apiErrorLoanFacilityDraft => 'قبل از ثبت پرداخت، ابتدا جدول اقساط را تولید کنید.';
 
   @override
-  String get apiErrorLoanInvalidAmount => 'مبلغ الزامی است و باید مثبت باشد.';
+  String get apiErrorLoanInvalidAmount => 'مبلغ ضروری است و باید مثبت باشد.';
 
   @override
   String get apiErrorLoanInvalidPaymentDate => 'تاریخ پرداخت نامعتبر است.';
@@ -52128,16 +52128,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get apiErrorLoanAllocationError => 'پرداخت به‌درستی تسویه نشد؛ مبلغ را کم کنید یا با پشتیبانی تماس بگیرید.';
 
   @override
-  String get apiErrorLoanFacilityNotFound => 'این قرارداد تسهیلات یافت نشد.';
+  String get apiErrorLoanFacilityNotFound => 'این قرارداد تسهیلات پیدا نشد.';
 
   @override
-  String get apiErrorLoanInstallmentNotFound => 'این قسط یافت نشد.';
+  String get apiErrorLoanInstallmentNotFound => 'این قسط پیدا نشد.';
 
   @override
-  String get apiErrorLoanPaymentNotFound => 'این رکورد پرداخت یافت نشد.';
+  String get apiErrorLoanPaymentNotFound => 'این رکورد پرداخت پیدا نشد.';
 
   @override
-  String get apiErrorLoanFacilityMissingAfterCommit => 'در ذخیرهٔ جدول اقساط مشکل پیش آمد. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.';
+  String get apiErrorLoanFacilityMissingAfterCommit => 'در ذخیرهٔ جدول اقساط مشکل پیش آمد. صفحه را بارگذاری مجدد کنید و دوباره کوشش کنید.';
 
   @override
   String get apiErrorLoanPaymentAccountingFailed => 'ثبت سند حسابداری برای این پرداخت انجام نشد.';
@@ -52146,10 +52146,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get apiErrorLoanChartAccountNotFound => 'حساب‌های کل استاندارد تسهیلات در سیستم نیست؛ با پشتیبانی تماس بگیرید.';
 
   @override
-  String get apiErrorLoanAccountingLinesUnbalanced => 'جمع بدهکار و بستانکار اسند نامتعادل است؛ با پشتیبانی تماس بگیرید.';
+  String get apiErrorLoanAccountingLinesUnbalanced => 'جمع مقروض و طلبکار اسند نامتعادل است؛ با پشتیبانی تماس بگیرید.';
 
   @override
-  String get apiErrorLoanBankRequiredForPaymentDocument => 'برای ثبت سند حسابداری، حساب بانکی الزامی است.';
+  String get apiErrorLoanBankRequiredForPaymentDocument => 'برای ثبت سند حسابداری، حساب بانکی ضروری است.';
 
   @override
   String get deleteBusinessConfirmTypeInstruction => 'برای تأیید، دقیقاً کلمهٔ DELETE (انگلیسی) یا «حذف» را تایپ کنید.';
@@ -52158,7 +52158,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get deleteBusinessConfirmTypeHint => 'DELETE یا حذف';
 
   @override
-  String get invoiceLineItemsAddRowKeyboardHint => 'Tab یا Enter روی نرخ مالیات آخرین ردیف، ردیف جدید می‌سازد. میان‌بر سریع را از آیکون صفحه‌کلید کنار این متن انتخاب کنید. خارج از فیلد متنی: Q سپس I.';
+  String get invoiceLineItemsAddRowKeyboardHint => 'Tab یا Enter روی نرخ مالیه آخرین ردیف، ردیف جدید می‌سازد. میان‌بر سریع را از آیکون صفحه‌کلید کنار این متن انتخاب کنید. خارج از فیلد متنی: Q سپس I.';
 
   @override
   String get invoiceLineItemsQuickShortcutMenuTooltip => 'انتخاب میان‌بر افزودن یک ردیف';
@@ -52182,7 +52182,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get marketing => 'بازاریابی';
 
   @override
-  String get marketingReport => 'گزارش بازاریابی';
+  String get marketingReport => 'راپور بازاریابی';
 
   @override
   String get today => 'امروز';
@@ -52221,10 +52221,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get confirmPassword => 'تکرار کلمه عبور جدید';
 
   @override
-  String get changePasswordSuccess => 'کلمه عبور با موفقیت تغییر کرد';
+  String get changePasswordSuccess => 'کلمه عبور موفقانه تغییر کرد';
 
   @override
-  String get changePasswordFailed => 'تغییر کلمه عبور ناموفق بود. لطفاً دوباره تلاش کنید.';
+  String get changePasswordFailed => 'تغییر کلمه عبور ناکام بود. لطفاً دوباره کوشش کنید.';
 
   @override
   String get passwordsDoNotMatch => 'کلمه عبور جدید و تکرار آن مطابقت ندارند';
@@ -52236,7 +52236,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invalidCurrentPassword => 'کلمه عبور فعلی اشتباه است';
 
   @override
-  String get passwordChanged => 'کلمه عبور با موفقیت تغییر کرد';
+  String get passwordChanged => 'کلمه عبور موفقانه تغییر کرد';
 
   @override
   String get changePasswordDescription => 'کلمه عبور فعلی خود را وارد کرده و کلمه عبور جدید امنی انتخاب کنید';
@@ -52290,7 +52290,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get records => 'رکورد';
 
   @override
-  String get installmentsReportTitle => 'گزارش اقساط';
+  String get installmentsReportTitle => 'راپور اقساط';
 
   @override
   String get installmentsFiltersFiscalYear => 'سال مالی';
@@ -52311,13 +52311,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get installmentsFiltersPersonHint => 'جستجو و انتخاب شخص';
 
   @override
-  String get installmentsFiltersInvoice => 'فاکتور';
+  String get installmentsFiltersInvoice => 'بل';
 
   @override
-  String get installmentsFiltersInvoiceHint => 'شماره فاکتور انتخابی';
+  String get installmentsFiltersInvoiceHint => 'نمبر بل انتخابی';
 
   @override
-  String get installmentsFiltersInvoiceButton => 'انتخاب فاکتور';
+  String get installmentsFiltersInvoiceButton => 'انتخاب بل';
 
   @override
   String get installmentsStatusAll => 'همه وضعیت‌ها';
@@ -52353,7 +52353,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get installmentsSummaryLateFee => 'جمع جریمه دیرکرد';
 
   @override
-  String get installmentsFetchError => 'خطا در دریافت گزارش اقساط';
+  String get installmentsFetchError => 'خطا در دریافت راپور اقساط';
 
   @override
   String get installmentsExportError => 'خطا در خروجی گرفتن';
@@ -52362,7 +52362,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get installmentsExportWebOnly => 'دانلود فایل فقط در نسخه وب پشتیبانی می‌شود';
 
   @override
-  String get installmentsInvoicePickerTitle => 'انتخاب فاکتور اقساطی';
+  String get installmentsInvoicePickerTitle => 'انتخاب بل اقساطی';
 
   @override
   String get installmentsInvoicePickerSearchLabel => 'جستجو بر اساس کد، شرح و...';
@@ -52372,11 +52372,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String installmentInvoicesCount(Object count) {
-    return '$count فاکتور اقساطی';
+    return '$count بل اقساطی';
   }
 
   @override
-  String get installmentsTableInvoice => 'فاکتور';
+  String get installmentsTableInvoice => 'بل';
 
   @override
   String get installmentsTableInstallment => 'قسط';
@@ -52538,7 +52538,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get selectDate => 'انتخاب تاریخ';
 
   @override
-  String get noDataFound => 'هیچ داده‌ای یافت نشد';
+  String get noDataFound => 'هیچ داده‌ای پیدا نشد';
 
   @override
   String get marketingReportSubtitle => 'مدیریت و تحلیل معرفی‌های کاربران';
@@ -52577,7 +52577,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get exporting => 'در حال خروجی...';
 
   @override
-  String get exportSuccess => 'خروجی با موفقیت انجام شد';
+  String get exportSuccess => 'خروجی موفقانه انجام شد';
 
   @override
   String get exportError => 'خطا در خروجی';
@@ -52642,16 +52642,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get in_list => 'در لیست';
 
   @override
-  String get businessBasicInfo => 'اطلاعات پایه کسب و کار';
+  String get businessBasicInfo => 'اطلاعات پایه تجارت';
 
   @override
   String get includeSampleDataLabel => 'افزودن دادهٔ نمونه برای شروع سریع';
 
   @override
-  String get includeSampleDataSubtitle => 'مشتری، کالا، انبار و حساب‌های نمونه ایجاد می‌شود (با بازیابی فایل .hbx اعمال نمی‌شود).';
+  String get includeSampleDataSubtitle => 'مشتری، جنس، گدام و حساب‌های نمونه ایجاد می‌شود (با بازیابی فایل .hbx اعمال نمی‌شود).';
 
   @override
-  String get sampleDataSeedWarning => 'کسب‌وکار ایجاد شد اما دادهٔ نمونه کامل نشد';
+  String get sampleDataSeedWarning => 'تجارت ایجاد شد اما دادهٔ نمونه کامل نشد';
 
   @override
   String get businessContactInfo => 'اطلاعات تماس';
@@ -52666,10 +52666,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessConfirmation => 'تأیید';
 
   @override
-  String get businessName => 'نام کسب و کار';
+  String get businessName => 'نام تجارت';
 
   @override
-  String get businessType => 'نوع کسب و کار';
+  String get businessType => 'نوع تجارت';
 
   @override
   String get businessField => 'زمینه فعالیت';
@@ -52678,16 +52678,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get address => 'آدرس';
 
   @override
-  String get phone => 'تلفن ثابت';
+  String get phone => 'تیلفون ثابت';
 
   @override
-  String get postalCode => 'کد پستی';
+  String get postalCode => 'کود پستی';
 
   @override
-  String get nationalId => 'کد ملی';
+  String get nationalId => 'نمبر تذکره';
 
   @override
-  String get registrationNumber => 'شماره ثبت';
+  String get registrationNumber => 'نمبر ثبت';
 
   @override
   String get economicId => 'شناسه اقتصادی';
@@ -52696,7 +52696,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get country => 'کشور';
 
   @override
-  String get province => 'استان';
+  String get province => 'ولایت';
 
   @override
   String get city => 'شهر';
@@ -52711,7 +52711,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get next => 'بعدی';
 
   @override
-  String get createBusiness => 'ایجاد کسب و کار';
+  String get createBusiness => 'ایجاد تجارت';
 
   @override
   String get confirmInfo => 'تأیید اطلاعات';
@@ -52720,10 +52720,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get confirmInfoMessage => 'آیا از صحت اطلاعات وارد شده اطمینان دارید؟';
 
   @override
-  String get businessCreatedSuccessfully => 'کسب و کار با موفقیت ایجاد شد';
+  String get businessCreatedSuccessfully => 'تجارت موفقانه ایجاد شد';
 
   @override
-  String get businessCreationFailed => 'خطا در ایجاد کسب و کار';
+  String get businessCreationFailed => 'خطا در ایجاد تجارت';
 
   @override
   String get pleaseFillRequiredFields => 'لطفاً تمام فیلدهای اجباری را پر کنید';
@@ -52747,19 +52747,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get newBusinessIntentTitle => 'چطور می‌خواهید شروع کنید؟';
 
   @override
-  String get newBusinessIntentSubtitle => 'کسب‌وکار جدید را در چند مرحله بسازید، یا داده‌ها را از پشتیبان یا حسابیکس قبلی بیاورید.';
+  String get newBusinessIntentSubtitle => 'تجارت جدید را در چند مرحله بسازید، یا داده‌ها را از پشتیبان یا حسابیکس قبلی بیاورید.';
 
   @override
-  String get newBusinessCreateManuallyTitle => 'ایجاد کسب‌وکار جدید';
+  String get newBusinessCreateManuallyTitle => 'ایجاد تجارت جدید';
 
   @override
-  String get newBusinessCreateManuallySubtitle => 'نام، نوع، ارز و سال مالی را تنظیم کنید — بقیه را بعداً کامل می‌کنید.';
+  String get newBusinessCreateManuallySubtitle => 'نام، نوع، اسعار و سال مالی را تنظیم کنید — بقیه را بعداً کامل می‌کنید.';
 
   @override
   String get newBusinessImportBackupTitle => 'بازیابی از فایل پشتیبان';
 
   @override
-  String get newBusinessImportBackupSubtitle => 'فایل .hbx را آپلود کنید تا کسب‌وکار از پشتیبان ساخته شود.';
+  String get newBusinessImportBackupSubtitle => 'فایل .hbx را آپلود کنید تا تجارت از پشتیبان ساخته شود.';
 
   @override
   String get newBusinessImportLegacyTitle => 'انتقال از حسابیکس قبلی';
@@ -52768,16 +52768,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get newBusinessImportLegacySubtitle => 'به نسخه قبلی وصل شوید و با پیشرفت زنده مهاجرت کنید.';
 
   @override
-  String get newBusinessIdentityStepTitle => 'هویت کسب‌وکار';
+  String get newBusinessIdentityStepTitle => 'هویت تجارت';
 
   @override
-  String get newBusinessIdentityStepSubtitle => 'نام و نوع کسب‌وکار را مشخص کنید.';
+  String get newBusinessIdentityStepSubtitle => 'نام و نوع تجارت را مشخص کنید.';
 
   @override
-  String get newBusinessFinancialStepTitle => 'ارز و سال مالی';
+  String get newBusinessFinancialStepTitle => 'اسعار و سال مالی';
 
   @override
-  String get newBusinessFinancialStepSubtitle => 'ارز پیش‌فرض و اولین سال مالی را تنظیم کنید.';
+  String get newBusinessFinancialStepSubtitle => 'اسعار پیش‌فرض و اولین سال مالی را تنظیم کنید.';
 
   @override
   String get newBusinessReviewStepTitle => 'بازبینی و ایجاد';
@@ -52786,13 +52786,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get newBusinessReviewStepSubtitle => 'اطلاعات را تأیید کنید. تماس و اطلاعات قانونی را می‌توانید بعداً در تنظیمات کامل کنید.';
 
   @override
-  String get newBusinessCurrencyAndFiscal => 'ارز و سال مالی';
+  String get newBusinessCurrencyAndFiscal => 'اسعار و سال مالی';
 
   @override
-  String get defaultCurrency => 'ارز پیش‌فرض';
+  String get defaultCurrency => 'اسعار پیش‌فرض';
 
   @override
-  String get extraCurrencies => 'ارزهای جانبی';
+  String get extraCurrencies => 'اسعار جانبی';
 
   @override
   String get selectCurrencies => 'انتخاب کنید…';
@@ -52810,7 +52810,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fiscalEndDate => 'تاریخ پایان';
 
   @override
-  String get fiscalYearRequiredHint => 'پرکردن عنوان، تاریخ شروع و پایان الزامی است.';
+  String get fiscalYearRequiredHint => 'پرکردن عنوان، تاریخ شروع و پایان ضروری است.';
 
   @override
   String fiscalYearEndingTitle(String date) {
@@ -52827,7 +52827,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get newBusinessOptionalDetailsHint => 'تماس، موقعیت و شناسه‌های قانونی — فعلاً می‌توانید رد شوید.';
 
   @override
-  String get newBusinessCompleteLaterHint => 'اطلاعات تماس و قانونی را هر زمان از تنظیمات کسب‌وکار کامل کنید.';
+  String get newBusinessCompleteLaterHint => 'اطلاعات تماس و قانونی را هر زمان از تنظیمات تجارت کامل کنید.';
 
   @override
   String get newBusinessEditSection => 'ویرایش';
@@ -52836,7 +52836,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get newBusinessBackToOptions => 'بازگشت به گزینه‌ها';
 
   @override
-  String get newBusinessReadyToCreate => 'همه‌چیز آماده است. هر وقت خواستید کسب‌وکار را ایجاد کنید.';
+  String get newBusinessReadyToCreate => 'همه‌چیز آماده است. هر وقت خواستید تجارت را ایجاد کنید.';
 
   @override
   String get newBusinessLivePreview => 'پیش‌نمایش';
@@ -52851,7 +52851,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get verificationRequiredTitle => 'تأیید مورد نیاز';
 
   @override
-  String get verificationRequiredBody => 'برای تأیید ایمیل و شماره موبایل، به بخش تنظیمات حساب کاربری بروید.';
+  String get verificationRequiredBody => 'برای تأیید ایمیل و نمبر موبایل، به بخش تنظیمات حساب کاربری بروید.';
 
   @override
   String get verificationLater => 'بعداً';
@@ -52869,7 +52869,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get importBackupProcessing => 'در حال پردازش…';
 
   @override
-  String get importBackupSuccess => 'کسب‌وکار با موفقیت از فایل پشتیبان ایجاد شد';
+  String get importBackupSuccess => 'تجارت موفقانه از فایل پشتیبان ایجاد شد';
 
   @override
   String importBackupPartialSuccess(int count) {
@@ -52961,7 +52961,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get createTicket => 'ایجاد تیکت';
 
   @override
-  String get ticketCreated => 'تیکت با موفقیت ایجاد شد';
+  String get ticketCreated => 'تیکت موفقانه ایجاد شد';
 
   @override
   String get messageSent => 'پیام ارسال شد';
@@ -52970,7 +52970,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get loadingTickets => 'در حال بارگذاری تیکت‌ها...';
 
   @override
-  String get noTickets => 'هیچ تیکتی یافت نشد';
+  String get noTickets => 'هیچ تیکتی پیدا نشد';
 
   @override
   String get ticketDetails => 'جزئیات تیکت';
@@ -52991,19 +52991,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ticketCreatedAt => 'تاریخ ایجاد';
 
   @override
-  String get ticketUpdatedAt => 'آخرین بروزرسانی';
+  String get ticketUpdatedAt => 'آخرین تازه‌سازی';
 
   @override
   String get ticketLoadingError => 'خطا در بارگذاری تیکت';
 
   @override
-  String get ticketId => 'شماره تیکت';
+  String get ticketId => 'نمبر تیکت';
 
   @override
   String get createdAt => 'تاریخ ایجاد';
 
   @override
-  String get updatedAt => 'تاریخ به‌روزرسانی';
+  String get updatedAt => 'تاریخ تازه‌سازی';
 
   @override
   String get assignedTo => 'تخصیص یافته به';
@@ -53087,7 +53087,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get submittingTicket => 'در حال ارسال...';
 
   @override
-  String get ticketTitleRequired => 'عنوان تیکت الزامی است';
+  String get ticketTitleRequired => 'عنوان تیکت ضروری است';
 
   @override
   String get ticketTitleMinLength => 'عنوان باید حداقل 5 کاراکتر باشد';
@@ -53099,7 +53099,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get priorityRequired => 'لطفاً اولویت را انتخاب کنید';
 
   @override
-  String get descriptionRequired => 'شرح مشکل الزامی است';
+  String get descriptionRequired => 'شرح مشکل ضروری است';
 
   @override
   String get descriptionMinLength => 'شرح باید حداقل 10 کاراکتر باشد';
@@ -53108,10 +53108,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get loadingData => 'در حال بارگذاری...';
 
   @override
-  String get retry => 'تلاش مجدد';
+  String get retry => 'کوشش مجدد';
 
   @override
-  String get ticketCreatedSuccessfully => 'تیکت با موفقیت ایجاد شد';
+  String get ticketCreatedSuccessfully => 'تیکت موفقانه ایجاد شد';
 
   @override
   String get pleaseSelectCategoryAndPriority => 'لطفاً دسته‌بندی و اولویت را انتخاب کنید';
@@ -53146,10 +53146,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get ticketNotFound => 'تیکت یافت نشد';
+  String get ticketNotFound => 'تیکت پیدا نشد';
 
   @override
-  String get noMessagesFound => 'هیچ پیامی یافت نشد';
+  String get noMessagesFound => 'هیچ پیامی پیدا نشد';
 
   @override
   String get writeYourMessage => 'پیام خود را بنویسید...';
@@ -53161,16 +53161,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get sendingMessage => 'در حال ارسال پیام...';
 
   @override
-  String get messageSentSuccessfully => 'پیام با موفقیت ارسال شد';
+  String get messageSentSuccessfully => 'پیام موفقانه ارسال شد';
 
   @override
   String get errorSendingMessage => 'خطا در ارسال پیام';
 
   @override
-  String get statusUpdatedSuccessfully => 'وضعیت با موفقیت به‌روزرسانی شد';
+  String get statusUpdatedSuccessfully => 'وضعیت موفقانه تازه‌سازی شد';
 
   @override
-  String get errorUpdatingStatus => 'خطا در به‌روزرسانی وضعیت';
+  String get errorUpdatingStatus => 'خطا در تازه‌سازی وضعیت';
 
   @override
   String get ticketClosed => 'تیکت بسته است';
@@ -53209,7 +53209,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get creatorColumnTitle => 'ایجاد کننده';
 
   @override
-  String get lastUpdated => 'آخرین بروزرسانی';
+  String get lastUpdated => 'آخرین تازه‌سازی';
 
   @override
   String messageCount(Object count) {
@@ -53292,10 +53292,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ftpDirectory => 'پوشه FTP';
 
   @override
-  String get connectionSuccessful => 'اتصال موفقیت‌آمیز';
+  String get connectionSuccessful => 'اتصال موفقانه';
 
   @override
-  String get connectionFailed => 'اتصال ناموفق';
+  String get connectionFailed => 'اتصال ناکام';
 
   @override
   String get setAsDefault => 'تنظیم به عنوان پیش‌فرض';
@@ -53307,10 +53307,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get setDefaultConfirm => 'آیا مطمئن هستید که می‌خواهید این پیکربندی را به عنوان پیشفرض تنظیم کنید؟';
 
   @override
-  String get defaultSetSuccessfully => 'پیکربندی پیشفرض با موفقیت تنظیم شد';
+  String get defaultSetSuccessfully => 'پیکربندی پیشفرض موفقانه تنظیم شد';
 
   @override
-  String get defaultSetFailed => 'تنظیم پیکربندی پیشفرض ناموفق بود';
+  String get defaultSetFailed => 'تنظیم پیکربندی پیشفرض ناکام بود';
 
   @override
   String get cannotDeleteDefault => 'نمی‌توان پیکربندی پیشفرض را حذف کرد';
@@ -53346,19 +53346,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get defaultServerChanged => 'سرور پیشفرض تغییر کرد';
 
   @override
-  String get defaultServerChangeFailed => 'تغییر سرور پیشفرض ناموفق بود';
+  String get defaultServerChangeFailed => 'تغییر سرور پیشفرض ناکام بود';
 
   @override
-  String get emailConfigSavedSuccessfully => 'تنظیمات ایمیل با موفقیت ذخیره شد';
+  String get emailConfigSavedSuccessfully => 'تنظیمات ایمیل موفقانه ذخیره شد';
 
   @override
-  String get emailConfigUpdatedSuccessfully => 'تنظیمات ایمیل با موفقیت به‌روزرسانی شد';
+  String get emailConfigUpdatedSuccessfully => 'تنظیمات ایمیل موفقانه تازه‌سازی شد';
 
   @override
   String get editEmailConfiguration => 'ویرایش تنظیمات ایمیل';
 
   @override
-  String get updateConfiguration => 'به‌روزرسانی تنظیمات';
+  String get updateConfiguration => 'تازه‌سازی تنظیمات';
 
   @override
   String get testEmailSubject => 'تست ایمیل';
@@ -53367,7 +53367,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get testEmailBody => 'این یک ایمیل تست است.';
 
   @override
-  String get testEmailSentSuccessfully => 'ایمیل تست با موفقیت ارسال شد';
+  String get testEmailSentSuccessfully => 'ایمیل تست موفقانه ارسال شد';
 
   @override
   String get emailConfigDeletedSuccessfully => 'تنظیمات حذف شد';
@@ -53464,7 +53464,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get errorRestoringFile => 'خطا در بازیابی فایل';
 
   @override
-  String get noFilesFound => 'هیچ فایلی یافت نشد';
+  String get noFilesFound => 'هیچ فایلی پیدا نشد';
 
   @override
   String get loadingFiles => 'در حال بارگذاری فایل‌ها...';
@@ -53551,13 +53551,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get userManagementDescription => 'مدیریت کاربران، نقش‌ها و مجوزها';
 
   @override
-  String get settingsSystemReports => 'گزارشات';
+  String get settingsSystemReports => 'راپورها';
 
   @override
   String get settingsSystemReportsDescription => 'داشبوردها و آمار کاربران در یک نقطه';
 
   @override
-  String get systemReportsHubIntro => 'یک گزارش را انتخاب کنید. برای افزودن گزارش جدید، آن را در SystemReportRegistry ثبت کرده و مسیر GoRouter متناظر را اضافه کنید.';
+  String get systemReportsHubIntro => 'یک راپور را انتخاب کنید. برای افزودن راپور جدید، آن را در SystemReportRegistry ثبت کرده و مسیر GoRouter متناظر را اضافه کنید.';
 
   @override
   String get systemReportActiveUsersTitle => 'کاربران فعال و آنلاین (تقریبی)';
@@ -53578,7 +53578,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get systemReportSignupsEmptyHint => 'در این بازه و با این تجمیع، ثبت‌نامی وجود ندارد.';
 
   @override
-  String get systemReportRefresh => 'به‌روزرسانی';
+  String get systemReportRefresh => 'تازه‌سازی';
 
   @override
   String get systemReportActiveWindowLabel => 'پنجرهٔ فعالیت اخیر (دقیقه)';
@@ -53614,7 +53614,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get systemReportGranularityMonth => 'ماهانه';
 
   @override
-  String get systemReportApplyRange => 'اجرای گزارش';
+  String get systemReportApplyRange => 'اجرای راپور';
 
   @override
   String get systemReportPeriodColumn => 'دوره';
@@ -53626,10 +53626,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get systemReportTotalInRange => 'جمع در بازه';
 
   @override
-  String get systemLogs => 'گزارش‌های سیستم';
+  String get systemLogs => 'راپورهای سیستم';
 
   @override
-  String get systemLogsDescription => 'مشاهده گزارش‌ها و لاگ‌های سیستم';
+  String get systemLogsDescription => 'مشاهده راپورها و لاگ‌های سیستم';
 
   @override
   String get backToSettings => 'بازگشت به تنظیمات';
@@ -53653,13 +53653,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get maintenanceSettings => 'تنظیمات نگهداری';
 
   @override
-  String get smsDestinationRateSettings => 'محدودیت ارسال پیامک (به‌ازای شماره مقصد)';
+  String get smsDestinationRateSettings => 'محدودیت ارسال پیامک (به‌ازای نمبر مقصد)';
 
   @override
-  String get smsDestinationRateEnabled => 'اعمال سقف ارسال به هر شماره در بازه زمانی';
+  String get smsDestinationRateEnabled => 'اعمال سقف ارسال به هر نمبر در بازه زمانی';
 
   @override
-  String get smsDestinationRateMaxSends => 'حداکثر ارسال در پنجره (برای هر شماره)';
+  String get smsDestinationRateMaxSends => 'حداکثر ارسال در پنجره (برای هر نمبر)';
 
   @override
   String get smsDestinationRateWindowMinutes => 'طول پنجره (دقیقه)';
@@ -53688,13 +53688,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get businessManagementPlatform => 'پلتفرم مدیریت کسب‌وکار';
+  String get businessManagementPlatform => 'پلتفرم مدیریت تجارت';
 
   @override
-  String get businessDashboard => 'داشبورد کسب و کار';
+  String get businessDashboard => 'داشبورد تجارت';
 
   @override
-  String get businessStatistics => 'آمار کسب و کار';
+  String get businessStatistics => 'آمار تجارت';
 
   @override
   String get recentActivities => 'فعالیت‌های اخیر';
@@ -53709,7 +53709,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get inventory => 'موجودی';
 
   @override
-  String get reports => 'گزارش‌ها';
+  String get reports => 'راپورها';
 
   @override
   String get members => 'اعضا';
@@ -53718,13 +53718,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get backToProfile => 'بازگشت به پروفایل';
 
   @override
-  String get noBusinessesFound => 'هیچ کسب و کاری یافت نشد';
+  String get noBusinessesFound => 'هیچ تجارتی پیدا نشد';
 
   @override
-  String get createFirstBusiness => 'اولین کسب و کار خود را ایجاد کنید';
+  String get createFirstBusiness => 'اولین تجارت خود را ایجاد کنید';
 
   @override
-  String get businessesHubSearchHint => 'جستجو در نام کسب‌وکار…';
+  String get businessesHubSearchHint => 'جستجو در نام تجارت…';
 
   @override
   String get businessesHubDeletionPending => 'در حال حذف';
@@ -53739,10 +53739,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessesHubLeave => 'خروج';
 
   @override
-  String get businessesHubDefaultCurrency => 'ارز پیش‌فرض';
+  String get businessesHubDefaultCurrency => 'اسعار پیش‌فرض';
 
   @override
-  String get businessesHubNoSearchResults => 'نتیجه‌ای یافت نشد';
+  String get businessesHubNoSearchResults => 'نتیجه‌ای پیدا نشد';
 
   @override
   String businessesHubNoSearchResultsFor(String query) {
@@ -53757,7 +53757,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String businessesHubCount(int count) {
-    return '$count کسب‌وکار';
+    return '$count تجارت';
   }
 
   @override
@@ -53776,10 +53776,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessesHubOpenSettings => 'تنظیمات';
 
   @override
-  String get businessesHubEmptyTitle => 'هنوز کسب‌وکاری ندارید';
+  String get businessesHubEmptyTitle => 'هنوز تجارتی ندارید';
 
   @override
-  String get businessesHubEmptySubtitle => 'کسب‌وکار جدید بسازید، از فایل .hbx بازیابی کنید، یا از حسابیکس قبلی منتقل شوید.';
+  String get businessesHubEmptySubtitle => 'تجارت جدید بسازید، از فایل .hbx بازیابی کنید، یا از حسابیکس قبلی منتقل شوید.';
 
   @override
   String get businessesHubImportLegacy => 'وارد کردن از نسخه قدیم';
@@ -53798,7 +53798,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessesHubDeadlineExpired => 'مهلت بازیابی به پایان رسیده';
 
   @override
-  String get businessesHubRestoreConfirmTitle => 'بازیابی کسب‌وکار';
+  String get businessesHubRestoreConfirmTitle => 'بازیابی تجارت';
 
   @override
   String businessesHubRestoreConfirmMessage(String name) {
@@ -53806,7 +53806,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get businessesHubRestoreSuccess => 'کسب‌وکار با موفقیت بازیابی شد';
+  String get businessesHubRestoreSuccess => 'تجارت موفقانه بازیابی شد';
 
   @override
   String businessesHubRestoreFailed(String error) {
@@ -53814,7 +53814,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get businessesHubLeaveConfirmTitle => 'خروج از کسب‌وکار';
+  String get businessesHubLeaveConfirmTitle => 'خروج از تجارت';
 
   @override
   String businessesHubLeaveConfirmMessage(String name) {
@@ -53839,7 +53839,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessesSwitcherSubtitle => 'فضای کاری را انتخاب کنید';
 
   @override
-  String get mobileLauncherChooseModeHint => 'این انتخاب ذخیره می‌شود. برای تغییر دوباره، روی کسب‌وکار لمس طولانی کنید.';
+  String get mobileLauncherChooseModeHint => 'این انتخاب ذخیره می‌شود. برای تغییر دوباره، روی تجارت لمس طولانی کنید.';
 
   @override
   String get accessDenied => 'دسترسی غیرمجاز';
@@ -53848,7 +53848,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basicTools => 'ابزارهای پایه';
 
   @override
-  String get businessSettings => 'تنظیمات کسب و کار';
+  String get businessSettings => 'تنظیمات تجارت';
 
   @override
   String get printDocuments => 'چاپ اسناد';
@@ -53872,13 +53872,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get receiptsAndPayments => 'دریافت و پرداخت';
 
   @override
-  String get productsAndServices => 'کالا/خدمت';
+  String get productsAndServices => 'جنس/خدمت';
 
   @override
-  String get products => 'کالا‌ها و خدمات';
+  String get products => 'جنس‌ها و خدمات';
 
   @override
-  String get product => 'کالا';
+  String get product => 'جنس';
 
   @override
   String get services => 'خدمات';
@@ -53890,7 +53890,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get categories => 'دسته‌بندی‌ها';
 
   @override
-  String get productAttributes => 'ویژگی‌های کالا و خدمات';
+  String get productAttributes => 'ویژگی‌های جنس و خدمات';
 
   @override
   String get addAttribute => 'افزودن ویژگی';
@@ -53935,10 +53935,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get transfers => 'انتقال';
 
   @override
-  String get invoice => 'فاکتور';
+  String get invoice => 'بل';
 
   @override
-  String get expenseAndIncome => 'هزینه و درآمد';
+  String get expenseAndIncome => 'مصرف و عاید';
 
   @override
   String get accountingMenu => 'حسابداری';
@@ -53989,16 +53989,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String yearEndSplitRelocatePreviewLine(int docCount, int whCount) {
-    return 'پیش‌بینی انتقال: $docCount سند حسابداری و $whCount سند انبار به سال جدید.';
+    return 'پیش‌بینی انتقال: $docCount سند حسابداری و $whCount سند گدام به سال جدید.';
   }
 
   @override
   String yearEndClosingDoneRelocationLine(int docCount, int whCount) {
-    return 'به سال جدید منتقل شد: $docCount سند حسابداری و $whCount سند انبار.';
+    return 'به سال جدید منتقل شد: $docCount سند حسابداری و $whCount سند گدام.';
   }
 
   @override
-  String get currencyRevaluation => 'تسعیر و نرخ ارز';
+  String get currencyRevaluation => 'تسعیر و نرخ اسعار';
 
   @override
   String get accountingSettings => 'تنظیمات';
@@ -54007,10 +54007,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get servicesAndPlugins => 'سرویس‌ها و افزونه‌ها';
 
   @override
-  String get warehouseManagement => 'انبارداری';
+  String get warehouseManagement => 'گدام‌داری';
 
   @override
-  String get warehouses => 'مدیریت انبارها';
+  String get warehouses => 'مدیریت گدام‌ها';
 
   @override
   String get inquiries => 'استعلامات';
@@ -54019,22 +54019,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get quickSalesMenu => 'فروش سریع';
 
   @override
-  String get productBundlesMenu => 'باندل‌های کالا';
+  String get productBundlesMenu => 'باندل‌های جنس';
 
   @override
   String get catalogSpecFieldsMenu => 'قالب مشخصات تأمین';
 
   @override
-  String get warehouseDocsMenu => 'حواله‌های انبار';
+  String get warehouseDocsMenu => 'حواله‌های گدام';
 
   @override
-  String get stockCountMenu => 'انبار گردانی';
+  String get stockCountMenu => 'گدام گردانی';
 
   @override
   String get quickSalesStockDiscrepanciesMenu => 'مغایرت‌های موجودی فروش سریع';
 
   @override
-  String get goodsExpenseIncomeMenu => 'کالای هزینه/درآمد شده';
+  String get goodsExpenseIncomeMenu => 'کالای مصرف/عاید شده';
 
   @override
   String get productionOrdersMenu => 'سفارش‌های تولید';
@@ -54055,7 +54055,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiSkillsMarketplaceMenu => 'مارکت‌پلیس مهارت‌ها';
 
   @override
-  String get aiSkillsPublisherMenu => 'درآمد مهارت‌ها';
+  String get aiSkillsPublisherMenu => 'عاید مهارت‌ها';
 
   @override
   String get aiMcpConnectionsMenu => 'دستیارهای متصل';
@@ -54064,10 +54064,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiMcpConnectionsTitle => 'دستیارهای متصل';
 
   @override
-  String get aiMcpConnectionsSubtitle => 'دسترسی ChatGPT و Claude به این کسب‌وکار را ببینید، کم کنید یا قطع کنید.';
+  String get aiMcpConnectionsSubtitle => 'دسترسی ChatGPT و Claude به این تجارت را ببینید، کم کنید یا قطع کنید.';
 
   @override
-  String get aiMcpConnectHint => 'در ChatGPT یک Custom MCP server بسازید و این آدرس را وارد کنید. بعد از تأیید دسترسی، اتصال اینجا دیده می‌شود تا بتوانید آن را تغییر دهید یا قطع کنید.';
+  String get aiMcpConnectHint => 'در ChatGPT یک سرور MCP سفارشی بسازید و این آدرس را وارد کنید. بعد از تأیید دسترسی، اتصال اینجا دیده می‌شود تا بتوانید آن را تغییر دهید یا قطع کنید.';
 
   @override
   String get aiMcpServerUrlLabel => 'آدرس سرور MCP';
@@ -54079,13 +54079,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiMcpUrlCopied => 'آدرس کپی شد.';
 
   @override
-  String get aiMcpEmpty => 'هنوز هیچ دستیاری به این کسب‌وکار وصل نشده است.';
+  String get aiMcpEmpty => 'هنوز هیچ دستیاری به این تجارت وصل نشده است.';
 
   @override
   String get aiMcpPluginInactiveBanner => 'افزونه سرور MCP فعال نیست. اتصال‌های قبلی را همچنان می‌توانید از اینجا قطع کنید.';
 
   @override
-  String get aiMcpPluginExpiredBanner => 'اشتراک افزونه سرور MCP تمام شده است. اتصال‌های موجود دیگر داده کسب‌وکار را نمی‌گیرند؛ آن‌ها را قطع کنید یا افزونه را تمدید کنید.';
+  String get aiMcpPluginExpiredBanner => 'اشتراک افزونه سرور MCP تمام شده است. اتصال‌های موجود دیگر داده تجارت را نمی‌گیرند؛ آن‌ها را قطع کنید یا افزونه را تمدید کنید.';
 
   @override
   String get aiMcpOpenMarketplace => 'باز کردن بازار افزونه‌ها';
@@ -54159,7 +54159,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiMcpRevokeConfirmTitle => 'این دستیار قطع شود؟';
 
   @override
-  String get aiMcpRevokeConfirmBody => 'ChatGPT یا Claude از درخواست بعدی به این کسب‌وکار دسترسی نخواهد داشت. اتصال دوباره فقط با رضایت جدید ممکن است.';
+  String get aiMcpRevokeConfirmBody => 'ChatGPT یا Claude از درخواست بعدی به این تجارت دسترسی نخواهد داشت. اتصال دوباره فقط با رضایت جدید ممکن است.';
 
   @override
   String get aiMcpRevoked => 'دسترسی دستیار قطع شد.';
@@ -54171,7 +54171,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiMcpRevokeAllConfirmTitle => 'همه دستیارها قطع شوند؟';
 
   @override
-  String get aiMcpRevokeAllConfirmBody => 'همه اتصال‌های ChatGPT، Claude و اتصال‌های دستی MCP این کسب‌وکار فوراً باطل می‌شوند.';
+  String get aiMcpRevokeAllConfirmBody => 'همه اتصال‌های ChatGPT، Claude و اتصال‌های دستی MCP این تجارت فوراً باطل می‌شوند.';
 
   @override
   String aiMcpRevokeAllDone(int count) {
@@ -54194,16 +54194,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiMcpEnableWrites => 'اجازه ابزارهای نوشتنی';
 
   @override
-  String get aiMcpEnableWritesHint => 'ابزارهای نوشتنی می‌توانند فاکتور، سند و سایر سوابق را بسازند یا تغییر دهند.';
+  String get aiMcpEnableWritesHint => 'ابزارهای نوشتنی می‌توانند بل، سند و سایر سوابق را بسازند یا تغییر دهند.';
 
   @override
-  String get aiMcpWritesNeedConfirm => 'در حال اعطای دسترسی نوشتن هستید. دستیار می‌تواند سوابق این کسب‌وکار را تغییر دهد.';
+  String get aiMcpWritesNeedConfirm => 'در حال اعطای دسترسی نوشتن هستید. دستیار می‌تواند سوابق این تجارت را تغییر دهد.';
 
   @override
   String get aiMcpWidenConfirm => 'در حال اعطای ابزارهای بیشتری به این دستیار هستید.';
 
   @override
-  String get aiMcpDenyAllConfirm => 'هیچ ابزاری باقی نمی‌ماند. اتصال قطع نمی‌شود، اما دستیار تا اعطای دوباره نمی‌تواند داده کسب‌وکار را بخواند.';
+  String get aiMcpDenyAllConfirm => 'هیچ ابزاری باقی نمی‌ماند. اتصال قطع نمی‌شود، اما دستیار تا اعطای دوباره نمی‌تواند داده تجارت را بخواند.';
 
   @override
   String get aiMcpSaveAccess => 'ذخیره دسترسی';
@@ -54250,7 +54250,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmMenuDashboard => 'داشبورد';
 
   @override
-  String get crmMenuReports => 'گزارشات';
+  String get crmMenuReports => 'راپورها';
 
   @override
   String get crmMenuProcessDefinitions => 'فرایندها و مراحل قیف';
@@ -54265,7 +54265,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageSpace => 'فضای ذخیره‌سازی';
 
   @override
-  String get taxpayers => 'مودیان مالیاتی';
+  String get taxpayers => 'مودیان مالیه‌ای';
 
   @override
   String get others => 'سایر';
@@ -54274,7 +54274,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pluginMarketplace => 'بازار افزونه‌ها';
 
   @override
-  String get pluginMarketplaceSubtitle => 'قابلیت‌های حسابیکس را با افزونه‌های یکپارچه‌سازی و تخصصی گسترش دهید. پرداخت از کیف‌پول کسب‌وکار.';
+  String get pluginMarketplaceSubtitle => 'قابلیت‌های حسابیکس را با افزونه‌های یکپارچه‌سازی و تخصصی گسترش دهید. پرداخت از کیف‌پول تجارت.';
 
   @override
   String get pluginMarketplaceBrowseTab => 'کاتالوگ';
@@ -54322,10 +54322,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pluginMarketplaceEmpty => 'در حال حاضر افزونه‌ای در دسترس نیست.';
 
   @override
-  String get pluginMarketplaceMyEmpty => 'هنوز افزونه‌ای برای این کسب‌وکار فعال نکرده‌اید.';
+  String get pluginMarketplaceMyEmpty => 'هنوز افزونه‌ای برای این تجارت فعال نکرده‌اید.';
 
   @override
-  String get pluginMarketplaceError => 'بارگذاری بازار افزونه‌ها ناموفق بود';
+  String get pluginMarketplaceError => 'بارگذاری بازار افزونه‌ها ناکام بود';
 
   @override
   String get pluginMarketplaceViewAndBuy => 'مشاهده و خرید';
@@ -54334,7 +54334,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pluginMarketplaceViewDetails => 'مشاهده جزئیات';
 
   @override
-  String get pluginMarketplaceIncluded => 'برای همه کسب‌وکارها فعال است و نیازی به خرید ندارد.';
+  String get pluginMarketplaceIncluded => 'برای همه تجارت‌ها فعال است و نیازی به خرید ندارد.';
 
   @override
   String get pluginMarketplaceNotForSale => 'این افزونه برای خرید در دسترس نیست.';
@@ -54428,7 +54428,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pluginMarketplaceGoToWallet => 'رفتن به کیف‌پول';
 
   @override
-  String get pluginMarketplacePurchaseSuccess => 'خرید با موفقیت انجام شد';
+  String get pluginMarketplacePurchaseSuccess => 'خرید موفقانه انجام شد';
 
   @override
   String get pluginMarketplaceConfigurePlugin => 'رفتن به تنظیمات افزونه';
@@ -54437,10 +54437,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pluginMarketplaceReturnToPrevious => 'بازگشت به صفحه قبل';
 
   @override
-  String get pluginMarketplacePaymentFromWallet => 'پرداخت از کیف‌پول کسب‌وکار';
+  String get pluginMarketplacePaymentFromWallet => 'پرداخت از کیف‌پول تجارت';
 
   @override
-  String get pluginMarketplaceRetry => 'تلاش مجدد';
+  String get pluginMarketplaceRetry => 'کوشش مجدد';
 
   @override
   String get pluginMarketplaceNoPermissionView => 'دسترسی مشاهده بازار افزونه‌ها را ندارید.';
@@ -54471,10 +54471,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get pluginMarketplaceRefresh => 'بروزرسانی';
+  String get pluginMarketplaceRefresh => 'تازه‌سازی';
 
   @override
-  String get pluginMarketplaceTrialSuccess => 'دوره آزمایشی با موفقیت شروع شد';
+  String get pluginMarketplaceTrialSuccess => 'دوره آزمایشی موفقانه شروع شد';
 
   @override
   String get pluginMarketplaceDetailTitle => 'جزئیات افزونه';
@@ -54499,16 +54499,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get usersAndPermissions => 'کاربران و دسترسی‌ها';
 
   @override
-  String get businessUsers => 'کاربران کسب و کار';
+  String get businessUsers => 'کاربران تجارت';
 
   @override
   String get addNewUser => 'افزودن کاربر جدید';
 
   @override
-  String get userEmailOrPhone => 'ایمیل یا شماره تلفن';
+  String get userEmailOrPhone => 'ایمیل یا نمبر تیلفون';
 
   @override
-  String get userEmailOrPhoneHint => 'ایمیل یا شماره تلفن کاربر را وارد کنید';
+  String get userEmailOrPhoneHint => 'ایمیل یا نمبر تیلفون کاربر را وارد کنید';
 
   @override
   String get addUser => 'افزودن کاربر';
@@ -54523,7 +54523,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessMembershipPickDate => 'انتخاب تاریخ پایان';
 
   @override
-  String get businessMembershipSectionTitle => 'مدت عضویت در کسب‌وکار';
+  String get businessMembershipSectionTitle => 'مدت عضویت در تجارت';
 
   @override
   String businessMembershipUntil(String date) {
@@ -54537,28 +54537,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessMembershipEndDateRequired => 'لطفاً تاریخ پایان عضویت را انتخاب کنید';
 
   @override
-  String get userAddedSuccessfully => 'کاربر با موفقیت اضافه شد';
+  String get userAddedSuccessfully => 'کاربر موفقانه اضافه شد';
 
   @override
   String get userAddFailed => 'خطا در افزودن کاربر';
 
   @override
-  String get userRemovedSuccessfully => 'کاربر با موفقیت حذف شد';
+  String get userRemovedSuccessfully => 'کاربر موفقانه حذف شد';
 
   @override
   String get userRemoveFailed => 'خطا در حذف کاربر';
 
   @override
-  String get permissionsUpdatedSuccessfully => 'دسترسی‌ها با موفقیت به‌روزرسانی شد';
+  String get permissionsUpdatedSuccessfully => 'دسترسی‌ها موفقانه تازه‌سازی شد';
 
   @override
-  String get permissionsUpdateFailed => 'خطا در به‌روزرسانی دسترسی‌ها';
+  String get permissionsUpdateFailed => 'خطا در تازه‌سازی دسترسی‌ها';
 
   @override
-  String get userNotFound => 'کاربر یافت نشد';
+  String get userNotFound => 'کاربر پیدا نشد';
 
   @override
-  String get invalidEmailOrPhone => 'ایمیل یا شماره تلفن نامعتبر است';
+  String get invalidEmailOrPhone => 'ایمیل یا نمبر تیلفون نامعتبر است';
 
   @override
   String get userAlreadyExists => 'کاربر قبلاً اضافه شده است';
@@ -54606,7 +54606,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get userEmail => 'ایمیل';
 
   @override
-  String get userPhone => 'تلفن';
+  String get userPhone => 'تیلفون';
 
   @override
   String get userStatus => 'وضعیت';
@@ -54671,7 +54671,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get appLevelPermissionsConfirmDisableBody => 'همهٔ دسترسی‌های سطح اپلیکیشنِ فهرست‌شده برای این کاربر خاموش می‌شود. ادامه می‌دهید؟';
 
   @override
-  String get noUsersFound => 'هیچ کاربری یافت نشد';
+  String get noUsersFound => 'هیچ کاربری پیدا نشد';
 
   @override
   String get searchUsers => 'جستجوی کاربران...';
@@ -54701,7 +54701,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get permissionPayments => 'دسترسی به پرداخت‌ها';
 
   @override
-  String get permissionReports => 'دسترسی به گزارش‌ها';
+  String get permissionReports => 'دسترسی به راپورها';
 
   @override
   String get permissionSettings => 'دسترسی به تنظیمات';
@@ -54713,13 +54713,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get permissionPrint => 'دسترسی به چاپ اسناد';
 
   @override
-  String get ownerWarning => 'هشدار: کاربر مالک کسب و کار نیازی به افزودن ندارد و همیشه دسترسی کامل به همه بخش‌ها دارد';
+  String get ownerWarning => 'هشدار: کاربر مالک تجارت نیازی به افزودن ندارد و همیشه دسترسی کامل به همه بخش‌ها دارد';
 
   @override
   String get ownerWarningTitle => 'کاربر مالک';
 
   @override
-  String get alreadyAddedWarning => 'این کاربر قبلاً به کسب و کار اضافه شده است';
+  String get alreadyAddedWarning => 'این کاربر قبلاً به تجارت اضافه شده است';
 
   @override
   String get alreadyAddedWarningTitle => 'کاربر موجود';
@@ -54779,22 +54779,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get managePaymentDrafts => 'مدیریت پیش‌نویس‌های پرداخت';
 
   @override
-  String get addProduct => 'افزودن کالا یا خدمت';
+  String get addProduct => 'افزودن جنس یا خدمت';
 
   @override
-  String get duplicateProduct => 'کپی کالا یا خدمت';
+  String get duplicateProduct => 'کپی جنس یا خدمت';
 
   @override
-  String get productDuplicatedSuccessfully => 'کپی کالا با موفقیت ثبت شد';
+  String get productDuplicatedSuccessfully => 'کپی جنس موفقانه ثبت شد';
 
   @override
-  String get viewProducts => 'مشاهده کالاها و خدمات';
+  String get viewProducts => 'مشاهده اجناس و خدمات';
 
   @override
-  String get editProducts => 'ویرایش کالاها و خدمات';
+  String get editProducts => 'ویرایش اجناس و خدمات';
 
   @override
-  String get deleteProducts => 'حذف کالاها و خدمات';
+  String get deleteProducts => 'حذف اجناس و خدمات';
 
   @override
   String get addPriceList => 'افزودن لیست قیمت';
@@ -54833,13 +54833,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get deleteInventory => 'حذف موجودی';
 
   @override
-  String get viewReports => 'مشاهده گزارش‌ها';
+  String get viewReports => 'مشاهده راپورها';
 
   @override
-  String get generateReports => 'تولید گزارش‌ها';
+  String get generateReports => 'تولید راپورها';
 
   @override
-  String get exportReports => 'خروجی گزارش‌ها';
+  String get exportReports => 'خروجی راپورها';
 
   @override
   String get viewSettings => 'مشاهده تنظیمات';
@@ -54863,7 +54863,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get peoplePayments => 'پرداخت به اشخاص';
 
   @override
-  String get storageConfigUpdated => 'تنظیمات ذخیره‌سازی به‌روزرسانی شد';
+  String get storageConfigUpdated => 'تنظیمات ذخیره‌سازی تازه‌سازی شد';
 
   @override
   String get storageConfigCreated => 'تنظیمات ذخیره‌سازی ایجاد شد';
@@ -54875,7 +54875,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageConfigHasFiles => 'این تنظیمات ذخیره‌سازی دارای فایل است و قابل حذف نیست';
 
   @override
-  String get storageConfigNotFound => 'تنظیمات ذخیره‌سازی یافت نشد';
+  String get storageConfigNotFound => 'تنظیمات ذخیره‌سازی پیدا نشد';
 
   @override
   String get storageConfigSetAsDefault => 'تنظیمات به عنوان پیش‌فرض تنظیم شد';
@@ -54884,7 +54884,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageConfigSetDefaultFailed => 'خطا در تنظیم به عنوان پیش‌فرض';
 
   @override
-  String get adminStorageFtpPurposeSubtitle => 'به‌عنوان پس‌زمینهٔ پیش‌فرض ذخیرهٔ فایل‌های سیستم استفاده می‌شود (جدا از FTP بکاپ هر کسب‌وکار).';
+  String get adminStorageFtpPurposeSubtitle => 'به‌عنوان پس‌زمینهٔ پیش‌فرض ذخیرهٔ فایل‌های سیستم استفاده می‌شود (جدا از FTP بکاپ هر تجارت).';
 
   @override
   String get adminStorageFtpInsecureWarning => 'بدون TLS، رمز و داده روی شبکه قابل شنود است. در صورت پشتیبانی سرور، TLS را فعال کنید.';
@@ -54965,7 +54965,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get adminStorageTestSuccess => 'تست اتصال موفق بود';
 
   @override
-  String get adminStorageTestFailed => 'تست اتصال ناموفق بود';
+  String get adminStorageTestFailed => 'تست اتصال ناکام بود';
 
   @override
   String get adminStorageSaveInProgress => 'در حال ذخیره…';
@@ -54974,7 +54974,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get adminStorageCreateButton => 'ایجاد';
 
   @override
-  String get adminStorageUpdateButton => 'به‌روزرسانی';
+  String get adminStorageUpdateButton => 'تازه‌سازی';
 
   @override
   String get passwordChangeError => 'خطا در تغییر کلمه عبور';
@@ -54986,43 +54986,43 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get cash => 'صندوق';
 
   @override
-  String get invoices => 'فاکتورها';
+  String get invoices => 'بل‌ها';
 
   @override
-  String get expensesIncome => 'هزینه و درآمد';
+  String get expensesIncome => 'مصرف و عاید';
 
   @override
   String get accountingDocuments => 'اسناد حسابداری';
 
   @override
-  String get warehouse => 'انبارداری';
+  String get warehouse => 'گدام‌داری';
 
   @override
   String get warehouseTransfers => 'صدور حواله';
 
   @override
-  String get permissionsWarehouseInventoryHint => 'مدیریت انبارها و حواله‌های انبار مجوزهای جدا دارند. «مدیریت انبارها» برای تعریف و ویرایش انبارهاست. برای دسترسی به لیست حواله، ثبت و قطعی حواله، حواله از فاکتور، انبارگردانی و سایر عملیات موجودی مرتبط، گزینه‌های بخش «صدور حواله» را هم فعال کنید.';
+  String get permissionsWarehouseInventoryHint => 'مدیریت گدام‌ها و حواله‌های گدام مجوزهای جدا دارند. «مدیریت گدام‌ها» برای تعریف و ویرایش گدام‌هاست. برای دسترسی به لیست حواله، ثبت و قطعی حواله، حواله از بل، گدام‌گردانی و سایر عملیات موجودی مرتبط، گزینه‌های بخش «صدور حواله» را هم فعال کنید.';
 
   @override
   String get permissionsGroupHintChecks => 'ثبت چک جدید همیشه یک سند حسابداری هم ایجاد می‌کند؛ علاوه بر مجوزهای چک، حداقل یکی از افزودن، ویرایش یا پیش‌نویس «اسناد حسابداری» را فعال کنید. بعضی فرایندهای چک (مانند وصول، واگذاری، پرداخت و …) نیز ممکن است سند ثبت کنند.';
 
   @override
-  String get permissionsGroupHintAccountingDocuments => 'این مجوزها برای ثبت اسناد دستی و همچنین اسناد خودکاری که سیستم با عملیات‌هایی مانند چک، دریافت و پرداخت اشخاص یا فاکتور (در صورت کاربرد) ایجاد می‌کند، اعمال می‌شود.';
+  String get permissionsGroupHintAccountingDocuments => 'این مجوزها برای ثبت اسناد دستی و همچنین اسناد خودکاری که سیستم با عملیات‌هایی مانند چک، دریافت و پرداخت اشخاص یا بل (در صورت کاربرد) ایجاد می‌کند، اعمال می‌شود.';
 
   @override
-  String get permissionsCategoryInvoicesAndExpenses => 'فاکتورها و هزینه‌ها';
+  String get permissionsCategoryInvoicesAndExpenses => 'بل‌ها و مصرف‌ها';
 
   @override
-  String get permissionSectionInvoiceTypes => 'نوع‌های مجاز فاکتور';
+  String get permissionSectionInvoiceTypes => 'نوع‌های مجاز بل';
 
   @override
   String get permissionSectionPricing => 'نمایش قیمت فروش و خرید';
 
   @override
-  String get permissionInvoiceChangeUnitPrice => 'تغییر دستی فی در فاکتور و فروش سریع';
+  String get permissionInvoiceChangeUnitPrice => 'تغییر دستی فی در بل و فروش سریع';
 
   @override
-  String get permissionInvoiceConfirmExpiredSale => 'تأیید فروش کالای تاریخ‌گذشته در فاکتور';
+  String get permissionInvoiceConfirmExpiredSale => 'تأیید فروش کالای تاریخ‌گذشته در بل';
 
   @override
   String get permissionSectionCrmWebChat => 'چت وب (ویجت CRM)';
@@ -55031,10 +55031,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get permissionCrmEditAndAdd => 'ایجاد و ویرایش رکوردهای CRM';
 
   @override
-  String get permissionCrmViewReports => 'مشاهده گزارش‌های CRM';
+  String get permissionCrmViewReports => 'مشاهده راپورهای CRM';
 
   @override
-  String get permissionCrmTeamPerformanceReports => 'گزارش عملکرد کارمندان (کل تیم)';
+  String get permissionCrmTeamPerformanceReports => 'راپور عملکرد کارمندان (کل تیم)';
 
   @override
   String get permissionCrmWebChatView => 'مشاهده چت وب';
@@ -55062,7 +55062,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String permissionsUpdateError(String error) {
-    return 'به‌روزرسانی دسترسی‌ها ناموفق بود: $error';
+    return 'تازه‌سازی دسترسی‌ها ناکام بود: $error';
   }
 
   @override
@@ -55072,7 +55072,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get checkFormNeedsAccountingDocumentsPermission => 'شما مجوز ثبت سند حسابداری ندارید. ذخیرهٔ چک یک سند حسابداری ایجاد می‌کند؛ از مدیر بخواهید حداقل یکی از گزینه‌های افزودن، ویرایش یا پیش‌نویس «اسناد حسابداری» را برای شما فعال کند.';
 
   @override
-  String get checkFormDuplicateSayadCode => 'این شناسه صیاد قبلاً برای چک دیگری در این کسب‌وکار ثبت شده است.';
+  String get checkFormDuplicateSayadCode => 'این شناسه صیاد قبلاً برای چک دیگری در این تجارت ثبت شده است.';
 
   @override
   String get addBankAccount => 'افزودن حساب بانکی';
@@ -55153,40 +55153,40 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get manageTransferDrafts => 'مدیریت پیش‌نویس‌های انتقال';
 
   @override
-  String get addInvoice => 'افزودن فاکتور';
+  String get addInvoice => 'افزودن بل';
 
   @override
-  String get invoiceCopyOpenNew => 'کپی به فاکتور جدید';
+  String get invoiceCopyOpenNew => 'کپی به بل جدید';
 
   @override
-  String get invoiceCopyLoading => 'در حال آماده‌سازی فرم فاکتور جدید از روی سند انتخاب‌شده…';
+  String get invoiceCopyLoading => 'در حال آماده‌سازی فورم بل جدید از روی سند انتخاب‌شده…';
 
   @override
   String get viewInvoices => 'صورت حساب‌ها';
 
   @override
-  String get editInvoices => 'ویرایش فاکتورها';
+  String get editInvoices => 'ویرایش بل‌ها';
 
   @override
-  String get deleteInvoices => 'حذف فاکتورها';
+  String get deleteInvoices => 'حذف بل‌ها';
 
   @override
-  String get manageInvoiceDrafts => 'مدیریت پیش‌نویس‌های فاکتور';
+  String get manageInvoiceDrafts => 'مدیریت پیش‌نویس‌های بل';
 
   @override
-  String get addExpenseIncome => 'افزودن هزینه یا درآمد';
+  String get addExpenseIncome => 'افزودن مصرف یا عاید';
 
   @override
-  String get viewExpensesIncome => 'مشاهده هزینه‌ها و درآمدها';
+  String get viewExpensesIncome => 'مشاهده مصرف‌ها و عواید';
 
   @override
-  String get editExpensesIncome => 'ویرایش هزینه‌ها و درآمدها';
+  String get editExpensesIncome => 'ویرایش مصرف‌ها و عواید';
 
   @override
-  String get deleteExpensesIncome => 'حذف هزینه‌ها و درآمدها';
+  String get deleteExpensesIncome => 'حذف مصرف‌ها و عواید';
 
   @override
-  String get manageExpenseIncomeDrafts => 'مدیریت پیش‌نویس‌های هزینه و درآمد';
+  String get manageExpenseIncomeDrafts => 'مدیریت پیش‌نویس‌های مصرف و عاید';
 
   @override
   String get addAccountingDocument => 'افزودن سند حسابداری';
@@ -55222,16 +55222,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get editOpeningBalance => 'ویرایش تراز افتتاحیه';
 
   @override
-  String get addWarehouse => 'افزودن انبار';
+  String get addWarehouse => 'افزودن گدام';
 
   @override
-  String get viewWarehouses => 'مشاهده انبارها';
+  String get viewWarehouses => 'مشاهده گدام‌ها';
 
   @override
-  String get editWarehouses => 'ویرایش انبارها';
+  String get editWarehouses => 'ویرایش گدام‌ها';
 
   @override
-  String get deleteWarehouses => 'حذف انبارها';
+  String get deleteWarehouses => 'حذف گدام‌ها';
 
   @override
   String get addWarehouseTransfer => 'افزودن حواله';
@@ -55253,6 +55253,9 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get eventHistory => 'تاریخچه رویدادها';
+
+  @override
+  String get viewStorage => 'مشاهده فضای ذخیره‌سازی';
 
   @override
   String get deleteFiles => 'فایل‌ها';
@@ -55282,7 +55285,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedSettings => 'تنظیمات پیشرفته';
 
   @override
-  String get businessSettingsDescription => 'مدیریت اطلاعات کسب و کار و تنظیمات اصلی';
+  String get businessSettingsDescription => 'مدیریت اطلاعات تجارت و تنظیمات اصلی';
 
   @override
   String get usersAndPermissionsDescription => 'مدیریت کاربران و تعیین سطح دسترسی';
@@ -55312,7 +55315,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dataRestoreDescription => 'بازیابی اطلاعات از نسخه پشتیبان';
 
   @override
-  String get restoreModeNewBusiness => 'ایجاد کسب‌وکار جدید';
+  String get restoreModeNewBusiness => 'ایجاد تجارت جدید';
 
   @override
   String get restoreModeReplace => 'جایگزینی کامل';
@@ -55321,10 +55324,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get restoreWarningTitle => 'هشدار امنیتی';
 
   @override
-  String get restoreWarningReplace => '⚠️ بازیابی با حالت «جایگزینی کامل» تمام اطلاعات فعلی کسب‌وکار شما را حذف می‌کند و آن‌ها را با داده‌های فایل پشتیبان جایگزین می‌کند. این عمل غیرقابل بازگشت است!';
+  String get restoreWarningReplace => '⚠️ بازیابی با حالت «جایگزینی کامل» تمام اطلاعات فعلی تجارت شما را حذف می‌کند و آن‌ها را با داده‌های فایل پشتیبان جایگزین می‌کند. این عمل غیرقابل بازگشت است!';
 
   @override
-  String get restoreWarningNewBusiness => 'ℹ️ بازیابی با حالت «ایجاد کسب‌وکار جدید» یک کسب‌وکار جدید با داده‌های فایل پشتیبان ایجاد می‌کند و اطلاعات فعلی شما را تغییر نمی‌دهد.';
+  String get restoreWarningNewBusiness => 'ℹ️ بازیابی با حالت «ایجاد تجارت جدید» یک تجارت جدید با داده‌های فایل پشتیبان ایجاد می‌کند و اطلاعات فعلی شما را تغییر نمی‌دهد.';
 
   @override
   String get restoreSecurityNote => 'نکات امنیتی:';
@@ -55333,7 +55336,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get restoreSecurityNote1 => '• قبل از بازیابی، از اطلاعات فعلی خود یک نسخه پشتیبان تهیه کنید';
 
   @override
-  String get restoreSecurityNote2 => '• مطمئن شوید که فایل پشتیبان معتبر و مربوط به کسب‌وکار شماست';
+  String get restoreSecurityNote2 => '• مطمئن شوید که فایل پشتیبان معتبر و مربوط به تجارت شماست';
 
   @override
   String get restoreSecurityNote3 => '• بازیابی ممکن است چند دقیقه طول بکشد، لطفاً صبر کنید';
@@ -55348,10 +55351,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get restoreConfirmReplaceMessage => 'آیا مطمئن هستید که می‌خواهید تمام اطلاعات فعلی را حذف و با داده‌های فایل پشتیبان جایگزین کنید؟\n\nاین عمل غیرقابل بازگشت است!';
 
   @override
-  String get restoreConfirmNewBusiness => 'تایید ایجاد کسب‌وکار جدید';
+  String get restoreConfirmNewBusiness => 'تایید ایجاد تجارت جدید';
 
   @override
-  String get restoreConfirmNewBusinessMessage => 'آیا مطمئن هستید که می‌خواهید یک کسب‌وکار جدید با داده‌های فایل پشتیبان ایجاد کنید؟';
+  String get restoreConfirmNewBusinessMessage => 'آیا مطمئن هستید که می‌خواهید یک تجارت جدید با داده‌های فایل پشتیبان ایجاد کنید؟';
 
   @override
   String get restoreSourceTitle => 'منبع بازیابی';
@@ -55369,19 +55372,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get errorUnknown => 'خطای نامشخص';
 
   @override
-  String get errorConnectionTimeout => 'زمان اتصال به سرور به پایان رسید. لطفاً اتصال اینترنت خود را بررسی کنید.';
+  String get errorConnectionTimeout => 'زمان اتصال به سرور به پایان رسید. لطفاً اتصال انترنت خود را بررسی کنید.';
 
   @override
-  String get errorReceiveTimeout => 'زمان دریافت پاسخ از سرور به پایان رسید. لطفاً دوباره تلاش کنید.';
+  String get errorReceiveTimeout => 'زمان دریافت پاسخ از سرور به پایان رسید. لطفاً دوباره کوشش کنید.';
 
   @override
-  String get errorConnectionError => 'خطا در اتصال به سرور. لطفاً اتصال اینترنت خود را بررسی کنید.';
+  String get errorConnectionError => 'خطا در اتصال به سرور. لطفاً اتصال انترنت خود را بررسی کنید.';
 
   @override
-  String get errorFileUploadFailed => 'خطا در آپلود فایل. لطفاً دوباره تلاش کنید.';
+  String get errorFileUploadFailed => 'خطا در آپلود فایل. لطفاً دوباره کوشش کنید.';
 
   @override
-  String get errorDataSaveFailed => 'ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.';
+  String get errorDataSaveFailed => 'ذخیره اطلاعات انجام نشد. لطفاً دوباره کوشش کنید.';
 
   @override
   String get errorSendTimeout => 'زمان ارسال درخواست به سرور به پایان رسید.';
@@ -55390,7 +55393,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get errorUnknownServer => 'خطای نامشخص در ارتباط با سرور';
 
   @override
-  String get errorRequestTimeout => 'زمان درخواست به پایان رسید. لطفاً دوباره تلاش کنید.';
+  String get errorRequestTimeout => 'زمان درخواست به پایان رسید. لطفاً دوباره کوشش کنید.';
 
   @override
   String get errorExtractorSaveData => 'خطا در ذخیره اطلاعات';
@@ -55399,16 +55402,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get errorExtractorFileUpload => 'خطا در آپلود فایل';
 
   @override
-  String get errorInternetUnavailablePleaseRetry => 'ارتباط با اینترنت برقرار نیست. لطفاً دوباره تلاش کنید.';
+  String get errorInternetUnavailablePleaseRetry => 'ارتباط با انترنت برقرار نیست. لطفاً دوباره کوشش کنید.';
 
   @override
   String get errorInvalidInput => 'داده‌های ارسالی نامعتبر است. لطفاً اطلاعات را بررسی کنید.';
 
   @override
-  String get errorBackupNotFound => 'بکاپ مورد نظر یافت نشد.';
+  String get errorBackupNotFound => 'بکاپ مورد نظر پیدا نشد.';
 
   @override
-  String get errorBusinessMismatch => 'این بکاپ متعلق به کسب‌وکار دیگری است.';
+  String get errorBusinessMismatch => 'این بکاپ متعلق به تجارت دیگری است.';
 
   @override
   String get errorNotSupported => 'این عملیات در حال حاضر پشتیبانی نمی‌شود.';
@@ -55420,37 +55423,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get errorInvalidBackup => 'فایل بکاپ نامعتبر است یا آسیب دیده است.';
 
   @override
-  String get errorBusinessCreationFailed => 'خطا در ایجاد کسب‌وکار جدید. لطفاً دوباره تلاش کنید.';
+  String get errorBusinessCreationFailed => 'خطا در ایجاد تجارت جدید. لطفاً دوباره کوشش کنید.';
 
   @override
   String get errorRestoreFailed => 'خطا در بازیابی اطلاعات';
 
   @override
-  String get apiErrorBusinessUsersBusinessNotFound => 'کسب و کار یافت نشد.';
+  String get apiErrorBusinessUsersBusinessNotFound => 'تجارت پیدا نشد.';
 
   @override
-  String get apiErrorBusinessUsersUserNotFound => 'کاربر یافت نشد.';
+  String get apiErrorBusinessUsersUserNotFound => 'کاربر پیدا نشد.';
 
   @override
-  String get apiErrorBusinessUsersInviteAccountMissing => 'کاربر یافت نشد. لطفاً ابتدا کاربر را در سیستم ثبت‌نام کنید.';
+  String get apiErrorBusinessUsersInviteAccountMissing => 'کاربر پیدا نشد. لطفاً ابتدا کاربر را در سیستم ثبت‌نام کنید.';
 
   @override
-  String get apiErrorBusinessUsersAlreadyMember => 'کاربر قبلاً به این کسب و کار اضافه شده است.';
+  String get apiErrorBusinessUsersAlreadyMember => 'کاربر قبلاً به این تجارت اضافه شده است.';
 
   @override
-  String get apiErrorBusinessUsersCannotRemoveOwner => 'نمی‌توان مالک کسب و کار را حذف کرد.';
+  String get apiErrorBusinessUsersCannotRemoveOwner => 'نمی‌توان مالک تجارت را حذف کرد.';
 
   @override
-  String get apiErrorBusinessUsersRemoveMemberNotFound => 'این کاربر عضو این کسب و کار نیست.';
+  String get apiErrorBusinessUsersRemoveMemberNotFound => 'این کاربر عضو این تجارت نیست.';
 
   @override
-  String get apiErrorBusinessUsersOwnerCannotLeave => 'مالک کسب و کار نمی‌تواند از کسب و کار خارج شود. برای حذف کسب و کار از بخش تنظیمات استفاده کنید.';
+  String get apiErrorBusinessUsersOwnerCannotLeave => 'مالک تجارت نمی‌تواند از تجارت خارج شود. برای حذف تجارت از بخش تنظیمات استفاده کنید.';
 
   @override
-  String get apiErrorBusinessUsersNotAMemberLeave => 'شما عضو این کسب و کار نیستید.';
+  String get apiErrorBusinessUsersNotAMemberLeave => 'شما عضو این تجارت نیستید.';
 
   @override
-  String get apiErrorBusinessUsersLeaveFailed => 'خطا در خروج از کسب و کار.';
+  String get apiErrorBusinessUsersLeaveFailed => 'خطا در خروج از تجارت.';
 
   @override
   String get apiErrorLegacyAccproRequired => 'برای انجام این کار، افزونه «حسابداری پیشرفته» را در نسخه قدیم حسابیکس فعال یا تمدید کنید.';
@@ -55465,10 +55468,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get apiErrorFiscalYearLockedForPosting => 'سال مالی بسته است و امکان ثبت سند وجود ندارد.';
 
   @override
-  String get apiErrorDocumentCodeRace => 'تداخل در شماره سند. لطفاً دوباره تلاش کنید.';
+  String get apiErrorDocumentCodeRace => 'تداخل در نمبر سند. لطفاً دوباره کوشش کنید.';
 
   @override
-  String get apiErrorNoActiveStoragePlan => 'هیچ پلن فعال ذخیره‌سازی برای این کسب‌وکار وجود ندارد. برای آپلود فایل، ابتدا از بخش فضای ذخیره‌سازی یک پلن فعال کنید.';
+  String get apiErrorNoActiveStoragePlan => 'هیچ پلن فعال ذخیره‌سازی برای این تجارت وجود ندارد. برای آپلود فایل، ابتدا از بخش فضای ذخیره‌سازی یک پلن فعال کنید.';
 
   @override
   String get apiErrorStorageLimitExceeded => 'فضای ذخیره‌سازی کافی نیست. حجم فایل از محدودیت باقی‌مانده تجاوز می‌کند.';
@@ -55492,16 +55495,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get byteUnitTB => 'ترابایت';
 
   @override
-  String get backupCompleted => 'پشتیبان‌گیری با موفقیت انجام شد';
+  String get backupCompleted => 'پشتیبان‌گیری موفقانه انجام شد';
 
   @override
-  String get restoreCompleted => 'بازیابی با موفقیت انجام شد';
+  String get restoreCompleted => 'بازیابی موفقانه انجام شد';
 
   @override
-  String get backupFailed => 'پشتیبان‌گیری ناموفق بود';
+  String get backupFailed => 'پشتیبان‌گیری ناکام بود';
 
   @override
-  String get restoreFailed => 'بازیابی ناموفق بود';
+  String get restoreFailed => 'بازیابی ناکام بود';
 
   @override
   String get jobStartingBackup => 'شروع پشتیبان‌گیری';
@@ -55528,10 +55531,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get jobLoadingBackup => 'بارگذاری بکاپ';
 
   @override
-  String get jobCreatingNewBusiness => 'ایجاد کسب‌وکار جدید';
+  String get jobCreatingNewBusiness => 'ایجاد تجارت جدید';
 
   @override
-  String get jobNewBusinessCreated => 'کسب‌وکار جدید ایجاد شد';
+  String get jobNewBusinessCreated => 'تجارت جدید ایجاد شد';
 
   @override
   String get jobCleaningCurrentData => 'پاک‌سازی داده‌های فعلی';
@@ -55540,10 +55543,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get jobPreparingToRestoreData => 'آماده‌سازی برای بازیابی داده‌ها';
 
   @override
-  String get jobUpdatingBusinessInfo => 'به‌روزرسانی اطلاعات کسب‌وکار';
+  String get jobUpdatingBusinessInfo => 'تازه‌سازی اطلاعات تجارت';
 
   @override
-  String get jobPreparingBusinessData => 'آماده‌سازی داده‌های کسب‌وکار';
+  String get jobPreparingBusinessData => 'آماده‌سازی داده‌های تجارت';
 
   @override
   String get jobRestoringData => 'بازیابی داده‌ها';
@@ -55567,7 +55570,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get restore => 'بازیابی';
 
   @override
-  String get businessSettingsDialogContent => 'در این بخش می‌توانید اطلاعات کسب و کار، آدرس، شماره تماس و سایر جزئیات را مدیریت کنید.';
+  String get businessSettingsDialogContent => 'در این بخش می‌توانید اطلاعات تجارت، آدرس، نمبر تماس و سایر جزئیات را مدیریت کنید.';
 
   @override
   String get usersAndPermissionsDialogContent => 'در این بخش می‌توانید کاربران جدید اضافه کنید، دسترسی‌ها را تعیین کنید و نقش‌ها را مدیریت کنید.';
@@ -55576,13 +55579,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get printDocumentsDialogContent => 'در این بخش می‌توانید قالب‌های چاپ، سربرگ‌ها و تنظیمات چاپگر را پیکربندی کنید.';
 
   @override
-  String get dataBackupDialogContent => 'در این بخش می‌توانید از تمام اطلاعات کسب و کار نسخه پشتیبان تهیه کنید.';
+  String get dataBackupDialogContent => 'در این بخش می‌توانید از تمام اطلاعات تجارت نسخه پشتیبان تهیه کنید.';
 
   @override
   String get dataRestoreDialogContent => 'در این بخش می‌توانید اطلاعات را از نسخه پشتیبان قبلی بازیابی کنید.';
 
   @override
-  String get systemLogsDialogContent => 'در این بخش می‌توانید گزارش‌های سیستم، خطاها و فعالیت‌های کاربران را مشاهده کنید.';
+  String get systemLogsDialogContent => 'در این بخش می‌توانید راپورهای سیستم، خطاها و فعالیت‌های کاربران را مشاهده کنید.';
 
   @override
   String get accountManagement => 'مدیریت حساب کاربری';
@@ -55651,10 +55654,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personPaymentId => 'شناسه پرداخت';
 
   @override
-  String get personNationalId => 'شناسه ملی';
+  String get personNationalId => 'نمبر تشخیصیه';
 
   @override
-  String get personRegistrationNumber => 'شماره ثبت';
+  String get personRegistrationNumber => 'نمبر ثبت';
 
   @override
   String get personEconomicId => 'شناسه اقتصادی';
@@ -55663,19 +55666,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personCountry => 'کشور';
 
   @override
-  String get personProvince => 'استان';
+  String get personProvince => 'ولایت';
 
   @override
-  String get personCity => 'شهرستان';
+  String get personCity => 'ولسوالی';
 
   @override
   String get personAddress => 'آدرس';
 
   @override
-  String get personPostalCode => 'کد پستی';
+  String get personPostalCode => 'کود پستی';
 
   @override
-  String get personPhone => 'تلفن';
+  String get personPhone => 'تیلفون';
 
   @override
   String get personMobile => 'موبایل';
@@ -55702,7 +55705,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personSocialPlatform => 'پلتفرم';
 
   @override
-  String get personSocialValue => 'آیدی، لینک یا شماره';
+  String get personSocialValue => 'آیدی، لینک یا نمبر';
 
   @override
   String get personSocialCustomName => 'نام پلتفرم (برای «سایر»)';
@@ -55726,13 +55729,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bankName => 'نام بانک';
 
   @override
-  String get accountNumber => 'شماره حساب';
+  String get accountNumber => 'نمبر حساب';
 
   @override
-  String get cardNumber => 'شماره کارت';
+  String get cardNumber => 'نمبر کارت';
 
   @override
-  String get shebaNumber => 'شماره شبا';
+  String get shebaNumber => 'نمبر شبا';
 
   @override
   String get personTypeCustomer => 'مشتری';
@@ -55756,37 +55759,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personTypeShareholder => 'سهامدار';
 
   @override
-  String get personCreatedSuccessfully => 'شخص با موفقیت ایجاد شد';
+  String get personCreatedSuccessfully => 'شخص موفقانه ایجاد شد';
 
   @override
-  String get personUpdatedSuccessfully => 'شخص با موفقیت ویرایش شد';
+  String get personUpdatedSuccessfully => 'شخص موفقانه ویرایش شد';
 
   @override
-  String get personDeletedSuccessfully => 'شخص با موفقیت حذف شد';
+  String get personDeletedSuccessfully => 'شخص موفقانه حذف شد';
 
   @override
-  String get personNotFound => 'شخص یافت نشد';
+  String get personNotFound => 'شخص پیدا نشد';
 
   @override
-  String get personAliasNameRequired => 'نام مستعار الزامی است';
+  String get personAliasNameRequired => 'نام مستعار ضروری است';
 
   @override
   String get personAliasPickFromNamesHint => 'پر کردن نام مستعار از نام / نام خانوادگی…';
 
   @override
-  String get personTypeRequired => 'نوع شخص الزامی است';
+  String get personTypeRequired => 'نوع شخص ضروری است';
 
   @override
-  String get bankAccountAddedSuccessfully => 'حساب بانکی با موفقیت اضافه شد';
+  String get bankAccountAddedSuccessfully => 'حساب بانکی موفقانه اضافه شد';
 
   @override
-  String get bankAccountUpdatedSuccessfully => 'حساب بانکی با موفقیت ویرایش شد';
+  String get bankAccountUpdatedSuccessfully => 'حساب بانکی موفقانه ویرایش شد';
 
   @override
-  String get bankAccountDeletedSuccessfully => 'حساب بانکی با موفقیت حذف شد';
+  String get bankAccountDeletedSuccessfully => 'حساب بانکی موفقانه حذف شد';
 
   @override
-  String get bankNameRequired => 'نام بانک الزامی است';
+  String get bankNameRequired => 'نام بانک ضروری است';
 
   @override
   String get personBasicInfo => 'اطلاعات پایه';
@@ -55846,7 +55849,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get history => 'تاریخچه';
 
   @override
-  String get business => 'کسب و کار';
+  String get business => 'تجارت';
 
   @override
   String get shareCount => 'تعداد سهام';
@@ -55855,13 +55858,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get commissionSalePercentLabel => 'درصد پورسانت فروش';
 
   @override
-  String get commissionSalesReturnPercentLabel => 'درصد پورسانت برگشت از فروش';
+  String get commissionSalesReturnPercentLabel => 'درصد پورسانت مستردی فروش';
 
   @override
   String get commissionSalesAmountLabel => 'مبلغ پورسانت فروش';
 
   @override
-  String get commissionSalesReturnAmountLabel => 'مبلغ پورسانت برگشت از فروش';
+  String get commissionSalesReturnAmountLabel => 'مبلغ پورسانت مستردی فروش';
 
   @override
   String get importPersonsFromExcel => 'ایمپورت اشخاص از اکسل';
@@ -55876,7 +55879,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chooseFile => 'انتخاب فایل';
 
   @override
-  String get productPhoto => 'عکس کالا';
+  String get productPhoto => 'عکس جنس';
 
   @override
   String get productPhotoTake => 'گرفتن عکس';
@@ -55903,7 +55906,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productPhotoCameraUnavailable => 'دوربین در دسترس نیست. اتصال دوربین را بررسی کنید، برنامه‌های دیگری را که از آن استفاده می‌کنند ببندید یا فایل انتخاب کنید.';
 
   @override
-  String get productPhotoCaptureFailed => 'گرفتن عکس انجام نشد. دوباره تلاش کنید یا فایل انتخاب کنید.';
+  String get productPhotoCaptureFailed => 'گرفتن عکس انجام نشد. دوباره کوشش کنید یا فایل انتخاب کنید.';
 
   @override
   String get productPhotoEmpty => 'تصویر خالی است. فایل دیگری انتخاب کنید یا عکس بگیرید.';
@@ -55924,7 +55927,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get policyInsertOnly => 'فقط ایجاد';
 
   @override
-  String get policyUpdateExisting => 'به‌روزرسانی موجود';
+  String get policyUpdateExisting => 'تازه‌سازی موجود';
 
   @override
   String get policyUpsert => 'آپسرت';
@@ -55972,19 +55975,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get inserted => 'ایجاد شده';
 
   @override
-  String get updated => 'به‌روزرسانی شد';
+  String get updated => 'تازه‌سازی شد';
 
   @override
   String get skipped => 'رد شده';
 
   @override
-  String get importSkippedApply => 'ناموفق در ذخیره';
+  String get importSkippedApply => 'ناکام در ذخیره';
 
   @override
   String get importPreviewInsert => 'ایجاد (پیش‌نمایش)';
 
   @override
-  String get importPreviewUpdate => 'به‌روزرسانی (پیش‌نمایش)';
+  String get importPreviewUpdate => 'تازه‌سازی (پیش‌نمایش)';
 
   @override
   String get importPreviewSkipConflict => 'رد تداخل (پیش‌نمایش)';
@@ -55993,16 +55996,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get importWarningsTitle => 'هشدارها';
 
   @override
-  String get productImportHint => 'شناسه داخلی لازم نیست. مسیر دسته را مثل «مواد اولیه > پلاستیک» از شیت دسته‌بندی‌های قالب کپی کنید. سلول خالی هنگام به‌روزرسانی یعنی این فیلد را تغییر نده.';
+  String get productImportHint => 'شناسه داخلی لازم نیست. مسیر دسته را مثل «مواد اولیه > پلاستیک» از شیت دسته‌بندی‌های قالب کپی کنید. سلول خالی هنگام تازه‌سازی یعنی این فیلد را تغییر نده.';
 
   @override
   String get productImportHowToTitle => 'چطور فایل را پر کنم؟';
 
   @override
-  String get productImportHowToBody => '۱) قالب را دانلود کنید.\n۲) فقط شیت «کالاها» را پر کنید؛ شیت‌های دیگر فهرست مقادیر موجود هستند.\n۳) ردیف نمونه را ویرایش یا حذف کنید.\n۴) ابتدا بررسی آزمایشی بزنید، بعد ایمپورت واقعی.';
+  String get productImportHowToBody => '۱) قالب را دانلود کنید.\n۲) فقط شیت «اجناس» را پر کنید؛ شیت‌های دیگر فهرست مقادیر موجود هستند.\n۳) ردیف نمونه را ویرایش یا حذف کنید.\n۴) ابتدا بررسی آزمایشی بزنید، بعد ایمپورت واقعی.';
 
   @override
-  String get productImportEmptyCellHint => 'سلول خالی در به‌روزرسانی مقدار قبلی را حفظ می‌کند. برای خاموش کردن یک گزینه صریحاً «خیر» بنویسید.';
+  String get productImportEmptyCellHint => 'سلول خالی در تازه‌سازی مقدار قبلی را حفظ می‌کند. برای خاموش کردن یک گزینه صریحاً «خیر» بنویسید.';
 
   @override
   String get productImportMissingCategory => 'اگر دسته در فایل نباشد';
@@ -56014,13 +56017,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productImportPolicyInsert => 'فقط کالای جدید';
 
   @override
-  String get productImportPolicyUpdate => 'فقط به‌روزرسانی موجود';
+  String get productImportPolicyUpdate => 'فقط تازه‌سازی موجود';
 
   @override
-  String get productImportPolicyUpsert => 'ایجاد جدید و به‌روزرسانی موجود';
+  String get productImportPolicyUpsert => 'ایجاد جدید و تازه‌سازی موجود';
 
   @override
-  String get personImportSuccess => 'ایمپورت با موفقیت انجام شد';
+  String get personImportSuccess => 'ایمپورت موفقانه انجام شد';
 
   @override
   String get yes => 'بله';
@@ -56038,13 +56041,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get percentFromSales => 'درصد از فروش';
 
   @override
-  String get percentFromSalesReturn => 'درصد از برگشت از فروش';
+  String get percentFromSalesReturn => 'درصد از مستردی فروش';
 
   @override
   String get salesAmount => 'مبلغ فروش';
 
   @override
-  String get salesReturnAmount => 'مبلغ برگشت از فروش';
+  String get salesReturnAmount => 'مبلغ مستردی فروش';
 
   @override
   String get mustBeBetweenZeroAndHundred => 'باید بین 0 تا 100 باشد';
@@ -56065,7 +56068,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get manual => 'دستی';
 
   @override
-  String get personCodeRequired => 'کد شخص الزامی است';
+  String get personCodeRequired => 'کد شخص ضروری است';
 
   @override
   String get codeMustBeNumeric => 'کد باید عددی باشد';
@@ -56074,13 +56077,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get codeMinLength => 'کد باید حداقل ۳ رقم باشد';
 
   @override
-  String get codeRequired => 'کد الزامی است';
+  String get codeRequired => 'کد ضروری است';
 
   @override
   String get integerNoDecimal => 'عدد صحیح بدون اعشار';
 
   @override
-  String get shareholderShareCountRequired => 'برای سهامدار، تعداد سهام الزامی است';
+  String get shareholderShareCountRequired => 'برای سهامدار، تعداد سهام ضروری است';
 
   @override
   String get noBankAccountsAdded => 'هیچ حساب بانکی اضافه نشده است';
@@ -56089,10 +56092,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get commissionExcludeDiscounts => 'عدم محاسبه تخفیف';
 
   @override
-  String get commissionExcludeAdditionsDeductions => 'عدم محاسبه اضافات و کسورات فاکتور';
+  String get commissionExcludeAdditionsDeductions => 'عدم محاسبه اضافات و کسورات بل';
 
   @override
-  String get commissionPostInInvoiceDocument => 'ثبت پورسانت در سند حسابداری فاکتور';
+  String get commissionPostInInvoiceDocument => 'ثبت پورسانت در سند حسابداری بل';
 
   @override
   String get manageCategories => 'مدیریت دسته‌بندی‌ها';
@@ -56125,7 +56128,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get categoryName => 'نام دسته‌بندی';
 
   @override
-  String get categoryNameRequired => 'نام دسته‌بندی الزامی است';
+  String get categoryNameRequired => 'نام دسته‌بندی ضروری است';
 
   @override
   String get categoryNameHint => 'نام دسته‌بندی را وارد کنید';
@@ -56134,7 +56137,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get categoryType => 'نوع';
 
   @override
-  String get productType => 'کالا';
+  String get productType => 'جنس';
 
   @override
   String get serviceType => 'خدمت';
@@ -56146,13 +56149,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get createCategory => 'ایجاد دسته‌بندی';
 
   @override
-  String get updateCategory => 'به‌روزرسانی دسته‌بندی';
+  String get updateCategory => 'تازه‌سازی دسته‌بندی';
 
   @override
   String get deleteCategorySuccess => 'دسته‌بندی حذف شد';
 
   @override
-  String get operationFailed => 'عملیات ناموفق بود';
+  String get operationFailed => 'عملیات ناکام بود';
 
   @override
   String get productGeneralInfo => 'اطلاعات کلی';
@@ -56161,37 +56164,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pricingAndInventory => 'قیمت و موجودی';
 
   @override
-  String get tax => 'مالیات';
+  String get tax => 'مالیه';
 
   @override
   String get productStock => 'موجودی';
 
   @override
-  String get productStockInWarehouses => 'موجودی کالا در انبارها';
+  String get productStockInWarehouses => 'موجودی جنس در گدام‌ها';
 
   @override
   String get productCommercialPricing => 'بازرگانی و قیمت';
 
   @override
-  String get productCommercialPricingNoAccessHint => 'برای مشاهده این تب، دسترسی مشاهده فاکتورها لازم است. لطفاً از مدیر سیستم مجوز invoices.view را درخواست کنید.';
+  String get productCommercialPricingNoAccessHint => 'برای مشاهده این تب، دسترسی مشاهده بل‌ها لازم است. لطفاً از مدیر سیستم مجوز invoices.view را درخواست کنید.';
 
   @override
-  String get productCommercialInsightsNotEligibleTitle => 'گزارش برای این کالا فعال نیست';
+  String get productCommercialInsightsNotEligibleTitle => 'راپور برای این جنس فعال نیست';
 
   @override
-  String get productCommercialInsightsNotEligibleBody => 'این خلاصه برای این محصول یا پیکربندی کسب‌وکار در دسترس نیست.';
+  String get productCommercialInsightsNotEligibleBody => 'این خلاصه برای این محصول یا پیکربندی تجارت در دسترس نیست.';
 
   @override
   String get productCommercialInsightsChecklistTitle => 'پیشنهادهای بررسی:';
 
   @override
-  String get productCommercialInsightsChecklistInventoryTracked => 'کنترل موجودی کالا روشن باشد.';
+  String get productCommercialInsightsChecklistInventoryTracked => 'کنترل موجودی جنس روشن باشد.';
 
   @override
-  String get productCommercialInsightsChecklistConfirmedInvoice => 'حداقل یک فاکتور خرید/فروش تأییدشده برای این کالا ثبت شده باشد.';
+  String get productCommercialInsightsChecklistConfirmedInvoice => 'حداقل یک بل خرید/فروش تأییدشده برای این جنس ثبت شده باشد.';
 
   @override
-  String get productCommercialInsightsChecklistPostedWarehouseDoc => 'برای فاکتورهای مرتبط، حوالهٔ انبار posted با مبدأ invoice وجود داشته باشد.';
+  String get productCommercialInsightsChecklistPostedWarehouseDoc => 'برای بل‌های مرتبط، حوالهٔ گدام posted با مبدأ invoice وجود داشته باشد.';
 
   @override
   String get productCommercialInsightsReload => 'بارگذاری مجدد';
@@ -56215,7 +56218,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productCommercialInsightsQuantity => 'مقدار';
 
   @override
-  String get productCommercialInsightsUnitPriceBase => 'قیمت واحد به ارز پایه';
+  String get productCommercialInsightsUnitPriceBase => 'قیمت واحد به اسعار پایه';
 
   @override
   String get productCommercialInsightsFxRateToBase => 'نرخ سند به پایه';
@@ -56296,7 +56299,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productCommercialInsightsSaleLinesCount => 'تعداد خطوط فروش';
 
   @override
-  String get productCommercialInsightsTrendTitle => 'روند میانگین موزون قیمت واحد (ارز پایه)';
+  String get productCommercialInsightsTrendTitle => 'روند میانگین موزون قیمت واحد (اسعار پایه)';
 
   @override
   String get productCommercialInsightsTopSuppliers => 'تأمین‌کنندگان پرحجم در بازه';
@@ -56305,16 +56308,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productCommercialInsightsTopBuyers => 'خریداران پرحجم در بازه';
 
   @override
-  String get productCommercialInsightsRecentEventsTitle => 'رویدادهای اخیر (خطوط فاکتور)';
+  String get productCommercialInsightsRecentEventsTitle => 'رویدادهای اخیر (خطوط بل)';
 
   @override
   String get productCommercialInsightsUnitShortLabel => 'واحد';
 
   @override
-  String get warehouseCode => 'کد انبار';
+  String get warehouseCode => 'کد گدام';
 
   @override
-  String get warehouseName => 'نام انبار';
+  String get warehouseName => 'نام گدام';
 
   @override
   String get stockQuantity => 'موجودی';
@@ -56326,25 +56329,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get noStockRecorded => 'موجودی ثبت نشده';
 
   @override
-  String get inventoryNotTracked => 'این کالا کنترل موجودی ندارد';
+  String get inventoryNotTracked => 'این جنس کنترل موجودی ندارد';
 
   @override
-  String get stockReportDate => 'تاریخ گزارش';
+  String get stockReportDate => 'تاریخ راپور';
 
   @override
   String get showZeroStock => 'نمایش موجودی صفر';
 
   @override
-  String get refreshStock => 'به‌روزرسانی موجودی';
+  String get refreshStock => 'تازه‌سازی موجودی';
 
   @override
   String get inventoryControl => 'کنترل موجودی';
 
   @override
-  String get inventoryControlHelpSubtitle => 'روشن: رهگیری موجودی و درج این کالا در حواله‌های مرتبط با فاکتور. خاموش: این قلم در حوالهٔ خودکار فاکتور نمی‌آید.';
+  String get inventoryControlHelpSubtitle => 'روشن: رهگیری موجودی و درج این جنس در حواله‌های مرتبط با بل. خاموش: این قلم در حوالهٔ خودکار بل نمی‌آید.';
 
   @override
-  String get inventoryControlHelpDetail => 'خاموش کردن این گزینه به‌معنای «اجازهٔ قطعی حواله با کمبود موجودی» نیست. اگر باید گاهی با موجودی کمتر از صفر حواله قطعی شود، در تنظیمات کسب‌وکار بخش «کنترل کسری / موجودی منفی» را بررسی کنید.';
+  String get inventoryControlHelpDetail => 'خاموش کردن این گزینه به‌معنای «اجازهٔ قطعی حواله با کمبود موجودی» نیست. اگر باید گاهی با موجودی کمتر از صفر حواله قطعی شود، در تنظیمات تجارت بخش «کنترل کسری / موجودی منفی» را بررسی کنید.';
 
   @override
   String get inventoryUniqueModeRequiresTrack => 'برای استفاده از حالت یونیک، باید «کنترل موجودی» را فعال کنید';
@@ -56365,7 +56368,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pricing => 'قیمت‌گذاری';
 
   @override
-  String get productName => 'نام کالا';
+  String get productName => 'نام جنس';
 
   @override
   String get barcode => 'بارکد';
@@ -56374,7 +56377,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productGeneralBarcodes => 'بارکدهای عمومی';
 
   @override
-  String get productGeneralBarcodesHint => 'چند بارکد را با ویرگول (انگلیسی یا فارسی) جدا کنید. برای جستجوی سریع در فاکتور و چاپ برچسب PDF استفاده می‌شود.';
+  String get productGeneralBarcodesHint => 'چند بارکد را با ویرگول (انگلیسی یا فارسی) جدا کنید. برای جستجوی سریع در بل و چاپ برچسب PDF استفاده می‌شود.';
 
   @override
   String get printGeneralBarcodeLabels => 'چاپ برچسب بارکدهای عمومی (PDF)';
@@ -56383,7 +56386,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get generalBarcodeLabelsTitle => 'چاپ بارکدهای عمومی';
 
   @override
-  String get generalBarcodeLabelsNoneSelected => 'در کالاهای انتخاب‌شده بارکد عمومی ثبت نشده است.';
+  String get generalBarcodeLabelsNoneSelected => 'در اجناس انتخاب‌شده بارکد عمومی ثبت نشده است.';
 
   @override
   String get labelPdfDialogTitle => 'چاپ برچسب';
@@ -56401,7 +56404,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get labelPdfBarcodeAsText => 'مقدار بارکد به‌صورت متن';
 
   @override
-  String get labelPdfProductName => 'نام کالا';
+  String get labelPdfProductName => 'نام جنس';
 
   @override
   String get labelPdfSerialLine => 'سریال (متن)';
@@ -56437,10 +56440,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get labelPdfSaved => 'فایل PDF ذخیره شد';
 
   @override
-  String get labelPdfSaveFailed => 'ذخیره PDF ناموفق بود';
+  String get labelPdfSaveFailed => 'ذخیره PDF ناکام بود';
 
   @override
-  String get labelPdfShareFailed => 'اشتراک‌گذاری ناموفق بود';
+  String get labelPdfShareFailed => 'اشتراک‌گذاری ناکام بود';
 
   @override
   String get labelPdfBuildError => 'خطا در ساخت PDF';
@@ -56524,37 +56527,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get serviceDesc => 'خدمات و سرویس‌ها';
 
   @override
-  String get taxTitle => 'مالیات';
+  String get taxTitle => 'مالیه';
 
   @override
-  String get taxCode => 'کُد مالیاتی';
+  String get taxCode => 'کُد مالیه‌ای';
 
   @override
-  String get isSalesTaxable => 'مشمول مالیات فروش';
+  String get isSalesTaxable => 'مشمول مالیه فروش';
 
   @override
-  String get salesTaxRate => 'نرخ مالیات فروش (%)';
+  String get salesTaxRate => 'نرخ مالیه فروش (%)';
 
   @override
-  String get isPurchaseTaxable => 'مشمول مالیات خرید';
+  String get isPurchaseTaxable => 'مشمول مالیه خرید';
 
   @override
-  String get purchaseTaxRate => 'نرخ مالیات خرید (%)';
+  String get purchaseTaxRate => 'نرخ مالیه خرید (%)';
 
   @override
-  String get taxType => 'نوع مالیات';
+  String get taxType => 'نوع مالیه';
 
   @override
-  String get taxTypeId => 'شناسه نوع مالیات';
+  String get taxTypeId => 'شناسه نوع مالیه';
 
   @override
-  String get taxUnit => 'واحد مالیاتی';
+  String get taxUnit => 'واحد مالیه‌ای';
 
   @override
-  String get taxUnitId => 'شناسه واحد مالیاتی';
+  String get taxUnitId => 'شناسه واحد مالیه‌ای';
 
   @override
-  String get vatColumn => 'مالیات بر ارزش افزوده';
+  String get vatColumn => 'مالیه بر ارزش علاوه';
 
   @override
   String taxVatPercent(Object value) {
@@ -56589,7 +56592,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bulkPriceUpdateListOnlyTargetHint => 'در این حالت فقط قیمت فروش داخل لیست‌های قیمت تغییر می‌کند.';
 
   @override
-  String get bulkPriceUpdatePriceListsHint => 'بدون انتخاب، همهٔ لیست‌های قیمت (مطابق فیلتر ارز) اعمال می‌شود.';
+  String get bulkPriceUpdatePriceListsHint => 'بدون انتخاب، همهٔ لیست‌های قیمت (مطابق فیلتر اسعار) اعمال می‌شود.';
 
   @override
   String get bulkPriceUpdatePreviewListChanges => 'لیست قیمت';
@@ -56609,7 +56612,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bulkProductPricesSheetTitle => 'ویرایش گسترده قیمت‌ها';
 
   @override
-  String get bulkProductPricesSheetSubtitle => 'قیمت پایه و قیمت لیست‌ها را مثل صفحه گسترده ویرایش کنید. ستون کالا ثابت می‌ماند؛ ذخیره فقط برای همین صفحه است.';
+  String get bulkProductPricesSheetSubtitle => 'قیمت پایه و قیمت لیست‌ها را مثل صفحه گسترده ویرایش کنید. ستون جنس ثابت می‌ماند؛ ذخیره فقط برای همین صفحه است.';
 
   @override
   String get bulkProductPricesSheetSave => 'ذخیره این صفحه';
@@ -56648,7 +56651,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bulkProductPricesSheetImportExcel => 'بارگذاری اکسل';
 
   @override
-  String get bulkProductPricesSheetExcelHint => 'تمام کالاهای همین جستجو در اکسل ذخیره می‌شود. پس از ویرایش قیمت‌ها، فایل را بارگذاری کنید. نام برگه «BulkPrices» را حذف نکنید؛ ستون‌های pi_ شناسهٔ ردیف لیست قیمت در پایگاه است.';
+  String get bulkProductPricesSheetExcelHint => 'تمام اجناس همین جستجو در اکسل ذخیره می‌شود. پس از ویرایش قیمت‌ها، فایل را بارگذاری کنید. نام برگه «BulkPrices» را حذف نکنید؛ ستون‌های pi_ شناسهٔ ردیف لیست قیمت در پایگاه است.';
 
   @override
   String get bulkProductPricesSheetGuideTitle => 'راهنما و خروجی اکسل';
@@ -56737,7 +56740,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get both => 'هر دو';
 
   @override
-  String get allCurrencies => 'همه ارزها';
+  String get allCurrencies => 'همه اسعار';
 
   @override
   String get priceList => 'لیست قیمت';
@@ -56752,13 +56755,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get allTypes => 'همه انواع';
 
   @override
-  String get productsWithInventoryOnly => 'فقط کالاهای با موجودی';
+  String get productsWithInventoryOnly => 'فقط اجناس با موجودی';
 
   @override
   String get productsWithInventoryOnlySubtitle => 'فقط کالاهایی که موجودی آن‌ها کنترل می‌شود';
 
   @override
-  String get productsWithBasePriceOnly => 'فقط کالاهای با قیمت پایه';
+  String get productsWithBasePriceOnly => 'فقط اجناس با قیمت پایه';
 
   @override
   String get productsWithBasePriceOnlySubtitle => 'فقط کالاهایی که قیمت پایه دارند';
@@ -56768,7 +56771,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String confirmApplyChangesForNProducts(Object count) {
-    return 'آیا از اعمال تغییرات بر روی $count کالا اطمینان دارید؟';
+    return 'آیا از اعمال تغییرات بر روی $count جنس اطمینان دارید؟';
   }
 
   @override
@@ -56778,10 +56781,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get summary => 'خلاصه تغییرات';
 
   @override
-  String get totalProducts => 'کل کالاها';
+  String get totalProducts => 'کل اجناس';
 
   @override
-  String get affectedProducts => 'کالاهای تأثیرپذیر';
+  String get affectedProducts => 'اجناس تأثیرپذیر';
 
   @override
   String get salesPriceChanges => 'تغییرات قیمت فروش';
@@ -56802,10 +56805,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get managePriceLists => 'مدیریت لیست‌های قیمت';
 
   @override
-  String get noProductsReadAccess => 'دسترسی مشاهده کالا و خدمات را ندارید';
+  String get noProductsReadAccess => 'دسترسی مشاهده جنس و خدمات را ندارید';
 
   @override
-  String get productId => 'شناسه کالا';
+  String get productId => 'شناسه جنس';
 
   @override
   String get unit => 'واحد';
@@ -56820,13 +56823,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get editPriceTitle => 'ویرایش قیمت';
 
   @override
-  String get productDeletedSuccessfully => 'کالا/خدمت با موفقیت حذف شد';
+  String get productDeletedSuccessfully => 'جنس/خدمت موفقانه حذف شد';
 
   @override
-  String get productsDeletedSuccessfully => 'آیتم‌های انتخاب‌شده با موفقیت حذف شدند';
+  String get productsDeletedSuccessfully => 'آیتم‌های انتخاب‌شده موفقانه حذف شدند';
 
   @override
-  String get personsDeletedSuccessfully => 'اشخاص انتخاب‌شده با موفقیت حذف شدند';
+  String get personsDeletedSuccessfully => 'اشخاص انتخاب‌شده موفقانه حذف شدند';
 
   @override
   String get bulkDeleteResultTitle => 'نتیجه حذف گروهی';
@@ -56870,7 +56873,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get deleteSelected => 'حذف انتخاب‌شده‌ها';
 
   @override
-  String get deletedSuccessfully => 'با موفقیت حذف شد';
+  String get deletedSuccessfully => 'موفقانه حذف شد';
 
   @override
   String get comingSoon => 'به‌زودی';
@@ -56897,19 +56900,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pettyCashIsDefault => 'پیش‌فرض';
 
   @override
-  String get pettyCashCreatedSuccessfully => 'تنخواه گردان با موفقیت ایجاد شد';
+  String get pettyCashCreatedSuccessfully => 'تنخواه گردان موفقانه ایجاد شد';
 
   @override
-  String get pettyCashUpdatedSuccessfully => 'تنخواه گردان با موفقیت ویرایش شد';
+  String get pettyCashUpdatedSuccessfully => 'تنخواه گردان موفقانه ویرایش شد';
 
   @override
-  String get pettyCashDeletedSuccessfully => 'تنخواه گردان با موفقیت حذف شد';
+  String get pettyCashDeletedSuccessfully => 'تنخواه گردان موفقانه حذف شد';
 
   @override
-  String get pettyCashNotFound => 'تنخواه گردان یافت نشد';
+  String get pettyCashNotFound => 'تنخواه گردان پیدا نشد';
 
   @override
-  String get pettyCashNameRequired => 'نام تنخواه گردان الزامی است';
+  String get pettyCashNameRequired => 'نام تنخواه گردان ضروری است';
 
   @override
   String get duplicatePettyCashCode => 'کد تنخواه گردان تکراری است';
@@ -56918,7 +56921,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invalidPettyCashCode => 'کد تنخواه گردان نامعتبر است';
 
   @override
-  String get pettyCashBulkDeleted => 'تنخواه گردان‌ها با موفقیت حذف شدند';
+  String get pettyCashBulkDeleted => 'تنخواه گردان‌ها موفقانه حذف شدند';
 
   @override
   String get pettyCashListFetched => 'لیست تنخواه گردان‌ها دریافت شد';
@@ -56933,7 +56936,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pettyCashExportPdf => 'خروجی PDF تنخواه گردان‌ها';
 
   @override
-  String get pettyCashReport => 'گزارش تنخواه گردان‌ها';
+  String get pettyCashReport => 'راپور تنخواه گردان‌ها';
 
   @override
   String get accountTypeBank => 'بانک';
@@ -56951,7 +56954,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get accountTypePerson => 'شخص';
 
   @override
-  String get accountTypeProduct => 'کالا';
+  String get accountTypeProduct => 'جنس';
 
   @override
   String get accountTypeService => 'خدمات';
@@ -56969,13 +56972,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reload => 'بارگذاری مجدد';
 
   @override
-  String get presetInvoicesList => 'فاکتورها / لیست';
+  String get presetInvoicesList => 'بل‌ها / لیست';
 
   @override
-  String get presetInvoicesDetail => 'فاکتورها / جزئیات';
+  String get presetInvoicesDetail => 'بل‌ها / جزئیات';
 
   @override
-  String get presetInvoicesReceipt => 'فاکتورها / فیش پرینتر';
+  String get presetInvoicesReceipt => 'بل‌ها / فیش پرنتر';
 
   @override
   String get presetReceiptsPaymentsList => 'دریافت و پرداخت / لیست';
@@ -56984,7 +56987,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get presetReceiptsPaymentsDetail => 'دریافت و پرداخت / جزئیات';
 
   @override
-  String get presetExpenseIncomeList => 'هزینه و درآمد / لیست';
+  String get presetExpenseIncomeList => 'مصرف و عاید / لیست';
 
   @override
   String get presetDocumentsList => 'اسناد / لیست';
@@ -56999,10 +57002,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get presetTransfersDetail => 'انتقال وجه / جزئیات';
 
   @override
-  String get presetWarehousePostalLabel => 'حواله انبار / مرسوله پستی';
+  String get presetWarehousePostalLabel => 'حواله گدام / مرسوله پستی';
 
   @override
-  String get reportTemplatesScopeAll => 'همهٔ انواع گزارش';
+  String get reportTemplatesScopeAll => 'همهٔ انواع راپور';
 
   @override
   String get reportTemplatesScopeCustom => 'سفارشی (کلیدهای فنی)';
@@ -57026,11 +57029,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportTemplatePickExport => 'قالب را برای خروجی انتخاب کنید';
 
   @override
-  String get reportTemplateImportDoneOpenHtml => 'فرم پر شد. با «قالب جدید — HTML» بررسی و ذخیره کنید.';
+  String get reportTemplateImportDoneOpenHtml => 'فورم پر شد. با «قالب جدید — HTML» بررسی و ذخیره کنید.';
 
   @override
   String reportTemplatesLoadError(String error) {
-    return 'بارگذاری قالب‌ها ناموفق: $error';
+    return 'بارگذاری قالب‌ها ناکام: $error';
   }
 
   @override
@@ -57087,7 +57090,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportTemplateExportThis => 'خروجی JSON';
 
   @override
-  String get reportTemplatesFilterScopeLabel => 'حوزهٔ گزارش';
+  String get reportTemplatesFilterScopeLabel => 'حوزهٔ راپور';
 
   @override
   String get reportTemplateStatusFilterHint => 'همهٔ وضعیت‌ها';
@@ -57104,7 +57107,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get reportTemplatesEmptyList => 'قالبی یافت نشد';
+  String get reportTemplatesEmptyList => 'قالبی پیدا نشد';
 
   @override
   String get reportTemplateDeleteConfirmTitle => 'حذف قالب';
@@ -57120,7 +57123,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String reportTemplateEditSaveError(String error) {
-    return 'ذخیرهٔ قالب ناموفق: $error';
+    return 'ذخیرهٔ قالب ناکام: $error';
   }
 
   @override
@@ -57151,7 +57154,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportTemplateOpenInNewTab => 'تب جدید';
 
   @override
-  String get reportTemplatePdfInlineFailedHint => 'نمایش PDF در همین صفحه ناموفق بود؛ از تب HTML استفاده کنید.';
+  String get reportTemplatePdfInlineFailedHint => 'نمایش PDF در همین صفحه ناکام بود؛ از تب HTML استفاده کنید.';
 
   @override
   String get reportTemplateBuilderDesignEmpty => 'طرح سازندهٔ بصری خالی است.';
@@ -57181,16 +57184,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportTemplateFieldDescription => 'توضیحات';
 
   @override
-  String get reportTemplateModuleKeyLabel => 'module_key';
+  String get reportTemplateModuleKeyLabel => 'کلید ماژول';
 
   @override
-  String get reportTemplateSubtypeLabel => 'subtype';
+  String get reportTemplateSubtypeLabel => 'زیرنوع';
 
   @override
-  String get reportTemplateModuleKeyTooltip => 'شناسهٔ ماژول گزارش ارسالی به API.';
+  String get reportTemplateModuleKeyTooltip => 'شناسهٔ ماژول راپور ارسالی به API.';
 
   @override
-  String get reportTemplateSubtypeTooltip => 'زیرنوع گزارش در API (مثلاً list یا detail).';
+  String get reportTemplateSubtypeTooltip => 'زیرنوع راپور در API (مثلاً list یا detail).';
 
   @override
   String get reportTemplateHintHtmlBody => 'HTML محتوا (متغیرهای Jinja2 مجاز)';
@@ -57211,7 +57214,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get generating => 'در حال تولید...';
 
   @override
-  String get pdfSuccess => 'فایل PDF با موفقیت تولید شد';
+  String get pdfSuccess => 'فایل PDF موفقانه تولید شد';
 
   @override
   String get pdfError => 'خطا در تولید PDF';
@@ -57232,7 +57235,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get templateCustom => 'قالب سفارشی';
 
   @override
-  String get invoicesListManage => 'مدیریت لیست فاکتورها';
+  String get invoicesListManage => 'مدیریت لیست بل‌ها';
 
   @override
   String get all => 'همه';
@@ -57244,10 +57247,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invoiceTypePurchase => 'خرید';
 
   @override
-  String get invoiceTypeSalesReturn => 'برگشت از فروش';
+  String get invoiceTypeSalesReturn => 'مستردی فروش';
 
   @override
-  String get invoiceTypePurchaseReturn => 'برگشت از خرید';
+  String get invoiceTypePurchaseReturn => 'مستردی خرید';
 
   @override
   String get invoiceTypeProduction => 'تولید';
@@ -57265,25 +57268,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get totalAmount => 'مبلغ کل';
 
   @override
-  String get invoicePaidAmount => 'مبلغ پرداخت‌شده فاکتور';
+  String get invoicePaidAmount => 'مبلغ پرداخت‌شده بل';
 
   @override
-  String get invoiceRemainingAmount => 'مبلغ باقی‌مانده فاکتور';
+  String get invoiceRemainingAmount => 'مبلغ باقی‌مانده بل';
 
   @override
   String get unknown => 'نامشخص';
 
   @override
-  String get noInvoicesFound => 'هیچ فاکتوری یافت نشد';
+  String get noInvoicesFound => 'هیچ بل پیدا نشد';
 
   @override
-  String get loadingInvoices => 'در حال بارگذاری فاکتورها...';
+  String get loadingInvoices => 'در حال بارگذاری بل‌ها...';
 
   @override
-  String get errorLoadingInvoices => 'خطا در بارگذاری فاکتورها';
+  String get errorLoadingInvoices => 'خطا در بارگذاری بل‌ها';
 
   @override
-  String get proforma => 'پیش‌فاکتور';
+  String get proforma => 'پیش‌بل';
 
   @override
   String get finalized => 'قطعی';
@@ -57296,44 +57299,44 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String deleteInvoiceConfirm(String code) {
-    return 'آیا از حذف فاکتور $code اطمینان دارید؟ این عملیات غیرقابل بازگشت است.';
+    return 'آیا از حذف بل $code اطمینان دارید؟ این عملیات غیرقابل بازگشت است.';
   }
 
   @override
   String deletedInvoiceSuccess(String code) {
-    return 'فاکتور $code با موفقیت حذف شد';
+    return 'بل $code موفقانه حذف شد';
   }
 
   @override
-  String get deleteInvoiceError => 'خطا در حذف فاکتور';
+  String get deleteInvoiceError => 'خطا در حذف بل';
 
   @override
   String deleteInvoiceErrorWithMessage(String error) {
-    return 'خطا در حذف فاکتور: $error';
+    return 'خطا در حذف بل: $error';
   }
 
   @override
-  String get deleteInvoiceTaxWorkspaceError => 'این فاکتور در کارپوشه سامانه مودیان قرار دارد و قابل حذف نمی‌باشد';
+  String get deleteInvoiceTaxWorkspaceError => 'این بل در کارپوشه سامانه مودیان قرار دارد و قابل حذف نمی‌باشد';
 
   @override
   String get deleteInvoiceReceiptPaymentsWarning => 'اسناد دریافت/پرداخت مرتبط:';
 
   @override
-  String get deleteInvoiceWarehouseWarning => 'حواله‌های انبار قطعی شده مرتبط:';
+  String get deleteInvoiceWarehouseWarning => 'حواله‌های گدام قطعی شده مرتبط:';
 
   @override
   String deleteInvoiceInstallmentsWarning(String count) {
-    return 'این فاکتور دارای $count قسط است که حذف خواهند شد';
+    return 'این بل دارای $count قسط است که حذف خواهند شد';
   }
 
   @override
-  String get saveInvoice => 'ذخیره فاکتور';
+  String get saveInvoice => 'ذخیره بل';
 
   @override
-  String get invoiceInfoTab => 'اطلاعات فاکتور';
+  String get invoiceInfoTab => 'اطلاعات بل';
 
   @override
-  String get productsServicesTab => 'کالاها و خدمات';
+  String get productsServicesTab => 'اجناس و خدمات';
 
   @override
   String get transactionsTab => 'تراکنش‌ها';
@@ -57342,11 +57345,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsTab => 'تنظیمات';
 
   @override
-  String get invoiceCreatedSuccess => 'فاکتور با موفقیت ثبت شد';
+  String get invoiceCreatedSuccess => 'بل موفقانه ثبت شد';
 
   @override
   String saveInvoiceErrorWithMessage(String error) {
-    return 'خطا در ذخیره فاکتور: $error';
+    return 'خطا در ذخیره بل: $error';
   }
 
   @override
@@ -57362,7 +57365,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get installmentsTitle => 'فروش اقساطی';
 
   @override
-  String get installmentsSubtitle => 'در صورت فعال‌سازی، طرح اقساط همراه فاکتور ذخیره می‌شود';
+  String get installmentsSubtitle => 'در صورت فعال‌سازی، طرح اقساط همراه بل ذخیره می‌شود';
 
   @override
   String get installmentsSettingsSubtitle => 'مدیریت پلن‌های اقساط و شرایط فروش';
@@ -57398,7 +57401,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get unitPricePickHint => 'قیمت واحد (انتخاب از لیست یا ورود دستی)';
 
   @override
-  String get unitPriceReadOnlyFieldHint => 'بدون مجوز تغییر فی: فقط انتخاب از آیکون لیست یا قیمت پایه کالا';
+  String get unitPriceReadOnlyFieldHint => 'بدون مجوز تغییر فی: فقط انتخاب از آیکون لیست یا قیمت پایه جنس';
 
   @override
   String get lineTotalAmount => 'مبلغ کل این ردیف';
@@ -57413,7 +57416,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get discountTypeAndValue => 'تخفیف (نوع و مقدار)';
 
   @override
-  String get taxPercentAndAmount => 'مالیات (درصد و مبلغ)';
+  String get taxPercentAndAmount => 'مالیه (درصد و مبلغ)';
 
   @override
   String get selectUnitTitle => 'انتخاب واحد';
@@ -57437,7 +57440,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pricePickFromList => 'انتخاب از لیست قیمت';
 
   @override
-  String get noPricesFound => 'قیمتی برای نمایش یافت نشد';
+  String get noPricesFound => 'قیمتی برای نمایش پیدا نشد';
 
   @override
   String get baseEstimatedPrice => 'قیمت پایه تخمینی';
@@ -57464,10 +57467,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get movementOut => 'خروجی';
 
   @override
-  String get debit => 'بدهکار';
+  String get debit => 'مقروض';
 
   @override
-  String get credit => 'بستانکار';
+  String get credit => 'طلبکار';
 
   @override
   String get quantity => 'تعداد';
@@ -57482,10 +57485,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get viewDocument => 'مشاهده سند';
 
   @override
-  String get totalsDebit => 'جمع بدهکار';
+  String get totalsDebit => 'جمع مقروض';
 
   @override
-  String get totalsCredit => 'جمع بستانکار';
+  String get totalsCredit => 'جمع طلبکار';
 
   @override
   String get totalsQuantity => 'جمع تعداد';
@@ -57545,7 +57548,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get addFilterPersons => 'افزودن فیلتر: اشخاص';
 
   @override
-  String get addFilterProduct => 'افزودن فیلتر: کالا/خدمت';
+  String get addFilterProduct => 'افزودن فیلتر: جنس/خدمت';
 
   @override
   String get addFilterBank => 'افزودن فیلتر: بانک';
@@ -57587,76 +57590,76 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ledgerAccount => 'حساب';
 
   @override
-  String get reportsGeneralSection => 'گزارشات عمومی';
+  String get reportsGeneralSection => 'راپورها عمومی';
 
   @override
-  String get reportsPeopleSection => 'گزارشات اشخاص';
+  String get reportsPeopleSection => 'راپورها اشخاص';
 
   @override
-  String get reportsProductsSection => 'گزارشات کالا و خدمات';
+  String get reportsProductsSection => 'راپورها جنس و خدمات';
 
   @override
-  String get reportsBankingSection => 'گزارشات بانک و صندوق';
+  String get reportsBankingSection => 'راپورها بانک و صندوق';
 
   @override
-  String get reportsSalesSection => 'گزارشات فروش';
+  String get reportsSalesSection => 'راپورها فروش';
 
   @override
-  String get reportsPurchasesSection => 'گزارشات خرید';
+  String get reportsPurchasesSection => 'راپورها خرید';
 
   @override
-  String get reportsProductionSection => 'گزارشات تولید';
+  String get reportsProductionSection => 'راپورها تولید';
 
   @override
   String get reportsBasicAccountingSection => 'حسابداری پایه';
 
   @override
-  String get reportsProfitLossSection => 'سود و زیان';
+  String get reportsProfitLossSection => 'نفع و ضرر';
 
   @override
-  String get reportsKardexSubtitle => 'نمایش ریز تراکنش‌ها بر اساس شخص/کالا/بانک/حساب/چک با فیلتر تاریخ';
+  String get reportsKardexSubtitle => 'نمایش ریز تراکنش‌ها بر اساس شخص/جنس/بانک/حساب/چک با فیلتر تاریخ';
 
   @override
-  String get reportsDebtorsTitle => 'لیست بدهکاران';
+  String get reportsDebtorsTitle => 'لیست مقروضین';
 
   @override
-  String get reportsDebtorsSubtitle => 'نمایش اشخاص با مانده بدهکار';
+  String get reportsDebtorsSubtitle => 'نمایش اشخاص با مانده مقروض';
 
   @override
-  String get reportsCreditorsTitle => 'لیست بستانکاران';
+  String get reportsCreditorsTitle => 'لیست طلبکاران';
 
   @override
-  String get reportsCreditorsSubtitle => 'نمایش اشخاص با مانده بستانکار';
+  String get reportsCreditorsSubtitle => 'نمایش اشخاص با مانده طلبکار';
 
   @override
   String get reportsPeopleTransactionsTitle => 'معین اشخاص (خرید/فروش + دریافت/پرداخت)';
 
   @override
-  String get reportsPeopleTransactionsSubtitle => 'ریز اقلام فاکتور همراه دریافت و پرداخت برای هر طرف‌حساب';
+  String get reportsPeopleTransactionsSubtitle => 'ریز اقلام بل همراه دریافت و پرداخت برای هر طرف‌حساب';
 
   @override
-  String get reportsItemMovementsTitle => 'گردش کالا';
+  String get reportsItemMovementsTitle => 'گردش جنس';
 
   @override
-  String get reportsItemMovementsSubtitle => 'ورود، خروج و مانده کالا به تفکیک بازه';
+  String get reportsItemMovementsSubtitle => 'ورود، خروج و مانده جنس به تفکیک بازه';
 
   @override
-  String get reportsInventoryKardexTitle => 'کارتکس انبار';
+  String get reportsInventoryKardexTitle => 'کارتکس گدام';
 
   @override
-  String get reportsInventoryKardexSubtitle => 'ریز گردش هر کالا (FIFO/LIFO/میانگین)';
+  String get reportsInventoryKardexSubtitle => 'ریز گردش هر جنس (FIFO/LIFO/میانگین)';
 
   @override
-  String get reportsInventoryStockTitle => 'گزارش موجودی انبار';
+  String get reportsInventoryStockTitle => 'راپور موجودی گدام';
 
   @override
-  String get reportsInventoryStockSubtitle => 'موجودی محصولات به تفکیک انبار و تاریخ';
+  String get reportsInventoryStockSubtitle => 'موجودی محصولات به تفکیک گدام و تاریخ';
 
   @override
-  String get reportsSalesByProductTitle => 'فروش به تفکیک کالا';
+  String get reportsSalesByProductTitle => 'فروش به تفکیک جنس';
 
   @override
-  String get reportsSalesByProductSubtitle => 'عملکرد فروش هر کالا در بازه زمانی';
+  String get reportsSalesByProductSubtitle => 'عملکرد فروش هر جنس در بازه زمانی';
 
   @override
   String get reportsBankAccountsTurnoverTitle => 'گردش حساب‌های بانکی';
@@ -57707,13 +57710,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportsTopSuppliersSubtitle => 'رتبه‌بندی تامین‌کنندگان بر اساس خرید';
 
   @override
-  String get reportsMaterialsConsumptionTitle => 'گزارش مصرف مواد';
+  String get reportsMaterialsConsumptionTitle => 'راپور مصرف مواد';
 
   @override
   String get reportsMaterialsConsumptionSubtitle => 'مصرف مواد اولیه به ازای محصول';
 
   @override
-  String get reportsProductionTitle => 'گزارش تولیدات';
+  String get reportsProductionTitle => 'راپور تولیدات';
 
   @override
   String get reportsProductionSubtitle => 'میزان تولید و ضایعات';
@@ -57737,46 +57740,46 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportsJournalLedgerSubtitle => 'تمام تراکنش‌های مالی به ترتیب تاریخ';
 
   @override
-  String get debitAccount => 'حساب بدهکار';
+  String get debitAccount => 'حساب مقروض';
 
   @override
-  String get creditAccount => 'حساب بستانکار';
+  String get creditAccount => 'حساب طلبکار';
 
   @override
-  String get reportsPnlPeriodTitle => 'گزارش سود و زیان دوره';
+  String get reportsPnlPeriodTitle => 'راپور نفع و ضرر دوره';
 
   @override
-  String get reportsPnlPeriodSubtitle => 'درآمدها، هزینه‌ها و سود/زیان خالص';
+  String get reportsPnlPeriodSubtitle => 'عواید، مصرف‌ها و سود/زیان خالص';
 
   @override
-  String get reportsPnlCumulativeTitle => 'سود و زیان تجمیعی';
+  String get reportsPnlCumulativeTitle => 'نفع و ضرر تجمیعی';
 
   @override
-  String get reportsAccountsReviewTitle => 'گزارش مرور حساب‌ها';
+  String get reportsAccountsReviewTitle => 'راپور مرور حساب‌ها';
 
   @override
   String get reportsAccountsReviewSubtitle => 'ساختار درختی حساب‌ها با مانده‌ها و جزئیات تراکنش‌ها';
 
   @override
-  String get reportsBalanceSheetTitle => 'ترازنامه';
+  String get reportsBalanceSheetTitle => 'بیلانس';
 
   @override
   String get reportsBalanceSheetSubtitle => 'صورت وضعیت مالی — دارایی‌ها، بدهی‌ها و حقوق صاحبان سهام';
 
   @override
-  String get reportsFinancialPackageTitle => 'بسته گزارش‌های مالی';
+  String get reportsFinancialPackageTitle => 'بسته راپورهای مالی';
 
   @override
-  String get reportsFinancialPackageSubtitle => 'تراز آزمایشی، ترازنامه و سود و زیان در یک نما';
+  String get reportsFinancialPackageSubtitle => 'تراز آزمایشی، بیلانس و نفع و ضرر در یک نما';
 
   @override
-  String get reportsHscriptTitle => 'گزارش‌ساز اسکریپتی';
+  String get reportsHscriptTitle => 'راپورساز اسکریپتی';
 
   @override
-  String get reportsHscriptSubtitle => 'ساخت گزارش سفارشی با HScript';
+  String get reportsHscriptSubtitle => 'ساخت راپور سفارشی با HScript';
 
   @override
-  String get reportsHscriptKeywords => 'hscript|اسکریپت|گزارش سفارشی|داشبورد|نمودار|custom report';
+  String get reportsHscriptKeywords => 'hscript|اسکریپت|راپور سفارشی|داشبورد|نمودار|custom report';
 
   @override
   String get reportsArAgingTitle => 'سن بدهی مشتریان';
@@ -57788,22 +57791,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportsArAgingKeywords => 'سن بدهی|مطالبات|سررسید|aging|ar';
 
   @override
-  String get reportsApAgingTitle => 'سن بستانکاری تامین‌کنندگان';
+  String get reportsApAgingTitle => 'سن طلبکاری تامین‌کنندگان';
 
   @override
   String get reportsApAgingSubtitle => 'تحلیل سررسید بدهی‌ها';
 
   @override
-  String get reportsApAgingKeywords => 'سن بستانکاری|بدهی|تامین کننده|سررسید|aging|ap';
+  String get reportsApAgingKeywords => 'سن طلبکاری|بدهی|تامین کننده|سررسید|aging|ap';
 
   @override
-  String get reportsPersonBalancesByCurrencyTitle => 'مانده اشخاص به تفکیک ارز';
+  String get reportsPersonBalancesByCurrencyTitle => 'مانده اشخاص به تفکیک اسعار';
 
   @override
-  String get reportsPersonBalancesByCurrencySubtitle => 'مانده بومی هر ارز و معادل ارز پایه';
+  String get reportsPersonBalancesByCurrencySubtitle => 'مانده بومی هر اسعار و معادل اسعار پایه';
 
   @override
-  String get reportsPersonBalancesByCurrencyKeywords => 'مانده اشخاص|ارز|معادل پایه|currency';
+  String get reportsPersonBalancesByCurrencyKeywords => 'مانده اشخاص|اسعار|معادل پایه|currency';
 
   @override
   String get reportsCashFlowTitle => 'صورت جریان وجوه نقد';
@@ -57815,13 +57818,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportsCashFlowKeywords => 'جریان نقد|وجوه نقد|cash flow';
 
   @override
-  String get reportsFxRevaluationTitle => 'گزارش تسعیر ارز';
+  String get reportsFxRevaluationTitle => 'راپور تسعیر اسعار';
 
   @override
-  String get reportsFxRevaluationSubtitle => 'سود و زیان ناشی از تسعیر ارز';
+  String get reportsFxRevaluationSubtitle => 'نفع و ضرر ناشی از تسعیر اسعار';
 
   @override
-  String get reportsFxRevaluationKeywords => 'تسعیر|ارز|fx|revaluation';
+  String get reportsFxRevaluationKeywords => 'تسعیر|اسعار|fx|revaluation';
 
   @override
   String get exportFinancialPackagePdf => 'خروجی PDF یکجا (بسته مالی)';
@@ -57833,10 +57836,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportsPnlCumulativeSubtitle => 'مقایسه دوره‌ای و تجمیعی';
 
   @override
-  String get reportsComingSoonMessage => 'این گزارش به‌زودی در دسترس خواهد بود.';
+  String get reportsComingSoonMessage => 'این راپور به‌زودی در دسترس خواهد بود.';
 
   @override
-  String get reportsSearchHint => 'جستجو در گزارش‌ها…';
+  String get reportsSearchHint => 'جستجو در راپورها…';
 
   @override
   String reportsSearchResults(Object count) {
@@ -57844,35 +57847,35 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get reportsSearchNoResults => 'گزارشی با این عبارت پیدا نشد.';
+  String get reportsSearchNoResults => 'راپوری با این عبارت پیدا نشد.';
 
   @override
   String get reportsFavoritesTitle => 'علاقه‌مندی‌ها';
 
   @override
-  String get reportsFavoritesEmptyMessage => 'برای دسترسی سریع، روی ستاره کنار هر گزارش بزنید.';
+  String get reportsFavoritesEmptyMessage => 'برای دسترسی سریع، روی ستاره کنار هر راپور بزنید.';
 
   @override
   String get reportsRecentTitle => 'اخیراً استفاده‌شده';
 
   @override
-  String get reportsRecentEmptyMessage => 'گزارش‌هایی که باز می‌کنید اینجا نمایش داده می‌شوند.';
+  String get reportsRecentEmptyMessage => 'راپور‌هایی که باز می‌کنید اینجا نمایش داده می‌شوند.';
 
   @override
-  String get reportsWarehouseSection => 'گزارشات انبار';
+  String get reportsWarehouseSection => 'راپورها گدام';
 
   @override
-  String get reportsSystemSection => 'گزارشات سیستم';
+  String get reportsSystemSection => 'راپورها سیستم';
 
   @override
-  String get reportsActivityLogsTitle => 'گزارش فعالیت‌های کاربران';
+  String get reportsActivityLogsTitle => 'راپور فعالیت‌های کاربران';
 
   @override
   String get reportsActivityLogsSubtitle => 'مشاهده تاریخچه فعالیت‌های کاربران در سیستم';
 
   @override
   String reportsSectionCount(Object count) {
-    return '$count گزارش';
+    return '$count راپور';
   }
 
   @override
@@ -57885,31 +57888,31 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportsInstallmentsSubtitle => 'وضعیت اقساط، سررسیدها و مانده';
 
   @override
-  String get reportsStockCountTitle => 'گزارش انبارگردانی';
+  String get reportsStockCountTitle => 'راپور گدام‌گردانی';
 
   @override
-  String get reportsStockCountSubtitle => 'تاریخچه انبارگردانی‌ها و حواله‌های تعدیل';
+  String get reportsStockCountSubtitle => 'تاریخچه گدام‌گردانی‌ها و حواله‌های تعدیل';
 
   @override
-  String get reportsWarehouseDocumentsSummaryTitle => 'گزارش خلاصه حواله‌های انبار';
+  String get reportsWarehouseDocumentsSummaryTitle => 'راپور خلاصه حواله‌های گدام';
 
   @override
   String get reportsWarehouseDocumentsSummarySubtitle => 'خلاصه حواله‌ها به تفکیک نوع با آمار ورود و خروج';
 
   @override
-  String get reportsSlowMovingItemsTitle => 'گزارش کالاهای کم‌گردش';
+  String get reportsSlowMovingItemsTitle => 'راپور اجناس کم‌گردش';
 
   @override
   String get reportsSlowMovingItemsSubtitle => 'کالاهایی که در بازه زمانی مشخص‌شده هیچ حرکتی نداشته‌اند';
 
   @override
-  String get reportsCriticalStockTitle => 'گزارش کالاهای با موجودی بحرانی';
+  String get reportsCriticalStockTitle => 'راپور اجناس با موجودی بحرانی';
 
   @override
   String get reportsCriticalStockSubtitle => 'کالاهایی که موجودی آن‌ها کمتر از حد تعیین‌شده است';
 
   @override
-  String get reportsExpiryStockTitle => 'گزارش تاریخ تولید و انقضا';
+  String get reportsExpiryStockTitle => 'راپور تاریخ تولید و انقضا';
 
   @override
   String get reportsExpiryStockSubtitle => 'لات‌های قابل فروش، نزدیک به انقضا، مسدود و منقضی';
@@ -57930,7 +57933,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get expiryStatusUndated => 'بدون تاریخ (موجودی قبلی)';
 
   @override
-  String get expiryReportAsOf => 'تاریخ گزارش';
+  String get expiryReportAsOf => 'تاریخ راپور';
 
   @override
   String get expiryReportAllStatuses => 'همه';
@@ -57951,33 +57954,33 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get quickSalesExpiredInstanceBlocked => 'این واحد منقضی است و فروش آن مجاز نیست';
 
   @override
-  String get quickSalesPinnedProductsTitle => 'کالاهای ثابت من';
+  String get quickSalesPinnedProductsTitle => 'اجناس ثابت من';
 
   @override
   String get quickSalesRecentProductsTitle => 'محصولات اخیر';
 
   @override
-  String get quickSalesPinnedAndRecentTitle => 'کالاهای ثابت و اخیر';
+  String get quickSalesPinnedAndRecentTitle => 'اجناس ثابت و اخیر';
 
   @override
   String get quickSalesPinProduct => 'ثابت کردن در فروش سریع من';
 
   @override
-  String get quickSalesUnpinProduct => 'برداشتن از کالاهای ثابت من';
+  String get quickSalesUnpinProduct => 'برداشتن از اجناس ثابت من';
 
   @override
-  String get quickSalesPinProductHint => 'این کالا فقط برای شما همیشه اولِ فهرست فروش سریع می‌ماند';
+  String get quickSalesPinProductHint => 'این جنس فقط برای شما همیشه اولِ فهرست فروش سریع می‌ماند';
 
   @override
   String quickSalesPinnedLimitReached(int max) {
-    return 'حداکثر $max کالا را می‌توان ثابت کرد';
+    return 'حداکثر $max جنس را می‌توان ثابت کرد';
   }
 
   @override
-  String get quickSalesProductPinned => 'کالا برای شما ثابت شد';
+  String get quickSalesProductPinned => 'جنس برای شما ثابت شد';
 
   @override
-  String get quickSalesProductUnpinned => 'کالا از فهرست ثابت شما برداشته شد';
+  String get quickSalesProductUnpinned => 'جنس از فهرست ثابت شما برداشته شد';
 
   @override
   String get lotPickerTitlePrefix => 'لات و تاریخ —';
@@ -57995,7 +57998,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get lotPickerAddAnother => 'لات دیگر';
 
   @override
-  String get lotPickerDatesRequired => 'تاریخ تولید یا تاریخ انقضا الزامی است';
+  String get lotPickerDatesRequired => 'تاریخ تولید یا تاریخ انقضا ضروری است';
 
   @override
   String get lotPickerMinOne => 'حداقل یک لات با مقدار وارد کنید';
@@ -58007,7 +58010,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get lotPickerBestBeforePrefix => 'بهترین مصرف تا';
 
   @override
-  String get instanceDatesRequired => 'برای کالای تاریخ‌دار تاریخ تولید یا انقضا الزامی است';
+  String get instanceDatesRequired => 'برای کالای تاریخ‌دار تاریخ تولید یا انقضا ضروری است';
 
   @override
   String get productionLotsTitle => 'لات مواد و خروجی‌ها';
@@ -58031,7 +58034,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get lotPickerInboundPrompt => 'لات و تاریخ تولید/انقضا را ثبت کنید';
 
   @override
-  String get openingBalanceLotCode => 'شماره لات / بچ موجودی اولیه';
+  String get openingBalanceLotCode => 'نمبر لات / بچ موجودی اولیه';
 
   @override
   String get openingBalanceManufacturing => 'تاریخ تولید موجودی اولیه';
@@ -58040,14 +58043,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get openingBalanceExpiry => 'تاریخ انقضای موجودی اولیه';
 
   @override
-  String get uniqueInstanceSelectTitle => 'انتخاب کالاهای یونیک';
+  String get uniqueInstanceSelectTitle => 'انتخاب اجناس یونیک';
 
   @override
   String get uniqueInstanceReturnTitle => 'برگشت واحدهای فروخته‌شده';
 
   @override
   String uniqueInstanceNeedCount(int count) {
-    return 'نیاز: $count کالا';
+    return 'نیاز: $count جنس';
   }
 
   @override
@@ -58057,16 +58060,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get uniqueWarehouseSearchHint => 'جستجو (سریال/بارکد)';
 
   @override
-  String get uniqueInstanceNotFound => 'کالای یونیکی یافت نشد';
+  String get uniqueInstanceNotFound => 'کالای یونیکی پیدا نشد';
 
   @override
   String uniqueInstanceSelectExact(int required, int selected) {
-    return 'لطفاً دقیقاً $required کالا انتخاب کنید ($selected انتخاب شده)';
+    return 'لطفاً دقیقاً $required جنس انتخاب کنید ($selected انتخاب شده)';
   }
 
   @override
   String uniqueInstanceSelectedOf(int selected, int required) {
-    return '$selected از $required کالا انتخاب شده';
+    return '$selected از $required جنس انتخاب شده';
   }
 
   @override
@@ -58076,15 +58079,15 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String uniqueInstanceMaxCount(int count) {
-    return 'شما فقط می‌توانید $count کالا انتخاب کنید';
+    return 'شما فقط می‌توانید $count جنس انتخاب کنید';
   }
 
   @override
-  String get uniqueInstanceMinOne => 'لطفاً حداقل یک کالا انتخاب کنید';
+  String get uniqueInstanceMinOne => 'لطفاً حداقل یک جنس انتخاب کنید';
 
   @override
   String uniqueUnitsSelected(int count) {
-    return '$count کالا انتخاب شده';
+    return '$count جنس انتخاب شده';
   }
 
   @override
@@ -58099,7 +58102,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String uniqueWarehousePrefix(String name) {
-    return 'انبار: $name';
+    return 'گدام: $name';
   }
 
   @override
@@ -58120,13 +58123,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolListInventoryLots => 'موجودی لات‌های تاریخ‌دار';
 
   @override
-  String get aiToolGetExpiryStockReport => 'گزارش موجودی نزدیک به انقضا';
+  String get aiToolGetExpiryStockReport => 'راپور موجودی نزدیک به انقضا';
 
   @override
   String get productTrackExpiry => 'ردیابی تاریخ تولید و انقضا';
 
   @override
-  String get productTrackExpiryHelp => 'برای کالاهای فاسدشدنی. کالاهای بدون این گزینه تغییری نمی‌کنند. تاریخ روی لات است و از کارتن به عدد می‌رسد.';
+  String get productTrackExpiryHelp => 'برای اجناس فاسدشدنی. اجناس بدون این گزینه تغییری نمی‌کنند. تاریخ روی لات است و از کارتن به عدد می‌رسد.';
 
   @override
   String get productLotPolicy => 'سیاست لات';
@@ -58165,46 +58168,46 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productMinRemainingShelfLifeDays => 'حداقل روز مانده هنگام فروش';
 
   @override
-  String get reportsInterWarehouseTransfersTitle => 'گزارش انتقالات بین انبارها';
+  String get reportsInterWarehouseTransfersTitle => 'راپور انتقالات بین گدام‌ها';
 
   @override
-  String get reportsInterWarehouseTransfersSubtitle => 'جزئیات انتقالات بین انبارها';
+  String get reportsInterWarehouseTransfersSubtitle => 'جزئیات انتقالات بین گدام‌ها';
 
   @override
-  String get reportsAdjustmentDocumentsTitle => 'گزارش حواله‌های تعدیل';
+  String get reportsAdjustmentDocumentsTitle => 'راپور حواله‌های تعدیل';
 
   @override
   String get reportsAdjustmentDocumentsSubtitle => 'تحلیل حواله‌های تعدیل و تفاوت‌های موجودی';
 
   @override
-  String get reportsWarehousePerformanceTitle => 'گزارش عملکرد انبارها';
+  String get reportsWarehousePerformanceTitle => 'راپور عملکرد گدام‌ها';
 
   @override
-  String get reportsWarehousePerformanceSubtitle => 'مقایسه عملکرد انبارها';
+  String get reportsWarehousePerformanceSubtitle => 'مقایسه عملکرد گدام‌ها';
 
   @override
-  String get reportsProductMovementHistoryTitle => 'گزارش تاریخچه حرکات یک کالا';
+  String get reportsProductMovementHistoryTitle => 'راپور تاریخچه حرکات یک جنس';
 
   @override
-  String get reportsProductMovementHistorySubtitle => 'تاریخچه کامل حرکات یک کالا در تمام انبارها';
+  String get reportsProductMovementHistorySubtitle => 'تاریخچه کامل حرکات یک جنس در تمام گدام‌ها';
 
   @override
-  String get reportsInventoryValuationTitle => 'گزارش ارزش موجودی انبار';
+  String get reportsInventoryValuationTitle => 'راپور ارزش موجودی گدام';
 
   @override
   String get reportsInventoryValuationSubtitle => 'ارزش افغانی موجودی گدام‌ها';
 
   @override
-  String get reportsPendingDocumentsTitle => 'گزارش حواله‌های در انتظار تأیید';
+  String get reportsPendingDocumentsTitle => 'راپور حواله‌های در انتظار تأیید';
 
   @override
   String get reportsPendingDocumentsSubtitle => 'حواله‌های پیش‌نویس یا در انتظار تأیید';
 
   @override
-  String get reportsInventoryTurnoverTitle => 'گزارش گردش موجودی';
+  String get reportsInventoryTurnoverTitle => 'راپور گردش موجودی';
 
   @override
-  String get reportsInventoryTurnoverSubtitle => 'نرخ گردش موجودی کالاها';
+  String get reportsInventoryTurnoverSubtitle => 'نرخ گردش موجودی اجناس';
 
   @override
   String get reportsSortTooltip => 'مرتب‌سازی';
@@ -58216,7 +58219,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportsSortAlphabetical => 'الفبایی';
 
   @override
-  String get operationSuccessful => 'عملیات با موفقیت انجام شد';
+  String get operationSuccessful => 'عملیات موفقانه انجام شد';
 
   @override
   String get notificationsSettingsTitle => 'تنظیمات اعلان و نوتیفیکیشن';
@@ -58292,7 +58295,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get notificationsBaleConnectionSuccess => 'اتصال بله با موفقیت برقرار شد.';
+  String get notificationsBaleConnectionSuccess => 'اتصال بله موفقانه برقرار شد.';
 
   @override
   String get notificationsBaleConnectionError => 'خطا در اتصال بله.';
@@ -58396,7 +58399,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get notificationsFieldSmsApiKeyHint => 'از سرویس‌دهنده دریافت می‌شود؛ بهتر است دوره‌ای تعویض شود.';
 
   @override
-  String get notificationsFieldSmsSender => 'فرستنده/شماره';
+  String get notificationsFieldSmsSender => 'فرستنده/نمبر';
 
   @override
   String get notificationsFieldSmsSenderHint => 'دقیقاً همان مقداری که در پنل سرویس‌دهنده ثبت شده است.';
@@ -58450,7 +58453,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get notificationsTelegramConnectionWarning => 'برای فعال شدن ناتیفیکیشن‌های تلگرام، ابتدا اتصال را برقرار کنید.';
 
   @override
-  String get notificationsTelegramConnectionSuccess => 'اتصال تلگرام با موفقیت برقرار شد.';
+  String get notificationsTelegramConnectionSuccess => 'اتصال تلگرام موفقانه برقرار شد.';
 
   @override
   String get notificationsTelegramConnectionError => 'خطا در اتصال تلگرام.';
@@ -58572,7 +58575,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get addTable => 'افزودن جدول';
 
   @override
-  String get textWithVariable => 'متن (variable)';
+  String get textWithVariable => 'متن (متغیر)';
 
   @override
   String get alignment => 'تراز';
@@ -58622,7 +58625,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get create => 'ایجاد';
 
   @override
-  String get walletBusinessTitle => 'کیف‌پول کسب‌وکار';
+  String get walletBusinessTitle => 'کیف‌پول تجارت';
 
   @override
   String get walletAvailableBalance => 'مانده قابل برداشت';
@@ -58637,7 +58640,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get walletTopUp => 'افزایش اعتبار';
 
   @override
-  String get walletLast30Days => 'گزارش ۳۰ روز اخیر';
+  String get walletLast30Days => 'راپور ۳۰ روز اخیر';
 
   @override
   String get walletGrossIn => 'ورودی ناخالص';
@@ -58700,7 +58703,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get statusSucceeded => 'موفق';
 
   @override
-  String get statusFailed => 'ناموفق';
+  String get statusFailed => 'ناکام';
 
   @override
   String get statusCanceled => 'لغو شده';
@@ -58721,7 +58724,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsWalletPayoutsAdmin => 'مدیریت تسویه کیف‌پول';
 
   @override
-  String get settingsWalletPayoutsAdminDescription => 'مشاهده، پیگیری و ثبت تسویه‌های کیف‌پول کسب‌وکارها';
+  String get settingsWalletPayoutsAdminDescription => 'مشاهده، پیگیری و ثبت تسویه‌های کیف‌پول تجارت‌ها';
 
   @override
   String get walletPayoutsAdminTitle => 'درخواست‌های تسویه کیف‌پول';
@@ -58739,10 +58742,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get walletPayoutsAdminSettleAction => 'ثبت و تسویه';
 
   @override
-  String get walletPayoutsAdminSuccess => 'اطلاعات تسویه با موفقیت ثبت شد.';
+  String get walletPayoutsAdminSuccess => 'اطلاعات تسویه موفقانه ثبت شد.';
 
   @override
-  String get walletPayoutsAdminFormRequired => 'این فیلد الزامی است';
+  String get walletPayoutsAdminFormRequired => 'این فیلد ضروری است';
 
   @override
   String get walletPayoutsAdminSettlementDate => 'تاریخ واریز';
@@ -58787,10 +58790,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get walletRedirectingToGateway => 'در حال انتقال به درگاه پرداخت...';
 
   @override
-  String get walletTopUpNoPaymentLink => 'درخواست افزایش اعتبار ثبت شد، اما لینک پرداخت دریافت نشد. لطفاً بعداً دوباره تلاش کنید یا تنظیمات درگاه را بررسی کنید.';
+  String get walletTopUpNoPaymentLink => 'درخواست افزایش اعتبار ثبت شد، اما لینک پرداخت دریافت نشد. لطفاً بعداً دوباره کوشش کنید یا تنظیمات درگاه را بررسی کنید.';
 
   @override
-  String get walletGatewayInitFailed => 'خطا در اتصال به درگاه. لطفاً تنظیمات درگاه را بررسی کنید یا بعداً تلاش کنید.';
+  String get walletGatewayInitFailed => 'خطا در اتصال به درگاه. لطفاً تنظیمات درگاه را بررسی کنید یا بعداً کوشش کنید.';
 
   @override
   String get walletInvalidGatewayConfig => 'پیکربندی درگاه ناقص است. لطفاً مرچنت آی‌دی و آدرس بازگشت را بررسی کنید.';
@@ -58799,10 +58802,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get walletGatewayDisabled => 'این درگاه غیرفعال است.';
 
   @override
-  String get walletGatewayNotFound => 'درگاه پرداخت یافت نشد.';
+  String get walletGatewayNotFound => 'درگاه پرداخت پیدا نشد.';
 
   @override
-  String get walletGatewayServerError => 'خطای سرور هنگام اتصال به درگاه. لطفاً بعداً تلاش کنید.';
+  String get walletGatewayServerError => 'خطای سرور هنگام اتصال به درگاه. لطفاً بعداً کوشش کنید.';
 
   @override
   String get walletOpenGatewayDialogTitle => 'انتقال به درگاه پرداخت';
@@ -58814,13 +58817,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get walletPaymentResultTitle => 'نتیجه پرداخت کیف‌پول';
 
   @override
-  String get walletPaymentSuccess => 'پرداخت با موفقیت انجام شد';
+  String get walletPaymentSuccess => 'پرداخت موفقانه انجام شد';
 
   @override
-  String get walletPaymentFailed => 'پرداخت ناموفق بود';
+  String get walletPaymentFailed => 'پرداخت ناکام بود';
 
   @override
-  String get transactionId => 'شماره تراکنش';
+  String get transactionId => 'نمبر تراکنش';
 
   @override
   String get paymentReference => 'مرجع پرداخت';
@@ -58835,16 +58838,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get walletSettingsTitle => 'تنظیمات کیف‌پول';
 
   @override
-  String get walletBaseCurrency => 'ارز پایه کیف‌پول';
+  String get walletBaseCurrency => 'اسعار پایه کیف‌پول';
 
   @override
-  String get walletCurrencyRequired => 'انتخاب ارز الزامی است';
+  String get walletCurrencyRequired => 'انتخاب اسعار ضروری است';
 
   @override
   String get saved => 'ذخیره شد';
 
   @override
-  String get savedSuccessfully => 'با موفقیت ذخیره شد';
+  String get savedSuccessfully => 'موفقانه ذخیره شد';
 
   @override
   String get currencyToman => 'افغانی';
@@ -58936,7 +58939,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get planLateFeeRate => 'جریمه دیرکرد (%)';
 
   @override
-  String get planIssueFee => 'کارمزد صدور (تومان)';
+  String get planIssueFee => 'کارمزد صدور (افغانی)';
 
   @override
   String get planIsActive => 'فعال';
@@ -58957,10 +58960,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personOpeningBalanceTypeLabel => 'نوع مانده';
 
   @override
-  String get personOpeningBalanceTypeDebit => 'بدهکار (شخص به ما بدهکار است)';
+  String get personOpeningBalanceTypeDebit => 'مقروض (شخص به ما مقروض است)';
 
   @override
-  String get personOpeningBalanceTypeCredit => 'بستانکار (ما به شخص بدهکاریم)';
+  String get personOpeningBalanceTypeCredit => 'طلبکار (ما به شخص مقروضیم)';
 
   @override
   String get personOpeningBalanceHint => 'مانده در سند تراز افتتاحیه سال مالی ثبت می‌شود و روی اطلاعات شخص ذخیره نمی‌شود.';
@@ -58975,10 +58978,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personOpeningBalanceSaved => 'مانده در سند تراز افتتاحیه ثبت شد';
 
   @override
-  String get personOpeningBalanceNotEligiblePosted => 'سند تراز افتتاحیه نهایی شده؛ مانده اولیه از این فرم قابل ثبت نیست.';
+  String get personOpeningBalanceNotEligiblePosted => 'سند تراز افتتاحیه نهایی شده؛ مانده اولیه از این فورم قابل ثبت نیست.';
 
   @override
-  String get personOpeningBalanceNotEligibleOtherDocs => 'اسناد دیگری در این سال مالی ثبت شده؛ از فاکتور، دریافت/پرداخت یا سند دستی استفاده کنید.';
+  String get personOpeningBalanceNotEligibleOtherDocs => 'اسناد دیگری در این سال مالی ثبت شده؛ از بل، دریافت/پرداخت یا سند دستی استفاده کنید.';
 
   @override
   String get personOpeningBalanceNotEligibleNoPermission => 'برای ثبت مانده افتتاحیه به دسترسی ویرایش تراز افتتاحیه نیاز است.';
@@ -58990,7 +58993,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personOpeningBalanceClearHint => 'برای حذف مانده از سند افتتاحیه، مبلغ را خالی کنید و ذخیره کنید.';
 
   @override
-  String get personOpeningBalanceUpdated => 'مانده در سند تراز افتتاحیه به‌روزرسانی شد';
+  String get personOpeningBalanceUpdated => 'مانده در سند تراز افتتاحیه تازه‌سازی شد';
 
   @override
   String get personOpeningBalanceRemoved => 'مانده از سند تراز افتتاحیه حذف شد';
@@ -59002,7 +59005,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get creditCheckModeLabel => 'حالت بررسی اعتبار';
 
   @override
-  String get creditCheckModeInherit => 'ارث‌بری از تنظیمات کسب‌وکار';
+  String get creditCheckModeInherit => 'ارث‌بری از تنظیمات تجارت';
 
   @override
   String get creditCheckModeEnabled => 'بررسی اعتبار فعال';
@@ -59014,10 +59017,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get creditLimitLabel => 'سقف اعتبار اختصاصی';
 
   @override
-  String get creditLimitHint => 'خالی: استفاده از سقف پیش‌فرض کسب‌وکار';
+  String get creditLimitHint => 'خالی: استفاده از سقف پیش‌فرض تجارت';
 
   @override
-  String get creditTipText => 'با خالی گذاشتن سقف اعتبار یا انتخاب حالت ارث‌بری، تنظیمات پیش‌فرض کسب‌وکار اعمال می‌شود.';
+  String get creditTipText => 'با خالی گذاشتن سقف اعتبار یا انتخاب حالت ارث‌بری، تنظیمات پیش‌فرض تجارت اعمال می‌شود.';
 
   @override
   String get selectInstallmentPlan => 'انتخاب پلن اقساط';
@@ -59026,13 +59029,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get applyPlan => 'اعمال پلن';
 
   @override
-  String get taxWorkspaceMenu => 'کارپوشه مالیاتی';
+  String get taxWorkspaceMenu => 'کارپوشه مالیه‌ای';
 
   @override
   String get taxWorkspaceTitle => 'کارپوشه مودیان';
 
   @override
-  String get taxWorkspaceSubtitle => 'فاکتورها را قبل از ارسال به سامانه مودیان بررسی و مدیریت کنید.';
+  String get taxWorkspaceSubtitle => 'بل‌ها را قبل از ارسال به سامانه مودیان بررسی و مدیریت کنید.';
 
   @override
   String get taxTestConnectionButton => 'تست اتصال';
@@ -59065,7 +59068,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxTestConnectionMemoryMismatch => 'شناسه حافظه توکن با تنظیمات مطابقت ندارد';
 
   @override
-  String get taxTestConnectionEconomicMismatch => 'کد اقتصادی توکن با تنظیمات مطابقت ندارد';
+  String get taxTestConnectionEconomicMismatch => 'نمبر مالیه توکن با تنظیمات مطابقت ندارد';
 
   @override
   String get taxConfigurationWarningsTitle => 'هشدارهای پیکربندی مودیان';
@@ -59077,7 +59080,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxSandboxModeActive => 'حالت Sandbox فعال است';
 
   @override
-  String get taxIntegrationTitle => 'سامانه مودیان مالیاتی';
+  String get taxIntegrationTitle => 'سامانه مودیان مالیه‌ای';
 
   @override
   String get taxIntegrationSubtitle => 'اطلاعات اتصال و کلیدهای ارتباط با سامانه مودیان را مدیریت کنید.';
@@ -59101,7 +59104,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get moadianPermissionManageSettings => 'مدیریت تنظیمات اتصال مودیان';
 
   @override
-  String get moadianPermissionExportReports => 'خروجی گزارش ارسال‌های مودیان';
+  String get moadianPermissionExportReports => 'خروجی راپور ارسال‌های مودیان';
 
   @override
   String get moadianMenuSection => 'سامانه مودیان';
@@ -59122,19 +59125,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxGuideIntroTitle => 'چگونه تنظیمات سامانه مودیان را تکمیل کنیم؟';
 
   @override
-  String get taxGuideIntroDescription => 'این راهنما تمام مراحل اتصال کسب‌وکار به سامانه مودیان در نسخه جدید حسابیکس را مرور می‌کند؛ از تولید کلیدها تا کنترل کیفیت داده و ارسال صورتحساب.';
+  String get taxGuideIntroDescription => 'این راهنما تمام مراحل اتصال تجارت به سامانه مودیان در نسخه جدید حسابیکس را مرور می‌کند؛ از تولید کلیدها تا کنترل کیفیت داده و ارسال صورتحساب.';
 
   @override
   String get taxGuidePrereqTitle => 'پیش‌نیازهای قبل از شروع';
 
   @override
-  String get taxGuidePrereqItem1 => 'دسترسی کاربر اصلی کسب‌وکار به منوی «سامانه مودیان» در حسابیکس';
+  String get taxGuidePrereqItem1 => 'دسترسی کاربر اصلی تجارت به منوی «سامانه مودیان» در حسابیکس';
 
   @override
-  String get taxGuidePrereqItem2 => 'اطلاعات ثبتی صحیح (شناسه ملی، کد اقتصادی و ایمیل سازمانی معتبر)';
+  String get taxGuidePrereqItem2 => 'اطلاعات ثبتی صحیح (نمبر تشخیصیه، نمبر مالیه و ایمیل سازمانی معتبر)';
 
   @override
-  String get taxGuidePrereqItem3 => 'دسترسی به کارپوشه مالیاتی در سامانه my.tax.gov.ir';
+  String get taxGuidePrereqItem3 => 'دسترسی به کارپوشه مالیه‌ای در سامانه my.tax.gov.ir';
 
   @override
   String get taxGuideStep1Title => '۱) ساخت کلیدها در حسابیکس';
@@ -59146,10 +59149,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxGuideStep1Bullet1 => 'از برگه «کلیدها و گواهی‌ها» روی دکمه تولید کلید بزنید.';
 
   @override
-  String get taxGuideStep1Bullet2 => 'نوع شخص (حقیقی/حقوقی) و شناسه ملی را دقیق وارد کنید.';
+  String get taxGuideStep1Bullet2 => 'نوع شخص (حقیقی/حقوقی) و نمبر تشخیصیه را دقیق وارد کنید.';
 
   @override
-  String get taxGuideStep1Bullet3 => 'نام فارسی، نام انگلیسی و ایمیل باید با پرونده مالیاتی یکسان باشند.';
+  String get taxGuideStep1Bullet3 => 'نام فارسی، نام انگلیسی و ایمیل باید با پرونده مالیه‌ای یکسان باشند.';
 
   @override
   String get taxGuideStep2Title => '۲) دانلود و نگهداری امن';
@@ -59170,10 +59173,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxGuideStep3Title => '۳) ثبت کلید عمومی در سامانه مودیان';
 
   @override
-  String get taxGuideStep3Description => 'برای دریافت شناسه یکتای حافظه باید Public Key را در کارپوشه مالیاتی ثبت کنید.';
+  String get taxGuideStep3Description => 'برای دریافت شناسه یکتای حافظه باید Public Key را در کارپوشه مالیه‌ای ثبت کنید.';
 
   @override
-  String get taxGuideStep3Bullet1 => 'به my.tax.gov.ir وارد شوید و مسیر «ورود به پرونده > عضویت > شناسه یکتا حافظه مالیاتی» را دنبال کنید.';
+  String get taxGuideStep3Bullet1 => 'به my.tax.gov.ir وارد شوید و مسیر «ورود به پرونده > عضویت > شناسه یکتا حافظه مالیه‌ای» را دنبال کنید.';
 
   @override
   String get taxGuideStep3Bullet2 => 'گزینه «توسط مودی» را انتخاب و فایل Public Key را بارگذاری کنید.';
@@ -59182,13 +59185,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxGuideStep3Bullet3 => 'شناسه یکتای نمایش داده شده را ذخیره و در حسابیکس وارد کنید.';
 
   @override
-  String get taxGuideStep4Title => '۴) تکمیل فرم اتصال در حسابیکس';
+  String get taxGuideStep4Title => '۴) تکمیل فورم اتصال در حسابیکس';
 
   @override
-  String get taxGuideStep4Description => 'شناسه حافظه، کد اقتصادی و کلید خصوصی باید در تب «اتصال و اطلاعات پایه» ثبت شوند.';
+  String get taxGuideStep4Description => 'شناسه حافظه، نمبر مالیه و کلید خصوصی باید در تب «اتصال و اطلاعات پایه» ثبت شوند.';
 
   @override
-  String get taxGuideStep4Bullet1 => 'شناسه یکتا و کد اقتصادی را بدون فاصله اضافی وارد کنید.';
+  String get taxGuideStep4Bullet1 => 'شناسه یکتا و نمبر مالیه را بدون فاصله اضافی وارد کنید.';
 
   @override
   String get taxGuideStep4Bullet2 => 'با «تولید کلید جدید»، کلید خصوصی، کلید عمومی و CSR ساخته می‌شود؛ CSR را در مرکز میانی ثبت و گواهی (.crt) را پس از صدور در همین صفحه ذخیره کنید.';
@@ -59206,19 +59209,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxGuideStep5Bullet1 => 'به سایت gica.ir مراجعه و گزینه «درخواست گواهی از طریق CSR» را انتخاب کنید.';
 
   @override
-  String get taxGuideStep5Bullet2 => 'فرم‌ها را با اطلاعات شرکت تکمیل و هزینه صدور را پرداخت کنید.';
+  String get taxGuideStep5Bullet2 => 'فورم‌ها را با اطلاعات شرکت تکمیل و مصرف صدور را پرداخت کنید.';
 
   @override
   String get taxGuideStep5Bullet3 => 'پس از مراجعه حضوری، فایل گواهی صادره را در حسابیکس بارگذاری کنید.';
 
   @override
-  String get taxGuideStep6Title => '۶) ثبت کد کالا و خدمت';
+  String get taxGuideStep6Title => '۶) ثبت کد جنس و خدمت';
 
   @override
-  String get taxGuideStep6Description => 'بدون درج کد و واحد مالیاتی برای کالا/خدمت ارسال صورتحساب رد می‌شود.';
+  String get taxGuideStep6Description => 'بدون درج کد و واحد مالیه‌ای برای جنس/خدمت ارسال صورتحساب رد می‌شود.';
 
   @override
-  String get taxGuideStep6Bullet1 => 'از مسیر «کالا و خدمات > ویرایش» کد ۱۳ رقمی را در بخش مالیات ثبت کنید.';
+  String get taxGuideStep6Bullet1 => 'از مسیر «جنس و خدمات > ویرایش» کد ۱۳ رقمی را در بخش مالیه ثبت کنید.';
 
   @override
   String get taxGuideStep6Bullet2 => 'در صورت نیاز از فایل کدهای عمومی stuffid.tax.gov.ir استفاده کنید یا کد اختصاصی بسازید.';
@@ -59230,13 +59233,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxGuideStep7Title => '۷) کنترل کیفیت داده و ارسال امن';
 
   @override
-  String get taxGuideStep7Description => 'پس از تکمیل تنظیمات، گزارش کیفیت داده و کارپوشه مودیان را بررسی کنید.';
+  String get taxGuideStep7Description => 'پس از تکمیل تنظیمات، راپور کیفیت داده و کارپوشه مودیان را بررسی کنید.';
 
   @override
-  String get taxGuideStep7Bullet1 => 'در تب «کیفیت داده» موارد ناقص برای کالا، مشتری و فاکتور نشان داده می‌شود.';
+  String get taxGuideStep7Bullet1 => 'در تب «کیفیت داده» موارد ناقص برای جنس، مشتری و بل نشان داده می‌شود.';
 
   @override
-  String get taxGuideStep7Bullet2 => 'فاکتورها را ابتدا به کارپوشه مودیان اضافه و وضعیت خطاها را در همان صفحه پیگیری کنید.';
+  String get taxGuideStep7Bullet2 => 'بل‌ها را ابتدا به کارپوشه مودیان اضافه و وضعیت خطاها را در همان صفحه پیگیری کنید.';
 
   @override
   String get taxGuideStep7Bullet3 => 'ارسال تکی یا گروهی را فقط بعد از رفع خطاهای اعتبارسنجی انجام دهید.';
@@ -59245,19 +59248,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxGuideResourcesTitle => 'یادآوری مسیرها و منابع';
 
   @override
-  String get taxGuideResourcesWorkspace => 'کارپوشه مودیان: از منوی فروش > کارپوشه مالیاتی قابل دسترسی است.';
+  String get taxGuideResourcesWorkspace => 'کارپوشه مودیان: از منوی فروش > کارپوشه مالیه‌ای قابل دسترسی است.';
 
   @override
-  String get taxGuideResourcesProducts => 'کالا و خدمات: در همین منو می‌توانید کد مالیاتی و واحد را ویرایش یا از اکسل وارد کنید.';
+  String get taxGuideResourcesProducts => 'جنس و خدمات: در همین منو می‌توانید کد مالیه‌ای و واحد را ویرایش یا از اکسل وارد کنید.';
 
   @override
   String get taxGuideResourcesSupport => 'در صورت بروز خطای اتصال، لاگ کامل در ماژول «تنظیمات سامانه مودیان» و بخش تیکتینگ در دسترس است.';
 
   @override
-  String get taxMemoryIdLabel => 'شناسه حافظه مالیاتی';
+  String get taxMemoryIdLabel => 'شناسه حافظه مالیه‌ای';
 
   @override
-  String get taxEconomicCodeLabel => 'کد اقتصادی';
+  String get taxEconomicCodeLabel => 'نمبر مالیه';
 
   @override
   String get taxSandboxModeLabel => 'حالت سندباکس';
@@ -59281,13 +59284,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxGenerateKeys => 'تولید کلید جدید';
 
   @override
-  String get taxMemoryIdRequired => 'شناسه حافظه مالیاتی الزامی است';
+  String get taxMemoryIdRequired => 'شناسه حافظه مالیه‌ای ضروری است';
 
   @override
-  String get taxEconomicCodeRequired => 'کد اقتصادی الزامی است';
+  String get taxEconomicCodeRequired => 'نمبر مالیه ضروری است';
 
   @override
-  String get taxPrivateKeyRequired => 'کلید خصوصی الزامی است';
+  String get taxPrivateKeyRequired => 'کلید خصوصی ضروری است';
 
   @override
   String get taxKeysGenerated => 'کلید جدید تولید شد';
@@ -59297,7 +59300,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String taxLastUpdated(String date) {
-    return 'آخرین بروزرسانی: $date';
+    return 'آخرین تازه‌سازی: $date';
   }
 
   @override
@@ -59310,16 +59313,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxPersonTypeLegal => 'شخص حقوقی';
 
   @override
-  String get taxNationalIdLabel => 'کد ملی (۱۰ رقم)';
+  String get taxNationalIdLabel => 'نمبر تذکره (۱۰ رقم)';
 
   @override
-  String get taxNationalIdLegalLabel => 'شناسه ملی شرکت (۱۱ رقم)';
+  String get taxNationalIdLegalLabel => 'نمبر تشخیصیه شرکت (۱۱ رقم)';
 
   @override
-  String get taxNationalIdNaturalInvalid => 'کد ملی باید ۱۰ رقم باشد';
+  String get taxNationalIdNaturalInvalid => 'نمبر تذکره باید ۱۰ رقم باشد';
 
   @override
-  String get taxNationalIdLegalInvalid => 'شناسه ملی باید ۱۱ رقم باشد';
+  String get taxNationalIdLegalInvalid => 'نمبر تشخیصیه باید ۱۱ رقم باشد';
 
   @override
   String get taxNaturalNameFaLabel => 'نام و نام خانوادگی';
@@ -59343,25 +59346,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxDataQualityTitle => 'کنترل کیفیت داده';
 
   @override
-  String get taxDataQualitySubtitle => 'اقلام فاقد اطلاعات مالیاتی را پیش از ارسال بررسی کنید.';
+  String get taxDataQualitySubtitle => 'اقلام فاقد اطلاعات مالیه‌ای را پیش از ارسال بررسی کنید.';
 
   @override
-  String get taxDataQualityReload => 'به‌روزرسانی گزارش';
+  String get taxDataQualityReload => 'تازه‌سازی راپور';
 
   @override
-  String get taxDataQualityProductsHeader => 'کالا و خدمات';
+  String get taxDataQualityProductsHeader => 'جنس و خدمات';
 
   @override
   String get taxDataQualityPersonsHeader => 'اشخاص و مشتریان';
 
   @override
-  String get taxDataQualityMissingTaxCode => 'کالاهای فاقد کد مالیاتی';
+  String get taxDataQualityMissingTaxCode => 'اجناس فاقد کد مالیه‌ای';
 
   @override
-  String get taxDataQualityMissingTaxUnit => 'کالاهای فاقد واحد مالیاتی';
+  String get taxDataQualityMissingTaxUnit => 'اجناس فاقد واحد مالیه‌ای';
 
   @override
-  String get taxDataQualityMissingNationalId => 'اشخاص فاقد کد ملی';
+  String get taxDataQualityMissingNationalId => 'اشخاص فاقد نمبر تذکره';
 
   @override
   String get taxDataQualityMissingEconomicId => 'اشخاص فاقد شناسه اقتصادی';
@@ -59370,33 +59373,33 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxDataQualitySamples => 'نمونه‌ها';
 
   @override
-  String get taxDataQualityNoSamples => 'نمونه‌ای یافت نشد.';
+  String get taxDataQualityNoSamples => 'نمونه‌ای پیدا نشد.';
 
   @override
   String get taxDataQualityNoIssues => 'همه چیز آماده است! موردی برای تکمیل وجود ندارد.';
 
   @override
-  String get taxDataQualityNoData => 'گزارشی برای نمایش وجود ندارد.';
+  String get taxDataQualityNoData => 'راپوری برای نمایش وجود ندارد.';
 
   @override
   String taxDataQualityFetchError(String error) {
-    return 'خطا در دریافت گزارش: $error';
+    return 'خطا در دریافت راپور: $error';
   }
 
   @override
-  String get taxDataQualityTaxCodeLabel => 'کد مالیاتی';
+  String get taxDataQualityTaxCodeLabel => 'کد مالیه‌ای';
 
   @override
-  String get taxDataQualityTaxUnitLabel => 'واحد مالیاتی';
+  String get taxDataQualityTaxUnitLabel => 'واحد مالیه‌ای';
 
   @override
-  String get taxDataQualityNationalIdLabel => 'کد ملی';
+  String get taxDataQualityNationalIdLabel => 'نمبر تذکره';
 
   @override
   String get taxDataQualityEconomicIdLabel => 'شناسه اقتصادی';
 
   @override
-  String get taxValidationIssuesTitle => 'مشکلات اعتبارسنجی مالیاتی';
+  String get taxValidationIssuesTitle => 'مشکلات اعتبارسنجی مالیه‌ای';
 
   @override
   String get taxValidationIssuesDescription => 'برای ارسال موفق به سامانه مودیان، ابتدا موارد زیر را برطرف کنید.';
@@ -59408,22 +59411,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxValidationIssuesCategoryPerson => 'مشکلات طرف حساب';
 
   @override
-  String get taxValidationIssuesCategoryProduct => 'مشکلات کالا/خدمت';
+  String get taxValidationIssuesCategoryProduct => 'مشکلات جنس/خدمت';
 
   @override
   String get taxValidationIssuesCategoryOther => 'سایر مشکلات';
 
   @override
-  String get taxValidationIssuesEditInvoice => 'ویرایش فاکتور';
+  String get taxValidationIssuesEditInvoice => 'ویرایش بل';
 
   @override
   String get taxValidationIssuesLineNumber => 'ردیف';
 
   @override
-  String get taxSubmissionFailedTitle => 'ارسال به سامانه مودیان ناموفق بود';
+  String get taxSubmissionFailedTitle => 'ارسال به سامانه مودیان ناکام بود';
 
   @override
-  String get taxSubmissionFailedDescription => 'سامانه مودیان فاکتور را نپذیرفته است. جزئیات خطا و پاسخ سامانه در زیر آمده است.';
+  String get taxSubmissionFailedDescription => 'سامانه مودیان بل را نپذیرفته است. جزئیات خطا و پاسخ سامانه در زیر آمده است.';
 
   @override
   String get taxViewFailureDetails => 'مشاهده جزئیات خطا';
@@ -59451,7 +59454,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String taxCancelInModianDialogMessage(String code) {
-    return 'فاکتور $code در سامانه مودیان ابطال شود؟';
+    return 'بل $code در سامانه مودیان ابطال شود؟';
   }
 
   @override
@@ -59465,44 +59468,44 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String taxSendCorrectiveDialogMessage(String code) {
-    return 'صورتحساب اصلاحی برای فاکتور $code به مودیان ارسال شود؟';
+    return 'صورتحساب اصلاحی برای بل $code به مودیان ارسال شود؟';
   }
 
   @override
   String get taxSendCorrectiveSuccess => 'صورتحساب اصلاحی به سامانه مودیان ارسال شد.';
 
   @override
-  String get taxLinkReference => 'اتصال فاکتور مرجع';
+  String get taxLinkReference => 'اتصال بل مرجع';
 
   @override
-  String get taxLinkReferenceDialogTitle => 'انتخاب فاکتور فروش مرجع';
+  String get taxLinkReferenceDialogTitle => 'انتخاب بل فروش مرجع';
 
   @override
-  String get taxLinkReferenceSuccess => 'فاکتور مرجع متصل شد.';
+  String get taxLinkReferenceSuccess => 'بل مرجع متصل شد.';
 
   @override
-  String get taxLinkReferenceEmpty => 'فاکتور فروش ارسال‌شده‌ای برای انتخاب یافت نشد.';
+  String get taxLinkReferenceEmpty => 'بل فروش ارسال‌شده‌ای برای انتخاب پیدا نشد.';
 
   @override
-  String get taxReferenceInvoiceColumn => 'فاکتور مرجع';
+  String get taxReferenceInvoiceColumn => 'بل مرجع';
 
   @override
   String get taxCancelledInModianBadge => 'ابطال‌شده در مودیان';
 
   @override
-  String get taxAddToWorkspaceSingle => 'افزودن به کارپوشه مالیاتی';
+  String get taxAddToWorkspaceSingle => 'افزودن به کارپوشه مالیه‌ای';
 
   @override
-  String get taxRemoveFromWorkspaceSingle => 'حذف از کارپوشه مالیاتی';
+  String get taxRemoveFromWorkspaceSingle => 'حذف از کارپوشه مالیه‌ای';
 
   @override
-  String get taxStatus => 'وضعیت مالیاتی';
+  String get taxStatus => 'وضعیت مالیه‌ای';
 
   @override
-  String get taxInWorkspace => 'در کارپوشه مالیاتی';
+  String get taxInWorkspace => 'در کارپوشه مالیه‌ای';
 
   @override
-  String get taxNotInWorkspace => 'خارج از کارپوشه مالیاتی';
+  String get taxNotInWorkspace => 'خارج از کارپوشه مالیه‌ای';
 
   @override
   String get taxStatusPending => 'در انتظار ارسال';
@@ -59514,7 +59517,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxStatusFinalized => 'نهایی شده';
 
   @override
-  String get taxStatusFailed => 'ارسال ناموفق';
+  String get taxStatusFailed => 'ارسال ناکام';
 
   @override
   String get installmentColumn => 'اقساطی';
@@ -59523,7 +59526,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get documentDetailsInstallmentsTab => 'اقساط';
 
   @override
-  String get documentDetailsInstallmentsEmptySchedule => 'ردیفی برای طرح اقساط این فاکتور ثبت نشده است.';
+  String get documentDetailsInstallmentsEmptySchedule => 'ردیفی برای طرح اقساط این بل ثبت نشده است.';
 
   @override
   String documentDetailsInstallmentsAmountsNote(String currency) {
@@ -59534,7 +59537,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get documentDetailsInstallmentReceive => 'ثبت دریافت';
 
   @override
-  String get documentDetailsInstallmentReceiptTypeOnly => 'تخصیص قسط برای این نوع فاکتور فقط همراه سند دریافت امکان‌پذیر است.';
+  String get documentDetailsInstallmentReceiptTypeOnly => 'تخصیص قسط برای این نوع بل فقط همراه سند دریافت امکان‌پذیر است.';
 
   @override
   String get documentDetailsInstallmentDocCodeColumn => 'سند';
@@ -59546,56 +59549,56 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxStatusNotSent => 'ارسال نشده';
 
   @override
-  String get taxAddToWorkspaceNotAllowed => 'این فاکتور قابل افزودن به کارپوشه مالیاتی نیست.';
+  String get taxAddToWorkspaceNotAllowed => 'این بل قابل افزودن به کارپوشه مالیه‌ای نیست.';
 
   @override
-  String get taxAddToWorkspaceDialogTitle => 'افزودن به کارپوشه مالیاتی';
+  String get taxAddToWorkspaceDialogTitle => 'افزودن به کارپوشه مالیه‌ای';
 
   @override
   String taxAddToWorkspaceDialogMessage(String code) {
-    return 'فاکتور $code به کارپوشه مالیاتی اضافه شود؟';
+    return 'بل $code به کارپوشه مالیه‌ای اضافه شود؟';
   }
 
   @override
   String taxAddToWorkspaceSuccess(String code) {
-    return 'فاکتور $code به کارپوشه مالیاتی اضافه شد.';
+    return 'بل $code به کارپوشه مالیه‌ای اضافه شد.';
   }
 
   @override
-  String get taxAddToWorkspaceError => 'خطا در افزودن به کارپوشه مالیاتی.';
+  String get taxAddToWorkspaceError => 'خطا در افزودن به کارپوشه مالیه‌ای.';
 
   @override
   String taxAddToWorkspaceErrorWithMessage(String error) {
-    return 'خطا در افزودن به کارپوشه مالیاتی: $error';
+    return 'خطا در افزودن به کارپوشه مالیه‌ای: $error';
   }
 
   @override
-  String get taxRemoveFromWorkspaceDialogTitle => 'حذف از کارپوشه مالیاتی';
+  String get taxRemoveFromWorkspaceDialogTitle => 'حذف از کارپوشه مالیه‌ای';
 
   @override
   String taxRemoveFromWorkspaceDialogMessage(String code) {
-    return 'فاکتور $code از کارپوشه مالیاتی حذف شود؟';
+    return 'بل $code از کارپوشه مالیه‌ای حذف شود؟';
   }
 
   @override
-  String get taxRemoveFromWorkspaceSuccess => 'فاکتور از کارپوشه مالیاتی حذف شد.';
+  String get taxRemoveFromWorkspaceSuccess => 'بل از کارپوشه مالیه‌ای حذف شد.';
 
   @override
-  String get taxRemoveFromWorkspaceError => 'خطا در حذف از کارپوشه مالیاتی.';
+  String get taxRemoveFromWorkspaceError => 'خطا در حذف از کارپوشه مالیه‌ای.';
 
   @override
   String taxRemoveFromWorkspaceErrorWithMessage(String error) {
-    return 'خطا در حذف از کارپوشه مالیاتی: $error';
+    return 'خطا در حذف از کارپوشه مالیه‌ای: $error';
   }
 
   @override
-  String get taxWorkspaceEmpty => 'هیچ فاکتوری در کارپوشه مالیاتی نیست.';
+  String get taxWorkspaceEmpty => 'هیچ بل در کارپوشه مالیه‌ای نیست.';
 
   @override
-  String get taxWorkspaceLoading => 'در حال بارگذاری کارپوشه مالیاتی...';
+  String get taxWorkspaceLoading => 'در حال بارگذاری کارپوشه مالیه‌ای...';
 
   @override
-  String get taxWorkspaceError => 'خطا در بارگذاری کارپوشه مالیاتی.';
+  String get taxWorkspaceError => 'خطا در بارگذاری کارپوشه مالیه‌ای.';
 
   @override
   String get taxSendSingle => 'ارسال به سامانه مودیان';
@@ -59611,7 +59614,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String taxSendSingleDialogMessage(String code) {
-    return 'فاکتور $code به سامانه مودیان ارسال شود؟';
+    return 'بل $code به سامانه مودیان ارسال شود؟';
   }
 
   @override
@@ -59623,7 +59626,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get taxSendSelectedTooltip => 'ارسال فاکتورهای انتخاب‌شده به سامانه مودیان';
+  String get taxSendSelectedTooltip => 'ارسال بل‌های انتخاب‌شده به سامانه مودیان';
 
   @override
   String taxSendSelectedButton(int count) {
@@ -59631,7 +59634,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get taxRemoveSelectedTooltip => 'حذف فاکتورهای انتخاب‌شده از کارپوشه مالیاتی';
+  String get taxRemoveSelectedTooltip => 'حذف بل‌های انتخاب‌شده از کارپوشه مالیه‌ای';
 
   @override
   String taxRemoveSelectedButton(int count) {
@@ -59643,37 +59646,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String taxSendSelectedDialogMessage(int count) {
-    return '$count فاکتور انتخاب‌شده به سامانه مودیان ارسال شود؟';
+    return '$count بل انتخاب‌شده به سامانه مودیان ارسال شود؟';
   }
 
   @override
-  String get taxSendSelectedSuccess => 'فاکتورهای انتخاب‌شده به سامانه مودیان ارسال شدند.';
+  String get taxSendSelectedSuccess => 'بل‌های انتخاب‌شده به سامانه مودیان ارسال شدند.';
 
   @override
-  String get taxSendSelectedAllAlreadySent => 'تمام فاکتورهای انتخاب‌شده قبلاً ارسال شده‌اند.';
+  String get taxSendSelectedAllAlreadySent => 'تمام بل‌های انتخاب‌شده قبلاً ارسال شده‌اند.';
 
   @override
   String taxSendSelectedSomeAlreadySent(int skipped, int count) {
-    return '$skipped فاکتور قبلاً ارسال شده است. $count فاکتور باقی‌مانده ارسال شود؟';
+    return '$skipped بل قبلاً ارسال شده است. $count بل باقی‌مانده ارسال شود؟';
   }
 
   @override
   String taxSendSelectedErrorWithMessage(String error) {
-    return 'خطا در ارسال فاکتورهای انتخاب‌شده: $error';
+    return 'خطا در ارسال بل‌های انتخاب‌شده: $error';
   }
 
   @override
   String taxSendSelectedPartialTitle(int success, int failed) {
-    return '$success فاکتور ارسال شد و $failed فاکتور ناموفق بود';
+    return '$success بل ارسال شد و $failed بل ناکام بود';
   }
 
   @override
   String taxBatchFailedRow(String id) {
-    return 'فاکتور $id';
+    return 'بل $id';
   }
 
   @override
-  String get taxInquireSelectedTooltip => 'استعلام وضعیت فاکتورهای انتخاب‌شده';
+  String get taxInquireSelectedTooltip => 'استعلام وضعیت بل‌های انتخاب‌شده';
 
   @override
   String taxInquireSelectedButton(int count) {
@@ -59681,11 +59684,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get taxInquireSelectedDialogTitle => 'استعلام وضعیت فاکتورهای انتخاب‌شده';
+  String get taxInquireSelectedDialogTitle => 'استعلام وضعیت بل‌های انتخاب‌شده';
 
   @override
   String taxInquireSelectedDialogMessage(int count) {
-    return 'وضعیت $count فاکتور انتخاب‌شده استعلام شود؟';
+    return 'وضعیت $count بل انتخاب‌شده استعلام شود؟';
   }
 
   @override
@@ -59707,23 +59710,23 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String taxRemoveSelectedDialogMessage(int count) {
-    return '$count فاکتور انتخاب‌شده از کارپوشه مالیاتی حذف شوند؟';
+    return '$count بل انتخاب‌شده از کارپوشه مالیه‌ای حذف شوند؟';
   }
 
   @override
-  String get taxRemoveSelectedSuccess => 'فاکتورهای انتخاب‌شده از کارپوشه مالیاتی حذف شدند.';
+  String get taxRemoveSelectedSuccess => 'بل‌های انتخاب‌شده از کارپوشه مالیه‌ای حذف شدند.';
 
   @override
-  String get taxRemoveSelectedAllAlreadySent => 'تمام فاکتورهای انتخاب‌شده قبلاً ارسال شده‌اند و نمی‌توانند از کارپوشه حذف شوند.';
+  String get taxRemoveSelectedAllAlreadySent => 'تمام بل‌های انتخاب‌شده قبلاً ارسال شده‌اند و نمی‌توانند از کارپوشه حذف شوند.';
 
   @override
   String taxRemoveSelectedSomeAlreadySent(int skipped, int count) {
-    return '$skipped فاکتور قبلاً ارسال شده است. $count فاکتور باقی‌مانده از کارپوشه حذف شود؟';
+    return '$skipped بل قبلاً ارسال شده است. $count بل باقی‌مانده از کارپوشه حذف شود؟';
   }
 
   @override
   String taxRemoveSelectedErrorWithMessage(String error) {
-    return 'خطا در حذف فاکتورهای انتخاب‌شده: $error';
+    return 'خطا در حذف بل‌های انتخاب‌شده: $error';
   }
 
   @override
@@ -59733,19 +59736,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxQuickActionInquireAllSent => 'استعلام همه ارسال شده';
 
   @override
-  String get taxQuickActionRetryAllFailed => 'تلاش مجدد همه ناموفق';
+  String get taxQuickActionRetryAllFailed => 'کوشش مجدد همه ناکام';
 
   @override
   String get taxHelpTooltip => 'راهنما';
 
   @override
-  String get taxHelpTitle => 'راهنمای کارپوشه مالیاتی';
+  String get taxHelpTitle => 'راهنمای کارپوشه مالیه‌ای';
 
   @override
-  String get taxHelpSectionStatuses => 'وضعیت‌های فاکتور';
+  String get taxHelpSectionStatuses => 'وضعیت‌های بل';
 
   @override
-  String get taxHelpStatusNotSent => 'ارسال نشده: فاکتور هنوز ارسال نشده';
+  String get taxHelpStatusNotSent => 'ارسال نشده: بل هنوز ارسال نشده';
 
   @override
   String get taxHelpStatusPending => 'در انتظار: در حال ارسال';
@@ -59757,37 +59760,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxHelpStatusFinalized => 'نهایی شده: نهایی شده توسط سامانه';
 
   @override
-  String get taxHelpStatusFailed => 'ناموفق: ارسال ناموفق';
+  String get taxHelpStatusFailed => 'ناکام: ارسال ناکام';
 
   @override
   String get taxHelpSectionQuickActions => 'عملیات سریع';
 
   @override
-  String get taxHelpQuickActionSendPending => 'ارسال همه در انتظار: ارسال تمام فاکتورهای در انتظار';
+  String get taxHelpQuickActionSendPending => 'ارسال همه در انتظار: ارسال تمام بل‌های در انتظار';
 
   @override
-  String get taxHelpQuickActionInquireSent => 'استعلام همه ارسال شده: بررسی وضعیت فاکتورهای ارسال شده';
+  String get taxHelpQuickActionInquireSent => 'استعلام همه ارسال شده: بررسی وضعیت بل‌های ارسال شده';
 
   @override
-  String get taxHelpQuickActionRetryFailed => 'تلاش مجدد همه ناموفق: تلاش مجدد برای فاکتورهای ناموفق';
+  String get taxHelpQuickActionRetryFailed => 'کوشش مجدد همه ناکام: کوشش مجدد برای بل‌های ناکام';
 
   @override
   String get taxHelpSectionImportantNotes => 'نکات مهم';
 
   @override
-  String get taxHelpNoteValidateBeforeSend => 'قبل از ارسال، فاکتورها را اعتبارسنجی کنید؛ خطاهای اعتبارسنجی جلوی رد سامانه را می‌گیرد';
+  String get taxHelpNoteValidateBeforeSend => 'قبل از ارسال، بل‌ها را اعتبارسنجی کنید؛ خطاهای اعتبارسنجی جلوی رد سامانه را می‌گیرد';
 
   @override
-  String get taxHelpNoteFailedInDLQ => 'فاکتورهای ناموفق با جزئیات قابل‌فهم خطا در همین صفحه نمایش داده می‌شوند';
+  String get taxHelpNoteFailedInDLQ => 'بل‌های ناکام با جزئیات قابل‌فهم خطا در همین صفحه نمایش داده می‌شوند';
 
   @override
-  String get taxHelpNoteTimeline => 'مهلت ارسال معمولاً حدود ۱۲ روز از تاریخ صدور است؛ فاکتور قدیمی را دوباره نسازید مگر طبق اطلاعیه سازمان';
+  String get taxHelpNoteTimeline => 'مهلت ارسال معمولاً حدود ۱۲ روز از تاریخ صدور است؛ بل قدیمی را دوباره نسازید مگر طبق اطلاعیه سازمان';
 
   @override
-  String get taxHelpNoteExport => 'نرخ مالیات هر کالا باید با شناسه stuffid یکی باشد (مثلاً ۱۰٪، نه صفر مگر معاف)';
+  String get taxHelpNoteExport => 'نرخ مالیه هر جنس باید با شناسه stuffid یکی باشد (مثلاً ۱۰٪، نه صفر مگر معاف)';
 
   @override
-  String get taxHelpNoteType1vs2 => 'نوع ۱ فقط با هویت کامل خریدار (کد اقتصادی معتبر، یا کد ملی حقیقی به‌همراه کد پستی)؛ بدون این‌ها فاکتور خودکار به‌صورت نوع ۲ بدون اطلاعات خریدار ارسال می‌شود';
+  String get taxHelpNoteType1vs2 => 'نوع ۱ فقط با هویت کامل خریدار (نمبر مالیه معتبر، یا نمبر تذکره حقیقی به‌همراه کود پستی)؛ بدون این‌ها بل خودکار به‌صورت نوع ۲ بدون اطلاعات خریدار ارسال می‌شود';
 
   @override
   String get taxHelpNoteConnection => 'اگر اتصال قطع است، ابتدا تنظیمات مودیان و تست اتصال را بررسی کنید';
@@ -59802,7 +59805,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxKpiPending => 'در صف';
 
   @override
-  String get taxKpiFailed => 'ناموفق';
+  String get taxKpiFailed => 'ناکام';
 
   @override
   String get taxKpiSuccess => 'ارسال‌شده';
@@ -59826,10 +59829,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxEmptyStateTitle => 'کارپوشه خالی است';
 
   @override
-  String get taxEmptyStateHint => 'از لیست فاکتورها، فاکتور فروش را به کارپوشه اضافه کنید؛ سپس اینجا بررسی و ارسال کنید.';
+  String get taxEmptyStateHint => 'از لیست بل‌ها، بل فروش را به کارپوشه اضافه کنید؛ سپس اینجا بررسی و ارسال کنید.';
 
   @override
-  String get taxEmptyStateGoInvoices => 'رفتن به فاکتورها';
+  String get taxEmptyStateGoInvoices => 'رفتن به بل‌ها';
 
   @override
   String taxStickySelected(int count) {
@@ -59852,14 +59855,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxPreflightTitle => 'بررسی قبل از ارسال';
 
   @override
-  String get taxPreflightChecking => 'در حال اعتبارسنجی فاکتورها…';
+  String get taxPreflightChecking => 'در حال اعتبارسنجی بل‌ها…';
 
   @override
-  String get taxPreflightOk => 'همه فاکتورهای انتخاب‌شده آماده ارسال هستند.';
+  String get taxPreflightOk => 'همه بل‌های انتخاب‌شده آماده ارسال هستند.';
 
   @override
   String taxPreflightIssues(int count) {
-    return '$count فاکتور مشکل دارد و ارسال نمی‌شود مگر رفع شود.';
+    return '$count بل مشکل دارد و ارسال نمی‌شود مگر رفع شود.';
   }
 
   @override
@@ -59874,7 +59877,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxMobileQuickActions => 'عملیات سریع';
 
   @override
-  String get taxOpenInvoice => 'باز کردن فاکتور';
+  String get taxOpenInvoice => 'باز کردن بل';
 
   @override
   String get taxStatusCancelled => 'ابطال‌شده';
@@ -59889,7 +59892,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxHealthRetry => 'تست مجدد';
 
   @override
-  String get taxOperationSuccess => 'عملیات با موفقیت انجام شد';
+  String get taxOperationSuccess => 'عملیات موفقانه انجام شد';
 
   @override
   String taxOperationError(String error) {
@@ -59897,14 +59900,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get taxSendingInvoices => 'در حال ارسال فاکتورها...';
+  String get taxSendingInvoices => 'در حال ارسال بل‌ها...';
 
   @override
   String get taxSendingWithError => 'ارسال با خطا مواجه شد';
 
   @override
   String taxSentCountFailedCount(int sentCount, int failedCount) {
-    return 'ارسال شده: $sentCount | ناموفق: $failedCount';
+    return 'ارسال شده: $sentCount | ناکام: $failedCount';
   }
 
   @override
@@ -59915,11 +59918,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String taxFailedInvoicesCount(int count) {
-    return '$count فاکتور با خطا مواجه شد';
+    return '$count بل با خطا مواجه شد';
   }
 
   @override
-  String get taxRetryFailed => 'تلاش مجدد';
+  String get taxRetryFailed => 'کوشش مجدد';
 
   @override
   String get taxErrorCategoryValidation => 'خطاهای اعتبارسنجی';
@@ -59943,7 +59946,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String taxInvoiceNumber(int invoiceId) {
-    return 'فاکتور #$invoiceId';
+    return 'بل #$invoiceId';
   }
 
   @override
@@ -59953,13 +59956,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get documentMonetizationTitle => 'پکیج‌ها و تعرفه‌ها';
 
   @override
-  String get documentMonetizationSubtitle => 'پکیج‌ها، هزینه ثبت هر سند و تسویه حجمی';
+  String get documentMonetizationSubtitle => 'پکیج‌ها، مصرف ثبت هر سند و تسویه حجمی';
 
   @override
   String get subscriptionPackages => 'پکیج‌های اشتراک';
 
   @override
-  String get noActivePackage => 'هیچ پکیج فعالی برای این کسب‌وکار ثبت نشده است.';
+  String get noActivePackage => 'هیچ پکیج فعالی برای این تجارت ثبت نشده است.';
 
   @override
   String get noPackageAvailable => 'در حال حاضر هیچ پکیجی برای خرید فعال نشده است.';
@@ -60012,7 +60015,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invalidPackageId => 'شناسه پکیج نامعتبر است';
 
   @override
-  String get packageActivatedSuccess => 'پکیج با موفقیت فعال شد';
+  String get packageActivatedSuccess => 'پکیج موفقانه فعال شد';
 
   @override
   String get packageActivationError => 'فعال‌سازی پکیج با خطا مواجه شد';
@@ -60075,7 +60078,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chargeTypeVolumeCycle => 'دوره حجمی';
 
   @override
-  String get chargeTypeSubscriptionFee => 'هزینه اشتراک';
+  String get chargeTypeSubscriptionFee => 'مصرف اشتراک';
 
   @override
   String get policyTypeFree => 'رایگان';
@@ -60093,13 +60096,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get policyTypeHybrid => 'ترکیبی';
 
   @override
-  String get warehouseDocuments => 'حواله‌های انبار';
+  String get warehouseDocuments => 'حواله‌های گدام';
 
   @override
   String get relatedWarehouseDocuments => 'حواله‌های مرتبط';
 
   @override
-  String get warehouseDocumentPostSuccess => 'حواله با موفقیت پست شد.';
+  String get warehouseDocumentPostSuccess => 'حواله موفقانه پست شد.';
 
   @override
   String warehouseDocumentPostFailed(String error) {
@@ -60107,7 +60110,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get warehouseDocument => 'حواله انبار';
+  String get warehouseDocument => 'حواله گدام';
 
   @override
   String get warehouseDocumentCode => 'کد حواله';
@@ -60122,10 +60125,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warehouseDocumentDate => 'تاریخ حواله';
 
   @override
-  String get warehouseDocumentFrom => 'از انبار';
+  String get warehouseDocumentFrom => 'از گدام';
 
   @override
-  String get warehouseDocumentTo => 'به انبار';
+  String get warehouseDocumentTo => 'به گدام';
 
   @override
   String get warehouseDocumentTotalQuantity => 'جمع مقدار';
@@ -60212,16 +60215,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warehousePostalLabelShowReceiver => 'گیرنده';
 
   @override
-  String get warehousePostalLabelShowWarehouse => 'نام انبارها';
+  String get warehousePostalLabelShowWarehouse => 'نام گدام‌ها';
 
   @override
-  String get warehousePostalLabelShowLines => 'خلاصه کالاها';
+  String get warehousePostalLabelShowLines => 'خلاصه اجناس';
 
   @override
   String get warehousePostalLabelShowDelivery => 'ارسال و توضیحات';
 
   @override
-  String get warehousePostalLabelShowTracking => 'شماره پیگیری';
+  String get warehousePostalLabelShowTracking => 'نمبر پیگیری';
 
   @override
   String get warehousePostalLabelShowSource => 'کد سند مبدأ';
@@ -60290,7 +60293,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get legacyApiImportAllowUsersLabel => 'امکان انتقال داده از حسابیکس قبلی برای کاربران';
 
   @override
-  String get legacyApiImportAllowUsersDescription => 'در صورت غیرفعال، گزینه انتقال در صفحه کسب‌وکار جدید مخفی می‌شود و API مربوطه هم مسدود می‌گردد.';
+  String get legacyApiImportAllowUsersDescription => 'در صورت غیرفعال، گزینه انتقال در صفحه تجارت جدید مخفی می‌شود و API مربوطه هم مسدود می‌گردد.';
 
   @override
   String get legacyApiImportDisabledNoticeLabel => 'متن پیام برای کاربر (وقتی خاموش است)';
@@ -60311,10 +60314,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get errorSavingSettings => 'خطا در ذخیره تنظیمات';
 
   @override
-  String get settingsSavedSuccessfully => 'تنظیمات با موفقیت ذخیره شد';
+  String get settingsSavedSuccessfully => 'تنظیمات موفقانه ذخیره شد';
 
   @override
-  String get persian => 'دری';
+  String get persian => 'فارسی';
 
   @override
   String get english => 'English';
@@ -60350,13 +60353,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get otpLoginTitle => 'ورود با کد یکبار مصرف';
 
   @override
-  String get otpLoginSubtitle => 'کد ورود به ایمیل، شماره موبایل یا تلگرام شما ارسال می‌شود';
+  String get otpLoginSubtitle => 'کد ورود به ایمیل، نمبر موبایل یا تلگرام شما ارسال می‌شود';
 
   @override
-  String get otpLoginIdentifierHint => 'ایمیل یا شماره موبایل خود را وارد کنید';
+  String get otpLoginIdentifierHint => 'ایمیل یا نمبر موبایل خود را وارد کنید';
 
   @override
-  String get otpLoginIdentifierRequired => 'ایمیل یا شماره موبایل الزامی است';
+  String get otpLoginIdentifierRequired => 'ایمیل یا نمبر موبایل ضروری است';
 
   @override
   String get otpCodeSent => 'کد ارسال شد';
@@ -60448,7 +60451,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowErrorSaving => 'خطا در ذخیره‌سازی';
 
   @override
-  String get workflowStatusUpdated => 'وضعیت Workflow بروزرسانی شد';
+  String get workflowStatusUpdated => 'وضعیت Workflow تازه‌سازی شد';
 
   @override
   String get workflowExecuted => 'Workflow اجرا شد';
@@ -60493,7 +60496,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowEdit => 'ویرایش';
 
   @override
-  String get workflowLastUpdate => 'آخرین بروزرسانی';
+  String get workflowLastUpdate => 'آخرین تازه‌سازی';
 
   @override
   String get workflowAvailableTriggers => 'Trigger های در دسترس';
@@ -60547,13 +60550,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowBasalamOpenPluginMarketplace => 'رفتن به بازار افزونه‌ها';
 
   @override
-  String get workflowBasalamRefreshPluginStatus => 'به‌روزرسانی وضعیت افزونهٔ باسلام';
+  String get workflowBasalamRefreshPluginStatus => 'تازه‌سازی وضعیت افزونهٔ باسلام';
 
   @override
-  String get workflowBasalamRefreshPluginFailed => 'به‌روزرسانی وضعیت افزونه ناموفق بود. دوباره تلاش کنید.';
+  String get workflowBasalamRefreshPluginFailed => 'تازه‌سازی وضعیت افزونه ناکام بود. دوباره کوشش کنید.';
 
   @override
-  String get workflowNodeFieldRequired => 'این فیلد الزامی است';
+  String get workflowNodeFieldRequired => 'این فیلد ضروری است';
 
   @override
   String get workflowNodeArrayType => 'آرایه';
@@ -60601,10 +60604,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowConfigPersonIdHelper => 'می‌توانید شناسه را وارد کنید یا از نود قبلی استفاده کنید: \$node_id.person_id';
 
   @override
-  String get workflowConfigSearchSelectProduct => 'جست‌وجو و انتخاب کالا/خدمت';
+  String get workflowConfigSearchSelectProduct => 'جست‌وجو و انتخاب جنس/خدمت';
 
   @override
-  String get workflowConfigProductIdLabel => 'شناسه کالا/خدمت';
+  String get workflowConfigProductIdLabel => 'شناسه جنس/خدمت';
 
   @override
   String get workflowConfigProductIdHelper => 'شناسه محصول';
@@ -60645,7 +60648,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowConfigUnitPrice => 'قیمت واحد';
 
   @override
-  String get workflowConfigTaxPercent => 'مالیات %';
+  String get workflowConfigTaxPercent => 'مالیه %';
 
   @override
   String get workflowConfigDescription => 'توضیحات';
@@ -60674,7 +60677,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowConfigNotSelected => 'انتخاب نشده';
 
   @override
-  String get workflowConfigSelectWarehouse => 'انتخاب انبار';
+  String get workflowConfigSelectWarehouse => 'انتخاب گدام';
 
   @override
   String get workflowConfigSelectAccount => 'انتخاب حساب';
@@ -60701,10 +60704,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowConfigCard => 'کارت';
 
   @override
-  String get workflowConfigSelectTelegramUser => 'انتخاب کاربر عضو کسب و کار که به ربات تلگرام متصل است';
+  String get workflowConfigSelectTelegramUser => 'انتخاب کاربر عضو تجارت که به ربات تلگرام متصل است';
 
   @override
-  String get workflowConfigSelectBaleUser => 'انتخاب کاربر عضو کسب و کار که به ربات بله متصل است';
+  String get workflowConfigSelectBaleUser => 'انتخاب کاربر عضو تجارت که به ربات بله متصل است';
 
   @override
   String get workflowConfigSelectAtLeastOne => 'حداقل یک مورد را انتخاب کنید';
@@ -60817,25 +60820,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowConfigFieldPersonType => 'نوع طرف حساب';
 
   @override
-  String get workflowConfigFieldCurrency => 'ارز';
+  String get workflowConfigFieldCurrency => 'اسعار';
 
   @override
   String get workflowConfigFieldPersonId => 'شناسه طرف حساب';
 
   @override
-  String get workflowConfigFieldProductId => 'شناسه کالا/خدمت';
+  String get workflowConfigFieldProductId => 'شناسه جنس/خدمت';
 
   @override
-  String get workflowConfigFieldWarehouseId => 'شناسه انبار';
+  String get workflowConfigFieldWarehouseId => 'شناسه گدام';
 
   @override
   String get workflowConfigFieldAccountId => 'شناسه حساب';
 
   @override
-  String get workflowConfigFieldRetryCount => 'تعداد تلاش مجدد';
+  String get workflowConfigFieldRetryCount => 'تعداد کوشش مجدد';
 
   @override
-  String get workflowConfigFieldRetryDelay => 'تأخیر تلاش مجدد';
+  String get workflowConfigFieldRetryDelay => 'تأخیر کوشش مجدد';
 
   @override
   String get workflowConfigFieldOnError => 'در صورت خطا';
@@ -60919,16 +60922,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowConfigFieldTimeoutSeconds => 'مهلت زمانی (ثانیه)';
 
   @override
-  String get workflowConfigFieldInvoiceType => 'نوع فاکتور';
+  String get workflowConfigFieldInvoiceType => 'نوع بل';
 
   @override
   String get workflowConfigFieldPersonTypeFilter => 'فیلتر نوع طرف حساب';
 
   @override
-  String get workflowConfigFieldCurrencyId => 'ارز';
+  String get workflowConfigFieldCurrencyId => 'اسعار';
 
   @override
-  String get workflowConfigFieldIncludeTaxDetails => 'شامل جزئیات مالیات';
+  String get workflowConfigFieldIncludeTaxDetails => 'شامل جزئیات مالیه';
 
   @override
   String get workflowConfigFieldIncludePaymentStatus => 'شامل وضعیت پرداخت';
@@ -60955,13 +60958,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowConfigFieldDaysBefore => 'روز قبل از سررسید';
 
   @override
-  String get workflowConfigFieldReferenceCode => 'کد/شماره مرجع';
+  String get workflowConfigFieldReferenceCode => 'کد/نمبر مرجع';
 
   @override
   String get workflowConfigFieldExtraInfo => 'اطلاعات اضافی';
 
   @override
-  String get workflowConfigFieldIsProforma => 'پیش‌فاکتور';
+  String get workflowConfigFieldIsProforma => 'پیش‌بل';
 
   @override
   String get workflowConnectionHelpTitle => 'راهنمای اتصال نودها';
@@ -61003,7 +61006,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowNameRequired => 'نام ورکفلو *';
 
   @override
-  String get workflowNameHint => 'مثال: فرآیند تایید فاکتور';
+  String get workflowNameHint => 'مثال: فرآیند تایید بل';
 
   @override
   String get workflowDescription => 'توضیحات';
@@ -61018,7 +61021,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowEnterName => 'لطفاً نام ورکفلو را وارد کنید';
 
   @override
-  String get workflowInfoUpdated => 'اطلاعات به‌روزرسانی شد. برای ذخیره دائمی، دکمه ذخیره را بزنید.';
+  String get workflowInfoUpdated => 'اطلاعات تازه‌سازی شد. برای ذخیره دائمی، دکمه ذخیره را بزنید.';
 
   @override
   String get workflowNoteComment => 'یادداشت / توضیح';
@@ -61042,7 +61045,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowTemplateName => 'نام قالب';
 
   @override
-  String get workflowTemplateNameHint => 'مثال: فرآیند فاکتور';
+  String get workflowTemplateNameHint => 'مثال: فرآیند بل';
 
   @override
   String workflowTemplateSaved(String name) {
@@ -61143,7 +61146,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowSuccessful => 'موفق';
 
   @override
-  String get workflowFailed => 'ناموفق';
+  String get workflowFailed => 'ناکام';
 
   @override
   String get workflowAvgTime => 'میانگین زمان';
@@ -61175,7 +61178,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get workflowDeletedSuccess => 'ورک‌فلو با موفقیت حذف شد';
+  String get workflowDeletedSuccess => 'ورک‌فلو موفقانه حذف شد';
 
   @override
   String get workflowErrorDelete => 'خطا در حذف ورک‌فلو';
@@ -61208,7 +61211,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowExecutionLogsCopyAll => 'کپی همهٔ لاگ‌ها';
 
   @override
-  String get workflowNoLogs => 'لاگی یافت نشد';
+  String get workflowNoLogs => 'لاگی پیدا نشد';
 
   @override
   String get workflowNoExecutions => 'هنوز اجرایی وجود ندارد';
@@ -61267,10 +61270,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowToolbarShowGrid => 'نمایش Grid';
 
   @override
-  String get workflowToolbarDisableSnapToGrid => 'غیرفعال کردن Snap to Grid';
+  String get workflowToolbarDisableSnapToGrid => 'غیرفعال کردن چسبیدن به شبکه';
 
   @override
-  String get workflowToolbarEnableSnapToGrid => 'فعال کردن Snap to Grid';
+  String get workflowToolbarEnableSnapToGrid => 'فعال کردن چسبیدن به شبکه';
 
   @override
   String get workflowToolbarAlignmentTools => 'ابزارهای تراز';
@@ -61341,28 +61344,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get workflowFieldInvoiceId => 'شناسه فاکتور';
+  String get workflowFieldInvoiceId => 'شناسه بل';
 
   @override
-  String get workflowFieldDescInvoiceId => 'شناسه عددی فاکتور';
+  String get workflowFieldDescInvoiceId => 'شناسه عددی بل';
 
   @override
-  String get workflowFieldInvoiceCode => 'کد فاکتور';
+  String get workflowFieldInvoiceCode => 'کد بل';
 
   @override
-  String get workflowFieldDescInvoiceCode => 'کد یکتا فاکتور';
+  String get workflowFieldDescInvoiceCode => 'کد یکتا بل';
 
   @override
-  String get workflowFieldInvoiceNumber => 'شماره فاکتور';
+  String get workflowFieldInvoiceNumber => 'نمبر بل';
 
   @override
-  String get workflowFieldDescInvoiceNumber => 'شماره فاکتور';
+  String get workflowFieldDescInvoiceNumber => 'نمبر بل';
 
   @override
-  String get workflowFieldInvoiceDate => 'تاریخ فاکتور';
+  String get workflowFieldInvoiceDate => 'تاریخ بل';
 
   @override
-  String get workflowFieldDescInvoiceDate => 'تاریخ صدور فاکتور';
+  String get workflowFieldDescInvoiceDate => 'تاریخ صدور بل';
 
   @override
   String get workflowFieldTotalAmount => 'مبلغ کل';
@@ -61377,10 +61380,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldDescDiscountAmount => 'مجموع تخفیفات';
 
   @override
-  String get workflowFieldTaxAmount => 'مبلغ مالیات';
+  String get workflowFieldTaxAmount => 'مبلغ مالیه';
 
   @override
-  String get workflowFieldDescTaxAmount => 'مجموع مالیات';
+  String get workflowFieldDescTaxAmount => 'مجموع مالیه';
 
   @override
   String get workflowFieldFinalAmount => 'مبلغ نهایی';
@@ -61407,7 +61410,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldDescDescription => 'توضیحات';
 
   @override
-  String get workflowFieldInvoiceDescription => 'توضیحات فاکتور';
+  String get workflowFieldInvoiceDescription => 'توضیحات بل';
 
   @override
   String get workflowFieldStatus => 'وضعیت';
@@ -61416,7 +61419,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldDescStatus => 'وضعیت';
 
   @override
-  String get workflowFieldInvoiceStatus => 'وضعیت فاکتور';
+  String get workflowFieldInvoiceStatus => 'وضعیت بل';
 
   @override
   String get workflowFieldPaymentId => 'شناسه پرداخت';
@@ -61509,16 +61512,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldDescEmail => 'آدرس ایمیل';
 
   @override
-  String get workflowFieldPhone => 'تلفن';
+  String get workflowFieldPhone => 'تیلفون';
 
   @override
-  String get workflowFieldDescPhone => 'شماره تلفن';
+  String get workflowFieldDescPhone => 'نمبر تیلفون';
 
   @override
   String get workflowFieldMobile => 'موبایل';
 
   @override
-  String get workflowFieldDescMobile => 'شماره موبایل';
+  String get workflowFieldDescMobile => 'نمبر موبایل';
 
   @override
   String get workflowFieldPersonType => 'نوع';
@@ -61593,10 +61596,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldDescCreatedAt => 'تاریخ و زمان ایجاد';
 
   @override
-  String get workflowFieldInvoiceType => 'نوع فاکتور';
+  String get workflowFieldInvoiceType => 'نوع بل';
 
   @override
-  String get workflowFieldDescInvoiceType => 'نوع سند فاکتور (مثلاً فروش/خرید)';
+  String get workflowFieldDescInvoiceType => 'نوع سند بل (مثلاً فروش/خرید)';
 
   @override
   String get workflowFieldLeadId => 'شناسه سرنخ';
@@ -61650,7 +61653,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldSuccess => 'موفقیت';
 
   @override
-  String get workflowFieldDescSuccess => 'نتیجه موفق یا ناموفق بودن عملیات';
+  String get workflowFieldDescSuccess => 'نتیجه موفق یا ناکام بودن عملیات';
 
   @override
   String get workflowFieldWorkflowUserId => 'شناسه کاربر';
@@ -61734,13 +61737,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldCrmChatVisitorFirstName => 'نام بازدیدکننده';
 
   @override
-  String get workflowFieldDescCrmChatVisitorFirstName => 'نام ثبت‌شده در فرم چت';
+  String get workflowFieldDescCrmChatVisitorFirstName => 'نام ثبت‌شده در فورم چت';
 
   @override
   String get workflowFieldCrmChatVisitorLastName => 'نام خانوادگی بازدیدکننده';
 
   @override
-  String get workflowFieldDescCrmChatVisitorLastName => 'نام خانوادگی ثبت‌شده در فرم چت';
+  String get workflowFieldDescCrmChatVisitorLastName => 'نام خانوادگی ثبت‌شده در فورم چت';
 
   @override
   String get workflowFieldCrmChatPageUrl => 'آدرس صفحه';
@@ -61794,13 +61797,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldCrmChatOldStatus => 'وضعیت قبلی مکالمه';
 
   @override
-  String get workflowFieldDescCrmChatOldStatus => 'قبل از به‌روزرسانی وضعیت';
+  String get workflowFieldDescCrmChatOldStatus => 'قبل از تازه‌سازی وضعیت';
 
   @override
   String get workflowFieldCrmChatNewStatus => 'وضعیت جدید مکالمه';
 
   @override
-  String get workflowFieldDescCrmChatNewStatus => 'پس از به‌روزرسانی وضعیت';
+  String get workflowFieldDescCrmChatNewStatus => 'پس از تازه‌سازی وضعیت';
 
   @override
   String get workflowFieldEmailTo => 'گیرنده';
@@ -61857,10 +61860,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldDescScheduledAt => 'زمان اجرای برنامهٔ زمان‌بندی‌شده';
 
   @override
-  String get workflowFieldWarehouseId => 'شناسه انبار';
+  String get workflowFieldWarehouseId => 'شناسه گدام';
 
   @override
-  String get workflowFieldDescWarehouseId => 'انبار مرتبط با رویداد موجودی';
+  String get workflowFieldDescWarehouseId => 'گدام مرتبط با رویداد موجودی';
 
   @override
   String get workflowFieldCurrentQuantity => 'موجودی فعلی';
@@ -61881,10 +61884,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldDescCheckId => 'شناسه رکورد چک';
 
   @override
-  String get workflowFieldCheckNumber => 'شماره چک';
+  String get workflowFieldCheckNumber => 'نمبر چک';
 
   @override
-  String get workflowFieldDescCheckNumber => 'شمارهٔ چک';
+  String get workflowFieldDescCheckNumber => 'نمبرٔ چک';
 
   @override
   String get workflowFieldDueDate => 'تاریخ سررسید';
@@ -61899,13 +61902,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowFieldDescLogLevel => 'سطح ثبت‌شده در لاگ ورک‌فلو';
 
   @override
-  String get workflowTemplateInvoiceSalesName => 'اطلاع‌رسانی فاکتور فروش';
+  String get workflowTemplateInvoiceSalesName => 'اطلاع‌رسانی بل فروش';
 
   @override
-  String get workflowTemplateInvoiceSalesDesc => 'بعد از ایجاد فاکتور فروش، ایمیل و تلگرام ارسال می‌شود';
+  String get workflowTemplateInvoiceSalesDesc => 'بعد از ایجاد بل فروش، ایمیل و تلگرام ارسال می‌شود';
 
   @override
-  String get workflowCategoryInvoice => 'فاکتور';
+  String get workflowCategoryInvoice => 'بل';
 
   @override
   String get workflowTemplateInventoryLowName => 'هشدار موجودی کم';
@@ -61956,10 +61959,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowTemplateReceiptUpdatedNotifyDesc => 'بعد از ویرایش سند دریافت یا پرداخت، یک اعلان درون‌برنامه ثبت می‌شود';
 
   @override
-  String get workflowTemplateInvoiceAmountBranchName => 'فاکتور فروش: مبلغ بالا یا پایین';
+  String get workflowTemplateInvoiceAmountBranchName => 'بل فروش: مبلغ بالا یا پایین';
 
   @override
-  String get workflowTemplateInvoiceAmountBranchDesc => 'اگر مبلغ فاکتور از ۱۰ میلیون تومان بیشتر باشد اعلان با اولویت بالا؛ وگرنه فقط ثبت لاگ (مثال شرط ساده)';
+  String get workflowTemplateInvoiceAmountBranchDesc => 'اگر مبلغ بل از ۱۰ میلیون افغانی بیشتر باشد اعلان با اولویت بالا؛ وگرنه فقط ثبت لاگ (مثال شرط ساده)';
 
   @override
   String get workflowTestRunCompletedDry => 'اجرای آزمایشی موفق بود (بدون ارسال/ثبت واقعی).';
@@ -61977,7 +61980,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get collapseAllCategories => 'بستن همه';
 
   @override
-  String get categoryTreeShowProductsInCategory => 'نمایش کالاهای این دسته';
+  String get categoryTreeShowProductsInCategory => 'نمایش اجناس این دسته';
 
   @override
   String get categoryTreeActionsMenuTooltip => 'عملیات';
@@ -61987,11 +61990,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String categoryLoadProductsError(String error) {
-    return 'خطا در بارگذاری کالاها: $error';
+    return 'خطا در بارگذاری اجناس: $error';
   }
 
   @override
-  String get categoryTreeNoProductsInCategory => 'کالایی در این دسته‌بندی یافت نشد';
+  String get categoryTreeNoProductsInCategory => 'کالایی در این دسته‌بندی پیدا نشد';
 
   @override
   String get categoryTreeIncludeSubcategoriesLabel => 'شامل زیردسته‌ها';
@@ -62000,10 +62003,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get categoryTreeDirectMembersOnlyLabel => 'فقط اعضای مستقیم';
 
   @override
-  String get categoryTreeIncludesSubcategoriesHint => 'شامل کالاهای زیردسته‌ها';
+  String get categoryTreeIncludesSubcategoriesHint => 'شامل اجناس زیردسته‌ها';
 
   @override
-  String get categoryTreeDirectMembersOnlyHint => 'فقط کالاهای این دسته';
+  String get categoryTreeDirectMembersOnlyHint => 'فقط اجناس این دسته';
 
   @override
   String get categoryDescriptionHint => 'توضیحات اختیاری دسته‌بندی';
@@ -62015,7 +62018,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get categorySortOrderHint => 'عدد ترتیب نمایش (کمتر = بالاتر)';
 
   @override
-  String get categorySortOrderRequired => 'ترتیب نمایش الزامی است';
+  String get categorySortOrderRequired => 'ترتیب نمایش ضروری است';
 
   @override
   String get categorySortOrderInvalidNumber => 'لطفاً یک عدد معتبر وارد کنید';
@@ -62030,13 +62033,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productCategorySubcategoriesLabel => 'زیردسته';
 
   @override
-  String get categoryPickerSearchEmpty => 'دسته‌ای یافت نشد';
+  String get categoryPickerSearchEmpty => 'دسته‌ای پیدا نشد';
 
   @override
   String get categoryTreeAllCategoriesOption => 'همه دسته‌بندی‌ها';
 
   @override
-  String get noSettingsFound => 'هیچ تنظیماتی یافت نشد';
+  String get noSettingsFound => 'هیچ تنظیماتی پیدا نشد';
 
   @override
   String get searchResults => 'نتایج جستجو';
@@ -62048,14 +62051,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String noSearchResults(String query) {
-    return 'نتیجه‌ای برای \"$query\" یافت نشد';
+    return 'نتیجه‌ای برای \"$query\" پیدا نشد';
   }
 
   @override
   String get searchSettingsPlaceholder => 'جستجو در تنظیمات...';
 
   @override
-  String get noSettingsInCategory => 'هیچ تنظیماتی در این دسته یافت نشد';
+  String get noSettingsInCategory => 'هیچ تنظیماتی در این دسته پیدا نشد';
 
   @override
   String get settingsCategoryCoreConfiguration => 'زیرساخت';
@@ -62073,13 +62076,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsCategoryFinancialPayment => 'مالی و پرداخت';
 
   @override
-  String get settingsCategoryFinancialPaymentDescription => 'کیف‌پول، ارز، درگاه و صفحه پرداخت';
+  String get settingsCategoryFinancialPaymentDescription => 'کیف‌پول، اسعار، درگاه و صفحه پرداخت';
 
   @override
   String get settingsCategoryUsersBusinesses => 'کاربران و پشتیبانی';
 
   @override
-  String get settingsCategoryUsersBusinessesDescription => 'کاربران، کسب‌وکارها، پشتیبانی و گزارش‌ها';
+  String get settingsCategoryUsersBusinessesDescription => 'کاربران، تجارت‌ها، پشتیبانی و راپورها';
 
   @override
   String get settingsCategoryCommunications => 'ارتباطات';
@@ -62109,7 +62112,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiStatusLoadingPrompt => 'بارگذاری دستورالعمل…';
 
   @override
-  String get aiStatusLoadingInsights => 'بارگذاری بینش کسب‌وکار…';
+  String get aiStatusLoadingInsights => 'بارگذاری بینش تجارت…';
 
   @override
   String get aiStatusLoadingMemory => 'بارگذاری حافظه…';
@@ -62156,11 +62159,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiChatApprovalNeedsOpenSession => 'برای تأیید عملیات، ابتدا همان گفت‌وگویی را باز کنید که دستیار در آن درخواست تأیید کرده است.';
 
   @override
-  String get aiChatWriteApprovalNotFound => 'گفت‌وگوی فعال یا عملیات در انتظار تأیید یافت نشد. همان گفت‌وگویی را باز کنید که دستیار در آن درخواست تأیید کرده است.';
+  String get aiChatWriteApprovalNotFound => 'گفت‌وگوی فعال یا عملیات در انتظار تأیید پیدا نشد. همان گفت‌وگویی را باز کنید که دستیار در آن درخواست تأیید کرده است.';
 
   @override
   String aiChatSendFailed(String error) {
-    return 'ارسال پیام ناموفق بود: $error';
+    return 'ارسال پیام ناکام بود: $error';
   }
 
   @override
@@ -62225,7 +62228,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aiChatFeedbackFailed(String error) {
-    return 'ثبت بازخورد ناموفق: $error';
+    return 'ثبت بازخورد ناکام: $error';
   }
 
   @override
@@ -62251,7 +62254,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aiChatAttachmentUploadFailed(String error) {
-    return 'آپلود پیوست ناموفق: $error';
+    return 'آپلود پیوست ناکام: $error';
   }
 
   @override
@@ -62263,11 +62266,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get aiChatMessageUpdated => 'پیام به‌روزرسانی شد';
+  String get aiChatMessageUpdated => 'پیام تازه‌سازی شد';
 
   @override
   String aiChatEditFailed(String error) {
-    return 'ویرایش ناموفق: $error';
+    return 'ویرایش ناکام: $error';
   }
 
   @override
@@ -62275,7 +62278,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aiChatForkFailed(String error) {
-    return 'شاخه‌سازی ناموفق: $error';
+    return 'شاخه‌سازی ناکام: $error';
   }
 
   @override
@@ -62283,7 +62286,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aiChatExportFailed(String error) {
-    return 'خروجی ناموفق: $error';
+    return 'خروجی ناکام: $error';
   }
 
   @override
@@ -62291,12 +62294,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aiChatRegenerateFailed(String error) {
-    return 'تولید مجدد ناموفق: $error';
+    return 'تولید مجدد ناکام: $error';
   }
 
   @override
   String aiChatActionFailed(String label, String error) {
-    return '$label ناموفق: $error';
+    return '$label ناکام: $error';
   }
 
   @override
@@ -62320,7 +62323,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get aiChatVoiceTimeout => 'جلسه صوتی به دلیل timeout بسته شد. لطفاً دوباره تلاش کنید.';
+  String get aiChatVoiceTimeout => 'جلسه صوتی به دلیل timeout بسته شد. لطفاً دوباره کوشش کنید.';
 
   @override
   String aiChatVoiceSttFailed(String error) {
@@ -62328,10 +62331,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get aiChatVoiceEmptyTranscript => 'متن قابل تشخیص نیست. لطفاً دوباره تلاش کنید.';
+  String get aiChatVoiceEmptyTranscript => 'متن قابل تشخیص نیست. لطفاً دوباره کوشش کنید.';
 
   @override
-  String get aiChatVoiceForbidden => 'شما به این کسب‌وکار دسترسی ندارید.';
+  String get aiChatVoiceForbidden => 'شما به این تجارت دسترسی ندارید.';
 
   @override
   String aiChatVoiceError(String error) {
@@ -62366,11 +62369,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiMemoryTitle => 'حافظه دستیار';
 
   @override
-  String get aiMemoryIntro => 'دستیار زمینهٔ پایدار را بین گفت‌وگوها نگه می‌دارد. سیاست‌ها را شما می‌نویسید؛ هویت و ترجیح را بی‌صدا یاد می‌گیرد. اعداد لحظه‌ای همیشه از دادهٔ کسب‌وکار خوانده می‌شوند.';
+  String get aiMemoryIntro => 'دستیار زمینهٔ پایدار را بین گفت‌وگوها نگه می‌دارد. سیاست‌ها را شما می‌نویسید؛ هویت و ترجیح را بی‌صدا یاد می‌گیرد. اعداد لحظه‌ای همیشه از دادهٔ تجارت خوانده می‌شوند.';
 
   @override
   String aiMemoryUpdatedAt(String when) {
-    return 'آخرین به‌روزرسانی: $when';
+    return 'آخرین تازه‌سازی: $when';
   }
 
   @override
@@ -62380,7 +62383,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiMemoryInstructionsHint => 'چیزهایی که دستیار باید همیشه مد نظر داشته باشد.';
 
   @override
-  String get aiMemoryInstructionsExample => 'مثال: مبالغ را به تومان بگو؛ گزارش‌ها را خلاصه و جدولی بنویس…';
+  String get aiMemoryInstructionsExample => 'مثال: مبالغ را به افغانی بگو؛ راپورها را خلاصه و جدولی بنویس…';
 
   @override
   String aiMemoryMaxChars(int count) {
@@ -62490,7 +62493,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiMemoryPoliciesCardTitle => 'سیاست‌های شما';
 
   @override
-  String get aiKnowledgeTitle => 'دانشنامه کسب‌وکار';
+  String get aiKnowledgeTitle => 'دانشنامه تجارت';
 
   @override
   String get aiKnowledgeIntro => 'اسناد مرتبط هنگام پاسخ‌دهی به پرسش شما جستجو و به context اضافه می‌شوند.';
@@ -62544,7 +62547,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get aiKnowledgeIndexFailed => 'ایندکس ناموفق — جستجوی واژه‌ای';
+  String get aiKnowledgeIndexFailed => 'ایندکس ناکام — جستجوی واژه‌ای';
 
   @override
   String get aiKnowledgeKeyword => 'جستجوی واژه‌ای';
@@ -62578,7 +62581,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiChatApprovalSecurityNote => 'فقط همان عملیاتی اجرا می‌شود که در این پیشنهاد آمده؛ تغییر پارامترها بدون تأیید مجدد ممکن نیست.';
 
   @override
-  String get aiChatApprovalBodySingle => 'دستیار می‌خواهد تغییری در داده‌های کسب‌وکار ثبت کند.';
+  String get aiChatApprovalBodySingle => 'دستیار می‌خواهد تغییری در داده‌های تجارت ثبت کند.';
 
   @override
   String aiChatApprovalBodyMultiple(int count) {
@@ -62622,7 +62625,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiVoicePickTts => 'صدا';
 
   @override
-  String get aiVoiceCloudDisabled => 'ارسال صوت به ابر برای این کسب‌وکار مجاز نیست.';
+  String get aiVoiceCloudDisabled => 'ارسال صوت به ابر برای این تجارت مجاز نیست.';
 
   @override
   String aiVoiceDictationFailed(String error) {
@@ -62714,7 +62717,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiVoiceAdminAllowCloud => 'اجازهٔ ارسال صوت به ارائه‌دهندگان ابری';
 
   @override
-  String get aiVoiceAdminAllowCloudHint => 'کسب‌وکار باید جداگانه موافقت کند. Whisper و Piper محلی باقی می‌مانند.';
+  String get aiVoiceAdminAllowCloudHint => 'تجارت باید جداگانه موافقت کند. Whisper و Piper محلی باقی می‌مانند.';
 
   @override
   String get aiVoiceAdminTest => 'آزمایش';
@@ -62723,7 +62726,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiVoiceAdminTestOk => 'آزمایش آداپتور صوت موفق بود';
 
   @override
-  String get aiVoiceAdminRequired => 'الزامی';
+  String get aiVoiceAdminRequired => 'ضروری';
 
   @override
   String get aiVoiceKindStt => 'صدا به متن';
@@ -62732,13 +62735,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiVoiceKindTts => 'متن به صدا';
 
   @override
-  String get aiVoiceBusinessAllowCloud => 'اجازهٔ گفتار ابری برای این کسب‌وکار';
+  String get aiVoiceBusinessAllowCloud => 'اجازهٔ گفتار ابری برای این تجارت';
 
   @override
   String get aiVoiceBusinessAllowCloudHint => 'صوت به ارائه‌دهندهٔ ابری فرستاده می‌شود. سیاست سراسری هم باید روشن باشد.';
 
   @override
-  String get aiVoiceDictationEmpty => 'گفتاری تشخیص داده نشد. دوباره تلاش کنید.';
+  String get aiVoiceDictationEmpty => 'گفتاری تشخیص داده نشد. دوباره کوشش کنید.';
 
   @override
   String aiVoiceReadAloudFailed(String error) {
@@ -62775,37 +62778,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiSubagentStatusCancelled => 'قطع شد';
 
   @override
-  String get aiSubagentStatusFailed => 'ناموفق';
+  String get aiSubagentStatusFailed => 'ناکام';
 
   @override
   String get aiSubagentWorking => 'در حال شروع کار…';
 
   @override
-  String get aiToolGetBusinessInfo => 'اطلاعات کسب‌وکار';
+  String get aiToolGetBusinessInfo => 'اطلاعات تجارت';
 
   @override
-  String get aiToolSearchInvoices => 'جستجوی فاکتور';
+  String get aiToolSearchInvoices => 'جستجوی بل';
 
   @override
-  String get aiToolGetInvoiceDetails => 'جزئیات فاکتور';
+  String get aiToolGetInvoiceDetails => 'جزئیات بل';
 
   @override
-  String get aiToolGetInvoicesCount => 'شمارش فاکتورها';
+  String get aiToolGetInvoicesCount => 'شمارش بل‌ها';
 
   @override
-  String get aiToolCreateInvoice => 'ثبت فاکتور';
+  String get aiToolCreateInvoice => 'ثبت بل';
 
   @override
-  String get aiToolSearchProducts => 'جستجوی کالا';
+  String get aiToolSearchProducts => 'جستجوی جنس';
 
   @override
-  String get aiToolGetProductInfo => 'اطلاعات کالا';
+  String get aiToolGetProductInfo => 'اطلاعات جنس';
 
   @override
   String get aiToolGetInventoryStatus => 'وضعیت موجودی';
 
   @override
-  String get aiToolGetProductKardex => 'کاردکس کالا';
+  String get aiToolGetProductKardex => 'کاردکس جنس';
 
   @override
   String get aiToolGetCustomerInfo => 'اطلاعات مشتری';
@@ -62826,10 +62829,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolGetFinancialSummary => 'خلاصه مالی';
 
   @override
-  String get aiToolGetDebtorsReport => 'گزارش بدهکاران';
+  String get aiToolGetDebtorsReport => 'راپور مقروضین';
 
   @override
-  String get aiToolGetCreditorsReport => 'گزارش بستانکاران';
+  String get aiToolGetCreditorsReport => 'راپور طلبکاران';
 
   @override
   String get aiToolSearchReceiptsPayments => 'جستجوی دریافت/پرداخت';
@@ -62838,10 +62841,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolCreateReceiptPayment => 'ثبت دریافت/پرداخت';
 
   @override
-  String get aiToolGetSalesReport => 'گزارش فروش';
+  String get aiToolGetSalesReport => 'راپور فروش';
 
   @override
-  String get aiToolGetPurchaseReport => 'گزارش خرید';
+  String get aiToolGetPurchaseReport => 'راپور خرید';
 
   @override
   String get aiToolGetInventoryValuation => 'ارزش موجودی';
@@ -62868,10 +62871,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolGetCrmSummary => 'خلاصه CRM';
 
   @override
-  String get aiToolGetPipelineReport => 'گزارش قیف فروش';
+  String get aiToolGetPipelineReport => 'راپور قیف فروش';
 
   @override
-  String get aiToolGetLeadFunnelReport => 'گزارش قیف سرنخ';
+  String get aiToolGetLeadFunnelReport => 'راپور قیف سرنخ';
 
   @override
   String get aiToolInvokeConnector => 'فراخوانی کانکتور';
@@ -62886,16 +62889,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolResolveDateRange => 'تبدیل بازهٔ تاریخ';
 
   @override
-  String get aiToolSearchWarehouseDocuments => 'جستجوی حواله انبار';
+  String get aiToolSearchWarehouseDocuments => 'جستجوی حواله گدام';
 
   @override
-  String get aiToolGetWarehouseDocumentDetails => 'جزئیات حواله انبار';
+  String get aiToolGetWarehouseDocumentDetails => 'جزئیات حواله گدام';
 
   @override
-  String get aiToolListWarehouses => 'لیست انبارها';
+  String get aiToolListWarehouses => 'لیست گدام‌ها';
 
   @override
-  String get aiToolGetWarehouseStockSummary => 'خلاصه موجودی انبار';
+  String get aiToolGetWarehouseStockSummary => 'خلاصه موجودی گدام';
 
   @override
   String get aiToolSearchChecks => 'جستجوی چک';
@@ -62907,7 +62910,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolSearchTransfers => 'جستجوی انتقال';
 
   @override
-  String get aiToolSearchExpenseIncome => 'جستجوی هزینه/درآمد';
+  String get aiToolSearchExpenseIncome => 'جستجوی مصرف/عاید';
 
   @override
   String get aiToolSearchDocuments => 'جستجوی اسناد';
@@ -62928,7 +62931,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolGetCurrentFiscalYear => 'سال مالی جاری';
 
   @override
-  String get aiToolGetBusinessDashboard => 'داشبورد کسب‌وکار';
+  String get aiToolGetBusinessDashboard => 'داشبورد تجارت';
 
   @override
   String get aiToolGetPersonTransactions => 'معین جامع حساب شخص';
@@ -62955,13 +62958,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolGetRepairOrderDetails => 'جزئیات تعمیر';
 
   @override
-  String get aiToolGetTaxSettings => 'تنظیمات مالیاتی';
+  String get aiToolGetTaxSettings => 'تنظیمات مالیه‌ای';
 
   @override
   String get aiToolSearchTaxWorkspace => 'کارپوشه مودیان';
 
   @override
-  String get aiToolGetTaxDataQuality => 'کیفیت داده مالیاتی';
+  String get aiToolGetTaxDataQuality => 'کیفیت داده مالیه‌ای';
 
   @override
   String get aiToolListWorkflows => 'لیست workflow';
@@ -63021,7 +63024,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolListWooCommerceProducts => 'محصول ووکامرس';
 
   @override
-  String get aiToolListBasalamSyncedInvoices => 'فاکتور باسلام';
+  String get aiToolListBasalamSyncedInvoices => 'بل باسلام';
 
   @override
   String get aiToolListBasalamProductConflicts => 'تعارض محصول باسلام';
@@ -63079,7 +63082,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aiTraceRetrying(String attempt, String max) {
-    return 'تلاش مجدد ($attempt از $max)…';
+    return 'کوشش مجدد ($attempt از $max)…';
   }
 
   @override
@@ -63116,7 +63119,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiErrorRecoveryTitle => 'خطا در دریافت پاسخ';
 
   @override
-  String get aiErrorRecoveryRetry => 'تلاش مجدد';
+  String get aiErrorRecoveryRetry => 'کوشش مجدد';
 
   @override
   String get aiErrorRecoveryDismiss => 'بستن';
@@ -63242,13 +63245,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsCategoryExternalServices => 'سرویس‌های خارجی';
 
   @override
-  String get settingsCategoryExternalServicesDescription => 'زحل، مالیات و سرویس‌های بیرونی';
+  String get settingsCategoryExternalServicesDescription => 'زحل، مالیه و سرویس‌های بیرونی';
 
   @override
   String get settingsCategoryMonitoringLogs => 'مانیتورینگ و لاگ‌ها';
 
   @override
-  String get settingsCategoryMonitoringLogsDescription => 'سلامت سیستم، لاگ سرویس و فعالیت کسب‌وکار';
+  String get settingsCategoryMonitoringLogsDescription => 'سلامت سیستم، لاگ سرویس و فعالیت تجارت';
 
   @override
   String get settingsShareLinks => 'لینک‌های اشتراک';
@@ -63269,7 +63272,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personShareRevoking => 'در حال لغو...';
 
   @override
-  String get personShareRefreshStatus => 'بروزرسانی وضعیت';
+  String get personShareRefreshStatus => 'تازه‌سازی وضعیت';
 
   @override
   String get personShareLinkHint => 'این لینک کوتاه برای ارسال در پیامک و شبکه‌های اجتماعی آماده است.';
@@ -63320,13 +63323,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personShareIncludeLedger => 'نمایش کارت حساب';
 
   @override
-  String get personShareIncludeLedgerSubtitle => 'فهرست تراکنش‌های حساب شخص همراه ریز اقلام فاکتور';
+  String get personShareIncludeLedgerSubtitle => 'فهرست تراکنش‌های حساب شخص همراه ریز اقلام بل';
 
   @override
-  String get personShareIncludeInvoices => 'نمایش لیست فاکتورها';
+  String get personShareIncludeInvoices => 'نمایش لیست بل‌ها';
 
   @override
-  String get personShareIncludeInvoicesSubtitle => 'آخرین فاکتورهای مرتبط با این شخص';
+  String get personShareIncludeInvoicesSubtitle => 'آخرین بل‌های مرتبط با این شخص';
 
   @override
   String get personShareCreateButton => 'ایجاد لینک';
@@ -63341,7 +63344,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personShareRefresh => 'تازه‌سازی اطلاعات';
 
   @override
-  String get personShareValidationAtLeastOne => 'حداقل یکی از «نمایش کارت حساب» یا «نمایش لیست فاکتورها» باید فعال باشد.';
+  String get personShareValidationAtLeastOne => 'حداقل یکی از «نمایش کارت حساب» یا «نمایش لیست بل‌ها» باید فعال باشد.';
 
   @override
   String get personSharePermissionHint => 'برای ایجاد یا لغو لینک به دسترسی ویرایش اشخاص نیاز است.';
@@ -63353,7 +63356,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personShareLinkCopiedAndShare => 'لینک کپی شد؛ می‌توانید در پیامک یا شبکه‌های اجتماعی ارسال کنید.';
 
   @override
-  String get personShareRetry => 'تلاش مجدد';
+  String get personShareRetry => 'کوشش مجدد';
 
   @override
   String get personShareNoExpiry => 'بدون انقضا';
@@ -63362,7 +63365,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personShareNotSet => 'ثبت نشده';
 
   @override
-  String get personShareLinkCreated => 'لینک اشتراک با موفقیت ایجاد شد';
+  String get personShareLinkCreated => 'لینک اشتراک موفقانه ایجاد شد';
 
   @override
   String get personShareLinkRevoked => 'لینک اشتراک لغو شد';
@@ -63380,28 +63383,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personShareSendingSms => 'در حال ارسال...';
 
   @override
-  String get personShareNoMobileHint => 'شماره موبایل در پرونده مشتری ثبت نشده است.';
+  String get personShareNoMobileHint => 'نمبر موبایل در پرونده مشتری ثبت نشده است.';
 
   @override
-  String get personShareNoTemplateHint => 'قالب تایید‌شده برای ارسال لینک کارت حساب یافت نشد. از بخش قالب‌های نوتیفیکیشن یک قالب برای رویداد «ارسال لینک کارت حساب» تعریف و تایید کنید.';
+  String get personShareNoTemplateHint => 'قالب تایید‌شده برای ارسال لینک کارت حساب پیدا نشد. از بخش قالب‌های نوتیفیکیشن یک قالب برای رویداد «ارسال لینک کارت حساب» تعریف و تایید کنید.';
 
   @override
-  String get personShareSmsSent => 'پیامک با موفقیت ارسال شد.';
+  String get personShareSmsSent => 'پیامک موفقانه ارسال شد.';
 
   @override
   String get personShareCreateLinkFirst => 'ابتدا لینک ایجاد کنید.';
 
   @override
-  String get personShareSendToNumberLabel => 'ارسال به شماره دیگر (اختیاری)';
+  String get personShareSendToNumberLabel => 'ارسال به نمبر دیگر (اختیاری)';
 
   @override
-  String get personShareSendToNumberHint => 'خالی = ارسال به شماره ثبت‌شده در پرونده مشتری';
+  String get personShareSendToNumberHint => 'خالی = ارسال به نمبر ثبت‌شده در پرونده مشتری';
 
   @override
   String get quickSalesAutoCreateReceiptSwitch => 'ثبت سند دریافت';
 
   @override
-  String get quickSalesAutoCreateReceiptSwitchHint => 'دریافت نقدی، بانکی یا چک همراه فاکتور ثبت شود. مانده روی حساب مشتری می‌ماند.';
+  String get quickSalesAutoCreateReceiptSwitchHint => 'دریافت نقدی، بانکی یا چک همراه بل ثبت شود. مانده روی حساب مشتری می‌ماند.';
 
   @override
   String get quickSalesPayCashRegister => 'صندوق';
@@ -63452,7 +63455,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get quickSalesPayPartialStatus => 'مانده روی حساب مشتری می‌ماند';
 
   @override
-  String get quickSalesPayOverpaid => 'جمع پرداخت‌ها از مبلغ فاکتور بیشتر است';
+  String get quickSalesPayOverpaid => 'جمع پرداخت‌ها از مبلغ بل بیشتر است';
 
   @override
   String get quickSalesPayRemainingCustomerHint => 'مانده به‌صورت نسیه روی حساب همین مشتری ثبت می‌شود.';
@@ -63476,7 +63479,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get quickSalesPaySelectCheck => 'برای پرداخت چکی، چک را انتخاب یا ثبت کنید';
 
   @override
-  String get quickSalesPayOverpaidError => 'جمع پرداخت‌ها از مبلغ فاکتور بیشتر است. مبالغ را اصلاح کنید.';
+  String get quickSalesPayOverpaidError => 'جمع پرداخت‌ها از مبلغ بل بیشتر است. مبالغ را اصلاح کنید.';
 
   @override
   String get quickSalesPayNeedDestination => 'هر ردیف پرداخت باید صندوق، بانک یا چک داشته باشد';
@@ -63488,13 +63491,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get quickSalesCheckoutDetails => 'جزئیات سند';
 
   @override
-  String get quickSalesCheckoutWarehouseRequired => 'برای صدور حواله، انتخاب انبار الزامی است';
+  String get quickSalesCheckoutWarehouseRequired => 'برای صدور حواله، انتخاب گدام ضروری است';
 
   @override
   String get quickSalesShareSectionTitle => 'اشتراک‌گذاری';
 
   @override
-  String get quickSalesShareSectionHint => 'فاکتور با لینک پرداخت آنلاین برای مشتری ارسال شود';
+  String get quickSalesShareSectionHint => 'بل با لینک پرداخت آنلاین برای مشتری ارسال شود';
 
   @override
   String get quickSalesShareOnlinePayment => 'پرداخت آنلاین در لینک';
@@ -63506,7 +63509,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get quickSalesShareGatewayLabel => 'درگاه پرداخت';
 
   @override
-  String get quickSalesShareNoGateway => 'درگاه پرداختی برای این کسب‌وکار تعریف نشده است';
+  String get quickSalesShareNoGateway => 'درگاه پرداختی برای این تجارت تعریف نشده است';
 
   @override
   String get quickSalesShareChannelSms => 'پیامک';
@@ -63518,25 +63521,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get quickSalesShareChannelNative => 'اشتراک‌گذاری (کپی / اپ‌های دیگر)';
 
   @override
-  String get quickSalesShareNoPhoneHint => 'شماره موبایل مشتری ثبت نشده — پیامک غیرفعال است';
+  String get quickSalesShareNoPhoneHint => 'نمبر موبایل مشتری ثبت نشده — پیامک غیرفعال است';
 
   @override
   String get quickSalesShareNoEmailHint => 'ایمیل مشتری ثبت نشده — ایمیل غیرفعال است';
 
   @override
-  String get quickSalesShareNoInvoiceEditPermission => 'دسترسی ایجاد لینک اشتراک فاکتور ندارید';
+  String get quickSalesShareNoInvoiceEditPermission => 'دسترسی ایجاد لینک اشتراک بل ندارید';
 
   @override
   String get quickSalesShareNoNotificationPermission => 'دسترسی ارسال نوتیفیکیشن ندارید — لینک ایجاد شد';
 
   @override
-  String get quickSalesShareGatewayRequired => 'برای پرداخت آنلاین، انتخاب درگاه الزامی است';
+  String get quickSalesShareGatewayRequired => 'برای پرداخت آنلاین، انتخاب درگاه ضروری است';
 
   @override
-  String get quickSalesShareLinkCreated => 'لینک فاکتور ایجاد شد';
+  String get quickSalesShareLinkCreated => 'لینک بل ایجاد شد';
 
   @override
-  String get quickSalesShareLinkFailed => 'فاکتور ثبت شد اما ایجاد لینک اشتراک ناموفق بود';
+  String get quickSalesShareLinkFailed => 'بل ثبت شد اما ایجاد لینک اشتراک ناکام بود';
 
   @override
   String get quickSalesShareSmsSkippedNoPhone => 'پیامک ارسال نشد (موبایل مشتری ثبت نشده)';
@@ -63545,16 +63548,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get quickSalesShareEmailSkippedNoEmail => 'ایمیل ارسال نشد (ایمیل مشتری ثبت نشده)';
 
   @override
-  String get quickSalesShareNoTemplateHint => 'قالب تایید‌شده برای ارسال لینک فاکتور یافت نشد. از بخش قالب‌های نوتیفیکیشن یک قالب برای رویداد «ارسال لینک فاکتور» تعریف و تایید کنید.';
+  String get quickSalesShareNoTemplateHint => 'قالب تایید‌شده برای ارسال لینک بل پیدا نشد. از بخش قالب‌های نوتیفیکیشن یک قالب برای رویداد «ارسال لینک بل» تعریف و تایید کنید.';
 
   @override
-  String get quickSalesShareEmailSent => 'ایمیل با موفقیت ارسال شد.';
+  String get quickSalesShareEmailSent => 'ایمیل موفقانه ارسال شد.';
 
   @override
-  String get quickSalesSettingsShareDefaultsTitle => 'پیش‌فرض اشتراک‌گذاری فاکتور';
+  String get quickSalesSettingsShareDefaultsTitle => 'پیش‌فرض اشتراک‌گذاری بل';
 
   @override
-  String get quickSalesSettingsShareDefaultsHint => 'وقتی سند دریافت خاموش است، یا برای ماندهٔ فاکتور لینک می‌فرستید، این مقادیر اعمال می‌شوند';
+  String get quickSalesSettingsShareDefaultsHint => 'وقتی سند دریافت خاموش است، یا برای ماندهٔ بل لینک می‌فرستید، این مقادیر اعمال می‌شوند';
 
   @override
   String get quickSalesSettingsShareExpiryLabel => 'مدت اعتبار لینک';
@@ -63575,7 +63578,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get quickSalesParkedNewSaleTooltip => 'سبد فعلی را نگه می‌دارد و فروش دیگری شروع می‌کند (Ctrl+N)';
 
   @override
-  String get quickSalesParkedNewSaleAlreadyEmpty => 'سبد فعلی خالی است. ابتدا کالا اضافه کنید یا مشتری را انتخاب کنید.';
+  String get quickSalesParkedNewSaleAlreadyEmpty => 'سبد فعلی خالی است. ابتدا جنس اضافه کنید یا مشتری را انتخاب کنید.';
 
   @override
   String quickSalesParkedMaxReached(int count) {
@@ -63620,7 +63623,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsFirewall => 'فایروال نرم‌افزار';
 
   @override
-  String get settingsFirewallDescription => 'قوانین اجازه/رد IP، سقف نرخ مسیر (دیتابیس)، بن موقت، لاگ و گزارش';
+  String get settingsFirewallDescription => 'قوانین اجازه/رد IP، سقف نرخ مسیر (دیتابیس)، بن موقت، لاگ و راپور';
 
   @override
   String get firewallTabRules => 'قوانین';
@@ -63635,7 +63638,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get firewallTabAudit => 'ممیزی';
 
   @override
-  String get firewallTabReports => 'گزارش';
+  String get firewallTabReports => 'راپور';
 
   @override
   String get firewallAddRatePolicy => 'سیاست نرخ جدید';
@@ -63710,7 +63713,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get firewallActiveOnlyFilter => 'فقط قوانین فعال';
 
   @override
-  String get firewallRefresh => 'بروزرسانی';
+  String get firewallRefresh => 'تازه‌سازی';
 
   @override
   String get firewallNoRules => 'قانونی ثبت نشده';
@@ -63755,7 +63758,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsDocumentMonetization => 'تنظیمات پکیج‌ها';
 
   @override
-  String get settingsDocumentMonetizationDescription => 'مدیریت سناریوی درآمدزایی اسناد و پکیج‌ها';
+  String get settingsDocumentMonetizationDescription => 'مدیریت سناریوی عایدزایی اسناد و پکیج‌ها';
 
   @override
   String get settingsMarketplacePlugins => 'مدیریت افزونه‌های بازار';
@@ -63767,16 +63770,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsWalletSettings => 'تنظیمات کیف‌پول';
 
   @override
-  String get settingsWalletSettingsDescription => 'تعیین ارز پایه و سیاست‌ها';
+  String get settingsWalletSettingsDescription => 'تعیین اسعار پایه و سیاست‌ها';
 
   @override
-  String get settingsCurrenciesAdmin => 'مدیریت ارزها';
+  String get settingsCurrenciesAdmin => 'مدیریت اسعار';
 
   @override
-  String get settingsCurrenciesAdminDescription => 'اعشار، گرد کردن مبالغ و افزودن یا حذف ارز';
+  String get settingsCurrenciesAdminDescription => 'اعشار، گرد کردن مبالغ و افزودن یا حذف اسعار';
 
   @override
-  String get settingsFxProvidersAdmin => 'ارائه‌دهندگان نرخ ارز';
+  String get settingsFxProvidersAdmin => 'ارائه‌دهندگان نرخ اسعار';
 
   @override
   String get settingsFxProvidersAdminDescription => 'کلید API و واکشی متمرکز نرخ (BRS، مثقال و …)';
@@ -63788,10 +63791,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsPaymentGatewaysDescription => 'مدیریت و پیکربندی درگاه‌ها';
 
   @override
-  String get settingsPayPageAbuseReports => 'گزارش تخلف لینک واریز';
+  String get settingsPayPageAbuseReports => 'راپور تخلف لینک واریز';
 
   @override
-  String get settingsPayPageAbuseReportsDescription => 'گزارش‌های فیشینگ و تخلف صفحات پرداخت عمومی';
+  String get settingsPayPageAbuseReportsDescription => 'راپورهای فیشینگ و تخلف صفحات پرداخت عمومی';
 
   @override
   String get settingsPayPageDomain => 'دامنه لینک واریز';
@@ -63824,19 +63827,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payPageAbuseStatusDismissed => 'رد شده';
 
   @override
-  String get payPageAbuseEmpty => 'گزارشی ثبت نشده است';
+  String get payPageAbuseEmpty => 'راپوری ثبت نشده است';
 
   @override
-  String get payPageAbuseReviewTitle => 'بررسی گزارش تخلف';
+  String get payPageAbuseReviewTitle => 'بررسی راپور تخلف';
 
   @override
   String get payPageAbuseAdminNote => 'یادداشت ادمین';
 
   @override
-  String get settingsBusinessesManagement => 'مدیریت کسب و کارها';
+  String get settingsBusinessesManagement => 'مدیریت تجارت‌ها';
 
   @override
-  String get settingsBusinessesManagementDescription => 'مشاهده و مدیریت لیست همه کسب و کارهای سیستم';
+  String get settingsBusinessesManagementDescription => 'مشاهده و مدیریت لیست همه تجارت‌های سیستم';
 
   @override
   String get settingsAnnouncements => 'مدیریت اعلان‌ها';
@@ -63866,19 +63869,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsNotificationModeration => 'بررسی قالب‌های نوتیفیکیشن';
 
   @override
-  String get settingsNotificationModerationDescription => 'تایید یا رد قالب‌های ارسال‌شده توسط کسب‌وکارها';
+  String get settingsNotificationModerationDescription => 'تایید یا رد قالب‌های ارسال‌شده توسط تجارت‌ها';
 
   @override
   String get settingsNotificationSmsPricing => 'قیمت‌گذاری پیامک نوتیفیکیشن';
 
   @override
-  String get settingsNotificationSmsPricingDescription => 'تنظیم قیمت هر پیامک برای نوتیفیکیشن‌های کسب‌وکارها';
+  String get settingsNotificationSmsPricingDescription => 'تنظیم قیمت هر پیامک برای نوتیفیکیشن‌های تجارت‌ها';
 
   @override
   String get settingsSystemScripts => 'اسکریپت‌های سیستمی';
 
   @override
-  String get settingsSystemScriptsDescription => 'اجرای عملیات اصلاحی سراسری برای همه کسب‌وکارها';
+  String get settingsSystemScriptsDescription => 'اجرای عملیات اصلاحی سراسری برای همه تجارت‌ها';
 
   @override
   String get supportOperatorsPageTitle => 'اپراتورهای پشتیبانی';
@@ -63892,10 +63895,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get supportOperatorsAccessRevokedSuccess => 'دسترسی اپراتور با موفقیت لغو شد';
+  String get supportOperatorsAccessRevokedSuccess => 'دسترسی اپراتور موفقانه لغو شد';
 
   @override
-  String get supportOperatorsEmpty => 'هیچ اپراتور پشتیبانی یافت نشد';
+  String get supportOperatorsEmpty => 'هیچ اپراتور پشتیبانی پیدا نشد';
 
   @override
   String get supportOperatorsEmptyHint => 'برای افزودن اپراتور، از صفحه مدیریت کاربران استفاده کنید.';
@@ -63949,7 +63952,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsAIMarketplace => 'مارکت‌پلیس AI';
 
   @override
-  String get settingsAIMarketplaceDescription => 'تنظیم سهم درآمد ناشر از فروش مهارت‌ها';
+  String get settingsAIMarketplaceDescription => 'تنظیم سهم عاید ناشر از فروش مهارت‌ها';
 
   @override
   String get settingsZohalServices => 'سرویس‌های زحل';
@@ -63964,7 +63967,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsZohalSettingsDescription => 'تنظیم API Key و پیکربندی سرویس زحل';
 
   @override
-  String get settingsTaxProductCodes => 'کدهای مالیاتی کالا';
+  String get settingsTaxProductCodes => 'کدهای مالیه‌ای جنس';
 
   @override
   String get settingsTaxProductCodesDescription => 'جستجو و ایمپورت لیست جدید از فایل XML';
@@ -63982,19 +63985,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsServiceLogsDescription => 'مشاهده لاگ سرویس‌های hesabix-api، hesabix-rq-worker و hesabix-notification-moderation و مدیریت سرویس‌ها';
 
   @override
-  String get settingsBusinessActivityLogs => 'لاگ کسب و کارها';
+  String get settingsBusinessActivityLogs => 'لاگ تجارت‌ها';
 
   @override
-  String get settingsBusinessActivityLogsDescription => 'مشاهده فعالیت کاربران در همه کسب و کارها با فیلترهای تاریخ، کسب و کار، کاربر و نوع عمل';
+  String get settingsBusinessActivityLogsDescription => 'مشاهده فعالیت کاربران در همه تجارت‌ها با فیلترهای تاریخ، تجارت، کاربر و نوع عمل';
 
   @override
-  String get serviceLogsPauseAutoRefreshTooltip => 'توقف بروزرسانی خودکار';
+  String get serviceLogsPauseAutoRefreshTooltip => 'توقف تازه‌سازی خودکار';
 
   @override
-  String get serviceLogsResumeAutoRefreshTooltip => 'شروع بروزرسانی خودکار';
+  String get serviceLogsResumeAutoRefreshTooltip => 'شروع تازه‌سازی خودکار';
 
   @override
-  String get serviceLogsRefreshTooltip => 'بروزرسانی';
+  String get serviceLogsRefreshTooltip => 'تازه‌سازی';
 
   @override
   String get serviceLogsFollowTailOnTooltip => 'چسبیدن به آخرین خط روشن است؛ برای خواندن لاگ‌های قدیمی خاموش کنید';
@@ -64053,10 +64056,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get serviceLogsErrorTitle => 'خطا در دریافت لاگ‌ها';
 
   @override
-  String get serviceLogsRetry => 'تلاش مجدد';
+  String get serviceLogsRetry => 'کوشش مجدد';
 
   @override
-  String get serviceLogsEmpty => 'لاگی یافت نشد';
+  String get serviceLogsEmpty => 'لاگی پیدا نشد';
 
   @override
   String serviceLogsLogCount(int count) {
@@ -64088,7 +64091,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get serviceLogsRestartSuccessDefault => 'سرویس با موفقیت راه‌اندازی مجدد شد';
+  String get serviceLogsRestartSuccessDefault => 'سرویس موفقانه راه‌اندازی مجدد شد';
 
   @override
   String get serviceLogsFollowTailChip => 'آخر خط';
@@ -64101,7 +64104,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String serviceLogsAllowedServicesFetchFailed(String error) {
-    return 'به‌روزرسانی لیست سرویس از سرور نشد؛ فهرست پیش‌فرض نمایش داده می‌شود. $error';
+    return 'تازه‌سازی لیست سرویس از سرور نشد؛ فهرست پیش‌فرض نمایش داده می‌شود. $error';
   }
 
   @override
@@ -64185,13 +64188,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warrantyCustomerName => 'نام مشتری';
 
   @override
-  String get warrantyCustomerPhone => 'شماره تماس مشتری';
+  String get warrantyCustomerPhone => 'نمبر تماس مشتری';
 
   @override
   String get warrantyCustomerEmail => 'ایمیل مشتری';
 
   @override
-  String get warrantyProductSerial => 'سریال کالا';
+  String get warrantyProductSerial => 'سریال جنس';
 
   @override
   String get activateWarranty => 'فعال‌سازی گارانتی';
@@ -64227,13 +64230,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warrantySecuritySettings => 'تنظیمات امنیتی';
 
   @override
-  String get warrantyRequireSerialVerification => 'نیاز به تأیید سریال کالا';
+  String get warrantyRequireSerialVerification => 'نیاز به تأیید سریال جنس';
 
   @override
-  String get warrantyRequireProductInstanceMatch => 'نیاز به تطابق با instance کالا';
+  String get warrantyRequireProductInstanceMatch => 'نیاز به تطابق با instance جنس';
 
   @override
-  String get warrantyMaxActivationAttempts => 'حداکثر تلاش برای فعال‌سازی';
+  String get warrantyMaxActivationAttempts => 'حداکثر کوشش برای فعال‌سازی';
 
   @override
   String get warrantyActivationLockoutDuration => 'مدت قفل شدن (دقیقه)';
@@ -64254,7 +64257,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warrantyEnableEmailNotification => 'ارسال ایمیل هنگام فعال‌سازی';
 
   @override
-  String get warrantyCodeNotFound => 'کد گارانتی یافت نشد';
+  String get warrantyCodeNotFound => 'کد گارانتی پیدا نشد';
 
   @override
   String get warrantyInvalidSerial => 'سریال گارانتی معتبر نیست';
@@ -64263,22 +64266,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warrantyAlreadyActivated => 'این گارانتی قبلاً فعال شده است';
 
   @override
-  String get warrantyActivationSuccess => 'گارانتی با موفقیت فعال شد';
+  String get warrantyActivationSuccess => 'گارانتی موفقانه فعال شد';
 
   @override
-  String get warrantyActivationFailed => 'فعال‌سازی گارانتی ناموفق بود';
+  String get warrantyActivationFailed => 'فعال‌سازی گارانتی ناکام بود';
 
   @override
-  String get warrantyTooManyAttempts => 'تعداد تلاش‌های شما بیش از حد مجاز است';
+  String get warrantyTooManyAttempts => 'تعداد کوشش‌های شما بیش از حد مجاز است';
 
   @override
-  String get warrantyProductSerialRequired => 'وارد کردن سریال کالا الزامی است';
+  String get warrantyProductSerialRequired => 'وارد کردن سریال جنس ضروری است';
 
   @override
-  String get warrantyProductSerialNotFound => 'سریال کالا یافت نشد';
+  String get warrantyProductSerialNotFound => 'سریال جنس پیدا نشد';
 
   @override
-  String get warrantyLinkNotFound => 'لینک رهگیری یافت نشد';
+  String get warrantyLinkNotFound => 'لینک رهگیری پیدا نشد';
 
   @override
   String get warrantyLinkExpired => 'لینک رهگیری منقضی شده است';
@@ -64287,7 +64290,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warrantyLinkInactive => 'لینک رهگیری غیرفعال است';
 
   @override
-  String get warrantyPluginNotActive => 'پلاگین گارانتی برای این کسب و کار فعال نیست';
+  String get warrantyPluginNotActive => 'پلاگین گارانتی برای این تجارت فعال نیست';
 
   @override
   String get warrantyGenerateCodes => 'تولید کدهای گارانتی';
@@ -64308,7 +64311,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warrantyFilterByStatus => 'فیلتر بر اساس وضعیت';
 
   @override
-  String get warrantyFilterByProduct => 'فیلتر بر اساس کالا';
+  String get warrantyFilterByProduct => 'فیلتر بر اساس جنس';
 
   @override
   String get warrantyEvents => 'رویدادهای گارانتی';
@@ -64347,22 +64350,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payrollMenu => 'حقوق و دستمزد';
 
   @override
-  String get payrollPluginNotActive => 'افزونه حقوق و دستمزد برای این کسب‌وکار فعال نیست. از بازار افزونه‌ها آن را فعال کنید.';
+  String get payrollPluginNotActive => 'افزونه حقوق و دستمزد برای این تجارت فعال نیست. از بازار افزونه‌ها آن را فعال کنید.';
 
   @override
   String get advancedAccountingMenu => 'بسته حسابداری پیشرفته';
 
   @override
-  String get advancedAccountingPluginNotActive => 'افزونه بسته حسابداری پیشرفته برای این کسب‌وکار فعال نیست.';
+  String get advancedAccountingPluginNotActive => 'افزونه بسته حسابداری پیشرفته برای این تجارت فعال نیست.';
 
   @override
-  String get advancedAccountingPluginNotActiveHint => 'از بازار افزونه‌ها دوره آزمایشی را شروع کنید یا افزونه را بخرید تا صورت‌های مالی، بستن سال، تسعیر ارز، راس‌گیری چک، تسهیلات، پشتیبان‌گیری و استودیو قالب فاکتور و اسناد در دسترس قرار گیرند.';
+  String get advancedAccountingPluginNotActiveHint => 'از بازار افزونه‌ها دوره آزمایشی را شروع کنید یا افزونه را بخرید تا صورت‌های مالی، بستن سال، تسعیر اسعار، راس‌گیری چک، تسهیلات، پشتیبان‌گیری و استودیو قالب بل و اسناد در دسترس قرار گیرند.';
 
   @override
   String get oaMenu => 'اتوماسیون اداری';
 
   @override
-  String get oaPluginNotActive => 'افزونه اتوماسیون اداری برای این کسب‌وکار فعال نیست. از بازار افزونه‌ها آن را فعال کنید.';
+  String get oaPluginNotActive => 'افزونه اتوماسیون اداری برای این تجارت فعال نیست. از بازار افزونه‌ها آن را فعال کنید.';
 
   @override
   String get oaPermissionCompose => 'ایجاد و ویرایش پیش‌نویس و پیوست نامه';
@@ -64467,7 +64470,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaProcessName => 'نام فرآیند';
 
   @override
-  String get oaFormLabel => 'برچسب فرم';
+  String get oaFormLabel => 'برچسب فورم';
 
   @override
   String get oaProcessVersions => 'نسخه‌های منتشرشده';
@@ -64674,7 +64677,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaExchangeLetter => 'تبادل نامه';
 
   @override
-  String get oaTargetBusinessId => 'شناسه کسب‌وکار مقصد';
+  String get oaTargetBusinessId => 'شناسه تجارت مقصد';
 
   @override
   String get oaTargetPositionId => 'شناسه سمت دبیرخانه مقصد';
@@ -64764,7 +64767,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaKindOutgoing => 'صادره';
 
   @override
-  String get oaRegister => 'ثبت و شماره‌گذاری';
+  String get oaRegister => 'ثبت و نمبر‌گذاری';
 
   @override
   String get oaRefer => 'ارجاع';
@@ -64845,7 +64848,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaInternalPrefix => 'پیشوند داخلی';
 
   @override
-  String get oaNumberingCalendar => 'تقویم شماره‌گذاری';
+  String get oaNumberingCalendar => 'تقویم نمبر‌گذاری';
 
   @override
   String get oaLetterKind => 'نوع نامه';
@@ -65142,7 +65145,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaMoreActions => 'اقدام‌های بیشتر';
 
   @override
-  String get oaNumbering => 'شماره‌گذاری';
+  String get oaNumbering => 'نمبر‌گذاری';
 
   @override
   String get oaTemplates => 'قالب‌ها';
@@ -65210,7 +65213,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaEceEmail => 'ایمیل ECE';
 
   @override
-  String get oaNationalId => 'شناسه ملی';
+  String get oaNationalId => 'نمبر تشخیصیه';
 
   @override
   String get oaArchiveTree => 'طبقه‌بندی بایگانی';
@@ -65228,7 +65231,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaAllLetters => 'همه نامه‌ها';
 
   @override
-  String get oaReports => 'گزارش مکاتبات';
+  String get oaReports => 'راپور مکاتبات';
 
   @override
   String get oaDelayReport => 'تأخیرها';
@@ -65276,7 +65279,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaEmptySignPaths => 'هنوز مسیر امضا تعریف نشده است.';
 
   @override
-  String get oaRequireBeforeRegister => 'الزامی قبل از ثبت صادره';
+  String get oaRequireBeforeRegister => 'ضروری قبل از ثبت صادره';
 
   @override
   String get oaCartableRules => 'قوانین کارتابل';
@@ -65339,7 +65342,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaKeywords => 'کلیدواژه';
 
   @override
-  String get oaReceiptNumber => 'شماره رسید خارجی';
+  String get oaReceiptNumber => 'نمبر رسید خارجی';
 
   @override
   String get oaReceiptDate => 'تاریخ رسید';
@@ -65389,7 +65392,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get oaStatusAcknowledged => 'رؤیت‌شده';
 
   @override
-  String get oaSentSuccessfully => 'با موفقیت ارسال شد';
+  String get oaSentSuccessfully => 'موفقانه ارسال شد';
 
   @override
   String get oaMorePages => 'بیشتر';
@@ -65398,7 +65401,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessSettingsOfficeAutomation => 'اتوماسیون اداری';
 
   @override
-  String get businessSettingsOfficeAutomationDescription => 'شماره‌گذاری، سربرگ، قالب و فرمت نامه';
+  String get businessSettingsOfficeAutomationDescription => 'نمبر‌گذاری، سربرگ، قالب و فرمت نامه';
 
   @override
   String get fixedAssetsTitle => 'کنترل اموال و دارایی ثابت';
@@ -65407,7 +65410,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsMenu => 'اموال و دارایی ثابت';
 
   @override
-  String get fixedAssetsPluginNotActive => 'افزونه کنترل اموال و دارایی ثابت برای این کسب‌وکار فعال نیست. از بازار افزونه‌ها آن را فعال کنید.';
+  String get fixedAssetsPluginNotActive => 'افزونه کنترل اموال و دارایی ثابت برای این تجارت فعال نیست. از بازار افزونه‌ها آن را فعال کنید.';
 
   @override
   String get fixedAssetsPermissionManage => 'مدیریت طبقات، محل استقرار و تنظیمات اموال';
@@ -65443,7 +65446,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsSalvage => 'ارزش اسقاط';
 
   @override
-  String get fixedAssetsVat => 'مالیات ورودی';
+  String get fixedAssetsVat => 'مالیه ورودی';
 
   @override
   String get fixedAssetsUsefulLifeMonths => 'عمر مفید (ماه)';
@@ -65452,13 +65455,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsAcquisitionKind => 'نوع تحصیل';
 
   @override
-  String get fixedAssetsKindPurchase => 'خرید مستقل (بدون فاکتور فروشنده)';
+  String get fixedAssetsKindPurchase => 'خرید مستقل (بدون بل فروشنده)';
 
   @override
   String get invoiceLineFixedAsset => 'اموال / دارایی ثابت';
 
   @override
-  String get invoiceLineFixedAssetHint => 'این سطر موجودی کالا و حواله انبار نمی‌سازد؛ بهای آن در حساب دارایی ثابت ثبت می‌شود.';
+  String get invoiceLineFixedAssetHint => 'این سطر موجودی جنس و حواله گدام نمی‌سازد؛ بهای آن در حساب دارایی ثابت ثبت می‌شود.';
 
   @override
   String get fixedAssetsKindOpening => 'افتتاحیه';
@@ -65470,13 +65473,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsCapitalize => 'سرمایه‌گذاری و صدور سند';
 
   @override
-  String get fixedAssetsCapitalizeHint => 'تحصیل بدون فاکتور فروشنده: طرف حساب نقد، بانک، شخص یا افتتاحیه است. اگر خرید با فاکتور است، در فاکتور خرید سطر را سرمایه‌ای کنید تا موجودی کالا بدهکار نشود.';
+  String get fixedAssetsCapitalizeHint => 'تحصیل بدون بل فروشنده: طرف حساب نقد، بانک، شخص یا افتتاحیه است. اگر خرید با بل است، در بل خرید سطر را سرمایه‌ای کنید تا موجودی جنس مقروض نشود.';
 
   @override
   String get fixedAssetsCounterparty => 'طرف حساب';
 
   @override
-  String get fixedAssetsCounterpartyPerson => 'شخص (حساب‌های پرداختنی)';
+  String get fixedAssetsCounterpartyPerson => 'شخص (حسابات قابل پرداخت)';
 
   @override
   String get fixedAssetsCounterpartyBank => 'بانک';
@@ -65512,7 +65515,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsNewDepreciationRun => 'محاسبه استهلاک ماه';
 
   @override
-  String get fixedAssetsDepreciationGregorianHint => 'یک روز از ماه مورد نظر را انتخاب کنید. نمایش تاریخ مطابق تقویم کسب‌وکار (شمسی یا میلادی) است.';
+  String get fixedAssetsDepreciationGregorianHint => 'یک روز از ماه مورد نظر را انتخاب کنید. نمایش تاریخ مطابق تقویم تجارت (شمسی یا میلادی) است.';
 
   @override
   String get fixedAssetsPeriodYear => 'سال میلادی';
@@ -65563,10 +65566,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsScrap => 'اسقاط (بدون عواید)';
 
   @override
-  String get fixedAssetsProceeds => 'عواید (بدون مالیات)';
+  String get fixedAssetsProceeds => 'عواید (بدون مالیه)';
 
   @override
-  String get fixedAssetsVatOutput => 'مالیات خروجی';
+  String get fixedAssetsVatOutput => 'مالیه خروجی';
 
   @override
   String get fixedAssetsDisposalDate => 'تاریخ خروج';
@@ -65581,7 +65584,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsIdleFrom => 'از تاریخ رکود';
 
   @override
-  String get fixedAssetsIdleHint => 'استهلاک حسابداری کامل ادامه می‌یابد. پیش‌نمایش مالیاتی فقط پس از بیش از شش ماه رکود ۳۰٪ کاهش می‌دهد. دفتر مالیاتی موازی در این فاز ثبت نمی‌شود.';
+  String get fixedAssetsIdleHint => 'استهلاک حسابداری کامل ادامه می‌یابد. پیش‌نمایش مالیه‌ای فقط پس از بیش از شش ماه رکود ۳۰٪ کاهش می‌دهد. دفتر مالیه‌ای موازی در این فاز ثبت نمی‌شود.';
 
   @override
   String get fixedAssetsResume => 'بازگشت به بهره‌برداری';
@@ -65596,13 +65599,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsSubsequent => 'تعمیر / مخارج بعدی';
 
   @override
-  String get fixedAssetsRoutineRepair => 'تعمیر جاری (هزینه دوره)';
+  String get fixedAssetsRoutineRepair => 'تعمیر جاری (مصرف دوره)';
 
   @override
   String get fixedAssetsMajorRepair => 'تعمیر اساسی (افزایش بها)';
 
   @override
-  String get fixedAssetsExpenditureAmount => 'مبلغ (بدون مالیات)';
+  String get fixedAssetsExpenditureAmount => 'مبلغ (بدون مالیه)';
 
   @override
   String get fixedAssetsRemainingLife => 'عمر باقیمانده (ماه) از تاریخ مؤثر';
@@ -65635,10 +65638,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsLossAccount => 'شناسه حساب زیان واگذاری (پیش‌فرض ۷۰۸۰۴)';
 
   @override
-  String get fixedAssetsRepairAccount => 'شناسه حساب هزینه تعمیر (پیش‌فرض ۷۰۴۰۴)';
+  String get fixedAssetsRepairAccount => 'شناسه حساب مصرف تعمیر (پیش‌فرض ۷۰۴۰۴)';
 
   @override
-  String get fixedAssetsVatOutputAccount => 'شناسه حساب مالیات خروجی (پیش‌فرض ۲۰۱۰۱)';
+  String get fixedAssetsVatOutputAccount => 'شناسه حساب مالیه خروجی (پیش‌فرض ۲۰۱۰۱)';
 
   @override
   String get fixedAssetsSaveAccounts => 'ذخیره نگاشت حساب';
@@ -65647,7 +65650,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessSettingsFixedAssets => 'اموال و دارایی ثابت';
 
   @override
-  String get businessSettingsFixedAssetsDescription => 'قواعد قانونی، نگاشت حساب، عامل رکود مالیاتی و قرارداد استهلاک';
+  String get businessSettingsFixedAssetsDescription => 'قواعد قانونی، نگاشت حساب، عامل رکود مالیه‌ای و قرارداد استهلاک';
 
   @override
   String get fixedAssetsSettingsPageTitle => 'تنظیمات اموال و دارایی ثابت';
@@ -65659,22 +65662,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsLegalRulesHint => 'مقادیر پیش‌فرض مطابق استاندارد ۱۱ و ماده ۱۴۹ است. اگر قانون یا رویه حسابداری عوض شد اینجا تغییر دهید؛ اسناد ثبت‌شده بازنویسی نمی‌شوند.';
 
   @override
-  String get fixedAssetsTaxIdleMonths => 'تعداد ماه رکود قبل از کاهش استهلاک مالیاتی';
+  String get fixedAssetsTaxIdleMonths => 'تعداد ماه رکود قبل از کاهش استهلاک مالیه‌ای';
 
   @override
-  String get fixedAssetsTaxIdleReduction => 'درصد کاهش استهلاک مالیاتی پس از آستانه رکود';
+  String get fixedAssetsTaxIdleReduction => 'درصد کاهش استهلاک مالیه‌ای پس از آستانه رکود';
 
   @override
   String get fixedAssetsAccountingIdleReduction => 'درصد کاهش استهلاک حسابداری هنگام رکود — پیش‌فرض استاندارد ۱۱ صفر است';
 
   @override
-  String get fixedAssetsVatInputAccount => 'حساب مالیات ورودی';
+  String get fixedAssetsVatInputAccount => 'حساب مالیه ورودی';
 
   @override
   String get fixedAssetsEnabled => 'فعال بودن ماژول اموال';
 
   @override
-  String get fixedAssetsEnabledHint => 'دفتر اموال این کسب‌وکار را بدون حذف اسناد ثبت‌شده خاموش می‌کند.';
+  String get fixedAssetsEnabledHint => 'دفتر اموال این تجارت را بدون حذف اسناد ثبت‌شده خاموش می‌کند.';
 
   @override
   String get fixedAssetsPlaquePrefix => 'پیشوند کد دارایی';
@@ -65692,7 +65695,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsClassAccumAccount => 'حساب استهلاک انباشته';
 
   @override
-  String get fixedAssetsClassExpenseAccount => 'حساب هزینه استهلاک';
+  String get fixedAssetsClassExpenseAccount => 'حساب مصرف استهلاک';
 
   @override
   String get fixedAssetsSearchHint => 'جست‌وجوی کد، نام یا سریال';
@@ -65719,10 +65722,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsDecliningRate => 'نرخ سالانه مانده نزولی (مثلاً ۰٫۲۵)';
 
   @override
-  String get fixedAssetsFromInvoice => 'از فاکتور خرید';
+  String get fixedAssetsFromInvoice => 'از بل خرید';
 
   @override
-  String get fixedAssetsEmptyHint => 'دارایی را از فاکتور خرید با سطر سرمایه‌ای، یا با دکمه ثبت دارایی جدید اضافه کنید.';
+  String get fixedAssetsEmptyHint => 'دارایی را از بل خرید با سطر سرمایه‌ای، یا با دکمه ثبت دارایی جدید اضافه کنید.';
 
   @override
   String get fixedAssetsLocation => 'محل استقرار';
@@ -65737,13 +65740,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsRunPostedStatus => 'ثبت‌شده';
 
   @override
-  String get fixedAssetsNewAssetHint => 'برای خرید از فروشنده در فاکتور خرید سطر را سرمایه‌ای کنید تا موجودی کالا بدهکار نشود. اینجا فقط تحصیل بدون فاکتور یا افتتاحیه است.';
+  String get fixedAssetsNewAssetHint => 'برای خرید از فروشنده در بل خرید سطر را سرمایه‌ای کنید تا موجودی جنس مقروض نشود. اینجا فقط تحصیل بدون بل یا افتتاحیه است.';
 
   @override
   String get fixedAssetsCounterpartyRequired => 'طرف حساب را انتخاب کنید.';
 
   @override
-  String get fixedAssetsSerial => 'شماره سریال';
+  String get fixedAssetsSerial => 'نمبر سریال';
 
   @override
   String get fixedAssetsCustodian => 'تحویل‌گیرنده';
@@ -65752,7 +65755,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsNone => 'انتخاب نشده';
 
   @override
-  String get fixedAssetsViewInvoice => 'فاکتور خرید';
+  String get fixedAssetsViewInvoice => 'بل خرید';
 
   @override
   String get fixedAssetsQuickActions => 'اقدامات';
@@ -65764,10 +65767,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsReportSection => 'اموال و دارایی ثابت';
 
   @override
-  String get fixedAssetsReportFilters => 'فیلتر گزارش';
+  String get fixedAssetsReportFilters => 'فیلتر راپور';
 
   @override
-  String get fixedAssetsReportKind => 'نوع گزارش';
+  String get fixedAssetsReportKind => 'نوع راپور';
 
   @override
   String get fixedAssetsReportRegister => 'دفتر اموال';
@@ -65791,16 +65794,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsReportDepreciation => 'جدول استهلاک دوره';
 
   @override
-  String get fixedAssetsReportDepreciationHint => 'سطرهای استهلاک ثبت‌شده در دفتر کل برای بازه انتخابی، همراه پیش‌نمایش مالیاتی رکود.';
+  String get fixedAssetsReportDepreciationHint => 'سطرهای استهلاک ثبت‌شده در دفتر کل برای بازه انتخابی، همراه پیش‌نمایش مالیه‌ای رکود.';
 
   @override
-  String get fixedAssetsReportDepreciationSubtitle => 'استهلاک ماهانه ثبت‌شده و پیش‌نمایش مالیاتی';
+  String get fixedAssetsReportDepreciationSubtitle => 'استهلاک ماهانه ثبت‌شده و پیش‌نمایش مالیه‌ای';
 
   @override
   String get fixedAssetsReportAcquisitions => 'تحصیلات دوره';
 
   @override
-  String get fixedAssetsReportAcquisitionsHint => 'دارایی‌هایی که در بازه انتخابی تحصیل شده‌اند؛ خرید از فاکتور فروشنده جدا از تحصیل مستقل است.';
+  String get fixedAssetsReportAcquisitionsHint => 'دارایی‌هایی که در بازه انتخابی تحصیل شده‌اند؛ خرید از بل فروشنده جدا از تحصیل مستقل است.';
 
   @override
   String get fixedAssetsReportAcquisitionsSubtitle => 'خرید سرمایه‌ای، تحصیل مستقل و افتتاحیه';
@@ -65818,10 +65821,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsReportIdle => 'اموال راکد';
 
   @override
-  String get fixedAssetsReportIdleHint => 'دارایی‌های در رکود. استهلاک حسابداری ادامه دارد؛ عامل مالیاتی فقط پس از آستانه تنظیمات کاهش می‌یابد.';
+  String get fixedAssetsReportIdleHint => 'دارایی‌های در رکود. استهلاک حسابداری ادامه دارد؛ عامل مالیه‌ای فقط پس از آستانه تنظیمات کاهش می‌یابد.';
 
   @override
-  String get fixedAssetsReportIdleSubtitle => 'رکود و عامل استهلاک مالیاتی';
+  String get fixedAssetsReportIdleSubtitle => 'رکود و عامل استهلاک مالیه‌ای';
 
   @override
   String get fixedAssetsReportLocations => 'استقرار و تحویل‌گیرنده';
@@ -65836,7 +65839,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsReportExpenditures => 'مخارج بعدی';
 
   @override
-  String get fixedAssetsReportExpendituresHint => 'تعمیر جاری (هزینه دوره) و تعمیر اساسی (افزایش بها) در بازه انتخابی.';
+  String get fixedAssetsReportExpendituresHint => 'تعمیر جاری (مصرف دوره) و تعمیر اساسی (افزایش بها) در بازه انتخابی.';
 
   @override
   String get fixedAssetsReportExpendituresSubtitle => 'تعمیر جاری و تعمیر اساسی';
@@ -65860,13 +65863,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fixedAssetsReportDepreciationAmount => 'استهلاک';
 
   @override
-  String get fixedAssetsReportTaxPreview => 'پیش‌نمایش مالیاتی';
+  String get fixedAssetsReportTaxPreview => 'پیش‌نمایش مالیه‌ای';
 
   @override
   String get fixedAssetsReportGainLoss => 'سود / زیان واگذاری';
 
   @override
-  String get fixedAssetsReportTaxIdleFactor => 'عامل رکود مالیاتی';
+  String get fixedAssetsReportTaxIdleFactor => 'عامل رکود مالیه‌ای';
 
   @override
   String get businessSettingsPayroll => 'حقوق و دستمزد';
@@ -65914,13 +65917,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payrollNoEmployeesYet => 'پرسنلی ثبت نشده است.';
 
   @override
-  String get payrollItemKindEarning => 'مزایا / درآمد';
+  String get payrollItemKindEarning => 'مزایا / عاید';
 
   @override
   String get payrollItemKindDeduction => 'کسورات';
 
   @override
-  String get payrollItemKindEmployerCost => 'هزینه کارفرما';
+  String get payrollItemKindEmployerCost => 'مصرف کارفرما';
 
   @override
   String get payrollSettingsEnabled => 'فعال بودن حقوق و دستمزد';
@@ -65947,10 +65950,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payrollAccountWagesPayable => 'حقوق و دستمزد پرداختنی';
 
   @override
-  String get payrollAccountExpense => 'هزینه حقوق و دستمزد';
+  String get payrollAccountExpense => 'مصرف حقوق و دستمزد';
 
   @override
-  String get payrollAccountTaxPayable => 'مالیات حقوق پرداختنی';
+  String get payrollAccountTaxPayable => 'مالیه حقوق پرداختنی';
 
   @override
   String get payrollAccountInsurancePayable => 'بیمه پرداختنی';
@@ -66019,10 +66022,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payrollEmploymentContract => 'قراردادی';
 
   @override
-  String get payrollInsuranceNumber => 'شماره بیمه';
+  String get payrollInsuranceNumber => 'نمبر بیمه';
 
   @override
-  String get payrollTaxId => 'شناسه مالیاتی';
+  String get payrollTaxId => 'شناسه مالیه‌ای';
 
   @override
   String get payrollHireDate => 'تاریخ استخدام';
@@ -66151,7 +66154,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payrollImportCreated => 'ایجاد شده';
 
   @override
-  String get payrollImportUpdated => 'به‌روزرسانی شده';
+  String get payrollImportUpdated => 'تازه‌سازی شده';
 
   @override
   String get payrollImportErrorCount => 'خطا';
@@ -66163,7 +66166,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payrollImportRunLinesHint => 'ستون employee_code و ستون‌های item:کد_آیتم را پر کنید.';
 
   @override
-  String get payrollImportUpdatedLines => 'ردیف‌های به‌روزرسانی‌شده';
+  String get payrollImportUpdatedLines => 'ردیف‌های تازه‌سازی‌شده';
 
   @override
   String get payrollDownloadPayslip => 'دانلود فیش حقوق';
@@ -66235,19 +66238,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payrollRunRejected => 'سند حقوق به پیش‌نویس برگشت.';
 
   @override
-  String get payrollReportsTitle => 'گزارش‌های حقوق';
+  String get payrollReportsTitle => 'راپورهای حقوق';
 
   @override
-  String get payrollReportsFilters => 'فیلتر گزارش';
+  String get payrollReportsFilters => 'فیلتر راپور';
 
   @override
-  String get payrollStatutorySummary => 'خلاصه بیمه و مالیات';
+  String get payrollStatutorySummary => 'خلاصه بیمه و مالیه';
 
   @override
-  String get payrollItemSummaryReport => 'گزارش تفکیک آیتم‌ها';
+  String get payrollItemSummaryReport => 'راپور تفکیک آیتم‌ها';
 
   @override
-  String get payrollEmployeeSummaryReport => 'گزارش تفکیک پرسنل';
+  String get payrollEmployeeSummaryReport => 'راپور تفکیک پرسنل';
 
   @override
   String get payrollPeriodOverviewReport => 'نمای ماهانه دوره‌ها';
@@ -66259,16 +66262,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payrollInsuranceEmployer => 'بیمه سهم کارفرما';
 
   @override
-  String get payrollTaxTotal => 'جمع مالیات';
+  String get payrollTaxTotal => 'جمع مالیه';
 
   @override
-  String get payrollStatutoryRules => 'قوانین بیمه و مالیات';
+  String get payrollStatutoryRules => 'قوانین بیمه و مالیه';
 
   @override
-  String get payrollStatutoryRulesHint => 'با فعال‌سازی، آیتم‌های بیمه و مالیات بر اساس پایه مشمول محاسبه می‌شوند.';
+  String get payrollStatutoryRulesHint => 'با فعال‌سازی، آیتم‌های بیمه و مالیه بر اساس پایه مشمول محاسبه می‌شوند.';
 
   @override
-  String get payrollStatutoryEnabled => 'محاسبه خودکار بیمه و مالیات';
+  String get payrollStatutoryEnabled => 'محاسبه خودکار بیمه و مالیه';
 
   @override
   String get payrollInsuranceEmployeeRate => 'نرخ بیمه کارگر (٪)';
@@ -66280,13 +66283,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payrollInsuranceUnemploymentRate => 'نرخ بیکاری کارفرما (٪)';
 
   @override
-  String get payrollTaxFlatRate => 'نرخ مالیات ثابت (٪)';
+  String get payrollTaxFlatRate => 'نرخ مالیه ثابت (٪)';
 
   @override
-  String get payrollTaxExemption => 'معافیت مالیاتی';
+  String get payrollTaxExemption => 'معافیت مالیه‌ای';
 
   @override
-  String get payrollCalcStatutory => 'قانونی (بیمه/مالیات)';
+  String get payrollCalcStatutory => 'قانونی (بیمه/مالیه)';
 
   @override
   String get payrollWorkflowSettings => 'گردش کار';
@@ -66325,7 +66328,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubPerson => 'شخص';
 
   @override
-  String get customerClubEnabled => 'فعال بودن باشگاه در این کسب‌وکار';
+  String get customerClubEnabled => 'فعال بودن باشگاه در این تجارت';
 
   @override
   String get customerClubEarnMode => 'شیوهٔ محاسبهٔ امتیاز';
@@ -66337,13 +66340,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubEarnPerCurrency => 'امتیاز به ازای بازهٔ مبلغی';
 
   @override
-  String get customerClubAmountBasis => 'مبنای مبلغ فاکتور';
+  String get customerClubAmountBasis => 'مبنای مبلغ بل';
 
   @override
-  String get customerClubBasisNet => 'خالص بدون مالیات (جمع خطوط)';
+  String get customerClubBasisNet => 'خالص بدون مالیه (جمع خطوط)';
 
   @override
-  String get customerClubBasisTotal => 'جمع با مالیات';
+  String get customerClubBasisTotal => 'جمع با مالیه';
 
   @override
   String get customerClubPercentOfBasis => 'درصد از مبنا';
@@ -66361,7 +66364,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubRounding => 'نوع گرد کردن امتیاز';
 
   @override
-  String get customerClubMaxPointsInvoice => 'سقف امتیاز هر فاکتور (اختیاری)';
+  String get customerClubMaxPointsInvoice => 'سقف امتیاز هر بل (اختیاری)';
 
   @override
   String get customerClubMinBasis => 'حداقل مبلغ مبنا برای اعطای امتیاز';
@@ -66370,13 +66373,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubRedemptionSection => 'مصرف امتیاز و انقضا';
 
   @override
-  String get customerClubCurrencyValuePerPoint => 'مبلغ تخفیف به ازای هر امتیاز (ارز فاکتور)';
+  String get customerClubCurrencyValuePerPoint => 'مبلغ تخفیف به ازای هر امتیاز (اسعار بل)';
 
   @override
-  String get customerClubCurrencyValuePerPointHint => 'هر امتیاز معادل چند واحد پول از تخفیف در فاکتور فروش؛ مثلاً ۵۰۰۰ به معنای ۵۰۰۰ واحد ارز فاکتور به ازای هر امتیاز.';
+  String get customerClubCurrencyValuePerPointHint => 'هر امتیاز معادل چند واحد پول از تخفیف در بل فروش؛ مثلاً ۵۰۰۰ به معنای ۵۰۰۰ واحد اسعار بل به ازای هر امتیاز.';
 
   @override
-  String get customerClubMaxRedeemPerInvoice => 'حداکثر امتیاز قابل مصرف در هر فاکتور فروش (اختیاری)';
+  String get customerClubMaxRedeemPerInvoice => 'حداکثر امتیاز قابل مصرف در هر بل فروش (اختیاری)';
 
   @override
   String get customerClubPointsExpireAfterDays => 'اعتبار امتیاز از تاریخ اعطا (روز)';
@@ -66397,7 +66400,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubInvalidDelta => 'مقدار امتیاز نامعتبر است.';
 
   @override
-  String get customerClubDescriptionRequired => 'توضیح الزامی است.';
+  String get customerClubDescriptionRequired => 'توضیح ضروری است.';
 
   @override
   String get customerClubAdjustmentSaved => 'اصلاح امتیاز ثبت شد.';
@@ -66406,7 +66409,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubNoAdjustPermission => 'مجوز اصلاح دستی امتیاز را ندارید.';
 
   @override
-  String get customerClubAdjustIntro => 'برای افزایش یا کسر امتیاز دستی از فرم زیر استفاده کنید. عدد دلتا می‌تواند منفی باشد.';
+  String get customerClubAdjustIntro => 'برای افزایش یا کسر امتیاز دستی از فورم زیر استفاده کنید. عدد دلتا می‌تواند منفی باشد.';
 
   @override
   String get customerClubPersonId => 'شناسهٔ شخص (person_id)';
@@ -66445,13 +66448,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubTxnRedeemVoid => 'برگشت مصرف امتیاز';
 
   @override
-  String get customerClubTxnInvoiceSync => 'همگام‌سازی با فاکتور';
+  String get customerClubTxnInvoiceSync => 'همگام‌سازی با بل';
 
   @override
-  String get customerClubTxnInvoiceDeleteReversal => 'حذف فاکتور — برگشت امتیاز';
+  String get customerClubTxnInvoiceDeleteReversal => 'حذف بل — برگشت امتیاز';
 
   @override
-  String get customerClubTxnInvoiceDeleteReversalRedeem => 'حذف فاکتور — برگشت مصرف';
+  String get customerClubTxnInvoiceDeleteReversalRedeem => 'حذف بل — برگشت مصرف';
 
   @override
   String customerClubPermissionManageSettings(String title) {
@@ -66465,7 +66468,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String customerClubPermissionRedeemInvoice(String title) {
-    return 'مصرف امتیاز در فاکتور فروش ($title)';
+    return 'مصرف امتیاز در بل فروش ($title)';
   }
 
   @override
@@ -66512,7 +66515,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get customerClubSummaryInactive => 'باشگاه در این کسب‌وکار غیرفعال است.';
+  String get customerClubSummaryInactive => 'باشگاه در این تجارت غیرفعال است.';
 
   @override
   String get customerClubTabAnalytics => 'تحلیل RFM / CLV';
@@ -66538,7 +66541,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get customerClubAnalyticsTotalPersons => 'مشتریان در گزارش';
+  String get customerClubAnalyticsTotalPersons => 'مشتریان در راپور';
 
   @override
   String get customerClubAnalyticsLastRun => 'آخرین محاسبه';
@@ -66586,7 +66589,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubCompositeScore => 'امتیاز ترکیبی';
 
   @override
-  String get customerClubAnalyticsRefresh => 'به‌روزرسانی';
+  String get customerClubAnalyticsRefresh => 'تازه‌سازی';
 
   @override
   String get customerClubAnalyticsLoadMore => 'بیشتر';
@@ -66613,7 +66616,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubAnalyticsSortComposite => 'ترکیبی';
 
   @override
-  String get customerClubAnalyticsRecalculateDone => 'محاسبه با موفقیت انجام شد.';
+  String get customerClubAnalyticsRecalculateDone => 'محاسبه موفقانه انجام شد.';
 
   @override
   String get customerClubSettingsSectionAnalytics => 'تحلیل RFM و ارزش طول عمر (CLV)';
@@ -66670,13 +66673,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubLoyaltyRfmMode => 'حالت یکپارچگی';
 
   @override
-  String get customerClubLoyaltyRfmDecoupled => 'جدا: امتیاز از فاکتور؛ سطح از مانده امتیاز';
+  String get customerClubLoyaltyRfmDecoupled => 'جدا: امتیاز از بل؛ سطح از مانده امتیاز';
 
   @override
   String get customerClubLoyaltyRfmTiers => 'سطح/ضریب از نمره RFM (نیاز به تحلیل RFM فعال)';
 
   @override
-  String get customerClubLoyaltyRfmHint => 'در حالت دوم، آستانه هر سطح را با فیلد «حداقل نمره RFM (۰–۱)» در API سطوح یا به‌صورت نسبی از حداقل امتیاز÷۱۰۰۰۰ تنظیم کنید. امتیاز مصرف در فاکتور همچنان از مانده فاکتور است.';
+  String get customerClubLoyaltyRfmHint => 'در حالت دوم، آستانه هر سطح را با فیلد «حداقل نمره RFM (۰–۱)» در API سطوح یا به‌صورت نسبی از حداقل امتیاز÷۱۰۰۰۰ تنظیم کنید. امتیاز مصرف در بل همچنان از مانده بل است.';
 
   @override
   String get customerClubAnalyticsSegmentsTitle => 'گروه‌ها';
@@ -66711,19 +66714,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get identityInquiryTitle => 'استعلام اطلاعات هویتی';
 
   @override
-  String get identityInquirySubtitle => 'لطفاً کد ملی و تاریخ تولد را وارد کنید';
+  String get identityInquirySubtitle => 'لطفاً نمبر تذکره و تاریخ تولد را وارد کنید';
 
   @override
-  String get nationalIdHint => 'کد ملی 10 رقمی';
+  String get nationalIdHint => 'نمبر تذکره 10 رقمی';
 
   @override
-  String get nationalIdRequired => 'کد ملی الزامی است';
+  String get nationalIdRequired => 'نمبر تذکره ضروری است';
 
   @override
-  String get nationalIdInvalidLength => 'کد ملی باید 10 رقم باشد';
+  String get nationalIdInvalidLength => 'نمبر تذکره باید 10 رقم باشد';
 
   @override
-  String get nationalIdInvalid => 'کد ملی نامعتبر است';
+  String get nationalIdInvalid => 'نمبر تذکره نامعتبر است';
 
   @override
   String get birthDate => 'تاریخ تولد';
@@ -66732,7 +66735,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get birthDateHint => 'تاریخ شمسی (YYYY-MM-DD یا YYYY/MM/DD)';
 
   @override
-  String get birthDateRequired => 'تاریخ تولد الزامی است';
+  String get birthDateRequired => 'تاریخ تولد ضروری است';
 
   @override
   String get birthDateInvalid => 'فرمت تاریخ نامعتبر است';
@@ -66759,7 +66762,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get noMatch => 'عدم تطابق';
 
   @override
-  String get noMatchDescription => 'کد ملی و تاریخ تولد با یکدیگر مطابقت ندارند';
+  String get noMatchDescription => 'نمبر تذکره و تاریخ تولد با یکدیگر مطابقت ندارند';
 
   @override
   String get personalInformation => 'اطلاعات شخصی';
@@ -66777,7 +66780,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get newInquiry => 'استعلام جدید';
 
   @override
-  String get identityInquiryDescription => 'با وارد کردن کد ملی و تاریخ تولد می‌توانید اطلاعات هویتی فرد را استعلام کنید';
+  String get identityInquiryDescription => 'با وارد کردن نمبر تذکره و تاریخ تولد می‌توانید اطلاعات هویتی فرد را استعلام کنید';
 
   @override
   String get noResultAvailable => 'خطا: نتیجه‌ای وجود ندارد';
@@ -66789,7 +66792,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get accountSettingsSubtitle => 'مدیریت و تنظیم تمام بخش‌های حساب کاربری شما';
 
   @override
-  String get accountSettingsMarketingDescription => 'مدیریت لینک معرفی و گزارش‌های بازاریابی';
+  String get accountSettingsMarketingDescription => 'مدیریت لینک معرفی و راپورهای بازاریابی';
 
   @override
   String get accountSettingsNotificationsTitle => 'اعلان‌ها و نوتیفیکیشن';
@@ -66822,19 +66825,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get accountSettingsBiometricLockDescription => 'قفل اپلیکیشن با اثر انگشت هنگام بازگشت به برنامه';
 
   @override
-  String get accountSettingsAndroidUpdateTitle => 'به‌روزرسانی برنامه';
+  String get accountSettingsAndroidUpdateTitle => 'تازه‌سازی برنامه';
 
   @override
   String get accountSettingsAndroidUpdateDescription => 'بررسی، دانلود و نصب نسخه‌های جدید اندروید';
 
   @override
-  String get androidUpdateSettingsTitle => 'به‌روزرسانی برنامه';
+  String get androidUpdateSettingsTitle => 'تازه‌سازی برنامه';
 
   @override
   String get androidUpdateSettingsDescription => 'نسخه‌های جدید از ریلیزهای رسمی حسابیکس دریافت می‌شوند. این قابلیت فقط روی اندروید در دسترس است.';
 
   @override
-  String get androidUpdateUnsupported => 'به‌روزرسانی خودکار فقط در نسخه اندروید پشتیبانی می‌شود.';
+  String get androidUpdateUnsupported => 'تازه‌سازی خودکار فقط در نسخه اندروید پشتیبانی می‌شود.';
 
   @override
   String get androidUpdateInstalledVersion => 'نسخه نصب‌شده';
@@ -66861,7 +66864,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get androidUpdateAutoDownloadSubtitle => 'در صورت یافتن نسخه جدید، اعلان نمایش داده شود و آمادگی دانلود اعلام گردد';
 
   @override
-  String get androidUpdateCheckNow => 'بررسی به‌روزرسانی';
+  String get androidUpdateCheckNow => 'بررسی تازه‌سازی';
 
   @override
   String get androidUpdateDownloadAndInstall => 'دانلود و نصب';
@@ -66898,7 +66901,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get androidUpdateAutoDownloadStarting => 'با تأیید، دانلود در پس‌زمینه آغاز می‌شود و می‌توانید از اپ خارج شوید.';
 
   @override
-  String get androidUpdateDownloadingTitle => 'در حال دانلود به‌روزرسانی';
+  String get androidUpdateDownloadingTitle => 'در حال دانلود تازه‌سازی';
 
   @override
   String get androidUpdateDownloadingPreparing => 'آماده‌سازی دانلود…';
@@ -66913,14 +66916,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String androidUpdateDownloadFailed(String error) {
-    return 'دانلود ناموفق بود: $error';
+    return 'دانلود ناکام بود: $error';
   }
 
   @override
   String get androidUpdateUpToDate => 'شما از آخرین نسخه استفاده می‌کنید';
 
   @override
-  String get androidUpdateCheckFailed => 'بررسی به‌روزرسانی ناموفق بود. اتصال اینترنت را بررسی کنید.';
+  String get androidUpdateCheckFailed => 'بررسی تازه‌سازی ناکام بود. اتصال انترنت را بررسی کنید.';
 
   @override
   String get androidUpdatePermissionTitle => 'مجوز نصب لازم است';
@@ -66936,7 +66939,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String androidUpdateInstallFailed(String error) {
-    return 'شروع نصب ناموفق بود: $error';
+    return 'شروع نصب ناکام بود: $error';
   }
 
   @override
@@ -66949,13 +66952,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get androidUpdateContinueInBackground => 'ادامه در پس‌زمینه';
 
   @override
-  String get androidUpdateBackgroundNotificationRunning => 'در حال دانلود به‌روزرسانی';
+  String get androidUpdateBackgroundNotificationRunning => 'در حال دانلود تازه‌سازی';
 
   @override
   String get androidUpdateBackgroundNotificationComplete => 'دانلود کامل شد';
 
   @override
-  String get androidUpdateBackgroundNotificationError => 'دانلود ناموفق بود';
+  String get androidUpdateBackgroundNotificationError => 'دانلود ناکام بود';
 
   @override
   String get androidUpdateBackgroundNotificationPaused => 'دانلود متوقف شد';
@@ -66968,7 +66971,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String androidUpdateDownloadCompleteMessage(String version) {
-    return 'نسخه $version با موفقیت دانلود شد.';
+    return 'نسخه $version موفقانه دانلود شد.';
   }
 
   @override
@@ -66980,19 +66983,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get accountSettingsWindowsUpdateTitle => 'به‌روزرسانی برنامه (ویندوز)';
+  String get accountSettingsWindowsUpdateTitle => 'تازه‌سازی برنامه (ویندوز)';
 
   @override
   String get accountSettingsWindowsUpdateDescription => 'بررسی، دانلود و نصب نسخه‌های جدید ویندوز';
 
   @override
-  String get windowsUpdateSettingsTitle => 'به‌روزرسانی برنامه';
+  String get windowsUpdateSettingsTitle => 'تازه‌سازی برنامه';
 
   @override
   String get windowsUpdateSettingsDescription => 'نسخه‌های جدید از ریلیزهای رسمی حسابیکس دریافت می‌شوند. این قابلیت فقط روی ویندوز دسکتاپ در دسترس است.';
 
   @override
-  String get windowsUpdateUnsupported => 'به‌روزرسانی خودکار فقط در نسخه ویندوز پشتیبانی می‌شود.';
+  String get windowsUpdateUnsupported => 'تازه‌سازی خودکار فقط در نسخه ویندوز پشتیبانی می‌شود.';
 
   @override
   String get windowsUpdateInstalledVersion => 'نسخه نصب‌شده';
@@ -67019,7 +67022,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get windowsUpdateAutoDownloadSubtitle => 'در صورت یافتن نسخه جدید، اعلان نمایش داده شود و آمادگی دانلود اعلام گردد';
 
   @override
-  String get windowsUpdateCheckNow => 'بررسی به‌روزرسانی';
+  String get windowsUpdateCheckNow => 'بررسی تازه‌سازی';
 
   @override
   String get windowsUpdateDownloadAndInstall => 'دانلود و نصب';
@@ -67028,7 +67031,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get windowsUpdateInfoTitle => 'نکته';
 
   @override
-  String get windowsUpdateInfoBody => 'به‌روزرسانی از طریق بستهٔ MSI/Setup (Advanced Installer) نصب می‌شود. ویندوز ممکن است تأیید مدیر (UAC) بخواهد. نسخه برنامه باید با تگ ریلیز (مثلاً 70.9.911) هم‌خوان باشد.';
+  String get windowsUpdateInfoBody => 'تازه‌سازی از طریق بستهٔ MSI/Setup (Advanced Installer) نصب می‌شود. ویندوز ممکن است تأیید مدیر (UAC) بخواهد. نسخه برنامه باید با تگ ریلیز (مثلاً 70.9.911) هم‌خوان باشد.';
 
   @override
   String get windowsUpdateAvailableTitle => 'نسخه جدید آماده است';
@@ -67056,7 +67059,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get windowsExitConfirmAction => 'بستن';
 
   @override
-  String get windowsSoftphoneStayInTrayTitle => 'Softphone آنلاین است';
+  String get windowsSoftphoneStayInTrayTitle => 'سافت‌فون آنلاین است';
 
   @override
   String get windowsSoftphoneStayInTrayMessage => 'پنجره به سینی سیستم می‌رود تا تماس‌های ورودی همچنان زنگ بخورند.';
@@ -67083,7 +67086,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get windowsUpdateAutoDownloadStarting => 'با تأیید، دانلود و نصب آغاز می‌شود.';
 
   @override
-  String get windowsUpdateDownloadingTitle => 'در حال دانلود به‌روزرسانی';
+  String get windowsUpdateDownloadingTitle => 'در حال دانلود تازه‌سازی';
 
   @override
   String get windowsUpdateDownloadingPreparing => 'آماده‌سازی دانلود…';
@@ -67098,20 +67101,20 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String windowsUpdateDownloadFailed(String error) {
-    return 'دانلود ناموفق بود: $error';
+    return 'دانلود ناکام بود: $error';
   }
 
   @override
   String get windowsUpdateUpToDate => 'شما از آخرین نسخه استفاده می‌کنید';
 
   @override
-  String get windowsUpdateCheckFailed => 'بررسی به‌روزرسانی ناموفق بود. اتصال اینترنت را بررسی کنید.';
+  String get windowsUpdateCheckFailed => 'بررسی تازه‌سازی ناکام بود. اتصال انترنت را بررسی کنید.';
 
   @override
   String get windowsUpdateReadyToInstallTitle => 'آماده نصب';
 
   @override
-  String get windowsUpdateReadyToInstallMessage => 'در مرحله بعد نصب‌کننده باز می‌شود. در صورت درخواست UAC تأیید کنید. حسابیکس بسته می‌شود تا به‌روزرسانی کامل شود.';
+  String get windowsUpdateReadyToInstallMessage => 'در مرحله بعد نصب‌کننده باز می‌شود. در صورت درخواست UAC تأیید کنید. حسابیکس بسته می‌شود تا تازه‌سازی کامل شود.';
 
   @override
   String get windowsUpdateLaunchInstaller => 'نصب اکنون';
@@ -67121,7 +67124,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String windowsUpdateInstallFailed(String error) {
-    return 'شروع نصب ناموفق بود: $error';
+    return 'شروع نصب ناکام بود: $error';
   }
 
   @override
@@ -67149,7 +67152,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get biometricLockAuthReason => 'برای دسترسی به حساب کاربری، اثر انگشت خود را تأیید کنید';
 
   @override
-  String get biometricLockRetry => 'تلاش مجدد';
+  String get biometricLockRetry => 'کوشش مجدد';
 
   @override
   String get biometricLockAuthenticating => 'در حال تأیید…';
@@ -67159,7 +67162,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String biometricLockAttemptsRemaining(int count) {
-    return '$count تلاش باقی‌مانده';
+    return '$count کوشش باقی‌مانده';
   }
 
   @override
@@ -67181,7 +67184,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get biometricSettingsEnableReason => 'برای فعال‌سازی، اثر انگشت خود را تأیید کنید';
 
   @override
-  String get biometricSettingsEnableFailed => 'تأیید اثر انگشت ناموفق بود';
+  String get biometricSettingsEnableFailed => 'تأیید اثر انگشت ناکام بود';
 
   @override
   String get biometricSettingsEnabledSuccess => 'ورود با اثر انگشت فعال شد';
@@ -67217,10 +67220,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get accountSettingsChangePasswordDescription => 'تغییر کلمه عبور حساب کاربری';
 
   @override
-  String get accountSettingsVerificationTitle => 'تایید شماره موبایل و ایمیل';
+  String get accountSettingsVerificationTitle => 'تایید نمبر موبایل و ایمیل';
 
   @override
-  String get accountSettingsVerificationDescription => 'تایید شماره موبایل و ایمیل برای امنیت بیشتر';
+  String get accountSettingsVerificationDescription => 'تایید نمبر موبایل و ایمیل برای امنیت بیشتر';
 
   @override
   String get accountSettingsNotificationHistoryTitle => 'تاریخچه ناتیفیکیشن‌ها';
@@ -67297,10 +67300,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get apiKeyCopied => 'کلید کپی شد';
 
   @override
-  String get apiKeyUpdatedSuccessfully => 'کلید با موفقیت به‌روزرسانی شد';
+  String get apiKeyUpdatedSuccessfully => 'کلید موفقانه تازه‌سازی شد';
 
   @override
-  String get apiKeyErrorUpdating => 'خطا در به‌روزرسانی کلید';
+  String get apiKeyErrorUpdating => 'خطا در تازه‌سازی کلید';
 
   @override
   String get apiKeyDeleteTitle => 'حذف کلید API';
@@ -67311,7 +67314,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get apiKeyDeletedSuccessfully => 'کلید با موفقیت حذف شد';
+  String get apiKeyDeletedSuccessfully => 'کلید موفقانه حذف شد';
 
   @override
   String get apiKeyErrorDeleting => 'خطا در حذف کلید';
@@ -67374,7 +67377,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get apiKeyNameLabel => 'نام کلید';
 
   @override
-  String get apiKeyNameHint => 'مثال: Production API Key';
+  String get apiKeyNameHint => 'مثال: کلید API اصلی';
 
   @override
   String get apiKeyScopeLabel => 'محدوده دسترسی (JSON)';
@@ -67448,7 +67451,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get sessionsDeletedSuccessfully => 'Session با موفقیت حذف شد';
+  String get sessionsDeletedSuccessfully => 'Session موفقانه حذف شد';
 
   @override
   String get sessionsErrorDeleting => 'خطا در حذف session';
@@ -67515,25 +67518,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invoiceWarehouseReleasePosted => 'حواله قطعی';
 
   @override
-  String get invoiceWarehouseReleaseSectionTitle => 'حواله انبار پس از ثبت';
+  String get invoiceWarehouseReleaseSectionTitle => 'حواله گدام پس از ثبت';
 
   @override
-  String get invoiceWarehouseReleaseSectionSubtitle => 'بر اساس پیش‌فرض کسب‌وکار؛ در صورت تغییر، برای همین نوع فاکتور در این مرورگر ذخیره می‌شود.';
+  String get invoiceWarehouseReleaseSectionSubtitle => 'بر اساس پیش‌فرض تجارت؛ در صورت تغییر، برای همین نوع بل در این مرورگر ذخیره می‌شود.';
 
   @override
-  String get invoiceWarehouseReleaseBusinessTitle => 'حواله انبار پس از ثبت فاکتور';
+  String get invoiceWarehouseReleaseBusinessTitle => 'حواله گدام پس از ثبت بل';
 
   @override
-  String get invoiceWarehouseReleaseBusinessSubtitle => 'اگر در API یا ایمپорт، فیلدهای ثبت انبار ارسال نشود، این حالت اعمال می‌شود.';
+  String get invoiceWarehouseReleaseBusinessSubtitle => 'اگر در API یا ایمپорт، فیلدهای ثبت گدام ارسال نشود، این حالت اعمال می‌شود.';
 
   @override
-  String get invoiceWarehouseReleaseStockHint => 'در حالت «قطعی فوری»، حواله با ثبت فاکتور قطعی می‌شود و همان قوانین کسری و موجودی منفیِ همین صفحه (بخش پایین) اعمال می‌شود؛ پیش‌نویس فقط روی کاغذ مانده تا خودتان بعداً قطعی کنید.';
+  String get invoiceWarehouseReleaseStockHint => 'در حالت «قطعی فوری»، حواله با ثبت بل قطعی می‌شود و همان قوانین کسری و موجودی منفیِ همین صفحه (بخش پایین) اعمال می‌شود؛ پیش‌نویس فقط روی کاغذ مانده تا خودتان بعداً قطعی کنید.';
 
   @override
-  String get invoicePurchaseAccountingBusinessTitle => 'ثبت حسابداری فاکتور خرید';
+  String get invoicePurchaseAccountingBusinessTitle => 'ثبت حسابداری بل خرید';
 
   @override
-  String get invoicePurchaseAccountingBusinessSubtitle => 'روش ثبت سطر بدهکار خرید در دفتر کل. تغییر فقط روی فاکتورهای جدید اثر دارد؛ برای اصلاح فاکتورهای قدیمی از اسکریپت مدیریتی استفاده کنید.';
+  String get invoicePurchaseAccountingBusinessSubtitle => 'روش ثبت سطر مقروض خرید در دفتر کل. تغییر فقط روی بل‌های جدید اثر دارد؛ برای اصلاح بل‌های قدیمی از اسکریپت مدیریتی استفاده کنید.';
 
   @override
   String get invoicePurchaseAccountingDirect => 'مستقیم روی موجودی';
@@ -67542,25 +67545,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invoicePurchaseAccountingGrni => 'GRNI دو مرحله‌ای';
 
   @override
-  String get invoiceMissingLineWarehousePolicySectionTitle => 'سیاست انبار برای ردیف‌های بدون انبار';
+  String get invoiceMissingLineWarehousePolicySectionTitle => 'سیاست گدام برای ردیف‌های بدون گدام';
 
   @override
-  String get invoiceMissingLineWarehousePolicySectionSubtitle => 'وقتی «ثبت انبار» روی فاکتور فعال است و برای کالای انبارداری نه در ردیف و نه در سربرگ فاکتور انباری مشخص نباشد، سیستم طبق این سیاست عمل می‌کند (مثلاً ثبت تراکنش از دیالوگ جزئیات فاکتور که فاکتور را دوباره پردازش می‌کند).';
+  String get invoiceMissingLineWarehousePolicySectionSubtitle => 'وقتی «ثبت گدام» روی بل فعال است و برای کالای گدام‌داری نه در ردیف و نه در سربرگ بل گدامی مشخص نباشد، سیستم طبق این سیاست عمل می‌کند (مثلاً ثبت تراکنش از دیالوگ جزئیات بل که بل را دوباره پردازش می‌کند).';
 
   @override
   String get invoiceMissingLineWarehousePolicyReject => 'جلوگیری از ثبت / راهنما';
 
   @override
-  String get invoiceMissingLineWarehousePolicyUseDefault => 'استفاده از انبار پیش‌فرض';
+  String get invoiceMissingLineWarehousePolicyUseDefault => 'استفاده از گدام پیش‌فرض';
 
   @override
-  String get invoiceDefaultWarehouseForMissingLinesLabel => 'انبار پیش‌فرض برای ردیف‌های بدون انبار';
+  String get invoiceDefaultWarehouseForMissingLinesLabel => 'گدام پیش‌فرض برای ردیف‌های بدون گدام';
 
   @override
-  String get invoiceDefaultWarehouseFillHeaderTitle => 'تنظیم انبار سطح فاکتور';
+  String get invoiceDefaultWarehouseFillHeaderTitle => 'تنظیم گدام سطح بل';
 
   @override
-  String get invoiceDefaultWarehouseFillHeaderSubtitle => 'اگر در سربرگ فاکتور انباری نبود، همان انبار پیش‌فرض روی فاکتور هم ثبت شود (مشابه انتخاب دستی «انبار فاکتور»).';
+  String get invoiceDefaultWarehouseFillHeaderSubtitle => 'اگر در سربرگ بل گدامی نبود، همان گدام پیش‌فرض روی بل هم ثبت شود (مشابه انتخاب دستی «گدام بل»).';
 
   @override
   String get ftpBackupSettingsTitle => 'مقصد FTP بکاپ';
@@ -67620,7 +67623,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ftpDeleteSettingsConfirmTitle => 'حذف مقصد بکاپ';
 
   @override
-  String get ftpDeleteSettingsConfirmMessage => 'تنظیمات FTP/SFTP این کسب‌وکار حذف شود؟ ارسال خودکار پس از بکاپ قطع می‌شود.';
+  String get ftpDeleteSettingsConfirmMessage => 'تنظیمات FTP/SFTP این تجارت حذف شود؟ ارسال خودکار پس از بکاپ قطع می‌شود.';
 
   @override
   String ftpTestResultSampleCount(int count) {
@@ -67658,7 +67661,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get jobFtpTestCompleted => 'تست FTP موفق';
 
   @override
-  String get jobFtpTestFailed => 'تست FTP ناموفق';
+  String get jobFtpTestFailed => 'تست FTP ناکام';
 
   @override
   String get jobFtpUsageStarting => 'محاسبه حجم FTP';
@@ -67673,7 +67676,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get jobFtpUsageCompleted => 'محاسبه حجم تمام شد';
 
   @override
-  String get jobFtpUsageFailed => 'محاسبه حجم ناموفق';
+  String get jobFtpUsageFailed => 'محاسبه حجم ناکام';
 
   @override
   String get ftpTestResultTitle => 'نتیجه تست اتصال';
@@ -67691,7 +67694,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmNotesCalendarTitle => 'یادداشت و تقویم CRM';
 
   @override
-  String get crmNotesRefresh => 'به‌روزرسانی';
+  String get crmNotesRefresh => 'تازه‌سازی';
 
   @override
   String get crmNotesAdd => 'یادداشت جدید';
@@ -67733,7 +67736,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmNotesEmptyDayHint => 'هنوز یادداشتی برای این روز ثبت نشده است. با افزودن یادداشت، پیگیری‌ها را منظم نگه دارید.';
 
   @override
-  String get crmNotesRetry => 'تلاش مجدد';
+  String get crmNotesRetry => 'کوشش مجدد';
 
   @override
   String get crmNotesEditorMoreOptions => 'گزینه‌های بیشتر';
@@ -67745,7 +67748,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmNotesVisibilityPrivate => 'خصوصی (فقط خودم)';
 
   @override
-  String get crmNotesVisibilityBusiness => 'همه اعضای این کسب‌وکار';
+  String get crmNotesVisibilityBusiness => 'همه اعضای این تجارت';
 
   @override
   String get crmNotesVisibilityShared => 'افراد انتخابی';
@@ -67841,7 +67844,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmNotesNoteTypeAllowComments => 'اجازهٔ کامنت (برای یادداشت عمومی)';
 
   @override
-  String get crmNotesNoteTypeAllowCommentsHint => 'فقط برای یادداشت‌هایی که برای کسب‌وکار قابل مشاهده‌اند (عمومی) اعمال می‌شود.';
+  String get crmNotesNoteTypeAllowCommentsHint => 'فقط برای یادداشت‌هایی که برای تجارت قابل مشاهده‌اند (عمومی) اعمال می‌شود.';
 
   @override
   String get crmNotesNoteTypeCreated => 'نوع یادداشت ایجاد شد';
@@ -67880,7 +67883,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmNotesVisibilityHintPrivate => 'فقط خودتان این یادداشت را می‌بینید.';
 
   @override
-  String get crmNotesVisibilityHintBusiness => 'همه اعضایی که به CRM دسترسی دارند (در این کسب‌وکار).';
+  String get crmNotesVisibilityHintBusiness => 'همه اعضایی که به CRM دسترسی دارند (در این تجارت).';
 
   @override
   String get crmNotesVisibilityHintShared => 'فقط شما و افرادی که انتخاب می‌کنید.';
@@ -67892,7 +67895,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmNotesEventDateButton => 'انتخاب تاریخ';
 
   @override
-  String get crmNotesNoLeadsFound => 'سرنخی با این جستجو یافت نشد.';
+  String get crmNotesNoLeadsFound => 'سرنخی با این جستجو پیدا نشد.';
 
   @override
   String get crmNotesLeadSearchInDialogHint => 'نام، کد، موبایل یا ایمیل…';
@@ -67901,7 +67904,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmNotesCommentsDisabledTab => 'برای این نوع یا سطح دسترسی، کامنت غیرفعال است.';
 
   @override
-  String get crmNotesNoteTypeCodeHelper => 'فقط حروف لاتین، عدد و زیرخط؛ برای استفاده داخلی و گزارش‌ها.';
+  String get crmNotesNoteTypeCodeHelper => 'فقط حروف لاتین، عدد و زیرخط؛ برای استفاده داخلی و راپورها.';
 
   @override
   String get crmNotesNoteTypePreview => 'پیش‌نمایش با زبان فعلی رابط';
@@ -68018,7 +68021,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmConvertWithDealLabel => 'همزمان فرصت فروش ایجاد شود';
 
   @override
-  String get crmConvertNoPipeline => 'پایپلاین فروش فعالی یافت نشد.';
+  String get crmConvertNoPipeline => 'پایپلاین فروش فعالی پیدا نشد.';
 
   @override
   String get crmConvertPipelineLabel => 'پایپلاین فروش';
@@ -68063,7 +68066,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmSectionDealCustomer => 'مشتری و اسناد';
 
   @override
-  String get crmSectionDealMoney => 'مبلغ، ارز و تاریخ‌ها';
+  String get crmSectionDealMoney => 'مبلغ، اسعار و تاریخ‌ها';
 
   @override
   String get crmActivityPickLead => 'جستجو و انتخاب سرنخ';
@@ -68081,7 +68084,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmActivityDealSearchHint => 'عنوان، کد یا مشتری…';
 
   @override
-  String get crmActivityDealSearchEmpty => 'فرصتی با این جستجو یافت نشد.';
+  String get crmActivityDealSearchEmpty => 'فرصتی با این جستجو پیدا نشد.';
 
   @override
   String get crmActivityTypeCall => 'تماس';
@@ -68105,10 +68108,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmProcessSectionStages => 'مراحل اولیه (فقط هنگام ایجاد)';
 
   @override
-  String get inventoryNegativePolicySectionTitle => 'کنترل کسری هنگام قطعی حواله انبار';
+  String get inventoryNegativePolicySectionTitle => 'کنترل کسری هنگام قطعی حواله گدام';
 
   @override
-  String get inventoryNegativePolicyIntro => 'این بخش با «کنترل موجودی» در فرم کالا متفاوت است؛ آنجا تعیین می‌کنید اصلاً برای آن کالا رهگیری انبار بشود یا نه، اینجا تصمیم می‌گیرید هنگام قطعی حوالهٔ خروج، در صورت کمبود، آیا اجازهٔ موجودی منفی بدهید. پیش‌فرض قطعی بدون موجودی کافی ممکن نیست؛ با دو سوئیچ زیر برای فله و یونیک می‌توانید استثنا قائل شوید. حوالهٔ انتقال را می‌توان جداگانه همیشه سخت‌گیرانه نگه دارید.';
+  String get inventoryNegativePolicyIntro => 'این بخش با «کنترل موجودی» در فورم جنس متفاوت است؛ آنجا تعیین می‌کنید اصلاً برای آن جنس رهگیری گدام بشود یا نه، اینجا تصمیم می‌گیرید هنگام قطعی حوالهٔ خروج، در صورت کمبود، آیا اجازهٔ موجودی منفی بدهید. پیش‌فرض قطعی بدون موجودی کافی ممکن نیست؛ با دو سوئیچ زیر برای فله و یونیک می‌توانید استثنا قائل شوید. حوالهٔ انتقال را می‌توان جداگانه همیشه سخت‌گیرانه نگه دارید.';
 
   @override
   String get inventoryNegativePolicyBulkTitle => 'اجازه خروج با موجودی منفی برای کالای فله‌ای';
@@ -68123,7 +68126,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get inventoryNegativePolicyUniqueSubtitle => 'کالاهایی که با سریال/نسخهٔ یونیک ردیابی می‌شوند؛ ریسک ثبت ناسازگار با فیزیک بالاتر است.';
 
   @override
-  String get inventoryNegativePolicyTransferTitle => 'انتقال بین انبار همیشه نیاز به موجودی کافی';
+  String get inventoryNegativePolicyTransferTitle => 'انتقال بین گدام همیشه نیاز به موجودی کافی';
 
   @override
   String get inventoryNegativePolicyTransferSubtitle => 'اگر روشن باشد، حوالهٔ انتقال صرف‌نظر از دو گزینهٔ بالا کنترل کسری کامل دارد.';
@@ -68132,7 +68135,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowMarketplaceTitle => 'مخزن ورک‌فلوها';
 
   @override
-  String get workflowMarketplaceSubtitle => 'ورک‌فلوهای منتشرشده توسط کاربران را ببینید و به کسب‌وکار خود اضافه کنید.';
+  String get workflowMarketplaceSubtitle => 'ورک‌فلوهای منتشرشده توسط کاربران را ببینید و به تجارت خود اضافه کنید.';
 
   @override
   String get workflowMarketplaceSearchHint => 'جستجو در عنوان و توضیح کوتاه…';
@@ -68156,7 +68159,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowMarketplaceVersion => 'نسخه';
 
   @override
-  String get workflowMarketplaceInstall => 'افزودن به این کسب‌وکار';
+  String get workflowMarketplaceInstall => 'افزودن به این تجارت';
 
   @override
   String get workflowMarketplaceDetailTitle => 'جزئیات بسته';
@@ -68192,7 +68195,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowMarketplaceTagsLabel => 'تگ‌ها (با ویرگول جدا کنید)';
 
   @override
-  String get workflowMarketplaceVersionLabel => 'شماره نسخه';
+  String get workflowMarketplaceVersionLabel => 'نمبر نسخه';
 
   @override
   String get workflowMarketplacePublishSubmit => 'انتشار';
@@ -68261,7 +68264,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionPermissionManage => 'تعریف مسیر، توقف، تخصیص و تأیید مرجوعی';
 
   @override
-  String get distributionPermissionReportsTeam => 'گزارش و برنامهٔ کاربران دیگر';
+  String get distributionPermissionReportsTeam => 'راپور و برنامهٔ کاربران دیگر';
 
   @override
   String get distributionSelectDate => 'انتخاب تاریخ';
@@ -68357,7 +68360,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionCompleteVisit => 'پایان ویزیت';
 
   @override
-  String get distributionOutcomeOrder => 'سفارش / فاکتور';
+  String get distributionOutcomeOrder => 'سفارش / بل';
 
   @override
   String get distributionOutcomeNoOrder => 'بدون سفارش';
@@ -68366,7 +68369,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionOutcomeCancelled => 'لغو ویزیت';
 
   @override
-  String get distributionDocumentIdHint => 'شناسه سند (پیش‌فاکتور/فاکتور) اختیاری';
+  String get distributionDocumentIdHint => 'شناسه سند (پیش‌بل/بل) اختیاری';
 
   @override
   String get distributionDealIdHint => 'شناسه فرصت فروش CRM اختیاری';
@@ -68375,13 +68378,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionNoOrderReason => 'دلیل عدم سفارش';
 
   @override
-  String get distributionLinesJson => 'اقلام مرجوعی (شناسه کالا، تعداد، دلیل)';
+  String get distributionLinesJson => 'اقلام مرجوعی (شناسه جنس، تعداد، دلیل)';
 
   @override
   String get distributionReturnCreate => 'ثبت درخواست مرجوعی';
 
   @override
-  String get distributionRefresh => 'به‌روزرسانی';
+  String get distributionRefresh => 'تازه‌سازی';
 
   @override
   String get distributionPluginInactive => 'افزونه پخش مویرگی فعال نیست. از بازار افزونه‌ها آن را فعال کنید.';
@@ -68411,7 +68414,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionCancelVisitConfirm => 'این ویزیت لغو شود؟';
 
   @override
-  String get distributionCreateSalesInvoice => 'ثبت فاکتور فروش';
+  String get distributionCreateSalesInvoice => 'ثبت بل فروش';
 
   @override
   String get distributionTerritoryCreate => 'قلمرو جدید';
@@ -68441,7 +68444,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionSelectPerson => 'انتخاب مشتری';
 
   @override
-  String get distributionSelectProduct => 'انتخاب کالا';
+  String get distributionSelectProduct => 'انتخاب جنس';
 
   @override
   String get distributionReturnQuantity => 'تعداد';
@@ -68630,10 +68633,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionSelectVisitor => 'انتخاب ویزیتور';
 
   @override
-  String get distributionSourceWarehouse => 'انبار مبدأ';
+  String get distributionSourceWarehouse => 'گدام مبدأ';
 
   @override
-  String get distributionDestWarehouse => 'انبار مقصد';
+  String get distributionDestWarehouse => 'گدام مقصد';
 
   @override
   String get distributionNoVanAssigned => 'ونی به شما تخصیص داده نشده است.';
@@ -68642,22 +68645,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionVanStockEmpty => 'موجودی ون خالی است.';
 
   @override
-  String get distributionVanLoadHint => 'کالا را از انبار انتخاب کنید، تعداد بزنید و به لیست اضافه کنید.';
+  String get distributionVanLoadHint => 'جنس را از گدام انتخاب کنید، تعداد بزنید و به لیست اضافه کنید.';
 
   @override
-  String get distributionVanUnloadHint => 'کالا را از موجودی فعلی ون انتخاب کنید و به انبار برگردانید.';
+  String get distributionVanUnloadHint => 'جنس را از موجودی فعلی ون انتخاب کنید و به گدام برگردانید.';
 
   @override
   String get distributionVanTransferLines => 'اقلام انتقال';
 
   @override
-  String get distributionVanPickProductFirst => 'ابتدا کالا را از فهرست انتخاب کنید.';
+  String get distributionVanPickProductFirst => 'ابتدا جنس را از فهرست انتخاب کنید.';
 
   @override
   String get distributionVanLinesEmpty => 'هنوز قلمی به لیست اضافه نشده است.';
 
   @override
-  String get distributionVanNoWarehouse => 'انبار را انتخاب کنید.';
+  String get distributionVanNoWarehouse => 'گدام را انتخاب کنید.';
 
   @override
   String get distributionVanConfirmLoad => 'ثبت بارگیری';
@@ -68689,7 +68692,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionApplyOptimize => 'اعمال و ذخیرهٔ ترتیب';
 
   @override
-  String get distributionOfflinePartial => 'برخی اقدامات آفلاین ناموفق ماندند.';
+  String get distributionOfflinePartial => 'برخی اقدامات آفلاین ناکام ماندند.';
 
   @override
   String get distributionVisitStayHint => 'ویزیت شروع شد؛ پس از اتمام کار مشتری، پایان ویزیت را بزنید.';
@@ -68704,10 +68707,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionChecklistAddItem => 'افزودن مورد چک‌لیست';
 
   @override
-  String get distributionDefaultWarehouse => 'انبار پیش‌فرض بارگیری';
+  String get distributionDefaultWarehouse => 'گدام پیش‌فرض بارگیری';
 
   @override
-  String get distributionOpenInvoiceKeepVisit => 'فاکتور (ویزیت باز می‌ماند)';
+  String get distributionOpenInvoiceKeepVisit => 'بل (ویزیت باز می‌ماند)';
 
   @override
   String get distributionTabSettlement => 'تسویه روزانه';
@@ -68728,7 +68731,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionOtherCollected => 'سایر وصولی';
 
   @override
-  String get distributionSettlementExpenses => 'هزینه‌های روز';
+  String get distributionSettlementExpenses => 'مصرف‌های روز';
 
   @override
   String get distributionSettlementVariance => 'مغایرت';
@@ -68794,19 +68797,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportsDistributionDashboardSubtitle => 'آمار ویزیت‌ها و مرجوعی در بازهٔ زمانی';
 
   @override
-  String get reportsBasalamSection => 'گزارش‌های باسلام';
+  String get reportsBasalamSection => 'راپورهای باسلام';
 
   @override
   String get reportsBasalamOverviewTitle => 'خلاصه و روند باسلام';
 
   @override
-  String get reportsBasalamOverviewSubtitle => 'وب‌هوک، صف خطا، تعارض محصول و تعداد فاکتور سینک‌شده';
+  String get reportsBasalamOverviewSubtitle => 'وب‌هوک، صف خطا، تعارض محصول و تعداد بل سینک‌شده';
 
   @override
-  String get reportsBasalamSyncedInvoicesTitle => 'فاکتورهای سینک‌شده از باسلام';
+  String get reportsBasalamSyncedInvoicesTitle => 'بل‌های سینک‌شده از باسلام';
 
   @override
-  String get reportsBasalamSyncedInvoicesSubtitle => 'لیست فاکتور فروش با شناسه سفارش باسلام';
+  String get reportsBasalamSyncedInvoicesSubtitle => 'لیست بل فروش با شناسه سفارش باسلام';
 
   @override
   String get reportsBasalamDeadLetterTitle => 'صف مردهٔ سینک باسلام';
@@ -68848,7 +68851,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamHubSettingsPromoTitle => 'تنظیمات اتصال';
 
   @override
-  String get basalamHubSettingsPromoSubtitle => 'مدیریت کلید API، پیش‌فرض‌ها و قوانین سینک در تنظیمات کسب‌وکار.';
+  String get basalamHubSettingsPromoSubtitle => 'مدیریت کلید API، پیش‌فرض‌ها و قوانین سینک در تنظیمات تجارت.';
 
   @override
   String get basalamReportsOverviewCardIntegration => 'یکپارچه‌سازی';
@@ -68872,7 +68875,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamReportsSyncedInvoicesTableHint => 'فهرست صفحه‌بندی‌شده اسناد فروش مرتبط با سفارش باسلام.';
 
   @override
-  String get basalamReportsDeadLetterTableHint => 'موارد ناموفق سینک برای بررسی دستی.';
+  String get basalamReportsDeadLetterTableHint => 'موارد ناکام سینک برای بررسی دستی.';
 
   @override
   String get basalamReportsProductConflictsTableHint => 'تعارض‌های محصول در انتظار تصمیم.';
@@ -68926,13 +68929,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamSettingsEnableConnection => 'فعال‌سازی اتصال باسلام';
 
   @override
-  String get basalamSettingsCurrencyIrrTitle => 'سینک باسلام فقط با ارز IRR در حساب‌یکس';
+  String get basalamSettingsCurrencyIrrTitle => 'سینک باسلام فقط با اسعار IRR در حساب‌یکس';
 
   @override
-  String get basalamSettingsCurrencyInvalidSecondaries => 'ارزهای جانبی نامعتبر';
+  String get basalamSettingsCurrencyInvalidSecondaries => 'اسعار جانبی نامعتبر';
 
   @override
-  String get basalamSettingsCurrencyFixHint => 'در تنظیمات کسب‌وکار ارز پیش‌فرض را IRR کنید و ارزهای جانبی غیر IRR را حذف کنید؛ سپس واحد ریال/تومان باسلام را مطابق پنل باسلام انتخاب کنید.';
+  String get basalamSettingsCurrencyFixHint => 'در تنظیمات تجارت اسعار پیش‌فرض را IRR کنید و اسعار جانبی غیر IRR را حذف کنید؛ سپس واحد افغانی/افغانی باسلام را مطابق پنل باسلام انتخاب کنید.';
 
   @override
   String get basalamSettingsApiKey => 'API Key باسلام';
@@ -68956,19 +68959,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamSettingsMonetaryUnit => 'واحد مبلغ در دادهٔ باسلام';
 
   @override
-  String get basalamSettingsMonetaryUnitHelper => 'حساب‌یکس فقط IRR؛ در حالت تومان مقادیر باسلام ×۱۰ به ریال تبدیل می‌شوند.';
+  String get basalamSettingsMonetaryUnitHelper => 'حساب‌یکس فقط IRR؛ در حالت افغانی مقادیر باسلام ×۱۰ به افغانی تبدیل می‌شوند.';
 
   @override
-  String get basalamSettingsMonetaryUnitRial => 'ریال (همان IRR)';
+  String get basalamSettingsMonetaryUnitRial => 'افغانی (همان IRR)';
 
   @override
-  String get basalamSettingsMonetaryUnitToman => 'تومان (۱۰× → IRR)';
+  String get basalamSettingsMonetaryUnitToman => 'افغانی (۱۰× → IRR)';
 
   @override
   String get basalamSettingsEnableWebhook => 'فعال‌سازی وب‌هوک';
 
   @override
-  String get basalamSettingsWebhookSecret => 'Webhook Secret';
+  String get basalamSettingsWebhookSecret => 'رمز وب‌هوک';
 
   @override
   String get basalamSettingsEnableChat => 'فعال‌سازی چت';
@@ -68977,31 +68980,31 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamSettingsEnableOrderSync => 'فعال‌سازی سینک سفارش';
 
   @override
-  String get basalamSettingsEnableProductSync => 'فعال‌سازی سینک کالا';
+  String get basalamSettingsEnableProductSync => 'فعال‌سازی سینک جنس';
 
   @override
-  String get basalamSettingsCreateInvoiceOnSync => 'ایجاد فاکتور هنگام سینک سفارش';
+  String get basalamSettingsCreateInvoiceOnSync => 'ایجاد بل هنگام سینک سفارش';
 
   @override
-  String get basalamSettingsSyncInvoiceType => 'نوع فاکتور سینک';
+  String get basalamSettingsSyncInvoiceType => 'نوع بل سینک';
 
   @override
   String get basalamSettingsPersonMatchMode => 'حالت تطبیق/ایجاد شخص';
 
   @override
-  String get basalamSettingsProductMatchMode => 'حالت تطبیق/ایجاد کالا';
+  String get basalamSettingsProductMatchMode => 'حالت تطبیق/ایجاد جنس';
 
   @override
   String get basalamSettingsPaymentMode => 'حالت ثبت سند پرداخت';
 
   @override
-  String get basalamSettingsBlockOverpayment => 'جلوگیری از بیش‌پرداخت نسبت به ماندهٔ فاکتور';
+  String get basalamSettingsBlockOverpayment => 'جلوگیری از بیش‌پرداخت نسبت به ماندهٔ بل';
 
   @override
-  String get basalamSettingsBlockOverpaymentSubtitle => 'پیش از ثبت رسید، ماندهٔ فاکتور (IRR) با مبلغ باسلام مقایسه می‌شود؛ ناسازگاری به صف مرده می‌رود.';
+  String get basalamSettingsBlockOverpaymentSubtitle => 'پیش از ثبت رسید، ماندهٔ بل (IRR) با مبلغ باسلام مقایسه می‌شود؛ ناسازگاری به صف مرده می‌رود.';
 
   @override
-  String get basalamSettingsInvoiceToleranceIrr => 'تلورانس ماندهٔ فاکتور (ریال)';
+  String get basalamSettingsInvoiceToleranceIrr => 'تلورانس ماندهٔ بل (افغانی)';
 
   @override
   String get basalamSettingsPriceConflictStrategy => 'استراتژی تضاد قیمت';
@@ -69055,10 +69058,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamStrategyRemoteWins => 'اولویت باسلام';
 
   @override
-  String get basalamSyncInvoiceTypeSales => 'فاکتور فروش';
+  String get basalamSyncInvoiceTypeSales => 'بل فروش';
 
   @override
-  String get basalamSyncInvoiceTypeSalesReturn => 'برگشت از فروش';
+  String get basalamSyncInvoiceTypeSalesReturn => 'مستردی فروش';
 
   @override
   String get basalamDlqClearDialogTitle => 'پاک کردن صف مردهٔ سینک؟';
@@ -69073,7 +69076,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamDlqClearedSnackbar => 'صف مرده پاک شد';
 
   @override
-  String get reportsWooSection => 'گزارش‌های ووکامرس';
+  String get reportsWooSection => 'راپورهای ووکامرس';
 
   @override
   String get reportsWooOverviewTitle => 'خلاصه فروشگاه ووکامرس';
@@ -69161,7 +69164,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wooBridgeFieldGenericSubtitle => 'مقدار خام پاسخ پل.';
 
   @override
-  String get reportsWooRefreshTooltip => 'به‌روزرسانی';
+  String get reportsWooRefreshTooltip => 'تازه‌سازی';
 
   @override
   String get reportsWooOrderStorageHpos => 'ذخیرهٔ سفارش با جداول اختصاصی (HPOS)';
@@ -69246,7 +69249,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get woocommerceOrderStatusRefunded => 'بازپرداخت شده';
 
   @override
-  String get woocommerceOrderStatusFailed => 'ناموفق';
+  String get woocommerceOrderStatusFailed => 'ناکام';
 
   @override
   String get woocommerceOrderStatusDraft => 'پیش‌نویس';
@@ -69370,13 +69373,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get woocommerceControlIntroSubtitle => 'آمار نگاشت، اتصال به حسابیکس، نسخهٔ افزونه، لاگ اخیر و همگام‌سازی دسته‌ای از طریق پل امن (همان توکن مرکز عملیات).';
 
   @override
-  String get woocommerceControlRefreshTooltip => 'به‌روزرسانی همهٔ بخش‌ها';
+  String get woocommerceControlRefreshTooltip => 'تازه‌سازی همهٔ بخش‌ها';
 
   @override
   String get woocommerceControlStatsTitle => 'آمار نگاشت (جدول hesabix_v2)';
 
   @override
-  String get woocommerceControlPluginTitle => 'نسخهٔ افزونه و به‌روزرسانی';
+  String get woocommerceControlPluginTitle => 'نسخهٔ افزونه و تازه‌سازی';
 
   @override
   String get woocommerceControlConnectionTitle => 'اتصال API حسابیکس از دید فروشگاه';
@@ -69409,7 +69412,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get woocommerceControlConnectionOk => 'برقرار';
 
   @override
-  String get woocommerceControlConnectionFail => 'ناموفق';
+  String get woocommerceControlConnectionFail => 'ناکام';
 
   @override
   String get woocommerceControlCurrentVersion => 'نسخهٔ نصب‌شده';
@@ -69418,7 +69421,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get woocommerceControlRemoteVersion => 'نسخهٔ مخزن';
 
   @override
-  String get woocommerceControlUpdateAvailable => 'به‌روزرسانی در دسترس';
+  String get woocommerceControlUpdateAvailable => 'تازه‌سازی در دسترس';
 
   @override
   String get woocommerceControlColumnLogId => 'شناسه';
@@ -69518,10 +69521,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get woocommerceOpeningInvBridgeTitle => 'موجودی افتتاحیه (پل)';
 
   @override
-  String get woocommerceOpeningInvBridgeSubtitle => 'همان کار موجودی اولیهٔ افزونه روی فروشگاه، از طریق پل حسابیکس. پس از همگام کالاها و تنظیم انبار/حساب‌ها در وردپرس استفاده کنید.';
+  String get woocommerceOpeningInvBridgeSubtitle => 'همان کار موجودی اولیهٔ افزونه روی فروشگاه، از طریق پل حسابیکس. پس از همگام اجناس و تنظیم گدام/حساب‌ها در وردپرس استفاده کنید.';
 
   @override
-  String get woocommerceOpeningInvRefreshStatus => 'به‌روزرسانی وضعیت';
+  String get woocommerceOpeningInvRefreshStatus => 'تازه‌سازی وضعیت';
 
   @override
   String get woocommerceOpeningInvLoadAccounts => 'بارگذاری حساب‌ها';
@@ -69539,7 +69542,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get woocommerceOpeningInvFinalizeOnly => 'نهایی‌سازی';
 
   @override
-  String get woocommerceOpeningInvNeedActiveJob => 'ابتدا با «فقط آماده‌سازی» نشست بسازید یا با به‌روزرسانی وضعیت، نشست معلق را بازیابی کنید.';
+  String get woocommerceOpeningInvNeedActiveJob => 'ابتدا با «فقط آماده‌سازی» نشست بسازید یا با تازه‌سازی وضعیت، نشست معلق را بازیابی کنید.';
 
   @override
   String get woocommerceOpeningInvRunBatches => 'یک دسته';
@@ -69554,7 +69557,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get woocommerceOpeningInvClearLog => 'پاک کردن لاگ';
 
   @override
-  String get woocommerceOpeningInvInventoryAccountLabel => 'حساب موجودی (کالا)';
+  String get woocommerceOpeningInvInventoryAccountLabel => 'حساب موجودی (جنس)';
 
   @override
   String get woocommerceOpeningInvEquityAccountLabel => 'حساب حقوق صاحبان سهام (بستن تراز)';
@@ -69563,10 +69566,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get woocommerceOpeningInvBatchSizeLabel => 'اندازهٔ دسته (۳ تا ۴۰)';
 
   @override
-  String get woocommerceOpeningInvWarehouseOverrideLabel => 'شناسهٔ انبار (۰ = پیش‌فرض افزونه)';
+  String get woocommerceOpeningInvWarehouseOverrideLabel => 'شناسهٔ گدام (۰ = پیش‌فرض افزونه)';
 
   @override
-  String get woocommerceOpeningInvIncludeTaxLabel => 'مالیات در بهای واحد';
+  String get woocommerceOpeningInvIncludeTaxLabel => 'مالیه در بهای واحد';
 
   @override
   String get woocommerceOpeningInvAutoBalanceLabel => 'بستن خودکار تراز به حقوق صاحبان سهام';
@@ -69667,7 +69670,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get woocommerceSettingsPushStockOnWarehousePost => 'پس از قطعی‌شدن حواله انبار، موجودی را به ووکامرس بفرست';
+  String get woocommerceSettingsPushStockOnWarehousePost => 'پس از قطعی‌شدن حواله گدام، موجودی را به ووکامرس بفرست';
 
   @override
   String get woocommerceSettingsPushStockOnWarehousePostHelp => 'نیاز به پل فعال و تنظیم «پذیرش پوش» در افزونه دارد. منبع حقیقت فروشگاه باید حسابیکس باشد.';
@@ -69799,7 +69802,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get woocommerceColumnOrderId => 'شناسه';
 
   @override
-  String get woocommerceColumnOrderNumber => 'شماره';
+  String get woocommerceColumnOrderNumber => 'نمبر';
 
   @override
   String get woocommerceColumnOrderStatus => 'وضعیت';
@@ -69847,10 +69850,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get reportsWooSettingsPromoTitle => 'تنظیمات پل';
 
   @override
-  String get reportsWooSettingsPromoSubtitle => 'اگر اعداد یا لیست‌ها درست نیستند، آدرس فروشگاه یا توکن پل را اینجا به‌روز کنید و گزارش را رفرش کنید.';
+  String get reportsWooSettingsPromoSubtitle => 'اگر اعداد یا لیست‌ها درست نیستند، آدرس فروشگاه یا توکن پل را اینجا به‌روز کنید و راپور را رفرش کنید.';
 
   @override
-  String get woocommerceOpenReportsOverviewTooltip => 'خلاصهٔ گزارش‌های ووکامرس';
+  String get woocommerceOpenReportsOverviewTooltip => 'خلاصهٔ راپورهای ووکامرس';
 
   @override
   String get woocommerceOpenOpeningInventoryTooltip => 'موجودی افتتاحیه از پل';
@@ -69868,7 +69871,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsWooCommerceSubtitle => 'پل، سلامت فروشگاه، ArcWOC، صف و لاگ';
 
   @override
-  String get invoiceGlobalDiscountSection => 'تخفیف کلی فاکتور';
+  String get invoiceGlobalDiscountSection => 'تخفیف کلی بل';
 
   @override
   String get invoiceGlobalDiscountTypePercent => 'درصدی';
@@ -69896,7 +69899,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invoiceSummaryDiscount => 'جمع تخفیف';
 
   @override
-  String get invoiceSummaryTax => 'جمع مالیات';
+  String get invoiceSummaryTax => 'جمع مالیه';
 
   @override
   String get invoiceSummaryTotal => 'جمع کل';
@@ -69907,28 +69910,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get businessSettingsInvoiceGlobalDiscountTitle => 'تخفیف کلی فاکتور (محاسبه)';
+  String get businessSettingsInvoiceGlobalDiscountTitle => 'تخفیف کلی بل (محاسبه)';
 
   @override
   String get businessSettingsInvoiceGlobalDiscountBasisLabel => 'مبنای درصد تخفیف کلی';
 
   @override
-  String get businessSettingsInvoiceGlobalDiscountBasisSubtotalAfterLines => 'جمع خالص پس از تخفیف ردیف (پیش از مالیات)';
+  String get businessSettingsInvoiceGlobalDiscountBasisSubtotalAfterLines => 'جمع خالص پس از تخفیف ردیف (پیش از مالیه)';
 
   @override
   String get businessSettingsInvoiceGlobalDiscountBasisGrossBeforeLines => 'جمع ناخالص (قبل از تخفیف ردیف)';
 
   @override
-  String get businessSettingsInvoiceGlobalDiscountBasisTotalWithTax => 'جمع ردیف‌ها شامل مالیات';
+  String get businessSettingsInvoiceGlobalDiscountBasisTotalWithTax => 'جمع ردیف‌ها شامل مالیه';
 
   @override
-  String get businessSettingsInvoiceGlobalDiscountTaxModeLabel => 'اثر بر مالیات';
+  String get businessSettingsInvoiceGlobalDiscountTaxModeLabel => 'اثر بر مالیه';
 
   @override
-  String get businessSettingsInvoiceGlobalDiscountTaxModeRecalculate => 'بازمحاسبه مالیات به‌صورت متناسب';
+  String get businessSettingsInvoiceGlobalDiscountTaxModeRecalculate => 'بازمحاسبه مالیه به‌صورت متناسب';
 
   @override
-  String get businessSettingsInvoiceGlobalDiscountTaxModeKeep => 'ثابت نگه‌داشتن مالیات ردیف‌ها';
+  String get businessSettingsInvoiceGlobalDiscountTaxModeKeep => 'ثابت نگه‌داشتن مالیه ردیف‌ها';
 
   @override
   String get businessSettingsInvoiceGlobalDiscountMaxPercent => 'سقف درصد (اختیاری)';
@@ -69937,19 +69940,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessSettingsInvoiceGlobalDiscountMaxAmount => 'سقف مبلغ (اختیاری)';
 
   @override
-  String get editInvoiceTitle => 'ویرایش فاکتور';
+  String get editInvoiceTitle => 'ویرایش بل';
 
   @override
   String get saveChangesTooltip => 'ذخیره تغییرات';
 
   @override
-  String get invoiceHeaderDescriptionLabel => 'شرح فاکتور';
+  String get invoiceHeaderDescriptionLabel => 'شرح بل';
 
   @override
-  String get invoiceHeaderDescriptionHint => 'مثال: فروش محصولات یا توضیح کوتاه برای این فاکتور';
+  String get invoiceHeaderDescriptionHint => 'مثال: فروش محصولات یا توضیح کوتاه برای این بل';
 
   @override
-  String get invoiceProductsTab => 'کالاها و خدمات';
+  String get invoiceProductsTab => 'اجناس و خدمات';
 
   @override
   String get invoiceTransactionsTab => 'تراکنش‌ها';
@@ -69973,16 +69976,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fiscalYearRollbackTitle => 'برگشت از سال مالی جاری';
 
   @override
-  String get fiscalYearRollbackRetry => 'تلاش مجدد';
+  String get fiscalYearRollbackRetry => 'کوشش مجدد';
 
   @override
-  String get fiscalYearRollbackTokenMissing => 'کد تأیید موقت تولید نشده یا منقضی شده. دکمهٔ «به‌روزرسانی پیش‌نمایش» را بزنید و دوباره تلاش کنید.';
+  String get fiscalYearRollbackTokenMissing => 'کد تأیید موقت تولید نشده یا منقضی شده. دکمهٔ «تازه‌سازی پیش‌نمایش» را بزنید و دوباره کوشش کنید.';
 
   @override
   String get fiscalYearRollbackConfirmTitle => 'تأیید نهایی';
 
   @override
-  String get fiscalYearRollbackConfirmWithBackupBody => 'ابتدا پشتیبان کامل کسب‌وکار در سیستم ذخیره می‌شود، سپس سال مالی جاری و تمام اسناد آن حذف می‌شود. سند اختتامیهٔ سال قبل (در صورت وجود) نیز حذف می‌شود. این عمل قابل بازگشت در نرم‌افزار نیست.';
+  String get fiscalYearRollbackConfirmWithBackupBody => 'ابتدا پشتیبان کامل تجارت در سیستم ذخیره می‌شود، سپس سال مالی جاری و تمام اسناد آن حذف می‌شود. سند اختتامیهٔ سال قبل (در صورت وجود) نیز حذف می‌شود. این عمل قابل بازگشت در نرم‌افزار نیست.';
 
   @override
   String get fiscalYearRollbackConfirmWithoutBackupBody => 'سال مالی جاری و تمام اسناد آن حذف می‌شود. سند اختتامیهٔ سال قبل (در صورت وجود) نیز حذف می‌شود. این عمل قابل بازگشت در نرم‌افزار نیست.';
@@ -69997,19 +70000,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fiscalYearRollbackPhaseBackupStarting => 'در حال ایجاد پشتیبان کامل در سیستم…';
 
   @override
-  String get fiscalYearRollbackBackupStartFailed => 'شروع پشتیبان‌گیری ناموفق بود.';
+  String get fiscalYearRollbackBackupStartFailed => 'شروع پشتیبان‌گیری ناکام بود.';
 
   @override
   String get fiscalYearRollbackBackupJobIdMissing => 'شناسهٔ کار پشتیبان از سرور دریافت نشد.';
 
   @override
-  String get fiscalYearRollbackPhasePreviewRefresh => 'به‌روزرسانی پیش‌نمایش (کد تأیید جدید)…';
+  String get fiscalYearRollbackPhasePreviewRefresh => 'تازه‌سازی پیش‌نمایش (کد تأیید جدید)…';
 
   @override
-  String get fiscalYearRollbackAfterBackupBlocked => 'پس از پشتیبان‌گیری، برگشت از سال مالی دیگر مجاز نیست. احتمالاً وضعیت کسب‌وکار تغییر کرده. پیش‌نمایش را بررسی و دوباره تلاش کنید.';
+  String get fiscalYearRollbackAfterBackupBlocked => 'پس از پشتیبان‌گیری، برگشت از سال مالی دیگر مجاز نیست. احتمالاً وضعیت تجارت تغییر کرده. پیش‌نمایش را بررسی و دوباره کوشش کنید.';
 
   @override
-  String get fiscalYearRollbackTokenAfterBackupMissing => 'کد تأیید پس از پشتیبان دریافت نشد. «به‌روزرسانی پیش‌نمایش» را بزنید.';
+  String get fiscalYearRollbackTokenAfterBackupMissing => 'کد تأیید پس از پشتیبان دریافت نشد. «تازه‌سازی پیش‌نمایش» را بزنید.';
 
   @override
   String get fiscalYearRollbackTokenMissingGeneric => 'کد تأیید در دسترس نیست.';
@@ -70018,7 +70021,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fiscalYearRollbackPhaseDeleting => 'در حال حذف سال مالی جاری…';
 
   @override
-  String get fiscalYearRollbackSuccessFallback => 'با موفقیت انجام شد';
+  String get fiscalYearRollbackSuccessFallback => 'موفقانه انجام شد';
 
   @override
   String get fiscalYearRollbackWarningCard => 'این عملیات تمام اسناد سال مالی جاری را حذف می‌کند و سال قبل را دوباره «جاری» می‌کند.';
@@ -70060,10 +70063,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fiscalYearRollbackBlockedTitle => 'این عملیات الان مجاز نیست — دلایل:';
 
   @override
-  String get fiscalYearRollbackBlockedHint => 'پس از رفع موارد زیر، دکمهٔ «به‌روزرسانی پیش‌نمایش» را بزنید.';
+  String get fiscalYearRollbackBlockedHint => 'پس از رفع موارد زیر، دکمهٔ «تازه‌سازی پیش‌نمایش» را بزنید.';
 
   @override
-  String get fiscalYearRollbackRefreshPreview => 'به‌روزرسانی پیش‌نمایش';
+  String get fiscalYearRollbackRefreshPreview => 'تازه‌سازی پیش‌نمایش';
 
   @override
   String fiscalYearRollbackBackupProgressPrefix(String detail) {
@@ -70071,13 +70074,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get fiscalYearRollbackPreviewFailed => 'پیش‌نمایش برگشت از سال مالی ناموفق بود.';
+  String get fiscalYearRollbackPreviewFailed => 'پیش‌نمایش برگشت از سال مالی ناکام بود.';
 
   @override
-  String get fiscalYearRollbackNetworkUnreachable => 'ارتباط با سرور برقرار نشد. اینترنت و وضعیت ورود را بررسی کنید.';
+  String get fiscalYearRollbackNetworkUnreachable => 'ارتباط با سرور برقرار نشد. انترنت و وضعیت ورود را بررسی کنید.';
 
   @override
-  String get fiscalYearRollbackExecuteFailed => 'اجرای برگشت از سال مالی ناموفق بود.';
+  String get fiscalYearRollbackExecuteFailed => 'اجرای برگشت از سال مالی ناکام بود.';
 
   @override
   String get fiscalYearRollbackExecuteFailedSupport => 'اجرای عملیات با خطا مواجه شد. در صورت تکرار با پشتیبانی تماس بگیرید.';
@@ -70089,40 +70092,40 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get backupJobStorageLimitFallback => 'پشتیبان به‌خاطر محدودیت ذخیره‌سازی ذخیره نشد. پکیج را فعال یا حجم را آزاد کنید.';
 
   @override
-  String get settingsSideCurrenciesTitle => 'مدیریت ارزهای جانبی';
+  String get settingsSideCurrenciesTitle => 'مدیریت اسعار جانبی';
 
   @override
-  String get settingsSideCurrenciesSubtitle => 'اضافه و حذف ارزهای قابل استفاده در کسب‌وکار';
+  String get settingsSideCurrenciesSubtitle => 'اضافه و حذف اسعار قابل استفاده در تجارت';
 
   @override
-  String get settingsInvoiceFxPolicyTitle => 'سیاست تسعیر فاکتور';
+  String get settingsInvoiceFxPolicyTitle => 'سیاست تسعیر بل';
 
   @override
-  String get settingsInvoiceFxPolicySubtitle => 'لحظه مرجع نرخ و رفتار در نبود نرخ (ارز اصلی/فرعی)';
+  String get settingsInvoiceFxPolicySubtitle => 'لحظه مرجع نرخ و رفتار در نبود نرخ (اسعار اصلی/فرعی)';
 
   @override
-  String get settingsFxAutoSyncTitle => 'به‌روزرسانی خودکار نرخ تسعیر';
+  String get settingsFxAutoSyncTitle => 'تازه‌سازی خودکار نرخ تسعیر';
 
   @override
-  String get settingsFxAutoSyncSubtitle => 'زمان‌بندی ثبت نرخ از اسنپ‌شات مرکزی با آفست درصد یا مبلغ برای هر ارز';
+  String get settingsFxAutoSyncSubtitle => 'زمان‌بندی ثبت نرخ از اسنپ‌شات مرکزی با آفست درصد یا مبلغ برای هر اسعار';
 
   @override
-  String get fxAutoSyncTitle => 'به‌روزرسانی خودکار نرخ تسعیر';
+  String get fxAutoSyncTitle => 'تازه‌سازی خودکار نرخ تسعیر';
 
   @override
   String get fxAutoSyncHeroTitle => 'نرخ‌هایی که با بازار همراه می‌مانند';
 
   @override
-  String get fxAutoSyncIntro => 'اسنپ‌شات مرکزی بازار را طبق زمان‌بندی بخوانید، حاشیهٔ خود (درصد یا مبلغ) را اعمال کنید و نرخ تسعیر را خودکار ثبت کنید. کسب‌وکار تک‌ارزی این صفحه را نمی‌بیند.';
+  String get fxAutoSyncIntro => 'اسنپ‌شات مرکزی بازار را طبق زمان‌بندی بخوانید، حاشیهٔ خود (درصد یا مبلغ) را اعمال کنید و نرخ تسعیر را خودکار ثبت کنید. تجارت تک‌اسعاری این صفحه را نمی‌بیند.';
 
   @override
-  String get fxAutoSyncSingleCurrencyHint => 'این قابلیت فقط برای کسب‌وکارهای چندارزی است. ابتدا ارز فرعی اضافه کنید.';
+  String get fxAutoSyncSingleCurrencyHint => 'این قابلیت فقط برای تجارت‌های چندارزی است. ابتدا اسعار فرعی اضافه کنید.';
 
   @override
   String get fxAutoSyncEnableLabel => 'فعال‌سازی همگام‌سازی خودکار';
 
   @override
-  String get fxAutoSyncSourceHint => 'منبع: اسنپ‌شات مرکزی سیستم (بدون فراخوانی مستقیم API برای هر کسب‌وکار)';
+  String get fxAutoSyncSourceHint => 'منبع: اسنپ‌شات مرکزی سیستم (بدون فراخوانی مستقیم API برای هر تجارت)';
 
   @override
   String get fxAutoSyncScheduleMode => 'زمان‌بندی';
@@ -70171,16 +70174,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fxAutoSyncStaleHours => 'کهنگی پس از (ساعت)';
 
   @override
-  String get fxAutoSyncOffsetsTitle => 'آفست هر ارز';
+  String get fxAutoSyncOffsetsTitle => 'آفست هر اسعار';
 
   @override
-  String get fxAutoSyncOffsetsHint => 'پیش‌نمایش با مقادیر فعلی فرم (پیش‌نویس) محاسبه می‌شود. برای ماندگاری، ذخیره کنید.';
+  String get fxAutoSyncOffsetsHint => 'پیش‌نمایش با مقادیر فعلی فورم (پیش‌نویس) محاسبه می‌شود. برای ماندگاری، ذخیره کنید.';
 
   @override
   String get fxAutoSyncRefreshPreview => 'تازه‌سازی پیش‌نمایش';
 
   @override
-  String get fxAutoSyncNoSecondaryCurrencies => 'ارز فرعی‌ای یافت نشد.';
+  String get fxAutoSyncNoSecondaryCurrencies => 'اسعار فرعی‌ای پیدا نشد.';
 
   @override
   String get fxAutoSyncOffsetType => 'نوع آفست';
@@ -70235,29 +70238,29 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String fxAutoSyncLoadError(String error) {
-    return 'بارگذاری تنظیمات خودکار ناموفق: $error';
+    return 'بارگذاری تنظیمات خودکار ناکام: $error';
   }
 
   @override
   String fxAutoSyncSaveError(String error) {
-    return 'ذخیره تنظیمات خودکار ناموفق: $error';
+    return 'ذخیره تنظیمات خودکار ناکام: $error';
   }
 
   @override
   String fxAutoSyncPreviewError(String error) {
-    return 'بارگذاری پیش‌نمایش ناموفق: $error';
+    return 'بارگذاری پیش‌نمایش ناکام: $error';
   }
 
   @override
   String fxAutoSyncRunError(String error) {
-    return 'اجرای همگام‌سازی ناموفق: $error';
+    return 'اجرای همگام‌سازی ناکام: $error';
   }
 
   @override
-  String get fxRevaluationSettingsTitle => 'تسعیر فاکتور (سیاست)';
+  String get fxRevaluationSettingsTitle => 'تسعیر بل (سیاست)';
 
   @override
-  String get fxRevaluationSettingsIntro => 'این گزینه‌ها تعیین می‌کنند «لحظه مرجع» نرخ تسعیر (نسبت به ارز اصلی) برای فاکتورهای ارزی چگونه محاسبه شود و اگر نرخی نبود چه رفتاری انجام شود.';
+  String get fxRevaluationSettingsIntro => 'این گزینه‌ها تعیین می‌کنند «لحظه مرجع» نرخ تسعیر (نسبت به اسعار اصلی) برای بل‌های اسعاری چگونه محاسبه شود و اگر نرخی نبود چه رفتاری انجام شود.';
 
   @override
   String get fxRevaluationAsOfSourceLabel => 'لحظه مرجع نرخ (as_of)';
@@ -70284,13 +70287,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fxRevaluationWhenNoRateLabel => 'اگر نرخ تسعیر برای لحظه مرجع نبود';
 
   @override
-  String get fxRevaluationWhenNoRateBlock => 'جلوگیری از ثبت فاکتور';
+  String get fxRevaluationWhenNoRateBlock => 'جلوگیری از ثبت بل';
 
   @override
   String get fxRevaluationWhenNoRateAllow => 'اجازه ثبت بدون نرخ (ثبت سند fx به‌صورت ناقص)';
 
   @override
-  String get fxRevaluationSettingsFooterNote => 'کاربران بدون مجوز «تسعیر و نرخ ارز» نمی‌توانند ردیف نرخ خاصی انتخاب کنند؛ سیستم نزدیک‌ترین نرخ (آخرین نرخ مؤثر تا لحظه مرجع) را اعمال می‌کند.';
+  String get fxRevaluationSettingsFooterNote => 'کاربران بدون مجوز «تسعیر و نرخ اسعار» نمی‌توانند ردیف نرخ خاصی انتخاب کنند؛ سیستم نزدیک‌ترین نرخ (آخرین نرخ مؤثر تا لحظه مرجع) را اعمال می‌کند.';
 
   @override
   String fxRevaluationSettingsLoadError(String error) {
@@ -70306,10 +70309,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invoiceFxRateFieldLabel => 'نرخ تسعیر (اختیاری)';
 
   @override
-  String get invoiceFxRateAuto => 'خودکار (سیاست تنظیمات کسب‌وکار)';
+  String get invoiceFxRateAuto => 'خودکار (سیاست تنظیمات تجارت)';
 
   @override
-  String get invoiceFxRateHelper => 'برای ارز غیر اصلی؛ «خودکار» آخرین نرخ معتبر تا لحظهٔ مرجع سند است.';
+  String get invoiceFxRateHelper => 'برای اسعار غیر اصلی؛ «خودکار» آخرین نرخ معتبر تا لحظهٔ مرجع سند است.';
 
   @override
   String get invoiceFxRateStoredOnDocument => 'نرخ ذخیره‌شده سند';
@@ -70469,7 +70472,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmWebChatBulkDeleteTitle => 'حذف دسته‌جمعی مکالمات';
 
   @override
-  String get crmWebChatBulkDeleteConfirmAll => 'همهٔ مکالمات این کسب‌وکار و تمام پیام‌ها برای همیشه حذف می‌شوند. این کار برگشت‌ناپذیر است. ادامه می‌دهید؟';
+  String get crmWebChatBulkDeleteConfirmAll => 'همهٔ مکالمات این تجارت و تمام پیام‌ها برای همیشه حذف می‌شوند. این کار برگشت‌ناپذیر است. ادامه می‌دهید؟';
 
   @override
   String crmWebChatBulkDeleteConfirmStatus(String statusLabel) {
@@ -70491,7 +70494,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmWebChatVisitorAttachmentCrmOff => 'پیوست بازدیدکننده: بسته (ابتدا در تنظیمات CRM روشن شود)';
 
   @override
-  String get crmWebChatVisitorAttachmentAllowed => 'پیوست بازدیدکننده: مجاز — فضای ذخیره کسب‌وکار';
+  String get crmWebChatVisitorAttachmentAllowed => 'پیوست بازدیدکننده: مجاز — فضای ذخیره تجارت';
 
   @override
   String get crmWebChatVisitorAttachmentWidgetOff => 'پیوست بازدیدکننده: برای این ویجت بسته است';
@@ -70532,7 +70535,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmWebChatSelectConversation => 'یک مکالمه را انتخاب کنید';
 
   @override
-  String get crmWebChatConversationNotFoundRefresh => 'مکالمه یافت نشد — به‌روزرسانی را بزنید';
+  String get crmWebChatConversationNotFoundRefresh => 'مکالمه پیدا نشد — تازه‌سازی را بزنید';
 
   @override
   String get crmWebChatVisitorStartPageLabel => 'صفحهٔ شروع چت (بازدیدکننده)';
@@ -70552,7 +70555,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmWebChatVisitorDeviceTablet => 'تبلت';
 
   @override
-  String get crmWebChatVisitorDeviceDesktop => 'رایانه';
+  String get crmWebChatVisitorDeviceDesktop => 'کمپیوتر';
 
   @override
   String get crmWebChatVisitorDeviceUnknown => 'دستگاه';
@@ -70583,7 +70586,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmWebChatFileLabel => 'فایل';
 
   @override
-  String get crmWebChatAttachFileTooltip => 'پیوست فایل (فضای ذخیره‌سازی کسب‌وکار، بستر crm_web_chat)';
+  String get crmWebChatAttachFileTooltip => 'پیوست فایل (فضای ذخیره‌سازی تجارت، بستر crm_web_chat)';
 
   @override
   String get crmWebChatReplyHint => 'پاسخ… (Ctrl+Enter ارسال)';
@@ -70604,7 +70607,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmWebChatWidgetNameLabel => 'نام ویجت (داخلی)';
 
   @override
-  String get crmWebChatWidgetNameHint => 'مثال: فروشگاه اینترنتی';
+  String get crmWebChatWidgetNameHint => 'مثال: فروشگاه انترنتی';
 
   @override
   String get crmWebChatWidgetNameHelper => 'فقط در پنل شما دیده می‌شود تا بین چند ویجت تمایز بگذارید.';
@@ -70625,7 +70628,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmWebChatVisitorFileSwitchOn => 'وابسته به پلن فضای ذخیره‌سازی. می‌توانید فقط برای این ویجت ببندید؛ اگر روشن بماند، مثل سایر ویجت‌هاست.';
 
   @override
-  String get crmWebChatVisitorFileSwitchOff => 'الان در سطح کسب‌وکار غیرفعال است. از مسیر «مدیریت ارتباطات → تنظیمات CRM» (یا منوی مربوط) گزینهٔ ارسال فایل در چت وب را روشن کنید، بعد برگردید و این سوییچ را تنظیم کنید.';
+  String get crmWebChatVisitorFileSwitchOff => 'الان در سطح تجارت غیرفعال است. از مسیر «مدیریت ارتباطات → تنظیمات CRM» (یا منوی مربوط) گزینهٔ ارسال فایل در چت وب را روشن کنید، بعد برگردید و این سوییچ را تنظیم کنید.';
 
   @override
   String get crmWebChatWidgetActiveTitle => 'ویجت فعال';
@@ -70664,19 +70667,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmSettingsWebChatVoiceTitle => 'پیام صوتی در چت وب';
 
   @override
-  String get crmSettingsWebChatVoiceSubtitle => 'پیام‌های صوتی کوتاه (بازدیدکننده یا اپراتور) مانند هر فایل در فضای ذخیره‌سازی کسب‌وکار حساب می‌شوند.';
+  String get crmSettingsWebChatVoiceSubtitle => 'پیام‌های صوتی کوتاه (بازدیدکننده یا اپراتور) مانند هر فایل در فضای ذخیره‌سازی تجارت حساب می‌شوند.';
 
   @override
   String get crmWebChatVisitorVoiceSwitchTitle => 'پیام صوتی توسط بازدیدکنندهٔ سایت';
 
   @override
-  String get crmWebChatVisitorVoiceSwitchOn => 'طبق تنظیمات کسب‌وکار و پلن فضا. می‌توانید فقط روی همین ویجت غیرفعال کنید.';
+  String get crmWebChatVisitorVoiceSwitchOn => 'طبق تنظیمات تجارت و پلن فضا. می‌توانید فقط روی همین ویجت غیرفعال کنید.';
 
   @override
-  String get crmWebChatVisitorVoiceSwitchOff => 'پیام صوتی در تنظیمات CRM کسب‌وکار خاموش است یا در این ویجت محدود شده است.';
+  String get crmWebChatVisitorVoiceSwitchOff => 'پیام صوتی در تنظیمات CRM تجارت خاموش است یا در این ویجت محدود شده است.';
 
   @override
-  String get crmWebChatVoiceDisabledCrm => 'پیام صوتی برای این کسب‌وکار در تنظیمات CRM غیرفعال است';
+  String get crmWebChatVoiceDisabledCrm => 'پیام صوتی برای این تجارت در تنظیمات CRM غیرفعال است';
 
   @override
   String get crmWebChatComposerDropTarget => 'رها کنید تا ارسال شود';
@@ -70697,13 +70700,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get accountSettingsAppearanceTitle => 'ظاهر برنامه';
 
   @override
-  String get accountSettingsAppearanceDescription => 'نحوهٔ نمایش پنل کسب‌وکار در دسکتاپ (صفحهٔ واحد یا چند تب)';
+  String get accountSettingsAppearanceDescription => 'نحوهٔ نمایش پنل تجارت در دسکتاپ (صفحهٔ واحد یا چند تب)';
 
   @override
   String get appearanceSettingsPageTitle => 'تنظیمات ظاهری';
 
   @override
-  String get appearanceBusinessPanelSection => 'پنل کسب‌وکار (دسکتاپ)';
+  String get appearanceBusinessPanelSection => 'پنل تجارت (دسکتاپ)';
 
   @override
   String get appearanceNavigationSingleLabel => 'صفحهٔ واحد';
@@ -70724,7 +70727,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get appearanceSaved => 'ذخیره شد';
 
   @override
-  String get appearanceSaveError => 'ذخیرهٔ تنظیمات ناموفق بود';
+  String get appearanceSaveError => 'ذخیرهٔ تنظیمات ناکام بود';
 
   @override
   String get appearanceSaveButton => 'ذخیره';
@@ -70822,7 +70825,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get mobileLauncherOpenFullPanel => 'پنل کامل';
 
   @override
-  String get mobileLauncherChooseModeTitle => 'این کسب‌وکار را چطور باز کنید؟';
+  String get mobileLauncherChooseModeTitle => 'این تجارت را چطور باز کنید؟';
 
   @override
   String get mobileLauncherModeStandard => 'نمای استاندارد پنل';
@@ -70831,16 +70834,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get mobileLauncherModeLauncher => 'لانچر موبایل';
 
   @override
-  String get mobileLauncherInvalidBusiness => 'شناسهٔ کسب‌وکار نامعتبر است';
+  String get mobileLauncherInvalidBusiness => 'شناسهٔ تجارت نامعتبر است';
 
   @override
   String get mobileLauncherDisableHomeLauncherMenu => 'ورود به اپ از پروفایل';
 
   @override
-  String get mobileLauncherDisableHomeLauncherDone => 'از این به بعد با باز کردن اپ به پروفایل می‌روید؛ برای لانچر دوباره از لیست کسب‌وکار انتخاب کنید.';
+  String get mobileLauncherDisableHomeLauncherDone => 'از این به بعد با باز کردن اپ به پروفایل می‌روید؛ برای لانچر دوباره از لیست تجارت انتخاب کنید.';
 
   @override
-  String get mobileLauncherBusinessNoAccess => 'به این کسب‌وکار دسترسی ندارید یا حذف شده است.';
+  String get mobileLauncherBusinessNoAccess => 'به این تجارت دسترسی ندارید یا حذف شده است.';
 
   @override
   String get mobileLauncherExitAppHint => 'برای خروج دوباره بازگشت را بزنید';
@@ -70849,7 +70852,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get mobileLauncherBrandName => 'حسابیکس';
 
   @override
-  String get mobileLauncherBusinessFallback => 'کسب‌وکار';
+  String get mobileLauncherBusinessFallback => 'تجارت';
 
   @override
   String get mobileLauncherGridLayoutSection => 'چیدمان آیکون‌ها';
@@ -70867,13 +70870,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get mobileLauncherQuickSalesTile => 'فروش سریع';
 
   @override
-  String get mobileLauncherNewInvoiceTile => 'فاکتور جدید';
+  String get mobileLauncherNewInvoiceTile => 'بل جدید';
 
   @override
-  String get mobileLauncherSwitchBusiness => 'تعویض کسب‌وکار';
+  String get mobileLauncherSwitchBusiness => 'تعویض تجارت';
 
   @override
-  String get mobileLauncherTapToSwitchBusiness => 'برای تعویض کسب‌وکار بزنید';
+  String get mobileLauncherTapToSwitchBusiness => 'برای تعویض تجارت بزنید';
 
   @override
   String get mobileLauncherSummarySales => 'مجموع فروش';
@@ -70900,10 +70903,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get mobileLauncherDensityCompact => 'فشرده';
 
   @override
-  String get mobileLauncherBusinessesLoadError => 'بارگذاری کسب‌وکارها ناموفق بود.';
+  String get mobileLauncherBusinessesLoadError => 'بارگذاری تجارت‌ها ناکام بود.';
 
   @override
-  String get mobileLauncherNoBusinesses => 'کسب‌وکاری یافت نشد.';
+  String get mobileLauncherNoBusinesses => 'تجارتی پیدا نشد.';
 
   @override
   String get businessShellMoreToolsTooltip => 'ابزارهای بیشتر';
@@ -70927,7 +70930,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiQuickLauncherArmedHint => 'AI را تایپ کنید…';
 
   @override
-  String get aiQuickLauncherNeedBusiness => 'برای استفاده از دستیار هوشمند ابتدا یک کسب‌وکار را باز کنید.';
+  String get aiQuickLauncherNeedBusiness => 'برای استفاده از دستیار هوشمند ابتدا یک تجارت را باز کنید.';
 
   @override
   String get aiQuickLauncherNeedLogin => 'برای استفاده از دستیار هوشمند وارد حساب شوید.';
@@ -70993,7 +70996,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dataTableHelpSectionOtherTitle => 'سایر امکانات';
 
   @override
-  String get dataTableHelpSectionOtherBody => '• «به‌روزرسانی» در منوی ⋮ داده را دوباره از سرور می‌گیرد.\n• «حالت فشرده» ارتفاع ردیف‌ها را کمتر می‌کند؛ ممکن است برای همین جدول به خاطر سپرده شود.\n• از بخش صفحه‌بندی پایین برای اندازهٔ صفحه و رفتن به صفحهٔ بعد/قبل استفاده کنید.';
+  String get dataTableHelpSectionOtherBody => '• «تازه‌سازی» در منوی ⋮ داده را دوباره از سرور می‌گیرد.\n• «حالت فشرده» ارتفاع ردیف‌ها را کمتر می‌کند؛ ممکن است برای همین جدول به خاطر سپرده شود.\n• از بخش صفحه‌بندی پایین برای اندازهٔ صفحه و رفتن به صفحهٔ بعد/قبل استفاده کنید.';
 
   @override
   String get frequentDescriptionsPickHint => 'با فوکوس روی این فیلد، لیست شرح‌های پرتکرار نمایش داده می‌شود.';
@@ -71008,7 +71011,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get frequentDescriptionsEmpty => 'هنوز شرح پرتکراری ثبت نشده است.';
 
   @override
-  String get frequentDescriptionsLoadError => 'بارگذاری لیست ناموفق بود.';
+  String get frequentDescriptionsLoadError => 'بارگذاری لیست ناکام بود.';
 
   @override
   String get frequentDescriptionsNewLabel => 'شرح جدید';
@@ -71026,7 +71029,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get frequentDescriptionsLimitReached => 'حداکثر ۵۰۰ شرح پرتکرار برای همین بخش مجاز است.';
 
   @override
-  String get frequentDescriptionsNoSearchMatch => 'موردی با این جست‌وجو یافت نشد.';
+  String get frequentDescriptionsNoSearchMatch => 'موردی با این جست‌وجو پیدا نشد.';
 
   @override
   String get frequentDescriptionsSearchInList => 'جست‌وجو در لیست';
@@ -71035,7 +71038,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get frequentDescriptionsUseInField => 'درج در فیلد شرح';
 
   @override
-  String get productPublicCatalogTitle => 'شبکهٔ تأمین کالا';
+  String get productPublicCatalogTitle => 'شبکهٔ تأمین جنس';
 
   @override
   String get productPublicCatalogSubtitle => 'با فعال‌سازی، اطلاعات کاتالوگ (خلاصه، بررسی تخصصی، مشخصات فنی و تماس) از طریق API عمومی در اختیار شبکهٔ تأمین قرار می‌گیرد.';
@@ -71044,13 +71047,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get publicCatalogShowContactTitle => 'نمایش تماس در کاتالوگ عمومی';
 
   @override
-  String get publicCatalogShowContactSubtitle => 'در صورت فعال بودن، شمارهٔ تلفن و موبایل این کسب‌وکار در API عمومی کاتالوگ نمایش داده می‌شود.';
+  String get publicCatalogShowContactSubtitle => 'در صورت فعال بودن، نمبرٔ تیلفون و موبایل این تجارت در API عمومی کاتالوگ نمایش داده می‌شود.';
 
   @override
   String get publicCatalogShowBaseSalesPriceTitle => 'نمایش قیمت فروش پایه در کاتالوگ عمومی';
 
   @override
-  String get publicCatalogShowBaseSalesPriceSubtitle => 'در صورت خاموش بودن، فیلد قیمت فروش پایه در API عمومی کاتالوگ برای کالاهای منتشرشده برگردانده نمی‌شود.';
+  String get publicCatalogShowBaseSalesPriceSubtitle => 'در صورت خاموش بودن، فیلد قیمت فروش پایه در API عمومی کاتالوگ برای اجناس منتشرشده برگردانده نمی‌شود.';
 
   @override
   String get profileDashboardTitle => 'داشبورد پروفایل';
@@ -71067,16 +71070,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get profileDashboardExitEdit => 'خروج از ویرایش';
 
   @override
-  String get profileDashboardYourBusinesses => 'کسب‌وکارهای شما';
+  String get profileDashboardYourBusinesses => 'تجارت‌های شما';
 
   @override
   String get profileDashboardAnnouncements => 'اعلان‌ها';
 
   @override
-  String get profileDashboardNoBusinesses => 'کسب‌وکاری یافت نشد';
+  String get profileDashboardNoBusinesses => 'تجارتی پیدا نشد';
 
   @override
-  String get profileDashboardCreateBusiness => 'ایجاد کسب‌وکار';
+  String get profileDashboardCreateBusiness => 'ایجاد تجارت';
 
   @override
   String get profileDashboardNoAnnouncements => 'اعلانی وجود ندارد';
@@ -71091,7 +71094,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get profileDashboardOnlyUnread => 'فقط خوانده‌نشده';
 
   @override
-  String get profileDashboardNoTickets => 'تیکتی یافت نشد';
+  String get profileDashboardNoTickets => 'تیکتی پیدا نشد';
 
   @override
   String get profileDashboardViewAllTickets => 'مشاهده همه';
@@ -71130,7 +71133,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String profileDashboardLayoutSaveFailed(String error) {
-    return 'ذخیره چیدمان ناموفق: $error';
+    return 'ذخیره چیدمان ناکام: $error';
   }
 
   @override
@@ -71143,16 +71146,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get profileDashboardCreateTicket => 'ایجاد تیکت';
 
   @override
-  String get businessSettingsCategoryBusinessFinance => 'کسب‌وکار و مالی';
+  String get businessSettingsCategoryBusinessFinance => 'تجارت و مالی';
 
   @override
-  String get businessSettingsCategoryBusinessFinanceDescription => 'اطلاعات پایه، ارزها، سال مالی و اعتبار';
+  String get businessSettingsCategoryBusinessFinanceDescription => 'اطلاعات پایه، اسعار، سال مالی و اعتبار';
 
   @override
   String get businessSettingsCategorySalesDocuments => 'فروش و اسناد';
 
   @override
-  String get businessSettingsCategorySalesDocumentsDescription => 'فروش سریع، چاپ، شماره‌گذاری و قالب‌ها';
+  String get businessSettingsCategorySalesDocumentsDescription => 'فروش سریع، چاپ، نمبر‌گذاری و قالب‌ها';
 
   @override
   String get businessSettingsCategoryIntegrations => 'یکپارچه‌سازی‌ها';
@@ -71164,13 +71167,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessSettingsCategoryModules => 'افزونه‌ها و ماژول‌ها';
 
   @override
-  String get businessSettingsCategoryModulesDescription => 'تنظیمات افزونه‌های فعال کسب‌وکار';
+  String get businessSettingsCategoryModulesDescription => 'تنظیمات افزونه‌های فعال تجارت';
 
   @override
   String get businessSettingsCategoryAdministration => 'مدیریت و امنیت';
 
   @override
-  String get businessSettingsCategoryAdministrationDescription => 'کاربران، پروژه‌ها، اعلان‌ها و گزارش فعالیت';
+  String get businessSettingsCategoryAdministrationDescription => 'کاربران، پروژه‌ها، اعلان‌ها و راپور فعالیت';
 
   @override
   String get businessSettingsCategoryPersonalization => 'شخصی‌سازی';
@@ -71188,7 +71191,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessSettingsCategoryMembership => 'عضویت';
 
   @override
-  String get businessSettingsCategoryMembershipDescription => 'مدیریت عضویت شما در این کسب‌وکار';
+  String get businessSettingsCategoryMembershipDescription => 'مدیریت عضویت شما در این تجارت';
 
   @override
   String get businessSettingsCategoryDangerZone => 'عملیات خطرناک';
@@ -71218,22 +71221,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessSettingsProjects => 'مدیریت پروژه‌ها';
 
   @override
-  String get businessSettingsProjectsDescription => 'تعریف و مدیریت پروژه‌ها برای ردیابی هزینه‌ها و درآمدها';
+  String get businessSettingsProjectsDescription => 'تعریف و مدیریت پروژه‌ها برای ردیابی مصرف‌ها و عواید';
 
   @override
-  String get businessSettingsDocumentNumbering => 'شماره‌گذاری اسناد';
+  String get businessSettingsDocumentNumbering => 'نمبر‌گذاری اسناد';
 
   @override
-  String get businessSettingsDocumentNumberingDescription => 'تنظیم نحوه شماره‌گذاری انواع اسناد';
+  String get businessSettingsDocumentNumberingDescription => 'تنظیم نحوه نمبر‌گذاری انواع اسناد';
 
   @override
-  String get businessSettingsInvoiceSharePayment => 'پرداخت آنلاین لینک فاکتور';
+  String get businessSettingsInvoiceSharePayment => 'پرداخت آنلاین لینک بل';
 
   @override
   String get businessSettingsInvoiceSharePaymentDescription => 'پیش‌فرض درگاه و فعال‌سازی برای لینک اشتراک عمومی';
 
   @override
-  String get businessSettingsPayPage => 'لینک واریز کسب‌وکار';
+  String get businessSettingsPayPage => 'لینک واریز تجارت';
 
   @override
   String get businessSettingsPayPageDescription => 'نام کاربری یکتا، صفحه پرداخت عمومی و واریزهای دریافتی';
@@ -71272,7 +71275,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payPageIntroText => 'متن راهنما';
 
   @override
-  String get payPageShowLogo => 'نمایش لوگوی کسب‌وکار';
+  String get payPageShowLogo => 'نمایش لوگوی تجارت';
 
   @override
   String get payPageGateway => 'درگاه پرداخت';
@@ -71290,7 +71293,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payPageNotifyInApp => 'نوتیفیکیشن پنل پس از پرداخت موفق';
 
   @override
-  String get payPageNotifySms => 'پیامک به مالک کسب‌وکار پس از پرداخت موفق';
+  String get payPageNotifySms => 'پیامک به مالک تجارت پس از پرداخت موفق';
 
   @override
   String get payPageNotifyRequired => 'حداقل یکی از نوتیفیکیشن پنل یا پیامک باید روشن بماند';
@@ -71376,19 +71379,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payPageDisabled => 'دریافت آنلاین فعلاً غیرفعال است';
 
   @override
-  String get payPageNotFound => 'این صفحه پرداخت یافت نشد';
+  String get payPageNotFound => 'این صفحه پرداخت پیدا نشد';
 
   @override
   String get payPageReceiptTitle => 'رسید پرداخت';
 
   @override
-  String get payPageReceiptSuccess => 'پرداخت با موفقیت انجام شد';
+  String get payPageReceiptSuccess => 'پرداخت موفقانه انجام شد';
 
   @override
-  String get payPageReceiptFailed => 'پرداخت ناموفق بود یا توسط بانک تأیید نشد';
+  String get payPageReceiptFailed => 'پرداخت ناکام بود یا توسط بانک تأیید نشد';
 
   @override
-  String get payPageTrackingRef => 'شماره پیگیری';
+  String get payPageTrackingRef => 'نمبر پیگیری';
 
   @override
   String payPageCurrencyHint(String currency) {
@@ -71396,13 +71399,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get payPageNoGateway => 'برای این کسب‌وکار درگاه پرداخت فعالی وجود ندارد';
+  String get payPageNoGateway => 'برای این تجارت درگاه پرداخت فعالی وجود ندارد';
 
   @override
   String get walletTypePublicPayLink => 'واریز لینک پرداخت';
 
   @override
-  String get walletTypePublicInvoiceSharePay => 'پرداخت لینک فاکتور';
+  String get walletTypePublicInvoiceSharePay => 'پرداخت لینک بل';
 
   @override
   String get payPageAnonymousCustomer => 'مشتری ناشناس';
@@ -71417,7 +71420,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payPageStatusSucceeded => 'موفق';
 
   @override
-  String get payPageStatusFailed => 'ناموفق';
+  String get payPageStatusFailed => 'ناکام';
 
   @override
   String get payPageStatusPending => 'در انتظار';
@@ -71438,10 +71441,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payPagePaymentDetails => 'جزئیات واریز';
 
   @override
-  String get payPageGatewayRef => 'شماره مرجع درگاه';
+  String get payPageGatewayRef => 'نمبر مرجع درگاه';
 
   @override
-  String get payPageFactorId => 'شماره فاکتور درگاه';
+  String get payPageFactorId => 'نمبر بل درگاه';
 
   @override
   String get payPageReceiptToken => 'کد رسید';
@@ -71489,13 +71492,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payPageAmountLocked => 'مبلغ توسط فروشنده تعیین شده و قابل تغییر نیست';
 
   @override
-  String get businessSettingsTemplatesDescription => 'طراحی و مدیریت قالب‌های PDF گزارش و چاپ';
+  String get businessSettingsTemplatesDescription => 'طراحی و مدیریت قالب‌های PDF راپور و چاپ';
 
   @override
   String get businessSettingsRepairShop => 'تنظیمات تعمیرگاه';
 
   @override
-  String get businessSettingsRepairShopDescription => 'شماره‌گذاری، اعلان‌ها و پیش‌فرض‌های تعمیرگاه';
+  String get businessSettingsRepairShopDescription => 'نمبر‌گذاری، اعلان‌ها و پیش‌فرض‌های تعمیرگاه';
 
   @override
   String get businessSettingsWarrantyDescription => 'تنظیمات فرمت کد، سریال و امنیت گارانتی';
@@ -71510,25 +71513,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessSettingsAppearanceProfileDescription => 'زبان، تم و تقویم — در تنظیمات پروفایل کاربری';
 
   @override
-  String get businessSettingsLeaveBusiness => 'خروج از کسب و کار';
+  String get businessSettingsLeaveBusiness => 'خروج از تجارت';
 
   @override
-  String get businessSettingsLeaveBusinessDescription => 'خروج از این کسب و کار و حذف دسترسی‌های شما';
+  String get businessSettingsLeaveBusinessDescription => 'خروج از این تجارت و حذف دسترسی‌های شما';
 
   @override
-  String get businessSettingsLeaveBusinessConfirm => 'آیا مطمئن هستید که می‌خواهید از این کسب و کار خارج شوید؟\n\nپس از خروج، دسترسی شما به این کسب و کار حذف خواهد شد.';
+  String get businessSettingsLeaveBusinessConfirm => 'آیا مطمئن هستید که می‌خواهید از این تجارت خارج شوید؟\n\nپس از خروج، دسترسی شما به این تجارت حذف خواهد شد.';
 
   @override
   String get businessSettingsLeaveBusinessAction => 'خروج';
 
   @override
-  String get businessSettingsLeaveBusinessFailed => 'خطا در خروج از کسب و کار';
+  String get businessSettingsLeaveBusinessFailed => 'خطا در خروج از تجارت';
 
   @override
-  String get businessSettingsDeleteBusiness => 'حذف کسب و کار';
+  String get businessSettingsDeleteBusiness => 'حذف تجارت';
 
   @override
-  String get businessSettingsDeleteBusinessDescription => 'حذف دائمی کسب و کار (۳۰ روز قابل بازیابی)';
+  String get businessSettingsDeleteBusinessDescription => 'حذف دائمی تجارت (۳۰ روز قابل بازیابی)';
 
   @override
   String get businessSettingsFiscalYearRollback => 'برگشت از سال مالی جاری';
@@ -71537,19 +71540,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessSettingsFiscalYearRollbackDescription => 'حذف سال جاری و فعال‌سازی مجدد سال قبل (حداقل دو سال مالی)';
 
   @override
-  String get businessSettingsHubDescriptionOwner => 'شما مالک این کسب و کار هستید و می‌توانید همه تنظیمات مجاز را مدیریت کنید.';
+  String get businessSettingsHubDescriptionOwner => 'شما مالک این تجارت هستید و می‌توانید همه تنظیمات مجاز را مدیریت کنید.';
 
   @override
-  String get businessSettingsHubDescriptionMember => 'شما عضو این کسب و کار هستید؛ فقط تنظیماتی که به آن‌ها دسترسی دارید نمایش داده می‌شود.';
+  String get businessSettingsHubDescriptionMember => 'شما عضو این تجارت هستید؛ فقط تنظیماتی که به آن‌ها دسترسی دارید نمایش داده می‌شود.';
 
   @override
-  String get businessSettingsHubDescriptionGeneric => 'تنظیمات این کسب و کار را از این صفحه مدیریت کنید.';
+  String get businessSettingsHubDescriptionGeneric => 'تنظیمات این تجارت را از این صفحه مدیریت کنید.';
 
   @override
-  String get businessSettingsOwnerRole => 'مالک کسب و کار';
+  String get businessSettingsOwnerRole => 'مالک تجارت';
 
   @override
-  String get businessSettingsMemberRole => 'عضو کسب و کار';
+  String get businessSettingsMemberRole => 'عضو تجارت';
 
   @override
   String get businessSettingsSetupTitle => 'راه‌اندازی سریع';
@@ -71561,13 +71564,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get businessSettingsPluginsLoadingHint => 'در حال بارگذاری افزونه‌ها…';
 
   @override
-  String get businessSettingsPluginsLoadFailed => 'بارگذاری افزونه‌ها ناموفق بود. یکپارچه‌سازی‌ها و ماژول‌ها ممکن است کامل نمایش داده نشوند.';
+  String get businessSettingsPluginsLoadFailed => 'بارگذاری افزونه‌ها ناکام بود. یکپارچه‌سازی‌ها و ماژول‌ها ممکن است کامل نمایش داده نشوند.';
 
   @override
   String get barcodeLabelsMenu => 'برچسب و بارکد';
 
   @override
-  String get barcodeLabelPluginNotActive => 'افزونه طراحی برچسب بارکد برای این کسب‌وکار فعال نیست.';
+  String get barcodeLabelPluginNotActive => 'افزونه طراحی برچسب بارکد برای این تجارت فعال نیست.';
 
   @override
   String get barcodeLabelPluginNotActiveHint => 'از بازار افزونه‌ها می‌توانید دوره آزمایشی را شروع کنید یا افزونه را خریداری کنید.';
@@ -71690,7 +71693,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get barcodeLabelApplyQty => 'اعمال';
 
   @override
-  String get barcodeLabelQtyFromStock => 'تعداد از موجودی انبار';
+  String get barcodeLabelQtyFromStock => 'تعداد از موجودی گدام';
 
   @override
   String get barcodeLabelQtyFromPurchase => 'تعداد از مقدار خرید';
@@ -71702,7 +71705,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get barcodeLabelPrintFromInvoice => 'چاپ بارکد';
 
   @override
-  String get barcodeLabelPrintFromInvoiceEmpty => 'دست‌کم یک ردیف کالا اضافه کنید.';
+  String get barcodeLabelPrintFromInvoiceEmpty => 'دست‌کم یک ردیف جنس اضافه کنید.';
 
   @override
   String get barcodeLabelPrintItems => 'آیتم‌های چاپ';
@@ -71768,7 +71771,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get barcodeLabelSerialPrintTitle => 'چاپ سریالی';
 
   @override
-  String get barcodeLabelSerialPrintHint => 'بازه شماره‌ها را مشخص کنید تا بارکدهای سریالی ساخته شود.';
+  String get barcodeLabelSerialPrintHint => 'بازه نمبرها را مشخص کنید تا بارکدهای سریالی ساخته شود.';
 
   @override
   String get barcodeLabelSerialPrefix => 'پیشوند';
@@ -72018,10 +72021,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get barcodeLabelImageSource => 'منبع تصویر';
 
   @override
-  String get barcodeLabelImageBusinessLogo => 'لوگوی کسب‌وکار';
+  String get barcodeLabelImageBusinessLogo => 'لوگوی تجارت';
 
   @override
-  String get barcodeLabelImageProduct => 'تصویر کالا';
+  String get barcodeLabelImageProduct => 'تصویر جنس';
 
   @override
   String get barcodeLabelImageUpload => 'تصویر آپلودشده';
@@ -72045,19 +72048,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get barcodeLabelPrinterEscPosSent => 'دستور ESC/POS به چاپگر ارسال شد';
 
   @override
-  String get distributionVisitCompleteHint => 'نتیجه ویزیت را ثبت کنید؛ فاکتور را از لیست انتخاب کنید یا از موجودی ون بفروشید.';
+  String get distributionVisitCompleteHint => 'نتیجه ویزیت را ثبت کنید؛ بل را از لیست انتخاب کنید یا از موجودی ون بفروشید.';
 
   @override
-  String get distributionLinkInvoice => 'لینک فاکتور فروش';
+  String get distributionLinkInvoice => 'لینک بل فروش';
 
   @override
-  String get distributionSelectInvoice => 'انتخاب فاکتور';
+  String get distributionSelectInvoice => 'انتخاب بل';
 
   @override
-  String get distributionNoInvoiceLink => 'بدون لینک فاکتور';
+  String get distributionNoInvoiceLink => 'بدون لینک بل';
 
   @override
-  String get distributionNoRecentInvoices => 'فاکتور اخیری برای این مشتری یافت نشد.';
+  String get distributionNoRecentInvoices => 'بل اخیری برای این مشتری پیدا نشد.';
 
   @override
   String get distributionLinkedDocument => 'سند متصل';
@@ -72069,7 +72072,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionVanSaleFromStock => 'فروش از موجودی ون';
 
   @override
-  String get distributionVanSaleFromStockHint => 'کالا را از موجودی فعلی ون انتخاب کنید؛ فاکتور با قیمت و مالیات ساخته می‌شود.';
+  String get distributionVanSaleFromStockHint => 'جنس را از موجودی فعلی ون انتخاب کنید؛ بل با قیمت و مالیه ساخته می‌شود.';
 
   @override
   String get distributionVanQtyExceedsStock => 'مقدار از موجودی ون بیشتر است.';
@@ -72087,7 +72090,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionBankForCard => 'حساب بانک (کارت)';
 
   @override
-  String get distributionCreateReceiptHint => 'رسید نقد/کارت با تخصیص به فاکتورهای ویزیت‌های روز ساخته می‌شود.';
+  String get distributionCreateReceiptHint => 'رسید نقد/کارت با تخصیص به بل‌های ویزیت‌های روز ساخته می‌شود.';
 
   @override
   String get distributionAllowVariance => 'اجازهٔ تأیید با مغایرت';
@@ -72117,7 +72120,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionPermissionApproveReturns => 'تأیید مرجوعی پخش';
 
   @override
-  String get distributionSourceInvoice => 'فاکتور منبع مرجوعی';
+  String get distributionSourceInvoice => 'بل منبع مرجوعی';
 
   @override
   String get distributionSettlementsReport => 'تسویه‌ها';
@@ -72144,7 +72147,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionPodTitle => 'تأیید تحویل (POD)';
 
   @override
-  String get distributionPodHint => 'در صورت تحویل کالا، نام گیرنده را ثبت کنید.';
+  String get distributionPodHint => 'در صورت تحویل جنس، نام گیرنده را ثبت کنید.';
 
   @override
   String get distributionPodConfirm => 'تحویل تأیید شد';
@@ -72156,13 +72159,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionPodNote => 'یادداشت تحویل';
 
   @override
-  String get distributionPodSignerRequired => 'نام گیرنده الزامی است';
+  String get distributionPodSignerRequired => 'نام گیرنده ضروری است';
 
   @override
   String get distributionLiveRefresh => 'زنده';
 
   @override
-  String get distributionLastUpdated => 'آخرین به‌روزرسانی';
+  String get distributionLastUpdated => 'آخرین تازه‌سازی';
 
   @override
   String get distributionLiveAt => 'موقعیت زنده';
@@ -72258,7 +72261,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionVisitWizardStepOutcome => 'نتیجه';
 
   @override
-  String get distributionVisitWizardStepSale => 'فروش / فاکتور';
+  String get distributionVisitWizardStepSale => 'فروش / بل';
 
   @override
   String get distributionVisitWizardStepDelivery => 'تحویل و مدارک';
@@ -72294,7 +72297,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionGoToField => 'برو به میدان';
 
   @override
-  String get distributionGoToReports => 'گزارش عملکرد';
+  String get distributionGoToReports => 'راپور عملکرد';
 
   @override
   String get distributionOfflineQueued => 'در صف آفلاین ذخیره شد و بعد از اتصال همگام می‌شود';
@@ -72303,7 +72306,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionOfflineQueueTitle => 'صف آفلاین';
 
   @override
-  String get distributionVarianceFormula => 'مغایرت = جمع وصول − فروش مورد انتظار − هزینه';
+  String get distributionVarianceFormula => 'مغایرت = جمع وصول − فروش مورد انتظار − مصرف';
 
   @override
   String get distributionCashPrefillHint => 'پیش‌فرض نقد برابر فروش مورد انتظار است؛ در صورت نیاز اصلاح کنید.';
@@ -72336,7 +72339,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionStopPending => 'باقی';
 
   @override
-  String get distributionLiveAutoRefresh => 'به‌روزرسانی خودکار';
+  String get distributionLiveAutoRefresh => 'تازه‌سازی خودکار';
 
   @override
   String get distributionViewQueue => 'مشاهده صف';
@@ -72426,7 +72429,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionLoadPlan => 'موج بارگیری';
 
   @override
-  String get distributionSkuLines => 'قلم کالا';
+  String get distributionSkuLines => 'قلم جنس';
 
   @override
   String get distributionConfirmLoad => 'تأیید و بار زدن به ون';
@@ -72507,7 +72510,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionSaleModePresell => 'پیش‌فروش';
 
   @override
-  String get distributionSaleModeInvoice => 'فاکتور';
+  String get distributionSaleModeInvoice => 'بل';
 
   @override
   String get distributionApplySuggestedOrder => 'اعمال سفارش پیشنهادی';
@@ -72522,10 +72525,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionPresellLinesHint => 'این اقلام بعداً تحویل می‌شوند — از موجودی ون کم نمی‌شوند.';
 
   @override
-  String get distributionProductId => 'شناسه کالا';
+  String get distributionProductId => 'شناسه جنس';
 
   @override
-  String get distributionProductNameOptional => 'نام کالا (اختیاری)';
+  String get distributionProductNameOptional => 'نام جنس (اختیاری)';
 
   @override
   String get distributionChequeItemsTitle => 'جزئیات چک';
@@ -72540,7 +72543,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionChequeAmount => 'مبلغ';
 
   @override
-  String get distributionChequeNumber => 'شماره چک';
+  String get distributionChequeNumber => 'نمبر چک';
 
   @override
   String get distributionChequeDueDate => 'سررسید';
@@ -72573,7 +72576,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionSelectVan => 'انتخاب ون';
 
   @override
-  String get distributionSelectWarehouse => 'انتخاب انبار مبدأ';
+  String get distributionSelectWarehouse => 'انتخاب گدام مبدأ';
 
   @override
   String get distributionTabShelfAssets => 'قفسه و دارایی';
@@ -72624,7 +72627,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionMetricVisits => 'تعداد ویزیت';
 
   @override
-  String get distributionMetricSkuQty => 'تعداد کالا';
+  String get distributionMetricSkuQty => 'تعداد جنس';
 
   @override
   String get distributionMetricCoverage => 'پوشش ٪';
@@ -72642,7 +72645,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionWizardStepMode => 'مدل فروش';
 
   @override
-  String get distributionWizardStepWarehouse => 'انبار مبدأ';
+  String get distributionWizardStepWarehouse => 'گدام مبدأ';
 
   @override
   String get distributionWizardStepRoute => 'قلمرو و مسیر';
@@ -72681,7 +72684,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionScanBarcode => 'اسکن بارکد';
 
   @override
-  String get distributionBarcodeNotFound => 'کالا با این بارکد یافت نشد';
+  String get distributionBarcodeNotFound => 'جنس با این بارکد پیدا نشد';
 
   @override
   String get distributionAddSuggested => 'افزودن سفارش پیشنهادی';
@@ -72708,7 +72711,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionVanMaxVolume => 'سقف حجم (متر مکعب)';
 
   @override
-  String get distributionLotCode => 'شماره لات';
+  String get distributionLotCode => 'نمبر لات';
 
   @override
   String get distributionExpiryDate => 'تاریخ انقضا';
@@ -72729,7 +72732,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionReasonClosed => 'فروشگاه بسته بود';
 
   @override
-  String get distributionReasonNoNeed => 'نیازی به کالا نبود';
+  String get distributionReasonNoNeed => 'نیازی به جنس نبود';
 
   @override
   String get distributionReasonCompetitor => 'رقیب تخفیف داد';
@@ -72822,10 +72825,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionCarryOver => 'انتقال ویزیت ازدست‌رفته به روز بعد';
 
   @override
-  String get distributionRequirePodSignature => 'امضای POD الزامی';
+  String get distributionRequirePodSignature => 'امضای POD ضروری';
 
   @override
-  String get distributionRequirePodPhoto => 'عکس POD الزامی';
+  String get distributionRequirePodPhoto => 'عکس POD ضروری';
 
   @override
   String get distributionAutoPromo => 'اعمال خودکار پروموشن';
@@ -72846,7 +72849,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionTimeInStore => 'زمان حضور (دقیقه)';
 
   @override
-  String get distributionLinesPerInvoice => 'قلم در فاکتور';
+  String get distributionLinesPerInvoice => 'قلم در بل';
 
   @override
   String get distributionMissedVisits => 'ویزیت ازدست‌رفته';
@@ -72897,10 +72900,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionOrderedQty => 'سفارش‌شده';
 
   @override
-  String get distributionPrintInvoice => 'چاپ فاکتور';
+  String get distributionPrintInvoice => 'چاپ بل';
 
   @override
-  String get distributionFrequentProducts => 'کالاهای پرتکرار این مشتری';
+  String get distributionFrequentProducts => 'اجناس پرتکرار این مشتری';
 
   @override
   String get distributionCustomerClass => 'کلاس مشتری';
@@ -72924,16 +72927,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionFailShortage => 'کسری بار';
 
   @override
-  String get distributionMustSellMissing => 'کالاهای باید‌فروش هنوز به سبد اضافه نشده‌اند';
+  String get distributionMustSellMissing => 'اجناس باید‌فروش هنوز به سبد اضافه نشده‌اند';
 
   @override
   String get distributionReasonRequired => 'دلیل استاندارد را انتخاب کنید';
 
   @override
-  String get distributionPodSignatureRequired => 'امضای گیرنده الزامی است';
+  String get distributionPodSignatureRequired => 'امضای گیرنده ضروری است';
 
   @override
-  String get distributionPodPhotoRequired => 'عکس تحویل الزامی است';
+  String get distributionPodPhotoRequired => 'عکس تحویل ضروری است';
 
   @override
   String get distributionCapacityOver => 'ظرفیت ون پر شده است';
@@ -72954,7 +72957,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get distributionAssortmentEmpty => 'هنوز سبد اجباری تعریف نشده است';
 
   @override
-  String get distributionMustSellPick => 'کالاهای باید‌فروش';
+  String get distributionMustSellPick => 'اجناس باید‌فروش';
 
   @override
   String get distributionDeliveryLines => 'اقلام سفارش';
@@ -73023,19 +73026,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxSubmissionFanava => 'ارسال از طریق همراه فن‌آوا';
 
   @override
-  String get taxSubmissionDirectDescription => 'ارسال با اتصال مستقیم فعلی کسب‌وکار به سامانه مودیان';
+  String get taxSubmissionDirectDescription => 'ارسال با اتصال مستقیم فعلی تجارت به سامانه مودیان';
 
   @override
-  String get taxSubmissionFanavaDescription => 'ثبت و ارسال خودکار از طریق بروکر فن‌آوا با همان کلیدهای مالیاتی کسب‌وکار';
+  String get taxSubmissionFanavaDescription => 'ثبت و ارسال خودکار از طریق بروکر فن‌آوا با همان کلیدهای مالیه‌ای تجارت';
 
   @override
   String get fanavaUnavailable => 'اتصال فن‌آوا هنوز توسط مدیر سیستم راه‌اندازی نشده است.';
 
   @override
-  String get fanavaConnected => 'حساب این کسب‌وکار در فن‌آوا متصل است.';
+  String get fanavaConnected => 'حساب این تجارت در فن‌آوا متصل است.';
 
   @override
-  String get fanavaNotConnected => 'برای استفاده از فن‌آوا، حساب کسب‌وکار پس از تأیید شما به‌صورت خودکار ثبت می‌شود.';
+  String get fanavaNotConnected => 'برای استفاده از فن‌آوا، حساب تجارت پس از تأیید شما به‌صورت خودکار ثبت می‌شود.';
 
   @override
   String get fanavaSyncAccount => 'بررسی دوباره اتصال';
@@ -73044,16 +73047,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fanavaConsentTitle => 'فعال‌سازی ارسال از طریق فن‌آوا';
 
   @override
-  String get fanavaConsentDescription => 'با ادامه، حساب مالیاتی این کسب‌وکار با اطلاعات مالک و پرونده مالیاتی در بروکر فن‌آوا ساخته می‌شود. حسابیکس اطلاعات ورود را امن نگه می‌دارد و از کلیدهای مالیاتی فعلی همین کسب‌وکار برای ارسال صورت‌حساب‌ها استفاده می‌کند.';
+  String get fanavaConsentDescription => 'با ادامه، حساب مالیه‌ای این تجارت با اطلاعات مالک و پرونده مالیه‌ای در بروکر فن‌آوا ساخته می‌شود. حسابیکس اطلاعات ورود را امن نگه می‌دارد و از کلیدهای مالیه‌ای فعلی همین تجارت برای ارسال صورت‌حساب‌ها استفاده می‌کند.';
 
   @override
-  String get fanavaConsentCheckbox => 'اجازه می‌دهم حساب این کسب‌وکار در فن‌آوا ساخته و برای ارسال صورت‌حساب استفاده شود.';
+  String get fanavaConsentCheckbox => 'اجازه می‌دهم حساب این تجارت در فن‌آوا ساخته و برای ارسال صورت‌حساب استفاده شود.';
 
   @override
   String get fanavaRegistrationDataTitle => 'اطلاعات مالک برای ثبت خودکار';
 
   @override
-  String get fanavaRegistrationDataHint => 'اطلاعات موجود از حسابیکس پر شده است. موارد خالی را تکمیل کنید؛ نام و شماره همراه را پیش از ثبت بررسی کنید.';
+  String get fanavaRegistrationDataHint => 'اطلاعات موجود از حسابیکس پر شده است. موارد خالی را تکمیل کنید؛ نام و نمبر همراه را پیش از ثبت بررسی کنید.';
 
   @override
   String get fanavaFirstName => 'نام مالک';
@@ -73065,22 +73068,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fanavaFatherName => 'نام پدر';
 
   @override
-  String get fanavaNationalCode => 'کد ملی مالک/نماینده';
+  String get fanavaNationalCode => 'نمبر تذکره مالک/نماینده';
 
   @override
-  String get fanavaIdentificationNumber => 'شماره شناسنامه';
+  String get fanavaIdentificationNumber => 'نمبر شناسنامه';
 
   @override
   String get fanavaBirthDate => 'تاریخ تولد شمسی (سال/ماه/روز)';
 
   @override
-  String get fanavaPhoneNumber => 'شماره همراه';
+  String get fanavaPhoneNumber => 'نمبر همراه';
 
   @override
   String get fanavaEnableButton => 'تأیید و اتصال فن‌آوا';
 
   @override
-  String get fanavaConnectedSuccess => 'حساب کسب‌وکار در فن‌آوا ثبت و متصل شد.';
+  String get fanavaConnectedSuccess => 'حساب تجارت در فن‌آوا ثبت و متصل شد.';
 
   @override
   String get fanavaSyncSuccess => 'اطلاعات اتصال فن‌آوا به‌روز شد.';
@@ -73089,13 +73092,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fanavaAccountPending => 'وضعیت ثبت در فن‌آوا در حال بررسی است. برای جلوگیری از ثبت تکراری، کمی بعد اتصال را بررسی کنید.';
 
   @override
-  String get fanavaAccountFailed => 'ثبت حساب فن‌آوا انجام نشد. اطلاعات را بررسی و دوباره تلاش کنید.';
+  String get fanavaAccountFailed => 'ثبت حساب فن‌آوا انجام نشد. اطلاعات را بررسی و دوباره کوشش کنید.';
 
   @override
   String get taxProviderAdminTitle => 'اتصال بروکر همراه فن‌آوا';
 
   @override
-  String get taxProviderAdminDescription => 'اعتبارنامه بروکر را یک‌بار در سطح سیستم ثبت کنید تا کسب‌وکارها پس از رضایت، خودکار در فن‌آوا ساخته شوند.';
+  String get taxProviderAdminDescription => 'اعتبارنامه بروکر را یک‌بار در سطح سیستم ثبت کنید تا تجارت‌ها پس از رضایت، خودکار در فن‌آوا ساخته شوند.';
 
   @override
   String get taxProviderBaseUrl => 'نشانی API فن‌آوا';
@@ -73140,10 +73143,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxProviderActiveState => 'وضعیت اتصال بروکر';
 
   @override
-  String get settingsTaxProviders => 'ارائه‌دهندگان ارسال مالیاتی';
+  String get settingsTaxProviders => 'ارائه‌دهندگان ارسال مالیه‌ای';
 
   @override
-  String get settingsTaxProvidersDescription => 'تنظیم اتصال بروکرهای مالیاتی مانند همراه فن‌آوا';
+  String get settingsTaxProvidersDescription => 'تنظیم اتصال بروکرهای مالیه‌ای مانند همراه فن‌آوا';
 
   @override
   String get taxProviderInvalidUrl => 'نشانی باید یک URL معتبر با HTTPS باشد.';
@@ -73170,10 +73173,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxProviderActiveBrokerCount => 'بروکرهای فعال';
 
   @override
-  String get taxProviderEnabledHint => 'اتصال فعال است و کسب‌وکارها می‌توانند پس از تأیید، در فن‌آوا ثبت شوند.';
+  String get taxProviderEnabledHint => 'اتصال فعال است و تجارت‌ها می‌توانند پس از تأیید، در فن‌آوا ثبت شوند.';
 
   @override
-  String get taxProviderDisabledHint => 'اتصال غیرفعال است و کسب‌وکارها نمی‌توانند فن‌آوا را انتخاب کنند.';
+  String get taxProviderDisabledHint => 'اتصال غیرفعال است و تجارت‌ها نمی‌توانند فن‌آوا را انتخاب کنند.';
 
   @override
   String get taxProviderSaveBeforeTest => 'ابتدا اعتبارنامه‌های جدید را ذخیره کنید؛ سپس اتصال را بررسی کنید.';
@@ -73182,28 +73185,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxSubmissionMotamedAsa => 'ارسال از طریق معتمد آسا';
 
   @override
-  String get taxSubmissionMotamedAsaDescription => 'ثبت‌نام در صفحه معتمد آسا و ارسال صورت‌حساب‌ها با امضای شرکت معتمد؛ کلید خصوصی و شناسه حافظه کسب‌وکار در اینجا لازم نیست.';
+  String get taxSubmissionMotamedAsaDescription => 'ثبت‌نام در صفحه معتمد آسا و ارسال صورت‌حساب‌ها با امضای شرکت معتمد؛ کلید خصوصی و شناسه حافظه تجارت در اینجا لازم نیست.';
 
   @override
   String get motamedAsaUnavailable => 'اتصال معتمد آسا هنوز توسط مدیر سیستم راه‌اندازی نشده است.';
 
   @override
-  String get motamedAsaSandboxNote => 'حالت سندباکس روشن است: صورت‌حساب‌ها از طریق معتمد آسا به محیط آزمایشی سازمان امور مالیاتی فرستاده می‌شوند و در سامانه اصلی مودیان ثبت نمی‌شوند. برای این کار، شناسه یکتای حافظه مالیاتی Sandbox این کسب‌وکار که از محیط آزمایشی سازمان گرفته شده است باید در معتمد آسا ثبت شده باشد. صورت‌حساب‌هایی که در محیط اصلی ثبت شده‌اند در این حالت فقط استعلام می‌شوند؛ اصلاح، ابطال و ثبت پرداخت آن‌ها پس از خاموش کردن این حالت انجام می‌شود.';
+  String get motamedAsaSandboxNote => 'حالت سندباکس روشن است: صورت‌حساب‌ها از طریق معتمد آسا به محیط آزمایشی سازمان امور مالیه‌ای فرستاده می‌شوند و در سامانه اصلی مودیان ثبت نمی‌شوند. برای این کار، شناسه یکتای حافظه مالیه‌ای Sandbox این تجارت که از محیط آزمایشی سازمان گرفته شده است باید در معتمد آسا ثبت شده باشد. صورت‌حساب‌هایی که در محیط اصلی ثبت شده‌اند در این حالت فقط استعلام می‌شوند؛ اصلاح، ابطال و ثبت پرداخت آن‌ها پس از خاموش کردن این حالت انجام می‌شود.';
 
   @override
-  String get motamedAsaEconomicCodeRequired => 'ابتدا کد اقتصادی ۱۱ یا ۱۴ رقمی کسب‌وکار را وارد کنید.';
+  String get motamedAsaEconomicCodeRequired => 'ابتدا نمبر مالیه ۱۱ یا ۱۴ رقمی تجارت را وارد کنید.';
 
   @override
   String get motamedAsaConsentTitle => 'ارسال صورت‌حساب از طریق معتمد آسا';
 
   @override
-  String get motamedAsaConsentDescription => 'معتمد آسا از شرکت‌های معتمد ارائه‌دهنده خدمات مالیاتی است. با ادامه، صفحه ثبت‌نام معتمد آسا باز می‌شود؛ مالک کسب‌وکار در آن صفحه با کد یک‌بارمصرف سامانه مودیان وارد می‌شود، قوانین معتمد آسا را می‌پذیرد و اجازه می‌دهد کلید API این کسب‌وکار به حسابیکس تحویل شود.';
+  String get motamedAsaConsentDescription => 'معتمد آسا از شرکت‌های معتمد ارائه‌دهنده خدمات مالیه‌ای است. با ادامه، صفحه ثبت‌نام معتمد آسا باز می‌شود؛ مالک تجارت در آن صفحه با کد یک‌بارمصرف سامانه مودیان وارد می‌شود، قوانین معتمد آسا را می‌پذیرد و اجازه می‌دهد کلید API این تجارت به حسابیکس تحویل شود.';
 
   @override
   String get motamedAsaSharedDataTitle => 'اطلاعاتی که حسابیکس در اختیار معتمد آسا می‌گذارد';
 
   @override
-  String get motamedAsaSharedDataSignup => 'برای ثبت‌نام: کد اقتصادی، نام کسب‌وکار و شماره همراه مالک، برای پر کردن فرم ثبت‌نام.';
+  String get motamedAsaSharedDataSignup => 'برای ثبت‌نام: نمبر مالیه، نام تجارت و نمبر همراه مالک، برای پر کردن فورم ثبت‌نام.';
 
   @override
   String get motamedAsaSharedDataInvoices => 'برای هر صورت‌حسابی که ارسال می‌کنید: اطلاعاتی که سامانه مودیان لازم دارد، از جمله شناسه خریدار، اقلام، مبالغ و پرداخت‌ها.';
@@ -73218,25 +73221,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaPrivacyLink => 'حریم خصوصی معتمد آسا';
 
   @override
-  String get motamedAsaConsentCheckbox => 'توضیحات بالا را خواندم و موافقم اطلاعات این کسب‌وکار برای ارسال صورت‌حساب در اختیار معتمد آسا قرار گیرد.';
+  String get motamedAsaConsentCheckbox => 'توضیحات بالا را خواندم و موافقم اطلاعات این تجارت برای ارسال صورت‌حساب در اختیار معتمد آسا قرار گیرد.';
 
   @override
   String get motamedAsaContinueButton => 'ادامه در معتمد آسا';
 
   @override
-  String get motamedAsaConnected => 'این کسب‌وکار به معتمد آسا متصل است.';
+  String get motamedAsaConnected => 'این تجارت به معتمد آسا متصل است.';
 
   @override
   String get motamedAsaOnboarding => 'ثبت‌نام در معتمد آسا در جریان است. پس از پایان ثبت‌نام در آن صفحه، اتصال را بررسی کنید.';
 
   @override
-  String get motamedAsaCredentialsRequired => 'کلید API این کسب‌وکار دریافت نشد. شناسه و رمز کلاینت را از پنل معتمد آسا وارد کنید.';
+  String get motamedAsaCredentialsRequired => 'کلید API این تجارت دریافت نشد. شناسه و رمز کلاینت را از پنل معتمد آسا وارد کنید.';
 
   @override
-  String get motamedAsaNotConnected => 'این کسب‌وکار به معتمد آسا متصل نیست.';
+  String get motamedAsaNotConnected => 'این تجارت به معتمد آسا متصل نیست.';
 
   @override
-  String get motamedAsaMemoryId => 'شناسه یکتای حافظه مالیاتی';
+  String get motamedAsaMemoryId => 'شناسه یکتای حافظه مالیه‌ای';
 
   @override
   String get motamedAsaOpenSignup => 'باز کردن صفحه ثبت‌نام';
@@ -73248,7 +73251,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaCheckConnection => 'بررسی اتصال';
 
   @override
-  String get motamedAsaConnectedSuccess => 'کسب‌وکار به معتمد آسا متصل شد و صورت‌حساب‌ها از این راه ارسال می‌شوند.';
+  String get motamedAsaConnectedSuccess => 'تجارت به معتمد آسا متصل شد و صورت‌حساب‌ها از این راه ارسال می‌شوند.';
 
   @override
   String get motamedAsaSignupOpened => 'صفحه ثبت‌نام معتمد آسا باز شد. پس از پایان ثبت‌نام، «بررسی اتصال» را بزنید.';
@@ -73263,7 +73266,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaCredentialsTitle => 'کلید API معتمد آسا';
 
   @override
-  String get motamedAsaCredentialsDescription => 'در پنل معتمد آسا به «تنظیمات کسب‌وکار › API نسخه ۲» بروید و شناسه و رمز کلاینت همین کسب‌وکار را کپی کنید.';
+  String get motamedAsaCredentialsDescription => 'در پنل معتمد آسا به «تنظیمات تجارت › API نسخه ۲» بروید و شناسه و رمز کلاینت همین تجارت را کپی کنید.';
 
   @override
   String get motamedAsaClientId => 'شناسه کلاینت (Client ID)';
@@ -73281,7 +73284,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaAdminTitle => 'اتصال معتمد آسا';
 
   @override
-  String get motamedAsaAdminDescription => 'شناسه و رمز کلاینت همکاری را که معتمد آسا در بخش «همکاران API» برای حسابیکس صادر کرده است وارد کنید. کسب‌وکارها در صفحه معتمد آسا ثبت‌نام می‌کنند و کلید API آن‌ها پس از موافقت مالک به حسابیکس تحویل می‌شود.';
+  String get motamedAsaAdminDescription => 'شناسه و رمز کلاینت همکاری را که معتمد آسا در بخش «همکاران API» برای حسابیکس صادر کرده است وارد کنید. تجارت‌ها در صفحه معتمد آسا ثبت‌نام می‌کنند و کلید API آن‌ها پس از موافقت مالک به حسابیکس تحویل می‌شود.';
 
   @override
   String get motamedAsaBaseUrl => 'نشانی API معتمد آسا';
@@ -73302,10 +73305,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaActivate => 'فعال بودن ارسال از طریق معتمد آسا';
 
   @override
-  String get motamedAsaEnabledHint => 'کسب‌وکارها می‌توانند معتمد آسا را به‌عنوان روش ارسال انتخاب کنند.';
+  String get motamedAsaEnabledHint => 'تجارت‌ها می‌توانند معتمد آسا را به‌عنوان روش ارسال انتخاب کنند.';
 
   @override
-  String get motamedAsaDisabledHint => 'کسب‌وکارها نمی‌توانند معتمد آسا را انتخاب کنند.';
+  String get motamedAsaDisabledHint => 'تجارت‌ها نمی‌توانند معتمد آسا را انتخاب کنند.';
 
   @override
   String get motamedAsaSave => 'ذخیره تنظیمات معتمد آسا';
@@ -73317,7 +73320,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaNotConfigured => 'شناسه و رمز کلاینت همکار هنوز ذخیره نشده است.';
 
   @override
-  String get motamedAsaTestSuccess => 'حسابیکس با موفقیت به معتمد آسا وارد شد. هیچ کسب‌وکار یا صورت‌حسابی ساخته نشد.';
+  String get motamedAsaTestSuccess => 'حسابیکس موفقانه به معتمد آسا وارد شد. هیچ تجارت یا صورت‌حسابی ساخته نشد.';
 
   @override
   String get motamedAsaHostedOnboarding => 'لینک ثبت‌نام';
@@ -73329,7 +73332,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsMotamedAsa => 'اتصال معتمد آسا';
 
   @override
-  String get settingsMotamedAsaDescription => 'اعتبارنامه همکاری با شرکت معتمد مالیاتی «معتمد آسا»';
+  String get settingsMotamedAsaDescription => 'اعتبارنامه همکاری با شرکت معتمد مالیه‌ای «معتمد آسا»';
 
   @override
   String get taxWorkspaceStatusColumn => 'وضعیت کارپوشه';
@@ -73374,7 +73377,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaPaymentsTitle => 'جدول پرداخت صورت‌حساب';
 
   @override
-  String get motamedAsaPaymentsDescription => 'پرداخت‌هایی که پس از ارسال صورت‌حساب انجام شده‌اند از طریق معتمد آسا در کارپوشه سامانه مودیان ثبت می‌شوند. مبلغی را که خریدار پرداخته است (با مالیات بر ارزش افزوده) وارد کنید؛ کارپوشه سهم بدون مالیات را نگه می‌دارد. ردیف‌هایی که نزد سازمان ثبت شده‌اند قابل ویرایش یا حذف نیستند.';
+  String get motamedAsaPaymentsDescription => 'پرداخت‌هایی که پس از ارسال صورت‌حساب انجام شده‌اند از طریق معتمد آسا در کارپوشه سامانه مودیان ثبت می‌شوند. مبلغی را که خریدار پرداخته است (با مالیه بر ارزش علاوه) وارد کنید؛ کارپوشه سهم بدون مالیه را نگه می‌دارد. ردیف‌هایی که نزد سازمان ثبت شده‌اند قابل ویرایش یا حذف نیستند.';
 
   @override
   String get motamedAsaPaymentsNotEligible => 'ثبت پرداخت تازه روی این صورت‌حساب ممکن نیست.';
@@ -73401,13 +73404,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaPaymentDate => 'تاریخ پرداخت';
 
   @override
-  String get motamedAsaPaymentAmount => 'مبلغ پرداختی (افغانی، با مالیات)';
+  String get motamedAsaPaymentAmount => 'مبلغ پرداختی (افغانی، با مالیه)';
 
   @override
-  String get motamedAsaPaymentTraceNo => 'شماره پیگیری';
+  String get motamedAsaPaymentTraceNo => 'نمبر پیگیری';
 
   @override
-  String get motamedAsaPaymentTerminal => 'شماره پایانه';
+  String get motamedAsaPaymentTerminal => 'نمبر پایانه';
 
   @override
   String get motamedAsaPaymentDescription => 'توضیح';
@@ -73440,7 +73443,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaPaymentTypePos => 'کارت‌خوان';
 
   @override
-  String get motamedAsaPaymentTypeInternet => 'درگاه پرداخت اینترنتی';
+  String get motamedAsaPaymentTypeInternet => 'درگاه پرداخت انترنتی';
 
   @override
   String get motamedAsaPaymentTypeCard => 'کارت به کارت';
@@ -73470,7 +73473,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get motamedAsaPaymentStatusRejected => 'رد شده';
 
   @override
-  String get motamedAsaPaymentStatusFailed => 'ناموفق';
+  String get motamedAsaPaymentStatusFailed => 'ناکام';
 
   @override
   String get motamedAsaPaymentStatusNotApplicable => 'ارسال نمی‌شود';
@@ -73587,7 +73590,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopCreateFirstOrder => 'ثبت سفارش جدید';
 
   @override
-  String get repairShopSearchHint => 'جستجو (کد، مشتری، شماره تماس، کالا)...';
+  String get repairShopSearchHint => 'جستجو (کد، مشتری، نمبر تماس، جنس)...';
 
   @override
   String get repairShopDateFilter => 'فیلتر تاریخ دریافت';
@@ -73694,7 +73697,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopCustomerHint => 'جست‌وجو و انتخاب مشتری';
 
   @override
-  String get repairShopCustomerSearchHint => 'جستجو بر اساس نام، تلفن یا ایمیل...';
+  String get repairShopCustomerSearchHint => 'جستجو بر اساس نام، تیلفون یا ایمیل...';
 
   @override
   String get repairShopCustomerSubtitle => 'مشتری سفارش';
@@ -73703,19 +73706,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopSelectCustomer => 'لطفاً مشتری را انتخاب کنید';
 
   @override
-  String get repairShopCatalogProduct => 'کالا از کاتالوگ (اختیاری)';
+  String get repairShopCatalogProduct => 'جنس از کاتالوگ (اختیاری)';
 
   @override
-  String get repairShopCatalogProductHint => 'جست‌وجو در کالاها';
+  String get repairShopCatalogProductHint => 'جست‌وجو در اجناس';
 
   @override
-  String get repairShopProductName => 'نام کالا/دستگاه';
+  String get repairShopProductName => 'نام جنس/دستگاه';
 
   @override
-  String get repairShopProductNameHint => 'اگر کالا در کاتالوگ نیست، نام را دستی وارد کنید';
+  String get repairShopProductNameHint => 'اگر جنس در کاتالوگ نیست، نام را دستی وارد کنید';
 
   @override
-  String get repairShopProductNameRequired => 'نام کالا الزامی است';
+  String get repairShopProductNameRequired => 'نام جنس ضروری است';
 
   @override
   String get repairShopWarrantyCodeId => 'شناسه کد گارانتی (اختیاری)';
@@ -73724,13 +73727,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopWarrantyCodeHelper => 'اگر دستگاه تحت گارانتی است، شناسه کد گارانتی را وارد کنید';
 
   @override
-  String get repairShopSerialOptional => 'شماره سریال (اختیاری)';
+  String get repairShopSerialOptional => 'نمبر سریال (اختیاری)';
 
   @override
   String get repairShopProblemDescription => 'شرح مشکل';
 
   @override
-  String get repairShopProblemRequired => 'شرح مشکل الزامی است';
+  String get repairShopProblemRequired => 'شرح مشکل ضروری است';
 
   @override
   String get repairShopCustomerNotesOptional => 'یادداشت مشتری (اختیاری)';
@@ -73739,10 +73742,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopTechnicianNotesOptional => 'یادداشت تعمیرکار (اختیاری)';
 
   @override
-  String get repairShopEstimatedCostOptional => 'برآورد هزینه (اختیاری)';
+  String get repairShopEstimatedCostOptional => 'برآورد مصرف (اختیاری)';
 
   @override
-  String get repairShopEstimatedCostHelper => 'به واحد ارز پیش‌فرض کسب‌وکار';
+  String get repairShopEstimatedCostHelper => 'به واحد اسعار پیش‌فرض تجارت';
 
   @override
   String get repairShopEstimatedDeliveryOptional => 'تاریخ تحویل تقریبی (اختیاری)';
@@ -73754,10 +73757,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopSubmitOrder => 'ثبت سفارش';
 
   @override
-  String get repairShopOrderCreated => 'سفارش تعمیر با موفقیت ثبت شد';
+  String get repairShopOrderCreated => 'سفارش تعمیر موفقانه ثبت شد';
 
   @override
-  String get repairShopOrderUpdated => 'سفارش با موفقیت ویرایش شد';
+  String get repairShopOrderUpdated => 'سفارش موفقانه ویرایش شد';
 
   @override
   String get repairShopSelectNewStatus => 'انتخاب وضعیت جدید';
@@ -73786,13 +73789,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get repairShopStatusChanged => 'وضعیت با موفقیت تغییر کرد';
+  String get repairShopStatusChanged => 'وضعیت موفقانه تغییر کرد';
 
   @override
   String get repairShopCompleteFixedTitle => 'تکمیل تعمیر موفق';
 
   @override
-  String get repairShopCompleteUnfixableTitle => 'تعمیر ناموفق';
+  String get repairShopCompleteUnfixableTitle => 'تعمیر ناکام';
 
   @override
   String get repairShopNotesHint => 'توضیحات...';
@@ -73801,34 +73804,34 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopRepairCompleted => 'تعمیر تکمیل شد';
 
   @override
-  String get repairShopDeliverToCustomer => 'تحویل کالا به مشتری';
+  String get repairShopDeliverToCustomer => 'تحویل جنس به مشتری';
 
   @override
   String get repairShopDeliveryNotesHint => 'یادداشت تحویل (اختیاری)';
 
   @override
-  String get repairShopItemDelivered => 'کالا تحویل داده شد';
+  String get repairShopItemDelivered => 'جنس تحویل داده شد';
 
   @override
-  String get repairShopInvoiceRequiresCost => 'قبل از صدور فاکتور، دستمزد یا قطعه را ثبت کنید';
+  String get repairShopInvoiceRequiresCost => 'قبل از صدور بل، دستمزد یا قطعه را ثبت کنید';
 
   @override
-  String get repairShopIssueInvoice => 'صدور فاکتور';
+  String get repairShopIssueInvoice => 'صدور بل';
 
   @override
   String repairShopIssueInvoiceConfirm(String amount) {
-    return 'فاکتور فروش برای $amount صادر می‌شود. ادامه می‌دهید؟';
+    return 'بل فروش برای $amount صادر می‌شود. ادامه می‌دهید؟';
   }
 
   @override
-  String get repairShopIssueInvoiceYes => 'بله، صدور فاکتور';
+  String get repairShopIssueInvoiceYes => 'بله، صدور بل';
 
   @override
-  String get repairShopInvoiceIssued => 'فاکتور با موفقیت صادر شد';
+  String get repairShopInvoiceIssued => 'بل موفقانه صادر شد';
 
   @override
   String repairShopInvoiceIssuedWithCode(String code) {
-    return 'فاکتور $code صادر شد';
+    return 'بل $code صادر شد';
   }
 
   @override
@@ -73884,15 +73887,15 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopChangeStatus => 'تغییر وضعیت';
 
   @override
-  String get repairShopOrderNotFound => 'سفارش یافت نشد';
+  String get repairShopOrderNotFound => 'سفارش پیدا نشد';
 
   @override
   String repairShopInvoiceWithCode(String code) {
-    return 'فاکتور $code';
+    return 'بل $code';
   }
 
   @override
-  String get repairShopInvoiceIssuedLabel => 'فاکتور صادر شده';
+  String get repairShopInvoiceIssuedLabel => 'بل صادر شده';
 
   @override
   String get repairShopCustomerInfo => 'اطلاعات مشتری';
@@ -73901,10 +73904,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopName => 'نام';
 
   @override
-  String get repairShopProductInfo => 'اطلاعات کالا';
+  String get repairShopProductInfo => 'اطلاعات جنس';
 
   @override
-  String get repairShopProductNameLabel => 'نام کالا';
+  String get repairShopProductNameLabel => 'نام جنس';
 
   @override
   String get repairShopSerial => 'سریال';
@@ -73928,7 +73931,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopNoTechnicianAssigned => 'هنوز تعمیرکاری اختصاص نیافته';
 
   @override
-  String get repairShopCosts => 'هزینه‌ها';
+  String get repairShopCosts => 'مصرف‌ها';
 
   @override
   String get repairShopLabor => 'دستمزد';
@@ -74020,7 +74023,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopSearchNameOrCode => 'جستجو نام یا کد...';
 
   @override
-  String get repairShopNoTechnicianFound => 'تعمیرکاری یافت نشد';
+  String get repairShopNoTechnicianFound => 'تعمیرکاری پیدا نشد';
 
   @override
   String get repairShopLaborTitle => 'دستمزد تعمیر';
@@ -74126,10 +74129,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopCommissionPercentHelper => 'درصد از دستمزد تعمیر';
 
   @override
-  String get repairShopCommissionFixedHelper => 'مبلغ ثابت به واحد ارز پیش‌فرض کسب‌وکار';
+  String get repairShopCommissionFixedHelper => 'مبلغ ثابت به واحد اسعار پیش‌فرض تجارت';
 
   @override
-  String get repairShopValueRequired => 'مقدار الزامی است';
+  String get repairShopValueRequired => 'مقدار ضروری است';
 
   @override
   String get repairShopEnterValidNumber => 'عدد معتبر وارد کنید';
@@ -74138,13 +74141,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopTechnicianActive => 'تعمیرکار فعال برای اختصاص سفارش';
 
   @override
-  String get repairShopSettingsSaved => 'تنظیمات با موفقیت ذخیره شد';
+  String get repairShopSettingsSaved => 'تنظیمات موفقانه ذخیره شد';
 
   @override
-  String get repairShopNumberingSection => 'شماره‌گذاری سفارشات';
+  String get repairShopNumberingSection => 'نمبر‌گذاری سفارشات';
 
   @override
-  String get repairShopNumberingFormat => 'فرمت شماره‌گذاری';
+  String get repairShopNumberingFormat => 'فرمت نمبر‌گذاری';
 
   @override
   String get repairShopNumberingFormatHelper => 'ترتیبی: REC-2025-0001 | تصادفی: REC-A7B3C9';
@@ -74162,28 +74165,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get repairShopCodePrefixHelper => 'مثال: REC، REP، REPAIR';
 
   @override
-  String get repairShopPrefixRequired => 'پیشوند الزامی است';
+  String get repairShopPrefixRequired => 'پیشوند ضروری است';
 
   @override
   String get repairShopPrefixMaxLength => 'حداکثر 10 کاراکتر';
 
   @override
-  String get repairShopInvoiceWarehouseSection => 'پیش‌فرض‌های فاکتور و انبار';
+  String get repairShopInvoiceWarehouseSection => 'پیش‌فرض‌های بل و گدام';
 
   @override
   String get repairShopServiceProduct => 'محصول خدمات تعمیر';
 
   @override
-  String get repairShopServiceProductHint => 'خدمت پیش‌فرض برای ردیف دستمزد فاکتور';
+  String get repairShopServiceProductHint => 'خدمت پیش‌فرض برای ردیف دستمزد بل';
 
   @override
-  String get repairShopDefaultPartsWarehouse => 'انبار پیش‌فرض قطعات';
+  String get repairShopDefaultPartsWarehouse => 'گدام پیش‌فرض قطعات';
 
   @override
-  String get repairShopDefaultPartsWarehouseHint => 'انبار خروج قطعات';
+  String get repairShopDefaultPartsWarehouseHint => 'گدام خروج قطعات';
 
   @override
-  String get repairShopServiceProductAutoCreate => 'اگر محصول خدمات انتخاب نشود، سیستم هنگام صدور فاکتور یک خدمت «خدمات تعمیر» می‌سازد.';
+  String get repairShopServiceProductAutoCreate => 'اگر محصول خدمات انتخاب نشود، سیستم هنگام صدور بل یک خدمت «خدمات تعمیر» می‌سازد.';
 
   @override
   String get repairShopAutoNotifications => 'اعلان‌های خودکار';
@@ -74240,16 +74243,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyMenu => 'مرکز تماس';
 
   @override
-  String get telephonySubtitle => 'اتصال Issabel/Asterisk · Screen Pop · Click-to-Call';
+  String get telephonySubtitle => 'اتصال Issabel/Asterisk · نمایش مخاطب · تماس با کلیک';
 
   @override
-  String get telephonyDialer => 'شماره‌گیر';
+  String get telephonyDialer => 'نمبر‌گیر';
 
   @override
   String get telephonyLive => 'زنده';
 
   @override
-  String get telephonyReports => 'گزارش';
+  String get telephonyReports => 'راپور';
 
   @override
   String get telephonyInboundToday => 'ورودی امروز';
@@ -74270,7 +74273,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyMyMissed => 'از دست‌رفته من';
 
   @override
-  String get telephonyPbxStatusTitle => 'وضعیت مراکز تلفن';
+  String get telephonyPbxStatusTitle => 'وضعیت مراکز تیلفون';
 
   @override
   String get telephonyNoPbxConnected => 'هنوز مرکز تلفنی متصل نشده است.';
@@ -74279,7 +74282,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyConnectIssabel => 'اتصال Issabel';
 
   @override
-  String get telephonyAskAdminMapExt => 'از مدیر تلفن بخواهید مرکز تلفن را متصل کند و داخلی شما را واگذار کند.';
+  String get telephonyAskAdminMapExt => 'از مدیر تیلفون بخواهید مرکز تیلفون را متصل کند و داخلی شما را واگذار کند.';
 
   @override
   String get telephonyOnline => 'آنلاین';
@@ -74294,7 +74297,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyCallHistoryShort => 'تاریخچه تماس';
 
   @override
-  String get telephonySearchNumberOrNote => 'جستجوی شماره یا یادداشت';
+  String get telephonySearchNumberOrNote => 'جستجوی نمبر یا یادداشت';
 
   @override
   String get telephonyFilterSuccessful => 'موفق';
@@ -74309,25 +74312,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyCategoryHint => 'دسته‌بندی (فروش/پشتیبانی/مالی)';
 
   @override
-  String get telephonyDefaultPbxName => 'مرکز تلفن اصلی';
+  String get telephonyDefaultPbxName => 'مرکز تیلفون اصلی';
 
   @override
-  String get telephonyAddPbx => 'افزودن مرکز تلفن';
+  String get telephonyAddPbx => 'افزودن مرکز تیلفون';
 
   @override
   String get telephonyPbxName => 'نام';
 
   @override
-  String get telephonyCreatePbxFirst => 'ابتدا مرکز تلفن بسازید';
+  String get telephonyCreatePbxFirst => 'ابتدا مرکز تیلفون بسازید';
 
   @override
   String get telephonyAddExtension => 'افزودن داخلی';
 
   @override
-  String get telephonyPbx => 'مرکز تلفن';
+  String get telephonyPbx => 'مرکز تیلفون';
 
   @override
-  String get telephonyExtensionNumber => 'شماره داخلی';
+  String get telephonyExtensionNumber => 'نمبر داخلی';
 
   @override
   String get telephonyDisplayName => 'نام نمایشی';
@@ -74348,13 +74351,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyCreateExtFirst => 'ابتدا داخلی تعریف کنید';
 
   @override
-  String get telephonyMapExtSoftphone => 'نگاشت داخلی / Softphone';
+  String get telephonyMapExtSoftphone => 'نگاشت داخلی / سافت‌فون';
 
   @override
-  String get telephonyEditSoftphoneMapping => 'ویرایش نگاشت Softphone';
+  String get telephonyEditSoftphoneMapping => 'ویرایش نگاشت سافت‌فون';
 
   @override
-  String get telephonyBusinessUser => 'کاربر کسب‌وکار';
+  String get telephonyBusinessUser => 'کاربر تجارت';
 
   @override
   String get telephonyExtension => 'داخلی';
@@ -74363,13 +74366,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyEndpointMode => 'حالت endpoint';
 
   @override
-  String get telephonyEndpointModeHint => 'relay = Softphone داخل اپ · desk = تلفن رومیزی · direct = PJSIP/WebRTC';
+  String get telephonyEndpointModeHint => 'relay = سافت‌فون داخل اپ · desk = تیلفون رومیزی · direct = PJSIP/WebRTC';
 
   @override
-  String get telephonyEndpointRelay => 'Relay (Softphone داخل حسابیکس)';
+  String get telephonyEndpointRelay => 'Relay (سافت‌فون داخل حسابیکس)';
 
   @override
-  String get telephonyEndpointDesk => 'Desk (تلفن SIP خارجی)';
+  String get telephonyEndpointDesk => 'Desk (تیلفون SIP خارجی)';
 
   @override
   String get telephonyEndpointDirect => 'Direct (رجیستر مستقیم اختیاری)';
@@ -74387,7 +74390,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyTeamSupervisor => 'سرپرست تیم این داخلی';
 
   @override
-  String get telephonyTeamSupervisorHint => 'اگر داخلی کد تیم داشته باشد، این کاربر گزارش و زنده همان تیم را می‌بیند';
+  String get telephonyTeamSupervisorHint => 'اگر داخلی کد تیم داشته باشد، این کاربر راپور و زنده همان تیم را می‌بیند';
 
   @override
   String get telephonyDirectSipHint => 'اختیاری — برای provision مستقیم';
@@ -74405,19 +74408,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonySoftphoneDirectHint => 'رجیستر مستقیم WebRTC/PJSIP (نیاز به دسترسی شبکه به PBX)';
 
   @override
-  String get telephonyMaxSoftphoneSessions => 'سقف سشن همزمان Softphone';
+  String get telephonyMaxSoftphoneSessions => 'سقف سشن همزمان سافت‌فون';
 
   @override
   String get telephonyAudiosocketPort => 'پورت AudioSocket محلی Connector';
 
   @override
-  String get telephonySoftphoneSettingsSaved => 'تنظیمات Softphone ذخیره شد';
+  String get telephonySoftphoneSettingsSaved => 'تنظیمات سافت‌فون ذخیره شد';
 
   @override
   String get telephonySettingsTitle => 'تنظیمات مرکز تماس';
 
   @override
-  String get telephonyManageOnlyHint => 'فقط مدیر تلفن می‌تواند اتصال، داخلی و واگذاری را مدیریت کند.';
+  String get telephonyManageOnlyHint => 'فقط مدیر تیلفون می‌تواند اتصال، داخلی و واگذاری را مدیریت کند.';
 
   @override
   String get telephonyConnectorTokenOnce => 'توکن Connector (فقط یک‌بار نمایش داده می‌شود)';
@@ -74429,22 +74432,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonySetupStepsTitle => 'مراحل راه‌اندازی';
 
   @override
-  String get telephonySetupSteps => '۱) مرکز تلفن بسازید و توکن را کپی کنید\n۲) روی سرور Issabel/Asterisk دستور نصب را اجرا کنید\n۳) داخلی‌ها را تعریف و به کاربران وصل کنید\n۴) برای Softphone داخل‌برنامه: حالت endpoint را روی Relay بگذارید';
+  String get telephonySetupSteps => '۱) مرکز تیلفون بسازید و توکن را کپی کنید\n۲) روی سرور Issabel/Asterisk دستور نصب را اجرا کنید\n۳) داخلی‌ها را تعریف و به کاربران وصل کنید\n۴) برای سافت‌فون داخل‌برنامه: حالت endpoint را روی Relay بگذارید';
 
   @override
-  String get telephonyRelaySetupTitle => 'راه‌اندازی Softphone Relay';
+  String get telephonyRelaySetupTitle => 'راه‌اندازی سافت‌فون Relay';
 
   @override
-  String get telephonyRelaySetupBody => 'پس از نصب Connector، روی سرور تلفن:\n• pip install -r requirements-softphone.txt\n• MEDIA_TUNNEL_ENABLED=1 و AUDIOSOCKET_PORT=9092 در .env\n• hesabix-pbx restart\nسپس نگاشت کاربر را Relay کنید و از صفحه Softphone آنلاین شوید.';
+  String get telephonyRelaySetupBody => 'پس از نصب Connector، روی سرور تیلفون:\n• pip install -r requirements-softphone.txt\n• MEDIA_TUNNEL_ENABLED=1 و AUDIOSOCKET_PORT=9092 در .env\n• hesabix-pbx restart\nسپس نگاشت کاربر را Relay کنید و از صفحه سافت‌فون آنلاین شوید.';
 
   @override
-  String get telephonyOpenSoftphone => 'باز کردن Softphone';
+  String get telephonyOpenSoftphone => 'باز کردن سافت‌فون';
 
   @override
   String get telephonyOneLineIssabelInstall => 'نصب یک‌خطی روی Issabel';
 
   @override
-  String get telephonyInstallCommandHelp => 'این دستور کانکتور را از مخزن حسابیکس نصب می‌کند و دستور hesabix-pbx را می‌سازد. در ویزارد فقط کلید API (پروفایل ← کلیدهای API) را وارد کنید؛ کسب‌وکار و مرکز تلفن را از لیست انتخاب می‌کنید.';
+  String get telephonyInstallCommandHelp => 'این دستور کانکتور را از مخزن حسابیکس نصب می‌کند و دستور hesabix-pbx را می‌سازد. در ویزارد فقط کلید API (پروفایل ← کلیدهای API) را وارد کنید؛ تجارت و مرکز تیلفون را از لیست انتخاب می‌کنید.';
 
   @override
   String get telephonyInstallCopied => 'دستور نصب کپی شد';
@@ -74459,7 +74462,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyCopyManageCommands => 'کپی دستورات مدیریت';
 
   @override
-  String get telephonyAfterInstallHint => 'بعد از نصب: hesabix-pbx test  ·  به‌روزرسانی: hesabix-pbx update';
+  String get telephonyAfterInstallHint => 'بعد از نصب: hesabix-pbx test  ·  تازه‌سازی: hesabix-pbx update';
 
   @override
   String get telephonyScreenPopHint => 'نمایش اطلاعات تماس‌گیرنده هنگام زنگ';
@@ -74471,7 +74474,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyAutoCrmActivityHint => 'ثبت فعالیت تماس پس از پایان مکالمه';
 
   @override
-  String get telephonyForcePostCallForm => 'فرم اجباری پس از تماس';
+  String get telephonyForcePostCallForm => 'فورم اجباری پس از تماس';
 
   @override
   String get telephonyForcePostCallFormHint => 'اپراتور باید نتیجه تماس را ثبت کند';
@@ -74507,13 +74510,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyRecordingAccessAllowedOps => 'اپراتورهای مجاز';
 
   @override
-  String get telephonyMultiPbx => 'چند مرکز تلفن';
+  String get telephonyMultiPbx => 'چند مرکز تیلفون';
 
   @override
-  String get telephonyMultiPbxHint => 'اگر خاموش باشد فقط یک PBX برای کسب‌وکار مجاز است';
+  String get telephonyMultiPbxHint => 'اگر خاموش باشد فقط یک PBX برای تجارت مجاز است';
 
   @override
-  String get telephonyPbxs => 'مراکز تلفن';
+  String get telephonyPbxs => 'مراکز تیلفون';
 
   @override
   String get telephonyNewToken => 'توکن جدید';
@@ -74531,10 +74534,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyExclusive => 'انحصاری';
 
   @override
-  String get telephonyUserExtMapping => 'نگاشت کاربر ↔ داخلی / Softphone';
+  String get telephonyUserExtMapping => 'نگاشت کاربر ↔ داخلی / سافت‌فون';
 
   @override
-  String get telephonyUserExtMappingHint => 'هر داخلی پیش‌فرض مال یک کاربر است. از لیست کاربر کسب‌وکار انتخاب کنید.';
+  String get telephonyUserExtMappingHint => 'هر داخلی پیش‌فرض مال یک کاربر است. از لیست کاربر تجارت انتخاب کنید.';
 
   @override
   String get telephonyAssignExtension => 'واگذاری داخلی';
@@ -74579,19 +74582,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyStatusBusy => 'اشغال';
 
   @override
-  String get telephonyStatusFailed => 'ناموفق';
+  String get telephonyStatusFailed => 'ناکام';
 
   @override
   String get telephonyStatusActive => 'فعال';
 
   @override
-  String get telephonyReportsTitle => 'گزارش تماس‌ها';
+  String get telephonyReportsTitle => 'راپور تماس‌ها';
 
   @override
-  String get telephonyReportsShort => 'گزارش تماس';
+  String get telephonyReportsShort => 'راپور تماس';
 
   @override
-  String get telephonyReportsForbidden => 'مجوز گزارش تماس برای محدوده خود/تیم را ندارید.';
+  String get telephonyReportsForbidden => 'مجوز راپور تماس برای محدوده خود/تیم را ندارید.';
 
   @override
   String get telephonyOperators => 'اپراتورها';
@@ -74627,7 +74630,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyLiveHeadline => 'مرکز تماس — لحظه‌ای';
 
   @override
-  String get telephonyRefreshEvery3s => 'به‌روزرسانی هر ۳ ثانیه';
+  String get telephonyRefreshEvery3s => 'تازه‌سازی هر ۳ ثانیه';
 
   @override
   String get telephonyWaiting => 'در انتظار';
@@ -74675,10 +74678,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonySoftphoneTitle => 'سافت‌فون';
 
   @override
-  String get telephonySoftphoneBranded => 'Softphone حسابیکس';
+  String get telephonySoftphoneBranded => 'سافت‌فون حسابیکس';
 
   @override
-  String get telephonySoftphoneHelp => 'رسانه از طریق افزونه Connector (Relay) منتقل می‌شود؛ نیازی به باز کردن پورت PBX به اینترنت نیست. میکروفون و پخش روی همین صفحه فعال می‌شود.';
+  String get telephonySoftphoneHelp => 'رسانه از طریق افزونه Connector (Relay) منتقل می‌شود؛ نیازی به باز کردن پورت PBX به انترنت نیست. میکروفون و پخش روی همین صفحه فعال می‌شود.';
 
   @override
   String get telephonyMode => 'حالت';
@@ -74705,13 +74708,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyInactive => 'غیرفعال';
 
   @override
-  String get telephonyDisconnectSoftphone => 'قطع Softphone';
+  String get telephonyDisconnectSoftphone => 'قطع سافت‌فون';
 
   @override
   String get telephonyGoOnlineRelay => 'آنلاین شدن (Relay)';
 
   @override
-  String get telephonyDestinationNumber => 'شماره مقصد';
+  String get telephonyDestinationNumber => 'نمبر مقصد';
 
   @override
   String get telephonyCallAction => 'تماس';
@@ -74726,10 +74729,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyMicrophone => 'میکروفون';
 
   @override
-  String get telephonyDeskDialer => 'شماره‌گیر Click-to-Call (حالت Desk)';
+  String get telephonyDeskDialer => 'نمبر‌گیر تماس با کلیک (حالت Desk)';
 
   @override
-  String get telephonyConfigureExtSoftphone => 'تنظیم حالت داخلی / Softphone';
+  String get telephonyConfigureExtSoftphone => 'تنظیم حالت داخلی / سافت‌فون';
 
   @override
   String get telephonyBackToHub => 'بازگشت به مرکز تماس';
@@ -74759,22 +74762,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyConnEnded => 'پایان سشن';
 
   @override
-  String get telephonyBarConnecting => 'Softphone در حال اتصال';
+  String get telephonyBarConnecting => 'سافت‌فون در حال اتصال';
 
   @override
-  String get telephonyBarReady => 'Softphone آماده';
+  String get telephonyBarReady => 'سافت‌فون آماده';
 
   @override
-  String get telephonyBarRinging => 'Softphone: زنگ';
+  String get telephonyBarRinging => 'سافت‌فون: زنگ';
 
   @override
-  String get telephonyBarInCall => 'Softphone: مکالمه';
+  String get telephonyBarInCall => 'سافت‌فون: مکالمه';
 
   @override
-  String get telephonyBarReconnecting => 'Softphone: اتصال مجدد';
+  String get telephonyBarReconnecting => 'سافت‌فون: اتصال مجدد';
 
   @override
-  String get telephonyBarError => 'Softphone: خطا';
+  String get telephonyBarError => 'سافت‌فون: خطا';
 
   @override
   String get telephonyPresenceRinging => 'زنگ می‌خورد';
@@ -74783,7 +74786,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyPresenceTalking => 'در مکالمه';
 
   @override
-  String get telephonyPresenceOffline => 'قطع از مرکز تلفن';
+  String get telephonyPresenceOffline => 'قطع از مرکز تیلفون';
 
   @override
   String get telephonyPresenceNoExt => 'بدون داخلی';
@@ -74798,7 +74801,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyConfigureExtension => 'تنظیم داخلی';
 
   @override
-  String get telephonyAnswerSoftphone => 'پاسخ Softphone';
+  String get telephonyAnswerSoftphone => 'پاسخ سافت‌فون';
 
   @override
   String get telephonyDeclineCall => 'رد تماس';
@@ -74807,13 +74810,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyUnmute => 'رفع بی‌صدایی';
 
   @override
-  String get telephonySoftphoneOnline => 'Softphone آنلاین است';
+  String get telephonySoftphoneOnline => 'سافت‌فون آنلاین است';
 
   @override
   String get telephonyPluginInactiveTitle => 'افزونه اتصال به استریسک و ایزابل فعال نیست';
 
   @override
-  String get telephonyPluginInactiveBody => 'برای Screen Pop، Click-to-Call و تاریخچه تماس، این افزونه را از بازار افزونه‌ها فعال کنید.';
+  String get telephonyPluginInactiveBody => 'برای نمایش مخاطب، تماس با کلیک و تاریخچه تماس، این افزونه را از بازار افزونه‌ها فعال کنید.';
 
   @override
   String get telephonyIncomingCall => 'تماس ورودی';
@@ -74828,7 +74831,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyCallMissed => 'تماس از دست‌رفته';
 
   @override
-  String get telephonyUnknownNumber => 'شماره ناشناس';
+  String get telephonyUnknownNumber => 'نمبر ناشناس';
 
   @override
   String get telephonyAmbiguousCaller => 'چند مخاطب';
@@ -74897,7 +74900,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyPlacingCall => 'در حال برقراری تماس…';
 
   @override
-  String get telephonyIncomingSoftphone => 'تماس ورودی Softphone';
+  String get telephonyIncomingSoftphone => 'تماس ورودی سافت‌فون';
 
   @override
   String get telephonyRingingNow => 'در حال زنگ خوردن…';
@@ -74942,10 +74945,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyOutcomeNoAnswer => 'بدون پاسخ';
 
   @override
-  String get telephonyOutcomeWrongNumber => 'شماره اشتباه';
+  String get telephonyOutcomeWrongNumber => 'نمبر اشتباه';
 
   @override
-  String get telephonyEnterNumber => 'شماره را وارد کنید';
+  String get telephonyEnterNumber => 'نمبر را وارد کنید';
 
   @override
   String get telephonyAudioReady => 'صوت آماده';
@@ -74954,19 +74957,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyBridgeActive => 'پل فعال';
 
   @override
-  String get telephonyApiKeyMissing => 'کلید API یافت نشد';
+  String get telephonyApiKeyMissing => 'کلید API پیدا نشد';
 
   @override
-  String get telephonyIncompleteSession => 'سشن Softphone ناقص برگشت';
+  String get telephonyIncompleteSession => 'سشن سافت‌فون ناقص برگشت';
 
   @override
-  String get telephonyGoOnlineFirst => 'ابتدا Softphone را آنلاین کنید';
+  String get telephonyGoOnlineFirst => 'ابتدا سافت‌فون را آنلاین کنید';
 
   @override
-  String get telephonyChannelNotConnected => 'کانال Softphone وصل نیست؛ دوباره آنلاین شوید';
+  String get telephonyChannelNotConnected => 'کانال سافت‌فون وصل نیست؛ دوباره آنلاین شوید';
 
   @override
-  String get telephonyNoSession => 'سشن Softphone نیست';
+  String get telephonyNoSession => 'سشن سافت‌فون نیست';
 
   @override
   String get telephonyShowHesabix => 'نمایش حسابیکس';
@@ -74975,13 +74978,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyExit => 'خروج';
 
   @override
-  String get telephonySoftphoneOnlineTooltip => 'Softphone آنلاین';
+  String get telephonySoftphoneOnlineTooltip => 'سافت‌فون آنلاین';
 
   @override
-  String get telephonyIncomingChannelName => 'تماس ورودی Softphone';
+  String get telephonyIncomingChannelName => 'تماس ورودی سافت‌فون';
 
   @override
-  String get telephonyIncomingChannelDesc => 'اعلان تمام‌صفحه تماس ورودی وقتی Softphone آنلاین است';
+  String get telephonyIncomingChannelDesc => 'اعلان تمام‌صفحه تماس ورودی وقتی سافت‌فون آنلاین است';
 
   @override
   String get telephonyMicDenied => 'دسترسی میکروفون داده نشد';
@@ -74996,22 +74999,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyPermManage => 'مدیریت اتصال و داخلی‌ها';
 
   @override
-  String get telephonyPermViewAll => 'مشاهده همه تماس‌های کسب‌وکار';
+  String get telephonyPermViewAll => 'مشاهده همه تماس‌های تجارت';
 
   @override
   String get telephonyPermSupervise => 'سرپرستی تیم/بخش';
 
   @override
-  String get telephonyPermClickToCall => 'Click-to-Call';
+  String get telephonyPermClickToCall => 'تماس با کلیک';
 
   @override
-  String get telephonyPermSoftphone => 'Softphone داخل‌برنامه';
+  String get telephonyPermSoftphone => 'سافت‌فون داخل‌برنامه';
 
   @override
-  String get telephonyPermSoftphoneManage => 'مدیریت Softphone و حالت رسانه';
+  String get telephonyPermSoftphoneManage => 'مدیریت سافت‌فون و حالت رسانه';
 
   @override
-  String get telephonyPermSoftphoneQuality => 'مشاهده کیفیت Softphone';
+  String get telephonyPermSoftphoneQuality => 'مشاهده کیفیت سافت‌فون';
 
   @override
   String get telephonyPermListen => 'پخش ضبط مکالمات در محدوده مجاز';
@@ -75020,7 +75023,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get telephonyPermLive => 'مانیتورینگ زنده (محدوده خود/تیم)';
 
   @override
-  String get telephonyPermReports => 'گزارش‌های تماس در محدوده مجاز';
+  String get telephonyPermReports => 'راپورهای تماس در محدوده مجاز';
 
   @override
   String get telephonyPermControl => 'کنترل تماس در محدوده مجاز';
@@ -75057,7 +75060,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String telephonySoftphoneExt(String ext) {
-    return 'Softphone · داخلی $ext';
+    return 'سافت‌فون · داخلی $ext';
   }
 
   @override
@@ -75067,7 +75070,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String telephonyAnswerFailed(String error) {
-    return 'پاسخ تماس ناموفق: $error';
+    return 'پاسخ تماس ناکام: $error';
   }
 
   @override
@@ -75142,17 +75145,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String telephonySoftphoneForPbx(String name) {
-    return 'Softphone — $name';
+    return 'سافت‌فون — $name';
   }
 
   @override
   String get documentTypeManual => 'سند دستی';
 
   @override
-  String get documentTypeExpense => 'هزینه';
+  String get documentTypeExpense => 'مصرف';
 
   @override
-  String get documentTypeIncome => 'درآمد';
+  String get documentTypeIncome => 'عاید';
 
   @override
   String get documentTypeReceipt => 'دریافت';
@@ -75164,19 +75167,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get documentTypeTransfer => 'انتقال';
 
   @override
-  String get documentTypeInvoice => 'فاکتور';
+  String get documentTypeInvoice => 'بل';
 
   @override
   String get documentTypeSales => 'فروش';
 
   @override
-  String get documentTypeSalesReturn => 'برگشت از فروش';
+  String get documentTypeSalesReturn => 'مستردی فروش';
 
   @override
   String get documentTypePurchase => 'خرید';
 
   @override
-  String get documentTypePurchaseReturn => 'برگشت از خرید';
+  String get documentTypePurchaseReturn => 'مستردی خرید';
 
   @override
   String get documentTypeDirectConsumption => 'مصرف مستقیم';
@@ -75214,7 +75217,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get documentSearchPersons => 'جست‌وجو در اشخاص...';
 
   @override
-  String get documentSelectedCurrency => 'ارز انتخاب‌شده';
+  String get documentSelectedCurrency => 'اسعار انتخاب‌شده';
 
   @override
   String get documentDefaultCurrency => 'افغانی';
@@ -75241,11 +75244,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get documentDeleted => 'سند با موفقیت حذف شد';
+  String get documentDeleted => 'سند موفقانه حذف شد';
 
   @override
   String documentDeletedCount(String count) {
-    return '$count سند با موفقیت حذف شد';
+    return '$count سند موفقانه حذف شد';
   }
 
   @override
@@ -75279,12 +75282,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String documentLineNeedAmount(String n) {
-    return 'سطر $n باید مقدار بدهکار یا بستانکار داشته باشد';
+    return 'سطر $n باید مقدار مقروض یا طلبکار داشته باشد';
   }
 
   @override
   String documentLineBothSides(String n) {
-    return 'سطر $n نمی‌تواند همزمان بدهکار و بستانکار داشته باشد';
+    return 'سطر $n نمی‌تواند همزمان مقروض و طلبکار داشته باشد';
   }
 
   @override
@@ -75302,7 +75305,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get documentUnbalanced => 'سند متوازن نیست';
 
   @override
-  String get documentSearchCodeDesc => 'جستجو در شماره سند و توضیحات…';
+  String get documentSearchCodeDesc => 'جستجو در نمبر سند و توضیحات…';
 
   @override
   String get documentEndOfList => 'پایان لیست';
@@ -75334,7 +75337,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get documentDateOutsideFiscalYear => 'تاریخ سند خارج از بازه سال مالی جاری است';
 
   @override
-  String get documentCurrencyRequired => 'انتخاب ارز الزامی است';
+  String get documentCurrencyRequired => 'انتخاب اسعار ضروری است';
 
   @override
   String documentLineNeedAccount(String n) {
@@ -75345,19 +75348,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get documentLoadingFiscalYear => 'در حال دریافت سال مالی جاری...';
 
   @override
-  String get documentCurrentFiscalYearMissing => 'سال مالی جاری یافت نشد';
+  String get documentCurrentFiscalYearMissing => 'سال مالی جاری پیدا نشد';
 
   @override
   String get documentFiscalYearLoadError => 'خطا در دریافت سال مالی جاری';
 
   @override
-  String get documentDateRequired => 'تاریخ سند الزامی است';
+  String get documentDateRequired => 'تاریخ سند ضروری است';
 
   @override
   String get digipayMenuTitle => 'پرداخت اعتباری دیجی‌پی';
 
   @override
-  String get digipayPluginNotActive => 'افزونه پرداخت اعتباری دیجی‌پی برای این کسب‌وکار فعال نیست.';
+  String get digipayPluginNotActive => 'افزونه پرداخت اعتباری دیجی‌پی برای این تجارت فعال نیست.';
 
   @override
   String get digipaySettingsTab => 'تنظیمات';
@@ -75369,7 +75372,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get digipaySettlementsTab => 'تسویه‌ها';
 
   @override
-  String get digipaySettingsIntro => 'اعتبارنامه UPG دیجی‌پی را ذخیره کنید. مبلغ فروش روی شخص دیجی‌پی (۱۰۴۰۱) ثبت می‌شود و بانک تا زمان تسویه بدهکار نمی‌شود.';
+  String get digipaySettingsIntro => 'اعتبارنامه UPG دیجی‌پی را ذخیره کنید. مبلغ فروش روی شخص دیجی‌پی (۱۰۴۰۱) ثبت می‌شود و بانک تا زمان تسویه مقروض نمی‌شود.';
 
   @override
   String get digipayPersonLabel => 'شخص دیجی‌پی';
@@ -75399,7 +75402,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get digipayCommissionPercentLabel => 'درصد کارمزد';
 
   @override
-  String get digipayVatOnCommissionLabel => 'درصد مالیات کارمزد';
+  String get digipayVatOnCommissionLabel => 'درصد مالیه کارمزد';
 
   @override
   String get digipaySettlementBankLabel => 'حساب بانکی تسویه';
@@ -75420,7 +75423,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get digipayPayButton => 'دیجی‌پی';
 
   @override
-  String get digipayPaymentHelp => 'مبلغ فروش به‌صورت طلب از دیجی‌پی ثبت می‌شود. بانک فروشگاه تا تسویه بعدی بدهکار نمی‌شود.';
+  String get digipayPaymentHelp => 'مبلغ فروش به‌صورت طلب از دیجی‌پی ثبت می‌شود. بانک فروشگاه تا تسویه بعدی مقروض نمی‌شود.';
 
   @override
   String get digipayChannelUpg => 'تیکت آنلاین';
@@ -75435,7 +75438,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get digipayMobileLabel => 'موبایل مشتری';
 
   @override
-  String get digipayMobileRequired => 'برای تیکت آنلاین، شماره همراه مشتری لازم است.';
+  String get digipayMobileRequired => 'برای تیکت آنلاین، نمبر همراه مشتری لازم است.';
 
   @override
   String get digipayTrackingCodeLabel => 'کد پیگیری (اختیاری)';
@@ -75447,7 +75450,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get digipayWaitingForPayment => 'در انتظار تأیید دیجی‌پی…';
 
   @override
-  String get digipayPaymentFailed => 'پرداخت دیجی‌پی ناموفق بود';
+  String get digipayPaymentFailed => 'پرداخت دیجی‌پی ناکام بود';
 
   @override
   String get digipayPaymentTimeout => 'زمان انتظار برای تأیید دیجی‌پی به پایان رسید';
@@ -75474,7 +75477,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get digipayStatusSettled => 'تسویه‌شده';
 
   @override
-  String get digipayStatusFailed => 'ناموفق';
+  String get digipayStatusFailed => 'ناکام';
 
   @override
   String get digipayStatusRefunded => 'عودت‌شده';
@@ -75492,7 +75495,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get digipayRefundAction => 'عودت';
 
   @override
-  String get digipaySettlementHelp => 'پس از واریز خالص دیجی‌پی، تسویه را ثبت کنید: بدهکار بانک (۱۰۲۰۳) + کارمزد (۷۰۹۰۲) + مالیات ورودی (۱۰۱۰۴)، بستانکار طلب دیجی‌پی (۱۰۴۰۱).';
+  String get digipaySettlementHelp => 'پس از واریز خالص دیجی‌پی، تسویه را ثبت کنید: مقروض بانک (۱۰۲۰۳) + کارمزد (۷۰۹۰۲) + مالیه ورودی (۱۰۱۰۴)، طلبکار طلب دیجی‌پی (۱۰۴۰۱).';
 
   @override
   String get digipayGrossAmount => 'ناخالص';
@@ -75501,13 +75504,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get digipayCommissionAmount => 'کارمزد';
 
   @override
-  String get digipayVatAmount => 'مالیات کارمزد';
+  String get digipayVatAmount => 'مالیه کارمزد';
 
   @override
   String get digipayNetAmount => 'خالص واریز';
 
   @override
-  String get digipayAccountsHint => 'حساب‌ها: ۱۰۴۰۱ دریافتنی، ۱۰۲۰۳ بانک، ۷۰۹۰۲ کارمزد، ۱۰۱۰۴ مالیات ورودی';
+  String get digipayAccountsHint => 'حساب‌ها: ۱۰۴۰۱ دریافتنی، ۱۰۲۰۳ بانک، ۷۰۹۰۲ کارمزد، ۱۰۱۰۴ مالیه ورودی';
 
   @override
   String get digipaySettlementDate => 'تاریخ تسویه';
@@ -75540,10 +75543,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productVariantInventorySplit => 'تفکیک موجودی';
 
   @override
-  String get productVariantInventorySplitHint => 'موجودی این ویژگی جداگانه در انبار نگه داشته می‌شود. حداکثر دو ویژگی.';
+  String get productVariantInventorySplitHint => 'موجودی این ویژگی جداگانه در گدام نگه داشته می‌شود. حداکثر دو ویژگی.';
 
   @override
-  String get productVariantCombinations => 'ترکیب‌های واقعی کالا';
+  String get productVariantCombinations => 'ترکیب‌های واقعی جنس';
 
   @override
   String get productVariantAddCombination => 'افزودن ترکیب';
@@ -75573,7 +75576,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productVariantEnableWizardTitle => 'تخصیص موجودی فعلی به ترکیب‌ها';
 
   @override
-  String get productVariantEnableWizardHelp => 'جمع مقدار ترکیب‌ها باید با مانده فیزیکی انبار برابر باشد. تاریخ سند با تقویم کسب‌وکار انتخاب می‌شود.';
+  String get productVariantEnableWizardHelp => 'جمع مقدار ترکیب‌ها باید با مانده فیزیکی گدام برابر باشد. تاریخ سند با تقویم تجارت انتخاب می‌شود.';
 
   @override
   String get productVariantSplitQuantity => 'مقدار';
@@ -75582,13 +75585,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productVariantSelectCombination => 'انتخاب ترکیب ویژگی';
 
   @override
-  String get productVariantAllocations => 'تخصیص ویژگی انباری';
+  String get productVariantAllocations => 'تخصیص ویژگی گدامی';
 
   @override
   String get productVariantDimensionLimit => 'حداکثر دو ویژگی می‌تواند موجودی را تفکیک کند';
 
   @override
-  String get productVariantSaveThenCombine => 'پس از ذخیره کالا می‌توانید ترکیب‌ها را بسازید';
+  String get productVariantSaveThenCombine => 'پس از ذخیره جنس می‌توانید ترکیب‌ها را بسازید';
 
   @override
   String get productVariantNoCombinations => 'هنوز ترکیبی ساخته نشده است';
@@ -75603,7 +75606,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productVariantEnableSuccess => 'تفکیک موجودی فعال شد';
 
   @override
-  String get productVariantRequired => 'برای این کالا انتخاب ترکیب انباری الزامی است';
+  String get productVariantRequired => 'برای این جنس انتخاب ترکیب گدامی ضروری است';
 
   @override
   String get productVariantAllocationMismatch => 'جمع تخصیص‌ها باید با تعداد ردیف برابر باشد';
@@ -75618,13 +75621,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionDashboard => 'داشبورد';
 
   @override
-  String get advancedProductionReports => 'گزارش‌ها';
+  String get advancedProductionReports => 'راپورها';
 
   @override
   String get advancedProductionSettings => 'تنظیمات';
 
   @override
-  String get advancedProductionValuationNote => 'بدون حساب انحراف، روش بها فقط گزارش است. اگر حساب کالای ساخته‌شده، WIP یا انحراف بها تعیین شود، فاکتور تولید بعدی با همان حساب‌ها سند می‌خورد و جمع بدهکار و بستانکار برابر می‌ماند. انحراف مثبت یعنی بیشتر از استاندارد.';
+  String get advancedProductionValuationNote => 'بدون حساب انحراف، روش بها فقط راپور است. اگر حساب کالای ساخته‌شده، WIP یا انحراف بها تعیین شود، بل تولید بعدی با همان حساب‌ها سند می‌خورد و جمع مقروض و طلبکار برابر می‌ماند. انحراف مثبت یعنی بیشتر از استاندارد.';
 
   @override
   String get advancedProductionReportScrap => 'ضایعات';
@@ -75657,7 +75660,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionRecords => 'ثبت';
 
   @override
-  String get advancedProductionRecordsHelp => 'مرکز، خط، توقف، خروجی خط، کنترل کیفیت و تعمیرات از اینجا ثبت می‌شود. هزینه تعمیر سند حسابداری نمی‌سازد.';
+  String get advancedProductionRecordsHelp => 'مرکز، خط، توقف، خروجی خط، کنترل کیفیت و تعمیرات از اینجا ثبت می‌شود. مصرف تعمیر سند حسابداری نمی‌سازد.';
 
   @override
   String get advancedProductionRecordKind => 'نوع ثبت';
@@ -75711,7 +75714,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionRejectedQuantity => 'مقدار مردود';
 
   @override
-  String get advancedProductionCostAmount => 'هزینه تعمیر';
+  String get advancedProductionCostAmount => 'مصرف تعمیر';
 
   @override
   String get advancedProductionReportMaintenance => 'سوابق تعمیر';
@@ -75774,7 +75777,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionLotCode => 'کد بچ';
 
   @override
-  String get advancedProductionFixedCost => 'هزینه ثابت کالا';
+  String get advancedProductionFixedCost => 'مصرف ثابت جنس';
 
   @override
   String get advancedProductionReportMonthly => 'مقایسه ماهانه';
@@ -75804,7 +75807,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionReportLowYield => 'محصولات کم‌بازده';
 
   @override
-  String get advancedProductionReportLineCost => 'هزینه نگهداری خط';
+  String get advancedProductionReportLineCost => 'مصرف نگهداری خط';
 
   @override
   String get advancedProductionReportPriceVariance => 'انحراف نرخ مواد';
@@ -75864,7 +75867,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionReportMachine => 'بهره‌وری ماشین';
 
   @override
-  String get advancedProductionReportDowntimeCost => 'هزینه توقف';
+  String get advancedProductionReportDowntimeCost => 'مصرف توقف';
 
   @override
   String get advancedProductionReportHeld => 'سفارش متوقف';
@@ -75939,19 +75942,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionFinishedAccount => 'حساب محصول نهایی';
 
   @override
-  String get advancedProductionScrapAccount => 'حساب هزینه ضایعات';
+  String get advancedProductionScrapAccount => 'حساب مصرف ضایعات';
 
   @override
   String get advancedProductionVarianceAccount => 'حساب انحراف بها';
 
   @override
-  String get advancedProductionLedgerNext => 'با این حساب‌ها، فاکتور تولید بعدی در دفتر کل تغییر می‌کند. برای روش استاندارد یا میانگین موزون، حساب انحراف هم لازم است.';
+  String get advancedProductionLedgerNext => 'با این حساب‌ها، بل تولید بعدی در دفتر کل تغییر می‌کند. برای روش استاندارد یا میانگین موزون، حساب انحراف هم لازم است.';
 
   @override
-  String get advancedProductionLedgerUnchanged => 'تا وقتی حساب جریان ساخت، محصول نهایی یا انحراف انتخاب نشود، دفتر کل فاکتور تولید مثل قبل می‌ماند.';
+  String get advancedProductionLedgerUnchanged => 'تا وقتی حساب جریان ساخت، محصول نهایی یا انحراف انتخاب نشود، دفتر کل بل تولید مثل قبل می‌ماند.';
 
   @override
-  String get advancedProductionScrapLedger => 'حساب ضایعات فقط هزینه فاکتور ضایعات بعدی را عوض می‌کند. موجودی همچنان بستانکار می‌شود.';
+  String get advancedProductionScrapLedger => 'حساب ضایعات فقط مصرف بل ضایعات بعدی را عوض می‌کند. موجودی همچنان طلبکار می‌شود.';
 
   @override
   String get advancedProductionWeekOutput => 'تولید هفت روز اخیر';
@@ -76032,7 +76035,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionReason => 'علت توقف';
 
   @override
-  String get advancedProductionCostingMethod => 'روش بهای گزارش';
+  String get advancedProductionCostingMethod => 'روش بهای راپور';
 
   @override
   String get advancedProductionCostingActual => 'واقعی';
@@ -76071,7 +76074,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionPluginRequired => 'افزونه تولید پیشرفته فعال نیست';
 
   @override
-  String get advancedProductionPluginRequiredBody => 'برای دیدن داشبورد و گزارش‌های صنعتی، افزونه را از بازار فعال کنید.';
+  String get advancedProductionPluginRequiredBody => 'برای دیدن داشبورد و راپورهای صنعتی، افزونه را از بازار فعال کنید.';
 
   @override
   String get advancedProductionOpenMarketplace => 'بازار افزونه‌ها';
@@ -76140,7 +76143,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionColOrder => 'کد سفارش';
 
   @override
-  String get advancedProductionColProduct => 'کالا';
+  String get advancedProductionColProduct => 'جنس';
 
   @override
   String get advancedProductionColStatus => 'وضعیت';
@@ -76176,13 +76179,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get advancedProductionColActual => 'بهای واقعی';
 
   @override
-  String get advancedProductionColValued => 'بهای گزارش';
+  String get advancedProductionColValued => 'بهای راپور';
 
   @override
-  String get advancedProductionColVarianceCost => 'انحراف هزینه';
+  String get advancedProductionColVarianceCost => 'انحراف مصرف';
 
   @override
-  String get advancedProductionColWarehouse => 'انبار';
+  String get advancedProductionColWarehouse => 'گدام';
 
   @override
   String get advancedProductionColRequired => 'موردنیاز';
@@ -76230,13 +76233,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsSupportBillingStats => 'آمار پشتیبانی غیررایگان';
 
   @override
-  String get settingsSupportBillingStatsDescription => 'درآمد، اشتراک فعال و صورت‌حساب پشتیبانی';
+  String get settingsSupportBillingStatsDescription => 'عاید، اشتراک فعال و صورت‌حساب پشتیبانی';
 
   @override
-  String get settingsNotificationEventDefaults => 'قالب‌های پیش‌فرض کسب‌وکار';
+  String get settingsNotificationEventDefaults => 'قالب‌های پیش‌فرض تجارت';
 
   @override
-  String get settingsNotificationEventDefaultsDescription => 'متن پیش‌فرض پیامک و ایمیل وقتی کسب‌وکار قالب ندارد';
+  String get settingsNotificationEventDefaultsDescription => 'متن پیش‌فرض پیامک و ایمیل وقتی تجارت قالب ندارد';
 
   @override
   String get settingsLegacyDatabaseImport => 'ایمپورت دیتابیس قدیمی';
@@ -76263,28 +76266,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pluginMarketplaceCategoryHrPayroll => 'منابع انسانی و حقوق';
 
   @override
-  String get pluginMarketplaceCategoryReporting => 'گزارش‌گیری';
+  String get pluginMarketplaceCategoryReporting => 'راپورگیری';
 
   @override
   String get systemReportStorageUsageTitle => 'مصرف ذخیره‌سازی';
 
   @override
-  String get systemReportStorageUsageDescription => 'حجم فایل به تفکیک کسب‌وکار';
+  String get systemReportStorageUsageDescription => 'حجم فایل به تفکیک تجارت';
 
   @override
-  String get systemReportInactiveBusinessesTitle => 'کسب‌وکارهای کم‌فعال';
+  String get systemReportInactiveBusinessesTitle => 'تجارت‌های کم‌فعال';
 
   @override
-  String get systemReportInactiveBusinessesDescription => 'کسب‌وکارهایی که ۹۰ روز به‌روز نشده‌اند';
+  String get systemReportInactiveBusinessesDescription => 'تجارت‌هایی که ۹۰ روز به‌روز نشده‌اند';
 
   @override
   String get systemReportFailedLoginsTitle => 'شکست ورود';
 
   @override
-  String get systemReportFailedLoginsDescription => 'ورود و کپچای ناموفق';
+  String get systemReportFailedLoginsDescription => 'ورود و کپچای ناکام';
 
   @override
-  String get systemReportSupportRevenueTitle => 'درآمد پشتیبانی';
+  String get systemReportSupportRevenueTitle => 'عاید پشتیبانی';
 
   @override
   String get systemReportSupportRevenueDescription => 'اشتراک و صورت‌حساب پشتیبانی';
@@ -76293,7 +76296,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get systemAdminOpsHomeTitle => 'خانه عملیاتی';
 
   @override
-  String get systemAdminOpsHomeDescription => 'صف اعلان، ورود ناموفق، ذخیره‌سازی و زمان‌بندی';
+  String get systemAdminOpsHomeDescription => 'صف اعلان، ورود ناکام، ذخیره‌سازی و زمان‌بندی';
 
   @override
   String get systemAdminAuditTitle => 'لاگ کارهای مدیر';
@@ -76311,13 +76314,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get systemAdminWalletsTitle => 'فهرست کیف‌پول';
 
   @override
-  String get systemAdminWalletsDescription => 'مانده کسب‌وکارها و استرداد مدیریتی';
+  String get systemAdminWalletsDescription => 'مانده تجارت‌ها و استرداد مدیریتی';
 
   @override
   String get systemAdminHscriptTitle => 'اجرای HScript';
 
   @override
-  String get systemAdminHscriptDescription => 'ممیزی اجرای گزارش سفارشی در همه کسب‌وکارها';
+  String get systemAdminHscriptDescription => 'ممیزی اجرای راپور سفارشی در همه تجارت‌ها';
 
   @override
   String get systemAdminLicensesTitle => 'انقضای لایسنس';
@@ -76329,7 +76332,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get systemAdminOutboxTitle => 'صف اعلان';
 
   @override
-  String get systemAdminOutboxDescription => 'رها کردن صف ناموفق؛ فقط مدیر کل';
+  String get systemAdminOutboxDescription => 'رها کردن صف ناکام؛ فقط مدیر کل';
 
   @override
   String get systemAdminAiHubTitle => 'هوش مصنوعی';
@@ -76350,19 +76353,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get settingsCategoryOperationsHomeDescription => 'وضعیت لحظه‌ای، لاگ مدیر و زمان‌بندی';
 
   @override
-  String get permissionScriptReportView => 'مشاهده گزارش‌ساز اسکریپتی';
+  String get permissionScriptReportView => 'مشاهده راپورساز اسکریپتی';
 
   @override
   String get permissionScriptReportWrite => 'ویرایش و ساخت اسکریپت';
 
   @override
-  String get permissionScriptReportPublish => 'انتشار گزارش اسکریپتی';
+  String get permissionScriptReportPublish => 'انتشار راپور اسکریپتی';
 
   @override
   String get permissionScriptReportExport => 'خروجی PDF/Excel اسکریپت';
 
   @override
-  String get permissionScriptReportSchedule => 'زمان‌بندی گزارش اسکریپتی';
+  String get permissionScriptReportSchedule => 'زمان‌بندی راپور اسکریپتی';
 
   @override
   String get permissionProcurementView => 'مشاهده تدارکات';
@@ -76395,7 +76398,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get permissionSectionStoreIntegrations => 'اتصال فروشگاه';
 
   @override
-  String get permissionSectionScriptReportBuilder => 'گزارش‌ساز اسکریپتی';
+  String get permissionSectionScriptReportBuilder => 'راپورساز اسکریپتی';
 
   @override
   String get permissionSectionBasalam => 'اتصال باسلام';
@@ -76462,7 +76465,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get customerClubEventRewardRedemption => 'خرید پاداش با امتیاز';
 
   @override
-  String get customerClubEventInvoiceCustomerCorrection => 'اصلاح مالکیت امتیاز فاکتور';
+  String get customerClubEventInvoiceCustomerCorrection => 'اصلاح مالکیت امتیاز بل';
 
   @override
   String get customerClubReferralPointsLabel => 'امتیاز معرفی دوستان (برای دعوت‌کننده و عضو جدید)';
@@ -76513,7 +76516,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get printDeviceSettingsSaved => 'تنظیمات خروجی این دستگاه ذخیره شد';
 
   @override
-  String get printDeviceSettingsHint => 'این تنظیم فقط روی همین دستگاه و برای این کسب‌وکار ذخیره می‌شود.';
+  String get printDeviceSettingsHint => 'این تنظیم فقط روی همین دستگاه و برای این تجارت ذخیره می‌شود.';
 
   @override
   String get printFindPrintersHint => 'برای نمایش چاپگرهای نصب‌شده، «یافتن چاپگرها» را بزنید.';
@@ -76525,7 +76528,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get printSystemDialogPrinterHint => 'چاپگر از پنجره چاپ سیستم انتخاب می‌شود.';
 
   @override
-  String get permissionSectionGoodsExpenseIncome => 'کالای هزینه/درآمد شده';
+  String get permissionSectionGoodsExpenseIncome => 'کالای مصرف/عاید شده';
 
   @override
   String get publicProcurementSupplierResponse => 'پاسخ تأمین‌کننده';
@@ -76549,7 +76552,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowExecutionCompleted => 'تکمیل شده';
 
   @override
-  String get workflowExecutionFailed => 'ناموفق';
+  String get workflowExecutionFailed => 'ناکام';
 
   @override
   String get workflowExecutionRunning => 'در حال اجرا';
@@ -76626,7 +76629,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get publicProcurementNoticeNoAccounting => 'این اعلام سند حسابداری نمی‌سازد. فایل را جدا برای خریدار بفرستید؛ اینجا بارگذاری عمومی فایل نیست.';
 
   @override
-  String get publicProcurementYourInvoiceNumber => 'شماره فاکتور شما';
+  String get publicProcurementYourInvoiceNumber => 'نمبر بل شما';
 
   @override
   String get publicProcurementAmount => 'مبلغ';
@@ -76635,16 +76638,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get publicProcurementNote => 'یادداشت';
 
   @override
-  String get publicProcurementReferenceAmountRequired => 'شماره و مبلغ معتبر لازم است.';
+  String get publicProcurementReferenceAmountRequired => 'نمبر و مبلغ معتبر لازم است.';
 
   @override
   String get publicProcurementInvoiceNoticeSent => 'اعلام شد. این سند حسابداری نمی‌سازد.';
 
   @override
-  String get publicProcurementSendInvoiceNotice => 'اعلام فاکتور';
+  String get publicProcurementSendInvoiceNotice => 'اعلام بل';
 
   @override
-  String get procProductIdForReceiptAndInvoice => 'شناسه کالا، برای رسید و فاکتور';
+  String get procProductIdForReceiptAndInvoice => 'شناسه جنس، برای رسید و بل';
 
   @override
   String get procGoodsOrService => 'goods یا service';
@@ -76683,7 +76686,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procOpenOrders => 'سفارش باز';
 
   @override
-  String get procInvoiceExceptions => 'مغایرت فاکتور';
+  String get procInvoiceExceptions => 'مغایرت بل';
 
   @override
   String get procReorderSuggestions => 'پیشنهاد خرید';
@@ -76781,7 +76784,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String procInvoiceDocumentP0(String p0) {
-    return 'فاکتور سند $p0';
+    return 'بل سند $p0';
   }
 
   @override
@@ -76791,7 +76794,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String procInvoiceNoticeP0(String p0) {
-    return 'اعلام فاکتور $p0';
+    return 'اعلام بل $p0';
   }
 
   @override
@@ -76809,7 +76812,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String procOrderedP0PriceP1DiscountP2TaxP3AcceptedP4InvoicedP5P6P7(String p0, String p1, String p2, String p3, String p4, String p5, String p6, String p7) {
-    return 'سفارش $p0، قیمت $p1، تخفیف $p2، مالیات $p3، پذیرفته $p4، فاکتور $p5$p6$p7';
+    return 'سفارش $p0، قیمت $p1، تخفیف $p2، مالیه $p3، پذیرفته $p4، بل $p5$p6$p7';
   }
 
   @override
@@ -76935,22 +76938,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procGuarantee => 'ضمانت';
 
   @override
-  String get procRefreshFromReorderPoint => 'به‌روزرسانی از نقطه سفارش';
+  String get procRefreshFromReorderPoint => 'تازه‌سازی از نقطه سفارش';
 
   @override
-  String get procNoOpenSuggestionRefreshCreatesADraftNeedOnlyAfterYouConvertItNeverAnOrder => 'پیشنهاد بازی نیست. به‌روزرسانی فقط پیش‌نویس نیاز می‌سازد، نه سفارش.';
+  String get procNoOpenSuggestionRefreshCreatesADraftNeedOnlyAfterYouConvertItNeverAnOrder => 'پیشنهاد بازی نیست. تازه‌سازی فقط پیش‌نویس نیاز می‌سازد، نه سفارش.';
 
   @override
-  String get procInternalProductSources => 'منابع داخلی کالا';
+  String get procInternalProductSources => 'منابع داخلی جنس';
 
   @override
   String procProductP0(String p0) {
-    return 'کالا $p0';
+    return 'جنس $p0';
   }
 
   @override
   String procSuggestedP0OnHandP1OpenPOP2LeadTimeP3DaysSourceP4LastPriceP5TheReorderPointI(String p0, String p1, String p2, String p3, String p4, String p5) {
-    return 'پیشنهاد $p0 — موجودی $p1 — سفارش باز $p2 — مدت تأمین $p3 روز — منبع $p4 — آخرین قیمت $p5. نقطه سفارش برای کل کالا است، نه هر انبار.';
+    return 'پیشنهاد $p0 — موجودی $p1 — سفارش باز $p2 — مدت تأمین $p3 روز — منبع $p4 — آخرین قیمت $p5. نقطه سفارش برای کل جنس است، نه هر گدام.';
   }
 
   @override
@@ -76975,13 +76978,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procEditSettings => 'ویرایش تنظیمات';
 
   @override
-  String get procCostCenters => 'مراکز هزینه';
+  String get procCostCenters => 'مراکز مصرف';
 
   @override
-  String get procNoCostCenterYet => 'مرکز هزینه‌ای نیست.';
+  String get procNoCostCenterYet => 'مرکز مصرف‌ای نیست.';
 
   @override
-  String get procNewCostCenter => 'مرکز هزینه جدید';
+  String get procNewCostCenter => 'مرکز مصرف جدید';
 
   @override
   String get procApprovalDelegate => 'جانشین تأییدکننده';
@@ -77014,7 +77017,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procDirectOrder => 'سفارش مستقیم';
 
   @override
-  String get procRequiredBeforeInvoicing => 'برای فاکتور بعدی لازم است.';
+  String get procRequiredBeforeInvoicing => 'برای بل بعدی لازم است.';
 
   @override
   String get procBudgetIdIfRequired => 'شناسه بودجه، اگر اجباری است';
@@ -77032,10 +77035,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procLineDiscount => 'تخفیف قلم';
 
   @override
-  String get procLineTax => 'مالیات قلم';
+  String get procLineTax => 'مالیه قلم';
 
   @override
-  String get procSupplierInvoice => 'فاکتور خرید';
+  String get procSupplierInvoice => 'بل خرید';
 
   @override
   String procQuantityP0(String p0) {
@@ -77072,7 +77075,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procRejectedQuantity => 'مقدار مردود';
 
   @override
-  String get procWarehouseForAStockedProduct => 'انبار، برای کالای شناسه‌دار';
+  String get procWarehouseForAStockedProduct => 'گدام، برای کالای شناسه‌دار';
 
   @override
   String get procAcceptConditionalOrReject => 'accept، conditional یا reject';
@@ -77096,7 +77099,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procSupplierPersonId => 'شناسه شخص تأمین‌کننده';
 
   @override
-  String get procCurrencyId => 'شناسه ارز';
+  String get procCurrencyId => 'شناسه اسعار';
 
   @override
   String get procBudgetId => 'شناسه بودجه';
@@ -77108,7 +77111,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procReturnToSupplier => 'برگشت به تأمین‌کننده';
 
   @override
-  String get procIssueWarehouse => 'انبار خروج';
+  String get procIssueWarehouse => 'گدام خروج';
 
   @override
   String get procLinkPrepayment => 'اتصال پیش‌پرداخت';
@@ -77162,7 +77165,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procContractLineId => 'شناسه قلم';
 
   @override
-  String get procCurrencyIdIfTheContractHasNone => 'شناسه ارز، اگر قرارداد ارز ندارد';
+  String get procCurrencyIdIfTheContractHasNone => 'شناسه اسعار، اگر قرارداد اسعار ندارد';
 
   @override
   String get procContractGuarantee => 'ضمانت قرارداد';
@@ -77195,7 +77198,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procDefaultApproverUserId => 'شناسه تأییدکننده پیش‌فرض';
 
   @override
-  String get procCostCenter => 'مرکز هزینه';
+  String get procCostCenter => 'مرکز مصرف';
 
   @override
   String get procCode => 'کد';
@@ -77275,13 +77278,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procScoreFrom0To100 => 'امتیاز ۰ تا ۱۰۰';
 
   @override
-  String get procProductSources => 'منابع کالا';
+  String get procProductSources => 'منابع جنس';
 
   @override
-  String get procProductId => 'شناسه کالا';
+  String get procProductId => 'شناسه جنس';
 
   @override
-  String get procSuppliersAlreadyInThisBusiness => 'تأمین‌کنندگان همین کسب‌وکار';
+  String get procSuppliersAlreadyInThisBusiness => 'تأمین‌کنندگان همین تجارت';
 
   @override
   String get procThereIsNoPreferredSourceOrPreviousOrderPrice => 'منبع ترجیحی یا قیمت سفارش قبلی نیست.';
@@ -77365,7 +77368,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procAwardReason => 'دلیل انتخاب';
 
   @override
-  String get procOrderCurrencyId => 'شناسه ارز سفارش';
+  String get procOrderCurrencyId => 'شناسه اسعار سفارش';
 
   @override
   String get procSupplierProfile => 'پرونده تأمین‌کننده';
@@ -77392,7 +77395,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procProjectId => 'شناسه پروژه';
 
   @override
-  String get procCostCenterId => 'شناسه مرکز هزینه';
+  String get procCostCenterId => 'شناسه مرکز مصرف';
 
   @override
   String get procContract => 'قرارداد';
@@ -77413,13 +77416,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get procLineDiscountPercent => 'درصد تخفیف قلم';
 
   @override
-  String get procProductIdForAStockedRelease => 'شناسه کالا، برای رسید آزادسازی';
+  String get procProductIdForAStockedRelease => 'شناسه جنس، برای رسید آزادسازی';
 
   @override
-  String get procWarehouseId => 'شناسه انبار';
+  String get procWarehouseId => 'شناسه گدام';
 
   @override
-  String get procMoneyCeilingIfAny => 'سقف ریالی، اگر هست';
+  String get procMoneyCeilingIfAny => 'سقف افغانی، اگر هست';
 
   @override
   String get procEndDateYYYYMMDD => 'تاریخ پایان میلادی';
@@ -77461,7 +77464,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get clubEligibleProduct => 'کالای مشمول';
 
   @override
-  String get clubPointsCost => 'هزینه به امتیاز';
+  String get clubPointsCost => 'مصرف به امتیاز';
 
   @override
   String get clubRewardValuePercent => 'ارزش/درصد پاداش';
@@ -77470,7 +77473,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get clubVoucherValidityDays => 'اعتبار کد (روز)';
 
   @override
-  String get clubSelectAProductFirst => 'ابتدا کالا را انتخاب کنید.';
+  String get clubSelectAProductFirst => 'ابتدا جنس را انتخاب کنید.';
 
   @override
   String clubHiNameYourLoyaltyRewardIsReadyVoucherCode(Object name, Object voucher_code) {
@@ -77639,10 +77642,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get clubNoVouchersIssued => 'کدی صادر نشده است.';
 
   @override
-  String get procurementPluginInactive => 'افزونه مدیریت خرید و تدارکات برای این کسب‌وکار فعال نیست.';
+  String get procurementPluginInactive => 'افزونه مدیریت خرید و تدارکات برای این تجارت فعال نیست.';
 
   @override
-  String get productSuppliersTitle => 'تأمین‌کنندگان کالا';
+  String get productSuppliersTitle => 'تأمین‌کنندگان جنس';
 
   @override
   String get productSuppliersLoading => 'در حال بارگذاری تأمین‌کنندگان…';
@@ -77654,7 +77657,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productSupplierPreferred => 'ترجیحی';
 
   @override
-  String get productSuppliersEmpty => 'برای این کالا تأمین‌کننده‌ای ثبت نشده است.';
+  String get productSuppliersEmpty => 'برای این جنس تأمین‌کننده‌ای ثبت نشده است.';
 
   @override
   String get basalamConflictQueueCleared => 'صف تضادها پاک شد';
@@ -77680,13 +77683,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamRawJSON => 'JSON خام';
 
   @override
-  String get basalamLocalWins => 'local_wins';
+  String get basalamLocalWins => 'نسخهٔ حسابیکس';
 
   @override
-  String get basalamRemoteWins => 'remote_wins';
+  String get basalamRemoteWins => 'نسخهٔ باسلام';
 
   @override
-  String get basalamDiscard => 'discard';
+  String get basalamDiscard => 'رد کردن';
 
   @override
   String basalamManualSyncDoneP0(String p0) {
@@ -77700,17 +77703,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String basalamProductSyncDoneP0(String p0) {
-    return 'سینک کالا انجام شد: $p0';
+    return 'سینک جنس انجام شد: $p0';
   }
 
   @override
   String basalamProductPublishDoneP0(String p0) {
-    return 'انتشار کالا انجام شد: $p0';
+    return 'انتشار جنس انجام شد: $p0';
   }
 
   @override
   String basalamPullSyncProductsDoneP0(String p0) {
-    return 'واکشی و سینک کالا انجام شد: $p0';
+    return 'واکشی و سینک جنس انجام شد: $p0';
   }
 
   @override
@@ -77787,13 +77790,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamResolveLimit => 'تعداد حل تضاد';
 
   @override
-  String get basalamResolveLocalWins => 'حل با local_wins';
+  String get basalamResolveLocalWins => 'حل با نسخهٔ حسابیکس';
 
   @override
-  String get basalamResolveRemoteWins => 'حل با remote_wins';
+  String get basalamResolveRemoteWins => 'حل با نسخهٔ باسلام';
 
   @override
-  String get basalamDiscardConflicts => 'رد تضادها (discard)';
+  String get basalamDiscardConflicts => 'رد تضادها';
 
   @override
   String get basalamClearConflictQueue => 'پاک‌سازی صف تضادها';
@@ -77808,16 +77811,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamRunManualSync => 'اجرای سینک دستی';
 
   @override
-  String get basalamProductsPayloadJSON => 'لیست کالاها (JSON)';
+  String get basalamProductsPayloadJSON => 'لیست اجناس (JSON)';
 
   @override
-  String get basalamRunManualProductSync => 'سینک دستی کالا';
+  String get basalamRunManualProductSync => 'سینک دستی جنس';
 
   @override
-  String get basalamBasalamPublishPayloadJSON => 'لیست انتشار کالا به باسلام (JSON)';
+  String get basalamBasalamPublishPayloadJSON => 'لیست انتشار جنس به باسلام (JSON)';
 
   @override
-  String get basalamPublishUpdateProductsToBasalam => 'انتشار/به‌روزرسانی کالا در باسلام';
+  String get basalamPublishUpdateProductsToBasalam => 'انتشار/تازه‌سازی جنس در باسلام';
 
   @override
   String get basalamPullPage => 'صفحه Pull';
@@ -77826,7 +77829,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamPerPage => 'تعداد هر صفحه';
 
   @override
-  String get basalamPullProductsFromBasalam => 'واکشی افزایشی کالا از باسلام';
+  String get basalamPullProductsFromBasalam => 'واکشی افزایشی جنس از باسلام';
 
   @override
   String get basalamSinceMinutes => 'از N دقیقه قبل';
@@ -77835,7 +77838,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get basalamPushLimit => 'حداکثر آیتم';
 
   @override
-  String get basalamPushIncrementalProductsToBasalam => 'Push افزایشی کالا به باسلام';
+  String get basalamPushIncrementalProductsToBasalam => 'Push افزایشی جنس به باسلام';
 
   @override
   String get basalamRetryLimit => 'تعداد retry';
@@ -77869,7 +77872,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String importDlgImportCompletedP0ReceiptSAndP1IssueSWithP2WarehouseLineSWerePosted(String p0, String p1, String p2) {
-    return 'ایمپورت انجام شد؛ $p0 رسید و $p1 حواله خروج با $p2 خط انبار قطعی شد.';
+    return 'ایمپورت انجام شد؛ $p0 رسید و $p1 حواله خروج با $p2 خط گدام قطعی شد.';
   }
 
   @override
@@ -77882,22 +77885,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get importDlgAutoCreateAttribute => 'ایجاد خودکار ویژگی';
 
   @override
-  String get importDlgResolvedCategory => 'Resolve دسته‌بندی';
+  String get importDlgResolvedCategory => 'تطبیق دسته‌بندی';
 
   @override
-  String get importDlgResolvedWarehouse => 'Resolve انبار';
+  String get importDlgResolvedWarehouse => 'تطبیق گدام';
 
   @override
-  String get importDlgResolvedTaxType => 'Resolve نوع مالیات';
+  String get importDlgResolvedTaxType => 'تطبیق نوع مالیه';
 
   @override
-  String get importDlgResolvedTaxUnit => 'Resolve واحد مالیاتی';
+  String get importDlgResolvedTaxUnit => 'تطبیق واحد مالیه‌ای';
 
   @override
-  String get importDlgResolvedAttributes => 'Resolve ویژگی‌ها';
+  String get importDlgResolvedAttributes => 'تطبیق ویژگی‌ها';
 
   @override
-  String get importDlgResolvedCurrency => 'Resolve ارز';
+  String get importDlgResolvedCurrency => 'تطبیق اسعار';
 
   @override
   String get importDlgWouldCreateCategories => 'ایجادشدنی دسته‌بندی';
@@ -77909,25 +77912,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get importDlgRowsWithOpeningBalance => 'ردیف با تعداد اولیه';
 
   @override
-  String get importDlgCandidateWarehouses => 'انبار کاندید';
+  String get importDlgCandidateWarehouses => 'گدام کاندید';
 
   @override
-  String get importDlgCandidateWarehouseLines => 'خط انبار کاندید';
+  String get importDlgCandidateWarehouseLines => 'خط گدام کاندید';
 
   @override
-  String get importDlgWarehouseReceipts => 'رسید انبار';
+  String get importDlgWarehouseReceipts => 'رسید گدام';
 
   @override
   String get importDlgWarehouseIssues => 'حواله خروج';
 
   @override
-  String get importDlgWarehouseLinesCreated => 'خط انبار ایجادشده';
+  String get importDlgWarehouseLinesCreated => 'خط گدام ایجادشده';
 
   @override
   String get importDlgUnchangedWarehouseLines => 'خط بدون تغییر';
 
   @override
-  String get importDlgDryRunDetails => 'جزئیات بررسی (Dry-run)';
+  String get importDlgDryRunDetails => 'جزئیات بررسی آزمایشی';
 
   @override
   String importDlgShowingP0RowsOfP1(String p0, String p1) {
@@ -77941,10 +77944,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get importDlgWouldCreate2 => 'ایجادشدنی‌ها';
 
   @override
-  String get importDlgResolved2 => 'Resolve شده‌ها';
+  String get importDlgResolved2 => 'تطبیق‌شده‌ها';
 
   @override
-  String get importDlgResolved => 'Resolve: ';
+  String get importDlgResolved => 'تطبیق: ';
 
   @override
   String get importDlgWouldCreate => 'ایجادشدنی: ';
@@ -77962,22 +77965,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get importDlgShowLess => 'نمایش کمتر';
 
   @override
-  String get wfNodeBusinessContextIsRequiredToLoadSMSTemplates => 'برای بارگذاری قالب‌ها، زمینهٔ کسب‌وکار لازم است.';
+  String get wfNodeBusinessContextIsRequiredToLoadSMSTemplates => 'برای بارگذاری قالب‌ها، زمینهٔ تجارت لازم است.';
 
   @override
-  String get wfNodeNoApprovedActiveSMSTemplatesUsePreviousNodeToSetTemplateId => 'قالب SMS فعال و تاییدشده‌ای یافت نشد. می‌توانید با «ارجاع از نود قبلی» شناسه قالب را وارد کنید.';
+  String get wfNodeNoApprovedActiveSMSTemplatesUsePreviousNodeToSetTemplateId => 'قالب SMS فعال و تاییدشده‌ای پیدا نشد. می‌توانید با «ارجاع از نود قبلی» شناسه قالب را وارد کنید.';
 
   @override
   String get wfNodeSelectSMSTemplate => 'انتخاب قالب پیامک';
 
   @override
-  String get wfNodeCostDependsOnSMSSegmentsAndAdminPricingInsufficientWalletStopsTheWorkflow => 'هزینه بر اساس طول متن (بخش پیامک) و قیمت‌گذاری ادمین است؛ کمبود موجودی ورک‌فلو را متوقف می‌کند.';
+  String get wfNodeCostDependsOnSMSSegmentsAndAdminPricingInsufficientWalletStopsTheWorkflow => 'مصرف بر اساس طول متن (بخش پیامک) و قیمت‌گذاری ادمین است؛ کمبود موجودی ورک‌فلو را متوقف می‌کند.';
 
   @override
-  String get wfNodeCostEstimateRawTemplate => 'برآورد هزینه (متن خام قالب)';
+  String get wfNodeCostEstimateRawTemplate => 'برآورد مصرف (متن خام قالب)';
 
   @override
-  String get wfNodeAfterVariablesAreFilledLengthAndCostMayChange => 'پس از جایگزینی متغیرها طول متن و هزینه ممکن است عوض شود.';
+  String get wfNodeAfterVariablesAreFilledLengthAndCostMayChange => 'پس از جایگزینی متغیرها طول متن و مصرف ممکن است عوض شود.';
 
   @override
   String get wfNodeRawBodyCharacters => 'تعداد کاراکتر متن خام';
@@ -77989,7 +77992,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wfNodePricePerSegment => 'قیمت هر بخش';
 
   @override
-  String get wfNodeEstimatedTotalWalletCurrency => 'جمع تقریبی (ارز کیف پول)';
+  String get wfNodeEstimatedTotalWalletCurrency => 'جمع تقریبی (اسعار کیف پول)';
 
   @override
   String get wfNodeTemplateVariablesFillTemplateContextJSON => 'متغیرهای قالب (در «متغیرهای قالب» JSON وارد کنید)';
@@ -78013,7 +78016,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wfNodeNoVariableListOnThisTemplate => 'لیست متغیر برای این قالب ثبت نشده است.';
 
   @override
-  String get kardexBaseCurrency => 'ارز پایه';
+  String get kardexBaseCurrency => 'اسعار پایه';
 
   @override
   String get loanRemainingPayable => 'مانده قابل پرداخت';
@@ -78040,10 +78043,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wfNodeExampleAmount => 'مثال: 100000 یا \$node_id.total_amount';
 
   @override
-  String get wfNodeExampleSubject => 'مثال: فاکتور شماره \$node_id.invoice_number';
+  String get wfNodeExampleSubject => 'مثال: بل نمبر \$node_id.invoice_number';
 
   @override
-  String get wfNodeExampleMessage => 'مثال: فاکتور \$node_id.invoice_code برای \$node_id.customer_name';
+  String get wfNodeExampleMessage => 'مثال: بل \$node_id.invoice_code برای \$node_id.customer_name';
 
   @override
   String get wfNodeExampleUrl => 'مثال: https://example.com/api';
@@ -78052,10 +78055,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wfNodeExampleGenericField => 'مثال: \$node_id.field_name';
 
   @override
-  String get barcodeBindingProductName => 'نام کالا';
+  String get barcodeBindingProductName => 'نام جنس';
 
   @override
-  String get barcodeBindingProductCode => 'کد کالا';
+  String get barcodeBindingProductCode => 'کد جنس';
 
   @override
   String get barcodeBindingGeneralBarcode => 'بارکد عمومی';
@@ -78073,16 +78076,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get barcodeBindingInstanceBarcode => 'بارکد واحد';
 
   @override
-  String get barcodeBindingWarehouse => 'انبار';
+  String get barcodeBindingWarehouse => 'گدام';
 
   @override
-  String get barcodeBindingBusinessName => 'نام کسب‌وکار';
+  String get barcodeBindingBusinessName => 'نام تجارت';
 
   @override
   String get barcodeBindingPrintCounter => 'شمارنده چاپ';
 
   @override
-  String get docDlgFileAttachedSuccessfully => 'فایل با موفقیت الصاق شد';
+  String get docDlgFileAttachedSuccessfully => 'فایل موفقانه الصاق شد';
 
   @override
   String docDlgErrorUploadingFileP0(String p0) {
@@ -78113,10 +78116,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgManageStorage => 'مدیریت ذخیره‌سازی';
 
   @override
-  String get docDlgThisBusinessHasNoActivePayment => 'برای این کسب‌وکار درگاه پرداخت فعالی وجود ندارد. از مسیر کیف‌پول یا مدیر سیستم درگاه اضافه کنید.';
+  String get docDlgThisBusinessHasNoActivePayment => 'برای این تجارت درگاه پرداخت فعالی وجود ندارد. از مسیر کیف‌پول یا مدیر سیستم درگاه اضافه کنید.';
 
   @override
-  String get docDlgSelectingAPaymentGatewayIsRequired => 'انتخاب درگاه پرداخت الزامی است.';
+  String get docDlgSelectingAPaymentGatewayIsRequired => 'انتخاب درگاه پرداخت ضروری است.';
 
   @override
   String get docDlgOnlinePaymentSettingsSaved => 'تنظیمات پرداخت آنلاین ذخیره شد';
@@ -78130,7 +78133,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgLinkCopied => 'لینک کپی شد';
 
   @override
-  String get docDlgPublicInvoiceViewLinkCreated => 'لینک نمایش عمومی فاکتور ایجاد شد';
+  String get docDlgPublicInvoiceViewLinkCreated => 'لینک نمایش عمومی بل ایجاد شد';
 
   @override
   String docDlgErrorCreatingLinkP0(String p0) {
@@ -78157,7 +78160,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgDocumentInfo => 'اطلاعات سند';
 
   @override
-  String get docDlgItems => 'کالاها';
+  String get docDlgItems => 'اجناس';
 
   @override
   String get docDlgAccounts => 'حساب‌ها';
@@ -78172,7 +78175,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgFiles => 'فایل‌ها';
 
   @override
-  String get docDlgUpdating => 'در حال بروزرسانی...';
+  String get docDlgUpdating => 'در حال تازه‌سازی...';
 
   @override
   String get docDlgLoading => 'در حال بارگذاری...';
@@ -78184,22 +78187,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgUnknownError => 'خطای نامشخص';
 
   @override
-  String get docDlgRetry => 'تلاش مجدد';
+  String get docDlgRetry => 'کوشش مجدد';
 
   @override
-  String get docDlgOnlinePaymentFromTheLinkIs => 'پرداخت آنلاین از لینک پس از قطعی شدن فاکتور فعال می‌شود.';
+  String get docDlgOnlinePaymentFromTheLinkIs => 'پرداخت آنلاین از لینک پس از قطعی شدن بل فعال می‌شود.';
 
   @override
-  String get docDlgOnlinePaymentPublicInvoicePage => 'پرداخت آنلاین (صفحهٔ عمومی فاکتور)';
+  String get docDlgOnlinePaymentPublicInvoicePage => 'پرداخت آنلاین (صفحهٔ عمومی بل)';
 
   @override
   String get docDlgAllowOnlinePaymentForTheCustomer => 'امکان پرداخت آنلاین برای مشتری';
 
   @override
-  String get docDlgTheCustomerIsRedirectedFromThe => 'مشتری از صفحهٔ عمومی به درگاه پرداخت کسب‌وکار هدایت می‌شود.';
+  String get docDlgTheCustomerIsRedirectedFromThe => 'مشتری از صفحهٔ عمومی به درگاه پرداخت تجارت هدایت می‌شود.';
 
   @override
-  String get docDlgNoPaymentGatewayIsDefinedFor => 'درگاه پرداختی برای این کسب‌وکار تعریف نشده است.';
+  String get docDlgNoPaymentGatewayIsDefinedFor => 'درگاه پرداختی برای این تجارت تعریف نشده است.';
 
   @override
   String get docDlgPaymentGateway => 'درگاه پرداخت';
@@ -78226,7 +78229,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgCancelLink => 'لغو لینک';
 
   @override
-  String get docDlgRefreshStatus => 'بروزرسانی وضعیت';
+  String get docDlgRefreshStatus => 'تازه‌سازی وضعیت';
 
   @override
   String get docDlgThePreviousLinkIsExpiredOr => 'لینک قبلی منقضی یا غیرفعال است. می‌توانید لینک جدید بسازید.';
@@ -78235,7 +78238,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgCreateNewLink => 'ایجاد لینک جدید';
 
   @override
-  String get docDlgThisLinkShowsThePostedInvoice => 'با این لینک، بدون ورود به حساب، نسخهٔ ثبت‌شدهٔ این فاکتور قابل مشاهده است. در صورت وجود لینک فعال، ابتدا لغو و لینک تازه ایجاد می‌شود.';
+  String get docDlgThisLinkShowsThePostedInvoice => 'با این لینک، بدون ورود به حساب، نسخهٔ ثبت‌شدهٔ این بل قابل مشاهده است. در صورت وجود لینک فعال، ابتدا لغو و لینک تازه ایجاد می‌شود.';
 
   @override
   String get docDlgValidityPeriod => 'مدت اعتبار';
@@ -78250,7 +78253,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgCreateLink => 'ایجاد لینک';
 
   @override
-  String get docDlgTheShortUrlIsLikeThe => 'آدرس کوتاه مشابه کارت حساب اشخاص است: دامنهٔ شما /i/کد — پس از باز کردن، به صفحهٔ عمومی فاکتور هدایت می‌شوید.';
+  String get docDlgTheShortUrlIsLikeThe => 'آدرس کوتاه مشابه کارت حساب اشخاص است: دامنهٔ شما /i/کد — پس از باز کردن، به صفحهٔ عمومی بل هدایت می‌شوید.';
 
   @override
   String get docDlgNothingToDisplay => 'اطلاعاتی برای نمایش وجود ندارد.';
@@ -78267,7 +78270,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgAccountCard => 'کارت حساب';
 
   @override
-  String get docDlgInvoiceProfit => 'سود فاکتور';
+  String get docDlgInvoiceProfit => 'سود بل';
 
   @override
   String docDlgP0Profit(String p0) {
@@ -78275,7 +78278,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get docDlgOverheadCost => 'هزینه سربار:';
+  String get docDlgOverheadCost => 'مصرف سربار:';
 
   @override
   String get docDlgGrossProfit => 'سود ناخالص';
@@ -78284,7 +78287,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgNetProfit => 'سود خالص';
 
   @override
-  String get docDlgInvoiceFinancialSummary => 'خلاصه مالی فاکتور';
+  String get docDlgInvoiceFinancialSummary => 'خلاصه مالی بل';
 
   @override
   String get docDlgGrandTotal => 'جمع کل';
@@ -78293,7 +78296,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgDiscount => 'تخفیف';
 
   @override
-  String get docDlgTax => 'مالیات';
+  String get docDlgTax => 'مالیه';
 
   @override
   String get docDlgNetOfLines => 'خالص ردیف‌ها';
@@ -78305,7 +78308,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgPayable => 'قابل پرداخت';
 
   @override
-  String get docDlgNoItemsAreRecordedOnThis => 'هیچ کالایی در این فاکتور ثبت نشده است';
+  String get docDlgNoItemsAreRecordedOnThis => 'هیچ کالایی در این بل ثبت نشده است';
 
   @override
   String get docDlgReceiptPaymentTransactions => 'تراکنش‌های دریافت/پرداخت';
@@ -78332,7 +78335,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgAddFile => 'افزودن فایل';
 
   @override
-  String get docDlgItemList => 'لیست کالاها';
+  String get docDlgItemList => 'لیست اجناس';
 
   @override
   String get docDlgNoLinesAreRecordedForThis => 'هیچ سطری برای این سند ثبت نشده است';
@@ -78350,10 +78353,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgCounterparty => 'طرف‌حساب';
 
   @override
-  String get docDlgDebit => 'بدهکار';
+  String get docDlgDebit => 'مقروض';
 
   @override
-  String get docDlgCredit => 'بستانکار';
+  String get docDlgCredit => 'طلبکار';
 
   @override
   String get docDlgDescription => 'توضیحات';
@@ -78386,14 +78389,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String docDlgTheInvoiceIsNotFullySettled(String p0, String p1) {
-    return 'فاکتور هنوز تسویه نشده است. مانده باقی‌مانده: $p0 $p1';
+    return 'بل هنوز تسویه نشده است. مانده باقی‌مانده: $p0 $p1';
   }
 
   @override
-  String get docDlgTransactionAddedSuccessfully => 'تراکنش با موفقیت اضافه شد';
+  String get docDlgTransactionAddedSuccessfully => 'تراکنش موفقانه اضافه شد';
 
   @override
-  String get docDlgTheInvoiceMustHaveAPerson => 'فاکتور باید دارای شخص باشد';
+  String get docDlgTheInvoiceMustHaveAPerson => 'بل باید دارای شخص باشد';
 
   @override
   String docDlgErrorAddingTransactionP0(String p0) {
@@ -78402,15 +78405,15 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String docDlgInstallmentP0OfInvoiceP1(String p0, String p1) {
-    return 'قسط $p0 فاکتور $p1';
+    return 'قسط $p0 بل $p1';
   }
 
   @override
-  String get docDlgTransactionUpdatedSuccessfully => 'تراکنش با موفقیت به‌روزرسانی شد';
+  String get docDlgTransactionUpdatedSuccessfully => 'تراکنش موفقانه تازه‌سازی شد';
 
   @override
   String docDlgErrorUpdatingTransactionP0(String p0) {
-    return 'خطا در به‌روزرسانی تراکنش: $p0';
+    return 'خطا در تازه‌سازی تراکنش: $p0';
   }
 
   @override
@@ -78425,7 +78428,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgCancel => 'انصراف';
 
   @override
-  String get docDlgTransactionDeletedSuccessfully => 'تراکنش با موفقیت حذف شد';
+  String get docDlgTransactionDeletedSuccessfully => 'تراکنش موفقانه حذف شد';
 
   @override
   String docDlgErrorDeletingTransactionP0(String p0) {
@@ -78434,7 +78437,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String docDlgErrorUpdatingInvoiceLinksP0(String p0) {
-    return 'خطا در به‌روزرسانی لینک‌های فاکتور: $p0';
+    return 'خطا در تازه‌سازی لینک‌های بل: $p0';
   }
 
   @override
@@ -78536,25 +78539,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgDetail => 'تفصیل';
 
   @override
-  String get docDlgSelectingAPaymentMethodIsRequired => 'انتخاب روش پرداخت الزامی است';
+  String get docDlgSelectingAPaymentMethodIsRequired => 'انتخاب روش پرداخت ضروری است';
 
   @override
-  String get docDlgSelectingABankIsRequired => 'انتخاب بانک الزامی است';
+  String get docDlgSelectingABankIsRequired => 'انتخاب بانک ضروری است';
 
   @override
-  String get docDlgSelectingACashRegisterIsRequired => 'انتخاب صندوق الزامی است';
+  String get docDlgSelectingACashRegisterIsRequired => 'انتخاب صندوق ضروری است';
 
   @override
-  String get docDlgSelectingPettyCashIsRequired => 'انتخاب تنخواه‌گردان الزامی است';
+  String get docDlgSelectingPettyCashIsRequired => 'انتخاب تنخواه‌گردان ضروری است';
 
   @override
-  String get docDlgSelectingAChequeIsRequired => 'انتخاب چک الزامی است';
+  String get docDlgSelectingAChequeIsRequired => 'انتخاب چک ضروری است';
 
   @override
-  String get docDlgSelectingAnAccountIsRequired => 'انتخاب حساب الزامی است';
+  String get docDlgSelectingAnAccountIsRequired => 'انتخاب حساب ضروری است';
 
   @override
-  String get docDlgSelectingAnAccountDetailIsRequired => 'انتخاب تفصیل حساب الزامی است';
+  String get docDlgSelectingAnAccountDetailIsRequired => 'انتخاب تفصیل حساب ضروری است';
 
   @override
   String get docDlgInstallmentAllocationsExceedTheTransactionAmount => 'مجموع تخصیص اقساط از مبلغ تراکنش بیشتر است';
@@ -78569,7 +78572,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDlgProfitKindNet => 'خالص';
 
   @override
-  String get rpDocumentNotFound => 'سند یافت نشد';
+  String get rpDocumentNotFound => 'سند پیدا نشد';
 
   @override
   String rpErrorLoadingDetailsP0(String p0) {
@@ -78642,7 +78645,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String rpDocumentP0DeletedSuccessfully(String p0) {
-    return 'سند $p0 با موفقیت حذف شد';
+    return 'سند $p0 موفقانه حذف شد';
   }
 
   @override
@@ -78666,7 +78669,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String rpP0DocumentsDeletedSuccessfully(String p0) {
-    return '$p0 سند با موفقیت حذف شد';
+    return '$p0 سند موفقانه حذف شد';
   }
 
   @override
@@ -78700,10 +78703,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rpSelectDate => 'انتخاب تاریخ';
 
   @override
-  String get rpCurrency => 'ارز';
+  String get rpCurrency => 'اسعار';
 
   @override
-  String get rpSelectCurrency => 'انتخاب ارز';
+  String get rpSelectCurrency => 'انتخاب اسعار';
 
   @override
   String get rpDocumentDescription => 'توضیحات کلی سند';
@@ -78716,7 +78719,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String rpInstallmentsAreOnForP0But(String p0) {
-    return 'برای $p0 سویچ اقساط روشن است اما فاکتوری انتخاب نشده است. لطفاً فاکتور را انتخاب کنید یا سویچ اقساط را خاموش کنید.';
+    return 'برای $p0 سویچ اقساط روشن است اما بل انتخاب نشده است. لطفاً بل را انتخاب کنید یا سویچ اقساط را خاموش کنید.';
   }
 
   @override
@@ -78725,13 +78728,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get rpDocumentUpdatedSuccessfully => 'سند با موفقیت ویرایش شد';
+  String get rpDocumentUpdatedSuccessfully => 'سند موفقانه ویرایش شد';
 
   @override
-  String get rpReceiptDocumentSavedSuccessfully => 'سند دریافت با موفقیت ثبت شد';
+  String get rpReceiptDocumentSavedSuccessfully => 'سند دریافت موفقانه ثبت شد';
 
   @override
-  String get rpPaymentDocumentSavedSuccessfully => 'سند پرداخت با موفقیت ثبت شد';
+  String get rpPaymentDocumentSavedSuccessfully => 'سند پرداخت موفقانه ثبت شد';
 
   @override
   String rpErrorP0(String p0) {
@@ -78739,7 +78742,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get rpTheInstallmentInvoiceCurrencyDiffersFrom => 'ارز فاکتور اقساط با ارز سند دریافت متفاوت است. لطفاً ارزی همسان انتخاب کنید.';
+  String get rpTheInstallmentInvoiceCurrencyDiffersFrom => 'اسعار بل اقساط با اسعار سند دریافت متفاوت است. لطفاً اسعاری همسان انتخاب کنید.';
 
   @override
   String rpCustomerP0(String p0) {
@@ -78757,25 +78760,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get rpLinkToInvoice => 'لینک به فاکتور';
+  String get rpLinkToInvoice => 'لینک به بل';
 
   @override
-  String get rpLinkThisReceiptToASales => 'این دریافت را به فاکتور فروش مرتبط کن (قابل استفاده نیست اگر اقساط فعال باشد)';
+  String get rpLinkThisReceiptToASales => 'این دریافت را به بل فروش مرتبط کن (قابل استفاده نیست اگر اقساط فعال باشد)';
 
   @override
-  String get rpLinkThisPaymentToAPurchase => 'این پرداخت را به فاکتور خرید مرتبط کن';
+  String get rpLinkThisPaymentToAPurchase => 'این پرداخت را به بل خرید مرتبط کن';
 
   @override
-  String get rpInvoiceLinkAndInstallmentsCannotBe => 'نمی‌توان همزمان لینک به فاکتور و اقساط را فعال کرد. لطفاً ابتدا اقساط را غیرفعال کنید.';
+  String get rpInvoiceLinkAndInstallmentsCannotBe => 'نمی‌توان همزمان لینک به بل و اقساط را فعال کرد. لطفاً ابتدا اقساط را غیرفعال کنید.';
 
   @override
-  String get rpInvoice => 'فاکتور';
+  String get rpInvoice => 'بل';
 
   @override
   String get rpLoading => 'در حال بارگذاری...';
 
   @override
-  String get rpSelectInvoice => 'انتخاب فاکتور';
+  String get rpSelectInvoice => 'انتخاب بل';
 
   @override
   String rpRemainingP0(String p0) {
@@ -78783,17 +78786,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get rpInstallmentsAndInvoiceLinkCannotBe => 'نمی‌توان همزمان اقساط و لینک به فاکتور را فعال کرد. لطفاً ابتدا لینک به فاکتور را غیرفعال کنید.';
+  String get rpInstallmentsAndInvoiceLinkCannotBe => 'نمی‌توان همزمان اقساط و لینک به بل را فعال کرد. لطفاً ابتدا لینک به بل را غیرفعال کنید.';
 
   @override
   String get rpInstallments => 'اقساط';
 
   @override
-  String get rpChangeInvoice => 'تغییر فاکتور';
+  String get rpChangeInvoice => 'تغییر بل';
 
   @override
   String rpInvoiceP0(String p0) {
-    return 'فاکتور: $p0';
+    return 'بل: $p0';
   }
 
   @override
@@ -78809,7 +78812,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rpPartiallyPaidInstallmentsFirst => 'اول قسط‌های نیمه‌پرداخت';
 
   @override
-  String get rpSetTheDefaultInstallmentStrategyFor => 'تنظیم استراتژی پیش‌فرض اقساط برای این کسب‌وکار';
+  String get rpSetTheDefaultInstallmentStrategyFor => 'تنظیم استراتژی پیش‌فرض اقساط برای این تجارت';
 
   @override
   String get rpSetDefaultInstallmentStrategy => 'تنظیم استراتژی پیش‌فرض اقساط';
@@ -78871,7 +78874,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get rpNoPersonLinesFound => 'هیچ خط شخصی یافت نشد';
+  String get rpNoPersonLinesFound => 'هیچ خط شخصی پیدا نشد';
 
   @override
   String get rpUnknown => 'نامشخص';
@@ -78882,7 +78885,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get rpNoAccountLinesFound => 'هیچ خط حسابی یافت نشد';
+  String get rpNoAccountLinesFound => 'هیچ خط حسابی پیدا نشد';
 
   @override
   String rpCodeP0(String p0) {
@@ -78916,16 +78919,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocDestinationLocation => 'محل مقصد';
 
   @override
-  String get whDocWarehouseLocation => 'محل انبار';
+  String get whDocWarehouseLocation => 'محل گدام';
 
   @override
   String whDocCreateTransferForInvoiceP0(String p0) {
-    return 'ایجاد حواله برای فاکتور $p0';
+    return 'ایجاد حواله برای بل $p0';
   }
 
   @override
   String whDocInvoiceTypeP0(String p0) {
-    return 'نوع فاکتور: $p0';
+    return 'نوع بل: $p0';
   }
 
   @override
@@ -78937,7 +78940,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocOnlyDraftAndPostedTransfersCan => 'فقط حواله‌های پیش‌نویس و قطعی شده قابل ویرایش هستند';
 
   @override
-  String get whDocForPostedTransfersOnlyUniqueItem => 'برای حواله‌های قطعی شده، فقط اطلاعات کالاهای یونیک قابل ویرایش است';
+  String get whDocForPostedTransfersOnlyUniqueItem => 'برای حواله‌های قطعی شده، فقط اطلاعات اجناس یونیک قابل ویرایش است';
 
   @override
   String whDocErrorLoadingTransferP0(String p0) {
@@ -78945,19 +78948,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get whDocSourceWarehouse => 'انبار مبدا *';
+  String get whDocSourceWarehouse => 'گدام مبدا *';
 
   @override
-  String get whDocDestinationWarehouse => 'انبار مقصد *';
+  String get whDocDestinationWarehouse => 'گدام مقصد *';
 
   @override
-  String get whDocWarehouse => 'انبار *';
+  String get whDocWarehouse => 'گدام *';
 
   @override
   String get whDocShippingMethod => 'روش ارسال';
 
   @override
-  String get whDocWarehousePickup => 'تحویل درب انبار';
+  String get whDocWarehousePickup => 'تحویل درب گدام';
 
   @override
   String get whDocRegularPost => 'پست عادی';
@@ -78987,7 +78990,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocRecipient => 'تحویل گیرنده';
 
   @override
-  String get whDocPhone => 'تلفن';
+  String get whDocPhone => 'تیلفون';
 
   @override
   String get whDocNotes => 'شرح/توضیحات';
@@ -78996,10 +78999,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocOptionalNotes => 'توضیحات اختیاری';
 
   @override
-  String get whDocTrackingBillOfLadingNumber => 'شماره پیگیری/بارنامه';
+  String get whDocTrackingBillOfLadingNumber => 'نمبر پیگیری/بارنامه';
 
   @override
-  String get whDocShippingTrackingNumber => 'شماره پیگیری ارسال';
+  String get whDocShippingTrackingNumber => 'نمبر پیگیری ارسال';
 
   @override
   String get whDocShippingInfoOptional => 'اطلاعات ارسال (اختیاری)';
@@ -79014,7 +79017,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocOutboundTransfer => 'حواله خروج';
 
   @override
-  String get whDocWarehouseTransfer => 'انتقال بین انبارها';
+  String get whDocWarehouseTransfer => 'انتقال بین گدام‌ها';
 
   @override
   String get whDocInventoryAdjustment => 'تعدیل موجودی';
@@ -79038,22 +79041,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocAddLine => 'افزودن خط';
 
   @override
-  String get whDocRecordUniqueItemDetails => 'ثبت اطلاعات کالاهای یونیک';
+  String get whDocRecordUniqueItemDetails => 'ثبت اطلاعات اجناس یونیک';
 
   @override
   String get whDocReturnSoldUnits => 'برگشت واحدهای فروخته‌شده';
 
   @override
-  String get whDocSelectUniqueItemsFromTheSource => 'انتخاب کالاهای یونیک از انبار مبدا';
+  String get whDocSelectUniqueItemsFromTheSource => 'انتخاب اجناس یونیک از گدام مبدا';
 
   @override
-  String get whDocSelectUniqueItems => 'انتخاب کالاهای یونیک';
+  String get whDocSelectUniqueItems => 'انتخاب اجناس یونیک';
 
   @override
   String get whDocAutoCompleteThisLine => 'تکمیل خودکار این خط';
 
   @override
-  String get whDocRecordUniqueItems => 'ثبت کالاهای یونیک';
+  String get whDocRecordUniqueItems => 'ثبت اجناس یونیک';
 
   @override
   String get whDocSelectUniqueItemsFromSource => 'انتخاب یونیک از مبدا';
@@ -79069,18 +79072,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String whDocRecordedUniqueItemsP0CannotExceed(String p0, String p1) {
-    return 'تعداد کالاهای یونیک ثبت شده ($p0) نمی‌تواند از تعداد ($p1) بیشتر باشد';
+    return 'تعداد اجناس یونیک ثبت شده ($p0) نمی‌تواند از تعداد ($p1) بیشتر باشد';
   }
 
   @override
-  String get whDocThisProductIsNotInUnique => 'این کالا در حالت یونیک نیست';
+  String get whDocThisProductIsNotInUnique => 'این جنس در حالت یونیک نیست';
 
   @override
-  String get whDocProduct => 'کالا';
+  String get whDocProduct => 'جنس';
 
   @override
   String whDocSelectedUniqueItemsP0CannotExceed(String p0, String p1) {
-    return 'تعداد کالاهای یونیک انتخاب شده ($p0) نمی‌تواند از تعداد ($p1) بیشتر باشد';
+    return 'تعداد اجناس یونیک انتخاب شده ($p0) نمی‌تواند از تعداد ($p1) بیشتر باشد';
   }
 
   @override
@@ -79090,13 +79093,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocPleaseAddAtLeastOneLine => 'لطفاً حداقل یک خط اضافه کنید';
 
   @override
-  String get whDocPleaseSelectASourceWarehouse => 'لطفاً انبار مبدا را انتخاب کنید';
+  String get whDocPleaseSelectASourceWarehouse => 'لطفاً گدام مبدا را انتخاب کنید';
 
   @override
-  String get whDocPleaseSelectADestinationWarehouse => 'لطفاً انبار مقصد را انتخاب کنید';
+  String get whDocPleaseSelectADestinationWarehouse => 'لطفاً گدام مقصد را انتخاب کنید';
 
   @override
-  String get whDocPleaseSelectAWarehouse => 'لطفاً انبار را انتخاب کنید';
+  String get whDocPleaseSelectAWarehouse => 'لطفاً گدام را انتخاب کنید';
 
   @override
   String whDocLineP0PleaseSelectAProduct(String p0) {
@@ -79115,12 +79118,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String whDocLineP0SelectedUniqueItemsP1(String p0, String p1, String p2) {
-    return 'خط $p0: تعداد کالاهای یونیک انتخاب شده ($p1) نمی‌تواند از تعداد ($p2) بیشتر باشد';
+    return 'خط $p0: تعداد اجناس یونیک انتخاب شده ($p1) نمی‌تواند از تعداد ($p2) بیشتر باشد';
   }
 
   @override
   String whDocLineP0RecordedUniqueItemsP1(String p0, String p1, String p2) {
-    return 'خط $p0: تعداد کالاهای یونیک ثبت شده ($p1) نمی‌تواند از تعداد ($p2) بیشتر باشد';
+    return 'خط $p0: تعداد اجناس یونیک ثبت شده ($p1) نمی‌تواند از تعداد ($p2) بیشتر باشد';
   }
 
   @override
@@ -79133,7 +79136,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocTransferCreated => 'حواله ایجاد شد';
 
   @override
-  String get whDocTransferCreatedFromInvoice => 'حواله از فاکتور ثبت شد';
+  String get whDocTransferCreatedFromInvoice => 'حواله از بل ثبت شد';
 
   @override
   String whDocDetailsRecordedForP0UniqueItems(String p0) {
@@ -79147,11 +79150,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocNoInformation => 'بدون اطلاعات';
 
   @override
-  String get whDocWarehouseIsNotSetDocumentOr => 'انبار مشخص نشده (در سطح سند یا ردیف)';
+  String get whDocWarehouseIsNotSetDocumentOr => 'گدام مشخص نشده (در سطح سند یا ردیف)';
 
   @override
   String whDocWarehouseP0(String p0) {
-    return 'انبار: #$p0';
+    return 'گدام: #$p0';
   }
 
   @override
@@ -79162,16 +79165,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String whDocSourceWarehouseP0(String p0) {
-    return 'انبار مبدا: #$p0';
+    return 'گدام مبدا: #$p0';
   }
 
   @override
   String whDocDestinationWarehouseP0(String p0) {
-    return 'انبار مقصد: #$p0';
+    return 'گدام مقصد: #$p0';
   }
 
   @override
-  String get whDocSourceAndDestinationWarehousesAreNot => 'انبار مبدا و مقصد مشخص نشده';
+  String get whDocSourceAndDestinationWarehousesAreNot => 'گدام مبدا و مقصد مشخص نشده';
 
   @override
   String get whDocMovementType => 'نوع حرکت';
@@ -79183,7 +79186,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocOutbound => 'خروج';
 
   @override
-  String get whDocWarehouse2 => 'انبار';
+  String get whDocWarehouse2 => 'گدام';
 
   @override
   String get whDocClose => 'بستن';
@@ -79213,13 +79216,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocCancel => 'انصراف';
 
   @override
-  String get whDocCreateTransferFromInvoice => 'ایجاد حواله از فاکتور';
+  String get whDocCreateTransferFromInvoice => 'ایجاد حواله از بل';
 
   @override
   String get whDocThereAreNoLines => 'هیچ خطی وجود ندارد';
 
   @override
-  String get whDocManageUniqueItems => 'مدیریت کالاهای یونیک';
+  String get whDocManageUniqueItems => 'مدیریت اجناس یونیک';
 
   @override
   String whDocCompletedP0OfP1(String p0, String p1) {
@@ -79243,7 +79246,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocDelete => 'حذف';
 
   @override
-  String get whDocAddItem => 'افزودن کالا';
+  String get whDocAddItem => 'افزودن جنس';
 
   @override
   String qsP0PreviousSalesAreStillBeing(String p0) {
@@ -79297,7 +79300,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsNoProductFound => 'محصولی یافت نشد';
+  String get qsNoProductFound => 'محصولی پیدا نشد';
 
   @override
   String qsSearchErrorP0(String p0) {
@@ -79305,20 +79308,20 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsYouDoNotHavePermissionTo => 'مجوز افزودن کالا و خدمات را ندارید.';
+  String get qsYouDoNotHavePermissionTo => 'مجوز افزودن جنس و خدمات را ندارید.';
 
   @override
   String qsTheProductWasSavedButAdding(String p0) {
-    return 'کالا ثبت شد اما خطا در افزودن به سبد: $p0';
+    return 'جنس ثبت شد اما خطا در افزودن به سبد: $p0';
   }
 
   @override
   String qsErrorOpeningTheAddProductDialog(String p0) {
-    return 'خطا در باز کردن دیالوگ افزودن کالا: $p0';
+    return 'خطا در باز کردن دیالوگ افزودن جنس: $p0';
   }
 
   @override
-  String get qsTheCartHasUniqueItemsFrom => 'در سبد کالاهای یونیک از انبار دیگری وجود دارد. ابتدا آن را حذف کنید یا انبار همان کالا را انتخاب کنید.';
+  String get qsTheCartHasUniqueItemsFrom => 'در سبد اجناس یونیک از گدام دیگری وجود دارد. ابتدا آن را حذف کنید یا گدام همان جنس را انتخاب کنید.';
 
   @override
   String get qsThisUnitIsExpiredAndCannot => 'این واحد منقضی است و فروش آن مجاز نیست';
@@ -79349,7 +79352,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsReason => 'علت';
 
   @override
-  String get qsTheItemIsPhysicallyInStock => 'کالا به‌صورت فیزیکی موجود است';
+  String get qsTheItemIsPhysicallyInStock => 'جنس به‌صورت فیزیکی موجود است';
 
   @override
   String get qsUrgentSaleAdjustmentWillBeDone => 'فروش فوری؛ اصلاح بعداً انجام می‌شود';
@@ -79358,7 +79361,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsOther => 'سایر';
 
   @override
-  String get qsNoteRequired => 'توضیح (الزامی)';
+  String get qsNoteRequired => 'توضیح (ضروری)';
 
   @override
   String get qsNoteOptional => 'توضیح (اختیاری)';
@@ -79370,7 +79373,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsAdjustInventory => 'اصلاح موجودی';
 
   @override
-  String get qsThisOptionRecordsGoodsReceivedOn => 'این گزینه «کالای درآمدشده» را با همان تاریخ فاکتور ثبت می‌کند. فقط وقتی ادامه دهید که کالا واقعاً در انبار موجود است و خرید، انتقال یا موجودی اول دوره‌ای از قلم نیفتاده باشد.';
+  String get qsThisOptionRecordsGoodsReceivedOn => 'این گزینه «جنس وارده» را با همان تاریخ بل ثبت می‌کند. فقط وقتی ادامه دهید که جنس واقعاً در گدام موجود است و خرید، انتقال یا موجودی اول دوره‌ای از قلم نیفتاده باشد.';
 
   @override
   String get qsConfirmPhysicalStock => 'تأیید موجودی فیزیکی';
@@ -79382,10 +79385,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsTheCartIsEmpty => 'سبد خرید خالی است';
 
   @override
-  String get qsDefaultCurrencyIsNotSetSet => 'ارز پیش‌فرض تنظیم نشده است. لطفاً در تنظیمات فاکتور سریع تنظیم کنید.';
+  String get qsDefaultCurrencyIsNotSetSet => 'اسعار پیش‌فرض تنظیم نشده است. لطفاً در تنظیمات بل سریع تنظیم کنید.';
 
   @override
-  String get qsSelectingAWarehouseIsRequiredTo => 'برای صدور حواله انبار، انتخاب انبار الزامی است';
+  String get qsSelectingAWarehouseIsRequiredTo => 'برای صدور حواله گدام، انتخاب گدام ضروری است';
 
   @override
   String get qsSubmitWithoutReceipt => 'ثبت بدون دریافت';
@@ -79402,21 +79405,21 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsErrorAnonymousCustomerIsNotSet => 'خطا: مشتری ناشناس تنظیم نشده است. لطفاً در تنظیمات فروش سریع یک مشتری پیش‌فرض انتخاب کنید.';
 
   @override
-  String get qsThePreviousSubmitForThisSale => 'ثبت قبلی این فروش ناموفق بود؛ سبد نگه داشته شد و می‌توانید دوباره تلاش کنید.';
+  String get qsThePreviousSubmitForThisSale => 'ثبت قبلی این فروش ناکام بود؛ سبد نگه داشته شد و می‌توانید دوباره کوشش کنید.';
 
   @override
   String qsThePreviousSubmitForThisSale2(String p0) {
-    return 'ثبت قبلی این فروش ناموفق بود: $p0';
+    return 'ثبت قبلی این فروش ناکام بود: $p0';
   }
 
   @override
   String get qsTheSaleWasSentForSaving => 'درخواست فروش برای ثبت ارسال شد؛ می‌توانید فروش بعدی را شروع کنید.';
 
   @override
-  String get qsTheInvoiceWasSavedButThe => 'فاکتور ثبت شد اما شناسه فاکتور برای چاپ در دسترس نیست';
+  String get qsTheInvoiceWasSavedButThe => 'بل ثبت شد اما شناسه بل برای چاپ در دسترس نیست';
 
   @override
-  String get qsInventoryWasAdjustedButTheInvoice => 'اصلاح موجودی ثبت شد، اما فاکتور هنوز به علت کسری موجودی ثبت نشد. تاریخ فاکتور و گردش انبار را بررسی کنید؛ با تکرار ثبت، سند اصلاح جدید ساخته نمی‌شود.';
+  String get qsInventoryWasAdjustedButTheInvoice => 'اصلاح موجودی ثبت شد، اما بل هنوز به علت کسری موجودی ثبت نشد. تاریخ بل و گردش گدام را بررسی کنید؛ با تکرار ثبت، سند اصلاح جدید ساخته نمی‌شود.';
 
   @override
   String qsInventoryAdjustmentFailedP0(String p0) {
@@ -79424,17 +79427,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsAPreviousInventoryAdjustmentExistsBut => 'اصلاح موجودی قبلی ثبت شده، اما فاکتور هنوز کسری دارد؛ موجودی و تاریخ گردش را بررسی کنید.';
+  String get qsAPreviousInventoryAdjustmentExistsBut => 'اصلاح موجودی قبلی ثبت شده، اما بل هنوز کسری دارد؛ موجودی و تاریخ گردش را بررسی کنید.';
 
   @override
-  String get qsTheSaleWasSavedButNo => 'ثبت فروش تکمیل شد اما شناسهٔ فاکتور برنگشت.';
+  String get qsTheSaleWasSavedButNo => 'ثبت فروش تکمیل شد اما شناسهٔ بل برنگشت.';
 
   @override
   String get qsTheSaleIsStillBeingSaved => 'ثبت فروش هنوز در حال انجام است؛ وضعیت آن در سرور ذخیره شده است.';
 
   @override
   String qsErrorPrintingInvoiceP0(String p0) {
-    return 'خطا در چاپ فاکتور: $p0';
+    return 'خطا در چاپ بل: $p0';
   }
 
   @override
@@ -79448,7 +79451,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsNoItemFound => 'کالایی یافت نشد';
+  String get qsNoItemFound => 'کالایی پیدا نشد';
 
   @override
   String qsCodeP0(String p0) {
@@ -79479,7 +79482,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsAccountBalanceCouldNotBeLoaded => 'مانده حساب دریافت نشد';
 
   @override
-  String get qsTryAgain => 'تلاش دوباره';
+  String get qsTryAgain => 'کوشش دوباره';
 
   @override
   String get qsAccountBalance => 'مانده حساب: ';
@@ -79493,7 +79496,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsInvoiceDate => 'تاریخ فاکتور';
+  String get qsInvoiceDate => 'تاریخ بل';
 
   @override
   String get qsSelectDate => 'انتخاب تاریخ';
@@ -79514,7 +79517,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String qsTaxP0(String p0) {
-    return 'مالیات: $p0%';
+    return 'مالیه: $p0%';
   }
 
   @override
@@ -79543,7 +79546,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsSettings => 'تنظیمات';
 
   @override
-  String get qsUpdateInventory => 'به‌روزرسانی موجودی';
+  String get qsUpdateInventory => 'تازه‌سازی موجودی';
 
   @override
   String qsNotEnoughStockAvailableP0Requested(String p0, String p1) {
@@ -79585,7 +79588,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsCategoryFilter => 'فیلتر دسته‌بندی';
 
   @override
-  String get qsSearchProducts => 'جستجوی کالا';
+  String get qsSearchProducts => 'جستجوی جنس';
 
   @override
   String get qsBarcodeCodeProductName => 'بارکد / کد / نام محصول';
@@ -79614,10 +79617,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsSelectCategory => 'انتخاب دسته‌بندی';
 
   @override
-  String get qsItemWarehouse => 'انبار اقلام';
+  String get qsItemWarehouse => 'گدام اقلام';
 
   @override
-  String get qsSelectWarehouseForInvoiceItems => 'انتخاب انبار برای اقلام فاکتور';
+  String get qsSelectWarehouseForInvoiceItems => 'انتخاب گدام برای اقلام بل';
 
   @override
   String get qsPayment => 'پرداخت';
@@ -79627,7 +79630,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String qsRefundP0CreditP1(String p0, String p1) {
-    return 'برگشت $p0 • بستانکاری $p1';
+    return 'برگشت $p0 • طلبکاری $p1';
   }
 
   @override
@@ -79652,7 +79655,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsExample100000 => 'مثال: 100,000';
 
   @override
-  String get qsRial => 'ریال';
+  String get qsRial => 'افغانی';
 
   @override
   String get qsDiscountType => 'نوع تخفیف';
@@ -79676,7 +79679,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsExample5000 => 'مثال: 5,000';
 
   @override
-  String get qsTaxRate => 'نرخ مالیات';
+  String get qsTaxRate => 'نرخ مالیه';
 
   @override
   String get qsExample9 => 'مثال: 9';
@@ -79702,12 +79705,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String qsWarehouseP0(String p0) {
-    return 'انبار: $p0';
+    return 'گدام: $p0';
   }
 
   @override
   String qsPriceP0Rial(String p0) {
-    return 'قیمت: $p0 ریال';
+    return 'قیمت: $p0 افغانی';
   }
 
   @override
@@ -79720,7 +79723,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get monPlanName => 'نام پلن';
 
   @override
-  String get monNameIsRequired => 'نام الزامی است';
+  String get monNameIsRequired => 'نام ضروری است';
 
   @override
   String get monPlanCode => 'کد پلن';
@@ -79734,7 +79737,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get monBaseCurrency => 'ارز پایه';
+  String get monBaseCurrency => 'اسعار پایه';
 
   @override
   String get monActive => 'فعال';
@@ -79755,7 +79758,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get monTitle => 'عنوان';
 
   @override
-  String get monTitleIsRequired => 'عنوان الزامی است';
+  String get monTitleIsRequired => 'عنوان ضروری است';
 
   @override
   String get monPolicyType => 'نوع سیاست';
@@ -79782,19 +79785,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get monConfigurationJson => 'پیکربندی (JSON)';
 
   @override
-  String get monSelectABusinessFirst => 'ابتدا کسب‌وکار را انتخاب کنید';
+  String get monSelectABusinessFirst => 'ابتدا تجارت را انتخاب کنید';
 
   @override
-  String get monDocumentMonetization => 'درآمدزایی اسناد';
+  String get monDocumentMonetization => 'عایدزایی اسناد';
 
   @override
-  String get monDocumentCostScenarioAndPolicy => 'سناریو و سیاست هزینهٔ سند';
+  String get monDocumentCostScenarioAndPolicy => 'سناریو و سیاست مصرفٔ سند';
 
   @override
-  String get monDefaultPoliciesForNewBusinesses => 'سیاست‌های پیش‌فرض کسب‌وکارهای جدید';
+  String get monDefaultPoliciesForNewBusinesses => 'سیاست‌های پیش‌فرض تجارت‌های جدید';
 
   @override
-  String get monThesePoliciesAreAppliedAutomaticallyTo => 'این سیاست‌ها به صورت خودکار برای هر کسب‌وکار جدید اعمال می‌شوند. اولویت‌ها به ترتیب از کم به زیاد بررسی می‌شوند.';
+  String get monThesePoliciesAreAppliedAutomaticallyTo => 'این سیاست‌ها به صورت خودکار برای هر تجارت جدید اعمال می‌شوند. اولویت‌ها به ترتیب از کم به زیاد بررسی می‌شوند.';
 
   @override
   String get monPoliciesAreCheckedInPriorityOrder => 'سیاست‌ها به ترتیب اولویت بررسی می‌شوند. عدد کمتر = اولویت بالاتر';
@@ -79825,7 +79828,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get monClose => 'بستن';
 
   @override
-  String get monCostPerDocument => 'هزینه هر سند';
+  String get monCostPerDocument => 'مصرف هر سند';
 
   @override
   String get monAutoDeductFromWallet => 'کسر خودکار از کیف‌پول';
@@ -79861,16 +79864,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get monThisPolicyTypeHasNoExtra => 'این نوع سیاست تنظیمات خاصی ندارد';
 
   @override
-  String get monDefaultPoliciesSavedSuccessfully => 'سیاست‌های پیش‌فرض با موفقیت ذخیره شدند';
+  String get monDefaultPoliciesSavedSuccessfully => 'سیاست‌های پیش‌فرض موفقانه ذخیره شدند';
 
   @override
-  String get monApplyPolicyToExistingBusinesses => 'اعمال سیاست به کسب‌وکارهای موجود';
+  String get monApplyPolicyToExistingBusinesses => 'اعمال سیاست به تجارت‌های موجود';
 
   @override
-  String get monBulkApplyDifferentPoliciesToExisting => 'اعمال سیاست‌های مختلف به صورت انبوه برای کسب‌وکارهای موجود';
+  String get monBulkApplyDifferentPoliciesToExisting => 'اعمال سیاست‌های مختلف به صورت انبوه برای تجارت‌های موجود';
 
   @override
-  String get monYouCanBulkApplyDifferentPolicies => 'می‌توانید سیاست‌های مختلف را به صورت انبوه برای کسب‌وکارهای موجود اعمال کنید';
+  String get monYouCanBulkApplyDifferentPolicies => 'می‌توانید سیاست‌های مختلف را به صورت انبوه برای تجارت‌های موجود اعمال کنید';
 
   @override
   String get monUnlimitedPackage => 'پکیج نامحدود';
@@ -79885,20 +79888,20 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get monPolicyTitle => 'عنوان سیاست';
 
   @override
-  String get monAllBusinesses => 'همه کسب‌وکارها';
+  String get monAllBusinesses => 'همه تجارت‌ها';
 
   @override
   String get monIdList => 'لیست شناسه‌ها';
 
   @override
-  String get monBusinessIdsSeparateWithCommasOr => 'شناسه کسب‌وکارها (با ویرگول یا خط جدید جدا کنید)';
+  String get monBusinessIdsSeparateWithCommasOr => 'شناسه تجارت‌ها (با ویرگول یا خط جدید جدا کنید)';
 
   @override
   String get monApplyPolicy => 'اعمال سیاست';
 
   @override
   String monCostPerDocumentP0(String p0) {
-    return 'هزینه هر سند ($p0)';
+    return 'مصرف هر سند ($p0)';
   }
 
   @override
@@ -79917,13 +79920,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get monPerDocumentPostingCost => 'هزینه ثبت تکی اسناد';
+  String get monPerDocumentPostingCost => 'مصرف ثبت تکی اسناد';
 
   @override
-  String get monSetABaseRateForPosting => 'تعیین نرخ پایه برای ثبت هر سند حسابداری و اعمال آن بر روی همه یا بخشی از کسب‌وکارها';
+  String get monSetABaseRateForPosting => 'تعیین نرخ پایه برای ثبت هر سند حسابداری و اعمال آن بر روی همه یا بخشی از تجارت‌ها';
 
   @override
-  String get monUseThisToBulkCreateThe => 'با این قابلیت می‌توانید سیاست per_document را به صورت انبوه برای کسب‌وکارها ثبت کنید.';
+  String get monUseThisToBulkCreateThe => 'با این قابلیت می‌توانید سیاست per_document را به صورت انبوه برای تجارت‌ها ثبت کنید.';
 
   @override
   String get monPolicyNoteOptional => 'توضیح سیاست (اختیاری)';
@@ -79932,7 +79935,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get monAllowLaterPoliciesToContinueCascade2 => 'اجازهٔ ادامه سیاست‌های بعدی (cascade)';
 
   @override
-  String get monAllBusinesses2 => 'همهٔ کسب‌وکارها';
+  String get monAllBusinesses2 => 'همهٔ تجارت‌ها';
 
   @override
   String get monCustomIds => 'شناسه‌های دلخواه';
@@ -79961,19 +79964,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get monDelete => 'حذف';
 
   @override
-  String get monActivePoliciesForTheBusiness => 'سیاست‌های فعال برای کسب‌وکار';
+  String get monActivePoliciesForTheBusiness => 'سیاست‌های فعال برای تجارت';
 
   @override
-  String get monBusinessId => 'شناسه کسب‌وکار';
+  String get monBusinessId => 'شناسه تجارت';
 
   @override
   String get monLoad => 'بارگذاری';
 
   @override
-  String get monEnterABusinessIdToView => 'برای مشاهده سیاست‌ها، شناسه کسب‌وکار را وارد کنید';
+  String get monEnterABusinessIdToView => 'برای مشاهده سیاست‌ها، شناسه تجارت را وارد کنید';
 
   @override
-  String get monNoPolicyIsDefinedForThis => 'هیچ سیاستی برای این کسب‌وکار تعریف نشده است';
+  String get monNoPolicyIsDefinedForThis => 'هیچ سیاستی برای این تجارت تعریف نشده است';
 
   @override
   String get monConfigurationCopiedToClipboard => 'پیکربندی در کلیپ‌بورد کپی شد';
@@ -80031,10 +80034,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personDlgUnnamed => 'بدون نام';
 
   @override
-  String get personDlgUpdating => 'در حال بروزرسانی...';
+  String get personDlgUpdating => 'در حال تازه‌سازی...';
 
   @override
-  String get personDlgRetry => 'تلاش مجدد';
+  String get personDlgRetry => 'کوشش مجدد';
 
   @override
   String get personDlgNothingToDisplay => 'اطلاعاتی برای نمایش وجود ندارد.';
@@ -80049,7 +80052,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personDlgSelectedFiscalYear => 'سال مالی انتخاب‌شده';
 
   @override
-  String get personDlgRefreshAccountCard => 'بروزرسانی کارت حساب';
+  String get personDlgRefreshAccountCard => 'تازه‌سازی کارت حساب';
 
   @override
   String personDlgBalanceThisYearP0(String p0) {
@@ -80061,7 +80064,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String personDlgDebitCreditColumnsAndRunningBalance(String p0) {
-    return 'ستون بدهکار/بستانکار و تراز متحرک به $p0 (ارز پایه) است. فی و تعداد به ارز همان سند است.';
+    return 'ستون مقروض/طلبکار و تراز متحرک به $p0 (اسعار پایه) است. فی و تعداد به اسعار همان سند است.';
   }
 
   @override
@@ -80130,7 +80133,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String personDlgP0P1Rial(String p0, String p1) {
-    return '$p0 · $p1 ریال';
+    return '$p0 · $p1 افغانی';
   }
 
   @override
@@ -80206,7 +80209,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personDlgSalesPurchaseLineDetailsOnThe => 'ریز اقلام خرید/فروش در کارت حساب';
 
   @override
-  String get personDlgShowProductQuantityAndPriceWith => 'نمایش کالا، تعداد و فی همراه دریافت و پرداخت';
+  String get personDlgShowProductQuantityAndPriceWith => 'نمایش جنس، تعداد و فی همراه دریافت و پرداخت';
 
   @override
   String get personDlgFinancialStatusSummary => 'خلاصه وضعیت مالی';
@@ -80216,14 +80219,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String personDlgAmountsAreInP0BaseCurrency(String p0) {
-    return 'مبالغ به $p0 (ارز پایه) در همین سال مالی است.';
+    return 'مبالغ به $p0 (اسعار پایه) در همین سال مالی است.';
   }
 
   @override
-  String get personDlgTotalDebit => 'جمع بدهکار';
+  String get personDlgTotalDebit => 'جمع مقروض';
 
   @override
-  String get personDlgTotalCredit => 'جمع بستانکار';
+  String get personDlgTotalCredit => 'جمع طلبکار';
 
   @override
   String get personDlgBalance => 'مانده';
@@ -80235,7 +80238,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get personDlgUnknown => 'نامشخص';
 
   @override
-  String get personDlgFileAttachedSuccessfully => 'فایل با موفقیت الصاق شد';
+  String get personDlgFileAttachedSuccessfully => 'فایل موفقانه الصاق شد';
 
   @override
   String personDlgErrorUploadingFileP0(String p0) {
@@ -80326,13 +80329,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get bomProduct => 'کالا';
+  String get bomProduct => 'جنس';
 
   @override
-  String get bomSearchProduct => 'جست‌وجوی کالا';
+  String get bomSearchProduct => 'جست‌وجوی جنس';
 
   @override
-  String get bomAProductCannotBeUsedAs => 'کالا نمی‌تواند برای خودش به عنوان ماده اولیه استفاده شود';
+  String get bomAProductCannotBeUsedAs => 'جنس نمی‌تواند برای خودش به عنوان ماده اولیه استفاده شود';
 
   @override
   String get bomQuantity => 'مقدار';
@@ -80344,31 +80347,31 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bomSubstituteGroup => 'گروه جایگزین';
 
   @override
-  String get bomSuggestedWarehouse => 'انبار پیشنهادی';
+  String get bomSuggestedWarehouse => 'گدام پیشنهادی';
 
   @override
-  String get bomSelectWarehouse => 'انتخاب انبار';
+  String get bomSelectWarehouse => 'انتخاب گدام';
 
   @override
   String get bomOptional => 'اختیاری';
 
   @override
-  String get bomThisLineIsInvalidSelectA => 'این سطر نامعتبر است: کالا باید انتخاب شود و مقدار باید بزرگ‌تر از صفر باشد';
+  String get bomThisLineIsInvalidSelectA => 'این سطر نامعتبر است: جنس باید انتخاب شود و مقدار باید بزرگ‌تر از صفر باشد';
 
   @override
-  String get bomRowNumberIsSetAutomatically => 'شماره ردیف به صورت خودکار تنظیم می‌شود';
+  String get bomRowNumberIsSetAutomatically => 'نمبر ردیف به صورت خودکار تنظیم می‌شود';
 
   @override
-  String get bomQuantityOfThisItemNeededTo => 'مقدار این کالا برای تولید 1 واحد محصول نهایی';
+  String get bomQuantityOfThisItemNeededTo => 'مقدار این جنس برای تولید 1 واحد محصول نهایی';
 
   @override
-  String get bomScrapPercentOfThisItemIn => 'درصد پرت این کالا در فرآیند تولید (0-100)';
+  String get bomScrapPercentOfThisItemIn => 'درصد پرت این جنس در فرآیند تولید (0-100)';
 
   @override
-  String get bomSubstituteGroupItemsWithTheSame => 'گروه جایگزین: کالاهای با گروه یکسان می‌توانند جایگزین یکدیگر شوند';
+  String get bomSubstituteGroupItemsWithTheSame => 'گروه جایگزین: اجناس با گروه یکسان می‌توانند جایگزین یکدیگر شوند';
 
   @override
-  String get bomSuggestedWarehouseForIssuingThisMaterial => 'انبار پیشنهادی برای برداشت این ماده اولیه در سند تولید';
+  String get bomSuggestedWarehouseForIssuingThisMaterial => 'گدام پیشنهادی برای برداشت این ماده اولیه در سند تولید';
 
   @override
   String get bomIfEnabledThisMaterialIsOptional => 'اگر فعال باشد، این ماده اولیه اختیاری است و می‌تواند در تولید استفاده نشود';
@@ -80419,13 +80422,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bomOperationName => 'نام عملیات';
 
   @override
-  String get bomFixedCost => 'هزینه ثابت';
+  String get bomFixedCost => 'مصرف ثابت';
 
   @override
-  String get bomUnitCost => 'هزینه واحد';
+  String get bomUnitCost => 'مصرف واحد';
 
   @override
-  String get bomCostUnit => 'واحد هزینه';
+  String get bomCostUnit => 'واحد مصرف';
 
   @override
   String get bomWorkCenter => 'ایستگاه کاری';
@@ -80434,13 +80437,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bomProductionOperationNameExampleCuttingWelding => 'نام عملیات تولیدی (مثال: برش، جوشکاری، رنگ‌آمیزی)';
 
   @override
-  String get bomFixedOperationCostNotUsedIn => 'هزینه ثابت عملیات (در حال حاضر در تولید سند حسابداری استفاده نمی‌شود)';
+  String get bomFixedOperationCostNotUsedIn => 'مصرف ثابت عملیات (در حال حاضر در تولید سند حسابداری استفاده نمی‌شود)';
 
   @override
-  String get bomCostPerUnitNotUsedIn => 'هزینه به ازای هر واحد (در حال حاضر در تولید سند حسابداری استفاده نمی‌شود)';
+  String get bomCostPerUnitNotUsedIn => 'مصرف به ازای هر واحد (در حال حاضر در تولید سند حسابداری استفاده نمی‌شود)';
 
   @override
-  String get bomCostUnitNotUsedInThe => 'واحد هزینه (در حال حاضر در تولید سند حسابداری استفاده نمی‌شود)';
+  String get bomCostUnitNotUsedInThe => 'واحد مصرف (در حال حاضر در تولید سند حسابداری استفاده نمی‌شود)';
 
   @override
   String get bomWorkCenterOrDepartmentInformationalOnly => 'ایستگاه کاری یا بخش انجام عملیات (فقط برای اطلاعات)';
@@ -80452,7 +80455,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bomUnit => 'واحد';
 
   @override
-  String get bomProductUnitOfMeasureBaseAnd => 'واحد اندازه‌گیری کالا (واحد اصلی و فرعی)';
+  String get bomProductUnitOfMeasureBaseAnd => 'واحد اندازه‌گیری جنس (واحد اصلی و فرعی)';
 
   @override
   String get bomNoUnit => 'بدون واحد';
@@ -80491,17 +80494,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String bomFixedCostOnRowP0Cannot(String p0) {
-    return 'هزینه ثابت در ردیف $p0 نمی‌تواند منفی باشد';
+    return 'مصرف ثابت در ردیف $p0 نمی‌تواند منفی باشد';
   }
 
   @override
   String bomUnitCostOnRowP0Cannot(String p0) {
-    return 'هزینه واحد در ردیف $p0 نمی‌تواند منفی باشد';
+    return 'مصرف واحد در ردیف $p0 نمی‌تواند منفی باشد';
   }
 
   @override
   String bomOperationRowNumberP0IsDuplicated(String p0) {
-    return 'شماره ردیف $p0 در عملیات تکراری است';
+    return 'نمبر ردیف $p0 در عملیات تکراری است';
   }
 
   @override
@@ -80522,7 +80525,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bomThisLetsTheBillOfMaterials => '• این کار باعث می‌شود فرمول تولید به درستی کار کند';
 
   @override
-  String get bomOnTheProductionInvoiceThisProduct => '• در فاکتور تولید، این کالا به عنوان خروجی شناسایی می‌شود';
+  String get bomOnTheProductionInvoiceThisProduct => '• در بل تولید، این جنس به عنوان خروجی شناسایی می‌شود';
 
   @override
   String get bomAddTheBomProductToThe => 'آیا می‌خواهید کالای فرمول به صورت خودکار به خروجی‌ها اضافه شود؟';
@@ -80544,7 +80547,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get dashTheDashboardLayoutCouldNotBe => 'ذخیره چیدمان داشبورد انجام نشد. اتصال را بررسی کنید یا دوباره تلاش کنید.';
+  String get dashTheDashboardLayoutCouldNotBe => 'ذخیره چیدمان داشبورد انجام نشد. اتصال را بررسی کنید یا دوباره کوشش کنید.';
 
   @override
   String dashErrorLoadingDashboardP0(String p0) {
@@ -80579,7 +80582,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dashResetLayout => 'بازنشانی چیدمان';
 
   @override
-  String get dashPublishBusinessDefaultLayout => 'انتشار چیدمان پیش‌فرض کسب‌وکار';
+  String get dashPublishBusinessDefaultLayout => 'انتشار چیدمان پیش‌فرض تجارت';
 
   @override
   String get dashExitEdit => 'خروج از ویرایش';
@@ -80588,7 +80591,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dashEditLayout => 'ویرایش چیدمان';
 
   @override
-  String get dashNoChequesFound => 'چک‌ای یافت نشد';
+  String get dashNoChequesFound => 'چک‌ای پیدا نشد';
 
   @override
   String dashTotalP0P1Cheques(String p0, String p1) {
@@ -80596,36 +80599,36 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get dashNoDataFound => 'داده‌ای یافت نشد';
+  String get dashNoDataFound => 'داده‌ای پیدا نشد';
 
   @override
-  String get dashNoDebtorsFound => 'بدهکاری یافت نشد';
+  String get dashNoDebtorsFound => 'قرض پیدا نشد';
 
   @override
-  String get dashTotalDebtors0 => 'جمع بدهکاران: ۰';
+  String get dashTotalDebtors0 => 'جمع مقروضین: ۰';
 
   @override
   String dashTotalOfP0DebtorsP1(String p0, String p1) {
-    return 'جمع $p0 بدهکار: $p1';
+    return 'جمع $p0 مقروض: $p1';
   }
 
   @override
   String get dashUnknown => 'نامشخص';
 
   @override
-  String get dashNoCreditorsFound => 'بستانکاری یافت نشد';
+  String get dashNoCreditorsFound => 'طلبکاری پیدا نشد';
 
   @override
-  String get dashTotalCreditors0 => 'جمع بستانکاران: ۰';
+  String get dashTotalCreditors0 => 'جمع طلبکاران: ۰';
 
   @override
   String dashTotalOfP0CreditorsP1(String p0, String p1) {
-    return 'جمع $p0 بستانکار: $p1';
+    return 'جمع $p0 طلبکار: $p1';
   }
 
   @override
   String dashP0Invoices(String p0) {
-    return '$p0 فاکتور';
+    return '$p0 بل';
   }
 
   @override
@@ -80683,7 +80686,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dashClose => 'بستن';
 
   @override
-  String get dashBusinessDefaultLayoutPublished => 'چیدمان پیش‌فرض کسب‌وکار منتشر شد';
+  String get dashBusinessDefaultLayoutPublished => 'چیدمان پیش‌فرض تجارت منتشر شد';
 
   @override
   String dashErrorPublishingP0(String p0) {
@@ -80691,7 +80694,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get dashThisWidgetIsShownInA => 'این ویجت در این نسخهٔ برنامه فقط به‌صورت ساده نمایش داده می‌شود. پس از به‌روزرسانی، نمای اختصاصی فعال می‌شود.';
+  String get dashThisWidgetIsShownInA => 'این ویجت در این نسخهٔ برنامه فقط به‌صورت ساده نمایش داده می‌شود. پس از تازه‌سازی، نمای اختصاصی فعال می‌شود.';
 
   @override
   String dashCountP0(String p0) {
@@ -80716,10 +80719,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dashList => 'لیست';
 
   @override
-  String get dashItemCount => 'تعداد کالا: ';
+  String get dashItemCount => 'تعداد جنس: ';
 
   @override
-  String get dashCurrency => 'ارز: ';
+  String get dashCurrency => 'اسعار: ';
 
   @override
   String dashP0Default(String p0) {
@@ -80727,33 +80730,33 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get dashSelectCurrency => 'انتخاب ارز';
+  String get dashSelectCurrency => 'انتخاب اسعار';
 
   @override
   String bizInfoErrorLoadingCurrenciesP0(String p0) {
-    return 'خطا در بارگذاری ارزها: $p0';
+    return 'خطا در بارگذاری اسعار: $p0';
   }
 
   @override
   String get bizInfoNoChange => 'بدون تغییر';
 
   @override
-  String get bizInfoSavedSuccessfully => 'با موفقیت ذخیره شد';
+  String get bizInfoSavedSuccessfully => 'موفقانه ذخیره شد';
 
   @override
   String get bizInfoErrorSavingChanges => 'خطا در ذخیره تغییرات';
 
   @override
-  String get bizInfoLogoSavedSuccessfully => 'لوگو با موفقیت ذخیره شد';
+  String get bizInfoLogoSavedSuccessfully => 'لوگو موفقانه ذخیره شد';
 
   @override
-  String get bizInfoStampSignatureSavedSuccessfully => 'مهر/امضا با موفقیت ذخیره شد';
+  String get bizInfoStampSignatureSavedSuccessfully => 'مهر/امضا موفقانه ذخیره شد';
 
   @override
   String get bizInfoTheFileIsTooLarge => 'حجم فایل بیش از حد مجاز است';
 
   @override
-  String get bizInfoThisBusinessHasNoActiveStorage => 'هیچ بستهٔ فعال فضای ذخیره‌سازی برای این کسب‌وکار وجود ندارد.';
+  String get bizInfoThisBusinessHasNoActiveStorage => 'هیچ بستهٔ فعال فضای ذخیره‌سازی برای این تجارت وجود ندارد.';
 
   @override
   String get bizInfoStoragePlan => 'بسته فضای ذخیره‌سازی';
@@ -80777,13 +80780,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoGotIt => 'متوجه شدم';
 
   @override
-  String get bizInfoBusinessLogoAndStamp => 'لوگو و مهر کسب‌وکار';
+  String get bizInfoBusinessLogoAndStamp => 'لوگو و مهر تجارت';
 
   @override
-  String get bizInfoDefaultRegionForLocalNumbers => 'منطقه پیش‌فرض شماره‌های محلی';
+  String get bizInfoDefaultRegionForLocalNumbers => 'منطقه پیش‌فرض نمبرهای محلی';
 
   @override
-  String get bizInfoTwoLetterCountryCodeSuchAs => 'کد دوحرفی کشور مانند IR، AE، TR یا US؛ شماره‌های دارای + مستقل از این تنظیم هستند.';
+  String get bizInfoTwoLetterCountryCodeSuchAs => 'کد دوحرفی کشور مانند IR، AE، TR یا US؛ نمبرهای دارای + مستقل از این تنظیم هستند.';
 
   @override
   String get bizInfoDisplayTimeZone => 'منطقهٔ زمانی نمایش';
@@ -80792,13 +80795,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoEmptySystemDefaultIanaFormatFor => 'خالی = پیش‌فرض سیستم. فرمت IANA (مثل Asia/Tehran، Europe/Berlin)';
 
   @override
-  String get bizInfoThisBusinessHasNoDefaultCurrency => 'کسب‌وکار شما ارز پیش‌فرض تنظیم نکرده است. لطفاً یک ارز پیش‌فرض انتخاب کنید تا بتوانید سند حسابداری ثبت کنید.';
+  String get bizInfoThisBusinessHasNoDefaultCurrency => 'تجارت شما اسعار پیش‌فرض تنظیم نکرده است. لطفاً یک اسعار پیش‌فرض انتخاب کنید تا بتوانید سند حسابداری ثبت کنید.';
 
   @override
-  String get bizInfoDefaultCurrency => 'ارز پیش‌فرض *';
+  String get bizInfoDefaultCurrency => 'اسعار پیش‌فرض *';
 
   @override
-  String get bizInfoThisCurrencyIsUsedByDefault => 'این ارز به صورت پیش‌فرض در تمام اسناد حسابداری استفاده می‌شود';
+  String get bizInfoThisCurrencyIsUsedByDefault => 'این اسعار به صورت پیش‌فرض در تمام اسناد حسابداری استفاده می‌شود';
 
   @override
   String get bizInfoCustomerCreditCheckDefault => 'بررسی اعتبار مشتریان (پیش‌فرض)';
@@ -80807,13 +80810,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoWhenEnabledCustomerCreditIsChecked => 'در صورت روشن بودن، به‌صورت پیش‌فرض اعتبار مشتریان بررسی می‌شود';
 
   @override
-  String get bizInfoDefaultCreditLimitRial => 'سقف اعتبار پیش‌فرض (ریال)';
+  String get bizInfoDefaultCreditLimitRial => 'سقف اعتبار پیش‌فرض (افغانی)';
 
   @override
   String get bizInfoProfitCalculationMethod => 'روش محاسبه سود';
 
   @override
-  String get bizInfoChooseHowInvoiceProfitIsCalculated => 'نحوه محاسبه سود فاکتورها را انتخاب کنید';
+  String get bizInfoChooseHowInvoiceProfitIsCalculated => 'نحوه محاسبه سود بل‌ها را انتخاب کنید';
 
   @override
   String get bizInfoAutomatic => 'خودکار';
@@ -80825,19 +80828,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoDisabled => 'غیرفعال';
 
   @override
-  String get bizInfoCostBasis => 'مبنای محاسبه هزینه';
+  String get bizInfoCostBasis => 'مبنای محاسبه مصرف';
 
   @override
-  String get bizInfoChooseTheCostBasisUsedFor => 'مبنای محاسبه هزینه برای سود را انتخاب کنید';
+  String get bizInfoChooseTheCostBasisUsedFor => 'مبنای محاسبه مصرف برای سود را انتخاب کنید';
 
   @override
   String get bizInfoProductPurchasePrice => 'قیمت خرید محصول';
 
   @override
-  String get bizInfoCostFromWarehouse => 'قیمت تمام شده (از انبار)';
+  String get bizInfoCostFromWarehouse => 'قیمت تمام شده (از گدام)';
 
   @override
-  String get bizInfoActualCost => 'هزینه واقعی';
+  String get bizInfoActualCost => 'مصرف واقعی';
 
   @override
   String get bizInfoAveragePurchasePrice => 'میانگین قیمت خرید';
@@ -80858,7 +80861,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoMovingWeightedAveragePerpetualWma => 'میانگین موزون متحرک (WMA دائمی)';
 
   @override
-  String get bizInfoStandardCost => 'هزینه استاندارد';
+  String get bizInfoStandardCost => 'مصرف استاندارد';
 
   @override
   String get bizInfoShortagePolicyFifoLifoWmaFifo => 'سیاست کسری (FIFO / LIFO / WMA / FIFO JBFN)';
@@ -80885,7 +80888,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoUseTheBaseCostOnThe => 'استفاده از بهای پایه ثبت‌شده روی ردیف؛ در نبود آن توقف';
 
   @override
-  String get bizInfoCalculateWithZeroCostPreviousCompatible => 'محاسبه با هزینه صفر (رفتار سازگار قبلی)';
+  String get bizInfoCalculateWithZeroCostPreviousCompatible => 'محاسبه با مصرف صفر (رفتار سازگار قبلی)';
 
   @override
   String get bizInfoProfitCalculationType => 'نوع محاسبه سود';
@@ -80894,10 +80897,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoChooseTheProfitType => 'نوع سود مورد نظر را انتخاب کنید';
 
   @override
-  String get bizInfoGrossProfitWithoutExpenses => 'سود ناخالص (بدون هزینه‌ها)';
+  String get bizInfoGrossProfitWithoutExpenses => 'سود ناخالص (بدون مصرف‌ها)';
 
   @override
-  String get bizInfoNetProfitWithExpenses => 'سود خالص (با هزینه‌ها)';
+  String get bizInfoNetProfitWithExpenses => 'سود خالص (با مصرف‌ها)';
 
   @override
   String get bizInfoBothGrossAndNet => 'هر دو (ناخالص و خالص)';
@@ -80906,25 +80909,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoRecognizePostedCostLedger => 'شناسایی بهای تمام‌شده قطعی (دفتر)';
 
   @override
-  String get bizInfoTheAnalyticalGrossProfitIsAlways => '«تحلیلی» در gross_profit همیشه با تنظیمات جاری محاسبه می‌شود؛ این گزینه تعیین می‌کند ثبت قطعی روی خط فاکتور چه زمانی انجام شود.';
+  String get bizInfoTheAnalyticalGrossProfitIsAlways => '«تحلیلی» در gross_profit همیشه با تنظیمات جاری محاسبه می‌شود؛ این گزینه تعیین می‌کند ثبت قطعی روی خط بل چه زمانی انجام شود.';
 
   @override
-  String get bizInfoWhenTheRelatedWarehouseTransferIs => 'هنگام قطعی شدن حواله انبار مرتبط با فاکتور';
+  String get bizInfoWhenTheRelatedWarehouseTransferIs => 'هنگام قطعی شدن حواله گدام مرتبط با بل';
 
   @override
-  String get bizInfoWhenTheInvoiceIsPostedWithout => 'هنگام ثبت فاکتور قطعی (بدون انتظار برای حواله)';
+  String get bizInfoWhenTheInvoiceIsPostedWithout => 'هنگام ثبت بل قطعی (بدون انتظار برای حواله)';
 
   @override
-  String get bizInfoIncludeOverheadCosts => 'شامل کردن هزینه‌های سربار';
+  String get bizInfoIncludeOverheadCosts => 'شامل کردن مصرف‌های سربار';
 
   @override
-  String get bizInfoShouldOverheadCostsBeIncludedIn => 'آیا هزینه‌های سربار در محاسبه سود خالص لحاظ شود؟';
+  String get bizInfoShouldOverheadCostsBeIncludedIn => 'آیا مصرف‌های سربار در محاسبه سود خالص لحاظ شود؟';
 
   @override
-  String get bizInfoOverheadCostType => 'نوع هزینه‌های سربار';
+  String get bizInfoOverheadCostType => 'نوع مصرف‌های سربار';
 
   @override
-  String get bizInfoChooseTheOverheadCostType => 'نوع هزینه‌های سربار را انتخاب کنید';
+  String get bizInfoChooseTheOverheadCostType => 'نوع مصرف‌های سربار را انتخاب کنید';
 
   @override
   String get bizInfoNoOverhead => 'بدون سربار';
@@ -80933,28 +80936,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoProductionOverheadOnly => 'فقط سربار تولید';
 
   @override
-  String get bizInfoAllOverheadCosts => 'تمام هزینه‌های سربار';
+  String get bizInfoAllOverheadCosts => 'تمام مصرف‌های سربار';
 
   @override
   String get bizInfoCustomPercent => 'درصد سفارشی';
 
   @override
-  String get bizInfoOverheadCostPercent => 'درصد هزینه سربار';
+  String get bizInfoOverheadCostPercent => 'درصد مصرف سربار';
 
   @override
-  String get bizInfoOverheadPercentOfTotalCost0 => 'درصد هزینه سربار از هزینه کل (0-100)';
+  String get bizInfoOverheadPercentOfTotalCost0 => 'درصد مصرف سربار از مصرف کل (0-100)';
 
   @override
-  String get bizInfoUpdateInvoiceProfit => 'به‌روزرسانی سود فاکتورها';
+  String get bizInfoUpdateInvoiceProfit => 'تازه‌سازی سود بل‌ها';
 
   @override
-  String get bizInfoAfterChangingProfitSettingsYouCan => 'بعد از تغییر تنظیمات محاسبه سود، می‌توانید سود تمام فاکتورهای موجود را با تنظیمات جدید به‌روزرسانی کنید.';
+  String get bizInfoAfterChangingProfitSettingsYouCan => 'بعد از تغییر تنظیمات محاسبه سود، می‌توانید سود تمام بل‌های موجود را با تنظیمات جدید تازه‌سازی کنید.';
 
   @override
-  String get bizInfoUpdating => 'در حال به‌روزرسانی...';
+  String get bizInfoUpdating => 'در حال تازه‌سازی...';
 
   @override
-  String get bizInfoUpdateProfitOnAllInvoices => 'به‌روزرسانی سود تمام فاکتورها';
+  String get bizInfoUpdateProfitOnAllInvoices => 'تازه‌سازی سود تمام بل‌ها';
 
   @override
   String get bizInfoPostingLedgerValues => 'در حال ثبت مقادیر قطعی...';
@@ -80963,25 +80966,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoPostLedgerCostForPreviousDocuments => 'ثبت بهای تمام‌شده قطعی برای اسناد قبلی';
 
   @override
-  String get bizInfoTheButtonAboveStoresLedgerValues => 'دکمه بالا مقادیر ledger_* را برای فاکتورهای قطعی قبلی ذخیره می‌کند ';
+  String get bizInfoTheButtonAboveStoresLedgerValues => 'دکمه بالا مقادیر ledger_* را برای بل‌های قطعی قبلی ذخیره می‌کند ';
 
   @override
   String get bizInfoBasedOnTheSelectedCostBasis => '(بر اساس مبنای انتخاب‌شده و وجود حواله قطعی در صورت نیاز).';
 
   @override
-  String get bizInfoInvoiceUnitPriceBeforeLineDiscount => 'قیمت واحد فاکتور (قبل از تخفیف خط)';
+  String get bizInfoInvoiceUnitPriceBeforeLineDiscount => 'قیمت واحد بل (قبل از تخفیف خط)';
 
   @override
-  String get bizInfoAverageAfterLineDiscountExcludingTax => 'میانگین پس از تخفیف خط (بدون مالیات)';
+  String get bizInfoAverageAfterLineDiscountExcludingTax => 'میانگین پس از تخفیف خط (بدون مالیه)';
 
   @override
-  String get bizInfoAverageIncludingTaxLineTotalQuantity => 'میانگین با مالیات (جمع ردیف ÷ تعداد)';
+  String get bizInfoAverageIncludingTaxLineTotalQuantity => 'میانگین با مالیه (جمع ردیف ÷ تعداد)';
 
   @override
   String get bizInfoLineCostPurchaseOnSalesThe => 'قیمت تمام‌شده ردیف (خرید) / در فروش همان قیمت واحد';
 
   @override
-  String get bizInfoChooseSimpleForSmallOrganizationsOr => 'برای سازمان‌های کوچک حالت «ساده» و برای تفکیک انباردار/حسابدار حالت «دو مرحله‌ای» را انتخاب کنید.';
+  String get bizInfoChooseSimpleForSmallOrganizationsOr => 'برای سازمان‌های کوچک حالت «ساده» و برای تفکیک گدام‌دار/حسابدار حالت «دو مرحله‌ای» را انتخاب کنید.';
 
   @override
   String get bizInfoWorkflow => 'گردش‌کار';
@@ -80999,19 +81002,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoIfTheUserCanPostThe => 'اگر کاربر مجوز قطعی‌سازی داشته باشد، سند هنگام ثبت قطعی می‌شود';
 
   @override
-  String get bizInfoDefaultAccountForGoodsIssuedAs => 'حساب پیش‌فرض کالای هزینه‌شده';
+  String get bizInfoDefaultAccountForGoodsIssuedAs => 'حساب پیش‌فرض کالای مصرف‌شده';
 
   @override
   String get bizInfoSelectFromTheAccountTree => 'انتخاب از درخت حساب‌ها';
 
   @override
-  String get bizInfoDefaultAccountForGoodsReceivedAs => 'حساب پیش‌فرض کالای درآمدشده';
+  String get bizInfoDefaultAccountForGoodsReceivedAs => 'حساب پیش‌فرض جنس وارده';
 
   @override
-  String get bizInfoStockCountOutput => 'خروجی انبارگردانی';
+  String get bizInfoStockCountOutput => 'خروجی گدام‌گردانی';
 
   @override
-  String get bizInfoGoodsExpenseIncomeDocumentsWithFinancial => 'اسناد کالای هزینه/درآمد (با اثر مالی)';
+  String get bizInfoGoodsExpenseIncomeDocumentsWithFinancial => 'اسناد کالای مصرف/عاید (با اثر مالی)';
 
   @override
   String get bizInfoPhysicalAdjustmentTransferOnly => 'فقط حواله تعدیل فیزیکی';
@@ -81029,34 +81032,34 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoRequireSelectingAPerson => 'الزام انتخاب شخص';
 
   @override
-  String get bizInfoWhenAPostedInvoiceNotA => 'با ثبت فاکتور قطعی (غیر پیش‌فاکتور)، قیمت فروش یا خرید پایه کالا در کارت کالا به‌روز می‌شود. ';
+  String get bizInfoWhenAPostedInvoiceNotA => 'با ثبت بل قطعی (غیر پیش‌بل)، قیمت فروش یا خرید پایه جنس در کارت جنس به‌روز می‌شود. ';
 
   @override
-  String get bizInfoTheseValuesAreAlwaysStoredIn => 'این مقادیر همیشه به ارز پیش‌فرض کسب‌وکار ذخیره می‌شوند؛ اگر ارز فاکتور غیر از ارز پیش‌فرض باشد، ';
+  String get bizInfoTheseValuesAreAlwaysStoredIn => 'این مقادیر همیشه به اسعار پیش‌فرض تجارت ذخیره می‌شوند؛ اگر اسعار بل غیر از اسعار پیش‌فرض باشد، ';
 
   @override
-  String get bizInfoUpdateSalePriceFromSalesInvoices => 'به‌روزرسانی قیمت فروش از فاکتور فروش';
+  String get bizInfoUpdateSalePriceFromSalesInvoices => 'تازه‌سازی قیمت فروش از بل فروش';
 
   @override
-  String get bizInfoPostedSalesInvoicesOnly => 'فقط فاکتور فروش قطعی';
+  String get bizInfoPostedSalesInvoicesOnly => 'فقط بل فروش قطعی';
 
   @override
   String get bizInfoSalePriceBasis => 'مبنای محاسبه قیمت فروش';
 
   @override
-  String get bizInfoUpdatePurchasePriceFromPurchaseInvoices => 'به‌روزرسانی قیمت خرید از فاکتور خرید';
+  String get bizInfoUpdatePurchasePriceFromPurchaseInvoices => 'تازه‌سازی قیمت خرید از بل خرید';
 
   @override
-  String get bizInfoPostedPurchaseInvoicesOnly => 'فقط فاکتور خرید قطعی';
+  String get bizInfoPostedPurchaseInvoicesOnly => 'فقط بل خرید قطعی';
 
   @override
   String get bizInfoPurchasePriceBasis => 'مبنای محاسبه قیمت خرید';
 
   @override
-  String get bizInfoPolicyForMultiplePurchaseLinesOf => 'سیاست چند ردیف یک محصول در فاکتور خرید';
+  String get bizInfoPolicyForMultiplePurchaseLinesOf => 'سیاست چند ردیف یک محصول در بل خرید';
 
   @override
-  String get bizInfoIfAProductHasSeveralPrices => 'اگر یک محصول با چند قیمت در یک فاکتور باشد، قیمت پایه چگونه تعیین شود؟';
+  String get bizInfoIfAProductHasSeveralPrices => 'اگر یک محصول با چند قیمت در یک بل باشد، قیمت پایه چگونه تعیین شود؟';
 
   @override
   String get bizInfoQuantityWeightedAverage => 'میانگین وزنی بر اساس مقدار';
@@ -81075,7 +81078,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String bizInfoPostingFinishedP0InvoicesProcessedP1(String p0, String p1) {
-    return 'ثبت قطعی انجام شد: $p0 فاکتور پردازش شد، $p1 رد شد.';
+    return 'ثبت قطعی انجام شد: $p0 بل پردازش شد، $p1 رد شد.';
   }
 
   @override
@@ -81084,16 +81087,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get bizInfoUpdatingInvoiceProfitStartedInThe => 'به‌روزرسانی سود فاکتورها در پس‌زمینه شروع شد. این فرآیند ممکن است چند دقیقه طول بکشد.';
+  String get bizInfoUpdatingInvoiceProfitStartedInThe => 'تازه‌سازی سود بل‌ها در پس‌زمینه شروع شد. این فرآیند ممکن است چند دقیقه طول بکشد.';
 
   @override
   String bizInfoProfitUpdateFinishedP0OfP1(String p0, String p1, String p2) {
-    return 'به‌روزرسانی سود انجام شد. $p0 از $p1 فاکتور به‌روزرسانی شد$p2.';
+    return 'تازه‌سازی سود انجام شد. $p0 از $p1 بل تازه‌سازی شد$p2.';
   }
 
   @override
   String bizInfoErrorUpdatingInvoiceProfitP0(String p0) {
-    return 'خطا در به‌روزرسانی سود فاکتورها: $p0';
+    return 'خطا در تازه‌سازی سود بل‌ها: $p0';
   }
 
   @override
@@ -81115,10 +81118,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfoChooseAndUploadStampSignature => 'انتخاب و آپلود مهر / امضا';
 
   @override
-  String get bizInfoSyncIsNotPerformedForThatInvoice => 'همگام‌سازی برای آن فاکتور انجام نمی‌شود.';
+  String get bizInfoSyncIsNotPerformedForThatInvoice => 'همگام‌سازی برای آن بل انجام نمی‌شود.';
 
   @override
-  String get invTxTransactionsExceedTheInvoiceAmountAdjust => 'مجموع تراکنش‌ها از مبلغ فاکتور بیشتر است؛ ابتدا مبالغ را اصلاح کنید.';
+  String get invTxTransactionsExceedTheInvoiceAmountAdjust => 'مجموع تراکنش‌ها از مبلغ بل بیشتر است؛ ابتدا مبالغ را اصلاح کنید.';
 
   @override
   String get invTxThereIsNoRemainingAmountTo => 'مانده‌ای برای پر کردن وجود ندارد.';
@@ -81136,7 +81139,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxAddTransaction => 'افزودن تراکنش';
 
   @override
-  String get invTxAddItemLinesFirst => 'ابتدا باید ردیف‌های کالا را اضافه کنید';
+  String get invTxAddItemLinesFirst => 'ابتدا باید ردیف‌های جنس را اضافه کنید';
 
   @override
   String get invTxTransactionList => 'لیست تراکنش‌ها';
@@ -81162,7 +81165,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxDelete => 'حذف';
 
   @override
-  String get invTxCrossCurrencySettlement => 'تسویه بین‌ارزی';
+  String get invTxCrossCurrencySettlement => 'تسویه بین‌اسعاری';
 
   @override
   String get invTxDeleteTransaction => 'حذف تراکنش';
@@ -81174,29 +81177,29 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxCancel => 'انصراف';
 
   @override
-  String get invTxInvoiceRemaining => 'مانده فاکتور';
+  String get invTxInvoiceRemaining => 'مانده بل';
 
   @override
   String invTxTheInvoiceIsNotFullySettled(String p0, String p1) {
-    return 'فاکتور هنوز تسویه نشده است. مانده باقی‌مانده: $p0 $p1';
+    return 'بل هنوز تسویه نشده است. مانده باقی‌مانده: $p0 $p1';
   }
 
   @override
   String invTxPaidAmountExceedsTheInvoiceOverpayment(String p0, String p1) {
-    return 'مبلغ پرداخت شده بیشتر از مبلغ فاکتور است. مبلغ اضافی: $p0 $p1';
+    return 'مبلغ پرداخت شده بیشتر از مبلغ بل است. مبلغ اضافی: $p0 $p1';
   }
 
   @override
-  String get invTxTheInvoiceIsFullySettled => 'فاکتور به طور کامل تسویه شده است.';
+  String get invTxTheInvoiceIsFullySettled => 'بل به طور کامل تسویه شده است.';
 
   @override
-  String get invTxInvoiceHasNoItemLines => 'فاکتور بدون ردیف کالا';
+  String get invTxInvoiceHasNoItemLines => 'بل بدون ردیف جنس';
 
   @override
-  String get invTxToAddATransactionFirstAdd => 'برای افزودن تراکنش، ابتدا باید ردیف‌های کالا و خدمات را در تب \"کالاها و خدمات\" اضافه کنید.';
+  String get invTxToAddATransactionFirstAdd => 'برای افزودن تراکنش، ابتدا باید ردیف‌های جنس و خدمات را در تب \"اجناس و خدمات\" اضافه کنید.';
 
   @override
-  String get invTxTheInvoiceTotalMustBeGreater => 'مبلغ کل فاکتور باید بیشتر از صفر باشد تا بتوانید تراکنش اضافه کنید.';
+  String get invTxTheInvoiceTotalMustBeGreater => 'مبلغ کل بل باید بیشتر از صفر باشد تا بتوانید تراکنش اضافه کنید.';
 
   @override
   String get invTxYouDoNotHavePermissionTo => 'مجوز ثبت نرخ تسعیر ندارید';
@@ -81216,7 +81219,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxContinue => 'ادامه';
 
   @override
-  String get invTxTheCentralSnapshotHasNoRate => 'برای ارز(های) این تراکنش نرخی در اسنپ‌شات مرکزی نیست';
+  String get invTxTheCentralSnapshotHasNoRate => 'برای اسعار(های) این تراکنش نرخی در اسنپ‌شات مرکزی نیست';
 
   @override
   String get invTxTheRateFromTheCentralSnapshot => 'نرخ از اسنپ‌شات مرکزی ثبت و اعمال شد';
@@ -81240,7 +81243,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxFee => 'کارمزد';
 
   @override
-  String get invTxCrossCurrencyPayment => 'پرداخت بین‌ارزی';
+  String get invTxCrossCurrencyPayment => 'پرداخت بین‌اسعاری';
 
   @override
   String get invTxEnterOnlyTheSettlementAmountThe => 'فقط «مبلغ تسویه» را وارد کنید؛ مبلغ پرداخت با نرخ ';
@@ -81249,7 +81252,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxAutomaticallyTheRateIsFilledFrom => 'به‌صورت خودکار محاسبه می‌شود. نرخ از آخرین تسعیر پر می‌شود ';
 
   @override
-  String get invTxSettlementAmountInvoiceCurrency => 'مبلغ تسویه (ارز فاکتور) *';
+  String get invTxSettlementAmountInvoiceCurrency => 'مبلغ تسویه (اسعار بل) *';
 
   @override
   String get invTxConversionRate => 'نرخ تبدیل *';
@@ -81327,34 +81330,34 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxDetail => 'تفصیل';
 
   @override
-  String get invTxSelectingAPersonIsRequired => 'انتخاب شخص الزامی است';
+  String get invTxSelectingAPersonIsRequired => 'انتخاب شخص ضروری است';
 
   @override
-  String get invTxSelectingABankIsRequired => 'انتخاب بانک الزامی است';
+  String get invTxSelectingABankIsRequired => 'انتخاب بانک ضروری است';
 
   @override
-  String get invTxSelectingACashRegisterIsRequired => 'انتخاب صندوق الزامی است';
+  String get invTxSelectingACashRegisterIsRequired => 'انتخاب صندوق ضروری است';
 
   @override
-  String get invTxSelectingPettyCashIsRequired => 'انتخاب تنخواه‌گردان الزامی است';
+  String get invTxSelectingPettyCashIsRequired => 'انتخاب تنخواه‌گردان ضروری است';
 
   @override
-  String get invTxSelectingAChequeIsRequired => 'انتخاب چک الزامی است';
+  String get invTxSelectingAChequeIsRequired => 'انتخاب چک ضروری است';
 
   @override
-  String get invTxSelectingAnAccountIsRequired => 'انتخاب حساب الزامی است';
+  String get invTxSelectingAnAccountIsRequired => 'انتخاب حساب ضروری است';
 
   @override
-  String get invTxSelectingAnAccountDetailIsRequired => 'انتخاب تفصیل حساب الزامی است';
+  String get invTxSelectingAnAccountDetailIsRequired => 'انتخاب تفصیل حساب ضروری است';
 
   @override
-  String get invTxAmountIsRequired => 'مبلغ الزامی است';
+  String get invTxAmountIsRequired => 'مبلغ ضروری است';
 
   @override
-  String get invTxCurrencyMismatch => 'عدم تطابق ارز';
+  String get invTxCurrencyMismatch => 'عدم تطابق اسعار';
 
   @override
-  String get invTxSettlementAmountInTheInvoiceCurrency => 'مبلغ تسویه به ارز فاکتور الزامی است';
+  String get invTxSettlementAmountInTheInvoiceCurrency => 'مبلغ تسویه به اسعار بل ضروری است';
 
   @override
   String get invTxSettlementAmountIsInvalid => 'مبلغ تسویه نامعتبر است';
@@ -81399,13 +81402,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get storageFilesInvoicePaidSuccessfully => 'صورتحساب با موفقیت پرداخت شد';
+  String get storageFilesInvoicePaidSuccessfully => 'صورتحساب موفقانه پرداخت شد';
 
   @override
   String get storageFilesPaymentFailed => 'خطا در پرداخت';
 
   @override
-  String get storageFilesFileUploadedSuccessfully => 'فایل با موفقیت آپلود شد';
+  String get storageFilesFileUploadedSuccessfully => 'فایل موفقانه آپلود شد';
 
   @override
   String storageFilesErrorUploadingFileP0(String p0) {
@@ -81450,10 +81453,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageFilesUploadFile => 'آپلود فایل';
 
   @override
-  String get storageFilesRefresh => 'بروزرسانی';
+  String get storageFilesRefresh => 'تازه‌سازی';
 
   @override
-  String get storageFilesRetry => 'تلاش مجدد';
+  String get storageFilesRetry => 'کوشش مجدد';
 
   @override
   String get storageFilesUploading => 'در حال آپلود...';
@@ -81502,7 +81505,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageFilesTickets => 'تیکت‌ها';
 
   @override
-  String get storageFilesBusinessLogo => 'لوگو کسب‌وکار';
+  String get storageFilesBusinessLogo => 'لوگو تجارت';
 
   @override
   String get storageFilesSort => 'مرتب‌سازی';
@@ -81532,7 +81535,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageFilesFileManager => 'فایل منیجر';
 
   @override
-  String get storageFilesNoFilesFound => 'هیچ فایلی یافت نشد';
+  String get storageFilesNoFilesFound => 'هیچ فایلی پیدا نشد';
 
   @override
   String get storageFilesUploadYourFirstFileToGet => 'برای شروع، اولین فایل خود را آپلود کنید';
@@ -81574,7 +81577,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageFilesPayFromWallet => 'پرداخت از کیف پول';
 
   @override
-  String get storageFilesFileDeletedSuccessfully => 'فایل با موفقیت حذف شد';
+  String get storageFilesFileDeletedSuccessfully => 'فایل موفقانه حذف شد';
 
   @override
   String get storageFilesDeleteFile => 'حذف فایل';
@@ -81613,7 +81616,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageFilesPreviewIsNotAvailableForThis => 'پیش‌نمایش برای این نوع فایل در دسترس نیست';
 
   @override
-  String get storageFilesFileNotFound => 'فایل یافت نشد';
+  String get storageFilesFileNotFound => 'فایل پیدا نشد';
 
   @override
   String get storageFilesPdfPreviewIsNotAvailableYet => 'پیش‌نمایش PDF در حال توسعه است';
@@ -81628,7 +81631,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String storageFilesP0FilesDeletedSuccessfully(String p0) {
-    return '$p0 فایل با موفقیت حذف شد';
+    return '$p0 فایل موفقانه حذف شد';
   }
 
   @override
@@ -81643,7 +81646,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String storageFilesP0FilesDownloadedSuccessfully(String p0) {
-    return '$p0 فایل با موفقیت دانلود شد';
+    return '$p0 فایل موفقانه دانلود شد';
   }
 
   @override
@@ -81652,10 +81655,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get bizListBusinesses => 'کسب‌وکارها';
+  String get bizListBusinesses => 'تجارت‌ها';
 
   @override
-  String get bizListListAndManageSystemBusinesses => 'فهرست و مدیریت کسب‌وکارهای سیستم';
+  String get bizListListAndManageSystemBusinesses => 'فهرست و مدیریت تجارت‌های سیستم';
 
   @override
   String get bizListUnknown => 'نامشخص';
@@ -81667,7 +81670,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizListActive => 'فعال';
 
   @override
-  String get bizListThisBusinessIsDeletedYouCan => 'این کسب‌وکار حذف شده است. از جزئیات می‌توانید آن را بازیابی کنید.';
+  String get bizListThisBusinessIsDeletedYouCan => 'این تجارت حذف شده است. از جزئیات می‌توانید آن را بازیابی کنید.';
 
   @override
   String get bizListRestoring => 'در حال بازیابی…';
@@ -81676,7 +81679,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizListRestore => 'بازیابی';
 
   @override
-  String get bizListBusinessInfo => 'اطلاعات کسب‌وکار';
+  String get bizListBusinessInfo => 'اطلاعات تجارت';
 
   @override
   String get bizListWallet => 'کیف پول';
@@ -81685,18 +81688,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizListPoliciesAndPackages => 'سیاست‌ها و پکیج‌ها';
 
   @override
-  String get bizListRestoreBusiness => 'بازیابی کسب‌وکار';
+  String get bizListRestoreBusiness => 'بازیابی تجارت';
 
   @override
   String bizListRestoreBusinessP0(String p0) {
-    return 'کسب‌وکار «$p0» بازیابی شود؟';
+    return 'تجارت «$p0» بازیابی شود؟';
   }
 
   @override
   String get bizListCancel => 'انصراف';
 
   @override
-  String get bizListBusinessRestored => 'کسب‌وکار بازیابی شد';
+  String get bizListBusinessRestored => 'تجارت بازیابی شد';
 
   @override
   String get bizListGiftBalanceAdded => 'موجودی هدیه اضافه شد';
@@ -81705,7 +81708,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizListErrorLoadingWalletInfo => 'خطا در دریافت اطلاعات کیف‌پول';
 
   @override
-  String get bizListRetry => 'تلاش مجدد';
+  String get bizListRetry => 'کوشش مجدد';
 
   @override
   String get bizListAmount => 'مبلغ *';
@@ -81747,7 +81750,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizListTitle => 'عنوان';
 
   @override
-  String get bizListTitleIsRequired => 'عنوان الزامی است';
+  String get bizListTitleIsRequired => 'عنوان ضروری است';
 
   @override
   String get bizListPolicyType => 'نوع سیاست';
@@ -81777,7 +81780,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizListSave => 'ذخیره';
 
   @override
-  String get bizListBusinessSubscriptionPackage => 'پکیج اشتراک کسب‌وکار';
+  String get bizListBusinessSubscriptionPackage => 'پکیج اشتراک تجارت';
 
   @override
   String get bizListRefreshPlans => 'بازخوانی پلن‌ها';
@@ -81819,10 +81822,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aAdminOperationsPagesStoredFiles => 'حجم فایل‌ها';
 
   @override
-  String get aAdminOperationsPagesSupportRevenue30Days => 'درآمد پشتیبانی ۳۰ روز';
+  String get aAdminOperationsPagesSupportRevenue30Days => 'عاید پشتیبانی ۳۰ روز';
 
   @override
-  String get aAdminOperationsPagesQuietBusinesses90Days => 'کسب‌وکار کم‌فعال ۹۰ روز';
+  String get aAdminOperationsPagesQuietBusinesses90Days => 'تجارت کم‌فعال ۹۰ روز';
 
   @override
   String get aAdminOperationsPagesActiveWorkflowCronJobs => 'کرون ورک‌فلو فعال';
@@ -81843,7 +81846,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aAdminOperationsPagesBalancesAndRefunds => 'مانده و استرداد';
 
   @override
-  String get aAdminOperationsPagesCustomReportAudit => 'ممیزی گزارش‌های سفارشی';
+  String get aAdminOperationsPagesCustomReportAudit => 'ممیزی راپورهای سفارشی';
 
   @override
   String get aAdminOperationsPagesNext30DaysAndOverdueActive => '۳۰ روز آینده و سررسیدشدهٔ فعال';
@@ -81859,12 +81862,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aAdminOperationsPagesP0BusinessP1(String p0, String p1) {
-    return '$p0 · کسب‌وکار $p1';
+    return '$p0 · تجارت $p1';
   }
 
   @override
   String aAdminOperationsPagesRefundBusinessP0(String p0) {
-    return 'استرداد کسب‌وکار $p0';
+    return 'استرداد تجارت $p0';
   }
 
   @override
@@ -81889,7 +81892,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aAdminOperationsPagesBusinessP0ReportP1P2(String p0, String p1, String p2) {
-    return 'کسب‌وکار $p0 · گزارش $p1 · $p2';
+    return 'تجارت $p0 · راپور $p1 · $p2';
   }
 
   @override
@@ -82070,7 +82073,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aAiMarketplaceSettingsPageSkillsMarketplace => 'بازارچه مهارت‌ها';
 
   @override
-  String get aAiMarketplaceSettingsPageSkillPublisherRevenueShare => 'سهم درآمد ناشر مهارت';
+  String get aAiMarketplaceSettingsPageSkillPublisherRevenueShare => 'سهم عاید ناشر مهارت';
 
   @override
   String aAiMarketplaceSettingsPageOnAPaidSkillPurchaseThis(String p0) {
@@ -82128,10 +82131,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aAiModelsAdminPageTierOptional => 'سطح (اختیاری)';
 
   @override
-  String get aAiModelsAdminPageReferenceInputCost1kTokens => 'هزینه مرجع ورودی / ۱۰۰۰ توکن';
+  String get aAiModelsAdminPageReferenceInputCost1kTokens => 'مصرف مرجع ورودی / ۱۰۰۰ توکن';
 
   @override
-  String get aAiModelsAdminPageReferenceOutputCost1kTokens => 'هزینه مرجع خروجی / ۱۰۰۰ توکن';
+  String get aAiModelsAdminPageReferenceOutputCost1kTokens => 'مصرف مرجع خروجی / ۱۰۰۰ توکن';
 
   @override
   String get aAiModelsAdminPageToolSupport => 'پشتیبانی از ابزارها';
@@ -82143,7 +82146,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aAiModelsAdminPageForOSeriesGpt5And => 'برای سری o، gpt-5 و تفکر گستردهٔ Claude';
 
   @override
-  String get aAiModelsAdminPageReasoningEffort => 'سطح تلاش استدلال';
+  String get aAiModelsAdminPageReasoningEffort => 'سطح کوشش استدلال';
 
   @override
   String get aAiModelsAdminPageEmptyMeansAutomatic => 'خالی یعنی خودکار';
@@ -82172,21 +82175,21 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aAiPlansAdminPageBringYourOwnKey => 'ارائه‌دهنده اختصاصی';
 
   @override
-  String get aAiPlansAdminPageSubscriptionPricesAndTokenRatesUse => 'قیمت اشتراک و نرخ توکن با ارز پایه کیف پول سیستم ثبت می‌شود.';
+  String get aAiPlansAdminPageSubscriptionPricesAndTokenRatesUse => 'قیمت اشتراک و نرخ توکن با اسعار پایه کیف پول سیستم ثبت می‌شود.';
 
   @override
   String aAiPlansAdminPageAmountsBelowUseTheWalletCurrency(String p0) {
-    return 'مبالغ زیر با ارز پایه کیف پول است: $p0';
+    return 'مبالغ زیر با اسعار پایه کیف پول است: $p0';
   }
 
   @override
-  String get aAiPlansAdminPageRequired => 'الزامی است';
+  String get aAiPlansAdminPageRequired => 'ضروری است';
 
   @override
   String get aAiPlansAdminPagePlanType => 'نوع پلن';
 
   @override
-  String get aAiPlansAdminPageTheBusinessOwnerSetsTheirOwn => 'مالک کسب‌وکار آدرس و کلید خودش را تنظیم می‌کند و هزینه مدل را مستقیم به ارائه‌دهنده می‌پردازد.';
+  String get aAiPlansAdminPageTheBusinessOwnerSetsTheirOwn => 'مالک تجارت آدرس و کلید خودش را تنظیم می‌کند و مصرف مدل را مستقیم به ارائه‌دهنده می‌پردازد.';
 
   @override
   String aAiPlansAdminPagePlatformFeeOptionalP0(String p0) {
@@ -82366,19 +82369,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aAiSettingsPageTestConnectionWithCredentials => 'تست اتصال با اعتبارنامه';
 
   @override
-  String get aAiSettingsPageProviderIsRequired => 'ارائه‌دهنده الزامی است';
+  String get aAiSettingsPageProviderIsRequired => 'ارائه‌دهنده ضروری است';
 
   @override
   String get aAiSettingsPageModelName => 'نام مدل';
 
   @override
-  String get aAiSettingsPageModelNameIsRequired => 'نام مدل الزامی است';
+  String get aAiSettingsPageModelNameIsRequired => 'نام مدل ضروری است';
 
   @override
   String get aAiSettingsPageApiAddressOptional => 'آدرس API (اختیاری)';
 
   @override
-  String get aAiSettingsPageRequiredForALocalProvider => 'برای ارائه‌دهندهٔ محلی الزامی است';
+  String get aAiSettingsPageRequiredForALocalProvider => 'برای ارائه‌دهندهٔ محلی ضروری است';
 
   @override
   String get aAiSettingsPageApiKeysAreStoredOnlyOn => 'کلید API فقط در زبانهٔ اعتبارنامه‌ها ذخیره می‌شود.';
@@ -82446,7 +82449,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aAnnouncementsAdminPageSystemWideAnnouncements => 'ویرایش اطلاعیه';
 
   @override
-  String get aAnnouncementsAdminPageNewAnnouncement => 'عنوان الزامی است';
+  String get aAnnouncementsAdminPageNewAnnouncement => 'عنوان ضروری است';
 
   @override
   String get aAnnouncementsAdminPageNothingHereYet => 'سطح';
@@ -82458,10 +82461,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aAnnouncementsAdminPageDeleteThisAnnouncement => 'شروع';
 
   @override
-  String get aBusinessActivityLogsAdminChooseABusiness => 'انتخاب کسب‌وکار';
+  String get aBusinessActivityLogsAdminChooseABusiness => 'انتخاب تجارت';
 
   @override
-  String get aBusinessActivityLogsAdminSearchBusinessName => 'جستجوی نام کسب‌وکار...';
+  String get aBusinessActivityLogsAdminSearchBusinessName => 'جستجوی نام تجارت...';
 
   @override
   String aBusinessActivityLogsAdminP0IdP1(String p0, String p1) {
@@ -82472,7 +82475,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aBusinessActivityLogsAdminChooseAUserAllUsers => 'انتخاب کاربر (همه کاربران)';
 
   @override
-  String get aBusinessActivityLogsAdminChooseABusinessMember => 'انتخاب کاربر عضو کسب‌وکار';
+  String get aBusinessActivityLogsAdminChooseABusinessMember => 'انتخاب کاربر عضو تجارت';
 
   @override
   String get aBusinessActivityLogsAdminNameEmailOrMobile => 'نام/ایمیل/موبایل...';
@@ -82492,16 +82495,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aBusinessActivityLogsAdminSignOutEverywhere => 'خروج از همه';
 
   @override
-  String get aBusinessActivityLogsAdminFailedSignIn => 'ورود ناموفق';
+  String get aBusinessActivityLogsAdminFailedSignIn => 'ورود ناکام';
 
   @override
   String get aBusinessActivityLogsAdminPasswordChange => 'تغییر رمز';
 
   @override
-  String get aBusinessActivityLogsAdminRunFailed => 'اجرا ناموفق';
+  String get aBusinessActivityLogsAdminRunFailed => 'اجرا ناکام';
 
   @override
-  String get aBusinessActivityLogsAdminUserActivityAcrossBusinesses => 'مشاهده فعالیت کاربران در همه کسب و کارها';
+  String get aBusinessActivityLogsAdminUserActivityAcrossBusinesses => 'مشاهده فعالیت کاربران در همه تجارت‌ها';
 
   @override
   String get aBusinessActivityLogsAdminCategory => 'دسته فعالیت';
@@ -82513,10 +82516,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aBusinessActivityLogsAdminEntity => 'موجودیت';
 
   @override
-  String get aBusinessActivityLogsAdminBusinessActivityLogs => 'لاگ کسب‌وکارها';
+  String get aBusinessActivityLogsAdminBusinessActivityLogs => 'لاگ تجارت‌ها';
 
   @override
-  String get aBusinessActivityLogsAdminEventsRecordedInBusinesses => 'رویدادهای ثبت‌شده در کسب‌وکارها';
+  String get aBusinessActivityLogsAdminEventsRecordedInBusinesses => 'رویدادهای ثبت‌شده در تجارت‌ها';
 
   @override
   String get aBusinessActivityLogsAdminSearchDescriptions => 'جستجو در توضیحات';
@@ -82533,10 +82536,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aBusinessActivityLogsAdminAfter => 'بعد از تغییر';
 
   @override
-  String get aBusinessesListPageBusinessType => 'نوع کسب‌وکار';
+  String get aBusinessesListPageBusinessType => 'نوع تجارت';
 
   @override
-  String get aBusinessesListPageCouldNotRestoreTheBusiness => 'خطا در بازیابی کسب‌وکار';
+  String get aBusinessesListPageCouldNotRestoreTheBusiness => 'خطا در بازیابی تجارت';
 
   @override
   String get aBusinessesListPageBasics => 'اطلاعات اصلی';
@@ -82554,10 +82557,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aBusinessesListPageRegistration => 'اطلاعات ثبت';
 
   @override
-  String get aBusinessesListPageCurrencies => 'اطلاعات ارز';
+  String get aBusinessesListPageCurrencies => 'اطلاعات اسعار';
 
   @override
-  String get aBusinessesListPageActiveCurrencies => 'ارزهای فعال';
+  String get aBusinessesListPageActiveCurrencies => 'اسعار فعال';
 
   @override
   String get aBusinessesListPageAmountIsInvalid => 'مبلغ نامعتبر است';
@@ -82593,10 +82596,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aBusinessesListPageCouldNotDeleteThePolicy => 'خطا در حذف سیاست';
 
   @override
-  String get aBusinessesListPagePriorityIsRequired => 'اولویت الزامی است';
+  String get aBusinessesListPagePriorityIsRequired => 'اولویت ضروری است';
 
   @override
-  String get aBusinessesListPageConfigurationIsRequired => 'پیکربندی الزامی است';
+  String get aBusinessesListPageConfigurationIsRequired => 'پیکربندی ضروری است';
 
   @override
   String get aBusinessesListPageInvalidJson => 'فرمت JSON نامعتبر است';
@@ -82605,10 +82608,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aBusinessesListPageCouldNotSaveThePolicy => 'خطا در ذخیره سیاست';
 
   @override
-  String get aCurrenciesAdminPageNewCurrency => 'ارز جدید';
+  String get aCurrenciesAdminPageNewCurrency => 'اسعار جدید';
 
   @override
-  String get aCurrenciesAdminPageEditCurrency => 'ویرایش ارز';
+  String get aCurrenciesAdminPageEditCurrency => 'ویرایش اسعار';
 
   @override
   String get aCurrenciesAdminPageUniqueEnglishName => 'نام انگلیسی (یکتا)';
@@ -82628,13 +82631,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aCurrenciesAdminPageRoundAmountsInCalculations => 'گرد کردن مبالغ در محاسبات';
 
   @override
-  String get aCurrenciesAdminPageDeleteCurrency => 'حذف ارز';
+  String get aCurrenciesAdminPageDeleteCurrency => 'حذف اسعار';
 
   @override
   String get aCurrenciesAdminPageThisCurrencyCannotBeDeletedBecause => 'به‌دلیل موارد زیر حذف ممکن نیست:';
 
   @override
-  String get aCurrenciesAdminPageDeleteThisCurrency => 'این ارز حذف شود؟';
+  String get aCurrenciesAdminPageDeleteThisCurrency => 'این اسعار حذف شود؟';
 
   @override
   String get aCurrenciesAdminPageDecimals => 'اعشار';
@@ -82643,7 +82646,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aCurrenciesAdminPageRound => 'گرد';
 
   @override
-  String get aDatabaseBackupPageBackupDownloaded => 'بکاپ با موفقیت دانلود شد';
+  String get aDatabaseBackupPageBackupDownloaded => 'بکاپ موفقانه دانلود شد';
 
   @override
   String get aDatabaseBackupPageEnterAnEmailAddress => 'آدرس ایمیل را وارد کنید';
@@ -82657,13 +82660,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aDatabaseBackupPageFileMustBeSqlOrSql => 'فرمت فایل باید .sql یا .sql.gz باشد';
 
   @override
-  String get aDatabaseBackupPageCouldNotReadTheFile => 'خواندن فایل ناموفق بود';
+  String get aDatabaseBackupPageCouldNotReadTheFile => 'خواندن فایل ناکام بود';
 
   @override
-  String get aDatabaseBackupPageRestoreCompleted => 'ریستور با موفقیت انجام شد';
+  String get aDatabaseBackupPageRestoreCompleted => 'ریستور موفقانه انجام شد';
 
   @override
-  String get aDatabaseBackupPageRestoreFailed => 'ریستور ناموفق';
+  String get aDatabaseBackupPageRestoreFailed => 'ریستور ناکام';
 
   @override
   String get aDatabaseBackupPageChooseABackupFileFirst => 'ابتدا فایل بکاپ را انتخاب کنید';
@@ -82684,7 +82687,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aDatabaseBackupPageChooseAnFtpServer => 'یک سرور FTP انتخاب کنید';
 
   @override
-  String get aDatabaseBackupPageBackupUploadedToFtp => 'بکاپ با موفقیت به FTP آپلود شد';
+  String get aDatabaseBackupPageBackupUploadedToFtp => 'بکاپ موفقانه به FTP آپلود شد';
 
   @override
   String get aDatabaseBackupPageFtpUploadFailed => 'خطا در آپلود FTP';
@@ -82747,22 +82750,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aDatabaseBackupPageRestoreSucceeded => 'بازیابی موفق';
 
   @override
-  String get aDatabaseBackupPageRestoreFailed2 => 'بازیابی ناموفق';
+  String get aDatabaseBackupPageRestoreFailed2 => 'بازیابی ناکام';
 
   @override
-  String get aDocumentMonetizationPageEnterABusinessId => 'شناسه کسب‌وکار را وارد کنید';
+  String get aDocumentMonetizationPageEnterABusinessId => 'شناسه تجارت را وارد کنید';
 
   @override
-  String get aDocumentMonetizationPageInvalidBusinessId => 'شناسه کسب‌وکار نامعتبر است';
+  String get aDocumentMonetizationPageInvalidBusinessId => 'شناسه تجارت نامعتبر است';
 
   @override
-  String get aDocumentMonetizationPageTermIsRequired => 'مدت الزامی است';
+  String get aDocumentMonetizationPageTermIsRequired => 'مدت ضروری است';
 
   @override
   String get aDocumentMonetizationPageInvalidTerm => 'مدت نامعتبر است';
 
   @override
-  String get aDocumentMonetizationPagePriceIsRequired => 'قیمت الزامی است';
+  String get aDocumentMonetizationPagePriceIsRequired => 'قیمت ضروری است';
 
   @override
   String get aDocumentMonetizationPageSelectAPolicyType => 'نوع سیاست را انتخاب کنید';
@@ -82777,34 +82780,34 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aDocumentMonetizationPageEnterValidValues => 'مقادیر معتبر وارد کنید';
 
   @override
-  String get aDocumentMonetizationPagePreparingTheBusinessList => 'در حال آماده‌سازی لیست کسب‌وکارها...';
+  String get aDocumentMonetizationPagePreparingTheBusinessList => 'در حال آماده‌سازی لیست تجارت‌ها...';
 
   @override
   String aDocumentMonetizationPageCouldNotLoadBusinessesP0(String p0) {
-    return 'خطا در دریافت لیست کسب‌وکارها: $p0';
+    return 'خطا در دریافت لیست تجارت‌ها: $p0';
   }
 
   @override
-  String get aDocumentMonetizationPageNoBusinessWasSelected => 'هیچ کسب‌وکاری برای اعمال سیاست مشخص نشد';
+  String get aDocumentMonetizationPageNoBusinessWasSelected => 'هیچ تجارتی برای اعمال سیاست مشخص نشد';
 
   @override
   String aDocumentMonetizationPageApplyingToP0Businesses(String p0) {
-    return 'در حال اعمال برای $p0 کسب‌وکار';
+    return 'در حال اعمال برای $p0 تجارت';
   }
 
   @override
   String aDocumentMonetizationPageApplyingP0OfP1OkP2(String p0, String p1, String p2, String p3) {
-    return 'اعمال $p0 از $p1 (موفق: $p2 | ناموفق: $p3)';
+    return 'اعمال $p0 از $p1 (موفق: $p2 | ناکام: $p3)';
   }
 
   @override
   String aDocumentMonetizationPageOkP0FailedP1(String p0, String p1) {
-    return 'موفق: $p0 | ناموفق: $p1';
+    return 'موفق: $p0 | ناکام: $p1';
   }
 
   @override
   String aDocumentMonetizationPagePolicyAppliedOkP0FailedP1(String p0, String p1) {
-    return 'اعمال سیاست انجام شد (موفق: $p0 | ناموفق: $p1)';
+    return 'اعمال سیاست انجام شد (موفق: $p0 | ناکام: $p1)';
   }
 
   @override
@@ -82855,19 +82858,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aEmailSettingsPageSystemEmailDelivery => 'پیکربندی ارسال ایمیل سیستم';
 
   @override
-  String get aFirewallAdminPageRulesRateLimitsAndBlockReports => 'قواعد، محدودیت نرخ و گزارش مسدودسازی';
+  String get aFirewallAdminPageRulesRateLimitsAndBlockReports => 'قواعد، محدودیت نرخ و راپور مسدودسازی';
 
   @override
   String get aFxProvidersAdminPageNavasanQuoteUnit => 'واحد قیمت‌های نوسان';
 
   @override
-  String get aFxProvidersAdminPageDefaultIsTomanChangeThisOnly => 'پیش‌فرض تومان است؛ فقط اگر قیمت‌ها ریال باشند تغییر دهید.';
+  String get aFxProvidersAdminPageDefaultIsTomanChangeThisOnly => 'پیش‌فرض افغانی است؛ فقط اگر قیمت‌ها افغانی باشند تغییر دهید.';
 
   @override
-  String get aFxProvidersAdminPageTomanIrt => 'تومان (IRT)';
+  String get aFxProvidersAdminPageTomanIrt => 'افغانی (IRT)';
 
   @override
-  String get aFxProvidersAdminPageRialIrr => 'ریال (IRR)';
+  String get aFxProvidersAdminPageRialIrr => 'افغانی (IRR)';
 
   @override
   String get aFxProvidersAdminPageApiKeyEmptyKeepsTheCurrent => 'کلید API (خالی = بدون تغییر)';
@@ -82893,7 +82896,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aFxProvidersAdminPageRateSourceAndTheCentralSnapshot => 'منبع نرخ و تصویر لحظه‌ای مرکزی';
 
   @override
-  String get aFxProvidersAdminPageRatesAreFetchedCentrallySoApi => 'واکشی نرخ متمرکز است تا محدودیت API رعایت شود. کسب‌وکارها فقط از تصویر ذخیره‌شده تسعیر می‌کنند.';
+  String get aFxProvidersAdminPageRatesAreFetchedCentrallySoApi => 'واکشی نرخ متمرکز است تا محدودیت API رعایت شود. تجارت‌ها فقط از تصویر ذخیره‌شده تسعیر می‌کنند.';
 
   @override
   String get aFxProvidersAdminPageSec => 'ثانیه';
@@ -82934,7 +82937,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aLegacyDatabaseImportPageImportCompleted => 'ایمپورت انجام شد';
 
   @override
-  String get aLegacyDatabaseImportPageImportFailed => 'ایمپورت ناموفق';
+  String get aLegacyDatabaseImportPageImportFailed => 'ایمپورت ناکام';
 
   @override
   String get aLegacyDatabaseImportPageConfirmARealImport => 'تأیید ایمپورت واقعی';
@@ -82946,7 +82949,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aLegacyDatabaseImportPageTypeImportOr2 => 'عبارت باید IMPORT یا ایمپورت باشد';
 
   @override
-  String get aLegacyDatabaseImportPageEnterTheTargetBusinessId => 'شناسه کسب‌وکار هدف را وارد کنید';
+  String get aLegacyDatabaseImportPageEnterTheTargetBusinessId => 'شناسه تجارت هدف را وارد کنید';
 
   @override
   String get aLegacyDatabaseImportPageTypeOrRewriteToRewrite => 'برای بازنویسی عبارت «بازنویسی» یا REWRITE را وارد کنید';
@@ -82979,13 +82982,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aLegacyDatabaseImportPageImportMode => 'حالت ایمپورت';
 
   @override
-  String get aLegacyDatabaseImportPageMergeIntoAnExistingBusiness => 'ادغام در کسب‌وکار موجود';
+  String get aLegacyDatabaseImportPageMergeIntoAnExistingBusiness => 'ادغام در تجارت موجود';
 
   @override
-  String get aLegacyDatabaseImportPageRewriteAnExistingBusiness => 'بازنویسی کسب‌وکار موجود';
+  String get aLegacyDatabaseImportPageRewriteAnExistingBusiness => 'بازنویسی تجارت موجود';
 
   @override
-  String get aLegacyDatabaseImportPageTargetBusinessId => 'شناسه کسب‌وکار هدف';
+  String get aLegacyDatabaseImportPageTargetBusinessId => 'شناسه تجارت هدف';
 
   @override
   String get aLegacyDatabaseImportPageOwnerUserIdOptional => 'شناسه مالک (اختیاری)';
@@ -83000,7 +83003,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aLegacyDatabaseImportPageMasterData => 'مستر دیتا';
 
   @override
-  String get aLegacyDatabaseImportPageWarehousesAndTransfers => 'انبارها و حواله‌ها';
+  String get aLegacyDatabaseImportPageWarehousesAndTransfers => 'گدام‌ها و حواله‌ها';
 
   @override
   String get aLegacyDatabaseImportPageMoneyTransfers => 'انتقال وجه';
@@ -83025,7 +83028,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get aMarketplacePluginsAdminPageRefreshTheDefaultPluginList => 'به‌روزرسانی لیست افزونه‌های پیش‌فرض (نصب قدیمی / محیط جدید)';
+  String get aMarketplacePluginsAdminPageRefreshTheDefaultPluginList => 'تازه‌سازی لیست افزونه‌های پیش‌فرض (نصب قدیمی / محیط جدید)';
 
   @override
   String get aMarketplacePluginsAdminPageEditPlugin => 'ویرایش افزونه';
@@ -83052,19 +83055,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aMarketplacePluginsAdminPageEnabledInTheSystem => 'فعال در سیستم';
 
   @override
-  String get aMarketplacePluginsAdminPageWhenOffThePluginWorksFor => 'اگر خاموش باشد افزونه برای هیچ کسب‌وکاری کار نمی‌کند';
+  String get aMarketplacePluginsAdminPageWhenOffThePluginWorksFor => 'اگر خاموش باشد افزونه برای هیچ تجارتی کار نمی‌کند';
 
   @override
   String get aMarketplacePluginsAdminPageShowInTheMarketplace => 'نمایش در بازار افزونه‌ها';
 
   @override
-  String get aMarketplacePluginsAdminPageVisibleInTheCatalogBusinessesCan => 'در کاتالوگ قابل خرید کسب‌وکارها دیده شود';
+  String get aMarketplacePluginsAdminPageVisibleInTheCatalogBusinessesCan => 'در کاتالوگ قابل خرید تجارت‌ها دیده شود';
 
   @override
-  String get aMarketplacePluginsAdminPageEnabledForEveryBusiness => 'فعال برای همه کسب‌وکارها';
+  String get aMarketplacePluginsAdminPageEnabledForEveryBusiness => 'فعال برای همه تجارت‌ها';
 
   @override
-  String get aMarketplacePluginsAdminPageStaysOnForCurrentAndFuture => 'بدون خرید، برای همه کسب‌وکارهای فعلی و بعدی فعال می‌ماند';
+  String get aMarketplacePluginsAdminPageStaysOnForCurrentAndFuture => 'بدون خرید، برای همه تجارت‌های فعلی و بعدی فعال می‌ماند';
 
   @override
   String get aMarketplacePluginsAdminPageTrialAllowed => 'مجاز به trial';
@@ -83073,10 +83076,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aMarketplacePluginsAdminPageAllowTheFreeTrial => 'اجازه استفاده از دوره تست رایگان';
 
   @override
-  String get aMarketplacePluginsAdminPagePluginSaved => 'افزونه با موفقیت به‌روزرسانی شد';
+  String get aMarketplacePluginsAdminPagePluginSaved => 'افزونه موفقانه تازه‌سازی شد';
 
   @override
-  String get aMarketplacePluginsAdminPagePluginCreated => 'افزونه با موفقیت ایجاد شد';
+  String get aMarketplacePluginsAdminPagePluginCreated => 'افزونه موفقانه ایجاد شد';
 
   @override
   String get aMarketplacePluginsAdminPageNewPlan => 'ایجاد پلن جدید';
@@ -83091,16 +83094,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aMarketplacePluginsAdminPageInvalidPrice => 'قیمت نامعتبر است';
 
   @override
-  String get aMarketplacePluginsAdminPageCurrencyIsRequired => 'ارز الزامی است';
+  String get aMarketplacePluginsAdminPageCurrencyIsRequired => 'اسعار ضروری است';
 
   @override
-  String get aMarketplacePluginsAdminPageSelectACurrency => 'لطفاً ارز را انتخاب کنید';
+  String get aMarketplacePluginsAdminPageSelectACurrency => 'لطفاً اسعار را انتخاب کنید';
 
   @override
-  String get aMarketplacePluginsAdminPagePlanSaved => 'پلن با موفقیت به‌روزرسانی شد';
+  String get aMarketplacePluginsAdminPagePlanSaved => 'پلن موفقانه تازه‌سازی شد';
 
   @override
-  String get aMarketplacePluginsAdminPagePlanCreated => 'پلن با موفقیت ایجاد شد';
+  String get aMarketplacePluginsAdminPagePlanCreated => 'پلن موفقانه ایجاد شد';
 
   @override
   String get aMarketplacePluginsAdminPageConfirmDelete => 'تایید حذف';
@@ -83109,7 +83112,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aMarketplacePluginsAdminPageDeleteThisPlugin => 'آیا از حذف این افزونه اطمینان دارید؟';
 
   @override
-  String get aMarketplacePluginsAdminPagePluginDeleted => 'افزونه با موفقیت حذف شد';
+  String get aMarketplacePluginsAdminPagePluginDeleted => 'افزونه موفقانه حذف شد';
 
   @override
   String get aMarketplacePluginsAdminPageDeleteThisPlan => 'آیا از حذف این پلن اطمینان دارید؟';
@@ -83175,7 +83178,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aNotificationModerationQueuePageTemplateRejected => '❌ قالب رد شد';
 
   @override
-  String get aNotificationModerationQueuePageTemplateUpdated => 'قالب به‌روزرسانی شد';
+  String get aNotificationModerationQueuePageTemplateUpdated => 'قالب تازه‌سازی شد';
 
   @override
   String get aNotificationModerationQueuePageApproveTemplate => 'تایید قالب';
@@ -83184,7 +83187,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aNotificationModerationQueuePageAiNote => 'نظر هوش مصنوعی:';
 
   @override
-  String get aNotificationModerationQueuePageNoteForTheBusinessOwnerOptional => 'یادداشت برای مالک کسب‌وکار (اختیاری)';
+  String get aNotificationModerationQueuePageNoteForTheBusinessOwnerOptional => 'یادداشت برای مالک تجارت (اختیاری)';
 
   @override
   String get aNotificationModerationQueuePageApprovalNoteForTheOwner => 'دلیل تایید یا توضیح برای مالک';
@@ -83193,7 +83196,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aNotificationModerationQueuePageRejectTemplate => 'رد قالب';
 
   @override
-  String get aNotificationModerationQueuePageRejectionReasonRequired => 'دلیل رد (الزامی)';
+  String get aNotificationModerationQueuePageRejectionReasonRequired => 'دلیل رد (ضروری)';
 
   @override
   String get aNotificationModerationQueuePageExamplePromotionalContent => 'مثلاً: محتوای تبلیغاتی';
@@ -83268,7 +83271,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aNotificationModerationQueuePageReviewedByAi => 'بررسی‌شده توسط AI';
 
   @override
-  String get aNotificationSmsPricingPageCouldNotLoadSettings => 'بارگذاری ناموفق';
+  String get aNotificationSmsPricingPageCouldNotLoadSettings => 'بارگذاری ناکام';
 
   @override
   String get aNotificationSmsPricingPageDefaultPriceMustBeGreaterThan => 'قیمت پیش‌فرض باید بیشتر از صفر باشد';
@@ -83292,7 +83295,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aNotificationSmsPricingPagePricePerSms => 'قیمت هر پیامک';
 
   @override
-  String get aNotificationSmsPricingPageDefaultPriceIsRequired => 'قیمت پیش‌فرض الزامی است';
+  String get aNotificationSmsPricingPageDefaultPriceIsRequired => 'قیمت پیش‌فرض ضروری است';
 
   @override
   String get aNotificationSmsPricingPagePriceMustBeGreaterThanZero => 'قیمت باید بیشتر از صفر باشد';
@@ -83310,7 +83313,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aNotificationSmsPricingPageEmptyDefaultPrice => 'خالی = قیمت پیش‌فرض';
 
   @override
-  String get aPayPageAbuseReportsPaymentPageAbuseReports => 'گزارش‌های سوءاستفاده از صفحهٔ پرداخت';
+  String get aPayPageAbuseReportsPaymentPageAbuseReports => 'راپورهای سوءاستفاده از صفحهٔ پرداخت';
 
   @override
   String get aPayPageSystemSettingsPublicDomainOfThePaymentPage => 'دامنهٔ عمومی صفحهٔ پرداخت';
@@ -83409,7 +83412,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aPaymentGatewaysPageExampleHttpsAppComSuccess => 'مثال: https://app.com/success';
 
   @override
-  String get aPaymentGatewaysPageAddressAfterAFailedPayment => 'آدرس پس از پرداخت ناموفق';
+  String get aPaymentGatewaysPageAddressAfterAFailedPayment => 'آدرس پس از پرداخت ناکام';
 
   @override
   String get aPaymentGatewaysPageExampleHttpsAppComFailed => 'مثال: https://app.com/failed';
@@ -83433,7 +83436,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aRedisSettingsPageSettingsWereSavedButTheConnection => 'تنظیمات ذخیره شد، ولی اتصال برقرار نشد';
 
   @override
-  String get aRedisSettingsPageConnectionFailed => 'اتصال ناموفق بود';
+  String get aRedisSettingsPageConnectionFailed => 'اتصال ناکام بود';
 
   @override
   String get aRedisSettingsPageRedis => 'ردیس';
@@ -83448,16 +83451,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aRedisSettingsPageHost => 'آدرس سرور';
 
   @override
-  String get aRedisSettingsPageHostIsRequired => 'آدرس سرور الزامی است';
+  String get aRedisSettingsPageHostIsRequired => 'آدرس سرور ضروری است';
 
   @override
   String get aRedisSettingsPagePortMustBeBetween1And => 'پورت باید بین ۱ و ۶۵۵۳۵ باشد';
 
   @override
-  String get aRedisSettingsPageDatabaseNumber => 'شماره دیتابیس';
+  String get aRedisSettingsPageDatabaseNumber => 'نمبر دیتابیس';
 
   @override
-  String get aRedisSettingsPageDatabaseNumberMustBeBetween0 => 'شماره دیتابیس باید بین ۰ و ۱۵ باشد';
+  String get aRedisSettingsPageDatabaseNumberMustBeBetween0 => 'نمبر دیتابیس باید بین ۰ و ۱۵ باشد';
 
   @override
   String get aRedisSettingsPageAPasswordIsSavedEnterA => 'رمز فعلی ذخیره شده است. برای تغییر، رمز جدید را وارد کنید.';
@@ -83487,7 +83490,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aRedisSettingsPageReadAndWriteTestPassed => 'تست خواندن و نوشتن موفق بود';
 
   @override
-  String get aRedisSettingsPageReadAndWriteTestFailed => 'تست خواندن و نوشتن ناموفق بود';
+  String get aRedisSettingsPageReadAndWriteTestFailed => 'تست خواندن و نوشتن ناکام بود';
 
   @override
   String get aServiceLogsPageLiveOutputOfSystemServices => 'خروجی زنده‌ی سرویس‌های سیستم';
@@ -83514,13 +83517,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aShareLinkSettingsPageBaseUrl => 'آدرس پایه';
 
   @override
-  String get aShareLinkSettingsPageUrlIsRequired => 'آدرس الزامی است';
+  String get aShareLinkSettingsPageUrlIsRequired => 'آدرس ضروری است';
 
   @override
   String get aShareLinkSettingsPagePublicIsAddedAutomatically => '/public لازم نیست';
 
   @override
-  String get aShareLinkSettingsPageInvoiceLinkPayment => 'پرداخت از لینک فاکتور';
+  String get aShareLinkSettingsPageInvoiceLinkPayment => 'پرداخت از لینک بل';
 
   @override
   String get aShareLinkSettingsPageGatewayFeePercentWhenACustomer => 'درصد کارمزد درگاه هنگام پرداخت از لینک عمومی. صفر یعنی بدون خط کارمزد جدا.';
@@ -83541,7 +83544,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aStoragePlansAdminPageStorageLimitGb => 'سقف حجم (گیگابایت)';
 
   @override
-  String get aStoragePlansAdminPageStorageLimitIsRequired => 'سقف حجم الزامی است';
+  String get aStoragePlansAdminPageStorageLimitIsRequired => 'سقف حجم ضروری است';
 
   @override
   String get aStoragePlansAdminPageValueMustBeGreaterThanZero => 'مقدار باید بیشتر از صفر باشد';
@@ -83550,7 +83553,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aStoragePlansAdminPageMonths => 'تعداد ماه';
 
   @override
-  String get aStoragePlansAdminPageMonthCountIsRequired => 'تعداد ماه الزامی است';
+  String get aStoragePlansAdminPageMonthCountIsRequired => 'تعداد ماه ضروری است';
 
   @override
   String get aStoragePlansAdminPageTotalPrice => 'قیمت کل';
@@ -83562,7 +83565,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aStoragePlansAdminPageFileDeletionGraceDays => 'مهلت حذف فایل (روز)';
 
   @override
-  String get aStoragePlansAdminPageGracePeriodIsRequired => 'مهلت الزامی است';
+  String get aStoragePlansAdminPageGracePeriodIsRequired => 'مهلت ضروری است';
 
   @override
   String get aStoragePlansAdminPageInvalidValue => 'مقدار نامعتبر است';
@@ -83586,7 +83589,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aStoragePlansAdminPagePaid => 'پولی';
 
   @override
-  String get aSupportBillingStatsAdminReportRange => 'بازه گزارش';
+  String get aSupportBillingStatsAdminReportRange => 'بازه راپور';
 
   @override
   String get aSupportBillingStatsAdminInvoiceVoided => 'صورت‌حساب ابطال شد';
@@ -83612,7 +83615,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aSupportBillingStatsAdminRangeP0(String p0) {
-    return 'بازه گزارش: $p0';
+    return 'بازه راپور: $p0';
   }
 
   @override
@@ -83621,11 +83624,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get aSupportBillingStatsAdminPeriodRevenue => 'درآمد دوره';
+  String get aSupportBillingStatsAdminPeriodRevenue => 'عاید دوره';
 
   @override
   String aSupportBillingStatsAdminP0Irr(String p0) {
-    return '$p0 ریال';
+    return '$p0 افغانی';
   }
 
   @override
@@ -83635,7 +83638,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportBillingStatsAdminSuccessfulPayments => 'پرداخت موفق';
 
   @override
-  String get aSupportBillingStatsAdminFailedPayments => 'پرداخت ناموفق';
+  String get aSupportBillingStatsAdminFailedPayments => 'پرداخت ناکام';
 
   @override
   String get aSupportBillingStatsAdminPaymentSuccessRate => 'نرخ موفقیت پرداخت';
@@ -83658,10 +83661,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportBillingStatsAdminTicketsPerSubscriber => 'تیکت به‌ازای مشترک';
 
   @override
-  String get aSupportBillingStatsAdminDailyRevenue => 'روند درآمد روزانه';
+  String get aSupportBillingStatsAdminDailyRevenue => 'روند عاید روزانه';
 
   @override
-  String get aSupportBillingStatsAdminSubscriptionsAndRevenue => 'تفکیک اشتراک و درآمد';
+  String get aSupportBillingStatsAdminSubscriptionsAndRevenue => 'تفکیک اشتراک و عاید';
 
   @override
   String aSupportBillingStatsAdminP0P1Mo(String p0, String p1) {
@@ -83675,7 +83678,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aSupportBillingStatsAdminRevenueP0(String p0) {
-    return 'درآمد $p0';
+    return 'عاید $p0';
   }
 
   @override
@@ -83695,7 +83698,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get aSupportBillingStatsAdminRevenueByGateway => 'درآمد بر اساس درگاه';
+  String get aSupportBillingStatsAdminRevenueByGateway => 'عاید بر اساس درگاه';
 
   @override
   String get aSupportBillingStatsAdminInvoiceStatusInRange => 'وضعیت صورت‌حساب‌ها در بازه';
@@ -83766,7 +83769,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportBillingStatsAdminSearchByInvoiceCode => 'جستجو با کد صورت‌حساب';
 
   @override
-  String get aSupportBillingStatsAdminNoInvoices => 'صورت‌حسابی یافت نشد';
+  String get aSupportBillingStatsAdminNoInvoices => 'صورت‌حسابی پیدا نشد';
 
   @override
   String aSupportBillingStatsAdminUserP0(String p0) {
@@ -83775,15 +83778,15 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aSupportBillingStatsAdminP0IrrP1(String p0, String p1) {
-    return '$p0 ریال · $p1';
+    return '$p0 افغانی · $p1';
   }
 
   @override
-  String get aSupportBillingStatsAdminNoRevenueInThisRange => 'در این بازه درآمدی ثبت نشده است';
+  String get aSupportBillingStatsAdminNoRevenueInThisRange => 'در این بازه عایدی ثبت نشده است';
 
   @override
   String aSupportBillingStatsAdminP0P1Irr(String p0, String p1) {
-    return '$p0\n$p1 ریال';
+    return '$p0\n$p1 افغانی';
   }
 
   @override
@@ -83824,7 +83827,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportOperatorsPageOperatorsWhoAnswerSupport => 'اپراتورهای پاسخ‌گوی پشتیبانی';
 
   @override
-  String get aSupportPlansAdminPagePaidSupportPackages => 'الزامی';
+  String get aSupportPlansAdminPagePaidSupportPackages => 'ضروری';
 
   @override
   String get aSystemConfigurationPageEachSectionSavesOnItsOwn => 'هر بخش جدا ذخیره می‌شود';
@@ -83851,7 +83854,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSystemConfigurationPageAfterThisTheUserMustApprove => 'پس از این مدت، کاربر باید اتصال حسابیکس را دوباره تایید کند. مقدار پیش‌فرض ۳۰ روز است.';
 
   @override
-  String get aSystemConfigurationPageWhoCanCreateABusiness => 'محدودیت ایجاد کسب و کار';
+  String get aSystemConfigurationPageWhoCanCreateABusiness => 'محدودیت ایجاد تجارت';
 
   @override
   String get aSystemConfigurationPageNoRestriction => 'بدون محدودیت (همه کاربران)';
@@ -83860,7 +83863,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSystemConfigurationPageVerifiedEmailOnly => 'فقط ایمیل تایید شده';
 
   @override
-  String get aSystemConfigurationPageVerifiedMobileOnly => 'فقط شماره موبایل تایید شده';
+  String get aSystemConfigurationPageVerifiedMobileOnly => 'فقط نمبر موبایل تایید شده';
 
   @override
   String get aSystemConfigurationPageBothEmailAndMobile => 'هر دو (ایمیل و موبایل)';
@@ -83869,7 +83872,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSystemConfigurationPageEitherEmailOrMobile => 'هر کدام (ایمیل یا موبایل)';
 
   @override
-  String get aSystemConfigurationPageThisControlsWhichUsersCanCreate => 'این تنظیم تعیین می‌کند که چه کاربرانی می‌توانند کسب و کار جدید ایجاد کنند.';
+  String get aSystemConfigurationPageThisControlsWhichUsersCanCreate => 'این تنظیم تعیین می‌کند که چه کاربرانی می‌توانند تجارت جدید ایجاد کنند.';
 
   @override
   String get aSystemConfigurationPageSupportBillingMode => 'حالت صورتحساب پشتیبانی';
@@ -83905,7 +83908,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSystemConfigurationPageCaptchaAndSignInRateLimits => 'امنیت کپچا و محدودیت نرخ احراز هویت';
 
   @override
-  String get aSystemConfigurationPageWrongAttemptsPerCaptcha => 'حداکثر تلاش اشتباه برای هر کپچا';
+  String get aSystemConfigurationPageWrongAttemptsPerCaptcha => 'حداکثر کوشش اشتباه برای هر کپچا';
 
   @override
   String get aSystemConfigurationPageCaptchaLength48 => 'طول کد کپچا (۴ تا ۸)';
@@ -83950,7 +83953,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSystemConfigurationPageLongWindowSeconds => 'بلندمدت: پنجره (ثانیه)';
 
   @override
-  String get aSystemConfigurationPageBackoffAfterFailedSignInIp => 'Backoff پس از ورود ناموفق (بر اساس IP + شناسه)';
+  String get aSystemConfigurationPageBackoffAfterFailedSignInIp => 'Backoff پس از ورود ناکام (بر اساس IP + شناسه)';
 
   @override
   String get aSystemConfigurationPageSetTheFailureLimitTo0 => 'با ۰ در «حداکثر خطا» این قابلیت غیرفعال می‌شود.';
@@ -84004,10 +84007,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSystemConfigurationPagePasswordOtpWindowSeconds => 'ارسال OTP بازیابی رمز: پنجره (ثانیه)';
 
   @override
-  String get aSystemConfigurationPageSignInSecurityReportLast24 => 'گزارش امنیت احراز هویت (۲۴ ساعت اخیر)';
+  String get aSystemConfigurationPageSignInSecurityReportLast24 => 'راپور امنیت احراز هویت (۲۴ ساعت اخیر)';
 
   @override
-  String get aSystemConfigurationPageRefreshReport => 'بروزرسانی گزارش';
+  String get aSystemConfigurationPageRefreshReport => 'تازه‌سازی راپور';
 
   @override
   String get aSystemConfigurationPageNothingToShowYet => 'داده‌ای برای نمایش نیست.';
@@ -84123,7 +84126,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSystemScriptsPageDryRunNoChanges => 'اجرای آزمایشی (بدون اعمال تغییر)';
 
   @override
-  String get aSystemScriptsPageBusinessIdOptional => 'شناسه کسب‌وکار (اختیاری)';
+  String get aSystemScriptsPageBusinessIdOptional => 'شناسه تجارت (اختیاری)';
 
   @override
   String get aSystemScriptsPageLimitOptional => 'سقف (اختیاری)';
@@ -84150,19 +84153,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aTaxProductCodesPageImportStartedStatusIsShownIn => 'ایمپورت آغاز شد. وضعیت در نوار بالا دیده می‌شود.';
 
   @override
-  String get aTaxProductCodesPageCouldNotUploadTheFile => 'ارسال فایل ناموفق بود';
+  String get aTaxProductCodesPageCouldNotUploadTheFile => 'ارسال فایل ناکام بود';
 
   @override
   String get aTaxProductCodesPageImportFinished => 'ایمپورت تمام شد';
 
   @override
-  String get aTaxProductCodesPageImportFailed => 'ایمپورت ناموفق بود';
+  String get aTaxProductCodesPageImportFailed => 'ایمپورت ناکام بود';
 
   @override
   String get aTaxProductCodesPageCouldNotReadTheJobStatus => 'وضعیت کار خوانده نشد';
 
   @override
-  String get aTaxProductCodesPageTaxAuthorityProductCodes => 'فهرست کدهای سازمان امور مالیاتی';
+  String get aTaxProductCodesPageTaxAuthorityProductCodes => 'فهرست کدهای سازمان امور مالیه‌ای';
 
   @override
   String get aTaxProductCodesPageImportXmlOrZip => 'ورود XML یا ZIP';
@@ -84180,13 +84183,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aTaxProductCodesPageUploadingFile => 'در حال بارگذاری فایل';
 
   @override
-  String get aTaxProviderAdminPageTaxInvoiceProvider => 'ارائه‌دهندهٔ ارسال صورتحساب مالیاتی';
+  String get aTaxProviderAdminPageTaxInvoiceProvider => 'ارائه‌دهندهٔ ارسال صورتحساب مالیه‌ای';
 
   @override
   String get aUserAppPermissionsPageSupportOperator => 'اپراتور پشتیبانی';
 
   @override
-  String get aUserAppPermissionsPageBusinessManagement => 'مدیریت کسب‌وکارها';
+  String get aUserAppPermissionsPageBusinessManagement => 'مدیریت تجارت‌ها';
 
   @override
   String get aUserAppPermissionsPageSupportDeskAndTickets => 'پنل پشتیبانی و تیکت‌ها';
@@ -84198,7 +84201,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aUserAppPermissionsPageApplicationUsers => 'کاربران در سطح اپلیکیشن';
 
   @override
-  String get aUserAppPermissionsPageSystemBusinesses => 'کسب‌وکارهای سیستم';
+  String get aUserAppPermissionsPageSystemBusinesses => 'تجارت‌های سیستم';
 
   @override
   String get aUserAppPermissionsPageAppPermissions => 'دسترسی‌های برنامه';
@@ -84224,7 +84227,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aUserManagementPageRefreshRecentActivity => 'بازخوانی فعالیت اخیر';
 
   @override
-  String get aUserManagementPageNoUsersFound => 'کاربری یافت نشد';
+  String get aUserManagementPageNoUsersFound => 'کاربری پیدا نشد';
 
   @override
   String get aUserManagementPageActivateSelectedUsers => 'فعال‌سازی کاربران انتخاب‌شده';
@@ -84319,7 +84322,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aUserManagementPageCurrentRole => 'نقش جاری';
 
   @override
-  String get aUserManagementPageThisUserHasNoBusinesses => 'کسب‌وکاری برای این کاربر ثبت نشده است.';
+  String get aUserManagementPageThisUserHasNoBusinesses => 'تجارتی برای این کاربر ثبت نشده است.';
 
   @override
   String get aUserManagementPageField => 'حوزه';
@@ -84355,7 +84358,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aWalletPayoutsAdminPageRequestSummary => 'خلاصه درخواست';
 
   @override
-  String get aWalletPayoutsAdminPageBusiness => 'کسب‌وکار:';
+  String get aWalletPayoutsAdminPageBusiness => 'تجارت:';
 
   @override
   String get aWalletPayoutsAdminPageGross => 'مبلغ ناخالص:';
@@ -84410,10 +84413,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aWalletPayoutsAdminPageAccountHolder => 'صاحب حساب';
 
   @override
-  String get aWalletPayoutsAdminPageIbanCopied => 'شماره شبا کپی شد';
+  String get aWalletPayoutsAdminPageIbanCopied => 'نمبر شبا کپی شد';
 
   @override
-  String get aWalletSettingsPageBaseCurrencyOfTheSystemWallet => 'ارز پایه کیف پول سیستم';
+  String get aWalletSettingsPageBaseCurrencyOfTheSystemWallet => 'اسعار پایه کیف پول سیستم';
 
   @override
   String get aZohalServicesAdminPageServiceStatusUpdated => 'وضعیت سرویس تغییر کرد';
@@ -84454,13 +84457,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aZohalSettingsPageZohalApiKey => 'کلید API زحل';
 
   @override
-  String get aZohalSettingsPageApiKeyIsRequired => 'کلید API الزامی است';
+  String get aZohalSettingsPageApiKeyIsRequired => 'کلید API ضروری است';
 
   @override
   String get aZohalSettingsPageCopyTheKeyFromTheZohal => 'کلید را از پنل زحل بگیرید';
 
   @override
-  String get aZohalSettingsPageBaseUrlIsRequired => 'آدرس پایه الزامی است';
+  String get aZohalSettingsPageBaseUrlIsRequired => 'آدرس پایه ضروری است';
 
   @override
   String get aZohalSettingsPageInvalidUrl => 'آدرس معتبر نیست';
@@ -84472,7 +84475,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aZohalSettingsPageThreshold => 'آستانه';
 
   @override
-  String get aZohalSettingsPageThresholdIsRequired => 'آستانه الزامی است';
+  String get aZohalSettingsPageThresholdIsRequired => 'آستانه ضروری است';
 
   @override
   String get aZohalSettingsPageInvalidValue => 'مقدار معتبر نیست';
@@ -84487,7 +84490,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aZohalStatisticsPageSummary => 'خلاصه';
 
   @override
-  String get aZohalStatisticsPageTotalRevenue => 'کل درآمد';
+  String get aZohalStatisticsPageTotalRevenue => 'کل عاید';
 
   @override
   String get aZohalStatisticsPageByService => 'به تفکیک سرویس';
@@ -84496,7 +84499,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aZohalStatisticsPageRequests => 'درخواست';
 
   @override
-  String get aZohalStatisticsPageByBusiness => 'به تفکیک کسب‌وکار';
+  String get aZohalStatisticsPageByBusiness => 'به تفکیک تجارت';
 
   @override
   String get aNotificationEventTypesAdminDistribution => 'پخش';
@@ -84523,13 +84526,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aNotificationEventTypesAdminDefaultTemplates => 'قالب‌های پیش‌فرض';
 
   @override
-  String get aNotificationEventTypesAdminSmsAndEmailUseTheseTexts => 'اگر کسب‌وکار قالب خودش را نداشته باشد، پیامک و ایمیل از این متن‌ها می‌روند';
+  String get aNotificationEventTypesAdminSmsAndEmailUseTheseTexts => 'اگر تجارت قالب خودش را نداشته باشد، پیامک و ایمیل از این متن‌ها می‌روند';
 
   @override
   String get aNotificationEventTypesAdminSearchByEventNameOrCode => 'جستجو در نام یا کد رویداد';
 
   @override
-  String get aNotificationEventTypesAdminNoEventsFound => 'رویدادی یافت نشد';
+  String get aNotificationEventTypesAdminNoEventsFound => 'رویدادی پیدا نشد';
 
   @override
   String get aNotificationTemplatesAdminPageNotificationTemplates => 'قالب‌های اعلان';
@@ -84651,7 +84654,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportMcpConnectionsPageMcpConnectionToken => 'توکن اتصال MCP';
 
   @override
-  String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce => 'این توکن فقط همین یک‌بار نمایش داده می‌شود. آن را فقط برای کلاینت‌های دستی یا محلی به‌صورت Bearer استفاده کنید. ChatGPT، Claude و Cursor Custom MCP با OAuth وارد می‌شوند و به این توکن نیاز ندارند.';
+  String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce => 'این توکن فقط همین یک‌بار نمایش داده می‌شود. آن را فقط برای کلاینت‌های دستی یا محلی به‌صورت Bearer استفاده کنید. ChatGPT، Claude و MCP سفارشی Cursor با OAuth وارد می‌شوند و به این توکن نیاز ندارند.';
 
   @override
   String get aSupportMcpConnectionsPageTokenCopied => 'توکن کپی شد';
@@ -84666,7 +84669,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportMcpConnectionsPageNewConnection => 'اتصال جدید';
 
   @override
-  String get aSupportMcpConnectionsPageAddThisServerUrlAsA => 'برای ChatGPT، Claude و Cursor Custom MCP فقط همین آدرس سرور را اضافه کنید. آن کلاینت‌ها با OAuth وارد می‌شوند و کسب‌وکار مشتری را نمی‌پرسند. توکن دستی را فقط برای کلاینت‌های محلی که Bearer می‌پذیرند بسازید.';
+  String get aSupportMcpConnectionsPageAddThisServerUrlAsA => 'برای ChatGPT، Claude و MCP سفارشی Cursor فقط همین آدرس سرور را اضافه کنید. آن کلاینت‌ها با OAuth وارد می‌شوند و تجارت مشتری را نمی‌پرسند. توکن دستی را فقط برای کلاینت‌های محلی که Bearer می‌پذیرند بسازید.';
 
   @override
   String get aSupportMcpConnectionsPageServerUrl => 'آدرس سرور';
@@ -84681,7 +84684,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportMcpConnectionsPageRevokeAllBody => 'همه اتصال‌های MCP میز پشتیبانی این اپراتور فوراً باطل می‌شوند؛ شامل ChatGPT، Claude، Cursor و توکن‌های دستی.';
 
   @override
-  String get invTxRial => 'ریال';
+  String get invTxRial => 'افغانی';
 
   @override
   String get invTxBank2 => 'بانک:';
@@ -84693,7 +84696,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxPettyCash2 => 'تنخواهگردان:';
 
   @override
-  String get invTxCheckNumber => 'شماره چک:';
+  String get invTxCheckNumber => 'نمبر چک:';
 
   @override
   String get invTxPerson2 => 'شخص:';
@@ -84714,22 +84717,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxBankFee => 'کارمزد بانکی:';
 
   @override
-  String get invTxInvoiceCurrency => 'ارز فاکتور';
+  String get invTxInvoiceCurrency => 'اسعار بل';
 
   @override
-  String get invTxPaymentCurrency => 'ارز پرداخت';
+  String get invTxPaymentCurrency => 'اسعار پرداخت';
 
   @override
   String get invTxNotes => 'توضیحات:';
 
   @override
-  String get invTxInvoiceTotal => 'مبلغ کل فاکتور:';
+  String get invTxInvoiceTotal => 'مبلغ کل بل:';
 
   @override
   String get invTxTransactionsTotal => 'مجموع تراکنش‌ها:';
 
   @override
-  String get invTxInvoiceBalance => 'مانده فاکتور:';
+  String get invTxInvoiceBalance => 'مانده بل:';
 
   @override
   String get invTxBalancePercent => 'درصد مانده:';
@@ -84747,40 +84750,40 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxManualRate => 'نرخ دستی';
 
   @override
-  String get invTx1InvoiceCurrencyUnitRateBase => '۱ واحد ارز فاکتور = نرخ × ارز پایه (حساب پرداخت)';
+  String get invTx1InvoiceCurrencyUnitRateBase => '۱ واحد اسعار بل = نرخ × اسعار پایه (حساب پرداخت)';
 
   @override
-  String get invTx1PaymentAccountCurrencyUnitRate => '۱ واحد ارز حساب پرداخت = نرخ × ارز پایه';
+  String get invTx1PaymentAccountCurrencyUnitRate => '۱ واحد اسعار حساب پرداخت = نرخ × اسعار پایه';
 
   @override
-  String get invTxCrossRate1InvoiceCurrencyUnit => 'نرخ متقاطع: ۱ واحد ارز فاکتور ≈ نرخ × ارز حساب پرداخت';
+  String get invTxCrossRate1InvoiceCurrencyUnit => 'نرخ متقاطع: ۱ واحد اسعار بل ≈ نرخ × اسعار حساب پرداخت';
 
   @override
-  String get invTxFromTheLatestInvoiceCurrencyExchange => 'از آخرین نرخ تسعیر ارز فاکتور';
+  String get invTxFromTheLatestInvoiceCurrencyExchange => 'از آخرین نرخ تسعیر اسعار بل';
 
   @override
-  String get invTxFromTheLatestPaymentAccountExchange => 'از آخرین نرخ تسعیر ارز حساب پرداخت';
+  String get invTxFromTheLatestPaymentAccountExchange => 'از آخرین نرخ تسعیر اسعار حساب پرداخت';
 
   @override
-  String get invTxCrossRateFromTheLatestExchange => 'نرخ متقاطع از آخرین تسعیر هر دو ارز';
+  String get invTxCrossRateFromTheLatestExchange => 'نرخ متقاطع از آخرین تسعیر هر دو اسعار';
 
   @override
-  String get invTxDocumentExchangeRateNoLedgerRate => 'نرخ تسعیر سند (نرخ دفتر برای این ارز یافت نشد)';
+  String get invTxDocumentExchangeRateNoLedgerRate => 'نرخ تسعیر سند (نرخ دفتر برای این اسعار پیدا نشد)';
 
   @override
-  String get invTxNoRateInTheExchangeLedger => 'نرخی در دفتر تسعیر یافت نشد — دستی وارد کنید یا از اسنپ‌شات بگیرید';
+  String get invTxNoRateInTheExchangeLedger => 'نرخی در دفتر تسعیر پیدا نشد — دستی وارد کنید یا از اسنپ‌شات بگیرید';
 
   @override
   String get invTxFromTheReceiptPaymentTransactionDialog => 'از دیالوگ تراکنش دریافت/پرداخت';
 
   @override
-  String get invTxTransactionDateIsRequired => 'تاریخ تراکنش الزامی است';
+  String get invTxTransactionDateIsRequired => 'تاریخ تراکنش ضروری است';
 
   @override
   String get invTxAndCanBeEditedIfNeeded => 'و در صورت نیاز قابل ویرایش است.';
 
   @override
-  String get invTxConversionRateIsRequired => 'نرخ تبدیل الزامی است';
+  String get invTxConversionRateIsRequired => 'نرخ تبدیل ضروری است';
 
   @override
   String get invTxRateIsInvalid => 'نرخ نامعتبر است';
@@ -84789,16 +84792,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxSearchAndSelectACheck => 'جست‌وجو و انتخاب چک';
 
   @override
-  String get invTxSelectedBankCurrencyDoesNotMatch => 'ارز بانک انتخابی با ارز فاکتور هم‌خوانی ندارد';
+  String get invTxSelectedBankCurrencyDoesNotMatch => 'اسعار بانک انتخابی با اسعار بل هم‌خوانی ندارد';
 
   @override
-  String get invTxSelectedCashRegisterCurrencyDoesNot => 'ارز صندوق انتخابی با ارز فاکتور هم‌خوانی ندارد';
+  String get invTxSelectedCashRegisterCurrencyDoesNot => 'اسعار صندوق انتخابی با اسعار بل هم‌خوانی ندارد';
 
   @override
-  String get invTxSelectedPettyCashCurrencyDoesNot => 'ارز تنخواه‌گردان انتخابی با ارز فاکتور هم‌خوانی ندارد';
+  String get invTxSelectedPettyCashCurrencyDoesNot => 'اسعار تنخواه‌گردان انتخابی با اسعار بل هم‌خوانی ندارد';
 
   @override
-  String get invTxSelectedCheckCurrencyDoesNotMatch => 'ارز چک انتخابی با ارز فاکتور هم‌خوانی ندارد';
+  String get invTxSelectedCheckCurrencyDoesNotMatch => 'اسعار چک انتخابی با اسعار بل هم‌خوانی ندارد';
 
   @override
   String get invTxDiffersByMoreThan25 => 'بیش از ۲۵٪ اختلاف دارد.\n';
@@ -84807,16 +84810,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invTxDoYouWantToSaveThis => 'آیا عمداً همین مبلغ را ثبت می‌کنید؟';
 
   @override
-  String get invTxAmountIsRequired2 => 'مبلغ الزامی است';
+  String get invTxAmountIsRequired2 => 'مبلغ ضروری است';
 
   @override
   String get invTxAmountMustBeANumber => 'مبلغ باید عدد باشد';
 
   @override
-  String get storageFilesThePlanWasPurchasedAndPaid => 'پلن با موفقیت خریداری و پرداخت شد.';
+  String get storageFilesThePlanWasPurchasedAndPaid => 'پلن موفقانه خریداری و پرداخت شد.';
 
   @override
-  String get storageFilesTheSubscriptionWasCreatedPleasePay => 'اشتراک با موفقیت ایجاد شد. لطفاً صورتحساب را پرداخت کنید.';
+  String get storageFilesTheSubscriptionWasCreatedPleasePay => 'اشتراک موفقانه ایجاد شد. لطفاً صورتحساب را پرداخت کنید.';
 
   @override
   String get storageFilesSubscriptionError => 'خطا در اشتراک';
@@ -84843,7 +84846,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageFilesExtraSize => 'حجم اضافی:';
 
   @override
-  String get storageFilesZipFileDownloaded => 'فایل ZIP با موفقیت دانلود شد';
+  String get storageFilesZipFileDownloaded => 'فایل ZIP موفقانه دانلود شد';
 
   @override
   String get storageFilesAvailable2 => 'موجود';
@@ -84889,7 +84892,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storageFilesCancelled => 'لغو شده';
 
   @override
-  String get storageFilesFileDownloaded => 'فایل با موفقیت دانلود شد';
+  String get storageFilesFileDownloaded => 'فایل موفقانه دانلود شد';
 
   @override
   String get aAnnouncementsAdminPageAtLeast10Characters => 'حداقل ۱۰ کاراکتر';
@@ -84924,7 +84927,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportPlansAdminPagePrioritySupport => 'پشتیبانی اولویت‌دار';
 
   @override
-  String get aAdminOperationsPagesBusiness => 'کسب‌وکار';
+  String get aAdminOperationsPagesBusiness => 'تجارت';
 
   @override
   String get aUserManagementPageThisUser => 'این کاربر';
@@ -84939,7 +84942,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSupportBillingStatusPaid => 'پرداخت‌شده';
 
   @override
-  String get aSupportBillingStatusFailed => 'ناموفق';
+  String get aSupportBillingStatusFailed => 'ناکام';
 
   @override
   String get aSupportBillingStatusExpired => 'منقضی';
@@ -84978,7 +84981,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productTaxClearSelection => 'حذف انتخاب';
 
   @override
-  String get productTaxSearchTaxCode => 'جستجوی کد مالیاتی';
+  String get productTaxSearchTaxCode => 'جستجوی کد مالیه‌ای';
 
   @override
   String productTaxSelectP0(String p0) {
@@ -85029,7 +85032,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get productTax11BasicAgriculturalProducts => '۱۱- محصولات اساسی کشاورزی';
 
   @override
-  String get productTax12OtherGoods => '۱۲- سایر کالا ها';
+  String get productTax12OtherGoods => '۱۲- سایر جنس ها';
 
   @override
   String get productTaxBankeh => 'بانكه';
@@ -85411,12 +85414,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String openingBalTotalDebitP0(String p0) {
-    return 'جمع بدهکار: $p0';
+    return 'جمع مقروض: $p0';
   }
 
   @override
   String openingBalTotalCreditP0(String p0) {
-    return 'جمع بستانکار: $p0';
+    return 'جمع طلبکار: $p0';
   }
 
   @override
@@ -85434,7 +85437,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get openingBalPeople => 'اشخاص';
 
   @override
-  String get openingBalProduct => 'کالا';
+  String get openingBalProduct => 'جنس';
 
   @override
   String get openingBalOtherAccounts => 'سایر حساب‌ها';
@@ -85473,16 +85476,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get openingBalPettyCash => 'تنخواه';
 
   @override
-  String get openingBalDebit => 'بدهکار';
+  String get openingBalDebit => 'مقروض';
 
   @override
-  String get openingBalCredit => 'بستانکار';
+  String get openingBalCredit => 'طلبکار';
 
   @override
   String get openingBalAddPerson => 'افزودن شخص';
 
   @override
-  String get openingBalNameCodePhone => 'نام/کد/تلفن...';
+  String get openingBalNameCodePhone => 'نام/کد/تیلفون...';
 
   @override
   String openingBalPersonP0(String p0) {
@@ -85490,13 +85493,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get openingBalAddProduct => 'افزودن کالا';
+  String get openingBalAddProduct => 'افزودن جنس';
 
   @override
   String get openingBalInventoryAccount => 'حساب موجودی';
 
   @override
-  String get openingBalSelectInventoryAccount => 'انتخاب حساب موجودی کالا';
+  String get openingBalSelectInventoryAccount => 'انتخاب حساب موجودی جنس';
 
   @override
   String get openingBalAddAccount => 'افزودن حساب';
@@ -85514,7 +85517,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get openingBalAccount => 'حساب';
 
   @override
-  String get openingBalSelectAnInventoryAccountToRecord => 'برای ثبت موجودی ابتدای دوره، انتخاب «حساب موجودی» الزامی است.';
+  String get openingBalSelectAnInventoryAccountToRecord => 'برای ثبت موجودی ابتدای دوره، انتخاب «حساب موجودی» ضروری است.';
 
   @override
   String openingBalTheDocumentIsNotBalancedDifference(String p0) {
@@ -85571,17 +85574,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String openingBalAControlAccountIsRequiredTo(String p0) {
-    return 'برای ثبت $p0، انتخاب حساب کنترل الزامی است';
+    return 'برای ثبت $p0، انتخاب حساب کنترل ضروری است';
   }
 
   @override
-  String get openingBalAReceivableOrPayableAccountIs => 'برای ثبت اشخاص، انتخاب حساب دریافتنی یا پرداختنی الزامی است';
+  String get openingBalAReceivableOrPayableAccountIs => 'برای ثبت اشخاص، انتخاب حساب دریافتنی یا پرداختنی ضروری است';
 
   @override
-  String get openingBalProductIdIsInvalid => 'شناسه کالا نامعتبر است';
+  String get openingBalProductIdIsInvalid => 'شناسه جنس نامعتبر است';
 
   @override
-  String get openingBalAWarehouseIsRequiredToRecord => 'برای ثبت موجودی، انتخاب انبار الزامی است';
+  String get openingBalAWarehouseIsRequiredToRecord => 'برای ثبت موجودی، انتخاب گدام ضروری است';
 
   @override
   String get openingBalSaved => 'ذخیره شد';
@@ -85629,10 +85632,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get openingBalUnitCost => 'بهای واحد';
 
   @override
-  String get pubSharePaymentWasRecorded => 'پرداخت با موفقیت ثبت شد.';
+  String get pubSharePaymentWasRecorded => 'پرداخت موفقانه ثبت شد.';
 
   @override
-  String get pubSharePaymentFailedOrWasNotConfirmed => 'پرداخت ناموفق بود یا توسط بانک تأیید نشد.';
+  String get pubSharePaymentFailedOrWasNotConfirmed => 'پرداخت ناکام بود یا توسط بانک تأیید نشد.';
 
   @override
   String get pubShareCopied => 'کپی شد';
@@ -85641,7 +85644,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pubSharePdfIsReady => 'فایل PDF آماده شد';
 
   @override
-  String get pubShareViewInvoice => 'نمایش فاکتور';
+  String get pubShareViewInvoice => 'نمایش بل';
 
   @override
   String get pubShareReload => 'بارگذاری مجدد';
@@ -85650,16 +85653,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pubShareLoading => 'در حال بارگذاری اطلاعات...';
 
   @override
-  String get pubShareTryAgain => 'تلاش مجدد';
+  String get pubShareTryAgain => 'کوشش مجدد';
 
   @override
   String get pubShareNoData => 'داده‌ای وجود ندارد';
 
   @override
-  String get pubShareInvoiceNotFound => 'فاکتور یافت نشد';
+  String get pubShareInvoiceNotFound => 'بل پیدا نشد';
 
   @override
-  String get pubShareThisPageOnlyShowsTheInvoice => 'این صفحه فقط برای مشاهدهٔ فاکتور صادرشده توسط کسب‌وکار است. برای اطمینان از صحت، اطلاعات بالا را با نسخهٔ رسیده از فروشنده تطابق دهید.';
+  String get pubShareThisPageOnlyShowsTheInvoice => 'این صفحه فقط برای مشاهدهٔ بل صادرشده توسط تجارت است. برای اطمینان از صحت، اطلاعات بالا را با نسخهٔ رسیده از فروشنده تطابق دهید.';
 
   @override
   String get pubShareJalali => 'شمسی';
@@ -85668,10 +85671,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pubShareGregorian => 'میلادی';
 
   @override
-  String get pubShareGetInvoice => 'دریافت فاکتور';
+  String get pubShareGetInvoice => 'دریافت بل';
 
   @override
-  String get pubShareThisInvoiceIsRecordedInHesabix => 'این فاکتور در سامانه حسابیکس (Hesabix) ثبت شده است.';
+  String get pubShareThisInvoiceIsRecordedInHesabix => 'این بل در سامانه حسابیکس (Hesabix) ثبت شده است.';
 
   @override
   String pubShareLinkExpiresP0AboutP1Hours(String p0, String p1) {
@@ -85710,23 +85713,23 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get pubShareBusiness => 'کسب‌وکار';
+  String get pubShareBusiness => 'تجارت';
 
   @override
   String get pubShareCopy => 'کپی';
 
   @override
   String pubShareInvoiceP0(String p0) {
-    return 'فاکتور $p0';
+    return 'بل $p0';
   }
 
   @override
   String pubShareCurrencyP0(String p0) {
-    return 'ارز: $p0';
+    return 'اسعار: $p0';
   }
 
   @override
-  String get pubShareProforma => 'پیش‌فاکتور';
+  String get pubShareProforma => 'پیش‌بل';
 
   @override
   String get pubShareDocumentDate => 'تاریخ سند';
@@ -85750,7 +85753,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pubShareTags => 'برچسب‌ها';
 
   @override
-  String get pubShareInvoiceItems => 'اقلام فاکتور';
+  String get pubShareInvoiceItems => 'اقلام بل';
 
   @override
   String get pubShareNoItemsRecorded => 'اقلامی ثبت نشده است.';
@@ -85762,7 +85765,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pubShareCode => 'کد';
 
   @override
-  String get pubShareDescriptionProduct => 'شرح / کالا';
+  String get pubShareDescriptionProduct => 'شرح / جنس';
 
   @override
   String get pubShareQtyUnit => 'تعداد / واحد';
@@ -85774,13 +85777,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pubShareDiscount => 'تخفیف';
 
   @override
-  String get pubShareTax => 'مالیات';
+  String get pubShareTax => 'مالیه';
 
   @override
   String get pubShareLineAmount => 'مبلغ ردیف';
 
   @override
-  String get pubShareInvoiceAdditionsAndDeductions => 'اضافات و کسورات فاکتور';
+  String get pubShareInvoiceAdditionsAndDeductions => 'اضافات و کسورات بل';
 
   @override
   String get pubShareAddition => 'اضافه';
@@ -85795,7 +85798,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pubShareNetAmount => 'مبلغ خالص';
 
   @override
-  String get pubShareTaxRate => 'نرخ مالیات';
+  String get pubShareTaxRate => 'نرخ مالیه';
 
   @override
   String pubShareDescriptionP0(String p0) {
@@ -85822,17 +85825,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String pubShareTaxP0(String p0) {
-    return 'مالیات$p0';
+    return 'مالیه$p0';
   }
 
   @override
   String pubShareAdditionsInclTaxP0(String p0) {
-    return 'اضافات (با مالیات)$p0';
+    return 'اضافات (با مالیه)$p0';
   }
 
   @override
   String pubShareDeductionsInclTaxP0(String p0) {
-    return 'کسورات (با مالیات)$p0';
+    return 'کسورات (با مالیه)$p0';
   }
 
   @override
@@ -85978,16 +85981,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get expIncExpenseAndIncomeDocuments => 'مدیریت اسناد هزینه و درآمد';
+  String get expIncExpenseAndIncomeDocuments => 'مدیریت اسناد مصرف و عاید';
 
   @override
-  String get expIncIncome => 'درآمدها';
+  String get expIncIncome => 'عواید';
 
   @override
   String get expIncSelectAnAccountFromTheTree => 'انتخاب حساب از درخت';
 
   @override
-  String get expIncNoExpenseOrIncomeDocumentsFound => 'هیچ سند هزینه یا درآمدی یافت نشد';
+  String get expIncNoExpenseOrIncomeDocumentsFound => 'هیچ سند مصرف یا عایدی پیدا نشد';
 
   @override
   String get expIncLoadingDocuments => 'در حال بارگذاری اسناد...';
@@ -86016,7 +86019,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get expIncYouDoNotHavePermissionTo3 => 'دسترسی لازم برای حذف را ندارید';
 
   @override
-  String get expIncDocumentNotFoundOrAlreadyDeleted => 'سند یافت نشد یا قبلاً حذف شده است';
+  String get expIncDocumentNotFoundOrAlreadyDeleted => 'سند پیدا نشد یا قبلاً حذف شده است';
 
   @override
   String get expIncYouDoNotHavePermissionTo4 => 'دسترسی لازم برای حذف این سند را ندارید';
@@ -86039,13 +86042,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docDetailsBasics => 'مشخصات پایه';
 
   @override
-  String get docDetailsDocumentNumber => 'شماره سند';
+  String get docDetailsDocumentNumber => 'نمبر سند';
 
   @override
-  String get docDetailsNationalId => 'کد ملی / شناسه ملی';
+  String get docDetailsNationalId => 'نمبر تذکره / نمبر تشخیصیه';
 
   @override
-  String get docDetailsEconomicId => 'شماره اقتصادی';
+  String get docDetailsEconomicId => 'نمبر اقتصادی';
 
   @override
   String docDetailsPostalCodeP0(String p0) {
@@ -86116,17 +86119,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String docDetailsCouldNotLoadInvoiceP0(String p0) {
-    return 'خطا در دریافت اطلاعات فاکتور: $p0';
+    return 'خطا در دریافت اطلاعات بل: $p0';
   }
 
   @override
-  String get docDetailsTheInvoiceMustHaveAtLeast => 'خطا: فاکتور باید حداقل یک ردیف داشته باشد';
+  String get docDetailsTheInvoiceMustHaveAtLeast => 'خطا: بل باید حداقل یک ردیف داشته باشد';
 
   @override
   String get docDetailsAmountMustBeAPositiveNumber => 'مبلغ باید عدد مثبت باشد';
 
   @override
-  String get docDetailsTransactionsTotalExceedsTheInvoiceAmount => 'مجموع تراکنش‌ها از مبلغ فاکتور بیشتر است';
+  String get docDetailsTransactionsTotalExceedsTheInvoiceAmount => 'مجموع تراکنش‌ها از مبلغ بل بیشتر است';
 
   @override
   String get whLocKindZone => 'منطقه';
@@ -86138,7 +86141,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whLocKindBin => 'سلول / باکس';
 
   @override
-  String get invStockSelectedWarehouse => 'انبار انتخاب شده';
+  String get invStockSelectedWarehouse => 'گدام انتخاب شده';
 
   @override
   String get invStockNegativeStockOnly => 'فقط موجودی منفی';
@@ -86162,7 +86165,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invStockAllProducts => 'همه محصولات';
 
   @override
-  String get invStockAllWarehouses => 'همه انبارها';
+  String get invStockAllWarehouses => 'همه گدام‌ها';
 
   @override
   String get invStockProductCodeName => 'کد/نام محصول';
@@ -86188,10 +86191,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get whDocPageWarehouseUpdated => 'انبار به‌روزرسانی شد';
+  String get whDocPageWarehouseUpdated => 'گدام تازه‌سازی شد';
 
   @override
-  String get whDocPageWarehouseLocationUpdated => 'محل انبار به‌روزرسانی شد';
+  String get whDocPageWarehouseLocationUpdated => 'محل گدام تازه‌سازی شد';
 
   @override
   String get whDocPageTransferPosted => 'حواله پست شد';
@@ -86222,7 +86225,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocPageTransferDetails => 'جزئیات حواله';
 
   @override
-  String get whDocPageTransferNotFound => 'حواله یافت نشد';
+  String get whDocPageTransferNotFound => 'حواله پیدا نشد';
 
   @override
   String whDocPageCouldNotDownloadPdfP0(String p0) {
@@ -86262,10 +86265,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocPageCarrierFreightName => 'نام باربری/حمل و نقل';
 
   @override
-  String get whDocPageRecipientPhone => 'تلفن تحویل گیرنده';
+  String get whDocPageRecipientPhone => 'تیلفون تحویل گیرنده';
 
   @override
-  String get whDocPageTrackingBillOfLading => 'شماره پیگیری/بارنامه/قبض';
+  String get whDocPageTrackingBillOfLading => 'نمبر پیگیری/بارنامه/قبض';
 
   @override
   String get whDocPageNoLines => 'خطی وجود ندارد';
@@ -86275,12 +86278,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String pubPersonDebitP0P1(String p0, String p1) {
-    return 'بدهکار: $p0$p1';
+    return 'مقروض: $p0$p1';
   }
 
   @override
   String pubPersonCreditP0P1(String p0, String p1) {
-    return 'بستانکار: $p0$p1';
+    return 'طلبکار: $p0$p1';
   }
 
   @override
@@ -86289,7 +86292,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get pubPersonThisPageOnlyShowsTheAccount => 'این صفحه فقط برای مشاهده اطلاعات کارت حساب صادر شده توسط کسب‌وکار بالا است.';
+  String get pubPersonThisPageOnlyShowsTheAccount => 'این صفحه فقط برای مشاهده اطلاعات کارت حساب صادر شده توسط تجارت بالا است.';
 
   @override
   String pubPersonLinkStatusP0(String p0) {
@@ -86313,14 +86316,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get pubPersonInvoices => 'فهرست فاکتورها';
+  String get pubPersonInvoices => 'فهرست بل‌ها';
 
   @override
-  String get pubPersonNoInvoicesToShow => 'فاکتوری برای نمایش وجود ندارد.';
+  String get pubPersonNoInvoicesToShow => 'بل برای نمایش وجود ندارد.';
 
   @override
   String pubPersonInvoiceNumberP0(String p0) {
-    return 'شماره فاکتور: $p0';
+    return 'نمبر بل: $p0';
   }
 
   @override
@@ -86342,7 +86345,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invLeftBase => 'پایه';
 
   @override
-  String get invLeftOnlyAnInProgressOrderCan => 'فقط سفارش در حال اجرا قابل اتصال به فاکتور تولید است';
+  String get invLeftOnlyAnInProgressOrderCan => 'فقط سفارش در حال اجرا قابل اتصال به بل تولید است';
 
   @override
   String invLeftErrorLoadingPrintSettingsP0(String p0) {
@@ -86369,10 +86372,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get invLeftSavingThisInvoiceWillLikelyExceed => 'ثبت این فاکتور احتمالاً از سقف اعتبار عبور می‌کند و توسط سیستم رد می‌شود مگر این‌که گزینه نادیده گرفتن اعتبار را فعال کنید.';
+  String get invLeftSavingThisInvoiceWillLikelyExceed => 'ثبت این بل احتمالاً از سقف اعتبار عبور می‌کند و توسط سیستم رد می‌شود مگر این‌که گزینه نادیده گرفتن اعتبار را فعال کنید.';
 
   @override
-  String get invLeftWarningThisInvoiceWillBeSaved => 'هشدار: این فاکتور با وجود عبور از سقف اعتبار، به دلیل فعال بودن نادیده گرفتن اعتبار ثبت خواهد شد.';
+  String get invLeftWarningThisInvoiceWillBeSaved => 'هشدار: این بل با وجود عبور از سقف اعتبار، به دلیل فعال بودن نادیده گرفتن اعتبار ثبت خواهد شد.';
 
   @override
   String invLeftBalanceP0(String p0) {
@@ -86424,7 +86427,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invLeftProductP0(String p0) {
-    return 'کالا #$p0';
+    return 'جنس #$p0';
   }
 
   @override
@@ -86434,11 +86437,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invLeftMissingFromTheInvoiceP0(String p0) {
-    return 'که در فاکتور وجود ندارند: $p0. ';
+    return 'که در بل وجود ندارند: $p0. ';
   }
 
   @override
-  String get invLeftPleaseIncludeAllBomOutputsOn => 'لطفاً همه خروجی‌های فرمول تولید را در فاکتور شامل کنید.';
+  String get invLeftPleaseIncludeAllBomOutputsOn => 'لطفاً همه خروجی‌های فرمول تولید را در بل شامل کنید.';
 
   @override
   String invLeftErrorLoadingBomP0P1(String p0, String p1) {
@@ -86446,13 +86449,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get invLeftInvoiceIdIsNotAvailableFor => 'شناسه فاکتور برای چاپ در دسترس نیست';
+  String get invLeftInvoiceIdIsNotAvailableFor => 'شناسه بل برای چاپ در دسترس نیست';
 
   @override
-  String get invLeftWarningInvoiceAmountIsZero => 'هشدار: مبلغ فاکتور صفر است';
+  String get invLeftWarningInvoiceAmountIsZero => 'هشدار: مبلغ بل صفر است';
 
   @override
-  String get invLeftTheInvoiceTotalIsZeroThis => 'مبلغ کل فاکتور شما صفر است. این می‌تواند به دلایل زیر باشد:\n\n';
+  String get invLeftTheInvoiceTotalIsZeroThis => 'مبلغ کل بل شما صفر است. این می‌تواند به دلایل زیر باشد:\n\n';
 
   @override
   String get invLeftFreeOrSampleItem => '• کالای رایگان یا نمونه\n';
@@ -86464,40 +86467,40 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invLeftPromotionalItem => '• کالای تبلیغاتی\n\n';
 
   @override
-  String get invLeftAreYouSureYouWantTo => 'آیا مطمئن هستید که می‌خواهید این فاکتور را ثبت کنید؟\n\n';
+  String get invLeftAreYouSureYouWantTo => 'آیا مطمئن هستید که می‌خواهید این بل را ثبت کنید؟\n\n';
 
   @override
-  String get invLeftNoteAZeroAmountInvoiceAppears => 'توجه: فاکتور با مبلغ صفر در گزارش‌های مالی نمایش داده می‌شود و ممکن است ثبت‌های حسابداری با مبلغ صفر ایجاد شود.';
+  String get invLeftNoteAZeroAmountInvoiceAppears => 'توجه: بل با مبلغ صفر در راپورهای مالی نمایش داده می‌شود و ممکن است ثبت‌های حسابداری با مبلغ صفر ایجاد شود.';
 
   @override
   String get invLeftYesSave => 'بله، ثبت کن';
 
   @override
-  String get invLeftInvoiceTypeIsRequired => 'نوع فاکتور الزامی است';
+  String get invLeftInvoiceTypeIsRequired => 'نوع بل ضروری است';
 
   @override
-  String get invLeftInvoiceDateIsRequired => 'تاریخ فاکتور الزامی است';
+  String get invLeftInvoiceDateIsRequired => 'تاریخ بل ضروری است';
 
   @override
-  String get invLeftInvoiceCurrencyIsRequired => 'ارز فاکتور الزامی است';
+  String get invLeftInvoiceCurrencyIsRequired => 'اسعار بل ضروری است';
 
   @override
-  String get invLeftInvoiceNumberIsRequired => 'شماره فاکتور الزامی است';
+  String get invLeftInvoiceNumberIsRequired => 'نمبر بل ضروری است';
 
   @override
-  String get invLeftInvoiceNumberMayOnlyContainEnglish => 'شماره فاکتور فقط می‌تواند شامل حروف انگلیسی، اعداد، خط تیره و زیرخط باشد';
+  String get invLeftInvoiceNumberMayOnlyContainEnglish => 'نمبر بل فقط می‌تواند شامل حروف انگلیسی، اعداد، خط تیره و زیرخط باشد';
 
   @override
-  String get invLeftInvoiceNumberIsBeingPrepared => 'شماره فاکتور در حال آماده‌سازی است';
+  String get invLeftInvoiceNumberIsBeingPrepared => 'نمبر بل در حال آماده‌سازی است';
 
   @override
-  String get invLeftInvoiceNumberIsNotReadyYet => 'شماره فاکتور هنوز آماده نیست';
+  String get invLeftInvoiceNumberIsNotReadyYet => 'نمبر بل هنوز آماده نیست';
 
   @override
-  String get invLeftEnterAtLeastOneProductService => 'حداقل یک ردیف کالا/خدمت وارد کنید';
+  String get invLeftEnterAtLeastOneProductService => 'حداقل یک ردیف جنس/خدمت وارد کنید';
 
   @override
-  String get invLeftForAProductionInvoiceYouMust => 'برای فاکتور تولید، باید حداقل یک فرمول تولید را منفجر کنید';
+  String get invLeftForAProductionInvoiceYouMust => 'برای بل تولید، باید حداقل یک فرمول تولید را منفجر کنید';
 
   @override
   String invLeftRowP0MustHaveAMovement(String p0) {
@@ -86505,10 +86508,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get invLeftAProductionInvoiceMustHaveAt => 'فاکتور تولید باید حداقل یک ردیف با movement: \"out\" داشته باشد (مواد اولیه)';
+  String get invLeftAProductionInvoiceMustHaveAt => 'بل تولید باید حداقل یک ردیف با movement: \"out\" داشته باشد (مواد اولیه)';
 
   @override
-  String get invLeftAProductionInvoiceMustHaveAt2 => 'فاکتور تولید باید حداقل یک ردیف با movement: \"in\" داشته باشد (محصول نهایی)';
+  String get invLeftAProductionInvoiceMustHaveAt2 => 'بل تولید باید حداقل یک ردیف با movement: \"in\" داشته باشد (محصول نهایی)';
 
   @override
   String invLeftProductOnRowP0IsNot(String p0) {
@@ -86532,19 +86535,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invLeftTaxPercentOnRowP0Must(String p0) {
-    return 'درصد مالیات ردیف $p0 باید بین 0 تا 100 باشد';
+    return 'درصد مالیه ردیف $p0 باید بین 0 تا 100 باشد';
   }
 
   @override
   String invLeftWarehouseOnRowP0IsRequired(String p0) {
-    return 'انبار ردیف $p0 الزامی است';
+    return 'گدام ردیف $p0 ضروری است';
   }
 
   @override
-  String get invLeftACounterpartyIsRequired => 'انتخاب طرف حساب الزامی است';
+  String get invLeftACounterpartyIsRequired => 'انتخاب طرف حساب ضروری است';
 
   @override
-  String get invLeftASupplierIsRequired => 'انتخاب تامین‌کننده الزامی است';
+  String get invLeftASupplierIsRequired => 'انتخاب تامین‌کننده ضروری است';
 
   @override
   String get invLeftFeePercentMustBeBetween0 => 'درصد کارمزد باید بین 0 تا 100 باشد';
@@ -86558,10 +86561,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get invLeftYouDoNotHaveAccessTo => 'دسترسی به این نوع فاکتور برای شما فعال نیست';
+  String get invLeftYouDoNotHaveAccessTo => 'دسترسی به این نوع بل برای شما فعال نیست';
 
   @override
-  String get invLeftBomRelatedRowsWereRemovedBecause => 'ردیف‌های مربوط به فرمول تولید حذف شدند زیرا نوع فاکتور تغییر کرد.';
+  String get invLeftBomRelatedRowsWereRemovedBecause => 'ردیف‌های مربوط به فرمول تولید حذف شدند زیرا نوع بل تغییر کرد.';
 
   @override
   String get invLeftImportBundle => 'وارد کردن باندل';
@@ -86585,7 +86588,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invLeftBomP0MaterialWarehouseP1Product(String p0, String p1, String p2) {
-    return 'BOM #$p0 · انبار مواد #$p1 · انبار محصول #$p2';
+    return 'BOM #$p0 · گدام مواد #$p1 · گدام محصول #$p2';
   }
 
   @override
@@ -86600,50 +86603,50 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invLeftTaxOnAdditionsDeductionsP0(String p0) {
-    return 'مالیات اضافات/کسورات: $p0';
+    return 'مالیه اضافات/کسورات: $p0';
   }
 
   @override
-  String get invLeftInvoiceSettings => 'تنظیمات فاکتور';
+  String get invLeftInvoiceSettings => 'تنظیمات بل';
 
   @override
-  String get invLeftDocumentLevelWarehouse => 'انبار کلی (سطح سند)';
+  String get invLeftDocumentLevelWarehouse => 'گدام کلی (سطح سند)';
 
   @override
-  String get invLeftSelectWarehouseOptional => 'انتخاب انبار (اختیاری)';
+  String get invLeftSelectWarehouseOptional => 'انتخاب گدام (اختیاری)';
 
   @override
-  String get invLeftThisWarehouseIsUsedAtWarehouse => 'این انبار در سطح سند حواله انبار استفاده می‌شود. اگر ردیف‌ها انبار نداشته باشند، از این انبار استفاده می‌شود.';
+  String get invLeftThisWarehouseIsUsedAtWarehouse => 'این گدام در سطح سند حواله گدام استفاده می‌شود. اگر ردیف‌ها گدام نداشته باشند، از این گدام استفاده می‌شود.';
 
   @override
   String get invLeftIgnoreCustomerCredit => 'نادیده گرفتن اعتبار مشتری';
 
   @override
-  String get invLeftWhenEnabledTheCreditLimitIs => 'در صورت فعال بودن، محدودیت اعتبار برای این فاکتور اعمال نمی‌شود';
+  String get invLeftWhenEnabledTheCreditLimitIs => 'در صورت فعال بودن، محدودیت اعتبار برای این بل اعمال نمی‌شود';
 
   @override
-  String get invLeftProductionOverheadOperatingCost => 'هزینه عملیات/سربار تولید';
+  String get invLeftProductionOverheadOperatingCost => 'مصرف عملیات/سربار تولید';
 
   @override
-  String get invLeftOperatingCostAmountIrr => 'مبلغ هزینه عملیات (ریال)';
+  String get invLeftOperatingCostAmountIrr => 'مبلغ مصرف عملیات (افغانی)';
 
   @override
   String get invLeftExample50000 => 'مثال: 50000';
 
   @override
-  String get invLeftOperatingAndOverheadCostAddedTo => 'هزینه عملیات و سربار تولید که به هزینه تمام‌شده محصول اضافه می‌شود';
+  String get invLeftOperatingAndOverheadCostAddedTo => 'مصرف عملیات و سربار تولید که به مصرف تمام‌شده محصول اضافه می‌شود';
 
   @override
-  String get invLeftPrintInvoiceAfterIssue => 'چاپ فاکتور بعد از صدور';
+  String get invLeftPrintInvoiceAfterIssue => 'چاپ بل بعد از صدور';
 
   @override
-  String get invLeftPrintTheInvoiceImmediatelyAfterSave => 'فاکتور بلافاصله پس از ذخیره چاپ شود';
+  String get invLeftPrintTheInvoiceImmediatelyAfterSave => 'بل بلافاصله پس از ذخیره چاپ شود';
 
   @override
   String get invLeftPrintOrientation => 'جهت چاپ';
 
   @override
-  String get invLeftReceiptPrintersAlwaysPrintPortrait => 'فیش پرینتر همیشه عمودی چاپ می‌شود';
+  String get invLeftReceiptPrintersAlwaysPrintPortrait => 'فیش پرنتر همیشه عمودی چاپ می‌شود';
 
   @override
   String get invLeftPortrait => 'عمودی (Portrait)';
@@ -86658,22 +86661,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invLeftQrForOnlineViewValidation => 'QR نمایش آنلاین / اعتبارسنجی';
 
   @override
-  String get invLeftAddAQrCodeAtThe => 'درج کد QR بالای فاکتور چاپی برای مشاهدهٔ نسخهٔ آنلاین';
+  String get invLeftAddAQrCodeAtThe => 'درج کد QR بالای بل چاپی برای مشاهدهٔ نسخهٔ آنلاین';
 
   @override
   String get invLeftSendToTaxInbox => 'ارسال به کارپوشه مودیان';
 
   @override
-  String get invLeftSendTheInvoiceToTheTax => 'فاکتور پس از ثبت به کارپوشه مودیان مالیاتی ارسال شود';
+  String get invLeftSendTheInvoiceToTheTax => 'بل پس از ثبت به کارپوشه مودیان مالیه‌ای ارسال شود';
 
   @override
-  String get invLeftPrintSettingsApplyOnlyToFinal => '• تنظیمات چاپ فقط برای فاکتورهای نهایی اعمال می‌شود\n';
+  String get invLeftPrintSettingsApplyOnlyToFinal => '• تنظیمات چاپ فقط برای بل‌های نهایی اعمال می‌شود\n';
 
   @override
-  String get invLeftTaxInboxSendIsOnlyAvailable => '• ارسال به کارپوشه مودیان فقط برای فاکتورهای فروش و برگشت از فروش فعال است\n';
+  String get invLeftTaxInboxSendIsOnlyAvailable => '• ارسال به کارپوشه مودیان فقط برای بل‌های فروش و مستردی فروش فعال است\n';
 
   @override
-  String get invLeftDraftInvoicesAreNotSentTo => '• فاکتورهای پیش‌نویس به کارپوشه مودیان ارسال نمی‌شوند';
+  String get invLeftDraftInvoicesAreNotSentTo => '• بل‌های پیش‌نویس به کارپوشه مودیان ارسال نمی‌شوند';
 
   @override
   String get rptLeftKardex => 'کاردکس';
@@ -86706,7 +86709,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rptLeftKardex2 => 'کارتکس';
 
   @override
-  String get rptLeftStockCount => 'انبارگردانی';
+  String get rptLeftStockCount => 'گدام‌گردانی';
 
   @override
   String get rptLeftTransfer => 'حواله';
@@ -86727,16 +86730,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rptLeftPerishable => 'فاسدشدنی';
 
   @override
-  String get rptLeftInterWarehouse => 'بین انبار';
+  String get rptLeftInterWarehouse => 'بین گدام';
 
   @override
-  String get rptLeftItemMovement => 'حرکت کالا';
+  String get rptLeftItemMovement => 'حرکت جنس';
 
   @override
   String get rptLeftValue => 'ارزش';
 
   @override
-  String get rptLeftIrr => 'ریالی';
+  String get rptLeftIrr => 'افغانی';
 
   @override
   String get rptLeftInventoryTurnover => 'گردش موجودی';
@@ -86772,7 +86775,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rptLeftLiability => 'بدهی';
 
   @override
-  String get rptLeftFinancialReport => 'گزارش مالی';
+  String get rptLeftFinancialReport => 'راپور مالی';
 
   @override
   String get rptLeftAccountReview => 'مرور حساب';
@@ -86841,11 +86844,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rptLeftOverhaul => 'تعمیر اساسی';
 
   @override
-  String get ntfLeftNoEventTypesAreRegisteredOn => 'هیچ نوع رویدادی در سرور ثبت نشده است. پس از به‌روزرسانی سیستم (مهاجرت دیتابیس) دوباره تلاش کنید یا با پشتیبانی تماس بگیرید.';
+  String get ntfLeftNoEventTypesAreRegisteredOn => 'هیچ نوع رویدادی در سرور ثبت نشده است. پس از تازه‌سازی سیستم (مهاجرت دیتابیس) دوباره کوشش کنید یا با پشتیبانی تماس بگیرید.';
 
   @override
   String ntfLeftFailedToLoadEventsCheckInternet(String p0) {
-    return 'بارگذاری رویدادها ناموفق بود. اتصال اینترنت یا دسترسی API را بررسی کنید. جزئیات: $p0';
+    return 'بارگذاری رویدادها ناکام بود. اتصال انترنت یا دسترسی API را بررسی کنید. جزئیات: $p0';
   }
 
   @override
@@ -86860,7 +86863,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ntfLeftTemplateCreatedSubmitItForApproval => '✅ قالب ایجاد شد. برای فعال‌سازی باید آن را برای تایید ارسال کنید.';
 
   @override
-  String get ntfLeftTemplateUpdated => '✅ قالب به‌روزرسانی شد';
+  String get ntfLeftTemplateUpdated => '✅ قالب تازه‌سازی شد';
 
   @override
   String get ntfLeftPleaseEnterTheEventAndTemplate => 'لطفاً رویداد و محتوای قالب را وارد کنید';
@@ -86875,7 +86878,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String ntfLeftP0Toman(String p0) {
-    return '$p0 تومان';
+    return '$p0 افغانی';
   }
 
   @override
@@ -86897,7 +86900,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ntfLeftTemplateName => 'نام قالب *';
 
   @override
-  String get ntfLeftEGInvoiceCreatedSms2 => 'مثلاً: پیامک ثبت فاکتور';
+  String get ntfLeftEGInvoiceCreatedSms2 => 'مثلاً: پیامک ثبت بل';
 
   @override
   String get ntfLeftDescriptionOptional => 'توضیحات (اختیاری)';
@@ -86915,7 +86918,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ntfLeftTheEventThatTriggersTheNotification => 'رویدادی که باعث ارسال نوتیفیکیشن می‌شود';
 
   @override
-  String get ntfLeftSelectingAnEventIsRequired => 'انتخاب رویداد الزامی است';
+  String get ntfLeftSelectingAnEventIsRequired => 'انتخاب رویداد ضروری است';
 
   @override
   String get ntfLeftSendChannel => 'کانال ارسال *';
@@ -86936,7 +86939,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ntfLeftSubject => 'موضوع (Subject) *';
 
   @override
-  String get ntfLeftSubjectIsRequired => 'موضوع الزامی است';
+  String get ntfLeftSubjectIsRequired => 'موضوع ضروری است';
 
   @override
   String get ntfLeftMessageBody => 'محتوای پیام *';
@@ -86945,7 +86948,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ntfLeftEmailBodyUsingVariables => 'محتوای ایمیل با استفاده از متغیرها...';
 
   @override
-  String get ntfLeftContentIsRequired => 'محتوا الزامی است';
+  String get ntfLeftContentIsRequired => 'محتوا ضروری است';
 
   @override
   String get ntfLeftSmsMustNotExceed500Characters => 'پیامک نباید بیش از 500 کاراکتر باشد';
@@ -87025,7 +87028,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmEntLeftOrganizationSaved => 'سازمان ثبت شد';
 
   @override
-  String get crmEntLeftCompleteTheUserPeriodAmountAnd => 'کاربر، دوره، مبلغ و ارز سهمیه را کامل کنید';
+  String get crmEntLeftCompleteTheUserPeriodAmountAnd => 'کاربر، دوره، مبلغ و اسعار سهمیه را کامل کنید';
 
   @override
   String get crmEntLeftQuotaSaved => 'سهمیه ثبت شد';
@@ -87061,7 +87064,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmEntLeftYourTeamTotal => 'جمع تیم شما';
 
   @override
-  String get crmEntLeftYourOpenOpportunitiesAndThoseOf => 'فرصت‌های باز شما و زیرمجموعه‌ها، جدا برای هر ارز';
+  String get crmEntLeftYourOpenOpportunitiesAndThoseOf => 'فرصت‌های باز شما و زیرمجموعه‌ها، جدا برای هر اسعار';
 
   @override
   String get crmEntLeftNoOpenOpportunityIsRecordedFor => 'فرصت بازی برای این تیم ثبت نشده است.';
@@ -87107,7 +87110,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmEntLeftQuota => 'سهمیه';
 
   @override
-  String get crmEntLeftAttainmentIsCountedOnlyFromWon => 'تحقق فقط از فرصت‌های برده‌شده همان کاربر و همان ارز در دوره حساب می‌شود.';
+  String get crmEntLeftAttainmentIsCountedOnlyFromWon => 'تحقق فقط از فرصت‌های برده‌شده همان کاربر و همان اسعار در دوره حساب می‌شود.';
 
   @override
   String get crmEntLeftNoQuotaIsRecorded => 'سهمیه‌ای ثبت نشده است.';
@@ -87138,7 +87141,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmEntLeftPeriodEnd => 'پایان دوره';
 
   @override
-  String get crmEntLeftNoActiveCurrencyWasFoundFor => 'ارز فعالی برای این کسب‌وکار پیدا نشد.';
+  String get crmEntLeftNoActiveCurrencyWasFoundFor => 'اسعار فعالی برای این تجارت پیدا نشد.';
 
   @override
   String get crmEntLeftSaveQuota => 'ثبت سهمیه';
@@ -87276,7 +87279,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String crmEntLeftCurrencyP0(String p0) {
-    return 'ارز $p0';
+    return 'اسعار $p0';
   }
 
   @override
@@ -87333,7 +87336,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get yeCloseThisWill => 'این عمل باعث می‌شود:\n';
 
   @override
-  String get yeCloseCloseIncomeAndExpenseAccounts => '• حساب‌های درآمد و هزینه بسته شوند\n';
+  String get yeCloseCloseIncomeAndExpenseAccounts => '• حساب‌های عاید و مصرف بسته شوند\n';
 
   @override
   String get yeCloseTransferProfitLossToRetainedEarnings => '• سود/زیان به حساب سود یا زیان انباشته منتقل شود\n';
@@ -87348,10 +87351,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get yeCloseConfirmAndClose => 'تأیید و بستن';
 
   @override
-  String get yeCloseYearEndClosingCompleted => 'بستن سال مالی با موفقیت انجام شد';
+  String get yeCloseYearEndClosingCompleted => 'بستن سال مالی موفقانه انجام شد';
 
   @override
-  String get yeCloseTheFiscalYearWasClosedAnd => 'سال مالی با موفقیت بسته شد و تمام عملیات‌های لازم انجام شد.';
+  String get yeCloseTheFiscalYearWasClosedAnd => 'سال مالی موفقانه بسته شد و تمام عملیات‌های لازم انجام شد.';
 
   @override
   String get yeCloseClosingDocumentCode => 'کد سند بستن';
@@ -87377,7 +87380,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get yeClosePleaseCheck => 'لطفاً موارد زیر را بررسی کنید:\n';
 
   @override
-  String get yeCloseInternetConnection => '• اتصال به اینترنت\n';
+  String get yeCloseInternetConnection => '• اتصال به انترنت\n';
 
   @override
   String get yeCloseRequiredPermissions => '• دسترسی‌های لازم\n';
@@ -87389,10 +87392,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get yeCloseThatTheRequiredAccountsExist => '• وجود حساب‌های لازم';
 
   @override
-  String get yeCloseIncomeAccounts => 'حساب‌های درآمد';
+  String get yeCloseIncomeAccounts => 'حساب‌های عاید';
 
   @override
-  String get yeCloseExpenseAccounts => 'حساب‌های هزینه';
+  String get yeCloseExpenseAccounts => 'حساب‌های مصرف';
 
   @override
   String get yeCloseBeforeClosingTheSystemAutomaticallyBacks => 'قبل از بستن دوره مالی، سیستم به طور خودکار از دیتابیس شما یک نسخه پشتیبان تهیه می‌کند. در صورتی که ثبتی را فراموش کرده باشید، می‌توانید دیتابیس خود را به قبل از بستن سال مالی برگردانید.';
@@ -87406,13 +87409,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get yeCloseProfitAndLossSummary => 'خلاصه سود و زیان';
+  String get yeCloseProfitAndLossSummary => 'خلاصه نفع و ضرر';
 
   @override
-  String get yeCloseTotalIncome => 'جمع درآمدها:';
+  String get yeCloseTotalIncome => 'جمع عواید:';
 
   @override
-  String get yeCloseTotalExpenses => 'جمع هزینه‌ها:';
+  String get yeCloseTotalExpenses => 'جمع مصرف‌ها:';
 
   @override
   String get yeCloseNetProfit => 'سود خالص:';
@@ -87431,15 +87434,15 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String yeCloseNetProfitBeforeTaxP0Irr(String p0) {
-    return 'سود خالص قبل از مالیات: $p0 ریال';
+    return 'سود خالص قبل از مالیه: $p0 افغانی';
   }
 
   @override
-  String get yeCloseTaxPercent => 'درصد مالیات';
+  String get yeCloseTaxPercent => 'درصد مالیه';
 
   @override
   String yeCloseNetProfitAfterTaxP0Irr(String p0) {
-    return 'سود خالص پس از کسر مالیات: $p0 ریال';
+    return 'سود خالص پس از کسر مالیه: $p0 افغانی';
   }
 
   @override
@@ -87447,7 +87450,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String yeCloseNetProfitAfterTaxP0Irr2(String p0) {
-    return 'سود خالص پس از مالیات: $p0 ریال';
+    return 'سود خالص پس از مالیه: $p0 افغانی';
   }
 
   @override
@@ -87458,7 +87461,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String yeCloseRetainedEarningsP0Irr(String p0) {
-    return 'سود انباشته: $p0 ریال';
+    return 'سود انباشته: $p0 افغانی';
   }
 
   @override
@@ -87495,10 +87498,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get yeCloseFiscalYearEnding140611 => 'سال مالی منتهی به 1406/1/1';
 
   @override
-  String get yeCloseInventoryValuationMethod => 'روش ارزیابی انبار';
+  String get yeCloseInventoryValuationMethod => 'روش ارزیابی گدام';
 
   @override
-  String get yeCloseIfYouAreNotFamiliarWith => 'اگر انواع روش‌های ارزیابی انبار را نمی‌شناسید مقدار پیش‌فرض را تغییر ندهید.';
+  String get yeCloseIfYouAreNotFamiliarWith => 'اگر انواع روش‌های ارزیابی گدام را نمی‌شناسید مقدار پیش‌فرض را تغییر ندهید.';
 
   @override
   String get yeCloseBasicSettings => 'تنظیمات پایه';
@@ -87513,10 +87516,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get smsBankSmsPermissionIsRequiredToEnable => 'برای فعال‌سازی، مجوز دسترسی به پیامک لازم است';
 
   @override
-  String get smsBankTheSmsAssistantWasEnabledFor => 'دستیار پیامک برای این کسب‌وکار فعال شد';
+  String get smsBankTheSmsAssistantWasEnabledFor => 'دستیار پیامک برای این تجارت فعال شد';
 
   @override
-  String get smsBankSmsDetectionWasTurnedOffFor => 'تشخیص پیامک برای این کسب‌وکار خاموش شد';
+  String get smsBankSmsDetectionWasTurnedOffFor => 'تشخیص پیامک برای این تجارت خاموش شد';
 
   @override
   String get smsBankEnterASampleSms => 'متن پیامک نمونه را وارد کنید';
@@ -87531,15 +87534,15 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get smsBankWithdrawal => 'برداشت';
 
   @override
-  String get smsBankBusinessSelectionRequired => ' · نیاز به انتخاب کسب‌وکار';
+  String get smsBankBusinessSelectionRequired => ' · نیاز به انتخاب تجارت';
 
   @override
   String smsBankMatchP0P1Irr(String p0, String p1) {
-    return 'تطبیق: $p0 $p1 ریال';
+    return 'تطبیق: $p0 $p1 افغانی';
   }
 
   @override
-  String get smsBankEnableTheFeatureForThisBusiness => 'ابتدا قابلیت را برای این کسب‌وکار فعال کنید';
+  String get smsBankEnableTheFeatureForThisBusiness => 'ابتدا قابلیت را برای این تجارت فعال کنید';
 
   @override
   String get smsBankSimulationReturnedNothingPatternMinimumAmount => 'شبیه‌سازی نتیجه‌ای نداشت (الگو/حداقل مبلغ)';
@@ -87554,19 +87557,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get smsBankThisFeatureIsOnlyAvailableOn => 'این قابلیت فقط در نسخهٔ اندروید در دسترس است و در وب فعال نمی‌شود.';
 
   @override
-  String get smsBankEnableForThisBusiness => 'فعال‌سازی برای این کسب‌وکار';
+  String get smsBankEnableForThisBusiness => 'فعال‌سازی برای این تجارت';
 
   @override
-  String get smsBankOnlyThisBusinessSPatternsAnd => 'فقط الگوها و حساب‌های بانکی همین کسب‌وکار در تشخیص شرکت می‌کنند';
+  String get smsBankOnlyThisBusinessSPatternsAnd => 'فقط الگوها و حساب‌های بانکی همین تجارت در تشخیص شرکت می‌کنند';
 
   @override
   String get smsBankSmsPermissionIsNotGrantedYet => 'مجوز پیامک هنوز داده نشده — با روشن کردن درخواست می‌شود';
 
   @override
-  String get smsBankSeveralBusinessesAreActive => 'چند کسب‌وکار فعال است';
+  String get smsBankSeveralBusinessesAreActive => 'چند تجارت فعال است';
 
   @override
-  String get smsBankIfAnSmsMatchesSeveralBusinesses => 'اگر پیامک با الگوهای چند کسب‌وکار جور شود، هنگام ثبت از شما پرسیده می‌شود متعلق به کدام است.';
+  String get smsBankIfAnSmsMatchesSeveralBusinesses => 'اگر پیامک با الگوهای چند تجارت جور شود، هنگام ثبت از شما پرسیده می‌شود متعلق به کدام است.';
 
   @override
   String get smsBankHowYouAreNotified => 'نحوهٔ اطلاع‌رسانی';
@@ -87584,7 +87587,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get smsBankVibrateSoundWithTheNotification => 'لرزش / صدا همراه نوتیفیکیشن';
 
   @override
-  String get smsBankMinimumAmountToNotifyIrr => 'حداقل مبلغ برای اطلاع (ریال)';
+  String get smsBankMinimumAmountToNotifyIrr => 'حداقل مبلغ برای اطلاع (افغانی)';
 
   @override
   String get smsBankEmptyAllAmounts => 'خالی = همهٔ مبالغ';
@@ -87598,7 +87601,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get smsBankThisBusinessSPatterns => 'الگوهای این کسب‌وکار';
+  String get smsBankThisBusinessSPatterns => 'الگوهای این تجارت';
 
   @override
   String get smsBankNewPattern => 'الگوی جدید';
@@ -87644,16 +87647,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get smsBankItAppearsHereAfterABank => 'پس از دریافت پیامک بانکی، اینجا ظاهر می‌شود';
 
   @override
-  String get smsBankBusinessSelectionRequired2 => 'نیاز به انتخاب کسب‌وکار';
+  String get smsBankBusinessSelectionRequired2 => 'نیاز به انتخاب تجارت';
 
   @override
   String smsBankBusinessP0(String p0) {
-    return 'کسب‌وکار #$p0';
+    return 'تجارت #$p0';
   }
 
   @override
   String smsBankP0P1Irr(String p0, String p1) {
-    return '$p0 $p1 ریال';
+    return '$p0 $p1 افغانی';
   }
 
   @override
@@ -87661,7 +87664,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String smsBankMatchedP0P1Irr(String p0, String p1) {
-    return 'موفق: $p0 $p1 ریال';
+    return 'موفق: $p0 $p1 افغانی';
   }
 
   @override
@@ -87751,7 +87754,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get wfNodeIranianRial => 'ریال ایران';
+  String get wfNodeIranianRial => 'افغانی ایران';
 
   @override
   String get wfNodeUsDollar => 'دلار آمریکا';
@@ -87834,10 +87837,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wfNodeConditionRightValue => 'مقدار راست شرط';
 
   @override
-  String get wfNodeLoadingCurrencies => 'در حال بارگذاری ارزها...';
+  String get wfNodeLoadingCurrencies => 'در حال بارگذاری اسعار...';
 
   @override
-  String get wfNodeNoCurrencyFoundPleaseEnterA => 'ارزی یافت نشد. لطفاً شناسه ارز را وارد کنید.';
+  String get wfNodeNoCurrencyFoundPleaseEnterA => 'اسعاری پیدا نشد. لطفاً شناسه اسعار را وارد کنید.';
 
   @override
   String get wfNodeBeforeAssignmentChange => 'قبل از تغییر تخصیص';
@@ -87918,7 +87921,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolBatchQueryBusinessData => 'پرس‌وجوی دسته‌ای';
 
   @override
-  String get aiToolGetReport => 'گزارش یکپارچه';
+  String get aiToolGetReport => 'راپور یکپارچه';
 
   @override
   String get aiToolSearchCategories => 'جستجوی دسته‌بندی';
@@ -87927,16 +87930,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolListPersonGroups => 'گروه‌های اشخاص';
 
   @override
-  String get aiToolListCurrencies => 'لیست ارزها';
+  String get aiToolListCurrencies => 'لیست اسعار';
 
   @override
   String get aiToolDeletePerson => 'حذف شخص';
 
   @override
-  String get aiToolCreateProduct => 'ایجاد کالا';
+  String get aiToolCreateProduct => 'ایجاد جنس';
 
   @override
-  String get aiToolUpdateProduct => 'ویرایش کالا';
+  String get aiToolUpdateProduct => 'ویرایش جنس';
 
   @override
   String get aiToolCreateCheck => 'ثبت چک';
@@ -87945,13 +87948,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolCreateTransfer => 'ثبت انتقال';
 
   @override
-  String get aiToolCreateExpenseIncome => 'ثبت هزینه/درآمد';
+  String get aiToolCreateExpenseIncome => 'ثبت مصرف/عاید';
 
   @override
-  String get aiToolUpdateInvoice => 'ویرایش فاکتور';
+  String get aiToolUpdateInvoice => 'ویرایش بل';
 
   @override
-  String get aiToolDeleteInvoice => 'حذف فاکتور';
+  String get aiToolDeleteInvoice => 'حذف بل';
 
   @override
   String get aiToolCreateLead => 'ایجاد سرنخ CRM';
@@ -88005,13 +88008,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolListQueryableFields2 => 'فیلدهای قابل جستجو';
 
   @override
-  String get aiToolListAvailableReports => 'فهرست گزارش‌های مجاز';
+  String get aiToolListAvailableReports => 'فهرست راپورهای مجاز';
 
   @override
-  String get aiToolListReportTemplates => 'لیست قالب گزارش';
+  String get aiToolListReportTemplates => 'لیست قالب راپور';
 
   @override
-  String get aiToolGetReportTemplate => 'جزئیات قالب گزارش';
+  String get aiToolGetReportTemplate => 'جزئیات قالب راپور';
 
   @override
   String get aiToolGetReportTemplateScopeCatalog => 'کاتالوگ scope قالب';
@@ -88020,13 +88023,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolSetDefaultReportTemplate => 'قالب پیش‌فرض';
 
   @override
-  String get aiToolPublishReportTemplate => 'انتشار قالب گزارش';
+  String get aiToolPublishReportTemplate => 'انتشار قالب راپور';
 
   @override
   String get aiToolListMarketplacePlugins => 'کاتالوگ افزونه‌ها';
 
   @override
-  String get aiToolListBusinessPlugins => 'افزونه‌های کسب‌وکار';
+  String get aiToolListBusinessPlugins => 'افزونه‌های تجارت';
 
   @override
   String get aiToolGetBasalamOverview => 'خلاصه باسلام';
@@ -88047,7 +88050,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolGetUserMemory => 'خواندن حافظه دستیار';
 
   @override
-  String get aiToolUpdateUserMemory => 'به‌روزرسانی دستورات همیشگی';
+  String get aiToolUpdateUserMemory => 'تازه‌سازی دستورات همیشگی';
 
   @override
   String get aiToolListMemoryItems => 'فهرست حافظه یادگرفته‌شده';
@@ -88137,7 +88140,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiToolDeleteOaLetterDraft => 'حذف پیش‌نویس نامه';
 
   @override
-  String get aiToolRegisterOaLetter => 'ثبت و شماره‌گذاری نامه';
+  String get aiToolRegisterOaLetter => 'ثبت و نمبر‌گذاری نامه';
 
   @override
   String get aiToolReferOaLetter => 'ارجاع نامه';
@@ -88301,7 +88304,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chkLeftConfirmReturn => 'تأیید عودت';
 
   @override
-  String get chkLeftReturnWasRecorded => 'عودت با موفقیت ثبت شد';
+  String get chkLeftReturnWasRecorded => 'عودت موفقانه ثبت شد';
 
   @override
   String get chkLeftBounceCheck => 'برگشت چک';
@@ -88326,11 +88329,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String chkLeftAreYouSureYouWantTo2(String p0) {
-    return 'آیا از حذف چک شماره $p0 مطمئن هستید؟\n\nتوجه: تمام اسناد حسابداری مرتبط با این چک نیز حذف خواهند شد.';
+    return 'آیا از حذف چک نمبر $p0 مطمئن هستید؟\n\nتوجه: تمام اسناد حسابداری مرتبط با این چک نیز حذف خواهند شد.';
   }
 
   @override
-  String get chkLeftCheckDeleted => 'چک با موفقیت حذف شد';
+  String get chkLeftCheckDeleted => 'چک موفقانه حذف شد';
 
   @override
   String chkLeftErrorDeletingCheckP0(String p0) {
@@ -88343,16 +88346,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get rpLeftNoReceiptOrPaymentDocumentsWere => 'هیچ سند دریافت یا پرداختی یافت نشد';
+  String get rpLeftNoReceiptOrPaymentDocumentsWere => 'هیچ سند دریافت یا پرداختی پیدا نشد';
 
   @override
   String get rpLeftErrorLoadingInstallments => 'خطا در دریافت اقساط';
 
   @override
-  String get rpLeftNoInstallmentPlanIsRecordedFor => 'برای این فاکتور طرح اقساط ثبت نشده است';
+  String get rpLeftNoInstallmentPlanIsRecordedFor => 'برای این بل طرح اقساط ثبت نشده است';
 
   @override
-  String get hsLeftNewReport => 'گزارش جدید';
+  String get hsLeftNewReport => 'راپور جدید';
 
   @override
   String get hsLeftParamsMustBeAnObject => 'params باید object باشد';
@@ -88381,7 +88384,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get hsLeftBackgroundRunFailed => 'اجرای پس‌زمینه ناموفق بود';
+  String get hsLeftBackgroundRunFailed => 'اجرای پس‌زمینه ناکام بود';
 
   @override
   String get hsLeftCurrentScript => 'اسکریپت فعلی:';
@@ -88390,7 +88393,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hsLeftTheAiScriptWasAppliedTo => 'اسکریپت از AI به ادیتور اعمال شد';
 
   @override
-  String get hsLeftNoValidScriptWasFoundOn => 'اسکریپت معتبری در کلیپ‌بورد یافت نشد';
+  String get hsLeftNoValidScriptWasFoundOn => 'اسکریپت معتبری در کلیپ‌بورد پیدا نشد';
 
   @override
   String get hsLeftTheClipboardScriptWasApplied => 'اسکریپت از کلیپ‌بورد اعمال شد';
@@ -88408,7 +88411,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hsLeftRecipeApplied => 'دستورپخت اعمال شد';
 
   @override
-  String get hsLeftSaveTheReportFirst => 'ابتدا گزارش را ذخیره کنید';
+  String get hsLeftSaveTheReportFirst => 'ابتدا راپور را ذخیره کنید';
 
   @override
   String get hsLeftVersionRestored => 'نسخه بازگردانی شد';
@@ -88417,31 +88420,31 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hsLeftNoRunIsRecordedYet => 'هنوز اجرایی ثبت نشده است.';
 
   @override
-  String get hsLeftSaveAndPublishTheReportFirst => 'ابتدا گزارش را ذخیره و منتشر کنید';
+  String get hsLeftSaveAndPublishTheReportFirst => 'ابتدا راپور را ذخیره و منتشر کنید';
 
   @override
-  String get hsLeftOnlyAPublishedReportCanBe => 'فقط گزارش منتشرشده قابل زمان‌بندی است';
+  String get hsLeftOnlyAPublishedReportCanBe => 'فقط راپور منتشرشده قابل زمان‌بندی است';
 
   @override
-  String get hsLeftArchiveReport => 'بایگانی گزارش';
+  String get hsLeftArchiveReport => 'بایگانی راپور';
 
   @override
-  String get hsLeftArchiveThisReportYouCanOpen => 'این گزارش بایگانی شود؟ بعداً از فهرست بایگانی قابل دسترسی است.';
+  String get hsLeftArchiveThisReportYouCanOpen => 'این راپور بایگانی شود؟ بعداً از فهرست بایگانی قابل دسترسی است.';
 
   @override
-  String get hsLeftReportArchived => 'گزارش بایگانی شد';
+  String get hsLeftReportArchived => 'راپور بایگانی شد';
 
   @override
-  String get hsLeftUntitledReport => 'گزارش بدون عنوان';
+  String get hsLeftUntitledReport => 'راپور بدون عنوان';
 
   @override
-  String get hsLeftReportSaved => 'گزارش ذخیره شد';
+  String get hsLeftReportSaved => 'راپور ذخیره شد';
 
   @override
   String get hsLeftChangesSaved => 'تغییرات ذخیره شد';
 
   @override
-  String get hsLeftReportPublished => 'گزارش منتشر شد';
+  String get hsLeftReportPublished => 'راپور منتشر شد';
 
   @override
   String get hsLeftYouDoNotHavePdfExport => 'دسترسی خروجی PDF ندارید';
@@ -88459,7 +88462,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hsLeftHscriptStudio => 'استودیو HScript';
 
   @override
-  String get hsLeftEditHscriptReport => 'ویرایش گزارش HScript';
+  String get hsLeftEditHscriptReport => 'ویرایش راپور HScript';
 
   @override
   String get hsLeftRecipes => 'دستورپخت‌ها';
@@ -88495,7 +88498,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hsLeftExcelExport => 'خروجی Excel';
 
   @override
-  String get hsLeftReportTitle => 'عنوان گزارش';
+  String get hsLeftReportTitle => 'عنوان راپور';
 
   @override
   String hsLeftStepsP0GatewayP1P2Ms(String p0, String p1, String p2) {
@@ -88512,7 +88515,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hsLeftParameters => 'پارامترها';
 
   @override
-  String get hsLeftForm => 'فرم';
+  String get hsLeftForm => 'فورم';
 
   @override
   String get hsLeftOutputStructure => 'ساختار خروجی';
@@ -88521,7 +88524,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hsLeftBuildFixWithAi => 'از AI بساز / اصلاح کن';
 
   @override
-  String get hsLeftEGTopDebtorsReportWith => 'مثلاً: گزارش بدهکاران برتر با KPI و نمودار';
+  String get hsLeftEGTopDebtorsReportWith => 'مثلاً: راپور مقروضین برتر با KPI و نمودار';
 
   @override
   String get hsLeftModel => 'مدل:';
@@ -88740,25 +88743,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dashLeftNotAdded => 'افزوده نشده';
 
   @override
-  String get dashLeftLatestSalesInvoices => 'آخرین فاکتورهای فروش';
+  String get dashLeftLatestSalesInvoices => 'آخرین بل‌های فروش';
 
   @override
   String get dashLeftSalesChart => 'نمودار فروش';
 
   @override
-  String get dashLeftTopSellingProducts => 'کالاهای پرفروش';
+  String get dashLeftTopSellingProducts => 'اجناس پرفروش';
 
   @override
   String get dashLeftLatestReceiptsAndPayments => 'آخرین دریافت و پرداخت‌ها';
 
   @override
-  String get dashLeftDebtorsSummary => 'خلاصه بدهکاران';
+  String get dashLeftDebtorsSummary => 'خلاصه مقروضین';
 
   @override
-  String get dashLeftCreditorsSummary => 'خلاصه بستانکاران';
+  String get dashLeftCreditorsSummary => 'خلاصه طلبکاران';
 
   @override
-  String get dashLeftLatestPurchaseInvoices => 'آخرین فاکتورهای خرید';
+  String get dashLeftLatestPurchaseInvoices => 'آخرین بل‌های خرید';
 
   @override
   String get dashLeftTopCustomers => 'بهترین مشتریان';
@@ -88767,7 +88770,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dashLeftTopSuppliers => 'بهترین تأمین‌کنندگان';
 
   @override
-  String get dashLeftProfitAndLossSummary => 'خلاصه سود و زیان';
+  String get dashLeftProfitAndLossSummary => 'خلاصه نفع و ضرر';
 
   @override
   String get dashLeftCrmCalendar => 'تقویم CRM';
@@ -88845,7 +88848,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dashLeftDecember => 'دسامبر';
 
   @override
-  String get stV3ThisSectionIsRequiredForInvoices => 'این بخش برای فاکتور الزامی است.';
+  String get stV3ThisSectionIsRequiredForInvoices => 'این بخش برای بل ضروری است.';
 
   @override
   String get stV3Design => 'طراحی';
@@ -88868,7 +88871,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get stV3InvoiceBody => 'بدنه فاکتور';
+  String get stV3InvoiceBody => 'بدنه بل';
 
   @override
   String get stV3ContinueRoll => 'ادامه رول';
@@ -88909,14 +88912,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get stV3No1001Date14050727 => 'شماره: ۱۰۰۱  •  تاریخ: ۱۴۰۵/۰۷/۲۷';
+  String get stV3No1001Date14050727 => 'نمبر: ۱۰۰۱  •  تاریخ: ۱۴۰۵/۰۷/۲۷';
 
   @override
   String get stV3PartyNameAndDetails => 'نام و مشخصات طرف حساب';
 
   @override
   String stV3SampleItemP0(String p0) {
-    return 'نمونه کالا $p0';
+    return 'نمونه جنس $p0';
   }
 
   @override
@@ -88926,7 +88929,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stV3CardReader1150000 => 'کارت‌خوان — ۱٬۱۵۰٬۰۰۰';
 
   @override
-  String get stV3TheInvoiceNoteIsShownIn => 'یادداشت فاکتور در این قسمت نمایش داده می‌شود.';
+  String get stV3TheInvoiceNoteIsShownIn => 'یادداشت بل در این قسمت نمایش داده می‌شود.';
 
   @override
   String get stV3SellerSignature => 'امضای فروشنده';
@@ -88983,7 +88986,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stV3AppearanceBrandingAndWritingDirection => 'ظاهر، برندینگ و جهت نوشتار';
 
   @override
-  String get stV3OverallInvoiceDirection => 'جهت کلی فاکتور';
+  String get stV3OverallInvoiceDirection => 'جهت کلی بل';
 
   @override
   String get stV3RightToLeft => 'راست‌به‌چپ';
@@ -89004,7 +89007,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stV3ChangeLogo => 'تغییر لوگو';
 
   @override
-  String get stV3ShowBusinessName => 'نمایش نام کسب‌وکار';
+  String get stV3ShowBusinessName => 'نمایش نام تجارت';
 
   @override
   String stV3FontSizeP0(String p0) {
@@ -89199,7 +89202,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCustUploadLogo => 'بارگذاری لوگو';
 
   @override
-  String get stCustShowBusinessName => 'نمایش نام کسب‌وکار';
+  String get stCustShowBusinessName => 'نمایش نام تجارت';
 
   @override
   String get stCustReceiptSections => 'بخش‌های فیش';
@@ -89211,7 +89214,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCustSellerName => 'نام فروشنده';
 
   @override
-  String get stCustUnitPriceUnderItemName => 'فی زیر نام کالا';
+  String get stCustUnitPriceUnderItemName => 'فی زیر نام جنس';
 
   @override
   String get stCustPaymentsList => 'لیست پرداخت‌ها';
@@ -89220,7 +89223,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCustFooterNote => 'یادداشت پاورقی';
 
   @override
-  String get stCustInvoiceVerificationQr => 'QR تأیید فاکتور';
+  String get stCustInvoiceVerificationQr => 'QR تأیید بل';
 
   @override
   String get stCustPrintTime => 'زمان چاپ';
@@ -89232,7 +89235,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCustFinancialSummary => 'جمع‌بندی مالی';
 
   @override
-  String get stCustInvoiceSections => 'بخش‌های فاکتور';
+  String get stCustInvoiceSections => 'بخش‌های بل';
 
   @override
   String get stCustSellerDetails => 'اطلاعات فروشنده';
@@ -89250,7 +89253,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCustBuyerSignature => 'امضای خریدار';
 
   @override
-  String get stCustReportSections => 'بخش‌های گزارش';
+  String get stCustReportSections => 'بخش‌های راپور';
 
   @override
   String get stCustDocumentSections => 'بخش‌های سند';
@@ -89271,7 +89274,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCustLabelSections => 'بخش‌های برچسب';
 
   @override
-  String get stCustItemSummary => 'خلاصه کالا';
+  String get stCustItemSummary => 'خلاصه جنس';
 
   @override
   String get stCustZebraStripes => 'خطوط راه‌راه (Zebra)';
@@ -89306,7 +89309,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get stPageTemplateNameIsRequired => 'نام قالب الزامی است';
+  String get stPageTemplateNameIsRequired => 'نام قالب ضروری است';
 
   @override
   String get stPageTemplateSaved => 'قالب ذخیره شد';
@@ -89373,7 +89376,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get stPrevRefreshPreview => 'بروزرسانی پیش‌نمایش';
+  String get stPrevRefreshPreview => 'تازه‌سازی پیش‌نمایش';
 
   @override
   String get stPrevQuickPreview => 'پیش‌نمایش سریع';
@@ -89406,7 +89409,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmActOpenTasksOnly => 'فقط تسک‌های باز';
 
   @override
-  String get crmActNoOpenTaskWasFound => 'تسک باز یافت نشد.';
+  String get crmActNoOpenTaskWasFound => 'تسک باز پیدا نشد.';
 
   @override
   String get crmActUseTheAddButtonToRecord => 'با دکمه افزودن می‌توانید فعالیت جدید (تماس، جلسه، یادداشت و ...) ثبت کنید.';
@@ -89641,7 +89644,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get crmLdRNumberCopied => 'شماره کپی شد';
+  String get crmLdRNumberCopied => 'نمبر کپی شد';
 
   @override
   String get crmLdRFullEdit => 'ویرایش کامل';
@@ -89702,7 +89705,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmDlRFollowUpSet => 'پیگیری تنظیم شد';
 
   @override
-  String get crmDlRProformaIssued => 'پیش‌فاکتور صادر شد';
+  String get crmDlRProformaIssued => 'پیش‌بل صادر شد';
 
   @override
   String get crmDlROrganization => 'سازمان';
@@ -89728,7 +89731,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmDlRCloseDeal => 'بستن معامله';
 
   @override
-  String get crmDlRIssueProforma => 'صدور پیش‌فاکتور';
+  String get crmDlRIssueProforma => 'صدور پیش‌بل';
 
   @override
   String get crmDlRForecastCategory => 'دسته پیش‌بینی';
@@ -89783,7 +89786,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String crmDlRWinChanceBasedOnThisBusiness(String p0) {
-    return 'احتمال برد بر اساس سابقه همین کسب‌وکار: $p0 از ۱۰۰';
+    return 'احتمال برد بر اساس سابقه همین تجارت: $p0 از ۱۰۰';
   }
 
   @override
@@ -89838,10 +89841,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crm360BalanceFromTheLedger => 'مانده از دفتر حسابداری';
 
   @override
-  String get crm360LedgerBalanceOpenInvoicesFromThe => 'مانده از دفتر؛ فاکتورهای باز از ۱۰۰ فاکتور فروش اخیر';
+  String get crm360LedgerBalanceOpenInvoicesFromThe => 'مانده از دفتر؛ بل‌های باز از ۱۰۰ بل فروش اخیر';
 
   @override
-  String get crm360OpenInvoice => 'فاکتور باز';
+  String get crm360OpenInvoice => 'بل باز';
 
   @override
   String crm360P0Remaining(String p0) {
@@ -89852,7 +89855,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crm360SalesDepth => 'عمق فروش';
 
   @override
-  String get crm360TheSalesSummaryCouldNotBe => 'خلاصه فروش از فاکتورها خوانده نشد.';
+  String get crm360TheSalesSummaryCouldNotBe => 'خلاصه فروش از بل‌ها خوانده نشد.';
 
   @override
   String get crm360NoRecordedCost => 'بهای ثبت‌شده‌ای نیست';
@@ -89863,10 +89866,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get crm360FromTheLast300InvoicesDifferent => 'از ۳۰۰ فاکتور اخیر؛ ارزهای مختلف جمع نشده‌اند';
+  String get crm360FromTheLast300InvoicesDifferent => 'از ۳۰۰ بل اخیر؛ اسعار مختلف جمع نشده‌اند';
 
   @override
-  String get crm360SalesAndReturnsFromInvoicesThe => 'فروش و برگشت از فاکتور. مانده همان مانده دفتر است';
+  String get crm360SalesAndReturnsFromInvoicesThe => 'فروش و برگشت از بل. مانده همان مانده دفتر است';
 
   @override
   String crm360P0SalesP1ReturnsP2Net(String p0, String p1, String p2, String p3, String p4) {
@@ -89890,7 +89893,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String crm360P0InvoicesLastP1(String p0, String p1) {
-    return '$p0 فاکتور · آخرین $p1';
+    return '$p0 بل · آخرین $p1';
   }
 
   @override
@@ -89904,14 +89907,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String crmRepLoadingTheProcessListFailedP0(String p0) {
-    return 'بارگذاری فهرست فرایندها ناموفق بود: $p0';
+    return 'بارگذاری فهرست فرایندها ناکام بود: $p0';
   }
 
   @override
-  String get crmRepYouDoNotHavePermissionTo => 'شما دسترسی لازم برای مشاهده گزارشات CRM را ندارید';
+  String get crmRepYouDoNotHavePermissionTo => 'شما دسترسی لازم برای مشاهده راپورها CRM را ندارید';
 
   @override
-  String get crmRepCrmReports => 'گزارشات CRM';
+  String get crmRepCrmReports => 'راپورها CRM';
 
   @override
   String get crmRepPipeline => 'پایپلاین';
@@ -89944,7 +89947,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmRepClosed => 'بسته شده';
 
   @override
-  String get crmRepRevenueForecastWeighted => 'پیش‌بینی درآمد (موزون)';
+  String get crmRepRevenueForecastWeighted => 'پیش‌بینی عاید (موزون)';
 
   @override
   String get crmRepDateRangeByOpportunityCreated => 'بازه تاریخ (بر اساس ایجاد فرصت):';
@@ -89956,7 +89959,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmRepLeadCount => 'تعداد سرنخ';
 
   @override
-  String get crmRepOnlyYourPerformanceIsShownViewing => 'فقط عملکرد شما نمایش داده می‌شود. برای مشاهده عملکرد همه کارمندان، دسترسی «گزارش عملکرد کارمندان (همه تیم)» لازم است.';
+  String get crmRepOnlyYourPerformanceIsShownViewing => 'فقط عملکرد شما نمایش داده می‌شود. برای مشاهده عملکرد همه کارمندان، دسترسی «راپور عملکرد کارمندان (همه تیم)» لازم است.';
 
   @override
   String get crmTkTaskCompleted => 'تسک تکمیل شد';
@@ -90218,7 +90221,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmProcStageCode => 'کد مرحله';
 
   @override
-  String get crmProcCodeAndNameAreRequired => 'کد و نام الزامی است';
+  String get crmProcCodeAndNameAreRequired => 'کد و نام ضروری است';
 
   @override
   String get crmProcStageAdded => 'مرحله اضافه شد';
@@ -90303,7 +90306,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rptTplEnterAReason => 'دلیل را وارد کنید';
 
   @override
-  String get rptTplAReasonIsRequired => 'ثبت دلیل الزامی است';
+  String get rptTplAReasonIsRequired => 'ثبت دلیل ضروری است';
 
   @override
   String get rptTplYouDoNotHavePermissionTo2 => 'دسترسی تایید قالب را ندارید';
@@ -90315,7 +90318,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rptTplNoHistoryHasBeenRecorded => 'تاریخچه‌ای ثبت نشده است';
 
   @override
-  String get rptTplTemplateStatusChangeManagementReport => 'گزارش مدیریتی تغییر وضعیت قالب‌ها';
+  String get rptTplTemplateStatusChangeManagementReport => 'راپور مدیریتی تغییر وضعیت قالب‌ها';
 
   @override
   String get rptTplLast7Days => '۷ روز اخیر';
@@ -90366,7 +90369,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String rptTplFullReportFileP0RowsWas(String p0) {
-    return 'فایل گزارش کامل ($p0 ردیف) ذخیره شد';
+    return 'فایل راپور کامل ($p0 ردیف) ذخیره شد';
   }
 
   @override
@@ -90381,7 +90384,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rptTplStudioDesignIsEmpty => 'طراحی استودیو خالی است';
 
   @override
-  String get rptTplTemplateAuditReport => 'گزارش Audit قالب‌ها';
+  String get rptTplTemplateAuditReport => 'راپور Audit قالب‌ها';
 
   @override
   String get rptTplStatusHistory => 'تاریخچه وضعیت';
@@ -90417,7 +90420,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get chkDetNoInformationFound => 'اطلاعاتی یافت نشد';
+  String get chkDetNoInformationFound => 'اطلاعاتی پیدا نشد';
 
   @override
   String get chkDetKeyInformation => 'اطلاعات کلیدی';
@@ -90433,7 +90436,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String chkDetCheckNoP0(String p0) {
-    return 'چک شماره $p0';
+    return 'چک نمبر $p0';
   }
 
   @override
@@ -90443,10 +90446,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chkDetCheckHistory => 'سوابق چک';
 
   @override
-  String get chkDetNoHistoryFound => 'سابقه‌ای یافت نشد';
+  String get chkDetNoHistoryFound => 'سابقه‌ای پیدا نشد';
 
   @override
-  String get chkDetNoDocumentFound => 'سندی یافت نشد';
+  String get chkDetNoDocumentFound => 'سندی پیدا نشد';
 
   @override
   String chkDetPartyP0(String p0) {
@@ -90477,19 +90480,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get expIncFCounterparties => 'طرف‌حساب‌ها';
 
   @override
-  String get expIncFSelectingAnAccountForTheCounterparty => 'انتخاب حساب برای طرف‌حساب الزامی است';
+  String get expIncFSelectingAnAccountForTheCounterparty => 'انتخاب حساب برای طرف‌حساب ضروری است';
 
   @override
   String get expIncFAfterSelectingThisAccountChooseThe => 'پس از انتخاب این حساب، تفصیل شخص (سهامدار/شریک) را انتخاب کنید';
 
   @override
-  String get expIncFIncomeDocumentWasSaved => 'سند درآمد با موفقیت ثبت شد';
+  String get expIncFIncomeDocumentWasSaved => 'سند عاید موفقانه ثبت شد';
 
   @override
-  String get expIncFExpenseDocumentWasSaved => 'سند هزینه با موفقیت ثبت شد';
+  String get expIncFExpenseDocumentWasSaved => 'سند مصرف موفقانه ثبت شد';
 
   @override
-  String get expIncFExpenseIncomeAccounts => 'حساب‌های هزینه/درآمد';
+  String get expIncFExpenseIncomeAccounts => 'حساب‌های مصرف/عاید';
 
   @override
   String get expIncFTransactionType => 'نوع تراکنش';
@@ -90507,13 +90510,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get expIncFSelectShareholderPartner => 'انتخاب سهامدار / شریک';
 
   @override
-  String get docNumWarehouseLocationCode => 'کد محل انبار';
+  String get docNumWarehouseLocationCode => 'کد محل گدام';
 
   @override
   String get docNumSalesOpportunityCode => 'کد فرصت فروش';
 
   @override
-  String get docNumDocumentNumberingSettings => 'تنظیمات شماره‌گذاری اسناد';
+  String get docNumDocumentNumberingSettings => 'تنظیمات نمبر‌گذاری اسناد';
 
   @override
   String get docNumSettingsWereDeletedAndRestoredTo => 'تنظیمات حذف شد و به پیش‌فرض بازگشت';
@@ -90548,7 +90551,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docNumForExample => 'مثلاً -, _, /';
 
   @override
-  String get docNumStartingNumber => 'شماره شروع';
+  String get docNumStartingNumber => 'نمبر شروع';
 
   @override
   String get docNumLeadingZeroCount => 'تعداد صفرهای پیش‌رو';
@@ -90560,7 +90563,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docNumNever => 'هرگز';
 
   @override
-  String get docNumNumberingResetPeriod => 'دوره ریست شماره‌گذاری';
+  String get docNumNumberingResetPeriod => 'دوره ریست نمبر‌گذاری';
 
   @override
   String get docNumWhenDisabledDefaultSettingsAreUsed => 'در صورت غیرفعال بودن، از تنظیمات پیش‌فرض استفاده می‌شود';
@@ -90590,16 +90593,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get perDetUnauthorizedAccess => 'دسترسی غیرمجاز.';
 
   @override
-  String get perDetResourceNotFound => 'منبع یافت نشد.';
+  String get perDetResourceNotFound => 'منبع پیدا نشد.';
 
   @override
-  String get perDetServerErrorPleaseTryAgainLater => 'خطای سرور. لطفاً بعداً تلاش کنید.';
+  String get perDetServerErrorPleaseTryAgainLater => 'خطای سرور. لطفاً بعداً کوشش کنید.';
 
   @override
   String get perDetServerConnectionError => 'خطای ارتباط با سرور.';
 
   @override
-  String get perDetTheOperationFailed => 'عملیات ناموفق بود.';
+  String get perDetTheOperationFailed => 'عملیات ناکام بود.';
 
   @override
   String perDetErrorLoadingPersonDetailsP0(String p0) {
@@ -90634,7 +90637,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiUseTotalTokens => 'کل توکن';
 
   @override
-  String get aiUseTotalCost => 'کل هزینه';
+  String get aiUseTotalCost => 'کل مصرف';
 
   @override
   String get aiUseInputTokens => 'توکن ورودی';
@@ -90881,7 +90884,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get atwScale8 => 'کوانتیلیون';
 
   @override
-  String get stCntSystemStockPostedWarehouse => 'موجودی سیستم (انبار posted)';
+  String get stCntSystemStockPostedWarehouse => 'موجودی سیستم (گدام posted)';
 
   @override
   String get stCntYouCanContinueTheSameCount => 'می‌توانید همان شمارش را ادامه دهید یا از نو شروع کنید.';
@@ -90892,7 +90895,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get stCntUnfinishedStockCount => 'انبارگردانی ناتمام';
+  String get stCntUnfinishedStockCount => 'گدام‌گردانی ناتمام';
 
   @override
   String get stCntStartNew => 'شروع جدید';
@@ -90918,10 +90921,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCntThereIsNoDifferenceToCreate => 'هیچ تفاوتی برای ایجاد حواله تعدیل وجود ندارد';
 
   @override
-  String get stCntPleaseEnterTheStockCountCode => 'لطفاً کد انبار گردانی را وارد کنید';
+  String get stCntPleaseEnterTheStockCountCode => 'لطفاً کد گدام گردانی را وارد کنید';
 
   @override
-  String get stCntConfirmStockCountVariancePosting => 'تایید ثبت اختلاف انبارگردانی';
+  String get stCntConfirmStockCountVariancePosting => 'تایید ثبت اختلاف گدام‌گردانی';
 
   @override
   String stCntCreateACorrectionDocumentTransferFor(String p0) {
@@ -90929,16 +90932,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get stCntStockCountVariancePostingType => 'نوع ثبت اختلاف انبارگردانی';
+  String get stCntStockCountVariancePostingType => 'نوع ثبت اختلاف گدام‌گردانی';
 
   @override
-  String get stCntPostVariancesAsExpenseIncomeGoods => 'می‌خواهید اختلاف‌ها به‌صورت کالای هزینه/درآمد (با سند حسابداری) ثبت شود یا فقط حواله تعدیل فیزیکی؟';
+  String get stCntPostVariancesAsExpenseIncomeGoods => 'می‌خواهید اختلاف‌ها به‌صورت کالای مصرف/عاید (با سند حسابداری) ثبت شود یا فقط حواله تعدیل فیزیکی؟';
 
   @override
   String get stCntPhysicalAdjustmentOnly => 'فقط تعدیل فیزیکی';
 
   @override
-  String get stCntExpenseIncomeGoods => 'کالای هزینه/درآمد';
+  String get stCntExpenseIncomeGoods => 'کالای مصرف/عاید';
 
   @override
   String stCntErrorCreatingTheAdjustmentTransferP0(String p0) {
@@ -90946,13 +90949,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get stCntExpenseIncomeDocumentsWereCreatedFrom => 'اسناد کالای هزینه/درآمد از انبارگردانی ایجاد شد';
+  String get stCntExpenseIncomeDocumentsWereCreatedFrom => 'اسناد کالای مصرف/عاید از گدام‌گردانی ایجاد شد';
 
   @override
-  String get stCntTheAdjustmentTransferWasCreated => 'حواله تعدیل با موفقیت ایجاد شد';
+  String get stCntTheAdjustmentTransferWasCreated => 'حواله تعدیل موفقانه ایجاد شد';
 
   @override
-  String get stCntStockCountItems => 'اقلام انبارگردانی';
+  String get stCntStockCountItems => 'اقلام گدام‌گردانی';
 
   @override
   String stCntP0LotP1(String p0, String p1) {
@@ -90974,7 +90977,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCntDifference => 'تفاوت';
 
   @override
-  String get stCntStockCountSteps => 'مراحل انبارگردانی';
+  String get stCntStockCountSteps => 'مراحل گدام‌گردانی';
 
   @override
   String get stCnt1FilterAndLoad => '۱) فیلتر و بارگذاری';
@@ -90989,7 +90992,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCntCountDate => 'تاریخ شمارش';
 
   @override
-  String get stCntWarehouseOptional => 'انبار (اختیاری)';
+  String get stCntWarehouseOptional => 'گدام (اختیاری)';
 
   @override
   String get stCntProductOptional => 'محصول (اختیاری)';
@@ -90998,18 +91001,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCntLoadProductList => 'بارگذاری لیست محصولات';
 
   @override
-  String get stCntOnlyItemsWithAWarehouseTransfer => 'فقط کالاهای دارای سابقه حواله در انبار';
+  String get stCntOnlyItemsWithAWarehouseTransfer => 'فقط اجناس دارای سابقه حواله در گدام';
 
   @override
   String stCntReloadFromServerP0UpdatedPrevious(String p0) {
-    return 'بارگذاری مجدد از سرور ($p0 به‌روز؛ شمارش فیزیکی قبلی برای هر کالا حفظ می‌شود)';
+    return 'بارگذاری مجدد از سرور ($p0 به‌روز؛ شمارش فیزیکی قبلی برای هر جنس حفظ می‌شود)';
   }
 
   @override
-  String get stCntStockCountDetails => 'اطلاعات انبار گردانی';
+  String get stCntStockCountDetails => 'اطلاعات گدام گردانی';
 
   @override
-  String get stCntStockCountCode => 'کد انبار گردانی';
+  String get stCntStockCountCode => 'کد گدام گردانی';
 
   @override
   String stCntProductListP0P1(String p0, String p1) {
@@ -91035,7 +91038,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCntCreateAdjustmentTransfer => 'ایجاد حواله تعدیل';
 
   @override
-  String get stCntSearchCodeNameWarehouse => 'جستجو (کد/نام/انبار)';
+  String get stCntSearchCodeNameWarehouse => 'جستجو (کد/نام/گدام)';
 
   @override
   String get stCntClearSearch => 'پاک کردن جستجو';
@@ -91050,13 +91053,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCntWithDifference => 'با تفاوت';
 
   @override
-  String get prnSetGeneralSettingsAllInvoices => 'تنظیمات عمومی (همه فاکتورها)';
+  String get prnSetGeneralSettingsAllInvoices => 'تنظیمات عمومی (همه بل‌ها)';
 
   @override
-  String get prnSetWhenOffGeneralSettingsAllInvoices => 'در صورت خاموش بودن، از تنظیمات عمومی (همه فاکتورها) استفاده می‌شود';
+  String get prnSetWhenOffGeneralSettingsAllInvoices => 'در صورت خاموش بودن، از تنظیمات عمومی (همه بل‌ها) استفاده می‌شود';
 
   @override
-  String get prnSetShowTheBusinessLogoAtThe => 'نمایش لوگوی کسب‌وکار در بالای فاکتور';
+  String get prnSetShowTheBusinessLogoAtThe => 'نمایش لوگوی تجارت در بالای بل';
 
   @override
   String get prnSetShowCompanyStampSignature => 'نمایش مهر / امضای شرکت';
@@ -91080,31 +91083,31 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prnSetShowSellerSignatureStampBlock => 'نمایش بلوک امضا / مهر فروشنده';
 
   @override
-  String get prnSetTheWholeSellerSignatureSectionAt => 'کل بخش امضای فروشنده در انتهای صفحهٔ PDF؛ می‌توانید بدون خاموش کردن بقیهٔ فاکتور مخفی کنید';
+  String get prnSetTheWholeSellerSignatureSectionAt => 'کل بخش امضای فروشنده در انتهای صفحهٔ PDF؛ می‌توانید بدون خاموش کردن بقیهٔ بل مخفی کنید';
 
   @override
   String get prnSetShowBuyerSignatureBlock => 'نمایش بلوک امضای خریدار';
 
   @override
-  String get prnSetEmptyBuyerSignatureFrameAtThe => 'قاب خالی امضای خریدار در پایین چاپ فاکتور';
+  String get prnSetEmptyBuyerSignatureFrameAtThe => 'قاب خالی امضای خریدار در پایین چاپ بل';
 
   @override
   String get prnSetShowTheDocumentPartyAccountBalance => 'نمایش تراز و وضعیت حساب طرف سند';
 
   @override
-  String get prnSetForAProformaCurrentAndProjected => 'برای پیش‌فاکتور: تراز فعلی و تراز احتمالی؛ برای فاکتور قطعی: تراز حساب شخص (در یک کادر جدا از پرداخت‌ها)';
+  String get prnSetForAProformaCurrentAndProjected => 'برای پیش‌بل: تراز فعلی و تراز احتمالی؛ برای بل قطعی: تراز حساب شخص (در یک کادر جدا از پرداخت‌ها)';
 
   @override
-  String get prnSetShowTheCurrencySymbolNextTo => 'نمایش نماد ارز کنار مبالغ';
+  String get prnSetShowTheCurrencySymbolNextTo => 'نمایش نماد اسعار کنار مبالغ';
 
   @override
-  String get prnSetShowTheInvoiceCurrencySymbolNext => 'نماد ارز فاکتور کنار مبالغ ردیف‌ها و خلاصه در PDF نمایش داده شود. اگر روی تنظیمات عمومی بزنید، روی انواعی که مقدار اختصاصی جدا ندارند هم اعمال می‌شود.';
+  String get prnSetShowTheInvoiceCurrencySymbolNext => 'نماد اسعار بل کنار مبالغ ردیف‌ها و خلاصه در PDF نمایش داده شود. اگر روی تنظیمات عمومی بزنید، روی انواعی که مقدار اختصاصی جدا ندارند هم اعمال می‌شود.';
 
   @override
   String get prnSetShowRelatedPaymentTransactions => 'نمایش تراکنش‌های پرداخت مرتبط';
 
   @override
-  String get prnSetTableOfReceiptsPaymentsLinkedTo => 'جدول رسیدها / پرداخت‌های متصل به فاکتور در پایین صفحه';
+  String get prnSetTableOfReceiptsPaymentsLinkedTo => 'جدول رسیدها / پرداخت‌های متصل به بل در پایین صفحه';
 
   @override
   String get prnSetShowInstallmentSchedule => 'نمایش برنامه اقساط';
@@ -91113,52 +91116,52 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prnSetForInstallmentSalesPrintTheInstallment => 'در صورت فروش اقساطی، برنامه اقساط در صفحه جداگانه چاپ شود';
 
   @override
-  String get prnSetAllowAQrCodeOnThe => 'امکان درج QR در فاکتور چاپی برای مشاهدهٔ آنلاین (در صدور/چاپ موردی قابل خاموش)';
+  String get prnSetAllowAQrCodeOnThe => 'امکان درج QR در بل چاپی برای مشاهدهٔ آنلاین (در صدور/چاپ موردی قابل خاموش)';
 
   @override
   String get prnSetShowPrintTimeInThePdf => 'نمایش زمان چاپ در پاورقی صفحهٔ PDF';
 
   @override
-  String get prnSetThePrintTimeTextInThe => 'متن «زمان چاپ» در نوار پایین هر صفحهٔ خروجی PDF فاکتور';
+  String get prnSetThePrintTimeTextInThe => 'متن «زمان چاپ» در نوار پایین هر صفحهٔ خروجی PDF بل';
 
   @override
   String get prnSetShowTheAuthorInThePdf => 'نمایش تهیه‌کننده در پاورقی صفحهٔ PDF';
 
   @override
-  String get prnSetTheUsernameWhoSavedTheInvoice => 'نام کاربری که فاکتور را ثبت کرده در کنار زمان چاپ (نوار پایین صفحه)';
+  String get prnSetTheUsernameWhoSavedTheInvoice => 'نام کاربری که بل را ثبت کرده در کنار زمان چاپ (نوار پایین صفحه)';
 
   @override
-  String get prnSetShowTaxAndDiscountAmounts => 'نمایش مبالغ مالیات و تخفیف';
+  String get prnSetShowTaxAndDiscountAmounts => 'نمایش مبالغ مالیه و تخفیف';
 
   @override
-  String get prnSetSmartModeIfTheRelatedAmount => 'حالت «هوشمند»: اگر مقدار مربوطه در فاکتور صفر باشد، در خروجی PDF نمایش داده نمی‌شود.';
+  String get prnSetSmartModeIfTheRelatedAmount => 'حالت «هوشمند»: اگر مقدار مربوطه در بل صفر باشد، در خروجی PDF نمایش داده نمی‌شود.';
 
   @override
   String get prnSetDiscountColumnItemTable => 'ستون تخفیف (جدول اقلام)';
 
   @override
-  String get prnSetTaxColumnItemTable => 'ستون مالیات (جدول اقلام)';
+  String get prnSetTaxColumnItemTable => 'ستون مالیه (جدول اقلام)';
 
   @override
   String get prnSetAmountBeforeDiscountColumnItemTable => 'ستون جمع بدون تخفیف (جدول اقلام)';
 
   @override
-  String get prnSetAmountBeforeTaxColumnItemTable => 'ستون جمع بدون مالیات (جدول اقلام)';
+  String get prnSetAmountBeforeTaxColumnItemTable => 'ستون جمع بدون مالیه (جدول اقلام)';
 
   @override
   String get prnSetDiscountRowFinancialSummary => 'ردیف تخفیف (خلاصه مالی)';
 
   @override
-  String get prnSetAmountBeforeTaxRowFinancialSummary => 'ردیف مبلغ بدون مالیات (خلاصه مالی)';
+  String get prnSetAmountBeforeTaxRowFinancialSummary => 'ردیف مبلغ بدون مالیه (خلاصه مالی)';
 
   @override
-  String get prnSetTaxRowFinancialSummary => 'ردیف مالیات (خلاصه مالی)';
+  String get prnSetTaxRowFinancialSummary => 'ردیف مالیه (خلاصه مالی)';
 
   @override
-  String get prnSetFixedTextAtTheEndOf => 'متن ثابت انتهای فاکتور (پاورقی)';
+  String get prnSetFixedTextAtTheEndOf => 'متن ثابت انتهای بل (پاورقی)';
 
   @override
-  String get prnSetExampleThisInvoiceIsIssuedUnder => 'مثال: این فاکتور بر اساس قوانین و مقررات مالیاتی جاری صادر شده است.';
+  String get prnSetExampleThisInvoiceIsIssuedUnder => 'مثال: این بل بر اساس قوانین و مقررات مالیه‌ای جاری صادر شده است.';
 
   @override
   String get prnSetSmart => 'هوشمند';
@@ -91190,11 +91193,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aiSubThePeriodAmountP0WillBe(String p0) {
-    return 'مبلغ دوره $p0 از کیف پول کسب‌وکار کسر می‌شود. ادامه می‌دهید؟';
+    return 'مبلغ دوره $p0 از کیف پول تجارت کسر می‌شود. ادامه می‌دهید؟';
   }
 
   @override
-  String get aiSubSubscriptionActivated => 'اشتراک با موفقیت فعال شد';
+  String get aiSubSubscriptionActivated => 'اشتراک موفقانه فعال شد';
 
   @override
   String get aiSubConfigureProvider => 'تنظیم ارائه‌دهنده';
@@ -91203,7 +91206,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiSubTheCustomProviderPlanIsActive => 'پلن ارائه‌دهنده اختصاصی فعال شد. برای استفاده از AI باید URL، API Key و مدل‌ها را تنظیم کنید.';
 
   @override
-  String get aiSubSubscriptionUpgraded => 'اشتراک با موفقیت ارتقا یافت';
+  String get aiSubSubscriptionUpgraded => 'اشتراک موفقانه ارتقا یافت';
 
   @override
   String get aiSubCancelSubscription => 'لغو اشتراک';
@@ -91320,7 +91323,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get aiSubNoPlatformFeeYouPayThe => 'بدون کارمزد پلتفرم — هزینه مدل با شما';
+  String get aiSubNoPlatformFeeYouPayThe => 'بدون کارمزد پلتفرم — مصرف مدل با شما';
 
   @override
   String aiSubP0P1FeeYear(String p0, String p1) {
@@ -91351,10 +91354,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiSubShared => 'اشتراکی';
 
   @override
-  String get qsDockThisButtonCurrencyDoesNotMatch => 'ارز مقصد این دکمه با ارز فاکتور یکسان نیست.';
+  String get qsDockThisButtonCurrencyDoesNotMatch => 'اسعار مقصد این دکمه با اسعار بل یکسان نیست.';
 
   @override
-  String get qsDockAMaximumOf50PaymentRows => 'حداکثر ۵۰ ردیف پرداخت برای یک فاکتور مجاز است.';
+  String get qsDockAMaximumOf50PaymentRows => 'حداکثر ۵۰ ردیف پرداخت برای یک بل مجاز است.';
 
   @override
   String get qsDockEnterThePaymentAmount => 'مبلغ پرداخت را وارد کنید.';
@@ -91452,7 +91455,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsDockShowForAllUsers => 'نمایش برای همه کاربران';
 
   @override
-  String get qsDockThisButtonIsShownToEvery => 'این دکمه برای همه کاربران کسب‌وکار نمایش داده می‌شود.';
+  String get qsDockThisButtonIsShownToEvery => 'این دکمه برای همه کاربران تجارت نمایش داده می‌شود.';
 
   @override
   String get qsDockThisButtonIsShownOnlyTo => 'این دکمه فقط برای شما نمایش داده می‌شود.';
@@ -91470,14 +91473,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String qsDockBusinessDefaultP0(String p0) {
-    return 'پیش‌فرض کسب‌وکار: $p0';
+    return 'پیش‌فرض تجارت: $p0';
   }
 
   @override
-  String get qsDockUseTheBusinessDefaultNoShortcut => 'استفاده از پیش‌فرض کسب‌وکار (فعلاً بدون میانبر)';
+  String get qsDockUseTheBusinessDefaultNoShortcut => 'استفاده از پیش‌فرض تجارت (فعلاً بدون میانبر)';
 
   @override
-  String get qsDockUseTheBusinessDefault => 'استفاده از پیش‌فرض کسب‌وکار';
+  String get qsDockUseTheBusinessDefault => 'استفاده از پیش‌فرض تجارت';
 
   @override
   String get qsDockMyPersonalShortcut => 'میانبر شخصی من';
@@ -91527,19 +91530,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prInvSerialNumberTracking => 'ردیابی سریال نامبر';
 
   @override
-  String get prInvEachUnitWillHaveAUnique => 'هر واحد کالا دارای شماره سریال یکتا خواهد بود';
+  String get prInvEachUnitWillHaveAUnique => 'هر واحد جنس دارای نمبر سریال یکتا خواهد بود';
 
   @override
   String get prInvBarcodeTracking => 'ردیابی بارکد';
 
   @override
-  String get prInvEachUnitWillHaveAUnique2 => 'هر واحد کالا دارای بارکد یکتا خواهد بود';
+  String get prInvEachUnitWillHaveAUnique2 => 'هر واحد جنس دارای بارکد یکتا خواهد بود';
 
   @override
-  String get prInvDefaultWarehouse => 'انبار پیش‌فرض';
+  String get prInvDefaultWarehouse => 'گدام پیش‌فرض';
 
   @override
-  String get prInvSelectDefaultWarehouse => 'انتخاب انبار پیش‌فرض';
+  String get prInvSelectDefaultWarehouse => 'انتخاب گدام پیش‌فرض';
 
   @override
   String get prInvOpeningQuantityOpeningBalance => 'تعداد اولیه (تراز افتتاحیه)';
@@ -91557,25 +91560,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prInvUnitCost => 'بهای تمام‌شده (هر واحد)';
 
   @override
-  String get prInvToDebitTheInventoryAccount => 'برای ثبت بدهکار حساب موجودی';
+  String get prInvToDebitTheInventoryAccount => 'برای ثبت مقروض حساب موجودی';
 
   @override
-  String get prInvFxPriceMultiCurrency => 'قیمت ارزی (چندارزی)';
+  String get prInvFxPriceMultiCurrency => 'قیمت اسعاری (چندارزی)';
 
   @override
-  String get prInvFxPriceCurrency => 'ارز قیمت ارزی';
+  String get prInvFxPriceCurrency => 'اسعار قیمت اسعاری';
 
   @override
-  String get prInvFxSalesPrice => 'قیمت فروش ارزی';
+  String get prInvFxSalesPrice => 'قیمت فروش اسعاری';
 
   @override
-  String get prInvFxPurchasePrice => 'قیمت خرید ارزی';
+  String get prInvFxPurchasePrice => 'قیمت خرید اسعاری';
 
   @override
-  String get prInvAutoUpdateBasePriceFromThe => 'به‌روزرسانی خودکار قیمت پایه از نرخ';
+  String get prInvAutoUpdateBasePriceFromThe => 'تازه‌سازی خودکار قیمت پایه از نرخ';
 
   @override
-  String get prInvAfterANewRateIsSaved => 'پس از ثبت نرخ جدید، base = قیمت ارزی × نرخ';
+  String get prInvAfterANewRateIsSaved => 'پس از ثبت نرخ جدید، base = قیمت اسعاری × نرخ';
 
   @override
   String get prInvSyncWithTheDefaultPriceList => 'همگام با لیست قیمت پیش‌فرض';
@@ -91584,10 +91587,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prInvAfterSyncUpdateTheBaseSales => 'پس از sync، قیمت فروش پایه در PriceList به‌روز شود';
 
   @override
-  String get prInvUpdating => 'در حال بروزرسانی…';
+  String get prInvUpdating => 'در حال تازه‌سازی…';
 
   @override
-  String get prInvUpdateBasePriceFromTheRate => 'بروزرسانی قیمت پایه از نرخ';
+  String get prInvUpdateBasePriceFromTheRate => 'تازه‌سازی قیمت پایه از نرخ';
 
   @override
   String prInvLevelP0(String p0) {
@@ -91605,25 +91608,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get prInvSelectTheFxPriceCurrencyFirst => 'ابتدا ارز قیمت ارزی را انتخاب کنید';
+  String get prInvSelectTheFxPriceCurrencyFirst => 'ابتدا اسعار قیمت اسعاری را انتخاب کنید';
 
   @override
-  String get prInvBasePriceWasUpdatedFromThe => 'قیمت پایه از نرخ بروزرسانی شد';
+  String get prInvBasePriceWasUpdatedFromThe => 'قیمت پایه از نرخ تازه‌سازی شد';
 
   @override
-  String get prInvFxPriceCurrencyIsNotSet => 'ارز قیمت ارزی تنظیم نشده است';
+  String get prInvFxPriceCurrencyIsNotSet => 'اسعار قیمت اسعاری تنظیم نشده است';
 
   @override
-  String get prInvNoExchangeRateWasFoundFor => 'نرخ تسعیر برای این ارز یافت نشد';
+  String get prInvNoExchangeRateWasFoundFor => 'نرخ تسعیر برای این اسعار پیدا نشد';
 
   @override
-  String get prInvTheFxPriceCurrencyIsThe => 'ارز قیمت ارزی با ارز پایه یکی است';
+  String get prInvTheFxPriceCurrencyIsThe => 'اسعار قیمت اسعاری با اسعار پایه یکی است';
 
   @override
-  String get prInvAutoUpdateIsDisabled => 'به‌روزرسانی خودکار غیرفعال است';
+  String get prInvAutoUpdateIsDisabled => 'تازه‌سازی خودکار غیرفعال است';
 
   @override
-  String get prInvTheBusinessBaseCurrencyIsNot => 'ارز پایه کسب‌وکار تنظیم نشده است';
+  String get prInvTheBusinessBaseCurrencyIsNot => 'اسعار پایه تجارت تنظیم نشده است';
 
   @override
   String prInvBasePriceDidNotChangeP0(String p0) {
@@ -91641,76 +91644,76 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String prInvThisItemHasP0StockUnits(String p0) {
-    return 'این کالا دارای $p0 واحد موجودی است. برای تبدیل به حالت یونیک، باید برای هر واحد موجودی یک instance ایجاد شود.';
+    return 'این جنس دارای $p0 واحد موجودی است. برای تبدیل به حالت یونیک، باید برای هر واحد موجودی یک instance ایجاد شود.';
   }
 
   @override
-  String get prInvTheItemWasConvertedToUnique => 'کالا با موفقیت به حالت یونیک تبدیل شد';
+  String get prInvTheItemWasConvertedToUnique => 'جنس موفقانه به حالت یونیک تبدیل شد';
 
   @override
-  String get prInvErrorConvertingTheItem => 'خطا در تبدیل کالا';
+  String get prInvErrorConvertingTheItem => 'خطا در تبدیل جنس';
 
   @override
   String get prInvConvertAndCreateInstances => 'تبدیل و ایجاد Instance ها';
 
   @override
-  String get invImpInvoiceImportGuide => 'راهنمای استفاده از ایمپورت فاکتورها';
+  String get invImpInvoiceImportGuide => 'راهنمای استفاده از ایمپورت بل‌ها';
 
   @override
   String invImpInvoiceP0RowP1(String p0, String p1) {
-    return 'فاکتور: $p0 (ردیف: $p1)';
+    return 'بل: $p0 (ردیف: $p1)';
   }
 
   @override
   String get invImpExcelFileStructure => '📋 ساختار فایل Excel';
 
   @override
-  String get invImpTheExcelTemplateHasOneSheet => 'فایل Excel تمپلیت دارای یک Sheet است که در آن هر ردیف = یک ردیف فاکتور است.';
+  String get invImpTheExcelTemplateHasOneSheet => 'فایل Excel تمپلیت دارای یک Sheet است که در آن هر ردیف = یک ردیف بل است.';
 
   @override
   String get invImpImportant => 'نکته مهم:';
 
   @override
-  String get invImpRowsWithTheSameInvoiceNumber => '• ردیف‌هایی که invoice_number یکسان دارند، متعلق به یک فاکتور هستند';
+  String get invImpRowsWithTheSameInvoiceNumber => '• ردیف‌هایی که invoice_number یکسان دارند، متعلق به یک بل هستند';
 
   @override
-  String get invImpYouCanEnterSeveralRowsSeveral => '• برای هر فاکتور می‌توانید چند ردیف (چند کالا/خدمت) وارد کنید';
+  String get invImpYouCanEnterSeveralRowsSeveral => '• برای هر بل می‌توانید چند ردیف (چند جنس/خدمت) وارد کنید';
 
   @override
-  String get invImpHeaderFieldsTypeDateCustomerMust => '• اطلاعات هدر فاکتور (مثل نوع فاکتور، تاریخ، مشتری) باید فقط در ردیف اول هر فاکتور وارد شوند';
+  String get invImpHeaderFieldsTypeDateCustomerMust => '• اطلاعات هدر بل (مثل نوع بل، تاریخ، مشتری) باید فقط در ردیف اول هر بل وارد شوند';
 
   @override
-  String get invImpOnLaterRowsOfTheSame => '• در ردیف‌های بعدی همان فاکتور، ستون‌های هدر می‌توانند خالی باشند';
+  String get invImpOnLaterRowsOfTheSame => '• در ردیف‌های بعدی همان بل، ستون‌های هدر می‌توانند خالی باشند';
 
   @override
   String get invImpOnlyInvoiceNumberAndLineFields => '• فقط invoice_number و اطلاعات ردیف (product_code, quantity, ...) در همه ردیف‌ها باید وارد شوند';
 
   @override
-  String get invImpRequiredColumns => '📊 ستون‌های الزامی';
+  String get invImpRequiredColumns => '📊 ستون‌های ضروری';
 
   @override
-  String get invImpInvoiceHeaderColumnsFirstRowOnly => 'ستون‌های هدر فاکتور (فقط در ردیف اول):';
+  String get invImpInvoiceHeaderColumnsFirstRowOnly => 'ستون‌های هدر بل (فقط در ردیف اول):';
 
   @override
-  String get invImpInvoiceNumberInvoiceNumberForGrouping => '• invoice_number: شماره فاکتور (برای گروه‌بندی)';
+  String get invImpInvoiceNumberInvoiceNumberForGrouping => '• invoice_number: نمبر بل (برای گروه‌بندی)';
 
   @override
-  String get invImpInvoiceTypeInvoiceTypeSalesPurchase => '• invoice_type: نوع فاکتور (sales, purchase, sales_return, purchase_return, direct_consumption, production, waste)';
+  String get invImpInvoiceTypeInvoiceTypeSalesPurchase => '• invoice_type: نوع بل (sales, purchase, sales_return, purchase_return, direct_consumption, production, waste)';
 
   @override
-  String get invImpDocumentDateInvoiceDateYyyyMm => '• document_date: تاریخ فاکتور (YYYY-MM-DD)';
+  String get invImpDocumentDateInvoiceDateYyyyMm => '• document_date: تاریخ بل (YYYY-MM-DD)';
 
   @override
-  String get invImpCurrencyCodeCurrencyCodeIrrUsd => '• currency_code: کد ارز (IRR, USD, ...)';
+  String get invImpCurrencyCodeCurrencyCodeIrrUsd => '• currency_code: کد اسعار (IRR, USD, ...)';
 
   @override
-  String get invImpPersonCodeCustomerSupplierCodeRequired => '• person_code: کد مشتری/تامین‌کننده (برای sales/purchase الزامی است)';
+  String get invImpPersonCodeCustomerSupplierCodeRequired => '• person_code: کد مشتری/تامین‌کننده (برای sales/purchase ضروری است)';
 
   @override
-  String get invImpInvoiceLineColumnsEveryRow => 'ستون‌های ردیف فاکتور (در همه ردیف‌ها):';
+  String get invImpInvoiceLineColumnsEveryRow => 'ستون‌های ردیف بل (در همه ردیف‌ها):';
 
   @override
-  String get invImpProductCodeItemServiceCode => '• product_code: کد کالا/خدمت';
+  String get invImpProductCodeItemServiceCode => '• product_code: کد جنس/خدمت';
 
   @override
   String get invImpQuantityQuantity => '• quantity: تعداد';
@@ -91722,10 +91725,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invImpOptionalColumns => 'ستون‌های اختیاری:';
 
   @override
-  String get invImpIsProformaProformaTrueFalse => '• is_proforma: پیش‌فاکتور (TRUE/FALSE)';
+  String get invImpIsProformaProformaTrueFalse => '• is_proforma: پیش‌بل (TRUE/FALSE)';
 
   @override
-  String get invImpDescriptionInvoiceNotes => '• description: توضیحات فاکتور';
+  String get invImpDescriptionInvoiceNotes => '• description: توضیحات بل';
 
   @override
   String get invImpSellerCodeSellerMarketerCode => '• seller_code: کد فروشنده/بازاریاب';
@@ -91734,7 +91737,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invImpDueDateDueDate => '• due_date: تاریخ سررسید';
 
   @override
-  String get invImpPostInventoryPostInventoryTrueFalse => '• post_inventory: ثبت انبار (TRUE/FALSE)';
+  String get invImpPostInventoryPostInventoryTrueFalse => '• post_inventory: ثبت گدام (TRUE/FALSE)';
 
   @override
   String get invImpUnitUnitMainSecondary => '• unit: واحد (main/secondary)';
@@ -91746,22 +91749,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invImpDiscountValueDiscountValue => '• discount_value: مقدار تخفیف';
 
   @override
-  String get invImpTaxRateTaxRatePercent => '• tax_rate: نرخ مالیات (درصد)';
+  String get invImpTaxRateTaxRatePercent => '• tax_rate: نرخ مالیه (درصد)';
 
   @override
   String get invImpLineDescriptionLineNotes => '• line_description: توضیحات ردیف';
 
   @override
-  String get invImpMovementDirectionInOutProductionInvoices => '• movement: جهت حرکت (in/out - فقط برای فاکتور تولید)';
+  String get invImpMovementDirectionInOutProductionInvoices => '• movement: جهت حرکت (in/out - فقط برای بل تولید)';
 
   @override
-  String get invImpWarehouseCodeWarehouseCode => '• warehouse_code: کد انبار';
+  String get invImpWarehouseCodeWarehouseCode => '• warehouse_code: کد گدام';
 
   @override
   String get invImpWorkedExample => '📝 مثال عملی';
 
   @override
-  String get invImpExampleASalesInvoiceWith2 => 'مثال: فاکتور فروش با 2 کالا';
+  String get invImpExampleASalesInvoiceWith2 => 'مثال: بل فروش با 2 جنس';
 
   @override
   String get invImpRow1 => 'ردیف 1:';
@@ -91782,7 +91785,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invImp2FillTheFile => '2. پر کردن فایل:';
 
   @override
-  String get invImpChooseAUniqueInvoiceNumberFor => '   • برای هر فاکتور، یک invoice_number یکتا انتخاب کنید';
+  String get invImpChooseAUniqueInvoiceNumberFor => '   • برای هر بل، یک invoice_number یکتا انتخاب کنید';
 
   @override
   String get invImpFillTheHeaderCompletelyOnThe => '   • در ردیف اول، اطلاعات هدر را کامل وارد کنید';
@@ -91800,19 +91803,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invImpImportantNotes => '⚠️ نکات مهم';
 
   @override
-  String get invImpProductCustomerCurrencyAndWarehouseCodes => '• کدهای محصول، مشتری، ارز و انبار باید قبلاً در سیستم ثبت شده باشند';
+  String get invImpProductCustomerCurrencyAndWarehouseCodes => '• کدهای محصول، مشتری، اسعار و گدام باید قبلاً در سیستم ثبت شده باشند';
 
   @override
   String get invImpDateFormatYyyyMmDdOr => '• فرمت تاریخ: YYYY-MM-DD یا YYYY/MM/DD';
 
   @override
-  String get invImpForProductionInvoicesMovementIsRequired => '• برای فاکتور تولید، movement الزامی است (in/out)';
+  String get invImpForProductionInvoicesMovementIsRequired => '• برای بل تولید، movement ضروری است (in/out)';
 
   @override
-  String get invImpForSalesPurchaseInvoicesPersonCode => '• برای فاکتورهای sales/purchase، person_code الزامی است';
+  String get invImpForSalesPurchaseInvoicesPersonCode => '• برای بل‌های sales/purchase، person_code ضروری است';
 
   @override
-  String get invImpOnLaterRowsOfEachInvoice => '• در ردیف‌های بعدی هر فاکتور، ستون‌های هدر می‌توانند خالی باشند';
+  String get invImpOnLaterRowsOfEachInvoice => '• در ردیف‌های بعدی هر بل، ستون‌های هدر می‌توانند خالی باشند';
 
   @override
   String get xferPleaseSelectTheTransferOriginAnd => 'لطفاً مبدا و مقصد انتقال را انتخاب کنید';
@@ -91821,22 +91824,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get xferOriginAndDestinationCannotBeThe => 'مبدا و مقصد نمی‌توانند یکسان باشند';
 
   @override
-  String get xferAnExchangeRateIsRequiredFor => 'نرخ تبدیل برای انتقال بین‌ارزی الزامی است';
+  String get xferAnExchangeRateIsRequiredFor => 'نرخ تبدیل برای انتقال بین‌اسعاری ضروری است';
 
   @override
-  String get xferTheDestinationAmountIsRequiredFor => 'مبلغ مقصد برای انتقال بین‌ارزی الزامی است';
+  String get xferTheDestinationAmountIsRequiredFor => 'مبلغ مقصد برای انتقال بین‌اسعاری ضروری است';
 
   @override
-  String get xferNoCurrencyIsSelected => 'ارز انتخاب نشده است';
+  String get xferNoCurrencyIsSelected => 'اسعار انتخاب نشده است';
 
   @override
-  String get xferEditingACrossCurrencyTransferFrom => 'ویرایش انتقال بین‌ارزی از UI فعلاً پشتیبانی نمی‌شود؛ سند را حذف و دوباره ثبت کنید';
+  String get xferEditingACrossCurrencyTransferFrom => 'ویرایش انتقال بین‌اسعاری از UI فعلاً پشتیبانی نمی‌شود؛ سند را حذف و دوباره ثبت کنید';
 
   @override
-  String get xferTheEditWasSaved => 'ویرایش با موفقیت انجام شد';
+  String get xferTheEditWasSaved => 'ویرایش موفقانه انجام شد';
 
   @override
-  String get xferTheTransferWasSaved => 'انتقال با موفقیت ثبت شد';
+  String get xferTheTransferWasSaved => 'انتقال موفقانه ثبت شد';
 
   @override
   String xferErrorSavingTheTransferP0(String p0) {
@@ -91853,13 +91856,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get xferSearchAndSelectPettyCash => 'جست‌وجو و انتخاب تنخواه گردان';
 
   @override
-  String get xferCrossCurrencyTransfer => 'انتقال بین‌ارزی';
+  String get xferCrossCurrencyTransfer => 'انتقال بین‌اسعاری';
 
   @override
-  String get xferTheOriginAmountIsInThe => 'مبلغ مبدأ به ارز حساب مبدأ است. مبلغ مقصد لازم است. ';
+  String get xferTheOriginAmountIsInThe => 'مبلغ مبدأ به اسعار حساب مبدأ است. مبلغ مقصد لازم است. ';
 
   @override
-  String get xferRate1NonBaseUnitRate => 'نرخ: ۱ واحد ارز غیرپایه = نرخ × ارز پایه؛ برای فرعی↔فرعی می‌توانید مبلغ مقصد را دستی وارد کنید ';
+  String get xferRate1NonBaseUnitRate => 'نرخ: ۱ واحد اسعار غیرپایه = نرخ × اسعار پایه؛ برای فرعی↔فرعی می‌توانید مبلغ مقصد را دستی وارد کنید ';
 
   @override
   String get xferRatesAreReadFromTheBase => '(نرخ‌ها از جدول تسعیر به پایه خوانده می‌شوند).';
@@ -91868,16 +91871,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get xferDestinationAmount => 'مبلغ مقصد *';
 
   @override
-  String get xferDestinationAmountIsRequired => 'مبلغ مقصد الزامی است';
+  String get xferDestinationAmountIsRequired => 'مبلغ مقصد ضروری است';
 
   @override
   String get xferDestinationAmountIsInvalid => 'مبلغ مقصد نامعتبر است';
 
   @override
-  String get xfer1NonBaseUnitRateBase => '۱ واحد ارز غیرپایه = نرخ × ارز پایه';
+  String get xfer1NonBaseUnitRateBase => '۱ واحد اسعار غیرپایه = نرخ × اسعار پایه';
 
   @override
-  String get xferRateIsRequired => 'نرخ الزامی است';
+  String get xferRateIsRequired => 'نرخ ضروری است';
 
   @override
   String get xferCalculateDestinationAmountFromTheRate => 'محاسبه مبلغ مقصد از نرخ';
@@ -91892,7 +91895,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get xferForMinorMinorEnterTheCross => 'برای فرعی↔فرعی، نرخ متقاطع (۱ مبدأ = نرخ × مقصد) را وارد کنید یا مبلغ مقصد را دستی بزنید';
 
   @override
-  String get xferOriginDestinationCurrencyIsUnknown => 'ارز مبدأ/مقصد نامشخص است';
+  String get xferOriginDestinationCurrencyIsUnknown => 'اسعار مبدأ/مقصد نامشخص است';
 
   @override
   String get xferTransferDate => 'تاریخ انتقال';
@@ -92011,10 +92014,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chkRecSessionName => 'نام جلسه *';
 
   @override
-  String get chkRecSessionNameIsRequired => 'نام جلسه الزامی است';
+  String get chkRecSessionNameIsRequired => 'نام جلسه ضروری است';
 
   @override
-  String get chkRecAveragingSessionSaved => 'جلسه راس‌گیری با موفقیت ذخیره شد';
+  String get chkRecAveragingSessionSaved => 'جلسه راس‌گیری موفقانه ذخیره شد';
 
   @override
   String get chkRecAveragingHistory => 'تاریخچه راس‌گیری';
@@ -92054,7 +92057,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chkRecYesDelete => 'بله، حذف کن';
 
   @override
-  String get chkRecAveragingSessionDeleted => 'جلسه راس‌گیری با موفقیت حذف شد';
+  String get chkRecAveragingSessionDeleted => 'جلسه راس‌گیری موفقانه حذف شد';
 
   @override
   String chkRecDeleteErrorP0(String p0) {
@@ -92062,7 +92065,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get whLocAllPlacementsInThisWarehouse => 'همهٔ قرارگیری‌ها در این انبار';
+  String get whLocAllPlacementsInThisWarehouse => 'همهٔ قرارگیری‌ها در این گدام';
 
   @override
   String get whLocNewLocation => 'محل جدید';
@@ -92083,13 +92086,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whLocExampleLoc202604190001 => 'مثال: LOC-20260419-0001';
 
   @override
-  String get whLocTheCodeIsGeneratedFromThe => 'کد از تنظیمات «کد محل انبار» در شماره‌گذاری اسناد تولید می‌شود.';
+  String get whLocTheCodeIsGeneratedFromThe => 'کد از تنظیمات «کد محل گدام» در نمبر‌گذاری اسناد تولید می‌شود.';
 
   @override
   String get whLocExampleAisleAShelf3 => 'مثال: ردیف الف — قفسه ۳';
 
   @override
-  String get whLocDisplayNameIsRequired => 'نام نمایشی الزامی است';
+  String get whLocDisplayNameIsRequired => 'نام نمایشی ضروری است';
 
   @override
   String get whLocLocationType => 'نوع محل';
@@ -92113,7 +92116,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whLocInvalidNotOfferedInNewPickers => 'نامعتبر؛ در انتخاب‌های جدید پیشنهاد نمی‌شود.';
 
   @override
-  String get whLocOptionalForWarehouseStaffGuidance => 'اختیاری — برای راهنمای پرسنل انبار';
+  String get whLocOptionalForWarehouseStaffGuidance => 'اختیاری — برای راهنمای پرسنل گدام';
 
   @override
   String get whLocDeleteLocation => 'حذف محل';
@@ -92124,13 +92127,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get whLocItemPlacement => 'قرارگیری کالا';
+  String get whLocItemPlacement => 'قرارگیری جنس';
 
   @override
   String get whLocEditPlacement => 'ویرایش قرارگیری';
 
   @override
-  String get whLocSearchItemsNameOrCode => 'جستجوی کالا (نام یا کد)';
+  String get whLocSearchItemsNameOrCode => 'جستجوی جنس (نام یا کد)';
 
   @override
   String whLocSelectedItemP0(String p0) {
@@ -92141,7 +92144,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whLocQuantityAtThisLocation => 'مقدار در این محل';
 
   @override
-  String get whLocSelectAnItem => 'کالا را انتخاب کنید';
+  String get whLocSelectAnItem => 'جنس را انتخاب کنید';
 
   @override
   String get whLocSelectALocation => 'محل را انتخاب کنید';
@@ -92174,7 +92177,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get whLocWarehouseLayout => 'چیدمان انبار';
+  String get whLocWarehouseLayout => 'چیدمان گدام';
 
   @override
   String whLocLayoutP0(String p0) {
@@ -92197,10 +92200,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whLocNoLocationIsDefinedYetAdd => 'هنوز محلی تعریف نشده.\nاز «ریشه» یک منطقه یا قفسه اضافه کنید.';
 
   @override
-  String get whLocItemPlacements => 'قرارگیری کالاها';
+  String get whLocItemPlacements => 'قرارگیری اجناس';
 
   @override
-  String get whLocFilterWholeWarehouse => 'فیلتر: همهٔ انبار';
+  String get whLocFilterWholeWarehouse => 'فیلتر: همهٔ گدام';
 
   @override
   String get whLocFilterOneLocation => 'فیلتر: یک محل خاص';
@@ -92221,25 +92224,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodPgDefective => 'معیوب';
 
   @override
-  String get prodPgWarehouseViewAccessIsRequiredTo => 'برای چاپ برچسب واحدهای یونیک، دسترسی مشاهده انبار لازم است.';
+  String get prodPgWarehouseViewAccessIsRequiredTo => 'برای چاپ برچسب واحدهای یونیک، دسترسی مشاهده گدام لازم است.';
 
   @override
   String get prodPgYourSelectionHasNoUniqueItems => 'در انتخاب شما کالای یونیکی وجود ندارد.';
 
   @override
-  String get prodPgWarehouse => 'انبار: -';
+  String get prodPgWarehouse => 'گدام: -';
 
   @override
-  String get prodPgNoUnitsAreRecordedForThe => 'برای کالاهای یونیک انتخاب‌شده، واحدی ثبت نشده است.';
+  String get prodPgNoUnitsAreRecordedForThe => 'برای اجناس یونیک انتخاب‌شده، واحدی ثبت نشده است.';
 
   @override
   String get prodPgPhysicalSpecifications => 'مشخصات فیزیکی';
 
   @override
-  String get prodPgTheItemPhysicalSpecificationsCouldNot => 'مشخصات فیزیکی کالا دریافت نشد.';
+  String get prodPgTheItemPhysicalSpecificationsCouldNot => 'مشخصات فیزیکی جنس دریافت نشد.';
 
   @override
-  String get prodPgSaveTheItemBeforeAttachingA => 'برای الصاق فایل، ابتدا کالا باید ذخیره شود';
+  String get prodPgSaveTheItemBeforeAttachingA => 'برای الصاق فایل، ابتدا جنس باید ذخیره شود';
 
   @override
   String get prodPgTotalLimit => 'محدودیت کل';
@@ -92254,10 +92257,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodPgUpgradeTheStoragePlanOrChoose => 'برای آپلود فایل، پلن ذخیره‌سازی را ارتقا دهید یا فایل کوچکتری انتخاب کنید.';
 
   @override
-  String get prodPgSaveTheItemBeforeAttachingA2 => 'برای الصاق فایل، ابتدا کالا باید ذخیره شود.';
+  String get prodPgSaveTheItemBeforeAttachingA2 => 'برای الصاق فایل، ابتدا جنس باید ذخیره شود.';
 
   @override
-  String get prodPgFilesAndDocumentsRelatedToThe => 'فایل‌ها و مستندات مرتبط با کالا';
+  String get prodPgFilesAndDocumentsRelatedToThe => 'فایل‌ها و مستندات مرتبط با جنس';
 
   @override
   String get prodPgSerialAndBarcode => 'سریال و بارکد';
@@ -92272,24 +92275,24 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodPgAccountingStock => 'موجودی حسابداری';
 
   @override
-  String get prodPgNeedsRestocking => 'نیاز به شارژ انبار';
+  String get prodPgNeedsRestocking => 'نیاز به شارژ گدام';
 
   @override
   String prodPgP0InvalidProductId(String p0) {
-    return '$p0: شناسه کالا نامعتبر است';
+    return '$p0: شناسه جنس نامعتبر است';
   }
 
   @override
-  String get prodPgPrintLabelsForSelectedUniqueItems => 'چاپ برچسب کالاهای یونیک انتخاب‌شده';
+  String get prodPgPrintLabelsForSelectedUniqueItems => 'چاپ برچسب اجناس یونیک انتخاب‌شده';
 
   @override
-  String get prodPgProductPriceReportPdfAndExcel => 'گزارش قیمت کالا — خروجی PDF و اکسل (جدا از خروجی سادهٔ جدول)';
+  String get prodPgProductPriceReportPdfAndExcel => 'راپور قیمت جنس — خروجی PDF و اکسل (جدا از خروجی سادهٔ جدول)';
 
   @override
-  String get prodPgSelectAtLeastOnePriceList => 'برای این نوع گزارش، حداقل یک لیست قیمت انتخاب کنید.';
+  String get prodPgSelectAtLeastOnePriceList => 'برای این نوع راپور، حداقل یک لیست قیمت انتخاب کنید.';
 
   @override
-  String get prodPgProductPriceReportPdfAndExcel2 => 'گزارش قیمت کالا — خروجی PDF و اکسل';
+  String get prodPgProductPriceReportPdfAndExcel2 => 'راپور قیمت جنس — خروجی PDF و اکسل';
 
   @override
   String get prodPgBasePurchaseSalesPricesOnly => 'فقط قیمت‌های پایه خرید/فروش';
@@ -92315,7 +92318,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodPgOnlyTheRowsSelectedInThe => 'فقط ردیف‌های انتخاب‌شده در جدول';
 
   @override
-  String get prodPgMaximumRowsInTheReportOptional => 'حداکثر تعداد ردیف در گزارش (اختیاری، حداکثر ۱۰٬۰۰۰)';
+  String get prodPgMaximumRowsInTheReportOptional => 'حداکثر تعداد ردیف در راپور (اختیاری، حداکثر ۱۰٬۰۰۰)';
 
   @override
   String get prodPgPdfTemplate => 'قالب PDF';
@@ -92336,7 +92339,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invLstErrorLoadingInvoiceTagsP0(String p0) {
-    return 'خطا در بارگذاری برچسب‌های فاکتور: $p0';
+    return 'خطا در بارگذاری برچسب‌های بل: $p0';
   }
 
   @override
@@ -92352,13 +92355,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invLstAllTogether => 'همه با هم';
 
   @override
-  String get invLstImportInvoicesFromAnExcelFile => 'ایمپورت فاکتورها از فایل Excel';
+  String get invLstImportInvoicesFromAnExcelFile => 'ایمپورت بل‌ها از فایل Excel';
 
   @override
   String get invLstThisPageTotal => 'جمع مبلغ این صفحه';
 
   @override
-  String get invLstCreateWarehouseTransferDraftsForThe => 'ایجاد پیش‌نویس حواله انبار برای فاکتورهای انتخاب‌شده (موجودی باقی‌مانده)';
+  String get invLstCreateWarehouseTransferDraftsForThe => 'ایجاد پیش‌نویس حواله گدام برای بل‌های انتخاب‌شده (موجودی باقی‌مانده)';
 
   @override
   String invLstTransferDraftP0(String p0) {
@@ -92374,7 +92377,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get invLstDeleteDraftsOrCancelPostedTransfers => 'حذف پیش‌نویس‌ها یا لغو حواله‌های قطعی مرتبط با فاکتور (در صورت وجود حواله وابسته ابتدا آن را لغو کنید)';
+  String get invLstDeleteDraftsOrCancelPostedTransfers => 'حذف پیش‌نویس‌ها یا لغو حواله‌های قطعی مرتبط با بل (در صورت وجود حواله وابسته ابتدا آن را لغو کنید)';
 
   @override
   String invLstDeleteRelatedTransfersP0(String p0) {
@@ -92383,36 +92386,36 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invLstSelectedInvoicesP0(String p0) {
-    return 'تعداد فاکتورهای انتخاب‌شده: $p0';
+    return 'تعداد بل‌های انتخاب‌شده: $p0';
   }
 
   @override
   String invLstP0InvoicesWereDeleted(String p0) {
-    return '$p0 فاکتور با موفقیت حذف شد';
+    return '$p0 بل موفقانه حذف شد';
   }
 
   @override
   String invLstP0InvoicesWereNotDeletedP1(String p0, String p1) {
-    return '$p0 فاکتور حذف نشد: $p1';
+    return '$p0 بل حذف نشد: $p1';
   }
 
   @override
   String get invLstTheOperationCompleted => 'عملیات انجام شد.';
 
   @override
-  String get invLstBulkWarehouseTransfer => 'صدور گروهی حواله انبار';
+  String get invLstBulkWarehouseTransfer => 'صدور گروهی حواله گدام';
 
   @override
-  String get invLstIfAPostedTransferAlreadyExists => 'برای هر فاکتور، در صورت وجود حوالهٔ قطعی از قبل، یکی از سیاست‌ها اعمال می‌شود. ';
+  String get invLstIfAPostedTransferAlreadyExists => 'برای هر بل، در صورت وجود حوالهٔ قطعی از قبل، یکی از سیاست‌ها اعمال می‌شود. ';
 
   @override
   String get invLstTheThirdOptionRunsTheSame => 'گزینهٔ سوم همان قوانین امن «حذف حواله‌های مرتبط» را اجرا می‌کند، سپس پیش‌نویس تازه می‌سازد و قطعی می‌کند.';
 
   @override
-  String get invLstSkipTheInvoiceIfItHas => 'رد فاکتور اگر حواله قطعی دارد';
+  String get invLstSkipTheInvoiceIfItHas => 'رد بل اگر حواله قطعی دارد';
 
   @override
-  String get invLstThatInvoiceIsIgnoredInThe => 'آن فاکتور در صدور گروهی نادیده گرفته می‌شود';
+  String get invLstThatInvoiceIsIgnoredInThe => 'آن بل در صدور گروهی نادیده گرفته می‌شود';
 
   @override
   String get invLstPostDraftsOnly => 'فقط پیش‌نویس‌ها را قطعی کن';
@@ -92424,22 +92427,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invLstSafelyDeleteAllPreviousTransfersThen => 'حذف امن همه حواله‌های قبلی، سپس پیش‌نویس جدید و صدور';
 
   @override
-  String get invLstAWarehouseBlockErrorsOnlyThat => 'در صورت مانع انبار، همان فاکتور خطا می‌گیرد و بقیه مستقل‌اند';
+  String get invLstAWarehouseBlockErrorsOnlyThat => 'در صورت مانع گدام، همان بل خطا می‌گیرد و بقیه مستقل‌اند';
 
   @override
   String get invLstBulkIssueTransfers => 'صدور گروهی حواله';
 
   @override
-  String get invLstWarehouseResultPerInvoice => 'نتیجه عملیات انبار (به‌ازای هر فاکتور)';
+  String get invLstWarehouseResultPerInvoice => 'نتیجه عملیات گدام (به‌ازای هر بل)';
 
   @override
   String invLstSucceededP0FailedSkippedP1(String p0, String p1) {
-    return 'موفق: $p0 — ناموفق/رد شده: $p1';
+    return 'موفق: $p0 — ناکام/رد شده: $p1';
   }
 
   @override
   String invLstInvoiceCodeP0(String p0) {
-    return 'کد فاکتور: $p0';
+    return 'کد بل: $p0';
   }
 
   @override
@@ -92459,31 +92462,31 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invLstInvoiceIdP0(String p0) {
-    return 'شناسه فاکتور: $p0';
+    return 'شناسه بل: $p0';
   }
 
   @override
   String invLstWarehouseErrorP0(String p0) {
-    return 'خطا در عملیات انبار: $p0';
+    return 'خطا در عملیات گدام: $p0';
   }
 
   @override
-  String get invLstSaveWarehouseTransferDrafts => 'ثبت پیش‌نویس حواله انبار';
+  String get invLstSaveWarehouseTransferDrafts => 'ثبت پیش‌نویس حواله گدام';
 
   @override
-  String get invLstForEachSelectedInvoiceDraftTransfers => 'برای هر فاکتور انتخاب‌شده، در صورت وجود کالای قابل رهگیری و ماندهٔ قابل ثبت، یک یا چند حوالهٔ پیش‌نویس ایجاد می‌شود.\n';
+  String get invLstForEachSelectedInvoiceDraftTransfers => 'برای هر بل انتخاب‌شده، در صورت وجود کالای قابل رهگیری و ماندهٔ قابل ثبت، یک یا چند حوالهٔ پیش‌نویس ایجاد می‌شود.\n';
 
   @override
-  String get invLstIfOneInvoiceErrorsTheOthers => 'اگر برای یک فاکتور خطا رخ دهد، بقیهٔ فاکتورها همچنان پردازش می‌شوند.';
+  String get invLstIfOneInvoiceErrorsTheOthers => 'اگر برای یک بل خطا رخ دهد، بقیهٔ بل‌ها همچنان پردازش می‌شوند.';
 
   @override
-  String get invLstDeleteCancelTransfersLinkedToThe => 'حذف / لغو حواله‌های مرتبط با فاکتور';
+  String get invLstDeleteCancelTransfersLinkedToThe => 'حذف / لغو حواله‌های مرتبط با بل';
 
   @override
   String get invLstDraftsAreDeletedPostedTransfersAre => 'پیش‌نویس‌ها حذف می‌شوند. برای حواله‌های قطعی، ابتدا حوالهٔ معکوس ساخته و ثبت می‌شود.\n';
 
   @override
-  String get invLstIfLaterTransfersForExampleA => 'اگر به‌خاطر حواله‌های بعدی (مثلاً انتقال) امکان لغو نباشد، آن فاکتور رد می‌شود و پیام راهنما نمایش داده می‌شود؛ بقیهٔ فاکتورها مستقل پردازش می‌شوند.';
+  String get invLstIfLaterTransfersForExampleA => 'اگر به‌خاطر حواله‌های بعدی (مثلاً انتقال) امکان لغو نباشد، آن بل رد می‌شود و پیام راهنما نمایش داده می‌شود؛ بقیهٔ بل‌ها مستقل پردازش می‌شوند.';
 
   @override
   String invLstAndP0MoreDocuments(String p0) {
@@ -92523,7 +92526,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsSetQuickCustomerSave => 'ثبت سریع مشتری';
 
   @override
-  String get qsSetRetryLoadingGroups => 'تلاش مجدد برای بارگذاری گروه‌ها';
+  String get qsSetRetryLoadingGroups => 'کوشش مجدد برای بارگذاری گروه‌ها';
 
   @override
   String get qsSetQuickSavedCustomersGroup => 'گروه مشتریان ثبت‌شده سریع';
@@ -92535,10 +92538,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsSetExistingCustomersAndTheAnonymousCustomer => 'مشتریان موجود و مشتری ناشناس تغییر نمی‌کنند.';
 
   @override
-  String get qsSetWarehouseAndCashBox => 'انبار و صندوق';
+  String get qsSetWarehouseAndCashBox => 'گدام و صندوق';
 
   @override
-  String get qsSetSelectTheWarehouseForQuickSales => 'انتخاب انبار برای فروش سریع';
+  String get qsSetSelectTheWarehouseForQuickSales => 'انتخاب گدام برای فروش سریع';
 
   @override
   String get qsSetDefaultCashBox => 'صندوق پیش‌فرض';
@@ -92547,7 +92550,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsSetSelectTheCashBoxForCash => 'انتخاب صندوق برای پرداخت نقدی';
 
   @override
-  String get qsSetSelectTheCurrencyForQuickSales => 'انتخاب ارز برای فاکتورهای فروش سریع';
+  String get qsSetSelectTheCurrencyForQuickSales => 'انتخاب اسعار برای بل‌های فروش سریع';
 
   @override
   String get qsSetDefaultPriceList => 'لیست قیمت پیش‌فرض';
@@ -92559,22 +92562,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsSetPrintAutomaticallyAfterSave => 'چاپ خودکار پس از ثبت';
 
   @override
-  String get qsSetPrintTheInvoiceAutomatically => 'فاکتور به صورت خودکار چاپ شود';
+  String get qsSetPrintTheInvoiceAutomatically => 'بل به صورت خودکار چاپ شود';
 
   @override
-  String get qsSetForAReceiptPrinterChoose6 => 'برای فیش‌پرینتر ۶ / ۸ / ۱۰ سانتی‌متر را انتخاب کنید';
+  String get qsSetForAReceiptPrinterChoose6 => 'برای فیش‌پرنتر ۶ / ۸ / ۱۰ سانتی‌متر را انتخاب کنید';
 
   @override
   String get qsSetStockSettings => 'تنظیمات موجودی';
 
   @override
-  String get qsSetIssueWarehouseTransfer => 'صدور حواله انبار';
+  String get qsSetIssueWarehouseTransfer => 'صدور حواله گدام';
 
   @override
-  String get qsSetIssueAWarehouseTransferWhenSelling => 'صدور سند حواله انبار هنگام فروش';
+  String get qsSetIssueAWarehouseTransferWhenSelling => 'صدور سند حواله گدام هنگام فروش';
 
   @override
-  String get qsSetWarehouseTransferDocumentType => 'نوع سند حواله انبار:';
+  String get qsSetWarehouseTransferDocumentType => 'نوع سند حواله گدام:';
 
   @override
   String get qsSetTheTransferIsCreatedButDoes => 'حواله ایجاد می‌شود اما تاثیری در موجودی ندارد';
@@ -92586,7 +92589,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsSetShowStock => 'نمایش موجودی';
 
   @override
-  String get qsSetShowItemStockOnTheQuick => 'موجودی کالاها در صفحه فروش سریع نمایش داده شود';
+  String get qsSetShowItemStockOnTheQuick => 'موجودی اجناس در صفحه فروش سریع نمایش داده شود';
 
   @override
   String get qsSetNegativeStockWorkflowInQuickSales => 'گردش‌کار کسری موجودی در فروش سریع';
@@ -92610,7 +92613,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsSetShowPurchasePrice => 'نمایش قیمت خرید';
 
   @override
-  String get qsSetShowItemPurchasePrices => 'قیمت خرید کالاها نمایش داده شود';
+  String get qsSetShowItemPurchasePrices => 'قیمت خرید اجناس نمایش داده شود';
 
   @override
   String get qsSetDefaultPaymentShortcuts => 'میانبرهای پیش‌فرض پرداخت';
@@ -92634,7 +92637,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bomHowToUseAProductionFormula => 'راهنمای استفاده از فرمول تولید';
 
   @override
-  String get bomToUseTheseFormulasInProduction => 'برای استفاده از این فرمول‌ها در تولید، به بخش \"فاکتور تولید\" بروید و از دکمه \"انفجار فرمول\" استفاده کنید. این روش از نظر حسابداری اصولی‌تر است.';
+  String get bomToUseTheseFormulasInProduction => 'برای استفاده از این فرمول‌ها در تولید، به بخش \"بل تولید\" بروید و از دکمه \"انفجار فرمول\" استفاده کنید. این روش از نظر حسابداری اصولی‌تر است.';
 
   @override
   String get bomNoFormulaIsDefinedYet => 'هنوز فرمولی تعریف نشده است';
@@ -92669,7 +92672,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bomDeleteFormula => 'حذف فرمول';
 
   @override
-  String get bomSaveTheItemBeforeManagingIts => 'برای مدیریت فرمول تولید، ابتدا کالا را ذخیره کنید.';
+  String get bomSaveTheItemBeforeManagingIts => 'برای مدیریت فرمول تولید، ابتدا جنس را ذخیره کنید.';
 
   @override
   String bomCreatedP0P1P2(String p0, String p1, String p2) {
@@ -92708,7 +92711,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get bomTheFormulaWasDeleted => 'فرمول با موفقیت حذف شد';
+  String get bomTheFormulaWasDeleted => 'فرمول موفقانه حذف شد';
 
   @override
   String bomErrorDeletingTheFormulaP0(String p0) {
@@ -92803,7 +92806,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get storTheFileWasRenamed => 'نام فایل با موفقیت تغییر یافت';
+  String get storTheFileWasRenamed => 'نام فایل موفقانه تغییر یافت';
 
   @override
   String storRenameErrorP0(String p0) {
@@ -92857,7 +92860,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storRevokeAllLinks => 'لغو همه لینک‌ها';
 
   @override
-  String get storAllActiveShareLinksForThis => 'تمام لینک‌های اشتراک فعال این کسب‌وکار غیرفعال می‌شوند. ادامه می‌دهید؟';
+  String get storAllActiveShareLinksForThis => 'تمام لینک‌های اشتراک فعال این تجارت غیرفعال می‌شوند. ادامه می‌دهید؟';
 
   @override
   String storP0LinksWereRevoked(String p0) {
@@ -92884,10 +92887,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsDiscTheDiscrepancyWasResolvedAndThe => 'مغایرت رفع و سند کالای درآمدشده قطعی شد';
+  String get qsDiscTheDiscrepancyWasResolvedAndThe => 'مغایرت رفع و سند جنس وارده قطعی شد';
 
   @override
-  String get qsDiscTheGoodsWerePhysicallyOnHand => 'کالا به‌صورت فیزیکی موجود بوده است';
+  String get qsDiscTheGoodsWerePhysicallyOnHand => 'جنس به‌صورت فیزیکی موجود بوده است';
 
   @override
   String get qsDiscImmediateSaleAdjustLater => 'فروش فوری؛ اصلاح بعدی';
@@ -92935,7 +92938,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsDiscResolveDiscrepancy => 'رفع مغایرت';
 
   @override
-  String get qsDiscResolvingADiscrepancyRequiresCreateAnd => 'برای رفع مغایرت، مجوزهای ایجاد و قطعی‌کردن کالای درآمدشده لازم است.';
+  String get qsDiscResolvingADiscrepancyRequiresCreateAnd => 'برای رفع مغایرت، مجوزهای ایجاد و قطعی‌کردن جنس وارده لازم است.';
 
   @override
   String get qsDiscStockAtSaleTime => 'موجودی زمان فروش';
@@ -92959,7 +92962,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsDiscThisPostsAGoodsReceivedDocument => 'این عملیات به‌اندازه تمام کسری، سند قطعی «کالای درآمدشده» می‌سازد، موجودی را اصلاح می‌کند و بهای تمام‌شده فاکتور را بازشناسی می‌کند.';
+  String get qsDiscThisPostsAGoodsReceivedDocument => 'این عملیات به‌اندازه تمام کسری، سند قطعی «جنس وارده» می‌سازد، موجودی را اصلاح می‌کند و بهای تمام‌شده بل را بازشناسی می‌کند.';
 
   @override
   String get qsDiscTheAdjustmentDateMustBeThe => 'تاریخ اصلاح باید روز واقعی کشف و ثبت اصلاح باشد. اگر خرید، انتقال یا موجودی ابتدای دوره ثبت نشده، ابتدا همان سند اصلی را ثبت کنید.';
@@ -92969,7 +92972,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String qsDiscWarehouseP0AdjustmentQtyP1(String p0, String p1) {
-    return 'انبار: $p0 — مقدار اصلاح: $p1';
+    return 'گدام: $p0 — مقدار اصلاح: $p1';
   }
 
   @override
@@ -92982,10 +92985,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsDiscBasePurchasePrice => 'قیمت خرید پایه';
 
   @override
-  String get qsDiscEmptyItemBaseCost => 'خالی = بهای پایه کالا';
+  String get qsDiscEmptyItemBaseCost => 'خالی = بهای پایه جنس';
 
   @override
-  String get qsDiscReadFromTheItemSBase => 'از قیمت خرید پایه کالا خوانده می‌شود';
+  String get qsDiscReadFromTheItemSBase => 'از قیمت خرید پایه جنس خوانده می‌شود';
 
   @override
   String get qsDiscIConfirmThisPhysicalStockIs => 'تأیید می‌کنم این موجودی فیزیکی، مازادِ ثبت‌نشده با منشأ نامشخص است.';
@@ -93003,44 +93006,44 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsDiscNothingToShow => 'موردی برای نمایش پیدا نشد';
 
   @override
-  String get inventoryStockPhysical => 'موجودی انبارداری';
+  String get inventoryStockPhysical => 'موجودی گدام‌داری';
 
   @override
-  String get bizCurTheCurrencyWasAdded => 'ارز با موفقیت اضافه شد';
+  String get bizCurTheCurrencyWasAdded => 'اسعار موفقانه اضافه شد';
 
   @override
   String get bizCurMultiCurrencyIsOn => 'چندارزی فعال شد';
 
   @override
-  String get bizCurCurrencyFeaturesNowAppearInThe => 'از این لحظه قابلیت‌های ارزی در نوار ابزار، فاکتور، پرداخت، انتقال بانکی، اشخاص و گزارش‌ها ظاهر می‌شود.';
+  String get bizCurCurrencyFeaturesNowAppearInThe => 'از این لحظه قابلیت‌های اسعاری در نوار ابزار، بل، پرداخت، انتقال بانکی، اشخاص و راپورها ظاهر می‌شود.';
 
   @override
   String get bizCur1DailyReferenceRate => '۱. نرخ مرجع روز';
 
   @override
-  String get bizCurUseTheFxRateChipIn => 'از چیپ «نرخ ارز» در نوار ابزار بالا، نرخ را دستی ثبت کنید یا از اسنپ‌شات مرکزی بگیرید.';
+  String get bizCurUseTheFxRateChipIn => 'از چیپ «نرخ اسعار» در نوار ابزار بالا، نرخ را دستی ثبت کنید یا از اسنپ‌شات مرکزی بگیرید.';
 
   @override
-  String get bizCur2InvoiceAndPayment => '۲. فاکتور و پرداخت';
+  String get bizCur2InvoiceAndPayment => '۲. بل و پرداخت';
 
   @override
-  String get bizCurPickTheCurrencyAndRateOn => 'در فاکتور ارز و نرخ را انتخاب کنید؛ پرداخت می‌تواند با ارز دیگر و نرخ جداگانه ثبت شود.';
+  String get bizCurPickTheCurrencyAndRateOn => 'در بل اسعار و نرخ را انتخاب کنید؛ پرداخت می‌تواند با اسعار دیگر و نرخ جداگانه ثبت شود.';
 
   @override
-  String get bizCur3DocumentsAndReports => '۳. اسناد و گزارش‌ها';
+  String get bizCur3DocumentsAndReports => '۳. اسناد و راپورها';
 
   @override
-  String get bizCurUseTheCurrencyFilterAtThe => 'در بالای صفحه فیلتر ارز (یا «همه ارزها») را بزنید تا اسناد ارزی شفاف بمانند.';
+  String get bizCurUseTheCurrencyFilterAtThe => 'در بالای صفحه فیلتر اسعار (یا «همه اسعار») را بزنید تا اسناد اسعاری شفاف بمانند.';
 
   @override
   String get bizCur4People => '۴. اشخاص';
 
   @override
-  String get bizCurEachCurrencyBalanceAndTheBase => 'مانده هر ارز جداگانه و جمع معادل پایه در جزئیات شخص نمایش داده می‌شود.';
+  String get bizCurEachCurrencyBalanceAndTheBase => 'مانده هر اسعار جداگانه و جمع معادل پایه در جزئیات شخص نمایش داده می‌شود.';
 
   @override
   String bizCurThisCurrencyIsUsedInP0(String p0) {
-    return 'این ارز در $p0 مورد استفاده شده و قابل حذف نیست.';
+    return 'این اسعار در $p0 مورد استفاده شده و قابل حذف نیست.';
   }
 
   @override
@@ -93048,96 +93051,96 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String bizCurThisCurrencyCannotBeDeletedP0(String p0) {
-    return 'این ارز قابل حذف نیست:\n• $p0';
+    return 'این اسعار قابل حذف نیست:\n• $p0';
   }
 
   @override
-  String get bizCurConfirmCurrencyDeletion => 'تأیید حذف ارز';
+  String get bizCurConfirmCurrencyDeletion => 'تأیید حذف اسعار';
 
   @override
   String bizCurAreYouSureYouWantTo(String p0) {
-    return 'آیا از حذف ارز \"$p0\" اطمینان دارید؟';
+    return 'آیا از حذف اسعار \"$p0\" اطمینان دارید؟';
   }
 
   @override
-  String get bizCurTheCurrencyWasDeleted => 'ارز با موفقیت حذف شد';
+  String get bizCurTheCurrencyWasDeleted => 'اسعار موفقانه حذف شد';
 
   @override
-  String get bizCurAllAvailableCurrenciesHaveAlreadyBeen => 'همه ارزهای موجود قبلاً اضافه شده‌اند';
+  String get bizCurAllAvailableCurrenciesHaveAlreadyBeen => 'همه اسعار موجود قبلاً اضافه شده‌اند';
 
   @override
-  String get bizCurTheDefaultCurrencyWasSet => 'ارز پیش‌فرض با موفقیت تنظیم شد';
+  String get bizCurTheDefaultCurrencyWasSet => 'اسعار پیش‌فرض موفقانه تنظیم شد';
 
   @override
-  String get bizCurThisCurrencyWasChosenWhenThe => 'این ارز در زمان ایجاد کسب‌وکار انتخاب شده و قابل تغییر نیست';
+  String get bizCurThisCurrencyWasChosenWhenThe => 'این اسعار در زمان ایجاد تجارت انتخاب شده و قابل تغییر نیست';
 
   @override
-  String get bizCurThisCurrencyWasChosenWhenThe2 => 'این ارز در زمان ایجاد کسب‌وکار انتخاب شده و قابل تغییر نیست.';
+  String get bizCurThisCurrencyWasChosenWhenThe2 => 'این اسعار در زمان ایجاد تجارت انتخاب شده و قابل تغییر نیست.';
 
   @override
-  String get bizCurThisBusinessHasNoDefaultCurrency => 'کسب‌وکار شما ارز پیش‌فرض تنظیم نکرده است';
+  String get bizCurThisBusinessHasNoDefaultCurrency => 'تجارت شما اسعار پیش‌فرض تنظیم نکرده است';
 
   @override
-  String get bizCurSelectADefaultCurrencySoYou => 'لطفاً یک ارز پیش‌فرض انتخاب کنید تا بتوانید سند حسابداری ثبت کنید.';
+  String get bizCurSelectADefaultCurrencySoYou => 'لطفاً یک اسعار پیش‌فرض انتخاب کنید تا بتوانید سند حسابداری ثبت کنید.';
 
   @override
-  String get bizCurSetDefaultCurrency => 'تنظیم ارز پیش‌فرض';
+  String get bizCurSetDefaultCurrency => 'تنظیم اسعار پیش‌فرض';
 
   @override
-  String get bizCurNoExtraCurrencyHasBeenAdded => 'هیچ ارز جانبی اضافه نشده است';
+  String get bizCurNoExtraCurrencyHasBeenAdded => 'هیچ اسعار جانبی اضافه نشده است';
 
   @override
-  String get bizCurAddCurrency => 'اضافه کردن ارز';
+  String get bizCurAddCurrency => 'اضافه کردن اسعار';
 
   @override
-  String get bizCurSelectANewCurrency => 'انتخاب ارز جدید';
+  String get bizCurSelectANewCurrency => 'انتخاب اسعار جدید';
 
   @override
   String bizCurP0CurrenciesAvailable(String p0) {
-    return '$p0 ارز موجود';
+    return '$p0 اسعار موجود';
   }
 
   @override
-  String get bizCurSearchByNameCodeOrCurrency => 'جستجو بر اساس نام، کد یا نماد ارز...';
+  String get bizCurSearchByNameCodeOrCurrency => 'جستجو بر اساس نام، کد یا نماد اسعار...';
 
   @override
   String get bizCurTryADifferentSearch => 'لطفاً عبارت جستجوی دیگری را امتحان کنید';
 
   @override
-  String get whFrmTheWarehouseWasCreated => 'انبار با موفقیت ایجاد شد';
+  String get whFrmTheWarehouseWasCreated => 'گدام موفقانه ایجاد شد';
 
   @override
-  String get whFrmTheWarehouseWasUpdated => 'انبار با موفقیت به‌روزرسانی شد';
+  String get whFrmTheWarehouseWasUpdated => 'گدام موفقانه تازه‌سازی شد';
 
   @override
   String get whFrmDuplicate => 'تکراری';
 
   @override
-  String get whFrmThatWarehouseCodeIsAlreadyUsed => 'کد انبار تکراری است. لطفاً کد دیگری انتخاب کنید.';
+  String get whFrmThatWarehouseCodeIsAlreadyUsed => 'کد گدام تکراری است. لطفاً کد دیگری انتخاب کنید.';
 
   @override
-  String get whFrmEditWarehouse => 'ویرایش انبار';
+  String get whFrmEditWarehouse => 'ویرایش گدام';
 
   @override
   String get whFrmGenerateCodeAutomatically => 'تولید خودکار کد';
 
   @override
-  String get whFrmEnterTheWarehouseCode => 'کد انبار را وارد کنید';
+  String get whFrmEnterTheWarehouseCode => 'کد گدام را وارد کنید';
 
   @override
-  String get whFrmPleaseEnterTheWarehouseCode => 'لطفاً کد انبار را وارد کنید';
+  String get whFrmPleaseEnterTheWarehouseCode => 'لطفاً کد گدام را وارد کنید';
 
   @override
-  String get whFrmWarehouseName => 'نام انبار *';
+  String get whFrmWarehouseName => 'نام گدام *';
 
   @override
-  String get whFrmPleaseEnterTheWarehouseName => 'لطفاً نام انبار را وارد کنید';
+  String get whFrmPleaseEnterTheWarehouseName => 'لطفاً نام گدام را وارد کنید';
 
   @override
-  String get whFrmWarehouseKeeper => 'انباردار';
+  String get whFrmWarehouseKeeper => 'گدام‌دار';
 
   @override
-  String get whFrmThisWarehouseWillBeTheDefault => 'این انبار به عنوان انبار پیش‌فرض انتخاب می‌شود';
+  String get whFrmThisWarehouseWillBeTheDefault => 'این گدام به عنوان گدام پیش‌فرض انتخاب می‌شود';
 
   @override
   String get crmClNoCloseStageIsDefined => 'مرحله بستن تعریف نشده است';
@@ -93207,7 +93210,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmLdNoChangeWasSaved => 'تغییری ثبت نشده است.';
 
   @override
-  String get crmLdFunnelAndStageAreRequired => 'فانل و مرحله الزامی است';
+  String get crmLdFunnelAndStageAreRequired => 'فانل و مرحله ضروری است';
 
   @override
   String get crmLdInvalidId => 'شناسه نامعتبر';
@@ -93219,11 +93222,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmLdALeadOrPersonWithThe => 'سرنخ یا شخصی با همین موبایل یا ایمیل وجود دارد. ذخیره با آگاهی از این شباهت انجام شود؟';
 
   @override
-  String get delBizDeleteBusinessWarning => 'هشدار حذف کسب و کار';
+  String get delBizDeleteBusinessWarning => 'هشدار حذف تجارت';
 
   @override
   String delBizAreYouSureYouWantTo(String p0) {
-    return 'آیا از حذف کسب و کار \"$p0\" مطمئن هستید؟';
+    return 'آیا از حذف تجارت \"$p0\" مطمئن هستید؟';
   }
 
   @override
@@ -93245,30 +93248,30 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get delBizFinalConfirmation => 'تایید نهایی';
 
   @override
-  String get delBizDoYouReallyWantToDelete => 'آیا واقعاً می‌خواهید این کسب و کار را حذف کنید؟';
+  String get delBizDoYouReallyWantToDelete => 'آیا واقعاً می‌خواهید این تجارت را حذف کنید؟';
 
   @override
   String get delBizThisIsYourLastChance => 'این آخرین فرصت شماست!';
 
   @override
-  String get delBizTheBusinessWasDeletedThereIs => 'کسب و کار با موفقیت حذف شد. مهلت بازیابی فعال نیست.';
+  String get delBizTheBusinessWasDeletedThereIs => 'تجارت موفقانه حذف شد. مهلت بازیابی فعال نیست.';
 
   @override
-  String get delBizTheBusinessWasDeletedYouHave => 'کسب و کار با موفقیت حذف شد. شما 30 روز فرصت دارید آن را بازیابی کنید.';
+  String get delBizTheBusinessWasDeletedYouHave => 'تجارت موفقانه حذف شد. شما 30 روز فرصت دارید آن را بازیابی کنید.';
 
   @override
   String delBizErrorDeletingTheBusinessP0(String p0) {
-    return 'خطا در حذف کسب و کار: $p0';
+    return 'خطا در حذف تجارت: $p0';
   }
 
   @override
   String delBizThereAreP0PostedInvoices(String p0) {
-    return '$p0 فاکتور نهایی شده وجود دارد';
+    return '$p0 بل نهایی شده وجود دارد';
   }
 
   @override
   String delBizThereAreP0InvoicesInThe(String p0) {
-    return '$p0 فاکتور در کارپوشه مودیان وجود دارد';
+    return '$p0 بل در کارپوشه مودیان وجود دارد';
   }
 
   @override
@@ -93280,25 +93283,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get delBizCannotDelete => 'امکان حذف وجود ندارد';
 
   @override
-  String get delBizTheBusinessCannotBeDeletedBecause => 'نمی‌توان کسب و کار را حذف کرد زیرا:';
+  String get delBizTheBusinessCannotBeDeletedBecause => 'نمی‌توان تجارت را حذف کرد زیرا:';
 
   @override
   String get delBizErrorLoadingInformation => 'خطا در دریافت اطلاعات';
 
   @override
-  String get delBizPermanentlyDeleteBusiness => 'حذف دائمی کسب و کار';
+  String get delBizPermanentlyDeleteBusiness => 'حذف دائمی تجارت';
 
   @override
   String get delBizThisActionCannotBeUndone => 'این عمل غیرقابل بازگشت است';
 
   @override
   String delBizP0PostedInvoices(String p0) {
-    return '$p0 فاکتور نهایی شده';
+    return '$p0 بل نهایی شده';
   }
 
   @override
   String delBizP0InvoicesInTheTaxWorkbox(String p0) {
-    return '$p0 فاکتور در کارپوشه مودیان';
+    return '$p0 بل در کارپوشه مودیان';
   }
 
   @override
@@ -93325,7 +93328,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get delBizQuickDeleteNoRecoveryWindow => 'حذف سریع (بدون مهلت بازیابی)';
 
   @override
-  String get delBizTheBusinessIsDeletedImmediatelyAnd => 'کسب و کار بلافاصله حذف می‌شود و امکان بازیابی از داخل برنامه وجود ندارد.';
+  String get delBizTheBusinessIsDeletedImmediatelyAnd => 'تجارت بلافاصله حذف می‌شود و امکان بازیابی از داخل برنامه وجود ندارد.';
 
   @override
   String get delBizDeleting => 'در حال حذف...';
@@ -93334,28 +93337,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whWizManualTransfer => 'حواله دستی';
 
   @override
-  String get whWizDefineATransferWithoutAnInvoice => 'تعریف حواله بدون وابستگی به فاکتور (ورود، خروج، انتقال و ...)';
+  String get whWizDefineATransferWithoutAnInvoice => 'تعریف حواله بدون وابستگی به بل (ورود، خروج، انتقال و ...)';
 
   @override
-  String get whWizSelectSalesInvoicesWithNoTransfer => 'انتخاب فاکتورهای فروش بدون حواله یا ناقص';
+  String get whWizSelectSalesInvoicesWithNoTransfer => 'انتخاب بل‌های فروش بدون حواله یا ناقص';
 
   @override
-  String get whWizReceivePurchasedGoodsIntoTheWarehouse => 'ورود کالاهای خریداری‌شده به انبار';
+  String get whWizReceivePurchasedGoodsIntoTheWarehouse => 'ورود اجناس خریداری‌شده به گدام';
 
   @override
-  String get whWizReturnGoodsFromTheCustomer => 'بازگشت کالا از مشتری';
+  String get whWizReturnGoodsFromTheCustomer => 'بازگشت جنس از مشتری';
 
   @override
-  String get whWizSendReturnedGoodsBackToThe => 'خروج کالاهای مرجوع‌شده به تأمین‌کننده';
+  String get whWizSendReturnedGoodsBackToThe => 'خروج اجناس مرجوع‌شده به تأمین‌کننده';
 
   @override
   String get whWizTransferLinkedToAProductionOr => 'حواله مرتبط با دستور تولید یا مونتاژ';
 
   @override
-  String get whWizRemoveDefectiveWasteGoodsFromThe => 'خروج کالاهای معیوب/ضایعات از انبار';
+  String get whWizRemoveDefectiveWasteGoodsFromThe => 'خروج اجناس معیوب/ضایعات از گدام';
 
   @override
-  String get whWizGoodsConsumedOnAProjectOr => 'کالاهای مصرف‌شده در پروژه یا واحد تولیدی';
+  String get whWizGoodsConsumedOnAProjectOr => 'اجناس مصرف‌شده در پروژه یا واحد تولیدی';
 
   @override
   String get whWizHasADraft => 'دارای پیش‌نویس';
@@ -93370,15 +93373,15 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whWizNoCounterparty => 'بدون طرف حساب';
 
   @override
-  String get whWizNoInvoiceMatchesTheFilter => 'فاکتوری مطابق فیلتر یافت نشد';
+  String get whWizNoInvoiceMatchesTheFilter => 'بل مطابق فیلتر پیدا نشد';
 
   @override
   String whWizSelectRelatedInvoiceP0(String p0) {
-    return 'انتخاب فاکتور مرتبط ($p0)';
+    return 'انتخاب بل مرتبط ($p0)';
   }
 
   @override
-  String get whWizShowInvoicesThatAlreadyHaveA => 'نمایش فاکتورهایی که حواله کامل دارند';
+  String get whWizShowInvoicesThatAlreadyHaveA => 'نمایش بل‌هایی که حواله کامل دارند';
 
   @override
   String get whWizConfirmAndContinue => 'تأیید و ادامه';
@@ -93392,16 +93395,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get geiFmAtLeastOneValidRowItem => 'حداقل یک سطر معتبر (کالا، انبار، مقدار) لازم است';
+  String get geiFmAtLeastOneValidRowItem => 'حداقل یک سطر معتبر (جنس، گدام، مقدار) لازم است';
 
   @override
   String geiFmRowP0ItemIsRequired(String p0) {
-    return 'سطر $p0: کالا الزامی است';
+    return 'سطر $p0: جنس ضروری است';
   }
 
   @override
   String geiFmRowP0WarehouseIsRequired(String p0) {
-    return 'سطر $p0: انبار الزامی است';
+    return 'سطر $p0: گدام ضروری است';
   }
 
   @override
@@ -93411,11 +93414,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String geiFmRowP0TheItemIsNot(String p0) {
-    return 'سطر $p0: کالا کنترل موجودی ندارد';
+    return 'سطر $p0: جنس کنترل موجودی ندارد';
   }
 
   @override
-  String get geiFmExpenseIncomeAccountIsRequired => 'حساب هزینه/درآمد الزامی است';
+  String get geiFmExpenseIncomeAccountIsRequired => 'حساب مصرف/عاید ضروری است';
 
   @override
   String get geiFmTheDocumentWasCreatedAndPosted => 'سند ایجاد و قطعی شد';
@@ -93424,19 +93427,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get geiFmTheDocumentWasSaved => 'سند ذخیره شد';
 
   @override
-  String get geiFmGoodsIssued => 'کالای هزینه‌شده';
+  String get geiFmGoodsIssued => 'کالای مصرف‌شده';
 
   @override
-  String get geiFmGoodsReceived => 'کالای درآمدشده';
+  String get geiFmGoodsReceived => 'جنس وارده';
 
   @override
-  String get geiFmIncomeAccount => 'حساب درآمد';
+  String get geiFmIncomeAccount => 'حساب عاید';
 
   @override
-  String get geiFmExpenseAccount => 'حساب هزینه';
+  String get geiFmExpenseAccount => 'حساب مصرف';
 
   @override
-  String get geiFmItemLines => 'اقلام کالا';
+  String get geiFmItemLines => 'اقلام جنس';
 
   @override
   String get geiFmAddRow => 'افزودن سطر';
@@ -93448,7 +93451,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String geiFmWarehouseTransferP0AccountingDocumentP1(String p0, String p1) {
-    return 'حواله انبار: $p0 | سند حسابداری: $p1';
+    return 'حواله گدام: $p0 | سند حسابداری: $p1';
   }
 
   @override
@@ -93487,22 +93490,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowAdvanced => 'پیشرفته';
 
   @override
-  String get workflowRequiredField => 'این فیلد الزامی است';
+  String get workflowRequiredField => 'این فیلد ضروری است';
 
   @override
   String get workflowOptional => 'اختیاری';
 
   @override
-  String get workflowCreateInvoiceActionName => 'ایجاد فاکتور';
+  String get workflowCreateInvoiceActionName => 'ایجاد بل';
 
   @override
-  String get workflowCreateInvoiceActionDescription => 'ایجاد فاکتور فروش، خرید یا برگشتی با امکانات پیشرفته';
+  String get workflowCreateInvoiceActionDescription => 'ایجاد بل فروش، خرید یا برگشتی با امکانات پیشرفته';
 
   @override
   String get workflowCreateInvoiceGroupBasicInfo => 'اطلاعات پایه';
 
   @override
-  String get workflowCreateInvoiceGroupItems => 'آیتم‌های فاکتور';
+  String get workflowCreateInvoiceGroupItems => 'آیتم‌های بل';
 
   @override
   String get workflowCreateInvoiceGroupFinancial => 'تنظیمات مالی';
@@ -93511,46 +93514,46 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowCreateInvoiceGroupPayment => 'پرداخت';
 
   @override
-  String get workflowCreateInvoiceGroupWarehouse => 'انبار';
+  String get workflowCreateInvoiceGroupWarehouse => 'گدام';
 
   @override
   String get workflowCreateInvoiceGroupAdvanced => 'پیشرفته';
 
   @override
-  String get workflowCreateInvoiceFieldInvoiceType => 'نوع فاکتور';
+  String get workflowCreateInvoiceFieldInvoiceType => 'نوع بل';
 
   @override
-  String get workflowCreateInvoiceInvoiceSales => 'فاکتور فروش';
+  String get workflowCreateInvoiceInvoiceSales => 'بل فروش';
 
   @override
-  String get workflowCreateInvoiceInvoicePurchase => 'فاکتور خرید';
+  String get workflowCreateInvoiceInvoicePurchase => 'بل خرید';
 
   @override
-  String get workflowCreateInvoiceInvoiceReturnSales => 'برگشت از فروش';
+  String get workflowCreateInvoiceInvoiceReturnSales => 'مستردی فروش';
 
   @override
-  String get workflowCreateInvoiceInvoiceReturnPurchase => 'برگشت از خرید';
+  String get workflowCreateInvoiceInvoiceReturnPurchase => 'مستردی خرید';
 
   @override
   String get workflowCreateInvoiceFieldPersonId => 'طرف حساب';
 
   @override
-  String get workflowCreateInvoiceFieldDocumentDate => 'تاریخ فاکتور';
+  String get workflowCreateInvoiceFieldDocumentDate => 'تاریخ بل';
 
   @override
   String get workflowCreateInvoiceFieldDescription => 'توضیحات';
 
   @override
-  String get workflowCreateInvoiceFieldDescriptionPlaceholder => 'توضیحات فاکتور را وارد کنید...';
+  String get workflowCreateInvoiceFieldDescriptionPlaceholder => 'توضیحات بل را وارد کنید...';
 
   @override
-  String get workflowCreateInvoiceFieldCurrencyId => 'ارز';
+  String get workflowCreateInvoiceFieldCurrencyId => 'اسعار';
 
   @override
   String get workflowCreateInvoiceFieldItems => 'آیتم‌ها';
 
   @override
-  String get workflowCreateInvoiceFieldItemsHelp => 'محصولات فاکتور را اضافه کنید. می‌توانید از reference به نودهای قبلی استفاده کنید: \\\$node_id.items';
+  String get workflowCreateInvoiceFieldItemsHelp => 'محصولات بل را اضافه کنید. می‌توانید از reference به نودهای قبلی استفاده کنید: \\\$node_id.items';
 
   @override
   String get workflowCreateInvoiceItemProductId => 'محصول';
@@ -93565,19 +93568,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowCreateInvoiceItemDiscountPercent => 'درصد تخفیف';
 
   @override
-  String get workflowCreateInvoiceItemTaxPercent => 'درصد مالیات';
+  String get workflowCreateInvoiceItemTaxPercent => 'درصد مالیه';
 
   @override
-  String get workflowCreateInvoiceFieldIsProforma => 'پیش‌فاکتور';
+  String get workflowCreateInvoiceFieldIsProforma => 'پیش‌بل';
 
   @override
-  String get workflowCreateInvoiceFieldIsProformaHelp => 'پیش‌فاکتور بر روی حسابداری و موجودی تأثیر نمی‌گذارد';
+  String get workflowCreateInvoiceFieldIsProformaHelp => 'پیش‌بل بر روی حسابداری و موجودی تأثیر نمی‌گذارد';
 
   @override
   String get workflowSendTelegramActionName => 'ارسال پیام تلگرام';
 
   @override
-  String get workflowSendTelegramActionDescription => 'ارسال پیام به کاربر عضو کسب و کار از طریق تلگرام (فقط کاربران متصل به ربات)';
+  String get workflowSendTelegramActionDescription => 'ارسال پیام به کاربر عضو تجارت از طریق تلگرام (فقط کاربران متصل به ربات)';
 
   @override
   String get workflowSendTelegramFieldUserId => 'کاربر دریافت‌کننده';
@@ -93592,7 +93595,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowSendTelegramFieldParseMode => 'حالت پارس';
 
   @override
-  String get workflowSendTelegramFieldRetryOnFailure => 'تلاش مجدد در صورت خطا';
+  String get workflowSendTelegramFieldRetryOnFailure => 'کوشش مجدد در صورت خطا';
 
   @override
   String get workflowSendEmailActionName => 'ارسال ایمیل';
@@ -93607,34 +93610,34 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get workflowSendEmailFieldBody => 'متن ایمیل';
 
   @override
-  String get bank_accountPosNumber => 'شماره پوز';
+  String get bank_accountPosNumber => 'نمبر پوز';
 
   @override
-  String get cash_registeCashRegisterCreatedSuccessfully => 'صندوق با موفقیت ایجاد شد';
+  String get cash_registeCashRegisterCreatedSuccessfully => 'صندوق موفقانه ایجاد شد';
 
   @override
-  String get cash_registeCashRegisterUpdatedSuccessfully => 'صندوق با موفقیت به‌روزرسانی شد';
+  String get cash_registeCashRegisterUpdatedSuccessfully => 'صندوق موفقانه تازه‌سازی شد';
 
   @override
   String get cash_registeEditCashRegister => 'ویرایش صندوق';
 
   @override
-  String get cash_registePaymentSwitchNumber => 'شماره سویچ پرداخت';
+  String get cash_registePaymentSwitchNumber => 'نمبر سویچ پرداخت';
 
   @override
-  String get cash_registeTerminalNumber => 'شماره ترمینال';
+  String get cash_registeTerminalNumber => 'نمبر ترمینال';
 
   @override
-  String get cash_registeMerchantId => 'شماره پذیرنده';
+  String get cash_registeMerchantId => 'نمبر پذیرنده';
 
   @override
-  String get petty_cash_fPettyCashUpdatedSuccessfully => 'تنخواه گردان با موفقیت به‌روزرسانی شد';
+  String get petty_cash_fPettyCashUpdatedSuccessfully => 'تنخواه گردان موفقانه تازه‌سازی شد';
 
   @override
   String get cash_registeMerchantId2 => 'پذیرنده';
 
   @override
-  String get adminAuditSystemConfigurationUpdate => 'به‌روزرسانی پیکربندی';
+  String get adminAuditSystemConfigurationUpdate => 'تازه‌سازی پیکربندی';
 
   @override
   String get adminAuditDatabaseBackup => 'بکاپ دیتابیس';
@@ -93658,19 +93661,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get adminAuditNotificationsOutboxAbandon => 'رها کردن صف اعلان';
 
   @override
-  String get adminAuditNotificationsChannelsUpdate => 'به‌روزرسانی کانال اعلان';
+  String get adminAuditNotificationsChannelsUpdate => 'تازه‌سازی کانال اعلان';
 
   @override
-  String get adminAuditAiCredentialUpdate => 'به‌روزرسانی اعتبارنامه هوش مصنوعی';
+  String get adminAuditAiCredentialUpdate => 'تازه‌سازی اعتبارنامه هوش مصنوعی';
 
   @override
-  String get adminRptRevenue => 'درآمد';
+  String get adminRptRevenue => 'عاید';
 
   @override
   String get adminRptPaidCount => 'پرداخت‌شده';
 
   @override
-  String get adminRptFailedCount => 'ناموفق';
+  String get adminRptFailedCount => 'ناکام';
 
   @override
   String get adminRptAwaitingPaymentCount => 'در انتظار پرداخت';
@@ -93691,7 +93694,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get adminRptExpiringIn7Days => 'انقضا تا ۷ روز';
 
   @override
-  String get adminRptApproximateMrr => 'درآمد ماهانه تقریبی';
+  String get adminRptApproximateMrr => 'عاید ماهانه تقریبی';
 
   @override
   String get adminRptTotalBytes => 'حجم کل';
@@ -93715,10 +93718,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get adminRptRecent => 'رویدادهای اخیر';
 
   @override
-  String get adminRptRevenueByPlan => 'درآمد به تفکیک پلن';
+  String get adminRptRevenueByPlan => 'عاید به تفکیک پلن';
 
   @override
-  String get adminRptRevenueByGateway => 'درآمد به تفکیک درگاه';
+  String get adminRptRevenueByGateway => 'عاید به تفکیک درگاه';
 
   @override
   String get adminRptSubscriptionsByPlan => 'اشتراک به تفکیک پلن';
@@ -93783,7 +93786,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get xferPgDestination => 'مقصد';
 
   @override
-  String get xferPgNoTransferDocumentWasFound => 'هیچ سند انتقالی یافت نشد';
+  String get xferPgNoTransferDocumentWasFound => 'هیچ سند انتقالی پیدا نشد';
 
   @override
   String get xferPgLoadingTransferDocuments => 'در حال بارگذاری اسناد انتقال...';
@@ -93828,10 +93831,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get projDocumentCount => 'تعداد اسناد';
 
   @override
-  String get projTotalDebit => 'مجموع بدهکار';
+  String get projTotalDebit => 'مجموع مقروض';
 
   @override
-  String get projTotalCredit => 'مجموع بستانکار';
+  String get projTotalCredit => 'مجموع طلبکار';
 
   @override
   String projErrorLoadingProjectDetailsP0(String p0) {
@@ -93847,7 +93850,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get projTheProjectWasDeleted => 'پروژه با موفقیت حذف شد';
+  String get projTheProjectWasDeleted => 'پروژه موفقانه حذف شد';
 
   @override
   String projErrorDeletingTheProjectP0(String p0) {
@@ -93864,7 +93867,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String projP0ProjectsWereDeleted(String p0) {
-    return '$p0 پروژه با موفقیت حذف شد';
+    return '$p0 پروژه موفقانه حذف شد';
   }
 
   @override
@@ -93884,11 +93887,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get warrAllItems => 'همه کالاها';
+  String get warrAllItems => 'همه اجناس';
 
   @override
   String warrP0WarrantyCodesWereGenerated(String p0) {
-    return '$p0 کد گارانتی با موفقیت تولید شد';
+    return '$p0 کد گارانتی موفقانه تولید شد';
   }
 
   @override
@@ -93909,7 +93912,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warrTheWarrantyCodeIdIsInvalid => 'شناسه کد گارانتی معتبر نیست';
 
   @override
-  String get warrTheWarrantyCodeWasDeleted => 'کد گارانتی با موفقیت حذف شد';
+  String get warrTheWarrantyCodeWasDeleted => 'کد گارانتی موفقانه حذف شد';
 
   @override
   String warrErrorDeletingTheWarrantyCodeP0(String p0) {
@@ -93929,7 +93932,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String warrP0WarrantyCodesWereDeleted(String p0) {
-    return '$p0 کد گارانتی با موفقیت حذف شد';
+    return '$p0 کد گارانتی موفقانه حذف شد';
   }
 
   @override
@@ -93964,7 +93967,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pplTxRunningBalance => 'تراز متحرک';
 
   @override
-  String get pplTxAllCurrenciesBaseEquivalent => 'همه ارزها (معادل پایه)';
+  String get pplTxAllCurrenciesBaseEquivalent => 'همه اسعار (معادل پایه)';
 
   @override
   String get pplTxBalanceTransfer => 'انتقال موجودی';
@@ -93986,12 +93989,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String detSelP0IsRequired(String p0) {
-    return '$p0 الزامی است';
+    return '$p0 ضروری است';
   }
 
   @override
   String detSelSelectingP0IsRequired(String p0) {
-    return 'انتخاب $p0 الزامی است';
+    return 'انتخاب $p0 ضروری است';
   }
 
   @override
@@ -94001,7 +94004,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String detSelErrorLoadingItemsP0(String p0) {
-    return 'خطا در بارگذاری کالاها: $p0';
+    return 'خطا در بارگذاری اجناس: $p0';
   }
 
   @override
@@ -94026,14 +94029,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String detSelAccountNumberP0(String p0) {
-    return 'شماره حساب: $p0';
+    return 'نمبر حساب: $p0';
   }
 
   @override
   String get detSelSelectPettyCash => 'انتخاب تنخواه';
 
   @override
-  String get detSelSearchByCheckNumber => 'جستجو بر اساس شماره چک';
+  String get detSelSearchByCheckNumber => 'جستجو بر اساس نمبر چک';
 
   @override
   String docMobAreYouSureYouWantTo(String p0) {
@@ -94110,10 +94113,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hscriptSchedEmailIfSmtpIsConfigured => 'ایمیل (در صورت تنظیم SMTP)';
 
   @override
-  String get pnlPerSalesAndOperatingIncome => 'فروش و درآمد عملیاتی';
+  String get pnlPerSalesAndOperatingIncome => 'فروش و عاید عملیاتی';
 
   @override
-  String get pnlPerNoItemsFound => 'موردی یافت نشد';
+  String get pnlPerNoItemsFound => 'موردی پیدا نشد';
 
   @override
   String get pnlPerAccountCode => 'کد حساب';
@@ -94122,61 +94125,61 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pnlPerAccountName => 'نام حساب';
 
   @override
-  String get pnlPerNetIncome => 'درآمد خالص';
+  String get pnlPerNetIncome => 'عاید خالص';
 
   @override
   String get pnlPerTotalSales => 'جمع فروش';
 
   @override
-  String get pnlPerOperatingIncome601 => 'درآمدهای عملیاتی (۶۰۱)';
+  String get pnlPerOperatingIncome601 => 'عواید عملیاتی (۶۰۱)';
 
   @override
-  String get pnlPerTotalOperatingIncome => 'جمع درآمد عملیاتی';
+  String get pnlPerTotalOperatingIncome => 'جمع عاید عملیاتی';
 
   @override
   String get pnlPerCostOfGoodsSold => 'بهای تمام‌شده کالای فروش‌رفته';
 
   @override
-  String get pnlPerNetExpense => 'هزینه خالص';
+  String get pnlPerNetExpense => 'مصرف خالص';
 
   @override
   String get pnlPerTotalCostOfGoodsSold => 'جمع بهای تمام‌شده';
 
   @override
-  String get pnlPerOperatingExpenses => 'هزینه‌های عملیاتی';
+  String get pnlPerOperatingExpenses => 'مصرف‌های عملیاتی';
 
   @override
-  String get pnlPerTotalOperatingExpenses => 'جمع هزینه عملیاتی';
+  String get pnlPerTotalOperatingExpenses => 'جمع مصرف عملیاتی';
 
   @override
-  String get pnlPerNonOperatingIncome => 'درآمدهای غیرعملیاتی';
+  String get pnlPerNonOperatingIncome => 'عواید غیرعملیاتی';
 
   @override
-  String get pnlPerTotalNonOperatingIncome => 'جمع درآمد غیرعملیاتی';
+  String get pnlPerTotalNonOperatingIncome => 'جمع عاید غیرعملیاتی';
 
   @override
-  String get pnlPerNonOperatingExpenses => 'هزینه‌های غیرعملیاتی';
+  String get pnlPerNonOperatingExpenses => 'مصرف‌های غیرعملیاتی';
 
   @override
-  String get pnlPerTotalNonOperatingExpenses => 'جمع هزینه غیرعملیاتی';
+  String get pnlPerTotalNonOperatingExpenses => 'جمع مصرف غیرعملیاتی';
 
   @override
-  String get pnlPerIncomeTax => 'مالیات بر درآمد';
+  String get pnlPerIncomeTax => 'مالیه بر عاید';
 
   @override
   String get pnlPerBaseEquivalent => 'معادل پایه';
 
   @override
-  String get pnlPerErrorLoadingReport => 'خطا در دریافت گزارش';
+  String get pnlPerErrorLoadingReport => 'خطا در دریافت راپور';
 
   @override
   String get pnlCumFromTheStartOfTheFiscal => 'از ابتدای سال مالی تا تاریخ انتخابی';
 
   @override
-  String get pnlCumSalesAndOperatingIncomeCumulative => 'فروش و درآمد عملیاتی (تجمعی)';
+  String get pnlCumSalesAndOperatingIncomeCumulative => 'فروش و عاید عملیاتی (تجمعی)';
 
   @override
-  String get pnlCumNoItemsFound => 'موردی یافت نشد';
+  String get pnlCumNoItemsFound => 'موردی پیدا نشد';
 
   @override
   String get pnlCumAccountCode => 'کد حساب';
@@ -94185,49 +94188,49 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pnlCumAccountName => 'نام حساب';
 
   @override
-  String get pnlCumNetIncome => 'درآمد خالص';
+  String get pnlCumNetIncome => 'عاید خالص';
 
   @override
   String get pnlCumTotalSales => 'جمع فروش';
 
   @override
-  String get pnlCumOperatingIncome601Cumulative => 'درآمدهای عملیاتی (۶۰۱) — تجمعی';
+  String get pnlCumOperatingIncome601Cumulative => 'عواید عملیاتی (۶۰۱) — تجمعی';
 
   @override
-  String get pnlCumTotalOperatingIncome => 'جمع درآمد عملیاتی';
+  String get pnlCumTotalOperatingIncome => 'جمع عاید عملیاتی';
 
   @override
   String get pnlCumCostOfGoodsSoldCumulative => 'بهای تمام‌شده (تجمعی)';
 
   @override
-  String get pnlCumNetExpense => 'هزینه خالص';
+  String get pnlCumNetExpense => 'مصرف خالص';
 
   @override
   String get pnlCumTotalCostOfGoodsSold => 'جمع بهای تمام‌شده';
 
   @override
-  String get pnlCumOperatingExpensesCumulative => 'هزینه‌های عملیاتی (تجمعی)';
+  String get pnlCumOperatingExpensesCumulative => 'مصرف‌های عملیاتی (تجمعی)';
 
   @override
-  String get pnlCumTotalOperatingExpenses => 'جمع هزینه عملیاتی';
+  String get pnlCumTotalOperatingExpenses => 'جمع مصرف عملیاتی';
 
   @override
-  String get pnlCumNonOperatingIncomeCumulative => 'درآمدهای غیرعملیاتی (تجمعی)';
+  String get pnlCumNonOperatingIncomeCumulative => 'عواید غیرعملیاتی (تجمعی)';
 
   @override
-  String get pnlCumTotalNonOperatingIncome => 'جمع درآمد غیرعملیاتی';
+  String get pnlCumTotalNonOperatingIncome => 'جمع عاید غیرعملیاتی';
 
   @override
-  String get pnlCumNonOperatingExpensesCumulative => 'هزینه‌های غیرعملیاتی (تجمعی)';
+  String get pnlCumNonOperatingExpensesCumulative => 'مصرف‌های غیرعملیاتی (تجمعی)';
 
   @override
-  String get pnlCumTotalNonOperatingExpenses => 'جمع هزینه غیرعملیاتی';
+  String get pnlCumTotalNonOperatingExpenses => 'جمع مصرف غیرعملیاتی';
 
   @override
-  String get pnlCumIncomeTaxCumulative => 'مالیات بر درآمد (تجمعی)';
+  String get pnlCumIncomeTaxCumulative => 'مالیه بر عاید (تجمعی)';
 
   @override
-  String get pnlCumErrorLoadingReport => 'خطا در دریافت گزارش';
+  String get pnlCumErrorLoadingReport => 'خطا در دریافت راپور';
 
   @override
   String get recPayTheLastPersonRowAmountWould => 'مبلغ ردیف آخر اشخاص پس از تعدیل منفی می‌شود. اختلاف را در چند ردیف تقسیم کنید.';
@@ -94239,7 +94242,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get recPayCreateReceiptPaymentDocument => 'ثبت سند دریافت/پرداخت جدید';
 
   @override
-  String get recPayLinkThisReceiptToASales => 'این دریافت را به فاکتور فروش مرتبط کن';
+  String get recPayLinkThisReceiptToASales => 'این دریافت را به بل فروش مرتبط کن';
 
   @override
   String get bulkPriceAmountPercent => 'مبلغ/درصد';
@@ -94274,10 +94277,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bulkPriceChangeDirection => 'جهت تغییر';
 
   @override
-  String get bulkPriceSelectedProducts => 'کالاهای انتخاب‌شده';
+  String get bulkPriceSelectedProducts => 'اجناس انتخاب‌شده';
 
   @override
-  String get monthSalesInvoiceCount => 'تعداد فاکتور';
+  String get monthSalesInvoiceCount => 'تعداد بل';
 
   @override
   String get monthSalesNetTotal => 'جمع خالص';
@@ -94289,34 +94292,34 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get tbRepAccountType => 'نوع حساب';
 
   @override
-  String get tbRepOpeningBalanceDebit => 'مانده ابتدای دوره (بدهکار)';
+  String get tbRepOpeningBalanceDebit => 'مانده ابتدای دوره (مقروض)';
 
   @override
-  String get tbRepOpeningBalanceCredit => 'مانده ابتدای دوره (بستانکار)';
+  String get tbRepOpeningBalanceCredit => 'مانده ابتدای دوره (طلبکار)';
 
   @override
-  String get tbRepPeriodDebitTotal => 'جمع بدهکار دوره';
+  String get tbRepPeriodDebitTotal => 'جمع مقروض دوره';
 
   @override
-  String get tbRepPeriodCreditTotal => 'جمع بستانکار دوره';
+  String get tbRepPeriodCreditTotal => 'جمع طلبکار دوره';
 
   @override
-  String get tbRepClosingBalanceDebit => 'مانده انتهای دوره (بدهکار)';
+  String get tbRepClosingBalanceDebit => 'مانده انتهای دوره (مقروض)';
 
   @override
-  String get tbRepClosingBalanceCredit => 'مانده انتهای دوره (بستانکار)';
+  String get tbRepClosingBalanceCredit => 'مانده انتهای دوره (طلبکار)';
 
   @override
-  String get tbRepOpeningBalanceTotalDebit => 'جمع مانده ابتدای دوره (بدهکار)';
+  String get tbRepOpeningBalanceTotalDebit => 'جمع مانده ابتدای دوره (مقروض)';
 
   @override
-  String get tbRepOpeningBalanceTotalCredit => 'جمع مانده ابتدای دوره (بستانکار)';
+  String get tbRepOpeningBalanceTotalCredit => 'جمع مانده ابتدای دوره (طلبکار)';
 
   @override
-  String get tbRepClosingBalanceTotalDebit => 'جمع مانده انتهای دوره (بدهکار)';
+  String get tbRepClosingBalanceTotalDebit => 'جمع مانده انتهای دوره (مقروض)';
 
   @override
-  String get tbRepClosingBalanceTotalCredit => 'جمع مانده انتهای دوره (بستانکار)';
+  String get tbRepClosingBalanceTotalCredit => 'جمع مانده انتهای دوره (طلبکار)';
 
   @override
   String tbRepP0BaseP1(String p0, String p1) {
@@ -94354,23 +94357,23 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get tbRepClickARowToOpenThe => 'برای مشاهده دفتر کل روی هر سطر کلیک کنید';
 
   @override
-  String get glRepNoSubsidiaryAccountWasFound => 'حساب معینی برای انتخاب یافت نشد.';
+  String get glRepNoSubsidiaryAccountWasFound => 'حساب معینی برای انتخاب پیدا نشد.';
 
   @override
   String get glRepEmptyServerResponse => 'پاسخ خالی از سرور';
 
   @override
   String glRepP0Debit(String p0) {
-    return '$p0 بدهکار';
+    return '$p0 مقروض';
   }
 
   @override
   String glRepP0Credit(String p0) {
-    return '$p0 بستانکار';
+    return '$p0 طلبکار';
   }
 
   @override
-  String get glRepElectronicLedgerExportInTheTax => 'خروجی دفتر کل الکترونیکی مطابق قالب سازمان امور مالیاتی (تمام حساب‌ها)';
+  String get glRepElectronicLedgerExportInTheTax => 'خروجی دفتر کل الکترونیکی مطابق قالب سازمان امور مالیه‌ای (تمام حساب‌ها)';
 
   @override
   String get glRepElectronicLedger => 'دفتر کل الکترونیکی';
@@ -94419,14 +94422,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String fxRevLoadingCurrenciesP0(String p0) {
-    return 'بارگذاری ارزها: $p0';
+    return 'بارگذاری اسعار: $p0';
   }
 
   @override
-  String get fxRevFirstAddExtraCurrenciesToThe => 'ابتدا از تنظیمات کسب‌وکار، ارزهای جانبی به کسب‌وکار اضافه کنید.';
+  String get fxRevFirstAddExtraCurrenciesToThe => 'ابتدا از تنظیمات تجارت، اسعار جانبی به تجارت اضافه کنید.';
 
   @override
-  String get fxRevNoSnapshotRateWasFoundFor => 'نرخ اسنپ‌شات برای ارزهای این کسب‌وکار یافت نشد. از مدیریت کل، واکشی نرخ را انجام دهید.';
+  String get fxRevNoSnapshotRateWasFoundFor => 'نرخ اسنپ‌شات برای اسعار این تجارت پیدا نشد. از مدیریت کل، واکشی نرخ را انجام دهید.';
 
   @override
   String get fxRevQuickSaveFromDailyRate => 'ثبت سریع از نرخ روز';
@@ -94453,7 +94456,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get fxRev1CurrencyUnitRate1Unit => '۱ واحد ارز = نرخ × ۱ واحد از ارز اصلی کسب‌وکار';
+  String get fxRev1CurrencyUnitRate1Unit => '۱ واحد اسعار = نرخ × ۱ واحد از اسعار اصلی تجارت';
 
   @override
   String get fxRevEffectiveTime => 'ساعت مؤثر';
@@ -94474,13 +94477,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fxRevDeleteThisRate => 'این نرخ حذف شود؟';
 
   @override
-  String get fxRevExtraCurrencyIsNotEnabledAdd => 'ارز جانبی فعال نیست. از تنظیمات کسب‌وکار، ارز اضافه کنید.';
+  String get fxRevExtraCurrencyIsNotEnabledAdd => 'اسعار جانبی فعال نیست. از تنظیمات تجارت، اسعار اضافه کنید.';
 
   @override
-  String get fxRevCurrencyFilter => 'فیلتر ارز';
+  String get fxRevCurrencyFilter => 'فیلتر اسعار';
 
   @override
-  String get fxRev1CurrencyUnitRate1Unit2 => '۱ واحد ارز = نرخ × ۱ واحد ارز اصلی کسب‌وکار';
+  String get fxRev1CurrencyUnitRate1Unit2 => '۱ واحد اسعار = نرخ × ۱ واحد اسعار اصلی تجارت';
 
   @override
   String get fxRevEffectiveAt => 'زمان مؤثر';
@@ -94498,7 +94501,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get notifHistEventType => 'نوع رویداد';
 
   @override
-  String get notifHistNoNotificationsFound => 'ناتیفیکیشنی یافت نشد';
+  String get notifHistNoNotificationsFound => 'ناتیفیکیشنی پیدا نشد';
 
   @override
   String get notifHistNotificationDetails => 'جزئیات ناتیفیکیشن';
@@ -94518,13 +94521,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get permInfoAvailablePermissions => 'دسترسی‌های موجود:';
 
   @override
-  String get permInfoProductAttributes => 'ویژگی‌های کالا';
+  String get permInfoProductAttributes => 'ویژگی‌های جنس';
 
   @override
   String get permInfoTransfers => 'انتقال‌ها';
 
   @override
-  String get permInfoWarehouses => 'انبارها';
+  String get permInfoWarehouses => 'گدام‌ها';
 
   @override
   String get permInfoDeliveryNotes => 'حواله‌ها';
@@ -94533,10 +94536,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get permInfoUnitCostChange => 'تغییر بهای واحد';
 
   @override
-  String get zohalFldBankCardNumber => 'شماره کارت بانکی';
+  String get zohalFldBankCardNumber => 'نمبر کارت بانکی';
 
   @override
-  String get zohalFldBankAccountNumber => 'شماره حساب بانکی';
+  String get zohalFldBankAccountNumber => 'نمبر حساب بانکی';
 
   @override
   String get zohalFldBankCode => 'کد بانک';
@@ -94551,10 +94554,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohalFldNationalityType => 'نوع ملیت';
 
   @override
-  String get zohalFldCompanyNationalId => 'شناسه ملی شرکت';
+  String get zohalFldCompanyNationalId => 'نمبر تشخیصیه شرکت';
 
   @override
-  String get zohalFldVehiclePlateNumber => 'شماره پلاک خودرو';
+  String get zohalFldVehiclePlateNumber => 'نمبر پلاک موتر';
 
   @override
   String get zohalFldRegionCode => 'کد منطقه';
@@ -94575,13 +94578,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohalFld12B345 => '12 ب 345';
 
   @override
-  String get zohalFld16DigitBankCardNumber => 'شماره 16 رقمی کارت بانکی';
+  String get zohalFld16DigitBankCardNumber => 'نمبر 16 رقمی کارت بانکی';
 
   @override
-  String get zohalFldIbanIr24Digits => 'شماره شبا (IR + 24 رقم)';
+  String get zohalFldIbanIr24Digits => 'نمبر شبا (IR + 24 رقم)';
 
   @override
-  String get zohalFldBankAccountNumber5To19 => 'شماره حساب بانکی (5 تا 19 رقم)';
+  String get zohalFldBankAccountNumber5To19 => 'نمبر حساب بانکی (5 تا 19 رقم)';
 
   @override
   String get zohalFld2Or3DigitBankCode => 'کد 2 یا 3 رقمی بانک (مثال: 062)';
@@ -94590,13 +94593,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohalFldFirstAndLastNameInPersian => 'نام و نام خانوادگی به فارسی';
 
   @override
-  String get zohalFld11DigitMobileNumberEG => 'شماره موبایل 11 رقمی (مثال: 09123456789)';
+  String get zohalFld11DigitMobileNumberEG => 'نمبر موبایل 11 رقمی (مثال: 09123456789)';
 
   @override
-  String get zohalFldLandlineNumber => 'شماره تلفن ثابت';
+  String get zohalFldLandlineNumber => 'نمبر تیلفون ثابت';
 
   @override
-  String get zohalFld10DigitPostalCode => 'کد پستی 10 رقمی';
+  String get zohalFld10DigitPostalCode => 'کود پستی 10 رقمی';
 
   @override
   String get zohalFldWebsiteUrlWithOrWithoutWww => 'آدرس وب‌سایت (با یا بدون www)';
@@ -94608,7 +94611,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohalFld1ForIranian2ForNon => '1 برای ایرانی، 2 برای غیرایرانی';
 
   @override
-  String get zohalFldCompanyNationalId11Digits => 'شناسه ملی شرکت (11 رقم)';
+  String get zohalFldCompanyNationalId11Digits => 'نمبر تشخیصیه شرکت (11 رقم)';
 
   @override
   String get zohalFldPlateRegionCode => 'کد منطقه پلاک';
@@ -94617,7 +94620,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohalFldVerificationCodeSentToTheMobile => 'کد تایید ارسال شده به موبایل';
 
   @override
-  String get zohalFldReceivedTrackingNumber => 'شماره پیگیری دریافت شده';
+  String get zohalFldReceivedTrackingNumber => 'نمبر پیگیری دریافت شده';
 
   @override
   String get zohalFldPersianTextToConvertToFinglish => 'متن فارسی برای تبدیل به فینگلیش';
@@ -94629,20 +94632,20 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fxChipRate2 => 'نرخ!';
 
   @override
-  String get fxChipExchangeRate => 'نرخ ارز';
+  String get fxChipExchangeRate => 'نرخ اسعار';
 
   @override
   String fxChipDailyRateP0CurrenciesWithoutA(String p0) {
-    return 'نرخ روز — $p0 ارز بدون نرخ';
+    return 'نرخ روز — $p0 اسعار بدون نرخ';
   }
 
   @override
   String fxChipP0DailyExtraCurrencyRates(String p0) {
-    return '$p0 — نرخ روز ارزهای فرعی';
+    return '$p0 — نرخ روز اسعار فرعی';
   }
 
   @override
-  String get fxChipDailyExtraCurrencyRates => 'نرخ روز ارزهای فرعی';
+  String get fxChipDailyExtraCurrencyRates => 'نرخ روز اسعار فرعی';
 
   @override
   String get fxChipYouDoNotHavePermissionTo => 'مجوز ثبت نرخ ندارید';
@@ -94675,11 +94678,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get fxChipDailyExchangeRate => 'نرخ روز ارز';
+  String get fxChipDailyExchangeRate => 'نرخ روز اسعار';
 
   @override
   String fxChip1ExtraCurrencyUnitRateP0(String p0) {
-    return '۱ واحد ارز فرعی = نرخ × $p0';
+    return '۱ واحد اسعار فرعی = نرخ × $p0';
   }
 
   @override
@@ -94733,16 +94736,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fxChipFromDailyRate => 'از نرخ روز';
 
   @override
-  String get psnCouldNotLoadBusinessContactDetails => 'بارگذاری اطلاعات تماس کسب‌وکار ناموفق بود. قبل از انتشار، تنظیمات کسب‌وکار را بررسی کنید.';
+  String get psnCouldNotLoadBusinessContactDetails => 'بارگذاری اطلاعات تماس تجارت ناکام بود. قبل از انتشار، تنظیمات تجارت را بررسی کنید.';
 
   @override
-  String get psnCheckingBusinessContactDetails => 'در حال بررسی اطلاعات تماس کسب‌وکار…';
+  String get psnCheckingBusinessContactDetails => 'در حال بررسی اطلاعات تماس تجارت…';
 
   @override
-  String get psnBusinessContactDetailsAreIncompleteFor => 'اطلاعات تماس کسب‌وکار برای نمایش در شبکهٔ تأمین ناقص است';
+  String get psnBusinessContactDetailsAreIncompleteFor => 'اطلاعات تماس تجارت برای نمایش در شبکهٔ تأمین ناقص است';
 
   @override
-  String get psnCompleteBusinessDetails => 'تکمیل اطلاعات کسب‌وکار';
+  String get psnCompleteBusinessDetails => 'تکمیل اطلاعات تجارت';
 
   @override
   String get psnNewSpecificationField => 'فیلد مشخصات جدید';
@@ -94757,7 +94760,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get psnRequiredWhenPublishing => 'اجباری هنگام انتشار';
 
   @override
-  String get psnFieldTitleIsRequired => 'عنوان فیلد الزامی است';
+  String get psnFieldTitleIsRequired => 'عنوان فیلد ضروری است';
 
   @override
   String get psnSpecificationFieldSaved => 'فیلد مشخصات ثبت شد';
@@ -94842,7 +94845,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docFormContinueEditing => 'ادامه ویرایش';
 
   @override
-  String get docFormDocumentCreated => 'سند با موفقیت ایجاد شد';
+  String get docFormDocumentCreated => 'سند موفقانه ایجاد شد';
 
   @override
   String get docFormEditAccountingDocument => 'ویرایش سند حسابداری';
@@ -94945,12 +94948,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aiChatBalanceP0Rial(String p0) {
-    return 'موجودی: $p0 ریال\n';
+    return 'موجودی: $p0 افغانی\n';
   }
 
   @override
   String aiChatEstimatedCostP0Rial(String p0) {
-    return 'هزینه تخمینی: $p0 ریال';
+    return 'مصرف تخمینی: $p0 افغانی';
   }
 
   @override
@@ -95082,7 +95085,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get priceListCreatePriceList => 'ایجاد لیست قیمت';
 
   @override
-  String get priceListNoPriceListsFound => 'هیچ لیست قیمتی یافت نشد';
+  String get priceListNoPriceListsFound => 'هیچ لیست قیمتی پیدا نشد';
 
   @override
   String get priceListThereAreNoPriceLists => 'هیچ لیست قیمتی وجود ندارد';
@@ -95102,7 +95105,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get priceListPriceListNameIsRequired => 'نام لیست قیمت ضروری است';
 
   @override
-  String get priceListPriceListCreated => 'لیست قیمت با موفقیت ایجاد شد';
+  String get priceListPriceListCreated => 'لیست قیمت موفقانه ایجاد شد';
 
   @override
   String priceListErrorCreatingPriceListP0(String p0) {
@@ -95116,7 +95119,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get priceListPriceListIsAvailable => 'لیست قیمت در دسترس باشد';
 
   @override
-  String get priceListPriceListUpdated => 'لیست قیمت با موفقیت بروزرسانی شد';
+  String get priceListPriceListUpdated => 'لیست قیمت موفقانه تازه‌سازی شد';
 
   @override
   String priceListErrorEditingPriceListP0(String p0) {
@@ -95136,7 +95139,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String priceListPriceListP0WasDeleted(String p0) {
-    return 'لیست قیمت \"$p0\" با موفقیت حذف شد';
+    return 'لیست قیمت \"$p0\" موفقانه حذف شد';
   }
 
   @override
@@ -95148,7 +95151,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get editInvThisInvoiceIsInTheTax => 'این فاکتور در کارپوشه مالیاتی است. فقط «فروش» و «برگشت از فروش» مجازند؛ ';
+  String get editInvThisInvoiceIsInTheTax => 'این بل در کارپوشه مالیه‌ای است. فقط «فروش» و «مستردی فروش» مجازند؛ ';
 
   @override
   String get editInvLeaveTheTaxInboxBeforeChanging => 'برای تغییر به نوع دیگر ابتدا از کارپوشه خارج کنید.';
@@ -95160,26 +95163,26 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String editInvTaxStatusP0(String p0) {
-    return 'وضعیت مالیاتی: $p0';
+    return 'وضعیت مالیه‌ای: $p0';
   }
 
   @override
-  String get editInvTransactionsAreNotAvailableForThis => 'تراکنش‌ها برای این نوع فاکتور در دسترس نیست';
+  String get editInvTransactionsAreNotAvailableForThis => 'تراکنش‌ها برای این نوع بل در دسترس نیست';
 
   @override
-  String get editInvNoteSavingTheInvoiceReplacesPrevious => 'توجه: با ذخیرهٔ فاکتور، حواله‌های قبلی مرتبط با همین فاکتور با تنظیمات بالا جایگزین می‌شوند؛ ';
+  String get editInvNoteSavingTheInvoiceReplacesPrevious => 'توجه: با ذخیرهٔ بل، حواله‌های قبلی مرتبط با همین بل با تنظیمات بالا جایگزین می‌شوند؛ ';
 
   @override
-  String get editInvDraftNotesAreDeletedAndA => 'حوالهٔ پیش‌نویس حذف می‌شود و برای حوالهٔ قطعی، سند معکوس ثبت می‌شود. اگر خطای همگام‌سازی دیدید، وضعیت انبار را بررسی کنید.';
+  String get editInvDraftNotesAreDeletedAndA => 'حوالهٔ پیش‌نویس حذف می‌شود و برای حوالهٔ قطعی، سند معکوس ثبت می‌شود. اگر خطای همگام‌سازی دیدید، وضعیت گدام را بررسی کنید.';
 
   @override
-  String get editInvInvoiceChangesSaved => 'تغییرات فاکتور با موفقیت ذخیره شد';
+  String get editInvInvoiceChangesSaved => 'تغییرات بل موفقانه ذخیره شد';
 
   @override
-  String get editInvInvalidInvoiceType => 'نوع فاکتور نامعتبر است';
+  String get editInvInvalidInvoiceType => 'نوع بل نامعتبر است';
 
   @override
-  String get editInvToSaveTheInstallmentPlanOpen => 'برای ذخیرهٔ طرح اقساط، یک بار به تب «اقساط» بروید تا فرم بارگذاری شود.';
+  String get editInvToSaveTheInstallmentPlanOpen => 'برای ذخیرهٔ طرح اقساط، یک بار به تب «اقساط» بروید تا فورم بارگذاری شود.';
 
   @override
   String get expIncPersonTotal => 'جمع طرف‌حساب';
@@ -95197,16 +95200,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get expIncMatchPerson => 'مطابق طرف‌حساب';
 
   @override
-  String get expIncDocumentPosted => 'سند با موفقیت ثبت شد';
+  String get expIncDocumentPosted => 'سند موفقانه ثبت شد';
 
   @override
-  String get expIncExpenseIncomeItems => 'اقلام هزینه/درآمد';
+  String get expIncExpenseIncomeItems => 'اقلام مصرف/عاید';
 
   @override
   String get expIncNoItemsYet => 'موردی ثبت نشده';
 
   @override
-  String get expIncSelectExpenseIncomeAccount => 'انتخاب حساب هزینه/درآمد';
+  String get expIncSelectExpenseIncomeAccount => 'انتخاب حساب مصرف/عاید';
 
   @override
   String get invInfoSelectCounterparty => 'انتخاب طرف حساب';
@@ -95218,16 +95221,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invInfoSearchSuppliers => 'جست‌وجو در تامین‌کنندگان...';
 
   @override
-  String get invInfoSelectInvoiceType => 'انتخاب نوع فاکتور';
+  String get invInfoSelectInvoiceType => 'انتخاب نوع بل';
 
   @override
-  String get invInfoFetchingNumber => 'در حال دریافت شماره...';
+  String get invInfoFetchingNumber => 'در حال دریافت نمبر...';
 
   @override
   String get invInfoExampleInv2024001 => 'مثال: INV-2024-001';
 
   @override
-  String get invInfoInvoiceDate => 'تاریخ فاکتور *';
+  String get invInfoInvoiceDate => 'تاریخ بل *';
 
   @override
   String get invInfoUseClubPoints => 'مصرف امتیاز باشگاه';
@@ -95260,7 +95263,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invInfoExample100000 => 'مثال: 100000';
 
   @override
-  String get invInfoAutomaticNumber => 'شماره خودکار';
+  String get invInfoAutomaticNumber => 'نمبر خودکار';
 
   @override
   String get geiListOperationsDraft => 'پیش‌نویس عملیاتی';
@@ -95290,18 +95293,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String geiListFinalizeDocumentP0ThisCreatesA(String p0) {
-    return 'آیا از قطعی‌سازی سند $p0 مطمئن هستید؟ این عملیات حواله انبار و سند حسابداری ایجاد می‌کند.';
+    return 'آیا از قطعی‌سازی سند $p0 مطمئن هستید؟ این عملیات حواله گدام و سند حسابداری ایجاد می‌کند.';
   }
 
   @override
-  String get geiListDocumentFinalized => 'سند با موفقیت قطعی شد';
+  String get geiListDocumentFinalized => 'سند موفقانه قطعی شد';
 
   @override
   String get geiListVoidDocument => 'ابطال سند';
 
   @override
   String geiListVoidFinalizedDocumentP0RelatedWarehouse(String p0) {
-    return 'آیا از ابطال سند قطعی $p0 مطمئن هستید؟ حواله انبار و سند حسابداری مرتبط برگشت می‌خورد.';
+    return 'آیا از ابطال سند قطعی $p0 مطمئن هستید؟ حواله گدام و سند حسابداری مرتبط برگشت می‌خورد.';
   }
 
   @override
@@ -95314,13 +95317,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get geiListEditView => 'ویرایش / مشاهده';
 
   @override
-  String get geiListExpensedIncomeGoods => 'کالای هزینه‌شده / کالای درآمدشده';
+  String get geiListExpensedIncomeGoods => 'کالای مصرف‌شده / جنس وارده';
 
   @override
   String get geiListEffectAccount => 'حساب اثر';
 
   @override
-  String get geiListSearchDocumentNumberDescription => 'جستجو (شماره سند / توضیحات)';
+  String get geiListSearchDocumentNumberDescription => 'جستجو (نمبر سند / توضیحات)';
 
   @override
   String get geiListYouDoNotHavePermissionTo => 'دسترسی مشاهده این بخش را ندارید';
@@ -95378,11 +95381,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String wfPalNoP0Found(String p0) {
-    return 'هیچ $p0ی یافت نشد';
+    return 'هیچ $p0ی پیدا نشد';
   }
 
   @override
-  String get wfPalRunsAfterAnInvoiceIsCreated => 'بعد از ایجاد فاکتور فعال می‌شود';
+  String get wfPalRunsAfterAnInvoiceIsCreated => 'بعد از ایجاد بل فعال می‌شود';
 
   @override
   String get wfPalRunsAfterAnAccountingDocumentIs => 'بعد از ایجاد سند حسابداری فعال می‌شود';
@@ -95430,38 +95433,38 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wfPalSystemEvent => 'رویداد سیستم';
 
   @override
-  String get verifyPgPleaseEnterTheMobileNumber => 'لطفاً شماره موبایل را وارد کنید';
+  String get verifyPgPleaseEnterTheMobileNumber => 'لطفاً نمبر موبایل را وارد کنید';
 
   @override
   String get verifyPgPleaseEnterTheCaptchaCode => 'لطفاً کد کپچا را وارد کنید';
 
   @override
-  String get verifyPgInvalidMobileNumberUse09123456789Or => 'شماره موبایل نامعتبر است. فرمت صحیح: 09123456789 یا +989123456789';
+  String get verifyPgInvalidMobileNumberUse09123456789Or => 'نمبر موبایل نامعتبر است. فرمت صحیح: 09123456789 یا +989123456789';
 
   @override
-  String get verifyPgMobileNumberUpdated => 'شماره موبایل با موفقیت به‌روزرسانی شد';
+  String get verifyPgMobileNumberUpdated => 'نمبر موبایل موفقانه تازه‌سازی شد';
 
   @override
-  String get verifyPgErrorUpdatingMobileNumber => 'خطا در به‌روزرسانی شماره موبایل';
+  String get verifyPgErrorUpdatingMobileNumber => 'خطا در تازه‌سازی نمبر موبایل';
 
   @override
   String get verifyPgWarning => '⚠️ هشدار';
 
   @override
   String verifyPgErrorUpdatingMobileNumberP0(String p0) {
-    return 'خطا در به‌روزرسانی شماره موبایل: $p0';
+    return 'خطا در تازه‌سازی نمبر موبایل: $p0';
   }
 
   @override
-  String get verifyPgVerifyMobileNumber => 'تایید شماره موبایل';
+  String get verifyPgVerifyMobileNumber => 'تایید نمبر موبایل';
 
   @override
   String verifyPgEnterThe6DigitCodeSent(String p0) {
-    return 'کد 6 رقمی ارسال شده به شماره $p0 را وارد کنید';
+    return 'کد 6 رقمی ارسال شده به نمبر $p0 را وارد کنید';
   }
 
   @override
-  String get verifyPgMobileNumberVerified => 'شماره موبایل با موفقیت تایید شد';
+  String get verifyPgMobileNumberVerified => 'نمبر موبایل موفقانه تایید شد';
 
   @override
   String verifyPgVerificationErrorP0(String p0) {
@@ -95480,27 +95483,27 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get verifyPgPleaseEnterTheEmail => 'لطفاً ایمیل را وارد کنید';
 
   @override
-  String get verifyPgEmailUpdated => 'ایمیل با موفقیت به‌روزرسانی شد';
+  String get verifyPgEmailUpdated => 'ایمیل موفقانه تازه‌سازی شد';
 
   @override
   String get verifyPgVerificationEmailSentCheckYourInbox => 'ایمیل تایید ارسال شد. لطفاً صندوق ورودی خود را بررسی کنید.';
 
   @override
-  String get verifyPgErrorUpdatingEmail => 'خطا در به‌روزرسانی ایمیل';
+  String get verifyPgErrorUpdatingEmail => 'خطا در تازه‌سازی ایمیل';
 
   @override
   String get verifyPgVerificationEmailSent => 'ایمیل تایید ارسال شد';
 
   @override
   String verifyPgErrorUpdatingEmailP0(String p0) {
-    return 'خطا در به‌روزرسانی ایمیل: $p0';
+    return 'خطا در تازه‌سازی ایمیل: $p0';
   }
 
   @override
-  String get verifyPgMobileNumberIsRequired => 'شماره موبایل الزامی است';
+  String get verifyPgMobileNumberIsRequired => 'نمبر موبایل ضروری است';
 
   @override
-  String get verifyPgEmailIsRequired => 'ایمیل الزامی است';
+  String get verifyPgEmailIsRequired => 'ایمیل ضروری است';
 
   @override
   String get verifyPgVerified => '✅ تایید شده';
@@ -95518,22 +95521,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get verifyPgRefreshCaptcha => 'تازه‌سازی کپچا';
 
   @override
-  String get verifyPgUpdateAndSendVerificationCode => 'به‌روزرسانی و ارسال کد تایید';
+  String get verifyPgUpdateAndSendVerificationCode => 'تازه‌سازی و ارسال کد تایید';
 
   @override
-  String get verifyPgUpdateAndSendVerificationEmail => 'به‌روزرسانی و ارسال ایمیل تایید';
+  String get verifyPgUpdateAndSendVerificationEmail => 'تازه‌سازی و ارسال ایمیل تایید';
 
   @override
-  String get chkFormChequeTypeIsRequired => 'نوع چک الزامی است';
+  String get chkFormChequeTypeIsRequired => 'نوع چک ضروری است';
 
   @override
-  String get chkFormAPersonIsRequiredForA => 'انتخاب شخص برای چک دریافتی الزامی است';
+  String get chkFormAPersonIsRequiredForA => 'انتخاب شخص برای چک دریافتی ضروری است';
 
   @override
-  String get chkFormAPayeeIsRequiredForA => 'انتخاب گیرنده چک پرداختنی الزامی است';
+  String get chkFormAPayeeIsRequiredForA => 'انتخاب گیرنده چک پرداختنی ضروری است';
 
   @override
-  String get chkFormChequeNumberIsRequired => 'شماره چک الزامی است';
+  String get chkFormChequeNumberIsRequired => 'نمبر چک ضروری است';
 
   @override
   String get chkFormSayadIdMustBe16Digits => 'شناسه صیاد باید 16 رقم باشد';
@@ -95542,10 +95545,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chkFormSayadIdMustBeNumeric => 'شناسه صیاد باید فقط عدد باشد';
 
   @override
-  String get chkFormIssueDateIsRequired => 'تاریخ صدور الزامی است';
+  String get chkFormIssueDateIsRequired => 'تاریخ صدور ضروری است';
 
   @override
-  String get chkFormDueDateIsRequired => 'تاریخ سررسید الزامی است';
+  String get chkFormDueDateIsRequired => 'تاریخ سررسید ضروری است';
 
   @override
   String get chkFormDueDateCannotBeBeforeIssue => 'تاریخ سررسید نمی‌تواند قبل از تاریخ صدور باشد';
@@ -95554,7 +95557,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chkFormAmountMustBeGreaterThanZero => 'مبلغ باید عددی بزرگتر از صفر باشد';
 
   @override
-  String get chkFormCurrencyIsRequired => 'واحد پول الزامی است';
+  String get chkFormCurrencyIsRequired => 'واحد پول ضروری است';
 
   @override
   String get chkFormChequeSaved => 'چک ثبت شد';
@@ -95590,7 +95593,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chkFormSelectDueDate => 'انتخاب تاریخ سررسید';
 
   @override
-  String get chkFormChequeNumber => 'شماره چک *';
+  String get chkFormChequeNumber => 'نمبر چک *';
 
   @override
   String get chkFormIssuingBank => 'بانک صادرکننده';
@@ -95617,7 +95620,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get legacyImpMigrationError => 'خطا در انتقال';
 
   @override
-  String get legacyImpANewBusinessIsCreatedIn => 'با کلید API از نسخه قدیم حسابیکس، کسب‌وکار جدیدی در این حساب کاربری ساخته می‌شود.';
+  String get legacyImpANewBusinessIsCreatedIn => 'با کلید API از نسخه قدیم حسابیکس، تجارت جدیدی در این حساب کاربری ساخته می‌شود.';
 
   @override
   String get legacyImpEstimatedTime5To15Minutes => 'زمان تقریبی: ۵ تا ۱۵ دقیقه';
@@ -95635,10 +95638,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get legacyImpSomeDocumentsMayNotMigrate => 'برخی اسناد ممکن است منتقل نشوند';
 
   @override
-  String get legacyImpAFullReportIsShownAt => 'گزارش کامل در پایان نمایش داده می‌شود';
+  String get legacyImpAFullReportIsShownAt => 'راپور کامل در پایان نمایش داده می‌شود';
 
   @override
-  String get legacyImpGetTheApiKeyFromBusiness => 'کلید API را از تنظیمات کسب‌وکار در نسخه قدیم (بخش API) دریافت کنید.';
+  String get legacyImpGetTheApiKeyFromBusiness => 'کلید API را از تنظیمات تجارت در نسخه قدیم (بخش API) دریافت کنید.';
 
   @override
   String get legacyImpPreviousVersionServerUrl => 'آدرس سرور نسخه قدیم';
@@ -95647,7 +95650,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get legacyImpApiKey => 'کلید API *';
 
   @override
-  String get legacyImpNewBusinessNameOptional => 'نام کسب‌وکار جدید (اختیاری)';
+  String get legacyImpNewBusinessNameOptional => 'نام تجارت جدید (اختیاری)';
 
   @override
   String get legacyImpItemsThatCanMigrate => 'موارد قابل انتقال:';
@@ -95657,7 +95660,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String legacyImpBusinessP0WillMigrateFromThe(String p0) {
-    return 'کسب‌وکار «$p0» از سرور قدیم منتقل می‌شود.';
+    return 'تجارت «$p0» از سرور قدیم منتقل می‌شود.';
   }
 
   @override
@@ -95679,7 +95682,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get legacyImpCancelAndClose => 'لغو و بستن';
 
   @override
-  String get legacyImpGoToBusinessesList => 'رفتن به فهرست کسب‌وکارها';
+  String get legacyImpGoToBusinessesList => 'رفتن به فهرست تجارت‌ها';
 
   @override
   String get legacyImpSize => 'حجم';
@@ -95691,11 +95694,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get legacyImpMigrationFinishedSomeItemsDidNot => 'انتقال انجام شد؛ برخی موارد منتقل نشدند';
 
   @override
-  String get legacyImpMigrationCompletedSuccessfully => 'انتقال با موفقیت انجام شد';
+  String get legacyImpMigrationCompletedSuccessfully => 'انتقال موفقانه انجام شد';
 
   @override
   String legacyImpNewBusinessIdP0(String p0) {
-    return 'شناسه کسب‌وکار جدید: $p0';
+    return 'شناسه تجارت جدید: $p0';
   }
 
   @override
@@ -95709,10 +95712,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get lineItmThisProductHasNoRowLevel => 'این کالا ویژگی قابل ویرایش در سطح ردیف ندارد';
+  String get lineItmThisProductHasNoRowLevel => 'این جنس ویژگی قابل ویرایش در سطح ردیف ندارد';
 
   @override
-  String get lineItmProductAttributesOptional => 'ویژگی‌های کالا (اختیاری)';
+  String get lineItmProductAttributesOptional => 'ویژگی‌های جنس (اختیاری)';
 
   @override
   String get lineItmSet => 'تعیین';
@@ -95740,7 +95743,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get lineItmClickToSelectUniqueItems => 'برای انتخاب کالاهای یونیک کلیک کنید';
+  String get lineItmClickToSelectUniqueItems => 'برای انتخاب اجناس یونیک کلیک کنید';
 
   @override
   String qsPageErrorLoadingPriceFromPriceList(String p0) {
@@ -95748,7 +95751,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsPageErrorPostingInvoice => 'خطا در ثبت فاکتور';
+  String get qsPageErrorPostingInvoice => 'خطا در ثبت بل';
 
   @override
   String get qsPageStockIsNotEnoughForSome => 'موجودی کافی برای برخی محصولات وجود ندارد';
@@ -95757,18 +95760,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsPageTheCustomerBalanceHasChangedReview => 'مانده حساب مشتری تغییر کرده است؛ مانده جدید را بررسی کنید';
 
   @override
-  String get qsPageCurrencySettingsError => 'خطا در تنظیمات ارز';
+  String get qsPageCurrencySettingsError => 'خطا در تنظیمات اسعار';
 
   @override
   String qsPageErrorPostingInvoiceP0(String p0) {
-    return 'خطا در ثبت فاکتور: $p0';
+    return 'خطا در ثبت بل: $p0';
   }
 
   @override
-  String get qsPageSaleWasNotPostedStockIs => 'فروش ثبت نشد؛ موجودی کافی نیست. لطفاً موجودی کالاها را بررسی کنید.';
+  String get qsPageSaleWasNotPostedStockIs => 'فروش ثبت نشد؛ موجودی کافی نیست. لطفاً موجودی اجناس را بررسی کنید.';
 
   @override
-  String get qsPageSaleFailedPleaseTryAgain => 'ثبت فروش ناموفق بود. لطفاً دوباره تلاش کنید.';
+  String get qsPageSaleFailedPleaseTryAgain => 'ثبت فروش ناکام بود. لطفاً دوباره کوشش کنید.';
 
   @override
   String qsPagePrintErrorP0(String p0) {
@@ -95794,37 +95797,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String hsRptArchiveReportP0(String p0) {
-    return 'گزارش «$p0» بایگانی شود؟';
+    return 'راپور «$p0» بایگانی شود؟';
   }
 
   @override
-  String get hsRptDeleteReport => 'حذف گزارش';
+  String get hsRptDeleteReport => 'حذف راپور';
 
   @override
   String hsRptDeleteReportP0(String p0) {
-    return 'گزارش «$p0» حذف شود؟';
+    return 'راپور «$p0» حذف شود؟';
   }
 
   @override
-  String get hsRptReportDeleted => 'گزارش حذف شد';
+  String get hsRptReportDeleted => 'راپور حذف شد';
 
   @override
-  String get hsRptScriptedReportBuilderHscript => 'گزارش‌ساز اسکریپتی (HScript)';
+  String get hsRptScriptedReportBuilderHscript => 'راپورساز اسکریپتی (HScript)';
 
   @override
-  String get hsRptScriptedReports => 'گزارش‌های اسکریپتی';
+  String get hsRptScriptedReports => 'راپورهای اسکریپتی';
 
   @override
-  String get hsRptRunModeYouOnlyRunPublished => 'حالت اجرا: فقط گزارش‌های منتشرشده را با پارامتر اجرا می‌کنید.';
+  String get hsRptRunModeYouOnlyRunPublished => 'حالت اجرا: فقط راپورهای منتشرشده را با پارامتر اجرا می‌کنید.';
 
   @override
-  String get hsRptNoReportsHaveBeenCreatedYet => 'هنوز گزارشی ساخته نشده است';
+  String get hsRptNoReportsHaveBeenCreatedYet => 'هنوز راپوری ساخته نشده است';
 
   @override
-  String get hsRptThereAreNoPublishedReports => 'گزارش منتشرشده‌ای نیست';
+  String get hsRptThereAreNoPublishedReports => 'راپور منتشرشده‌ای نیست';
 
   @override
-  String get hsRptStartFromARecipeOrCreate => 'با یک دستورپخت آماده شروع کنید یا گزارش جدید بسازید.';
+  String get hsRptStartFromARecipeOrCreate => 'با یک دستورپخت آماده شروع کنید یا راپور جدید بسازید.';
 
   @override
   String get hsRptStartInStudio => 'شروع در استودیو';
@@ -95866,7 +95869,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get loginPgPasswordChanged => 'رمز عبور با موفقیت تغییر کرد';
+  String get loginPgPasswordChanged => 'رمز عبور موفقانه تغییر کرد';
 
   @override
   String get loginPgErrorSendingThePasswordResetRequest => 'خطا در ارسال درخواست بازیابی رمز عبور';
@@ -95878,7 +95881,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get loginPgNewPassword => 'رمز عبور جدید';
 
   @override
-  String get loginPgPasswordIsRequired => 'رمز عبور الزامی است';
+  String get loginPgPasswordIsRequired => 'رمز عبور ضروری است';
 
   @override
   String get loginPgPasswordMustBeAtLeast6 => 'رمز عبور باید حداقل 6 کاراکتر باشد';
@@ -95890,7 +95893,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get loginPgPasswordsDoNotMatch => 'رمز عبور با تکرار آن مطابقت ندارد';
 
   @override
-  String get loginPgCaptchaCodeIsRequired => 'کد کپچا الزامی است';
+  String get loginPgCaptchaCodeIsRequired => 'کد کپچا ضروری است';
 
   @override
   String loginPgErrorChangingPasswordP0(String p0) {
@@ -95916,7 +95919,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get supportPgEGOpenTickets => 'مثلاً: تیکت‌های باز';
 
   @override
-  String get supportPgFilterSaved => 'فیلتر با موفقیت ذخیره شد';
+  String get supportPgFilterSaved => 'فیلتر موفقانه ذخیره شد';
 
   @override
   String supportPgErrorSavingFilterP0(String p0) {
@@ -95958,14 +95961,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get usrPermAreYouSureYouWantTo => 'آیا مطمئن هستید که می‌خواهید از این کسب و کار خارج شوید؟\n\n';
+  String get usrPermAreYouSureYouWantTo => 'آیا مطمئن هستید که می‌خواهید از این تجارت خارج شوید؟\n\n';
 
   @override
-  String get usrPermAfterLeavingYourAccessToThis => 'پس از خروج، دسترسی شما به این کسب و کار حذف خواهد شد.';
+  String get usrPermAfterLeavingYourAccessToThis => 'پس از خروج، دسترسی شما به این تجارت حذف خواهد شد.';
 
   @override
   String usrPermErrorLeavingTheBusinessP0(String p0) {
-    return 'خطا در خروج از کسب و کار: $p0';
+    return 'خطا در خروج از تجارت: $p0';
   }
 
   @override
@@ -95981,22 +95984,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get usrPermManageDefaultPaymentShortcutsInQuick => 'مدیریت میانبرهای پیش‌فرض پرداخت در فروش سریع';
 
   @override
-  String get usrPermViewExpensedIncomeGoods => 'مشاهده کالای هزینه/درآمد شده';
+  String get usrPermViewExpensedIncomeGoods => 'مشاهده کالای مصرف/عاید شده';
 
   @override
-  String get usrPermCreateExpensedIncomeGoods => 'ایجاد کالای هزینه/درآمد شده';
+  String get usrPermCreateExpensedIncomeGoods => 'ایجاد کالای مصرف/عاید شده';
 
   @override
-  String get usrPermEditExpensedIncomeGoods => 'ویرایش کالای هزینه/درآمد شده';
+  String get usrPermEditExpensedIncomeGoods => 'ویرایش کالای مصرف/عاید شده';
 
   @override
-  String get usrPermDeleteExpensedIncomeGoods => 'حذف کالای هزینه/درآمد شده';
+  String get usrPermDeleteExpensedIncomeGoods => 'حذف کالای مصرف/عاید شده';
 
   @override
   String get usrPermAssignSubsidiaryAccount => 'تخصیص حساب معین';
 
   @override
-  String get usrPermFinalizeWarehouseLedger => 'قطعی‌سازی (انبار + دفتر)';
+  String get usrPermFinalizeWarehouseLedger => 'قطعی‌سازی (گدام + دفتر)';
 
   @override
   String get usrPermVoidFinalizedDocument => 'ابطال سند قطعی';
@@ -96017,10 +96020,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get usrPermStockAndDiscrepancies => 'موجودی و مغایرت‌ها';
 
   @override
-  String get smsCapErrorLoadingBusinesses => 'خطا در بارگذاری کسب‌وکارها';
+  String get smsCapErrorLoadingBusinesses => 'خطا در بارگذاری تجارت‌ها';
 
   @override
-  String get smsCapCannotSwitchToTheSelectedBusiness => 'امکان سوئیچ به کسب‌وکار انتخاب‌شده نیست';
+  String get smsCapCannotSwitchToTheSelectedBusiness => 'امکان سوئیچ به تجارت انتخاب‌شده نیست';
 
   @override
   String get smsCapFromBankSms => 'از پیامک بانکی';
@@ -96036,14 +96039,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String smsCapBusinessP0(String p0) {
-    return 'کسب‌وکار: $p0';
+    return 'تجارت: $p0';
   }
 
   @override
-  String get smsCapWhichBusinessDoesThisSmsBelong => 'این پیامک مربوط به کدام کسب‌وکار است؟';
+  String get smsCapWhichBusinessDoesThisSmsBelong => 'این پیامک مربوط به کدام تجارت است؟';
 
   @override
-  String get smsCapBecauseSeveralBusinessesAreActiveChoose => 'به‌خاطر چند کسب‌وکار فعال، باید مقصد ثبت را مشخص کنید.';
+  String get smsCapBecauseSeveralBusinessesAreActiveChoose => 'به‌خاطر چند تجارت فعال، باید مقصد ثبت را مشخص کنید.';
 
   @override
   String get smsCapWhatIsThisAmountFor => 'این مبلغ بابت چیست؟';
@@ -96052,16 +96055,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get smsCapAmountAndBankAccountArePre => 'مبلغ و حساب بانکی از قبل پر می‌شود';
 
   @override
-  String get smsCapExpenseIncome => 'هزینه / درآمد';
+  String get smsCapExpenseIncome => 'مصرف / عاید';
 
   @override
-  String get smsCapSuggestedIncome => 'پیشنهاد: درآمد';
+  String get smsCapSuggestedIncome => 'پیشنهاد: عاید';
 
   @override
-  String get smsCapSuggestedExpense => 'پیشنهاد: هزینه';
+  String get smsCapSuggestedExpense => 'پیشنهاد: مصرف';
 
   @override
-  String get smsCapGoToANewInvoiceWith => 'انتقال به فاکتور جدید با یادداشت مبلغ';
+  String get smsCapGoToANewInvoiceWith => 'انتقال به بل جدید با یادداشت مبلغ';
 
   @override
   String get smsCapTransferBetweenAccounts => 'انتقال بین حساب';
@@ -96082,13 +96085,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get smsCapIgnore => 'نادیده بگیر';
 
   @override
-  String get smsCapNoBusinessWasFoundToSelect => 'کسب‌وکاری برای انتخاب پیدا نشد.';
+  String get smsCapNoBusinessWasFoundToSelect => 'تجارتی برای انتخاب پیدا نشد.';
 
   @override
-  String get smsCapPostInThisBusiness => 'ثبت در این کسب‌وکار';
+  String get smsCapPostInThisBusiness => 'ثبت در این تجارت';
 
   @override
-  String get prodOrdActualOrderCostUpdated => 'بهای واقعی سفارش به‌روزرسانی شد';
+  String get prodOrdActualOrderCostUpdated => 'بهای واقعی سفارش تازه‌سازی شد';
 
   @override
   String get prodOrdCancelThisOrderMaterialReservationWill => 'آیا از لغو این سفارش مطمئن هستید؟ رزرو مواد آزاد می‌شود. ';
@@ -96139,10 +96142,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodOrdProducedQuantity => 'مقدار تولیدشده';
 
   @override
-  String get prodOrdMaterialsWarehouse => 'انبار مواد';
+  String get prodOrdMaterialsWarehouse => 'گدام مواد';
 
   @override
-  String get prodOrdFinishedGoodsWarehouse => 'انبار محصول';
+  String get prodOrdFinishedGoodsWarehouse => 'گدام محصول';
 
   @override
   String get prodOrdDueDate => 'موعد';
@@ -96168,7 +96171,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodOrdComplete => 'تکمیل';
 
   @override
-  String get prodOrdIssueProductionInvoice => 'صدور فاکتور تولید';
+  String get prodOrdIssueProductionInvoice => 'صدور بل تولید';
 
   @override
   String get prodOrdRecalculate => 'محاسبهٔ مجدد';
@@ -96237,10 +96240,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get acctPgSearchAccountCodeAndName => 'جستجو در کد و نام حساب...';
 
   @override
-  String get prodValProductNameMustBeAtLeast => 'نام کالا باید حداقل ۲ کاراکتر باشد';
+  String get prodValProductNameMustBeAtLeast => 'نام جنس باید حداقل ۲ کاراکتر باشد';
 
   @override
-  String get prodValProductCodeMustBeAtLeast => 'کد کالا باید حداقل ۲ کاراکتر باشد';
+  String get prodValProductCodeMustBeAtLeast => 'کد جنس باید حداقل ۲ کاراکتر باشد';
 
   @override
   String prodValP0MustBeAValidNumber(String p0) {
@@ -96284,16 +96287,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodValPurchasePriceCannotBeNegative => 'قیمت خرید نمی‌تواند منفی باشد';
 
   @override
-  String get prodValSalesTaxRateCannotBeNegative => 'نرخ مالیات فروش نمی‌تواند منفی باشد';
+  String get prodValSalesTaxRateCannotBeNegative => 'نرخ مالیه فروش نمی‌تواند منفی باشد';
 
   @override
-  String get prodValSalesTaxRateCannotBeMore => 'نرخ مالیات فروش نمی‌تواند بیشتر از ۱۰۰٪ باشد';
+  String get prodValSalesTaxRateCannotBeMore => 'نرخ مالیه فروش نمی‌تواند بیشتر از ۱۰۰٪ باشد';
 
   @override
-  String get prodValPurchaseTaxRateCannotBeNegative => 'نرخ مالیات خرید نمی‌تواند منفی باشد';
+  String get prodValPurchaseTaxRateCannotBeNegative => 'نرخ مالیه خرید نمی‌تواند منفی باشد';
 
   @override
-  String get prodValPurchaseTaxRateCannotBeMore => 'نرخ مالیات خرید نمی‌تواند بیشتر از ۱۰۰٪ باشد';
+  String get prodValPurchaseTaxRateCannotBeMore => 'نرخ مالیه خرید نمی‌تواند بیشتر از ۱۰۰٪ باشد';
 
   @override
   String get prodValReorderPointCannotBeNegative => 'نقطه سفارش مجدد نمی‌تواند منفی باشد';
@@ -96305,10 +96308,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get projFormPleaseEnterTheProjectCode => 'لطفاً کد پروژه را وارد کنید';
 
   @override
-  String get projFormProjectCreated => 'پروژه با موفقیت ایجاد شد';
+  String get projFormProjectCreated => 'پروژه موفقانه ایجاد شد';
 
   @override
-  String get projFormProjectUpdated => 'پروژه با موفقیت ویرایش شد';
+  String get projFormProjectUpdated => 'پروژه موفقانه ویرایش شد';
 
   @override
   String get projFormEditProject => 'ویرایش پروژه';
@@ -96320,7 +96323,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get projFormProjectCode => 'کد پروژه';
 
   @override
-  String get projFormProjectCodeIsRequired => 'کد پروژه الزامی است';
+  String get projFormProjectCodeIsRequired => 'کد پروژه ضروری است';
 
   @override
   String get projFormProjectName => 'نام پروژه *';
@@ -96329,7 +96332,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get projFormExampleSoftwareDevelopmentProject => 'مثال: پروژه توسعه نرم‌افزار';
 
   @override
-  String get projFormProjectNameIsRequired => 'نام پروژه الزامی است';
+  String get projFormProjectNameIsRequired => 'نام پروژه ضروری است';
 
   @override
   String get projFormAdditionalProjectDescription => 'توضیحات تکمیلی درباره پروژه';
@@ -96357,27 +96360,27 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String whDocFmLineP0SourceWarehouseIsRequired(String p0) {
-    return 'خط $p0: انبار مبدا الزامی است (در سطح سند یا ردیف)';
+    return 'خط $p0: گدام مبدا ضروری است (در سطح سند یا ردیف)';
   }
 
   @override
   String whDocFmLineP0DestinationWarehouseIsRequired(String p0) {
-    return 'خط $p0: انبار مقصد الزامی است (در سطح سند یا ردیف)';
+    return 'خط $p0: گدام مقصد ضروری است (در سطح سند یا ردیف)';
   }
 
   @override
   String whDocFmLineP0SourceAndDestinationWarehouses(String p0) {
-    return 'خط $p0: انبار مبدا و مقصد نمی‌توانند یکسان باشند';
+    return 'خط $p0: گدام مبدا و مقصد نمی‌توانند یکسان باشند';
   }
 
   @override
   String whDocFmLineP0PleaseSelectAWarehouse(String p0) {
-    return 'خط $p0: لطفاً انبار را انتخاب کنید';
+    return 'خط $p0: لطفاً گدام را انتخاب کنید';
   }
 
   @override
   String whDocFmLineP0WarehouseIsRequiredDocument(String p0) {
-    return 'خط $p0: انبار الزامی است (در سطح سند یا ردیف)';
+    return 'خط $p0: گدام ضروری است (در سطح سند یا ردیف)';
   }
 
   @override
@@ -96392,7 +96395,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String whDocFmWarehouseLocationP0(String p0) {
-    return 'محل انبار: #$p0';
+    return 'محل گدام: #$p0';
   }
 
   @override
@@ -96410,10 +96413,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get whDocFmSourceWarehouseIsNotSet => 'انبار مبدا مشخص نشده';
+  String get whDocFmSourceWarehouseIsNotSet => 'گدام مبدا مشخص نشده';
 
   @override
-  String get whDocFmDestinationWarehouseIsNotSet => 'انبار مقصد مشخص نشده';
+  String get whDocFmDestinationWarehouseIsNotSet => 'گدام مقصد مشخص نشده';
 
   @override
   String get aiProvAtLeastOneModelIsRequired => 'حداقل یک مدل لازم است';
@@ -96475,7 +96478,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String aiProvLastTestFailedP0(String p0) {
-    return 'آخرین تست ناموفق$p0';
+    return 'آخرین تست ناکام$p0';
   }
 
   @override
@@ -96488,10 +96491,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiProvOpenaiOpenaiCompatible => 'OpenAI / سازگار با OpenAI';
 
   @override
-  String get supBillPaymentSucceededAndTheSupportSubscription => 'پرداخت با موفقیت انجام شد و اشتراک پشتیبانی فعال شد.';
+  String get supBillPaymentSucceededAndTheSupportSubscription => 'پرداخت موفقانه انجام شد و اشتراک پشتیبانی فعال شد.';
 
   @override
-  String get supBillPaymentFailedIfMoneyWasDeducted => 'پرداخت ناموفق بود. در صورت کسر وجه، با پشتیبانی تماس بگیرید.';
+  String get supBillPaymentFailedIfMoneyWasDeducted => 'پرداخت ناکام بود. در صورت کسر وجه، با پشتیبانی تماس بگیرید.';
 
   @override
   String get supBillGracePeriod => 'مهلت ارفاق';
@@ -96583,7 +96586,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get appearSetDiscardChanges => 'لغو تغییرات';
 
   @override
-  String get appearSetBusinessPanelMenuLayout => 'چیدمان منوی پنل کسب‌وکار';
+  String get appearSetBusinessPanelMenuLayout => 'چیدمان منوی پنل تجارت';
 
   @override
   String get appearSetAddOnApps => 'برنامه‌های جانبی';
@@ -96635,7 +96638,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fxPerAManualAdjustingDocumentIsCreated => 'یک سند دستی تعدیلی برای سود/زیان تسعیر تحقق‌نیافته ایجاد می‌شود. ';
 
   @override
-  String get fxPerTheNativeCurrencyBalanceDoesNot => 'مانده بومی ارز تغییر نمی‌کند. ادامه می‌دهید؟';
+  String get fxPerTheNativeCurrencyBalanceDoesNot => 'مانده بومی اسعار تغییر نمی‌کند. ادامه می‌دهید؟';
 
   @override
   String fxPerRevaluationDocumentP0WasCreated(String p0) {
@@ -96649,15 +96652,15 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fxPerPeriodEndRevaluation => 'تسعیر پایان دوره';
 
   @override
-  String get fxPerThisSectionIsOnlyActiveFor => 'این بخش فقط برای کسب‌وکارهای چندارزی فعال است.';
+  String get fxPerThisSectionIsOnlyActiveFor => 'این بخش فقط برای تجارت‌های چندارزی فعال است.';
 
   @override
   String fxPerMonetaryFxBalancesBankCashPetty(String p0) {
-    return 'مانده‌های پولی ارزی (بانک / صندوق / تنخواه / اشخاص / چک) با نرخ روز به $p0 مقایسه می‌شوند. ';
+    return 'مانده‌های پولی اسعاری (بانک / صندوق / تنخواه / اشخاص / چک) با نرخ روز به $p0 مقایسه می‌شوند. ';
   }
 
   @override
-  String get fxPerTheNativeCurrencyStockDoesNot => 'موجودی بومی ارز تغییر نمی‌کند؛ فقط ارزش دفتری پایه تعدیل می‌شود.';
+  String get fxPerTheNativeCurrencyStockDoesNot => 'موجودی بومی اسعار تغییر نمی‌کند؛ فقط ارزش دفتری پایه تعدیل می‌شود.';
 
   @override
   String get fxPerAdjustableItems => 'اقلام قابل تعدیل';
@@ -96669,7 +96672,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fxPerUnrealizedLoss => 'زیان تحقق‌نیافته';
 
   @override
-  String get fxPerNoOpenFxBalanceWasFound => 'مانده ارزی باز برای تسعیر یافت نشد.';
+  String get fxPerNoOpenFxBalanceWasFound => 'مانده اسعاری باز برای تسعیر پیدا نشد.';
 
   @override
   String fxPerNativeBalanceP0(String p0) {
@@ -96684,14 +96687,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String crmDealProformaIssuedP0(String p0) {
-    return 'پیش‌فاکتور صادر شد$p0';
+    return 'پیش‌بل صادر شد$p0';
   }
 
   @override
-  String get crmDealLineWithAProduct => 'خط دارای کالا';
+  String get crmDealLineWithAProduct => 'خط دارای جنس';
 
   @override
-  String get crmDealAProformaNeedsAtLeastOne => 'برای صدور پیش‌فاکتور، حداقل یک خط دارای کالا لازم است. ابتدا خطوط فرصت فروش را با کالا کامل کنید.';
+  String get crmDealAProformaNeedsAtLeastOne => 'برای صدور پیش‌بل، حداقل یک خط دارای جنس لازم است. ابتدا خطوط فرصت فروش را با جنس کامل کنید.';
 
   @override
   String get crmDealEditSalesOpportunity => 'ویرایش فرصت فروش';
@@ -96722,16 +96725,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmDealOpportunityLines => 'خطوط فرصت فروش';
 
   @override
-  String get crmDealAProformaNeedsAtLeastOne2 => 'برای صدور پیش‌فاکتور، حداقل یک خط دارای کالا لازم است.';
+  String get crmDealAProformaNeedsAtLeastOne2 => 'برای صدور پیش‌بل، حداقل یک خط دارای جنس لازم است.';
 
   @override
   String get crmDealNoLinesHaveBeenAdded => 'خطی اضافه نشده است.';
 
   @override
-  String get crmDealCloseTheDealAndLinkTo => 'بستن معامله و اتصال به فاکتور';
+  String get crmDealCloseTheDealAndLinkTo => 'بستن معامله و اتصال به بل';
 
   @override
-  String get crmDealSelectDocumentInvoiceOptional => 'انتخاب سند/فاکتور (اختیاری)';
+  String get crmDealSelectDocumentInvoiceOptional => 'انتخاب سند/بل (اختیاری)';
 
   @override
   String get crmDealDoNotLinkADocument => 'بدون اتصال به سند';
@@ -96742,19 +96745,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get crmDealDocumentInvoiceIdOptional => 'شناسه سند/فاکتور (اختیاری)';
+  String get crmDealDocumentInvoiceIdOptional => 'شناسه سند/بل (اختیاری)';
 
   @override
-  String get crmDealIfLinkingToAnInvoiceEnter => 'در صورت اتصال به فاکتور، شناسه سند را وارد کنید';
+  String get crmDealIfLinkingToAnInvoiceEnter => 'در صورت اتصال به بل، شناسه سند را وارد کنید';
 
   @override
   String get crmDealClosedDeal => 'معامله بسته شده';
 
   @override
-  String get crmDealCustomerIsRequired => 'انتخاب مشتری الزامی است';
+  String get crmDealCustomerIsRequired => 'انتخاب مشتری ضروری است';
 
   @override
-  String get crmDealPipelineAndStageAreRequired => 'پایپلاین و مرحله الزامی است';
+  String get crmDealPipelineAndStageAreRequired => 'پایپلاین و مرحله ضروری است';
 
   @override
   String get crmDealDealClosed => 'معامله بسته شد';
@@ -96814,7 +96817,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get ntfTplReviewNotesForTheBusinessOwner => 'توضیحات بررسی (برای مالک کسب‌وکار):';
+  String get ntfTplReviewNotesForTheBusinessOwner => 'توضیحات بررسی (برای مالک تجارت):';
 
   @override
   String get ntfTplTheTemplateWasSubmittedForApproval => '✅ قالب برای تایید ارسال شد و به زودی بررسی خواهد شد';
@@ -96823,7 +96826,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ntfTplNotificationTemplatesGuide => 'راهنمای قالب‌های نوتیفیکیشن';
 
   @override
-  String get ntfTplNotificationTemplatesLetYouSendCustomers => 'قالب‌های نوتیفیکیشن به شما امکان می‌دهند برای رویدادهای مختلف (مانند ثبت فاکتور، تعمیر کالا، و...) به صورت خودکار به مشتریان پیام ارسال کنید.';
+  String get ntfTplNotificationTemplatesLetYouSendCustomers => 'قالب‌های نوتیفیکیشن به شما امکان می‌دهند برای رویدادهای مختلف (مانند ثبت بل، تعمیر جنس، و...) به صورت خودکار به مشتریان پیام ارسال کنید.';
 
   @override
   String get ntfTplFeatures => 'ویژگی‌ها:';
@@ -96903,10 +96906,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get ntfAdmTemplateCreated => 'قالب با موفقیت ایجاد شد';
+  String get ntfAdmTemplateCreated => 'قالب موفقانه ایجاد شد';
 
   @override
-  String get ntfAdmTemplateUpdated => 'قالب با موفقیت به‌روزرسانی شد';
+  String get ntfAdmTemplateUpdated => 'قالب موفقانه تازه‌سازی شد';
 
   @override
   String ntfAdmChannelP0(String p0) {
@@ -96922,7 +96925,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsResTheInvoiceCustomerCannotBeThe => 'مشتری فاکتور نمی‌تواند منبع برگشت وجه همان فاکتور باشد.';
+  String get qsResTheInvoiceCustomerCannotBeThe => 'مشتری بل نمی‌تواند منبع برگشت وجه همان بل باشد.';
 
   @override
   String qsResTheAmountOnRowP0Must(String p0) {
@@ -96938,7 +96941,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsResChooseAtLeastOneRefundOr => 'حداقل یک روش برگشت یا بستانکاری مشتری را انتخاب کنید.';
+  String get qsResChooseAtLeastOneRefundOr => 'حداقل یک روش برگشت یا طلبکاری مشتری را انتخاب کنید.';
 
   @override
   String get qsResResolveOverpayment => 'تعیین تکلیف اضافه‌دریافت';
@@ -96966,14 +96969,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsResAddACashRegisterBankOr => 'برای پرداخت به مشتری، صندوق، بانک یا شخص را اضافه کنید.';
 
   @override
-  String get qsResMoveTheRemainderToCustomerCredit => 'باقی‌مانده به بستانکاری مشتری منتقل شود';
+  String get qsResMoveTheRemainderToCustomerCredit => 'باقی‌مانده به طلبکاری مشتری منتقل شود';
 
   @override
-  String get qsResCreditCannotBeCreatedForAn => 'برای مشتری ناشناس امکان ایجاد بستانکاری وجود ندارد.';
+  String get qsResCreditCannotBeCreatedForAn => 'برای مشتری ناشناس امکان ایجاد طلبکاری وجود ندارد.';
 
   @override
   String qsResCreditAmountP0P1(String p0, String p1) {
-    return 'مبلغ بستانکاری: $p0 $p1';
+    return 'مبلغ طلبکاری: $p0 $p1';
   }
 
   @override
@@ -96983,7 +96986,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String qsResCreditP0(String p0) {
-    return 'بستانکاری: $p0';
+    return 'طلبکاری: $p0';
   }
 
   @override
@@ -97004,7 +97007,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsResTransferFee => 'کارمزد انتقال';
 
   @override
-  String get qsResFeeSeparateFromTheCustomerAmount => 'هزینه جدا از مبلغ مشتری';
+  String get qsResFeeSeparateFromTheCustomerAmount => 'مصرف جدا از مبلغ مشتری';
 
   @override
   String get qsResPayingCashRegister => 'صندوق پرداخت‌کننده';
@@ -97016,40 +97019,40 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsResPayingPerson => 'شخص پرداخت‌کننده';
 
   @override
-  String get zohalValCardNumberIsRequired => 'شماره کارت الزامی است';
+  String get zohalValCardNumberIsRequired => 'نمبر کارت ضروری است';
 
   @override
-  String get zohalValCardNumberMustBe16Digits => 'شماره کارت باید 16 رقم باشد';
+  String get zohalValCardNumberMustBe16Digits => 'نمبر کارت باید 16 رقم باشد';
 
   @override
-  String get zohalValInvalidCardNumber => 'شماره کارت نامعتبر است';
+  String get zohalValInvalidCardNumber => 'نمبر کارت نامعتبر است';
 
   @override
-  String get zohalValIbanIsRequired => 'شماره شبا الزامی است';
+  String get zohalValIbanIsRequired => 'نمبر شبا ضروری است';
 
   @override
-  String get zohalValIbanMustStartWithIrAnd => 'شماره شبا باید با IR شروع شده و 24 رقم داشته باشد';
+  String get zohalValIbanMustStartWithIrAnd => 'نمبر شبا باید با IR شروع شده و 24 رقم داشته باشد';
 
   @override
-  String get zohalValInvalidMobileNumberEG09123456789 => 'شماره موبایل معتبر نیست (مثال: 09123456789)';
+  String get zohalValInvalidMobileNumberEG09123456789 => 'نمبر موبایل معتبر نیست (مثال: 09123456789)';
 
   @override
-  String get zohalValPostalCodeIsRequired => 'کد پستی الزامی است';
+  String get zohalValPostalCodeIsRequired => 'کود پستی ضروری است';
 
   @override
-  String get zohalValPostalCodeMustBe10Digits => 'کد پستی باید 10 رقم باشد';
+  String get zohalValPostalCodeMustBe10Digits => 'کود پستی باید 10 رقم باشد';
 
   @override
-  String get zohalValInvalidPostalCode => 'کد پستی نامعتبر است';
+  String get zohalValInvalidPostalCode => 'کود پستی نامعتبر است';
 
   @override
-  String get zohalValAccountNumberIsRequired => 'شماره حساب الزامی است';
+  String get zohalValAccountNumberIsRequired => 'نمبر حساب ضروری است';
 
   @override
-  String get zohalValAccountNumberMustBe5To => 'شماره حساب باید بین 5 تا 19 رقم باشد';
+  String get zohalValAccountNumberMustBe5To => 'نمبر حساب باید بین 5 تا 19 رقم باشد';
 
   @override
-  String get zohalValBankCodeIsRequired => 'کد بانک الزامی است';
+  String get zohalValBankCodeIsRequired => 'کد بانک ضروری است';
 
   @override
   String get zohalValBankCodeMustBe2Or => 'کد بانک باید 2 یا 3 رقم باشد';
@@ -97061,43 +97064,43 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohalValPleaseEnterTheNameInPersian => 'لطفاً نام را به فارسی وارد کنید';
 
   @override
-  String get zohalValWebsiteUrlIsRequired => 'آدرس وب‌سایت الزامی است';
+  String get zohalValWebsiteUrlIsRequired => 'آدرس وب‌سایت ضروری است';
 
   @override
   String get zohalValInvalidWebsiteUrlEGExample => 'آدرس وب‌سایت معتبر نیست (مثال: example.com یا www.example.com)';
 
   @override
-  String get zohalValSayadIdIsRequired => 'شناسه صیادی الزامی است';
+  String get zohalValSayadIdIsRequired => 'شناسه صیادی ضروری است';
 
   @override
   String get zohalValSayadIdMustBe16Digits => 'شناسه صیادی باید 16 رقم باشد';
 
   @override
-  String get zohalValPlateNumberIsRequired => 'شماره پلاک الزامی است';
+  String get zohalValPlateNumberIsRequired => 'نمبر پلاک ضروری است';
 
   @override
-  String get zohalValInvalidPlateNumber => 'شماره پلاک معتبر نیست';
+  String get zohalValInvalidPlateNumber => 'نمبر پلاک معتبر نیست';
 
   @override
-  String get zohalValRegionCodeIsRequired => 'کد منطقه الزامی است';
+  String get zohalValRegionCodeIsRequired => 'کد منطقه ضروری است';
 
   @override
   String get zohalValInvalidRegionCode => 'کد منطقه معتبر نیست';
 
   @override
-  String get zohalValCompanyNationalIdIsRequired => 'شناسه ملی شرکت الزامی است';
+  String get zohalValCompanyNationalIdIsRequired => 'نمبر تشخیصیه شرکت ضروری است';
 
   @override
-  String get zohalValCompanyNationalIdMustBe11 => 'شناسه ملی شرکت باید 11 رقم باشد';
+  String get zohalValCompanyNationalIdMustBe11 => 'نمبر تشخیصیه شرکت باید 11 رقم باشد';
 
   @override
-  String get zohalValVerificationCodeIsRequired => 'کد تایید الزامی است';
+  String get zohalValVerificationCodeIsRequired => 'کد تایید ضروری است';
 
   @override
   String get zohalValVerificationCodeMustBe4To => 'کد تایید باید 4 تا 6 رقم باشد';
 
   @override
-  String get zohalValNationalityTypeIsRequired => 'نوع ملیت الزامی است';
+  String get zohalValNationalityTypeIsRequired => 'نوع ملیت ضروری است';
 
   @override
   String get zohalValNationalityTypeMustBe1Iranian => 'نوع ملیت باید 1 (ایرانی) یا 2 (غیرایرانی) باشد';
@@ -97108,11 +97111,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get eiDetNoPersonLinesFound => 'هیچ خط طرف‌حسابی یافت نشد';
+  String get eiDetNoPersonLinesFound => 'هیچ خط طرف‌حسابی پیدا نشد';
 
   @override
   String eiDetFeeP0Rial(String p0) {
-    return 'کارمزد: $p0 ریال';
+    return 'کارمزد: $p0 افغانی';
   }
 
   @override
@@ -97172,21 +97175,21 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fySetStartDateMustBeBeforeEnd => 'تاریخ شروع باید قبل از تاریخ پایان باشد';
 
   @override
-  String get fySetFiscalYearCreated => 'سال مالی جدید با موفقیت ایجاد شد';
+  String get fySetFiscalYearCreated => 'سال مالی جدید موفقانه ایجاد شد';
 
   @override
-  String get fySetCurrentFiscalYearUpdated => 'سال مالی جاری با موفقیت به‌روزرسانی شد';
+  String get fySetCurrentFiscalYearUpdated => 'سال مالی جاری موفقانه تازه‌سازی شد';
 
   @override
   String fySetErrorUpdatingTheCurrentFiscalYear(String p0) {
-    return 'خطا در به‌روزرسانی سال مالی جاری: $p0';
+    return 'خطا در تازه‌سازی سال مالی جاری: $p0';
   }
 
   @override
-  String get fySetThisBusinessHasNoCurrentFiscal => 'سال مالی جاری برای این کسب‌وکار وجود ندارد. لطفاً اطلاعات سال مالی جدید را وارد کنید تا به عنوان سال مالی جاری ایجاد شود.';
+  String get fySetThisBusinessHasNoCurrentFiscal => 'سال مالی جاری برای این تجارت وجود ندارد. لطفاً اطلاعات سال مالی جدید را وارد کنید تا به عنوان سال مالی جاری ایجاد شود.';
 
   @override
-  String get fySetYouCanEditTheCurrentFiscal => 'شما می‌توانید عنوان و تاریخ‌های سال مالی جاری را ویرایش کنید. توجه داشته باشید که تغییر این اطلاعات ممکن است بر روی گزارش‌ها تأثیر بگذارد.';
+  String get fySetYouCanEditTheCurrentFiscal => 'شما می‌توانید عنوان و تاریخ‌های سال مالی جاری را ویرایش کنید. توجه داشته باشید که تغییر این اطلاعات ممکن است بر روی راپورها تأثیر بگذارد.';
 
   @override
   String get fySetStartDate => 'تاریخ شروع *';
@@ -97204,14 +97207,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fySetCreateFiscalYear => 'ایجاد سال مالی';
 
   @override
-  String get whDocsThisInvoiceHasNoProducts => 'هیچ کالایی برای این فاکتور ثبت نشده است';
+  String get whDocsThisInvoiceHasNoProducts => 'هیچ کالایی برای این بل ثبت نشده است';
 
   @override
-  String get whDocsAllItemsOnThisInvoiceHave => 'همه اقلام این فاکتور قبلاً حواله شده‌اند';
+  String get whDocsAllItemsOnThisInvoiceHave => 'همه اقلام این بل قبلاً حواله شده‌اند';
 
   @override
   String whDocsErrorLoadingInvoiceP0(String p0) {
-    return 'خطا در دریافت فاکتور: $p0';
+    return 'خطا در دریافت بل: $p0';
   }
 
   @override
@@ -97259,13 +97262,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whDocsOnlyDraftWarehouseNotesCanBe => 'فقط حواله‌های پیش‌نویس قابل حذف هستند';
 
   @override
-  String get whDocsWarehousePath => 'مسیر انبار';
+  String get whDocsWarehousePath => 'مسیر گدام';
 
   @override
   String get whDocsOrigin => 'منشأ';
 
   @override
-  String get whDocsInvoiceParty => 'فاکتور / طرف';
+  String get whDocsInvoiceParty => 'بل / طرف';
 
   @override
   String get prodFmPlannedStartDate => 'تاریخ برنامه‌ریزی شروع';
@@ -97280,7 +97283,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodFmSelectAnApprovedFormula => 'فرمول تأییدشده را انتخاب کنید';
 
   @override
-  String get prodFmMaterialsWarehouseAndFinishedGoodsWarehouse => 'انبار مصرف و انبار محصول الزامی است';
+  String get prodFmMaterialsWarehouseAndFinishedGoodsWarehouse => 'گدام مصرف و گدام محصول ضروری است';
 
   @override
   String get prodFmProductionQuantityMustBeGreaterThan => 'مقدار تولید باید بزرگ‌تر از صفر باشد';
@@ -97301,7 +97304,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodFmApprovedFormula => 'فرمول تأییدشده';
 
   @override
-  String get prodFmFormulaIsRequired => 'فرمول الزامی است';
+  String get prodFmFormulaIsRequired => 'فرمول ضروری است';
 
   @override
   String get prodFmProductionFormula => 'فرمول تولید';
@@ -97310,10 +97313,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodFmPlannedQuantity => 'مقدار برنامه‌ریزی‌شده';
 
   @override
-  String get prodFmMaterialsWarehouse => 'انبار مصرف مواد';
+  String get prodFmMaterialsWarehouse => 'گدام مصرف مواد';
 
   @override
-  String get prodFmFinishedGoodsWarehouse => 'انبار دریافت محصول';
+  String get prodFmFinishedGoodsWarehouse => 'گدام دریافت محصول';
 
   @override
   String get prodFmPriority1IsHighest => 'اولویت (۱ بالاترین)';
@@ -97348,10 +97351,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodAttrEnterAtLeastOneOptionFor => 'برای نوع انتخابی باید حداقل یک گزینه وارد کنید';
 
   @override
-  String get prodAttrAttributeAdded => 'ویژگی با موفقیت اضافه شد';
+  String get prodAttrAttributeAdded => 'ویژگی موفقانه اضافه شد';
 
   @override
-  String get prodAttrAttributeUpdated => 'ویژگی با موفقیت ویرایش شد';
+  String get prodAttrAttributeUpdated => 'ویژگی موفقانه ویرایش شد';
 
   @override
   String get prodAttrErrorSavingAttribute => 'خطا در ذخیره ویژگی';
@@ -97362,7 +97365,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get prodAttrAttributeDeleted => 'ویژگی با موفقیت حذف شد';
+  String get prodAttrAttributeDeleted => 'ویژگی موفقانه حذف شد';
 
   @override
   String get prodAttrErrorDeletingAttribute => 'خطا در حذف ویژگی';
@@ -97418,7 +97421,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get tktDetReplyTemplates => 'قالب‌های پاسخ';
 
   @override
-  String get tktDetNoTemplatesFound => 'هیچ قالبی یافت نشد';
+  String get tktDetNoTemplatesFound => 'هیچ قالبی پیدا نشد';
 
   @override
   String get crmCfCustomFields => 'فیلدهای سفارشی';
@@ -97436,7 +97439,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmCfOneOptionPerLine => 'هر گزینه در یک خط';
 
   @override
-  String get crmCfKeyAndLabelAreRequired => 'کلید و برچسب الزامی است';
+  String get crmCfKeyAndLabelAreRequired => 'کلید و برچسب ضروری است';
 
   @override
   String get crmCfWriteAtLeastOneOptionFor => 'برای فیلد انتخابی حداقل یک گزینه بنویسید';
@@ -97522,7 +97525,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get andNotifNotificationIconWhiteHesabixSilhouetteIn => 'آیکون اعلان: سیلوئت سفید حسابیکس در نوار وضعیت؛ لوگوی رنگی مطابق تم روشن/تاریک گوشی در پنل اعلان. Force Stop یا قاتل‌باتری برخی گوشی‌ها سرویس را متوقف می‌کند.';
 
   @override
-  String get aiSkillSelectABusinessFirst => 'ابتدا یک کسب‌وکار انتخاب کنید';
+  String get aiSkillSelectABusinessFirst => 'ابتدا یک تجارت انتخاب کنید';
 
   @override
   String get aiSkillSkillImported => 'مهارت وارد شد';
@@ -97669,7 +97672,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String docMonCostPerDocumentP0AutoDebit(String p0, String p1) {
-    return 'هزینه هر سند: $p0 | کسر خودکار: $p1';
+    return 'مصرف هر سند: $p0 | کسر خودکار: $p1';
   }
 
   @override
@@ -97700,7 +97703,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get cashFlIndirectMethod => 'روش غیرمستقیم';
 
   @override
-  String get cashFlShowReport => 'نمایش گزارش';
+  String get cashFlShowReport => 'نمایش راپور';
 
   @override
   String get cashFlNetCashChange => 'تغییر خالص نقد';
@@ -97750,16 +97753,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get acctRevViewDetails => 'مشاهده جزئیات';
 
   @override
-  String get acctRevAccountReviewReport => 'گزارش مرور حساب‌ها';
+  String get acctRevAccountReviewReport => 'راپور مرور حساب‌ها';
 
   @override
   String get acctRevFiscalYear => 'سال مالی';
 
   @override
-  String get acctRevCurrency => 'ارز';
+  String get acctRevCurrency => 'اسعار';
 
   @override
-  String get acctRevAllCurrenciesBaseEquivalent => 'همه ارزها (معادل پایه)';
+  String get acctRevAllCurrenciesBaseEquivalent => 'همه اسعار (معادل پایه)';
 
   @override
   String get acctRevAccountType => 'نوع حساب';
@@ -97774,22 +97777,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get acctRevAccountsAreNotInBalance => 'تراز حساب‌ها برقرار نیست';
 
   @override
-  String get acctRevOpeningBalanceTotalDebit => 'جمع مانده ابتدای دوره (بدهکار)';
+  String get acctRevOpeningBalanceTotalDebit => 'جمع مانده ابتدای دوره (مقروض)';
 
   @override
-  String get acctRevOpeningBalanceTotalCredit => 'جمع مانده ابتدای دوره (بستانکار)';
+  String get acctRevOpeningBalanceTotalCredit => 'جمع مانده ابتدای دوره (طلبکار)';
 
   @override
-  String get acctRevPeriodDebitTotal => 'جمع بدهکار دوره';
+  String get acctRevPeriodDebitTotal => 'جمع مقروض دوره';
 
   @override
-  String get acctRevPeriodCreditTotal => 'جمع بستانکار دوره';
+  String get acctRevPeriodCreditTotal => 'جمع طلبکار دوره';
 
   @override
-  String get acctRevClosingBalanceTotalDebit => 'جمع مانده انتهای دوره (بدهکار)';
+  String get acctRevClosingBalanceTotalDebit => 'جمع مانده انتهای دوره (مقروض)';
 
   @override
-  String get acctRevClosingBalanceTotalCredit => 'جمع مانده انتهای دوره (بستانکار)';
+  String get acctRevClosingBalanceTotalCredit => 'جمع مانده انتهای دوره (طلبکار)';
 
   @override
   String get acctRevCode => 'کد';
@@ -97801,31 +97804,31 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get acctRevType => 'نوع';
 
   @override
-  String get acctRevOpeningDebit => 'ابتدای دوره (بدهکار)';
+  String get acctRevOpeningDebit => 'ابتدای دوره (مقروض)';
 
   @override
-  String get acctRevOpeningCredit => 'ابتدای دوره (بستانکار)';
+  String get acctRevOpeningCredit => 'ابتدای دوره (طلبکار)';
 
   @override
-  String get acctRevPeriodDebit => 'بدهکار دوره';
+  String get acctRevPeriodDebit => 'مقروض دوره';
 
   @override
-  String get acctRevPeriodCredit => 'بستانکار دوره';
+  String get acctRevPeriodCredit => 'طلبکار دوره';
 
   @override
-  String get acctRevClosingDebit => 'انتهای دوره (بدهکار)';
+  String get acctRevClosingDebit => 'انتهای دوره (مقروض)';
 
   @override
-  String get acctRevClosingCredit => 'انتهای دوره (بستانکار)';
+  String get acctRevClosingCredit => 'انتهای دوره (طلبکار)';
 
   @override
-  String get acctRevNoAccountsFound => 'هیچ حسابی یافت نشد';
+  String get acctRevNoAccountsFound => 'هیچ حسابی پیدا نشد';
 
   @override
   String get acctRevSelectedAccountTransactionDetails => 'جزئیات تراکنش‌های حساب انتخاب شده';
 
   @override
-  String get acctRevNoTransactionsFound => 'هیچ تراکنشی یافت نشد';
+  String get acctRevNoTransactionsFound => 'هیچ تراکنشی پیدا نشد';
 
   @override
   String get acctRevDate => 'تاریخ';
@@ -97834,7 +97837,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get acctRevDocumentType => 'نوع سند';
 
   @override
-  String get acctRevDocumentNumber => 'شماره سند';
+  String get acctRevDocumentNumber => 'نمبر سند';
 
   @override
   String get acctRevDescription => 'شرح';
@@ -97843,10 +97846,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get acctRevCounterparty => 'طرف حساب';
 
   @override
-  String get acctRevDebit => 'بدهکار';
+  String get acctRevDebit => 'مقروض';
 
   @override
-  String get acctRevCredit => 'بستانکار';
+  String get acctRevCredit => 'طلبکار';
 
   @override
   String get acctRevBalance => 'مانده';
@@ -97868,11 +97871,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get invAdjAdditionsAndDeductionsAreOnlyAllowed => 'اضافات و کسورات فقط برای فاکتور فروش یا خرید مجاز است';
+  String get invAdjAdditionsAndDeductionsAreOnlyAllowed => 'اضافات و کسورات فقط برای بل فروش یا خرید مجاز است';
 
   @override
   String invAdjAdditionsDeductionsRowP0AmountIs(String p0) {
-    return 'ردیف $p0 اضافات/کسورات: مبلغ الزامی است';
+    return 'ردیف $p0 اضافات/کسورات: مبلغ ضروری است';
   }
 
   @override
@@ -97882,7 +97885,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invAdjRowP0AnAccountIsRequired(String p0) {
-    return 'ردیف $p0: انتخاب حساب الزامی است';
+    return 'ردیف $p0: انتخاب حساب ضروری است';
   }
 
   @override
@@ -97892,14 +97895,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String invAdjRowP0TaxRateMustBe(String p0) {
-    return 'ردیف $p0: نرخ مالیات باید بین ۰ تا ۱۰۰ باشد';
+    return 'ردیف $p0: نرخ مالیه باید بین ۰ تا ۱۰۰ باشد';
   }
 
   @override
-  String get invAdjForEachRowSetTheType => 'برای هر ردیف نوع (اضافه/کسر)، مبلغ خالص، در صورت نیاز نرخ مالیات و حساب طرف را مشخص کنید. ';
+  String get invAdjForEachRowSetTheType => 'برای هر ردیف نوع (اضافه/کسر)، مبلغ خالص، در صورت نیاز نرخ مالیه و حساب طرف را مشخص کنید. ';
 
   @override
-  String get invAdjTheInvoiceTotalIsUpdatedWith => 'مبلغ نهایی فاکتور پس از کالاها با این مقادیر به‌روز می‌شود.';
+  String get invAdjTheInvoiceTotalIsUpdatedWith => 'مبلغ نهایی بل پس از اجناس با این مقادیر به‌روز می‌شود.';
 
   @override
   String get invAdjNewRow => 'ردیف جدید';
@@ -97908,17 +97911,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invAdjNoRowsYet => 'ردیفی ثبت نشده است.';
 
   @override
-  String get invAdjSelectExpenseAccount => 'انتخاب حساب هزینه';
+  String get invAdjSelectExpenseAccount => 'انتخاب حساب مصرف';
 
   @override
-  String get invAdjSelectIncomeAccount => 'انتخاب حساب درآمد';
+  String get invAdjSelectIncomeAccount => 'انتخاب حساب عاید';
 
   @override
-  String get invAdjTaxRateOptional => 'نرخ مالیات ٪ (اختیاری)';
+  String get invAdjTaxRateOptional => 'نرخ مالیه ٪ (اختیاری)';
 
   @override
   String invAdjTaxTotalP0(String p0) {
-    return 'جمع مالیات: $p0';
+    return 'جمع مالیه: $p0';
   }
 
   @override
@@ -97953,10 +97956,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxCodeErrorOpeningTheLinkYouCan => 'خطا در باز کردن لینک. می‌توانید لینک را کپی کنید.';
 
   @override
-  String get taxCodeEnterTaxCodeManually => 'ورود دستی کد مالیاتی';
+  String get taxCodeEnterTaxCodeManually => 'ورود دستی کد مالیه‌ای';
 
   @override
-  String get taxCodeTheTaxCodeMustBeExactly => 'کد مالیاتی باید دقیقاً ۱۳ رقم باشد.';
+  String get taxCodeTheTaxCodeMustBeExactly => 'کد مالیه‌ای باید دقیقاً ۱۳ رقم باشد.';
 
   @override
   String get taxCode13DigitCode => 'کد ۱۳ رقمی';
@@ -97976,22 +97979,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get taxCodeSearchProductTaxCode => 'جستجوی کد مالیاتی کالا';
+  String get taxCodeSearchProductTaxCode => 'جستجوی کد مالیه‌ای جنس';
 
   @override
   String get taxCodeEnterThe13DigitCodeManually => 'ورود دستی کد ۱۳ رقمی';
 
   @override
-  String get taxCodeEnterACodeOrProductDescription => 'کد یا شرح کالا را وارد کنید...';
+  String get taxCodeEnterACodeOrProductDescription => 'کد یا شرح جنس را وارد کنید...';
 
   @override
   String get taxCodeEnterAtLeastTwoCharactersFor => 'برای نتایج دقیق‌تر حداقل دو کاراکتر وارد کنید. جستجو بر اساس کد و شرح انجام می‌شود.';
 
   @override
-  String get taxCodeNoItemsFound => 'موردی یافت نشد.';
+  String get taxCodeNoItemsFound => 'موردی پیدا نشد.';
 
   @override
-  String get taxCodeIfTheCodeIsNotIn => 'اگر کد را در لیست پیدا نمی‌کنید، می‌توانید از سایت stuffid.tax.gov.ir کد مالیاتی را پیدا کنید و همین‌جا کد ۱۳ رقمی را دستی وارد کنید.';
+  String get taxCodeIfTheCodeIsNotIn => 'اگر کد را در لیست پیدا نمی‌کنید، می‌توانید از سایت stuffid.tax.gov.ir کد مالیه‌ای را پیدا کنید و همین‌جا کد ۱۳ رقمی را دستی وارد کنید.';
 
   @override
   String get taxCodeLoading => 'در حال دریافت اطلاعات...';
@@ -98015,37 +98018,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmQLeadForDescriptionTagsAndAManual => 'برای توضیحات، برچسب و کد دستی، پس از ایجاد از صفحه رکورد «ویرایش» را بزنید.';
 
   @override
-  String get aiCompReport => '/گزارش';
+  String get aiCompReport => '/راپور';
 
   @override
-  String get aiCompFullFinancialReport => 'گزارش جامع مالی';
+  String get aiCompFullFinancialReport => 'راپور جامع مالی';
 
   @override
-  String get aiCompPrepareAFullFinancialReportIncluding => 'یک گزارش جامع از وضعیت مالی کسب‌وکار شامل فروش، هزینه‌ها و سود تهیه کن.';
+  String get aiCompPrepareAFullFinancialReportIncluding => 'یک راپور جامع از وضعیت مالی تجارت شامل فروش، مصرف‌ها و سود تهیه کن.';
 
   @override
-  String get aiCompInvoice => '/فاکتور';
+  String get aiCompInvoice => '/بل';
 
   @override
-  String get aiCompSearchInvoices => 'جستجوی فاکتورها';
+  String get aiCompSearchInvoices => 'جستجوی بل‌ها';
 
   @override
-  String get aiCompShowRecentBusinessInvoices => 'فاکتورهای اخیر کسب‌وکار را نشان بده.';
+  String get aiCompShowRecentBusinessInvoices => 'بل‌های اخیر تجارت را نشان بده.';
 
   @override
   String get aiCompStock => '/موجودی';
 
   @override
-  String get aiCompWarehouseStockStatus => 'وضعیت موجودی انبار';
+  String get aiCompWarehouseStockStatus => 'وضعیت موجودی گدام';
 
   @override
-  String get aiCompCheckWarehouseStockAndLowStock => 'وضعیت موجودی انبار و کالاهای کم‌موجود را بررسی کن.';
+  String get aiCompCheckWarehouseStockAndLowStock => 'وضعیت موجودی گدام و اجناس کم‌موجود را بررسی کن.';
 
   @override
   String get aiCompCustomers => '/مشتریان';
 
   @override
-  String get aiCompCustomersAndDebtors => 'لیست مشتریان و بدهکاران';
+  String get aiCompCustomersAndDebtors => 'لیست مشتریان و مقروضین';
 
   @override
   String get aiCompShowCustomersWithTheHighestDebt => 'لیست مشتریان با بیشترین بدهی را نشان بده.';
@@ -98057,13 +98060,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiCompDashboardSummary => 'خلاصه داشبورد';
 
   @override
-  String get aiCompSummarizeTheOverallBusinessStatusFor => 'خلاصه‌ای از وضعیت کلی کسب‌وکار امروز بده.';
+  String get aiCompSummarizeTheOverallBusinessStatusFor => 'خلاصه‌ای از وضعیت کلی تجارت امروز بده.';
 
   @override
   String get aiCompCompare => '/مقایسه';
 
   @override
-  String get aiCompCompareThisMonthSSalesAnd => 'فروش و درآمد این ماه را با ماه گذشته مقایسه کن.';
+  String get aiCompCompareThisMonthSSalesAnd => 'فروش و عاید این ماه را با ماه گذشته مقایسه کن.';
 
   @override
   String get aiCompAlert => '/هشدار';
@@ -98072,16 +98075,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiCompFinancialAlerts => 'هشدارهای مالی';
 
   @override
-  String get aiCompReviewImportantFinancialAlertsAndNotes => 'هشدارها و نکات مهم مالی کسب‌وکار را بررسی کن.';
+  String get aiCompReviewImportantFinancialAlertsAndNotes => 'هشدارها و نکات مهم مالی تجارت را بررسی کن.';
 
   @override
   String get aiCompQuickCommands => 'دستورات سریع';
 
   @override
-  String get jrLedProductionInvoice => 'فاکتور تولید';
+  String get jrLedProductionInvoice => 'بل تولید';
 
   @override
-  String get jrLedIncomeExpense => 'درآمد/هزینه';
+  String get jrLedIncomeExpense => 'عاید/مصرف';
 
   @override
   String get jrLedChequeEndorsement => 'پاسخگویی چک';
@@ -98099,7 +98102,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get jrLedDepositToAccount => 'واریز به حساب';
 
   @override
-  String get jrLedTheIrrCurrencyIdForThe => 'شناسه ارز ریال (IRR) برای خروجی دفتر الکترونیکی دریافت نشد.';
+  String get jrLedTheIrrCurrencyIdForThe => 'شناسه اسعار افغانی (IRR) برای خروجی دفتر الکترونیکی دریافت نشد.';
 
   @override
   String get jrLedGeneralLedgerAccountCode => 'کد حساب کل';
@@ -98114,13 +98117,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get jrLedSubsidiaryAccountTitle => 'عنوان حساب معین';
 
   @override
-  String get jrLedDebitAmount => 'مبلغ بدهکار';
+  String get jrLedDebitAmount => 'مبلغ مقروض';
 
   @override
-  String get jrLedCreditAmount => 'مبلغ بستانکار';
+  String get jrLedCreditAmount => 'مبلغ طلبکار';
 
   @override
-  String get jrLedExportInTheTaxAuthorityElectronic => 'خروجی مطابق قالب سامانه دفاتر الکترونیکی سازمان امور مالیاتی';
+  String get jrLedExportInTheTaxAuthorityElectronic => 'خروجی مطابق قالب سامانه دفاتر الکترونیکی سازمان امور مالیه‌ای';
 
   @override
   String get jrLedElectronicLedger => 'دفتر الکترونیکی';
@@ -98153,7 +98156,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String persPgBaseEquivalentBalanceP0ActiveIn(String p0, String p1) {
-    return 'مانده معادل پایه ($p0)\nفعال در ارزها: $p1\nبرای جزئیات هر ارز، جزئیات شخص را باز کنید.';
+    return 'مانده معادل پایه ($p0)\nفعال در اسعار: $p1\nبرای جزئیات هر اسعار، جزئیات شخص را باز کنید.';
   }
 
   @override
@@ -98210,26 +98213,26 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String pnlShTotalIncomeP0(String p0) {
-    return 'جمع درآمد$p0';
+    return 'جمع عاید$p0';
   }
 
   @override
   String pnlShProfitBeforeTaxP0(String p0) {
-    return 'سود قبل از مالیات$p0';
+    return 'سود قبل از مالیه$p0';
   }
 
   @override
   String pnlShIncomeTaxP0(String p0) {
-    return 'مالیات بر درآمد$p0';
+    return 'مالیه بر عاید$p0';
   }
 
   @override
   String pnlShNetProfitAfterTaxP0(String p0) {
-    return 'سود خالص پس از مالیات$p0';
+    return 'سود خالص پس از مالیه$p0';
   }
 
   @override
-  String get pnlShProfitAndLossStatement => 'صورت سود و زیان';
+  String get pnlShProfitAndLossStatement => 'صورت نفع و ضرر';
 
   @override
   String get agingSh0To30Days => '۰ تا ۳۰ روز';
@@ -98253,7 +98256,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get agingShMinimumBalance => 'حداقل مانده';
 
   @override
-  String get xferDetDocumentIdWasNotFound => 'شناسه سند یافت نشد';
+  String get xferDetDocumentIdWasNotFound => 'شناسه سند پیدا نشد';
 
   @override
   String xferDetTransferDocumentP0(String p0) {
@@ -98274,7 +98277,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get uniqInstSelectAtLeastOneRow => 'حداقل یک ردیف را انتخاب کنید';
 
   @override
-  String get uniqInstNoUniqueUnitsAreRecordedFor => 'هنوز واحد یونیکی برای این کالا ثبت نشده است.';
+  String get uniqInstNoUniqueUnitsAreRecordedFor => 'هنوز واحد یونیکی برای این جنس ثبت نشده است.';
 
   @override
   String uniqInstPrintSelectedP0(String p0) {
@@ -98300,7 +98303,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String prodCmbP0SalesP1NoWarehouseStock(String p0, String p1) {
-    return '$p0فروش $p1 · بدون موجودی انباردیاری';
+    return '$p0فروش $p1 · بدون موجودی گدام‌داری';
   }
 
   @override
@@ -98308,7 +98311,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String prodCmbWarehouseStockP0AccountP1(String p0, String p1) {
-    return 'موجودی انبار $p0 · حساب $p1';
+    return 'موجودی گدام $p0 · حساب $p1';
   }
 
   @override
@@ -98320,17 +98323,17 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodCmbAdvancedSelectionCategoriesAndAdd => 'انتخاب پیشرفته (دسته‌ها و افزودن)';
 
   @override
-  String get prodCmbAddProductService => 'افزودن کالا/خدمت جدید';
+  String get prodCmbAddProductService => 'افزودن جنس/خدمت جدید';
 
   @override
   String get storCfgErrorLoadingStorageSettings => 'خطا در دریافت تنظیمات ذخیره‌سازی';
 
   @override
-  String get storCfgConnectionSucceeded => 'اتصال موفقیت‌آمیز بود';
+  String get storCfgConnectionSucceeded => 'اتصال موفقانه بود';
 
   @override
   String storCfgConnectionFailedP0(String p0) {
-    return 'اتصال ناموفق: $p0';
+    return 'اتصال ناکام: $p0';
   }
 
   @override
@@ -98394,16 +98397,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get wfPageANewInvoiceWasIssued => 'یک فاکتور تازه صادر شد.';
+  String get wfPageANewInvoiceWasIssued => 'یک بل تازه صادر شد.';
 
   @override
-  String get whPageWarehouseList => 'فهرست انبارها';
+  String get whPageWarehouseList => 'فهرست گدام‌ها';
 
   @override
   String get whPageLocationLayout => 'چیدمان محل‌ها';
 
   @override
-  String get whPageDeleteWarehouse => 'حذف انبار';
+  String get whPageDeleteWarehouse => 'حذف گدام';
 
   @override
   String whPageDeleteP0(String p0) {
@@ -98423,7 +98426,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get walTopPaymentLink => 'لینک پرداخت';
 
   @override
-  String get walTopPaymentLinkCreatedCopyTheLink => 'لینک پرداخت با موفقیت ایجاد شد. لطفاً لینک زیر را کپی کرده و در مرورگر باز کنید:';
+  String get walTopPaymentLinkCreatedCopyTheLink => 'لینک پرداخت موفقانه ایجاد شد. لطفاً لینک زیر را کپی کرده و در مرورگر باز کنید:';
 
   @override
   String walTopErrorToppingUpP0(String p0) {
@@ -98431,13 +98434,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get walTopAddCreditToTheBusinessWallet => 'افزودن اعتبار به کیف پول کسب و کار';
+  String get walTopAddCreditToTheBusinessWallet => 'افزودن اعتبار به کیف پول تجارت';
 
   @override
   String get walTopEnterTheAmount => 'مبلغ مورد نظر را وارد کنید';
 
   @override
-  String get walTopAmountIsRequired => 'وارد کردن مبلغ الزامی است';
+  String get walTopAmountIsRequired => 'وارد کردن مبلغ ضروری است';
 
   @override
   String get walTopNotesForThisTransaction => 'توضیحات مربوط به این تراکنش';
@@ -98446,19 +98449,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get walTopSelectAPaymentGateway => 'درگاه پرداخت را انتخاب کنید';
 
   @override
-  String get walTopSelectingAGatewayIsRequired => 'انتخاب درگاه الزامی است';
+  String get walTopSelectingAGatewayIsRequired => 'انتخاب درگاه ضروری است';
 
   @override
-  String get bunFormThisProductIsAlreadyInThe => 'این کالا قبلاً به باندل اضافه شده است.';
+  String get bunFormThisProductIsAlreadyInThe => 'این جنس قبلاً به باندل اضافه شده است.';
 
   @override
   String get bunFormEnterTheBundleName => 'نام باندل را وارد کنید.';
 
   @override
-  String get bunFormAddAtLeastOneProductTo => 'حداقل یک کالا به باندل اضافه کنید.';
+  String get bunFormAddAtLeastOneProductTo => 'حداقل یک جنس به باندل اضافه کنید.';
 
   @override
-  String get bunFormEveryProductQuantityMustBeGreater => 'تعداد همهٔ کالاها باید بیشتر از صفر باشد.';
+  String get bunFormEveryProductQuantityMustBeGreater => 'تعداد همهٔ اجناس باید بیشتر از صفر باشد.';
 
   @override
   String get bunFormNewBundle => 'باندل جدید';
@@ -98470,13 +98473,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bunFormBundleName => 'نام باندل';
 
   @override
-  String get bunFormOnlyAnActiveBundleCanBe => 'فقط باندل فعال را می‌توان به فاکتور افزود.';
+  String get bunFormOnlyAnActiveBundleCanBe => 'فقط باندل فعال را می‌توان به بل افزود.';
 
   @override
-  String get bunFormBundleProducts => 'کالاهای باندل';
+  String get bunFormBundleProducts => 'اجناس باندل';
 
   @override
-  String get bunFormSearchAndSelectAProduct => 'کالا را جست‌وجو و انتخاب کنید';
+  String get bunFormSearchAndSelectAProduct => 'جنس را جست‌وجو و انتخاب کنید';
 
   @override
   String get bunFormNoProductsHaveBeenAddedYet => 'هنوز کالایی اضافه نشده است.';
@@ -98520,10 +98523,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pgrpFormCreditCheckEnabledDefault => 'اعتبار: بررسی فعال (پیش‌فرض)';
 
   @override
-  String get zohInqInquirySucceeded => 'استعلام با موفقیت انجام شد';
+  String get zohInqInquirySucceeded => 'استعلام موفقانه انجام شد';
 
   @override
-  String get zohInqInquiryFailed => 'استعلام ناموفق بود';
+  String get zohInqInquiryFailed => 'استعلام ناکام بود';
 
   @override
   String zohInqInquiryErrorP0(String p0) {
@@ -98556,7 +98559,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String bunPageDeleteBundleP0PreviousInvoicesAre(String p0) {
-    return 'باندل «$p0» حذف شود؟ این کار روی فاکتورهای قبلی اثری ندارد.';
+    return 'باندل «$p0» حذف شود؟ این کار روی بل‌های قبلی اثری ندارد.';
   }
 
   @override
@@ -98575,7 +98578,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get itemMovClosingBalanceTotal => 'جمع مانده انتهای دوره';
 
   @override
-  String get itemMovShowProductsWithZeroBalance => 'نمایش کالاهای با مانده صفر';
+  String get itemMovShowProductsWithZeroBalance => 'نمایش اجناس با مانده صفر';
 
   @override
   String get finPkgBalanced => 'متوازن';
@@ -98623,7 +98626,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wfCanvEachIterationNodesInsideTheLoop => '«هر تکرار»: نودهای داخل حلقه (برای هر آیتم اجرا می‌شوند).\n';
 
   @override
-  String get wfCanvAfterFinishNodesThatRunAfter => '«پس از پایان»: نودهایی که بعد از اتمام همهٔ تکرارها اجرا شوند (مثلاً گزارش نهایی).';
+  String get wfCanvAfterFinishNodesThatRunAfter => '«پس از پایان»: نودهایی که بعد از اتمام همهٔ تکرارها اجرا شوند (مثلاً راپور نهایی).';
 
   @override
   String get wfCanvEachIteration => 'هر تکرار';
@@ -98662,7 +98665,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsDefBusinessDefaultShortcuts => 'میانبرهای پیش‌فرض کسب‌وکار';
+  String get qsDefBusinessDefaultShortcuts => 'میانبرهای پیش‌فرض تجارت';
 
   @override
   String get qsDefNoSharedButtonIsDefinedYet => 'هنوز دکمه مشترکی تعریف نشده است. ابتدا در فروش سریع یک دکمه با گزینه «نمایش برای همه کاربران» بسازید.';
@@ -98693,13 +98696,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get prodBasProductUnitsWereNotLoadedReopen => 'واحدهای کالا دریافت نشد. برای ورود اندازه‌ها فرم را دوباره باز کنید.';
+  String get prodBasProductUnitsWereNotLoadedReopen => 'واحدهای جنس دریافت نشد. برای ورود اندازه‌ها فورم را دوباره باز کنید.';
 
   @override
   String get prodBasApproximateDisplay => 'نمایش تقریبی';
 
   @override
-  String get prodBasTheProductCodeIsGeneratedUniquely => 'کد کالا توسط سیستم به‌صورت یکتا تولید می‌شود';
+  String get prodBasTheProductCodeIsGeneratedUniquely => 'کد جنس توسط سیستم به‌صورت یکتا تولید می‌شود';
 
   @override
   String prodBasP0Optional(String p0) {
@@ -98721,10 +98724,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bomExpExplodeProductionFormula => 'انفجار فرمول تولید';
 
   @override
-  String get bomExpExplodeTheProductionFormulaToAdd => 'برای افزودن مواد اولیه و محصولات نهایی به فاکتور، فرمول تولید را منفجر کنید';
+  String get bomExpExplodeTheProductionFormulaToAdd => 'برای افزودن مواد اولیه و محصولات نهایی به بل، فرمول تولید را منفجر کنید';
 
   @override
-  String get bomExpNoProductionFormulaIsDefinedFor => 'برای این کالا فرمول تولیدی تعریف نشده است';
+  String get bomExpNoProductionFormulaIsDefinedFor => 'برای این جنس فرمول تولیدی تعریف نشده است';
 
   @override
   String get bomExpSelectAFormula => 'فرمول را انتخاب کنید';
@@ -98747,7 +98750,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bomExpExploding => 'در حال انفجار...';
 
   @override
-  String get bomExpExplodeAndAddToInvoice => 'انفجار و افزودن به فاکتور';
+  String get bomExpExplodeAndAddToInvoice => 'انفجار و افزودن به بل';
 
   @override
   String bomExpErrorLoadingFormulasP0(String p0) {
@@ -98756,7 +98759,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String bomExpFormulaExplodedAndP0RowsWere(String p0) {
-    return 'فرمول با موفقیت منفجر شد و $p0 ردیف به فاکتور اضافه شد';
+    return 'فرمول موفقانه منفجر شد و $p0 ردیف به بل اضافه شد';
   }
 
   @override
@@ -98801,7 +98804,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get attFilNoFilesAreAttached => 'هیچ فایلی الصاق نشده است';
 
   @override
-  String get pubWarAErrorLoadingBusinessInformation => 'خطا در بارگذاری اطلاعات کسب و کار';
+  String get pubWarAErrorLoadingBusinessInformation => 'خطا در بارگذاری اطلاعات تجارت';
 
   @override
   String pubWarAErrorActivatingWarrantyP0(String p0) {
@@ -98828,19 +98831,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pubWarAPleaseEnterYourWarrantyInformation => 'لطفاً اطلاعات گارانتی خود را وارد کنید';
 
   @override
-  String get pubWarAWarrantyCodeIsRequired => 'کد گارانتی الزامی است';
+  String get pubWarAWarrantyCodeIsRequired => 'کد گارانتی ضروری است';
 
   @override
-  String get pubWarAWarrantySerialIsRequired => 'سریال گارانتی الزامی است';
+  String get pubWarAWarrantySerialIsRequired => 'سریال گارانتی ضروری است';
 
   @override
-  String get pubWarAEnterTheProductSerialIfAvailable => 'در صورت وجود سریال کالا، وارد کنید';
+  String get pubWarAEnterTheProductSerialIfAvailable => 'در صورت وجود سریال جنس، وارد کنید';
 
   @override
-  String get pubWarACustomerNameIsRequired => 'نام مشتری الزامی است';
+  String get pubWarACustomerNameIsRequired => 'نام مشتری ضروری است';
 
   @override
-  String get pubWarAPhoneNumberIsRequired => 'شماره تماس الزامی است';
+  String get pubWarAPhoneNumberIsRequired => 'نمبر تماس ضروری است';
 
   @override
   String pubWarTErrorTrackingWarrantyP0(String p0) {
@@ -98902,16 +98905,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohResInquirySucceeded => 'استعلام موفق';
 
   @override
-  String get zohResInquiryFailed => 'استعلام ناموفق';
+  String get zohResInquiryFailed => 'استعلام ناکام';
 
   @override
-  String get zohResCost => 'هزینه:';
+  String get zohResCost => 'مصرف:';
 
   @override
   String get zohResRemainingBalance => 'موجودی باقیمانده:';
 
   @override
-  String get zohVehNoDataWasFound => 'هیچ داده‌ای یافت نشد.';
+  String get zohVehNoDataWasFound => 'هیچ داده‌ای پیدا نشد.';
 
   @override
   String zohVehPlateP0(String p0) {
@@ -98925,7 +98928,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohVehPageCount => 'تعداد صفحات';
 
   @override
-  String get zohVehEnforcementTrackingNumber => 'شماره پیگیری اجرایی';
+  String get zohVehEnforcementTrackingNumber => 'نمبر پیگیری اجرایی';
 
   @override
   String get zohVehNoViolationsAreRecorded => 'هیچ تخلفی ثبت نشده است';
@@ -98951,7 +98954,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohVehCanBeAppealed => 'قابل رسیدگی';
 
   @override
-  String get zohCoCompanyInformationWasNotFound => 'اطلاعات شرکت یافت نشد.';
+  String get zohCoCompanyInformationWasNotFound => 'اطلاعات شرکت پیدا نشد.';
 
   @override
   String get zohCoRegisteredInformation => 'اطلاعات ثبت شده';
@@ -98960,7 +98963,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohCoActivityEndDate => 'تاریخ پایان فعالیت';
 
   @override
-  String get zohCardCardholderNameWasNotFound => 'نام صاحب کارت یافت نشد.';
+  String get zohCardCardholderNameWasNotFound => 'نام صاحب کارت پیدا نشد.';
 
   @override
   String get zohCardCardholderName => 'نام صاحب کارت';
@@ -98969,7 +98972,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohDefNoDataWasReceived => 'هیچ داده‌ای دریافت نشد.';
 
   @override
-  String get zohDefNoDataWasFound => 'هیچ داده‌ای یافت نشد.';
+  String get zohDefNoDataWasFound => 'هیچ داده‌ای پیدا نشد.';
 
   @override
   String get zohDefTheListIsEmpty => 'لیست خالی است.';
@@ -98986,10 +98989,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohShahMatchNotConfirmed => 'تطابق تأیید نشد';
 
   @override
-  String get zohShahTheMobileNumberMatchesTheNational => 'شماره موبایل با کد ملی مطابقت دارد';
+  String get zohShahTheMobileNumberMatchesTheNational => 'نمبر موبایل با نمبر تذکره مطابقت دارد';
 
   @override
-  String get zohShahTheMobileNumberDoesNotMatch => 'شماره موبایل با کد ملی مطابقت ندارد';
+  String get zohShahTheMobileNumberDoesNotMatch => 'نمبر موبایل با نمبر تذکره مطابقت ندارد';
 
   @override
   String get zohBncBouncedChequeCount => 'تعداد چک‌های برگشتی';
@@ -99003,16 +99006,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohBncThisPersonHasNoBouncedCheques => 'این فرد چک برگشتی ندارد';
 
   @override
-  String get zohC2iIbanInformationWasNotFound => 'اطلاعات شبا یافت نشد.';
+  String get zohC2iIbanInformationWasNotFound => 'اطلاعات شبا پیدا نشد.';
 
   @override
   String get zohC2iAccountHolderName => 'نام صاحب حساب';
 
   @override
-  String get zohA2iIbanWasNotFound => 'شماره شبا یافت نشد.';
+  String get zohA2iIbanWasNotFound => 'نمبر شبا پیدا نشد.';
 
   @override
-  String get zohIbanAccountInformationWasNotFound => 'اطلاعات حساب یافت نشد.';
+  String get zohIbanAccountInformationWasNotFound => 'اطلاعات حساب پیدا نشد.';
 
   @override
   String get zohIbanAccountHolderName => 'نام صاحب حساب';
@@ -99024,7 +99027,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get zohIbanFundsCannotBeTransferred => 'غیرقابل انتقال وجه';
 
   @override
-  String get zohSayChequeInformationWasNotFound => 'اطلاعات چک یافت نشد.';
+  String get zohSayChequeInformationWasNotFound => 'اطلاعات چک پیدا نشد.';
 
   @override
   String get zohSaySayadChequeInformation => 'اطلاعات چک صیادی';
@@ -99038,7 +99041,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get zohPostAddressWasNotFound => 'آدرس یافت نشد.';
+  String get zohPostAddressWasNotFound => 'آدرس پیدا نشد.';
 
   @override
   String zohPostPlaqueP0(String p0) {
@@ -99062,21 +99065,21 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get inqPostEnterThePostalCodeToShow => 'کد پستی را وارد کنید تا آدرس کامل نمایش داده شود:';
+  String get inqPostEnterThePostalCodeToShow => 'کود پستی را وارد کنید تا آدرس کامل نمایش داده شود:';
 
   @override
   String inqBillEnterYourP0MobileNumber(String p0) {
-    return 'شماره موبایل $p0 خود را وارد کنید:';
+    return 'نمبر موبایل $p0 خود را وارد کنید:';
   }
 
   @override
-  String get inqBillEnterYourLandlineNumber => 'شماره تلفن ثابت خود را وارد کنید:';
+  String get inqBillEnterYourLandlineNumber => 'نمبر تیلفون ثابت خود را وارد کنید:';
 
   @override
-  String get inqBillPhoneNumberIsRequired => 'شماره تلفن الزامی است';
+  String get inqBillPhoneNumberIsRequired => 'نمبر تیلفون ضروری است';
 
   @override
-  String get inqBillPhoneNumberIsNotValid => 'شماره تلفن معتبر نیست';
+  String get inqBillPhoneNumberIsNotValid => 'نمبر تیلفون معتبر نیست';
 
   @override
   String get inqEnamEnterTheWebsiteAddressToCheck => 'آدرس وب‌سایت را وارد کنید تا اطلاعات نماد اعتماد بررسی شود:';
@@ -99085,7 +99088,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get inqFingEnterPersianTextToConvertTo => 'متن فارسی را وارد کنید تا به فینگلیش تبدیل شود:';
 
   @override
-  String get inqFingPersianTextIsRequired => 'متن فارسی الزامی است';
+  String get inqFingPersianTextIsRequired => 'متن فارسی ضروری است';
 
   @override
   String get inqFingTextMustBeAtLeast2 => 'متن باید حداقل 2 کاراکتر باشد';
@@ -99094,22 +99097,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get inqSayEnterTheSayadChequeId => 'شناسه صیادی چک را وارد کنید:';
 
   @override
-  String get inqIbanEnterTheIbanToCheckAccount => 'شماره شبا را وارد کنید تا اطلاعات حساب بررسی شود:';
+  String get inqIbanEnterTheIbanToCheckAccount => 'نمبر شبا را وارد کنید تا اطلاعات حساب بررسی شود:';
 
   @override
-  String get inqC2iEnterYourBankCardNumberTo => 'شماره کارت بانکی خود را وارد کنید تا اطلاعات شبا استخراج شود:';
+  String get inqC2iEnterYourBankCardNumberTo => 'نمبر کارت بانکی خود را وارد کنید تا اطلاعات شبا استخراج شود:';
 
   @override
-  String get inqCnmEnterTheCardNumberAndCardholder => 'شماره کارت و نام صاحب کارت را وارد کنید:';
+  String get inqCnmEnterTheCardNumberAndCardholder => 'نمبر کارت و نام صاحب کارت را وارد کنید:';
 
   @override
-  String get inqInmEnterTheIbanAndAccountHolder => 'شماره شبا و نام صاحب حساب را وارد کنید:';
+  String get inqInmEnterTheIbanAndAccountHolder => 'نمبر شبا و نام صاحب حساب را وارد کنید:';
 
   @override
-  String get inqA2iEnterTheAccountNumberAndBank => 'شماره حساب و کد بانک را وارد کنید:';
+  String get inqA2iEnterTheAccountNumberAndBank => 'نمبر حساب و کد بانک را وارد کنید:';
 
   @override
-  String get inqBncEnterTheNationalIdAndNationality => 'کد ملی و نوع ملیت را وارد کنید:';
+  String get inqBncEnterTheNationalIdAndNationality => 'نمبر تذکره و نوع ملیت را وارد کنید:';
 
   @override
   String get inqBncIranian => 'ایرانی';
@@ -99118,16 +99121,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get inqBncNonIranian => 'غیرایرانی';
 
   @override
-  String get inqCardEnterYourBankCardNumber => 'شماره کارت بانکی خود را وارد کنید:';
+  String get inqCardEnterYourBankCardNumber => 'نمبر کارت بانکی خود را وارد کنید:';
 
   @override
   String get inqDefNoInputFieldsAreDefinedFor => 'برای این سرویس فیلدهای ورودی تعریف نشده‌اند.';
 
   @override
-  String get inqDefMobileNumberIsNotValid => 'شماره موبایل معتبر نیست';
+  String get inqDefMobileNumberIsNotValid => 'نمبر موبایل معتبر نیست';
 
   @override
-  String get inqIdPleaseEnterTheNationalIdAnd => 'لطفاً کد ملی و تاریخ تولد را وارد کنید:';
+  String get inqIdPleaseEnterTheNationalIdAnd => 'لطفاً نمبر تذکره و تاریخ تولد را وارد کنید:';
 
   @override
   String get inqId13700101Or137001 => '1370-01-01 یا 1370/01/01';
@@ -99142,34 +99145,34 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get inqIdBirthDateYyyyMmDd => 'تاریخ تولد (YYYY-MM-DD)';
 
   @override
-  String get inqShahPleaseEnterTheMobileNumberAnd => 'لطفاً شماره موبایل و کد ملی را وارد کنید:';
+  String get inqShahPleaseEnterTheMobileNumberAnd => 'لطفاً نمبر موبایل و نمبر تذکره را وارد کنید:';
 
   @override
-  String get inqShah11DigitMobileNumber => 'شماره 11 رقمی موبایل';
+  String get inqShah11DigitMobileNumber => 'نمبر 11 رقمی موبایل';
 
   @override
-  String get inqShahMobileNumberMustBe11Digits => 'شماره موبایل باید 11 رقم باشد';
+  String get inqShahMobileNumberMustBe11Digits => 'نمبر موبایل باید 11 رقم باشد';
 
   @override
-  String get inqShahMobileNumberMustStartWith09 => 'شماره موبایل باید با 09 شروع شود';
+  String get inqShahMobileNumberMustStartWith09 => 'نمبر موبایل باید با 09 شروع شود';
 
   @override
-  String get inqVehPleaseEnterTheVehicleInformation => 'لطفاً اطلاعات خودرو را وارد کنید:';
+  String get inqVehPleaseEnterTheVehicleInformation => 'لطفاً اطلاعات موتر را وارد کنید:';
 
   @override
-  String get inqVehOwnerMobileNumber => 'شماره موبایل مالک';
+  String get inqVehOwnerMobileNumber => 'نمبر موبایل مالک';
 
   @override
-  String get inqVeh11DigitMobileNumber => 'شماره 11 رقمی موبایل';
+  String get inqVeh11DigitMobileNumber => 'نمبر 11 رقمی موبایل';
 
   @override
-  String get inqVehMobileNumberMustBe11Digits => 'شماره موبایل باید 11 رقم باشد';
+  String get inqVehMobileNumberMustBe11Digits => 'نمبر موبایل باید 11 رقم باشد';
 
   @override
-  String get inqVehMobileNumberMustStartWith09 => 'شماره موبایل باید با 09 شروع شود';
+  String get inqVehMobileNumberMustStartWith09 => 'نمبر موبایل باید با 09 شروع شود';
 
   @override
-  String get inqVehPlateNumber => 'شماره پلاک';
+  String get inqVehPlateNumber => 'نمبر پلاک';
 
   @override
   String get inqVeh11B111 => '11 ب 111';
@@ -99184,7 +99187,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get warDetActivationLink => 'لینک فعال‌سازی';
 
   @override
-  String get warGenPleaseSelectAProduct => 'لطفاً کالا را انتخاب کنید';
+  String get warGenPleaseSelectAProduct => 'لطفاً جنس را انتخاب کنید';
 
   @override
   String warGenErrorGeneratingWarrantyCodesP0(String p0) {
@@ -99192,13 +99195,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get warGenQuantityIsRequired => 'تعداد الزامی است';
+  String get warGenQuantityIsRequired => 'تعداد ضروری است';
 
   @override
   String get warGenQuantityMustBeGreaterThan0 => 'تعداد باید بیشتر از 0 باشد';
 
   @override
-  String get warGenWarrantyDurationIsRequired => 'مدت گارانتی الزامی است';
+  String get warGenWarrantyDurationIsRequired => 'مدت گارانتی ضروری است';
 
   @override
   String get warGenWarrantyDurationMustBeGreaterThan => 'مدت گارانتی باید بیشتر از 0 باشد';
@@ -99260,13 +99263,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get opDashResolvedToday => 'حل‌شده امروز';
 
   @override
-  String get inqCoEnterTheCompanyNationalId => 'شناسه ملی شرکت را وارد کنید:';
+  String get inqCoEnterTheCompanyNationalId => 'نمبر تشخیصیه شرکت را وارد کنید:';
 
   @override
-  String get inqCo11DigitCompanyNationalId => 'شناسه ملی 11 رقمی شرکت';
+  String get inqCo11DigitCompanyNationalId => 'نمبر تشخیصیه 11 رقمی شرکت';
 
   @override
-  String get inqCoCompanyNationalIdMustBe10 => 'شناسه ملی شرکت باید 10 یا 11 رقم باشد';
+  String get inqCoCompanyNationalIdMustBe10 => 'نمبر تشخیصیه شرکت باید 10 یا 11 رقم باشد';
 
   @override
   String get fxRevFxGain => 'سود تسعیر';
@@ -99302,7 +99305,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get fxRevFxCalculationPreview => 'پیش‌نمایش محاسبات تسعیر';
 
   @override
-  String get uniqFrmPleaseEnterTheSerialNumber => 'لطفاً شماره سریال را وارد کنید';
+  String get uniqFrmPleaseEnterTheSerialNumber => 'لطفاً نمبر سریال را وارد کنید';
 
   @override
   String uniqFrmPleaseEnterP0(String p0) {
@@ -99318,7 +99321,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get uniqFrmRegisterUniqueProductData => 'ثبت اطلاعات کالای یونیک';
 
   @override
-  String get uniqFrmSerialNumber => 'شماره سریال *';
+  String get uniqFrmSerialNumber => 'نمبر سریال *';
 
   @override
   String get uniqFrmExampleSn123456 => 'مثال: SN-123456';
@@ -99353,7 +99356,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get chkCmbAddCheque => 'افزودن چک جدید';
 
   @override
-  String get chkCmbNoChequeMatchedTheseDetails => 'چکی با این مشخصات یافت نشد';
+  String get chkCmbNoChequeMatchedTheseDetails => 'چکی با این مشخصات پیدا نشد';
 
   @override
   String get chkCmbNoChequesAreRecorded => 'چکی ثبت نشده است';
@@ -99391,31 +99394,31 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get slsPrdTotalSalesAmountSum => 'جمع مبلغ کل فروش';
 
   @override
-  String get slsPrdShowProductsWithZeroSales => 'نمایش کالاهای با فروش صفر';
+  String get slsPrdShowProductsWithZeroSales => 'نمایش اجناس با فروش صفر';
 
   @override
   String get bizInfEnterAValidTwoLetterCountry => 'کد دوحرفی معتبر کشور را وارد کنید';
 
   @override
-  String get bizInfPleaseSelectTheDefaultCurrency => 'لطفاً ارز پیش‌فرض را انتخاب کنید';
+  String get bizInfPleaseSelectTheDefaultCurrency => 'لطفاً اسعار پیش‌فرض را انتخاب کنید';
 
   @override
   String get bizInfCustomerCreditSettings => 'تنظیمات اعتبار مشتریان';
 
   @override
-  String get bizInfInvoiceProfitCalculationSettings => 'تنظیمات محاسبه سود فاکتور';
+  String get bizInfInvoiceProfitCalculationSettings => 'تنظیمات محاسبه سود بل';
 
   @override
-  String get bizInfUpdateProductPriceFromInvoice => 'به‌روزرسانی قیمت کالا از فاکتور';
+  String get bizInfUpdateProductPriceFromInvoice => 'تازه‌سازی قیمت جنس از بل';
 
   @override
-  String get bizInfProductPhysicalSpecificationUnits => 'واحدهای مشخصات فیزیکی کالا';
+  String get bizInfProductPhysicalSpecificationUnits => 'واحدهای مشخصات فیزیکی جنس';
 
   @override
-  String get bizInfProductDimensionUnit => 'واحد ابعاد کالا';
+  String get bizInfProductDimensionUnit => 'واحد ابعاد جنس';
 
   @override
-  String get bizInfProductWeightUnit => 'واحد وزن کالا';
+  String get bizInfProductWeightUnit => 'واحد وزن جنس';
 
   @override
   String get bizInfPleaseEnterThePercentage => 'لطفاً درصد را وارد کنید';
@@ -99424,7 +99427,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizInfPercentageMustBeBetween0And => 'درصد باید بین 0 تا 100 باشد';
 
   @override
-  String get prodSupSupplySourcesForThisProductWith => 'منابع تأمین این کالا با اطلاعات تماس و پیام‌رسان‌ها';
+  String get prodSupSupplySourcesForThisProductWith => 'منابع تأمین این جنس با اطلاعات تماس و پیام‌رسان‌ها';
 
   @override
   String get prodSupAddSupplier => 'افزودن تأمین‌کننده';
@@ -99445,13 +99448,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodSupFilledAutomaticallyWhenAPersonIs => 'در صورت انتخاب شخص، به‌صورت خودکار پر می‌شود';
 
   @override
-  String get prodSupOrderTermsWarehouseAddressNotesAnd => 'شرایط سفارش، آدرس انبار، یادداشت و …';
+  String get prodSupOrderTermsWarehouseAddressNotesAnd => 'شرایط سفارش، آدرس گدام، یادداشت و …';
 
   @override
   String get prodSetProductionAccountSettings => 'تنظیمات حساب‌های تولید';
 
   @override
-  String get prodSetInventoryAccountCodeMaterialConsumption => 'کد حساب موجودی کالا (مصرف مواد)';
+  String get prodSetInventoryAccountCodeMaterialConsumption => 'کد حساب موجودی جنس (مصرف مواد)';
 
   @override
   String get prodSetAccountCodeForRawMaterialConsumption => 'کد حساب برای مصرف مواد اولیه در تولید';
@@ -99469,13 +99472,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodSetAccountCodeForWorkInProgress => 'کد حساب برای محصول در حال تولید';
 
   @override
-  String get prodSetProductionOperationsOverheadAccountCode => 'کد حساب هزینه عملیات/سربار تولید';
+  String get prodSetProductionOperationsOverheadAccountCode => 'کد حساب مصرف عملیات/سربار تولید';
 
   @override
-  String get prodSetToRecordProductionOperationsCostDebit => 'برای ثبت هزینه عملیات تولید: بدهکار WIP / بستانکار این حساب';
+  String get prodSetToRecordProductionOperationsCostDebit => 'برای ثبت مصرف عملیات تولید: مقروض WIP / طلبکار این حساب';
 
   @override
-  String get perCmbNoPersonFound => 'شخصی یافت نشد';
+  String get perCmbNoPersonFound => 'شخصی پیدا نشد';
 
   @override
   String perCmbSearchErrorP0(String p0) {
@@ -99489,7 +99492,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get perCmbAdvancedSelection => 'انتخاب پیشرفته';
 
   @override
-  String get perCmbNoPersonMatchedTheseDetails => 'شخصی با این مشخصات یافت نشد';
+  String get perCmbNoPersonMatchedTheseDetails => 'شخصی با این مشخصات پیدا نشد';
 
   @override
   String get perCmbNoPeopleAreRecorded => 'هیچ شخصی ثبت نشده است';
@@ -99501,7 +99504,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String perCmbPhoneP0(String p0) {
-    return 'تلفن: $p0';
+    return 'تیلفون: $p0';
   }
 
   @override
@@ -99543,12 +99546,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String catPickErrorUpdatingTheListP0(String p0) {
-    return 'خطا در به‌روزرسانی لیست: $p0';
+    return 'خطا در تازه‌سازی لیست: $p0';
   }
 
   @override
   String catPickP0CompletedSuccessfully(String p0) {
-    return '$p0 با موفقیت انجام شد';
+    return '$p0 موفقانه انجام شد';
   }
 
   @override
@@ -99581,14 +99584,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get stkRptWarehouseFilterOptional => 'فیلتر انبار (اختیاری)';
+  String get stkRptWarehouseFilterOptional => 'فیلتر گدام (اختیاری)';
 
   @override
   String get stkRptProductFilterOptional => 'فیلتر محصول (اختیاری)';
 
   @override
   String wfVisErrorUpdatingBasalamPluginStatusP0(String p0) {
-    return 'خطا در به‌روزرسانی وضعیت افزونهٔ باسلام: $p0';
+    return 'خطا در تازه‌سازی وضعیت افزونهٔ باسلام: $p0';
   }
 
   @override
@@ -99653,10 +99656,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get stkCntStockCountReport => 'گزارش انبار گردانی';
+  String get stkCntStockCountReport => 'راپور گدام گردانی';
 
   @override
-  String get stkCntStockCountDate => 'تاریخ انبار گردانی';
+  String get stkCntStockCountDate => 'تاریخ گدام گردانی';
 
   @override
   String get stkCntTotalCount => 'تعداد کل';
@@ -99688,13 +99691,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiMktSearchSkills => 'جستجوی مهارت…';
 
   @override
-  String get aiMktNoSkillFound => 'مهارتی یافت نشد';
+  String get aiMktNoSkillFound => 'مهارتی پیدا نشد';
 
   @override
   String get aiMktChangeTheSearchTermOrTry => 'عبارت جستجو را تغییر دهید یا بعداً دوباره امتحان کنید.';
 
   @override
-  String get aiMktNoOfficialSkillFound => 'مهارت رسمی یافت نشد';
+  String get aiMktNoOfficialSkillFound => 'مهارت رسمی پیدا نشد';
 
   @override
   String get aiMktOfficialHesabixSkillsWillAppearHere => 'مهارت‌های رسمی حسابیکس به‌زودی اینجا نمایش داده می‌شوند.';
@@ -99739,22 +99742,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get perBalOnlyPeopleWithABalance => 'فقط اشخاص دارای مانده';
 
   @override
-  String get perBalNativeBalancePerCurrencyPlusBase => 'مانده بومی هر ارز + معادل ارز پایه';
+  String get perBalNativeBalancePerCurrencyPlusBase => 'مانده بومی هر اسعار + معادل اسعار پایه';
 
   @override
   String get perBalPeopleCount => 'تعداد اشخاص';
 
   @override
-  String get perBalTotalDebitBase => 'جمع بدهکار (پایه)';
+  String get perBalTotalDebitBase => 'جمع مقروض (پایه)';
 
   @override
-  String get perBalTotalCreditBase => 'جمع بستانکار (پایه)';
+  String get perBalTotalCreditBase => 'جمع طلبکار (پایه)';
 
   @override
   String get perBalGrandTotalBase => 'جمع کل (پایه)';
 
   @override
-  String get pendDocPendingTransferReport => 'گزارش حواله‌های در انتظار تایید';
+  String get pendDocPendingTransferReport => 'راپور حواله‌های در انتظار تایید';
 
   @override
   String get pendDocDaysWaiting => 'روز انتظار';
@@ -99766,13 +99769,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get invValValueBase => 'ارزش (پایه)';
 
   @override
-  String get invValInventoryValuationIsAlwaysInThe => 'ارزش‌گذاری موجودی همیشه به معادل ارز پایه کسب‌وکار انجام می‌شود.';
+  String get invValInventoryValuationIsAlwaysInThe => 'ارزش‌گذاری موجودی همیشه به معادل اسعار پایه تجارت انجام می‌شود.';
 
   @override
-  String get invValAmountsBusinessBaseCurrency => 'مبالغ: ارز پایه کسب‌وکار';
+  String get invValAmountsBusinessBaseCurrency => 'مبالغ: اسعار پایه تجارت';
 
   @override
-  String get aiRevAiSkillsRevenue => 'درآمد مهارت‌های AI';
+  String get aiRevAiSkillsRevenue => 'عاید مهارت‌های AI';
 
   @override
   String aiRevPublisherShareP0(String p0) {
@@ -99780,7 +99783,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get aiRevYourRevenue => 'درآمد شما';
+  String get aiRevYourRevenue => 'عاید شما';
 
   @override
   String get aiRevTotalSales => 'فروش کل';
@@ -99839,7 +99842,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wfTimeAllNodes => 'همه نودها';
 
   @override
-  String get wfHistNoRunsFound => 'هیچ اجرایی یافت نشد';
+  String get wfHistNoRunsFound => 'هیچ اجرایی پیدا نشد';
 
   @override
   String get wfHistViewTimeline => 'مشاهده Timeline';
@@ -99853,11 +99856,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get whDet2GoodsOut => 'خروج کالا';
+  String get whDet2GoodsOut => 'خروج جنس';
 
   @override
   String whDet2FromWarehouseP0(String p0) {
-    return 'از انبار «$p0»';
+    return 'از گدام «$p0»';
   }
 
   @override
@@ -99866,21 +99869,21 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get whDet2GoodsIn => 'ورود کالا';
+  String get whDet2GoodsIn => 'ورود جنس';
 
   @override
   String whDet2ToWarehouseP0(String p0) {
-    return 'به انبار «$p0»';
+    return 'به گدام «$p0»';
   }
 
   @override
   String get whDet2RouteAndPartySummary => 'خلاصهٔ مسیر و طرف';
 
   @override
-  String get whDet2RelatedInvoice => 'فاکتور مرتبط';
+  String get whDet2RelatedInvoice => 'بل مرتبط';
 
   @override
-  String get whDet2ProductCategory => 'کالا / دسته';
+  String get whDet2ProductCategory => 'جنس / دسته';
 
   @override
   String get whDet2UniqueSerial => 'یونیک / سریال';
@@ -99906,7 +99909,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rptMedPrintMarginMm => 'حاشیه چاپ (میلی‌متر)';
 
   @override
-  String get rptMedRollHeightGrowsWithInvoiceContent => 'ارتفاع رول با محتوای فاکتور افزایش می‌یابد؛ PDFهای بسیار بلند در چند برش تولید می‌شوند.';
+  String get rptMedRollHeightGrowsWithInvoiceContent => 'ارتفاع رول با محتوای بل افزایش می‌یابد؛ PDFهای بسیار بلند در چند برش تولید می‌شوند.';
 
   @override
   String pingPongErrorLoadingHighScoreP0(String p0) {
@@ -99914,7 +99917,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get pingPongYourScoreWasSaved => 'امتیاز شما با موفقیت ذخیره شد!';
+  String get pingPongYourScoreWasSaved => 'امتیاز شما موفقانه ذخیره شد!';
 
   @override
   String pingPongErrorSavingScoreP0(String p0) {
@@ -99951,7 +99954,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get sellPickSearchSellersAndMarketers => 'جست‌وجو در فروشندگان و بازاریاب‌ها...';
 
   @override
-  String get sellPickNoSellerOrMarketerFound => 'فروشنده یا بازاریابی یافت نشد';
+  String get sellPickNoSellerOrMarketerFound => 'فروشنده یا بازاریابی پیدا نشد';
 
   @override
   String sellPickSalesCommissionP0(String p0) {
@@ -99959,7 +99962,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get xferRptSourceWarehouse => 'انبار مبدا';
+  String get xferRptSourceWarehouse => 'گدام مبدا';
 
   @override
   String get crmCalNoEvents => 'رویدادی نیست.';
@@ -100035,22 +100038,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get supClipConversation => '[مکالمه]';
 
   @override
-  String get tbTreeOpeningDebit => 'مانده ابتدا (بدهکار)';
+  String get tbTreeOpeningDebit => 'مانده ابتدا (مقروض)';
 
   @override
-  String get tbTreeOpeningCredit => 'مانده ابتدا (بستانکار)';
+  String get tbTreeOpeningCredit => 'مانده ابتدا (طلبکار)';
 
   @override
-  String get tbTreeDebitTurnover => 'گردش بدهکار';
+  String get tbTreeDebitTurnover => 'گردش مقروض';
 
   @override
-  String get tbTreeCreditTurnover => 'گردش بستانکار';
+  String get tbTreeCreditTurnover => 'گردش طلبکار';
 
   @override
-  String get tbTreeClosingDebit => 'مانده پایان (بدهکار)';
+  String get tbTreeClosingDebit => 'مانده پایان (مقروض)';
 
   @override
-  String get tbTreeClosingCredit => 'مانده پایان (بستانکار)';
+  String get tbTreeClosingCredit => 'مانده پایان (طلبکار)';
 
   @override
   String get tbTreeTheTrialBalanceIsBalanced => 'تراز آزمایشی متوازن است';
@@ -100070,7 +100073,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get qsShortSystemStockForTheProductsBelow => 'موجودی سیستمی کالاهای زیر برای ثبت فاکتور کافی نیست:';
+  String get qsShortSystemStockForTheProductsBelow => 'موجودی سیستمی اجناس زیر برای ثبت بل کافی نیست:';
 
   @override
   String qsShortP0StockP1NeededP2Shortage(String p0, String p1, String p2, String p3) {
@@ -100081,13 +100084,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get qsShortTheStockShortageWorkflowIsNot => 'گردش‌کار کسری موجودی در تنظیمات فروش سریع فعال نیست.';
 
   @override
-  String get qsShortNegativeStockIsNotAllowedFor => 'ثبت موجودی منفی برای کالای یونیک/سریالی مجاز نیست؛ سریال و گردش واقعی انبار را بررسی کنید.';
+  String get qsShortNegativeStockIsNotAllowedFor => 'ثبت موجودی منفی برای کالای یونیک/سریالی مجاز نیست؛ سریال و گردش واقعی گدام را بررسی کنید.';
 
   @override
   String get qsShortPostingNegativeStockRequiresTheNegative => 'برای ثبت یک‌باره موجودی منفی، مجوز مربوط به موجودی منفی لازم است.';
 
   @override
-  String get qsShortStockCorrectionNeedsPermissionToCreate => 'اصلاح موجودی به مجوز ایجاد و قطعی‌کردن سند کالای درآمدشده نیاز دارد.';
+  String get qsShortStockCorrectionNeedsPermissionToCreate => 'اصلاح موجودی به مجوز ایجاد و قطعی‌کردن سند جنس وارده نیاز دارد.';
 
   @override
   String get qsShortStockCorrectionForThisSaleIs => 'اصلاح موجودی این فروش قبلاً ثبت شده است؛ برای جلوگیری از ثبت سند تکراری، اصلاح دوباره در دسترس نیست.';
@@ -100139,7 +100142,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get barWebEnterCodeManually => 'ورود دستی کد';
 
   @override
-  String get barWebBarcodeQrOrProductCode => 'بارکد، QR یا کد کالا';
+  String get barWebBarcodeQrOrProductCode => 'بارکد، QR یا کد جنس';
 
   @override
   String get aiSidePinned => 'پین‌شده';
@@ -100166,13 +100169,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get whPerfTotalOut => 'کل خروج';
 
   @override
-  String get invShareThisBusinessHasNoActivePayment => 'برای این کسب‌وکار درگاه پرداخت فعالی وجود ندارد.';
+  String get invShareThisBusinessHasNoActivePayment => 'برای این تجارت درگاه پرداخت فعالی وجود ندارد.';
 
   @override
-  String get invShareSelectingAGatewayIsRequired => 'انتخاب درگاه الزامی است.';
+  String get invShareSelectingAGatewayIsRequired => 'انتخاب درگاه ضروری است.';
 
   @override
-  String get invShareTheseValuesAreAppliedAsThe => 'این مقادیر هنگام ایجاد لینک اشتراک جدید برای فاکتور فروش قطعی به‌صورت پیش‌فرض اعمال می‌شوند. ';
+  String get invShareTheseValuesAreAppliedAsThe => 'این مقادیر هنگام ایجاد لینک اشتراک جدید برای بل فروش قطعی به‌صورت پیش‌فرض اعمال می‌شوند. ';
 
   @override
   String get invShareAfterTheCustomerReturnsFromThe => 'پس از بازگشت مشتری از درگاه، در صورت تنظیم آدرس اپ عمومی در سامانه، به همین صفحهٔ عمومی هدایت می‌شود.';
@@ -100217,24 +100220,24 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bunPickBundleQuantityMustBeGreaterThan => 'تعداد باندل باید بیشتر از صفر باشد.';
 
   @override
-  String get bunPickInsertProductBundle => 'وارد کردن باندل کالا';
+  String get bunPickInsertProductBundle => 'وارد کردن باندل جنس';
 
   @override
   String get bunPickSearchBundles => 'جست‌وجوی باندل';
 
   @override
-  String get bunPickNoActiveBundleWasFound => 'باندل فعالی یافت نشد.';
+  String get bunPickNoActiveBundleWasFound => 'باندل فعالی پیدا نشد.';
 
   @override
   String bunPickP0Products(String p0) {
-    return '$p0 قلم کالا';
+    return '$p0 قلم جنس';
   }
 
   @override
   String get bunPickBundleQuantity => 'تعداد باندل';
 
   @override
-  String get bunPickEachProductQuantityIsMultipliedBy => 'تعداد هر کالا در این ضریب ضرب می‌شود.';
+  String get bunPickEachProductQuantityIsMultipliedBy => 'تعداد هر جنس در این ضریب ضرب می‌شود.';
 
   @override
   String get bunPickAddRows => 'افزودن ردیف‌ها';
@@ -100244,11 +100247,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String hsVerApplyVersionP0ToTheCurrent(String p0) {
-    return 'نسخه $p0 روی گزارش فعلی اعمال شود؟\n';
+    return 'نسخه $p0 روی راپور فعلی اعمال شود؟\n';
   }
 
   @override
-  String get hsVerHistoryIsKeptAndIfPublished => 'تاریخچه حفظ می‌شود و در صورت انتشار، گزارش به پیش‌نویس برمی‌گردد.';
+  String get hsVerHistoryIsKeptAndIfPublished => 'تاریخچه حفظ می‌شود و در صورت انتشار، راپور به پیش‌نویس برمی‌گردد.';
 
   @override
   String get hsVerNoVersionsAreRecordedYet => 'هنوز نسخه‌ای ثبت نشده است.';
@@ -100262,37 +100265,37 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiSugTodayStatusSummary => 'خلاصه وضعیت امروز';
 
   @override
-  String get aiSugUsingLiveDataAndToolsSummarize => 'با توجه به داده‌های لحظه‌ای و toolها، خلاصه وضعیت مالی امروز کسب‌وکارم را بده.';
+  String get aiSugUsingLiveDataAndToolsSummarize => 'با توجه به داده‌های لحظه‌ای و toolها، خلاصه وضعیت مالی امروز تجارتم را بده.';
 
   @override
   String get aiSugStockAlert => 'هشدار موجودی';
 
   @override
-  String get aiSugListLowStockProductsWithGet => 'کالاهای کم‌موجود را با get_inventory_status لیست کن و پیشنهاد سفارش مجدد بده.';
+  String get aiSugListLowStockProductsWithGet => 'اجناس کم‌موجود را با get_inventory_status لیست کن و پیشنهاد سفارش مجدد بده.';
 
   @override
-  String get aiSugInvoiceEntryGuide => 'راهنمای ثبت فاکتور';
+  String get aiSugInvoiceEntryGuide => 'راهنمای ثبت بل';
 
   @override
-  String get aiSugExplainStepByStepHowTo => 'گام‌به‌گام نحوه ثبت فاکتور فروش در حسابیکس را توضیح بده.';
+  String get aiSugExplainStepByStepHowTo => 'گام‌به‌گام نحوه ثبت بل فروش در حسابیکس را توضیح بده.';
 
   @override
-  String get aiSugFollowUpDebtors => 'پیگیری بدهکاران';
+  String get aiSugFollowUpDebtors => 'پیگیری مقروضین';
 
   @override
-  String get aiSugShowTheMainDebtorsWithGet => 'مهم‌ترین بدهکاران را با get_debtors_report و aging بده و پیشنهاد پیگیری بده.';
+  String get aiSugShowTheMainDebtorsWithGet => 'مهم‌ترین مقروضین را با get_debtors_report و aging بده و پیشنهاد پیگیری بده.';
 
   @override
-  String get aiSugProfitAndLossReport => 'گزارش سود و زیان';
+  String get aiSugProfitAndLossReport => 'راپور نفع و ضرر';
 
   @override
-  String get aiSugReadTheCurrentPeriodPAnd => 'گزارش سود و زیان دوره جاری را با get_report(pnl_period) بخوان و به زبان ساده تفسیر کن.';
+  String get aiSugReadTheCurrentPeriodPAnd => 'راپور نفع و ضرر دوره جاری را با get_report(pnl_period) بخوان و به زبان ساده تفسیر کن.';
 
   @override
   String get aiSugAccountingHelp => 'کمک در حسابداری';
 
   @override
-  String get aiSugHelpMePostAJournalPick => 'در ثبت سند حسابداری، انتخاب حساب‌ها و تفاوت سند با فاکتور در حسابیکس راهنمایی‌ام کن.';
+  String get aiSugHelpMePostAJournalPick => 'در ثبت سند حسابداری، انتخاب حساب‌ها و تفاوت سند با بل در حسابیکس راهنمایی‌ام کن.';
 
   @override
   String get storCardUnknownStorageType => 'نوع ذخیره‌سازی نامشخص';
@@ -100325,7 +100328,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get memDlgWhoContributed => 'مشارکت داشتند،\n';
 
   @override
-  String get memDlgWhoWorkedForChange => 'برای تغییر تلاش کردند\n';
+  String get memDlgWhoWorkedForChange => 'برای تغییر کوشش کردند\n';
 
   @override
   String get memDlgAndAreNoLongerWithUs => 'و اکنون در میان ما نیستند.';
@@ -100369,7 +100372,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get annPageSystemAnnouncements => 'اعلان‌های سیستمی';
 
   @override
-  String get annPageNoAnnouncementsFound => 'اعلانی یافت نشد';
+  String get annPageNoAnnouncementsFound => 'اعلانی پیدا نشد';
 
   @override
   String get annPageAllAnnouncementsHaveBeenShown => 'همه اعلان‌ها نمایش داده شد';
@@ -100384,16 +100387,16 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bakPageStoragePackageIsNotActive => 'پکیج ذخیره‌سازی فعال نیست';
 
   @override
-  String get bakPageThisBusinessHasNoActiveStorage => 'هیچ پکیج ذخیره‌سازی فعالی برای این کسب‌وکار وجود ندارد. لطفاً ابتدا یک پکیج ذخیره‌سازی فعال کنید.';
+  String get bakPageThisBusinessHasNoActiveStorage => 'هیچ پکیج ذخیره‌سازی فعالی برای این تجارت وجود ندارد. لطفاً ابتدا یک پکیج ذخیره‌سازی فعال کنید.';
 
   @override
   String get bakPageUpgradeYourStoragePlanToCreate => 'برای ایجاد پشتیبان، لطفاً پلن ذخیره‌سازی خود را ارتقا دهید.';
 
   @override
-  String get opCmdOpenTicketByNumber => 'باز کردن تیکت با شماره…';
+  String get opCmdOpenTicketByNumber => 'باز کردن تیکت با نمبر…';
 
   @override
-  String get opCmdRefreshList => 'بروزرسانی لیست';
+  String get opCmdRefreshList => 'تازه‌سازی لیست';
 
   @override
   String get opCmdMarkResolved => 'علامت حل‌شده';
@@ -100461,18 +100464,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get storLinkFullLinkSettingsPage => 'صفحهٔ کامل تنظیمات لینک';
 
   @override
-  String get invPrnWhenEnabledAQrCodeIs => 'در صورت فعال بودن، کد QR بالای فاکتور درج می‌شود';
+  String get invPrnWhenEnabledAQrCodeIs => 'در صورت فعال بودن، کد QR بالای بل درج می‌شود';
 
   @override
   String invAttrProductAttributesP0(String p0) {
-    return 'ویژگی‌های کالا: $p0';
+    return 'ویژگی‌های جنس: $p0';
   }
 
   @override
-  String get invAttrNoAttributesAreDefinedForThis => 'ویژگی‌ای برای این کالا تعریف نشده است.';
+  String get invAttrNoAttributesAreDefinedForThis => 'ویژگی‌ای برای این جنس تعریف نشده است.';
 
   @override
-  String get invAttrThisProductHasNoDefinedAttributes => 'این کالا ویژگی تعریف‌شده‌ای ندارد';
+  String get invAttrThisProductHasNoDefinedAttributes => 'این جنس ویژگی تعریف‌شده‌ای ندارد';
 
   @override
   String get invAttrForUniqueProductsAttributesAreSet => 'برای کالای یونیک ویژگی‌ها از طریق انتخاب سریال/نمونه ثبت می‌شود';
@@ -100483,7 +100486,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get invAttrAttributeDefinitionsWereNotFound => 'تعریف ویژگی‌ها یافت نشد';
+  String get invAttrAttributeDefinitionsWereNotFound => 'تعریف ویژگی‌ها پیدا نشد';
 
   @override
   String get dtSrchTreeCategoryFilter => 'فیلتر دسته‌بندی درختی';
@@ -100492,7 +100495,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dtSrchBusinessidIsRequiredToUseThe => 'برای استفاده از فیلتر دسته‌بندی، businessId لازم است';
 
   @override
-  String get dtSrchSelectACategoryProductsInSubcategories => 'انتخاب دسته‌بندی (کالاهای زیرمجموعه‌ها نیز نمایش داده می‌شوند)';
+  String get dtSrchSelectACategoryProductsInSubcategories => 'انتخاب دسته‌بندی (اجناس زیرمجموعه‌ها نیز نمایش داده می‌شوند)';
 
   @override
   String dtSrchP0CategoriesSelected(String p0) {
@@ -100592,7 +100595,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get evkTplPwd => 'سلام %user_name% عزیز،\nبرای بازیابی کلمه عبور خود از لینک زیر استفاده کنید:\n%token%\nاین لینک تا %expiry_hours% ساعت معتبر است.';
 
   @override
-  String get evkTplTkt => 'تیکت جدید: %ticket_title%\nکاربر: %user_name%\nشماره تیکت: #%ticket_id%';
+  String get evkTplTkt => 'تیکت جدید: %ticket_title%\nکاربر: %user_name%\nنمبر تیکت: #%ticket_id%';
 
   @override
   String get evkTplUsr => 'کاربر %user_name% به تیکت #%ticket_id% پاسخ داد:\n%message_preview%';
@@ -100604,7 +100607,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get evkTplDefault => '%param1%\n%param2%';
 
   @override
-  String get usrSigSignatureSaved => 'امضا با موفقیت ذخیره شد';
+  String get usrSigSignatureSaved => 'امضا موفقانه ذخیره شد';
 
   @override
   String get usrSigErrorUploadingSignature => 'خطا در آپلود امضا';
@@ -100618,7 +100621,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get usrSigYourPersonalSignature => 'امضای شخصی شما';
 
   @override
-  String get usrSigUploadYourSignatureImageToUse => 'در این بخش می‌توانید تصویر امضای خود را بارگذاری کنید تا در فاکتورها و اسناد استفاده شود.';
+  String get usrSigUploadYourSignatureImageToUse => 'در این بخش می‌توانید تصویر امضای خود را بارگذاری کنید تا در بل‌ها و اسناد استفاده شود.';
 
   @override
   String get usrSigNoSignatureIsRecorded => 'هیچ امضایی ثبت نشده است';
@@ -100648,7 +100651,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get usrNtfVerifyYourEmailBeforeEnablingEmail => 'برای فعال کردن نوتیفیکیشن ایمیل، ابتدا باید ایمیل خود را تایید کنید';
 
   @override
-  String get usrNtfVerifyYourMobileNumberBeforeEnabling => 'برای فعال کردن نوتیفیکیشن پیامک، ابتدا باید شماره موبایل خود را تایید کنید';
+  String get usrNtfVerifyYourMobileNumberBeforeEnabling => 'برای فعال کردن نوتیفیکیشن پیامک، ابتدا باید نمبر موبایل خود را تایید کنید';
 
   @override
   String get pwdStrWeak => 'ضعیف';
@@ -100671,7 +100674,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get tktDetBackToSupport => 'بازگشت به پشتیبانی';
 
   @override
-  String get mktPageNoReferralsFound => 'هیچ معرفی‌ای یافت نشد';
+  String get mktPageNoReferralsFound => 'هیچ معرفی‌ای پیدا نشد';
 
   @override
   String get mktPageLoadingReferrals => 'در حال بارگذاری معرفی‌ها...';
@@ -100711,10 +100714,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get payResPaymentSuccessful => 'پرداخت موفق!';
 
   @override
-  String get payResYourTransactionCompletedAndTheWallet => 'تراکنش شما با موفقیت انجام شد و کیف پول شما شارژ گردید.';
+  String get payResYourTransactionCompletedAndTheWallet => 'تراکنش شما موفقانه انجام شد و کیف پول شما شارژ گردید.';
 
   @override
-  String get payResYourTransactionDidNotComplete => 'متأسفانه تراکنش شما با موفقیت انجام نشد.';
+  String get payResYourTransactionDidNotComplete => 'متأسفانه تراکنش شما موفقانه انجام نشد.';
 
   @override
   String get payResBackToDashboard => 'بازگشت به داشبورد';
@@ -100723,7 +100726,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get adjDocNetAdjustment => 'خالص تعدیل';
 
   @override
-  String get hsRunOnlyPublishedReportsCanRunIn => 'فقط گزارش‌های منتشرشده قابل اجرا در این حالت هستند';
+  String get hsRunOnlyPublishedReportsCanRunIn => 'فقط راپورهای منتشرشده قابل اجرا در این حالت هستند';
 
   @override
   String hsRunStepsP0P1Ms(String p0, String p1) {
@@ -100765,25 +100768,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get instPlnInstallmentPlanDeleted => 'طرح اقساط با موفقیت حذف شد';
+  String get instPlnInstallmentPlanDeleted => 'طرح اقساط موفقانه حذف شد';
 
   @override
-  String get instPlnInstallmentPlanSaved => 'طرح اقساط با موفقیت ذخیره شد';
+  String get instPlnInstallmentPlanSaved => 'طرح اقساط موفقانه ذخیره شد';
 
   @override
   String get fxSetRateDisplayUnitUiOnly => 'واحد نمایش نرخ (فقط UI)';
 
   @override
-  String get fxSetTheStoredRateIsAlwaysAgainst => 'نرخ ذخیره‌شده همیشه نسبت به ارز پایه است؛ این فقط برچسب نمایش را تغییر می‌دهد';
+  String get fxSetTheStoredRateIsAlwaysAgainst => 'نرخ ذخیره‌شده همیشه نسبت به اسعار پایه است؛ این فقط برچسب نمایش را تغییر می‌دهد';
 
   @override
-  String get fxSetSameAsTheBusinessBaseCurrency => 'همان ارز پایه کسب‌وکار';
+  String get fxSetSameAsTheBusinessBaseCurrency => 'همان اسعار پایه تجارت';
 
   @override
-  String get fxSetShowAsRial => 'نمایش به‌صورت ریال';
+  String get fxSetShowAsRial => 'نمایش به‌صورت افغانی';
 
   @override
-  String get fxSetShowAsToman => 'نمایش به‌صورت تومان';
+  String get fxSetShowAsToman => 'نمایش به‌صورت افغانی';
 
   @override
   String get debtRptLastTransactionDate => 'تاریخ آخرین تراکنش';
@@ -100805,7 +100808,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get credRptMinimumCredit => 'حداقل بستانکاری';
+  String get credRptMinimumCredit => 'حداقل طلبکاری';
 
   @override
   String get expStkPrimaryQuantity => 'مقدار اصلی';
@@ -100842,7 +100845,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiTbFocus => 'تمرکز';
 
   @override
-  String get prodCtrlToRemoveOpeningQuantityTheProduct => 'برای حذف تعداد اولیه، انبار پیش‌فرض کالا یا انبار ثبت‌شده در تراز افتتاحیه لازم است';
+  String get prodCtrlToRemoveOpeningQuantityTheProduct => 'برای حذف تعداد اولیه، گدام پیش‌فرض جنس یا گدام ثبت‌شده در تراز افتتاحیه لازم است';
 
   @override
   String get prodCtrlOpeningQuantityMustBeGreaterThan => 'تعداد اولیه باید بزرگتر از صفر باشد';
@@ -100851,13 +100854,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodCtrlCostCannotBeNegative => 'بهای تمام‌شده نمی‌تواند منفی باشد';
 
   @override
-  String get prodCtrlAWarehouseIsRequiredToRecord => 'برای ثبت تعداد اولیه، انتخاب انبار الزامی است';
+  String get prodCtrlAWarehouseIsRequiredToRecord => 'برای ثبت تعداد اولیه، انتخاب گدام ضروری است';
 
   @override
   String get prodCtrlCopy => ' (کپی)';
 
   @override
-  String get prodCtrlTheSourceProductWasNotFound => 'کالای مبدأ یافت نشد یا حذف شده است';
+  String get prodCtrlTheSourceProductWasNotFound => 'کالای مبدأ پیدا نشد یا حذف شده است';
 
   @override
   String prodCtrlErrorLoadingReferenceDataP0(String p0) {
@@ -100865,10 +100868,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get prodCtrlBusinessContactDataCouldNotBe => 'بارگذاری اطلاعات تماس کسب‌وکار ناموفق بود. قبل از انتشار در شبکهٔ تأمین، تنظیمات کسب‌وکار را بررسی کنید.';
+  String get prodCtrlBusinessContactDataCouldNotBe => 'بارگذاری اطلاعات تماس تجارت ناکام بود. قبل از انتشار در شبکهٔ تأمین، تنظیمات تجارت را بررسی کنید.';
 
   @override
-  String get prodCtrlThisProductServiceCodeIsAlready => 'کد کالا/خدمت تکراری است. لطفاً کد دیگری انتخاب کنید.';
+  String get prodCtrlThisProductServiceCodeIsAlready => 'کد جنس/خدمت تکراری است. لطفاً کد دیگری انتخاب کنید.';
 
   @override
   String pettyCmbErrorLoadingPettyCashFundsP0(String p0) {
@@ -100879,22 +100882,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pettyCmbAddPettyCash => 'افزودن تنخواه گردان جدید';
 
   @override
-  String get pettyCmbNoPettyCashFundMatchedThese => 'تنخواه‌گردانی با این مشخصات یافت نشد';
+  String get pettyCmbNoPettyCashFundMatchedThese => 'تنخواه‌گردانی با این مشخصات پیدا نشد';
 
   @override
   String get pettyCmbNoPettyCashFundsAreRecorded => 'تنخواه‌گردانی ثبت نشده است';
 
   @override
-  String get invNumEnterTheInvoiceNumber => 'شماره فاکتور را وارد کنید';
+  String get invNumEnterTheInvoiceNumber => 'نمبر بل را وارد کنید';
 
   @override
-  String get invNumTheInvoiceNumberWillBeGenerated => 'شماره فاکتور به صورت خودکار تولید خواهد شد';
+  String get invNumTheInvoiceNumberWillBeGenerated => 'نمبر بل به صورت خودکار تولید خواهد شد';
 
   @override
-  String get invNumTheInvoiceNumberIsGeneratedFrom => 'شماره فاکتور بر اساس الگوی تعریف شده تولید می‌شود';
+  String get invNumTheInvoiceNumberIsGeneratedFrom => 'نمبر بل بر اساس الگوی تعریف شده تولید می‌شود';
 
   @override
-  String get invNumEnterTheInvoiceNumberManuallyEnglish => 'شماره فاکتور را به صورت دستی وارد کنید (فقط حروف انگلیسی، اعداد، خط تیره و زیرخط مجاز است)';
+  String get invNumEnterTheInvoiceNumberManuallyEnglish => 'نمبر بل را به صورت دستی وارد کنید (فقط حروف انگلیسی، اعداد، خط تیره و زیرخط مجاز است)';
 
   @override
   String cashCmbErrorLoadingCashRegistersP0(String p0) {
@@ -100905,7 +100908,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get cashCmbAddCashRegister => 'افزودن صندوق جدید';
 
   @override
-  String get cashCmbNoCashRegisterMatchedTheseDetails => 'صندوقی با این مشخصات یافت نشد';
+  String get cashCmbNoCashRegisterMatchedTheseDetails => 'صندوقی با این مشخصات پیدا نشد';
 
   @override
   String get cashCmbNoCashRegistersAreRecorded => 'صندوقی ثبت نشده است';
@@ -100919,19 +100922,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bankCmbAddBankAccount => 'افزودن حساب بانکی جدید';
 
   @override
-  String get bankCmbNoBankMatchedTheseDetails => 'بانکی با این مشخصات یافت نشد';
+  String get bankCmbNoBankMatchedTheseDetails => 'بانکی با این مشخصات پیدا نشد';
 
   @override
   String get bankCmbNoBanksAreRecorded => 'بانکی ثبت نشده است';
 
   @override
-  String get curPickErrorLoadingCurrencies => 'خطا در بارگذاری ارزها';
+  String get curPickErrorLoadingCurrencies => 'خطا در بارگذاری اسعار';
 
   @override
-  String get curPickNoCurrenciesFound => 'هیچ ارزی یافت نشد';
+  String get curPickNoCurrenciesFound => 'هیچ اسعاری پیدا نشد';
 
   @override
-  String get balShStatementOfFinancialPosition => 'صورت وضعیت مالی (ترازنامه)';
+  String get balShStatementOfFinancialPosition => 'صورت وضعیت مالی (بیلانس)';
 
   @override
   String get balShLiabilities => 'بدهی‌ها';
@@ -100998,22 +101001,22 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get prodDlgSupplyNetwork => 'شبکهٔ تأمین';
 
   @override
-  String get prodDlgProductServiceUpdated => 'کالا/خدمت با موفقیت ویرایش شد';
+  String get prodDlgProductServiceUpdated => 'جنس/خدمت موفقانه ویرایش شد';
 
   @override
-  String get prodDlgProductServiceCreated => 'کالا/خدمت با موفقیت ایجاد شد';
+  String get prodDlgProductServiceCreated => 'جنس/خدمت موفقانه ایجاد شد';
 
   @override
-  String get whCmbWarehouseLoadFailedRetry => 'بارگذاری انبار ناموفق بود؛ تلاش مجدد';
+  String get whCmbWarehouseLoadFailedRetry => 'بارگذاری گدام ناکام بود؛ کوشش مجدد';
 
   @override
-  String get whCmbNoWarehouse => 'بدون انبار';
+  String get whCmbNoWarehouse => 'بدون گدام';
 
   @override
   String get custPickSelfSeller => 'خویشتنفروش';
 
   @override
-  String get custPickNoCustomerMatchedTheseDetails => 'مشتری‌ای با این مشخصات یافت نشد';
+  String get custPickNoCustomerMatchedTheseDetails => 'مشتری‌ای با این مشخصات پیدا نشد';
 
   @override
   String custPickSelectedCustomerP0(String p0) {
@@ -101052,7 +101055,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hsOutNewPage => 'صفحه جدید';
 
   @override
-  String get hsOutAfterARunTheReportStructure => 'پس از اجرا، ساختار گزارش اینجا دیده می‌شود.';
+  String get hsOutAfterARunTheReportStructure => 'پس از اجرا، ساختار راپور اینجا دیده می‌شود.';
 
   @override
   String get crmFuFollowUpReminder => 'یادآور پیگیری';
@@ -101131,7 +101134,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get hsSpecTableColumnsAreNotSpecified => 'ستون‌های جدول مشخص نشده است.';
 
   @override
-  String get hsSpecNoRowsFound => 'ردیفی یافت نشد.';
+  String get hsSpecNoRowsFound => 'ردیفی پیدا نشد.';
 
   @override
   String hsSpecShowing200OfP0Rows(String p0) {
@@ -101139,7 +101142,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get walPayTransactionNotFoundItMayNot => 'تراکنش یافت نشد. ممکن است تراکنش در لیست اخیر نباشد.';
+  String get walPayTransactionNotFoundItMayNot => 'تراکنش پیدا نشد. ممکن است تراکنش در لیست اخیر نباشد.';
 
   @override
   String walPayErrorCheckingStatusP0(String p0) {
@@ -101147,13 +101150,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get krdxDisplayCurrency => 'ارز نمایش';
+  String get krdxDisplayCurrency => 'اسعار نمایش';
 
   @override
-  String get krdxAllTransactionsBaseCurrency => 'همهٔ تراکنش‌ها (ارز پایه)';
+  String get krdxAllTransactionsBaseCurrency => 'همهٔ تراکنش‌ها (اسعار پایه)';
 
   @override
-  String get invPageTheInvoicePageIsUnderDevelopment => 'صفحه فاکتور در حال توسعه است';
+  String get invPageTheInvoicePageIsUnderDevelopment => 'صفحه بل در حال توسعه است';
 
   @override
   String get prcCmbSelectPriceList => 'انتخاب لیست قیمت';
@@ -101165,7 +101168,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get codeFldManualCodeEntryIsOn => 'تولید دستی کد فعال است';
 
   @override
-  String get codeFldLocationCodeIsRequired => 'کد محل الزامی است';
+  String get codeFldLocationCodeIsRequired => 'کد محل ضروری است';
 
   @override
   String get codeFldOnlyEnglishLettersDigitsHyphenAnd => 'فقط حروف انگلیسی، اعداد، خط تیره و زیرخط مجاز است';
@@ -101217,7 +101220,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get crmSeqSequence => 'توالی';
 
   @override
-  String get crmAiAtLeastLeadidOrDealidIs => 'حداقل leadId یا dealId الزامی است';
+  String get crmAiAtLeastLeadidOrDealidIs => 'حداقل leadId یا dealId ضروری است';
 
   @override
   String get crmKanDropOnTheDestinationStage => 'رها کنید روی مرحله مقصد';
@@ -101231,28 +101234,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get catGalImageGallery => 'گالری تصاویر';
 
   @override
-  String get catGalExtraImagesForTheCatalogDetails => 'تصاویر تکمیلی برای صفحهٔ جزئیات کاتالوگ. تصویر اصلی کالا از تب «اطلاعات عمومی» است.';
+  String get catGalExtraImagesForTheCatalogDetails => 'تصاویر تکمیلی برای صفحهٔ جزئیات کاتالوگ. تصویر اصلی جنس از تب «اطلاعات عمومی» است.';
 
   @override
   String get aiVizChart => 'نمودار';
 
   @override
-  String get periodEndFxDescription => 'سند تعدیلی سود/زیان تسعیر تحقق‌نیافته برای مانده‌های ارزی';
+  String get periodEndFxDescription => 'سند تعدیلی سود/زیان تسعیر تحقق‌نیافته برای مانده‌های اسعاری';
 
   @override
-  String get bizSetSmsBankAssistantDescription => 'تشخیص خودکار پیامک بانک و ثبت سریع دریافت/پرداخت، هزینه و درآمد';
+  String get bizSetSmsBankAssistantDescription => 'تشخیص خودکار پیامک بانک و ثبت سریع دریافت/پرداخت، مصرف و عاید';
 
   @override
-  String get bizSetAiProviderDescription => 'اتصال URL، API Key و مدل‌های اختصاصی کسب‌وکار';
+  String get bizSetAiProviderDescription => 'اتصال URL، API Key و مدل‌های اختصاصی تجارت';
 
   @override
-  String get bankFrmBankAccountCreated => 'حساب بانکی با موفقیت ایجاد شد';
+  String get bankFrmBankAccountCreated => 'حساب بانکی موفقانه ایجاد شد';
 
   @override
-  String get bankFrmBankAccountUpdated => 'حساب بانکی با موفقیت به‌روزرسانی شد';
+  String get bankFrmBankAccountUpdated => 'حساب بانکی موفقانه تازه‌سازی شد';
 
   @override
-  String get bankFrmAccountNameIsRequired => 'نام حساب الزامی است';
+  String get bankFrmAccountNameIsRequired => 'نام حساب ضروری است';
 
   @override
   String fxPaySettlesWithRate(String settles, String paid, String rate) {
@@ -101316,7 +101319,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiTktNoReplyWasSent => 'پاسخی ارسال نشد';
 
   @override
-  String get aiTktReplySentSuccessfully => 'پاسخ با موفقیت ارسال شد';
+  String get aiTktReplySentSuccessfully => 'پاسخ موفقانه ارسال شد';
 
   @override
   String aiTktErrorSendingReplyP0(String p0) {
@@ -101324,10 +101327,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get pBalBalanceByCurrency => 'مانده به تفکیک ارز';
+  String get pBalBalanceByCurrency => 'مانده به تفکیک اسعار';
 
   @override
-  String get pBalTheBaseCurrencyEquivalentIsCalculated => 'معادل ریالی بر اساس نرخ مرجع ثبت‌شده در اسناد محاسبه شده است.';
+  String get pBalTheBaseCurrencyEquivalentIsCalculated => 'معادل افغانی بر اساس نرخ مرجع ثبت‌شده در اسناد محاسبه شده است.';
 
   @override
   String get commPctPleaseEnterAValidNumber => 'لطفا عدد معتبر وارد کنید';
@@ -101345,7 +101348,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get lblPdfPdfFileIsEmpty => 'فایل PDF خالی است';
 
   @override
-  String get lblPdfInternalPreviewRenderingErrorCheckPrint => 'خطای داخلی رندر پیش‌نمایش. لطفاً تنظیمات چاپ را بررسی کنید یا دوباره تلاش کنید.';
+  String get lblPdfInternalPreviewRenderingErrorCheckPrint => 'خطای داخلی رندر پیش‌نمایش. لطفاً تنظیمات چاپ را بررسی کنید یا دوباره کوشش کنید.';
 
   @override
   String get lblPdfPreparingPreview => 'در حال آماده‌سازی پیش‌نمایش…';
@@ -101404,7 +101407,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pGrpNewGroup => 'گروه جدید';
 
   @override
-  String get hsPlanEnableTheScriptedReportBuilderAdd => 'برای سقف بالاتر، افزونه گزارش‌ساز اسکریپتی را فعال کنید.';
+  String get hsPlanEnableTheScriptedReportBuilderAdd => 'برای سقف بالاتر، افزونه راپورساز اسکریپتی را فعال کنید.';
 
   @override
   String fxFiltP0Base(String p0) {
@@ -101436,7 +101439,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String uniqPrPleaseSelectExactlyP0Items(String p0) {
-    return 'لطفاً دقیقاً $p0 کالا انتخاب کنید';
+    return 'لطفاً دقیقاً $p0 جنس انتخاب کنید';
   }
 
   @override
@@ -101493,13 +101496,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get supActNoDataToDisplay => 'داده‌ای برای نمایش وجود ندارد';
 
   @override
-  String get rptGalNoTemplateWasFoundForThis => 'قالبی برای این کاربرد یافت نشد.';
+  String get rptGalNoTemplateWasFoundForThis => 'قالبی برای این کاربرد پیدا نشد.';
 
   @override
-  String get dashSvcUnauthorizedAccessToThisBusiness => 'دسترسی غیرمجاز به این کسب و کار';
+  String get dashSvcUnauthorizedAccessToThisBusiness => 'دسترسی غیرمجاز به این تجارت';
 
   @override
-  String get dashSvcBusinessNotFound => 'کسب و کار یافت نشد';
+  String get dashSvcBusinessNotFound => 'تجارت پیدا نشد';
 
   @override
   String dashSvcErrorLoadingDashboardP0(String p0) {
@@ -101520,14 +101523,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get dashSvcUnauthorizedAccessToThisOperation => 'دسترسی غیرمجاز به این عملیات';
 
   @override
-  String get dashSvcCurrentFiscalYearNotFound => 'سال مالی جاری یافت نشد';
+  String get dashSvcCurrentFiscalYearNotFound => 'سال مالی جاری پیدا نشد';
 
   @override
-  String get dashSvcErrorUpdatingTheCurrentFiscalYear => 'خطا در به‌روزرسانی سال مالی جاری';
+  String get dashSvcErrorUpdatingTheCurrentFiscalYear => 'خطا در تازه‌سازی سال مالی جاری';
 
   @override
   String dashSvcErrorUpdatingTheCurrentFiscalYear2(String p0) {
-    return 'خطا در به‌روزرسانی سال مالی جاری: $p0';
+    return 'خطا در تازه‌سازی سال مالی جاری: $p0';
   }
 
   @override
@@ -101535,7 +101538,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String dashSvcErrorLoadingBusinessesP0(String p0) {
-    return 'خطا در بارگذاری کسب و کارها: $p0';
+    return 'خطا در بارگذاری تجارت‌ها: $p0';
   }
 
   @override
@@ -101543,7 +101546,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String dashSvcErrorLoadingBusinessInformationP0(String p0) {
-    return 'خطا در بارگذاری اطلاعات کسب و کار: $p0';
+    return 'خطا در بارگذاری اطلاعات تجارت: $p0';
   }
 
   @override
@@ -101559,25 +101562,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get taxSvcErrorGeneratingTheTaxAuthorityKey => 'خطا در تولید کلید سامانه مودیان';
 
   @override
-  String get taxSvcErrorLoadingTheDataQualityReport => 'خطا در دریافت گزارش کیفیت داده';
+  String get taxSvcErrorLoadingTheDataQualityReport => 'خطا در دریافت راپور کیفیت داده';
 
   @override
   String get taxSvcErrorTestingTheTaxAuthorityConnection => 'خطا در تست اتصال به سامانه مودیان';
 
   @override
-  String get taxSvcChangingTheTaxSubmissionMethodFailed => 'تغییر روش ارسال مالیاتی ناموفق بود';
+  String get taxSvcChangingTheTaxSubmissionMethodFailed => 'تغییر روش ارسال مالیه‌ای ناکام بود';
 
   @override
-  String get taxSvcFanavaConnectionCheckFailed => 'بررسی اتصال فن‌آوا ناموفق بود';
+  String get taxSvcFanavaConnectionCheckFailed => 'بررسی اتصال فن‌آوا ناکام بود';
 
   @override
-  String get taxSvcMotamedAsaConnectionCheckFailed => 'بررسی اتصال معتمد آسا ناموفق بود';
+  String get taxSvcMotamedAsaConnectionCheckFailed => 'بررسی اتصال معتمد آسا ناکام بود';
 
   @override
-  String get taxSvcCouldNotLoadTheMotamedAsa => 'دریافت لینک ثبت‌نام معتمد آسا ناموفق بود';
+  String get taxSvcCouldNotLoadTheMotamedAsa => 'دریافت لینک ثبت‌نام معتمد آسا ناکام بود';
 
   @override
-  String get taxSvcSavingTheMotamedAsaApiKey => 'ثبت کلید API معتمد آسا ناموفق بود';
+  String get taxSvcSavingTheMotamedAsaApiKey => 'ثبت کلید API معتمد آسا ناکام بود';
 
   @override
   String get persSvcErrorLoadingThePersonList => 'خطا در دریافت لیست اشخاص';
@@ -101596,11 +101599,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get persSvcErrorLoadingThePersonSCurrency => 'خطا در دریافت مانده ارزی شخص';
+  String get persSvcErrorLoadingThePersonSCurrency => 'خطا در دریافت مانده اسعاری شخص';
 
   @override
   String persSvcErrorLoadingThePersonSCurrency2(String p0) {
-    return 'خطا در دریافت مانده ارزی شخص: $p0';
+    return 'خطا در دریافت مانده اسعاری شخص: $p0';
   }
 
   @override
@@ -101707,10 +101710,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get expIncSvcErrorConnectingToTheServer => 'خطا در ارتباط با سرور';
 
   @override
-  String get expIncSvcIncome => 'درآمد';
+  String get expIncSvcIncome => 'عاید';
 
   @override
-  String get expIncSvcExpense => 'هزینه';
+  String get expIncSvcExpense => 'مصرف';
 
   @override
   String get expIncSvcBank => 'بانک';
@@ -101755,7 +101758,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get emailSvcCouldNotConnectToTheServer => 'خطا در اتصال به سرور - لطفاً اتصال اینترنت خود را بررسی کنید';
+  String get emailSvcCouldNotConnectToTheServer => 'خطا در اتصال به سرور - لطفاً اتصال انترنت خود را بررسی کنید';
 
   @override
   String get emailSvcTheServerResponseTimedOut => 'زمان دریافت پاسخ از سرور به پایان رسید';
@@ -101809,7 +101812,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get barLblZplWebUnsupported => 'ارسال ZPL خام روی وب پشتیبانی نمی‌شود؛ از نسخه ویندوز/اندروید استفاده کنید.';
 
   @override
-  String get bizApiErrorCreatingTheBusiness => 'خطا در ایجاد کسب و کار';
+  String get bizApiErrorCreatingTheBusiness => 'خطا در ایجاد تجارت';
 
   @override
   String get bizApiErrorPreviewingTheLegacyMigration => 'خطا در پیش‌نمایش انتقال از نسخه قدیم';
@@ -101818,34 +101821,34 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizApiErrorMigratingFromTheLegacyVersion => 'خطا در انتقال از نسخه قدیم';
 
   @override
-  String get bizApiErrorImportingTheBusinessFromA => 'خطا در ایمپورت کسب و کار از فایل پشتیبان';
+  String get bizApiErrorImportingTheBusinessFromA => 'خطا در ایمپورت تجارت از فایل پشتیبان';
 
   @override
-  String get bizApiErrorLoadingTheCurrencyList => 'خطا در دریافت فهرست ارزها';
+  String get bizApiErrorLoadingTheCurrencyList => 'خطا در دریافت فهرست اسعار';
 
   @override
-  String get bizApiErrorLoadingTheBusinessList => 'خطا در دریافت لیست کسب و کارها';
+  String get bizApiErrorLoadingTheBusinessList => 'خطا در دریافت لیست تجارت‌ها';
 
   @override
-  String get bizApiErrorLoadingBusinessDetails => 'خطا در دریافت جزئیات کسب و کار';
+  String get bizApiErrorLoadingBusinessDetails => 'خطا در دریافت جزئیات تجارت';
 
   @override
-  String get bizApiErrorLoadingRawBusinessDetails => 'خطا در دریافت جزئیات خام کسب و کار';
+  String get bizApiErrorLoadingRawBusinessDetails => 'خطا در دریافت جزئیات خام تجارت';
 
   @override
-  String get bizApiErrorUpdatingTheBusiness => 'خطا در ویرایش کسب و کار';
+  String get bizApiErrorUpdatingTheBusiness => 'خطا در ویرایش تجارت';
 
   @override
   String get bizApiErrorLoadingDeletionInformation => 'خطا در دریافت اطلاعات حذف';
 
   @override
-  String get bizApiErrorDeletingTheBusiness => 'خطا در حذف کسب و کار';
+  String get bizApiErrorDeletingTheBusiness => 'خطا در حذف تجارت';
 
   @override
-  String get bizApiErrorRestoringTheBusiness => 'خطا در بازیابی کسب و کار';
+  String get bizApiErrorRestoringTheBusiness => 'خطا در بازیابی تجارت';
 
   @override
-  String get bizApiErrorLoadingBusinessStatistics => 'خطا در دریافت آمار کسب و کارها';
+  String get bizApiErrorLoadingBusinessStatistics => 'خطا در دریافت آمار تجارت‌ها';
 
   @override
   String get bizApiErrorUploadingTheLogo => 'خطا در آپلود لوگو';
@@ -101860,10 +101863,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bizApiErrorSavingPrintSettings => 'خطا در ذخیره تنظیمات چاپ';
 
   @override
-  String get bizApiErrorLoadingInvoiceLinkSettings => 'خطا در دریافت تنظیمات لینک فاکتور';
+  String get bizApiErrorLoadingInvoiceLinkSettings => 'خطا در دریافت تنظیمات لینک بل';
 
   @override
-  String get bizApiErrorSavingInvoiceLinkSettings => 'خطا در ذخیره تنظیمات لینک فاکتور';
+  String get bizApiErrorSavingInvoiceLinkSettings => 'خطا در ذخیره تنظیمات لینک بل';
 
   @override
   String get bizApiErrorLoadingWalletInformation => 'خطا در دریافت اطلاعات کیف‌پول';
@@ -101881,7 +101884,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get bioAuthPlaceYourFingerOnTheSensor => 'اثر انگشت خود را روی سنسور قرار دهید';
 
   @override
-  String get bioAuthNotRecognizedTryAgain => 'شناسایی نشد. دوباره تلاش کنید.';
+  String get bioAuthNotRecognizedTryAgain => 'شناسایی نشد. دوباره کوشش کنید.';
 
   @override
   String get bioAuthSuccess => 'موفق';
@@ -101932,7 +101935,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get keepAlBackgroundServiceForNotificationsWhenThe => 'سرویس پس‌زمینه برای دریافت اعلان‌ها وقتی برنامه بسته است';
 
   @override
-  String get keepAlSoftphoneOnline => 'Softphone آنلاین';
+  String get keepAlSoftphoneOnline => 'سافت‌فون آنلاین';
 
   @override
   String get keepAlReadyToReceiveCalls => 'آماده دریافت تماس';
@@ -101967,7 +101970,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get projSvcErrorLoadingProjectDetails => 'خطا در دریافت اطلاعات پروژه';
 
   @override
-  String get projSvcErrorUpdatingTheProject => 'خطا در به‌روزرسانی پروژه';
+  String get projSvcErrorUpdatingTheProject => 'خطا در تازه‌سازی پروژه';
 
   @override
   String get projSvcErrorDeletingTheProject => 'خطا در حذف پروژه';
@@ -101976,13 +101979,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get projSvcErrorLoadingProjectDocuments => 'خطا در دریافت اسناد پروژه';
 
   @override
-  String get curSvcErrorAddingTheCurrency => 'خطا در اضافه کردن ارز';
+  String get curSvcErrorAddingTheCurrency => 'خطا در اضافه کردن اسعار';
 
   @override
-  String get curSvcErrorDeletingTheCurrency => 'خطا در حذف ارز';
+  String get curSvcErrorDeletingTheCurrency => 'خطا در حذف اسعار';
 
   @override
-  String get curSvcErrorCheckingCurrencyUsage => 'خطا در بررسی استفاده ارز';
+  String get curSvcErrorCheckingCurrencyUsage => 'خطا در بررسی استفاده اسعار';
 
   @override
   String rpListErrorLoadingTheDocumentListP0(String p0) {
@@ -102148,54 +102151,54 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get docSvcEmptyServerResponseForTheExcel => 'پاسخ خالی از سرور برای خروجی اکسل';
 
   @override
-  String get docNumErrorLoadingNumberingSettings => 'خطا در دریافت تنظیمات شماره‌گذاری';
+  String get docNumErrorLoadingNumberingSettings => 'خطا در دریافت تنظیمات نمبر‌گذاری';
 
   @override
-  String get docNumErrorSavingNumberingSettings => 'خطا در ذخیره تنظیمات شماره‌گذاری';
+  String get docNumErrorSavingNumberingSettings => 'خطا در ذخیره تنظیمات نمبر‌گذاری';
 
   @override
-  String get docNumErrorDeletingNumberingSettings => 'خطا در حذف تنظیمات شماره‌گذاری';
+  String get docNumErrorDeletingNumberingSettings => 'خطا در حذف تنظیمات نمبر‌گذاری';
 
   @override
-  String get docNumErrorReservingTheInvoiceNumber => 'خطا در رزرو شماره فاکتور';
+  String get docNumErrorReservingTheInvoiceNumber => 'خطا در رزرو نمبر بل';
 
   @override
-  String get docNumErrorCancellingTheNumberReservation => 'خطا در لغو رزرو شماره';
+  String get docNumErrorCancellingTheNumberReservation => 'خطا در لغو رزرو نمبر';
 
   @override
-  String get invalidBusinessId => 'شناسه کسب و کار نامعتبر است';
+  String get invalidBusinessId => 'شناسه تجارت نامعتبر است';
 
   @override
-  String get fxSectionMultiCurrencyOnly => 'این بخش فقط برای کسب‌وکارهای چندارزی فعال است.';
+  String get fxSectionMultiCurrencyOnly => 'این بخش فقط برای تجارت‌های چندارزی فعال است.';
 
   @override
-  String get fxAddSecondaryCurrencyHint => 'از تنظیمات کسب‌وکار، یک ارز فرعی اضافه کنید.';
+  String get fxAddSecondaryCurrencyHint => 'از تنظیمات تجارت، یک اسعار فرعی اضافه کنید.';
 
   @override
-  String get catAddrNotRegistered => 'نشانی کسب‌وکار ثبت نشده است.';
+  String get catAddrNotRegistered => 'نشانی تجارت ثبت نشده است.';
 
   @override
-  String get catProvinceCityMissing => 'استان یا شهر کسب‌وکار مشخص نشده است.';
+  String get catProvinceCityMissing => 'ولایت یا شهر تجارت مشخص نشده است.';
 
   @override
-  String get catShowContactButNoPhone => 'نمایش تماس در کاتالوگ فعال است اما تلفن یا موبایل ثبت نشده.';
+  String get catShowContactButNoPhone => 'نمایش تماس در کاتالوگ فعال است اما تیلفون یا موبایل ثبت نشده.';
 
   @override
-  String get catEnableShowContactInSettings => 'برای نمایش شماره تماس در شبکهٔ تأمین، گزینه «نمایش شماره تماس در کاتالوگ» را در تنظیمات کسب‌وکار فعال کنید.';
+  String get catEnableShowContactInSettings => 'برای نمایش نمبر تماس در شبکهٔ تأمین، گزینه «نمایش نمبر تماس در کاتالوگ» را در تنظیمات تجارت فعال کنید.';
 
   @override
   String catCompleteContactBeforePublishP0(String p0) {
-    return 'برای انتشار در شبکهٔ تأمین ابتدا اطلاعات تماس کسب‌وکار را تکمیل کنید: $p0';
+    return 'برای انتشار در شبکهٔ تأمین ابتدا اطلاعات تماس تجارت را تکمیل کنید: $p0';
   }
 
   @override
-  String get bizInvalidMobileExample => 'شماره موبایل نامعتبر است. مثال: 09123456789';
+  String get bizInvalidMobileExample => 'نمبر موبایل نامعتبر است. مثال: 09123456789';
 
   @override
-  String get bizInvalidPhoneExample => 'شماره تلفن ثابت نامعتبر است. مثال: 02112345678';
+  String get bizInvalidPhoneExample => 'نمبر تیلفون ثابت نامعتبر است. مثال: 02112345678';
 
   @override
-  String get bizInvalidNationalIdExample => 'کد ملی نامعتبر است. مثال: 1234567890';
+  String get bizInvalidNationalIdExample => 'نمبر تذکره نامعتبر است. مثال: 1234567890';
 
   @override
   String get supportStatusActive => 'فعال';
@@ -102255,30 +102258,30 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get wfValDuplicateConnection => 'اتصال تکراری بین node ها وجود دارد';
 
   @override
-  String get bizShellLoadError => 'خطا در بارگذاری اطلاعات کسب و کار یا دسترسی‌ها.';
+  String get bizShellLoadError => 'خطا در بارگذاری اطلاعات تجارت یا دسترسی‌ها.';
 
   @override
-  String get bizShellRetryLoad => 'تلاش مجدد برای بارگذاری';
+  String get bizShellRetryLoad => 'کوشش مجدد برای بارگذاری';
 
   @override
-  String get bizShellLoadingInfo => 'در حال بارگذاری اطلاعات کسب و کار و دسترسی‌ها...';
+  String get bizShellLoadingInfo => 'در حال بارگذاری اطلاعات تجارت و دسترسی‌ها...';
 
   @override
-  String get bizShellNoInvoiceItems => 'هیچ کالایی برای این فاکتور ثبت نشده است';
+  String get bizShellNoInvoiceItems => 'هیچ کالایی برای این بل ثبت نشده است';
 
   @override
-  String get bizShellInvoiceAlreadyTransferred => 'همه اقلام این فاکتور قبلاً حواله شده‌اند';
+  String get bizShellInvoiceAlreadyTransferred => 'همه اقلام این بل قبلاً حواله شده‌اند';
 
   @override
   String bizShellInvoiceLoadErrorP0(String p0) {
-    return 'خطا در دریافت فاکتور: $p0';
+    return 'خطا در دریافت بل: $p0';
   }
 
   @override
   String get ntfHelpEventTypes => '• نوع رویداد باید فقط از فهرست زیر انتخاب شود؛ اگر سرور هنوز رویدادی ثبت نکرده باشد، ابتدا باید دیتابیس با مهاجرت یا اسکریپت seed به‌روز شود.';
 
   @override
-  String get ntfHelpInvoiceAutomation => '• برای اتوماسیون فاکتور: invoice.sales.created فقط فروش، invoice.purchase.created فقط خرید، invoice.created برای همه فاکتورها در تریگر عمومی.';
+  String get ntfHelpInvoiceAutomation => '• برای اتوماسیون بل: invoice.sales.created فقط فروش، invoice.purchase.created فقط خرید، invoice.created برای همه بل‌ها در تریگر عمومی.';
 
   @override
   String get ntfHelpJinja => '• قالب‌ها با Jinja2 رندر می‌شوند. مثال متغیر: customer_name. فیلترها: amount | format_currency، invoice_date | format_date.';
@@ -102287,7 +102290,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get ntfHelpDraftAfterSave => '• پس از ذخیره، قالب پیش‌نویس است و برای ارسال انبوه باید از مسیر تأیید مدیر عبور کند.';
 
   @override
-  String get hsAiHelpIntro => 'کمک کن یک اسکریپت HScript برای گزارش سفارشی حسابیکس بنویسم/اصلاح کنم.';
+  String get hsAiHelpIntro => 'کمک کن یک اسکریپت HScript برای راپور سفارشی حسابیکس بنویسم/اصلاح کنم.';
 
   @override
   String hsAiUserRequestP0(String p0) {
@@ -102316,10 +102319,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiConvErrorPrefix => 'خطا در دریافت';
 
   @override
-  String get ntfSubjectHint => 'مثلاً: فاکتور جدید - invoice_number';
+  String get ntfSubjectHint => 'مثلاً: بل جدید - invoice_number';
 
   @override
-  String get ntfSmsBodyHint => 'سلام customer_name، فاکتور invoice_number ثبت شد.';
+  String get ntfSmsBodyHint => 'سلام customer_name، بل invoice_number ثبت شد.';
 
   @override
   String get wfNodeBoolExprHint => 'عبارت بولی (SimpleEval). مثال: resolve(\"\$n1.amount\") > 100 یا context[\"trigger_data\"][\"invoice_id\"]';
@@ -102431,19 +102434,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pubPsnAnInvalidResponseWasReceivedFrom => 'پاسخ نامعتبر از سرور دریافت شد';
 
   @override
-  String get pubPsnErrorLoadingInvoiceDetails => 'خطا در دریافت جزئیات فاکتور';
+  String get pubPsnErrorLoadingInvoiceDetails => 'خطا در دریافت جزئیات بل';
 
   @override
-  String get custNoCounterpartyFound => 'طرف حسابی یافت نشد';
+  String get custNoCounterpartyFound => 'طرف حسابی پیدا نشد';
 
   @override
   String get custNoCounterpartiesRegistered => 'هیچ طرف حسابی ثبت نشده است';
 
   @override
-  String get custSearchFailedRetry => 'جست‌وجوی مشتری انجام نشد؛ دوباره تلاش کنید.';
+  String get custSearchFailedRetry => 'جست‌وجوی مشتری انجام نشد؛ دوباره کوشش کنید.';
 
   @override
-  String get custAmbiguousInput => 'ورودی مشتری مبهم است؛ یک نام یا یک شماره موبایل وارد کنید.';
+  String get custAmbiguousInput => 'ورودی مشتری مبهم است؛ یک نام یا یک نمبر موبایل وارد کنید.';
 
   @override
   String custRegisteredAndSelectedP0(String p0) {
@@ -102454,7 +102457,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get custMultipleMatches => 'چند مشتری مشابه پیدا شد؛ مشتری موردنظر را انتخاب کنید.';
 
   @override
-  String get custCreateFailedRetry => 'مشتری ثبت نشد؛ دوباره تلاش کنید.';
+  String get custCreateFailedRetry => 'مشتری ثبت نشد؛ دوباره کوشش کنید.';
 
   @override
   String get custAddNewCounterparty => 'افزودن طرف حساب جدید';
@@ -102491,7 +102494,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String hsReportsUsageP0P1(String p0, String p1) {
-    return ' (گزارش‌ها: $p0/$p1)';
+    return ' (راپورها: $p0/$p1)';
   }
 
   @override
@@ -102503,7 +102506,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   }
 
   @override
-  String get invSvcErrorDeletingTheInvoice => 'خطا در حذف فاکتور';
+  String get invSvcErrorDeletingTheInvoice => 'خطا در حذف بل';
 
   @override
   String get invAdjAddition => 'اضافه';
@@ -102566,14 +102569,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get mcpDefaultSupportConnectionName => 'اتصال MCP پشتیبانی';
 
   @override
-  String get prodSaveFirstToShowStock => 'برای نمایش موجودی، ابتدا کالا باید ذخیره شود.';
+  String get prodSaveFirstToShowStock => 'برای نمایش موجودی، ابتدا جنس باید ذخیره شود.';
 
   @override
   String get hsPreviewSuffix => ' · پیش‌نمایش';
 
   @override
   String bizInfoSkippedInvoicesP0(String p0) {
-    return ' ($p0 فاکتور رد شد)';
+    return ' ($p0 بل رد شد)';
   }
 
   @override
@@ -102609,7 +102612,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String crm360CurrencyP0(String p0) {
-    return 'ارز $p0';
+    return 'اسعار $p0';
   }
 
   @override
@@ -102680,7 +102683,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get pingPongPlayAgain => 'بازی مجدد';
 
   @override
-  String get keepAlUnknownCaller => 'شماره ناشناس';
+  String get keepAlUnknownCaller => 'نمبر ناشناس';
 
   @override
   String errStorageDetailsP0P1(String p0, String p1) {
@@ -102714,7 +102717,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get rptHtmlPreviewIsOnlyAvailableOn => 'پیش‌نمایش HTML فقط در نسخه وب در دسترس است.';
 
   @override
-  String get err404ThePageWasNotFound => 'صفحه مورد نظر یافت نشد';
+  String get err404ThePageWasNotFound => 'صفحه مورد نظر پیدا نشد';
 
   @override
   String get err404ThePageYouAreLookingFor => 'متأسفانه صفحه‌ای که به دنبال آن هستید وجود ندارد یا حذف شده است. لطفاً آدرس را بررسی کنید یا از دکمه زیر استفاده کنید.';
