@@ -638,8 +638,12 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
         "examples": ("پیوست‌های این تیکت کدام‌اند",),
     },
     "get_support_ticket_attachment": {
-        "aliases": ("دانلود پیوست تیکت", "فایل پیوست تیکت"),
-        "examples": ("مشخصات پیوست این تیکت چیست",),
+        "aliases": ("دانلود پیوست تیکت", "فایل پیوست تیکت", "مشاهده پیوست تیکت"),
+        "examples": ("این پیوست تیکت را نشان بده",),
+    },
+    "upload_support_ticket_attachment": {
+        "aliases": ("آپلود پیوست تیکت", "ارسال فایل تیکت"),
+        "examples": ("این فایل را به تیکت پیوست کن",),
     },
     "suggest_support_ticket_reply": {
         "aliases": ("پیشنهاد پاسخ تیکت", "پیش‌نویس پاسخ تیکت"),

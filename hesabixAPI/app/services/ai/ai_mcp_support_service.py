@@ -29,6 +29,8 @@ SUPPORT_MCP_INSTRUCTIONS = (
     "Use only those tool names and parameters. "
     "Public replies are sent to the end user; internal notes are not. "
     "Identify tickets by id from search; do not guess ids. "
+    "Read ticket files with get_support_ticket_attachment; images and extracted text are returned. "
+    "Send files with upload_support_ticket_attachment or files[] on reply_support_ticket. "
     "Keep customer emails and internal notes out of unrelated answers."
 )
 _PROMPT_CATALOG = {
@@ -66,6 +68,66 @@ def _prompt_content(title: str, goal: str, user_request: str, catalog: list[dict
     if user_request.strip():
         text += "\nدرخواست تکمیلی کاربر: " + user_request.strip()
     return text
+
+
+def _tool_result_payload(result: Any, modern: bool) -> Dict[str, Any]:
+    from app.services.ai.ai_function_extensions_mcp_support import MCP_CONTENT_KEY
+    from app.services.ai.ai_mcp_tool_util import mcp_jsonable
+
+    extra_meta = {"resultType": "complete"} if modern else {}
+    if isinstance(result, dict) and isinstance(result.get(MCP_CONTENT_KEY), list):
+        blocks = [
+            item
+            for item in result[MCP_CONTENT_KEY]
+            if isinstance(item, dict) and item.get("type") in {"text", "image", "audio", "resource"}
+        ]
+        extra = {key: value for key, value in result.items() if key != MCP_CONTENT_KEY}
+        content: list[dict[str, Any]] = []
+        if extra:
+            content.append({"type": "text", "text": json.dumps(mcp_jsonable(extra), ensure_ascii=False, default=str)})
+        content.extend(blocks)
+        if not content:
+            content = [{"type": "text", "text": "{}"}]
+        return {"content": content, "isError": False, **extra_meta}
+    text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str)
+    return {"content": [{"type": "text", "text": text}], "isError": False, **extra_meta}
+
+
+def _attachment_resource(db: Session, ctx: AuthContext, req_id: Any, uri: str, modern: bool) -> Dict[str, Any]:
+    from app.services.ai.ai_function_extensions_mcp_support import load_support_attachment_bytes, preview_support_attachment
+
+    suffix = uri.rsplit("/", 1)[-1]
+    try:
+        attachment_id = int(suffix)
+    except (TypeError, ValueError):
+        return _jsonrpc_error(req_id, -32602, "Resource not found")
+    context = {"user_context": ctx, "business_id": None, "session_business_id": None, "db": db}
+    try:
+        attachment, data = load_support_attachment_bytes(context, attachment_id)
+    except Exception:
+        return _jsonrpc_error(req_id, -32602, "Resource not found")
+    blocks, extra = preview_support_attachment(attachment, data)
+    contents: list[dict[str, Any]] = []
+    for block in blocks:
+        if block.get("type") == "image" and block.get("data"):
+            contents.append(
+                {
+                    "uri": uri,
+                    "mimeType": block.get("mimeType") or attachment.mime_type,
+                    "blob": block["data"],
+                }
+            )
+        elif block.get("type") == "text" and block.get("text"):
+            contents.append({"uri": uri, "mimeType": "text/plain", "text": block["text"]})
+    if not contents:
+        contents.append(
+            {
+                "uri": uri,
+                "mimeType": "application/json",
+                "text": json.dumps({**extra, "id": attachment.id, "original_name": attachment.original_name}, ensure_ascii=False),
+            }
+        )
+    return _jsonrpc_result(req_id, {"contents": contents, **({"resultType": "complete"} if modern else {})})
 
 
 def _inbox_resource(db: Session, ctx: AuthContext) -> str:
@@ -159,6 +221,14 @@ async def handle_support_mcp_request(
                     "mimeType": "application/json",
                 },
             ],
+            "resourceTemplates": [
+                {
+                    "uriTemplate": "hesabix://support/attachment/{id}",
+                    "name": "پیوست تیکت پشتیبانی",
+                    "description": "محتوای قابل نمایش یک پیوست تیکت برای اپراتور متصل.",
+                    "mimeType": "application/octet-stream",
+                }
+            ],
             **({"resultType": "complete", "ttlMs": 0, "cacheScope": "private"} if modern else {}),
         })
 
@@ -178,6 +248,8 @@ async def handle_support_mcp_request(
             }, ensure_ascii=False)
         elif uri == "hesabix://support/inbox":
             content = _inbox_resource(db, ctx)
+        elif isinstance(uri, str) and uri.startswith("hesabix://support/attachment/"):
+            return _attachment_resource(db, ctx, req_id, uri, modern)
         else:
             return _jsonrpc_error(req_id, -32602, "Resource not found")
         return _jsonrpc_result(req_id, {
@@ -266,7 +338,7 @@ async def handle_support_mcp_request(
             from app.services.ai.ai_db_helpers import run_ai_registry_function
 
             result = run_ai_registry_function(name, safe_arguments, context)
-            text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str)
+            payload = _tool_result_payload(result, modern)
             logger.info(
                 "support_mcp_tool_call_completed diagnostic_id=%s connection_id=%s user_id=%s tool=%s readonly=%s result_chars=%s",
                 diagnostic_id,
@@ -274,12 +346,9 @@ async def handle_support_mcp_request(
                 ctx.get_user_id(),
                 name,
                 _mcp_readonly(name, registry),
-                len(text),
+                sum(len(str(block.get("text") or block.get("data") or "")) for block in payload.get("content") or []),
             )
-            return _jsonrpc_result(
-                req_id,
-                {"content": [{"type": "text", "text": text}], "isError": False, **({"resultType": "complete"} if modern else {})},
-            )
+            return _jsonrpc_result(req_id, payload)
         except PermissionError:
             logger.warning(
                 "support_mcp_tool_call_denied diagnostic_id=%s connection_id=%s user_id=%s tool=%s",

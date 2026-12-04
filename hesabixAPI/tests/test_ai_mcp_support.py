@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -62,6 +62,7 @@ SUPPORT_READ_TOOLS = (
     "suggest_support_ticket_reply",
 )
 SUPPORT_WRITE_TOOLS = (
+    "upload_support_ticket_attachment",
     "reply_support_ticket",
     "add_support_internal_note",
     "assign_support_ticket",
@@ -130,6 +131,9 @@ def test_support_tools_are_registered_with_strict_isolation_metadata():
     assert REPLY["required"] == ["ticket_id"]
     assert "template_id" in REPLY["properties"]
     assert "attachment_ids" in REPLY["properties"]
+    assert "files" in REPLY["properties"]
+    assert REPLY["properties"]["files"]["maxItems"] == 5
+    assert "minLength" not in REPLY["properties"]["content"]
     assert REPLY["properties"]["content"]["maxLength"] == 8000
     assert SEARCH["properties"]["take"]["maximum"] == 50
     assert "assigned_to_me" in SEARCH["properties"]
@@ -600,6 +604,8 @@ def test_support_authorization_html_keeps_client_markup_and_skips_business():
     assert 'mcpChannel="support"' in html_body
     assert "grantChannel=mcpChannel" in html_body
     assert "grantChannel=consent.channel||mcpChannel" in html_body
+    assert 'id="grantAll"' in html_body
+    assert 'id="grantNone"' in html_body
     assert "Support desk connection" in html_body
     assert "not bound to a customer business" in html_body
 
@@ -612,3 +618,117 @@ def test_support_oauth_rejects_non_operator_with_explicit_code():
         _require_support_operator(ctx)
     assert raised.value.code == "MCP_OAUTH_NOT_OPERATOR"
     assert raised.value.status_code == 403
+
+
+_PNG_1PX = __import__("base64").b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+)
+
+
+def _attachment_row(**overrides):
+    data = dict(
+        id=3,
+        ticket_id=12,
+        message_id=8,
+        original_name="shot.png",
+        mime_type="image/png",
+        size_bytes=len(_PNG_1PX),
+        created_at=None,
+        file_storage_id="11111111-1111-1111-1111-111111111111",
+    )
+    data.update(overrides)
+    return SimpleNamespace(**data)
+
+
+def test_get_support_ticket_attachment_returns_image_content():
+    from app.services.ai.ai_function_extensions_mcp_support import (
+        MCP_CONTENT_KEY,
+        get_support_ticket_attachment_handler,
+    )
+
+    attachment = _attachment_row()
+    storage = MagicMock()
+    storage.download_file = AsyncMock(
+        return_value={"content": _PNG_1PX, "filename": "shot.png", "mime_type": "image/png"}
+    )
+    service = MagicMock()
+    service.get_download_for_operator.return_value = (attachment, storage)
+    with patch(
+        "app.services.support.support_attachment_service.SupportAttachmentService",
+        return_value=service,
+    ):
+        result = get_support_ticket_attachment_handler(
+            {"attachment_id": 3},
+            {"db": MagicMock(), "user_context": _ctx()},
+        )
+    assert result["preview_kind"] == "image"
+    assert result[MCP_CONTENT_KEY][0]["type"] == "image"
+    assert result[MCP_CONTENT_KEY][0]["mimeType"].startswith("image/")
+
+
+def test_get_support_ticket_attachment_extracts_plain_text():
+    from app.services.ai.ai_function_extensions_mcp_support import (
+        MCP_CONTENT_KEY,
+        get_support_ticket_attachment_handler,
+    )
+
+    attachment = _attachment_row(original_name="note.txt", mime_type="text/plain", size_bytes=5)
+    storage = MagicMock()
+    storage.download_file = AsyncMock(
+        return_value={"content": b"hello", "filename": "note.txt", "mime_type": "text/plain"}
+    )
+    service = MagicMock()
+    service.get_download_for_operator.return_value = (attachment, storage)
+    with patch(
+        "app.services.support.support_attachment_service.SupportAttachmentService",
+        return_value=service,
+    ):
+        result = get_support_ticket_attachment_handler(
+            {"attachment_id": 3},
+            {"db": MagicMock(), "user_context": _ctx()},
+        )
+    assert result["preview_kind"] == "text"
+    assert "hello" in result[MCP_CONTENT_KEY][0]["text"]
+
+
+def test_support_mcp_tool_result_passes_image_blocks():
+    from app.services.ai.ai_function_extensions_mcp_support import MCP_CONTENT_KEY
+    from app.services.ai.ai_mcp_support_service import _tool_result_payload
+
+    payload = _tool_result_payload(
+        {
+            "id": 3,
+            "preview_kind": "image",
+            MCP_CONTENT_KEY: [{"type": "image", "data": "abc", "mimeType": "image/png"}],
+        },
+        modern=False,
+    )
+    types = [block["type"] for block in payload["content"]]
+    assert types == ["text", "image"]
+    assert payload["content"][1]["data"] == "abc"
+
+
+def test_upload_support_ticket_attachment_uses_operator_bytes_api():
+    from app.services.ai.ai_function_extensions_mcp_support import (
+        upload_support_ticket_attachment_handler,
+    )
+
+    saved = _attachment_row(original_name="error.log", mime_type="text/plain")
+    service = MagicMock()
+    service.upload_bytes_for_operator = AsyncMock(return_value=saved)
+    with patch(
+        "app.services.support.support_attachment_service.SupportAttachmentService",
+        return_value=service,
+    ):
+        result = upload_support_ticket_attachment_handler(
+            {
+                "ticket_id": 12,
+                "filename": "error.log",
+                "mime_type": "text/plain",
+                "content_base64": "aGVsbG8=",
+            },
+            {"db": MagicMock(), "user_context": _ctx()},
+        )
+    assert result["id"] == 3
+    assert result["attached"] is False
+    service.upload_bytes_for_operator.assert_awaited_once()

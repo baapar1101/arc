@@ -540,6 +540,7 @@ def _authorization_html(
     .otp-summary svg {{ width:17px; height:17px; color:#39705f; flex:0 0 auto; }}
     .text-button {{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:6px 8px; color:var(--brand); background:transparent; border:0; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600; }}
     .text-button:hover {{ background:#f0f6fa; }}
+    .tool-bulk {{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px; }}
     .permission-list {{ display:grid; gap:9px; margin:17px 0 19px; }}
     .permission {{ display:flex; align-items:flex-start; gap:11px; padding:14px; background:#f4f8fa; border:1px solid #e2ebf0; border-radius:13px; cursor:pointer; transition:border-color .16s,background .16s; }}
     .permission:has(input:checked) {{ background:#f0f7fb; border-color:#c9dce8; }}
@@ -610,7 +611,7 @@ def _authorization_html(
           <p class="section-hint" id="consentHint">{consent_hint}</p>
           <div id="pluginBanner" class="plugin-banner" hidden role="alert"></div>
           <label class="field" id="businessField"><span class="field-label business-label" for="business">{e["MCP_OAUTH_BUSINESS_LABEL"]}</span><select class="control" id="business"><option value="" selected disabled>{e["MCP_OAUTH_BUSINESS_PLACEHOLDER"]}</option></select></label>
-          <div id="toolPermissionSection" hidden><h3 class="section-heading">{e["MCP_OAUTH_TOOLS_HEADING"]}</h3><p class="section-hint">{e["MCP_OAUTH_TOOLS_HINT"]}</p><button class="text-button" id="grantAll" type="button">{e["MCP_OAUTH_GRANT_ALL"]}</button><div id="toolPermissions" class="permission-list"></div></div>
+          <div id="toolPermissionSection" hidden><h3 class="section-heading">{e["MCP_OAUTH_TOOLS_HEADING"]}</h3><p class="section-hint">{e["MCP_OAUTH_TOOLS_HINT"]}</p><div class="tool-bulk"><button class="text-button" id="grantAll" type="button">{e["MCP_OAUTH_GRANT_ALL"]}</button><button class="text-button" id="grantNone" type="button">{e["MCP_OAUTH_GRANT_NONE"]}</button></div><div id="toolPermissions" class="permission-list"></div></div>
           <div class="permission-list">{offline_option}</div>
           <div class="button-row"><button class="primary" id="approve" type="button">{e["MCP_OAUTH_APPROVE"]}</button><button class="secondary" id="deny" type="button">{e["MCP_OAUTH_DENY"]}</button></div>
           <p class="status" id="consentStatus" role="status" aria-live="polite"></p>
@@ -683,6 +684,7 @@ async function loadConsentCatalog(){{
 }}
 $('business').addEventListener('change',loadConsentCatalog);
 $('grantAll').addEventListener('click',()=>{{document.querySelectorAll('#toolPermissions input[type="checkbox"]:not(:disabled)').forEach(input=>input.checked=true)}});
+$('grantNone').addEventListener('click',()=>{{document.querySelectorAll('#toolPermissions input[type="checkbox"]:not(:disabled)').forEach(input=>input.checked=false)}});
 $('approve').addEventListener('click',()=>{{if(grantChannel!=='support'&&!$('business').value){{status('consentStatus',i18n.MCP_OAUTH_SELECT_BUSINESS,'error');return}}decide(true)}});$('deny').addEventListener('click',()=>decide(false));
 $('identifier').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('captchaCode').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();(loginMode==='password'?$('passwordLogin'):$('send')).click()}}}});$('password').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();passwordLogin()}}}});$('otp').addEventListener('keydown',event=>{{if(event.key==='Enter'){{event.preventDefault();$('verify').click()}}}});
 </script>

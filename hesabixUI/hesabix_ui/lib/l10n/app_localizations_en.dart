@@ -2919,6 +2919,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiMcpSearchTools => 'Search tools';
 
   @override
+  String get aiMcpEnableAllTools => 'Enable all';
+
+  @override
+  String get aiMcpDisableAllTools => 'Disable all';
+
+  @override
   String get aiMcpEnableWrites => 'Allow write tools';
 
   @override
@@ -39153,6 +39159,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiToolReadMemory => 'Read assistant memory';
+
 
   @override
   String get aiToolUpsertMemoryEntry => 'Save to memory';

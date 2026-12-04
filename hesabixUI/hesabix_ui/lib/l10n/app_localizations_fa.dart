@@ -2785,6 +2785,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiMcpSearchTools => 'جستجوی ابزار';
 
   @override
+  String get aiMcpEnableAllTools => 'فعال‌سازی همه';
+
+  @override
+  String get aiMcpDisableAllTools => 'غیرفعال‌سازی همه';
+
+  @override
   String get aiMcpEnableWrites => 'اجازه ابزارهای نوشتنی';
 
   @override
@@ -36658,6 +36664,7 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get aiToolReadMemory => 'خواندن حافظه دستیار';
 
+
   @override
   String get aiToolUpsertMemoryEntry => 'ذخیره در حافظه';
 
@@ -54164,6 +54171,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiMcpSearchTools => 'جستجوی ابزار';
+
+  @override
+  String get aiMcpEnableAllTools => 'فعال‌سازی همه';
+
+  @override
+  String get aiMcpDisableAllTools => 'غیرفعال‌سازی همه';
 
   @override
   String get aiMcpEnableWrites => 'اجازه ابزارهای نوشتنی';
@@ -88035,6 +88048,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiToolReadMemory => 'خواندن حافظه دستیار';
+
 
   @override
   String get aiToolUpsertMemoryEntry => 'ذخیره در حافظه';

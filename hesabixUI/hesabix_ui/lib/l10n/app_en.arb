@@ -1141,6 +1141,8 @@
   },
   "aiMcpPermissionsTitle": "Tools for this connection",
   "aiMcpSearchTools": "Search tools",
+  "aiMcpEnableAllTools": "Enable all",
+  "aiMcpDisableAllTools": "Disable all",
   "aiMcpEnableWrites": "Allow write tools",
   "aiMcpEnableWritesHint": "Write tools can create or change invoices, documents, and other records.",
   "aiMcpWritesNeedConfirm": "You are granting write access. The assistant will be able to change records in this business.",

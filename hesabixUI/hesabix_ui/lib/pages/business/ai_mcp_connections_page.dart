@@ -459,6 +459,17 @@ class _AiMcpPermissionsDialogState extends State<_AiMcpPermissionsDialog> {
     return grouped;
   }
 
+  void _setAllVisible(bool enabled) {
+    setState(() {
+      final names = _visible.map((tool) => tool.name);
+      if (enabled) {
+        _selected.addAll(names);
+      } else {
+        _selected.removeAll(names);
+      }
+    });
+  }
+
   bool get _keepsUnrestricted => keepsUnrestrictedMcpGrant(
         originallyUnrestricted: widget.connection.unrestrictedTools,
         enableWrites: _enableWrites,
@@ -555,6 +566,22 @@ class _AiMcpPermissionsDialogState extends State<_AiMcpPermissionsDialog> {
                           hintText: t.aiMcpSearchTools,
                         ),
                         onChanged: (value) => setState(() => _query = value),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Wrap(
+                          spacing: 8,
+                          children: [
+                            TextButton(
+                              onPressed: _saving ? null : () => _setAllVisible(true),
+                              child: Text(t.aiMcpEnableAllTools),
+                            ),
+                            TextButton(
+                              onPressed: _saving ? null : () => _setAllVisible(false),
+                              child: Text(t.aiMcpDisableAllTools),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Expanded(

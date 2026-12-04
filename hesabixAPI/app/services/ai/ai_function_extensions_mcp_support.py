@@ -1,9 +1,32 @@
 """Platform support-desk MCP tools. Not tenant-bound; OPERATOR/ADMIN only."""
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+import base64
+import io
+import zipfile
+from typing import Any, Dict, List, Optional, Tuple
+from xml.etree import ElementTree as ET
 
-from app.services.ai.ai_mcp_tool_util import mcp_db, mcp_jsonable, mcp_raise, mcp_schema, mcp_uid
+from app.services.ai.ai_mcp_tool_util import mcp_await, mcp_db, mcp_jsonable, mcp_raise, mcp_schema, mcp_uid
+
+MCP_CONTENT_KEY = "_mcp_content"
+MAX_MCP_IMAGE_BYTES = 900_000
+MAX_MCP_TEXT_CHARS = 20_000
+_FILE_ITEM = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["filename", "content_base64"],
+    "properties": {
+        "filename": {"type": "string", "minLength": 1, "maxLength": 255},
+        "mime_type": {"type": "string", "maxLength": 120},
+        "content_base64": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 14_000_000,
+            "description": "محتوای فایل با encoding base64؛ حداکثر ۱۰ مگابایت پس از decode",
+        },
+    },
+}
 
 EMPTY = mcp_schema({})
 TICKET_ID = mcp_schema({"ticket_id": {"type": "integer", "minimum": 1}}, ["ticket_id"])
@@ -64,7 +87,7 @@ OVERDUE = mcp_schema({"limit": {"type": "integer", "minimum": 1, "maximum": 50}}
 REPLY = mcp_schema(
     {
         "ticket_id": {"type": "integer", "minimum": 1},
-        "content": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "content": {"type": "string", "maxLength": 8000},
         "template_id": {
             "type": "integer",
             "minimum": 1,
@@ -77,6 +100,12 @@ REPLY = mcp_schema(
             "uniqueItems": True,
             "description": "شناسه پیوست‌های از قبل آپلودشده روی همین تیکت",
         },
+        "files": {
+            "type": "array",
+            "maxItems": 5,
+            "items": _FILE_ITEM,
+            "description": "فایل‌های جدید برای آپلود و پیوست به همین پاسخ",
+        },
     },
     ["ticket_id"],
 )
@@ -87,7 +116,25 @@ CATEGORY = mcp_schema(
     },
     ["ticket_id", "category_id"],
 )
-ATTACHMENT_ID = mcp_schema({"attachment_id": {"type": "integer", "minimum": 1}}, ["attachment_id"])
+ATTACHMENT_ID = mcp_schema(
+    {
+        "attachment_id": {"type": "integer", "minimum": 1},
+        "include_content": {
+            "type": "boolean",
+            "description": "پیش‌فرض true. محتوای قابل نمایش فایل (تصویر یا متن استخراج‌شده) برگردانده می‌شود.",
+        },
+    },
+    ["attachment_id"],
+)
+UPLOAD_ATTACHMENT = mcp_schema(
+    {
+        "ticket_id": {"type": "integer", "minimum": 1},
+        "filename": {"type": "string", "minLength": 1, "maxLength": 255},
+        "mime_type": {"type": "string", "maxLength": 120},
+        "content_base64": _FILE_ITEM["properties"]["content_base64"],
+    },
+    ["ticket_id", "filename", "content_base64"],
+)
 SUGGEST = mcp_schema(
     {
         "ticket_id": {"type": "integer", "minimum": 1},
@@ -222,7 +269,179 @@ def _attachment_brief(attachment: Any) -> Dict[str, Any]:
         "mime_type": attachment.mime_type,
         "size_bytes": attachment.size_bytes,
         "created_at": _iso(attachment.created_at),
+        "content_uri": f"hesabix://support/attachment/{attachment.id}",
     }
+
+
+def _decode_base64_file(raw: Any) -> bytes:
+    from app.services.support.support_attachment_service import MAX_SUPPORT_ATTACHMENT_BYTES
+
+    text = "".join(str(raw or "").split())
+    if text.startswith("data:") and "," in text:
+        text = text.split(",", 1)[1]
+    try:
+        data = base64.b64decode(text, validate=False)
+    except Exception as exc:
+        raise ValueError("INVALID_ATTACHMENT_DATA") from exc
+    if not data:
+        raise ValueError("EMPTY_FILE")
+    if len(data) > MAX_SUPPORT_ATTACHMENT_BYTES:
+        raise ValueError("FILE_TOO_LARGE")
+    return data
+
+
+def _fit_image_for_mcp(data: bytes, mime: str) -> Tuple[bytes, str, bool]:
+    allowed = {"image/jpeg", "image/png", "image/gif", "image/webp"}
+    if mime in allowed and len(data) <= MAX_MCP_IMAGE_BYTES:
+        return data, mime, False
+    from PIL import Image
+
+    with Image.open(io.BytesIO(data)) as img:
+        rgb = img.convert("RGB")
+        resized = False
+        out = data
+        preview_mime = mime if mime in allowed else "image/jpeg"
+        for quality, size in ((80, 1280), (70, 960), (55, 720)):
+            rgb.thumbnail((size, size))
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=quality, optimize=True)
+            out = buf.getvalue()
+            resized = True
+            preview_mime = "image/jpeg"
+            if len(out) <= MAX_MCP_IMAGE_BYTES:
+                break
+        return out, preview_mime, resized
+
+
+def _xml_text(data: bytes, member: str, tag_suffix: str) -> Optional[str]:
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            xml = archive.read(member)
+    except Exception:
+        return None
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return None
+    parts = [node.text for node in root.iter() if node.tag.endswith(tag_suffix) and node.text]
+    text = "\n".join(part.strip() for part in parts if part and part.strip())
+    return text or None
+
+
+def _extract_preview_text(filename: str, data: bytes, mime: str) -> Optional[str]:
+    name = (filename or "").lower()
+    mime = (mime or "").lower()
+    if mime.startswith("text/") or name.endswith((".txt", ".md", ".csv", ".json", ".log", ".xml", ".html", ".htm")):
+        for encoding in ("utf-8", "utf-8-sig", "cp1256", "latin-1"):
+            try:
+                text = data.decode(encoding)
+                break
+            except UnicodeDecodeError:
+                text = ""
+        else:
+            text = ""
+    elif mime == "application/pdf" or name.endswith(".pdf"):
+        try:
+            from app.services.ai.ai_attachment_service import extract_text_from_bytes
+
+            text = extract_text_from_bytes(filename or "file.pdf", data, mime)
+        except Exception:
+            text = ""
+    elif name.endswith(".docx") or mime.endswith("wordprocessingml.document"):
+        text = _xml_text(data, "word/document.xml", "}t") or ""
+    elif name.endswith(".xlsx") or mime.endswith("spreadsheetml.sheet"):
+        text = _xml_text(data, "xl/sharedStrings.xml", "}t") or ""
+    else:
+        return None
+    text = (text or "").strip()
+    if not text:
+        return None
+    if len(text) > MAX_MCP_TEXT_CHARS:
+        text = text[:MAX_MCP_TEXT_CHARS].rstrip() + "\n…"
+    return text
+
+
+def preview_support_attachment(attachment: Any, data: bytes) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    mime = (attachment.mime_type or "").lower()
+    name = attachment.original_name or "file"
+    extra: Dict[str, Any] = {"preview_kind": "unavailable"}
+    blocks: List[Dict[str, Any]] = []
+    if mime.startswith("image/"):
+        try:
+            preview, preview_mime, resized = _fit_image_for_mcp(data, mime)
+        except Exception:
+            extra["preview_note"] = "Could not decode this image for MCP."
+            return blocks, extra
+        extra = {
+            "preview_kind": "image",
+            "preview_resized": resized,
+            "preview_bytes": len(preview),
+            "preview_mime_type": preview_mime,
+        }
+        blocks.append(
+            {
+                "type": "image",
+                "data": base64.b64encode(preview).decode("ascii"),
+                "mimeType": preview_mime,
+            }
+        )
+        return blocks, extra
+    text = _extract_preview_text(name, data, mime)
+    if text:
+        extra = {"preview_kind": "text", "extracted_chars": len(text)}
+        blocks.append({"type": "text", "text": f"Extracted content of {name}:\n{text}"})
+        return blocks, extra
+    extra["preview_note"] = "This file type cannot be rendered as text or image over MCP."
+    return blocks, extra
+
+
+def load_support_attachment_bytes(context: Dict[str, Any], attachment_id: int):
+    from uuid import UUID
+
+    from app.services.support.support_attachment_service import SupportAttachmentService
+
+    service = SupportAttachmentService(mcp_db(context))
+    attachment, storage = service.get_download_for_operator(int(attachment_id))
+    file_data = mcp_await(storage.download_file(UUID(str(attachment.file_storage_id))))
+    content = file_data.get("content") if isinstance(file_data, dict) else None
+    if not isinstance(content, (bytes, bytearray)):
+        raise ValueError("ATTACHMENT_NOT_FOUND")
+    return attachment, bytes(content)
+
+
+def _upload_named_file(context: Dict[str, Any], ticket_id: int, filename: str, raw_b64: Any, mime_type: Any):
+    from app.services.support.support_attachment_service import SupportAttachmentService
+
+    content = _decode_base64_file(raw_b64)
+    service = SupportAttachmentService(mcp_db(context))
+    return mcp_await(
+        service.upload_bytes_for_operator(
+            int(ticket_id),
+            mcp_uid(context),
+            str(filename or "attachment"),
+            content,
+            str(mime_type).strip() if mime_type else None,
+        )
+    )
+
+
+def _upload_reply_files(args: Dict[str, Any], context: Dict[str, Any]) -> List[int]:
+    files = args.get("files") or []
+    if not isinstance(files, list):
+        raise ValueError("INVALID_ATTACHMENT_DATA")
+    ids: List[int] = []
+    for item in files:
+        if not isinstance(item, dict):
+            raise ValueError("INVALID_ATTACHMENT_DATA")
+        attachment = _upload_named_file(
+            context,
+            int(args["ticket_id"]),
+            str(item.get("filename") or "attachment"),
+            item.get("content_base64"),
+            item.get("mime_type"),
+        )
+        ids.append(int(attachment.id))
+    return ids
 
 
 def _attachments_by_message(db, messages: List[Any]) -> Dict[int, List[Dict[str, Any]]]:
@@ -544,6 +763,8 @@ def _reply_content(args, context) -> str:
     template_id = args.get("template_id")
     if not template_id:
         if not extra:
+            if args.get("files") or args.get("attachment_ids"):
+                return ""
             raise ValueError("EMPTY_MESSAGE")
         return extra
     template = ResponseTemplateRepository(mcp_db(context)).get_by_id(int(template_id))
@@ -556,6 +777,11 @@ def _reply_content(args, context) -> str:
     if not body:
         raise ValueError("EMPTY_MESSAGE")
     return body
+
+
+def _reply_attachment_ids(args, context) -> List[int]:
+    existing = [int(item) for item in (args.get("attachment_ids") or []) if int(item) > 0]
+    return existing + _upload_reply_files(args, context)
 
 
 def reply_support_ticket_handler(args, context):
@@ -571,7 +797,7 @@ def reply_support_ticket_handler(args, context):
             actor_user=getattr(actor, "user", actor),
             content=_reply_content(args, context),
             is_internal=False,
-            attachment_ids=list(args.get("attachment_ids") or []),
+            attachment_ids=_reply_attachment_ids(args, context),
         )
     )
 
@@ -589,7 +815,7 @@ def add_support_internal_note_handler(args, context):
             actor_user=getattr(actor, "user", actor),
             content=_reply_content(args, context),
             is_internal=True,
-            attachment_ids=list(args.get("attachment_ids") or []),
+            attachment_ids=_reply_attachment_ids(args, context),
         )
     )
 
@@ -673,19 +899,39 @@ def list_support_ticket_attachments_handler(args, context):
     from app.services.support.support_attachment_service import SupportAttachmentService
 
     items = SupportAttachmentService(mcp_db(context)).list_for_ticket_operator(int(args["ticket_id"]))
-    return mcp_jsonable({"items": [_attachment_brief(item) for item in items]})
+    return mcp_jsonable(
+        {
+            "items": [_attachment_brief(item) for item in items],
+            "content_tool": "get_support_ticket_attachment",
+        }
+    )
 
 
 def get_support_ticket_attachment_handler(args, context):
-    from app.services.support.support_attachment_service import SupportAttachmentService
+    attachment, data = load_support_attachment_bytes(context, int(args["attachment_id"]))
+    payload = _attachment_brief(attachment)
+    if args.get("include_content") is False:
+        payload["preview_kind"] = "skipped"
+        return mcp_jsonable(payload)
+    blocks, extra = preview_support_attachment(attachment, data)
+    payload.update(extra)
+    payload[MCP_CONTENT_KEY] = blocks
+    return payload
 
-    attachment, _storage = SupportAttachmentService(mcp_db(context)).get_download_for_operator(
-        int(args["attachment_id"])
+
+def upload_support_ticket_attachment_handler(args, context):
+    attachment = _upload_named_file(
+        context,
+        int(args["ticket_id"]),
+        str(args.get("filename") or "attachment"),
+        args.get("content_base64"),
+        args.get("mime_type"),
     )
     payload = _attachment_brief(attachment)
-    payload["download_hint"] = (
-        "Binary download is not available over MCP. Use the operator attachments API "
-        f"/api/v1/support/operator/attachments/{attachment.id}/download with a session credential."
+    payload["attached"] = False
+    payload["hint"] = (
+        "File uploaded. Pass this id in reply_support_ticket.attachment_ids "
+        "to send it with a public reply, or include files directly in that tool."
     )
     return mcp_jsonable(payload)
 
@@ -831,10 +1077,11 @@ def register_mcp_support_functions(registry) -> None:
     registry.register(AIFunction(name="list_support_priorities", description="اولویت‌های تعریف‌شده تیکت پشتیبانی به ترتیب نمایش.", parameters_schema=EMPTY, handler=list_support_priorities_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", is_readonly=True))
     registry.register(AIFunction(name="list_support_statuses", description="وضعیت‌های تیکت پشتیبانی شامل وضعیت‌های نهایی مثل بسته‌شده.", parameters_schema=EMPTY, handler=list_support_statuses_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", is_readonly=True))
     registry.register(AIFunction(name="list_support_response_templates", description="قالب‌های آماده پاسخ پشتیبانی برای استفاده در پیش‌نویس یا ارسال پاسخ.", parameters_schema=EMPTY, handler=list_support_response_templates_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", is_readonly=True))
-    registry.register(AIFunction(name="list_support_ticket_attachments", description="فهرست پیوست‌های یک تیکت پشتیبانی شامل نام فایل، نوع و حجم.", parameters_schema=TICKET_ID, handler=list_support_ticket_attachments_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", is_readonly=True))
-    registry.register(AIFunction(name="get_support_ticket_attachment", description="فراداده یک پیوست تیکت پشتیبانی برای شناسایی فایل؛ دانلود باینری از MCP انجام نمی‌شود.", parameters_schema=ATTACHMENT_ID, handler=get_support_ticket_attachment_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", is_readonly=True))
+    registry.register(AIFunction(name="list_support_ticket_attachments", description="فهرست پیوست‌های یک تیکت پشتیبانی شامل نام فایل، نوع، حجم و URI محتوا.", parameters_schema=TICKET_ID, handler=list_support_ticket_attachments_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", is_readonly=True))
+    registry.register(AIFunction(name="get_support_ticket_attachment", description="محتوای پیوست تیکت پشتیبانی را برای بررسی برمی‌گرداند. تصاویر به‌صورت تصویر MCP و فایل‌های متنی یا PDF به‌صورت متن استخراج‌شده دیده می‌شوند.", parameters_schema=ATTACHMENT_ID, handler=get_support_ticket_attachment_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", is_readonly=True))
+    registry.register(AIFunction(name="upload_support_ticket_attachment", description="آپلود فایل برای تیکت پشتیبانی و برگرداندن شناسه پیوست. برای ارسال به کاربر، شناسه را به reply_support_ticket بدهید یا files را همان‌جا بفرستید.", parameters_schema=UPLOAD_ATTACHMENT, handler=upload_support_ticket_attachment_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", requires_approval=True, risk_level="medium", is_readonly=False))
     registry.register(AIFunction(name="suggest_support_ticket_reply", description="پیشنهاد پیش‌نویس پاسخ برای تیکت با مدل هوش مصنوعی حسابیکس؛ ارسال نمی‌شود مگر با reply_support_ticket.", parameters_schema=SUGGEST, handler=suggest_support_ticket_reply_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", is_readonly=True))
-    registry.register(AIFunction(name="reply_support_ticket", description="ارسال پاسخ عمومی اپراتور به کاربر تیکت. می‌توان قالب یا پیوست از قبل آپلودشده را همراه کرد. روی MCP بلافاصله اجرا می‌شود.", parameters_schema=REPLY, handler=reply_support_ticket_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", requires_approval=True, risk_level="medium", is_readonly=False))
+    registry.register(AIFunction(name="reply_support_ticket", description="ارسال پاسخ عمومی اپراتور به کاربر تیکت. می‌توان قالب، شناسه پیوست یا فایل base64 جدید را همراه کرد. روی MCP بلافاصله اجرا می‌شود.", parameters_schema=REPLY, handler=reply_support_ticket_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", requires_approval=True, risk_level="medium", is_readonly=False))
     registry.register(AIFunction(name="add_support_internal_note", description="افزودن یادداشت داخلی روی تیکت که برای کاربر نهایی نمایش داده نمی‌شود. روی MCP بلافاصله اجرا می‌شود.", parameters_schema=REPLY, handler=add_support_internal_note_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", requires_approval=True, risk_level="medium", is_readonly=False))
     registry.register(AIFunction(name="assign_support_ticket", description="تخصیص تیکت پشتیبانی به یک اپراتور فعال میز پشتیبانی.", parameters_schema=ASSIGN, handler=assign_support_ticket_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", requires_approval=True, risk_level="medium", is_readonly=False))
     registry.register(AIFunction(name="update_support_ticket_status", description="تغییر وضعیت تیکت پشتیبانی. تخصیص فقط وقتی عوض می‌شود که assigned_operator_id صریحاً داده شود.", parameters_schema=STATUS, handler=update_support_ticket_status_handler, allowed_roles=roles, required_permissions=["support_operator"], business_context_required=False, category="support", requires_approval=True, risk_level="medium", is_readonly=False))

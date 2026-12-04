@@ -2136,6 +2136,7 @@ TOOL_MANIFEST: Dict[str, Dict[str, Any]] = {
     'list_support_response_templates': {'domains': ('support',), 'capability': 'platform.support'},
     'list_support_ticket_attachments': {'domains': ('support',), 'capability': 'platform.support'},
     'get_support_ticket_attachment': {'domains': ('support',), 'capability': 'platform.support'},
+    'upload_support_ticket_attachment': {'domains': ('support',), 'capability': 'platform.support', 'intent_write': True},
     'suggest_support_ticket_reply': {'domains': ('support',), 'capability': 'platform.support'},
     'reply_support_ticket': {'domains': ('support',), 'capability': 'platform.support', 'intent_write': True},
     'add_support_internal_note': {'domains': ('support',), 'capability': 'platform.support', 'intent_write': True},

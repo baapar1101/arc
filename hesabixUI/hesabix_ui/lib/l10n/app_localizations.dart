@@ -5507,6 +5507,18 @@ abstract class AppLocalizations {
   /// **'Search tools'**
   String get aiMcpSearchTools;
 
+  /// No description provided for @aiMcpEnableAllTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable all'**
+  String get aiMcpEnableAllTools;
+
+  /// No description provided for @aiMcpDisableAllTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable all'**
+  String get aiMcpDisableAllTools;
+
   /// No description provided for @aiMcpEnableWrites.
   ///
   /// In en, this message translates to:
@@ -70248,6 +70260,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read assistant memory'**
   String get aiToolReadMemory;
+
 
   /// No description provided for @aiToolUpsertMemoryEntry.
   ///

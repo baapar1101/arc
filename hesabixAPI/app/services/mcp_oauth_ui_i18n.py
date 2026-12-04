@@ -111,6 +111,7 @@ def oauth_ui_strings(tr: Translator, *, client_html: str = "") -> Dict[str, str]
             "Only tools allowed for your account are shown. Write tools can also be selected according to your access.",
         ),
         "MCP_OAUTH_GRANT_ALL": g("MCP_OAUTH_GRANT_ALL", "Enable all allowed access"),
+        "MCP_OAUTH_GRANT_NONE": g("MCP_OAUTH_GRANT_NONE", "Disable all access"),
         "MCP_OAUTH_APPROVE": g("MCP_OAUTH_APPROVE", "Approve and connect"),
         "MCP_OAUTH_DENY": g("MCP_OAUTH_DENY", "Deny request"),
         "MCP_OAUTH_FOOTNOTE": g(

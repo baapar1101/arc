@@ -1154,6 +1154,8 @@
   "@aiMcpRevokeAllDone": {"placeholders": {"count": {"type": "int"}}},
   "aiMcpPermissionsTitle": "ابزارهای این اتصال",
   "aiMcpSearchTools": "جستجوی ابزار",
+  "aiMcpEnableAllTools": "فعال‌سازی همه",
+  "aiMcpDisableAllTools": "غیرفعال‌سازی همه",
   "aiMcpEnableWrites": "اجازه ابزارهای نوشتنی",
   "aiMcpEnableWritesHint": "ابزارهای نوشتنی می‌توانند فاکتور، سند و سایر سوابق را بسازند یا تغییر دهند.",
   "aiMcpWritesNeedConfirm": "در حال اعطای دسترسی نوشتن هستید. دستیار می‌تواند سوابق این کسب‌وکار را تغییر دهد.",

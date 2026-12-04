@@ -2919,6 +2919,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aiMcpSearchTools => 'Search tools';
 
   @override
+  String get aiMcpEnableAllTools => 'Enable all';
+
+  @override
+  String get aiMcpDisableAllTools => 'Disable all';
+
+  @override
   String get aiMcpEnableWrites => 'Allow write tools';
 
   @override
