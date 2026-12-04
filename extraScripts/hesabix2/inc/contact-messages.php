@@ -62,7 +62,7 @@ function hesabix2_contact_register_post_type() {
  */
 function hesabix2_contact_default_settings() {
 	return array(
-		'notify_email'    => 'info@hesabix.ir',
+		'notify_email'    => 'hi@hesabix.ir',
 		'sms_enabled'     => '0',
 		'operator_phone'  => '',
 		'sms_template'    => __( 'پیام جدید تماس با ما از {name}. موضوع: {subject}', 'hesabix2' ),
@@ -471,13 +471,31 @@ function hesabix2_contact_store_message( $fields ) {
 }
 
 /**
+ * ارسال ایمیل فرم تماس از طریق MX حسابیکس (نه postfix محلی که outbound را bounce می‌کند).
+ *
+ * @param PHPMailer\PHPMailer\PHPMailer $phpmailer نمونه PHPMailer.
+ * @return void
+ */
+function hesabix2_contact_configure_phpmailer( $phpmailer ) {
+	$host = apply_filters( 'hesabix2_contact_smtp_host', 'mail.hesabix.ir' );
+	$port = (int) apply_filters( 'hesabix2_contact_smtp_port', 25 );
+
+	$phpmailer->isSMTP();
+	$phpmailer->Host       = $host;
+	$phpmailer->Port       = $port;
+	$phpmailer->SMTPAuth   = false;
+	$phpmailer->SMTPSecure = '';
+	$phpmailer->SMTPAutoTLS = true;
+}
+
+/**
  * @param array<string, string> $fields فیلدها.
  * @return bool
  */
 function hesabix2_contact_send_email( $fields ) {
 	$to = (string) hesabix2_contact_get_setting( 'notify_email' );
 	if ( '' === $to || ! is_email( $to ) ) {
-		$to = 'info@hesabix.ir';
+		$to = 'hi@hesabix.ir';
 	}
 
 	$body  = "نام و نام خانوادگی: {$fields['name']}\n";
@@ -492,13 +510,18 @@ function hesabix2_contact_send_email( $fields ) {
 		? '[تماس با ما] ' . $fields['subject']
 		: '[تماس با ما] پیام جدید';
 
-	$headers = array(
+	$from_email = is_email( (string) get_option( 'admin_email' ) ) ? (string) get_option( 'admin_email' ) : 'hi@hesabix.ir';
+	$headers    = array(
 		'Content-Type: text/plain; charset=UTF-8',
-		'From: ' . get_bloginfo( 'name' ) . ' <' . get_option( 'admin_email' ) . '>',
+		'From: ' . get_bloginfo( 'name' ) . ' <' . $from_email . '>',
 		'Reply-To: ' . $fields['name'] . ' <' . $fields['email'] . '>',
 	);
 
-	return (bool) wp_mail( $to, $mail_subject, $body, $headers );
+	add_action( 'phpmailer_init', 'hesabix2_contact_configure_phpmailer' );
+	$sent = (bool) wp_mail( $to, $mail_subject, $body, $headers );
+	remove_action( 'phpmailer_init', 'hesabix2_contact_configure_phpmailer' );
+
+	return $sent;
 }
 
 /**

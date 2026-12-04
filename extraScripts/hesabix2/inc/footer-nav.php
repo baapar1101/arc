@@ -283,7 +283,7 @@ function hesabix2_render_footer_contact_column() {
         </p>
         <ul class="footer-contact__meta">
             <li>
-                <a href="mailto:info@hesabix.ir" class="footer-contact__meta-link">info@hesabix.ir</a>
+                <a href="mailto:hi@hesabix.ir" class="footer-contact__meta-link">hi@hesabix.ir</a>
             </li>
             <li>
                 <a href="tel:02191550290" class="footer-contact__meta-link dir-ltr">۰۲۱-۹۱۵۵۰۲۹۰</a>

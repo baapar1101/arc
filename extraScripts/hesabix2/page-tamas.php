@@ -104,7 +104,7 @@ $wrap = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
                             </span>
                             <div>
                                 <span class="text-sm font-medium text-slate-500 block mb-0.5">ایمیل</span>
-                                <a href="mailto:info@hesabix.ir" class="text-brand-600 hover:text-brand-500 font-medium">info@hesabix.ir</a>
+                                <a href="mailto:hi@hesabix.ir" class="text-brand-600 hover:text-brand-500 font-medium">hi@hesabix.ir</a>
                             </div>
                         </li>
                         <li class="flex gap-4">

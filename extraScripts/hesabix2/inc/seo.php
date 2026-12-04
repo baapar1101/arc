@@ -165,7 +165,7 @@ function hesabix2_seo_organization_entity() {
     $org['contactPoint'] = array(
         '@type'       => 'ContactPoint',
         'contactType' => 'customer support',
-        'email'       => 'info@hesabix.ir',
+        'email'       => 'hi@hesabix.ir',
         'telephone'   => '+98-21-91550290',
         'areaServed'  => 'IR',
         'availableLanguage' => array('Persian', 'fa'),
