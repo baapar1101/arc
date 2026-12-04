@@ -364,6 +364,7 @@ class InvoiceInfoForm extends StatelessWidget {
           selectedSeller != null &&
           commissionType == CommissionType.percentage)
         CommissionPercentageField(
+          key: ValueKey('commission-pct-${selectedSeller?.id}'),
           initialValue: commissionPercentage,
           onChanged: onCommissionPercentageChanged,
           isRequired: false,
@@ -375,6 +376,7 @@ class InvoiceInfoForm extends StatelessWidget {
           selectedSeller != null &&
           commissionType == CommissionType.amount)
         CommissionAmountField(
+          key: ValueKey('commission-amt-${selectedSeller?.id}'),
           initialValue: commissionAmount,
           onChanged: onCommissionAmountChanged,
           isRequired: false,

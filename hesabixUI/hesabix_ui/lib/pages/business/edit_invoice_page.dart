@@ -6,6 +6,7 @@ import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../widgets/permission/access_denied_page.dart';
 import '../../widgets/invoice/invoice_info_form.dart';
+import '../../widgets/invoice/commission_type_selector.dart';
 import '../../widgets/invoice/line_items_table.dart';
 import '../../widgets/invoice/invoice_transactions_widget.dart';
 import '../../widgets/invoice/invoice_fx_dual_totals_banner.dart';
@@ -109,6 +110,12 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
   // طرف حساب (فروش/برگشت فروش: مشتری؛ خرید/برگشت خرید: تامین‌کننده)
   Customer? _selectedCustomer;
   Person? _selectedSupplier;
+  Person? _selectedSeller;
+  CommissionType? _commissionType;
+  double? _commissionPercentage;
+  double? _commissionAmount;
+  /// وقتی بازاریاب از سند خوانده شد (یا کاربر آن را عوض کرد). اگر بارگذاری شخص شکست بخورد false می‌ماند تا ذخیره، seller_id قبلی را پاک نکند.
+  bool _sellerCommissionHydrated = false;
 
   // Lines
   List<InvoiceLineItem> _lineItems = <InvoiceLineItem>[];
@@ -369,6 +376,13 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
           (type != InvoiceType.sales && type != InvoiceType.salesReturn)) {
         _useInstallments = false;
       }
+      if (type != InvoiceType.sales && type != InvoiceType.salesReturn) {
+        _selectedSeller = null;
+        _commissionType = null;
+        _commissionPercentage = null;
+        _commissionAmount = null;
+        _sellerCommissionHydrated = true;
+      }
       _syncTabControllerLength();
       _recalculateTotals();
     });
@@ -399,6 +413,111 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     if (_adjustmentsTabVisibleForType(_selectedInvoiceType)) n += 1;
     if (_shouldShowInstallmentsTab) n += 1;
     return n;
+  }
+
+  bool get _isSalesOrReturnInvoice =>
+      _selectedInvoiceType == InvoiceType.sales ||
+      _selectedInvoiceType == InvoiceType.salesReturn;
+
+  Future<void> _hydrateSellerCommission() async {
+    _selectedSeller = null;
+    _commissionType = null;
+    _commissionPercentage = null;
+    _commissionAmount = null;
+    _sellerCommissionHydrated = false;
+
+    if (!_isSalesOrReturnInvoice) {
+      _sellerCommissionHydrated = true;
+      return;
+    }
+
+    final sellerRaw = _originalExtraInfo['seller_id'];
+    final sellerId = sellerRaw == null
+        ? null
+        : (sellerRaw is num
+            ? sellerRaw.toInt()
+            : int.tryParse(sellerRaw.toString()));
+    if (sellerId != null) {
+      try {
+        _selectedSeller = await PersonService(apiClient: ApiClient()).getPerson(sellerId);
+      } catch (_) {
+        return;
+      }
+    }
+
+    final commission = _originalExtraInfo['commission'];
+    if (commission is Map) {
+      final ts = commission['type']?.toString();
+      final rawVal = commission['value'];
+      final val = rawVal is num
+          ? rawVal.toDouble()
+          : double.tryParse(rawVal?.toString() ?? '');
+      if (ts == 'percentage') {
+        _commissionType = CommissionType.percentage;
+        _commissionPercentage = val;
+      } else if (ts == 'amount') {
+        _commissionType = CommissionType.amount;
+        _commissionAmount = val;
+      }
+    }
+    _sellerCommissionHydrated = true;
+  }
+
+  void _handleSellerSelection(Person? seller) {
+    setState(() {
+      _sellerCommissionHydrated = true;
+      _selectedSeller = seller;
+      if (seller != null) {
+        final percent = _selectedInvoiceType == InvoiceType.salesReturn
+            ? seller.commissionSalesReturnPercent
+            : seller.commissionSalePercent;
+        final amount = _selectedInvoiceType == InvoiceType.salesReturn
+            ? seller.commissionSalesReturnAmount
+            : seller.commissionSalesAmount;
+        if (percent != null) {
+          _commissionType = CommissionType.percentage;
+          _commissionPercentage = percent;
+          _commissionAmount = null;
+        } else if (amount != null) {
+          _commissionType = CommissionType.amount;
+          _commissionAmount = amount;
+          _commissionPercentage = null;
+        }
+      } else {
+        _commissionType = null;
+        _commissionPercentage = null;
+        _commissionAmount = null;
+      }
+    });
+  }
+
+  void _writeSellerCommission(Map<String, dynamic> extra) {
+    // به‌روزرسانی فاکتور extra_info را merge می‌کند؛ حذف کلید مقدار قبلی را نگه می‌دارد.
+    // برای پاک کردن باید null ارسال شود.
+    if (!_isSalesOrReturnInvoice) {
+      extra['seller_id'] = null;
+      extra['commission'] = null;
+      return;
+    }
+    if (_selectedSeller == null) {
+      if (_sellerCommissionHydrated) {
+        extra['seller_id'] = null;
+        extra['commission'] = null;
+      }
+      return;
+    }
+    extra['seller_id'] = _selectedSeller!.id;
+    if (_commissionType != null) {
+      extra['commission'] = {
+        'type': _commissionType == CommissionType.percentage ? 'percentage' : 'amount',
+        if (_commissionType == CommissionType.percentage && _commissionPercentage != null)
+          'value': _commissionPercentage,
+        if (_commissionType == CommissionType.amount && _commissionAmount != null)
+          'value': _commissionAmount,
+      };
+    } else {
+      extra['commission'] = null;
+    }
   }
 
   // بررسی اینکه آیا تب تراکنش‌ها باید نمایش داده شود
@@ -639,6 +758,8 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
           }
         }
       } catch (_) {}
+
+      await _hydrateSellerCommission();
 
       // به‌روزرسانی TabController بر اساس تعداد تب‌ها
       final newTabCount = _getTabCount();
@@ -1046,15 +1167,27 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
             },
             selectedTagIds: _selectedTagIds,
             onTagsChanged: (v) => setState(() => _selectedTagIds = v),
-            showSellerCommissionSection: false,
-            selectedSeller: null,
-            onSellerChanged: (_) {},
-            commissionType: null,
-            onCommissionTypeChanged: (_) {},
-            commissionPercentage: null,
-            onCommissionPercentageChanged: (_) {},
-            commissionAmount: null,
-            onCommissionAmountChanged: (_) {},
+            selectedSeller: _selectedSeller,
+            onSellerChanged: _handleSellerSelection,
+            commissionType: _commissionType,
+            onCommissionTypeChanged: (type) {
+              setState(() {
+                _commissionType = type;
+                if (type == CommissionType.percentage) {
+                  _commissionAmount = null;
+                } else if (type == CommissionType.amount) {
+                  _commissionPercentage = null;
+                }
+              });
+            },
+            commissionPercentage: _commissionPercentage,
+            onCommissionPercentageChanged: (percentage) {
+              setState(() => _commissionPercentage = percentage);
+            },
+            commissionAmount: _commissionAmount,
+            onCommissionAmountChanged: (amount) {
+              setState(() => _commissionAmount = amount);
+            },
             invoiceReference: null,
             onInvoiceReferenceChanged: (_) {},
             invoiceTitleController: _invoiceTitleController,
@@ -1573,12 +1706,23 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
       return appL10n().invLeftASupplierIsRequired;
     }
 
+    if (isSalesOrReturn && _selectedSeller != null && _commissionType != null) {
+      if (_commissionType == CommissionType.percentage) {
+        final p = _commissionPercentage ?? 0;
+        if (p < 0 || p > 100) return appL10n().invLeftFeePercentMustBeBetween0;
+      } else if (_commissionType == CommissionType.amount) {
+        final a = _commissionAmount ?? 0;
+        if (a < 0) return appL10n().invLeftFeeAmountCannotBeNegative;
+      }
+    }
+
     // هم‌راستا با new_invoice_page: person_id باید از انتخاب فعلی در extra_info برود
     if (isSalesOrReturn && _selectedCustomer != null) {
       mergedExtra['person_id'] = _selectedCustomer!.id;
     } else if (isPurchaseOrReturn && _selectedSupplier != null) {
       mergedExtra['person_id'] = _selectedSupplier!.id;
     }
+    _writeSellerCommission(mergedExtra);
 	final clubInfo = Map<String, dynamic>.from(mergedExtra['customer_club'] is Map ? mergedExtra['customer_club'] as Map : const {});
 	if (_loyaltyPointsController.text.trim().isEmpty) {
 		clubInfo.remove('redeem_points_requested');
