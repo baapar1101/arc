@@ -1087,7 +1087,8 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
 
 @pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="disposable TLS Redis only")
 @pytest.mark.parametrize("direction",["inbound","outbound"])
-def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,direction):
+@pytest.mark.parametrize("operation",["dtmf","hangup","hangup_revoked"])
+def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,direction,operation):
     import asyncio
     from adapters.db.models.api_key import ApiKey
     from adapters.db.models.user import User
@@ -1128,7 +1129,8 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
                 expires_at=datetime.utcnow()+timedelta(minutes=2)),
             TelephonyCommand(id=1,business_id=201,pbx_id=101,command_id=answer_id,
                 command_type="softphone_bridge_in",status="acked",created_by_user_id=1,call_id=301,
-                payload={"edge_control_version":1,"session_id":sid,"audiosocket_uuid":audio,
+                payload={"edge_control_version":1,"edge_key_id":91,"call_id":301,
+                    "session_id":sid,"audiosocket_uuid":audio,
                     "channel":channel,"uniqueid":uniqueid},result_payload={"dispatch_state":"ami_confirmed"},
                 created_at=datetime.utcnow()),
         ])
@@ -1164,6 +1166,41 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
         grants=BridgeGrantStore(redis)
         try:
             assert await grants.claim(fence,ttl_ms=15000)
+            if operation!="dtmf":
+                from app.services.telephony.gateway_hangup_control import enqueue_hangup
+                request={"session_id":sid,"request_id":str(uuid.uuid4())}
+                def hang(payload):
+                    return enqueue_hangup(store.factory,201,101,"ci-key","ci-node","ci-tunnel",token,
+                        (1,91,key,ticket),payload,call_id=301,observation=observation,fence=fence,bridge_busy=True)
+                assert hang(request)[0]==403
+                with store.factory.begin() as db:
+                    pbx=db.get(TelephonyPbxConnection,101)
+                    pbx.settings={**pbx.settings,"arc_edge_hangup_enabled":True,
+                        "arc_edge_dtmf_outbound_enabled":True,"arc_edge_dtmf_outbound_context":"arc-direct"}
+                code,value=hang(request)
+                assert code==200 and not value["call_end_confirmed"] and not value["ami_confirmed"]
+                cid=value["command_id"]
+                assert hang(request)[1]["command_id"]==cid and hang(request)[1]["replayed"]
+                assert hang(dict(request,request_id=str(uuid.uuid4())))[0]==409
+                assert enqueue(dict(request,request_id=str(uuid.uuid4()),digit="5"))[0]==409
+                if operation=="hangup_revoked":
+                    with store.factory.begin() as db:
+                        db.get(TelephonySoftphoneSession,1).media_ticket_hash=hash_api_key("rotated-ticket")
+                with store.factory() as db:
+                    pbx=db.get(TelephonyPbxConnection,101)
+                    items=poll_commands(db,pbx)
+                    if operation=="hangup_revoked":
+                        assert not items
+                        assert db.query(TelephonyCommand).filter_by(command_id=cid).one().status=="failed"
+                        return
+                    assert items==[{"type":"softphone_edge_hangup","command_id":cid,
+                        "session_id":sid,"call_id":301,"bridge_id":bid,"audiosocket_uuid":audio,
+                        "source_command_id":answer_id,"hangup_direction":direction}]
+                    assert not poll_commands(db,pbx)
+                    ack_command(db,pbx,cid,{"accepted":True,"dispatch_state":"ami_confirmed"})
+                    assert db.get(TelephonyCall,301).status=="answered"
+                assert hang(request)[1]["ami_confirmed"] and not hang(request)[1]["call_end_confirmed"]
+                return
             request={"session_id":sid,"request_id":str(uuid.uuid4()),"digit":"5"}
             if direction=="outbound":
                 assert enqueue(request)[0]==409

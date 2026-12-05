@@ -142,6 +142,9 @@ def enqueue_dtmf(factory,business,pbx,api_key,node,tunnel_id,connector_digest,pi
             return exc.status_code,None
         if existing:
             return 200,_response(existing,True)
+        if db.query(TelephonyCommand.id).filter_by(business_id=business,pbx_id=pbx,
+                call_id=call_id,command_type="softphone_edge_hangup").first():
+            return 409,None
         now=datetime.utcnow()
         # One outstanding digit per call. An uncertain sent digit is never
         # replaced; expired unsent reservations have no PBX effect.
@@ -220,6 +223,10 @@ def authorize_dtmf_poll(db,command,pbx_row):
     # The target representation is mutually exclusive; never permit a
     # queued outbound digit to smuggle a channel or downgrade to inbound.
     target={k:p[k] for k in ("dtmf_direction","source_command_id","channel","uniqueid") if k in p}
+    from adapters.db.models.telephony import TelephonyCommand
+    if db.query(TelephonyCommand.id).filter_by(business_id=business,pbx_id=pbx,
+            call_id=command.call_id,command_type="softphone_edge_hangup").first():
+        return False
     return bool(binding and binding[1]==target
         and _fence_current(fence) and command.expires_at is not None
         and command.expires_at>datetime.utcnow())

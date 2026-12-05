@@ -156,9 +156,10 @@ def build_session_control_routes(runtime,registry):
             return reply(401,{"error":"denied"})
         sid=request.path_params.get("session_id")
         dtmf="call_id" in request.path_params and request.url.path.endswith("/dtmf")
-        inbound="call_id" in request.path_params and not dtmf
-        outbound=request.url.path.endswith("/calls") and not inbound and not dtmf
-        dispatch=outbound or inbound or dtmf
+        hangup="call_id" in request.path_params and request.url.path.endswith("/hangup")
+        inbound="call_id" in request.path_params and not dtmf and not hangup
+        outbound=request.url.path.endswith("/calls") and not inbound and not dtmf and not hangup
+        dispatch=outbound or inbound or dtmf or hangup
         creating=sid is None and not dispatch
         try:
             if (sid is not None and str(uuid.UUID(sid))!=sid) or request.query_params:
@@ -193,6 +194,10 @@ def build_session_control_routes(runtime,registry):
                 elif dtmf:
                     from app.services.telephony.gateway_dtmf_control import parse_dtmf
                     parse_dtmf(payload)
+                    sid=payload["session_id"]
+                elif hangup:
+                    from app.services.telephony.gateway_hangup_control import parse_hangup
+                    parse_hangup(payload)
                     sid=payload["session_id"]
                 elif inbound:
                     from app.services.telephony.gateway_inbound_control import parse_inbound
@@ -233,8 +238,9 @@ def build_session_control_routes(runtime,registry):
             nonlocal busy
             try:
                 if dispatch:
-                    if dtmf:
+                    if dtmf or hangup:
                         from app.services.telephony.gateway_dtmf_control import enqueue_dtmf
+                        from app.services.telephony.gateway_hangup_control import enqueue_hangup
                         call_id=request.path_params["call_id"]
                         capture=runtime.hub.capture_active_bridge(sid)
                         if not capture or capture[1] is not link or capture[2] is not tunnel or capture[0].call_id!=call_id:
@@ -251,7 +257,7 @@ def build_session_control_routes(runtime,registry):
                         ttl=await runtime.store.remaining_bundle_ms([handle.fence])
                         if not ttl or ttl[0]<=1000 or not runtime.hub.active_bridge_capture_is_current(capture):
                             return reply(409,{"error":"bridge_changed"})
-                        enqueue=enqueue_dtmf
+                        enqueue=enqueue_hangup if hangup else enqueue_dtmf
                         options={"call_id":call_id,"observation":capture[0],"fence":handle.fence}
                     elif inbound:
                         from app.services.telephony.gateway_inbound_control import enqueue_inbound
@@ -269,7 +275,7 @@ def build_session_control_routes(runtime,registry):
                     if (not runtime.ready or not registry.connector_ready()
                             or registry._connector[0] is not tunnel
                             or runtime.hub.get_client(sid) is not link
-                            or (dtmf and (runtime.handle_for(host) is not handle
+                            or ((dtmf or hangup) and (runtime.handle_for(host) is not handle
                                 or not runtime.hub.active_bridge_capture_is_current(capture)))):
                         return reply(503,{"error":"command_state_unconfirmed"})
                     return reply(200,{"success":True,"data":value})
@@ -320,5 +326,6 @@ def build_session_control_routes(runtime,registry):
             Route(base.removesuffix("/sessions")+"/calls",change,methods=["POST"]),
             Route(base.removesuffix("/sessions")+"/calls/{call_id:int}/answer",change,methods=["POST"]),
             Route(base.removesuffix("/sessions")+"/calls/{call_id:int}/dtmf",change,methods=["POST"]),
+            Route(base.removesuffix("/sessions")+"/calls/{call_id:int}/hangup",change,methods=["POST"]),
             Route(base+"/{session_id}/heartbeat",change,methods=["POST"]),
             Route(base+"/{session_id}",change,methods=["DELETE"])]
