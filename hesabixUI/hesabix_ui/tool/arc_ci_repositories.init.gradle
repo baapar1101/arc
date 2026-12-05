@@ -1,33 +1,61 @@
-// CI only. Installed in GRADLE_USER_HOME/init.d, including Flutter's
-// composite plugin build. Do not change developer/offline mirror settings.
-// Google's public Central mirror is used for Maven Central coordinates;
-// Google Android Maven remains separate. Keep official fallback endpoints.
+// CI-only Gradle repository routing for the pinned Flutter composite build.
+// Gradle Kotlin DSL plugin markers are published in the Plugin Portal, not
+// Central. A Central 429 on a missing marker must not block the Portal.
+// Leave developer/offline mirror settings and existing repository policies intact.
 def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2'
-def addCanonical = { repos ->
-    repos.maven { url = uri(centralMirror) }
-    repos.google()
-    repos.mavenCentral()
+def portalGroup = 'org.gradle.kotlin(\\..*)?'
+def centralRepos = { repos ->
+    repos.maven {
+        name = 'ArcCiCentralMirror'
+        url = uri(centralMirror)
+        content { excludeGroupByRegex(portalGroup) }
+    }
+    repos.mavenCentral {
+        content { excludeGroupByRegex(portalGroup) }
+    }
+    repos.google {
+        content {
+            includeGroupByRegex('com\\.android(\\..*)?')
+            includeGroupByRegex('androidx(\\..*)?')
+            includeGroupByRegex('com\\.google(\\..*)?')
+        }
+    }
 }
-def prependCanonical = { repos ->
-    def existing = repos.toList()
-    def mirror = repos.maven { url = uri(centralMirror) }
-    // Move the mirror ahead of the portal's Maven Central redirect.
-    repos.remove(mirror)
-    repos.addFirst(mirror)
+def pluginRepos = { repos ->
+    // Existing Portal is canonical for the Gradle Kotlin plugin marker and
+    // implementation; keep unrelated plugins available there as a fallback.
+    repos.gradlePluginPortal()
+    centralRepos(repos)
 }
 gradle.beforeSettings { settings ->
-    addCanonical(settings.pluginManagement.repositories)
-    settings.pluginManagement.repositories.gradlePluginPortal()
+    pluginRepos(settings.pluginManagement.repositories)
 }
 gradle.settingsEvaluated { settings ->
     def dir = settings.settingsDir.canonicalPath.replace('\\','/')
     if (dir.endsWith('/flutter_tools/gradle')) {
-        prependCanonical(settings.pluginManagement.repositories)
-        prependCanonical(settings.dependencyResolutionManagement.repositories)
+        // This build is owned by the pinned Flutter SDK. Its settings may
+        // add repositories after beforeSettings; replace only its lists.
+        def plugins = settings.pluginManagement.repositories
+        plugins.clear()
+        plugins.gradlePluginPortal {
+            name = 'ArcCiKotlinDslPortal'
+            content { includeGroupByRegex(portalGroup) }
+        }
+        centralRepos(plugins)
+        plugins.gradlePluginPortal {
+            name = 'ArcCiOtherPluginsPortal'
+            content { excludeGroupByRegex(portalGroup) }
+        }
+        def deps = settings.dependencyResolutionManagement.repositories
+        deps.clear()
+        centralRepos(deps)
+        deps.gradlePluginPortal {
+            content { includeGroupByRegex(portalGroup) }
+        }
+        println('ARC_CI_FLUTTER_COMPOSITE_REPOSITORIES_CONFIGURED')
     }
 }
 gradle.beforeProject { project ->
-    // Respect FAIL_ON_PROJECT_REPOS in Flutter's included build.
-    // Ordinary dependencies use settings.dependencyResolutionManagement.
-    addCanonical(project.buildscript.repositories)
+    // Never add project dependency repositories in FAIL_ON_PROJECT_REPOS.
+    centralRepos(project.buildscript.repositories)
 }
