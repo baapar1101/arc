@@ -109,36 +109,7 @@ class AppConfig {
     if (uri == null || uri.scheme != 'https' || uri.host.isEmpty ||
         uri.userInfo.isNotEmpty || uri.hasQuery || uri.hasFragment ||
         uri.path.isNotEmpty || value != uri.origin ||
-        !RegExp(r'^https://[a-z0-9.-]+(?::[0-9]+)? = String.fromEnvironment(
-    'APP_PUBLIC_URL',
-    defaultValue: '',
-  );
-
-  /// آدرس پایهٔ وب‌اپ (بدون /login) — برای ساخت لینک بازیابی وقتی API لینک ندهد
-  static String get appPublicBaseUrl {
-    if (_stagingBuild) {
-      apiBaseUrl; // Verify the actual hosting origin before returning a reset URL.
-      return _stagingOrigin(_stagingUiOrigin);
-    }
-    final v = _envAppPublicUrl.trim();
-    if (v.isNotEmpty) {
-      return v.replaceAll(RegExp(r'/+$'), '');
-    }
-    if (kIsWeb) {
-      return Uri.base.origin;
-    }
-    return apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
-  }
-
-  /// لینک کامل: باز کردن /login?reset_token=... (هم‌راستا با بک‌اند)
-  static String? buildPasswordResetUrl(String token) {
-    if (token.isEmpty) return null;
-    final b = appPublicBaseUrl;
-    if (b.isEmpty) return null;
-    return '$b/login?reset_token=${Uri.encodeComponent(token)}';
-  }
-}
-).hasMatch(value) ||
+        !RegExp(r'^https://[a-z0-9.-]+(?::[0-9]+)?$').hasMatch(value) ||
         uri.host == 'tamastore.ir' || uri.host.endsWith('.tamastore.ir') ||
         uri.host == 'arc-api-black.vercel.app' ||
         uri.host == 'arc-api-baapar1101s-projects.vercel.app' ||
@@ -155,6 +126,10 @@ class AppConfig {
 
   /// آدرس پایهٔ وب‌اپ (بدون /login) — برای ساخت لینک بازیابی وقتی API لینک ندهد
   static String get appPublicBaseUrl {
+    if (_stagingBuild) {
+      apiBaseUrl; // Verify the actual hosting origin before returning a reset URL.
+      return _stagingOrigin(_stagingUiOrigin);
+    }
     final v = _envAppPublicUrl.trim();
     if (v.isNotEmpty) {
       return v.replaceAll(RegExp(r'/+$'), '');
