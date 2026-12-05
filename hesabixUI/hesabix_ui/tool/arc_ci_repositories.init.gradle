@@ -27,6 +27,7 @@ gradle.settingsEvaluated { settings ->
     }
 }
 gradle.beforeProject { project ->
+    // Respect FAIL_ON_PROJECT_REPOS in Flutter's included build.
+    // Ordinary dependencies use settings.dependencyResolutionManagement.
     addCanonical(project.buildscript.repositories)
-    addCanonical(project.repositories)
 }
