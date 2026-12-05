@@ -16,6 +16,7 @@ import '../android_notification_keepalive/android_notification_keepalive_service
 import '../errors/api_error.dart';
 import '../windows_desktop/windows_desktop_shell.dart';
 import 'edge_softphone_route.dart';
+import 'edge_owner_handoff.dart';
 import 'edge_softphone_transport.dart';
 import 'softphone_android_launch.dart';
 import 'softphone_background_presence.dart';
@@ -57,6 +58,10 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     }
     if (usesEdgeRehearsal) {
       authStore.addListener(_edgeAuthChanged);
+      if (supportsAndroidNotificationKeepAlive &&
+          _edgeConfig.allowsBackgroundObserver(businessId)) {
+        _keepAlive.setOnSoftphoneMessage(_onEdgeOwnerState);
+      }
     } else if (supportsAndroidNotificationKeepAlive) {
       _keepAlive.setOnSoftphoneMessage(_onFgsSoftphoneMessage);
     }
@@ -95,6 +100,10 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   int _edgeEventVersion = 0;
   bool _edgeAndroidForeground = true;
   int _edgeLifecycleEpoch = 0;
+  EdgeOwnerHandoff? _edgeHandoff;
+  Timer? _edgeOwnerDeadline;
+
+  String? get edgeOwnerState => _edgeHandoff?.state;
   bool get _edgeCanRegister => !supportsAndroidNotificationKeepAlive ||
       _edgeAndroidForeground;
   final SoftphoneIncomingNotifications _incomingNotif = createSoftphoneIncomingNotifications();
@@ -153,6 +162,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   String get statusDetail {
     final parts = <String>[];
     final t = telephonyL10n();
+    if (_edgeHandoff != null) parts.add('Edge owner: ${_edgeHandoff!.state}');
     if (mediaReady) parts.add(t.telephonyAudioReady);
     if (_micLive) parts.add(t.telephonyMicrophone);
     if (bridgeActive) parts.add(t.telephonyBridgeActive);
@@ -298,7 +308,12 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     final key = _edgeKey;
     if (key != null && !_edgeLoginCurrent(key)) {
       _edgeTransport?.close();
-      _edgeFail('Edge login or business changed');
+      final handoff=_edgeHandoff;
+      if (handoff != null) {
+        _failEdgeHandoff(handoff,'Edge login or business changed');
+      } else {
+        _edgeFail('Edge login or business changed');
+      }
     }
   }
 
@@ -327,13 +342,17 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _registerEdge(String? mode) async {
+    final handoff=_edgeHandoff;
+    final returning=handoff != null && handoff.state=='released' &&
+        !handoff.discard && _edgeKey != null && _edgeLoginCurrent(_edgeKey!);
     final prior = _edgeTransport;
     final recovering = prior != null && _edgeIdleRecoveryEligible &&
         !_edgeRecoveryAttempted && !_edgeCallAttempted && !_wantOnline &&
         state == SoftphoneConnectionState.error && sessionId != null &&
         activeCall == null && _edgeSessionCurrent(prior);
     if (_disposed || !_edgeCanRegister || _edgeRegistering || _edgeEnding || _edgeCommandBusy ||
-        _edgeHeartbeatBusy || (prior != null && !recovering) || activeCall != null) {
+        _edgeHeartbeatBusy || (prior != null && !recovering) || activeCall != null ||
+        (handoff != null && !returning)) {
       // Explicit reconciliation is required after any uncertain reservation
       // or known call whose physical end has not been established.
       if (!_disposed) {
@@ -342,8 +361,13 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       }
       return;
     }
-    final previousSid = recovering ? sessionId : null;
+    final previousSid = returning ? handoff.consume() : (recovering ? sessionId : null);
     final previousTicket = recovering ? mediaTicket : null;
+    if (returning) {
+      if (previousSid == null) return;
+      _edgeHandoff=null;
+      _edgeRecoveryAttempted=true;
+    }
     if (recovering) {
       _edgeRecoveryAttempted = true;
       _edgeIdleRecoveryEligible = false;
@@ -423,7 +447,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
             _edgeFail('Edge socket closed; call state unconfirmed', socketLoss: true);
           }
         });
-      // No FGS handoff, no replay, no legacy reconnect. Require auth_ok
+      // No socket/ticket handoff, replay or legacy reconnect. Require auth_ok
       // before any action, including heartbeat.
       _heartbeat = Timer.periodic(const Duration(seconds: 45), (_) => unawaited(_runHeartbeat()));
       Future<void>.delayed(const Duration(seconds: 10), () {
@@ -619,6 +643,20 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _unregisterEdge() async {
+    final handoff=_edgeHandoff;
+    if (handoff != null) {
+      if (handoff.state=='released') {
+        _edgeHandoff=null;
+        _edgeKey=null;
+        error=null;
+        state=SoftphoneConnectionState.idle;
+        notifyListeners();
+      } else if (handoff.state!='unconfirmed') {
+        handoff.requestReturn(discard:true);
+        await _releaseEdgeOwner(handoff);
+      }
+      return;
+    }
     if (_edgeRegistering || _edgeEnding || _edgeCommandBusy) {
       if (!_disposed) {
         error = 'Edge operation in progress';
@@ -1183,20 +1221,167 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+
+  bool _handoffCurrent(EdgeOwnerHandoff handoff) =>
+      !_disposed && identical(_edgeHandoff,handoff) &&
+      _edgeKey != null && _edgeLoginCurrent(_edgeKey!) &&
+      handoff.state!='unconfirmed';
+
+  void _edgeOwnerTimeout(EdgeOwnerHandoff handoff) {
+    _edgeOwnerDeadline?.cancel();
+    _edgeOwnerDeadline=Timer(const Duration(seconds:35),() {
+      if (_handoffCurrent(handoff) && handoff.state!='released') {
+        _failEdgeHandoff(handoff,'Android ownership confirmation timed out');
+      }
+    });
+  }
+
+  Future<void> _cancelEdgeOwner(String lease) async {
+    try { await _keepAlive.releaseEdgeObserver(lease); } catch (_) {}
+  }
+
+  void _failEdgeHandoff(EdgeOwnerHandoff handoff,String message) {
+    if (!identical(_edgeHandoff,handoff) || _disposed) return;
+    handoff.fail();
+    _edgeOwnerDeadline?.cancel();
+    _edgeEnding=false;
+    _edgeTransport?.close();
+    _edgeFail(message);
+    // A cancel is not a release receipt. Retain the uncertain lease and
+    // block new registration even if a delayed event arrives later.
+    unawaited(_cancelEdgeOwner(handoff.lease));
+  }
+
+  bool _beginEdgeHandoff() {
+    final client=_edgeTransport;
+    final sid=sessionId;
+    final key=_edgeKey;
+    if (!_edgeConfig.allowsBackgroundObserver(businessId) ||
+        _edgeHandoff!=null || client==null || sid==null || key==null ||
+        !_edgeSessionCurrent(client) || !_wantOnline || _ws?.isConnected!=true ||
+        state!=SoftphoneConnectionState.registered || activeCall!=null || bridgeActive ||
+        _edgeCallAttempted || _edgeRegistering || _edgeEnding || _edgeCommandBusy ||
+        _edgeHeartbeatBusy || _hangupPending) return false;
+    final handoff=EdgeOwnerHandoff(lease:TelephonyCommandRequest(const {}).requestId,
+        previousSession:sid,businessId:businessId,pbxId:client.route.pbxId);
+    _edgeHandoff=handoff;
+    _edgeEnding=true;
+    _wantOnline=false;
+    _edgeIdleRecoveryEligible=false;
+    _heartbeat?.cancel();
+    _heartbeat=null;
+    state=SoftphoneConnectionState.connecting;
+    error=null;
+    _edgeOwnerTimeout(handoff);
+    notifyListeners();
+    unawaited(_transferEdgeOwner(handoff,client,key));
+    return true;
+  }
+
+  Future<void> _transferEdgeOwner(EdgeOwnerHandoff handoff,
+      EdgeSoftphoneTransport client,String key) async {
+    try {
+      // Never launch FGS from a background callback. Reuse an already running
+      // notification service; if missing, leave ownership unconfirmed.
+      if (!await _keepAlive.isRunning()) throw StateError('FGS unavailable');
+      if (!_handoffCurrent(handoff)) return;
+      await _stopLiveMedia();
+      await _media?.stop();
+      _media=null;
+      mediaReady=false;
+      if (!_handoffCurrent(handoff)) return;
+      // The old socket is closed by the Gateway after its durable DELETE.
+      // A callback from this socket is already fenced by _edgeEnding.
+      await client.endSession();
+      if (!_handoffCurrent(handoff)) return;
+      _ws?.disconnect();
+      _ws=null;
+      _edgeTransport=null;
+      sessionId=null;
+      mediaTicket=null;
+      session=null;
+      _edgeEnding=false;
+      if (!handoff.beginObserver()) throw StateError('Unexpected owner state');
+      _edgeOwnerTimeout(handoff);
+      final delivered=await _keepAlive.requestEdgeObserver(
+        businessId:businessId,lease:handoff.lease,previousSession:handoff.previousSession,
+        apiKey:key,stillCurrent:()=>_handoffCurrent(handoff) && handoff.state=='waiting_observer');
+      if (!_handoffCurrent(handoff)) return;
+      if (!delivered) throw StateError('Observer message not delivered');
+    } catch (_) {
+      if (_handoffCurrent(handoff)) {
+        _failEdgeHandoff(handoff,'Android ownership transfer unconfirmed');
+      }
+    }
+  }
+
+  void _onEdgeOwnerState(Map<String,dynamic> event) {
+    final handoff=_edgeHandoff;
+    if (handoff==null || !_handoffCurrent(handoff) || !handoff.accept(event)) return;
+    if (handoff.state=='unconfirmed') {
+      _failEdgeHandoff(handoff,'Android observer ownership unconfirmed');
+      return;
+    }
+    if (handoff.state=='online') {
+      _edgeOwnerDeadline?.cancel();
+      // Observer is not a callable/registered softphone.
+      state=SoftphoneConnectionState.idle;
+      notifyListeners();
+      if (_edgeAndroidForeground || handoff.returnRequested) {
+        handoff.requestReturn();
+        unawaited(_releaseEdgeOwner(handoff));
+      }
+    } else if (handoff.state=='released') {
+      _edgeOwnerDeadline?.cancel();
+      state=SoftphoneConnectionState.idle;
+      error=null;
+      if (handoff.discard) {
+        _edgeHandoff=null;
+        _edgeKey=null;
+      }
+      // An explicit Register consumes the released session exactly once.
+      notifyListeners();
+    }
+  }
+
+  Future<void> _releaseEdgeOwner(EdgeOwnerHandoff handoff) async {
+    if (!_handoffCurrent(handoff) || !handoff.beginRelease()) return;
+    _edgeOwnerTimeout(handoff);
+    state=SoftphoneConnectionState.connecting;
+    notifyListeners();
+    try {
+      if (!await _keepAlive.releaseEdgeObserver(handoff.lease) &&
+          _handoffCurrent(handoff) && handoff.state=='releasing') {
+        _failEdgeHandoff(handoff,'Android observer release not delivered');
+      }
+    } catch (_) {
+      if (_handoffCurrent(handoff) && handoff.state=='releasing') {
+        _failEdgeHandoff(handoff,'Android observer release unconfirmed');
+      }
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (usesEdgeRehearsal) {
       if (supportsAndroidNotificationKeepAlive) {
         if (state == AppLifecycleState.resumed) {
           _edgeAndroidForeground = true;
+          final handoff=_edgeHandoff;
+          if (handoff!=null && _handoffCurrent(handoff)) {
+            handoff.requestReturn();
+            unawaited(_releaseEdgeOwner(handoff));
+          }
         } else if (state == AppLifecycleState.paused ||
             state == AppLifecycleState.hidden || state == AppLifecycleState.detached) {
           if (_edgeAndroidForeground) {
             _edgeAndroidForeground = false;
             ++_edgeLifecycleEpoch;
             if (_wantOnline || _edgeRegistering) {
-              _edgeFail('Android background handoff is not enabled; call state unconfirmed',
-                  socketLoss: _wantOnline && !_edgeRegistering);
+              if (state==AppLifecycleState.detached || !_beginEdgeHandoff()) {
+                _edgeFail('Android background handoff unavailable; call state unconfirmed',
+                    socketLoss: _wantOnline && !_edgeRegistering);
+              }
             }
           }
         }
@@ -1532,6 +1717,13 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     _disposed = true;
     if (usesEdgeRehearsal) {
       authStore.removeListener(_edgeAuthChanged);
+      _edgeOwnerDeadline?.cancel();
+      _keepAlive.setOnSoftphoneMessage(null);
+      final handoff=_edgeHandoff;
+      if (handoff != null && handoff.state!='released') {
+        handoff.fail();
+        unawaited(_cancelEdgeOwner(handoff.lease));
+      }
       _edgeTransport?.close();
     }
     WidgetsBinding.instance.removeObserver(this);
