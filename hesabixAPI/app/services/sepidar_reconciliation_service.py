@@ -9,7 +9,7 @@ from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
 import json
-from sqlalchemy import delete, select, text, tuple_
+from sqlalchemy import delete, select, text, tuple_, Numeric
 from adapters.db.models.business import Business
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
@@ -20,9 +20,25 @@ from adapters.db.models.customer_club import CustomerClubInvoiceSnapshot, Custom
 from adapters.db.models.sepidar_live_import import SepidarImportSetting, SepidarImportRow, SepidarImportRun, SepidarNativeMap, SepidarReconciliationAudit
 from app.services.sepidar_native_service import SOURCE_IDS, OPERATION_IDS, INVOICES, NativeConversionError, fingerprint, source_date, Projector
 
+BANK_CHILDREN = {
+    'RPA.ReceiptHeader': ('ReceiptHeaderRef', ('RPA.ReceiptDraft', 'RPA.ReceiptCheque')),
+    'RPA.PaymentHeader': ('PaymentHeaderRef', ('RPA.PaymentDraft', 'RPA.PaymentCheque', 'RPA.PaymentChequeOther')),
+}
+
 
 def serialized(obj):
-    return json.loads(json.dumps({c.name:getattr(obj,c.name) for c in obj.__table__.columns},default=str))
+    values={}
+    for column in obj.__table__.columns:
+        value=getattr(obj,column.name)
+        if value is not None and isinstance(column.type,Numeric):
+            # NUMERIC reloads include the declared scale; newly assigned equal
+            # Decimals need not. Hash monetary values independently of ORM
+            # identity-map/GC timing, without rounding or losing precision.
+            value=format(Decimal(str(value)),'f')
+            if '.' in value:value=value.rstrip('0').rstrip('.')
+            if value=='-0':value='0'
+        values[column.name]=value
+    return json.loads(json.dumps(values,default=str))
 
 
 def build_plan(db, business_id):
@@ -35,6 +51,8 @@ def build_plan(db, business_id):
     ids={**SOURCE_IDS, **(OPERATION_IDS if setting.operations_enabled else {})}
     data=defaultdict(list)
     needed=set(ids)|{'RPA.PartyAccountSettlementItem'}
+    if setting.operations_enabled:
+        needed.update(child for _, children in BANK_CHILDREN.values() for child in children)
     for schema,table,payload in db.execute(select(SepidarImportRow.source_schema,SepidarImportRow.source_table,SepidarImportRow.payload).where(
         SepidarImportRow.business_id==business_id,SepidarImportRow.is_deleted.is_(False),
         tuple_(SepidarImportRow.source_schema,SepidarImportRow.source_table).in_([tuple(t.split('.')) for t in needed]))):
@@ -46,9 +64,19 @@ def build_plan(db, business_id):
         SepidarNativeMap.database_name==setting.database_name,SepidarNativeMap.retired_at.is_(None))))
     maps={(m.source_table,m.source_id):m for m in mappings}
     missing=[m for m in mappings if m.source_table in ids and m.source_id not in live[m.source_table]]
-    supported={'ACC.Voucher',*(s[0] for s in INVOICES),'INV.InventoryReceipt','INV.InventoryDelivery'}
+    supported={'ACC.Voucher',*(s[0] for s in INVOICES),'INV.InventoryReceipt','INV.InventoryDelivery',*BANK_CHILDREN}
     if any(m.source_table not in supported for m in missing):
         raise NativeConversionError('Source master-data deletion requires a separate review')
+    for table, (parent_key, children) in BANK_CHILDREN.items():
+        removed={int(m.source_id) for m in missing if m.source_table==table}
+        if any(row.get(parent_key) in removed for child in children for row in data[child]):
+            raise NativeConversionError('Deleted bank header still has live source payment methods; review required')
+        for row in data['RPA.PartyAccountSettlementItem']:
+            referenced=(row.get('CreditEntityType')==23 and row.get('CreditEntityRef') in removed
+                        if table=='RPA.ReceiptHeader' else
+                        row.get('DebitEntityType')==2 and row.get('DebitEntityRef') in removed)
+            if referenced:
+                raise NativeConversionError('Deleted bank header still has live source settlements; review required')
     document_ids={m.target_id for m in missing if m.target_table=='documents'}
     warehouse_ids={m.target_id for m in missing if m.target_table=='warehouse_documents'}
     replacements=[];preserved=set()
@@ -109,6 +137,8 @@ def build_plan(db, business_id):
         raise NativeConversionError('Reconciliation target is missing or not source managed')
     snapshots={
         'documents':[serialized(d) for d in sorted(selected,key=lambda d:d.id)],
+        'linked_documents':[serialized(d) for d in sorted(docs,key=lambda d:d.id)
+            if d.id not in document_ids and retired.intersection((d.extra_info or {}).get('links',{}).get('receipt_payment_document_ids',[]))],
         'document_lines':[serialized(r) for r in db.scalars(select(DocumentLine).where(DocumentLine.document_id.in_(document_ids)).order_by(DocumentLine.id))],
         'invoice_item_lines':[serialized(r) for r in db.scalars(select(InvoiceItemLine).where(InvoiceItemLine.document_id.in_(document_ids)).order_by(InvoiceItemLine.id))],
         'warehouse_documents':[serialized(d) for d in sorted(warehouse_docs,key=lambda d:d.id) if d.id in warehouse_ids],

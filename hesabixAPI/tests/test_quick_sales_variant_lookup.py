@@ -110,6 +110,12 @@ def test_enter_lookup_preserves_exact_overlap_with_unindexed_general_barcode(cat
 
 
 def test_enter_route_returns_exact_product_and_competing_serial(catalog, monkeypatch):
+    # This tests lookup behavior for a licensed tenant. Licensing denials have
+    # separate HTTP coverage in test_quick_sales_marketplace.py.
+    monkeypatch.setattr(
+        'app.core.quick_sales_plugin_dependency.is_plugin_active',
+        lambda db, business_id, code: business_id == 7,
+    )
     entry_date = date(2026, 11, 28)
     catalog.add(
         ProductInstance(

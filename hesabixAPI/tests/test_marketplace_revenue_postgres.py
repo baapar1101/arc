@@ -6,8 +6,11 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from threading import Barrier
 from uuid import uuid4
+from pathlib import Path
 
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select, text
@@ -51,9 +54,15 @@ def market():
             SELECT current_database(), host(inet_server_addr()), inet_server_port(),
                    current_setting('server_version'), version_num FROM alembic_version
         """)).one()
-        assert (target[0], target[1], target[2], target[4]) == (
-            settings.db_name, settings.db_host, settings.db_port, REVISION,
+        assert (target[0], target[1], target[2]) == (
+            settings.db_name, settings.db_host, settings.db_port,
         )
+        # Keep the dedicated host/port/database boundary exact, while allowing
+        # later reviewed merge revisions that contain the required migration.
+        config = Config(str(Path(__file__).resolve().parents[1] / 'alembic.ini'))
+        config.set_main_option('script_location', str(Path(__file__).resolve().parents[1] / 'migrations'))
+        scripts = ScriptDirectory.from_config(config)
+        assert REVISION in {rev.revision for rev in scripts.walk_revisions(head=target[4])}
         print(f"PostgreSQL fixture {target}")
     app = FastAPI()
     app.include_router(router)

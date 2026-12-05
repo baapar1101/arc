@@ -171,7 +171,13 @@ class OperationsProjector:
             if sum((money(r['amount']) for r in rows),Decimal(0))>money(header['TotalAmount']):
                 raise NativeConversionError('Settlement exceeds source receipt amount')
         linked=Counter(r.get('VoucherRef') for t in ('RPA.ReceiptHeader','RPA.PaymentHeader') for r in self.data[t] if r.get('VoucherRef'))
-        managed_receipts=set();invoice_links=defaultdict(list)
+        # Archived source receipts/payments remain managed identities. Rebuild
+        # their invoice links from the current source too, so a reviewed deletion
+        # cannot leave a stale payment link on a surviving invoice.
+        managed_receipts={doc.id for doc in self.p.targets['documents'].values()
+            if (doc.extra_info or {}).get('sepidar',{}).get('operational_table')
+                in ('RPA.ReceiptHeader','RPA.PaymentHeader')}
+        invoice_links=defaultdict(list)
         for table,key,doctype,prefix in [('RPA.ReceiptHeader','ReceiptHeaderId','receipt','RC'),('RPA.PaymentHeader','PaymentHeaderId','payment','PY')]:
             for row in self.data[table]:
                 sid=row[key];vid=row.get('VoucherRef');voucher=self.p.vouchers.get(vid)

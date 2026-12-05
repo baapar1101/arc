@@ -193,3 +193,75 @@ def test_neutral_mixed_accounts_without_declared_gl_parent_still_require_review(
     path=[{'Code':'0','Type':0,'BalanceType':3},{'Code':'62','Type':1,'BalanceType':2},
           {'Code':'11','Type':2,'BalanceType':3},{'Code':'10','Type':3,'BalanceType':3}]
     with pytest.raises(NativeConversionError,match='declared normal balance'):account_report_prefix(path)
+
+
+def bank_deletion_case(db, kind):
+    from tests.test_sepidar_operations import operations,add
+    operations(db)
+    table='RPA.ReceiptHeader' if kind=='receipt' else 'RPA.PaymentHeader'
+    if kind=='payment':
+        row=db.scalars(select(SepidarImportRow).where(SepidarImportRow.source_table=='ReceiptHeader')).one()
+        header=deepcopy(row.payload);row.is_deleted=True
+        header['PaymentHeaderId']=header.pop('ReceiptHeaderId')
+        add(db,table,[header])
+        remove(db,'RPA.PartyAccountSettlement');remove(db,'RPA.PartyAccountSettlementItem')
+    db.commit();project_native(db,1)
+    did=db.scalars(select(SepidarNativeMap).where(SepidarNativeMap.source_table==table)).one().target_id
+    for row in db.scalars(select(SepidarImportRow).where(SepidarImportRow.source_schema=='ACC')):
+        if row.source_table=='Voucher' and row.payload.get('VoucherId')==51:row.is_deleted=True
+        if row.source_table=='VoucherItem' and row.payload.get('VoucherRef')==51:row.is_deleted=True
+    remove(db,table);db.commit()
+    return table,did
+
+
+@pytest.mark.parametrize('kind',['receipt','payment'])
+def test_reviewed_bank_header_deletion_preserves_history_and_clears_links(native_db,kind):
+    db=native_db;table,did=bank_deletion_case(db,kind)
+    remove(db,'RPA.PartyAccountSettlement');remove(db,'RPA.PartyAccountSettlementItem');db.commit()
+    before_count=count(db,Document)
+    plan,images=build_plan(db,1)
+    assert plan['retire_document_ids']==[did]
+    assert {r['table'] for r in plan['missing']}=={table,'ACC.Voucher'}
+    assert len(images['document_lines'])==2
+    if kind=='receipt':assert len(images['linked_documents'])==1
+    with db.begin_nested():result=apply_reviewed_plan(db,1,1,plan['plan_hash'],'Owner requested source deletion reconciliation with retained history')
+    db.commit()
+    assert count(db,Document)==before_count and count(db,DocumentLine)==2
+    assert db.get(Document,did).document_type=='sepidar_archived'
+    invoice=db.scalars(select(Document).where(Document.document_type=='invoice_sales')).one()
+    assert did not in invoice.extra_info['links']['receipt_payment_document_ids']
+    assert not apply_reviewed_plan(db,1,1,plan['plan_hash'],'same reviewed plan')['changed']
+    summary=project_native(db,1)
+    assert all(s['created']==s['updated']==0 for s in summary['entities'].values())
+    assert count(db,SepidarReconciliationAudit)==1 and result['audit_id']
+
+
+@pytest.mark.parametrize('kind',['receipt','payment'])
+def test_bank_header_with_surviving_payment_methods_requires_review(native_db,kind):
+    from tests.test_sepidar_operations import add
+    db=native_db;table,did=bank_deletion_case(db,kind)
+    remove(db,'RPA.PartyAccountSettlement');remove(db,'RPA.PartyAccountSettlementItem')
+    child='RPA.ReceiptDraft' if kind=='receipt' else 'RPA.PaymentDraft'
+    parent='ReceiptHeaderRef' if kind=='receipt' else 'PaymentHeaderRef'
+    add(db,child,[{parent:30,'Amount':'100'}]);db.commit()
+    with pytest.raises(NativeConversionError,match='live source payment methods'):build_plan(db,1)
+    assert db.get(Document,did).document_type==kind and count(db,SepidarReconciliationAudit)==0
+
+
+def test_bank_header_with_surviving_settlements_requires_review(native_db):
+    db=native_db;_,did=bank_deletion_case(db,'receipt')
+    with pytest.raises(NativeConversionError,match='live source settlements'):build_plan(db,1)
+    assert db.get(Document,did).document_type=='receipt' and count(db,SepidarReconciliationAudit)==0
+
+
+def test_preview_hash_survives_orm_expiration_for_equal_numeric_amounts(native_db):
+    db=native_db;did=deletion_case(db)
+    line=db.scalars(select(DocumentLine).where(DocumentLine.document_id==did,DocumentLine.debit>0)).one()
+    # Equal monetary values may be represented differently by a fresh ORM
+    # object and PostgreSQL NUMERIC. A reload must not revoke an unchanged plan.
+    line.debit=Decimal('100')
+    db.flush()
+    plan,_=build_plan(db,1)
+    db.expire_all()
+    reloaded,_=build_plan(db,1)
+    assert reloaded['plan_hash']==plan['plan_hash']

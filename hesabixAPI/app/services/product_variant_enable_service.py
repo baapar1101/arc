@@ -6,7 +6,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from sqlalchemy import case, func
+from sqlalchemy import case, func, cast, String
 from sqlalchemy.orm import Session, selectinload
 
 from adapters.db.models.product_variant_allocation import WarehouseLineVariantAllocation
@@ -51,7 +51,7 @@ def _prior_conversion(
         .filter(
             WarehouseDocument.status.in_(("posted", "cancelled")),
             WarehouseDocument.extra_info["system_origin"].as_string() == "variant_allocation",
-            WarehouseDocument.extra_info["product_id"].as_string() == str(product_id),
+            cast(WarehouseDocument.extra_info["product_id"].as_string(), String) == str(product_id),
         )
         .order_by(WarehouseDocument.id)
         .all()
