@@ -69,6 +69,10 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
         lease:lease,previousSession:previous,apiKey:key,sameContext:current,
         onState:(event) {
           FlutterForegroundTask.sendDataToMain(event);
+          if (event['state']=='released' && _edgeObserver?.lease==lease) {
+            // Only a confirmed release permits another observer on this isolate.
+            _edgeObserver=null;
+          }
         });
       _edgeObserver = observer;
       unawaited(observer.start());

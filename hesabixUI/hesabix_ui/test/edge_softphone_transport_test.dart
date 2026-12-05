@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/services/telephony/edge_softphone_route.dart';
+import 'package:hesabix_ui/services/telephony/edge_owner_handoff.dart';
 import 'package:hesabix_ui/services/telephony/edge_softphone_transport.dart';
 import 'package:hesabix_ui/services/telephony/softphone_ws_client.dart';
 import 'package:hesabix_ui/services/android_notification_keepalive/edge_background_observer.dart';
@@ -126,6 +127,37 @@ class ObserverSocket implements SoftphoneWsClient {
 }
 
 void main() {
+  test('handoff binds release to the confirmed owner and consumes exactly once', () {
+    final handoff=EdgeOwnerHandoff(lease:cid,previousSession:requestId,businessId:201,pbxId:101);
+    Map<String,dynamic> event(String state,{String session=sid,String lease=cid,int pbx=101}) =>
+        {'type':'softphone_edge_owner_state','lease':lease,'business_id':201,
+          'pbx_id':pbx,'state':state,'session_id':session};
+    expect(handoff.beginObserver(),true);
+    handoff.requestReturn();
+    expect(handoff.beginRelease(),false);
+    expect(handoff.accept(event('released')),false);
+    expect(handoff.accept(event('online',lease:requestId)),false);
+    expect(handoff.accept(event('online',session:requestId)),false);
+    expect(handoff.accept(event('online',pbx:102)),false);
+    expect(handoff.accept(event('online')),true);
+    expect(handoff.beginRelease(),true);
+    expect(handoff.accept(event('released',session:cid)),false);
+    expect(handoff.accept(event('released')),true);
+    expect(handoff.consume(),sid);
+    expect(handoff.consume(),isNull);
+    expect(handoff.accept(event('online')),false);
+  });
+
+  test('unconfirmed ownership never resumes, even with a late release receipt', () {
+    final handoff=EdgeOwnerHandoff(lease:cid,previousSession:requestId,businessId:201,pbxId:101);
+    handoff.beginObserver();
+    handoff.requestReturn();
+    handoff.fail();
+    expect(handoff.accept({'type':'softphone_edge_owner_state','lease':cid,'business_id':201,
+      'pbx_id':101,'state':'released','session_id':sid}),false);
+    expect(handoff.consume(),isNull);
+  });
+
   test('build scope fails closed and does not enable native or other businesses', () {
     const config = EdgeSoftphoneConfig(enabled:true,origin:'https://edge.example.invalid',
         businessId:201,pbxId:101);

@@ -96,11 +96,12 @@ class AndroidNotificationKeepAliveService {
   /// Use only an already-running notification FGS; no background launch
   /// or persisted Edge credentials. Delivery is not ownership confirmation.
   Future<bool> requestEdgeObserver({required int businessId, required String lease,
-      required String previousSession, required String apiKey}) async {
+      required String previousSession, required String apiKey,
+      bool Function()? stillCurrent}) async {
     if (!EdgeSoftphoneConfig.build.allowsBackgroundObserver(businessId) ||
         !EdgeSoftphoneRoute.validUuid(lease) ||
         !EdgeSoftphoneRoute.validUuid(previousSession) || apiKey.isEmpty ||
-        !await isRunning()) return false;
+        !await isRunning() || (stillCurrent != null && !stillCurrent())) return false;
     FlutterForegroundTask.sendDataToTask({'type':'softphoneEdgeObserve',
       'business_id':businessId,'lease':lease,'previous_session':previousSession,
       'api_key':apiKey});

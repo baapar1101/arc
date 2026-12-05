@@ -35,6 +35,8 @@ class EdgeBackgroundObserver {
   bool _busy = false;
   bool _disposed = false;
   Timer? _authDeadline;
+  Timer? _leaseDeadline;
+  bool _releaseRequested = false;
 
   bool get _current => !_disposed && sameContext();
   bool get online => _state == 'online' && _current && socket.isConnected;
@@ -49,6 +51,7 @@ class EdgeBackgroundObserver {
   void _uncertain() {
     if (_disposed || _state == 'released' || _state == 'unconfirmed') return;
     _authDeadline?.cancel();
+    _leaseDeadline?.cancel();
     _state = 'unconfirmed';
     socket.disconnect();
     transport.close();
@@ -59,6 +62,8 @@ class EdgeBackgroundObserver {
     if (_state != 'new') return;
     if (!_current) { _uncertain(); return; }
     _report('creating');
+    // Bound an orphaned observer even when UI or its cancellation disappears.
+    _leaseDeadline=Timer(const Duration(minutes:10),_uncertain);
     try {
       final result = await transport.createSession(recoverFrom:previousSession,
           clientInfo:const {'platform':'android','engine':'arc-edge-observer'});
@@ -77,7 +82,7 @@ class EdgeBackgroundObserver {
                 _uncertain(); return;
               }
               _authDeadline?.cancel();
-              _report('online');
+              _report('online',releasedSession:_sid);
             }
           },
           onPcm:(_,__) => _uncertain(),
@@ -89,7 +94,7 @@ class EdgeBackgroundObserver {
   }
 
   Future<void> heartbeat() async {
-    if (!online || _busy) return;
+    if (!online || _busy || _releaseRequested) return;
     _busy = true;
     try {
       await transport.heartbeat();
@@ -98,12 +103,15 @@ class EdgeBackgroundObserver {
       _uncertain();
     } finally {
       _busy = false;
+      if (_releaseRequested && online) unawaited(release());
     }
   }
 
   Future<void> release() async {
     if (_state == 'released' || _state == 'unconfirmed' || _state == 'releasing') return;
-    if (!online || _busy || _sid == null) { _uncertain(); return; }
+    if (!online || _sid == null) { _uncertain(); return; }
+    _releaseRequested=true;
+    if (_busy) return;
     _report('releasing');
     try {
       final result = await transport.endSession();
@@ -111,6 +119,7 @@ class EdgeBackgroundObserver {
         _uncertain(); return;
       }
       _state = 'released';
+      _leaseDeadline?.cancel();
       socket.disconnect();
       _report('released',releasedSession:_sid);
     } catch (_) {
@@ -122,6 +131,7 @@ class EdgeBackgroundObserver {
     _uncertain();
     _disposed = true;
     _authDeadline?.cancel();
+    _leaseDeadline?.cancel();
     socket.disconnect();
     transport.close();
   }
