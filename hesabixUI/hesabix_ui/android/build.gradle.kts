@@ -1,3 +1,10 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+
+plugins {
+    id("org.jetbrains.kotlin.android") apply false
+}
+
 val hesabixGradleMirror: String =
     providers.gradleProperty("hesabix.gradle.mirror")
         .orElse("https://maven.myket.ir")
@@ -31,6 +38,14 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 
     afterEvaluate {
+        // file_picker 10.3.3 declares Java 11 but retains Kotlin 1.8.
+        // Align only this plugin's Kotlin bytecode with its Java target.
+        // Keep Kotlin's JVM target validation enabled; no global override.
+        if (project.path == ":file_picker") {
+            tasks.withType<KotlinJvmCompile>().configureEach {
+                compilerOptions.jvmTarget.set(JvmTarget.JVM_11)
+            }
+        }
         if (project.hasProperty("android")) {
             repositories {
                 maven { url = uri("https://maven.aliyun.com/repository/google") }
