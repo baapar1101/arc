@@ -134,6 +134,8 @@ def build_edge_status_route(runtime,registry):
             "call_dispatch_enabled":False,"outbound_route_available":True,
             "outbound_requires_pbx_opt_in":True,"inbound_route_available":True,
             "inbound_requires_pbx_opt_in":True,"dtmf_route_available":True,
-            "dtmf_requires_pbx_opt_in":True,"dtmf_inbound_only":True,"production_ready":False}})
+            "dtmf_requires_pbx_opt_in":True,"dtmf_inbound_only":False,
+            "dtmf_outbound_requires_separate_pbx_opt_in":True,
+            "dtmf_outbound_direct_sip_only":True,"production_ready":False}})
 
     return Route("/api/v1/telephony/business/{business_id:int}/softphone/edge-status",status,methods=["GET"])

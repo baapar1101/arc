@@ -1,4 +1,4 @@
-"""Opt-in, single-digit inbound DTMF for a physically observed relay bridge.
+"""Opt-in, single-digit DTMF for a physically observed relay bridge.
 
 A DB reservation is not a PBX effect. Poll independently checks the exact
 fence on the dedicated TLS Redis primary; the connector checks physical
@@ -10,7 +10,7 @@ import uuid
 
 from app.services.telephony.gateway_grants import BridgeFence, _REMAINING
 from app.services.telephony.gateway_inbound_control import _header
-from app.services.telephony.gateway_outbound_control import _extension_allowed
+from app.services.telephony.gateway_outbound_control import _extension_allowed, _policy as _outbound_policy
 
 
 def parse_dtmf(payload):
@@ -35,23 +35,48 @@ def _same(a,b):
     return isinstance(a,str) and isinstance(b,str) and a.isascii() and b.isascii() and bool(a) and compare_digest(a,b)
 
 
-def _binding(db,business,pbx,uid,sid,call_id,node,tunnel,audio):
+def _binding(db,business,pbx,uid,sid,call_id,node,tunnel,audio,*,pbx_row,key_id):
     from adapters.db.models.telephony import TelephonyCall,TelephonyCommand,TelephonySoftphoneSession
     session=db.query(TelephonySoftphoneSession).filter_by(session_id=sid,business_id=business,
         pbx_id=pbx,user_id=uid,call_id=call_id).populate_existing().with_for_update().first()
     call=db.query(TelephonyCall).filter_by(id=call_id,business_id=business,pbx_id=pbx,
-        assigned_user_id=uid,direction="inbound").populate_existing().with_for_update().first()
+        assigned_user_id=uid).populate_existing().with_for_update().first()
     if (not session or not call or session.mode!="relay" or session.state!="in_call"
             or session.ended_at is not None or session.expires_at<=datetime.utcnow()
             or session.media_edge_node!=node or session.connector_tunnel_id!=tunnel
             or call.status!="answered" or call.ended_at is not None
-            or call.extension!=session.extension
-            or not _extension_allowed(db,business,pbx,uid,session.extension,outbound=False)):
+            or call.extension!=session.extension or call.direction not in ("inbound","outbound")
+            or not _extension_allowed(db,business,pbx,uid,session.extension,outbound=call.direction=="outbound")):
         return None
     extra=call.extra_info or {}
+    if extra.get("session_id")!=sid or extra.get("audiosocket_uuid")!=audio:
+        return None
+    if call.direction=="outbound":
+        # No database channel (including dest_channel or LinkedID) is an
+        # execution target. Only the exact original edge Originate can bind
+        # the connector's local, live far-end evidence.
+        settings=pbx_row.settings or {}
+        policy=_outbound_policy(pbx_row)
+        if (settings.get("arc_edge_dtmf_outbound_enabled") is not True
+                or not policy or settings.get("arc_edge_dtmf_outbound_context")!=policy[0]
+                or not extra.get("edge_outbound_command_id")):
+            return None
+        source=db.query(TelephonyCommand).filter_by(command_id=extra["edge_outbound_command_id"],
+            business_id=business,pbx_id=pbx,created_by_user_id=uid,call_id=call_id,
+            command_type="softphone_bridge_out",status="acked").populate_existing().first()
+        if not source or (source.result_payload or {}).get("dispatch_state")!="ami_confirmed":
+            return None
+        p=source.payload or {}
+        if (type(p.get("edge_control_version")) is not int or p["edge_control_version"]!=1
+                or p.get("edge_key_id")!=key_id or p.get("session_id")!=sid
+                or p.get("call_id")!=call_id or p.get("audiosocket_uuid")!=audio
+                or p.get("extension")!=session.extension or p.get("destination")!=call.to_number_raw
+                or p.get("audiosocket_host")!="127.0.0.1"
+                or (p.get("context"),p.get("audiosocket_port"),p.get("timeout_ms"))!=policy):
+            return None
+        return session,{"dtmf_direction":"outbound","source_command_id":source.command_id}
     channel,uniqueid=extra.get("channel"),call.asterisk_uniqueid
-    if (extra.get("session_id")!=sid or extra.get("audiosocket_uuid")!=audio
-            or not _header(channel) or "/" not in channel or not _header(uniqueid)
+    if (not _header(channel) or "/" not in channel or not _header(uniqueid)
             or not extra.get("edge_inbound_command_id")):
         return None
     answer=db.query(TelephonyCommand).filter_by(command_id=extra["edge_inbound_command_id"],
@@ -64,7 +89,7 @@ def _binding(db,business,pbx,uid,sid,call_id,node,tunnel,audio):
             or p.get("audiosocket_uuid")!=audio or p.get("channel")!=channel
             or p.get("uniqueid")!=uniqueid):
         return None
-    return session,channel,uniqueid
+    return session,{"channel":channel,"uniqueid":uniqueid}
 
 
 def _response(cmd,replayed):
@@ -99,15 +124,16 @@ def enqueue_dtmf(factory,business,pbx,api_key,node,tunnel_id,connector_digest,pi
         row=db.get(TelephonyPbxConnection,pbx,populate_existing=True)
         if not _policy(row,business) or not _same(connector_digest,row.connector_token_hash):
             return 403,None
-        binding=_binding(db,business,pbx,uid,sid,call_id,node,tunnel_id,observation.audio_uuid)
+        binding=_binding(db,business,pbx,uid,sid,call_id,node,tunnel_id,observation.audio_uuid,
+            pbx_row=row,key_id=kid)
         if not binding:
             return 409,None
-        session,channel,uniqueid=binding
+        session,target=binding
         if not _same(pinned[3],session.media_ticket_hash):
             return 403,None
         intent={"session_id":sid,"digit":payload["digit"],"edge_control_version":1,
             "edge_key_id":kid,"call_id":call_id,"bridge_id":observation.bridge_id,
-            "audiosocket_uuid":observation.audio_uuid,"channel":channel,"uniqueid":uniqueid,
+            "audiosocket_uuid":observation.audio_uuid,**target,
             "edge_fence":fence.value,"edge_node":node,"edge_tunnel_id":tunnel_id}
         try:
             cid,existing=reserve_command_identity(db,business_id=business,pbx_id=pbx,user_id=uid,
@@ -186,10 +212,14 @@ def authorize_dtmf_poll(db,command,pbx_row):
     except (ValueError,TypeError,KeyError,AttributeError):
         return False
     auth=_authorize_key(db,business,pbx,db.get(ApiKey,p["edge_key_id"],populate_existing=True))
-    if not auth or auth[0]!=uid or not _policy(db.get(TelephonyPbxConnection,pbx,populate_existing=True),business):
+    fresh=db.get(TelephonyPbxConnection,pbx,populate_existing=True)
+    if not auth or auth[0]!=uid or not _policy(fresh,business):
         return False
     binding=_binding(db,business,pbx,uid,p["session_id"],command.call_id,p["edge_node"],
-        p["edge_tunnel_id"],p["audiosocket_uuid"])
-    return bool(binding and binding[1:]==(p.get("channel"),p.get("uniqueid"))
+        p["edge_tunnel_id"],p["audiosocket_uuid"],pbx_row=fresh,key_id=p["edge_key_id"])
+    # The target representation is mutually exclusive; never permit a
+    # queued outbound digit to smuggle a channel or downgrade to inbound.
+    target={k:p[k] for k in ("dtmf_direction","source_command_id","channel","uniqueid") if k in p}
+    return bool(binding and binding[1]==target
         and _fence_current(fence) and command.expires_at is not None
         and command.expires_at>datetime.utcnow())

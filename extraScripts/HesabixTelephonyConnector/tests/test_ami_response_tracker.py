@@ -94,7 +94,10 @@ class CorrelationTests(unittest.TestCase):
             for uid,channel in (("171.3",source),("171.4",dest)):
                 sink.observe(dict(Event="BridgeEnter",BridgeUniqueid="ci-bridge",
                     Uniqueid=uid,Channel=channel))
+            digit=dict(session_id=sid,audiosocket_uuid=audio,bridge_id=str(uuid.uuid4()),
+                call_id=123,digit="5",dtmf_direction="outbound",source_command_id="ci-wire")
             self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,123))
+            self.assertIsNone(sink.dtmf_channel(digit))
             self.tracker.observe({"Event":"OriginateResponse","Response":"Success",
                 "ActionID":action.action_id,"Uniqueid":"171.2","Channel":root})
             sink.flush()
@@ -109,6 +112,11 @@ class CorrelationTests(unittest.TestCase):
             current[0] = True
             sink.flush()
             self.assertEqual(sink.outbound_dtmf_leg(sid,audio,123),("171.4",dest))
+            self.assertEqual(sink.dtmf_channel(digit),dest)
+            for changed in (dict(digit,source_command_id="wrong"),dict(digit,channel=dest),
+                    dict(digit,uniqueid="171.4"),dict(digit,call_id=124),
+                    dict(digit,digit="12"),dict(digit,dtmf_direction="inbound")):
+                self.assertIsNone(sink.dtmf_channel(changed))
             self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,124))
             body = json.loads(peer.recv(2048))
             self.assertEqual((body["action_id"],body["unique_id"],body["audio_uuid"],body["session_id"]),
@@ -118,6 +126,7 @@ class CorrelationTests(unittest.TestCase):
                 peer.recv(2048)
             sink.observe(dict(Event="BridgeLeave",BridgeUniqueid="ci-bridge",Uniqueid="171.4",Channel=dest))
             self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,123))
+            self.assertIsNone(sink.dtmf_channel(digit))
             sink.observe({"Event":"Hangup","Uniqueid":"171.2"})
             self.assertEqual(json.loads(peer.recv(2048)),dict(body,type="ended"))
             self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,123))

@@ -250,22 +250,38 @@ class DispatchEvidenceSink:
 
     @_serialized
     def dtmf_channel(self,command):
-        """Resolve only an active, confirmed inbound physical leg.
+        """Resolve a live physical leg; outbound has no remote channel input.
 
-        Outbound Local channel identity is not proof of a far-end leg.
-        Never use a caller-supplied channel without matching AMI evidence.
+        An outbound command must identify the exact original confirmed
+        Originate and can only target the currently observed direct SIP leg.
+        Inbound still requires the exact confirmed redirected channel.
         """
         if self._closed:
             return None
         try:
-            uid,channel = command["uniqueid"],command["channel"]
             sid,audio = _uuid(command["session_id"]),_uuid(command["audiosocket_uuid"])
             _uuid(command["bridge_id"])
             call,digit = command["call_id"],command["digit"]
-            if (not self._header(uid) or not self._header(channel)
-                    or type(call) is not int or call<1
+            if (type(call) is not int or call<1
                     or not isinstance(digit,str) or len(digit)!=1
-                    or digit not in "0123456789*#ABCD"):
+                    or digit not in "0123456789*#ABCD"
+                    or audio in self._detached_audio):
+                return None
+            if command.get("dtmf_direction")=="outbound":
+                source=command.get("source_command_id")
+                if not self._header(source) or "channel" in command or "uniqueid" in command:
+                    return None
+                matches=[body for uid,body in self._active.items()
+                    if uid not in self._ended and body["command_id"]==source
+                    and (body["session_id"],body["audio_uuid"],body["call_id"])==(sid,audio,call)]
+                if len(matches)!=1:
+                    return None
+                leg=self.outbound_dtmf_leg(sid,audio,call)
+                return leg[1] if leg else None
+            if "dtmf_direction" in command or "source_command_id" in command:
+                return None
+            uid,channel = command["uniqueid"],command["channel"]
+            if not self._header(uid) or not self._header(channel):
                 return None
             body = self._active.get(uid)
             if (body is None or uid in self._ended or audio in self._detached_audio

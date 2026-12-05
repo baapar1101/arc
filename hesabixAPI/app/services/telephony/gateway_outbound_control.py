@@ -115,7 +115,8 @@ def enqueue_outbound(factory,business,pbx,api_key,node,tunnel_id,connector_diges
             from_number_raw=row.extension,from_number_normalized=row.extension,
             to_number_raw=destination,to_number_normalized=destination,extension=row.extension,
             assigned_user_id=uid,started_at=now,is_anonymous=True,
-            extra_info={"softphone":True,"session_id":sid,"mode":"relay","audiosocket_uuid":audio},
+            extra_info={"softphone":True,"session_id":sid,"mode":"relay","audiosocket_uuid":audio,
+                "edge_outbound_command_id":cid},
             created_at=now,updated_at=now)
         db.add(call)
         db.flush()

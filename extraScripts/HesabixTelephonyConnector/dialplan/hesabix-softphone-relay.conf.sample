@@ -65,4 +65,9 @@ exten => _X.,1,NoOp(Hesabix SF outbound ${EXTEN})
 ; Do not emit it in arbitrary inbound or shared from-internal contexts.
 ; Do not enable parallel Dial, Local nesting, transfers or Local optimization.
 ; A marker alone never grants DTMF: exact Originate, Dial ANSWER and a
-; two-member live bridge must also be verified. Outbound dispatch is not enabled.
+; two-member live bridge must also be verified.
+; Candidate outbound dispatch additionally requires PBX settings
+; arc_edge_dtmf_enabled=true, arc_edge_dtmf_outbound_enabled=true and
+; arc_edge_dtmf_outbound_context matching arc_edge_outbound_context.
+; Never enable these on the nested Local sample above. Real SIP end-to-end
+; qualification of the exact deployed direct context remains mandatory.

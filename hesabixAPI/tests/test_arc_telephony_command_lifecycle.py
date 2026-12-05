@@ -1071,7 +1071,8 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
 
 
 @pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="disposable TLS Redis only")
-def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch):
+@pytest.mark.parametrize("direction",["inbound","outbound"])
+def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,direction):
     import asyncio
     from adapters.db.models.api_key import ApiKey
     from adapters.db.models.user import User
@@ -1116,6 +1117,22 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch):
                     "channel":channel,"uniqueid":uniqueid},result_payload={"dispatch_state":"ami_confirmed"},
                 created_at=datetime.utcnow()),
         ])
+    if direction=="outbound":
+        with store.factory.begin() as db:
+            row=db.get(TelephonyCall,301)
+            row.direction="outbound"
+            row.to_number_raw="100"
+            row.extra_info={"session_id":sid,"audiosocket_uuid":audio,
+                "edge_outbound_command_id":answer_id,"dest_channel":"PJSIP/not-authoritative"}
+            original=db.get(TelephonyCommand,1)
+            original.command_type="softphone_bridge_out"
+            original.payload={"edge_control_version":1,"edge_key_id":91,
+                "session_id":sid,"audiosocket_uuid":audio,"call_id":301,
+                "extension":"100","destination":"100","context":"arc-direct",
+                "audiosocket_host":"127.0.0.1","audiosocket_port":9092,"timeout_ms":30000}
+            db.get(TelephonyUserExtension,12).can_click_to_call=True
+            db.get(TelephonyPbxConnection,101).settings={"arc_edge_dtmf_enabled":True,
+                "arc_edge_outbound_enabled":True,"arc_edge_outbound_context":"arc-direct"}
     # Substitute licensing/membership fixtures only. All scoped credential,
     # session, call, extension, original answer and queue rows are real.
     monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business: business==201)
@@ -1133,6 +1150,16 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch):
         try:
             assert await grants.claim(fence,ttl_ms=15000)
             request={"session_id":sid,"request_id":str(uuid.uuid4()),"digit":"5"}
+            if direction=="outbound":
+                assert enqueue(request)[0]==409
+                with store.factory.begin() as db:
+                    pbx=db.get(TelephonyPbxConnection,101)
+                    pbx.settings={**pbx.settings,"arc_edge_dtmf_outbound_enabled":True,
+                        "arc_edge_dtmf_outbound_context":"wrong"}
+                assert enqueue(request)[0]==409
+                with store.factory.begin() as db:
+                    pbx=db.get(TelephonyPbxConnection,101)
+                    pbx.settings={**pbx.settings,"arc_edge_dtmf_outbound_context":"arc-direct"}
             code,value=enqueue(request)
             assert code==200 and not value["replayed"] and not value["ami_confirmed"]
             cid=value["command_id"]
@@ -1144,7 +1171,12 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch):
                 pbx=db.get(TelephonyPbxConnection,101)
                 items=poll_commands(db,pbx)
                 assert len(items)==1 and items[0]["command_id"]==cid
-                assert items[0]["bridge_id"]==bid and items[0]["channel"]==channel
+                assert items[0]["bridge_id"]==bid
+                if direction=="inbound":
+                    assert items[0]["channel"]==channel
+                else:
+                    assert items[0]["dtmf_direction"]=="outbound" and items[0]["source_command_id"]==answer_id
+                    assert "channel" not in items[0] and "uniqueid" not in items[0]
                 assert items[0]["digit"]=="5" and not any(k.startswith("edge_") for k in items[0])
                 assert not poll_commands(db,pbx)
                 ack_command(db,pbx,cid,{"accepted":True,"dispatch_state":"ami_confirmed"})
