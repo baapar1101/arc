@@ -93,6 +93,26 @@ class AndroidNotificationKeepAliveService {
     return FlutterForegroundTask.isRunningService;
   }
 
+  /// Use only an already-running notification FGS; no background launch
+  /// or persisted Edge credentials. Delivery is not ownership confirmation.
+  Future<bool> requestEdgeObserver({required int businessId, required String lease,
+      required String previousSession, required String apiKey}) async {
+    if (!EdgeSoftphoneConfig.build.allowsBackgroundObserver(businessId) ||
+        !EdgeSoftphoneRoute.validUuid(lease) ||
+        !EdgeSoftphoneRoute.validUuid(previousSession) || apiKey.isEmpty ||
+        !await isRunning()) return false;
+    FlutterForegroundTask.sendDataToTask({'type':'softphoneEdgeObserve',
+      'business_id':businessId,'lease':lease,'previous_session':previousSession,
+      'api_key':apiKey});
+    return true;
+  }
+
+  Future<bool> releaseEdgeObserver(String lease) async {
+    if (!EdgeSoftphoneRoute.validUuid(lease) || !await isRunning()) return false;
+    FlutterForegroundTask.sendDataToTask({'type':'softphoneEdgeRelease','lease':lease});
+    return true;
+  }
+
   /// Softphone online: ensure FGS runs and can hold softphone WS when UI is backgrounded/killed.
   Future<void> enableSoftphonePresence({
     required String apiKey,

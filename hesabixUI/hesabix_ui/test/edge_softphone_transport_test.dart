@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/services/telephony/edge_softphone_route.dart';
 import 'package:hesabix_ui/services/telephony/edge_softphone_transport.dart';
+import 'package:hesabix_ui/services/telephony/softphone_ws_client.dart';
+import 'package:hesabix_ui/services/android_notification_keepalive/edge_background_observer.dart';
 
 const sid = '11111111-1111-4111-8111-111111111111';
 const cid = '22222222-2222-4222-8222-222222222222';
@@ -91,6 +93,36 @@ class SyntheticAdapter implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class ObserverSocket implements SoftphoneWsClient {
+  bool connected = false;
+  int connects = 0;
+  void Function(Map<String,dynamic>)? json;
+  void Function()? done;
+  @override
+  bool get isConnected => connected;
+  @override
+  void connect({required String apiKey,required int businessId,
+      required String sessionId,required String mediaTicket,
+      void Function(Map<String,dynamic>)? onJson,
+      void Function(List<int>,String)? onPcm,void Function(Object)? onError,
+      void Function()? onDone}) {
+    connects++;
+    json = onJson;
+    done = onDone;
+  }
+  void authenticate() {
+    connected=true;
+    json?.call({'type':'auth_ok','session_id':sid,
+      'session_owner':'android_background','tunnel_online':true});
+  }
+  @override
+  void disconnect() { connected=false; }
+  @override
+  void sendJson(Map<String,dynamic> msg) => throw StateError('unexpected signaling');
+  @override
+  void sendPcm(String sessionId,List<int> pcm) => throw StateError('unexpected audio');
 }
 
 void main() {
@@ -254,6 +286,54 @@ void main() {
       expect(bad.requests.where((r)=>r.method=='POST').length,bad.backgroundContract ? 1 : 0);
       failed.close();
     }
+  });
+
+  test('observer lifecycle is single-use and releases only after confirmed DELETE', () async {
+    final adapter = SyntheticAdapter();
+    final socket = ObserverSocket();
+    final events = <Map<String,dynamic>>[];
+    final client = EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+        sameContext:()=>true,adapter:adapter,backgroundObserver:true);
+    final observer = EdgeBackgroundObserver(transport:client,socket:socket,
+        lease:cid,previousSession:requestId,apiKey:'ci-key',sameContext:()=>true,
+        onState:events.add);
+    await observer.start();
+    expect(events.last['state'],'authenticating');
+    expect(socket.connects,1);
+    socket.authenticate();
+    expect(observer.online,true);
+    await observer.heartbeat();
+    await observer.release();
+    expect(events.last['state'],'released');
+    expect(events.last['session_id'],sid);
+    expect(adapter.requests.last.method,'DELETE');
+    final count=adapter.requests.length;
+    await observer.start();
+    await observer.heartbeat();
+    await observer.release();
+    expect(adapter.requests.length,count);
+    observer.dispose();
+  });
+
+  test('observer cancellation before authentication never claims release or reconnects', () async {
+    final adapter = SyntheticAdapter();
+    final socket = ObserverSocket();
+    final events = <Map<String,dynamic>>[];
+    final observer = EdgeBackgroundObserver(
+        transport:EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+          sameContext:()=>true,adapter:adapter,backgroundObserver:true),
+        socket:socket,lease:cid,previousSession:requestId,apiKey:'ci-key',
+        sameContext:()=>true,onState:events.add);
+    await observer.start();
+    await observer.release();
+    expect(events.last['state'],'unconfirmed');
+    socket.authenticate(); // late callback cannot resurrect the owner
+    expect(observer.online,false);
+    await observer.start();
+    expect(socket.connects,1);
+    expect(adapter.requests.where((r)=>r.method=='DELETE'),isEmpty);
+    expect(events.every((e)=>e['state']!='released'),true);
+    observer.dispose();
   });
 
   test('wrong PBX status fails before any creation; no replacement', () async {

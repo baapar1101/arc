@@ -65,6 +65,7 @@ class EdgeSoftphoneConfig {
     required this.enabled, required this.origin,
     required this.businessId, required this.pbxId,
     this.androidForegroundEnabled = false,
+    this.androidBackgroundObserverEnabled = false,
   });
 
   static const build = EdgeSoftphoneConfig(
@@ -73,12 +74,18 @@ class EdgeSoftphoneConfig {
     businessId: int.fromEnvironment('ARC_SOFTPHONE_EDGE_BUSINESS_ID'),
     pbxId: int.fromEnvironment('ARC_SOFTPHONE_EDGE_PBX_ID'),
     androidForegroundEnabled: bool.fromEnvironment('ARC_SOFTPHONE_EDGE_ANDROID_FOREGROUND'),
+    androidBackgroundObserverEnabled: bool.fromEnvironment('ARC_SOFTPHONE_EDGE_ANDROID_BACKGROUND_OBSERVER'),
   );
   final bool enabled;
   final String origin;
   final int businessId;
   final int pbxId;
   final bool androidForegroundEnabled;
+  final bool androidBackgroundObserverEnabled;
+
+  bool allowsBackgroundObserver(int business) =>
+      enabled && androidForegroundEnabled && androidBackgroundObserverEnabled &&
+      businessId == business && business > 0 && pbxId > 0;
 
   bool applies(int business) => enabled && (businessId < 1 || businessId == business);
 
