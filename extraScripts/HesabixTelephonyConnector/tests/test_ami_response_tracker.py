@@ -83,8 +83,20 @@ class CorrelationTests(unittest.TestCase):
             action, = actions
             self.assertIn(("ActionID: "+action.action_id).encode(),wire.recv(4096))
             self.assertTrue(self.tracker.register("ci-wire",actions))
+            self.assertTrue(sink.arm_outbound(dict(session_id=sid,audiosocket_uuid=audio,call_id=123)))
+            root,source,dest="Local/100@test-00000001;1","Local/100@test-00000001;2","PJSIP/ci-00000005"
+            sink.observe(dict(Event="UserEvent",UserEvent="HesabixOutboundDialReady",
+                AudioUUID=audio,Uniqueid="171.3",Channel=source))
+            sink.observe(dict(Event="DialBegin",Uniqueid="171.3",Channel=source,
+                DestUniqueid="171.4",DestChannel=dest))
+            sink.observe(dict(Event="DialEnd",Uniqueid="171.3",Channel=source,
+                DestUniqueid="171.4",DestChannel=dest,DialStatus="ANSWER"))
+            for uid,channel in (("171.3",source),("171.4",dest)):
+                sink.observe(dict(Event="BridgeEnter",BridgeUniqueid="ci-bridge",
+                    Uniqueid=uid,Channel=channel))
+            self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,123))
             self.tracker.observe({"Event":"OriginateResponse","Response":"Success",
-                "ActionID":action.action_id,"Uniqueid":"171.2"})
+                "ActionID":action.action_id,"Uniqueid":"171.2","Channel":root})
             sink.flush()
             with self.assertRaises(socket.timeout):
                 peer.recv(2048)
@@ -93,16 +105,22 @@ class CorrelationTests(unittest.TestCase):
             sink.flush()
             with self.assertRaises(socket.timeout):
                 peer.recv(2048)
+            self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,123))
             current[0] = True
             sink.flush()
+            self.assertEqual(sink.outbound_dtmf_leg(sid,audio,123),("171.4",dest))
+            self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,124))
             body = json.loads(peer.recv(2048))
             self.assertEqual((body["action_id"],body["unique_id"],body["audio_uuid"],body["session_id"]),
                              (action.action_id,"171.2",audio,sid))
             sink.observe({"Event":"Hangup","Uniqueid":"other","Linkedid":"171.2"})
             with self.assertRaises(socket.timeout):
                 peer.recv(2048)
+            sink.observe(dict(Event="BridgeLeave",BridgeUniqueid="ci-bridge",Uniqueid="171.4",Channel=dest))
+            self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,123))
             sink.observe({"Event":"Hangup","Uniqueid":"171.2"})
             self.assertEqual(json.loads(peer.recv(2048)),dict(body,type="ended"))
+            self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,123))
             sink.flush()
             self.event(action)
             with self.assertRaises(socket.timeout):
