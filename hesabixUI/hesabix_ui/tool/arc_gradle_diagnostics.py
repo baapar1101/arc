@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 PATTERN = re.compile(
-    r"FAILURE:|What went wrong:|Where:|Caused by:|Error:|error:|Could not|"
+    r"FAILURE:|What went wrong:|Where:|Caused by:|Error:|error:|Could not|Script compilation errors:|ScriptCompilationException|"
     r"\] > |minimum supported|NoSuchMethodError|(?:^|\]\s+)e: ", re.I
 )
 
