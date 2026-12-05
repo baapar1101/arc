@@ -1,0 +1,80 @@
+name: ARC staging web build qualification
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'hesabixUI/hesabix_ui/**'
+      - '.github/workflows/validate-arc-staging-web.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ARC_STAGING_UI_ORIGIN: https://ui.example.invalid
+      ARC_STAGING_API_ORIGIN: https://api.example.invalid
+      ARC_STAGING_EDGE_ORIGIN: https://edge.example.invalid
+      ARC_STAGING_BUSINESS_ID: '201'
+      ARC_STAGING_PBX_ID: '101'
+    defaults:
+      run:
+        working-directory: hesabixUI/hesabix_ui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+          cache: true
+      - name: Validate build guard before Flutter invocation
+        run: |
+          set -euo pipefail
+          export ARC_STAGING_SOURCE_SHA="$(git rev-parse HEAD)"
+          bash -n tool/build_arc_staging_web.sh
+          mkdir -p "$RUNNER_TEMP/arc-denied-bin"
+          printf '#!/bin/sh\ntouch "$RUNNER_TEMP/arc-unexpected-flutter"\nexit 99\n' > "$RUNNER_TEMP/arc-denied-bin/flutter"
+          chmod +x "$RUNNER_TEMP/arc-denied-bin/flutter"
+          reject() {
+            if env PATH="$RUNNER_TEMP/arc-denied-bin:$PATH" "$@" bash tool/build_arc_staging_web.sh; then
+              echo "Invalid staging configuration unexpectedly accepted"
+              exit 1
+            fi
+            test ! -e "$RUNNER_TEMP/arc-unexpected-flutter"
+          }
+          reject ARC_STAGING_SOURCE_SHA=0000000000000000000000000000000000000000
+          reject ARC_STAGING_API_ORIGIN=
+          reject ARC_STAGING_API_ORIGIN=https://tamastore.ir
+          reject ARC_STAGING_EDGE_ORIGIN=https://tamastore.ir
+          reject ARC_STAGING_API_ORIGIN=https://arc-api-black.vercel.app
+          reject ARC_STAGING_UI_ORIGIN=https://arc-crm-baapar1101s-projects.vercel.app
+          reject ARC_STAGING_API_ORIGIN="$ARC_STAGING_UI_ORIGIN"
+          reject ARC_STAGING_EDGE_ORIGIN="$ARC_STAGING_API_ORIGIN"
+          reject ARC_STAGING_API_ORIGIN=https://api.example.invalid/path
+          reject ARC_STAGING_API_ORIGIN=https://api.example.invalid:443
+          reject ARC_STAGING_BUSINESS_ID=0
+          reject ARC_STAGING_PBX_ID=2147483648
+          echo "ARC_STAGING_INVALID_CONFIG_REJECTED"
+      - name: Build exact source with synthetic staging origins
+        run: |
+          export ARC_STAGING_SOURCE_SHA="$(git rev-parse HEAD)"
+          bash tool/build_arc_staging_web.sh
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path("build/web")
+          release=json.loads((root/"arc-release.json").read_text())
+          assert release=={"schema":"arc-staging-build-v1",
+              "source_sha":os.environ["ARC_STAGING_SOURCE_SHA"],
+              "target":"staging-preview","production_ready":False}
+          assert json.loads((root/"vercel.json").read_text())["git"]["deploymentEnabled"] is False
+          assert (root/"main.dart.js").stat().st_size>0
+          assert (root/"index.html").stat().st_size>0
+          print("ARC_STAGING_WEB_CI_SOURCE_RECEIPT_VERIFIED")
+          PY
+      - name: Validate staging and existing origin rules
+        run: flutter test test/app_config_test.dart

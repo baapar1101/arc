@@ -54,3 +54,10 @@ rejects known shared/production aliases and writes build/web/arc-release.json.
 The runtime refuses the legacy API fallback and mismatched UI origin.
 The receipt is not a trusted deployment attestation or approval. No Vercel
 credentials, automatic deployment or production promotion are used.
+
+The ARC staging web build qualification workflow exercises negative configuration
+gates before any Flutter invocation and compiles the exact PR source using
+reserved .invalid origins and synthetic scope. It verifies the release receipt
+and existing origin rules. It neither deploys nor uploads a deployable preview;
+no credentials or actual staging resources are involved. A passing workflow
+is build qualification only, not infrastructure or runtime approval.
