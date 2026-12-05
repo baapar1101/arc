@@ -33,6 +33,9 @@ class EdgeConfig:
     browser_origin: str | None = None
     expected_db_host: str = ""
     expected_db_name: str = ""
+    expected_cache_target: str = ""
+    expected_queue_target: str = ""
+    expected_media_target: str = ""
 
 
 def load_config(env):
@@ -110,20 +113,24 @@ def load_config(env):
     expected_host=required("ARC_EDGE_EXPECTED_DB_HOST")
     expected_name=required("ARC_EDGE_EXPECTED_DB_NAME")
     return EdgeConfig(business_id,pbx_id,port,entry,cert,key,ca,child,turnover=="1",
-        browser_origin,expected_host,expected_name)
+        browser_origin,expected_host,expected_name,
+        required("ARC_EDGE_EXPECTED_CACHE_TARGET"),
+        required("ARC_EDGE_EXPECTED_QUEUE_TARGET"),
+        required("ARC_EDGE_EXPECTED_MEDIA_TARGET"))
 
 
 def validate(config):
     from app.core.settings import get_settings
     from app.core.managed_database import managed_postgres_url
-    from app.core.managed_redis import managed_media_redis_endpoint
+    from app.core.managed_redis import verify_staging_redis_targets
     settings = get_settings()
     if settings.arc_database_url is None or settings.sqlalchemy_echo or not 1<=settings.db_pool_timeout<=2:
         raise ValueError("Managed database and bounded quiet pool required")
     url = managed_postgres_url(settings.arc_database_url.get_secret_value(),root_cert=settings.arc_db_ssl_root_cert)
     if url.host!=config.expected_db_host or url.database!=config.expected_db_name:
         raise ValueError("Managed database does not match approved staging target")
-    managed_media_redis_endpoint(settings)
+    verify_staging_redis_targets(settings,expected_cache=config.expected_cache_target,
+        expected_queue=config.expected_queue_target,expected_media=config.expected_media_target)
     ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(str(config.cert),str(config.key))
     ssl.create_default_context(cafile=str(config.ca))
     ssl.create_default_context(cafile=settings.arc_db_ssl_root_cert)
@@ -207,7 +214,7 @@ async def preflight(config,settings,url):
     api=probe_business_api(config)
     return {"status":"preflight_passed","local":local,"postgresql":postgres,
             "media_redis":media,"business_api":api,"release_identity":revision,
-            "journal_review_required":True,
+            "redis_targets_verified":True,"journal_review_required":True,
             "production_ready":False}
 
 

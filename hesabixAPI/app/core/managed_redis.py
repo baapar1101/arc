@@ -1,4 +1,5 @@
 """TLS-only Redis clients for explicitly isolated ARC cache and queue stores."""
+import re
 from urllib.parse import urlsplit, unquote
 
 from redis import Redis
@@ -52,6 +53,36 @@ def managed_media_redis_endpoint(settings):
     if media[:2] in (cache[:2], queue[:2]):
         raise ValueError("Media Redis must not share cache or queue endpoints.")
     return media
+
+
+def verify_staging_redis_targets(settings, *, expected_cache, expected_queue, expected_media):
+    """Compare to independently approved, credential-free host:port targets.
+
+    Does not connect or establish physical/provider isolation. The operator
+    must independently verify that DNS aliases do not identify a shared store.
+    """
+    def approved(value):
+        try:
+            if not isinstance(value, str) or not re.fullmatch(
+                    r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?:[1-9][0-9]{0,4}", value):
+                raise ValueError
+            host, port = value.rsplit(":", 1)
+            if any(not label or label.startswith("-") or label.endswith("-")
+                   for label in host.split(".")) or not 1 <= int(port) <= 65535:
+                raise ValueError
+            return host, int(port)
+        except (TypeError, ValueError):
+            raise ValueError("Explicit canonical staging Redis host:port required") from None
+
+    targets = tuple(map(approved, (expected_cache, expected_queue, expected_media)))
+    if len(set(targets)) != 3:
+        raise ValueError("Approved staging Redis targets must be distinct")
+    cache, queue = managed_redis_endpoints(settings)
+    media = managed_media_redis_endpoint(settings)
+    if (cache[:2], queue[:2], media[:2]) != targets:
+        raise ValueError("Managed Redis does not match approved staging targets")
+    return {"cache_target_verified": True, "queue_target_verified": True,
+            "media_target_verified": True}
 
 
 def managed_media_redis_client(settings):

@@ -235,3 +235,16 @@ are not atomic with the external PBX, and legacy writers must not share the
 staging scope. CI adds positive and negative real PostgreSQL route/poll tests;
 no actual PBX redirect is performed by those tests. Separate Asterisk E2E
 remains the physical-media gate. No deployment or PBX opt-in was performed.
+
+## Approved Redis target inventory
+
+Before running `--check-config`, set `ARC_EDGE_EXPECTED_CACHE_TARGET`,
+`ARC_EDGE_EXPECTED_QUEUE_TARGET` and `ARC_EDGE_EXPECTED_MEDIA_TARGET` from
+independently approved staging inventory. Use canonical lowercase DNS or IPv4
+`host:port` (explicit port, no scheme, credentials or trailing dot). The three
+values must be distinct and match their respective managed TLS URLs exactly.
+The validation is local and runs before opening network connections. Different
+DNS endpoints do not prove separate physical stores; verify provider resource
+identities, policies and isolation independently. Do not derive approvals by
+copying the DSNs under review. Existing staging deployments must set these
+three new variables before starting the updated edge.

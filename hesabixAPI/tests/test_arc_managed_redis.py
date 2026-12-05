@@ -161,3 +161,33 @@ def test_edge_preflight_real_media_redis_is_read_only():
         finally:
             await client.aclose()
     asyncio.run(scenario())
+
+
+def test_edge_redis_target_inventory_is_independent_and_role_scoped():
+    from app.core.managed_redis import verify_staging_redis_targets
+    config = Settings(_env_file=None,
+        arc_cache_redis_url="rediss://default:DO_NOT_LOG@cache.example.invalid:6379",
+        arc_queue_redis_url="rediss://default:DO_NOT_LOG@queue.example.invalid:6380",
+        arc_media_redis_url="rediss://default:DO_NOT_LOG@media.example.invalid:6381")
+    approved = dict(expected_cache="cache.example.invalid:6379",
+                    expected_queue="queue.example.invalid:6380",
+                    expected_media="media.example.invalid:6381")
+    assert verify_staging_redis_targets(config, **approved) == {
+        "cache_target_verified": True, "queue_target_verified": True,
+        "media_target_verified": True}
+    invalid = [
+        dict(expected_cache="queue.example.invalid:6380",
+             expected_queue="cache.example.invalid:6379"),
+        dict(expected_media="prod.example.invalid:6381"),
+        dict(expected_media="media.example.invalid:6379"),
+        dict(expected_media=approved["expected_queue"]),
+        dict(expected_media=""),
+        dict(expected_media="rediss://default:DO_NOT_LOG@media.example.invalid:6381"),
+        dict(expected_media="media.example.invalid:06381"),
+        dict(expected_media="media.example.invalid:65536"),
+        dict(expected_media="media.example.invalid.:6381"),
+    ]
+    for patch in invalid:
+        with pytest.raises(ValueError) as exc:
+            verify_staging_redis_targets(config, **(approved | patch))
+        assert "DO_NOT_LOG" not in str(exc.value)
