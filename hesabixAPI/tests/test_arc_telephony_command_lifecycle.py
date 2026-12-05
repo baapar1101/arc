@@ -1212,12 +1212,9 @@ finally:
                         session_id=fresh_sid,media_ticket=fresh["media_ticket"]))
                     assert (await client.post(create_path,headers=headers,json={
                         "recover_from":fresh_sid,"session_owner":"android_background"})).status_code==409
-                    fresh_in.put_nowait({"type":"websocket.disconnect","code":1000})
-                    await until(lambda:hub.get_client(fresh_sid) is None)
-                    def fresh_ended():
-                        with store.factory() as db:
-                            return db.query(TelephonySoftphoneSession).filter_by(session_id=fresh_sid).one().end_reason=="ws_disconnect"
-                    await until(fresh_ended)
+                    assert (await client.delete(create_path+"/"+fresh_sid,headers=headers)).status_code==200
+                    assert hub.get_client(fresh_sid) is None
+                    assert (await client.post(create_path,headers=headers,json={"recover_from":fresh_sid})).status_code==409
                     ownership={"recover_from":fresh_sid,"session_owner":"android_background"}
                     assert (await client.post(create_path,headers=headers,json=ownership)).status_code==403
                     with store.factory.begin() as db:
@@ -1242,13 +1239,11 @@ finally:
                         "destination":"100","request_id":str(uuid.uuid4())})).status_code==403
                     assert (await client.post(create_path+"/"+bg_sid+"/heartbeat",headers=headers,json={})).status_code==200
                     assert (await client.post(create_path,headers=headers,json={})).status_code==409
-                    bg_in.put_nowait({"type":"websocket.receive","bytes":b"\x00\x00"})
-                    assert (await asyncio.wait_for(bg_out.get(),5))["type"]=="websocket.close"
-                    await until(lambda:hub.get_client(bg_sid) is None)
-                    def bg_ended():
-                        with store.factory() as db:
-                            return db.query(TelephonySoftphoneSession).filter_by(session_id=bg_sid).one().end_reason=="ws_disconnect"
-                    await until(bg_ended)
+                    assert (await client.delete(create_path+"/"+bg_sid,headers=headers)).status_code==200
+                    assert hub.get_client(bg_sid) is None
+                    assert (await client.post(create_path,headers=headers,json=ownership)).status_code==409
+                    assert (await client.post(create_path,headers=headers,json={
+                        "recover_from":bg_sid,"session_owner":"android_background"})).status_code==409
                     back=await client.post(create_path,headers=headers,json={"recover_from":bg_sid})
                     assert back.status_code==200,back.text
                     fg=back.json()["data"]

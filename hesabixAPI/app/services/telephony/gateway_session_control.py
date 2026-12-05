@@ -96,8 +96,14 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
             previous=db.query(TelephonySoftphoneSession).filter_by(session_id=recovery,
                 business_id=business,pbx_id=pbx,user_id=uid,extension=extension.extension
                 ).populate_existing().with_for_update().first()
+            prior_owner=(previous.client_info or {}).get("edge_session_owner","foreground") if previous else None
+            # An explicitly deleted idle session is eligible only for an
+            # owner change, never ordinary same-owner recovery.
+            terminal=bool(previous and (previous.end_reason=="ws_disconnect" or
+                (previous.end_reason=="api_delete" and prior_owner!=owner
+                 and prior_owner in ("foreground","android_background"))))
             if (not previous or previous.mode!="relay" or previous.state!="ended"
-                    or previous.ended_at is None or previous.end_reason!="ws_disconnect"
+                    or previous.ended_at is None or not terminal
                     or previous.call_id is not None
                     or (previous.client_info or {}).get("edge_recovery_consumed")):
                 return 409,None
