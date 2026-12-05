@@ -2,6 +2,7 @@
 // external network, microphone, notification API or production PBX.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -9,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:hesabix_ui/services/telephony/edge_softphone_route.dart';
 import 'package:hesabix_ui/services/telephony/edge_softphone_transport.dart';
 import 'package:hesabix_ui/services/telephony/edge_owner_handoff.dart';
@@ -20,6 +22,12 @@ const newSid='22222222-2222-4222-8222-222222222222';
 const lease='33333333-3333-4333-8333-333333333333';
 const _business=201;
 const _pbx=101;
+
+// Debug-only fixture markers in the app's private files directory. The host
+// reads them via adb run-as, independently of the test framework's print zone.
+void _mark(Directory dir,String name,[String value='1']) {
+  File('${dir.path}/$name').writeAsStringSync(value,flush:true);
+}
 
 class _FixtureAdapter implements HttpClientAdapter {
   bool created=false;
@@ -93,6 +101,7 @@ class _FixtureHandler extends TaskHandler {
   EdgeBackgroundObserver? observer;
   _FixtureAdapter? adapter;
   int _lastReportedHeartbeat=0;
+  Directory? _markers;
   @override
   Future<void> onStart(DateTime timestamp,TaskStarter starter) async {
     FlutterForegroundTask.sendDataToMain({'fixture':'ready'});
@@ -108,6 +117,8 @@ class _FixtureHandler extends TaskHandler {
     final count=adapter?.heartbeats ?? 0;
     if(current.online && count>_lastReportedHeartbeat) {
       _lastReportedHeartbeat=count;
+      final markers=_markers;
+      if(markers!=null) _mark(markers,'heartbeat','$count');
       debugPrint('ARC_ANDROID_FGS_HEARTBEAT $count');
     }
   }
@@ -115,6 +126,9 @@ class _FixtureHandler extends TaskHandler {
   void onReceiveData(Object data){
     if(data is! Map) return;
     if(data['fixture']=='start' && observer==null) {
+      final path=data['markers'];
+      if(path is! String || !path.endsWith('/arc_fgs_fixture')) return;
+      _markers=Directory(path);
       final route=EdgeSoftphoneRoute('https://edge-fixture.invalid',businessId:_business,pbxId:_pbx);
       final fixture=adapter=_FixtureAdapter();
       observer=EdgeBackgroundObserver(transport:EdgeSoftphoneTransport(route:route,
@@ -135,12 +149,22 @@ class _FixtureHandler extends TaskHandler {
 }
 
 class _Lifecycle with WidgetsBindingObserver {
+  _Lifecycle(this.markers);
+  final Directory markers;
   bool background=false;
   bool resumed=false;
+  bool armed=false;
   @override
   void didChangeAppLifecycleState(AppLifecycleState state){
-    if(state==AppLifecycleState.paused || state==AppLifecycleState.hidden) background=true;
-    if(background && state==AppLifecycleState.resumed) resumed=true;
+    if(!armed) return;
+    if(state==AppLifecycleState.paused) {
+      background=true;
+      _mark(markers,'paused');
+    }
+    if(background && state==AppLifecycleState.resumed) {
+      resumed=true;
+      _mark(markers,'resumed');
+    }
   }
 }
 
@@ -157,7 +181,11 @@ void main(){
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('Android FGS isolate handoff survives Home and resume', (tester) async {
     await tester.pumpWidget(const MaterialApp(home:Scaffold(body:Text('ARC FGS fixture'))));
-    final lifecycle=_Lifecycle();
+    final support=await getApplicationSupportDirectory();
+    final markers=Directory('${support.path}/arc_fgs_fixture');
+    if(markers.existsSync()) markers.deleteSync(recursive:true);
+    markers.createSync();
+    final lifecycle=_Lifecycle(markers);
     WidgetsBinding.instance.addObserver(lifecycle);
     final handoff=EdgeOwnerHandoff(lease:lease,previousSession:oldSid,businessId:_business,pbxId:_pbx);
     final events=<Map<String,dynamic>>[];
@@ -180,10 +208,12 @@ void main(){
         notificationTitle:'ARC fixture',notificationText:'Synthetic ownership test',callback:fixtureTaskCallback);
       await _until(tester,()=>events.any((e)=>e['fixture']=='ready'));
       expect(handoff.beginObserver(),true);
-      FlutterForegroundTask.sendDataToTask({'fixture':'start'});
+      FlutterForegroundTask.sendDataToTask({'fixture':'start','markers':markers.path});
       await _until(tester,()=>handoff.state=='online');
       // The host CI driver sees this marker then sends HOME and starts the
       // same Activity. The test asserts real lifecycle transitions.
+      lifecycle.armed=true;
+      _mark(markers,'ready');
       debugPrint('ARC_ANDROID_DEVICE_READY');
       await _until(tester,()=>lifecycle.background && lifecycle.resumed,seconds:60);
       FlutterForegroundTask.sendDataToTask({'fixture':'probe'});
@@ -196,6 +226,7 @@ void main(){
       expect(handoff.consume(),isNull);
       await FlutterForegroundTask.stopService();
       expect(await FlutterForegroundTask.isRunningService,false);
+      _mark(markers,'pass');
       debugPrint('ARC_ANDROID_DEVICE_PASS');
     } finally {
       WidgetsBinding.instance.removeObserver(lifecycle);
