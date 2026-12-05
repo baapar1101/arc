@@ -1180,6 +1180,28 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
                 code,value=hang(request)
                 assert code==200 and not value["call_end_confirmed"] and not value["ami_confirmed"]
                 cid=value["command_id"]
+                from app.services.telephony.gateway_hangup_control import read_hangup_status,build_hangup_status_route
+                def read(key="ci-key",session=sid,rid=request["request_id"],call=301):
+                    return read_hangup_status(store.factory,201,101,key,call,session,rid)
+                status=read()[1]
+                assert status["dispatch_status"]=="pending" and not status["call_end_confirmed"]
+                assert read(key="wrong")[0]==403
+                assert read(session=str(uuid.uuid4()))[0]==404
+                assert read(rid=str(uuid.uuid4()))[0]==404
+                assert read(call=302)[0]==404
+                import httpx
+                from starlette.applications import Starlette
+                from types import SimpleNamespace
+                app=Starlette(routes=[build_hangup_status_route(SimpleNamespace(
+                    scope=(201,101),applies=lambda b,p:(b,p)==(201,101),session_factory=store.factory))])
+                path=f"/api/v1/telephony/business/201/softphone/calls/301/hangup-status/{request['request_id']}"
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url="https://ci.invalid") as client:
+                    headers={"Authorization":"ApiKey ci-key"}
+                    response=await client.get(path,params={"session_id":sid},headers=headers)
+                    assert response.status_code==200 and response.headers["cache-control"]=="no-store"
+                    assert response.json()["data"]["command_id"]==cid
+                    assert (await client.get(path,params=[("session_id",sid),("session_id",sid)],headers=headers)).status_code==400
+                    assert (await client.get(path.replace("/201/","/202/"),params={"session_id":sid},headers=headers)).status_code==404
                 assert hang(request)[1]["command_id"]==cid and hang(request)[1]["replayed"]
                 assert hang(dict(request,request_id=str(uuid.uuid4())))[0]==409
                 assert enqueue(dict(request,request_id=str(uuid.uuid4()),digit="5"))[0]==409
@@ -1192,6 +1214,7 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
                     if operation=="hangup_revoked":
                         assert not items
                         assert db.query(TelephonyCommand).filter_by(command_id=cid).one().status=="failed"
+                        assert read()[1]["dispatch_status"]=="failed"
                         return
                     assert items==[{"type":"softphone_edge_hangup","command_id":cid,
                         "session_id":sid,"call_id":301,"bridge_id":bid,"audiosocket_uuid":audio,
@@ -1200,6 +1223,21 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
                     ack_command(db,pbx,cid,{"accepted":True,"dispatch_state":"ami_confirmed"})
                     assert db.get(TelephonyCall,301).status=="answered"
                 assert hang(request)[1]["ami_confirmed"] and not hang(request)[1]["call_end_confirmed"]
+                status=read()[1]
+                assert status["ami_confirmed"] and not status["call_end_recorded"] and not status["call_end_confirmed"]
+                # Read remains available after terminal media/DB transitions;
+                # no mutation or inference of physical completion.
+                with store.factory.begin() as db:
+                    row=db.get(TelephonyCall,301)
+                    row.status="completed"
+                    row.ended_at=datetime.utcnow()
+                    session=db.get(TelephonySoftphoneSession,1)
+                    session.state="ended"
+                    session.ended_at=datetime.utcnow()
+                status=read()[1]
+                assert status["call_end_recorded"] and status["session_ended"] and not status["call_end_confirmed"]
+                with store.factory() as db:
+                    assert db.get(TelephonyCall,301).status=="completed"
                 return
             request={"session_id":sid,"request_id":str(uuid.uuid4()),"digit":"5"}
             if direction=="outbound":

@@ -138,6 +138,7 @@ def build_edge_status_route(runtime,registry):
             "dtmf_outbound_requires_separate_pbx_opt_in":True,
             "dtmf_outbound_direct_sip_only":True,"hangup_route_available":True,
             "hangup_requires_pbx_opt_in":True,"hangup_active_sip_only":True,
+            "hangup_status_route_available":True,
             "production_ready":False}})
 
     return Route("/api/v1/telephony/business/{business_id:int}/softphone/edge-status",status,methods=["GET"])

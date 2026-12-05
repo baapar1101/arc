@@ -184,3 +184,128 @@ def authorize_hangup_poll(db,command,pbx_row):
     generation=_generation(auth[2],binding[0].media_ticket_hash,fresh.connector_token_hash)
     return bool(_same(p["edge_credential_generation"],generation) and _fence_current(fence)
         and command.expires_at is not None and command.expires_at>datetime.utcnow())
+
+
+def read_hangup_status(factory,business,pbx,api_key,call_id,sid,request_id):
+    """Read only, including after socket/fence/session loss.
+
+    Authenticate the original command's owner and key on every request.
+    A recorded CDR terminal state is not physical proof of Hangup delivery.
+    """
+    from sqlalchemy import text
+    from adapters.db.models.telephony import TelephonyCall,TelephonyCommand,TelephonySoftphoneSession
+    from app.services.telephony.gateway_control_status import _authorize
+    parse_hangup({"session_id":sid,"request_id":request_id})
+    with factory() as db:
+        db.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"))
+        db.execute(text("SET LOCAL statement_timeout = '750ms'"))
+        db.execute(text("SET LOCAL lock_timeout = '250ms'"))
+        identity=_authorize(db,business,pbx,api_key)
+        if not identity:
+            return 403,None
+        uid,kid,_=identity
+        scoped=json.dumps([business,pbx,uid,request_id],separators=(",",":"))
+        cid=str(uuid.uuid5(uuid.NAMESPACE_URL,"arc:telephony:command:v1:"+scoped))
+        row=db.query(TelephonyCommand).filter_by(command_id=cid,business_id=business,
+            pbx_id=pbx,created_by_user_id=uid,call_id=call_id,
+            command_type="softphone_edge_hangup").first()
+        if not row:
+            return 404,None
+        p=row.payload or {}
+        if (type(p.get("edge_control_version")) is not int or p["edge_control_version"]!=1
+                or p.get("session_id")!=sid or p.get("call_id")!=call_id
+                or p.get("edge_key_id")!=kid):
+            return 404,None
+        session=db.query(TelephonySoftphoneSession).filter_by(session_id=sid,business_id=business,
+            pbx_id=pbx,user_id=uid).first()
+        call=db.query(TelephonyCall).filter_by(id=call_id,business_id=business,pbx_id=pbx,
+            assigned_user_id=uid).first()
+        if not session or session.mode!="relay" or not call:
+            return 404,None
+        extra=call.extra_info or {}
+        if (extra.get("session_id")!=sid or extra.get("audiosocket_uuid")!=p.get("audiosocket_uuid")
+                or call.direction!=p.get("hangup_direction")
+                or extra.get("edge_"+call.direction+"_command_id")!=p.get("source_command_id")):
+            return 404,None
+        state=row.status
+        if state not in ("pending","sent","acked","failed","expired"):
+            state="unknown"
+        # Expired pending intents are not executed by this read. A sent
+        # command beyond its deadline has uncertain delivery, not expiry.
+        if row.expires_at is not None and row.expires_at<=datetime.utcnow():
+            if state=="pending":
+                state="expired"
+            elif state=="sent":
+                state="delivery_uncertain"
+        result=row.result_payload or {}
+        reason=result.get("dispatch_state")
+        if reason not in ("ami_confirmed","ami_rejected","edge_authorization_denied",
+                "unsupported_or_invalid","delivery_uncertain","session_cancelled"):
+            reason=None
+        if reason=="delivery_uncertain" and state=="failed":
+            state="delivery_uncertain"
+        recorded=bool(call.ended_at is not None and call.status in
+            ("completed","missed","busy","failed"))
+        return 200,{"protocol":"arc-edge-hangup-status-v1","business_id":business,
+            "pbx_id":pbx,"session_id":sid,"call_id":call_id,"request_id":request_id,
+            "command_id":cid,"dispatch_status":state,"dispatch_reason":reason,
+            "ami_confirmed":row.status=="acked" and reason=="ami_confirmed",
+            "call_end_recorded":recorded,"call_end_confirmed":False,
+            "call_status":call.status if call.status in
+                ("ringing","answered","completed","missed","busy","failed") else "unknown",
+            "session_ended":session.ended_at is not None}
+
+
+def build_hangup_status_route(registry):
+    import asyncio
+    from starlette.responses import JSONResponse
+    from starlette.routing import Route
+    busy=False
+
+    def reply(code,body):
+        return JSONResponse(body,status_code=code,headers={"Cache-Control":"no-store"})
+
+    async def status(request):
+        nonlocal busy
+        business,pbx=registry.scope
+        if request.path_params["business_id"]!=business:
+            return reply(404,{"error":"denied"})
+        if not registry.applies(business,pbx):
+            return reply(503,{"error":"unavailable"})
+        headers=request.headers.getlist("authorization")
+        if len(headers)!=1 or not headers[0].startswith("ApiKey "):
+            return reply(401,{"error":"denied"})
+        key=headers[0][7:]
+        if not key or len(key)>512 or not key.isascii() or any(ord(ch)<=32 or ord(ch)==127 for ch in key):
+            return reply(401,{"error":"denied"})
+        pairs=request.query_params.multi_items()
+        call_id=request.path_params["call_id"]
+        rid=request.path_params["request_id"]
+        try:
+            if len(pairs)!=1 or pairs[0][0]!="session_id" or not 1<=call_id<=2147483647:
+                raise ValueError
+            sid=pairs[0][1]
+            parse_hangup({"session_id":sid,"request_id":rid})
+        except (ValueError,TypeError):
+            return reply(400,{"error":"invalid_request"})
+        if busy:
+            return reply(429,{"error":"busy"})
+        busy=True
+        def released(task):
+            nonlocal busy
+            busy=False
+            if not task.cancelled():
+                task.exception()
+        task=asyncio.create_task(asyncio.to_thread(read_hangup_status,registry.session_factory,
+            business,pbx,key,call_id,sid,rid))
+        task.add_done_callback(released)
+        try:
+            code,value=await asyncio.wait_for(asyncio.shield(task),3)
+        except Exception:
+            return reply(503,{"error":"unavailable"})
+        if code!=200:
+            return reply(code,{"error":"denied"})
+        return reply(200,{"success":True,"data":value})
+
+    return Route("/api/v1/telephony/business/{business_id:int}/softphone/calls/{call_id:int}/hangup-status/{request_id}",
+        status,methods=["GET"])
