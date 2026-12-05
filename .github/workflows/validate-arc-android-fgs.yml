@@ -38,6 +38,8 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358"
           test -s "$ANDROID_HOME/ndk/28.2.13676358/source.properties"
           flutter doctor -v
+      - name: Analyze Android device fixture
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings integration_test/arc_android_fgs_test.dart
       - name: Configure isolated Gradle dependency resolution
         run: |
           mkdir -p "$HOME/.gradle/init.d"

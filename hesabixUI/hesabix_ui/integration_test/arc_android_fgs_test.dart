@@ -24,6 +24,7 @@ const _pbx=101;
 class _FixtureAdapter implements HttpClientAdapter {
   bool created=false;
   bool ended=false;
+  int heartbeats=0;
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? stream,
       Future<void>? cancel) async {
@@ -44,6 +45,7 @@ class _FixtureAdapter implements HttpClientAdapter {
         'client_info':{'edge_recovered_from':oldSid,'edge_session_owner':'android_background'}},
         'media_ticket':'fixture-ticket','ws_path':'/ws/telephony/softphone','media_profile':'pcm_ws_v1'};
     } else if(options.method=='POST' && path.endsWith('/$newSid/heartbeat') && created && !ended) {
+      heartbeats++;
       data={'session_id':newSid,'business_id':_business,'pbx_id':_pbx,
         'media_edge_node':'fixture-node','state':'registered',
         'client_info':{'edge_session_owner':'android_background'}};
@@ -89,28 +91,41 @@ void fixtureTaskCallback(){
 }
 class _FixtureHandler extends TaskHandler {
   EdgeBackgroundObserver? observer;
+  _FixtureAdapter? adapter;
+  int _lastReportedHeartbeat=0;
   @override
   Future<void> onStart(DateTime timestamp,TaskStarter starter) async {
     FlutterForegroundTask.sendDataToMain({'fixture':'ready'});
   }
   @override
   void onRepeatEvent(DateTime timestamp){
-    unawaited(observer?.heartbeat() ?? Future<void>.value());
+    unawaited(_repeat());
+  }
+  Future<void> _repeat() async {
+    final current=observer;
+    if(current==null) return;
+    await current.heartbeat();
+    final count=adapter?.heartbeats ?? 0;
+    if(current.online && count>_lastReportedHeartbeat) {
+      _lastReportedHeartbeat=count;
+      debugPrint('ARC_ANDROID_FGS_HEARTBEAT $count');
+    }
   }
   @override
   void onReceiveData(Object data){
     if(data is! Map) return;
     if(data['fixture']=='start' && observer==null) {
       final route=EdgeSoftphoneRoute('https://edge-fixture.invalid',businessId:_business,pbxId:_pbx);
+      final fixture=adapter=_FixtureAdapter();
       observer=EdgeBackgroundObserver(transport:EdgeSoftphoneTransport(route:route,
-        apiKey:'fixture-only',sameContext:()=>true,backgroundObserver:true,adapter:_FixtureAdapter()),
+        apiKey:'fixture-only',sameContext:()=>true,backgroundObserver:true,adapter:fixture),
         socket:_FixtureSocket(),lease:lease,previousSession:oldSid,apiKey:'fixture-only',
         sameContext:()=>true,onState:FlutterForegroundTask.sendDataToMain);
       unawaited(observer!.start());
     } else if(data['fixture']=='release') {
       unawaited(observer?.release() ?? Future<void>.value());
     } else if(data['fixture']=='probe') {
-      FlutterForegroundTask.sendDataToMain({'fixture':'probe','online':observer?.online==true});
+      FlutterForegroundTask.sendDataToMain({'fixture':'probe','online':observer?.online==true,'heartbeats':_lastReportedHeartbeat});
     }
   }
   @override
@@ -172,7 +187,7 @@ void main(){
       debugPrint('ARC_ANDROID_DEVICE_READY');
       await _until(tester,()=>lifecycle.background && lifecycle.resumed,seconds:60);
       FlutterForegroundTask.sendDataToTask({'fixture':'probe'});
-      await _until(tester,()=>events.any((e)=>e['fixture']=='probe' && e['online']==true));
+      await _until(tester,()=>events.any((e)=>e['fixture']=='probe' && e['online']==true && (e['heartbeats'] as int)>0));
       handoff.requestReturn();
       expect(handoff.beginRelease(),true);
       FlutterForegroundTask.sendDataToTask({'fixture':'release'});
