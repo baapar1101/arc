@@ -836,6 +836,20 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                 assert (await client.get(path.replace("/201/","/202/"),headers=headers)).status_code==404
                 assert (await client.get(path,params={"session_id":str(uuid.uuid4())},headers=headers)).status_code==403
                 assert (await client.post(path.replace("edge-status","calls"),headers=headers,json={})).status_code==404
+            # A live session is never replaced by creation. The fixture
+            # includes a primary relay extension for the same user.
+            from adapters.db.models.telephony import TelephonyExtension,TelephonyUserExtension
+            with store.factory.begin() as db:
+                db.add(TelephonyExtension(id=11,business_id=201,pbx_id=101,extension="100",is_active=True))
+                db.add(TelephonyUserExtension(id=12,business_id=201,pbx_id=101,user_id=1,
+                    extension_id=11,endpoint_mode="relay",is_primary=True))
+            create_path=path.replace("edge-status","sessions")
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app,client=("127.0.0.1",12345)),
+                    base_url="https://127.0.0.1") as client:
+                assert (await client.post(create_path,headers=headers,json={"mode":"relay"})).status_code==409
+                assert (await client.post(create_path,headers=headers,json={"mode":"direct"})).status_code==400
+                assert (await client.post(create_path,headers=headers,json={"pbx_id":102})).status_code==400
+                assert (await client.post(create_path,headers={"Authorization":"ApiKey wrong"},json={})).status_code==403
             # Existing outbound call may not be answered as inbound.
             with store.factory() as db:
                 with pytest.raises(ApiError) as exc:
@@ -879,6 +893,31 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                 with store.factory() as db:
                     assert db.get(TelephonySoftphoneSession,1).ended_at is not None
                     assert db.query(TelephonyCommand).count()==0
+                # LIKE INCLUDING ALL may share the public serial default.
+                # Use a disposable schema-local sequence for the new row.
+                with store.engine.begin() as conn:
+                    conn.execute(sa.text(f"CREATE SEQUENCE {store.schema}.ci_session_seq START 1000"))
+                    conn.execute(sa.text(f"ALTER TABLE {store.schema}.telephony_softphone_sessions ALTER COLUMN id SET DEFAULT nextval('{store.schema}.ci_session_seq'::regclass)"))
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app,client=("127.0.0.1",12345)),
+                        base_url="https://127.0.0.1") as client:
+                    created=await client.post(create_path,headers=headers,json={"mode":"relay","client_info":{"client":"ci"}})
+                    assert created.status_code==200,created.text
+                    new=created.json()["data"]
+                    new_sid=new["session"]["session_id"]
+                    assert new_sid!=sid and new["session"]["state"]=="creating"
+                    assert new["session"]["media_edge_node"]==hub.node_id
+                    assert new["media_ticket"].startswith("hsx_media_")
+                    assert (await client.post(create_path,headers=headers,json={})).status_code==409
+                    from app.core.security import hash_api_key
+                    with store.factory() as db:
+                        row=db.query(TelephonySoftphoneSession).filter_by(session_id=new_sid).one()
+                        assert row.media_ticket_hash==hash_api_key(new["media_ticket"])
+                        assert row.media_ticket_hash!=new["media_ticket"]
+                    await connect("/ws/telephony/softphone",dict(client_auth,session_id=new_sid,
+                        media_ticket=new["media_ticket"]))
+                    assert hub.get_client(new_sid) is not None
+                    assert (await client.delete(create_path+"/"+new_sid,headers=headers)).status_code==200
+                    assert hub.get_client(new_sid) is None
             with store.factory.begin() as db:
                 db.get(ApiKey,91).revoked_at = datetime.utcnow()
             await until(lambda:sid not in runtime.client_router._bindings)

@@ -4,6 +4,8 @@ All DB effects use fresh session-key authorization in one bounded worker.
 The hub and registry are accessed only by the ASGI owner loop.
 """
 import asyncio
+import json
+import secrets
 from datetime import datetime,timedelta
 from hmac import compare_digest
 import uuid
@@ -11,6 +13,78 @@ import uuid
 from starlette.responses import JSONResponse
 from starlette.routing import Route
 from app.services.telephony.gateway_control_status import _authorize
+
+
+def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
+    """Transactional capacity check; never replace an existing session.
+
+    Lock the scoped PBX row to serialize creations on this staging host.
+    Legacy writers must not share this scope during qualification.
+    """
+    from sqlalchemy import text,or_
+    from adapters.db.models.telephony import TelephonyPbxConnection,TelephonySoftphoneSession,TelephonyUserExtension,TelephonyExtension
+    from app.core.security import hash_api_key
+    from app.services.telephony.softphone_service import (
+        ACTIVE_SESSION_STATES,MEDIA_PROFILE_PCM_WS_V1,session_to_dict,
+        softphone_settings_from_pbx,softphone_devices_config,
+    )
+    with factory() as db:
+        db.execute(text("SET LOCAL statement_timeout = '750ms'"))
+        db.execute(text("SET LOCAL lock_timeout = '250ms'"))
+        identity=_authorize(db,business,pbx,api_key)
+        if identity is None:
+            return 403,None
+        uid,_,_=identity
+        pbx_row=db.query(TelephonyPbxConnection).filter_by(id=pbx,business_id=business,is_active=True
+            ).populate_existing().with_for_update().first()
+        if pbx_row is None:
+            return 403,None
+        link=db.query(TelephonyUserExtension).filter_by(business_id=business,user_id=uid
+            ).order_by(TelephonyUserExtension.is_primary.desc(),TelephonyUserExtension.id.asc()
+            ).populate_existing().with_for_update().first()
+        if not link or link.pbx_id!=pbx or link.endpoint_mode!="relay":
+            return 403,None
+        extension=db.query(TelephonyExtension).filter_by(id=link.extension_id,business_id=business,
+            pbx_id=pbx,is_active=True).populate_existing().with_for_update().first()
+        if extension is None or not extension.extension:
+            return 403,None
+        soft=softphone_settings_from_pbx(pbx_row)
+        if soft.get("relay_enabled") is not True:
+            return 403,None
+        limit=min(4,int(soft.get("max_concurrent_softphone_sessions") or 4))
+        if limit<1:
+            return 403,None
+        now=datetime.utcnow()
+        active=db.query(TelephonySoftphoneSession).filter(
+            TelephonySoftphoneSession.business_id==business,
+            TelephonySoftphoneSession.pbx_id==pbx,
+            TelephonySoftphoneSession.ended_at.is_(None),
+            TelephonySoftphoneSession.state.in_(ACTIVE_SESSION_STATES),
+            or_(TelephonySoftphoneSession.expires_at>now,
+                TelephonySoftphoneSession.state.in_(("ringing","in_call")),
+                TelephonySoftphoneSession.call_id.is_not(None)))
+        if active.filter(or_(TelephonySoftphoneSession.user_id==uid,
+                TelephonySoftphoneSession.extension==extension.extension)).first() is not None:
+            return 409,None
+        if active.count()>=limit:
+            return 429,None
+        ticket="hsx_media_"+secrets.token_urlsafe(24)
+        row=TelephonySoftphoneSession(session_id=str(uuid.uuid4()),
+            business_id=business,pbx_id=pbx,user_id=uid,extension=extension.extension,
+            mode="relay",state="creating",media_ticket_hash=hash_api_key(ticket),
+            media_ticket_prefix=ticket[:16],media_edge_node=node,connector_tunnel_id=tunnel_id,
+            ice_policy="relay_first",client_info=payload.get("client_info",{}),
+            last_heartbeat_at=now,expires_at=now+timedelta(minutes=2),
+            created_at=now,updated_at=now)
+        db.add(row)
+        db.flush()
+        result={"session":session_to_dict(row),"media_ticket":ticket,
+            "ws_path":"/ws/telephony/softphone","media_profile":MEDIA_PROFILE_PCM_WS_V1,
+            "devices_config":softphone_devices_config(db,business,pbx_row),
+            "health":{"ok":True,"endpoint_mode":"relay","pbx_id":pbx,
+                "ws_client_connected":False,"process_role":"media_edge"}}
+        db.commit()
+        return 200,result
 
 
 def _mutate(factory,business,pbx,api_key,sid,action,pinned):
@@ -80,30 +154,52 @@ def build_session_control_routes(runtime,registry):
         key=headers[0][7:]
         if not key or len(key)>512 or not key.isascii() or any(ord(c)<=32 or ord(c)==127 for c in key):
             return reply(401,{"error":"denied"})
-        sid=request.path_params["session_id"]
+        sid=request.path_params.get("session_id")
+        creating=sid is None
         try:
-            if str(uuid.UUID(sid))!=sid or request.query_params:
+            if (sid is not None and str(uuid.UUID(sid))!=sid) or request.query_params:
                 raise ValueError
         except ValueError:
             return reply(400,{"error":"invalid_request"})
-        # These routes take no payload. Bound the request stream before
-        # invoking any database effect; accept empty body or legacy {}.
+        # Bound the request stream before invoking any DB effect.
+        # Creation accepts only relay mode and bounded client metadata.
         body=bytearray()
         try:
             async with asyncio.timeout(2):
                 async for chunk in request.stream():
                     body.extend(chunk)
-                    if len(body)>64:
+                    if len(body)>(4096 if creating else 64):
                         return reply(413,{"error":"invalid_request"})
         except Exception:
             return reply(400,{"error":"invalid_request"})
-        if bytes(body).strip() not in (b"",b"{}"):
+        payload={}
+        if creating:
+            try:
+                def unique(pairs):
+                    result=dict(pairs)
+                    if len(result)!=len(pairs):
+                        raise ValueError
+                    return result
+                payload=json.loads(bytes(body) or b"{}",object_pairs_hook=unique,
+                    parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+                if (not isinstance(payload,dict) or set(payload)-{"mode","client_info"}
+                        or payload.get("mode","relay")!="relay"
+                        or not isinstance(payload.get("client_info",{}),dict)):
+                    raise ValueError
+            except (ValueError,UnicodeError,RecursionError):
+                return reply(400,{"error":"invalid_request"})
+        elif bytes(body).strip() not in (b"",b"{}"):
             return reply(400,{"error":"invalid_request"})
         if busy:
             return reply(429,{"error":"busy"})
         if not runtime.ready or not registry.applies(business,pbx):
             return reply(503,{"error":"unavailable"})
-        action="end" if request.method=="DELETE" else "heartbeat"
+        action="create" if creating else ("end" if request.method=="DELETE" else "heartbeat")
+        tunnel=None
+        if creating:
+            if not registry.connector_ready():
+                return reply(503,{"error":"unavailable"})
+            tunnel=registry._connector[0]
         item=registry._clients.get(sid)
         pinned=None
         link=None
@@ -115,6 +211,17 @@ def build_session_control_routes(runtime,registry):
         async def operation():
             nonlocal busy
             try:
+                if creating:
+                    code,value=await asyncio.to_thread(_create,registry.session_factory,
+                        business,pbx,key,runtime.hub.node_id,tunnel.tunnel_id,payload)
+                    if code!=200:
+                        return reply(code,{"error":"denied"})
+                    if (not runtime.ready or not registry.connector_ready()
+                            or registry._connector[0] is not tunnel):
+                        # Ticket was never disclosed. A creating reservation
+                        # expires in two minutes; do not retry/replace it.
+                        return reply(503,{"error":"session_state_unconfirmed"})
+                    return reply(200,{"success":True,"data":value})
                 code,value=await asyncio.to_thread(_mutate,registry.session_factory,business,pbx,key,sid,action,pinned)
                 if code!=200:
                     return reply(code,{"error":"denied"})
@@ -146,6 +253,7 @@ def build_session_control_routes(runtime,registry):
         task=asyncio.create_task(operation())
         return await asyncio.shield(task)
 
-    base="/api/v1/telephony/business/{business_id:int}/softphone/sessions/{session_id}"
-    return [Route(base+"/heartbeat",change,methods=["POST"]),
-            Route(base,change,methods=["DELETE"])]
+    base="/api/v1/telephony/business/{business_id:int}/softphone/sessions"
+    return [Route(base,change,methods=["POST"]),
+            Route(base+"/{session_id}/heartbeat",change,methods=["POST"]),
+            Route(base+"/{session_id}",change,methods=["DELETE"])]

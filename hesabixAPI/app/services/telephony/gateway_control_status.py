@@ -126,7 +126,7 @@ def build_edge_status_route(runtime,registry):
             "node_id":runtime.hub.node_id,"runtime_ready":True,
             "connector_authenticated":registry.connector_ready(),
             "ws_client_connected":connected,"session_id":sid,
-            "mutating_control_enabled":True,"session_control_actions":["heartbeat","end"],
+            "mutating_control_enabled":True,"session_control_actions":["create","heartbeat","end"],
             "call_dispatch_enabled":False,"production_ready":False}})
 
     return Route("/api/v1/telephony/business/{business_id:int}/softphone/edge-status",status,methods=["GET"])
