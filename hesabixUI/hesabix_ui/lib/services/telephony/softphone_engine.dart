@@ -88,6 +88,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   bool _edgeEnding = false;
   bool _edgeHeartbeatBusy = false;
   bool _edgeDialPending = false;
+  int? _edgeAnswerReserved;
   int _edgeEventVersion = 0;
   final SoftphoneIncomingNotifications _incomingNotif = createSoftphoneIncomingNotifications();
   final AndroidNotificationKeepAliveService _keepAlive = createAndroidNotificationKeepAliveService();
@@ -313,8 +314,15 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _registerEdge(String? mode) async {
-    if (_disposed || _edgeRegistering || _edgeEnding || _edgeTransport != null) {
-      return; // explicit cleanup is required after any attempted reservation
+    if (_disposed || _edgeRegistering || _edgeEnding || _edgeTransport != null ||
+        activeCall != null) {
+      // Explicit reconciliation is required after any uncertain reservation
+      // or known call whose physical end has not been established.
+      if (!_disposed) {
+        error = 'Existing edge session or call requires reconciliation';
+        notifyListeners();
+      }
+      return;
     }
     _edgeRegistering = true;
     state = SoftphoneConnectionState.connecting;
@@ -434,7 +442,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     final client = _edgeTransport;
     final socket = _ws;
     if (client == null || socket == null || !socket.isConnected ||
-        !_edgeSocketCurrent(client, socket) || _edgeCommandBusy) {
+        !_edgeSocketCurrent(client, socket) || _edgeCommandBusy || _edgeHeartbeatBusy) {
       throw StateError('Edge command unavailable');
     }
     return client;
@@ -443,11 +451,13 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _edgeCall(String? destination, int? answerId) async {
     final client = _requireEdgeCommand();
     if (destination != null ? state != SoftphoneConnectionState.registered || activeCall != null
-        : state != SoftphoneConnectionState.ringing || activeCallId != answerId || bridgeActive) {
+        : state != SoftphoneConnectionState.ringing || activeCallId != answerId ||
+          bridgeActive || _edgeAnswerReserved != null) {
       throw StateError('Unexpected edge call state');
     }
     _edgeCommandBusy = true;
     _edgeDialPending = destination != null;
+    if (answerId != null) _edgeAnswerReserved = answerId;
     final socket = _ws!;
     final version = _edgeEventVersion;
     try {
@@ -480,7 +490,13 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _unregisterEdge() async {
-    if (_edgeRegistering || _edgeEnding) return;
+    if (_edgeRegistering || _edgeEnding || _edgeCommandBusy) {
+      if (!_disposed) {
+        error = 'Edge operation in progress';
+        notifyListeners();
+      }
+      return;
+    }
     _edgeEnding = true;
     _wantOnline = false;
     _heartbeat?.cancel();
@@ -492,6 +508,11 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     _edgeEventVersion++;
     await _stopRingtone();
     await _stopLiveMedia();
+    try {
+      await _media?.stop();
+    } catch (_) {}
+    _media = null;
+    mediaReady = false;
     final client = _edgeTransport;
     try {
       if (client != null) {
@@ -503,6 +524,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       if (_disposed) return;
       _edgeTransport = null;
       _edgeKey = null;
+      _edgeAnswerReserved = null;
       sessionId = null;
       mediaTicket = null;
       session = null;
@@ -961,9 +983,16 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       if (id == null || !bridgeActive || state != SoftphoneConnectionState.inCall) {
         throw StateError('No active edge bridge');
       }
+      final socket = _ws!;
       _edgeCommandBusy = true;
       try {
         await client.dtmf(id, digit);
+      } catch (_) {
+        if (_edgeSocketCurrent(client, socket)) {
+          error = 'Edge DTMF reservation unconfirmed; no automatic retry';
+          notifyListeners();
+        }
+        rethrow;
       } finally {
         _edgeCommandBusy = false;
       }
@@ -1223,7 +1252,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       final client = _edgeTransport;
       final socket = _ws;
       if (client == null || socket == null || !socket.isConnected ||
-          !_edgeSocketCurrent(client, socket) || _edgeHeartbeatBusy) return;
+          !_edgeSocketCurrent(client, socket) || _edgeHeartbeatBusy || _edgeCommandBusy) return;
       _edgeHeartbeatBusy = true;
       try {
         final value = await client.heartbeat();

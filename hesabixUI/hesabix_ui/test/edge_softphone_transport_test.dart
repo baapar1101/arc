@@ -15,6 +15,8 @@ class SyntheticAdapter implements HttpClientAdapter {
   bool created = false;
   bool wrongScope = false;
   bool failDigit = false;
+  bool wrongHeartbeat = false;
+  bool terminalDigit = false;
 
   @override
   Future<ResponseBody> fetch(RequestOptions options,
@@ -37,13 +39,18 @@ class SyntheticAdapter implements HttpClientAdapter {
         'mode': 'relay', 'state': 'creating', 'media_edge_node': 'ci-edge'},
         'media_ticket': 'synthetic-ticket', 'ws_path': '/ws/telephony/softphone',
         'media_profile': 'pcm_ws_v1'};
+    } else if (path.endsWith('/heartbeat')) {
+      data = {'session_id': sid, 'business_id': 201,
+        'pbx_id': wrongHeartbeat ? 102 : 101,
+        'media_edge_node': 'ci-edge', 'state': 'registered'};
     } else if (options.method == 'DELETE') {
       data = {'session_id': sid, 'state': 'ended'};
     } else {
       if (failDigit && path.endsWith('/dtmf')) {
         throw DioException(requestOptions: options, type: DioExceptionType.receiveTimeout);
       }
-      data = {'session_id': sid, 'command_id': cid, 'command_status': 'pending'};
+      data = {'session_id': sid, 'command_id': cid,
+        'command_status': terminalDigit && path.endsWith('/dtmf') ? 'failed' : 'pending'};
     }
     return ResponseBody.fromString(jsonEncode({'success': true, 'data': data}),
         200, headers: {Headers.contentTypeHeader: [Headers.jsonContentType]});
@@ -106,6 +113,23 @@ void main() {
     await expectLater(client.heartbeat(), throwsStateError);
     expect(adapter.requests.length, count+2);
     client.close();
+  });
+
+  test('heartbeat rejects a replaced scope and terminal command is not accepted', () async {
+    final adapter = SyntheticAdapter();
+    final client = EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+      sameContext:()=>true,adapter:adapter);
+    await client.createSession();
+    expect((await client.heartbeat())['state'], 'registered');
+    adapter.wrongHeartbeat = true;
+    await expectLater(client.heartbeat(), throwsStateError);
+    adapter.terminalDigit = true;
+    final count = adapter.requests.length;
+    await expectLater(client.dtmf(301,'5'), throwsStateError);
+    expect(adapter.requests.length, count+2);
+    final ended = await client.endSession();
+    expect(ended['state'], 'ended');
+    await expectLater(client.status(), throwsStateError);
   });
 
   test('wrong PBX status fails before any creation; no replacement', () async {
