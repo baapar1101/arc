@@ -6,6 +6,7 @@ import '../../config/brand_config.dart';
 import '../../core/android_notification_keepalive_platform.dart';
 import '../../core/android_notification_prefs.dart';
 import '../system_notifications/android_notification_content_builder.dart';
+import '../telephony/edge_softphone_route.dart';
 import 'hesabix_notification_keepalive_task_handler.dart';
 
 /// Starts/stops Android foreground keep-alive for the notifications WebSocket.
@@ -104,6 +105,9 @@ class AndroidNotificationKeepAliveService {
     bool uiHoldingWs = true,
   }) async {
     if (!supportsAndroidNotificationKeepAlive) return;
+    if (EdgeSoftphoneConfig.build.blocksLegacyFgs(businessId)) {
+      throw StateError('Legacy FGS is not allowed for the scoped Edge business');
+    }
     if (apiKey.isEmpty || sessionId.isEmpty || mediaTicket.isEmpty) return;
     await ensureInitialized();
 
@@ -290,6 +294,7 @@ class AndroidNotificationKeepAliveService {
     final sessionId = await FlutterForegroundTask.getData<String>(key: 'softphoneSessionId');
     final mediaTicket = await FlutterForegroundTask.getData<String>(key: 'softphoneMediaTicket');
     final businessId = await FlutterForegroundTask.getData<int>(key: 'softphoneBusinessId');
+    if (EdgeSoftphoneConfig.build.blocksLegacyFgs(businessId)) return null;
     if (sessionId == null || sessionId.isEmpty || mediaTicket == null || mediaTicket.isEmpty) {
       return null;
     }

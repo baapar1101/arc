@@ -64,6 +64,7 @@ class EdgeSoftphoneConfig {
   const EdgeSoftphoneConfig({
     required this.enabled, required this.origin,
     required this.businessId, required this.pbxId,
+    this.androidForegroundEnabled = false,
   });
 
   static const build = EdgeSoftphoneConfig(
@@ -71,17 +72,25 @@ class EdgeSoftphoneConfig {
     origin: String.fromEnvironment('ARC_SOFTPHONE_EDGE_ORIGIN'),
     businessId: int.fromEnvironment('ARC_SOFTPHONE_EDGE_BUSINESS_ID'),
     pbxId: int.fromEnvironment('ARC_SOFTPHONE_EDGE_PBX_ID'),
+    androidForegroundEnabled: bool.fromEnvironment('ARC_SOFTPHONE_EDGE_ANDROID_FOREGROUND'),
   );
   final bool enabled;
   final String origin;
   final int businessId;
   final int pbxId;
+  final bool androidForegroundEnabled;
 
   bool applies(int business) => enabled && (businessId < 1 || businessId == business);
 
-  EdgeSoftphoneRoute routeFor(int business, {required bool isWeb}) {
-    if (!applies(business) || !isWeb || business != businessId || pbxId < 1) {
-      throw StateError('Edge rehearsal requires an explicit Web business/PBX scope');
+  /// Legacy FGS is never allowed to own an Edge-scoped session, including
+  /// when Android foreground qualification is disabled or scope is invalid.
+  bool blocksLegacyFgs(int? business) =>
+      enabled && (business == null || business < 1 || applies(business));
+
+  EdgeSoftphoneRoute routeFor(int business, {required bool isWeb, bool isAndroid = false}) {
+    if (!applies(business) || (!isWeb && !(isAndroid && androidForegroundEnabled)) ||
+        business != businessId || pbxId < 1) {
+      throw StateError('Edge rehearsal requires an explicit supported foreground scope');
     }
     return EdgeSoftphoneRoute(origin, businessId: business, pbxId: pbxId);
   }

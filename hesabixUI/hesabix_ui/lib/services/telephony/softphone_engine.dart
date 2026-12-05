@@ -52,7 +52,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     EdgeSoftphoneConfig edgeConfig = EdgeSoftphoneConfig.build,
   }) : _api = api ?? TelephonyApi(), _edgeConfig = edgeConfig {
     WidgetsBinding.instance.addObserver(this);
-    if (supportsSoftphoneIncomingNotifications) {
+    if (supportsSoftphoneIncomingNotifications && !usesEdgeRehearsal) {
       unawaited(_incomingNotif.initialize(onAction: _onIncomingNotificationAction));
     }
     if (usesEdgeRehearsal) {
@@ -93,6 +93,10 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   bool _edgeIdleRecoveryEligible = false;
   int? _edgeAnswerReserved;
   int _edgeEventVersion = 0;
+  bool _edgeAndroidForeground = true;
+  int _edgeLifecycleEpoch = 0;
+  bool get _edgeCanRegister => !supportsAndroidNotificationKeepAlive ||
+      _edgeAndroidForeground;
   final SoftphoneIncomingNotifications _incomingNotif = createSoftphoneIncomingNotifications();
   final AndroidNotificationKeepAliveService _keepAlive = createAndroidNotificationKeepAliveService();
 
@@ -164,7 +168,8 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       }
       final temporary = _edgeTransport == null;
       final client = _edgeTransport ?? EdgeSoftphoneTransport(
-        route: _edgeConfig.routeFor(businessId, isWeb: kIsWeb),
+        route: _edgeConfig.routeFor(businessId, isWeb: kIsWeb,
+            isAndroid: supportsAndroidNotificationKeepAlive),
         apiKey: key, sameContext: () => _edgeLoginCurrent(key),
       );
       try {
@@ -327,7 +332,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         !_edgeRecoveryAttempted && !_edgeCallAttempted && !_wantOnline &&
         state == SoftphoneConnectionState.error && sessionId != null &&
         activeCall == null && _edgeSessionCurrent(prior);
-    if (_disposed || _edgeRegistering || _edgeEnding || _edgeCommandBusy ||
+    if (_disposed || !_edgeCanRegister || _edgeRegistering || _edgeEnding || _edgeCommandBusy ||
         _edgeHeartbeatBusy || (prior != null && !recovering) || activeCall != null) {
       // Explicit reconciliation is required after any uncertain reservation
       // or known call whose physical end has not been established.
@@ -343,6 +348,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       _edgeRecoveryAttempted = true;
       _edgeIdleRecoveryEligible = false;
     }
+    final epoch = _edgeLifecycleEpoch;
     _edgeRegistering = true;
     state = SoftphoneConnectionState.connecting;
     error = null;
@@ -351,16 +357,19 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       if (mode != null && mode != 'relay') throw StateError('Edge relay only');
       final key = authStore.apiKey;
       if (key == null || !_edgeLoginCurrent(key)) throw StateError('Edge login is not current');
-      final route = _edgeConfig.routeFor(businessId, isWeb: kIsWeb);
+      final route = _edgeConfig.routeFor(businessId, isWeb: kIsWeb,
+            isAndroid: supportsAndroidNotificationKeepAlive);
       final client = EdgeSoftphoneTransport(route: route, apiKey: key,
           sameContext: () => _edgeLoginCurrent(key));
       if (recovering) prior.close();
       _edgeTransport = client;
       _edgeKey = key;
+      bool currentRegistration() => _edgeSessionCurrent(client) && !_edgeEnding &&
+          _edgeCanRegister && epoch == _edgeLifecycleEpoch;
       try {
         await Permission.microphone.request();
       } catch (_) {}
-      if (!_edgeSessionCurrent(client) || _edgeEnding) return;
+      if (!currentRegistration()) return;
       _media ??= createSoftphonePcmMedia(sampleRate: 8000, numChannels: 1);
       try {
         await _media!.start();
@@ -368,11 +377,18 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       } catch (_) {
         mediaReady = false;
       }
-      if (!_edgeSessionCurrent(client) || _edgeEnding) return;
+      if (!currentRegistration()) {
+        try { await _media?.stop(); } catch (_) {}
+        return;
+      }
       final created = await client.createSession(recoverFrom: previousSid, clientInfo: {
-        'platform': 'web', 'engine': 'arc-edge-rehearsal', 'media': 'pcm_ws_v1_live',
+        'platform': kIsWeb ? 'web' : 'android', 'engine': 'arc-edge-rehearsal', 'media': 'pcm_ws_v1_live',
       });
-      if (!_edgeSessionCurrent(client) || _edgeEnding) return;
+      if (!currentRegistration()) {
+        // Do not authenticate a late response after backgrounding. The
+        // creating reservation has a short TTL; never silently replace it.
+        return;
+      }
       if (recovering && created['media_ticket'] == previousTicket) {
         throw StateError('Recovered ticket was reused');
       }
@@ -1169,7 +1185,25 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (usesEdgeRehearsal || !_wantOnline) return;
+    if (usesEdgeRehearsal) {
+      if (supportsAndroidNotificationKeepAlive) {
+        if (state == AppLifecycleState.resumed) {
+          _edgeAndroidForeground = true;
+        } else if (state == AppLifecycleState.paused ||
+            state == AppLifecycleState.hidden || state == AppLifecycleState.detached) {
+          if (_edgeAndroidForeground) {
+            _edgeAndroidForeground = false;
+            ++_edgeLifecycleEpoch;
+            if (_wantOnline || _edgeRegistering) {
+              _edgeFail('Android background handoff is not enabled; call state unconfirmed',
+                  socketLoss: _wantOnline && !_edgeRegistering);
+            }
+          }
+        }
+      }
+      return;
+    }
+    if (!_wantOnline) return;
     switch (state) {
       case AppLifecycleState.resumed:
         unawaited(_onAppResumed());
@@ -1327,7 +1361,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _showIncomingNotification() async {
     final ext = '${activeCall?['extension'] ?? session?['extension'] ?? health?['extension'] ?? ''}'.trim();
     final extension = ext.isEmpty ? '—' : ext;
-    if (supportsSoftphoneIncomingNotifications) {
+    if (supportsSoftphoneIncomingNotifications && !usesEdgeRehearsal) {
       await _incomingNotif.showIncomingCall(
         caller: incomingCallerDisplay,
         extension: extension,

@@ -99,6 +99,16 @@ void main() {
     expect(() => invalid.routeFor(201,isWeb:true), throwsStateError);
     const disabled = EdgeSoftphoneConfig(enabled:false,origin:'',businessId:0,pbxId:0);
     expect(disabled.applies(201), isFalse);
+    expect(config.blocksLegacyFgs(201),isTrue);
+    expect(config.blocksLegacyFgs(null),isTrue);
+    expect(config.blocksLegacyFgs(202),isFalse);
+    expect(disabled.blocksLegacyFgs(201),isFalse);
+    expect(() => config.routeFor(201,isWeb:false,isAndroid:true),throwsStateError);
+    const android = EdgeSoftphoneConfig(enabled:true,origin:'https://edge.example.invalid',
+        businessId:201,pbxId:101,androidForegroundEnabled:true);
+    expect(android.routeFor(201,isWeb:false,isAndroid:true).pbxId,101);
+    expect(android.blocksLegacyFgs(201),isTrue);
+    expect(() => android.routeFor(201,isWeb:false),throwsStateError);
   });
 
   EdgeSoftphoneRoute route() => EdgeSoftphoneRoute('https://edge.example.invalid:8443',
