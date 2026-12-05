@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 
 import 'edge_softphone_route.dart';
+import 'edge_browser_http_adapter_stub.dart'
+    if (dart.library.js_interop) 'edge_browser_http_adapter_web.dart';
 import 'telephony_command_request.dart';
 
 /// Explicit rehearsal transport. A dedicated Dio instance never inherits
@@ -26,7 +28,10 @@ class EdgeSoftphoneTransport {
         !RegExp(r'^[!-~]+$').hasMatch(apiKey)) {
       throw ArgumentError('Invalid edge credential');
     }
-    if (adapter != null) _dio.httpClientAdapter = adapter;
+    // Browser XHR can follow redirects despite Dio.followRedirects=false.
+    // Use native Fetch redirect:error before any credential-bearing request.
+    final dedicated = adapter ?? createEdgeBrowserHttpAdapter();
+    if (dedicated != null) _dio.httpClientAdapter = dedicated;
   }
 
   final EdgeSoftphoneRoute route;
