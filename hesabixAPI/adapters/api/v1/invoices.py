@@ -2364,9 +2364,9 @@ async def export_single_invoice_pdf(
                 except Exception:
                     amt = 0.0
                 try:
-                    tr = float(row.get("tax_rate") or 0)
+                    tax_rate = float(row.get("tax_rate") or 0)
                 except Exception:
-                    tr = 0.0
+                    tax_rate = 0.0
                 try:
                     tax_amt = float(row.get("tax_amount") or 0)
                 except Exception:
@@ -2402,7 +2402,7 @@ async def export_single_invoice_pdf(
                         "kind": kind,
                         "kind_label": kind_label,
                         "amount": amt,
-                        "tax_rate": tr,
+                        "tax_rate": tax_rate,
                         "tax_amount": tax_amt,
                         "total": total,
                         "signed_amount": amt * sign,
