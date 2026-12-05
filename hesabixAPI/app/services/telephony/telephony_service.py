@@ -2120,6 +2120,9 @@ def poll_commands(db: Session, pbx: TelephonyPbxConnection, limit: int = 10) -> 
 			if row.command_type=="softphone_bridge_in":
 				from app.services.telephony.gateway_inbound_control import authorize_inbound_poll
 				allowed=authorize_inbound_poll(db,row,pbx)
+			elif row.command_type=="softphone_dtmf":
+				from app.services.telephony.gateway_dtmf_control import authorize_dtmf_poll
+				allowed=authorize_dtmf_poll(db,row,pbx)
 			else:
 				from app.services.telephony.gateway_outbound_control import authorize_outbound_poll
 				allowed=authorize_outbound_poll(db,row,pbx)
@@ -2130,6 +2133,8 @@ def poll_commands(db: Session, pbx: TelephonyPbxConnection, limit: int = 10) -> 
 				continue
 			payload.pop("edge_control_version",None)
 			payload.pop("edge_key_id",None)
+			for field in ("edge_fence","edge_node","edge_tunnel_id"):
+				payload.pop(field,None)
 		row.status = "sent"
 		out.append({
 			**payload,

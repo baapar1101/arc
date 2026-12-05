@@ -133,6 +133,7 @@ def build_edge_status_route(runtime,registry):
             "mutating_control_enabled":True,"session_control_actions":["create","heartbeat","end"],
             "call_dispatch_enabled":False,"outbound_route_available":True,
             "outbound_requires_pbx_opt_in":True,"inbound_route_available":True,
-            "inbound_requires_pbx_opt_in":True,"production_ready":False}})
+            "inbound_requires_pbx_opt_in":True,"dtmf_route_available":True,
+            "dtmf_requires_pbx_opt_in":True,"dtmf_inbound_only":True,"production_ready":False}})
 
     return Route("/api/v1/telephony/business/{business_id:int}/softphone/edge-status",status,methods=["GET"])

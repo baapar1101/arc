@@ -877,6 +877,21 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
             await until(lambda:sid in runtime.client_router._bindings)
             handle = next(iter(runtime._handles.values()))[1]
             assert await redis.exists(handle.fence.key)
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app,client=("127.0.0.1",12345)),
+                    base_url="https://127.0.0.1") as client:
+                dtmf_path=path.replace("edge-status","calls/301/dtmf")
+                digit={"session_id":sid,"request_id":str(uuid.uuid4()),"digit":"5"}
+                assert (await client.post(dtmf_path,headers=headers,json=dict(digit,digit="12"))).status_code==400
+                assert (await client.post(dtmf_path,headers=headers,json=dict(digit,channel="spoof"))).status_code==400
+                assert (await client.post(dtmf_path.replace("/301/","/302/"),headers=headers,json=digit)).status_code==409
+                assert (await client.post(dtmf_path,headers=headers,json=digit)).status_code==403
+                with store.factory.begin() as db:
+                    from adapters.db.models.telephony import TelephonyPbxConnection
+                    pbx_row=db.get(TelephonyPbxConnection,101)
+                    pbx_row.settings={**(pbx_row.settings or {}),"arc_edge_dtmf_enabled":True}
+                assert (await client.post(dtmf_path,headers=headers,json=digit)).status_code==409
+                with store.factory() as db:
+                    assert db.query(TelephonyCommand).count()==0
             # Pin the same socket pair; a duplicate confirmation is inert.
             peer.send(json.dumps(data).encode("ascii"))
             await asyncio.sleep(.05)

@@ -540,6 +540,10 @@ def main() -> int:
 
 	def _prepare_bridge(session_id, as_uuid, *, call_id=None, bridge_id=None):
 		with media_lock:
+			# The same physical bridge UUID must be available to both control peers.
+			if unified_mode=="1" and not bridge_id:
+				bridge_id = session_to_bridge_id.get(session_id) if session_to_as_uuid.get(session_id)==as_uuid else None
+				bridge_id = bridge_id or str(uuid.uuid4())
 			if bridge_journal is not None:
 				try:
 					if not bridge_journal.prepare(session_id, as_uuid, call_id=call_id, bridge_id=bridge_id):

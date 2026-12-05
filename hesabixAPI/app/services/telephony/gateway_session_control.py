@@ -155,9 +155,10 @@ def build_session_control_routes(runtime,registry):
         if not key or len(key)>512 or not key.isascii() or any(ord(c)<=32 or ord(c)==127 for c in key):
             return reply(401,{"error":"denied"})
         sid=request.path_params.get("session_id")
-        inbound="call_id" in request.path_params
-        outbound=request.url.path.endswith("/calls") and not inbound
-        dispatch=outbound or inbound
+        dtmf="call_id" in request.path_params and request.url.path.endswith("/dtmf")
+        inbound="call_id" in request.path_params and not dtmf
+        outbound=request.url.path.endswith("/calls") and not inbound and not dtmf
+        dispatch=outbound or inbound or dtmf
         creating=sid is None and not dispatch
         try:
             if (sid is not None and str(uuid.UUID(sid))!=sid) or request.query_params:
@@ -188,6 +189,10 @@ def build_session_control_routes(runtime,registry):
                 if outbound:
                     from app.services.telephony.gateway_outbound_control import parse_outbound
                     parse_outbound(payload)
+                    sid=payload["session_id"]
+                elif dtmf:
+                    from app.services.telephony.gateway_dtmf_control import parse_dtmf
+                    parse_dtmf(payload)
                     sid=payload["session_id"]
                 elif inbound:
                     from app.services.telephony.gateway_inbound_control import parse_inbound
@@ -228,7 +233,27 @@ def build_session_control_routes(runtime,registry):
             nonlocal busy
             try:
                 if dispatch:
-                    if inbound:
+                    if dtmf:
+                        from app.services.telephony.gateway_dtmf_control import enqueue_dtmf
+                        call_id=request.path_params["call_id"]
+                        capture=runtime.hub.capture_active_bridge(sid)
+                        if not capture or capture[1] is not link or capture[2] is not tunnel or capture[0].call_id!=call_id:
+                            return reply(409,{"error":"bridge_changed"})
+                        matches=[(host,handle) for host,handle in runtime._handles.values()
+                            if handle.observation==capture[0] and runtime.handle_for(host) is handle
+                            and host.client.key_id==pinned[1] and host.capture[1] is link
+                            and host.capture[2] is tunnel and host.capture[3] is capture[3]]
+                        if len(matches)!=1:
+                            return reply(409,{"error":"bridge_changed"})
+                        host,handle=matches[0]
+                        if not await host.coordinator.confirm_current(handle):
+                            return reply(409,{"error":"bridge_changed"})
+                        ttl=await runtime.store.remaining_bundle_ms([handle.fence])
+                        if not ttl or ttl[0]<=1000 or not runtime.hub.active_bridge_capture_is_current(capture):
+                            return reply(409,{"error":"bridge_changed"})
+                        enqueue=enqueue_dtmf
+                        options={"call_id":call_id,"observation":capture[0],"fence":handle.fence}
+                    elif inbound:
                         from app.services.telephony.gateway_inbound_control import enqueue_inbound
                         enqueue=enqueue_inbound
                         options={"call_id":request.path_params["call_id"]}
@@ -243,7 +268,9 @@ def build_session_control_routes(runtime,registry):
                         return reply(code,{"error":"denied"})
                     if (not runtime.ready or not registry.connector_ready()
                             or registry._connector[0] is not tunnel
-                            or runtime.hub.get_client(sid) is not link):
+                            or runtime.hub.get_client(sid) is not link
+                            or (dtmf and (runtime.handle_for(host) is not handle
+                                or not runtime.hub.active_bridge_capture_is_current(capture)))):
                         return reply(503,{"error":"command_state_unconfirmed"})
                     return reply(200,{"success":True,"data":value})
                 if creating:
@@ -292,5 +319,6 @@ def build_session_control_routes(runtime,registry):
     return [Route(base,change,methods=["POST"]),
             Route(base.removesuffix("/sessions")+"/calls",change,methods=["POST"]),
             Route(base.removesuffix("/sessions")+"/calls/{call_id:int}/answer",change,methods=["POST"]),
+            Route(base.removesuffix("/sessions")+"/calls/{call_id:int}/dtmf",change,methods=["POST"]),
             Route(base+"/{session_id}/heartbeat",change,methods=["POST"]),
             Route(base+"/{session_id}",change,methods=["DELETE"])]
