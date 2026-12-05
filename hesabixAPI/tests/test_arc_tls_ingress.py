@@ -59,10 +59,47 @@ def test_real_nginx_tls_and_wss(browser):
         for name in ("body","proxy"):
             (work/name).mkdir()
         seen=[]
+        ui_seen=[]
+        dart_sid="22222222-2222-4222-8222-222222222222"
+        dart_state={"created":False,"ended":False}
+        fixture_js=Path(os.environ.get("ARC_BROWSER_DART_JS","/nonexistent"))
+        if browser and not fixture_js.is_file():
+            pytest.fail("Compiled Dart transport fixture required")
         async def rest(request):
             seen.append(request.url.path)
             if request.url.path.endswith("/calls"):
                 return RedirectResponse("https://other.invalid",status_code=307)
+            def envelope(data):
+                return JSONResponse({"success":True,"data":data})
+            if request.url.path.endswith("/edge-status"):
+                assert request.headers.get("authorization")=="ApiKey fixture"
+                sid=request.query_params.get("session_id")
+                assert sid is None or sid==dart_sid and dart_state["created"]
+                return envelope({"protocol":"arc-edge-control-v1","business_id":201,
+                    "pbx_id":101,"node_id":"fixture-node","runtime_ready":True,
+                    "connector_authenticated":True,"mutating_control_enabled":True,
+                    "session_id":sid,"ws_client_connected":False})
+            if request.url.path.endswith("/sessions") and request.method=="POST":
+                try:
+                    body=await request.json()
+                except Exception:
+                    body={}
+                if body.get("client_info",{}).get("engine")=="dart-fixture":
+                    assert not dart_state["created"]
+                    assert request.headers.get("authorization")=="ApiKey fixture"
+                    dart_state["created"]=True
+                    return envelope({"session":{"session_id":dart_sid,"business_id":201,
+                        "pbx_id":101,"mode":"relay","state":"creating","media_edge_node":"fixture-node"},
+                        "media_ticket":"fixture-only-ticket","ws_path":"/ws/telephony/softphone",
+                        "media_profile":"pcm_ws_v1"})
+            if request.url.path.endswith("/"+dart_sid+"/heartbeat"):
+                assert dart_state["created"] and not dart_state["ended"]
+                return envelope({"session_id":dart_sid,"business_id":201,"pbx_id":101,
+                    "media_edge_node":"fixture-node","state":"registered"})
+            if request.method=="DELETE" and request.url.path.endswith("/"+dart_sid):
+                assert dart_state["created"] and not dart_state["ended"]
+                dart_state["ended"]=True
+                return envelope({"session_id":dart_sid,"state":"ended"})
             return JSONResponse({"authorization":request.headers.get("authorization")=="ApiKey fixture",
                 "forwarded":request.headers.get("x-forwarded-for"),"cookie":request.headers.get("cookie")})
         async def ws(socket):
@@ -71,7 +108,10 @@ def test_real_nginx_tls_and_wss(browser):
             value=await socket.receive_text()
             await socket.send_text(value)
             await socket.close()
-        app=Starlette(routes=[Route(BASE+"/sessions",rest,methods=["POST"]),
+        app=Starlette(routes=[Route(BASE+"/edge-status",rest,methods=["GET"]),
+            Route(BASE+"/sessions",rest,methods=["POST"]),
+            Route(BASE+"/sessions/"+dart_sid+"/heartbeat",rest,methods=["POST"]),
+            Route(BASE+"/sessions/"+dart_sid,rest,methods=["DELETE"]),
             Route(BASE+"/calls",rest,methods=["POST"]),WebSocketRoute("/ws/telephony/softphone",ws),
             Route("/healthz",rest)])
         listener=socket.socket()
@@ -87,10 +127,24 @@ def test_real_nginx_tls_and_wss(browser):
         ui_listener.listen(16)
         ui_port=ui_listener.getsockname()[1]
         origin=f"https://localhost:{ui_port}" if browser else ORIGIN
-        from starlette.responses import HTMLResponse
+        from starlette.responses import HTMLResponse,FileResponse
         async def ui(request):
-            return HTMLResponse("<!doctype html><title>ARC synthetic browser fixture</title>")
-        ui_server=uvicorn.Server(uvicorn.Config(Starlette(routes=[Route("/",ui)]),
+            path=request.url.path
+            ui_seen.append(path)
+            if path=="/fixture.js":
+                return FileResponse(fixture_js,media_type="application/javascript")
+            if path=="/fixture-cookie":
+                return JSONResponse({"cookie":request.headers.get("cookie") is not None})
+            if path=="/redirect":
+                return RedirectResponse("/redirect-target",status_code=307)
+            if path=="/redirect-target":
+                return JSONResponse({"unexpected":True})
+            response=HTMLResponse("<!doctype html><title>ARC synthetic browser fixture</title><body></body>")
+            response.set_cookie("fixture_cookie","synthetic",secure=True)
+            return response
+        ui_server=uvicorn.Server(uvicorn.Config(Starlette(routes=[
+            Route("/",ui),Route("/fixture.js",ui),Route("/fixture-cookie",ui),
+            Route("/redirect",ui,methods=["POST"]),Route("/redirect-target",ui,methods=["POST"])]),
             host="127.0.0.1",port=ui_port,ssl_certfile=str(work/"public.crt"),
             ssl_keyfile=str(work/"public.key"),proxy_headers=False,log_level="error"))
         ui_thread=Thread(target=ui_server.run,kwargs={"sockets":[ui_listener]},daemon=True)
@@ -157,11 +211,12 @@ def test_real_nginx_tls_and_wss(browser):
             if browser:
                 from playwright.sync_api import sync_playwright
                 home=work/"browser-home"
-                db=home/".pki"/"nssdb"
-                db.mkdir(parents=True)
-                cmd("certutil","-N","--empty-password","-d","sql:"+str(db))
-                cmd("certutil","-A","-d","sql:"+str(db),"-n","ARC ephemeral CI CA",
-                    "-t","C,,","-i",str(work/"edge-ca.crt"))
+                # Chromium versions use either of these NSS locations.
+                for db in (home/".pki"/"nssdb",home/".local"/"share"/"pki"/"nssdb"):
+                    db.mkdir(parents=True)
+                    cmd("certutil","-N","--empty-password","-d","sql:"+str(db))
+                    cmd("certutil","-A","-d","sql:"+str(db),"-n","ARC ephemeral CI CA",
+                        "-t","C,,","-i",str(work/"edge-ca.crt"))
                 with sync_playwright() as pw:
                     chromium=pw.chromium.launch(headless=True,
                         env={**os.environ,"HOME":str(home)},
@@ -221,6 +276,23 @@ def test_real_nginx_tls_and_wss(browser):
                         }""",{"url":url,"base":BASE})
                         assert page.evaluate(denied_script,{"url":url,"path":"/ws/telephony/softphone"})=="denied"
                         assert len(seen)==count
+                        # Run the actual compiled EdgeSoftphoneTransport and
+                        # conditional browser adapter, not just a JS analogue.
+                        from urllib.parse import quote
+                        page.goto(origin+"/?edge="+quote(url,safe=""),wait_until="load",timeout=10000)
+                        count=len(seen)
+                        page.add_script_tag(url=origin+"/fixture.js")
+                        page.wait_for_function("document.body.hasAttribute('data-arc-dart-fixture')",
+                            timeout=30000)
+                        result=page.locator("body").get_attribute("data-arc-dart-fixture")
+                        phase=page.locator("body").get_attribute("data-arc-fixture-phase")
+                        assert result=="pass",f"Compiled Dart fixture failed at {phase}"
+                        assert seen[count:]==[BASE+"/edge-status",BASE+"/sessions",
+                            BASE+"/sessions/"+dart_sid+"/heartbeat",BASE+"/sessions/"+dart_sid]
+                        assert dart_state=={"created":True,"ended":True}
+                        assert ui_seen.count("/redirect")==1
+                        assert "/redirect-target" not in ui_seen
+                        print("ARC_BROWSER_DART_CI actual EdgeSoftphoneTransport verified; redirect not followed")
                         print("ARC_BROWSER_CI Chromium verified trusted HTTPS, CORS, WSS and denied foreign origin")
                     finally:
                         chromium.close()

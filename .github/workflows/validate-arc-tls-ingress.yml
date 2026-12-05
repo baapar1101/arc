@@ -6,6 +6,8 @@ on:
       - 'docker/media-edge/**'
       - 'hesabixAPI/app/**'
       - 'hesabixAPI/tests/test_arc_tls_ingress.py'
+      - 'hesabixUI/hesabix_ui/lib/services/telephony/**'
+      - 'hesabixUI/hesabix_ui/tool/arc_browser_transport_fixture.dart'
       - '.github/workflows/validate-arc-tls-ingress.yml'
   workflow_dispatch:
 permissions:
@@ -13,7 +15,7 @@ permissions:
 jobs:
   ingress:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       ARC_INGRESS_CI: '1'
       ARC_BROWSER_CI: '1'
@@ -24,6 +26,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Compile actual Dart browser transport
+        working-directory: hesabixUI/hesabix_ui
+        run: |
+          flutter pub get
+          dart compile js -O1 -o "$RUNNER_TEMP/arc-edge-browser.js" tool/arc_browser_transport_fixture.dart
+          echo "ARC_BROWSER_DART_JS=$RUNNER_TEMP/arc-edge-browser.js" >> "$GITHUB_ENV"
       - name: Install isolated test dependencies
         run: |
           sudo apt-get update -qq
