@@ -1,0 +1,10 @@
+FROM arc-asterisk-ci:local
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends redis-server openssl python3-venv && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv /arc/venv && /arc/venv/bin/pip install --no-cache-dir 'redis>=5.0.0' 'pydantic>=2.7.0' 'pydantic-settings>=2.3.0' 'pytest>=8.2.0' 'starlette>=0.37.0' 'sqlalchemy>=2.0.30' 'websockets==13.1' 'uvicorn>=0.30,<0.35' 'httpx>=0.27,<1' 'argon2-cffi>=23.1' 'bcrypt>=4' 'rq>=1.15.0'
+COPY hesabixAPI/app /arc/hesabixAPI/app
+COPY hesabixAPI/tests /arc/hesabixAPI/tests
+RUN bash -n /arc/rehearsal/run_e2e.sh && /arc/venv/bin/python -m py_compile /arc/rehearsal/test_real_asterisk_e2e.py
+USER asterisk
+WORKDIR /arc/hesabixAPI
+ENTRYPOINT ["/bin/bash","/arc/rehearsal/run_e2e.sh"]

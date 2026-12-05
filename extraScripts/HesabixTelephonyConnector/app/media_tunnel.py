@@ -194,7 +194,10 @@ class MediaTunnelClient:
 			LOG.info("media tunnel closed status=%s", status)
 
 		sslopt = {"cert_reqs": ssl.CERT_REQUIRED}
-		if os.environ.get("HESABIX_MEDIA_INSECURE_SSL") == "1":
+		ca_file = os.environ.get("HESABIX_MEDIA_CA_FILE")
+		if ca_file:
+			sslopt.update(ca_certs=ca_file,check_hostname=True)
+		elif os.environ.get("HESABIX_MEDIA_INSECURE_SSL") == "1":
 			sslopt = {"cert_reqs": ssl.CERT_NONE}
 
 		# Origin خودکار websocket-client گاهی با CDN تداخل دارد؛ پیش‌فرض suppress.

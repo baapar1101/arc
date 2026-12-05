@@ -22,7 +22,7 @@ from typing import Any, Dict, Optional
 import redis
 from redis.exceptions import RedisError
 
-from app.core.queue import load_redis_settings_from_configuration
+from app.core.realtime_redis import realtime_redis_enabled, realtime_subscriber_client
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +79,7 @@ async def broadcast_conversation_cross_worker(conversation_id: int, payload: Dic
 	from app.services.crm_chat_realtime import crm_chat_realtime_manager
 
 	await crm_chat_realtime_manager.deliver_conversation(conversation_id, payload)
-	if not load_redis_settings_from_configuration()[0]:
+	if not realtime_redis_enabled():
 		return
 	ok = await _fanout_publish(conversation_id, None, payload)
 	if not ok:
@@ -93,7 +93,7 @@ async def broadcast_business_cross_worker(business_id: int, payload: Dict[str, A
 	from app.services.crm_chat_realtime import crm_chat_realtime_manager
 
 	await crm_chat_realtime_manager.deliver_business(business_id, payload)
-	if not load_redis_settings_from_configuration()[0]:
+	if not realtime_redis_enabled():
 		return
 	ok = await _fanout_publish(None, business_id, payload)
 	if not ok:
@@ -137,24 +137,16 @@ def _schedule_deliver(envelope: Dict[str, Any]) -> None:
 
 
 def _fanout_listen_loop() -> None:
-	redis_enabled, host, port, db_num, pwd = load_redis_settings_from_configuration()
-	if not redis_enabled:
-		return
+	r = None
 	try:
-		r = redis.Redis(
-			host=host,
-			port=int(port),
-			db=int(db_num),
-			password=pwd,
-			decode_responses=True,
-			socket_connect_timeout=5,
-			socket_timeout=None,
-			retry_on_timeout=True,
-			health_check_interval=30,
-		)
+		r = realtime_subscriber_client()
+		if r is None:
+			return
 		r.ping()
 	except Exception:
-		logger.exception("crm chat fanout subscriber: redis connect failed")
+		if r is not None:
+			r.close()
+		logger.warning("Realtime subscriber connection failed")
 		return
 
 	pubsub = r.pubsub(ignore_subscribe_messages=True)
@@ -215,7 +207,7 @@ def start_crm_chat_fanout_subscriber(loop: asyncio.AbstractEventLoop) -> None:
 	if _fanout_listen_thread is not None and _fanout_listen_thread.is_alive():
 		return
 
-	if not load_redis_settings_from_configuration()[0]:
+	if not realtime_redis_enabled():
 		logger.info(
 			"CRM chat WS: Redis غیرفعال — تایپ/ورود عامل فقط بین اتصال‌های همین یک فرایند API کار می‌کند؛ "
 			"چند worker بدون Redis → یا Redis را فعال کنید یا uvicorn را با workers=1/sticky وب‌سوکت اجرا کنید."

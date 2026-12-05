@@ -1,3 +1,5 @@
+import 'edge_softphone_route.dart';
+
 abstract class SoftphoneWsClient {
   void connect({
     required String apiKey,
@@ -19,4 +21,5 @@ abstract class SoftphoneWsClient {
   bool get isConnected;
 }
 
-SoftphoneWsClient createSoftphoneWsClient() => throw UnsupportedError('Softphone WS unsupported');
+SoftphoneWsClient createSoftphoneWsClient({EdgeSoftphoneRoute? edgeRoute,
+    bool backgroundObserver = false}) => throw UnsupportedError('Softphone WS unsupported');

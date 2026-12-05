@@ -1,0 +1,79 @@
+name: ARC real Asterisk loopback integration
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'extraScripts/HesabixTelephonyConnector/**'
+      - 'hesabixAPI/**'
+      - '.github/workflows/validate-arc-real-asterisk.yml'
+permissions:
+  contents: read
+jobs:
+  asterisk-loopback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate test harness syntax
+        working-directory: extraScripts/HesabixTelephonyConnector
+        run: |
+          bash -n tests/asterisk/install.sh
+          bash -n tests/asterisk/run.sh
+          bash -n tests/asterisk/run_e2e.sh
+          bash -n tests/asterisk/run_dtmf.sh
+          python3 -m py_compile tests/asterisk/test_real_asterisk.py tests/asterisk/test_real_asterisk_e2e.py tests/asterisk/test_real_asterisk_dtmf.py
+      - name: Build disposable Asterisk 20 test container
+        working-directory: extraScripts/HesabixTelephonyConnector
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --progress=plain --file tests/asterisk/Dockerfile --tag arc-asterisk-ci:local . 2>&1 | tee "$RUNNER_TEMP/arc-real-asterisk-build.log"
+      - name: Run real PBX calls with no external network
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 512m --cpus 2 arc-asterisk-ci:local \
+            2>&1 | tee "$RUNNER_TEMP/arc-real-asterisk.log"
+      - name: Build real PBX distributed gateway test image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --progress=plain --file extraScripts/HesabixTelephonyConnector/tests/asterisk/Dockerfile.e2e --tag arc-asterisk-e2e:local . 2>&1 | tee "$RUNNER_TEMP/arc-asterisk-e2e-build.log"
+      - name: Run actual PBX through Redis TLS and WSS
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 768m --cpus 2 arc-asterisk-e2e:local \
+            2>&1 | tee "$RUNNER_TEMP/arc-asterisk-e2e.log"
+      - name: Run continuous real PBX call lifecycle
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 768m --cpus 2 -e ARC_REAL_ASTERISK_TURNOVER=1 arc-asterisk-e2e:local \
+            2>&1 | tee "$RUNNER_TEMP/arc-asterisk-turnover.log"
+      - name: Verify actual DTMF received on independent SIP peer
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 768m --cpus 2 --entrypoint /bin/bash arc-asterisk-ci:local \
+            /arc/rehearsal/run_dtmf.sh 2>&1 | tee "$RUNNER_TEMP/arc-real-asterisk-dtmf.log"
+      - name: Upload real Asterisk rehearsal log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-asterisk-loopback
+          path: |
+            ${{ runner.temp }}/arc-real-asterisk-build.log
+            ${{ runner.temp }}/arc-real-asterisk.log
+            ${{ runner.temp }}/arc-real-asterisk-dtmf.log
+            ${{ runner.temp }}/arc-asterisk-e2e-build.log
+            ${{ runner.temp }}/arc-asterisk-e2e.log
+            ${{ runner.temp }}/arc-asterisk-turnover.log
+          if-no-files-found: ignore
+          retention-days: 7

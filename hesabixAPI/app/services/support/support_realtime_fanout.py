@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 import redis
 from redis.exceptions import RedisError
 
-from app.core.queue import load_redis_settings_from_configuration
+from app.core.realtime_redis import realtime_redis_enabled, realtime_subscriber_client
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +56,7 @@ async def broadcast_support_cross_worker(
     from app.services.support.support_realtime import support_realtime_manager
 
     await support_realtime_manager.deliver_support_event(recipient_user_ids, ticket_id, payload)
-    if not load_redis_settings_from_configuration()[0]:
+    if not realtime_redis_enabled():
         return
     env = {
         "v": 1,
@@ -102,24 +102,16 @@ def _schedule_deliver(envelope: Dict[str, Any]) -> None:
 
 
 def _fanout_listen_loop() -> None:
-    redis_enabled, host, port, db_num, pwd = load_redis_settings_from_configuration()
-    if not redis_enabled:
-        return
+    r = None
     try:
-        r = redis.Redis(
-            host=host,
-            port=int(port),
-            db=int(db_num),
-            password=pwd,
-            decode_responses=True,
-            socket_connect_timeout=5,
-            socket_timeout=None,
-            retry_on_timeout=True,
-            health_check_interval=30,
-        )
+        r = realtime_subscriber_client()
+        if r is None:
+            return
         r.ping()
     except Exception:
-        logger.exception("support fanout subscriber: redis connect failed")
+        if r is not None:
+            r.close()
+        logger.warning("Realtime subscriber connection failed")
         return
 
     pubsub = r.pubsub(ignore_subscribe_messages=True)
@@ -176,7 +168,7 @@ def start_support_fanout_subscriber(loop: asyncio.AbstractEventLoop) -> None:
     if _fanout_listen_thread is not None and _fanout_listen_thread.is_alive():
         return
 
-    if not load_redis_settings_from_configuration()[0]:
+    if not realtime_redis_enabled():
         logger.info(
             "Support WS: Redis disabled — realtime events only reach sockets on the same API worker."
         )

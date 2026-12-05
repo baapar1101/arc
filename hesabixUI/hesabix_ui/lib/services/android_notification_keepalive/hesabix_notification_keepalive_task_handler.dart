@@ -10,6 +10,9 @@ import '../system_notifications/android_notification_content_builder.dart';
 import '../system_notifications/system_notifications_service.dart';
 import '../system_notifications/notification_payload_codec.dart';
 import '../telephony/softphone_background_presence.dart';
+import '../telephony/edge_softphone_route.dart';
+import '../telephony/edge_softphone_transport.dart';
+import 'edge_background_observer.dart';
 import '../telephony/softphone_incoming_notifications.dart';
 import '../telephony/softphone_ws_client.dart';
 
@@ -37,6 +40,62 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   String? _softphoneExtension;
   String? _softphoneApiBaseUrl;
   bool _heartbeatBusy = false;
+  EdgeBackgroundObserver? _edgeObserver;
+  // Never restore this in onStart. A new isolate needs a fresh explicit UI
+  // transfer. A cancelled lease cannot be replayed on this isolate.
+  final Set<String> _edgeOwnerLeases = {};
+  bool _destroyed = false;
+
+  void _startEdgeObserver(Map<String,dynamic> map) {
+    final lease = map['lease'];
+    final previous = map['previous_session'];
+    final business = map['business_id'];
+    final key = map['api_key'];
+    final config = EdgeSoftphoneConfig.build;
+    if (_destroyed || lease is! String || !EdgeSoftphoneRoute.validUuid(lease) ||
+        previous is! String || !EdgeSoftphoneRoute.validUuid(previous) ||
+        business is! int || !config.allowsBackgroundObserver(business) ||
+        key is! String || key.isEmpty || key != _apiKey ||
+        _legacySoftphoneAllowed || _heartbeatBusy ||
+        _edgeObserver != null || _edgeOwnerLeases.length >= 64 ||
+        !_edgeOwnerLeases.add(lease)) return;
+    try {
+      final route = config.routeFor(business,isWeb:false,isAndroid:true);
+      bool current() => !_destroyed && _apiKey == key;
+      final observer = EdgeBackgroundObserver(
+        transport:EdgeSoftphoneTransport(route:route,apiKey:key,
+          sameContext:current,backgroundObserver:true),
+        socket:createSoftphoneWsClient(edgeRoute:route,backgroundObserver:true),
+        lease:lease,previousSession:previous,apiKey:key,sameContext:current,
+        onState:(event) {
+          FlutterForegroundTask.sendDataToMain(event);
+          if (event['state']=='released' && _edgeObserver?.lease==lease) {
+            // Only a confirmed release permits another observer on this isolate.
+            _edgeObserver=null;
+          }
+        });
+      _edgeObserver = observer;
+      unawaited(observer.start());
+    } catch (_) {
+      FlutterForegroundTask.sendDataToMain({'type':'softphone_edge_owner_state',
+        'lease':lease,'business_id':business,'pbx_id':config.pbxId,'state':'unconfirmed'});
+    }
+  }
+
+  void _releaseEdgeObserver(Map<String,dynamic> map) {
+    final lease = map['lease'];
+    if (lease is! String || !EdgeSoftphoneRoute.validUuid(lease)) return;
+    final observer = _edgeObserver;
+    if (observer == null || observer.lease != lease) {
+      // Cancellation before delivery of a start message is a tombstone.
+      if (_edgeOwnerLeases.length < 64) _edgeOwnerLeases.add(lease);
+      return;
+    }
+    unawaited(observer.release());
+  }
+
+  bool get _legacySoftphoneAllowed =>
+      _softphoneDesired && !EdgeSoftphoneConfig.build.blocksLegacyFgs(_softphoneBusinessId);
 
   static const NotificationIcon _notificationIcon = NotificationIcon(
     metaDataName: 'com.hesabix.notificationIcon',
@@ -57,6 +116,16 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
     _softphoneMediaTicket = await FlutterForegroundTask.getData<String>(key: 'softphoneMediaTicket');
     _softphoneExtension = await FlutterForegroundTask.getData<String>(key: 'softphoneExtension');
     _softphoneApiBaseUrl = await FlutterForegroundTask.getData<String>(key: 'softphoneApiBaseUrl');
+    // Edge is foreground-only in this qualification. A saved legacy ticket
+    // for this business may never reconnect or create a session after reboot.
+    if (EdgeSoftphoneConfig.build.blocksLegacyFgs(_softphoneBusinessId)) {
+      _softphoneDesired = false;
+      _softphoneSessionId = null;
+      _softphoneMediaTicket = null;
+      await FlutterForegroundTask.saveData(key: 'softphoneDesired', value: false);
+      await FlutterForegroundTask.saveData(key: 'softphoneSessionId', value: '');
+      await FlutterForegroundTask.saveData(key: 'softphoneMediaTicket', value: '');
+    }
     // After reboot / system restart the UI isolate is gone — FGS must own WS.
     if ('$starter' != 'TaskStarter.developer') {
       _uiAttached = false;
@@ -99,7 +168,7 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   }
 
   Future<void> _syncSoftphoneWs() async {
-    if (!_softphoneDesired || _softphoneUiHoldingWs) {
+    if (!_legacySoftphoneAllowed || _softphoneUiHoldingWs) {
       _disconnectSoftphoneWs();
       return;
     }
@@ -229,6 +298,8 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   void onRepeatEvent(DateTime timestamp) {
     // Refresh personalized clock/date on the persistent FGS notification.
     unawaited(_refreshKeepAliveNotification(timestamp));
+    final observer = _edgeObserver;
+    if (observer != null) unawaited(observer.heartbeat());
     if (_softphoneDesired) {
       unawaited(_httpSoftphoneHeartbeat(allowRecreate: !_softphoneUiHoldingWs));
     }
@@ -236,6 +307,9 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
 
   @override
   Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {
+    _destroyed = true;
+    _edgeObserver?.dispose();
+    _edgeObserver = null;
     try {
       _ws?.disconnect();
     } catch (_) {}
@@ -255,12 +329,17 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
       }
       if (map == null) return;
       final type = '${map['type'] ?? ''}';
-      if (type == 'uiAttached') {
+      if (type == 'softphoneEdgeObserve') {
+        _startEdgeObserver(map);
+      } else if (type == 'softphoneEdgeRelease') {
+        _releaseEdgeObserver(map);
+      } else if (type == 'uiAttached') {
         _uiAttached = map['value'] == true;
         FlutterForegroundTask.saveData(key: 'uiAttached', value: _uiAttached);
       } else if (type == 'apiKey') {
         final key = map['value']?.toString();
         if (key != null && key.isNotEmpty && key != _apiKey) {
+          _edgeObserver?.dispose();
           _apiKey = key;
           FlutterForegroundTask.saveData(key: 'apiKey', value: key);
           _connectWs();
@@ -274,6 +353,9 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
       } else if (type == 'reconnect') {
         _connectWs();
       } else if (type == 'softphoneEnable') {
+        if (_edgeObserver != null) return;
+        final requestedBusiness = int.tryParse('${map['businessId']}');
+        if (EdgeSoftphoneConfig.build.blocksLegacyFgs(requestedBusiness)) return;
         _softphoneDesired = true;
         _apiKey = '${map['apiKey'] ?? _apiKey ?? ''}';
         _softphoneBusinessId = int.tryParse('${map['businessId']}') ?? _softphoneBusinessId;
@@ -317,6 +399,7 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   }
 
   Future<void> _httpSoftphoneAnswer(int callId) async {
+    if (!_legacySoftphoneAllowed) return;
     final base = (_softphoneApiBaseUrl ?? '').replaceAll(RegExp(r'/+$'), '');
     final apiKey = _apiKey;
     final sid = _softphoneSessionId;
@@ -342,6 +425,7 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   }
 
   Future<void> _httpSoftphoneHangup() async {
+    if (!_legacySoftphoneAllowed) return;
     final base = (_softphoneApiBaseUrl ?? '').replaceAll(RegExp(r'/+$'), '');
     final apiKey = _apiKey;
     final sid = _softphoneSessionId;
@@ -358,7 +442,7 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   }
 
   Future<void> _httpSoftphoneHeartbeat({required bool allowRecreate}) async {
-    if (_heartbeatBusy) return;
+    if (_heartbeatBusy || !_legacySoftphoneAllowed) return;
     final sid = _softphoneSessionId;
     if (sid == null || sid.isEmpty) {
       if (allowRecreate) await _httpSoftphoneRecreateSession();
@@ -391,6 +475,7 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   }
 
   Future<void> _httpSoftphoneRecreateSession() async {
+    if (!_legacySoftphoneAllowed) return;
     final businessId = _softphoneBusinessId;
     if (businessId == null) return;
     try {
@@ -406,7 +491,8 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
           },
         },
       );
-      if (res == null || res.statusCode < 200 || res.statusCode >= 300) return;
+      if (!_legacySoftphoneAllowed || _softphoneBusinessId != businessId ||
+          res == null || res.statusCode < 200 || res.statusCode >= 300) return;
       final data = unwrapSoftphoneApiData(res.body);
       if (data == null) return;
       final sid = extractSoftphoneSessionId(data);
@@ -443,7 +529,7 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   }) async {
     final base = (_softphoneApiBaseUrl ?? '').replaceAll(RegExp(r'/+$'), '');
     final apiKey = _apiKey;
-    if (base.isEmpty || apiKey == null || apiKey.isEmpty) return null;
+    if (!_legacySoftphoneAllowed || base.isEmpty || apiKey == null || apiKey.isEmpty) return null;
     final client = HttpClient();
     try {
       final uri = Uri.parse('$base$path');

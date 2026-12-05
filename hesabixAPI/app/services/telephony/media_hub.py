@@ -10,6 +10,7 @@ import asyncio
 import logging
 import time
 import uuid
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Dict, Optional, Set
 
@@ -35,6 +36,7 @@ class SoftphoneClientLink:
 	connected_at: float = field(default_factory=time.time)
 	active_call_id: Optional[int] = None
 	bridge_id: Optional[str] = None
+	session_owner: str = "foreground"
 
 
 @dataclass
@@ -67,13 +69,17 @@ class TelephonyMediaHub:
 	"""هاب مرکزی رسانه Softphone (یک نود؛ بعداً قابل افقی‌سازی)."""
 
 	def __init__(self) -> None:
-		self.node_id = f"media-{uuid.uuid4().hex[:8]}"
+		self.node_id = f"media-{uuid.uuid4().hex}"
+		self._authorization_wakeup = None
+		self._credential_registry = None
+		self._distributed_client_router = None
 		self._lock = asyncio.Lock()
 		self._clients: Dict[str, SoftphoneClientLink] = {}
 		self._tunnels_by_pbx: Dict[int, ConnectorTunnelLink] = {}
 		self._bridges: Dict[str, MediaBridge] = {}
 		self._bridges_by_session: Dict[str, str] = {}
 		self._pcm_drop_log_at: Dict[str, float] = {}
+		self._detached_audio = OrderedDict()  # bounded local replay guard
 
 	def _log_pcm_drop(self, key: str, message: str, *args: Any) -> None:
 		now = time.time()
@@ -136,6 +142,7 @@ class TelephonyMediaHub:
 				capabilities=set(capabilities or ["audiosocket", "pcm_ws_v1"]),
 			)
 			self._tunnels_by_pbx[pbx_id] = link
+			self._signal_authorization_change()
 			LOG.info("media tunnel up pbx=%s tunnel=%s", pbx_id, link.tunnel_id)
 			return link
 
@@ -144,6 +151,7 @@ class TelephonyMediaHub:
 			cur = self._tunnels_by_pbx.get(pbx_id)
 			if cur and cur.tunnel_id == tunnel_id:
 				self._tunnels_by_pbx.pop(pbx_id, None)
+				self._signal_authorization_change()
 				LOG.info("media tunnel down pbx=%s tunnel=%s", pbx_id, tunnel_id)
 
 	async def touch_tunnel(self, pbx_id: int) -> None:
@@ -157,7 +165,7 @@ class TelephonyMediaHub:
 		return [
 			int(link.user_id)
 			for link in self._clients.values()
-			if link.pbx_id == pbx_id and str(link.extension or "").strip() == ext
+			if link.session_owner=="foreground" and link.pbx_id == pbx_id and str(link.extension or "").strip() == ext
 		]
 
 	async def notify_softphone_incoming(
@@ -178,7 +186,7 @@ class TelephonyMediaHub:
 		sent = 0
 		person_name = (person or {}).get("name") if isinstance(person, dict) else None
 		for session_id, link in list(self._clients.items()):
-			if link.pbx_id != pbx_id:
+			if link.session_owner!="foreground" or link.pbx_id != pbx_id:
 				continue
 			if str(link.extension or "").strip() != ext:
 				continue
@@ -215,15 +223,21 @@ class TelephonyMediaHub:
 			)
 		return sent
 
-	async def register_client(self, link: SoftphoneClientLink) -> None:
+	async def register_client(self, link: SoftphoneClientLink, *, allow_replace: bool = True) -> None:
 		async with self._lock:
 			old = self._clients.get(link.session_id)
 			if old and old.websocket is not link.websocket:
+				if not allow_replace:
+					raise RuntimeError("Private socket replacement denied")
 				try:
 					await old.websocket.close(code=4001)
 				except Exception:
 					pass
 			self._clients[link.session_id] = link
+			self._signal_authorization_change()
+		# Background observation must not advertise a callable agent.
+		if link.session_owner!="foreground":
+			return
 		# اطلاع به Connector
 		await self.send_to_tunnel(
 			link.pbx_id,
@@ -260,6 +274,9 @@ class TelephonyMediaHub:
 			self._clients.pop(session_id, None)
 			bridge_id = self._bridges_by_session.pop(session_id, None)
 			bridge = self._bridges.pop(bridge_id, None) if bridge_id else None
+			self._signal_authorization_change()
+		if link.session_owner!="foreground":
+			return link
 		tunnel = self._tunnels_by_pbx.get(link.pbx_id)
 		if tunnel:
 			tunnel.online_agents.pop(session_id, None)
@@ -284,6 +301,105 @@ class TelephonyMediaHub:
 				},
 			)
 		return link
+
+	def owns_client_socket(self, session_id: str, websocket: Any) -> bool:
+		link = self._clients.get(session_id)
+		return link is not None and link.websocket is websocket
+
+	def owns_tunnel_socket(self, business_id: int, pbx_id: int, tunnel_id: str, websocket: Any) -> bool:
+		link = self._tunnels_by_pbx.get(pbx_id)
+		return bool(link and link.business_id == business_id and link.tunnel_id == tunnel_id
+			and link.websocket is websocket)
+
+	def tunnel_owns_session(self, business_id: int, pbx_id: int, session_id: str) -> bool:
+		link = self._clients.get(session_id)
+		return bool(link and link.business_id == business_id and link.pbx_id == pbx_id)
+
+	def tunnel_owns_bridge(self, business_id: int, pbx_id: int, bridge_id: str) -> bool:
+		bridge = self._bridges.get(bridge_id)
+		return bool(bridge and bridge.business_id == business_id and bridge.pbx_id == pbx_id
+			and self._bridges_by_session.get(bridge.session_id) == bridge_id)
+
+	def attach_distributed_client_router(self,router):
+		# One-way opt-in for this hub generation. Shutdown retains the deny gate.
+		if self._distributed_client_router is not None or router.runtime.hub is not self:
+			raise ValueError("Distributed client routing already configured")
+		self._distributed_client_router = router
+
+	@property
+	def credential_registry(self):
+		return self._credential_registry
+
+	def attach_credential_registry(self, registry):
+		if self._credential_registry is not None or registry.hub is not self:
+			raise ValueError("Credential registry already attached or invalid")
+		self._credential_registry = registry
+
+	def detach_credential_registry(self, registry):
+		if self._credential_registry is registry:
+			self._credential_registry = None
+
+	def attach_authorization_wakeup(self, callback):
+		"""Optional rehearsal-only signal; does not enable distributed routing."""
+		if not callable(callback) or self._authorization_wakeup is not None:
+			raise ValueError("Authorization wakeup already attached or invalid")
+		self._authorization_wakeup = callback
+
+	def detach_authorization_wakeup(self, callback):
+		if self._authorization_wakeup is callback:
+			self._authorization_wakeup = None
+
+	def _signal_authorization_change(self):
+		if self._authorization_wakeup is not None:
+			try:
+				self._authorization_wakeup()
+			except Exception:
+				# Legacy media must remain unchanged. Periodic validation is
+				# required even when the optional signal path fails.
+				LOG.warning("Media authorization wakeup failed")
+
+	def capture_active_bridge(self, session_id: str):
+		"""Local read-only observation; never a physical PBX verification."""
+		from app.services.telephony.gateway_lifecycle import BridgeObservation
+
+		link = self._clients.get(session_id)
+		bridge_id = self._bridges_by_session.get(session_id)
+		bridge = self._bridges.get(bridge_id) if bridge_id else None
+		tunnel = self._tunnels_by_pbx.get(link.pbx_id) if link else None
+		if (not link or not bridge or not tunnel or not self.tunnel_online(link.pbx_id)
+				or bridge.state != "active" or link.bridge_id != bridge_id
+				or link.active_call_id != bridge.call_id
+				or (link.business_id, link.pbx_id) != (bridge.business_id, bridge.pbx_id)
+				or (tunnel.business_id, tunnel.pbx_id) != (link.business_id, link.pbx_id)):
+			return None
+		try:
+			observation = BridgeObservation(link.business_id, link.pbx_id, session_id,
+				bridge.call_id, link.user_id, bridge.bridge_id, bridge.audiosocket_uuid)
+		except (ValueError, TypeError, AttributeError):
+			return None
+		# Capture object identity as well as the immutable observation.
+		return observation, link, tunnel, bridge
+
+	def active_bridge_capture_is_current(self, capture):
+		observation, link, tunnel, bridge = capture
+		current = self.capture_active_bridge(observation.session_id)
+		return bool(current and current[0] == observation
+			and current[1] is link and current[2] is tunnel and current[3] is bridge)
+
+	def capture_evidence_links(self, business_id, pbx_id, session_id, call_id, audio_uuid):
+		"""Pin existing local socket identities before a delayed evidence join."""
+		link = self._clients.get(session_id)
+		tunnel = self._tunnels_by_pbx.get(pbx_id)
+		bridge = self._bridges.get(self._bridges_by_session.get(session_id))
+		if (not link or not tunnel or not self.tunnel_online(pbx_id)
+				or (link.business_id,link.pbx_id)!=(business_id,pbx_id)
+				or (tunnel.business_id,tunnel.pbx_id)!=(business_id,pbx_id)
+				or (link.active_call_id is not None and link.active_call_id!=call_id)
+				or (business_id,pbx_id,audio_uuid) in self._detached_audio
+				or (bridge is not None and (bridge.audiosocket_uuid!=audio_uuid
+					or (bridge.call_id is not None and bridge.call_id!=call_id)))):
+			return None
+		return link,tunnel,bridge
 
 	def get_client(self, session_id: str) -> Optional[SoftphoneClientLink]:
 		return self._clients.get(session_id)
@@ -328,9 +444,13 @@ class TelephonyMediaHub:
 			return None
 		return frame_type, session_id, pcm
 
-	async def forward_media_client_to_tunnel(self, session_id: str, data: bytes) -> None:
+	async def forward_media_client_to_tunnel(self, session_id: str, data: bytes, *, expected_socket=None) -> None:
 		link = self._clients.get(session_id)
-		if not link or link.muted:
+		if not link or link.session_owner!="foreground" or link.muted or (expected_socket is not None and link.websocket is not expected_socket):
+			return
+		router = self._distributed_client_router
+		if router is not None and router.applies(link.business_id,link.pbx_id):
+			await router.publish(link,data,expected_socket=expected_socket)
 			return
 		if self._bridges_by_session.get(session_id) is None:
 			self._log_pcm_drop(f"c2t:{session_id}", "PCM client→tunnel dropped: no bridge for session=%s", session_id)
@@ -346,8 +466,11 @@ class TelephonyMediaHub:
 
 	async def forward_media_tunnel_to_client(self, session_id: str, data: bytes) -> None:
 		link = self._clients.get(session_id)
-		if not link:
+		if not link or link.session_owner!="foreground":
 			return
+		router = self._distributed_client_router
+		if router is not None and router.applies(link.business_id,link.pbx_id):
+			return  # Legacy control tunnel cannot inject PCM in this scope.
 		if self._bridges_by_session.get(session_id) is None:
 			self._log_pcm_drop(f"t2c:{session_id}", "PCM tunnel→client dropped: no bridge for session=%s", session_id)
 			return
@@ -365,8 +488,8 @@ class TelephonyMediaHub:
 		audiosocket_uuid: Optional[str] = None,
 	) -> MediaBridge:
 		link = self._clients.get(session_id)
-		if not link:
-			raise RuntimeError("softphone client not connected")
+		if not link or link.session_owner!="foreground":
+			raise RuntimeError("softphone client not connected or presence-only")
 		if not self.tunnel_online(link.pbx_id):
 			raise RuntimeError("media tunnel offline")
 		bridge_id = str(uuid.uuid4())
@@ -442,15 +565,23 @@ class TelephonyMediaHub:
 	) -> Optional[MediaBridge]:
 		"""اگر start_bridge روی worker اشتباه اجرا شده/نشده، از bridge.active کانکتور پل را اینجا بساز."""
 		link = self._clients.get(session_id)
-		if not link:
-			LOG.warning("ensure_bridge_active: softphone client missing session=%s", session_id)
+		if not link or link.session_owner!="foreground":
+			LOG.warning("ensure_bridge_active: callable client missing session=%s", session_id)
 			return None
+
+		if bridge_id:
+			claimed = self._bridges.get(bridge_id)
+			if claimed and (claimed.session_id != session_id or claimed.business_id != link.business_id or claimed.pbx_id != link.pbx_id):
+				LOG.warning("Rejected bridge identity collision")
+				return None
 
 		existing_id = self._bridges_by_session.get(session_id)
 		if existing_id and existing_id in self._bridges:
 			bridge = self._bridges[existing_id]
-			if audiosocket_uuid:
-				bridge.audiosocket_uuid = str(audiosocket_uuid)
+			if (bridge_id and bridge_id != existing_id) or (audiosocket_uuid and str(audiosocket_uuid) != bridge.audiosocket_uuid):
+				return None
+			if call_id is not None and bridge.call_id is not None and call_id != bridge.call_id:
+				return None
 			if call_id is not None:
 				bridge.call_id = call_id
 				link.active_call_id = call_id
@@ -470,6 +601,10 @@ class TelephonyMediaHub:
 			state="active",
 		)
 		async with self._lock:
+			if self._clients.get(session_id) is not link or new_id in self._bridges or session_id in self._bridges_by_session:
+				return None
+			if (link.business_id, link.pbx_id, as_uuid) in self._detached_audio:
+				return None
 			self._bridges[new_id] = bridge
 			self._bridges_by_session[session_id] = new_id
 			link.bridge_id = new_id
@@ -488,6 +623,41 @@ class TelephonyMediaHub:
 		)
 		return bridge
 
+	async def detach_media(
+		self, session_id: str, *, business_id: int, pbx_id: int,
+		call_id: int, audio_uuid: str, tunnel_id: str, tunnel_socket: Any,
+	) -> bool:
+		"""Forget an exact local media generation, without issuing a PBX command."""
+		async with self._lock:
+			if not self.owns_tunnel_socket(business_id, pbx_id, tunnel_id, tunnel_socket):
+				return False
+			link = self._clients.get(session_id)
+			bridge_id = self._bridges_by_session.get(session_id)
+			bridge = self._bridges.get(bridge_id) if bridge_id else None
+			if not link or not bridge or (link.business_id, link.pbx_id) != (business_id, pbx_id):
+				return False
+			if (bridge.business_id, bridge.pbx_id, bridge.call_id, bridge.audiosocket_uuid) != (
+				business_id, pbx_id, call_id, audio_uuid
+			):
+				return False
+			self._bridges.pop(bridge_id, None)
+			self._bridges_by_session.pop(session_id, None)
+			link.bridge_id = None
+			self._detached_audio[(business_id, pbx_id, audio_uuid)] = None
+			while len(self._detached_audio) > 4096:
+				self._detached_audio.popitem(last=False)
+			# Preserve call identity; local media removal is not PBX termination.
+			bridge.state = "ended"
+			self._signal_authorization_change()
+			client_socket = link.websocket
+		try:
+			await client_socket.send_json({
+				"type": "bridge.media_detached", "bridge_id": bridge_id, "call_id": call_id,
+			})
+		except Exception:
+			LOG.warning("Local media-detach notification not delivered")
+		return True
+
 	async def stop_bridge(
 		self,
 		session_id: str,
@@ -495,16 +665,36 @@ class TelephonyMediaHub:
 		reason: str = "hangup",
 		channel: Optional[str] = None,
 		channels: Optional[list] = None,
-	) -> None:
+		require_current: bool = False,
+		expected_bridge_id: Optional[str] = None,
+		expected_audio_uuid: Optional[str] = None,
+		expected_call_id: Optional[int] = None,
+		expected_socket: Any = None,
+	) -> bool:
 		async with self._lock:
-			bridge_id = self._bridges_by_session.pop(session_id, None)
-			bridge = self._bridges.pop(bridge_id, None) if bridge_id else None
+			bridge_id = self._bridges_by_session.get(session_id)
+			bridge = self._bridges.get(bridge_id) if bridge_id else None
+			current_link = self._clients.get(session_id)
+			if expected_socket is not None and (not current_link or current_link.websocket is not expected_socket):
+				return False
+			if require_current and not bridge:
+				return False
+			if expected_bridge_id and (not bridge or bridge.bridge_id != expected_bridge_id):
+				return False
+			if expected_audio_uuid and (not bridge or bridge.audiosocket_uuid != expected_audio_uuid):
+				return False
+			if expected_call_id is not None and (not bridge or bridge.call_id != expected_call_id):
+				return False
+			self._bridges_by_session.pop(session_id, None)
+			if bridge_id:
+				self._bridges.pop(bridge_id, None)
 			link = self._clients.get(session_id)
 			pbx_id = (bridge.pbx_id if bridge else None) or (link.pbx_id if link else None)
 			as_uuid = bridge.audiosocket_uuid if bridge else None
 			if link:
 				link.bridge_id = None
 				link.active_call_id = None
+			self._signal_authorization_change()
 		# حتی بدون bridge محلی، به Connector بگو AudioSocket و کانال AMI را ببند
 		if pbx_id:
 			payload: Dict[str, Any] = {
@@ -519,10 +709,13 @@ class TelephonyMediaHub:
 			if channels:
 				payload["channels"] = list(channels)
 			await self.send_to_tunnel(pbx_id, payload)
-		await self.send_to_client(
-			session_id,
-			{"type": "bridge.ended", "bridge_id": bridge_id, "reason": reason},
-		)
+		# A new bridge may have started while the tunnel send was awaiting I/O.
+		if session_id not in self._bridges_by_session:
+			await self.send_to_client(
+				session_id,
+				{"type": "bridge.ended", "bridge_id": bridge_id, "reason": reason},
+			)
+		return True
 
 
 media_hub = TelephonyMediaHub()

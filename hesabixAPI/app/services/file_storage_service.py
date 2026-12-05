@@ -15,6 +15,8 @@ from adapters.db.repositories.file_storage_repository import (
 )
 from adapters.db.models.file_storage import FileStorage, StorageConfig
 from app.core.runtime_paths import file_storage_dir
+from app.core.settings import get_settings
+from app.services.private_blob_storage import new_blob_key, put_private_file, read_private_file
 
 from PIL import Image
 import io
@@ -75,6 +77,9 @@ class FileStorageService:
             if not storage_config:
                 raise HTTPException(status_code=400, detail="No storage configuration found")
 
+            if get_settings().arc_private_blob_required and storage_config.storage_type != "private_blob":
+                raise HTTPException(status_code=503, detail="Private storage configuration required")
+
             # تولید نام فایل و مسیر
             file_extension = os.path.splitext(file.filename)[1] if file.filename else ""
             stored_name = f"{uuid.uuid4()}{file_extension}"
@@ -84,6 +89,8 @@ class FileStorageService:
                 file_path = await self._get_local_file_path(stored_name, storage_config.config_data)
             elif storage_config.storage_type == "ftp":
                 file_path = await self._get_ftp_file_path(stored_name, storage_config.config_data)
+            elif storage_config.storage_type == "private_blob":
+                file_path = new_blob_key()
             else:
                 raise HTTPException(status_code=400, detail="Unsupported storage type")
 
@@ -273,7 +280,10 @@ class FileStorageService:
             raise HTTPException(status_code=404, detail="File not found")
 
         # خواندن فایل از storage
-        file_content = await self._read_file_from_storage(file_storage.file_path, file_storage.storage_type)
+        if file_storage.storage_type == "private_blob":
+            file_content = await read_private_file(file_storage.file_path, expected_size=file_storage.file_size, checksum=file_storage.checksum)
+        else:
+            file_content = await self._read_file_from_storage(file_storage.file_path, file_storage.storage_type)
         
         return {
             "content": file_content,
@@ -302,7 +312,10 @@ class FileStorageService:
             return await self.download_file(file_id)
 
         # خواندن فایل اصلی
-        file_content = await self._read_file_from_storage(file_storage.file_path, file_storage.storage_type)
+        if file_storage.storage_type == "private_blob":
+            file_content = await read_private_file(file_storage.file_path, expected_size=file_storage.file_size, checksum=file_storage.checksum)
+        else:
+            file_content = await self._read_file_from_storage(file_storage.file_path, file_storage.storage_type)
 
         try:
             # تبدیل بایت‌ها به تصویر PIL
@@ -439,6 +452,8 @@ class FileStorageService:
         if storage_config.storage_type == "local":
             with open(file_path, "wb") as f:
                 f.write(content)
+        elif storage_config.storage_type == "private_blob":
+            await put_private_file(file_path, content)
         elif storage_config.storage_type == "ftp":
             # TODO: پیاده‌سازی FTP upload
             pass
@@ -476,6 +491,8 @@ class FileStorageService:
                 raise PermissionError(f"Permission denied reading file: {target_path}") from e
             except Exception as e:
                 raise IOError(f"Error reading file: {target_path} - {str(e)}") from e
+        elif st == "private_blob":
+            return await read_private_file(file_path)
         elif st == "ftp":
             # TODO: پیاده‌سازی FTP download
             raise NotImplementedError("FTP storage not implemented")
@@ -544,6 +561,10 @@ class FileStorageService:
                     )
                 except Exception:
                     pass
+        elif st == "private_blob":
+            # Retain bytes until a separately authorized, audited post-commit GC.
+            # The DB tombstone controls accessibility; never delete bytes before DB commit.
+            self.logger.info("private_blob_retained_for_gc")
         elif st == "ftp":
             # TODO: پیاده‌سازی FTP delete
             try:

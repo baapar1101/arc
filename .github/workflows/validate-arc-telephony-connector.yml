@@ -1,0 +1,36 @@
+name: ARC telephony connector recovery
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'extraScripts/HesabixTelephonyConnector/**'
+      - '.github/workflows/validate-arc-telephony-connector.yml'
+permissions:
+  contents: read
+jobs:
+  connector-recovery:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        include:
+          - python-version: '3.8'
+            runner: ubuntu-22.04
+          - python-version: '3.12'
+            runner: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install isolated rehearsal WSS dependency
+        run: python -m pip install 'websockets==13.1'
+      - name: Compile connector and test durable recovery
+        working-directory: extraScripts/HesabixTelephonyConnector
+        env:
+          ARC_CONNECTOR_WSS_CI: '1'
+        run: |
+          python -m compileall -q app
+          python -m unittest discover -s tests -p 'test_*.py' -v

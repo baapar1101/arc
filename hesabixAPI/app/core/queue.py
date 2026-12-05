@@ -18,6 +18,7 @@ from redis import Redis
 
 from app.core.cache import get_redis_client
 from app.core.settings import get_settings
+from app.core.managed_redis import managed_redis_requested, managed_redis_client
 
 logger = logging.getLogger(__name__)
 
@@ -64,11 +65,26 @@ def load_redis_settings_from_configuration() -> tuple[bool, str, int, int, Optio
 
 def is_redis_enabled_in_configuration() -> bool:
     """آیا Redis در تنظیمات سیستم روشن است (بدون تست اتصال شبکه)."""
+    if managed_redis_requested(get_settings()):
+        return True
     return load_redis_settings_from_configuration()[0]
 
 
 def get_redis_connection() -> Optional[Redis]:
     """دریافت Redis connection برای RQ"""
+    settings = get_settings()
+    if managed_redis_requested(settings):
+        connection = None
+        try:
+            connection = managed_redis_client(settings, queue=True)
+            connection.ping()
+            return connection
+        except Exception:
+            if connection is not None:
+                connection.close()
+            logger.warning("Managed Redis queue unavailable; no legacy endpoint fallback.")
+            return None
+
     client = get_redis_client()
     if client is None:
         return None

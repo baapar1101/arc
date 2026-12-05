@@ -1480,6 +1480,11 @@ def get_redis_configuration(db: Session) -> Dict[str, Any]:
 	خواندن تنظیمات Redis از DB یا env
 	"""
 	env = get_settings()
+	from app.core.managed_redis import managed_redis_requested, managed_redis_endpoints
+	if managed_redis_requested(env):
+		cache, _ = managed_redis_endpoints(env)
+		return {"enabled": True, "host": cache[0], "port": cache[1], "db": 0,
+		        "password": None, "managed": True}
 	
 	keys = (REDIS_CONFIG_ENABLED, REDIS_CONFIG_HOST, REDIS_CONFIG_PORT, REDIS_CONFIG_DB, REDIS_CONFIG_PASSWORD)
 	settings = {
@@ -1528,6 +1533,9 @@ def set_redis_configuration(
 	"""
 	تنظیم پیکربندی Redis با اعتبارسنجی
 	"""
+	from app.core.managed_redis import managed_redis_requested
+	if managed_redis_requested(get_settings()):
+		raise ApiError("MANAGED_REDIS_CONFIGURATION", "Managed Redis is configured through deployment environment variables.", http_status=409)
 	if enabled is not None:
 		_upsert_setting_bool(db, REDIS_CONFIG_ENABLED, enabled)
 	

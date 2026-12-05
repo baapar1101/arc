@@ -1,0 +1,27 @@
+name: ARC private Blob adapter
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'hesabixAPI/**'
+      - '.github/workflows/validate-arc-private-blob.yml'
+permissions:
+  contents: read
+jobs:
+  blob-adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SDK and focused test dependencies
+        run: python -m pip install 'vercel-blob>=0.5.0,<1.0' fastapi pytest pytest-asyncio
+      - name: Validate Python adapter
+        working-directory: hesabixAPI
+        run: |
+          python -m py_compile app/services/private_blob_storage.py app/services/file_storage_service.py
+          python -m pytest --noconftest tests/test_arc_private_blob.py -q

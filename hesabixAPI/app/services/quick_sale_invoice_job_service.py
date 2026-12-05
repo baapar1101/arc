@@ -204,7 +204,7 @@ def list_quick_sale_invoice_jobs(
 	return sorted(jobs, key=lambda job: (job.created_at, job.id), reverse=True)
 
 
-def _claim_one_job() -> Optional[int]:
+def _claim_one_job() -> Optional[tuple[int, int]]:
 	from adapters.db.session import get_db_session
 
 	now = datetime.utcnow()
@@ -231,15 +231,8 @@ def _claim_one_job() -> Optional[int]:
 		job = db.execute(stmt).scalars().first()
 		if job is None:
 			return None
-		if int(job.attempt_count or 0) >= MAX_ATTEMPTS:
-			job.status = "failed"
-			job.error_code = "QUICK_SALE_WORKER_RETRIES_EXHAUSTED"
-			job.error_message = "پردازش فروش پس از چند تلاش ناموفق متوقف شد."
-			job.error_details = None
-			job.locked_until = None
-			job.finished_at = now
-			db.commit()
-			return None
+		# Even an exhausted lease must reconcile an already committed invoice.
+		# A monotonically increasing attempt fences stale completion/error updates.
 		job.status = "processing"
 		job.attempt_count = int(job.attempt_count or 0) + 1
 		job.locked_until = now + JOB_LEASE
@@ -247,7 +240,7 @@ def _claim_one_job() -> Optional[int]:
 		job.error_message = None
 		job.error_details = None
 		db.commit()
-		return int(job.id)
+		return int(job.id), int(job.attempt_count)
 
 
 def _error_data(exc: Exception) -> tuple[str, str, bool, Optional[dict[str, Any]]]:
@@ -287,85 +280,136 @@ def _error_data(exc: Exception) -> tuple[str, str, bool, Optional[dict[str, Any]
 	)
 
 
-def _process_job(job_id: int) -> None:
+def _lock_owned_job(db: Session, job_id: int, attempt: int) -> Optional[QuickSaleInvoiceJob]:
+	"""Lock and refresh the row; never trust a previously loaded ORM object."""
+	stmt = (
+		select(QuickSaleInvoiceJob)
+		.where(QuickSaleInvoiceJob.id == int(job_id))
+		.with_for_update()
+		.execution_options(populate_existing=True)
+	)
+	job = db.execute(stmt).scalars().first()
+	if job is None or job.status != "processing" or int(job.attempt_count or 0) != attempt:
+		return None
+	return job
+
+
+def _complete_job(job: QuickSaleInvoiceJob, invoice: Document) -> None:
+	job.status = "completed"
+	job.invoice_id = int(invoice.id)
+	job.invoice_code = str(invoice.code) if invoice.code is not None else None
+	job.error_code = None
+	job.error_message = None
+	job.error_details = None
+	job.locked_until = None
+	job.finished_at = datetime.utcnow()
+
+
+def _process_job(job_id: int, attempt: int) -> None:
 	from adapters.db.session import get_db_session
 	from app.services.invoice_service import create_invoice
 
 	with get_db_session() as db:
-		job = db.query(QuickSaleInvoiceJob).filter(QuickSaleInvoiceJob.id == int(job_id)).first()
-		if job is None or job.status != "processing":
+		identity = db.execute(
+			select(QuickSaleInvoiceJob.business_id, QuickSaleInvoiceJob.request_id)
+			.where(QuickSaleInvoiceJob.id == int(job_id))
+		).first()
+		if identity is None:
 			return
-		business_id = int(job.business_id)
-		request_id = str(job.request_id)
+		business_id, request_id = int(identity[0]), str(identity[1])
+		# Same lock order as enqueue: request advisory lock, then job row.
 		acquire_transaction_lock(db, f"quick_sale_invoice:{business_id}:{request_id}")
-		invoice = find_quick_sale_invoice(db, business_id, request_id)
-		if invoice is None:
-			payload = dict(job.payload or {})
-			payload.pop("_quick_sale_stock_correction_token", None)
-			result = create_invoice(
-				db=db,
-				business_id=business_id,
-				user_id=int(job.user_id),
-				data=payload,
-				user_can_select_fx_rate=bool(job.user_can_select_fx_rate),
-				user_can_change_invoice_unit_price=bool(job.user_can_change_invoice_unit_price),
-				lightweight_response=True,
-			)
-			data = result.get("data") if isinstance(result, dict) else None
-			if isinstance(data, dict):
-				invoice_id = data.get("id")
-				invoice_code = data.get("code")
-			else:
-				invoice_id = result.get("id") if isinstance(result, dict) else None
-				invoice_code = result.get("code") if isinstance(result, dict) else None
-		else:
-			invoice_id = invoice.id
-			invoice_code = invoice.code
-
-		job = db.query(QuickSaleInvoiceJob).filter(QuickSaleInvoiceJob.id == int(job_id)).first()
+		job = _lock_owned_job(db, job_id, attempt)
 		if job is None:
 			return
-		job.status = "completed"
-		job.invoice_id = int(invoice_id) if invoice_id is not None else None
-		job.invoice_code = str(invoice_code) if invoice_code is not None else None
-		job.error_code = None
-		job.error_message = None
-		job.error_details = None
+		invoice = find_quick_sale_invoice(db, business_id, request_id)
+		if invoice is not None:
+			_complete_job(job, invoice)
+			db.commit()
+			return
+		if attempt > MAX_ATTEMPTS:
+			job.status = "failed"
+			job.error_code = "QUICK_SALE_WORKER_RETRIES_EXHAUSTED"
+			job.error_message = "پردازش فروش پس از چند تلاش ناموفق متوقف شد."
+			job.error_details = None
+			job.locked_until = None
+			job.finished_at = datetime.utcnow()
+			db.commit()
+			return
+		payload = dict(job.payload or {})
+		payload.pop("_quick_sale_stock_correction_token", None)
+		create_invoice(
+			db=db,
+			business_id=business_id,
+			user_id=int(job.user_id),
+			data=payload,
+			user_can_select_fx_rate=bool(job.user_can_select_fx_rate),
+			user_can_change_invoice_unit_price=bool(job.user_can_change_invoice_unit_price),
+			lightweight_response=True,
+		)
+		# create_invoice may commit before running its post-commit hooks.
+		# Reacquire ownership and reconcile the persisted invoice, not its response.
+		acquire_transaction_lock(db, f"quick_sale_invoice:{business_id}:{request_id}")
+		job = _lock_owned_job(db, job_id, attempt)
+		if job is None:
+			return
+		invoice = find_quick_sale_invoice(db, business_id, request_id)
+		if invoice is None:
+			raise RuntimeError("Quick sale invoice could not be reconciled")
+		_complete_job(job, invoice)
+		db.commit()
+
+
+def _record_job_failure(job_id: int, attempt: int, exc: Exception) -> None:
+	from adapters.db.session import get_db_session
+
+	code, message, transient, details = _error_data(exc)
+	with get_db_session() as db:
+		identity = db.execute(
+			select(QuickSaleInvoiceJob.business_id, QuickSaleInvoiceJob.request_id)
+			.where(QuickSaleInvoiceJob.id == int(job_id))
+		).first()
+		if identity is None:
+			return
+		business_id, request_id = int(identity[0]), str(identity[1])
+		acquire_transaction_lock(db, f"quick_sale_invoice:{business_id}:{request_id}")
+		job = _lock_owned_job(db, job_id, attempt)
+		if job is None:
+			return
+		# A failure after invoice commit is not a failed sale.
+		invoice = find_quick_sale_invoice(db, business_id, request_id)
+		if invoice is not None:
+			_complete_job(job, invoice)
+			db.commit()
+			return
+		if details is not None:
+			payload = job.payload if isinstance(job.payload, dict) else {}
+			if payload.get("_quick_sale_stock_correction_token"):
+				details["stock_correction_already_applied"] = True
+		job.error_code = code
+		job.error_message = message
+		job.error_details = details
 		job.locked_until = None
-		job.finished_at = datetime.utcnow()
+		if transient and attempt < MAX_ATTEMPTS:
+			delay_seconds = min(30 * (2 ** max(0, attempt - 1)), 300)
+			job.status = "queued"
+			job.available_at = datetime.utcnow() + timedelta(seconds=delay_seconds)
+		else:
+			job.status = "failed"
+			job.finished_at = datetime.utcnow()
 		db.commit()
 
 
 def process_quick_sale_invoice_jobs_once() -> bool:
-	job_id = _claim_one_job()
-	if job_id is None:
+	claim = _claim_one_job()
+	if claim is None:
 		return False
+	job_id, attempt = claim
 	try:
-		_process_job(job_id)
+		_process_job(job_id, attempt)
 	except Exception as exc:
-		code, message, transient, details = _error_data(exc)
-		logger.exception("quick_sale_invoice_job_failed job_id=%s code=%s", job_id, code)
-		from adapters.db.session import get_db_session
-		with get_db_session() as db:
-			job = db.query(QuickSaleInvoiceJob).filter(QuickSaleInvoiceJob.id == int(job_id)).first()
-			if job is None:
-				return True
-			if details is not None:
-				payload = job.payload if isinstance(job.payload, dict) else {}
-				if payload.get("_quick_sale_stock_correction_token"):
-					details["stock_correction_already_applied"] = True
-			job.error_code = code
-			job.error_message = message
-			job.error_details = details
-			job.locked_until = None
-			if transient and int(job.attempt_count or 0) < MAX_ATTEMPTS:
-				delay_seconds = min(30 * (2 ** max(0, int(job.attempt_count or 1) - 1)), 300)
-				job.status = "queued"
-				job.available_at = datetime.utcnow() + timedelta(seconds=delay_seconds)
-			else:
-				job.status = "failed"
-				job.finished_at = datetime.utcnow()
-			db.commit()
+		logger.exception("quick_sale_invoice_job_failed job_id=%s attempt=%s", job_id, attempt)
+		_record_job_failure(job_id, attempt, exc)
 	return True
 
 

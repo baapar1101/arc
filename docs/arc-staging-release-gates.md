@@ -1,0 +1,135 @@
+# ARC staging release gates
+
+This checklist describes an isolated rehearsal, not authorization to deploy
+to customer infrastructure or to migrate production. CI success is necessary
+but not sufficient. Use a dedicated staging Linux host and synthetic PBX,
+a separate business, distinct managed TLS database/cache/queue/media stores,
+and an exact approved source commit.
+
+## Gate order (stop on a failed or unknown gate)
+
+1. Record the reviewed full Git SHA and passing CI results (including Android
+   and compiled Dart browser). Build the API and edge images from that exact
+   source. For the web distribution record both its distribution SHA and its
+   originating source SHA; they are not expected to be identical.
+2. Inspect the Vercel API and UI preview deployment records. Confirm target is
+   Preview, project identities, source provenance, and dedicated staging
+   environment bindings. A READY state alone is not sufficient. Do not reuse
+   a production API/DB or enable the softphone feature on a shared deployment.
+3. Verify approved staging DNS, local Linux host, synthetic business/PBX,
+   direct managed PostgreSQL and dedicated noeviction media Redis. Configure
+   ARC_EDGE_EXPECTED_DB_HOST and ARC_EDGE_EXPECTED_DB_NAME from the inventory,
+   not by blindly copying the supplied DSN. Record only redacted evidence.
+4. Back up the dedicated staging database and rehearse restore into a
+   separate database before any reviewed migration. Verify exact Alembic
+   head; never migrate as part of service startup.
+5. With the edge stopped, run offline journal inspection, --check-config,
+   then --preflight. Confirm both IP and DNS upstream certificate identities
+   when browser ingress is enabled. These checks perform no call dispatch.
+   An uninitialized journal is acceptable only for a verified new scope.
+6. Start the edge only after explicit staging approval, verify loopback
+   health and authenticated connector; validate Nginx configuration before
+   starting its dedicated listener. Keep AMI, AudioSocket, connector and
+   multiplex routes off the public network.
+7. Create a protected preview UI from the same source with the exact
+   HTTPS edge origin and explicit staging business/PBX defines. Use only
+   synthetic test users. Validate session creation, one-use WSS, PCM,
+   inbound/outbound, DTMF, Hangup, revoke/restart and Android lifecycle.
+   A CDR is not evidence of physical call termination.
+8. Stop the edge and ingress on any uncertainty. Preserve the journal;
+   never replay uncertain commands. Keep the current production aliases,
+   deployment configuration and database unchanged.
+
+The Linux host, staging credentials, certificates and dedicated PBX must
+be provisioned by an authorized operator. The repository does not contain
+them. Do not paste credentials into chat or CI logs.
+
+## Source-pinned web build
+
+Use `hesabixUI/hesabix_ui/tool/build_arc_staging_web.sh` only after approval.
+Set ARC_STAGING_SOURCE_SHA, ARC_STAGING_UI_ORIGIN, ARC_STAGING_API_ORIGIN,
+ARC_STAGING_EDGE_ORIGIN, ARC_STAGING_BUSINESS_ID and ARC_STAGING_PBX_ID
+from the independently approved staging inventory. The script builds only,
+rejects known shared/production aliases and writes build/web/arc-release.json.
+The runtime refuses the legacy API fallback and mismatched UI origin.
+The receipt is not a trusted deployment attestation or approval. No Vercel
+credentials, automatic deployment or production promotion are used.
+
+The ARC staging web build qualification workflow exercises negative configuration
+gates before any Flutter invocation and compiles the exact PR source using
+reserved .invalid origins and synthetic scope. It verifies the release receipt
+and existing origin rules. It neither deploys nor uploads a deployable preview;
+no credentials or actual staging resources are involved. A passing workflow
+is build qualification only, not infrastructure or runtime approval.
+
+## Read-only CI qualification
+
+From an authorized checkout with GitHub CLI already authenticated, run
+`python3 tools/release/arc_release_ci.py --sha FULL_REVIEWED_SHA --pr 10`.
+The tool checks the exact PR head before and after reading paginated Actions
+records. All eleven required workflow IDs must have a successful latest
+pull-request run for that exact SHA. A missing, failed, skipped or pending
+run blocks qualification; old SHA successes never substitute. Exit 0 is CI
+qualification only, 2 is blocked, and 1 is an inspection failure. This tool
+never creates deployments or changes credentials, branches or infrastructure.
+If GitHub recreates a workflow, review its new numeric ID explicitly. GitHub
+CI success does not establish isolated infrastructure or production readiness.
+
+## Approved Redis target inventory
+
+Before running `--check-config`, set `ARC_EDGE_EXPECTED_CACHE_TARGET`,
+`ARC_EDGE_EXPECTED_QUEUE_TARGET` and `ARC_EDGE_EXPECTED_MEDIA_TARGET` from
+independently approved staging inventory. Use canonical lowercase DNS or IPv4
+`host:port` (explicit port, no scheme, credentials or trailing dot). The three
+values must be distinct and match their respective managed TLS URLs exactly.
+The validation is local and runs before opening network connections. Different
+DNS endpoints do not prove separate physical stores; verify provider resource
+identities, policies and isolation independently. Do not derive approvals by
+copying the DSNs under review. Existing staging deployments must set these
+three new variables before starting the updated edge.
+
+## Runtime Redis isolation gate
+
+The edge preflight and startup additionally verify the three authenticated TLS
+Redis primaries have distinct standard INFO server run_id values. Queue and
+media must both report noeviction. Cache may use an eviction policy. No
+identity, credentials or raw INFO data are printed; only boolean results.
+The check uses no Redis writes or CONFIG changes. A provider that hides INFO,
+virtualizes runtime identities, or cannot provide the required policy must be
+qualified separately before use. Distinct point-in-time run IDs are not proof
+of physical isolation, failover behavior or a dedicated provider account.
+
+## Staging API dependency preflight (not a deployment)
+
+Run `python arc_staging_api_preflight.py` from the API directory in an approved
+staging secret environment. This does not import app.main, start workers or
+serve any business endpoint. Require ARC_STAGING_API_PREFLIGHT=1,
+HESABIX_ENV_FILE=/dev/null, HESABIX_BACKGROUND_JOBS_ENABLED=false, production
+security settings (ENVIRONMENT=production is a security profile, not a Vercel
+production target), and a Preview deployment if VERCEL_ENV is present.
+Set ARC_STAGING_UI_ORIGIN, ARC_STAGING_API_ORIGIN, ARC_STAGING_EDGE_ORIGIN,
+ARC_STAGING_EXPECTED_DB_HOST, ARC_STAGING_EXPECTED_DB_NAME,
+ARC_STAGING_EXPECTED_DB_PORT and ARC_STAGING_EXPECTED_{CACHE,QUEUE,MEDIA}_TARGET
+from independent inventory. Set exact UI CORS, API MCP origin, private Blob
+required, bounded pool timeout and staging-only secrets. Do not supply migration
+credentials to the API runtime. The read-only report verifies TLS database
+identity/revision and Redis runtime separation/policies. Blob token presence
+is not proof of store isolation. app.main startup also activates realtime
+subscribers and the AI supervisor even with leader jobs disabled; those require
+separate review before any business API deployment. No live API is enabled by
+this preflight. Provider-level isolation and outbound integration controls
+remain external release gates.
+
+
+## Opt-in HTTP-only API startup
+
+ARC_STAGING_HTTP_ONLY=1 is a staging-only profile for app.main's startup
+callback. It requires the independent staging API configuration guard and
+successful read-only database/Redis preflight at startup. The callback skips
+the cache invalidation, CRM chat, support and task fanout subscribers, the AI
+supervisor, leader jobs and inline moderation. Configuration errors or a failed
+probe stop startup; no fallback to legacy startup. Unset/0 preserves the
+existing startup behavior. The Vercel container still runs vercel_entry:app,
+not app.main. This profile does not prove import-time isolation, outbound
+integration safety, worker/file durability, HTTP route isolation or business
+API readiness. Do not deploy app.main based on this profile alone.

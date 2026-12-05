@@ -1,6 +1,7 @@
 import java.io.File
 import java.util.Properties
 import org.gradle.api.GradleException
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -78,6 +79,10 @@ val resolvedNdkVersion: String = run {
     )
 }
 
+// AGP 9 still exposes the legacy application extension when android.newDsl=false.
+// Keep the compatibility exception scoped to this accessor while Flutter plugins
+// migrate. Do not suppress compiler diagnostics globally.
+@Suppress("DEPRECATION", "DEPRECATION_ERROR")
 android {
     namespace = "ir.hsxn.hesabix_ui"
     compileSdk = 36
@@ -88,10 +93,6 @@ android {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
     defaultConfig {
@@ -121,6 +122,13 @@ android {
                 signingConfigs.getByName("debug")
             }
         }
+    }
+}
+
+// Kotlin 2.4 no longer accepts android.kotlinOptions / String jvmTarget.
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
     }
 }
 

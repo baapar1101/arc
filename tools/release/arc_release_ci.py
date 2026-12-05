@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Read-only CI qualification for the exact ARC PR head. Not deployment approval."""
+import argparse
+import json
+import re
+import subprocess
+import sys
+
+REPO = "baapar1101/arc"
+BASE = "integration/reconcile-master-20261125"
+BRANCH = "feature/vercel-backend"
+REQUIRED = {
+    435996128: "Distribution Flutter regression",
+    437274582: "ARC managed PostgreSQL TLS rehearsal",
+    437280170: "ARC managed Redis TLS and queue",
+    437286027: "ARC private Blob adapter",
+    438019044: "ARC telephony connector recovery",
+    438038912: "ARC Flutter telephony commands",
+    438470153: "ARC real Asterisk loopback integration",
+    438848669: "ARC private media edge package",
+    442238899: "ARC Android FGS device rehearsal",
+    442248545: "ARC TLS ingress rehearsal",
+    442269347: "ARC staging web build qualification",
+}
+
+
+def valid_sha(sha):
+    return isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) is not None
+
+
+def confirm_pr(pr, sha):
+    if not valid_sha(sha) or pr.get("state") != "open":
+        raise ValueError("Open PR and full source SHA required")
+    head, base = pr["head"], pr["base"]
+    if (head["sha"] != sha or head["ref"] != BRANCH or base["ref"] != BASE
+            or head["repo"]["full_name"] != REPO or base["repo"]["full_name"] != REPO):
+        raise ValueError("PR source or integration target changed")
+
+
+def qualify(sha, runs):
+    if not valid_sha(sha):
+        raise ValueError("Full source SHA required")
+    latest = {}
+    for run in runs:
+        wid = run.get("workflow_id")
+        if (wid not in REQUIRED or run.get("head_sha") != sha
+                or run.get("event") != "pull_request"
+                or run.get("head_repository", {}).get("full_name") != REPO):
+            continue
+        order = tuple(run[k] for k in ("run_number", "run_attempt", "id"))
+        if any(type(v) is not int or v < 1 for v in order):
+            raise ValueError("Invalid workflow identity")
+        if wid not in latest or order > latest[wid][0]:
+            latest[wid] = (order, run)
+    checks = []
+    for wid, name in REQUIRED.items():
+        run = latest.get(wid, (None, {}))[1]
+        passed = (run.get("name") == name and run.get("status") == "completed"
+                  and run.get("conclusion") == "success")
+        checks.append({"workflow": name, "workflow_id": wid,
+                       "run_id": run.get("id"), "status": run.get("status", "missing"),
+                       "conclusion": run.get("conclusion"), "passed": passed})
+    return {"source_sha": sha, "ci_qualified": all(c["passed"] for c in checks),
+            "production_ready": False, "checks": checks}
+
+
+def api(path, *, pages=False):
+    cmd = ["gh", "api", "--method", "GET"]
+    if pages:
+        cmd += ["--paginate", "--slurp"]
+    cmd.append(path)
+    # No token argument or raw API errors in the report.
+    result = subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=60)
+    return json.loads(result.stdout)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sha", required=True)
+    parser.add_argument("--pr", type=int, default=10)
+    args = parser.parse_args()
+    try:
+        if args.pr < 1 or not valid_sha(args.sha):
+            raise ValueError("Invalid release identity")
+        path = f"repos/{REPO}/pulls/{args.pr}"
+        confirm_pr(api(path), args.sha)
+        pages = api(f"repos/{REPO}/actions/runs?head_sha={args.sha}&event=pull_request&per_page=100",
+                    pages=True)
+        report = qualify(args.sha, [run for page in pages for run in page["workflow_runs"]])
+        # Avoid reporting success if a new head arrived during inspection.
+        confirm_pr(api(path), args.sha)
+        print(json.dumps(report, indent=2))
+        return 0 if report["ci_qualified"] else 2
+    except Exception:
+        print(json.dumps({"ci_qualified": False, "production_ready": False,
+                          "error": "Unable to verify exact PR head and workflow evidence"}))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,10 +1,39 @@
 import '../../core/api_client.dart';
+import 'telephony_command_request.dart';
 
 /// کلاینت REST افزونه اتصال استریسک/ایزابل.
 class TelephonyApi {
   TelephonyApi({ApiClient? apiClient}) : _api = apiClient ?? ApiClient();
 
   final ApiClient _api;
+
+  // Enable only after the deployed backend enforces command request UUIDs.
+  static const _retryCommands =
+      bool.fromEnvironment('ARC_TELEPHONY_IDEMPOTENT_RETRY');
+
+  Future<Map<String, dynamic>> _postCommand(
+    String path,
+    Map<String, dynamic> intent, {
+    String? requestId,
+  }) async {
+    final command = TelephonyCommandRequest(intent, requestId: requestId);
+    final originalStore = ApiClient.getAuthStore();
+    final originalKey = originalStore?.apiKey;
+    final originalBusiness = originalStore?.currentBusiness?.id;
+    return command.submit(
+      (body) async {
+        final res = await _api.post<Map<String, dynamic>>(path, data: body);
+        return _data(res.data);
+      },
+      retryEnabled: _retryCommands,
+      sameContext: () =>
+          originalKey != null &&
+          originalKey.isNotEmpty &&
+          identical(ApiClient.getAuthStore(), originalStore) &&
+          originalStore?.apiKey == originalKey &&
+          originalStore?.currentBusiness?.id == originalBusiness,
+    );
+  }
 
   Map<String, dynamic> _data(dynamic body) {
     if (body is Map<String, dynamic>) {
@@ -250,14 +279,26 @@ class TelephonyApi {
     required String action,
     String? target,
     Map<String, dynamic>? extra,
-  }) async {
-    final res = await _api.post<Map<String, dynamic>>(
+    String? requestId,
+  }) {
+    return _postCommand(
       '/api/v1/telephony/business/$businessId/calls/$callId/control',
-      data: {
+      {
+        ...?extra,
         'action': action,
         if (target != null) 'target': target,
-        ...?extra,
       },
+      requestId: requestId,
+    );
+  }
+
+  Future<Map<String, dynamic>> hangupStatus(
+    int businessId,
+    int callId,
+    String commandId,
+  ) async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/telephony/business/$businessId/calls/$callId/hangup-status/${Uri.encodeComponent(commandId)}',
     );
     return _data(res.data);
   }
@@ -348,12 +389,13 @@ class TelephonyApi {
   Future<Map<String, dynamic>> softphoneDtmf(
     int businessId,
     int callId,
-    Map<String, dynamic> payload,
-  ) async {
-    final res = await _api.post<Map<String, dynamic>>(
+    Map<String, dynamic> payload, {
+    String? requestId,
+  }) {
+    return _postCommand(
       '/api/v1/telephony/business/$businessId/softphone/calls/$callId/dtmf',
-      data: payload,
+      payload,
+      requestId: requestId,
     );
-    return _data(res.data);
   }
 }
