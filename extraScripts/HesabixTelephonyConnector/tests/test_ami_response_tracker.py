@@ -113,6 +113,22 @@ class CorrelationTests(unittest.TestCase):
             sink.flush()
             self.assertEqual(sink.outbound_dtmf_leg(sid,audio,123),("171.4",dest))
             self.assertEqual(sink.dtmf_channel(digit),dest)
+            # Wire capture proves that only the locally resolved SIP leg is
+            # submitted, and the digit has its own durable AMI correlation.
+            dtmf_id="ci-dtmf-out"
+            self.assertEqual(self.journal.claim({"command_id":dtmf_id}),"execute")
+            ami.begin_capture()
+            ami.play_dtmf(sink.dtmf_channel(digit),digit["digit"])
+            dtmf_actions=ami.end_capture()
+            dtmf_action,=dtmf_actions
+            packet=wire.recv(4096)
+            self.assertIn(b"Action: PlayDTMF\r\n",packet)
+            self.assertIn(("Channel: "+dest+"\r\n").encode(),packet)
+            self.assertIn(b"Digit: 5\r\n",packet)
+            self.assertIn(("ActionID: "+dtmf_action.action_id+"\r\n").encode(),packet)
+            self.assertTrue(self.tracker.register(dtmf_id,dtmf_actions))
+            self.event(dtmf_action)
+            self.assertEqual(self.journal.outcome(dtmf_id),(True,"ami_confirmed"))
             for changed in (dict(digit,source_command_id="wrong"),dict(digit,channel=dest),
                     dict(digit,uniqueid="171.4"),dict(digit,call_id=124),
                     dict(digit,digit="12"),dict(digit,dtmf_direction="inbound")):

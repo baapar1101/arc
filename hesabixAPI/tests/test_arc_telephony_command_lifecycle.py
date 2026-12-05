@@ -1181,6 +1181,28 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
                 assert not poll_commands(db,pbx)
                 ack_command(db,pbx,cid,{"accepted":True,"dispatch_state":"ami_confirmed"})
             assert enqueue(request)[1]["ami_confirmed"]
+            if direction=="outbound":
+                # Revoke opt-in after reservation, before poll.
+                code,blocked=enqueue(dict(request,request_id=str(uuid.uuid4()),digit="7"))
+                assert code==200
+                with store.factory.begin() as db:
+                    pbx=db.get(TelephonyPbxConnection,101)
+                    pbx.settings={**pbx.settings,"arc_edge_dtmf_outbound_enabled":False}
+                with store.factory() as db:
+                    assert not poll_commands(db,db.get(TelephonyPbxConnection,101))
+                    assert db.query(TelephonyCommand).filter_by(command_id=blocked["command_id"]).one().status=="failed"
+                with store.factory.begin() as db:
+                    pbx=db.get(TelephonyPbxConnection,101)
+                    pbx.settings={**pbx.settings,"arc_edge_dtmf_outbound_enabled":True}
+                # Even a modified persisted command must not specify a channel.
+                code,blocked=enqueue(dict(request,request_id=str(uuid.uuid4()),digit="8"))
+                assert code==200
+                with store.factory.begin() as db:
+                    row=db.query(TelephonyCommand).filter_by(command_id=blocked["command_id"]).one()
+                    row.payload={**row.payload,"channel":"PJSIP/injected"}
+                with store.factory() as db:
+                    assert not poll_commands(db,db.get(TelephonyPbxConnection,101))
+                    assert db.query(TelephonyCommand).filter_by(command_id=blocked["command_id"]).one().status=="failed"
             code,value=enqueue(dict(request,request_id=str(uuid.uuid4()),digit="6"))
             assert code==200
             assert await grants.revoke(fence)
