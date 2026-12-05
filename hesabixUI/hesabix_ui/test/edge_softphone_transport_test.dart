@@ -20,6 +20,9 @@ class SyntheticAdapter implements HttpClientAdapter {
   bool lostHangup = false;
   bool wrongHangupStatus = false;
   bool recordedHangup = false;
+  bool recoveryAvailable = true;
+  bool wrongRecovery = false;
+  bool lostRecovery = false;
 
   @override
   Future<ResponseBody> fetch(RequestOptions options,
@@ -34,6 +37,7 @@ class SyntheticAdapter implements HttpClientAdapter {
         'node_id': 'ci-edge', 'runtime_ready': true,
         'connector_authenticated': true, 'mutating_control_enabled': true,
         'ws_client_connected': created,
+        'idle_session_recovery_available': recoveryAvailable,
         'session_id': options.uri.queryParameters['session_id'],
       };
     } else if (path.endsWith('/hangup')) {
@@ -50,7 +54,13 @@ class SyntheticAdapter implements HttpClientAdapter {
         'call_end_confirmed':false,'session_ended':recordedHangup};
     } else if (path.endsWith('/sessions')) {
       created = true;
-      data = {'session': {'session_id': sid, 'business_id': 201, 'pbx_id': 101,
+      final recovery = (options.data as Map)['recover_from'];
+      if (recovery != null && lostRecovery) {
+        throw DioException(requestOptions: options,type:DioExceptionType.receiveTimeout);
+      }
+      data = {'session': {'session_id': recovery != null && wrongRecovery ? recovery : sid,
+        'client_info': {if (recovery != null) 'edge_recovered_from': recovery},
+        'business_id': 201, 'pbx_id': 101,
         'mode': 'relay', 'state': 'creating', 'media_edge_node': 'ci-edge'},
         'media_ticket': 'synthetic-ticket', 'ws_path': '/ws/telephony/softphone',
         'media_profile': 'pcm_ws_v1'};
@@ -174,6 +184,31 @@ void main() {
     expect(adapter.requests.length,last);
     expect(adapter.requests.where((r)=>r.method=='POST' && r.uri.path.endsWith('/hangup')).length,1);
     client.close();
+  });
+
+  test('idle recovery requires capability and a new session identity, never retries POST', () async {
+    final adapter = SyntheticAdapter();
+    final client = EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+      sameContext:()=>true,adapter:adapter);
+    final created = await client.createSession(recoverFrom:requestId);
+    expect(created['session']['session_id'],sid);
+    expect(adapter.requests.last.data['recover_from'],requestId);
+    client.close();
+    for (final failing in [
+      SyntheticAdapter()..recoveryAvailable=false,
+      SyntheticAdapter()..wrongRecovery=true,
+      SyntheticAdapter()..lostRecovery=true,
+    ]) {
+      final failed = EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+        sameContext:()=>true,adapter:failing);
+      await expectLater(failed.createSession(recoverFrom:requestId),throwsStateError);
+      final count = failing.requests.length;
+      await expectLater(failed.createSession(recoverFrom:requestId),throwsStateError);
+      expect(failing.requests.length,count);
+      expect(failing.requests.where((r)=>r.method=='POST').length,
+        failing.recoveryAvailable ? 1 : 0);
+      failed.close();
+    }
   });
 
   test('wrong PBX status fails before any creation; no replacement', () async {

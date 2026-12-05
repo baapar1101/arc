@@ -88,6 +88,9 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   bool _edgeEnding = false;
   bool _edgeHeartbeatBusy = false;
   bool _edgeDialPending = false;
+  bool _edgeRecoveryAttempted = false;
+  bool _edgeCallAttempted = false;
+  bool _edgeIdleRecoveryEligible = false;
   int? _edgeAnswerReserved;
   int _edgeEventVersion = 0;
   final SoftphoneIncomingNotifications _incomingNotif = createSoftphoneIncomingNotifications();
@@ -294,8 +297,13 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  void _edgeFail(String message) {
+  void _edgeFail(String message, {bool socketLoss = false}) {
     if (_disposed) return;
+    // Only an authenticated idle socket loss may qualify for fresh recovery.
+    // The server independently checks the terminal DB session and call history.
+    _edgeIdleRecoveryEligible = socketLoss &&
+        state == SoftphoneConnectionState.registered && activeCall == null &&
+        !_edgeCallAttempted && !_edgeCommandBusy && !_edgeRecoveryAttempted;
     _wantOnline = false;
     _heartbeat?.cancel();
     _heartbeat = null;
@@ -314,8 +322,13 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _registerEdge(String? mode) async {
-    if (_disposed || _edgeRegistering || _edgeEnding || _edgeTransport != null ||
-        activeCall != null) {
+    final prior = _edgeTransport;
+    final recovering = prior != null && _edgeIdleRecoveryEligible &&
+        !_edgeRecoveryAttempted && !_edgeCallAttempted && !_wantOnline &&
+        state == SoftphoneConnectionState.error && sessionId != null &&
+        activeCall == null && _edgeSessionCurrent(prior);
+    if (_disposed || _edgeRegistering || _edgeEnding || _edgeCommandBusy ||
+        _edgeHeartbeatBusy || (prior != null && !recovering) || activeCall != null) {
       // Explicit reconciliation is required after any uncertain reservation
       // or known call whose physical end has not been established.
       if (!_disposed) {
@@ -323,6 +336,12 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         notifyListeners();
       }
       return;
+    }
+    final previousSid = recovering ? sessionId : null;
+    final previousTicket = recovering ? mediaTicket : null;
+    if (recovering) {
+      _edgeRecoveryAttempted = true;
+      _edgeIdleRecoveryEligible = false;
     }
     _edgeRegistering = true;
     state = SoftphoneConnectionState.connecting;
@@ -335,6 +354,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       final route = _edgeConfig.routeFor(businessId, isWeb: kIsWeb);
       final client = EdgeSoftphoneTransport(route: route, apiKey: key,
           sameContext: () => _edgeLoginCurrent(key));
+      if (recovering) prior.close();
       _edgeTransport = client;
       _edgeKey = key;
       try {
@@ -349,10 +369,13 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         mediaReady = false;
       }
       if (!_edgeSessionCurrent(client) || _edgeEnding) return;
-      final created = await client.createSession(clientInfo: {
+      final created = await client.createSession(recoverFrom: previousSid, clientInfo: {
         'platform': 'web', 'engine': 'arc-edge-rehearsal', 'media': 'pcm_ws_v1_live',
       });
       if (!_edgeSessionCurrent(client) || _edgeEnding) return;
+      if (recovering && created['media_ticket'] == previousTicket) {
+        throw StateError('Recovered ticket was reused');
+      }
       session = Map<String, dynamic>.from(created['session'] as Map);
       sessionId = session!['session_id'] as String;
       mediaTicket = created['media_ticket'] as String;
@@ -375,10 +398,14 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
           }
         },
         onError: (_) {
-          if (_edgeSocketCurrent(client, socket)) _edgeFail('Edge socket failed; no automatic reconnect');
+          if (_edgeSocketCurrent(client, socket)) {
+            _edgeFail('Edge socket failed; idle recovery requires explicit registration', socketLoss: true);
+          }
         },
         onDone: () {
-          if (_edgeSocketCurrent(client, socket)) _edgeFail('Edge socket closed; call state unconfirmed');
+          if (_edgeSocketCurrent(client, socket)) {
+            _edgeFail('Edge socket closed; call state unconfirmed', socketLoss: true);
+          }
         });
       // No FGS handoff, no replay, no legacy reconnect. Require auth_ok
       // before any action, including heartbeat.
@@ -404,6 +431,9 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         _edgeFail('Unexpected edge authentication');
         return;
       }
+      _edgeRecoveryAttempted = false;
+      _edgeIdleRecoveryEligible = false;
+      _edgeCallAttempted = false;
       _onWsJson(msg);
       return;
     }
@@ -456,6 +486,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       throw StateError('Unexpected edge call state');
     }
     _edgeCommandBusy = true;
+    _edgeCallAttempted = true;
     _edgeDialPending = destination != null;
     if (answerId != null) _edgeAnswerReserved = answerId;
     final socket = _ws!;
@@ -607,6 +638,9 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       _edgeTransport = null;
       _edgeKey = null;
       _edgeAnswerReserved = null;
+      _edgeIdleRecoveryEligible = false;
+      _edgeRecoveryAttempted = false;
+      _edgeCallAttempted = false;
       sessionId = null;
       mediaTicket = null;
       session = null;

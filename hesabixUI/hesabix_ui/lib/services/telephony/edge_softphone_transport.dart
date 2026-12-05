@@ -90,14 +90,24 @@ class EdgeSoftphoneTransport {
     return data;
   }
 
-  Future<Map<String, dynamic>> createSession({Map<String, dynamic> clientInfo = const {}}) async {
+  Future<Map<String, dynamic>> createSession({
+    Map<String, dynamic> clientInfo = const {},
+    String? recoverFrom,
+  }) async {
     _current();
     // An ambiguous creation cannot be retried or replaced on this transport.
     if (_creating || _session != null) throw StateError('Edge session already attempted');
+    if (recoverFrom != null && !EdgeSoftphoneRoute.validUuid(recoverFrom)) {
+      throw ArgumentError('Invalid prior session identity');
+    }
     _creating = true;
-    await status();
+    final readiness = await status();
+    if (recoverFrom != null && readiness['idle_session_recovery_available'] != true) {
+      throw StateError('Idle session recovery unavailable');
+    }
     final result = await _request('POST', route.sessions,
-        body: {'mode': 'relay', 'client_info': clientInfo});
+        body: {'mode': 'relay', 'client_info': clientInfo,
+          if (recoverFrom != null) 'recover_from': recoverFrom});
     final session = result['session'];
     final ticket = result['media_ticket'];
     if (session is! Map || session['business_id'] != route.businessId ||
@@ -105,6 +115,9 @@ class EdgeSoftphoneTransport {
         session['mode'] != 'relay' || session['state'] != 'creating' ||
         session['session_id'] is! String ||
         !EdgeSoftphoneRoute.validUuid(session['session_id'] as String) ||
+        (recoverFrom != null && (session['session_id'] == recoverFrom ||
+            session['client_info'] is! Map ||
+            (session['client_info'] as Map)['edge_recovered_from'] != recoverFrom)) ||
         ticket is! String || ticket.isEmpty ||
         result['ws_path'] != route.websocket.path || result['media_profile'] != 'pcm_ws_v1') {
       throw StateError('Unconfirmed edge session');
