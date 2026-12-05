@@ -49,3 +49,32 @@ class EdgeSoftphoneRoute {
     return origin.replace(path: '$_base/calls/$callId/$action');
   }
 }
+
+/// Build-time scope only. An enabled but incomplete configuration fails
+/// closed; it never silently chooses the legacy API for the intended scope.
+class EdgeSoftphoneConfig {
+  const EdgeSoftphoneConfig({
+    required this.enabled, required this.origin,
+    required this.businessId, required this.pbxId,
+  });
+
+  static const build = EdgeSoftphoneConfig(
+    enabled: bool.fromEnvironment('ARC_SOFTPHONE_EDGE_ENABLED'),
+    origin: String.fromEnvironment('ARC_SOFTPHONE_EDGE_ORIGIN'),
+    businessId: int.fromEnvironment('ARC_SOFTPHONE_EDGE_BUSINESS_ID'),
+    pbxId: int.fromEnvironment('ARC_SOFTPHONE_EDGE_PBX_ID'),
+  );
+  final bool enabled;
+  final String origin;
+  final int businessId;
+  final int pbxId;
+
+  bool applies(int business) => enabled && (businessId < 1 || businessId == business);
+
+  EdgeSoftphoneRoute routeFor(int business, {required bool isWeb}) {
+    if (!applies(business) || !isWeb || business != businessId || pbxId < 1) {
+      throw StateError('Edge rehearsal requires an explicit Web business/PBX scope');
+    }
+    return EdgeSoftphoneRoute(origin, businessId: business, pbxId: pbxId);
+  }
+}

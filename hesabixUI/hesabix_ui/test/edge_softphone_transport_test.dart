@@ -54,6 +54,21 @@ class SyntheticAdapter implements HttpClientAdapter {
 }
 
 void main() {
+  test('build scope fails closed and does not enable native or other businesses', () {
+    const config = EdgeSoftphoneConfig(enabled:true,origin:'https://edge.example.invalid',
+        businessId:201,pbxId:101);
+    expect(config.applies(201), isTrue);
+    expect(config.applies(202), isFalse);
+    expect(config.routeFor(201,isWeb:true).pbxId,101);
+    expect(() => config.routeFor(201,isWeb:false), throwsStateError);
+    expect(() => config.routeFor(202,isWeb:true), throwsStateError);
+    const invalid = EdgeSoftphoneConfig(enabled:true,origin:'',businessId:0,pbxId:0);
+    expect(invalid.applies(201), isTrue);
+    expect(() => invalid.routeFor(201,isWeb:true), throwsStateError);
+    const disabled = EdgeSoftphoneConfig(enabled:false,origin:'',businessId:0,pbxId:0);
+    expect(disabled.applies(201), isFalse);
+  });
+
   EdgeSoftphoneRoute route() => EdgeSoftphoneRoute('https://edge.example.invalid:8443',
       businessId: 201, pbxId: 101);
   test('HTTPS and WSS pinned to the same explicit scope and origin', () {

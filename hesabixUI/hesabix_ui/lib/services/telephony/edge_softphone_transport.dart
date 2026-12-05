@@ -6,7 +6,7 @@ import 'telephony_command_request.dart';
 /// Explicit rehearsal transport. A dedicated Dio instance never inherits
 /// CRM interceptors, credentials, normalizers or the legacy retry path.
 /// Construct only from trusted deployment configuration and a pinned login.
-/// No existing SoftphoneEngine or Android FGS is opted into this yet.
+/// Used by the explicitly scoped foreground Web rehearsal; not Android FGS.
 class EdgeSoftphoneTransport {
   EdgeSoftphoneTransport({
     required this.route,
@@ -121,7 +121,13 @@ class EdgeSoftphoneTransport {
 
   Future<Map<String, dynamic>> heartbeat() async {
     final sid = _requireSession();
-    return _request('POST', route.session(sid, heartbeat: true), body: {});
+    final result = await _request('POST', route.session(sid, heartbeat: true), body: {});
+    if (result['session_id'] != sid || result['business_id'] != route.businessId ||
+        result['pbx_id'] != route.pbxId || result['media_edge_node'] != _node ||
+        !const ['registered', 'ringing', 'in_call'].contains(result['state'])) {
+      throw StateError('Unconfirmed edge heartbeat');
+    }
+    return result;
   }
 
   Future<Map<String, dynamic>> endSession() async {
@@ -145,7 +151,8 @@ class EdgeSoftphoneTransport {
     await status(requireSocket: true);
     final result = await _request('POST', uri, body: command.body);
     if (result['session_id'] != sid || result['command_id'] is! String ||
-        !EdgeSoftphoneRoute.validUuid(result['command_id'] as String)) {
+        !EdgeSoftphoneRoute.validUuid(result['command_id'] as String) ||
+        !const ['pending', 'sent', 'acked'].contains(result['command_status'])) {
       throw StateError('Unconfirmed edge command');
     }
     return result; // reservation, not confirmation of a physical call
