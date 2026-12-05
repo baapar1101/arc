@@ -140,6 +140,7 @@ def build_edge_status_route(runtime,registry):
             "hangup_requires_pbx_opt_in":True,"hangup_active_sip_only":True,
             "hangup_status_route_available":True,
             "idle_session_recovery_available":True,"live_bridge_reconnection_available":False,
+            "one_use_session_handshake":True,"boot_bound_session":True,
             "production_ready":False}})
 
     return Route("/api/v1/telephony/business/{business_id:int}/softphone/edge-status",status,methods=["GET"])

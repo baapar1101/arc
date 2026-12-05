@@ -70,7 +70,8 @@ def session_to_dict(row: TelephonySoftphoneSession, *, include_secrets: bool = F
 		"ice_policy": row.ice_policy,
 		"turn_used": bool(row.turn_used),
 		"last_quality": row.last_quality_json or {},
-		"client_info": row.client_info or {},
+		"client_info": {k:v for k,v in (row.client_info or {}).items()
+			if k not in ("edge_handshake_generation","edge_handshake_key_id")},
 		"last_heartbeat_at": _iso(row.last_heartbeat_at),
 		"expires_at": _iso(row.expires_at),
 		"ended_at": _iso(row.ended_at),

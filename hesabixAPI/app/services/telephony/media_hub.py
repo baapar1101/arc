@@ -68,7 +68,7 @@ class TelephonyMediaHub:
 	"""هاب مرکزی رسانه Softphone (یک نود؛ بعداً قابل افقی‌سازی)."""
 
 	def __init__(self) -> None:
-		self.node_id = f"media-{uuid.uuid4().hex[:8]}"
+		self.node_id = f"media-{uuid.uuid4().hex}"
 		self._authorization_wakeup = None
 		self._credential_registry = None
 		self._distributed_client_router = None
@@ -222,10 +222,12 @@ class TelephonyMediaHub:
 			)
 		return sent
 
-	async def register_client(self, link: SoftphoneClientLink) -> None:
+	async def register_client(self, link: SoftphoneClientLink, *, allow_replace: bool = True) -> None:
 		async with self._lock:
 			old = self._clients.get(link.session_id)
 			if old and old.websocket is not link.websocket:
+				if not allow_replace:
+					raise RuntimeError("Private socket replacement denied")
 				try:
 					await old.websocket.close(code=4001)
 				except Exception:

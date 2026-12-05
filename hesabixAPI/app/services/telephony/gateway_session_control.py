@@ -35,7 +35,7 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
         identity=_authorize(db,business,pbx,api_key)
         if identity is None:
             return 403,None
-        uid,_,_=identity
+        uid,kid,digest=identity
         pbx_row=db.query(TelephonyPbxConnection).filter_by(id=pbx,business_id=business,is_active=True
             ).populate_existing().with_for_update().first()
         if pbx_row is None:
@@ -110,11 +110,16 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
             # Atomically spend the previous identity alongside fresh creation.
             previous.client_info={**(previous.client_info or {}),"edge_recovery_consumed":True}
         ticket="hsx_media_"+secrets.token_urlsafe(24)
+        from app.services.telephony.gateway_hangup_control import _generation
+        generation=_generation(digest,hash_api_key(ticket),pbx_row.connector_token_hash)
+        if not generation:
+            return 403,None
         row=TelephonySoftphoneSession(session_id=str(uuid.uuid4()),
             business_id=business,pbx_id=pbx,user_id=uid,extension=extension.extension,
             mode="relay",state="creating",media_ticket_hash=hash_api_key(ticket),
             media_ticket_prefix=ticket[:16],media_edge_node=node,connector_tunnel_id=tunnel_id,
             ice_policy="relay_first",client_info={**payload.get("client_info",{}),
+                "edge_handshake_generation":generation,"edge_handshake_key_id":kid,
                 **({"edge_recovered_from":recovery} if recovery else {})},
             last_heartbeat_at=now,expires_at=now+timedelta(minutes=2),
             created_at=now,updated_at=now)
@@ -127,6 +132,62 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
                 "ws_client_connected":False,"process_role":"media_edge"}}
         db.commit()
         return 200,result
+
+
+def claim_private_handshake(factory,business,pbx,api_key,media_ticket,sid,node,tunnel_id,connector_digest):
+    """Consume creating state once, under a DB row lock before socket admission."""
+    from sqlalchemy import text
+    from adapters.db.models.telephony import TelephonySoftphoneSession,TelephonyPbxConnection
+    from app.services.telephony.gateway_credentials import snapshot_client_handshake
+    from app.services.telephony.gateway_hangup_control import _generation,_same
+    from app.services.telephony.gateway_outbound_control import _extension_allowed
+    from app.core.security import hash_api_key
+    with factory() as db:
+        db.execute(text("SET LOCAL statement_timeout = '750ms'"))
+        db.execute(text("SET LOCAL lock_timeout = '250ms'"))
+        identity=_authorize(db,business,pbx,api_key)
+        if not identity:
+            return None
+        uid,kid,digest=identity
+        row=db.query(TelephonySoftphoneSession).filter_by(session_id=sid,business_id=business,
+            pbx_id=pbx,user_id=uid).populate_existing().with_for_update().first()
+        pbx_row=db.get(TelephonyPbxConnection,pbx,populate_existing=True)
+        if (not row or not pbx_row or row.mode!="relay" or row.state!="creating"
+                or row.ended_at is not None or row.call_id is not None
+                or row.expires_at<=datetime.utcnow() or row.media_edge_node!=node
+                or row.connector_tunnel_id!=tunnel_id
+                or not _same(connector_digest,pbx_row.connector_token_hash)
+                or not _same(row.media_ticket_hash,hash_api_key(media_ticket))
+                or not _extension_allowed(db,business,pbx,uid,row.extension,outbound=False)):
+            return None
+        info=row.client_info or {}
+        if (info.get("edge_handshake_key_id")!=kid
+                or not _same(info.get("edge_handshake_generation"),
+                    _generation(digest,row.media_ticket_hash,pbx_row.connector_token_hash))):
+            return None
+        snapshot=snapshot_client_handshake(db,row,api_key=api_key,media_ticket=media_ticket)
+        extension=row.extension
+        row.state="registered"
+        row.updated_at=datetime.utcnow()
+        db.commit()
+        return snapshot,extension,uid
+
+
+def end_private_socket(factory,business,pbx,uid,sid,reason):
+    """Exact scoped terminal transition; preserve original terminal record."""
+    from sqlalchemy import text
+    from adapters.db.models.telephony import TelephonySoftphoneSession
+    with factory() as db:
+        db.execute(text("SET LOCAL statement_timeout = '750ms'"))
+        db.execute(text("SET LOCAL lock_timeout = '250ms'"))
+        row=db.query(TelephonySoftphoneSession).filter_by(session_id=sid,business_id=business,
+            pbx_id=pbx,user_id=uid).populate_existing().with_for_update().first()
+        if row and row.mode=="relay" and row.ended_at is None:
+            row.state="ended"
+            row.ended_at=datetime.utcnow()
+            row.end_reason=reason
+            row.updated_at=row.ended_at
+            db.commit()
 
 
 def _mutate(factory,business,pbx,api_key,sid,action,pinned):

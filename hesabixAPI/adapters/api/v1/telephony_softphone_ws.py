@@ -97,36 +97,43 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 		await close_ws_safe(websocket, 4400)
 		return
 
-	user_id = _auth_user_api_key(api_key)
-	if user_id is None or not session_id or not media_ticket:
-		await close_ws_safe(websocket, 4401)
-		return
-
 	registry = media_hub.credential_registry
 	snapshot = None
-	db = _db()
-	try:
-		row = soft_svc.get_session_by_ticket(db, session_id, media_ticket)
-		if row.user_id != user_id or row.business_id != business_id_i:
-			await close_ws_safe(websocket, 4403)
+	if registry is not None:
+		try:
+			business,pbx_id=registry.scope
+			if (business!=business_id_i or not registry.connector_ready()
+					or media_hub.get_client(session_id) is not None):
+				raise RuntimeError("Private socket scope denied")
+			from app.services.telephony.gateway_session_control import claim_private_handshake
+			tunnel,connector=registry._connector
+			claimed=claim_private_handshake(registry.session_factory,business,pbx_id,
+				api_key,media_ticket,session_id,media_hub.node_id,tunnel.tunnel_id,connector.token_hash)
+			if not claimed:
+				raise RuntimeError("Private socket claim denied")
+			snapshot,extension,user_id=claimed
+		except Exception:
+			await close_ws_safe(websocket,4401)
 			return
-		if registry is not None:
-			if not registry.applies(business_id_i,row.pbx_id):
-				raise RuntimeError("Private media scope denied")
-			# The private edge has no legacy UI/FGS socket handoff.
-			# An existing socket may not be replaced using its ticket.
-			if media_hub.get_client(session_id) is not None:
-				raise RuntimeError("Private socket replacement denied")
-			from app.services.telephony.gateway_credentials import snapshot_client_handshake
-			snapshot = snapshot_client_handshake(db,row,api_key=api_key,media_ticket=media_ticket)
-		soft_svc.mark_session_state(db, session_id, "registered")
-		extension = row.extension
-		pbx_id = row.pbx_id
-	except Exception:
-		await close_ws_safe(websocket, 4401)
-		return
-	finally:
-		db.close()
+	else:
+		user_id = _auth_user_api_key(api_key)
+		if user_id is None or not session_id or not media_ticket:
+			await close_ws_safe(websocket,4401)
+			return
+		db = _db()
+		try:
+			row = soft_svc.get_session_by_ticket(db, session_id, media_ticket)
+			if row.user_id != user_id or row.business_id != business_id_i:
+				await close_ws_safe(websocket,4403)
+				return
+			soft_svc.mark_session_state(db, session_id, "registered")
+			extension = row.extension
+			pbx_id = row.pbx_id
+		except Exception:
+			await close_ws_safe(websocket,4401)
+			return
+		finally:
+			db.close()
 
 	link = SoftphoneClientLink(
 		session_id=session_id,
@@ -136,9 +143,14 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 		extension=extension,
 		websocket=websocket,
 	)
-	await media_hub.register_client(link)
 	try:
+		if registry is None:
+			await media_hub.register_client(link)
+		else:
+			await media_hub.register_client(link,allow_replace=False)
 		if snapshot is not None:
+			if not registry.connector_ready() or registry._connector[0] is not tunnel:
+				raise RuntimeError("Connector generation changed")
 			if not registry.remember_client(link,snapshot):
 				raise RuntimeError("Private credential registration denied")
 			snapshot = None
@@ -156,6 +168,12 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 			registry.forget_client(link)
 		await media_hub.unregister_client(session_id, reason="send_auth_ok_failed", websocket=websocket)
 		if registry is not None:
+			from app.services.telephony.gateway_session_control import end_private_socket
+			try:
+				end_private_socket(registry.session_factory,business_id_i,pbx_id,user_id,
+					session_id,"auth_unconfirmed")
+			except Exception:
+				LOG.warning("Private session cleanup unconfirmed")
 			await close_ws_safe(websocket,4403)
 		return
 
@@ -202,6 +220,14 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 		)
 		if removed is None:
 			return
+		if registry is not None:
+			from app.services.telephony.gateway_session_control import end_private_socket
+			try:
+				end_private_socket(registry.session_factory,business_id_i,pbx_id,user_id,
+					session_id,"ws_disconnect")
+			except Exception:
+				LOG.warning("Private session cleanup unconfirmed")
+			return
 		db2 = _db()
 		try:
 			try:
@@ -220,6 +246,9 @@ async def _handle_client_control(
 	*, websocket: WebSocket = None,
 ) -> None:
 	typ = str(payload.get("type") or "")
+	# Private call/session mutations use REST, not legacy socket controls.
+	if media_hub.credential_registry is not None and typ not in ("ping","mute"):
+		return
 	if typ == "ping":
 		await media_hub.send_to_client(session_id, {"type": "pong", "ts": payload.get("ts")})
 		return

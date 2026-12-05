@@ -809,6 +809,29 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
             await connect("/ws/telephony/softphone",dict(client_auth,api_key="bad"),valid=False)
             await connect("/ws/telephony/connector/media",dict(connector_auth,connector_token="bad"),valid=False)
             tunnel_in,_ = await connect("/ws/telephony/connector/media",connector_auth)
+            from adapters.db.models.telephony import TelephonyExtension,TelephonyUserExtension
+            from app.services.telephony.gateway_hangup_control import _generation
+            from app.core.security import hash_api_key
+            with store.factory.begin() as db:
+                db.add(TelephonyExtension(id=11,business_id=201,pbx_id=101,extension="100",is_active=True))
+                db.add(TelephonyUserExtension(id=12,business_id=201,pbx_id=101,user_id=1,
+                    extension_id=11,endpoint_mode="relay",is_primary=True))
+                row=db.get(TelephonySoftphoneSession,1)
+                row.state="creating"
+                row.call_id=None
+                row.media_edge_node="prior-boot"
+                row.connector_tunnel_id=registry._connector[0].tunnel_id
+                row.client_info={"edge_handshake_key_id":91,"edge_handshake_generation":
+                    _generation(hash_api_key("ci-key"),row.media_ticket_hash,hash_api_key("ci-connector"))}
+            await connect("/ws/telephony/softphone",client_auth,valid=False)
+            with store.factory.begin() as db:
+                row=db.get(TelephonySoftphoneSession,1)
+                assert row.state=="creating"
+                row.media_edge_node=hub.node_id
+                row.connector_tunnel_id="prior-tunnel"
+            await connect("/ws/telephony/softphone",client_auth,valid=False)
+            with store.factory.begin() as db:
+                db.get(TelephonySoftphoneSession,1).connector_tunnel_id=registry._connector[0].tunnel_id
             client_in,client_out = await connect("/ws/telephony/softphone",client_auth)
             original_link=hub.get_client(sid)
             await connect("/ws/telephony/softphone",client_auth,valid=False)
@@ -841,11 +864,6 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                 assert (await client.post(path.replace("edge-status","calls"),headers=headers,json={})).status_code==400
             # A live session is never replaced by creation. The fixture
             # includes a primary relay extension for the same user.
-            from adapters.db.models.telephony import TelephonyExtension,TelephonyUserExtension
-            with store.factory.begin() as db:
-                db.add(TelephonyExtension(id=11,business_id=201,pbx_id=101,extension="100",is_active=True))
-                db.add(TelephonyUserExtension(id=12,business_id=201,pbx_id=101,user_id=1,
-                    extension_id=11,endpoint_mode="relay",is_primary=True))
             create_path=path.replace("edge-status","sessions")
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app,client=("127.0.0.1",12345)),
                     base_url="https://127.0.0.1") as client:
@@ -853,6 +871,9 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                 assert (await client.post(create_path,headers=headers,json={"mode":"direct"})).status_code==400
                 assert (await client.post(create_path,headers=headers,json={"pbx_id":102})).status_code==400
                 assert (await client.post(create_path,headers={"Authorization":"ApiKey wrong"},json={})).status_code==403
+            # Trusted call control installs the initial binding after auth.
+            with store.factory.begin() as db:
+                db.get(TelephonySoftphoneSession,1).call_id=301
             # Existing outbound call may not be answered as inbound.
             with store.factory() as db:
                 with pytest.raises(ApiError) as exc:
@@ -951,6 +972,8 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                     assert new_sid!=sid and new["session"]["state"]=="creating"
                     assert new["session"]["media_edge_node"]==hub.node_id
                     assert new["media_ticket"].startswith("hsx_media_")
+                    assert "edge_handshake_generation" not in new["session"]["client_info"]
+                    assert "edge_handshake_key_id" not in new["session"]["client_info"]
                     assert (await client.post(create_path,headers=headers,json={})).status_code==409
                     from app.core.security import hash_api_key
                     with store.factory() as db:
