@@ -38,14 +38,14 @@ def parse_outbound(payload):
     return payload
 
 
-def _extension_allowed(db,business,pbx,uid,extension):
+def _extension_allowed(db,business,pbx,uid,extension,*,outbound=True):
     from adapters.db.models.telephony import TelephonyExtension,TelephonyUserExtension
     if not isinstance(extension,str) or not re.fullmatch(r"[0-9]{1,32}",extension):
         return False
     link=db.query(TelephonyUserExtension).filter_by(business_id=business,user_id=uid
         ).order_by(TelephonyUserExtension.is_primary.desc(),TelephonyUserExtension.id.asc()
         ).populate_existing().first()
-    if not link or link.pbx_id!=pbx or link.endpoint_mode!="relay" or not link.can_click_to_call:
+    if not link or link.pbx_id!=pbx or link.endpoint_mode!="relay" or (outbound and not link.can_click_to_call):
         return False
     return db.query(TelephonyExtension).filter_by(id=link.extension_id,business_id=business,
         pbx_id=pbx,extension=extension,is_active=True).populate_existing().first() is not None

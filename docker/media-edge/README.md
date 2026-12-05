@@ -208,3 +208,23 @@ this is not an atomic authorization across external PBX side effects. Status
 continues to advertise call_dispatch_enabled=false as no deployment has been
 qualified; outbound_route_available describes the optional route. Inbound,
 DTMF, public ingress, production deployment and CRM matching remain separate.
+
+### Inbound answer reservation (disabled by default)
+
+POST /api/v1/telephony/business/{business_id}/softphone/calls/{call_id}/answer
+accepts exactly session_id and request_id UUIDs. The PBX must explicitly set
+arc_edge_inbound_enabled=true. Only an assigned user's exact primary active
+relay extension and recent (<=60 seconds) ringing inbound leg are eligible;
+shared/unassigned queue answering is deliberately refused. The channel and
+Uniqueid come from persisted call state, never the client. Under session and
+call row locks, the request reserves one redirect command and binds its audio
+UUID without setting answered_at or status=answered. Exact retries return the
+same command; prior answer reservations (including failed/expired ones) or a
+changed intent are denied. Poll revalidates the original session API key,
+PBX settings, live call and exact channel/Uniqueid before delivery. A changed
+leg or ended session denies dispatch. Connector-side recent AMI evidence must
+still authorize the exact inbound leg before Setvar/Redirect. These checks
+are not atomic with the external PBX, and legacy writers must not share the
+staging scope. CI adds positive and negative real PostgreSQL route/poll tests;
+no actual PBX redirect is performed by those tests. Separate Asterisk E2E
+remains the physical-media gate. No deployment or PBX opt-in was performed.

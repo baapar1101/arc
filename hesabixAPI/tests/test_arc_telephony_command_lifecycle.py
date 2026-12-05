@@ -964,6 +964,67 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                         command=db.query(TelephonyCommand).filter_by(command_id=blocked_id).one()
                         assert command.status=="failed" and command.result_payload["dispatch_state"]=="edge_authorization_denied"
                     print("ARC_EDGE_OUTBOUND_CI verified scoped enqueue, exact replay, one poll and ended-session denial",flush=True)
+                    third=await client.post(create_path,headers=headers,json={})
+                    assert third.status_code==200,third.text
+                    third=third.json()["data"]
+                    third_sid=third["session"]["session_id"]
+                    await connect("/ws/telephony/softphone",dict(client_auth,session_id=third_sid,
+                        media_ticket=third["media_ticket"]))
+                    with store.factory.begin() as db:
+                        for call_id,owner in ((401,1),(402,2)):
+                            db.add(TelephonyCall(id=call_id,business_id=201,pbx_id=101,
+                                direction="inbound",status="ringing",asterisk_uniqueid="ci-in-%d"%call_id,
+                                extension="100",assigned_user_id=owner,started_at=datetime.utcnow(),
+                                extra_info={"channel":"Local/500@arc-ci-inbound-%d;1"%call_id}))
+                    answer_path=call_path+"/401/answer"
+                    answer={"session_id":third_sid,"request_id":str(uuid.uuid4())}
+                    assert (await client.post(answer_path,headers=headers,json=answer)).status_code==403
+                    with store.factory.begin() as db:
+                        pbx_row=db.get(TelephonyPbxConnection,101)
+                        pbx_row.settings={**pbx_row.settings,"arc_edge_inbound_enabled":True}
+                    assert (await client.post(call_path+"/402/answer",headers=headers,json=answer)).status_code==404
+                    assert (await client.post(answer_path,headers=headers,json=dict(answer,channel="spoof"))).status_code==400
+                    accepted=await client.post(answer_path,headers=headers,json=answer)
+                    assert accepted.status_code==200,accepted.text
+                    answer_data=accepted.json()["data"]
+                    assert not answer_data["ami_confirmed"] and answer_data["call"]["status"]=="ringing"
+                    assert answer_data["call"]["answered_at"] is None
+                    again=await client.post(answer_path,headers=headers,json=answer)
+                    assert again.status_code==200 and again.json()["data"]["replayed"]
+                    assert again.json()["data"]["command_id"]==answer_data["command_id"]
+                    assert (await client.post(answer_path,headers=headers,json=dict(answer,request_id=str(uuid.uuid4())))).status_code==409
+                    with store.factory() as db:
+                        items=poll_commands(db,db.get(TelephonyPbxConnection,101))
+                        assert len(items)==1 and items[0]["command_id"]==answer_data["command_id"]
+                        assert items[0]["type"]=="softphone_bridge_in" and items[0]["uniqueid"]=="ci-in-401"
+                        assert items[0]["channel"]=="Local/500@arc-ci-inbound-401;1"
+                        assert "edge_key_id" not in items[0]
+                        assert not poll_commands(db,db.get(TelephonyPbxConnection,101))
+                    assert (await client.delete(create_path+"/"+third_sid,headers=headers)).status_code==200
+                    fourth=await client.post(create_path,headers=headers,json={})
+                    assert fourth.status_code==200,fourth.text
+                    fourth=fourth.json()["data"]
+                    fourth_sid=fourth["session"]["session_id"]
+                    await connect("/ws/telephony/softphone",dict(client_auth,session_id=fourth_sid,
+                        media_ticket=fourth["media_ticket"]))
+                    assert (await client.post(answer_path,headers=headers,json={"session_id":fourth_sid,
+                        "request_id":str(uuid.uuid4())})).status_code==409
+                    with store.factory.begin() as db:
+                        db.add(TelephonyCall(id=403,business_id=201,pbx_id=101,direction="inbound",
+                            status="ringing",asterisk_uniqueid="ci-in-403",extension="100",assigned_user_id=1,
+                            started_at=datetime.utcnow(),extra_info={"channel":"Local/500@arc-ci-inbound-403;1"}))
+                    pending=await client.post(call_path+"/403/answer",headers=headers,json={"session_id":fourth_sid,
+                        "request_id":str(uuid.uuid4())})
+                    assert pending.status_code==200,pending.text
+                    with store.factory.begin() as db:
+                        row=db.get(TelephonyCall,403)
+                        row.extra_info={**row.extra_info,"channel":"Local/changed;1"}
+                    with store.factory() as db:
+                        assert not poll_commands(db,db.get(TelephonyPbxConnection,101))
+                        cmd=db.query(TelephonyCommand).filter_by(command_id=pending.json()["data"]["command_id"]).one()
+                        assert cmd.status=="failed" and cmd.result_payload["dispatch_state"]=="edge_authorization_denied"
+                    assert (await client.delete(create_path+"/"+fourth_sid,headers=headers)).status_code==200
+                    print("ARC_EDGE_INBOUND_CI verified assigned owner, exact replay, one poll, no early answer and changed-leg denial",flush=True)
             with store.factory.begin() as db:
                 db.get(ApiKey,91).revoked_at = datetime.utcnow()
             await until(lambda:sid not in runtime.client_router._bindings)

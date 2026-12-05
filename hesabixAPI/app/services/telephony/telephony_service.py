@@ -2117,8 +2117,13 @@ def poll_commands(db: Session, pbx: TelephonyPbxConnection, limit: int = 10) -> 
 	for row in rows:
 		payload = dict(row.payload or {})
 		if "edge_control_version" in payload:
-			from app.services.telephony.gateway_outbound_control import authorize_outbound_poll
-			if not authorize_outbound_poll(db,row,pbx):
+			if row.command_type=="softphone_bridge_in":
+				from app.services.telephony.gateway_inbound_control import authorize_inbound_poll
+				allowed=authorize_inbound_poll(db,row,pbx)
+			else:
+				from app.services.telephony.gateway_outbound_control import authorize_outbound_poll
+				allowed=authorize_outbound_poll(db,row,pbx)
+			if not allowed:
 				row.status = "failed"
 				row.result_payload = {"accepted":False,"dispatch_state":"edge_authorization_denied"}
 				row.acked_at = now

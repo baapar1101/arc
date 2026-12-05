@@ -155,8 +155,10 @@ def build_session_control_routes(runtime,registry):
         if not key or len(key)>512 or not key.isascii() or any(ord(c)<=32 or ord(c)==127 for c in key):
             return reply(401,{"error":"denied"})
         sid=request.path_params.get("session_id")
-        outbound=request.url.path.endswith("/calls")
-        creating=sid is None and not outbound
+        inbound="call_id" in request.path_params
+        outbound=request.url.path.endswith("/calls") and not inbound
+        dispatch=outbound or inbound
+        creating=sid is None and not dispatch
         try:
             if (sid is not None and str(uuid.UUID(sid))!=sid) or request.query_params:
                 raise ValueError
@@ -169,12 +171,12 @@ def build_session_control_routes(runtime,registry):
             async with asyncio.timeout(2):
                 async for chunk in request.stream():
                     body.extend(chunk)
-                    if len(body)>(4096 if creating or outbound else 64):
+                    if len(body)>(4096 if creating or dispatch else 64):
                         return reply(413,{"error":"invalid_request"})
         except Exception:
             return reply(400,{"error":"invalid_request"})
         payload={}
-        if creating or outbound:
+        if creating or dispatch:
             try:
                 def unique(pairs):
                     result=dict(pairs)
@@ -186,6 +188,10 @@ def build_session_control_routes(runtime,registry):
                 if outbound:
                     from app.services.telephony.gateway_outbound_control import parse_outbound
                     parse_outbound(payload)
+                    sid=payload["session_id"]
+                elif inbound:
+                    from app.services.telephony.gateway_inbound_control import parse_inbound
+                    parse_inbound(payload)
                     sid=payload["session_id"]
                 elif (not isinstance(payload,dict) or set(payload)-{"mode","client_info"}
                         or payload.get("mode","relay")!="relay"
@@ -199,10 +205,10 @@ def build_session_control_routes(runtime,registry):
             return reply(429,{"error":"busy"})
         if not runtime.ready or not registry.applies(business,pbx):
             return reply(503,{"error":"unavailable"})
-        action="outbound" if outbound else ("create" if creating else ("end" if request.method=="DELETE" else "heartbeat"))
+        action="inbound" if inbound else ("outbound" if outbound else ("create" if creating else ("end" if request.method=="DELETE" else "heartbeat")))
         tunnel=None
         connector_digest=None
-        if creating or outbound:
+        if creating or dispatch:
             if not registry.connector_ready():
                 return reply(503,{"error":"unavailable"})
             tunnel,connector_snapshot=registry._connector
@@ -213,7 +219,7 @@ def build_session_control_routes(runtime,registry):
         if item and runtime.hub.get_client(sid) is item[0]:
             link,snapshot=item
             pinned=(snapshot.user_id,snapshot.key_id,snapshot.key_hash,snapshot.media_ticket_hash)
-        if outbound and link is None:
+        if dispatch and link is None:
             return reply(409,{"error":"session_changed"})
         bridge_busy=bool(link and (link.bridge_id or link.active_call_id))
         busy=True
@@ -221,11 +227,18 @@ def build_session_control_routes(runtime,registry):
         async def operation():
             nonlocal busy
             try:
-                if outbound:
-                    from app.services.telephony.gateway_outbound_control import enqueue_outbound
-                    code,value=await asyncio.to_thread(enqueue_outbound,registry.session_factory,
+                if dispatch:
+                    if inbound:
+                        from app.services.telephony.gateway_inbound_control import enqueue_inbound
+                        enqueue=enqueue_inbound
+                        options={"call_id":request.path_params["call_id"]}
+                    else:
+                        from app.services.telephony.gateway_outbound_control import enqueue_outbound
+                        enqueue=enqueue_outbound
+                        options={}
+                    code,value=await asyncio.to_thread(enqueue,registry.session_factory,
                         business,pbx,key,runtime.hub.node_id,tunnel.tunnel_id,connector_digest,pinned,payload,
-                        bridge_busy=bridge_busy)
+                        bridge_busy=bridge_busy,**options)
                     if code!=200:
                         return reply(code,{"error":"denied"})
                     if (not runtime.ready or not registry.connector_ready()
@@ -278,5 +291,6 @@ def build_session_control_routes(runtime,registry):
     base="/api/v1/telephony/business/{business_id:int}/softphone/sessions"
     return [Route(base,change,methods=["POST"]),
             Route(base.removesuffix("/sessions")+"/calls",change,methods=["POST"]),
+            Route(base.removesuffix("/sessions")+"/calls/{call_id:int}/answer",change,methods=["POST"]),
             Route(base+"/{session_id}/heartbeat",change,methods=["POST"]),
             Route(base+"/{session_id}",change,methods=["DELETE"])]
