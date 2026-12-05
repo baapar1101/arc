@@ -823,6 +823,61 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                 row.connector_tunnel_id=registry._connector[0].tunnel_id
                 row.client_info={"edge_handshake_key_id":91,"edge_handshake_generation":
                     _generation(hash_api_key("ci-key"),row.media_ticket_hash,hash_api_key("ci-connector"))}
+            if turnover:
+                # A separate Python interpreter consumes a disposable ticket
+                # and exits, leaving only the durable PostgreSQL admission.
+                # A second process must not claim it even with the same boot
+                # and tunnel values. The real WS handler must also reject it.
+                import subprocess
+                import sys
+                spent_sid=str(uuid.uuid4())
+                spent_ticket="ci-spent-ticket"
+                boot=hub.node_id
+                tunnel_id=registry._connector[0].tunnel_id
+                with store.factory.begin() as db:
+                    db.add(TelephonySoftphoneSession(id=99,session_id=spent_sid,
+                        business_id=201,pbx_id=101,user_id=1,extension="100",mode="relay",
+                        state="creating",media_ticket_hash=hash_api_key(spent_ticket),
+                        media_edge_node=boot,connector_tunnel_id=tunnel_id,
+                        expires_at=datetime.utcnow()+timedelta(minutes=2),
+                        client_info={"edge_handshake_key_id":91,"edge_handshake_generation":
+                            _generation(hash_api_key("ci-key"),hash_api_key(spent_ticket),hash_api_key("ci-connector"))}))
+                script = """
+import sys
+import sqlalchemy as sa
+from sqlalchemy.orm import sessionmaker
+from app.core.settings import get_settings
+from app.core.security import hash_api_key
+from app.services.telephony import gateway_authorization as auth
+from app.services.telephony.gateway_session_control import claim_private_handshake
+schema,sid,node,tunnel,expected=sys.argv[1:]
+assert schema.startswith("arc_tel_ci_") and len(schema)==len("arc_tel_ci_")+32
+url=sa.engine.make_url(get_settings().postgresql_dsn)
+assert url.host=="127.0.0.1" and url.database=="rehearsal"
+engine=sa.create_engine(url)
+factory=sessionmaker(bind=engine.execution_options(schema_translate_map={None:schema}),
+    expire_on_commit=False)
+auth.check_telephony_plugin_active=lambda db,business: business==201
+auth.telephony_service.check_telephony_plugin_active=lambda db,business: business==201
+try:
+    claimed=claim_private_handshake(factory,201,101,"ci-key","ci-spent-ticket",
+        sid,node,tunnel,hash_api_key("ci-connector"))
+    assert bool(claimed)==(expected=="accept")
+finally:
+    engine.dispose()
+"""
+                def process_claim(node,expected):
+                    subprocess.run([sys.executable,"-c",script,store.schema,spent_sid,
+                        node,tunnel_id,expected],check=True,timeout=30,capture_output=True)
+                await asyncio.to_thread(process_claim,boot,"accept")
+                await asyncio.to_thread(process_claim,boot,"deny")
+                await asyncio.to_thread(process_claim,"media-"+uuid.uuid4().hex,"deny")
+                await connect("/ws/telephony/softphone",dict(client_auth,
+                    session_id=spent_sid,media_ticket=spent_ticket),valid=False)
+                assert hub.get_client(spent_sid) is None
+                from app.services.telephony.gateway_session_control import end_private_socket
+                end_private_socket(store.factory,201,101,1,spent_sid,"ci_reconciled")
+                print("ARC_EDGE_RESTART_CI durable handshake spent across fresh Python processes",flush=True)
             await connect("/ws/telephony/softphone",client_auth,valid=False)
             with store.factory.begin() as db:
                 row=db.get(TelephonySoftphoneSession,1)
