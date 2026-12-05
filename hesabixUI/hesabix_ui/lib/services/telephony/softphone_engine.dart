@@ -489,6 +489,88 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _hangupEdge() async {
+    if (_disposed || _edgeEnding || _edgeRegistering || _edgeCommandBusy ||
+        _edgeHeartbeatBusy || _hangupPending) return;
+    final client = _edgeTransport;
+    final callId = activeCallId;
+    final sid = sessionId;
+    if (client == null || callId == null || sid == null || !_edgeSessionCurrent(client)) {
+      error = 'Edge hangup requires the original call/session';
+      notifyListeners();
+      return;
+    }
+    final sameAttempt = _hangupCallId == callId && _hangupSessionId == sid &&
+        _hangupRequestId != null;
+    if (!sameAttempt) {
+      if (!bridgeActive || state != SoftphoneConnectionState.inCall ||
+          _ws?.isConnected != true || !_wantOnline) {
+        error = 'Edge hangup requires an active SIP bridge; no legacy command sent';
+        notifyListeners();
+        return;
+      }
+      _hangupCallId = callId;
+      _hangupSessionId = sid;
+      _hangupCommandId = null;
+      _hangupRequestId = TelephonyCommandRequest(const {}).requestId;
+    }
+    final requestId = _hangupRequestId!;
+    bool current() => _edgeSessionCurrent(client) && !_edgeEnding &&
+        sessionId == sid && activeCallId == callId &&
+        _hangupRequestId == requestId;
+    _hangupPending = true;
+    _edgeCommandBusy = true;
+    try {
+      if (!sameAttempt) {
+        _hangupObservation = 'submitting';
+        notifyListeners();
+        try {
+          final result = await client.hangup(callId, requestId: requestId);
+          if (!current()) return;
+          _hangupCommandId = result['command_id'] as String;
+          _hangupObservation = result['command_status'] as String;
+          notifyListeners();
+        } catch (_) {
+          if (!current()) return;
+          _hangupObservation = 'submission_unconfirmed';
+          notifyListeners();
+        }
+      }
+      // A lost POST response is not a reason to repeat the mutation.
+      // Keep reading even after media/WSS loss, but never after login change.
+      for (var attempt = 0; attempt < 6 && current(); attempt++) {
+        try {
+          final result = await client.hangupStatus(callId, requestId: requestId);
+          if (!current()) return;
+          final commandId = result['command_id'] as String;
+          if (_hangupCommandId != null && _hangupCommandId != commandId) {
+            throw StateError('Hangup command identity changed');
+          }
+          _hangupCommandId = commandId;
+          final dispatch = result['dispatch_status'] as String;
+          final recorded = result['call_end_recorded'] == true;
+          _hangupObservation = recorded ? 'call_end_recorded' :
+              (result['ami_confirmed'] == true ? 'ami_confirmed' : dispatch);
+          notifyListeners();
+          // A terminal DB record is useful but not independent physical proof.
+          // Preserve the call for reconciliation; no synthetic end event.
+          if (recorded || const ['failed','expired','delivery_uncertain'].contains(dispatch)) {
+            break;
+          }
+        } catch (_) {
+          if (!current()) return;
+          _hangupObservation = 'status_unconfirmed';
+          notifyListeners();
+        }
+        if (attempt < 5) await Future<void>.delayed(const Duration(seconds: 2));
+      }
+    } finally {
+      _edgeCommandBusy = false;
+      _hangupPending = false;
+      if (current()) notifyListeners();
+    }
+  }
+
   Future<void> _unregisterEdge() async {
     if (_edgeRegistering || _edgeEnding || _edgeCommandBusy) {
       if (!_disposed) {
@@ -766,8 +848,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> hangup() async {
     if (usesEdgeRehearsal) {
-      error = 'Edge PBX hangup is not enabled; no legacy command sent';
-      notifyListeners();
+      await _hangupEdge();
       return;
     }
     if (_hangupPending) return;
@@ -980,7 +1061,8 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     if (usesEdgeRehearsal) {
       final client = _requireEdgeCommand();
       final id = activeCallId;
-      if (id == null || !bridgeActive || state != SoftphoneConnectionState.inCall) {
+      if (id == null || !bridgeActive || state != SoftphoneConnectionState.inCall ||
+          (_hangupCallId == id && _hangupSessionId == sessionId && _hangupRequestId != null)) {
         throw StateError('No active edge bridge');
       }
       final socket = _ws!;

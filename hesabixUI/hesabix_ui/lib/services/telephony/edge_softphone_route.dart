@@ -41,6 +41,14 @@ class EdgeSoftphoneRoute {
 
   Uri answer(int callId) => _call(callId, 'answer');
   Uri dtmf(int callId) => _call(callId, 'dtmf');
+  Uri hangup(int callId) => _call(callId, 'hangup');
+  Uri hangupStatus(int callId, String sid, String requestId) {
+    if (!validUuid(sid) || !validUuid(requestId)) {
+      throw ArgumentError('Invalid hangup status identity');
+    }
+    return _call(callId, 'hangup-status/$requestId')
+        .replace(queryParameters: {'session_id': sid});
+  }
 
   Uri _call(int callId, String action) {
     if (callId < 1 || callId > 2147483647) {

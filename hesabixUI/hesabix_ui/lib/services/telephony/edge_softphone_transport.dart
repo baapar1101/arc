@@ -36,6 +36,7 @@ class EdgeSoftphoneTransport {
   String? _session;
   bool _closed = false;
   bool _creating = false;
+  final Map<int, String> _hangupAttempts = {};
 
   void _current() {
     if (_closed || !_sameContext()) {
@@ -173,6 +174,43 @@ class EdgeSoftphoneTransport {
       throw ArgumentError('Invalid DTMF digit');
     }
     return _command(route.dtmf(callId), {'digit': digit}, requestId);
+  }
+
+  /// One POST per call, including if status preflight or POST is uncertain.
+  /// Subsequent observation uses the original request UUID, not another POST.
+  Future<Map<String, dynamic>> hangup(int callId, {required String requestId}) async {
+    _requireSession();
+    final uri = route.hangup(callId);
+    if (!EdgeSoftphoneRoute.validUuid(requestId) || _hangupAttempts.containsKey(callId)) {
+      throw StateError('Hangup already attempted or invalid request identity');
+    }
+    _hangupAttempts[callId] = requestId;
+    final result = await _command(uri, {}, requestId);
+    if (result['call_id'] != callId || result['accepted'] != true ||
+        result['call_end_confirmed'] != false) {
+      throw StateError('Unconfirmed hangup reservation');
+    }
+    return result;
+  }
+
+  Future<Map<String, dynamic>> hangupStatus(int callId, {required String requestId}) async {
+    final sid = _requireSession();
+    if (_hangupAttempts[callId] != requestId) {
+      throw StateError('Unknown hangup request identity');
+    }
+    final result = await _request('GET', route.hangupStatus(callId, sid, requestId));
+    if (result['protocol'] != 'arc-edge-hangup-status-v1' ||
+        result['business_id'] != route.businessId || result['pbx_id'] != route.pbxId ||
+        result['session_id'] != sid || result['call_id'] != callId ||
+        result['request_id'] != requestId || result['command_id'] is! String ||
+        !EdgeSoftphoneRoute.validUuid(result['command_id'] as String) ||
+        !const ['pending','sent','acked','failed','expired','delivery_uncertain','unknown']
+            .contains(result['dispatch_status']) ||
+        result['ami_confirmed'] is! bool || result['call_end_recorded'] is! bool ||
+        result['session_ended'] is! bool || result['call_end_confirmed'] != false) {
+      throw StateError('Unconfirmed hangup status identity');
+    }
+    return result;
   }
 
   void close() {

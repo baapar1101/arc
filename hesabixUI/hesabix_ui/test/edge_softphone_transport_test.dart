@@ -17,6 +17,9 @@ class SyntheticAdapter implements HttpClientAdapter {
   bool failDigit = false;
   bool wrongHeartbeat = false;
   bool terminalDigit = false;
+  bool lostHangup = false;
+  bool wrongHangupStatus = false;
+  bool recordedHangup = false;
 
   @override
   Future<ResponseBody> fetch(RequestOptions options,
@@ -33,6 +36,18 @@ class SyntheticAdapter implements HttpClientAdapter {
         'ws_client_connected': created,
         'session_id': options.uri.queryParameters['session_id'],
       };
+    } else if (path.endsWith('/hangup')) {
+      if (lostHangup) {
+        throw DioException(requestOptions: options, type: DioExceptionType.receiveTimeout);
+      }
+      data = {'session_id':sid,'command_id':cid,'command_status':'pending',
+        'call_id':301,'accepted':true,'call_end_confirmed':false};
+    } else if (path.contains('/hangup-status/')) {
+      data = {'protocol':'arc-edge-hangup-status-v1','business_id':201,
+        'pbx_id':wrongHangupStatus ? 102 : 101,'session_id':sid,'call_id':301,
+        'request_id':requestId,'command_id':cid,'dispatch_status':'acked',
+        'ami_confirmed':true,'call_end_recorded':recordedHangup,
+        'call_end_confirmed':false,'session_ended':recordedHangup};
     } else if (path.endsWith('/sessions')) {
       created = true;
       data = {'session': {'session_id': sid, 'business_id': 201, 'pbx_id': 101,
@@ -130,6 +145,35 @@ void main() {
     final ended = await client.endSession();
     expect(ended['state'], 'ended');
     await expectLater(client.status(), throwsStateError);
+  });
+
+  test('lost hangup POST is observed only via GET using original UUID', () async {
+    final adapter = SyntheticAdapter()..lostHangup = true;
+    var current = true;
+    final client = EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+        sameContext:()=>current,adapter:adapter);
+    await client.createSession();
+    await expectLater(client.hangup(301,requestId:requestId),throwsStateError);
+    final count = adapter.requests.length;
+    await expectLater(client.hangup(301,requestId:requestId),throwsStateError);
+    await expectLater(client.hangup(301,requestId:cid),throwsStateError);
+    expect(adapter.requests.length,count);
+    final status = await client.hangupStatus(301,requestId:requestId);
+    expect(status['ami_confirmed'],true);
+    expect(status['call_end_recorded'],false);
+    expect(status['call_end_confirmed'],false);
+    expect(adapter.requests.last.method,'GET');
+    expect(adapter.requests.last.uri.queryParameters,{'session_id':sid});
+    adapter.recordedHangup=true;
+    expect((await client.hangupStatus(301,requestId:requestId))['call_end_recorded'],true);
+    adapter.wrongHangupStatus=true;
+    await expectLater(client.hangupStatus(301,requestId:requestId),throwsStateError);
+    current=false;
+    final last=adapter.requests.length;
+    await expectLater(client.hangupStatus(301,requestId:requestId),throwsStateError);
+    expect(adapter.requests.length,last);
+    expect(adapter.requests.where((r)=>r.method=='POST' && r.uri.path.endsWith('/hangup')).length,1);
+    client.close();
   });
 
   test('wrong PBX status fails before any creation; no replacement', () async {
