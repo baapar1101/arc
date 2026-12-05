@@ -101,11 +101,13 @@ exten => 500,1,Answer()
  same => n,Hangup()
 EOF
 # Two independent PBX processes, with a real loopback SIP/RTP hop.
-for module in app_dial app_senddtmf res_sorcery_config res_sorcery_memory res_sorcery_astdb res_pjproject res_pjsip res_pjsip_session res_pjsip_sdp_rtp res_pjsip_endpoint_identifier_user res_pjsip_caller_id res_rtp_asterisk chan_pjsip; do
+for module in app_dial app_senddtmf res_sorcery_config res_sorcery_memory res_sorcery_astdb res_pjproject res_pjsip res_pjsip_session res_pjsip_pubsub res_pjsip_sdp_rtp res_pjsip_endpoint_identifier_user res_pjsip_caller_id res_rtp_asterisk chan_pjsip; do
   test -f "$moddir/$module.so" || { echo "Missing SIP module: $module" >&2; exit 1; }
-  printf 'load=%s.so\n' "$module" >>"$work/etc/modules.conf"
+  # A required module must actually load; file presence is insufficient.
+  printf 'require=%s.so\n' "$module" >>"$work/etc/modules.conf"
 done
 sed -i 's/read=system,call,reporting,user,originate,command/read=system,call,reporting,user,originate,command,dtmf/' "$work/etc/manager.conf"
+printf '[startup]\n' >"$work/etc/pjproject.conf"
 cat >"$work/etc/pjsip.conf" <<'EOF'
 [arc-transport]
 type=transport
@@ -145,7 +147,8 @@ EOF
 peer="$work/peer"
 mkdir -p "$peer"/{etc,run,log,spool,db,cache,keys,varlib}
 sed "s|$work/|$peer/|g" "$work/asterisk.conf" >"$peer/asterisk.conf"
-cp "$work/etc/"{modules,stasis,logger}.conf "$peer/etc/"
+cp "$work/etc/"{modules,stasis,logger,pjproject}.conf "$peer/etc/"
+sed -i 's/entityid = 02:00:00:00:00:01/entityid = 02:00:00:00:00:02/' "$peer/asterisk.conf"
 sed 's/port=5038/port=5039/' "$work/etc/manager.conf" >"$peer/etc/manager.conf"
 cat >"$peer/etc/pjsip.conf" <<'EOF'
 [arc-transport]
@@ -203,12 +206,17 @@ for attempt in $(seq 1 50); do
 done
 if [[ "$ready" != 1 ]]; then
   cat "$work/ready.log" 2>/dev/null || true
-  tail -n 80 "$work/pbx.log" >&2
+  tail -n 100 "$work/pbx.log" "$peer/pbx.log" >&2
   exit 1
 fi
 asterisk -C "$work/asterisk.conf" -rx 'module show like audiosocket'
 for attempt in $(seq 1 50); do
-  if asterisk -C "$work/asterisk.conf" -rx 'pjsip show endpoint arc-peer' | grep -q 'Endpoint:.*arc-peer' &&
+  if ! kill -0 "$pid" 2>/dev/null || ! kill -0 "$peer_pid" 2>/dev/null; then break; fi
+  if asterisk -C "$work/asterisk.conf" -rx 'module show like chan_pjsip.so' | grep -Eq '^chan_pjsip\.so.*Running' &&
+     asterisk -C "$peer/asterisk.conf" -rx 'module show like chan_pjsip.so' | grep -Eq '^chan_pjsip\.so.*Running' &&
+     asterisk -C "$work/asterisk.conf" -rx 'module show like res_rtp_asterisk.so' | grep -Eq '^res_rtp_asterisk\.so.*Running' &&
+     asterisk -C "$peer/asterisk.conf" -rx 'module show like res_rtp_asterisk.so' | grep -Eq '^res_rtp_asterisk\.so.*Running' &&
+     asterisk -C "$work/asterisk.conf" -rx 'pjsip show endpoint arc-peer' | grep -q 'Endpoint:.*arc-peer' &&
      asterisk -C "$peer/asterisk.conf" -rx 'pjsip show endpoint arc-edge' | grep -q 'Endpoint:.*arc-edge'; then
     sip_ready=1
     break
@@ -220,7 +228,7 @@ if [[ "${sip_ready:-0}" != 1 ]]; then
   exit 1
 fi
 # PlayDTMF is registered by app_senddtmf, not by AMI core.
-if ! asterisk -C "$work/asterisk.conf" -rx 'manager show command PlayDTMF' | grep -qi 'PlayDTMF'; then
+if ! asterisk -C "$work/asterisk.conf" -rx 'manager show command PlayDTMF' | grep -qi '^[[:space:]]*Action: PlayDTMF'; then
   tail -n 100 "$work/pbx.log" >&2
   exit 1
 fi

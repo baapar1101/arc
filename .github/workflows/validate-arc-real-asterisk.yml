@@ -37,13 +37,6 @@ jobs:
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
             --pids-limit 256 --memory 512m --cpus 2 arc-asterisk-ci:local \
             2>&1 | tee "$RUNNER_TEMP/arc-real-asterisk.log"
-      - name: Verify actual DTMF received on independent SIP peer
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-            --pids-limit 256 --memory 768m --cpus 2 --entrypoint /bin/bash arc-asterisk-ci:local \
-            /arc/rehearsal/run_dtmf.sh 2>&1 | tee "$RUNNER_TEMP/arc-real-asterisk-dtmf.log"
       - name: Build real PBX distributed gateway test image
         shell: bash
         run: |
@@ -63,6 +56,13 @@ jobs:
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
             --pids-limit 256 --memory 768m --cpus 2 -e ARC_REAL_ASTERISK_TURNOVER=1 arc-asterisk-e2e:local \
             2>&1 | tee "$RUNNER_TEMP/arc-asterisk-turnover.log"
+      - name: Verify actual DTMF received on independent SIP peer
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 768m --cpus 2 --entrypoint /bin/bash arc-asterisk-ci:local \
+            /arc/rehearsal/run_dtmf.sh 2>&1 | tee "$RUNNER_TEMP/arc-real-asterisk-dtmf.log"
       - name: Upload real Asterisk rehearsal log
         if: always()
         uses: actions/upload-artifact@v4
