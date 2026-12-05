@@ -184,3 +184,27 @@ reservation expires. A lost reply is not retried automatically. Legacy writers
 must not operate on the same staging scope; these checks are not a cross-service
 unique constraint. CI adds duplicate/wrong-mode rejection, creation after end,
 hash-only storage, real WS auth and exact cleanup. Call dispatch remains disabled.
+
+### Outbound enqueue qualification (disabled by default)
+
+The private edge accepts POST /api/v1/telephony/business/{business_id}/softphone/calls
+with exactly session_id, request_id (canonical UUIDs), destination (numeric dial
+string). The PBX settings must explicitly set arc_edge_outbound_enabled=true and
+arc_edge_outbound_context to a dedicated reviewed staging dialplan context.
+No production PBX setting has been changed. The active registered relay session,
+exact current authenticated client and connector snapshots, primary active
+extension and can_click_to_call flag are checked. The single mutation worker
+locks the session; the request identity, new call, pending command and session
+binding commit in one transaction. Same UUID/intent returns the original call;
+changed intent or a second outstanding call is refused. No CRM auto-matching or
+client-selected context/host is allowed in this qualified subset. The result
+reports queued command state, never confirms AMI or media. The ordinary poll
+checks fresh key, business permission, session/call and PBX policy for these
+marked commands before dispatch, and strips internal authorization metadata.
+A denied pending command is failed and not requeued; unresolved call/session
+state needs explicit reconciliation. Poll must run the updated Business API;
+older API versions do not enforce the new guard. A poll-to-AMI race remains;
+this is not an atomic authorization across external PBX side effects. Status
+continues to advertise call_dispatch_enabled=false as no deployment has been
+qualified; outbound_route_available describes the optional route. Inbound,
+DTMF, public ingress, production deployment and CRM matching remain separate.

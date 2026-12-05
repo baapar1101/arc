@@ -2115,9 +2115,19 @@ def poll_commands(db: Session, pbx: TelephonyPbxConnection, limit: int = 10) -> 
 	)
 	out = []
 	for row in rows:
+		payload = dict(row.payload or {})
+		if "edge_control_version" in payload:
+			from app.services.telephony.gateway_outbound_control import authorize_outbound_poll
+			if not authorize_outbound_poll(db,row,pbx):
+				row.status = "failed"
+				row.result_payload = {"accepted":False,"dispatch_state":"edge_authorization_denied"}
+				row.acked_at = now
+				continue
+			payload.pop("edge_control_version",None)
+			payload.pop("edge_key_id",None)
 		row.status = "sent"
 		out.append({
-			**(row.payload or {}),
+			**payload,
 			"command_id": row.command_id,
 			"type": row.command_type,
 			"call_id": row.call_id,

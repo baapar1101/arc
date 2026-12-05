@@ -835,7 +835,7 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                 assert (await client.get(path,headers={"Authorization":"ApiKey invalid"})).status_code==403
                 assert (await client.get(path.replace("/201/","/202/"),headers=headers)).status_code==404
                 assert (await client.get(path,params={"session_id":str(uuid.uuid4())},headers=headers)).status_code==403
-                assert (await client.post(path.replace("edge-status","calls"),headers=headers,json={})).status_code==404
+                assert (await client.post(path.replace("edge-status","calls"),headers=headers,json={})).status_code==400
             # A live session is never replaced by creation. The fixture
             # includes a primary relay extension for the same user.
             from adapters.db.models.telephony import TelephonyExtension,TelephonyUserExtension
@@ -916,8 +916,54 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                     await connect("/ws/telephony/softphone",dict(client_auth,session_id=new_sid,
                         media_ticket=new["media_ticket"]))
                     assert hub.get_client(new_sid) is not None
+                    call_path=path.replace("edge-status","calls")
+                    request={"session_id":new_sid,"request_id":str(uuid.uuid4()),"destination":"100"}
+                    assert (await client.post(call_path,headers=headers,json=request)).status_code==403
+                    from adapters.db.models.telephony import TelephonyPbxConnection,TelephonyCall
+                    with store.factory.begin() as db:
+                        db.get(TelephonyPbxConnection,101).settings={"arc_edge_outbound_enabled":True,
+                            "arc_edge_outbound_context":"arc-ci-echo"}
+                    with store.engine.begin() as conn:
+                        for table in ("telephony_calls","telephony_commands"):
+                            conn.execute(sa.text(f"CREATE SEQUENCE {store.schema}.ci_{table}_seq START 1000"))
+                            conn.execute(sa.text(f"ALTER TABLE {store.schema}.{table} ALTER COLUMN id SET DEFAULT nextval('{store.schema}.ci_{table}_seq'::regclass)"))
+                    assert (await client.post(call_path,headers=headers,json=dict(request,destination="100@other"))).status_code==400
+                    accepted=await client.post(call_path,headers=headers,json=request)
+                    assert accepted.status_code==200,accepted.text
+                    queued=accepted.json()["data"]
+                    assert queued["command_status"]=="pending" and not queued["ami_confirmed"]
+                    repeat=await client.post(call_path,headers=headers,json=request)
+                    assert repeat.status_code==200
+                    assert repeat.json()["data"]["command_id"]==queued["command_id"]
+                    assert repeat.json()["data"]["replayed"]
+                    assert (await client.post(call_path,headers=headers,json=dict(request,destination="101"))).status_code==409
+                    assert (await client.post(call_path,headers=headers,json=dict(request,request_id=str(uuid.uuid4())))).status_code==409
+                    with store.factory() as db:
+                        assert db.query(TelephonyCall).count()==2 and db.query(TelephonyCommand).count()==1
+                        items=poll_commands(db,db.get(TelephonyPbxConnection,101))
+                        assert len(items)==1 and items[0]["command_id"]==queued["command_id"]
+                        assert "edge_key_id" not in items[0] and "edge_control_version" not in items[0]
+                        assert not poll_commands(db,db.get(TelephonyPbxConnection,101))
                     assert (await client.delete(create_path+"/"+new_sid,headers=headers)).status_code==200
                     assert hub.get_client(new_sid) is None
+                    # A second isolated session's queued command loses
+                    # authorization before poll; never hand it to AMI.
+                    second=await client.post(create_path,headers=headers,json={})
+                    assert second.status_code==200,second.text
+                    second=second.json()["data"]
+                    second_sid=second["session"]["session_id"]
+                    await connect("/ws/telephony/softphone",dict(client_auth,session_id=second_sid,
+                        media_ticket=second["media_ticket"]))
+                    blocked=await client.post(call_path,headers=headers,json={"session_id":second_sid,
+                        "request_id":str(uuid.uuid4()),"destination":"100"})
+                    assert blocked.status_code==200,blocked.text
+                    blocked_id=blocked.json()["data"]["command_id"]
+                    assert (await client.delete(create_path+"/"+second_sid,headers=headers)).status_code==200
+                    with store.factory() as db:
+                        assert not poll_commands(db,db.get(TelephonyPbxConnection,101))
+                        command=db.query(TelephonyCommand).filter_by(command_id=blocked_id).one()
+                        assert command.status=="failed" and command.result_payload["dispatch_state"]=="edge_authorization_denied"
+                    print("ARC_EDGE_OUTBOUND_CI verified scoped enqueue, exact replay, one poll and ended-session denial",flush=True)
             with store.factory.begin() as db:
                 db.get(ApiKey,91).revoked_at = datetime.utcnow()
             await until(lambda:sid not in runtime.client_router._bindings)

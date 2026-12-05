@@ -13,7 +13,9 @@ from app.core.transaction_lock import acquire_transaction_lock
 
 
 def reserve_command_identity(db, *, business_id, pbx_id, user_id, request_id,
-                             command_type, call_id, intent):
+                             command_type, call_id, intent, new_outbound_call=False):
+    if new_outbound_call and (command_type!="softphone_bridge_out" or call_id is not None or request_id is None):
+        raise ValueError("Invalid new-call identity reservation")
     if request_id is None:
         return str(uuid.uuid4()), None
     try:
@@ -30,7 +32,9 @@ def reserve_command_identity(db, *, business_id, pbx_id, user_id, request_id,
     ).populate_existing().first()
     if existing is not None:
         if (existing.business_id != business_id or existing.pbx_id != pbx_id
-                or existing.created_by_user_id != user_id or existing.call_id != call_id
+                or existing.created_by_user_id != user_id
+                or (not new_outbound_call and existing.call_id != call_id)
+                or (new_outbound_call and (type(existing.call_id) is not int or existing.call_id<1))
                 or existing.command_type != command_type
                 or any((existing.payload or {}).get(k) != v for k, v in intent.items())):
             raise ApiError("COMMAND_REQUEST_CONFLICT", "COMMAND_REQUEST_CONFLICT", http_status=409)
