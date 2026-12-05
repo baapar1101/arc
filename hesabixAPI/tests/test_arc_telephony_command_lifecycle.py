@@ -1068,3 +1068,101 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
         await asyncio.gather(*(t for t,_ in tasks),return_exceptions=True)
         await runtime.close()
         await redis.aclose()
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="disposable TLS Redis only")
+def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch):
+    import asyncio
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.user import User
+    from adapters.db.models.telephony import (TelephonyCall,TelephonyPbxConnection,
+        TelephonySoftphoneSession,TelephonyExtension,TelephonyUserExtension)
+    from app.core.security import hash_api_key
+    from app.services.telephony import gateway_authorization as auth
+    from app.services.telephony.gateway_dtmf_control import enqueue_dtmf
+    from app.services.telephony.gateway_lifecycle import BridgeObservation
+    from app.services.telephony.gateway_grants import BridgeGrantStore
+    from tests.test_arc_media_gateway import ready_client
+
+    sid,bid,audio=[str(uuid.uuid4()) for _ in range(3)]
+    observation=BridgeObservation(201,101,sid,301,1,bid,audio)
+    fence=observation.new_fence()
+    key,ticket,token=[hash_api_key(x) for x in ("ci-key","ci-ticket","ci-connector")]
+    channel,uniqueid="PJSIP/ci-0001","ci-inbound"
+    answer_id=str(uuid.uuid4())
+    with store.engine.begin() as conn:
+        conn.execute(sa.text(f"CREATE SEQUENCE {store.schema}.ci_dtmf_seq START 1000"))
+        conn.execute(sa.text(f"ALTER TABLE {store.schema}.telephony_commands ALTER COLUMN id SET DEFAULT nextval('{store.schema}.ci_dtmf_seq'::regclass)"))
+    with store.factory.begin() as db:
+        db.add_all([
+            User(id=1,password_hash="synthetic-not-a-password",referral_code="ci-dtmf",app_permissions={}),
+            ApiKey(id=91,user_id=1,key_type="session",key_hash=key),
+            TelephonyPbxConnection(id=101,business_id=201,name="synthetic",is_active=True,
+                connector_token_hash=token,settings={"arc_edge_dtmf_enabled":True}),
+            TelephonyExtension(id=11,business_id=201,pbx_id=101,extension="100",is_active=True),
+            TelephonyUserExtension(id=12,business_id=201,pbx_id=101,user_id=1,
+                extension_id=11,endpoint_mode="relay",is_primary=True),
+            TelephonyCall(id=301,business_id=201,pbx_id=101,direction="inbound",
+                status="answered",asterisk_uniqueid=uniqueid,extension="100",assigned_user_id=1,
+                extra_info={"channel":channel,"session_id":sid,"audiosocket_uuid":audio,
+                    "edge_inbound_command_id":answer_id}),
+            TelephonySoftphoneSession(id=1,session_id=sid,business_id=201,pbx_id=101,
+                user_id=1,extension="100",mode="relay",state="in_call",call_id=301,
+                media_ticket_hash=ticket,media_edge_node="ci-node",connector_tunnel_id="ci-tunnel",
+                expires_at=datetime.utcnow()+timedelta(minutes=2)),
+            TelephonyCommand(id=1,business_id=201,pbx_id=101,command_id=answer_id,
+                command_type="softphone_bridge_in",status="acked",created_by_user_id=1,call_id=301,
+                payload={"edge_control_version":1,"session_id":sid,"audiosocket_uuid":audio,
+                    "channel":channel,"uniqueid":uniqueid},result_payload={"dispatch_state":"ami_confirmed"},
+                created_at=datetime.utcnow()),
+        ])
+    # Substitute licensing/membership fixtures only. All scoped credential,
+    # session, call, extension, original answer and queue rows are real.
+    monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business: business==201)
+    monkeypatch.setattr(auth,"has_telephony_perm",lambda ctx,db,business,action: action=="softphone")
+    import app.core.auth_dependency as auth_dep
+    monkeypatch.setattr(auth_dep,"_user_can_access_business",lambda db,user,business:(user,business)==(1,201))
+
+    def enqueue(payload):
+        return enqueue_dtmf(store.factory,201,101,"ci-key","ci-node","ci-tunnel",token,
+            (1,91,key,ticket),payload,call_id=301,observation=observation,fence=fence,bridge_busy=True)
+
+    async def scenario():
+        redis=await ready_client()
+        grants=BridgeGrantStore(redis)
+        try:
+            assert await grants.claim(fence,ttl_ms=15000)
+            request={"session_id":sid,"request_id":str(uuid.uuid4()),"digit":"5"}
+            code,value=enqueue(request)
+            assert code==200 and not value["replayed"] and not value["ami_confirmed"]
+            cid=value["command_id"]
+            code,replay=enqueue(request)
+            assert code==200 and replay["replayed"] and replay["command_id"]==cid
+            assert enqueue(dict(request,digit="6"))[0]==409
+            assert enqueue(dict(request,request_id=str(uuid.uuid4())))[0]==409
+            with store.factory() as db:
+                pbx=db.get(TelephonyPbxConnection,101)
+                items=poll_commands(db,pbx)
+                assert len(items)==1 and items[0]["command_id"]==cid
+                assert items[0]["bridge_id"]==bid and items[0]["channel"]==channel
+                assert items[0]["digit"]=="5" and not any(k.startswith("edge_") for k in items[0])
+                assert not poll_commands(db,pbx)
+                ack_command(db,pbx,cid,{"accepted":True,"dispatch_state":"ami_confirmed"})
+            assert enqueue(request)[1]["ami_confirmed"]
+            code,value=enqueue(dict(request,request_id=str(uuid.uuid4()),digit="6"))
+            assert code==200
+            assert await grants.revoke(fence)
+            replacement=observation.new_fence()
+            assert await grants.claim(replacement,ttl_ms=15000)
+            try:
+                with store.factory() as db:
+                    assert not poll_commands(db,db.get(TelephonyPbxConnection,101))
+                    denied=db.query(TelephonyCommand).filter_by(command_id=value["command_id"]).one()
+                    assert denied.status=="failed"
+                    assert denied.result_payload["dispatch_state"]=="edge_authorization_denied"
+            finally:
+                await grants.revoke(replacement)
+        finally:
+            await grants.revoke(fence)
+            await redis.aclose()
+    asyncio.run(scenario())
