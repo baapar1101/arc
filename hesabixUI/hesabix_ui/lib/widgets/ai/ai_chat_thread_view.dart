@@ -193,9 +193,15 @@ class AIChatThreadView extends StatelessWidget {
   });
 
   Widget _buildMessageList(BuildContext context) {
+    final compact = AIChatDesign.isCompactWidth(context);
     return ListView.builder(
       controller: scrollController,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: EdgeInsets.fromLTRB(
+        compact ? 16 : 24,
+        20,
+        compact ? 16 : 24,
+        16,
+      ),
       itemCount: messages.length +
           ((streamingContent != null ||
                   streamingTraceSteps.isNotEmpty ||
@@ -484,25 +490,34 @@ class _MessageRow extends StatelessWidget {
       return Align(
         alignment: AlignmentDirectional.centerEnd,
         child: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 20),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: compact
-                  ? double.infinity
-                  : AIChatDesign.contentMaxWidth * 0.82,
+                  ? MediaQuery.sizeOf(context).width * 0.88
+                  : AIChatDesign.contentMaxWidth * 0.76,
             ),
             child: GestureDetector(
               onLongPress: onLongPress,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: EdgeInsets.symmetric(
+                  horizontal: compact ? 15 : 18,
+                  vertical: compact ? 11 : 13,
+                ),
                 decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: isDark ? 0.22 : 0.10),
+                  color: isDark
+                      ? scheme.primaryContainer.withValues(alpha: 0.56)
+                      : scheme.primaryContainer.withValues(alpha: 0.62),
                   borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(18),
-                    topRight: Radius.circular(18),
-                    bottomLeft: Radius.circular(18),
-                    bottomRight: Radius.circular(6),
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(7),
+                  ),
+                  border: Border.all(
+                    color: scheme.primary.withValues(
+                      alpha: isDark ? 0.18 : 0.10,
+                    ),
                   ),
                 ),
                 child: AIChatMessageBody(
@@ -520,17 +535,17 @@ class _MessageRow extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 24),
       child: GestureDetector(
         onLongPress: onLongPress,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              width: 28,
+              width: 30,
               child: showAvatar ? _AssistantAvatar(scheme: scheme) : null,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -780,11 +795,21 @@ class _AssistantAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 28,
-      height: 28,
+      width: 30,
+      height: 30,
       decoration: BoxDecoration(
-        color: scheme.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primary.withValues(alpha: 0.18),
+            scheme.tertiary.withValues(alpha: 0.12),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: scheme.primary.withValues(alpha: 0.12),
+        ),
       ),
       child: Icon(Icons.auto_awesome_rounded, size: 16, color: scheme.primary),
     );

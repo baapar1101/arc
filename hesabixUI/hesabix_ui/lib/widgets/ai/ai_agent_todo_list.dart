@@ -28,16 +28,18 @@ class _AIAgentTodoListState extends State<AIAgentTodoList>
     with SingleTickerProviderStateMixin {
   late bool _expanded;
   late AnimationController _pulseCtrl;
+  bool _userControlledExpansion = false;
 
   @override
   void initState() {
     super.initState();
-    _expanded = widget.initiallyExpanded || widget.snapshot.hasActiveItem;
+    _expanded = !widget.compact &&
+        (widget.initiallyExpanded || widget.snapshot.hasActiveItem);
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
     );
-    if (widget.snapshot.hasActiveItem) {
+    if (widget.snapshot.hasActiveItem && !_userControlledExpansion) {
       _pulseCtrl.repeat(reverse: true);
     }
   }
@@ -45,12 +47,14 @@ class _AIAgentTodoListState extends State<AIAgentTodoList>
   @override
   void didUpdateWidget(covariant AIAgentTodoList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.snapshot.hasActiveItem) {
+    if (widget.snapshot.hasActiveItem && !_userControlledExpansion) {
       _expanded = true;
       if (!_pulseCtrl.isAnimating) {
         _pulseCtrl.repeat(reverse: true);
       }
-    } else if (widget.snapshot.isFullyComplete && !widget.initiallyExpanded) {
+    } else if (widget.snapshot.isFullyComplete &&
+        !widget.initiallyExpanded &&
+        !_userControlledExpansion) {
       _expanded = false;
       _pulseCtrl.stop();
     }
@@ -93,9 +97,10 @@ class _AIAgentTodoListState extends State<AIAgentTodoList>
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(10),
-              onTap: widget.compact
-                  ? null
-                  : () => setState(() => _expanded = !_expanded),
+              onTap: () => setState(() {
+                _userControlledExpansion = true;
+                _expanded = !_expanded;
+              }),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
@@ -131,12 +136,11 @@ class _AIAgentTodoListState extends State<AIAgentTodoList>
                         ],
                       ),
                     ),
-                    if (!widget.compact)
-                      Icon(
-                        _expanded ? Icons.expand_less : Icons.expand_more,
-                        size: 20,
-                        color: scheme.onSurfaceVariant,
-                      ),
+                    Icon(
+                      _expanded ? Icons.expand_less : Icons.expand_more,
+                      size: 20,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ],
                 ),
               ),
@@ -161,7 +165,7 @@ class _AIAgentTodoListState extends State<AIAgentTodoList>
                 },
               ),
             ),
-            if (_expanded || widget.compact) ...[
+            if (_expanded) ...[
               const SizedBox(height: 12),
               ...widget.snapshot.items.map(
                 (item) => _TodoItemRow(
