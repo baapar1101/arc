@@ -809,7 +809,7 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
             await connect("/ws/telephony/softphone",dict(client_auth,api_key="bad"),valid=False)
             await connect("/ws/telephony/connector/media",dict(connector_auth,connector_token="bad"),valid=False)
             tunnel_in,_ = await connect("/ws/telephony/connector/media",connector_auth)
-            client_in,_ = await connect("/ws/telephony/softphone",client_auth)
+            client_in,client_out = await connect("/ws/telephony/softphone",client_auth)
             assert sid in registry._clients and registry._connector is not None
             import httpx
             path="/api/v1/telephony/business/201/softphone/edge-status"
@@ -894,8 +894,17 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                     assert db.query(TelephonyCommand).count()==0
             # A legacy JSON DTMF attempt cannot bypass the private REST fence.
             # Ping is an ordered barrier on the same socket.
-            await ws._handle_client_control(sid,201,1,{"type":"dtmf","call_id":301,"digit":"5",
-                "request_id":str(uuid.uuid4())})
+            client_in.put_nowait({"type":"websocket.receive","text":json.dumps({
+                "type":"dtmf","call_id":301,"digit":"5","request_id":str(uuid.uuid4())})})
+            client_in.put_nowait({"type":"websocket.receive","text":json.dumps({
+                "type":"ping","ts":"dtmf-rejected-barrier"})})
+            async with asyncio.timeout(5):
+                while True:
+                    reply=await client_out.get()
+                    if reply.get("text"):
+                        payload=json.loads(reply["text"])
+                        if payload.get("type")=="pong" and payload.get("ts")=="dtmf-rejected-barrier":
+                            break
             with store.factory() as db:
                 assert db.query(TelephonyCommand).count()==0
             # Pin the same socket pair; a duplicate confirmation is inert.
