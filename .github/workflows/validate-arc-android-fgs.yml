@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   emulator:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
       run:
@@ -27,10 +27,14 @@ jobs:
         with:
           channel: stable
           cache: true
+      - uses: android-actions/setup-android@v3
       - name: Resolve Android build dependencies
         run: |
           flutter pub get
+          command -v sdkmanager
           sdkmanager "platforms;android-36" "ndk;27.0.12077973"
+          test -s "$ANDROID_HOME/ndk/27.0.12077973/source.properties"
+          flutter doctor -v
       - name: Enable KVM
         working-directory: .
         run: |
