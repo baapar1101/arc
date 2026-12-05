@@ -54,3 +54,15 @@ exten => _X.,1,NoOp(Hesabix SF outbound ${EXTEN})
  same => n,Answer()
  same => n,Dial(Local/${EXTEN}@from-internal/n,30,r)
  same => n,Hangup()
+
+; Optional evidence contract for a dedicated DIRECT outbound SIP context.
+; The current nested Local route above is deliberately NOT DTMF eligible.
+; In a separately audited context, emit this marker on the originating
+; Local ;2 channel immediately BEFORE a single direct Dial(PJSIP/...).
+; The inherited HSX_UUID is set by the trusted connector's Originate.
+; Example line (not an active dialplan):
+; same => n,UserEvent(HesabixOutboundDialReady,AudioUUID: ${HSX_UUID})
+; Do not emit it in arbitrary inbound or shared from-internal contexts.
+; Do not enable parallel Dial, Local nesting, transfers or Local optimization.
+; A marker alone never grants DTMF: exact Originate, Dial ANSWER and a
+; two-member live bridge must also be verified. Outbound dispatch is not enabled.

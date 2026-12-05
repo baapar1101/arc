@@ -989,6 +989,9 @@ def main() -> int:
 											session_to_call_id[session_id] = cmd.get("call_id")
 								# Asterisk AudioSocket(uuid,host:port) — ترتیب آرگومان مهم است.
 								# /n روی Local مانع channel optimization می‌شود تا AudioSocket قطع نشود.
+								# Read-only evidence; failure does not enable DTMF or prevent ordinary calls.
+								if evidence is not None:
+									evidence.arm_outbound(dict(cmd,audiosocket_uuid=as_uuid,session_id=session_id))
 								ami.originate_to_application(
 									channel=f"Local/{destination}@{context}/n",
 									application="AudioSocket",

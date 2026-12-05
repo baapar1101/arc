@@ -18,6 +18,7 @@ class Action:
     originate_result: str = ""
     originate_uniqueid: str = ""
     ambiguous_identity: bool = False
+    originate_channel: str = ""
 
     @property
     def outcome(self):
@@ -87,6 +88,13 @@ class AmiResponseTracker:
                 action.ambiguous_identity = True
             else:
                 action.originate_uniqueid = uid
+            channel = headers.get("channel","")
+            if (channel and len(channel)<=256 and channel.isascii()
+                    and all(32<ord(c)<127 for c in channel)):
+                if action.originate_channel and action.originate_channel!=channel:
+                    action.ambiguous_identity = True
+                else:
+                    action.originate_channel = channel
         previous = getattr(action, field)
         if previous and previous != value:
             self.journal.uncertain(command_id)

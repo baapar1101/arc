@@ -11,6 +11,11 @@ import threading
 import time
 import uuid
 
+try:
+    from .outbound_leg_evidence import OutboundLegEvidence
+except ImportError:
+    from outbound_leg_evidence import OutboundLegEvidence
+
 
 def _uuid(value):
     if not isinstance(value,str) or str(uuid.UUID(value))!=value:
@@ -54,6 +59,7 @@ class DispatchEvidenceSink:
         self._intents = {}
         self._redirect_ready = {}
         self._spent_inbound = set()
+        self._outbound_legs = OutboundLegEvidence(self._limit)
 
     @classmethod
     def inherited(cls,fd,**kwargs):
@@ -93,6 +99,29 @@ class DispatchEvidenceSink:
         self._spent_inbound.add(uid)
         self._inbound.pop(uid,None)
         return (uid,channel,sid,audio,call,time.monotonic()+60)
+
+    @_serialized
+    def arm_outbound(self,command):
+        if self._closed:
+            return False
+        return self._outbound_legs.arm(command.get("audiosocket_uuid"),
+            command.get("session_id"),command.get("call_id"))
+
+    @_serialized
+    def outbound_dtmf_leg(self,session,audio,call):
+        """Read-only candidate identity; no command dispatch or authorization."""
+        if self._closed:
+            return None
+        try:
+            if self.lookup(audio,True)!=(session,call):
+                return None
+            roots=[uid for uid,body in self._active.items()
+                if (body["session_id"],body["audio_uuid"],body["call_id"])==(session,audio,call)]
+            if len(roots)!=1:
+                return None
+            return self._outbound_legs.resolve(audio,session,call,roots[0])
+        except Exception:
+            return None
 
     @_serialized
     def register_inbound(self,command_id,actions,intent):
@@ -159,6 +188,8 @@ class DispatchEvidenceSink:
             "command_id":command_id,"action_id":action.action_id,"unique_id":uid,
             "session_id":session,"audio_uuid":audio,"call_id":call}
         self._pending[uid] = (body,time.monotonic()+5,leg)
+        if leg is None:
+            self._outbound_legs.confirm(audio,(uid,action.originate_channel))
 
     def _send(self,body):
         try:
@@ -174,6 +205,7 @@ class DispatchEvidenceSink:
     def observe(self,event):
         if self._closed:
             return
+        self._outbound_legs.observe(event)
         headers = {str(k).lower():str(v) for k,v in event.items()}
         kind = headers.get("event","").lower()
         uid,channel = headers.get("uniqueid"),headers.get("channel")
@@ -264,6 +296,7 @@ class DispatchEvidenceSink:
             self.close()
             return
         self._detached_audio.add(audio)
+        self._outbound_legs.retire(audio)
         for uid,(body,_,_) in list(self._pending.items()):
             if body["audio_uuid"]==audio:
                 self._pending.pop(uid,None)
@@ -322,4 +355,5 @@ class DispatchEvidenceSink:
             self._inbound.clear()
             self._intents.clear()
             self._redirect_ready.clear()
+            self._outbound_legs.close()
             self.sock.close()
