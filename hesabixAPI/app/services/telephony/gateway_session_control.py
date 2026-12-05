@@ -69,6 +69,20 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
             return 409,None
         if active.count()>=limit:
             return 429,None
+        # Every creation must reject unresolved calls and outstanding
+        # PBX commands, even when recover_from is omitted.
+        if db.query(TelephonyCall.id).filter(
+                TelephonyCall.business_id==business,TelephonyCall.pbx_id==pbx,
+                or_(TelephonyCall.assigned_user_id==uid,TelephonyCall.extension==extension.extension),
+                or_(TelephonyCall.ended_at.is_(None),
+                    TelephonyCall.status.notin_(("completed","missed","busy","failed","cancelled")))).first():
+            return 409,None
+        if db.query(TelephonyCommand.id).filter(
+                TelephonyCommand.business_id==business,TelephonyCommand.pbx_id==pbx,
+                TelephonyCommand.created_by_user_id==uid,
+                or_(TelephonyCommand.status.in_(("pending","sent")),
+                    TelephonyCommand.result_payload["dispatch_state"].as_string()=="delivery_uncertain")).first():
+            return 409,None
         recovery=payload.get("recover_from")
         if recovery is not None:
             # A fresh generation, never a ticket/bridge handoff. Recovery is

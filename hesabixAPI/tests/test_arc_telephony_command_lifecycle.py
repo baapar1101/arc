@@ -937,6 +937,13 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                     assert (await client.post(create_path,headers=headers,json={"recover_from":sid})).status_code==409
                     assert (await client.post(create_path,headers=headers,json={"recover_from":"bad"})).status_code==400
                     assert (await client.post(create_path,headers=headers,json={"client_info":{"edge_recovery_consumed":True}})).status_code==400
+                    assert (await client.post(create_path,headers=headers,json={})).status_code==409
+                    # Synthetic terminal CDR, not a production reconciliation mechanism.
+                    from adapters.db.models.telephony import TelephonyCall
+                    with store.factory.begin() as db:
+                        call=db.get(TelephonyCall,301)
+                        call.status="completed"
+                        call.ended_at=datetime.utcnow()
                     created=await client.post(create_path,headers=headers,json={"mode":"relay","client_info":{"client":"ci"}})
                     assert created.status_code==200,created.text
                     new=created.json()["data"]
@@ -985,6 +992,15 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                     assert hub.get_client(new_sid) is None
                     # A second isolated session's queued command loses
                     # authorization before poll; never hand it to AMI.
+                    assert (await client.post(create_path,headers=headers,json={})).status_code==409
+                    with store.factory.begin() as db:
+                        call=db.get(TelephonyCall,queued["call"]["id"])
+                        call.status="completed"
+                        call.ended_at=datetime.utcnow()
+                    assert (await client.post(create_path,headers=headers,json={})).status_code==409
+                    with store.factory() as db:
+                        ack_command(db,db.get(TelephonyPbxConnection,101),queued["command_id"],
+                            {"accepted":True,"dispatch_state":"ami_confirmed"})
                     second=await client.post(create_path,headers=headers,json={})
                     assert second.status_code==200,second.text
                     second=second.json()["data"]
@@ -1001,6 +1017,10 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                         command=db.query(TelephonyCommand).filter_by(command_id=blocked_id).one()
                         assert command.status=="failed" and command.result_payload["dispatch_state"]=="edge_authorization_denied"
                     print("ARC_EDGE_OUTBOUND_CI verified scoped enqueue, exact replay, one poll and ended-session denial",flush=True)
+                    with store.factory.begin() as db:
+                        call=db.get(TelephonyCall,blocked.json()["data"]["call"]["id"])
+                        call.status="failed"
+                        call.ended_at=datetime.utcnow()
                     third=await client.post(create_path,headers=headers,json={})
                     assert third.status_code==200,third.text
                     third=third.json()["data"]
@@ -1038,6 +1058,15 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                         assert "edge_key_id" not in items[0]
                         assert not poll_commands(db,db.get(TelephonyPbxConnection,101))
                     assert (await client.delete(create_path+"/"+third_sid,headers=headers)).status_code==200
+                    assert (await client.post(create_path,headers=headers,json={})).status_code==409
+                    with store.factory.begin() as db:
+                        for cid in (401,402):
+                            call=db.get(TelephonyCall,cid)
+                            call.status="completed"
+                            call.ended_at=datetime.utcnow()
+                    with store.factory() as db:
+                        ack_command(db,db.get(TelephonyPbxConnection,101),answer_data["command_id"],
+                            {"accepted":True,"dispatch_state":"ami_confirmed"})
                     fourth=await client.post(create_path,headers=headers,json={})
                     assert fourth.status_code==200,fourth.text
                     fourth=fourth.json()["data"]
@@ -1064,12 +1093,21 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                     print("ARC_EDGE_INBOUND_CI verified assigned owner, exact replay, one poll, no early answer and changed-leg denial",flush=True)
                     # Isolate idle recovery from the deliberately unresolved
                     # call fixtures above. A live call blocks replacement.
+                    assert (await client.post(create_path,headers=headers,json={})).status_code==409
+                    with store.factory.begin() as db:
+                        call=db.get(TelephonyCall,403)
+                        call.status="failed"
+                        call.ended_at=datetime.utcnow()
                     idle=await client.post(create_path,headers=headers,json={})
                     assert idle.status_code==200,idle.text
                     idle=idle.json()["data"]
                     idle_sid=idle["session"]["session_id"]
                     idle_in,_=await connect("/ws/telephony/softphone",dict(client_auth,
                         session_id=idle_sid,media_ticket=idle["media_ticket"]))
+                    with store.factory.begin() as db:
+                        db.add(TelephonyCall(id=404,business_id=201,pbx_id=101,direction="inbound",
+                            status="ringing",asterisk_uniqueid="ci-recovery-ring",extension="100",
+                            assigned_user_id=1,started_at=datetime.utcnow()))
                     assert (await client.post(create_path,headers=headers,json={"recover_from":idle_sid})).status_code==409
                     idle_in.put_nowait({"type":"websocket.disconnect","code":1000})
                     await until(lambda:hub.get_client(idle_sid) is None)
@@ -1081,6 +1119,7 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                     await connect("/ws/telephony/softphone",dict(client_auth,
                         session_id=idle_sid,media_ticket=idle["media_ticket"]),valid=False)
                     assert (await client.post(create_path,headers=headers,json={"recover_from":idle_sid})).status_code==409
+                    assert (await client.post(create_path,headers=headers,json={})).status_code==409
                     with store.factory.begin() as db:
                         for call in db.query(TelephonyCall).filter_by(business_id=201,pbx_id=101).all():
                             call.status="completed"
