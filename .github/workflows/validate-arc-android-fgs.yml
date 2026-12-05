@@ -49,9 +49,31 @@ jobs:
         run: |
           set -o pipefail
           flutter build apk --debug --target integration_test/arc_android_fgs_test.dart --verbose > "$RUNNER_TEMP/arc-android-build.log" 2>&1 || {
-            tail -n 180 "$RUNNER_TEMP/arc-android-build.log"
+            # Keep the original Gradle diagnostic, not just the end of its stack trace.
+            python3 - "$RUNNER_TEMP/arc-android-build.log" <<'PY'
+            import re,sys
+            from pathlib import Path
+            lines=Path(sys.argv[1]).read_text(errors="replace").splitlines()
+            pattern=re.compile(r"FAILURE:|What went wrong:|Where:|Caused by:|Error:|error:|Could not|^.*\] > |minimum supported|NoSuchMethodError|^e: ",re.I)
+            matches=[i for i,line in enumerate(lines) if pattern.search(line) and "\tat " not in line]
+            indexes=set()
+            for i in matches[:60]:
+                indexes.update(range(max(0,i-2),min(len(lines),i+7)))
+            for i in sorted(indexes)[:400]:
+                print(lines[i])
+            print("---- final build output ----")
+            print("\n".join(lines[-40:]))
+            PY
             exit 1
           }
+      - name: Preserve synthetic build diagnostic
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-android-debug-build-log
+          path: ${{ runner.temp }}/arc-android-build.log
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Enable KVM
         working-directory: .
         run: |

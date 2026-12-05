@@ -5,6 +5,7 @@ on:
     paths:
       - 'hesabixUI/hesabix_ui/**'
       - '.github/workflows/validate-arc-staging-web.yml'
+      - 'tools/release/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +32,9 @@ jobs:
           channel: stable
           flutter-version: '3.50.2'
           cache: true
+      - name: Validate read-only CI qualification rules
+        working-directory: .
+        run: python3 -m unittest discover -s tools/release -p 'test_*.py'
       - name: Validate build guard before Flutter invocation
         run: |
           set -euo pipefail

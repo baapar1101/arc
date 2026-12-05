@@ -61,3 +61,16 @@ reserved .invalid origins and synthetic scope. It verifies the release receipt
 and existing origin rules. It neither deploys nor uploads a deployable preview;
 no credentials or actual staging resources are involved. A passing workflow
 is build qualification only, not infrastructure or runtime approval.
+
+## Read-only CI qualification
+
+From an authorized checkout with GitHub CLI already authenticated, run
+`python3 tools/release/arc_release_ci.py --sha FULL_REVIEWED_SHA --pr 10`.
+The tool checks the exact PR head before and after reading paginated Actions
+records. All eleven required workflow IDs must have a successful latest
+pull-request run for that exact SHA. A missing, failed, skipped or pending
+run blocks qualification; old SHA successes never substitute. Exit 0 is CI
+qualification only, 2 is blocked, and 1 is an inspection failure. This tool
+never creates deployments or changes credentials, branches or infrastructure.
+If GitHub recreates a workflow, review its new numeric ID explicitly. GitHub
+CI success does not establish isolated infrastructure or production readiness.
