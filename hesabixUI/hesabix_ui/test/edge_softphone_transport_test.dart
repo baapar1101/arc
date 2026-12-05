@@ -23,6 +23,9 @@ class SyntheticAdapter implements HttpClientAdapter {
   bool recoveryAvailable = true;
   bool wrongRecovery = false;
   bool lostRecovery = false;
+  bool backgroundContract = true;
+  bool wrongOwner = false;
+  bool background = false;
 
   @override
   Future<ResponseBody> fetch(RequestOptions options,
@@ -38,6 +41,8 @@ class SyntheticAdapter implements HttpClientAdapter {
         'connector_authenticated': true, 'mutating_control_enabled': true,
         'ws_client_connected': created,
         'idle_session_recovery_available': recoveryAvailable,
+        'android_background_owner_contract': backgroundContract,
+        'android_background_call_control': false,
         'session_id': options.uri.queryParameters['session_id'],
       };
     } else if (path.endsWith('/hangup')) {
@@ -55,11 +60,13 @@ class SyntheticAdapter implements HttpClientAdapter {
     } else if (path.endsWith('/sessions')) {
       created = true;
       final recovery = (options.data as Map)['recover_from'];
+      background = (options.data as Map)['session_owner'] == 'android_background';
       if (recovery != null && lostRecovery) {
         throw DioException(requestOptions: options,type:DioExceptionType.receiveTimeout);
       }
       data = {'session': {'session_id': recovery != null && wrongRecovery ? recovery : sid,
-        'client_info': {if (recovery != null) 'edge_recovered_from': recovery},
+        'client_info': {if (recovery != null) 'edge_recovered_from': recovery,
+          'edge_session_owner': background && !wrongOwner ? 'android_background' : 'foreground'},
         'business_id': 201, 'pbx_id': 101,
         'mode': 'relay', 'state': 'creating', 'media_edge_node': 'ci-edge'},
         'media_ticket': 'synthetic-ticket', 'ws_path': '/ws/telephony/softphone',
@@ -67,7 +74,8 @@ class SyntheticAdapter implements HttpClientAdapter {
     } else if (path.endsWith('/heartbeat')) {
       data = {'session_id': sid, 'business_id': 201,
         'pbx_id': wrongHeartbeat ? 102 : 101,
-        'media_edge_node': 'ci-edge', 'state': 'registered'};
+        'media_edge_node': 'ci-edge', 'state': 'registered',
+        'client_info': {'edge_session_owner': background ? 'android_background' : 'foreground'}};
     } else if (options.method == 'DELETE') {
       data = {'session_id': sid, 'state': 'ended'};
     } else {
@@ -217,6 +225,33 @@ void main() {
       expect(failing.requests.length,count);
       expect(failing.requests.where((r)=>r.method=='POST').length,
         failing.recoveryAvailable ? 1 : 0);
+      failed.close();
+    }
+  });
+
+  test('background owner is presence only and never posts call commands', () async {
+    final adapter = SyntheticAdapter();
+    final client = EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+      sameContext:()=>true,adapter:adapter,backgroundObserver:true);
+    await expectLater(client.createSession(),throwsStateError);
+    expect(adapter.requests,isEmpty);
+    final data = await client.createSession(recoverFrom:requestId);
+    expect(data['session']['client_info']['edge_session_owner'],'android_background');
+    expect(adapter.requests.last.data['session_owner'],'android_background');
+    expect((await client.heartbeat())['state'],'registered');
+    final count = adapter.requests.length;
+    await expectLater(client.dial('100'),throwsStateError);
+    await expectLater(client.answer(301),throwsStateError);
+    await expectLater(client.dtmf(301,'5'),throwsStateError);
+    await expectLater(client.hangup(301,requestId:requestId),throwsStateError);
+    expect(adapter.requests.length,count);
+    await client.endSession();
+    for (final bad in [SyntheticAdapter()..backgroundContract=false,
+        SyntheticAdapter()..wrongOwner=true]) {
+      final failed = EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+        sameContext:()=>true,adapter:bad,backgroundObserver:true);
+      await expectLater(failed.createSession(recoverFrom:requestId),throwsStateError);
+      expect(bad.requests.where((r)=>r.method=='POST').length,bad.backgroundContract ? 1 : 0);
       failed.close();
     }
   });

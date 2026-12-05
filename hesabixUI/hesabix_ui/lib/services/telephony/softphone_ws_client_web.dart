@@ -82,7 +82,8 @@ class WebSoftphoneWsClient implements SoftphoneWsClient {
           try {
             final msg = jsonDecode(data.toDart) as Map<String, dynamic>;
             if (msg['type'] == 'auth_ok') {
-              if (edge != null && msg['session_id'] != sessionId) {
+              if (edge != null && (msg['session_id'] != sessionId ||
+                  (msg['session_owner'] ?? 'foreground') != 'foreground')) {
                 disconnect();
                 onError?.call(StateError('Unexpected edge session'));
                 return;
@@ -170,5 +171,8 @@ class WebSoftphoneWsClient implements SoftphoneWsClient {
   }
 }
 
-SoftphoneWsClient createSoftphoneWsClient({EdgeSoftphoneRoute? edgeRoute}) =>
-    WebSoftphoneWsClient(edgeRoute: edgeRoute);
+SoftphoneWsClient createSoftphoneWsClient({EdgeSoftphoneRoute? edgeRoute,
+    bool backgroundObserver = false}) {
+  if (backgroundObserver) throw UnsupportedError('Android observer requires native socket');
+  return WebSoftphoneWsClient(edgeRoute: edgeRoute);
+}

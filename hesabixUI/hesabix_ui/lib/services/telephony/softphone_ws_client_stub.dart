@@ -21,4 +21,5 @@ abstract class SoftphoneWsClient {
   bool get isConnected;
 }
 
-SoftphoneWsClient createSoftphoneWsClient({EdgeSoftphoneRoute? edgeRoute}) => throw UnsupportedError('Softphone WS unsupported');
+SoftphoneWsClient createSoftphoneWsClient({EdgeSoftphoneRoute? edgeRoute,
+    bool backgroundObserver = false}) => throw UnsupportedError('Softphone WS unsupported');

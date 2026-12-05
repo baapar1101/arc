@@ -10,8 +10,9 @@ import 'edge_softphone_route.dart';
 export 'softphone_ws_client_stub.dart';
 
 class IoSoftphoneWsClient implements SoftphoneWsClient {
-  IoSoftphoneWsClient({this.edgeRoute});
+  IoSoftphoneWsClient({this.edgeRoute, this.backgroundObserver = false});
   final EdgeSoftphoneRoute? edgeRoute;
+  final bool backgroundObserver;
   String? _sessionId;
   int _generation = 0;
   WebSocket? _socket;
@@ -35,8 +36,9 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
   }) async {
     final generation = ++_generation;
     final edge = edgeRoute;
-    if (edge != null && (edge.businessId != businessId ||
-        !EdgeSoftphoneRoute.validUuid(sessionId))) {
+    if ((backgroundObserver && edge == null) ||
+        (edge != null && (edge.businessId != businessId ||
+        !EdgeSoftphoneRoute.validUuid(sessionId)))) {
       disconnect();
       onError?.call(StateError('Invalid edge socket scope'));
       return;
@@ -70,6 +72,7 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
         'business_id': businessId,
         'session_id': sessionId,
         'media_ticket': mediaTicket,
+        if (backgroundObserver) 'session_owner': 'android_background',
       }));
       socket.listen((dynamic data) {
         if (generation != _generation || !identical(_socket, socket)) return;
@@ -82,14 +85,17 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
             final msg = jsonDecode(data) as Map<String, dynamic>;
             final type = '${msg['type'] ?? ''}';
             if (type == 'auth_ok') {
-              if (edge != null && msg['session_id'] != sessionId) {
+              if (edge != null && (msg['session_id'] != sessionId ||
+                  (msg['session_owner'] ?? 'foreground') !=
+                      (backgroundObserver ? 'android_background' : 'foreground'))) {
                 disconnect();
                 onError?.call(StateError('Unexpected edge session'));
                 return;
               }
               _connected = true;
             }
-            if (edge == null || _connected) _onJson?.call(msg);
+            if ((edge == null || _connected) &&
+                (!backgroundObserver || const ['auth_ok','pong'].contains(type))) _onJson?.call(msg);
           } catch (_) {}
         }
       }, onDone: () {
@@ -110,7 +116,7 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
   }
 
   void _handleBinary(Uint8List blob) {
-    if (blob.length < 44) return;
+    if (backgroundObserver || blob.length < 44) return;
     if (blob[0] != 0x48 || blob[1] != 0x53 || blob[2] != 0x58 || blob[3] != 0x4D) return;
     final pcmLen = (blob[6] << 8) | blob[7];
     final sid = String.fromCharCodes(blob.sublist(8, 44)).trim();
@@ -125,6 +131,7 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
   @override
   void sendJson(Map<String, dynamic> msg) {
     // Edge digits and call mutations use REST, not legacy JSON dispatch.
+    if (backgroundObserver && msg['type'] != 'ping') return;
     if (edgeRoute != null && (!_connected || !const ['ping', 'mute'].contains(msg['type']))) return;
     try {
       _socket?.add(jsonEncode(msg));
@@ -133,6 +140,7 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
 
   @override
   void sendPcm(String sessionId, List<int> pcm) {
+    if (backgroundObserver) return;
     if (edgeRoute != null && (!_connected || sessionId != _sessionId ||
         pcm.isEmpty || pcm.length > 1920 || pcm.length.isOdd)) return;
     final sid = utf8.encode(sessionId.padRight(36).substring(0, 36));
@@ -158,5 +166,6 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
   }
 }
 
-SoftphoneWsClient createSoftphoneWsClient({EdgeSoftphoneRoute? edgeRoute}) =>
-    IoSoftphoneWsClient(edgeRoute: edgeRoute);
+SoftphoneWsClient createSoftphoneWsClient({EdgeSoftphoneRoute? edgeRoute,
+    bool backgroundObserver = false}) =>
+    IoSoftphoneWsClient(edgeRoute: edgeRoute, backgroundObserver: backgroundObserver);

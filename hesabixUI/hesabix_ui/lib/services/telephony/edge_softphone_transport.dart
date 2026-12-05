@@ -6,12 +6,13 @@ import 'telephony_command_request.dart';
 /// Explicit rehearsal transport. A dedicated Dio instance never inherits
 /// CRM interceptors, credentials, normalizers or the legacy retry path.
 /// Construct only from trusted deployment configuration and a pinned login.
-/// Used by the explicitly scoped foreground Web rehearsal; not Android FGS.
+/// Used by foreground clients and the explicitly scoped background observer.
 class EdgeSoftphoneTransport {
   EdgeSoftphoneTransport({
     required this.route,
     required String apiKey,
     required bool Function() sameContext,
+    this.backgroundObserver = false,
     HttpClientAdapter? adapter,
   }) : _key = apiKey, _sameContext = sameContext, _dio = Dio(BaseOptions(
           connectTimeout: const Duration(seconds: 5),
@@ -29,6 +30,8 @@ class EdgeSoftphoneTransport {
   }
 
   final EdgeSoftphoneRoute route;
+  final bool backgroundObserver;
+  String get sessionOwner => backgroundObserver ? 'android_background' : 'foreground';
   final String _key;
   final bool Function() _sameContext;
   final Dio _dio;
@@ -100,14 +103,23 @@ class EdgeSoftphoneTransport {
     if (recoverFrom != null && !EdgeSoftphoneRoute.validUuid(recoverFrom)) {
       throw ArgumentError('Invalid prior session identity');
     }
+    if (backgroundObserver && recoverFrom == null) {
+      throw StateError('Background observer requires a terminal idle session');
+    }
     _creating = true;
     final readiness = await status();
+    if (backgroundObserver &&
+        (readiness['android_background_owner_contract'] != true ||
+         readiness['android_background_call_control'] != false)) {
+      throw StateError('Background observer contract unavailable');
+    }
     if (recoverFrom != null && readiness['idle_session_recovery_available'] != true) {
       throw StateError('Idle session recovery unavailable');
     }
     final result = await _request('POST', route.sessions,
         body: {'mode': 'relay', 'client_info': clientInfo,
-          if (recoverFrom != null) 'recover_from': recoverFrom});
+          if (recoverFrom != null) 'recover_from': recoverFrom,
+          if (backgroundObserver) 'session_owner': sessionOwner});
     final session = result['session'];
     final ticket = result['media_ticket'];
     if (session is! Map || session['business_id'] != route.businessId ||
@@ -118,6 +130,10 @@ class EdgeSoftphoneTransport {
         (recoverFrom != null && (session['session_id'] == recoverFrom ||
             session['client_info'] is! Map ||
             (session['client_info'] as Map)['edge_recovered_from'] != recoverFrom)) ||
+        (backgroundObserver && (session['client_info'] is! Map ||
+            (session['client_info'] as Map)['edge_session_owner'] != sessionOwner)) ||
+        (!backgroundObserver && session['client_info'] is Map &&
+            ((session['client_info'] as Map)['edge_session_owner'] ?? 'foreground') != sessionOwner) ||
         ticket is! String || ticket.isEmpty ||
         result['ws_path'] != route.websocket.path || result['media_profile'] != 'pcm_ws_v1') {
       throw StateError('Unconfirmed edge session');
@@ -138,7 +154,10 @@ class EdgeSoftphoneTransport {
     final result = await _request('POST', route.session(sid, heartbeat: true), body: {});
     if (result['session_id'] != sid || result['business_id'] != route.businessId ||
         result['pbx_id'] != route.pbxId || result['media_edge_node'] != _node ||
-        !const ['registered', 'ringing', 'in_call'].contains(result['state'])) {
+        !const ['registered', 'ringing', 'in_call'].contains(result['state']) ||
+        (backgroundObserver && (result['state'] != 'registered' ||
+            result['call_id'] != null || result['client_info'] is! Map ||
+            (result['client_info'] as Map)['edge_session_owner'] != sessionOwner))) {
       throw StateError('Unconfirmed edge heartbeat');
     }
     return result;
@@ -156,6 +175,7 @@ class EdgeSoftphoneTransport {
 
   Future<Map<String, dynamic>> _command(Uri uri, Map<String, dynamic> intent,
       String? requestId) async {
+    if (backgroundObserver) throw StateError('Background call control denied');
     final sid = _requireSession();
     if (requestId != null && !EdgeSoftphoneRoute.validUuid(requestId)) {
       throw ArgumentError('Invalid request identity');
@@ -192,6 +212,7 @@ class EdgeSoftphoneTransport {
   /// One POST per call, including if status preflight or POST is uncertain.
   /// Subsequent observation uses the original request UUID, not another POST.
   Future<Map<String, dynamic>> hangup(int callId, {required String requestId}) async {
+    if (backgroundObserver) throw StateError('Background call control denied');
     _requireSession();
     final uri = route.hangup(callId);
     if (!EdgeSoftphoneRoute.validUuid(requestId) || _hangupAttempts.containsKey(callId)) {
