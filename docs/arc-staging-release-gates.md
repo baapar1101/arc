@@ -43,3 +43,14 @@ and an exact approved source commit.
 The Linux host, staging credentials, certificates and dedicated PBX must
 be provisioned by an authorized operator. The repository does not contain
 them. Do not paste credentials into chat or CI logs.
+
+## Source-pinned web build
+
+Use `hesabixUI/hesabix_ui/tool/build_arc_staging_web.sh` only after approval.
+Set ARC_STAGING_SOURCE_SHA, ARC_STAGING_UI_ORIGIN, ARC_STAGING_API_ORIGIN,
+ARC_STAGING_EDGE_ORIGIN, ARC_STAGING_BUSINESS_ID and ARC_STAGING_PBX_ID
+from the independently approved staging inventory. The script builds only,
+rejects known shared/production aliases and writes build/web/arc-release.json.
+The runtime refuses the legacy API fallback and mismatched UI origin.
+The receipt is not a trusted deployment attestation or approval. No Vercel
+credentials, automatic deployment or production promotion are used.

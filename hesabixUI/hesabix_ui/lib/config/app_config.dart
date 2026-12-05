@@ -14,11 +14,16 @@ class AppConfig {
   /// - در وب اگر مقداردهی نشده باشد، از همان origin فعلی استفاده می‌کنیم (به شرط اینکه
   ///   روی reverse proxy مسیرهای `/api/*` و `/ws/*` به بک‌اند پاس داده شوند).
   /// - در غیر وب، پیش‌فرض `http://localhost:8000` است.
+  static const _stagingBuild = bool.fromEnvironment('ARC_STAGING_BUILD');
+  static const _stagingUiOrigin = String.fromEnvironment('ARC_STAGING_UI_ORIGIN');
+
   static String get apiBaseUrl {
     return resolveApiBaseUrl(
       configuredValue: _envApiBaseUrl,
       isWebBuild: kIsWeb,
       currentUri: Uri.base,
+      stagingBuild: _stagingBuild,
+      stagingUiOrigin: _stagingUiOrigin,
     );
   }
 
@@ -50,7 +55,17 @@ class AppConfig {
     required String configuredValue,
     required bool isWebBuild,
     required Uri currentUri,
+    bool stagingBuild = false,
+    String stagingUiOrigin = '',
   }) {
+    if (stagingBuild) {
+      final api = _stagingOrigin(configuredValue);
+      final ui = _stagingOrigin(stagingUiOrigin);
+      if (!isWebBuild || api == ui || currentUri.origin != ui) {
+        throw StateError('Staging deployment origin mismatch');
+      }
+      return api;
+    }
     final value = configuredValue.trim();
     if (value.isNotEmpty) return value;
 
@@ -86,6 +101,51 @@ class AppConfig {
     }
 
     return 'http://localhost:8000';
+  }
+
+  // Defense in depth, not proof that an endpoint contains staging data.
+  static String _stagingOrigin(String value) {
+    final uri = Uri.tryParse(value);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty || uri.hasQuery || uri.hasFragment ||
+        uri.path.isNotEmpty || value != uri.origin ||
+        !RegExp(r'^https://[a-z0-9.-]+(?::[0-9]+)? = String.fromEnvironment(
+    'APP_PUBLIC_URL',
+    defaultValue: '',
+  );
+
+  /// آدرس پایهٔ وب‌اپ (بدون /login) — برای ساخت لینک بازیابی وقتی API لینک ندهد
+  static String get appPublicBaseUrl {
+    if (_stagingBuild) {
+      apiBaseUrl; // Verify the actual hosting origin before returning a reset URL.
+      return _stagingOrigin(_stagingUiOrigin);
+    }
+    final v = _envAppPublicUrl.trim();
+    if (v.isNotEmpty) {
+      return v.replaceAll(RegExp(r'/+$'), '');
+    }
+    if (kIsWeb) {
+      return Uri.base.origin;
+    }
+    return apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+  }
+
+  /// لینک کامل: باز کردن /login?reset_token=... (هم‌راستا با بک‌اند)
+  static String? buildPasswordResetUrl(String token) {
+    if (token.isEmpty) return null;
+    final b = appPublicBaseUrl;
+    if (b.isEmpty) return null;
+    return '$b/login?reset_token=${Uri.encodeComponent(token)}';
+  }
+}
+).hasMatch(value) ||
+        uri.host == 'tamastore.ir' || uri.host.endsWith('.tamastore.ir') ||
+        uri.host == 'arc-api-black.vercel.app' ||
+        uri.host == 'arc-api-baapar1101s-projects.vercel.app' ||
+        uri.host == 'arc-crm-baapar1101s-projects.vercel.app') {
+      throw StateError('Explicit non-production HTTPS staging origin required');
+    }
+    return uri.origin;
   }
 
   static const String _envAppPublicUrl = String.fromEnvironment(

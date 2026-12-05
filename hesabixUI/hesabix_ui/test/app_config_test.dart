@@ -79,6 +79,24 @@ void main() {
       );
     });
 
+    test('staging requires explicit API and exact UI origin; no production fallback', () {
+      const ui='https://staging-ui.example.invalid';
+      const api='https://staging-api.example.invalid';
+      String resolve(String value,{String current=ui,String approvedUi=ui,bool web=true}) =>
+        AppConfig.resolveApiBaseUrl(configuredValue:value,isWebBuild:web,
+          currentUri:Uri.parse(current),stagingBuild:true,stagingUiOrigin:approvedUi);
+      expect(resolve(api,current:'$ui/login'),api);
+      for(final invalid in ['', 'https://tamastore.ir', 'https://x.tamastore.ir',
+          'https://arc-api-black.vercel.app','https://arc-api-baapar1101s-projects.vercel.app',
+          'http://staging-api.example.invalid', '$api/', '$api?x=1',
+          'https://user@staging-api.example.invalid', ui]) {
+        expect(()=>resolve(invalid),throwsStateError,reason:invalid);
+      }
+      expect(()=>resolve(api,current:'https://wrong.example.invalid'),throwsStateError);
+      expect(()=>resolve(api,approvedUi:''),throwsStateError);
+      expect(()=>resolve(api,web:false),throwsStateError);
+    });
+
     test('uses the local API default outside web builds', () {
       expect(
         AppConfig.resolveApiBaseUrl(
