@@ -60,6 +60,7 @@ class DispatchEvidenceSink:
         self._redirect_ready = {}
         self._spent_inbound = set()
         self._outbound_legs = OutboundLegEvidence(self._limit)
+        self._hangup_spent = set()
 
     @classmethod
     def inherited(cls,fd,**kwargs):
@@ -265,7 +266,7 @@ class DispatchEvidenceSink:
             if (type(call) is not int or call<1
                     or not isinstance(digit,str) or len(digit)!=1
                     or digit not in "0123456789*#ABCD"
-                    or audio in self._detached_audio):
+                    or audio in self._detached_audio or audio in self._hangup_spent):
                 return None
             if command.get("dtmf_direction")=="outbound":
                 source=command.get("source_command_id")
@@ -291,6 +292,58 @@ class DispatchEvidenceSink:
                 return None
             return channel
         except Exception:
+            return None
+
+    @_serialized
+    def claim_hangup(self,command):
+        """One-shot physical-leg authorization, independent of DTMF policy.
+
+        Only a confirmed active inbound redirect or direct outbound SIP
+        destination is eligible. Never accept a remote channel name, a
+        LinkedID, a channel pattern or a remembered legacy channel.
+        Consuming this intent does not prove that AMI executed the action.
+        """
+        if self._closed:
+            return None
+        try:
+            if set(command)!={"type","command_id","session_id","call_id",
+                    "bridge_id","audiosocket_uuid","source_command_id","hangup_direction"}:
+                return None
+            if command["type"]!="softphone_edge_hangup":
+                return None
+            _uuid(command["command_id"])
+            sid,audio=_uuid(command["session_id"]),_uuid(command["audiosocket_uuid"])
+            _uuid(command["bridge_id"])
+            call,source=command["call_id"],command["source_command_id"]
+            direction=command["hangup_direction"]
+            if (type(call) is not int or call<1 or not self._header(source)
+                    or direction not in ("inbound","outbound")
+                    or audio in self._hangup_spent or audio in self._detached_audio
+                    or self.lookup(audio,True)!=(sid,call)):
+                return None
+            matches=[(uid,body) for uid,body in self._active.items()
+                if uid not in self._ended and body["command_id"]==source
+                and (body["session_id"],body["audio_uuid"],body["call_id"])==(sid,audio,call)]
+            if len(matches)!=1:
+                return None
+            uid,_=matches[0]
+            if direction=="outbound":
+                leg=self.outbound_dtmf_leg(sid,audio,call)
+                if not leg:
+                    return None
+                channel=leg[1]
+            else:
+                ready=self._redirect_ready.get(uid)
+                if not ready or ready[1]!=audio:
+                    return None
+                channel=ready[0]
+            if not self._header(channel) or not channel.startswith(("PJSIP/","SIP/")):
+                return None
+            # The audio identity is never reused; one attempt per physical
+            # call even if the AMI response is lost. No automatic replay.
+            self._hangup_spent.add(audio)
+            return channel
+        except (ValueError,TypeError,KeyError,AttributeError):
             return None
 
     @_serialized

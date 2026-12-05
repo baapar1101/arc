@@ -186,7 +186,16 @@ def main():
             assert sink.dtmf_channel(dict(cmd,channel=leg[1])) is None
             assert sink.dtmf_channel(dict(cmd,source_command_id="wrong")) is None
             out_digit=digit(cmd,"real-sip-dtmf-out",leg[1],remote_leg["Uniqueid"])
-            ami.hangup(leg[1])
+            hang=dict(out,type="softphone_edge_hangup",command_id=str(uuid.uuid4()),
+                source_command_id="real-sip-originate",hangup_direction="outbound")
+            assert sink.claim_hangup(dict(hang,channel=leg[1])) is None
+            target=sink.claim_hangup(hang)
+            assert target==leg[1]
+            assert sink.claim_hangup(dict(hang,command_id=str(uuid.uuid4()))) is None
+            dispatch(hang["command_id"],lambda:ami.hangup(target))
+            until(lambda:journal.outcome(hang["command_id"])==(True,"ami_confirmed"),"outbound Hangup AMI ACK")
+            until(lambda:next((e for e in seen_remote if e.get("Event")=="Hangup"
+                and e.get("Uniqueid")==remote_leg["Uniqueid"]),None),"outbound exact remote Hangup")
             until(lambda:sink.dtmf_channel(cmd) is None,"outbound DTMF revocation after hangup")
             until(lambda:not server.has_connection(audio),"outbound audio detached")
             # Drain the exact terminal evidence before starting the next call.
@@ -224,11 +233,20 @@ def main():
             cmd2=dict(incoming,uniqueid=answer["uniqueid"],channel=answer["channel"],digit="8")
             assert sink.dtmf_channel(dict(cmd2,uniqueid="wrong")) is None
             in_digit=digit(cmd2,"real-sip-dtmf-in",answer["channel"],far["Uniqueid"])
-            ami.hangup(answer["channel"])
+            hang2=dict(incoming,type="softphone_edge_hangup",command_id=str(uuid.uuid4()),
+                source_command_id="real-sip-answer",hangup_direction="inbound")
+            target2=sink.claim_hangup(hang2)
+            assert target2==answer["channel"]
+            assert sink.claim_hangup(hang2) is None
+            dispatch(hang2["command_id"],lambda:ami.hangup(target2))
+            until(lambda:journal.outcome(hang2["command_id"])==(True,"ami_confirmed"),"inbound Hangup AMI ACK")
+            until(lambda:next((e for e in seen_remote if e.get("Event")=="Hangup"
+                and e.get("Uniqueid")==far["Uniqueid"]),None),"inbound exact remote Hangup")
             until(lambda:sink.dtmf_channel(cmd2) is None,"inbound DTMF revocation after hangup")
             print("ARC_REAL_SIP_DTMF "+json.dumps({"outbound_received_digit":out_digit,
                 "inbound_received_digit":in_digit,"independent_pbx":True,
                 "duplicate_dispatch_denied":True,"hangup_revokes_target":True,
+                "outbound_remote_hangup_observed":True,"inbound_remote_hangup_observed":True,
                 "production_pbx_verified":False}),flush=True)
         finally:
             stopped.set()

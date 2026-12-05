@@ -134,6 +134,17 @@ class CorrelationTests(unittest.TestCase):
                     dict(digit,digit="12"),dict(digit,dtmf_direction="inbound")):
                 self.assertIsNone(sink.dtmf_channel(changed))
             self.assertIsNone(sink.outbound_dtmf_leg(sid,audio,124))
+            hang=dict(type="softphone_edge_hangup",command_id=str(uuid.uuid4()),
+                session_id=sid,call_id=123,audiosocket_uuid=audio,bridge_id=digit["bridge_id"],
+                source_command_id="ci-wire",hangup_direction="outbound")
+            for invalid in (dict(hang,channel=dest),dict(hang,uniqueid="171.4"),
+                    dict(hang,channels=[dest]),dict(hang,source_command_id="wrong"),
+                    dict(hang,hangup_direction="inbound"),dict(hang,call_id=124),
+                    dict(hang,command_id="bad")):
+                self.assertIsNone(sink.claim_hangup(invalid))
+            self.assertEqual(sink.claim_hangup(hang),dest)
+            self.assertIsNone(sink.claim_hangup(dict(hang,command_id=str(uuid.uuid4()))))
+            self.assertIsNone(sink.dtmf_channel(digit))
             body = json.loads(peer.recv(2048))
             self.assertEqual((body["action_id"],body["unique_id"],body["audio_uuid"],body["session_id"]),
                              (action.action_id,"171.2",audio,sid))
@@ -214,6 +225,13 @@ class CorrelationTests(unittest.TestCase):
                             dict(digit="12"),dict(digit="\r\n"),dict(digit="")):
                 self.assertIsNone(sink.dtmf_channel(dict(dtmf,**invalid)))
             self.assertIsNone(sink.dtmf_channel(cmd))
+            hang=dict(type="softphone_edge_hangup",command_id=str(uuid.uuid4()),
+                session_id=sid,call_id=123,audiosocket_uuid=audio,bridge_id=dtmf["bridge_id"],
+                source_command_id="ci-inbound",hangup_direction="inbound")
+            self.assertIsNone(sink.claim_hangup(dict(hang,hangup_direction="outbound")))
+            self.assertEqual(sink.claim_hangup(hang),channel)
+            self.assertIsNone(sink.claim_hangup(hang))
+            self.assertIsNone(sink.dtmf_channel(dtmf))
             sink.observe(dict(Event="Hangup",Uniqueid=uid))
             self.assertEqual(json.loads(peer.recv(2048)),dict(body,type="ended"))
             self.assertIsNone(sink.dtmf_channel(dtmf))

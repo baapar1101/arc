@@ -1080,6 +1080,21 @@ def main() -> int:
 									ami.play_dtmf(str(channel), digit)
 								else:
 									accepted, reason = False, "unsupported_or_invalid"
+						elif ctype == "softphone_edge_hangup":
+							# Separate command: never expand channels or fall back to
+							# _hangup_session. Keep the media alive until PBX evidence.
+							channel = evidence.claim_hangup(cmd) if unified_mode=="1" and evidence is not None else None
+							with media_lock:
+								sid,audio = cmd.get("session_id"),cmd.get("audiosocket_uuid")
+								if (channel and session_to_as_uuid.get(sid)==audio
+										and as_uuid_to_session.get(audio)==sid
+										and session_to_call_id.get(sid)==cmd.get("call_id")
+										and session_to_bridge_id.get(sid)==cmd.get("bridge_id")
+										and bridge_journal is not None and bridge_journal.state(audio)=="active"
+										and audio_server.has_connection(audio)):
+									ami.hangup(channel)
+								else:
+									accepted, reason = False, "unsupported_or_invalid"
 						elif ctype == "hangup":
 							raw_channels = cmd.get("channels") if isinstance(cmd.get("channels"), list) else []
 							_hangup_session(
