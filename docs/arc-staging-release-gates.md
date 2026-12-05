@@ -98,3 +98,24 @@ The check uses no Redis writes or CONFIG changes. A provider that hides INFO,
 virtualizes runtime identities, or cannot provide the required policy must be
 qualified separately before use. Distinct point-in-time run IDs are not proof
 of physical isolation, failover behavior or a dedicated provider account.
+
+## Staging API dependency preflight (not a deployment)
+
+Run `python arc_staging_api_preflight.py` from the API directory in an approved
+staging secret environment. This does not import app.main, start workers or
+serve any business endpoint. Require ARC_STAGING_API_PREFLIGHT=1,
+HESABIX_ENV_FILE=/dev/null, HESABIX_BACKGROUND_JOBS_ENABLED=false, production
+security settings (ENVIRONMENT=production is a security profile, not a Vercel
+production target), and a Preview deployment if VERCEL_ENV is present.
+Set ARC_STAGING_UI_ORIGIN, ARC_STAGING_API_ORIGIN, ARC_STAGING_EDGE_ORIGIN,
+ARC_STAGING_EXPECTED_DB_HOST, ARC_STAGING_EXPECTED_DB_NAME,
+ARC_STAGING_EXPECTED_DB_PORT and ARC_STAGING_EXPECTED_{CACHE,QUEUE,MEDIA}_TARGET
+from independent inventory. Set exact UI CORS, API MCP origin, private Blob
+required, bounded pool timeout and staging-only secrets. Do not supply migration
+credentials to the API runtime. The read-only report verifies TLS database
+identity/revision and Redis runtime separation/policies. Blob token presence
+is not proof of store isolation. app.main startup also activates realtime
+subscribers and the AI supervisor even with leader jobs disabled; those require
+separate review before any business API deployment. No live API is enabled by
+this preflight. Provider-level isolation and outbound integration controls
+remain external release gates.

@@ -48,7 +48,7 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Verify managed database settings
         working-directory: hesabixAPI
-        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_rq_daemon.py tests/test_arc_scheduler_daemon.py tests/test_telephony_softphone_media_hub.py tests/test_arc_edge_browser_origin.py -q
+        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_staging_api_preflight.py tests/test_arc_rq_daemon.py tests/test_arc_scheduler_daemon.py tests/test_telephony_softphone_media_hub.py tests/test_arc_edge_browser_origin.py -q
       - name: Configure certificate-verified TLS on disposable PostgreSQL
         shell: bash
         env:
