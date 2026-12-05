@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -29,6 +30,9 @@ class SyntheticAdapter implements HttpClientAdapter {
   bool backgroundContract = true;
   bool wrongOwner = false;
   bool background = false;
+  Completer<void>? heartbeatGate;
+  Completer<void>? creationGate;
+  bool lostRelease = false;
 
   @override
   Future<ResponseBody> fetch(RequestOptions options,
@@ -61,6 +65,7 @@ class SyntheticAdapter implements HttpClientAdapter {
         'ami_confirmed':true,'call_end_recorded':recordedHangup,
         'call_end_confirmed':false,'session_ended':recordedHangup};
     } else if (path.endsWith('/sessions')) {
+      await creationGate?.future;
       created = true;
       final recovery = (options.data as Map)['recover_from'];
       background = (options.data as Map)['session_owner'] == 'android_background';
@@ -75,11 +80,15 @@ class SyntheticAdapter implements HttpClientAdapter {
         'media_ticket': 'synthetic-ticket', 'ws_path': '/ws/telephony/softphone',
         'media_profile': 'pcm_ws_v1'};
     } else if (path.endsWith('/heartbeat')) {
+      await heartbeatGate?.future;
       data = {'session_id': sid, 'business_id': 201,
         'pbx_id': wrongHeartbeat ? 102 : 101,
         'media_edge_node': 'ci-edge', 'state': 'registered',
         'client_info': {'edge_session_owner': background ? 'android_background' : 'foreground'}};
     } else if (options.method == 'DELETE') {
+      if (lostRelease) {
+        throw DioException(requestOptions:options,type:DioExceptionType.receiveTimeout);
+      }
       data = {'session_id': sid, 'state': 'ended'};
     } else {
       if (failDigit && path.endsWith('/dtmf')) {
@@ -366,6 +375,69 @@ void main() {
     expect(adapter.requests.where((r)=>r.method=='DELETE'),isEmpty);
     expect(events.every((e)=>e['state']!='released'),true);
     observer.dispose();
+  });
+
+  test('release waits for a single in-flight heartbeat; duplicate release does not replay', () async {
+    final adapter=SyntheticAdapter()..heartbeatGate=Completer<void>();
+    final socket=ObserverSocket();
+    final events=<Map<String,dynamic>>[];
+    final observer=EdgeBackgroundObserver(transport:EdgeSoftphoneTransport(
+        route:route(),apiKey:'ci-key',sameContext:()=>true,adapter:adapter,backgroundObserver:true),
+        socket:socket,lease:cid,previousSession:requestId,apiKey:'ci-key',
+        sameContext:()=>true,onState:events.add);
+    await observer.start();
+    socket.authenticate();
+    final pending=observer.heartbeat();
+    await Future<void>.delayed(Duration.zero);
+    await observer.release();
+    await observer.release();
+    expect(adapter.requests.where((r)=>r.method=='DELETE'),isEmpty);
+    adapter.heartbeatGate!.complete();
+    await pending;
+    for(var i=0;i<20 && events.last['state']!='released';i++) {
+      await Future<void>.delayed(const Duration(milliseconds:5));
+    }
+    expect(events.last['state'],'released');
+    expect(adapter.requests.where((r)=>r.method=='DELETE').length,1);
+    observer.dispose();
+  });
+
+  test('lost release acknowledgement is terminal; no second DELETE', () async {
+    final adapter=SyntheticAdapter()..lostRelease=true;
+    final socket=ObserverSocket();
+    final events=<Map<String,dynamic>>[];
+    final observer=EdgeBackgroundObserver(transport:EdgeSoftphoneTransport(
+        route:route(),apiKey:'ci-key',sameContext:()=>true,adapter:adapter,backgroundObserver:true),
+        socket:socket,lease:cid,previousSession:requestId,apiKey:'ci-key',
+        sameContext:()=>true,onState:events.add);
+    await observer.start();
+    socket.authenticate();
+    await observer.release();
+    expect(events.last['state'],'unconfirmed');
+    await observer.release();
+    expect(adapter.requests.where((r)=>r.method=='DELETE').length,1);
+    expect(events.any((e)=>e['state']=='released'),false);
+    observer.dispose();
+  });
+
+  test('isolate disposal during creation cannot authenticate a late ticket', () async {
+    final adapter=SyntheticAdapter()..creationGate=Completer<void>();
+    final socket=ObserverSocket();
+    final events=<Map<String,dynamic>>[];
+    final observer=EdgeBackgroundObserver(transport:EdgeSoftphoneTransport(
+        route:route(),apiKey:'ci-key',sameContext:()=>true,adapter:adapter,backgroundObserver:true),
+        socket:socket,lease:cid,previousSession:requestId,apiKey:'ci-key',
+        sameContext:()=>true,onState:events.add);
+    final starting=observer.start();
+    for(var i=0;i<20 && !adapter.requests.any((r)=>r.method=='POST');i++) {
+      await Future<void>.delayed(const Duration(milliseconds:5));
+    }
+    expect(adapter.requests.where((r)=>r.method=='POST').length,1);
+    observer.dispose();
+    adapter.creationGate!.complete();
+    await starting;
+    expect(socket.connects,0);
+    expect(events.last['state'],'unconfirmed');
   });
 
   test('wrong PBX status fails before any creation; no replacement', () async {

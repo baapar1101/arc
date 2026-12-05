@@ -85,6 +85,8 @@ dependencies:
   background_downloader: 9.5.8
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
   camera_platform_interface: ^2.12.0

@@ -94,6 +94,10 @@ class EdgeBackgroundObserver {
   }
 
   Future<void> heartbeat() async {
+    if (_state=='online' && !online) {
+      _uncertain();
+      return;
+    }
     if (!online || _busy || _releaseRequested) return;
     _busy = true;
     try {
