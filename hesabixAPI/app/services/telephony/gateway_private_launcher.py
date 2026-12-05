@@ -21,7 +21,7 @@ from app.services.telephony.gateway_private_app import build_private_multiplex_a
 async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
                                connector_entry, connector_env, cert_file,key_file,
                                port, stop, on_ready=None, credential_registry=None,
-                               unified_ca_file=None, allow_turnover=False):
+                               unified_ca_file=None, allow_turnover=False,browser_origin=None):
     """Own one HTTPS/WSS server, one child and one inherited evidence socket.
 
     Return True only for explicit stop with confirmed cleanup. Any unexpected
@@ -84,7 +84,8 @@ async def run_private_launcher(runtime, *, business_id, pbx_id, resolve_host,
         def capture_signals(self):
             return nullcontext()
 
-    app = build_private_multiplex_app(runtime,credential_registry=credential_registry)
+    app = build_private_multiplex_app(runtime,credential_registry=credential_registry,
+        browser_origin=browser_origin)
     observer = AmiLifecycleObserver(runtime,business_id=business_id,pbx_id=pbx_id,
         recycle=allow_turnover)
     listener = socket.socket(socket.AF_INET,socket.SOCK_STREAM)

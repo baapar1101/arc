@@ -30,6 +30,7 @@ class EdgeConfig:
     ca: Path
     child_env: dict = field(repr=False)
     turnover: bool = False
+    browser_origin: str | None = None
 
 
 def load_config(env):
@@ -102,7 +103,9 @@ def load_config(env):
         HESABIX_COMMAND_STATE_DIR=str(state),HESABIX_PBX_ENV="/dev/null",
         MEDIA_TUNNEL_ENABLED="1",HESABIX_MEDIA_INSECURE_SSL="0",
         PYTHONUNBUFFERED="1",PYTHONDONTWRITEBYTECODE="1")
-    return EdgeConfig(business_id,pbx_id,port,entry,cert,key,ca,child,turnover=="1")
+    from app.services.telephony.gateway_browser_origin import validate_browser_origin
+    browser_origin=validate_browser_origin(env.get("ARC_EDGE_BROWSER_ORIGIN") or None)
+    return EdgeConfig(business_id,pbx_id,port,entry,cert,key,ca,child,turnover=="1",browser_origin)
 
 
 def validate(config):
@@ -158,7 +161,7 @@ async def serve(config,settings,url):
             resolve_host=None,connector_entry=str(config.connector_entry),connector_env=config.child_env,
             cert_file=str(config.cert),key_file=str(config.key),port=config.port,
             stop=stop,credential_registry=registry,unified_ca_file=str(config.ca),
-            allow_turnover=config.turnover,
+            allow_turnover=config.turnover,browser_origin=config.browser_origin,
             on_ready=lambda _:print("ARC_EDGE_PRIVATE_LISTENER_STARTED",flush=True))
     finally:
         try:

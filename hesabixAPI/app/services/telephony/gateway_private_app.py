@@ -33,7 +33,7 @@ class PrivateTLS:
         await self.app(scope, receive, send)
 
 
-def build_private_multiplex_app(runtime, *, credential_registry=None):
+def build_private_multiplex_app(runtime, *, credential_registry=None,browser_origin=None):
     if not isinstance(runtime.store, TunnelSessionStore):
         raise ValueError("Dynamic session store required")
 
@@ -88,7 +88,10 @@ def build_private_multiplex_app(runtime, *, credential_registry=None):
     async def client(ws):
         await runtime.serve(ws)
 
-    return PrivateTLS(Starlette(lifespan=lifespan, routes=[
+    from app.services.telephony.gateway_browser_origin import EdgeBrowserOrigin
+    if browser_origin is not None and credential_registry is None:
+        raise ValueError("Browser origin requires authenticated routes")
+    app=Starlette(lifespan=lifespan, routes=[
         Route("/healthz", health, methods=["GET"]),
         build_bundle_issuer_route(runtime),
         build_discovery_route(runtime),
@@ -98,4 +101,7 @@ def build_private_multiplex_app(runtime, *, credential_registry=None):
         # private host. Existing isolated rehearsal tests retain it.
         *([WebSocketRoute("/media/rehearsal", client)] if credential_registry is None else []),
         *auth_routes,
-    ]))
+    ])
+    app.router.redirect_slashes=False
+    return PrivateTLS(EdgeBrowserOrigin(app,business_id=credential_registry.scope[0]
+        if credential_registry is not None else None,browser_origin=browser_origin))
