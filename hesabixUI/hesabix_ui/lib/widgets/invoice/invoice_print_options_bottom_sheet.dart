@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/constants/invoice_print_paper.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// نتیجهٔ تأیید در برگهٔ پایین تنظیمات چاپ فاکتور (هم‌تراز با پارامترهای query در API PDF).
 class InvoicePrintOptionsResult {
@@ -121,7 +122,7 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
@@ -148,20 +149,20 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String?>(
                 value: _paperSize,
-                decoration: const InputDecoration(
-                  labelText: 'سایز کاغذ',
+                decoration: InputDecoration(
+                  labelText: appL10n().labelPdfPaperSize,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
-                  const DropdownMenuItem<String?>(
+                  DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('پیش‌فرض'),
+                    child: Text(appL10n().reportTemplateDefaultBadge),
                   ),
                   ...kInvoicePrintPaperOptions.map(
                     (o) => DropdownMenuItem<String?>(
                       value: o.value,
-                      child: Text(o.labelFa),
+                      child: Text(o.localizedLabel(appL10n())),
                     ),
                   ),
                 ],
@@ -171,14 +172,14 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
               DropdownButtonFormField<String>(
                 value: _orientation,
                 decoration: InputDecoration(
-                  labelText: 'جهت چاپ',
+                  labelText: appL10n().invLeftPrintOrientation,
                   border: const OutlineInputBorder(),
                   isDense: true,
-                  helperText: _isReceipt ? 'فیش پرینتر همیشه عمودی چاپ می‌شود' : null,
+                  helperText: _isReceipt ? appL10n().invLeftReceiptPrintersAlwaysPrintPortrait : null,
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'portrait', child: Text('عمودی (Portrait)')),
-                  DropdownMenuItem(value: 'landscape', child: Text('افقی (Landscape)')),
+                items: [
+                  DropdownMenuItem(value: 'portrait', child: Text(appL10n().invLeftPortrait)),
+                  DropdownMenuItem(value: 'landscape', child: Text(appL10n().labelPdfLandscape)),
                 ],
                 onChanged: _isReceipt
                     ? null
@@ -187,8 +188,8 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('نمایش مهر و امضا'),
-                subtitle: const Text('در صورت غیرفعال بودن، مهر و امضا در PDF نمایش داده نمی‌شود'),
+                title: Text(appL10n().invLeftShowStampAndSignature),
+                subtitle: Text(appL10n().invLeftWhenOffStampAndSignatureAre),
                 value: _showStamp,
                 onChanged: (v) => setState(() => _showStamp = v),
               ),
@@ -196,8 +197,8 @@ class _InvoicePrintOptionsSheetState extends State<_InvoicePrintOptionsSheet> {
                 const SizedBox(height: 4),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('QR نمایش آنلاین / اعتبارسنجی'),
-                  subtitle: const Text('در صورت فعال بودن، کد QR بالای فاکتور درج می‌شود'),
+                  title: Text(appL10n().invLeftQrForOnlineViewValidation),
+                  subtitle: Text(appL10n().invPrnWhenEnabledAQrCodeIs),
                   value: _showShareQr,
                   onChanged: (v) => setState(() => _showShareQr = v),
                 ),

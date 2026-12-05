@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from adapters.db.repositories.business_notification_repo import NotificationEventTypeRepository
 from adapters.db.session import get_db
 from app.core.auth_dependency import AuthContext, get_current_user
+from app.core.i18n import apply_format, get_request_translator
 from app.core.permissions import require_app_permission
 from app.core.responses import success_response
 from app.services.business_notification_service import TemplateRenderService
@@ -92,7 +93,7 @@ def get_event_type(
     repo = NotificationEventTypeRepository(db)
     et = repo.get_by_code(code)
     if not et:
-        raise HTTPException(status_code=404, detail="نوع رویداد یافت نشد")
+        raise HTTPException(status_code=404, detail="EVENT_TYPE_NOT_FOUND")
     return success_response(_serialize_event_type(et), request)
 
 
@@ -108,7 +109,7 @@ def update_event_type_defaults(
     repo = NotificationEventTypeRepository(db)
     et = repo.get_by_code(code)
     if not et:
-        raise HTTPException(status_code=404, detail="نوع رویداد یافت نشد")
+        raise HTTPException(status_code=404, detail="EVENT_TYPE_NOT_FOUND")
 
     update_data: Dict[str, Any] = {}
     if payload.default_sms_template is not None:
@@ -119,7 +120,7 @@ def update_event_type_defaults(
         update_data["default_email_subject"] = payload.default_email_subject
 
     if not update_data:
-        raise HTTPException(status_code=400, detail="حداقل یک فیلد برای به‌روزرسانی لازم است")
+        raise HTTPException(status_code=400, detail="AT_LEAST_ONE_FIELD_REQUIRED")
 
     renderer = TemplateRenderService()
     for field_name, text in (
@@ -130,9 +131,14 @@ def update_event_type_defaults(
         if text:
             validation = renderer.validate_template(text, [])
             if not validation["is_valid"]:
+                tr = get_request_translator(request)
                 raise HTTPException(
                     status_code=400,
-                    detail=f"خطا در {field_name}: {'; '.join(validation['errors'])}",
+                    detail=apply_format(
+                        tr.t("TEMPLATE_FIELD_ERROR", default="Error in {field}: {error}"),
+                        field=field_name,
+                        error="; ".join(validation["errors"]),
+                    ),
                 )
 
     et = repo.update(et, update_data)
@@ -152,11 +158,11 @@ def preview_event_type_defaults(
     repo = NotificationEventTypeRepository(db)
     et = repo.get_by_code(code)
     if not et:
-        raise HTTPException(status_code=404, detail="نوع رویداد یافت نشد")
+        raise HTTPException(status_code=404, detail="EVENT_TYPE_NOT_FOUND")
 
     channel = payload.channel.strip().lower()
     if channel not in ("sms", "email"):
-        raise HTTPException(status_code=400, detail="کانال باید sms یا email باشد")
+        raise HTTPException(status_code=400, detail="CHANNEL_MUST_BE_SMS_OR_EMAIL")
 
     renderer = TemplateRenderService()
     context = dict(payload.context)
@@ -164,7 +170,7 @@ def preview_event_type_defaults(
     if channel == "sms":
         body_tpl = payload.default_sms_template if payload.default_sms_template is not None else et.default_sms_template
         if not body_tpl:
-            raise HTTPException(status_code=400, detail="قالب پیش‌فرض پیامک تعریف نشده")
+            raise HTTPException(status_code=400, detail="DEFAULT_SMS_TEMPLATE_MISSING")
         rendered_body = renderer.render(body_tpl, context)
         return success_response(
             {"channel": "sms", "subject": None, "body": rendered_body},
@@ -182,7 +188,7 @@ def preview_event_type_defaults(
         else et.default_email_subject
     )
     if not body_tpl:
-        raise HTTPException(status_code=400, detail="قالب پیش‌فرض ایمیل تعریف نشده")
+        raise HTTPException(status_code=400, detail="DEFAULT_EMAIL_TEMPLATE_MISSING")
 
     rendered_body = renderer.render(body_tpl, context)
     rendered_subject = renderer.render(subject_tpl or "پیام", context) if subject_tpl else None

@@ -122,9 +122,7 @@ def _restore_sold_unique_instances(
 		try:
 			inst_id_int = int(inst_id)
 		except (TypeError, ValueError) as exc:
-			raise ApiError(
-				"INVALID_INSTANCE_ID",
-				f"{line_label}: شناسه کالای یونیک معتبر نیست",
+			raise ApiError("INVALID_INSTANCE_ID", "INVALID_INSTANCE_ID",
 				http_status=400,
 			) from exc
 		instance = db.query(ProductInstance).filter(
@@ -135,15 +133,11 @@ def _restore_sold_unique_instances(
 			)
 		).first()
 		if instance is None:
-			raise ApiError(
-				"INSTANCE_NOT_FOUND",
-				f"{line_label}: کالای یونیک با ID {inst_id_int} یافت نشد",
+			raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND",
 				http_status=404,
 			)
 		if instance.status not in ("sold", "available"):
-			raise ApiError(
-				"INSTANCE_NOT_RESTORABLE",
-				f"{line_label}: کالای یونیک با ID {inst_id_int} قابل برگشت به انبار نیست",
+			raise ApiError("INSTANCE_NOT_RESTORABLE", "INSTANCE_NOT_RESTORABLE",
 				http_status=409,
 			)
 		instance.status = "available"
@@ -244,9 +238,7 @@ def assert_cancel_reversal_postable(db: Session, wh: WarehouseDocument) -> None:
 	if cancel_id is None:
 		return
 	if ex.get("audit_only_reversal") or ex.get("stock_already_corrected_by_cancel"):
-		raise ApiError(
-			"CANCEL_REVERSAL_NOT_POSTABLE",
-			"این حوالهٔ معکوس فقط برای بایگانی است؛ موجودی با لغو حوالهٔ اصلی اصلاح شده و قابل قطعی‌سازی نیست",
+		raise ApiError("CANCEL_REVERSAL_NOT_POSTABLE", "CANCEL_REVERSAL_NOT_POSTABLE",
 			http_status=400,
 		)
 	try:
@@ -267,9 +259,7 @@ def assert_cancel_reversal_postable(db: Session, wh: WarehouseDocument) -> None:
 		return
 	# اصل لغو شده و موجودی از خطوط حواله شمرده می‌شود → پست معکوس دوبرابر می‌کند
 	if should_seal_warehouse_cancel_reversal(db, int(wh.business_id), original):
-		raise ApiError(
-			"CANCEL_REVERSAL_NOT_POSTABLE",
-			"این حوالهٔ معکوس قابل قطعی‌سازی نیست؛ موجودی با لغو حوالهٔ اصلی اصلاح شده است",
+		raise ApiError("CANCEL_REVERSAL_NOT_POSTABLE", "CANCEL_REVERSAL_NOT_POSTABLE",
 			http_status=400,
 		)
 
@@ -627,17 +617,13 @@ def _parse_stock_count_adjustment_quantity(raw: Any, product_label: str) -> Opti
 	try:
 		q = Decimal(str(raw))
 	except Exception:
-		raise ApiError(
-			"INVALID_QUANTITY",
-			f"مقدار تعداد برای کالا ({product_label}) نامعتبر است.",
+		raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY",
 			http_status=400,
 		)
 	if q <= 0:
 		return None
 	if not q.is_finite():
-		raise ApiError(
-			"INVALID_QUANTITY",
-			f"مقدار تعداد برای کالا ({product_label}) نامعتبر است.",
+		raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY",
 			http_status=400,
 		)
 	q = q.quantize(Decimal("0.000001"))
@@ -1336,13 +1322,11 @@ def validate_invoice_warehouse_lines_quantities(
 			invoice_unit,
 		)
 		if qty_in_invoice_unit > remaining + _WAREHOUSE_QTY_EPSILON:
-			raise ApiError(
-				"QUANTITY_EXCEEDS_REMAINING",
-				f"خط {i}: تعداد ({qty_in_invoice_unit}) از باقی‌مانده ({remaining}) بیشتر است",
+			raise ApiError("QUANTITY_EXCEEDS_REMAINING", "QUANTITY_EXCEEDS_REMAINING",
 				http_status=400,
 			)
 	if not has_positive:
-		raise ApiError("NO_POSITIVE_LINES", "حداقل یک خط با تعداد مثبت لازم است", http_status=400)
+		raise ApiError("NO_POSITIVE_LINES", "NO_POSITIVE_LINES", http_status=400)
 
 
 def invoice_lines_have_trackable_inventory_products(
@@ -1447,7 +1431,7 @@ def create_from_invoice(
 				else document_date_raw
 			)
 		except Exception:
-			raise ApiError("INVALID_DATE", "فرمت تاریخ حواله معتبر نیست", http_status=400)
+			raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400)
 	else:
 		from app.core.business_calendar import business_today
 
@@ -1496,7 +1480,7 @@ def create_from_invoice(
 			raise
 
 	if wh is None:
-		raise ApiError("WAREHOUSE_CODE_CONFLICT", "Failed to generate unique warehouse document code", http_status=500)
+		raise ApiError("WAREHOUSE_CODE_CONFLICT", "WAREHOUSE_CODE_CONFLICT", http_status=500)
 
 	from app.services.woo_return_source_service import return_quantity_main
 	from app.services.invoice_unit_conversion_service import stamp_inventory_quantity_as_main
@@ -1546,7 +1530,7 @@ def create_from_invoice(
 		
 		# برای اقلام انبارداری، warehouse_id الزامی است
 		if not warehouse_id:
-			raise ApiError("WAREHOUSE_REQUIRED", "warehouse_id برای خطوط انبارداری الزامی است", http_status=400)
+			raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 
 		# بررسی و ایجاد instance های کالای یونیک (فقط برای حواله ورود)
 		instance_data = ln.get("instance_data")
@@ -1569,7 +1553,7 @@ def create_from_invoice(
 		if instance_data and isinstance(instance_data, list) and len(instance_data) > 0:
 			# بررسی اینکه کالا یونیک است
 			if product.inventory_mode != "unique":
-				raise ApiError("NOT_UNIQUE_PRODUCT", f"خط با product_id {pid}: این کالا در حالت یونیک نیست", http_status=400)
+				raise ApiError("NOT_UNIQUE_PRODUCT", "NOT_UNIQUE_PRODUCT", http_status=400)
 			
 			# برای حواله ورود، instance ها را ایجاد می‌کنیم
 			if wh_doc_type in ("receipt", "production_in"):
@@ -1577,14 +1561,14 @@ def create_from_invoice(
 				
 				for inst_idx, inst_data in enumerate(instance_data, start=1):
 					if not isinstance(inst_data, dict):
-						raise ApiError("INVALID_INSTANCE_DATA", f"خط با product_id {pid}، واحد {inst_idx}: اطلاعات instance معتبر نیست", http_status=400)
+						raise ApiError("INVALID_INSTANCE_DATA", "INVALID_INSTANCE_DATA", http_status=400)
 					
 					serial_number = inst_data.get("serial_number")
 					barcode = inst_data.get("barcode")
 					custom_attributes = inst_data.get("custom_attributes")
 					
 					if not serial_number and product.track_serial:
-						raise ApiError("SERIAL_REQUIRED", f"خط با product_id {pid}، واحد {inst_idx}: شماره سریال الزامی است", http_status=400)
+						raise ApiError("SERIAL_REQUIRED", "SERIAL_REQUIRED", http_status=400)
 					
 					# بررسی یکتایی سریال نامبر
 					if serial_number:
@@ -1595,7 +1579,7 @@ def create_from_invoice(
 							)
 						).first()
 						if existing:
-							raise ApiError("DUPLICATE_SERIAL", f"خط با product_id {pid}، واحد {inst_idx}: شماره سریال {serial_number} تکراری است", http_status=409)
+							raise ApiError("DUPLICATE_SERIAL", "DUPLICATE_SERIAL", http_status=409)
 					
 					# بررسی یکتایی بارکد
 					if barcode:
@@ -1606,7 +1590,7 @@ def create_from_invoice(
 							)
 						).first()
 						if existing_barcode:
-							raise ApiError("DUPLICATE_BARCODE", f"خط با product_id {pid}، واحد {inst_idx}: بارکد {barcode} تکراری است", http_status=409)
+							raise ApiError("DUPLICATE_BARCODE", "DUPLICATE_BARCODE", http_status=409)
 					
 					# اعتبارسنجی custom_attributes
 					if custom_attributes:
@@ -1617,7 +1601,7 @@ def create_from_invoice(
 							custom_attributes=custom_attributes
 						)
 						if not is_valid:
-							raise ApiError("INVALID_CUSTOM_ATTRIBUTES", f"خط با product_id {pid}، واحد {inst_idx}: {error_message or 'مقادیر ویژگی‌های کالا معتبر نیست'}", http_status=400)
+							raise ApiError("INVALID_CUSTOM_ATTRIBUTES", "INVALID_CUSTOM_ATTRIBUTES", http_status=400)
 					
 					# تعیین انبار - برای حواله ورود از warehouse_id استفاده می‌کنیم
 					instance_warehouse_id = warehouse_id if wh_doc_type in ("receipt", "production_in") else None
@@ -1649,7 +1633,7 @@ def create_from_invoice(
 			
 			# بررسی اینکه کالا یونیک است
 			if product.inventory_mode != "unique":
-				raise ApiError("NOT_UNIQUE_PRODUCT", f"خط با product_id {pid}: این کالا در حالت یونیک نیست", http_status=400)
+				raise ApiError("NOT_UNIQUE_PRODUCT", "NOT_UNIQUE_PRODUCT", http_status=400)
 			
 			# برای حواله خروج، instance ها را به‌روزرسانی می‌کنیم
 			if wh_doc_type in ("issue", "production_out"):
@@ -1664,7 +1648,7 @@ def create_from_invoice(
 					).first()
 					
 					if not instance:
-						raise ApiError("INSTANCE_NOT_FOUND", f"خط با product_id {pid}: کالای یونیک با ID {inst_id} یافت نشد یا در دسترس نیست", http_status=404)
+						raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND", http_status=404)
 					
 					# به‌روزرسانی instance
 					instance.warehouse_id = None  # از انبار خارج می‌شود
@@ -1707,7 +1691,7 @@ def create_from_invoice(
 			if instance_count > 0:
 				# برای کالاهای یونیک، تعداد instance ها باید با quantity برابر باشد
 				if instance_count > int(qty):
-					raise ApiError("INSTANCE_COUNT_EXCEEDS_QUANTITY", f"خط با product_id {pid}: تعداد کالاهای یونیک ({instance_count}) نمی‌تواند از تعداد وارد شده ({int(qty)}) بیشتر باشد", http_status=400)
+					raise ApiError("INSTANCE_COUNT_EXCEEDS_QUANTITY", "INSTANCE_COUNT_EXCEEDS_QUANTITY", http_status=400)
 
 		line_id = ln.get("invoice_item_line_id") or extra.get("invoice_item_line_id")
 		frozen_return = return_quantity_main(invoice, line_id) if wh_doc_type == "receipt" else None
@@ -1716,7 +1700,7 @@ def create_from_invoice(
 
 			invoice_line = db.get(InvoiceItemLine, int(line_id))
 			if invoice_line is None or invoice_line.document_id != invoice.id or qty != invoice_line.quantity:
-				raise ApiError("WOO_RETURN_SOURCE_AMBIGUOUS", "مقدار ردیف برگشت باید با مقدار ثبت‌شده منطبق باشد.", http_status=409)
+				raise ApiError("WOO_RETURN_SOURCE_AMBIGUOUS", "WOO_RETURN_SOURCE_AMBIGUOUS", http_status=409)
 			extra = stamp_inventory_quantity_as_main(
 				extra, product, source_line_unit=payload_line_unit(ln, extra), source_line_quantity=qty,
 			)
@@ -1750,7 +1734,7 @@ def create_from_invoice(
 	if lines_added == 0:
 		db.delete(wh)
 		db.flush()
-		raise ApiError("NO_POSITIVE_LINES", "حداقل یک خط با تعداد مثبت لازم است", http_status=400)
+		raise ApiError("NO_POSITIVE_LINES", "NO_POSITIVE_LINES", http_status=400)
 
 	db.flush()
 	return wh
@@ -1770,9 +1754,9 @@ def _sync_production_order_posted_document(
 		ProductionOrder.business_id == int(warehouse_document.business_id),
 	).with_for_update().first()
 	if not order:
-		raise ApiError("PRODUCTION_ORDER_NOT_FOUND", "سفارش تولید پیوندخورده با حواله یافت نشد", http_status=404)
+		raise ApiError("PRODUCTION_ORDER_NOT_FOUND", "PRODUCTION_ORDER_NOT_FOUND", http_status=404)
 	if order.status != "in_progress":
-		raise ApiError("PRODUCTION_ORDER_NOT_IN_PROGRESS", "حوالهٔ سفارش فقط هنگام اجرای سفارش قابل قطعی‌سازی است", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_NOT_IN_PROGRESS", "PRODUCTION_ORDER_NOT_IN_PROGRESS", http_status=409)
 
 	products_by_id = _products_by_id_for_ids(
 		db,
@@ -1810,9 +1794,7 @@ def _sync_production_order_posted_document(
 				if remaining == 0:
 					break
 			if remaining > 0:
-				raise ApiError(
-					"PRODUCTION_MATERIAL_OVER_ISSUE",
-					f"مصرف کالای #{line.product_id} از مقدار برنامه‌ریزی‌شدهٔ سفارش بیشتر است",
+				raise ApiError("PRODUCTION_MATERIAL_OVER_ISSUE", "PRODUCTION_MATERIAL_OVER_ISSUE",
 					http_status=409,
 				)
 	elif warehouse_document.doc_type in ("receipt", "production_in"):
@@ -1841,9 +1823,7 @@ def _sync_production_order_posted_document(
 				if remaining == 0:
 					break
 			if remaining > 0:
-				raise ApiError(
-					"PRODUCTION_OUTPUT_OVER_REPORT",
-					f"مقدار ورود کالای #{line.product_id} از برنامهٔ سفارش تولید بیشتر است",
+				raise ApiError("PRODUCTION_OUTPUT_OVER_REPORT", "PRODUCTION_OUTPUT_OVER_REPORT",
 					http_status=409,
 				)
 		order.produced_quantity = sum(
@@ -1870,9 +1850,9 @@ def _reverse_production_order_cancelled_document(
 		ProductionOrder.business_id == int(warehouse_document.business_id),
 	).with_for_update().first()
 	if not order:
-		raise ApiError("PRODUCTION_ORDER_NOT_FOUND", "سفارش تولید پیوندخورده با حواله یافت نشد", http_status=404)
+		raise ApiError("PRODUCTION_ORDER_NOT_FOUND", "PRODUCTION_ORDER_NOT_FOUND", http_status=404)
 	if order.status not in ("released", "in_progress"):
-		raise ApiError("PRODUCTION_ORDER_DOCUMENT_NOT_REVERSIBLE", "حوالهٔ سفارش بسته‌شده یا لغوشده قابل ابطال نیست", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_DOCUMENT_NOT_REVERSIBLE", "PRODUCTION_ORDER_DOCUMENT_NOT_REVERSIBLE", http_status=409)
 
 	products_by_id = _products_by_id_for_ids(
 		db,
@@ -1909,7 +1889,7 @@ def _reverse_production_order_cancelled_document(
 				if remaining == 0:
 					break
 			if remaining > 0:
-				raise ApiError("PRODUCTION_ISSUE_REVERSAL_MISMATCH", "مقدار حوالهٔ ابطالی با مصرف ثبت‌شدهٔ سفارش تطبیق ندارد", http_status=409)
+				raise ApiError("PRODUCTION_ISSUE_REVERSAL_MISMATCH", "PRODUCTION_ISSUE_REVERSAL_MISMATCH", http_status=409)
 	elif warehouse_document.doc_type in ("receipt", "production_in"):
 		outputs = db.query(ProductionOrderOutput).filter(
 			ProductionOrderOutput.production_order_id == order.id,
@@ -1935,7 +1915,7 @@ def _reverse_production_order_cancelled_document(
 				if remaining == 0:
 					break
 			if remaining > 0:
-				raise ApiError("PRODUCTION_RECEIPT_REVERSAL_MISMATCH", "مقدار حوالهٔ ابطالی با تولید ثبت‌شدهٔ سفارش تطبیق ندارد", http_status=409)
+				raise ApiError("PRODUCTION_RECEIPT_REVERSAL_MISMATCH", "PRODUCTION_RECEIPT_REVERSAL_MISMATCH", http_status=409)
 		order.produced_quantity = sum(
 			(Decimal(str(output.produced_quantity or 0)) for output in outputs if int(output.product_id) == int(order.product_id)),
 			Decimal("0"),
@@ -1958,20 +1938,20 @@ def create_manual_warehouse_document(
 	# اعتبارسنجی ورودی
 	doc_type = data.get("doc_type")
 	if not doc_type or doc_type not in ("receipt", "issue", "transfer", "adjustment", "production_in", "production_out"):
-		raise ApiError("INVALID_DOC_TYPE", "نوع حواله معتبر نیست", http_status=400)
+		raise ApiError("INVALID_DOC_TYPE", "INVALID_DOC_TYPE", http_status=400)
 	
 	document_date_str = data.get("document_date")
 	if not document_date_str:
-		raise ApiError("DATE_REQUIRED", "تاریخ حواله الزامی است", http_status=400)
+		raise ApiError("DATE_REQUIRED", "DATE_REQUIRED", http_status=400)
 	
 	try:
 		document_date = date_type.fromisoformat(document_date_str) if isinstance(document_date_str, str) else document_date_str
 	except Exception:
-		raise ApiError("INVALID_DATE", "فرمت تاریخ معتبر نیست", http_status=400)
+		raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400)
 	
 	lines_data = data.get("lines", [])
 	if not lines_data:
-		raise ApiError("LINES_REQUIRED", "حواله باید حداقل یک خط داشته باشد", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 	
 	# بررسی انبارها برای انواع مختلف حواله
 	warehouse_id_from = data.get("warehouse_id_from")
@@ -1979,31 +1959,31 @@ def create_manual_warehouse_document(
 	
 	if doc_type == "transfer":
 		if not warehouse_id_from or not warehouse_id_to:
-			raise ApiError("WAREHOUSES_REQUIRED", "برای حواله انتقال، انبار مبدا و مقصد الزامی است", http_status=400)
+			raise ApiError("WAREHOUSES_REQUIRED", "WAREHOUSES_REQUIRED", http_status=400)
 		if int(warehouse_id_from) == int(warehouse_id_to):
-			raise ApiError("INVALID_WAREHOUSES", "انبار مبدا و مقصد نمی‌توانند یکسان باشند", http_status=400)
+			raise ApiError("INVALID_WAREHOUSES", "INVALID_WAREHOUSES", http_status=400)
 	elif doc_type in ("issue", "production_out"):
 		if not warehouse_id_from:
-			raise ApiError("WAREHOUSE_REQUIRED", "برای حواله خروج، انبار الزامی است", http_status=400)
+			raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 	elif doc_type in ("receipt", "production_in"):
 		if not warehouse_id_to:
-			raise ApiError("WAREHOUSE_REQUIRED", "برای حواله ورود، انبار الزامی است", http_status=400)
+			raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 	
 	# بررسی انبارها در business
 	if warehouse_id_from:
 		wh_from = db.query(Warehouse).filter(and_(Warehouse.id == int(warehouse_id_from), Warehouse.business_id == business_id)).first()
 		if not wh_from:
-			raise ApiError("WAREHOUSE_NOT_FOUND", "انبار مبدا یافت نشد", http_status=404)
+			raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 	
 	if warehouse_id_to:
 		wh_to = db.query(Warehouse).filter(and_(Warehouse.id == int(warehouse_id_to), Warehouse.business_id == business_id)).first()
 		if not wh_to:
-			raise ApiError("WAREHOUSE_NOT_FOUND", "انبار مقصد یافت نشد", http_status=404)
+			raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 	
 	# بررسی سال مالی
 	fy = _get_current_fiscal_year(db, business_id)
 	if document_date < fy.start_date or (fy.end_date and document_date > fy.end_date):
-		raise ApiError("DATE_OUT_OF_RANGE", f"تاریخ باید در بازه سال مالی ({fy.start_date} تا {fy.end_date or 'نامحدود'}) باشد", http_status=400)
+		raise ApiError("DATE_OUT_OF_RANGE", "DATE_OUT_OF_RANGE", http_status=400)
 	
 	# آماده‌سازی extra_info با فیلدهای ارسال
 	existing_extra_info = data.get("extra_info") or {}
@@ -2054,23 +2034,23 @@ def create_manual_warehouse_document(
 			raise
 
 	if wh is None:
-		raise ApiError("WAREHOUSE_CODE_CONFLICT", "Failed to generate unique warehouse document code", http_status=500)
+		raise ApiError("WAREHOUSE_CODE_CONFLICT", "WAREHOUSE_CODE_CONFLICT", http_status=500)
 	
 	transfer_pairs = []
 	# ایجاد خطوط
 	for i, ln in enumerate(lines_data, start=1):
 		pid = ln.get("product_id")
 		if not pid:
-			raise ApiError("PRODUCT_REQUIRED", f"خط {i}: شناسه محصول الزامی است", http_status=400)
+			raise ApiError("PRODUCT_REQUIRED", "PRODUCT_REQUIRED", http_status=400)
 		
 		qty = Decimal(str(ln.get("quantity") or 0))
 		if qty <= 0:
-			raise ApiError("INVALID_QUANTITY", f"خط {i}: تعداد باید مثبت باشد", http_status=400)
+			raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY", http_status=400)
 		
 		# بررسی محصول
 		product = db.query(Product).filter(and_(Product.id == int(pid), Product.business_id == business_id)).first()
 		if not product:
-			raise ApiError("PRODUCT_NOT_FOUND", f"خط {i}: محصول یافت نشد", http_status=404)
+			raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
 		
 		# تعیین movement و warehouse_id بر اساس نوع حواله با استفاده از منطق fallback
 		# این باید قبل از پردازش instance_data انجام شود چون برای تعیین انبار instance ها نیاز داریم
@@ -2128,7 +2108,7 @@ def create_manual_warehouse_document(
 		if instance_data and isinstance(instance_data, list) and len(instance_data) > 0:
 			# بررسی اینکه کالا یونیک است
 			if product.inventory_mode != "unique":
-				raise ApiError("NOT_UNIQUE_PRODUCT", f"خط {i}: این کالا در حالت یونیک نیست", http_status=400)
+				raise ApiError("NOT_UNIQUE_PRODUCT", "NOT_UNIQUE_PRODUCT", http_status=400)
 			
 			# برای حواله ورود، instance ها را ایجاد می‌کنیم
 			if doc_type in ("receipt", "production_in"):
@@ -2137,14 +2117,14 @@ def create_manual_warehouse_document(
 				
 				for inst_idx, inst_data in enumerate(instance_data, start=1):
 					if not isinstance(inst_data, dict):
-						raise ApiError("INVALID_INSTANCE_DATA", f"خط {i}، واحد {inst_idx}: اطلاعات instance معتبر نیست", http_status=400)
+						raise ApiError("INVALID_INSTANCE_DATA", "INVALID_INSTANCE_DATA", http_status=400)
 					
 					serial_number = inst_data.get("serial_number")
 					barcode = inst_data.get("barcode")
 					custom_attributes = inst_data.get("custom_attributes")
 					
 					if not serial_number and product.track_serial:
-						raise ApiError("SERIAL_REQUIRED", f"خط {i}، واحد {inst_idx}: شماره سریال الزامی است", http_status=400)
+						raise ApiError("SERIAL_REQUIRED", "SERIAL_REQUIRED", http_status=400)
 					
 					# بررسی یکتایی سریال نامبر
 					if serial_number:
@@ -2155,7 +2135,7 @@ def create_manual_warehouse_document(
 							)
 						).first()
 						if existing:
-							raise ApiError("DUPLICATE_SERIAL", f"خط {i}، واحد {inst_idx}: شماره سریال {serial_number} تکراری است", http_status=409)
+							raise ApiError("DUPLICATE_SERIAL", "DUPLICATE_SERIAL", http_status=409)
 					
 					# بررسی یکتایی بارکد
 					if barcode:
@@ -2166,7 +2146,7 @@ def create_manual_warehouse_document(
 							)
 						).first()
 						if existing_barcode:
-							raise ApiError("DUPLICATE_BARCODE", f"خط {i}، واحد {inst_idx}: بارکد {barcode} تکراری است", http_status=409)
+							raise ApiError("DUPLICATE_BARCODE", "DUPLICATE_BARCODE", http_status=409)
 					
 					# اعتبارسنجی custom_attributes
 					if custom_attributes:
@@ -2177,7 +2157,7 @@ def create_manual_warehouse_document(
 							custom_attributes=custom_attributes
 						)
 						if not is_valid:
-							raise ApiError("INVALID_CUSTOM_ATTRIBUTES", f"خط {i}، واحد {inst_idx}: {error_message or 'مقادیر ویژگی‌های کالا معتبر نیست'}", http_status=400)
+							raise ApiError("INVALID_CUSTOM_ATTRIBUTES", "INVALID_CUSTOM_ATTRIBUTES", http_status=400)
 					
 					# تعیین انبار - برای حواله ورود از line_wh استفاده می‌کنیم
 					instance_warehouse_id = line_wh if doc_type in ("receipt", "production_in") else None
@@ -2207,7 +2187,7 @@ def create_manual_warehouse_document(
 			
 			# بررسی اینکه کالا یونیک است
 			if product.inventory_mode != "unique":
-				raise ApiError("NOT_UNIQUE_PRODUCT", f"خط {i}: این کالا در حالت یونیک نیست", http_status=400)
+				raise ApiError("NOT_UNIQUE_PRODUCT", "NOT_UNIQUE_PRODUCT", http_status=400)
 			
 			# برای حواله خروج، instance ها را به‌روزرسانی می‌کنیم
 			if doc_type in ("issue", "production_out"):
@@ -2222,7 +2202,7 @@ def create_manual_warehouse_document(
 					).first()
 					
 					if not instance:
-						raise ApiError("INSTANCE_NOT_FOUND", f"خط {i}: کالای یونیک با ID {inst_id} یافت نشد یا در دسترس نیست", http_status=404)
+						raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND", http_status=404)
 					
 					# به‌روزرسانی instance
 					instance.warehouse_id = None  # از انبار خارج می‌شود
@@ -2261,11 +2241,11 @@ def create_manual_warehouse_document(
 					).first()
 					
 					if not instance:
-						raise ApiError("INSTANCE_NOT_FOUND", f"خط {i}: کالای یونیک با ID {inst_id} یافت نشد یا در دسترس نیست", http_status=404)
+						raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND", http_status=404)
 					
 					# بررسی اینکه instance در انبار مبدا است
 					if instance.warehouse_id != int(line_wh_from_temp):
-						raise ApiError("INSTANCE_WRONG_WAREHOUSE", f"خط {i}: کالای یونیک با ID {inst_id} در انبار مبدا نیست", http_status=400)
+						raise ApiError("INSTANCE_WRONG_WAREHOUSE", "INSTANCE_WRONG_WAREHOUSE", http_status=400)
 					
 					instance_ids.append(instance.id)  # برای ذخیره در خط
 		
@@ -2277,12 +2257,12 @@ def create_manual_warehouse_document(
 			line_wh_from = ln.get("warehouse_id_from") or warehouse_id_from
 			line_wh_to = ln.get("warehouse_id_to") or warehouse_id_to
 			if not line_wh_from or not line_wh_to:
-				raise ApiError("WAREHOUSES_REQUIRED", f"خط {i}: برای انتقال، انبار مبدا و مقصد باید مشخص باشد (در سطح سند یا ردیف)", http_status=400)
+				raise ApiError("WAREHOUSES_REQUIRED", "WAREHOUSES_REQUIRED", http_status=400)
 			
 			# برای کالاهای یونیک، بررسی وجود instance_ids
 			if product.inventory_mode == "unique":
 				if not instance_ids and not instance_ids_from_line:
-					raise ApiError("INSTANCE_IDS_REQUIRED", f"خط {i}: برای انتقال کالای یونیک، instance_ids الزامی است", http_status=400)
+					raise ApiError("INSTANCE_IDS_REQUIRED", "INSTANCE_IDS_REQUIRED", http_status=400)
 			
 			# اضافه کردن instance_ids به extra_info برای transfer
 			extra_info_transfer = ln.get("extra_info") or {}
@@ -2348,19 +2328,19 @@ def create_manual_warehouse_document(
 				# برای تعدیل: movement از خط گرفته می‌شود
 				movement = ln.get("movement", "in")
 				if movement not in ("in", "out"):
-					raise ApiError("INVALID_MOVEMENT", f"خط {i}: movement باید 'in' یا 'out' باشد", http_status=400)
+					raise ApiError("INVALID_MOVEMENT", "INVALID_MOVEMENT", http_status=400)
 				# line_wh قبلاً تعریف شده است
 			else:
 				movement = "in"
 				# line_wh قبلاً تعریف شده است
 			
 			if not line_wh:
-				raise ApiError("WAREHOUSE_REQUIRED", f"خط {i}: انبار الزامی است (در سطح سند یا ردیف)", http_status=400)
+				raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 			
 			# بررسی انبار
 			wh_check = db.query(Warehouse).filter(and_(Warehouse.id == int(line_wh), Warehouse.business_id == business_id)).first()
 			if not wh_check:
-				raise ApiError("WAREHOUSE_NOT_FOUND", f"خط {i}: انبار یافت نشد", http_status=404)
+				raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 			
 			# اضافه کردن instance_ids به extra_info
 			extra_info = ln.get("extra_info") or {}
@@ -2378,7 +2358,7 @@ def create_manual_warehouse_document(
 				if instance_count > 0:
 					# برای کالاهای یونیک، تعداد instance ها باید با quantity برابر باشد
 					if instance_count > int(qty):
-						raise ApiError("INSTANCE_COUNT_EXCEEDS_QUANTITY", f"خط {i}: تعداد کالاهای یونیک ({instance_count}) نمی‌تواند از تعداد وارد شده ({int(qty)}) بیشتر باشد", http_status=400)
+						raise ApiError("INSTANCE_COUNT_EXCEEDS_QUANTITY", "INSTANCE_COUNT_EXCEEDS_QUANTITY", http_status=400)
 
 			qty, extra_info = _normalize_warehouse_line_quantity(
 				product,
@@ -2466,21 +2446,19 @@ def create_linked_warehouse_document_bulk(
 	اعتبارسنجی می‌کند تا ایمپورت بزرگ به N+1 query تبدیل نشود.
 	"""
 	if doc_type not in ("receipt", "issue"):
-		raise ApiError("INVALID_DOC_TYPE", "نوع سند لینک‌شده باید receipt یا issue باشد", http_status=400)
+		raise ApiError("INVALID_DOC_TYPE", "INVALID_DOC_TYPE", http_status=400)
 	if not lines:
-		raise ApiError("LINES_REQUIRED", "سند انبار باید حداقل یک خط داشته باشد", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 
 	warehouse = db.query(Warehouse).filter(
 		and_(Warehouse.id == int(warehouse_id), Warehouse.business_id == int(business_id))
 	).first()
 	if not warehouse:
-		raise ApiError("WAREHOUSE_NOT_FOUND", "انبار انتخاب‌شده یافت نشد", http_status=404)
+		raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 
 	fy = _get_current_fiscal_year(db, int(business_id))
 	if document_date < fy.start_date or (fy.end_date and document_date > fy.end_date):
-		raise ApiError(
-			"DATE_OUT_OF_RANGE",
-			f"تاریخ باید در بازه سال مالی ({fy.start_date} تا {fy.end_date or 'نامحدود'}) باشد",
+		raise ApiError("DATE_OUT_OF_RANGE", "DATE_OUT_OF_RANGE",
 			http_status=400,
 		)
 
@@ -2492,9 +2470,7 @@ def create_linked_warehouse_document_bulk(
 	products_by_id = {int(row.id): row for row in products}
 	missing_product_ids = [pid for pid in product_ids if pid not in products_by_id]
 	if missing_product_ids:
-		raise ApiError(
-			"PRODUCT_NOT_FOUND",
-			f"کالای سند انبار یافت نشد: {missing_product_ids[0]}",
+		raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND",
 			http_status=404,
 		)
 
@@ -2502,13 +2478,13 @@ def create_linked_warehouse_document_bulk(
 	for index, line in enumerate(lines, start=1):
 		pid = line.get("product_id")
 		if pid is None:
-			raise ApiError("PRODUCT_REQUIRED", f"خط {index}: شناسه کالا الزامی است", http_status=400)
+			raise ApiError("PRODUCT_REQUIRED", "PRODUCT_REQUIRED", http_status=400)
 		try:
 			quantity = Decimal(str(line.get("quantity") or 0))
 		except Exception as exc:
-			raise ApiError("INVALID_QUANTITY", f"خط {index}: تعداد نامعتبر است", http_status=400) from exc
+			raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY", http_status=400) from exc
 		if quantity <= 0 or quantity > _MAX_WAREHOUSE_LINE_QUANTITY:
-			raise ApiError("INVALID_QUANTITY", f"خط {index}: تعداد معتبر نیست", http_status=400)
+			raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY", http_status=400)
 		line_extra = line.get("extra_info")
 		quantity, stamped_extra = _normalize_warehouse_line_quantity(
 			products_by_id[int(pid)],
@@ -2546,7 +2522,7 @@ def create_linked_warehouse_document_bulk(
 			raise
 
 	if wh is None:
-		raise ApiError("WAREHOUSE_CODE_CONFLICT", "Failed to generate unique warehouse document code", http_status=500)
+		raise ApiError("WAREHOUSE_CODE_CONFLICT", "WAREHOUSE_CODE_CONFLICT", http_status=500)
 
 	movement = "in" if doc_type == "receipt" else "out"
 	created_lines: List[WarehouseDocumentLine] = []
@@ -2609,7 +2585,7 @@ def update_warehouse_document(
 	
 	wh = db.query(WarehouseDocument).filter(WarehouseDocument.id == wh_id).first()
 	if not wh or wh.business_id != business_id:
-		raise ApiError("NOT_FOUND", "Warehouse document not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if wh.status == "draft":
 		_lock_purchase_receipt_invoice(db, wh)
 	
@@ -2618,7 +2594,7 @@ def update_warehouse_document(
 	assert_document_editable(wh)
 	# حواله‌های cancelled قابل ویرایش نیستند
 	if wh.status == "cancelled":
-		raise ApiError("NOT_EDITABLE", "حواله‌های لغو شده قابل ویرایش نیستند", http_status=400)
+		raise ApiError("NOT_EDITABLE", "NOT_EDITABLE", http_status=400)
 	
 	# برای حواله‌های posted، فقط اجازه ویرایش اطلاعات کالاهای یونیک را می‌دهیم
 	is_posted = wh.status == "posted"
@@ -2629,7 +2605,7 @@ def update_warehouse_document(
 		restricted_fields = ["document_date", "warehouse_id_from", "warehouse_id_to", "extra_info", "description", "delivery_method", "carrier_name", "recipient_name", "recipient_phone", "tracking_number"]
 		for field in restricted_fields:
 			if field in data:
-				raise ApiError("NOT_EDITABLE", f"برای حواله‌های قطعی شده، فقط اطلاعات کالاهای یونیک قابل ویرایش هستند. فیلد '{field}' قابل تغییر نیست", http_status=400)
+				raise ApiError("NOT_EDITABLE", "NOT_EDITABLE", http_status=400)
 	
 	# به‌روزرسانی فیلدهای اصلی (فقط برای draft)
 	if not is_posted and "document_date" in data:
@@ -2637,11 +2613,11 @@ def update_warehouse_document(
 		try:
 			document_date = date_type.fromisoformat(document_date_str) if isinstance(document_date_str, str) else document_date_str
 		except Exception:
-			raise ApiError("INVALID_DATE", "فرمت تاریخ معتبر نیست", http_status=400)
+			raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400)
 		
 		fy = _get_current_fiscal_year(db, business_id)
 		if document_date < fy.start_date or (fy.end_date and document_date > fy.end_date):
-			raise ApiError("DATE_OUT_OF_RANGE", f"تاریخ باید در بازه سال مالی باشد", http_status=400)
+			raise ApiError("DATE_OUT_OF_RANGE", "DATE_OUT_OF_RANGE", http_status=400)
 		wh.document_date = document_date
 	
 	if not is_posted and "warehouse_id_from" in data:
@@ -2649,14 +2625,14 @@ def update_warehouse_document(
 		if wh.warehouse_id_from:
 			wh_check = db.query(Warehouse).filter(and_(Warehouse.id == wh.warehouse_id_from, Warehouse.business_id == business_id)).first()
 			if not wh_check:
-				raise ApiError("WAREHOUSE_NOT_FOUND", "انبار مبدا یافت نشد", http_status=404)
+				raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 	
 	if not is_posted and "warehouse_id_to" in data:
 		wh.warehouse_id_to = int(data["warehouse_id_to"]) if data["warehouse_id_to"] else None
 		if wh.warehouse_id_to:
 			wh_check = db.query(Warehouse).filter(and_(Warehouse.id == wh.warehouse_id_to, Warehouse.business_id == business_id)).first()
 			if not wh_check:
-				raise ApiError("WAREHOUSE_NOT_FOUND", "انبار مقصد یافت نشد", http_status=404)
+				raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 	
 	# به‌روزرسانی extra_info با فیلدهای ارسال (فقط برای draft)
 	if not is_posted and ("extra_info" in data or any(key in data for key in ["description", "delivery_method", "carrier_name", "recipient_name", "recipient_phone", "tracking_number"])):
@@ -2719,21 +2695,21 @@ def update_warehouse_document(
 				for i, ln in enumerate(lines_data, start=1):
 					line_id = ln.get("id")
 					if not line_id:
-						raise ApiError("LINE_ID_REQUIRED", f"خط {i}: برای حواله‌های قطعی شده، شناسه خط الزامی است", http_status=400)
+						raise ApiError("LINE_ID_REQUIRED", "LINE_ID_REQUIRED", http_status=400)
 					
 					existing_line = existing_lines_map.get(int(line_id))
 					if not existing_line:
-						raise ApiError("LINE_NOT_FOUND", f"خط {i}: خط با شناسه {line_id} یافت نشد", http_status=404)
+						raise ApiError("LINE_NOT_FOUND", "LINE_NOT_FOUND", http_status=404)
 					
 					# بررسی اینکه فیلدهای غیرمجاز تغییر نکرده‌اند
 					if "product_id" in ln and ln.get("product_id") != existing_line.product_id:
-						raise ApiError("NOT_EDITABLE", f"خط {i}: برای حواله‌های قطعی شده، product_id قابل تغییر نیست", http_status=400)
+						raise ApiError("NOT_EDITABLE", "NOT_EDITABLE", http_status=400)
 					if "quantity" in ln and Decimal(str(ln.get("quantity") or 0)) != existing_line.quantity:
-						raise ApiError("NOT_EDITABLE", f"خط {i}: برای حواله‌های قطعی شده، quantity قابل تغییر نیست", http_status=400)
+						raise ApiError("NOT_EDITABLE", "NOT_EDITABLE", http_status=400)
 					if "warehouse_id" in ln and ln.get("warehouse_id") != existing_line.warehouse_id:
-						raise ApiError("NOT_EDITABLE", f"خط {i}: برای حواله‌های قطعی شده، warehouse_id قابل تغییر نیست", http_status=400)
+						raise ApiError("NOT_EDITABLE", "NOT_EDITABLE", http_status=400)
 					if "movement" in ln and ln.get("movement") != existing_line.movement:
-						raise ApiError("NOT_EDITABLE", f"خط {i}: برای حواله‌های قطعی شده، movement قابل تغییر نیست", http_status=400)
+						raise ApiError("NOT_EDITABLE", "NOT_EDITABLE", http_status=400)
 					
 					# استفاده از مقادیر موجود برای پردازش
 					pid = existing_line.product_id
@@ -2744,7 +2720,7 @@ def update_warehouse_document(
 					# بررسی محصول
 					product = db.query(Product).filter(and_(Product.id == int(pid), Product.business_id == business_id)).first()
 					if not product:
-						raise ApiError("PRODUCT_NOT_FOUND", f"خط {i}: محصول یافت نشد", http_status=404)
+						raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
 					
 					# پردازش فقط instance_data و instance_ids
 					instance_data = ln.get("instance_data")
@@ -2753,7 +2729,7 @@ def update_warehouse_document(
 					if instance_data and isinstance(instance_data, list) and len(instance_data) > 0:
 						# بررسی اینکه کالا یونیک است
 						if product.inventory_mode != "unique":
-							raise ApiError("NOT_UNIQUE_PRODUCT", f"خط {i}: این کالا در حالت یونیک نیست", http_status=400)
+							raise ApiError("NOT_UNIQUE_PRODUCT", "NOT_UNIQUE_PRODUCT", http_status=400)
 						
 						# برای حواله ورود، instance ها را ایجاد یا به‌روزرسانی می‌کنیم
 						if wh.doc_type in ("receipt", "production_in") and movement == "in":
@@ -2769,7 +2745,7 @@ def update_warehouse_document(
 							
 							for inst_idx, inst_data in enumerate(instance_data, start=1):
 								if not isinstance(inst_data, dict):
-									raise ApiError("INVALID_INSTANCE_DATA", f"خط {i}، واحد {inst_idx}: اطلاعات instance معتبر نیست", http_status=400)
+									raise ApiError("INVALID_INSTANCE_DATA", "INVALID_INSTANCE_DATA", http_status=400)
 								
 								serial_number = inst_data.get("serial_number")
 								barcode = inst_data.get("barcode")
@@ -2777,7 +2753,7 @@ def update_warehouse_document(
 								instance_id = inst_data.get("id")  # ID instance موجود (اگر وجود داشته باشد)
 								
 								if not serial_number and product.track_serial:
-									raise ApiError("SERIAL_REQUIRED", f"خط {i}، واحد {inst_idx}: شماره سریال الزامی است", http_status=400)
+									raise ApiError("SERIAL_REQUIRED", "SERIAL_REQUIRED", http_status=400)
 								
 								instance = None
 								
@@ -2792,7 +2768,7 @@ def update_warehouse_document(
 									).first()
 									
 									if not instance:
-										raise ApiError("INSTANCE_NOT_FOUND", f"خط {i}، واحد {inst_idx}: instance با ID {instance_id} یافت نشد", http_status=404)
+										raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND", http_status=404)
 									
 									# به‌روزرسانی instance موجود
 									# بررسی یکتایی سریال نامبر (فقط اگر تغییر کرده باشد)
@@ -2805,7 +2781,7 @@ def update_warehouse_document(
 											)
 										).first()
 										if existing_serial:
-											raise ApiError("DUPLICATE_SERIAL", f"خط {i}، واحد {inst_idx}: شماره سریال {serial_number} تکراری است", http_status=409)
+											raise ApiError("DUPLICATE_SERIAL", "DUPLICATE_SERIAL", http_status=409)
 										instance.serial_number = serial_number
 									
 									# بررسی یکتایی بارکد (فقط اگر تغییر کرده باشد)
@@ -2818,7 +2794,7 @@ def update_warehouse_document(
 											)
 										).first()
 										if existing_barcode:
-											raise ApiError("DUPLICATE_BARCODE", f"خط {i}، واحد {inst_idx}: بارکد {barcode} تکراری است", http_status=409)
+											raise ApiError("DUPLICATE_BARCODE", "DUPLICATE_BARCODE", http_status=409)
 										instance.barcode = barcode
 									
 									# به‌روزرسانی سایر فیلدها
@@ -2832,7 +2808,7 @@ def update_warehouse_document(
 												custom_attributes=custom_attributes
 											)
 											if not is_valid:
-												raise ApiError("INVALID_CUSTOM_ATTRIBUTES", f"خط {i}، واحد {inst_idx}: {error_message or 'مقادیر ویژگی‌های کالا معتبر نیست'}", http_status=400)
+												raise ApiError("INVALID_CUSTOM_ATTRIBUTES", "INVALID_CUSTOM_ATTRIBUTES", http_status=400)
 										instance.custom_attributes = custom_attributes if custom_attributes else None
 									
 									instance_warehouse_id = line_wh if wh.doc_type in ("receipt", "production_in") else instance.warehouse_id
@@ -2854,7 +2830,7 @@ def update_warehouse_document(
 											)
 										).first()
 										if existing_serial:
-											raise ApiError("DUPLICATE_SERIAL", f"خط {i}، واحد {inst_idx}: شماره سریال {serial_number} تکراری است", http_status=409)
+											raise ApiError("DUPLICATE_SERIAL", "DUPLICATE_SERIAL", http_status=409)
 									
 									# بررسی یکتایی بارکد
 									if barcode:
@@ -2865,7 +2841,7 @@ def update_warehouse_document(
 											)
 										).first()
 										if existing_barcode:
-											raise ApiError("DUPLICATE_BARCODE", f"خط {i}، واحد {inst_idx}: بارکد {barcode} تکراری است", http_status=409)
+											raise ApiError("DUPLICATE_BARCODE", "DUPLICATE_BARCODE", http_status=409)
 									
 									# اعتبارسنجی custom_attributes
 									if custom_attributes:
@@ -2876,7 +2852,7 @@ def update_warehouse_document(
 											custom_attributes=custom_attributes
 										)
 										if not is_valid:
-											raise ApiError("INVALID_CUSTOM_ATTRIBUTES", f"خط {i}، واحد {inst_idx}: {error_message or 'مقادیر ویژگی‌های کالا معتبر نیست'}", http_status=400)
+											raise ApiError("INVALID_CUSTOM_ATTRIBUTES", "INVALID_CUSTOM_ATTRIBUTES", http_status=400)
 									
 									# تعیین انبار - برای حواله ورود از line_wh استفاده می‌کنیم
 									instance_warehouse_id = line_wh if wh.doc_type in ("receipt", "production_in") else None
@@ -2919,7 +2895,7 @@ def update_warehouse_document(
 						
 						# بررسی اینکه کالا یونیک است
 						if product.inventory_mode != "unique":
-							raise ApiError("NOT_UNIQUE_PRODUCT", f"خط {i}: این کالا در حالت یونیک نیست", http_status=400)
+							raise ApiError("NOT_UNIQUE_PRODUCT", "NOT_UNIQUE_PRODUCT", http_status=400)
 						
 						# برای حواله خروج، فقط بررسی می‌کنیم که instance ها موجود باشند
 						if wh.doc_type in ("issue", "production_out") and movement == "out":
@@ -2933,7 +2909,7 @@ def update_warehouse_document(
 								).first()
 								
 								if not instance:
-									raise ApiError("INSTANCE_NOT_FOUND", f"خط {i}: کالای یونیک با ID {inst_id} یافت نشد", http_status=404)
+									raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND", http_status=404)
 								
 								instance_ids.append(instance.id)
 						
@@ -2952,10 +2928,10 @@ def update_warehouse_document(
 								).first()
 								
 								if not instance:
-									raise ApiError("INSTANCE_NOT_FOUND", f"خط {i}: کالای یونیک با ID {inst_id} یافت نشد یا در دسترس نیست", http_status=404)
+									raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND", http_status=404)
 								
 								if instance.warehouse_id != int(line_wh_from_temp):
-									raise ApiError("INSTANCE_WRONG_WAREHOUSE", f"خط {i}: کالای یونیک با ID {inst_id} در انبار مبدا نیست", http_status=400)
+									raise ApiError("INSTANCE_WRONG_WAREHOUSE", "INSTANCE_WRONG_WAREHOUSE", http_status=400)
 								
 								instance_ids.append(instance.id)
 
@@ -2981,7 +2957,7 @@ def update_warehouse_document(
 						instance_count = len(final_instance_ids) if isinstance(final_instance_ids, list) else 0
 						if instance_count > 0:
 							if instance_count > int(qty):
-								raise ApiError("INSTANCE_COUNT_EXCEEDS_QUANTITY", f"خط {i}: تعداد کالاهای یونیک ({instance_count}) نمی‌تواند از تعداد وارد شده ({int(qty)}) بیشتر باشد", http_status=400)
+								raise ApiError("INSTANCE_COUNT_EXCEEDS_QUANTITY", "INSTANCE_COUNT_EXCEEDS_QUANTITY", http_status=400)
 					
 					if final_instance_ids:
 						extra_info["instance_ids"] = final_instance_ids
@@ -3054,22 +3030,22 @@ def update_warehouse_document(
 				for i, ln in enumerate(lines_data, start=1):
 					pid = ln.get("product_id")
 					if not pid:
-						raise ApiError("PRODUCT_REQUIRED", f"خط {i}: شناسه محصول الزامی است", http_status=400)
+						raise ApiError("PRODUCT_REQUIRED", "PRODUCT_REQUIRED", http_status=400)
 
 					qty = Decimal(str(ln.get("quantity") or 0))
 					if qty <= 0:
 						if wh.source_type == "invoice":
 							continue
-						raise ApiError("INVALID_QUANTITY", f"خط {i}: تعداد باید مثبت باشد", http_status=400)
+						raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY", http_status=400)
 				
 					# بررسی محصول
 					product = db.query(Product).filter(and_(Product.id == int(pid), Product.business_id == business_id)).first()
 					if not product:
-						raise ApiError("PRODUCT_NOT_FOUND", f"خط {i}: محصول یافت نشد", http_status=404)
+						raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
 					
 					movement = ln.get("movement", "in")
 					if movement not in ("in", "out"):
-						raise ApiError("INVALID_MOVEMENT", f"خط {i}: movement باید 'in' یا 'out' باشد", http_status=400)
+						raise ApiError("INVALID_MOVEMENT", "INVALID_MOVEMENT", http_status=400)
 					
 					# منطق fallback برای انبار: اگر انبار در سطح ردیف مشخص نشده باشد، از انبار سطح سند استفاده می‌شود
 					# - برای movement="in": line['warehouse_id'] ?? wh.warehouse_id_to (سطح سند)
@@ -3080,12 +3056,12 @@ def update_warehouse_document(
 						line_wh = wh.warehouse_id_to if movement == "in" else wh.warehouse_id_from
 					
 					if not line_wh:
-						raise ApiError("WAREHOUSE_REQUIRED", f"خط {i}: انبار الزامی است (در سطح سند یا ردیف)", http_status=400)
+						raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 					
 					# بررسی انبار
 					wh_check = db.query(Warehouse).filter(and_(Warehouse.id == int(line_wh), Warehouse.business_id == business_id)).first()
 					if not wh_check:
-						raise ApiError("WAREHOUSE_NOT_FOUND", f"خط {i}: انبار یافت نشد", http_status=404)
+						raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 					
 					# پردازش instance_data و instance_ids برای کالاهای یونیک
 					instance_data = ln.get("instance_data")
@@ -3094,7 +3070,7 @@ def update_warehouse_document(
 					if instance_data and isinstance(instance_data, list) and len(instance_data) > 0:
 						# بررسی اینکه کالا یونیک است
 						if product.inventory_mode != "unique":
-							raise ApiError("NOT_UNIQUE_PRODUCT", f"خط {i}: این کالا در حالت یونیک نیست", http_status=400)
+							raise ApiError("NOT_UNIQUE_PRODUCT", "NOT_UNIQUE_PRODUCT", http_status=400)
 						
 						# برای حواله ورود، instance ها را ایجاد یا به‌روزرسانی می‌کنیم
 						if wh.doc_type in ("receipt", "production_in") and movement == "in":
@@ -3110,7 +3086,7 @@ def update_warehouse_document(
 							
 							for inst_idx, inst_data in enumerate(instance_data, start=1):
 								if not isinstance(inst_data, dict):
-									raise ApiError("INVALID_INSTANCE_DATA", f"خط {i}، واحد {inst_idx}: اطلاعات instance معتبر نیست", http_status=400)
+									raise ApiError("INVALID_INSTANCE_DATA", "INVALID_INSTANCE_DATA", http_status=400)
 								
 								serial_number = inst_data.get("serial_number")
 								barcode = inst_data.get("barcode")
@@ -3118,7 +3094,7 @@ def update_warehouse_document(
 								instance_id = inst_data.get("id")  # ID instance موجود (اگر وجود داشته باشد)
 								
 								if not serial_number and product.track_serial:
-									raise ApiError("SERIAL_REQUIRED", f"خط {i}، واحد {inst_idx}: شماره سریال الزامی است", http_status=400)
+									raise ApiError("SERIAL_REQUIRED", "SERIAL_REQUIRED", http_status=400)
 								
 								instance = None
 								
@@ -3133,7 +3109,7 @@ def update_warehouse_document(
 									).first()
 									
 									if not instance:
-										raise ApiError("INSTANCE_NOT_FOUND", f"خط {i}، واحد {inst_idx}: instance با ID {instance_id} یافت نشد", http_status=404)
+										raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND", http_status=404)
 									
 									# به‌روزرسانی instance موجود
 									# بررسی یکتایی سریال نامبر (فقط اگر تغییر کرده باشد)
@@ -3146,7 +3122,7 @@ def update_warehouse_document(
 											)
 										).first()
 										if existing_serial:
-											raise ApiError("DUPLICATE_SERIAL", f"خط {i}، واحد {inst_idx}: شماره سریال {serial_number} تکراری است", http_status=409)
+											raise ApiError("DUPLICATE_SERIAL", "DUPLICATE_SERIAL", http_status=409)
 										instance.serial_number = serial_number
 									
 									# بررسی یکتایی بارکد (فقط اگر تغییر کرده باشد)
@@ -3159,7 +3135,7 @@ def update_warehouse_document(
 											)
 										).first()
 										if existing_barcode:
-											raise ApiError("DUPLICATE_BARCODE", f"خط {i}، واحد {inst_idx}: بارکد {barcode} تکراری است", http_status=409)
+											raise ApiError("DUPLICATE_BARCODE", "DUPLICATE_BARCODE", http_status=409)
 										instance.barcode = barcode
 									
 									# به‌روزرسانی سایر فیلدها
@@ -3173,7 +3149,7 @@ def update_warehouse_document(
 												custom_attributes=custom_attributes
 											)
 											if not is_valid:
-												raise ApiError("INVALID_CUSTOM_ATTRIBUTES", f"خط {i}، واحد {inst_idx}: {error_message or 'مقادیر ویژگی‌های کالا معتبر نیست'}", http_status=400)
+												raise ApiError("INVALID_CUSTOM_ATTRIBUTES", "INVALID_CUSTOM_ATTRIBUTES", http_status=400)
 										instance.custom_attributes = custom_attributes if custom_attributes else None
 									
 									instance_warehouse_id = line_wh if wh.doc_type in ("receipt", "production_in") else instance.warehouse_id
@@ -3195,7 +3171,7 @@ def update_warehouse_document(
 											)
 										).first()
 										if existing_serial:
-											raise ApiError("DUPLICATE_SERIAL", f"خط {i}، واحد {inst_idx}: شماره سریال {serial_number} تکراری است", http_status=409)
+											raise ApiError("DUPLICATE_SERIAL", "DUPLICATE_SERIAL", http_status=409)
 									
 									# بررسی یکتایی بارکد
 									if barcode:
@@ -3206,7 +3182,7 @@ def update_warehouse_document(
 											)
 										).first()
 										if existing_barcode:
-											raise ApiError("DUPLICATE_BARCODE", f"خط {i}، واحد {inst_idx}: بارکد {barcode} تکراری است", http_status=409)
+											raise ApiError("DUPLICATE_BARCODE", "DUPLICATE_BARCODE", http_status=409)
 									
 									# اعتبارسنجی custom_attributes
 									if custom_attributes:
@@ -3217,7 +3193,7 @@ def update_warehouse_document(
 											custom_attributes=custom_attributes
 										)
 										if not is_valid:
-											raise ApiError("INVALID_CUSTOM_ATTRIBUTES", f"خط {i}، واحد {inst_idx}: {error_message or 'مقادیر ویژگی‌های کالا معتبر نیست'}", http_status=400)
+											raise ApiError("INVALID_CUSTOM_ATTRIBUTES", "INVALID_CUSTOM_ATTRIBUTES", http_status=400)
 									
 									# تعیین انبار - برای حواله ورود از line_wh استفاده می‌کنیم
 									instance_warehouse_id = line_wh if wh.doc_type in ("receipt", "production_in") else None
@@ -3263,7 +3239,7 @@ def update_warehouse_document(
 						
 						# بررسی اینکه کالا یونیک است
 						if product.inventory_mode != "unique":
-							raise ApiError("NOT_UNIQUE_PRODUCT", f"خط {i}: این کالا در حالت یونیک نیست", http_status=400)
+							raise ApiError("NOT_UNIQUE_PRODUCT", "NOT_UNIQUE_PRODUCT", http_status=400)
 						
 						# برای حواله خروج، instance ها را به‌روزرسانی می‌کنیم (در زمان پست)
 						if wh.doc_type in ("issue", "production_out") and movement == "out":
@@ -3278,7 +3254,7 @@ def update_warehouse_document(
 								).first()
 								
 								if not instance:
-									raise ApiError("INSTANCE_NOT_FOUND", f"خط {i}: کالای یونیک با ID {inst_id} یافت نشد یا در دسترس نیست", http_status=404)
+									raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND", http_status=404)
 								
 								instance_ids.append(instance.id)
 						
@@ -3299,11 +3275,11 @@ def update_warehouse_document(
 								).first()
 								
 								if not instance:
-									raise ApiError("INSTANCE_NOT_FOUND", f"خط {i}: کالای یونیک با ID {inst_id} یافت نشد یا در دسترس نیست", http_status=404)
+									raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND", http_status=404)
 								
 								# بررسی اینکه instance در انبار مبدا است
 								if instance.warehouse_id != int(line_wh_from_temp):
-									raise ApiError("INSTANCE_WRONG_WAREHOUSE", f"خط {i}: کالای یونیک با ID {inst_id} در انبار مبدا نیست", http_status=400)
+									raise ApiError("INSTANCE_WRONG_WAREHOUSE", "INSTANCE_WRONG_WAREHOUSE", http_status=400)
 								
 								instance_ids.append(instance.id)
 
@@ -3336,7 +3312,7 @@ def update_warehouse_document(
 						if instance_count > 0:
 							# برای کالاهای یونیک، تعداد instance ها باید با quantity برابر باشد
 							if instance_count > int(qty):
-								raise ApiError("INSTANCE_COUNT_EXCEEDS_QUANTITY", f"خط {i}: تعداد کالاهای یونیک ({instance_count}) نمی‌تواند از تعداد وارد شده ({int(qty)}) بیشتر باشد", http_status=400)
+								raise ApiError("INSTANCE_COUNT_EXCEEDS_QUANTITY", "INSTANCE_COUNT_EXCEEDS_QUANTITY", http_status=400)
 					
 					if final_instance_ids:
 						extra_info["instance_ids"] = final_instance_ids
@@ -3368,7 +3344,7 @@ def update_warehouse_document(
 					lines_added += 1
 
 				if lines_added == 0:
-					raise ApiError("NO_POSITIVE_LINES", "حداقل یک خط با تعداد مثبت لازم است", http_status=400)
+					raise ApiError("NO_POSITIVE_LINES", "NO_POSITIVE_LINES", http_status=400)
 
 				# حذف instance های قدیمی که دیگر استفاده نمی‌شوند (فقط برای حواله ورود)
 				if wh.doc_type in ("receipt", "production_in") and old_instance_ids_to_delete:
@@ -3457,12 +3433,12 @@ def update_warehouse_document_line(
 	"""به‌روزرسانی یک خط حواله (مثلاً برای تعیین انبار)."""
 	wh = db.query(WarehouseDocument).filter(WarehouseDocument.id == wh_id).first()
 	if not wh or wh.business_id != business_id:
-		raise ApiError("NOT_FOUND", "Warehouse document not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if wh.status == "draft":
 		_lock_purchase_receipt_invoice(db, wh)
 	
 	if wh.status != "draft":
-		raise ApiError("NOT_EDITABLE", "فقط حواله‌های draft قابل ویرایش هستند", http_status=400)
+		raise ApiError("NOT_EDITABLE", "NOT_EDITABLE", http_status=400)
 	from app.services.sepidar_native_service import assert_document_editable
 	assert_document_editable(wh)
 	
@@ -3474,7 +3450,7 @@ def update_warehouse_document_line(
 	).first()
 	
 	if not wline:
-		raise ApiError("LINE_NOT_FOUND", "خط حواله یافت نشد", http_status=404)
+		raise ApiError("LINE_NOT_FOUND", "LINE_NOT_FOUND", http_status=404)
 	
 	# به‌روزرسانی فیلدها
 	if "warehouse_id" in data:
@@ -3482,7 +3458,7 @@ def update_warehouse_document_line(
 		if warehouse_id:
 			wh_check = db.query(Warehouse).filter(and_(Warehouse.id == int(warehouse_id), Warehouse.business_id == business_id)).first()
 			if not wh_check:
-				raise ApiError("WAREHOUSE_NOT_FOUND", "انبار یافت نشد", http_status=404)
+				raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 			wline.warehouse_id = int(warehouse_id)
 		else:
 			wline.warehouse_id = None
@@ -3490,7 +3466,7 @@ def update_warehouse_document_line(
 	if "quantity" in data:
 		qty = Decimal(str(data.get("quantity") or 0))
 		if qty <= 0:
-			raise ApiError("INVALID_QUANTITY", "تعداد باید مثبت باشد", http_status=400)
+			raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY", http_status=400)
 		product = db.query(Product).filter(
 			and_(Product.id == int(wline.product_id), Product.business_id == business_id)
 		).first()
@@ -3507,7 +3483,7 @@ def update_warehouse_document_line(
 	if "movement" in data:
 		movement = data.get("movement")
 		if movement not in ("in", "out"):
-			raise ApiError("INVALID_MOVEMENT", "movement باید 'in' یا 'out' باشد", http_status=400)
+			raise ApiError("INVALID_MOVEMENT", "INVALID_MOVEMENT", http_status=400)
 		wline.movement = movement
 	
 	if "extra_info" in data and "quantity" not in data:
@@ -3523,7 +3499,7 @@ def update_warehouse_document_line(
 			try:
 				lid = int(raw_loc)
 			except Exception:
-				raise ApiError("INVALID_LOCATION", "شناسه محل انبار نامعتبر است", http_status=400)
+				raise ApiError("INVALID_LOCATION", "INVALID_LOCATION", http_status=400)
 			if wline.warehouse_id:
 				validate_warehouse_location_for_line(db, business_id, int(wline.warehouse_id), lid)
 			wline.warehouse_location_id = lid
@@ -3531,7 +3507,7 @@ def update_warehouse_document_line(
 	if wh.doc_type == "transfer" and any(key in data for key in ("quantity", "allocations", "variant_id")):
 		product = db.query(Product).filter_by(id=wline.product_id, business_id=business_id).first()
 		if product is None:
-			raise ApiError("PRODUCT_NOT_FOUND", "محصول یافت نشد", http_status=404)
+			raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
 		payload = dict(data)
 		payload.setdefault("quantity", wline.quantity)
 		_attach_variant_allocations_for_warehouse_line(db, business_id, wh, wline, product, payload)
@@ -3564,9 +3540,7 @@ def _validate_purchase_receipt_post_limit(
 			requested = requested_by_line[line_id]
 			remaining = entry["remaining_quantity"]
 		if requested > remaining:
-			raise ApiError(
-				"QUANTITY_EXCEEDS_REMAINING",
-				f"خط {index}: تعداد ({requested}) از باقی‌مانده ({remaining}) در واحد اصلی بیشتر است",
+			raise ApiError("QUANTITY_EXCEEDS_REMAINING", "QUANTITY_EXCEEDS_REMAINING",
 				http_status=400,
 			)
 
@@ -3595,16 +3569,14 @@ def post_warehouse_document(
 	
 	wh = db.query(WarehouseDocument).filter(WarehouseDocument.id == wh_id).first()
 	if not wh:
-		raise ApiError("NOT_FOUND", "Warehouse document not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	from app.services.sepidar_native_service import assert_document_editable
 	assert_document_editable(wh)
 	purchase_invoice = _lock_purchase_receipt_invoice(db, wh) if wh.status not in ("posted", "cancelled") else None
 	if wh.status == "posted":
 		return {"id": wh.id, "status": wh.status}
 	if (wh.status or "").strip().lower() == "cancelled":
-		raise ApiError(
-			"NOT_POSTABLE",
-			"حوالهٔ لغوشده قابل قطعی‌سازی نیست",
+		raise ApiError("NOT_POSTABLE", "NOT_POSTABLE",
 			http_status=400,
 		)
 
@@ -3615,14 +3587,14 @@ def post_warehouse_document(
 
 		transfer_currency = db.get(Currency, _get_business_default_currency_id(db, int(wh.business_id)))
 		if transfer_currency is None:
-			raise ApiError("CURRENCY_NOT_FOUND", "ارز پایه کسب‌وکار یافت نشد", http_status=404)
+			raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
 	lines_query = db.query(WarehouseDocumentLine).filter(WarehouseDocumentLine.warehouse_document_id == wh.id)
 	if purchase_invoice is not None:
 		lines_query = lines_query.populate_existing()
 	lines = lines_query.all()
 	if not lines:
-		raise ApiError("NO_LINES", "حواله باید حداقل یک خط داشته باشد", http_status=400)
+		raise ApiError("NO_LINES", "NO_LINES", http_status=400)
 	if purchase_invoice is not None:
 		_validate_purchase_receipt_post_limit(db, purchase_invoice, lines)
 	if wh.doc_type == "transfer":
@@ -3641,10 +3613,10 @@ def post_warehouse_document(
 			if wh.status == "posted":
 				return {"id": wh.id, "status": wh.status}
 			if wh.status != "draft":
-				raise ApiError("NOT_POSTABLE", "حوالهٔ برگشت در وضعیت قابل قطعی‌سازی نیست.", http_status=409)
+				raise ApiError("NOT_POSTABLE", "NOT_POSTABLE", http_status=409)
 			lines = db.query(WarehouseDocumentLine).filter_by(warehouse_document_id=wh.id).populate_existing().all()
 			if not lines:
-				raise ApiError("NO_LINES", "حواله باید حداقل یک خط داشته باشد", http_status=400)
+				raise ApiError("NO_LINES", "NO_LINES", http_status=400)
 			validate_woo_return_receipt(db, invoice, wh, lines)
 
 	require_owned_warehouses(
@@ -3659,9 +3631,9 @@ def post_warehouse_document(
 			if order_id is not None:
 				production_order_ids.add(int(order_id))
 		except (TypeError, ValueError):
-			raise ApiError("INVALID_PRODUCTION_ORDER", "شناسهٔ سفارش تولید روی خط حواله نامعتبر است", http_status=400)
+			raise ApiError("INVALID_PRODUCTION_ORDER", "INVALID_PRODUCTION_ORDER", http_status=400)
 	if len(production_order_ids) > 1:
-		raise ApiError("MULTIPLE_PRODUCTION_ORDERS", "یک حوالهٔ تولید نمی‌تواند به چند سفارش تولید متصل باشد", http_status=409)
+		raise ApiError("MULTIPLE_PRODUCTION_ORDERS", "MULTIPLE_PRODUCTION_ORDERS", http_status=409)
 	exclude_production_order_id = next(iter(production_order_ids), None)
 	tracked_product_ids = {
 		int(row.id)
@@ -3677,10 +3649,10 @@ def post_warehouse_document(
 	for ln in lines:
 		if ln.movement == "out":
 			if not ln.quantity or Decimal(str(ln.quantity)) <= 0:
-				raise ApiError("INVALID_QUANTITY", "تعداد باید مثبت باشد", http_status=400)
+				raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY", http_status=400)
 			
 			if not ln.warehouse_id:
-				raise ApiError("WAREHOUSE_REQUIRED", "برای خطوط خروج، انبار باید مشخص باشد", http_status=400)
+				raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
 			
 			# وضعیت کنترل موجودی همه کالاهای سند بالاتر به‌صورت bulk خوانده شده است.
 			if int(ln.product_id) in tracked_product_ids:
@@ -3729,9 +3701,7 @@ def post_warehouse_document(
 					wh.document_date,
 				)
 				if available_qty < required_qty:
-					raise ApiError(
-						"INSUFFICIENT_PHYSICAL_STOCK",
-						"موجودی فیزیکی برای اصلاح موجودی افتتاحیه کافی نیست. "
+					raise ApiError("INSUFFICIENT_PHYSICAL_STOCK", "INSUFFICIENT_PHYSICAL_STOCK"
 						f"موجودی: {available_qty}، موردنیاز: {required_qty}",
 						http_status=409,
 						details={"product_id": product_id, "warehouse_id": warehouse_id},
@@ -4431,7 +4401,7 @@ def create_warehouse(db: Session, business_id: int, payload: WarehouseCreateRequ
 	# بررسی تکراری بودن کد
 	dup = db.query(Warehouse).filter(and_(Warehouse.business_id == business_id, Warehouse.code == code)).first()
 	if dup:
-		raise ApiError("DUPLICATE_WAREHOUSE_CODE", "کد انبار تکراری است", http_status=400)
+		raise ApiError("DUPLICATE_WAREHOUSE_CODE", "DUPLICATE_WAREHOUSE_CODE", http_status=400)
 	
 	repo = WarehouseRepository(db)
 	obj = repo.create(
@@ -4476,7 +4446,7 @@ def update_warehouse(db: Session, business_id: int, warehouse_id: int, payload: 
 	if payload.code and payload.code.strip() != obj.code:
 		dup = db.query(Warehouse).filter(and_(Warehouse.business_id == business_id, Warehouse.code == payload.code.strip(), Warehouse.id != warehouse_id)).first()
 		if dup:
-			raise ApiError("DUPLICATE_WAREHOUSE_CODE", "کد انبار تکراری است", http_status=400)
+			raise ApiError("DUPLICATE_WAREHOUSE_CODE", "DUPLICATE_WAREHOUSE_CODE", http_status=400)
 
 	updated = repo.update(
 		warehouse_id,
@@ -4519,9 +4489,7 @@ def delete_warehouse(db: Session, business_id: int, warehouse_id: int) -> bool:
 		.first()
 	)
 	if has_doc is not None:
-		raise ApiError(
-			"WAREHOUSE_HAS_WAREHOUSE_DOCUMENTS",
-			"به‌دلیل وجود حواله انبار مرتبط با این انبار، حذف امکان‌پذیر نیست؛ ابتدا حواله‌ها را اصلاح یا حذف کنید.",
+		raise ApiError("WAREHOUSE_HAS_WAREHOUSE_DOCUMENTS", "WAREHOUSE_HAS_WAREHOUSE_DOCUMENTS",
 			http_status=400,
 		)
 
@@ -4535,9 +4503,7 @@ def delete_warehouse(db: Session, business_id: int, warehouse_id: int) -> bool:
 		.first()
 	)
 	if has_line is not None:
-		raise ApiError(
-			"WAREHOUSE_HAS_LINE_MOVEMENTS",
-			"به‌دلیل وجود حواله انبار با ردیف‌های مرتبط با این انبار، حذف امکان‌پذیر نیست.",
+		raise ApiError("WAREHOUSE_HAS_LINE_MOVEMENTS", "WAREHOUSE_HAS_LINE_MOVEMENTS",
 			http_status=400,
 		)
 
@@ -4546,9 +4512,7 @@ def delete_warehouse(db: Session, business_id: int, warehouse_id: int) -> bool:
 		result = repo.delete(warehouse_id)
 	except IntegrityError:
 		db.rollback()
-		raise ApiError(
-			"WAREHOUSE_DELETE_CONFLICT",
-			"حذف انبار به‌دلیل وابستگی‌های دیگر در سیستم امکان‌پذیر نیست.",
+		raise ApiError("WAREHOUSE_DELETE_CONFLICT", "WAREHOUSE_DELETE_CONFLICT",
 			http_status=400,
 		) from None
 	
@@ -4606,14 +4570,14 @@ def delete_warehouse_document(db: Session, business_id: int, wh_id: int) -> bool
 	"""حذف حواله انبار (فقط draft)."""
 	wh = db.query(WarehouseDocument).filter(WarehouseDocument.id == wh_id).first()
 	if not wh or wh.business_id != business_id:
-		raise ApiError("NOT_FOUND", "Warehouse document not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	from app.services.sepidar_native_service import assert_document_editable
 	assert_document_editable(wh)
 	if wh.status == "draft":
 		_lock_purchase_receipt_invoice(db, wh)
 	
 	if wh.status != "draft":
-		raise ApiError("NOT_DELETABLE", "فقط حواله‌های draft قابل حذف هستند", http_status=400)
+		raise ApiError("NOT_DELETABLE", "NOT_DELETABLE", http_status=400)
 	
 	# دریافت اطلاعات قبل از حذف برای invalidation
 	fiscal_year_id = wh.fiscal_year_id
@@ -4724,7 +4688,7 @@ def _validate_manual_variant_cancellation(
 	acquire_variant_stock_locks(db, business_id, list(quantities))
 	db.refresh(document, attribute_names=["status"])
 	if document.status != "posted":
-		raise ApiError("NOT_CANCELLABLE", "فقط حواله‌های posted قابل لغو هستند", http_status=400)
+		raise ApiError("NOT_CANCELLABLE", "NOT_CANCELLABLE", http_status=400)
 	as_of = max(business_today(business_id), document.document_date)
 	for (warehouse_id, product_id, variant_id), quantity in sorted(quantities.items()):
 		remaining = compute_available_variant_stock(
@@ -4769,7 +4733,7 @@ def cancel_warehouse_document(
 	"""
 	wh = db.query(WarehouseDocument).filter(WarehouseDocument.id == wh_id).first()
 	if not wh or wh.business_id != business_id:
-		raise ApiError("NOT_FOUND", "Warehouse document not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	from app.services.sepidar_native_service import assert_document_editable
 	assert_document_editable(wh)
 	if wh.status == "posted":
@@ -4778,12 +4742,12 @@ def cancel_warehouse_document(
 		db.refresh(wh)
 	
 	if wh.status != "posted":
-		raise ApiError("NOT_CANCELLABLE", "فقط حواله‌های posted قابل لغو هستند", http_status=400)
+		raise ApiError("NOT_CANCELLABLE", "NOT_CANCELLABLE", http_status=400)
 	
 	# ایجاد حواله معکوس
 	lines = db.query(WarehouseDocumentLine).filter(WarehouseDocumentLine.warehouse_document_id == wh.id).all()
 	if not lines:
-		raise ApiError("NO_LINES", "حواله خطی ندارد", http_status=400)
+		raise ApiError("NO_LINES", "NO_LINES", http_status=400)
 
 	linked_order_ids: set[int] = set()
 	for value in [*((wh.extra_info or {}).get("production_order_id"),), *[(line.extra_info or {}).get("production_order_id") for line in lines]]:
@@ -4792,9 +4756,9 @@ def cancel_warehouse_document(
 		try:
 			linked_order_ids.add(int(value))
 		except (TypeError, ValueError):
-			raise ApiError("INVALID_PRODUCTION_ORDER_LINK", "شناسهٔ سفارش تولید در حواله نامعتبر است", http_status=409)
+			raise ApiError("INVALID_PRODUCTION_ORDER_LINK", "INVALID_PRODUCTION_ORDER_LINK", http_status=409)
 	if len(linked_order_ids) > 1:
-		raise ApiError("MULTIPLE_PRODUCTION_ORDER_LINKS", "حواله به چند سفارش تولید متصل است و قابل ابطال نیست", http_status=409)
+		raise ApiError("MULTIPLE_PRODUCTION_ORDER_LINKS", "MULTIPLE_PRODUCTION_ORDER_LINKS", http_status=409)
 	if (
 		wh.doc_type in ("receipt", "production_in")
 		and wh.source_type == "manual"
@@ -4871,7 +4835,7 @@ def cancel_warehouse_document(
 			raise
 
 	if cancel_wh is None:
-		raise ApiError("WAREHOUSE_CODE_CONFLICT", "Failed to generate unique warehouse document code", http_status=500)
+		raise ApiError("WAREHOUSE_CODE_CONFLICT", "WAREHOUSE_CODE_CONFLICT", http_status=500)
 
 	# ایجاد خطوط معکوس
 	for ln in lines:
@@ -5325,7 +5289,7 @@ def _get_stock_count_variant_quantity(
 
 	product = db.query(Product).filter_by(id=product_id, business_id=business_id).first()
 	if product is None:
-		raise ApiError("PRODUCT_NOT_FOUND", "کالا یافت نشد", http_status=404)
+		raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
 	[(resolved_variant_id, _, _)] = validate_payload_for_product(
 		db, business_id, product, {"variant_id": variant_id, "quantity": 1}, Decimal(1)
 	)
@@ -5488,7 +5452,7 @@ def create_stock_count_adjustment(
 	adjustment_items = [item for item in items if item.get("difference", 0) != 0]
 	
 	if not adjustment_items:
-		raise ApiError("NO_DIFFERENCES", "هیچ تفاوتی برای ایجاد حواله تعدیل وجود ندارد", http_status=400)
+		raise ApiError("NO_DIFFERENCES", "NO_DIFFERENCES", http_status=400)
 	
 	# ایجاد حواله تعدیل
 	wh: Optional[WarehouseDocument] = None
@@ -5523,7 +5487,7 @@ def create_stock_count_adjustment(
 			raise
 
 	if wh is None:
-		raise ApiError("WAREHOUSE_CODE_CONFLICT", "Failed to generate unique warehouse document code", http_status=500)
+		raise ApiError("WAREHOUSE_CODE_CONFLICT", "WAREHOUSE_CODE_CONFLICT", http_status=500)
 
 	# ایجاد خطوط حواله
 	for item in adjustment_items:
@@ -5577,9 +5541,7 @@ def create_stock_count_adjustment(
 						.first()
 					)
 					if instance is None:
-						raise ApiError(
-							"INSTANCE_NOT_FOUND",
-							f"واحد یونیک {iid} در دسترس نیست",
+						raise ApiError("INSTANCE_NOT_FOUND", "INSTANCE_NOT_FOUND",
 							http_status=404,
 						)
 					instance.status = "sold"

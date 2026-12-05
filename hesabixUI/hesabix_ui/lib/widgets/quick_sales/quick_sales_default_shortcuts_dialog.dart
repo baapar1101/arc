@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../services/quick_sales_service.dart';
@@ -98,7 +100,7 @@ class _QuickSalesDefaultShortcutsDialogState
           SnackBarHelper.show(
             context,
             message:
-                'در بخش ${platform == 'web' ? 'وب' : 'ویندوز'} یک میانبر برای چند دکمه انتخاب شده است.',
+                appL10n().qsDefSectionP0HasTheSameShortcut('${platform == 'web' ? appL10n().qsDockWeb : appL10n().qsDockWindows}'),
             isError: true,
           );
           return;
@@ -148,16 +150,16 @@ class _QuickSalesDefaultShortcutsDialogState
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('میانبرهای پیش‌فرض کسب‌وکار'),
+      title: Text(appL10n().qsDefBusinessDefaultShortcuts),
       content: SizedBox(
         width: 650,
         height: 500,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _rows.isEmpty
-            ? const Center(
+            ? Center(
                 child: Text(
-                  'هنوز دکمه مشترکی تعریف نشده است. ابتدا در فروش سریع یک دکمه با گزینه «نمایش برای همه کاربران» بسازید.',
+                  appL10n().qsDefNoSharedButtonIsDefinedYet,
                   textAlign: TextAlign.center,
                 ),
               )
@@ -165,21 +167,21 @@ class _QuickSalesDefaultShortcutsDialogState
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'این میانبرها برای همه کاربران پیش‌فرض هستند. تنظیم شخصی هر کاربر اولویت دارد.',
+                    appL10n().qsDefTheseShortcutsAreTheDefaultFor,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
                   SegmentedButton<String>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: 'windows',
                         icon: Icon(Icons.desktop_windows_outlined),
-                        label: Text('ویندوز'),
+                        label: Text(appL10n().qsDockWindows),
                       ),
                       ButtonSegment(
                         value: 'web',
                         icon: Icon(Icons.language_outlined),
-                        label: Text('وب'),
+                        label: Text(appL10n().qsDockWeb),
                       ),
                     ],
                     selected: {_platform},
@@ -190,8 +192,8 @@ class _QuickSalesDefaultShortcutsDialogState
                   const SizedBox(height: 8),
                   Text(
                     _platform == 'web'
-                        ? 'در وب از ترکیب Ctrl یا Alt با یک حرف یا عدد استفاده کنید؛ میانبرهای مرورگر پذیرفته نمی‌شوند.'
-                        : 'در ویندوز کلیدهای F1 تا F12 و ترکیب‌هایی مانند Alt+R قابل استفاده‌اند.',
+                        ? appL10n().qsDefOnTheWebUseCtrlOr
+                        : appL10n().qsDefOnWindowsYouCanUseF1,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 12),
@@ -252,7 +254,7 @@ class _QuickSalesDefaultShortcutsDialogState
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context, false),
-          child: const Text('انصراف'),
+          child: Text(appL10n().cancel),
         ),
         FilledButton.icon(
           onPressed: _saving || _loading || _rows.isEmpty ? null : _save,
@@ -263,7 +265,7 @@ class _QuickSalesDefaultShortcutsDialogState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save_outlined),
-          label: const Text('ذخیره همه'),
+          label: Text(appL10n().qsDefSaveAll),
         ),
       ],
     );
@@ -357,11 +359,11 @@ class _QuickSalesShortcutRecorderFieldState
         textCapitalization: TextCapitalization.characters,
         decoration: InputDecoration(
           labelText: widget.compact
-              ? 'میانبر'
-              : 'کلید میانبر ${isWeb ? 'وب' : 'ویندوز'}',
+              ? appL10n().qsDefShortcut
+              : appL10n().qsDefShortcutKeyP0('${isWeb ? appL10n().qsDockWeb : appL10n().qsDockWindows}'),
           hintText: _manualEntry
-              ? (isWeb ? 'مثلاً Alt+1' : 'مثلاً F12 یا Alt+R')
-              : 'اینجا کلیک کنید و کلیدها را فشار دهید',
+              ? (isWeb ? appL10n().qsDockForExampleAlt1 : appL10n().qsDockForExampleF12OrAltR)
+              : appL10n().qsDockClickHereAndPressTheKeys,
           border: const OutlineInputBorder(),
           prefixIcon: Icon(
             isWeb ? Icons.language_outlined : Icons.keyboard_outlined,
@@ -371,7 +373,7 @@ class _QuickSalesShortcutRecorderFieldState
             children: [
               if (widget.controller.text.isNotEmpty)
                 IconButton(
-                  tooltip: 'پاک‌کردن میانبر',
+                  tooltip: appL10n().qsDockClearShortcut,
                   onPressed: widget.enabled
                       ? () => setState(widget.controller.clear)
                       : null,
@@ -386,7 +388,7 @@ class _QuickSalesShortcutRecorderFieldState
                         });
                       }
                     : null,
-                child: Text(_manualEntry ? 'ضبط کلید' : 'ورود دستی'),
+                child: Text(_manualEntry ? appL10n().qsDockCaptureKey : appL10n().oaCustomParty),
               ),
             ],
           ),

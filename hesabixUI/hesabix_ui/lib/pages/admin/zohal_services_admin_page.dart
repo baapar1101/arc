@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
@@ -53,7 +55,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
     });
     try {
       final services = await _zohalService.listServices(
-        category: _selectedCategory == 'همه' ? null : _selectedCategory,
+        category: _selectedCategory == appL10n().expiryReportAllStatuses ? null : _selectedCategory,
         onlyActive: _onlyActive,
       );
       final currencies = await _currencyService.listCurrencies();
@@ -77,7 +79,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
     try {
       await _zohalService.toggleService(serviceId, !currentStatus);
       if (mounted) {
-        SnackBarHelper.show(context, message: adminTx(context, 'وضعیت سرویس تغییر کرد', 'Service status updated'));
+        SnackBarHelper.show(context, message: appL10n().aZohalServicesAdminPageServiceStatusUpdated);
         _load();
       }
     } catch (e) {
@@ -100,7 +102,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
         builder: (context, setDialogState) {
           final theme = Theme.of(context);
           return AlertDialog(
-            title: Text(adminTx(context, 'قیمت ${service['service_name']}', 'Price for ${service['service_name']}'), style: const TextStyle(fontSize: 16)),
+            title: Text(appL10n().aZohalServicesAdminPagePriceForP0('${service['service_name']}'), style: const TextStyle(fontSize: 16)),
             content: Form(
               key: formKey,
               child: Column(
@@ -109,7 +111,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                   TextFormField(
                     controller: priceController,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'قیمت', 'Price'),
+                      labelText: appL10n().price,
                       prefixIcon: const Icon(Icons.attach_money),
                       isDense: true,
                     ),
@@ -118,9 +120,9 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                     ],
                     validator: (v) {
-                      if (v?.isEmpty ?? true) return adminTx(context, 'قیمت الزامی است', 'Price is required');
+                      if (v?.isEmpty ?? true) return appL10n().aDocumentMonetizationPagePriceIsRequired;
                       final val = double.tryParse(v!);
-                      if (val == null || val < 0) return adminTx(context, 'قیمت نامعتبر است', 'Invalid price');
+                      if (val == null || val < 0) return appL10n().aMarketplacePluginsAdminPageInvalidPrice;
                       return null;
                     },
                   ),
@@ -128,7 +130,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                   DropdownButtonFormField<int>(
                     value: selectedCurrencyId,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'ارز', 'Currency'),
+                      labelText: appL10n().loanFacilitySummaryCurrency,
                       prefixIcon: const Icon(Icons.currency_exchange),
                       isDense: true,
                     ),
@@ -139,7 +141,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                             ))
                         .toList(),
                     onChanged: (v) => setDialogState(() => selectedCurrencyId = v),
-                    validator: (v) => v == null ? adminTx(context, 'ارز الزامی است', 'Currency is required') : null,
+                    validator: (v) => v == null ? appL10n().aMarketplacePluginsAdminPageCurrencyIsRequired : null,
                   ),
                 ],
               ),
@@ -147,7 +149,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(adminTx(context, 'انصراف', 'Cancel')),
+                child: Text(appL10n().cancel),
               ),
               FilledButton(
                 onPressed: () async {
@@ -160,7 +162,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                     );
                     if (mounted) {
                       Navigator.pop(context);
-                      SnackBarHelper.show(context, message: adminTx(context, 'قیمت ذخیره شد', 'Price saved'));
+                      SnackBarHelper.show(context, message: appL10n().aZohalServicesAdminPagePriceSaved);
                       _load();
                     }
                   } catch (e) {
@@ -169,7 +171,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                     }
                   }
                 },
-                child: Text(adminTx(context, 'ذخیره', 'Save')),
+                child: Text(appL10n().save),
               ),
             ],
           );
@@ -179,14 +181,15 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
   }
 
   String _categoryLabel(String cat) {
+    final t = AppLocalizations.of(context);
     return switch (cat) {
-      'همه' => adminTx(context, 'همه', 'All'),
-      'بانکی' => adminTx(context, 'بانکی', 'Banking'),
-      'احراز هویت' => adminTx(context, 'احراز هویت', 'Identity'),
-      'احراز هویت ویدیویی' => adminTx(context, 'احراز هویت ویدیویی', 'Video identity'),
-      'خدماتی' => adminTx(context, 'خدماتی', 'Services'),
-      'شرکت' => adminTx(context, 'شرکت', 'Company'),
-      'استعلام اعتبارسنجی' => adminTx(context, 'استعلام اعتبارسنجی', 'Credit inquiry'),
+      'همه' => t.expiryReportAllStatuses,
+      'بانکی' => t.aZohalServicesAdminPageBanking,
+      'احراز هویت' => t.aZohalServicesAdminPageIdentity,
+      'احراز هویت ویدیویی' => t.aZohalServicesAdminPageVideoIdentity,
+      'خدماتی' => t.service,
+      'شرکت' => t.company,
+      'استعلام اعتبارسنجی' => t.aZohalServicesAdminPageCreditInquiry,
       _ => cat,
     };
   }
@@ -196,18 +199,18 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'سرویس‌های زحل', 'Zohal services'),
-      subtitle: adminTx(context, 'کاتالوگ استعلام‌های زحل', 'Zohal inquiry catalog'),
+      title: appL10n().settingsZohalServices,
+      subtitle: appL10n().aZohalServicesAdminPageZohalInquiryCatalog,
       actions: [
         IconButton(
           icon: const Icon(Icons.bar_chart, size: 20),
           onPressed: () => context.go('/user/profile/system-settings/zohal-statistics'),
-          tooltip: adminTx(context, 'آمار', 'Statistics'),
+          tooltip: appL10n().aZohalServicesAdminPageStatistics,
         ),
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
           onPressed: _load,
-          tooltip: adminTx(context, 'بارگذاری مجدد', 'Reload'),
+          tooltip: appL10n().reload,
         ),
       ],
       body: _loading
@@ -224,7 +227,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                       ElevatedButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -246,14 +249,14 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                             child: DropdownButtonFormField<String>(
                               value: _selectedCategory,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'دسته', 'Category'),
+                                labelText: appL10n().procCategory,
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               ),
                               items: _categories
                                   .map((cat) => DropdownMenuItem<String>(
-                                        value: cat == 'همه' ? null : cat,
+                                        value: cat == appL10n().expiryReportAllStatuses ? null : cat,
                                         child: Text(_categoryLabel(cat)),
                                       ))
                                   .toList(),
@@ -268,15 +271,15 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                             child: DropdownButtonFormField<bool?>(
                               value: _onlyActive,
                               decoration: InputDecoration(
-                                labelText: adminTx(context, 'وضعیت', 'Status'),
+                                labelText: appL10n().loanFacilitySummaryStatus,
                                 border: const OutlineInputBorder(),
                                 isDense: true,
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               ),
                               items: [
-                                DropdownMenuItem<bool?>(value: null, child: Text(adminTx(context, 'همه', 'All'))),
-                                DropdownMenuItem<bool?>(value: true, child: Text(adminTx(context, 'فعال', 'Active'))),
-                                DropdownMenuItem<bool?>(value: false, child: Text(adminTx(context, 'غیرفعال', 'Inactive'))),
+                                DropdownMenuItem<bool?>(value: null, child: Text(appL10n().expiryReportAllStatuses)),
+                                DropdownMenuItem<bool?>(value: true, child: Text(appL10n().isActive)),
+                                DropdownMenuItem<bool?>(value: false, child: Text(appL10n().authChannelUnavailable)),
                               ],
                               onChanged: (v) {
                                 setState(() => _onlyActive = v);
@@ -297,7 +300,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                                   Icon(Icons.inbox_outlined, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
                                   const SizedBox(height: 16),
                                   Text(
-                                    adminTx(context, 'سرویسی نیست', 'No services'),
+                                    appL10n().aZohalServicesAdminPageNoServices,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                                     ),
@@ -344,7 +347,7 @@ class _ZohalServicesAdminPageState extends State<ZohalServicesAdminPage> {
                                         IconButton(
                                           icon: const Icon(Icons.edit),
                                           onPressed: () => _showPriceDialog(service),
-                                          tooltip: adminTx(context, 'قیمت', 'Price'),
+                                          tooltip: appL10n().price,
                                         ),
                                         Switch(
                                           value: isActive,

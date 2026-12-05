@@ -188,7 +188,7 @@ def get_business_wallet_admin(
     description="افزودن موجودی هدیه به کیف‌پول کسب‌وکار توسط مدیر سیستم. این عملیات یک سند حسابداری ایجاد می‌کند (فقط برای سوپر ادمین)",
     responses={
         200: {
-            "description": "موجودی هدیه با موفقیت اضافه شد",
+            "description": "GIFT_BALANCE_ADDED",
             "content": {
                 "application/json": {
                     "example": {
@@ -240,11 +240,11 @@ def add_gift_balance_business_admin(
     amount = payload.get("amount")
     confirmation = str(payload.get("confirmation") or "").strip()
     if confirmation not in ("هدیه", "GIFT"):
-        raise ApiError("CONFIRMATION_REQUIRED", "برای شارژ هدیه عبارت 'هدیه' یا 'GIFT' را وارد کنید.", http_status=400)
+        raise ApiError("CONFIRMATION_REQUIRED", "CONFIRMATION_REQUIRED", http_status=400)
     if amount is None:
         logger.error("add_gift_balance_endpoint_missing_amount", payload=payload)
         from app.core.responses import ApiError
-        raise ApiError("INVALID_AMOUNT", "مبلغ الزامی است", http_status=400)
+        raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
     
     amount = Decimal(str(amount))
     description = payload.get("description")
@@ -332,7 +332,7 @@ def add_gift_balance_business_admin(
             final_balance=data.get("available_balance")
         )
         
-        return success_response(formatted_data, request, message="موجودی هدیه با موفقیت اضافه شد")
+        return success_response(formatted_data, request, message="GIFT_BALANCE_ADDED")
     except Exception as e:
         logger.error(
             "add_gift_balance_endpoint_error",

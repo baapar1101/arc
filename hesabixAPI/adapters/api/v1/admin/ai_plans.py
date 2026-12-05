@@ -44,7 +44,7 @@ async def create_ai_plan(
 ) -> Dict[str, Any]:
     """ایجاد پلن AI جدید (فقط مدیر سیستم)"""
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند پلن ایجاد کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     plan = create_plan(
         db=db,
@@ -61,7 +61,7 @@ async def create_ai_plan(
         is_active=bool(payload.get("is_active", True)),
     )
 
-    return success_response(_serialize_plan(plan), request, "پلن با موفقیت ایجاد شد")
+    return success_response(_serialize_plan(plan), request, "PLAN_CREATED")
 
 
 @router.get("", summary="لیست پلن‌های AI")
@@ -73,7 +73,7 @@ async def list_ai_plans(
 ) -> Dict[str, Any]:
     """دریافت لیست پلن‌های AI (فقط مدیر سیستم)"""
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند پلن‌ها را مشاهده کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     repo = AIPlanRepository(db)
     if only_active:
@@ -94,13 +94,13 @@ async def get_ai_plan(
 ) -> Dict[str, Any]:
     """دریافت جزئیات یک پلن (فقط مدیر سیستم)"""
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند پلن را مشاهده کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     repo = AIPlanRepository(db)
     plan = repo.get_by_id(plan_id)
 
     if not plan:
-        raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+        raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
     return success_response(_serialize_plan(plan), request)
 
@@ -115,7 +115,7 @@ async def update_ai_plan(
 ) -> Dict[str, Any]:
     """ویرایش پلن (فقط مدیر سیستم)"""
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند پلن را ویرایش کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     allowed_keys = (
         "name",
@@ -132,7 +132,7 @@ async def update_ai_plan(
     updates = {k: payload[k] for k in allowed_keys if k in payload}
     plan = update_plan(db, plan_id, **updates)
 
-    return success_response(_serialize_plan(plan), request, "پلن با موفقیت به‌روزرسانی شد")
+    return success_response(_serialize_plan(plan), request, "PLAN_UPDATED")
 
 
 @router.delete("/{plan_id}", summary="حذف/غیرفعال کردن پلن")
@@ -144,15 +144,15 @@ async def delete_ai_plan(
 ) -> Dict[str, Any]:
     """غیرفعال کردن پلن (فقط مدیر سیستم)"""
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند پلن را حذف کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     repo = AIPlanRepository(db)
     plan = repo.get_by_id(plan_id)
 
     if not plan:
-        raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+        raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
     plan.is_active = False
     db.commit()
 
-    return success_response({"id": plan.id}, request, "پلن با موفقیت غیرفعال شد")
+    return success_response({"id": plan.id}, request, "PLAN_DISABLED")

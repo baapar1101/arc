@@ -1,4 +1,13 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 import '../core/api_client.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class SessionInfo {
   final int id;
@@ -32,7 +41,7 @@ class SessionInfo {
   factory SessionInfo.fromJson(Map<String, dynamic> json) {
     return SessionInfo(
       id: json['id'] as int,
-      deviceName: json['device_name'] as String? ?? 'دستگاه نامشخص',
+      deviceName: json['device_name'] as String? ?? _svcL10n().aUserManagementPageUnknownDevice,
       deviceId: json['device_id'] as String?,
       userAgent: json['user_agent'] as String?,
       ip: json['ip'] as String?,
@@ -41,7 +50,7 @@ class SessionInfo {
       lastUsedAt: json['last_used_at'] != null
           ? DateTime.parse(json['last_used_at'] as String)
           : null,
-      lastUsedRelative: json['last_used_relative'] as String? ?? 'هرگز',
+      lastUsedRelative: json['last_used_relative'] as String? ?? _svcL10n().docNumNever,
       browser: json['browser'] as String?,
       os: json['os'] as String?,
       deviceType: json['device_type'] as String?,

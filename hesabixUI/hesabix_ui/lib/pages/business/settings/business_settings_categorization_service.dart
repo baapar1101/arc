@@ -154,8 +154,8 @@ class BusinessSettingsCategorizationService {
           ctx.canAccessAdvancedAccounting)
         _item(
           id: 'period_end_fx',
-          title: 'تسعیر پایان دوره',
-          description: 'سند تعدیلی سود/زیان تسعیر تحقق‌نیافته برای مانده‌های ارزی',
+          title: 'periodEndFxTitle',
+          description: 'periodEndFxDescription',
           icon: Icons.balance_outlined,
           color: const Color(0xFF455A64),
           route: ctx.panelRoute('settings/period-end-fx'),
@@ -277,7 +277,7 @@ class BusinessSettingsCategorizationService {
           categoryId: 'sales_documents',
           order: 6,
         ),
-      if (ctx.canJoinSettings && ctx.canAccessAdvancedAccounting)
+      if (ctx.canJoinSettings)
         _item(
           id: 'report_templates',
           title: 'templates',
@@ -380,9 +380,8 @@ class BusinessSettingsCategorizationService {
           route: ctx.panelRoute('settings/digipay'),
           categoryId: 'integrations',
           order: 5,
-          tags: const [
+          tags: [
             'digipay',
-            'دیجی‌پی',
             'دیجی پی',
             'اعتباری',
             'upg',

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import io
 import mimetypes
+from pathlib import Path
 from typing import List, Optional
 from uuid import UUID
 
@@ -32,9 +34,7 @@ ALLOWED_MIME_TYPES = {
 def _validate_mime(filename: str, mime_type: Optional[str]) -> str:
     resolved = (mime_type or mimetypes.guess_type(filename)[0] or "application/octet-stream").lower()
     if resolved not in ALLOWED_MIME_TYPES and not resolved.startswith("image/"):
-        raise ApiError(
-            "UNSUPPORTED_FILE_TYPE",
-            "نوع فایل پشتیبانی نمی‌شود",
+        raise ApiError("UNSUPPORTED_FILE_TYPE", "UNSUPPORTED_FILE_TYPE",
             http_status=400,
         )
     return resolved
@@ -55,6 +55,31 @@ class SupportAttachmentService:
         self.access.get_operator_ticket(ticket_id)
         return await self._upload(ticket_id, operator_id, file)
 
+    async def upload_bytes_for_operator(
+        self,
+        ticket_id: int,
+        operator_id: int,
+        filename: str,
+        content: bytes,
+        mime_type: Optional[str] = None,
+    ):
+        self.access.get_operator_ticket(ticket_id)
+        name = Path(filename or "attachment").name.strip() or "attachment"
+        if not content:
+            raise ApiError("EMPTY_FILE", "EMPTY_FILE", http_status=400)
+        if len(content) > MAX_SUPPORT_ATTACHMENT_BYTES:
+            raise ApiError("FILE_TOO_LARGE", "FILE_TOO_LARGE", http_status=400)
+        mime = _validate_mime(name, mime_type)
+        from starlette.datastructures import Headers, UploadFile as StarletteUploadFile
+
+        upload = StarletteUploadFile(
+            file=io.BytesIO(content),
+            size=len(content),
+            filename=name,
+            headers=Headers({"content-type": mime}),
+        )
+        return await self._upload(ticket_id, operator_id, upload)
+
     async def _upload(self, ticket_id: int, user_id: int, file: UploadFile):
         filename = file.filename or "attachment"
         mime_type = _validate_mime(filename, file.content_type)
@@ -70,9 +95,7 @@ class SupportAttachmentService:
 
         file_size = int(saved.get("file_size") or 0)
         if file_size > MAX_SUPPORT_ATTACHMENT_BYTES:
-            raise ApiError(
-                "FILE_TOO_LARGE",
-                "حداکثر حجم هر پیوست ۱۰ مگابایت است",
+            raise ApiError("FILE_TOO_LARGE", "FILE_TOO_LARGE",
                 http_status=400,
             )
 
@@ -102,28 +125,26 @@ class SupportAttachmentService:
         if not attachment_ids:
             return
         if len(attachment_ids) > MAX_ATTACHMENTS_PER_MESSAGE:
-            raise ApiError(
-                "TOO_MANY_ATTACHMENTS",
-                f"حداکثر {MAX_ATTACHMENTS_PER_MESSAGE} پیوست در هر پیام",
+            raise ApiError("TOO_MANY_ATTACHMENTS", "TOO_MANY_ATTACHMENTS",
                 http_status=400,
             )
         count = self.repo.count_unlinked_for_ticket(ticket_id, attachment_ids)
         if count != len(attachment_ids):
-            raise ApiError("INVALID_ATTACHMENTS", "برخی پیوست‌ها معتبر نیستند", http_status=400)
+            raise ApiError("INVALID_ATTACHMENTS", "INVALID_ATTACHMENTS", http_status=400)
         self.repo.link_to_message(attachment_ids, ticket_id, message_id)
         self.db.commit()
 
     def get_download_for_user(self, attachment_id: int, user_id: int):
         attachment = self.repo.get_by_id(attachment_id)
         if not attachment:
-            raise ApiError("ATTACHMENT_NOT_FOUND", "پیوست یافت نشد", http_status=404)
+            raise ApiError("ATTACHMENT_NOT_FOUND", "ATTACHMENT_NOT_FOUND", http_status=404)
         self.access.get_user_ticket(attachment.ticket_id, user_id)
         return attachment, self.storage
 
     def get_download_for_operator(self, attachment_id: int):
         attachment = self.repo.get_by_id(attachment_id)
         if not attachment:
-            raise ApiError("ATTACHMENT_NOT_FOUND", "پیوست یافت نشد", http_status=404)
+            raise ApiError("ATTACHMENT_NOT_FOUND", "ATTACHMENT_NOT_FOUND", http_status=404)
         self.access.get_operator_ticket(attachment.ticket_id)
         return attachment, self.storage
 

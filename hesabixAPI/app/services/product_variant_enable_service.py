@@ -96,9 +96,7 @@ def _prior_conversion(
         ambiguous_conversion = True
 
     if ambiguous_conversion:
-        raise ApiError(
-            "VARIANT_ALLOCATION_HISTORY_CONFLICT",
-            "تخصیص قبلی این کالا در انبار کامل یا مؤثر نیست و نیاز به بررسی دارد",
+        raise ApiError("VARIANT_ALLOCATION_HISTORY_CONFLICT", "VARIANT_ALLOCATION_HISTORY_CONFLICT",
             http_status=409,
         )
     return None
@@ -138,8 +136,7 @@ def enable_inventory_variants(
     try:
         warehouse_id = int(payload.get("warehouse_id"))
     except (TypeError, ValueError):
-        raise ApiError(
-            "WAREHOUSE_REQUIRED", "انبار برای تخصیص موجودی الزامی است", http_status=422
+        raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=422
         ) from None
 
     # Only the enable path takes the product-wide lock, because variant_mode is global.
@@ -147,19 +144,17 @@ def enable_inventory_variants(
     acquire_transaction_lock(db, f"product_variant_enable:{business_id}:{product_id}")
     product = _load_product(db, business_id, product_id)
     if not db.query(Warehouse.id).filter_by(id=warehouse_id, business_id=business_id).first():
-        raise ApiError("WAREHOUSE_NOT_FOUND", "انبار یافت نشد", http_status=404)
+        raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
     acquire_transaction_lock(db, f"inventory_stock:{business_id}:{warehouse_id}:{product_id}")
     db.refresh(product)
     _assert_bulk_product(product)
     if not list_dimensions(db, business_id, product_id):
-        raise ApiError(
-            "VARIANT_DIMENSION_REQUIRED",
-            "ابتدا ویژگی‌های اثرگذار بر موجودی این کالا را انتخاب کنید",
+        raise ApiError("VARIANT_DIMENSION_REQUIRED", "VARIANT_DIMENSION_REQUIRED",
             http_status=422,
         )
     variants = list_variants(db, business_id, product_id)
     if not variants:
-        raise ApiError("VARIANT_REQUIRED", "حداقل یک ترکیب واقعی باید ساخته شود", http_status=422)
+        raise ApiError("VARIANT_REQUIRED", "VARIANT_REQUIRED", http_status=422)
 
     items = []
     for split in payload.get("splits") or []:
@@ -169,8 +164,7 @@ def enable_inventory_variants(
             if not qty.is_finite() or qty <= 0:
                 raise ValueError
         except (TypeError, ValueError, InvalidOperation):
-            raise ApiError(
-                "INVALID_VARIANT_ALLOCATION", "شناسه یا مقدار تخصیص نامعتبر است", http_status=422
+            raise ApiError("INVALID_VARIANT_ALLOCATION", "INVALID_VARIANT_ALLOCATION", http_status=422
             ) from None
         resolve_variant(db, business_id, int(product_id), variant_id, require_active=True)
         items.append({"variant_id": variant_id, "quantity": qty})
@@ -178,9 +172,7 @@ def enable_inventory_variants(
     previous = _prior_conversion(db, business_id, product_id, warehouse_id)
     if previous:
         if product.variant_mode != VARIANT_MODE_INVENTORY:
-            raise ApiError(
-                "VARIANT_ALLOCATION_HISTORY_CONFLICT",
-                "وضعیت کالا با تخصیص قبلی انبار سازگار نیست و نیاز به بررسی دارد",
+            raise ApiError("VARIANT_ALLOCATION_HISTORY_CONFLICT", "VARIANT_ALLOCATION_HISTORY_CONFLICT",
                 http_status=409,
             )
         document_id, quantity = previous
@@ -195,9 +187,7 @@ def enable_inventory_variants(
     physical = get_physical_stock(db, business_id, product_id, warehouse_id, today)
 
     if physical < 0:
-        raise ApiError(
-            "VARIANT_NEGATIVE_STOCK",
-            "تا اصلاح مانده منفی کالا، تفکیک موجودی ممکن نیست",
+        raise ApiError("VARIANT_NEGATIVE_STOCK", "VARIANT_NEGATIVE_STOCK",
             http_status=409,
         )
 
@@ -212,17 +202,13 @@ def enable_inventory_variants(
                 "allocated": "0",
             }
         if allocated:
-            raise ApiError(
-                "VARIANT_ALLOCATION_HISTORY_CONFLICT",
-                "ماندهٔ کالا و تخصیص‌های قبلی این انبار سازگار نیستند و نیاز به بررسی دارند",
+            raise ApiError("VARIANT_ALLOCATION_HISTORY_CONFLICT", "VARIANT_ALLOCATION_HISTORY_CONFLICT",
                 http_status=409,
             )
 
     if physical == 0:
         if items:
-            raise ApiError(
-                "VARIANT_ALLOCATION_MISMATCH",
-                "برای کالای بدون مانده نیازی به تخصیص مقدار نیست",
+            raise ApiError("VARIANT_ALLOCATION_MISMATCH", "VARIANT_ALLOCATION_MISMATCH",
                 http_status=422,
             )
         product.variant_mode = VARIANT_MODE_INVENTORY
@@ -234,9 +220,7 @@ def enable_inventory_variants(
         }
 
     if not items:
-        raise ApiError(
-            "VARIANT_REQUIRED",
-            "برای مانده فعلی باید تخصیص ترکیب‌ها مشخص شود",
+        raise ApiError("VARIANT_REQUIRED", "VARIANT_REQUIRED",
             http_status=422,
         )
     validate_allocation_sum(

@@ -538,7 +538,7 @@ def ftp_test_params_from_body(db: Session, business_id: int, body: dict[str, Any
 	if use_saved:
 		p = load_decrypted_params(db, business_id)
 		if not p:
-			raise ApiError("FTP_NOT_CONFIGURED", "تنظیمات FTP ذخیره نشده یا رمز نامعتبر است", http_status=400)
+			raise ApiError("FTP_NOT_CONFIGURED", "FTP_NOT_CONFIGURED", http_status=400)
 		return p
 	host = (body.get("host") or "").strip()
 	username = (body.get("username") or "").strip()
@@ -550,7 +550,7 @@ def ftp_test_params_from_body(db: Session, business_id: int, body: dict[str, Any
 	else:
 		port = int(raw_port)
 	if not host or not username or not password:
-		raise ApiError("FTP_TEST_INVALID", "برای تست بدون ذخیره، میزبان، نام کاربری و رمز لازم است", http_status=400)
+		raise ApiError("FTP_TEST_INVALID", "FTP_TEST_INVALID", http_status=400)
 	return FtpConnectionParams(
 		host=host,
 		port=port,
@@ -604,7 +604,7 @@ def do_ftp_usage_scan(
 	with get_db_session() as db:
 		params = load_decrypted_params(db, business_id)
 		if not params:
-			raise ApiError("FTP_NOT_CONFIGURED", "تنظیمات FTP ذخیره نشده یا رمز نامعتبر است", http_status=400)
+			raise ApiError("FTP_NOT_CONFIGURED", "FTP_NOT_CONFIGURED", http_status=400)
 	touch(40, "Scanning remote folders")
 	result = scan_usage(params)
 	logger.info(

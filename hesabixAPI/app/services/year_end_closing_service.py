@@ -85,15 +85,11 @@ def _resolve_closing_period_end(
     if closing_fiscal_end_date is None:
         return original_end, original_end
     if closing_fiscal_end_date < fiscal_year.start_date:
-        raise ApiError(
-            "INVALID_CLOSING_END_DATE",
-            "تاریخ پایان دورهٔ بستن نمی‌تواند قبل از تاریخ شروع سال مالی باشد",
+        raise ApiError("INVALID_CLOSING_END_DATE", "INVALID_CLOSING_END_DATE",
             http_status=400,
         )
     if closing_fiscal_end_date > original_end:
-        raise ApiError(
-            "INVALID_CLOSING_END_DATE",
-            "تاریخ پایان دورهٔ بستن نمی‌تواند بعد از پایان تقویمی سال مالی جاری باشد",
+        raise ApiError("INVALID_CLOSING_END_DATE", "INVALID_CLOSING_END_DATE",
             http_status=400,
         )
     return original_end, closing_fiscal_end_date
@@ -261,7 +257,7 @@ def _get_fixed_account_by_code(db: Session, account_code: str) -> Account:
         )
     ).first()
     if not account:
-        raise ApiError("ACCOUNT_NOT_FOUND", f"حساب با کد {account_code} یافت نشد", http_status=500)
+        raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=500)
     return account
 
 
@@ -326,13 +322,13 @@ def _calculate_account_balance(
     """
     fiscal_year = db.query(FiscalYear).filter(FiscalYear.id == fiscal_year_id).first()
     if not fiscal_year:
-        raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی یافت نشد", http_status=404)
+        raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
     
     date_from = fiscal_year.start_date
     
     business = db.get(Business, int(business_id))
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 
     # کلید کش برای کاهش resolve نرخ در حلقه‌ها
     fx_rate_cache: Dict[int, Decimal] = {}
@@ -464,13 +460,13 @@ def preview_year_end_closing(
     fiscal_year = fy_repo.get_by_id(fiscal_year_id)
     
     if not fiscal_year:
-        raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی یافت نشد", http_status=404)
+        raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
     
     if int(fiscal_year.business_id) != int(business_id):
-        raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی متعلق به این کسب‌وکار نیست", http_status=404)
+        raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
     
     if not fiscal_year.is_last:
-        raise ApiError("FISCAL_YEAR_NOT_CURRENT", "این سال مالی سال جاری نیست", http_status=400)
+        raise ApiError("FISCAL_YEAR_NOT_CURRENT", "FISCAL_YEAR_NOT_CURRENT", http_status=400)
 
     original_fy_end, effective_end = _resolve_closing_period_end(fiscal_year, closing_fiscal_end_date)
     basis = _normalize_relocation_basis(document_relocation_basis)
@@ -514,7 +510,7 @@ def preview_year_end_closing(
     ).first()
     
     if existing_closing:
-        raise ApiError("FISCAL_YEAR_ALREADY_CLOSED", "این سال مالی قبلاً بسته شده است", http_status=400)
+        raise ApiError("FISCAL_YEAR_ALREADY_CLOSED", "FISCAL_YEAR_ALREADY_CLOSED", http_status=400)
     
     # دریافت تمام حساب‌های کسب‌وکار
     all_accounts = db.query(Account).filter(
@@ -683,9 +679,7 @@ async def close_fiscal_year(
     # مرحله 1: ایجاد پشتیبان قبل از بستن
     backup_result = await _create_backup_before_closing(db, business_id, user_id, fiscal_year_id)
     if not backup_result.get("success", False):
-        raise ApiError(
-            "BACKUP_FAILED",
-            f"خطا در ایجاد پشتیبان قبل از بستن سال مالی: {backup_result.get('error', 'خطای نامشخص')}. عملیات بستن سال مالی لغو شد.",
+        raise ApiError("BACKUP_FAILED", "BACKUP_FAILED",
             http_status=500
         )
     
@@ -696,10 +690,10 @@ async def close_fiscal_year(
     fiscal_year = fy_repo.get_by_id(fiscal_year_id)
 
     if not fiscal_year:
-        raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی یافت نشد", http_status=404)
+        raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 
     if int(fiscal_year.business_id) != int(business_id):
-        raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی متعلق به این کسب‌وکار نیست", http_status=404)
+        raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 
     original_fy_calendar_end, effective_end = _resolve_closing_period_end(fiscal_year, closing_fiscal_end_date)
 
@@ -728,7 +722,7 @@ async def close_fiscal_year(
     # ارز سند اختتامیه باید ارز پایه کسب‌وکار باشد تا با مانده‌های تسعیرشده هم‌راستا بماند.
     business = db.get(Business, int(business_id))
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     currency_id = business.default_currency_id
     if not currency_id:
         # fallback برای کسب‌وکارهای قدیمی بدون ارز پایه
@@ -739,7 +733,7 @@ async def close_fiscal_year(
             )
         ).order_by(Document.id.asc()).first()
         if not first_doc:
-            raise ApiError("NO_DOCUMENTS_FOUND", "هیچ سندی در این سال مالی یافت نشد", http_status=400)
+            raise ApiError("NO_DOCUMENTS_FOUND", "NO_DOCUMENTS_FOUND", http_status=400)
         currency_id = first_doc.currency_id
     
     # ساخت خطوط سند بستن سال مالی
@@ -933,7 +927,7 @@ async def close_fiscal_year(
     if profit_to_distribute > 0 and shareholder_profit_account_id:
         shareholder_profit_account = db.query(Account).filter(Account.id == shareholder_profit_account_id).first()
         if not shareholder_profit_account:
-            raise ApiError("ACCOUNT_NOT_FOUND", "حساب سود سهامداران یافت نشد", http_status=400)
+            raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=400)
         
         # دریافت سهامداران
         from adapters.db.models.person import PersonType
@@ -962,9 +956,7 @@ async def close_fiscal_year(
         if shareholder_distributions:
             total_manual_distribution = sum(Decimal(str(dist.get('profit_amount', 0))) for dist in shareholder_distributions)
             if total_manual_distribution != profit_to_distribute:
-                raise ApiError(
-                    "INVALID_PROFIT_DISTRIBUTION",
-                    f"جمع تقسیم دستی سود ({total_manual_distribution}) باید برابر با سود قابل تقسیم ({profit_to_distribute}) باشد",
+                raise ApiError("INVALID_PROFIT_DISTRIBUTION", "INVALID_PROFIT_DISTRIBUTION",
                     http_status=400
                 )
             
@@ -1042,9 +1034,7 @@ async def close_fiscal_year(
     
     is_valid, balance_error = doc_repo.validate_document_balance(lines)
     if not is_valid:
-        raise ApiError(
-            "UNBALANCED_CLOSING_DOCUMENT",
-            f"سند بستن سال مالی متوازن نیست: {balance_error}",
+        raise ApiError("UNBALANCED_CLOSING_DOCUMENT", "UNBALANCED_CLOSING_DOCUMENT",
             http_status=400,
         )
 
@@ -1073,9 +1063,9 @@ async def close_fiscal_year(
         new_end_date = new_fiscal_year_end_date
         # بررسی اعتبار تاریخ‌ها
         if new_start_date >= new_end_date:
-            raise ApiError("INVALID_DATE_RANGE", "تاریخ شروع باید قبل از تاریخ پایان باشد", http_status=400)
+            raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
         if new_start_date <= effective_end:
-            raise ApiError("INVALID_START_DATE", "تاریخ شروع سال مالی جدید باید بعد از تاریخ پایان دورهٔ بسته‌شده باشد", http_status=400)
+            raise ApiError("INVALID_START_DATE", "INVALID_START_DATE", http_status=400)
     else:
         # استفاده از منطق خودکار در صورت عدم ارسال تاریخ
         new_start_date = effective_end + timedelta(days=1)
@@ -1198,9 +1188,7 @@ async def close_fiscal_year(
         except ApiError:
             raise
         except Exception as e:
-            raise ApiError(
-                "OPENING_BALANCE_CREATION_FAILED",
-                f"ایجاد تراز افتتاحیه سال جدید ناموفق بود: {str(e)}",
+            raise ApiError("OPENING_BALANCE_CREATION_FAILED", "OPENING_BALANCE_CREATION_FAILED",
                 http_status=500,
             ) from e
 
@@ -1504,7 +1492,7 @@ def _create_opening_balance_for_new_fiscal_year(
     new_fiscal_year = db.query(FiscalYear).filter(FiscalYear.id == new_fiscal_year_id).first()
     
     if not old_fiscal_year or not new_fiscal_year:
-        raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی یافت نشد", http_status=404)
+        raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
     
     # تاریخ پایان سال مالی قبلی
     date_to = old_fiscal_year.end_date
@@ -1879,7 +1867,7 @@ def _create_opening_balance_for_new_fiscal_year(
     created_doc = db.query(Document).filter(Document.id == created_doc_dict.get('id')).first()
     
     if not created_doc:
-        raise ApiError("OPENING_BALANCE_CREATION_FAILED", "ایجاد سند تراز افتتاحیه ناموفق بود", http_status=500)
+        raise ApiError("OPENING_BALANCE_CREATION_FAILED", "OPENING_BALANCE_CREATION_FAILED", http_status=500)
     
     return created_doc
 

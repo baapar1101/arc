@@ -1,8 +1,6 @@
 /// تشخیص نوع تفصیل موردنیاز برای حساب انتخاب‌شده در طرف‌حساب نوع «حساب».
 ///
-/// حساب‌های کنترلی شخص‌محور (دریافتنی، پرداختنی، جاری شرکا، سهامدار و …)
-/// بعد از انتخاب حساب باید تفصیل شخص بگیرند. برگ‌های تفصیلی با نام شخص
-/// (مثل `2050301 ـ محمد`) این الگو را ندارند تا انتخاب مجدد شخص اجباری نشود.
+/// Matching tokens stay Persian because they compare against stored chart-of-accounts names.
 String? accountDetailTypeFor({
   String? name,
   String? accountType,
@@ -18,7 +16,7 @@ String? accountDetailTypeFor({
       parts.any((p) => p.isNotEmpty && n.contains(p.toLowerCase()));
 
   if (t == 'person' ||
-      nameHas(const [
+      nameHas([
         'دریافتنی',
         'پرداختنی',
         'مشتری',
@@ -30,7 +28,7 @@ String? accountDetailTypeFor({
       c == '20503') {
     return 'person';
   }
-  if (nameHas(const ['موجودی', 'کالا', 'انبار'])) return 'product';
+  if (nameHas(['موجودی', 'کالا', 'انبار'])) return 'product';
   if (t == 'bank' || n.contains('بانک')) return 'bank_account';
   if (t == 'cash_register' || n.contains('صندوق')) return 'cash_register';
   if (t == 'petty_cash' || n.contains('تنخواه')) return 'petty_cash';

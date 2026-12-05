@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -52,27 +53,27 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
   bool _isExportingElectronic = false;
 
   // Document types
-  final Map<String, String> _documentTypes = {
-    'invoice_sales': 'فاکتور فروش',
-    'invoice_sales_return': 'برگشت از فروش',
-    'invoice_purchase': 'فاکتور خرید',
-    'invoice_purchase_return': 'برگشت از خرید',
-    'invoice_production': 'فاکتور تولید',
-    'invoice_direct_consumption': 'مصرف مستقیم',
-    'invoice_waste': 'ضایعات',
-    'receipt': 'دریافت',
-    'payment': 'پرداخت',
-    'transfer': 'انتقال',
-    'expense_income': 'درآمد/هزینه',
-    'opening_balance': 'تراز افتتاحیه',
-    'manual_document': 'سند دستی',
-    'check_endorse': 'پاسخگویی چک',
-    'check_clear': 'وصول چک',
-    'check_pay': 'پرداخت چک',
-    'check_return': 'برگشت چک',
-    'check_bounce': 'برگشت خوردن چک',
-    'check_deposit': 'واریز به حساب',
-    'check_delete': 'حذف چک',
+  Map<String, String> get _documentTypes => {
+    'invoice_sales': appL10n().basalamSyncInvoiceTypeSales,
+    'invoice_sales_return': appL10n().invoiceTypeSalesReturn,
+    'invoice_purchase': appL10n().fixedAssetsViewInvoice,
+    'invoice_purchase_return': appL10n().invoiceTypePurchaseReturn,
+    'invoice_production': appL10n().jrLedProductionInvoice,
+    'invoice_direct_consumption': appL10n().invoiceTypeDirectConsumption,
+    'invoice_waste': appL10n().invoiceTypeWaste,
+    'receipt': appL10n().repairShopReceived,
+    'payment': appL10n().installmentsTablePaid,
+    'transfer': appL10n().transfers,
+    'expense_income': appL10n().jrLedIncomeExpense,
+    'opening_balance': appL10n().openingBalance,
+    'manual_document': appL10n().documentTypeManual,
+    'check_endorse': appL10n().jrLedChequeEndorsement,
+    'check_clear': appL10n().jrLedChequeCollection,
+    'check_pay': appL10n().jrLedChequePayment,
+    'check_return': appL10n().chkLeftBounceCheck,
+    'check_bounce': appL10n().jrLedBouncedCheque,
+    'check_deposit': appL10n().jrLedDepositToAccount,
+    'check_delete': appL10n().chkLeftDeleteCheck,
   };
 
   @override
@@ -177,13 +178,13 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
     if (rialCurrencyId == null) {
       SnackBarHelper.showError(
         context,
-        message: 'شناسه ارز ریال (IRR) برای خروجی دفتر الکترونیکی دریافت نشد.',
+        message: appL10n().jrLedTheIrrCurrencyIdForThe,
       );
       return;
     }
 
     setState(() => _isExportingElectronic = true);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     try {
       final api = ApiClient();
@@ -204,7 +205,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
 
       final data = response.data;
       if (data == null || data.isEmpty) {
-        throw Exception('پاسخ خالی از سرور');
+        throw Exception(appL10n().glRepEmptyServerResponse);
       }
 
       final exportFormat = response.headers.value('x-export-format')?.toLowerCase() ?? 'xlsx';
@@ -247,7 +248,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
       }
     }
     def ??= _currencies.isNotEmpty ? _currencies.first : null;
-    if (def == null) return 'ریال';
+    if (def == null) return appL10n().taxCurrencyRial;
     return currencyUnitLabelFromBusinessCurrencyMap(def);
   }
 
@@ -286,7 +287,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ سند',
+          appL10n().yearEndSplitBasisDocumentDate,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             final date = m['document_date'];
@@ -306,37 +307,37 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
         ),
         TextColumn(
           'document_type_name',
-          'نوع سند',
+          appL10n().documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          'شماره سند',
+          appL10n().docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'description',
-          'شرح',
+          appL10n().workflowFieldDocDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
         TextColumn(
           'general_account_code',
-          'کد حساب کل',
+          appL10n().jrLedGeneralLedgerAccountCode,
           formatter: (item) => (item as Map<String, dynamic>)['general_account_code']?.toString() ?? '',
         ),
         TextColumn(
           'general_account_name',
-          'عنوان حساب کل',
+          appL10n().jrLedGeneralLedgerAccountTitle,
           formatter: (item) => (item as Map<String, dynamic>)['general_account_name']?.toString() ?? '',
         ),
         TextColumn(
           'subsidiary_account_code',
-          'کد حساب معین',
+          appL10n().jrLedSubsidiaryAccountCode,
           formatter: (item) => (item as Map<String, dynamic>)['subsidiary_account_code']?.toString() ?? '',
         ),
         TextColumn(
           'subsidiary_account_name',
-          'عنوان حساب معین',
+          appL10n().jrLedSubsidiaryAccountTitle,
           formatter: (item) => (item as Map<String, dynamic>)['subsidiary_account_name']?.toString() ?? '',
         ),
         TextColumn(
@@ -349,7 +350,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
         ),
         NumberColumn(
           'debit_amount',
-          'مبلغ بدهکار',
+          appL10n().jrLedDebitAmount,
           formatter: (item) => _formatLedgerAmount(
             item as Map<String, dynamic>,
             'debit_amount',
@@ -366,7 +367,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
         ),
         NumberColumn(
           'credit_amount',
-          'مبلغ بستانکار',
+          appL10n().jrLedCreditAmount,
           formatter: (item) => _formatLedgerAmount(
             item as Map<String, dynamic>,
             'credit_amount',
@@ -375,7 +376,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
         ),
         TextColumn(
           'person_name',
-          'طرف حساب',
+          appL10n().fixedAssetsCounterparty,
           formatter: (item) => (item as Map<String, dynamic>)['person_name']?.toString() ?? '',
         ),
       ],
@@ -385,7 +386,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
       showExportButtons: true,
       customHeaderActions: [
         Tooltip(
-          message: 'خروجی مطابق قالب سامانه دفاتر الکترونیکی سازمان امور مالیاتی',
+          message: appL10n().jrLedExportInTheTaxAuthorityElectronic,
           child: FilledButton.tonalIcon(
             onPressed: _isExportingElectronic ? null : _exportElectronicBooks,
             icon: _isExportingElectronic
@@ -395,7 +396,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.upload_file_outlined),
-            label: const Text('دفتر الکترونیکی'),
+            label: Text(appL10n().jrLedElectronicLedger),
           ),
         ),
       ],
@@ -403,8 +404,8 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
       pdfEndpoint: '/api/v1/businesses/${widget.businessId}/reports/journal-ledger/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'debit_amount': 'جمع بدهکار',
-        'credit_amount': 'جمع بستانکار',
+        'debit_amount': appL10n().totalsDebit,
+        'credit_amount': appL10n().totalsCredit,
       },
       defaultSortBy: 'document_date',
       defaultSortDesc: false,
@@ -414,7 +415,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -457,7 +458,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                                     child: DropdownButtonFormField<int>(
                                       value: _selectedFiscalYearId,
                                       decoration: InputDecoration(
-                                        labelText: 'سال مالی',
+                                        labelText: appL10n().installmentsFiltersFiscalYear,
                                         border: const OutlineInputBorder(),
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                                       ),
@@ -517,14 +518,14 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                                     child: DropdownButtonFormField<int?>(
                                       value: _selectedCurrencyId,
                                       decoration: InputDecoration(
-                                        labelText: 'ارز',
+                                        labelText: appL10n().loanFacilitySummaryCurrency,
                                         border: const OutlineInputBorder(),
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                                       ),
                                       items: [
-                                        const DropdownMenuItem<int?>(
+                                        DropdownMenuItem<int?>(
                                           value: null,
-                                          child: Text('همه ارزها (معادل پایه)'),
+                                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                                         ),
                                         ..._currencies.map<DropdownMenuItem<int?>>((c) {
                                           final id = c['id'] as int?;
@@ -557,14 +558,14 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                                     child: DropdownButtonFormField<String>(
                                       value: _selectedDocumentType,
                                       decoration: InputDecoration(
-                                        labelText: 'نوع سند',
+                                        labelText: appL10n().documentType,
                                         border: const OutlineInputBorder(),
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                                       ),
                                       items: [
-                                        const DropdownMenuItem<String>(
+                                        DropdownMenuItem<String>(
                                           value: null,
-                                          child: Text('همه انواع'),
+                                          child: Text(appL10n().allTypes),
                                         ),
                                         ..._documentTypes.entries.map((entry) {
                                           return DropdownMenuItem<String>(
@@ -586,7 +587,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                                   SizedBox(
                                     width: 200,
                                     child: CheckboxListTile(
-                                      title: const Text('شامل اسناد پیش‌نویس'),
+                                      title: Text(appL10n().glRepIncludeDraftDocuments),
                                       value: _includeProforma,
                                       onChanged: (value) {
                                         setState(() {
@@ -619,7 +620,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      'تراز برقرار نیست: تفاوت = ${_formatNumber(_summary!['balance_diff'])}',
+                                      appL10n().jrLedNotInBalanceDifferenceP0('${_formatNumber(_summary!['balance_diff'])}'),
                                       style: TextStyle(
                                         color: cs.onErrorContainer,
                                         fontWeight: FontWeight.bold,
@@ -646,7 +647,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'جمع بدهکار',
+                                          appL10n().totalsDebit,
                                           style: TextStyle(
                                             fontSize: 12,
                                             color: cs.onSurface.withOpacity(0.7),
@@ -674,7 +675,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'جمع بستانکار',
+                                          appL10n().totalsCredit,
                                           style: TextStyle(
                                             fontSize: 12,
                                             color: cs.onSurface.withOpacity(0.7),
@@ -705,7 +706,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'وضعیت تراز',
+                                          appL10n().jrLedBalanceStatus,
                                           style: TextStyle(
                                             fontSize: 12,
                                             color: (_summary!['balance_valid'] == true 
@@ -715,7 +716,7 @@ class _JournalLedgerReportPageState extends State<JournalLedgerReportPage> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          _summary!['balance_valid'] == true ? 'برقرار' : 'برقرار نیست',
+                                          _summary!['balance_valid'] == true ? appL10n().woocommerceControlConnectionOk : appL10n().jrLedNotInBalance,
                                           style: TextStyle(
                                             fontSize: 18,
                                             fontWeight: FontWeight.bold,

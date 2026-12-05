@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
@@ -109,7 +110,7 @@ class _CriticalStockReportPageState extends State<CriticalStockReportPage> {
       persistTableFiltersPageId: ListFilterPageIds.criticalStockReportTable,
       reportModuleKey: 'critical_stock',
       reportSubtype: 'list',
-      title: 'گزارش کالاهای با موجودی بحرانی',
+      title: appL10n().reportsCriticalStockTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -121,35 +122,35 @@ class _CriticalStockReportPageState extends State<CriticalStockReportPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد محصول',
+          appL10n().workflowFieldProductCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام محصول',
+          appL10n().workflowFieldProductName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         TextColumn(
           'warehouse_name',
-          'انبار',
+          appL10n().advancedProductionColWarehouse,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_name']?.toString() ?? '-',
         ),
         NumberColumn(
           'current_stock',
-          'موجودی فعلی',
+          appL10n().workflowFieldCurrentQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['current_stock']),
         ),
         NumberColumn(
           'min_stock',
-          'حداقل موجودی',
+          appL10n().critStkMinimumStock,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['min_stock']),
         ),
         NumberColumn(
           'difference',
-          'تفاوت',
+          appL10n().stCntDifference,
           formatter: (row) {
             final diff = (row as Map<String, dynamic>)['difference'];
             final n = diff is num ? diff.toDouble() : double.tryParse(diff.toString()) ?? 0.0;
@@ -158,7 +159,7 @@ class _CriticalStockReportPageState extends State<CriticalStockReportPage> {
         ),
         TextColumn(
           'unit',
-          'واحد',
+          appL10n().productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
@@ -172,13 +173,13 @@ class _CriticalStockReportPageState extends State<CriticalStockReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش کالاهای با موجودی بحرانی'),
+        title: Text(appL10n().reportsCriticalStockTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -206,7 +207,7 @@ class _CriticalStockReportPageState extends State<CriticalStockReportPage> {
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'تاریخ گزارش',
+                      labelText: appL10n().expiryReportAsOf,
                       value: _asOfDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -228,8 +229,8 @@ class _CriticalStockReportPageState extends State<CriticalStockReportPage> {
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: appL10n().advancedProductionColWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                   SizedBox(
@@ -244,7 +245,7 @@ class _CriticalStockReportPageState extends State<CriticalStockReportPage> {
                         });
                         _refreshData();
                       },
-                      label: 'دسته‌بندی',
+                      label: appL10n().category,
                     ),
                   ),
                 ],

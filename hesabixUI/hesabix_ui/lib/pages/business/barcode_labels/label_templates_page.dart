@@ -1,8 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
-
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
 import '../../../models/barcode_label/label_design_v1.dart';
@@ -15,6 +15,7 @@ import '../../../widgets/barcode_label/label_excel_print_dialog.dart';
 import '../../../widgets/barcode_label/label_serial_print_dialog.dart';
 import '../../../widgets/barcode_label/render/label_pdf_renderer.dart';
 import '../../../widgets/business_subpage_back_leading.dart';
+
 
 /// Ú¯Ø§Ù„Ø±ÛŒ Ùˆ Ù…Ø¯ÛŒØ±ÛŒØª Ø·Ø±Ø­â€ŒÙ‡Ø§ÛŒ Ø¨Ø±Ú†Ø³Ø¨ Ø¨Ø§Ø±Ú©Ø¯.
 class LabelTemplatesPage extends StatefulWidget {
@@ -90,7 +91,7 @@ class _LabelTemplatesPageState extends State<LabelTemplatesPage> {
 
   Future<void> _openCreateSheet() async {
     if (!_canDesign) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     await showGlassModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -146,7 +147,7 @@ class _LabelTemplatesPageState extends State<LabelTemplatesPage> {
                             color: Theme.of(ctx).colorScheme.primary),
                         title: Text(p.name),
                         subtitle: Text(
-                          '${p.widthMm.toStringAsFixed(0)}×${p.heightMm.toStringAsFixed(0)} mm'
+                          '${p.widthMm.toStringAsFixed(0)}×${p.heightMm.toStringAsFixed(0)} mm' +
                           '${p.description != null ? ' — ${p.description}' : ''}',
                         ),
                         onTap: () async {
@@ -185,7 +186,7 @@ class _LabelTemplatesPageState extends State<LabelTemplatesPage> {
     try {
       await _service.setDefault(businessId: widget.businessId, templateId: item.id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).barcodeLabelDefaultSet);
+      SnackBarHelper.showSuccess(context, message: appL10n().barcodeLabelDefaultSet);
       await _reload();
     } catch (e) {
       if (!mounted) return;
@@ -197,7 +198,7 @@ class _LabelTemplatesPageState extends State<LabelTemplatesPage> {
     try {
       await _service.publishTemplate(businessId: widget.businessId, templateId: item.id);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).barcodeLabelPublished);
+      SnackBarHelper.showSuccess(context, message: appL10n().barcodeLabelPublished);
       await _reload();
     } catch (e) {
       if (!mounted) return;
@@ -222,7 +223,7 @@ class _LabelTemplatesPageState extends State<LabelTemplatesPage> {
   }
 
   Future<void> _previewPdf(LabelTemplateSummary item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final detail = await _service.getTemplate(
         businessId: widget.businessId,
@@ -251,7 +252,7 @@ class _LabelTemplatesPageState extends State<LabelTemplatesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -474,7 +475,7 @@ class _TemplateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final sizeLabel = (item.canvasWidthMm != null && item.canvasHeightMm != null)
         ? '${item.canvasWidthMm!.toStringAsFixed(0)}Ã—${item.canvasHeightMm!.toStringAsFixed(0)} mm'

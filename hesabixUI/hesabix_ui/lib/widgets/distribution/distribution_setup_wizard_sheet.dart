@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/business_user_model.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/services/business_user_service.dart';
@@ -41,13 +42,24 @@ class _SetupWizardState extends State<_SetupWizard> {
   var _step = 0;
   var _mode = 'both';
   int? _warehouseId;
-  final _territoryCtl = TextEditingController(text: 'منطقه ۱');
-  final _routeCtl = TextEditingController(text: 'مسیر ۱');
+  final _territoryCtl = TextEditingController();
+  final _routeCtl = TextEditingController();
   final _selected = <Person>[];
   int? _visitorId;
   List<BusinessUser> _users = const [];
   var _saving = false;
   String _cls = 'A';
+  var _seededDefaults = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_seededDefaults) return;
+    _seededDefaults = true;
+    final t = appL10n();
+    _territoryCtl.text = t.distWzTerritory1;
+    _routeCtl.text = t.distWzRoute1;
+  }
 
   @override
   void initState() {
@@ -95,7 +107,7 @@ class _SetupWizardState extends State<_SetupWizard> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     Widget body;
     switch (_step) {

@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -33,13 +35,16 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
   bool get _canAdd =>
       widget.authStore.hasBusinessPermission('currency_revaluation', 'add');
 
-  static const _kindLabels = <String, String>{
-    'bank': 'بانک',
-    'cash_register': 'صندوق',
-    'petty_cash': 'تنخواه',
-    'person': 'اشخاص',
-    'check': 'چک',
-  };
+  Map<String, String> _kindLabels(BuildContext context) {
+    final t = appL10n();
+    return {
+      'bank': t.accountTypeBank,
+      'cash_register': t.cashBox,
+      'petty_cash': t.fixedAssetsCounterpartyPetty,
+      'person': t.people,
+      'check': t.checks,
+    };
+  }
 
   static const _kindOrder = <String>[
     'bank',
@@ -76,19 +81,18 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('ایجاد سند تسعیر'),
-        content: const Text(
-          'یک سند دستی تعدیلی برای سود/زیان تسعیر تحقق‌نیافته ایجاد می‌شود. '
-          'مانده بومی ارز تغییر نمی‌کند. ادامه می‌دهید؟',
+        title: Text(appL10n().fxPerCreateRevaluationDocument),
+        content: Text(
+          '${appL10n().fxPerAManualAdjustingDocumentIsCreated}${appL10n().fxPerTheNativeCurrencyBalanceDoesNot}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('ایجاد'),
+            child: Text(appL10n().create),
           ),
         ],
       ),
@@ -108,8 +112,8 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
         SnackBarHelper.show(
           context,
           message: code != null
-              ? 'سند تسعیر $code ایجاد شد'
-              : 'سند تسعیر ایجاد شد',
+              ? appL10n().fxPerRevaluationDocumentP0WasCreated('${code}')
+              : appL10n().fxPerRevaluationDocumentCreated,
         );
         await _loadPreview();
       }
@@ -138,23 +142,23 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تسعیر پایان دوره'),
+        title: Text(appL10n().fxPerPeriodEndRevaluation),
         leading: businessSubpageBackLeading(context, widget.businessId),
         actions: [
           IconButton(
             onPressed: _loading ? null : _loadPreview,
             icon: const Icon(Icons.refresh),
-            tooltip: 'بازخوانی',
+            tooltip: appL10n().workflowRefresh,
           ),
         ],
       ),
       body: MultiCurrencyGate(
         isMultiCurrency: widget.authStore.isMultiCurrency,
-        singleCurrencyChild: const Center(
+        singleCurrencyChild: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'این بخش فقط برای کسب‌وکارهای چندارزی فعال است.',
+              appL10n().fxPerThisSectionIsOnlyActiveFor,
               textAlign: TextAlign.center,
             ),
           ),
@@ -173,7 +177,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.post_add),
-              label: const Text('ایجاد سند تسعیر'),
+              label: Text(appL10n().fxPerCreateRevaluationDocument),
             )
           : null,
     );
@@ -182,13 +186,13 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
   Widget _buildBody(ThemeData theme) {
     final p = _preview;
     if (p == null) {
-      return const Center(child: Text('پیش‌نمایش در دسترس نیست'));
+      return Center(child: Text(appL10n().barcodeLabelPreviewEmpty));
     }
     final positions = (p['positions'] as List?) ?? const [];
     final base = p['base_currency'] is Map
         ? Map<String, dynamic>.from(p['base_currency'] as Map)
         : <String, dynamic>{};
-    final baseCode = base['code']?.toString() ?? 'پایه';
+    final baseCode = base['code']?.toString() ?? appL10n().invLeftBase;
 
     final grouped = <String, List<Map<String, dynamic>>>{};
     for (final raw in positions) {
@@ -206,8 +210,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'مانده‌های پولی ارزی (بانک / صندوق / تنخواه / اشخاص / چک) با نرخ روز به $baseCode مقایسه می‌شوند. '
-          'موجودی بومی ارز تغییر نمی‌کند؛ فقط ارزش دفتری پایه تعدیل می‌شود.',
+          '${appL10n().fxPerMonetaryFxBalancesBankCashPetty('${baseCode}')}${appL10n().fxPerTheNativeCurrencyStockDoesNot}',
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 12),
@@ -217,12 +220,12 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
           children: [
             _chip(
               theme,
-              'اقلام قابل تعدیل',
+              appL10n().fxPerAdjustableItems,
               '${p['adjustable_count'] ?? 0}',
             ),
             _chip(
               theme,
-              'سود تحقق‌نیافته',
+              appL10n().fxPerUnrealizedGain,
               formatWithThousands(
                 num.tryParse('${p['total_unrealized_gain_base']}') ?? 0,
                 decimalPlaces: 0,
@@ -230,7 +233,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
             ),
             _chip(
               theme,
-              'زیان تحقق‌نیافته',
+              appL10n().fxPerUnrealizedLoss,
               formatWithThousands(
                 num.tryParse('${p['total_unrealized_loss_base']}') ?? 0,
                 decimalPlaces: 0,
@@ -243,7 +246,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 32),
             child: Text(
-              'مانده ارزی باز برای تسعیر یافت نشد.',
+              appL10n().fxPerNoOpenFxBalanceWasFound,
               style: theme.textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
@@ -251,7 +254,7 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
         else
           ...orderedKinds.expand((kind) {
             final rows = grouped[kind] ?? const [];
-            final label = _kindLabels[kind] ?? kind;
+            final label = _kindLabels(context)[kind] ?? kind;
             return [
               Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 8),
@@ -281,15 +284,15 @@ class _PeriodEndFxRevaluationPageState extends State<PeriodEndFxRevaluationPage>
         subtitle: Text(
           [
             '${row['currency_code'] ?? row['currency_id']}',
-            'مانده بومی: ${formatWithThousands(num.tryParse('${row['native_balance']}') ?? 0, decimalPlaces: 2)}',
-            if (err != null) 'خطا: $err',
+            appL10n().fxPerNativeBalanceP0('${formatWithThousands(num.tryParse('${row['native_balance']}') ?? 0, decimalPlaces: 2)}'),
+            if (err != null) appL10n().docDlgErrorP0('${err}'),
             if (row['needs_backfill_warning'] == true)
-              'هشدار: ارزش دفتری پایه ناقص است — ابتدا backfill پایه را اجرا کنید',
+              appL10n().fxPerWarningBaseBookValueIsIncomplete,
           ].join('\n'),
         ),
         isThreeLine: true,
         trailing: Text(
-          skipped ? 'بدون تعدیل' : formatWithThousands(adj, decimalPlaces: 0),
+          skipped ? appL10n().fxPerNoAdjustment : formatWithThousands(adj, decimalPlaces: 0),
           style: theme.textTheme.titleSmall?.copyWith(
             color: skipped
                 ? theme.colorScheme.outline

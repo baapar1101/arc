@@ -23,6 +23,7 @@ import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'package:hesabix_ui/pages/business/crm/crm_operator_voice.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/widgets/crm/crm_lead_picker_dialog.dart';
@@ -654,7 +655,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       if (!mounted) return;
       if (!silent) setState(() => _loading = false);
       if (!silent && mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message: t.crmWebChatError(ErrorExtractor.forContext(e, context)),
@@ -748,7 +749,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       if (!mounted) return;
       setState(() => _loadingMsgs = false);
       if (!silent) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message: t.crmWebChatErrorLoadingMessages(ErrorExtractor.forContext(e, context)),
@@ -812,7 +813,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).crmWebChatError(ErrorExtractor.forContext(e, context)),
+          message: appL10n().crmWebChatError(ErrorExtractor.forContext(e, context)),
           isError: true,
         );
       }
@@ -839,13 +840,13 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       });
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).crmWebChatConversationDeleted,
+        message: appL10n().crmWebChatConversationDeleted,
       );
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).crmWebChatError(ErrorExtractor.forContext(e, context)),
+          message: appL10n().crmWebChatError(ErrorExtractor.forContext(e, context)),
           isError: true,
         );
       }
@@ -895,13 +896,13 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).crmWebChatEditMessageSaved,
+        message: appL10n().crmWebChatEditMessageSaved,
       );
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).crmWebChatError(ErrorExtractor.forContext(e, context)),
+          message: appL10n().crmWebChatError(ErrorExtractor.forContext(e, context)),
           isError: true,
         );
       }
@@ -1136,7 +1137,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
         filename: name,
       );
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         BytesExportService.showFeedback(
           context,
           result,
@@ -1145,7 +1146,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message: t.crmWebChatErrorDownload(ErrorExtractor.forContext(e, context)),
@@ -1186,7 +1187,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
   Future<void> _sendAgentAttachmentBytes(Uint8List bytes, String filename) async {
     final id = _selectedConvId;
     if (id == null || !widget.authStore.canReplyCrmWebChat()) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final aud = _looksAudioFileName(filename);
     if (aud) {
       if (!_allowWebChatVoice) {
@@ -1253,7 +1254,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
     if (kIsWeb) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).crmWebChatMicUnavailableWeb,
+        message: appL10n().crmWebChatMicUnavailableWeb,
         isError: true,
       );
       return;
@@ -1261,12 +1262,12 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
     final id = _selectedConvId;
     if (id == null || !widget.authStore.canReplyCrmWebChat() || !_allowWebChatVoice) return;
     if (_sendingFile) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       if (!_recordingVoice) {
         final ok = await _voiceCtrl.ensureReady();
         if (!ok) {
-          SnackBarHelper.show(context, message: t.crmWebChatError('میکروفون'), isError: true);
+          SnackBarHelper.show(context, message: t.crmWebChatError(appL10n().telephonyMicrophone), isError: true);
           return;
         }
         await _voiceCtrl.startRecording();
@@ -1356,7 +1357,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).crmWebChatFileReadFailed,
+            message: appL10n().crmWebChatFileReadFailed,
             isError: true,
           );
         }
@@ -1374,7 +1375,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).crmWebChatError(ErrorExtractor.forContext(e, context)),
+          message: appL10n().crmWebChatError(ErrorExtractor.forContext(e, context)),
           isError: true,
         );
       }
@@ -1386,7 +1387,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
     final text = _replyCtrl.text.trim();
     if (id == null || text.isEmpty) return;
     if (!widget.authStore.canReplyCrmWebChat()) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
@@ -1402,7 +1403,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message: t.crmWebChatError(ErrorExtractor.forContext(e, context)),
@@ -1423,7 +1424,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
     bool clearAssignee = false,
   }) async {
     if (!widget.authStore.canEditCrmWebChatConversations()) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
@@ -1444,12 +1445,12 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
       await _loadConversationsList();
       await _loadAll(silent: true);
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.crmWebChatSaved);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message: t.crmWebChatError(ErrorExtractor.forContext(e, context)),
@@ -1461,7 +1462,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
 
   Future<void> _showEditConvSheet(Map<String, dynamic> c) async {
     if (!widget.authStore.canEditCrmWebChatConversations()) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
@@ -1477,7 +1478,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
         : Person(
             id: personId,
             businessId: widget.businessId,
-            aliasName: (c['person_name']?.toString().trim().isNotEmpty == true) ? c['person_name'].toString() : 'شخص',
+            aliasName: (c['person_name']?.toString().trim().isNotEmpty == true) ? c['person_name'].toString() : appL10n().person,
             personTypes: const [PersonType.customer],
             createdAt: DateTime(2020, 1, 1),
             updatedAt: DateTime(2020, 1, 1),
@@ -1615,10 +1616,10 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canViewCrmWebChat()) {
-      return AccessDeniedPage(message: AppLocalizations.of(context).crmWebChatAccessDenied);
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final screenW = MediaQuery.sizeOf(context).width;
@@ -1987,7 +1988,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
   }
 
   Widget _buildThreadPanel(BuildContext context, ThemeData theme, ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final compactMobile = MediaQuery.sizeOf(context).width < _kCompactMobileWidth;
     final c = _conversations.firstWhere(
       (e) {
@@ -2205,7 +2206,7 @@ class _CrmWebChatPageState extends State<CrmWebChatPage> {
                         children: [
                           Expanded(
                             child: Text(
-                              '$who  ·  ${_formatMsgTime(m['created_at'])}'
+                              '$who  ·  ${_formatMsgTime(m['created_at'])}' +
                               '${m['edited_at'] != null ? '  ${t.crmWebChatMessageEditedBadge}' : ''}',
                               style: _messageMetaStyle(theme, cs),
                             ),

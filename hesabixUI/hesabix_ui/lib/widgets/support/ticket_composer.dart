@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/response_template.dart';
 import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
 import 'package:hesabix_ui/widgets/support/ticket_attachment_picker.dart';
@@ -51,7 +52,7 @@ class TicketComposer extends StatelessWidget {
     if (!canCompose) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final colors = SupportSemanticColors.of(context);
     final isInternal = mode == TicketComposeMode.internalNote;
 
@@ -70,12 +71,12 @@ class TicketComposer extends StatelessWidget {
                 ButtonSegment(
                   value: TicketComposeMode.publicReply,
                   icon: Icon(Icons.reply_outlined, size: compact ? 16 : 18),
-                  label: compact ? const SizedBox.shrink() : const Text('پاسخ عمومی'),
+                  label: compact ? const SizedBox.shrink() : Text(appL10n().tktCompPublicReply),
                 ),
                 ButtonSegment(
                   value: TicketComposeMode.internalNote,
                   icon: Icon(Icons.lock_outline, size: compact ? 16 : 18),
-                  label: compact ? const SizedBox.shrink() : const Text('یادداشت داخلی'),
+                  label: compact ? const SizedBox.shrink() : Text(appL10n().internalNote),
                 ),
               ],
               selected: {mode},
@@ -89,7 +90,7 @@ class TicketComposer extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6, bottom: 4),
               child: Text(
-                'فقط اپراتورها می‌بینند — مشتری این پیام را دریافت نمی‌کند.',
+                appL10n().tktCompOnlyOperatorsCanSeeThisThe,
                 style: theme.textTheme.bodySmall?.copyWith(color: colors.internalNoteFg),
               ),
             ),
@@ -113,7 +114,7 @@ class TicketComposer extends StatelessWidget {
                   if (onShowTemplates != null)
                     IconButton(
                       icon: const Icon(Icons.more_horiz, size: 20),
-                      tooltip: 'همه قالب‌ها',
+                      tooltip: appL10n().tktCompAllTemplates,
                       onPressed: onShowTemplates,
                     ),
                 ],
@@ -132,14 +133,14 @@ class TicketComposer extends StatelessWidget {
               if (isOperator && onShowAiAssistant != null)
                 IconButton(
                   icon: const Icon(Icons.auto_awesome_outlined, size: 20),
-                  tooltip: 'پیشنهاد هوش مصنوعی',
+                  tooltip: appL10n().tktCompAiSuggestion,
                   visualDensity: VisualDensity.compact,
                   onPressed: onShowAiAssistant,
                 ),
               if (isOperator && onShowTemplates != null)
                 IconButton(
                   icon: const Icon(Icons.description_outlined, size: 20),
-                  tooltip: 'قالب‌های پاسخ',
+                  tooltip: appL10n().tktDetReplyTemplates,
                   visualDensity: VisualDensity.compact,
                   onPressed: onShowTemplates,
                 ),
@@ -148,7 +149,7 @@ class TicketComposer extends StatelessWidget {
                   controller: messageController,
                   decoration: InputDecoration(
                     hintText: isInternal
-                        ? 'یادداشت داخلی…'
+                        ? appL10n().tktCompInternalNote
                         : isOperator
                             ? l10n.writeYourResponse
                             : l10n.writeYourMessage,

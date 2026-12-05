@@ -71,7 +71,9 @@ async def _run_crm_assist(
     usage = response.get("usage") or {}
     input_tokens = usage.get("input_tokens", 0)
     output_tokens = usage.get("output_tokens", 0)
-    charge_result = ai_service.check_quota_and_charge(input_tokens, output_tokens)
+    charge_result = ai_service.check_quota_and_charge(
+        input_tokens, output_tokens, usage=usage
+    )
     ai_service.log_usage(
         provider=ai_service.config.provider if ai_service.config else "openai",
         model=ai_service.config.model_name if ai_service.config else "gpt-4",
@@ -200,7 +202,7 @@ async def summarize_lead(
         and_(Lead.id == lead_id, Lead.business_id == business_id)
     ).first()
     if not lead:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "lead", lead)
 
     ai_service = AIService(db, ctx, business_id=business_id)
@@ -293,7 +295,7 @@ async def summarize_deal(
         and_(Deal.id == deal_id, Deal.business_id == business_id)
     ).first()
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal)
 
     ai_service = AIService(db, ctx, business_id=business_id)
@@ -379,7 +381,7 @@ async def suggest_activity_text(
         and_(Person.id == person_id, Person.business_id == business_id)
     ).first()
     if not person:
-        raise ApiError("NOT_FOUND", "شخص یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
     deal = None
     if deal_id:
@@ -387,7 +389,7 @@ async def suggest_activity_text(
             and_(Deal.id == deal_id, Deal.business_id == business_id)
         ).first()
         if deal is None:
-            raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         assert_can_view_record(db, business_id, ctx, "deal", deal)
 
     ai_service = AIService(db, ctx, business_id=business_id)
@@ -465,7 +467,7 @@ async def suggest_deal_probability(
         and_(Deal.id == deal_id, Deal.business_id == business_id)
     ).first()
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal)
 
     ai_service = AIService(db, ctx, business_id=business_id)

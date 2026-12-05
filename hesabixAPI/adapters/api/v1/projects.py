@@ -216,7 +216,7 @@ async def get_project_endpoint(
 	project = repo.get_by_id(project_id, load_relations=True)
 	
 	if not project:
-		raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد", http_status=404)
+		raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 	
 	if not ctx.can_access_business(project.business_id):
 		raise ApiError("FORBIDDEN", "No access to this project", http_status=403)
@@ -252,7 +252,7 @@ async def update_project_endpoint(
 	project = repo.get_by_id(project_id)
 	
 	if not project:
-		raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد", http_status=404)
+		raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 	
 	if not ctx.can_access_business(project.business_id):
 		raise ApiError("FORBIDDEN", "No access to this project", http_status=403)
@@ -293,7 +293,7 @@ async def delete_project_endpoint(
 	project = repo.get_by_id(project_id)
 	
 	if not project:
-		raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد", http_status=404)
+		raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 	
 	if not ctx.can_access_business(project.business_id):
 		raise ApiError("FORBIDDEN", "No access to this project", http_status=403)

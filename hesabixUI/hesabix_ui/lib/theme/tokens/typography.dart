@@ -12,6 +12,13 @@ abstract final class AppFonts {
     'NotoSansArabic',
   ];
 
+  /// پشتو / عربی / کردی — Vazir پوشش گلیف بهتری از یکان دارد.
+  static const String arabicScriptPrimary = 'Vazirmatn';
+  static const List<String> arabicScriptFallback = [
+    'YekanBakhFaNum',
+    'NotoSansArabic',
+  ];
+
   static const String enPrimary = 'Roboto';
   static const List<String> enFallback = [
     'Noto Sans',

@@ -120,10 +120,10 @@ def create_transfer(
     document_date = _parse_iso_date(data.get("document_date", datetime.now()))
     currency_id = data.get("currency_id")
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id is required", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
     currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
     if not currency:
-        raise ApiError("CURRENCY_NOT_FOUND", "Currency not found", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
     fiscal_year = _get_current_fiscal_year(db, business_id)
 
@@ -133,7 +133,7 @@ def create_transfer(
     commission = Decimal(str(data.get("commission", 0))) if data.get("commission") is not None else Decimal(0)
 
     if amount <= 0:
-        raise ApiError("INVALID_AMOUNT", "amount must be greater than 0", http_status=400)
+        raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
     if commission < 0:
         raise ApiError("INVALID_COMMISSION", "commission must be >= 0", http_status=400)
 
@@ -181,7 +181,7 @@ def create_transfer(
         currency_id = int(xplan["document_currency_id"])
         currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
         if not currency:
-            raise ApiError("CURRENCY_NOT_FOUND", "Currency not found", http_status=404)
+            raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
     # Resolve accounts by fixed codes
     src_account = _get_fixed_account_by_code(db, _account_code_for_type(src_type))
@@ -251,9 +251,7 @@ def create_transfer(
             break
 
     if not document:
-        raise ApiError(
-            "DOCUMENT_CODE_RACE",
-            "تولید شماره سند پس از چند تلاش ناموفق بود. لطفاً دوباره تلاش کنید.",
+        raise ApiError("DOCUMENT_CODE_RACE", "DOCUMENT_CODE_RACE",
             http_status=409,
         )
 
@@ -628,7 +626,7 @@ def delete_transfer(db: Session, document_id: int, *, commit: bool = True) -> bo
     try:
         fiscal_year = db.query(FiscalYear).filter(FiscalYear.id == document.fiscal_year_id).first()
         if fiscal_year is not None and getattr(fiscal_year, "is_last", False) is not True:
-            raise ApiError("FISCAL_YEAR_LOCKED", "سند متعلق به سال مالی جاری نیست و قابل حذف نمی‌باشد", http_status=409)
+            raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED", http_status=409)
     except ApiError:
         raise
     except Exception:
@@ -679,7 +677,7 @@ def update_transfer(
 ) -> Dict[str, Any]:
     document = db.query(Document).filter(Document.id == document_id).first()
     if document is None or document.document_type != DOCUMENT_TYPE_TRANSFER:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Transfer document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     
     # دریافت اطلاعات قبل از به‌روزرسانی برای invalidation
     old_fiscal_year_id = document.fiscal_year_id
@@ -687,7 +685,7 @@ def update_transfer(
     try:
         fiscal_year = db.query(FiscalYear).filter(FiscalYear.id == document.fiscal_year_id).first()
         if fiscal_year is not None and getattr(fiscal_year, "is_last", False) is not True:
-            raise ApiError("FISCAL_YEAR_LOCKED", "سند متعلق به سال مالی جاری نیست و قابل ویرایش نمی‌باشد", http_status=409)
+            raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED", http_status=409)
     except ApiError:
         raise
     except Exception:
@@ -696,10 +694,10 @@ def update_transfer(
     document_date = _parse_iso_date(data.get("document_date", document.document_date))
     currency_id = data.get("currency_id", document.currency_id)
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id is required", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
     currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
     if not currency:
-        raise ApiError("CURRENCY_NOT_FOUND", "Currency not found", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
     source = data.get("source") or {}
     destination = data.get("destination") or {}
@@ -707,7 +705,7 @@ def update_transfer(
     commission = Decimal(str(data.get("commission", 0))) if data.get("commission") is not None else Decimal(0)
 
     if amount <= 0:
-        raise ApiError("INVALID_AMOUNT", "amount must be greater than 0", http_status=400)
+        raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
     if commission < 0:
         raise ApiError("INVALID_COMMISSION", "commission must be >= 0", http_status=400)
 

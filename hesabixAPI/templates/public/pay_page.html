@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="{{ html_lang | default('fa') }}" dir="{{ html_dir | default('rtl') }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -183,22 +183,22 @@
                 <div class="alert alert-error">{{ not_found_message }}</div>
                 {% else %}
                     {% if business_rows %}
-                    <div class="section-title">مشخصات کسب‌وکاری که به آن واریز می‌کنید</div>
+                    <div class="section-title">{{ tr.t("PAY_IDENTITY_TITLE", default="Details of the business you are paying") }}</div>
                     <div class="identity">
                         {% for row in business_rows %}
                         <div class="id-row"><span>{{ row.label }}</span><span>{{ row.value }}</span></div>
                         {% endfor %}
                         {% if expected_page_url %}
-                        <div class="id-row"><span>آدرس همین صفحه</span><span class="ltr">{{ expected_page_url }}</span></div>
+                        <div class="id-row"><span>{{ tr.t("PAY_THIS_PAGE_URL", default="This page URL") }}</span><span class="ltr">{{ expected_page_url }}</span></div>
                         {% endif %}
                     </div>
                     {% endif %}
 
                     <div class="alert alert-error" id="url-mismatch">
-                        آدرس مرورگر با صفحه امن این کسب‌وکار یکی نیست یا اتصال https ندارد. پرداخت نکنید و لینک را فقط از خود فروشنده بگیرید.
+                        {{ tr.t("PAY_URL_MISMATCH", default="The browser address does not match this business's secure page or is not HTTPS. Do not pay; get the link only from the seller.") }}
                     </div>
 
-                    <button type="button" class="btn btn-security" id="open-security">هشدارها و موارد امنیتی پلیس فتا</button>
+                    <button type="button" class="btn btn-security" id="open-security">{{ tr.t("PAY_FATA_BUTTON", default="FATA police security notices") }}</button>
 
                     {% if error_message %}
                     <div class="alert alert-error">{{ error_message }}</div>
@@ -219,72 +219,72 @@
                         <textarea id="note" name="note" maxlength="1000">{{ form_note }}</textarea>
                         <label class="check">
                             <input type="checkbox" name="confirm_business" value="1" required>
-                            <span>این کسب‌وکار همان جایی است که قصد واریز وجه به آن را دارم، آدرس https صفحه را دیده‌ام و مشخصاتش را بررسی کردم.</span>
+                            <span>{{ tr.t("PAY_CONFIRM_BUSINESS", default="This is the business I intend to pay, I have checked the https URL, and I have reviewed its details.") }}</span>
                         </label>
                         <button class="btn" type="submit" id="pay-btn">{{ pay_button }}</button>
                     </form>
-                    <div class="trust"><span aria-hidden="true">🔒</span><span>پرداخت امن از طریق درگاه بانکی</span></div>
+                    <div class="trust"><span aria-hidden="true">🔒</span><span>{{ tr.t("PAY_SECURE_GATEWAY", default="Secure payment through a bank gateway") }}</span></div>
                     {% else %}
                     <div class="alert alert-info">{{ disabled_message }}</div>
                     {% endif %}
 
-                    <button type="button" class="report-link" id="open-report">گزارش تخلف یا صفحه مشکوک</button>
+                    <button type="button" class="report-link" id="open-report">{{ tr.t("PAY_REPORT_BUTTON", default="Report abuse or a suspicious page") }}</button>
                 {% endif %}
             </div>
         </div>
-        <p class="footer">{{ footer_credit | default('نرم افزار مدیریت کسب و کار حسابیکس') }}</p>
+        <p class="footer">{{ footer_credit | default(tr.t("PAY_FOOTER_CREDIT", default="Hesabix business management software")) }}</p>
     </div>
 
     <dialog class="modal" id="security-dialog">
         <div class="modal-head">
-            <h2>هشدارها و موارد امنیتی پلیس فتا</h2>
-            <p>قبل از پرداخت این موارد را بخوانید. لینک جعلی در پیامک و شبکه‌های اجتماعی رایج است.</p>
+            <h2>{{ tr.t("PAY_FATA_TITLE", default="FATA police security notices") }}</h2>
+            <p>{{ tr.t("PAY_FATA_INTRO", default="Read this before paying. Fake links in SMS and social media are common.") }}</p>
         </div>
         <div class="modal-body">
             <div class="warn">
-                <strong>قبل از واریز، آدرس و لینک را بررسی کنید</strong>
-                لینک را فقط از خود فروشنده بگیرید. در پیامک، شبکه‌های اجتماعی و پیام‌رسان‌ها لینک جعلی برای کلاهبرداری زیاد فرستاده می‌شود و گمراه‌کننده است.
+                <strong>{{ tr.t("PAY_FATA_CHECK_TITLE", default="Check the address and link before paying") }}</strong>
+                {{ tr.t("PAY_FATA_CHECK_BODY", default="Get the link only from the seller. Fake links are often sent in SMS, social media, and messengers.") }}
                 <ul>
-                    <li>نوار آدرس مرورگر باید با <b>https</b> شروع شود و دقیقاً با آدرس همین صفحه یکی باشد.</li>
-                    <li>نام، لوگو، تلفن و نشانی را با اطلاعاتی که خود فروشنده به شما داده مقایسه کنید.</li>
-                    <li>رمز کارت، CVV2 و رمز پویا را فقط در درگاه بانکی وارد کنید؛ این صفحه آن‌ها را نمی‌پرسد.</li>
-                    <li>اگر لینک را از پیامک، دایرکت یا تبلیغ دیدید و فروشنده تأیید نکرده، پرداخت نکنید.</li>
+                    <li>{{ tr.t("PAY_FATA_LI1", default="The browser address bar must start with https and match this page exactly.") }}</li>
+                    <li>{{ tr.t("PAY_FATA_LI2", default="Compare name, logo, phone, and address with what the seller gave you.") }}</li>
+                    <li>{{ tr.t("PAY_FATA_LI3", default="Enter card PIN, CVV2, and OTP only on the bank gateway; this page never asks for them.") }}</li>
+                    <li>{{ tr.t("PAY_FATA_LI4", default="If you saw the link in SMS, DMs, or ads and the seller did not confirm it, do not pay.") }}</li>
                 </ul>
             </div>
             <div class="legal">
-                <strong>استفاده قانونی از این روش پرداخت</strong>
-                این صفحه فقط برای انتقال وجه و پرداخت‌هایی است که خلاف قوانین نباشد. در صورت مشاهده یا کشف تخلف، اطلاعات کسب‌وکار و پرداخت در صورت درخواست مراجع قضایی ارائه خواهد شد.
+                <strong>{{ tr.t("PAY_FATA_LEGAL_TITLE", default="Lawful use of this payment method") }}</strong>
+                {{ tr.t("PAY_FATA_LEGAL_BODY", default="This page is only for lawful transfers and payments. If abuse is found, business and payment details may be provided to judicial authorities on request.") }}
             </div>
-            <button class="btn" type="button" id="close-security">متوجه شدم</button>
+            <button class="btn" type="button" id="close-security">{{ tr.t("PAY_GOT_IT", default="Got it") }}</button>
         </div>
     </dialog>
 
     <dialog class="modal" id="report-dialog"{% if report_open %} data-open="1"{% endif %}>
         <form method="post" action="{{ report_action or ('/u/' ~ username ~ '/report') }}" id="report-form">
             <div class="modal-head">
-                <h2>گزارش تخلف یا صفحه مشکوک</h2>
-                <p>اگر این صفحه با کسب‌وکار واقعی همخوانی ندارد یا لینک جعلی به نظر می‌رسد، موضوع را برای بررسی بفرستید.</p>
+                <h2>{{ tr.t("PAY_REPORT_TITLE", default="Report abuse or a suspicious page") }}</h2>
+                <p>{{ tr.t("PAY_REPORT_INTRO", default="If this page does not match the real business or looks like a fake link, send it for review.") }}</p>
             </div>
             <div class="modal-body">
                 {% if report_error %}
                 <div class="alert alert-error">{{ report_error }}</div>
                 {% endif %}
-                <label for="reason">نوع گزارش</label>
+                <label for="reason">{{ tr.t("PAY_REPORT_TYPE", default="Report type") }}</label>
                 <select id="reason" name="reason" required>
-                    <option value="wrong_business">کسب‌وکار مورد نظر من نیست</option>
-                    <option value="phishing">فیشینگ / صفحه جعلی</option>
-                    <option value="impersonation">سوءاستفاده از نام کسب‌وکار</option>
-                    <option value="fraud">کلاهبرداری</option>
-                    <option value="other">سایر</option>
+                    <option value="wrong_business">{{ tr.t("PAY_REPORT_WRONG_BIZ", default="This is not the business I wanted") }}</option>
+                    <option value="phishing">{{ tr.t("PAY_REPORT_PHISHING", default="Phishing / fake page") }}</option>
+                    <option value="impersonation">{{ tr.t("PAY_REPORT_IMPERSONATION", default="Impersonating the business") }}</option>
+                    <option value="fraud">{{ tr.t("PAY_REPORT_FRAUD", default="Fraud") }}</option>
+                    <option value="other">{{ tr.t("PAY_REPORT_OTHER", default="Other") }}</option>
                 </select>
-                <label for="details">توضیح (حداقل ۲۰ نویسه)</label>
+                <label for="details">{{ tr.t("PAY_REPORT_DETAILS", default="Details (at least 20 characters)") }}</label>
                 <textarea id="details" name="details" required minlength="20" maxlength="2000">{{ report_details }}</textarea>
-                <label for="reporter_name">نام شما (اختیاری)</label>
+                <label for="reporter_name">{{ tr.t("PAY_REPORT_NAME", default="Your name (optional)") }}</label>
                 <input id="reporter_name" name="reporter_name" maxlength="30" value="{{ report_name }}">
-                <label for="reporter_mobile">موبایل برای پیگیری (اختیاری)</label>
+                <label for="reporter_mobile">{{ tr.t("PAY_REPORT_MOBILE", default="Mobile for follow-up (optional)") }}</label>
                 <input id="reporter_mobile" name="reporter_mobile" maxlength="11" inputmode="numeric" value="{{ report_mobile }}">
-                <button class="btn btn-danger" type="submit">ارسال گزارش</button>
-                <button class="btn btn-ghost" type="button" id="close-report">انصراف</button>
+                <button class="btn btn-danger" type="submit">{{ tr.t("PAY_REPORT_SUBMIT", default="Submit report") }}</button>
+                <button class="btn btn-ghost" type="button" id="close-report">{{ tr.t("PAY_CANCEL", default="Cancel") }}</button>
             </div>
         </form>
     </dialog>
@@ -293,9 +293,9 @@
         <div class="modal-body">
             <div class="thanks">
                 <div class="thanks-icon" aria-hidden="true">✓</div>
-                <h2>گزارش شما ثبت شد</h2>
-                <p>از اطلاع‌رسانی شما سپاسگزاریم. موضوع بررسی می‌شود و در صورت نیاز پیگیری خواهد شد.</p>
-                <button class="btn" type="button" id="close-thanks">بستن</button>
+                <h2>{{ tr.t("PAY_REPORT_THANKS_TITLE", default="Your report was recorded") }}</h2>
+                <p>{{ tr.t("PAY_REPORT_THANKS_BODY", default="Thank you. We will review it and follow up if needed.") }}</p>
+                <button class="btn" type="button" id="close-thanks">{{ tr.t("PAY_CLOSE", default="Close") }}</button>
             </div>
         </div>
     </dialog>
@@ -329,7 +329,7 @@
             if (form) {
                 form.addEventListener('submit', function () {
                     if (input) input.value = toEn(input.value).replace(/[^\d]/g, '');
-                    if (btn) { btn.disabled = true; btn.textContent = 'در حال انتقال به درگاه…'; }
+                    if (btn) { btn.disabled = true; btn.textContent = {{ js_redirecting | default('"Redirecting…"') | safe }}; }
                 });
             }
 

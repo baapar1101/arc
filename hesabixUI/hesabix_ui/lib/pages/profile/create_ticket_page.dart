@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/support_service.dart';
 import 'package:hesabix_ui/services/support_tickets_public_config.dart';
@@ -144,7 +145,7 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
   Future<void> _submitTicket() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedCategory == null || _selectedPriority == null) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       _showOverlayMessage(
         t.pleaseSelectCategoryAndPriority,
         SemanticColorResolver.negative(context),
@@ -169,7 +170,7 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
       await _supportService.createTicket(request);
       
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         _showOverlayMessage(
           t.ticketCreatedSuccessfully,
           SemanticColorResolver.positive(context),
@@ -252,7 +253,7 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
 
     final content = Column(

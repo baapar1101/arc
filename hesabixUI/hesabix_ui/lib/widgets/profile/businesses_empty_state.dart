@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/legacy_api_import_public_config.dart';
@@ -47,7 +48,7 @@ class _BusinessesEmptyStateState extends State<BusinessesEmptyState> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final padding = ResponsiveHelper.getPadding(context) * 2;

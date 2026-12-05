@@ -3,6 +3,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -322,7 +324,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
         button.targetCurrencyId != widget.currencyId) {
       SnackBarHelper.show(
         context,
-        message: 'ارز مقصد این دکمه با ارز فاکتور یکسان نیست.',
+        message: appL10n().qsDockThisButtonCurrencyDoesNotMatch,
         isError: true,
       );
       return;
@@ -330,7 +332,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
     if (widget.payments.length >= _maxPaymentLines) {
       SnackBarHelper.show(
         context,
-        message: 'حداکثر ۵۰ ردیف پرداخت برای یک فاکتور مجاز است.',
+        message: appL10n().qsDockAMaximumOf50PaymentRows,
         isError: true,
       );
       return;
@@ -339,7 +341,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
     if (amount <= _epsilon) {
       SnackBarHelper.show(
         context,
-        message: 'مبلغ پرداخت را وارد کنید.',
+        message: appL10n().qsDockEnterThePaymentAmount,
         isError: true,
       );
       _amountFocus.requestFocus();
@@ -392,11 +394,11 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
 
   String _paymentTitle(InvoiceTransaction payment) => switch (payment.type) {
     TransactionType.cashRegister =>
-      'دریافت در ${payment.cashRegisterName ?? 'صندوق'}',
-    TransactionType.bank => 'دریافت در ${payment.bankName ?? 'بانک'}',
-    TransactionType.person => 'دریافت نزد ${payment.personName ?? 'شخص'}',
-    TransactionType.check => 'دریافت با چک ${payment.checkNumber ?? ''}',
-    _ => payment.type.label,
+      appL10n().qsDockReceivedAtP0('${payment.cashRegisterName ?? appL10n().expIncSvcCashRegister}'),
+    TransactionType.bank => appL10n().qsDockReceivedAtP0('${payment.bankName ?? appL10n().expIncSvcBank}'),
+    TransactionType.person => appL10n().qsDockReceivedWithP0('${payment.personName ?? appL10n().expIncSvcPerson}'),
+    TransactionType.check => appL10n().qsDockReceivedByCheckP0('${payment.checkNumber ?? ''}'),
+    _ => payment.type.localizedLabel(appL10n()),
   };
 
   IconData _paymentIcon(TransactionType type) => switch (type) {
@@ -579,12 +581,12 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
             Icon(Icons.account_balance_wallet_outlined, color: cs.primary),
             const SizedBox(width: 8),
             Text(
-              'پرداخت‌ها (${widget.payments.length})',
+              appL10n().qsDockPaymentsP0('${widget.payments.length}'),
               style: TextStyle(color: cs.primary, fontWeight: FontWeight.w700),
             ),
             const Spacer(),
             Text(
-              'مجموع: ${_format(_paid)} ${widget.currencyUnit}',
+              appL10n().qsDockTotalP0P1('${_format(_paid)}', '${widget.currencyUnit}'),
               style: TextStyle(
                 color: cs.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
@@ -608,20 +610,20 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _SummaryValue(
-                  label: 'قابل تسویه',
+                  label: appL10n().qsDockSettleable,
                   value: _format(widget.paymentTarget),
                 ),
-                _SummaryValue(label: 'پرداخت‌شده', value: _format(_paid)),
-                _SummaryValue(label: 'مانده', value: _format(_remaining)),
+                _SummaryValue(label: appL10n().quickSalesPayPaidLabel, value: _format(_paid)),
+                _SummaryValue(label: appL10n().installmentsTableRemaining, value: _format(_remaining)),
               ],
             ),
           ),
         ),
         SizedBox(height: 300, child: _buildAmountAndButtons(cs)),
         if (widget.payments.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(12),
-            child: Text('هنوز پرداختی ثبت نشده است'),
+            child: Text(appL10n().qsDockNoPaymentHasBeenRecordedYet),
           ),
         for (final payment in widget.payments)
           Card(
@@ -641,7 +643,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                       const SizedBox(width: 8),
                       Expanded(child: Text(_paymentTitle(payment))),
                       IconButton(
-                        tooltip: 'حذف پرداخت',
+                        tooltip: appL10n().loanFacilityDeletePayment,
                         color: cs.error,
                         onPressed: widget.enabled
                             ? () => _removePayment(payment.id)
@@ -670,7 +672,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                       ),
                     ],
                     decoration: InputDecoration(
-                      labelText: 'مبلغ',
+                      labelText: appL10n().loanFacilityAmount,
                       suffixText: widget.currencyUnit,
                       border: const OutlineInputBorder(),
                     ),
@@ -710,19 +712,19 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
 
   Widget _buildSummary(ColorScheme cs, {bool horizontal = false}) {
     final figures = [
-      _SummaryValue(label: 'جمع کل', value: _format(widget.invoiceTotal)),
-      _SummaryValue(label: 'پرداخت‌شده', value: _format(_paid)),
+      _SummaryValue(label: appL10n().installmentsSummaryTotal, value: _format(widget.invoiceTotal)),
+      _SummaryValue(label: appL10n().quickSalesPayPaidLabel, value: _format(_paid)),
     ];
     final actions = [
       OutlinedButton.icon(
         onPressed: widget.enabled ? widget.onSave : null,
         icon: const Icon(Icons.save_outlined),
-        label: const Text('ثبت'),
+        label: Text(appL10n().submit),
       ),
       FilledButton.icon(
         onPressed: widget.enabled ? widget.onSaveAndPrint : null,
         icon: const Icon(Icons.print_outlined),
-        label: const Text('ثبت و چاپ'),
+        label: Text(appL10n().qsSubmitAndPrint),
       ),
     ];
     if (horizontal) {
@@ -764,7 +766,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
     if (widget.payments.isEmpty) {
       return Center(
         child: Text(
-          'هنوز پرداختی ثبت نشده است',
+          appL10n().qsDockNoPaymentHasBeenRecordedYet,
           style: TextStyle(color: cs.onSurfaceVariant),
         ),
       );
@@ -871,7 +873,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                 ),
                 const SizedBox(width: 8),
                 IconButton(
-                  tooltip: 'حذف پرداخت',
+                  tooltip: appL10n().loanFacilityDeletePayment,
                   onPressed: widget.enabled
                       ? () => _removePayment(payment.id)
                       : null,
@@ -911,7 +913,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
               ),
             ],
             decoration: InputDecoration(
-              labelText: 'مبلغ پرداخت',
+              labelText: appL10n().workflowFieldPaymentAmount,
               suffixText: widget.currencyUnit,
               isDense: true,
               border: const OutlineInputBorder(),
@@ -939,8 +941,8 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                       Expanded(
                         child: Text(
                           widget.changeResolution == null
-                              ? 'تعیین تکلیف ${_format(_change)} ${widget.currencyUnit}'
-                              : 'برگشت ${_format(widget.changeResolution!.returnedAmount)} • بستانکاری ${_format(widget.changeResolution!.creditAmount)}',
+                              ? appL10n().qsDockAllocateP0P1('${_format(_change)}', '${widget.currencyUnit}')
+                              : appL10n().qsRefundP0CreditP1('${_format(widget.changeResolution!.returnedAmount)}', '${_format(widget.changeResolution!.creditAmount)}'),
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -987,7 +989,7 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                       itemCount: _buttons.length + 1 + (_canUseDigipay ? 1 : 0),
                       itemBuilder: (context, index) {
                         if (_canUseDigipay && index == _buttons.length) {
-                          final t = AppLocalizations.of(context);
+                          final t = appL10n();
                           return FilledButton.tonalIcon(
                             onPressed: widget.enabled ? _openDigipay : null,
                             icon: const Icon(Icons.credit_score_outlined),
@@ -1003,8 +1005,8 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
                                 ? () => _openEditor()
                                 : null,
                             icon: const Icon(Icons.add),
-                            label: const Text(
-                              'تعریف دکمه',
+                            label: Text(
+                              appL10n().qsDockDefineButton,
                               textAlign: TextAlign.center,
                             ),
                             style: OutlinedButton.styleFrom(
@@ -1062,16 +1064,16 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('حذف دکمه پرداخت'),
-        content: Text('دکمه «${button.label}» حذف شود؟'),
+        title: Text(appL10n().qsDockDeletePaymentButton),
+        content: Text(appL10n().qsDockDeleteTheP0Button('${button.label}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('حذف'),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -1181,7 +1183,7 @@ class _DockExpansionHandle extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: expanded ? 'جمع کردن بخش پرداخت' : 'باز کردن بخش پرداخت',
+      label: expanded ? appL10n().qsDockCollapsePaymentSection : appL10n().qsDockExpandPaymentSection,
       child: Material(
         color: cs.surface,
         shape: RoundedRectangleBorder(
@@ -1243,8 +1245,8 @@ class _ResizeHandle extends StatelessWidget {
           onHorizontalDragUpdate: (details) => onDrag(details.delta.dx),
           onHorizontalDragEnd: (_) => onDragEnd(),
           child: Semantics(
-            label: 'تغییر عرض دکمه‌ها و فهرست پرداخت',
-            hint: 'با کلیدهای جهت چپ و راست نیز قابل تغییر است',
+            label: appL10n().qsDockResizeButtonsAndPaymentList,
+            hint: appL10n().qsDockYouCanAlsoChangeItWith,
             child: Container(
               width: 12,
               color: Colors.transparent,
@@ -1336,13 +1338,13 @@ class _PaymentTargetTile extends StatelessWidget {
                     button.shortcutForPlatform(kIsWeb ? 'web' : 'windows') !=
                         null)
                   Text(
-                    '${kIsWeb ? 'وب' : 'ویندوز'}: ${button.shortcutForPlatform(kIsWeb ? 'web' : 'windows')!}',
+                    '${kIsWeb ? appL10n().qsDockWeb : appL10n().qsDockWindows}: ${button.shortcutForPlatform(kIsWeb ? 'web' : 'windows')!}',
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 if (showShortcut &&
                     button.shortcutProfile(kIsWeb ? 'web' : 'windows').conflict)
                   Text(
-                    'تداخل میانبر',
+                    appL10n().qsDockShortcutConflict,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
@@ -1363,7 +1365,7 @@ class _PaymentTargetTile extends StatelessWidget {
               enabled: enabled,
               padding: EdgeInsets.zero,
               iconSize: 17,
-              tooltip: 'مدیریت دکمه',
+              tooltip: appL10n().qsDockManageButton,
               onSelected: (value) {
                 switch (value) {
                   case 'edit':
@@ -1385,24 +1387,24 @@ class _PaymentTargetTile extends StatelessWidget {
               },
               itemBuilder: (_) => [
                 if (onEdit != null)
-                  const PopupMenuItem(value: 'edit', child: Text('ویرایش')),
+                  PopupMenuItem(value: 'edit', child: Text(appL10n().reportTemplateEdit)),
                 if (onShortcut != null)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'shortcut',
-                    child: Text('میانبرهای شخصی'),
+                    child: Text(appL10n().qsDockPersonalShortcuts),
                   ),
                 if (onMoveBefore != null)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'before',
-                    child: Text('جابه‌جایی به قبل'),
+                    child: Text(appL10n().qsDockMoveEarlier),
                   ),
                 if (onMoveAfter != null)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'after',
-                    child: Text('جابه‌جایی به بعد'),
+                    child: Text(appL10n().qsDockMoveLater),
                   ),
                 if (onDelete != null)
-                  const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                  PopupMenuItem(value: 'delete', child: Text(appL10n().reportTemplateDelete)),
               ],
             ),
           ),
@@ -1477,7 +1479,7 @@ class _PaymentButtonEditorDialogState
     if (_targetId == null) {
       SnackBarHelper.show(
         context,
-        message: 'مقصد پرداخت را انتخاب کنید.',
+        message: appL10n().qsDockSelectAPaymentDestination,
         isError: true,
       );
       return;
@@ -1523,7 +1525,7 @@ class _PaymentButtonEditorDialogState
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(
-        widget.existing == null ? 'تعریف دکمه پرداخت' : 'ویرایش دکمه پرداخت',
+        widget.existing == null ? appL10n().qsDockDefinePaymentButton : appL10n().qsDockEditPaymentButton,
       ),
       content: SizedBox(
         width: 480,
@@ -1533,22 +1535,22 @@ class _PaymentButtonEditorDialogState
             children: [
               DropdownButtonFormField<QuickSalesPaymentTargetType>(
                 initialValue: _type,
-                decoration: const InputDecoration(
-                  labelText: 'نوع مقصد',
+                decoration: InputDecoration(
+                  labelText: appL10n().qsDockDestinationType,
                   border: OutlineInputBorder(),
                 ),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: QuickSalesPaymentTargetType.cashRegister,
-                    child: Text('صندوق'),
+                    child: Text(appL10n().cashBox),
                   ),
                   DropdownMenuItem(
                     value: QuickSalesPaymentTargetType.bank,
-                    child: Text('بانک'),
+                    child: Text(appL10n().accountTypeBank),
                   ),
                   DropdownMenuItem(
                     value: QuickSalesPaymentTargetType.person,
-                    child: Text('شخص'),
+                    child: Text(appL10n().person),
                   ),
                 ],
                 onChanged: _saving
@@ -1584,8 +1586,8 @@ class _PaymentButtonEditorDialogState
                 const SizedBox(height: 12),
                 TextField(
                   controller: _labelController,
-                  decoration: const InputDecoration(
-                    labelText: 'عنوان دکمه (اختیاری)',
+                  decoration: InputDecoration(
+                    labelText: appL10n().qsDockButtonTitleOptional,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -1594,11 +1596,11 @@ class _PaymentButtonEditorDialogState
                 SwitchListTile.adaptive(
                   key: const ValueKey('quick-sales-payment-shared-switch'),
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('نمایش برای همه کاربران'),
+                  title: Text(appL10n().qsDockShowForAllUsers),
                   subtitle: Text(
                     _shared
-                        ? 'این دکمه برای همه کاربران کسب‌وکار نمایش داده می‌شود.'
-                        : 'این دکمه فقط برای شما نمایش داده می‌شود.',
+                        ? appL10n().qsDockThisButtonIsShownToEvery
+                        : appL10n().qsDockThisButtonIsShownOnlyTo,
                   ),
                   value: _shared,
                   onChanged: _saving
@@ -1612,7 +1614,7 @@ class _PaymentButtonEditorDialogState
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context, false),
-          child: const Text('انصراف'),
+          child: Text(appL10n().cancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _save,
@@ -1622,7 +1624,7 @@ class _PaymentButtonEditorDialogState
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('ذخیره'),
+              : Text(appL10n().save),
         ),
       ],
     );
@@ -1713,7 +1715,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
     final profile = widget.button.shortcutProfile(_platform);
     final mode = _modes[_platform]!;
     return AlertDialog(
-      title: Text('میانبرهای شخصی «${widget.button.label}»'),
+      title: Text(appL10n().qsDockPersonalShortcutsP0('${widget.button.label}')),
       content: SizedBox(
         width: 470,
         child: Column(
@@ -1721,16 +1723,16 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SegmentedButton<String>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: 'windows',
                   icon: Icon(Icons.desktop_windows_outlined),
-                  label: Text('ویندوز'),
+                  label: Text(appL10n().qsDockWindows),
                 ),
                 ButtonSegment(
                   value: 'web',
                   icon: Icon(Icons.language_outlined),
-                  label: Text('وب'),
+                  label: Text(appL10n().qsDockWeb),
                 ),
               ],
               selected: {_platform},
@@ -1743,7 +1745,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(
-                  'پیش‌فرض کسب‌وکار: ${profile.defaultShortcut}',
+                  appL10n().qsDockBusinessDefaultP0('${profile.defaultShortcut}'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -1760,19 +1762,19 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
                     value: 'inherit',
                     title: Text(
                       profile.defaultShortcut == null
-                          ? 'استفاده از پیش‌فرض کسب‌وکار (فعلاً بدون میانبر)'
-                          : 'استفاده از پیش‌فرض کسب‌وکار',
+                          ? appL10n().qsDockUseTheBusinessDefaultNoShortcut
+                          : appL10n().qsDockUseTheBusinessDefault,
                     ),
                     contentPadding: EdgeInsets.zero,
                   ),
-                  const RadioListTile<String>(
+                  RadioListTile<String>(
                     value: 'custom',
-                    title: Text('میانبر شخصی من'),
+                    title: Text(appL10n().qsDockMyPersonalShortcut),
                     contentPadding: EdgeInsets.zero,
                   ),
-                  const RadioListTile<String>(
+                  RadioListTile<String>(
                     value: 'disabled',
-                    title: Text('بدون میانبر برای من'),
+                    title: Text(appL10n().qsDockNoShortcutForMe),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ],
@@ -1789,7 +1791,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
             if (_platform == 'web') ...[
               const SizedBox(height: 8),
               Text(
-                'میانبر وب باید شامل Ctrl یا Alt و یک حرف یا عدد باشد. ترکیب‌های رزروشده مرورگر قابل ذخیره نیستند.',
+                appL10n().qsDockAWebShortcutMustIncludeCtrl,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -1799,7 +1801,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.pop(context, false),
-          child: const Text('انصراف'),
+          child: Text(appL10n().cancel),
         ),
         FilledButton(
           onPressed: _saving ? null : _save,
@@ -1809,7 +1811,7 @@ class _PaymentShortcutDialogState extends State<_PaymentShortcutDialog> {
                   height: 18,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('ذخیره'),
+              : Text(appL10n().save),
         ),
       ],
     );
@@ -1905,13 +1907,13 @@ class _ShortcutRecorderFieldState extends State<_ShortcutRecorderField> {
         textDirection: TextDirection.ltr,
         textCapitalization: TextCapitalization.characters,
         decoration: InputDecoration(
-          labelText: 'کلید میانبر ${isWeb ? 'وب' : 'ویندوز'} (اختیاری)',
+          labelText: appL10n().qsDockShortcutKeyP0Optional('${isWeb ? appL10n().qsDockWeb : appL10n().qsDockWindows}'),
           hintText: _manualEntry
-              ? (isWeb ? 'مثلاً Alt+1' : 'مثلاً F12 یا Alt+R')
-              : 'اینجا کلیک کنید و کلیدها را فشار دهید',
+              ? (isWeb ? appL10n().qsDockForExampleAlt1 : appL10n().qsDockForExampleF12OrAltR)
+              : appL10n().qsDockClickHereAndPressTheKeys,
           helperText: _manualEntry
-              ? 'ورود دستی فعال است.'
-              : 'برای پاک‌کردن Backspace بزنید.',
+              ? appL10n().qsDockManualEntryIsOn
+              : appL10n().qsDockPressBackspaceToClear,
           helperMaxLines: 2,
           border: const OutlineInputBorder(),
           prefixIcon: const Icon(Icons.keyboard_outlined),
@@ -1920,7 +1922,7 @@ class _ShortcutRecorderFieldState extends State<_ShortcutRecorderField> {
             children: [
               if (widget.controller.text.isNotEmpty)
                 IconButton(
-                  tooltip: 'پاک‌کردن میانبر',
+                  tooltip: appL10n().qsDockClearShortcut,
                   onPressed: widget.enabled
                       ? () => setState(widget.controller.clear)
                       : null,
@@ -1928,7 +1930,7 @@ class _ShortcutRecorderFieldState extends State<_ShortcutRecorderField> {
                 ),
               TextButton(
                 onPressed: widget.enabled ? _toggleMode : null,
-                child: Text(_manualEntry ? 'ضبط کلید' : 'ورود دستی'),
+                child: Text(_manualEntry ? appL10n().qsDockCaptureKey : appL10n().oaCustomParty),
               ),
             ],
           ),

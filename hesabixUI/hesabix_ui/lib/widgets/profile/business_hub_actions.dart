@@ -1,6 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/api_client.dart';
 import '../../models/business_dashboard_models.dart';
@@ -22,7 +23,7 @@ class BusinessHubActions {
     required AuthStore authStore,
     BusinessHubRefreshCallback? onRefresh,
   }) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -66,7 +67,7 @@ class BusinessHubActions {
     required BusinessWithPermission business,
     BusinessHubRefreshCallback? onRefresh,
   }) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -80,7 +82,7 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
     return CallbackShortcuts(
@@ -92,16 +94,16 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
         autofocus: true,
         child: Scaffold(
       appBar: AppBar(
-        title: const Text('داشبورد CRM'),
+        title: Text(appL10n().crmDashCrmDashboard),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
-            tooltip: 'جست‌وجوی CRM (Ctrl+K)',
+            tooltip: appL10n().crmDashCrmSearchCtrlK,
             icon: const Icon(Icons.manage_search),
             onPressed: _openSearch,
           ),
           IconButton(
-            tooltip: 'چت با دستیار هوشمند',
+            tooltip: appL10n().crmDashChatWithTheAiAssistant,
             icon: const Icon(Icons.smart_toy_outlined),
             onPressed: () async {
               final calendarController = await CalendarController.load();
@@ -128,7 +130,7 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
                       TextButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('تلاش مجدد'),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -174,31 +176,31 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
                         final p1 = rowPair(
                           _SummaryCard(
                             icon: Icons.contact_phone,
-                            title: 'سرنخ‌ها',
+                            title: appL10n().crmMenuLeads,
                             value: '${_summary?['total_leads'] ?? 0}',
-                            subtitle: '${_summary?['converted_leads'] ?? 0} تبدیل شده',
+                            subtitle: appL10n().crmDashP0Converted('${_summary?['converted_leads'] ?? 0}'),
                             onTap: () => context.go('/business/${widget.businessId}/crm/leads'),
                           ),
                           _SummaryCard(
                             icon: Icons.trending_up,
-                            title: 'فرصت فروش',
+                            title: appL10n().oaLinkDeal,
                             value: '${_summary?['total_deals'] ?? 0}',
-                            subtitle: '${_summary?['closed_deals'] ?? 0} بسته شده',
+                            subtitle: appL10n().crmDashP0Closed('${_summary?['closed_deals'] ?? 0}'),
                             onTap: () => context.go('/business/${widget.businessId}/crm/deals'),
                           ),
                         );
                         final p2 = rowPair(
                           _SummaryCard(
                             icon: Icons.percent,
-                            title: 'نرخ تبدیل',
+                            title: appL10n().crmDashConversionRate,
                             value: '${_summary?['conversion_rate'] ?? 0}%',
-                            subtitle: 'سرنخ به مشتری',
+                            subtitle: appL10n().crmDashLeadToCustomer,
                           ),
                           _SummaryCard(
                             icon: Icons.account_balance_wallet,
-                            title: 'مبلغ کل فرصت‌ها',
+                            title: appL10n().crmDashTotalOpportunityAmount,
                             value: NumberFormat('#,##0').format(((_summary?['total_deals_amount'] as num?) ?? 0).toDouble()),
-                            subtitle: 'ریال',
+                            subtitle: appL10n().taxCurrencyRial,
                             onTap: () => context.go('/business/${widget.businessId}/crm/deals'),
                           ),
                         );
@@ -206,16 +208,16 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
                         final quickLinks = rowPair(
                           _SummaryCard(
                             icon: Icons.task_alt,
-                            title: 'صف کار',
-                            value: 'باز کردن',
-                            subtitle: 'تسک‌ها و پیگیری‌های من',
+                            title: appL10n().crmMenuTasks,
+                            value: appL10n().crmDashOpen,
+                            subtitle: appL10n().crmDashMyTasksAndFollowUps,
                             onTap: () => context.go('/business/${widget.businessId}/crm/tasks'),
                           ),
                           _SummaryCard(
                             icon: Icons.person_search,
-                            title: 'نمای ۳۶۰ مشتری',
-                            value: 'باز کردن',
-                            subtitle: 'دید کامل مشتری',
+                            title: appL10n().crmMenuCustomer360,
+                            value: appL10n().crmDashOpen,
+                            subtitle: appL10n().crmDashCustomer360,
                             onTap: () => context.go('/business/${widget.businessId}/crm/customer-360'),
                           ),
                         );
@@ -224,12 +226,12 @@ class _CrmDashboardPageState extends State<CrmDashboardPage> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              'امروز من',
+                              appL10n().crmDashMyDay,
                               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'پیگیری‌ها، صف کار و میانبرهای سریع فروش',
+                              appL10n().crmDashFollowUpsWorkQueueAndQuick,
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
@@ -298,12 +300,12 @@ class _FollowUpsCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'پیگیری‌های پیش‌رو',
+                    appL10n().crmDashUpcomingFollowUps,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
                 Text(
-                  '$total مورد',
+                  appL10n().crmDashP0Items('${total}'),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -312,7 +314,7 @@ class _FollowUpsCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'سرنخ‌ها و فرصت‌های فروشی که در ۷ روز آینده پیگیری دارند',
+              appL10n().crmDashLeadsAndSalesOpportunitiesWithFollow,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -331,7 +333,7 @@ class _FollowUpsCard extends StatelessWidget {
                   title: Text(m['name']?.toString() ?? '-', overflow: TextOverflow.ellipsis),
                   subtitle: Text(
                     [
-                      'سرنخ',
+                      appL10n().crmEntLeftLead,
                       if ((m['person_name']?.toString() ?? '').trim().isNotEmpty) m['person_name'],
                       dateStr,
                     ].join(' • '),
@@ -360,14 +362,14 @@ class _FollowUpsCard extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: () => context.go('/business/$businessId/crm/leads'),
                     icon: const Icon(Icons.list),
-                    label: const Text('مشاهده همه'),
+                    label: Text(appL10n().profileDashboardViewAllAnnouncements),
                   ),
                 ),
             ] else
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  'پیگیری‌ای برای ۷ روز آینده ثبت نشده است.',
+                  appL10n().crmDashNoFollowUpIsScheduledFor,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -459,12 +461,12 @@ class _WorkQueueCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('صف کار من', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(appL10n().crmDashMyWorkQueue, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text('$overdue وظیفه عقب‌افتاده'),
+            Text(appL10n().crmDashP0OverdueTasks('${overdue}')),
             const SizedBox(height: 8),
             if (actions.isEmpty)
-              const Text('اقدام سررسیدشده‌ای در صف شما نیست.')
+              Text(appL10n().crmDashThereIsNoOverdueActionIn)
             else
               for (final raw in actions.take(5))
                 if (raw is Map)
@@ -503,12 +505,12 @@ class _StaleDealsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('فرصت‌های راکد', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            Text(appL10n().crmDashStaleOpportunities, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            Text('بیش از $days روز در مرحله فعلی'),
+            Text(appL10n().crmDashMoreThanP0DaysInThe('${days}')),
             const SizedBox(height: 8),
             if (items.isEmpty)
-              const Text('فرصت بازی از این حد گذشته نیست.')
+              Text(appL10n().crmDashNoOpenOpportunityHasPassedThis)
             else
               for (final raw in items.take(8))
                 if (raw is Map)

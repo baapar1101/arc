@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 _MAX_BULK = 100
 _MAX_LINES = 200
@@ -27,7 +28,7 @@ def _raise_service(exc: BaseException) -> None:
 def _unique_ids(raw: List[Any], *, field: str) -> List[int]:
     ids = [int(value) for value in raw]
     if len(ids) != len(set(ids)):
-        raise ValueError(f"{field} نباید شناسهٔ تکراری داشته باشد")
+        raise ValueError(mcp_fmt("AI_VF_e0e3bc16cd8d", field=field))
     return ids
 
 
@@ -35,7 +36,7 @@ def _require_perm(ctx, db, business_id: int, section: str, action: str, label: s
     from app.core.permissions import has_business_permission_for_business
 
     if not has_business_permission_for_business(ctx, db, int(business_id), section, action):
-        raise ValueError(f"مجوز {label} لازم است")
+        raise ValueError(mcp_fmt("AI_VF_32355c146176", label=label))
 
 
 def _tenant_row(db, model, pk: int, business_id: int, missing: str):
@@ -237,7 +238,7 @@ def update_bank_account_handler(args: Dict[str, Any], context: Dict[str, Any]) -
     except Exception as exc:
         _raise_service(exc)
     if result is None:
-        raise ValueError("حساب بانکی در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_38feacd823cb")
     return result
 
 
@@ -251,7 +252,7 @@ def delete_bank_account_handler(args: Dict[str, Any], context: Dict[str, Any]) -
     _tenant_row(db, BankAccount, pk, bid, "حساب بانکی در کسب‌وکار متصل پیدا نشد")
     success, error = delete_bank_account(db, pk)
     if not success:
-        raise ValueError(error or "حذف حساب بانکی انجام نشد")
+        raise ValueError(error or mcp_fmt("AI_BANK_DELETE_FAILED"))
     return {"deleted": True, "bank_account_id": pk}
 
 
@@ -264,7 +265,7 @@ def bulk_delete_bank_accounts_handler(args: Dict[str, Any], context: Dict[str, A
     _require_perm(context["user_context"], db, bid, "bank_accounts", "delete", "bank_accounts.delete")
     found = db.query(BankAccount).filter(BankAccount.id.in_(ids), BankAccount.business_id == bid).all()
     if len(found) != len(ids):
-        raise ValueError("همهٔ شناسه‌ها باید متعلق به کسب‌وکار متصل باشند")
+        raise ValueError("AI_VE_d4cc3aa9412e")
     return bulk_delete_bank_accounts(db, bid, ids)
 
 
@@ -300,7 +301,7 @@ def update_cash_register_handler(args: Dict[str, Any], context: Dict[str, Any]) 
     except Exception as exc:
         _raise_service(exc)
     if result is None:
-        raise ValueError("صندوق در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_f7ae48c3fcdc")
     return result
 
 
@@ -314,7 +315,7 @@ def delete_cash_register_handler(args: Dict[str, Any], context: Dict[str, Any]) 
     _tenant_row(db, CashRegister, pk, bid, "صندوق در کسب‌وکار متصل پیدا نشد")
     success, error = delete_cash_register(db, pk)
     if not success:
-        raise ValueError(error or "حذف صندوق انجام نشد")
+        raise ValueError(error or mcp_fmt("AI_CASH_DELETE_FAILED"))
     return {"deleted": True, "cash_register_id": pk}
 
 
@@ -327,7 +328,7 @@ def bulk_delete_cash_registers_handler(args: Dict[str, Any], context: Dict[str, 
     _require_perm(context["user_context"], db, bid, "cash", "delete", "cash_registers.delete")
     found = db.query(CashRegister).filter(CashRegister.id.in_(ids), CashRegister.business_id == bid).all()
     if len(found) != len(ids):
-        raise ValueError("همهٔ شناسه‌ها باید متعلق به کسب‌وکار متصل باشند")
+        raise ValueError("AI_VE_d4cc3aa9412e")
     return bulk_delete_cash_registers(db, bid, ids)
 
 
@@ -363,7 +364,7 @@ def update_petty_cash_handler(args: Dict[str, Any], context: Dict[str, Any]) -> 
     except Exception as exc:
         _raise_service(exc)
     if result is None:
-        raise ValueError("تنخواه در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_fc9be362cef4")
     return result
 
 
@@ -377,7 +378,7 @@ def delete_petty_cash_handler(args: Dict[str, Any], context: Dict[str, Any]) -> 
     _tenant_row(db, PettyCash, pk, bid, "تنخواه در کسب‌وکار متصل پیدا نشد")
     success, error = delete_petty_cash(db, pk)
     if not success:
-        raise ValueError(error or "حذف تنخواه انجام نشد")
+        raise ValueError(error or mcp_fmt("AI_PETTY_DELETE_FAILED"))
     return {"deleted": True, "petty_cash_id": pk}
 
 
@@ -390,7 +391,7 @@ def bulk_delete_petty_cash_handler(args: Dict[str, Any], context: Dict[str, Any]
     _require_perm(context["user_context"], db, bid, "petty_cash", "delete", "petty_cash.delete")
     found = db.query(PettyCash).filter(PettyCash.id.in_(ids), PettyCash.business_id == bid).all()
     if len(found) != len(ids):
-        raise ValueError("همهٔ شناسه‌ها باید متعلق به کسب‌وکار متصل باشند")
+        raise ValueError("AI_VE_d4cc3aa9412e")
     return bulk_delete_petty_cash(db, bid, ids)
 
 

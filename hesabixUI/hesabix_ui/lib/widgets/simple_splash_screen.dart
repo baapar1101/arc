@@ -4,6 +4,7 @@ import 'dart:async';
 import '../core/auth_store.dart';
 import '../config/brand_config.dart';
 import '../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../theme/brand_logo.dart';
 
 class SimpleSplashScreen extends StatefulWidget {
@@ -125,23 +126,23 @@ class _SimpleSplashScreenState extends State<SimpleSplashScreen>
   }
 
   String _getAppName(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return BrandConfig.appTitle(t);
   }
 
 
   String _getLoadingMessage(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return t.loading;
   }
 
   String _getVersionInfo(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return t.version;
   }
 
   String _getMotto(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return t.motto;
   }
 

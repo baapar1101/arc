@@ -43,9 +43,7 @@ def require_payroll_plugin_active(business_id_param: str = "business_id"):
 				http_status=400,
 			)
 		if not check_payroll_plugin_active(db, business_id):
-			raise ApiError(
-				"PAYROLL_PLUGIN_NOT_ACTIVE",
-				"Payroll add-on is not active for this business.",
+			raise ApiError("PAYROLL_PLUGIN_NOT_ACTIVE", "PAYROLL_PLUGIN_NOT_ACTIVE",
 				http_status=403,
 				details={
 					"plugin_code": PLUGIN_CODE,

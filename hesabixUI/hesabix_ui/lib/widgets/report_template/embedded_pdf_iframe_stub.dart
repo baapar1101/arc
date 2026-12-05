@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// روی غیروب؛ پیش‌نمایش درون‌صفحه پشتیبانی نمی‌شود.
 class ReportTemplateEmbeddedPdf extends StatelessWidget {
@@ -14,7 +16,7 @@ class ReportTemplateEmbeddedPdf extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'برای مشاهدهٔ PDF در دسکتاپ، از دکمهٔ «دانلود PDF» استفاده کنید؛ فایل در پوشهٔ Downloads ذخیره می‌شود.',
+          appL10n().rptOnDesktopUseTheDownloadPdf,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
         ),

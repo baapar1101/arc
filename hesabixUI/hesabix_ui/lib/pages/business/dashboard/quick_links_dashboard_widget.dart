@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
@@ -201,8 +203,8 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
       widget.onSaved();
       if (messenger != null) {
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text('میانبرها ذخیره شد'),
+          SnackBar(
+            content: Text(appL10n().qLinkShortcutsSaved),
             behavior: SnackBarBehavior.floating,
             duration: Duration(seconds: 2),
           ),
@@ -267,7 +269,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
       builder: (ctx) => LayoutBuilder(
         builder: (context, c) {
           return AlertDialog(
-            title: const Text('لینک خارجی'),
+            title: Text(appL10n().qLinkExternalLink),
             content: SizedBox(
               width: c.maxWidth < 400 ? null : 400,
               child: SingleChildScrollView(
@@ -276,8 +278,8 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                   children: [
                     TextField(
                       controller: cTitle,
-                      decoration: const InputDecoration(
-                        labelText: 'عنوان',
+                      decoration: InputDecoration(
+                        labelText: appL10n().title,
                         border: OutlineInputBorder(),
                       ),
                       textInputAction: TextInputAction.next,
@@ -285,8 +287,8 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: cUrl,
-                      decoration: const InputDecoration(
-                        labelText: 'آدرس',
+                      decoration: InputDecoration(
+                        labelText: appL10n().address,
                         hintText: 'https://...',
                         border: OutlineInputBorder(),
                       ),
@@ -297,17 +299,17 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().cancel)),
               FilledButton(
                 onPressed: () async {
                   final url = cUrl.text.trim();
                   if (!url.startsWith('http://') && !url.startsWith('https://')) {
-                    SnackBarHelper.showError(ctx, message: 'فقط آدرس http یا https');
+                    SnackBarHelper.showError(ctx, message: appL10n().qLinkHttpOrHttpsUrlOnly);
                     return;
                   }
                   final uri = Uri.tryParse(url);
                   if (uri == null) {
-                    SnackBarHelper.showError(ctx, message: 'آدرس نامعتبر');
+                    SnackBarHelper.showError(ctx, message: appL10n().qLinkInvalidUrl);
                     return;
                   }
                   if (!context.mounted) return;
@@ -317,7 +319,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                       QuickLinkStoredItem(
                         id: const Uuid().v4(),
                         kind: 'external',
-                        title: cTitle.text.trim().isEmpty ? 'لینک' : cTitle.text.trim(),
+                        title: cTitle.text.trim().isEmpty ? appL10n().qLinkLink : cTitle.text.trim(),
                         url: url,
                       ),
                     ];
@@ -325,7 +327,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                   HapticFeedback.lightImpact();
                   Navigator.pop(ctx);
                 },
-                child: const Text('افزودن'),
+                child: Text(appL10n().add),
               ),
             ],
           );
@@ -366,13 +368,13 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                 OutlinedButton.icon(
                   onPressed: _openPresetsWithSearch,
                   icon: const Icon(Icons.add_circle_outline, size: 20),
-                  label: const Text('افزودن از پیش‌فرض‌های برنامه'),
+                  label: Text(appL10n().qLinkAddFromAppDefaults),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: _addExternal,
                   icon: const Icon(Icons.link, size: 20),
-                  label: const Text('لینک وب'),
+                  label: Text(appL10n().qLinkWebLink),
                 ),
               ],
             )
@@ -382,7 +384,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                   child: OutlinedButton.icon(
                     onPressed: _openPresetsWithSearch,
                     icon: const Icon(Icons.add_circle_outline, size: 20),
-                    label: const Text('پیش‌فرض برنامه'),
+                    label: Text(appL10n().qLinkAppDefault),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -390,7 +392,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                   child: OutlinedButton.icon(
                     onPressed: _addExternal,
                     icon: const Icon(Icons.link, size: 20),
-                    label: const Text('لینک وب'),
+                    label: Text(appL10n().qLinkWebLink),
                   ),
                 ),
               ],
@@ -400,14 +402,14 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
         if (_items.isEmpty) {
           return Center(
             child: Text(
-              'هنوز کاشیی اضافه نکرده‌اید.\nبا دکمه‌های بالا اضافه کنید.',
+              appL10n().qLinkNoTilesYetAddSomeWith,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           );
         }
         return Semantics(
-          label: 'فهرست میانبرها، برای مرتب‌سازی بکشید',
+          label: appL10n().qLinkShortcutListDragToReorder,
           child: ReorderableListView.builder(
             scrollController: widget.sheetScrollController,
             padding: const EdgeInsets.only(top: 4, bottom: 8),
@@ -431,7 +433,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                 leading: ReorderableDragStartListener(
                   index: index,
                   child: Semantics(
-                    label: 'جابه‌جایی: $label',
+                    label: appL10n().qLinkMoveP0('${label}'),
                     child: IconButton(
                       icon: const Icon(Icons.drag_handle, size: 24),
                       onPressed: null,
@@ -440,7 +442,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                 ),
                 title: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
                 trailing: Semantics(
-                  label: 'حذف $label',
+                  label: appL10n().qLinkDeleteP0('${label}'),
                   child: IconButton(
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () {
@@ -466,7 +468,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('ویرایش دسترسی سریع', style: theme.textTheme.titleLarge),
+                    child: Text(appL10n().qLinkEditQuickAccess, style: theme.textTheme.titleLarge),
                   ),
                   IconButton(
                     onPressed: () {
@@ -474,7 +476,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                       widget.onRequestClose();
                     },
                     icon: const Icon(Icons.close),
-                    tooltip: 'بستن',
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -487,7 +489,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: padding.left),
               child: Text(
-                'برای مرتب‌سازی کاشی‌ها را بکشید',
+                appL10n().qLinkDragTilesToReorder,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -509,12 +511,12 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                         HapticFeedback.lightImpact();
                         widget.onRequestClose();
                       },
-                      child: const Text('بستن'),
+                      child: Text(appL10n().close),
                     ),
                     const Spacer(),
                     FilledButton(
                       onPressed: _items.isEmpty ? null : _save,
-                      child: const Text('ذخیره'),
+                      child: Text(appL10n().save),
                     ),
                   ],
                 ),
@@ -531,7 +533,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('ویرایش دسترسی سریع', style: theme.textTheme.titleLarge),
+                    child: Text(appL10n().qLinkEditQuickAccess, style: theme.textTheme.titleLarge),
                   ),
                   IconButton(
                     onPressed: () {
@@ -539,7 +541,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                       widget.onRequestClose();
                     },
                     icon: const Icon(Icons.close),
-                    tooltip: 'بستن',
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -552,7 +554,7 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
-                'بکشید تا ترتیب عوض شود',
+                appL10n().qLinkDragToChangeOrder,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -573,12 +575,12 @@ class _QuickLinksEditorViewState extends State<_QuickLinksEditorView> {
                       HapticFeedback.lightImpact();
                       widget.onRequestClose();
                     },
-                    child: const Text('بستن'),
+                    child: Text(appL10n().close),
                   ),
                   const Spacer(),
                   FilledButton(
                     onPressed: _items.isEmpty ? null : _save,
-                    child: const Text('ذخیره'),
+                    child: Text(appL10n().save),
                   ),
                 ],
               ),
@@ -647,15 +649,15 @@ class _PresetSearchSheetState extends State<_PresetSearchSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text('انتخاب میانبر', style: theme.textTheme.titleLarge),
+              child: Text(appL10n().qLinkChooseShortcut, style: theme.textTheme.titleLarge),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: TextField(
                 controller: _q,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search),
-                  hintText: 'جست‌وجو…',
+                  hintText: appL10n().qLinkSearch,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -714,7 +716,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
       if (u == null) return;
       if (!await canLaunchUrl(u)) {
         if (context.mounted) {
-          SnackBarHelper.showError(context, message: 'باز کردن این لینک ممکن نیست');
+          SnackBarHelper.showError(context, message: appL10n().qLinkThisLinkCannotBeOpened);
         }
         return;
       }
@@ -737,7 +739,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        SnackBarHelper.showError(context, message: 'مسیر قابل باز شدن نیست');
+        SnackBarHelper.showError(context, message: appL10n().qLinkThisPathCannotBeOpened);
       }
     }
   }
@@ -775,13 +777,13 @@ class QuickLinksDashboardBody extends StatelessWidget {
               Icon(Icons.widgets_outlined, size: 48, color: theme.colorScheme.outline),
               const SizedBox(height: 12),
               Text(
-                'هنوز میانبری اضافه نکرده‌اید',
+                appL10n().qLinkYouHaveNotAddedAShortcut,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurface),
               ),
               const SizedBox(height: 8),
               Text(
-                'در حالت ویرایش چیدمان، کاشی‌های دسترسی سریع را اضافه و مرتب کنید.',
+                appL10n().qLinkInLayoutEditModeAddAnd,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
@@ -792,7 +794,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
                     HapticFeedback.selectionClick();
                     onOpenEditor();
                   },
-                  child: const Text('ویرایش میانبرها'),
+                  child: Text(appL10n().qLinkEditShortcuts),
                 ),
               ] else
                 const SizedBox(height: 4),
@@ -816,7 +818,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
             children: [
               if (editMode)
                 Semantics(
-                  label: 'ویرایش کاشی‌های دسترسی سریع',
+                  label: appL10n().qLinkEditQuickAccessTiles,
                   button: true,
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -826,7 +828,7 @@ class QuickLinksDashboardBody extends StatelessWidget {
                         onOpenEditor();
                       },
                       icon: const Icon(Icons.tune, size: 20),
-                      label: const Text('ویرایش کاشی‌ها'),
+                      label: Text(appL10n().qLinkEditTiles),
                     ),
                   ),
                 ),
@@ -878,7 +880,7 @@ class _QuickLinkTile extends StatelessWidget {
     return Semantics(
       label: t,
       button: true,
-      hint: item.kind == 'external' ? 'باز کردن در مرورگر' : 'رفتن به بخش مرتبط',
+      hint: item.kind == 'external' ? appL10n().qLinkOpenInBrowser : appL10n().qLinkGoToRelatedSection,
       child: Material(
         type: MaterialType.transparency,
         child: ConstrainedBox(

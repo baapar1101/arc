@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
@@ -40,7 +42,7 @@ class WarehouseDocSourceOption {
   final String description;
   final IconData icon;
   final String? docType;
-  const WarehouseDocSourceOption({
+  WarehouseDocSourceOption({
     required this.key,
     required this.title,
     required this.description,
@@ -51,60 +53,60 @@ class WarehouseDocSourceOption {
   bool get isManual => key == 'manual';
 }
 
-const List<WarehouseDocSourceOption> _sourceOptions = [
+List<WarehouseDocSourceOption> _sourceOptions(BuildContext context) => [
   WarehouseDocSourceOption(
     key: 'manual',
-    title: 'حواله دستی',
+    title: appL10n().whWizManualTransfer,
     description:
-        'تعریف حواله بدون وابستگی به فاکتور (ورود، خروج، انتقال و ...)',
+        appL10n().whWizDefineATransferWithoutAnInvoice,
     icon: Icons.edit_note,
   ),
   WarehouseDocSourceOption(
     key: 'sales',
-    title: 'فاکتور فروش',
-    description: 'انتخاب فاکتورهای فروش بدون حواله یا ناقص',
+    title: appL10n().basalamSyncInvoiceTypeSales,
+    description: appL10n().whWizSelectSalesInvoicesWithNoTransfer,
     icon: Icons.shopping_cart_checkout,
     docType: 'issue',
   ),
   WarehouseDocSourceOption(
     key: 'purchase',
-    title: 'فاکتور خرید',
-    description: 'ورود کالاهای خریداری‌شده به انبار',
+    title: appL10n().fixedAssetsViewInvoice,
+    description: appL10n().whWizReceivePurchasedGoodsIntoTheWarehouse,
     icon: Icons.inventory_2_outlined,
     docType: 'receipt',
   ),
   WarehouseDocSourceOption(
     key: 'sales_return',
-    title: 'برگشت از فروش',
-    description: 'بازگشت کالا از مشتری',
+    title: appL10n().invoiceTypeSalesReturn,
+    description: appL10n().whWizReturnGoodsFromTheCustomer,
     icon: Icons.assignment_return,
     docType: 'receipt',
   ),
   WarehouseDocSourceOption(
     key: 'purchase_return',
-    title: 'برگشت از خرید',
-    description: 'خروج کالاهای مرجوع‌شده به تأمین‌کننده',
+    title: appL10n().invoiceTypePurchaseReturn,
+    description: appL10n().whWizSendReturnedGoodsBackToThe,
     icon: Icons.assignment_return_outlined,
     docType: 'issue',
   ),
   WarehouseDocSourceOption(
     key: 'production',
-    title: 'تولید',
-    description: 'حواله مرتبط با دستور تولید یا مونتاژ',
+    title: appL10n().invoiceTypeProduction,
+    description: appL10n().whWizTransferLinkedToAProductionOr,
     icon: Icons.precision_manufacturing,
     docType: 'issue',
   ),
   WarehouseDocSourceOption(
     key: 'waste',
-    title: 'ضایعات',
-    description: 'خروج کالاهای معیوب/ضایعات از انبار',
+    title: appL10n().invoiceTypeWaste,
+    description: appL10n().whWizRemoveDefectiveWasteGoodsFromThe,
     icon: Icons.delete_outline,
     docType: 'issue',
   ),
   WarehouseDocSourceOption(
     key: 'direct_consumption',
-    title: 'مصرف مستقیم',
-    description: 'کالاهای مصرف‌شده در پروژه یا واحد تولیدی',
+    title: appL10n().invoiceTypeDirectConsumption,
+    description: appL10n().whWizGoodsConsumedOnAProjectOr,
     icon: Icons.local_fire_department_outlined,
     docType: 'issue',
   ),
@@ -200,13 +202,13 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
   String _stateLabel(String state) {
     switch (state) {
       case 'draft':
-        return 'دارای پیش‌نویس';
+        return appL10n().whWizHasADraft;
       case 'posted':
-        return 'تکمیل شده';
+        return appL10n().woocommerceOrderStatusCompleted;
       case 'partial':
-        return 'ناقص';
+        return appL10n().whWizIncomplete;
       case 'missing':
-        return 'بدون حواله';
+        return appL10n().invoiceWarehouseReleaseNone;
       default:
         return state;
     }
@@ -243,14 +245,14 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'ابتدا مشخص کنید این حواله برای چه فرآیندی است:',
+              appL10n().whWizFirstChooseWhatThisTransferIs,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
               runSpacing: 12,
-              children: _sourceOptions.map((option) {
+              children: _sourceOptions(context).map((option) {
                 final selected = _selectedOption?.key == option.key;
                 return GestureDetector(
                   onTap: () => setState(() => _selectedOption = option),
@@ -326,17 +328,17 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
         enableMultiRowSelection: false,
         searchFields: ['code'],
         columns: [
-          TextColumn('code', 'کد فاکتور', width: ColumnWidth.medium),
+          TextColumn('code', appL10n().workflowFieldInvoiceCode, width: ColumnWidth.medium),
           TextColumn(
             'person_name',
-            'طرف حساب',
+            appL10n().fixedAssetsCounterparty,
             width: ColumnWidth.medium,
             formatter: (item) =>
-                item['person_name']?.toString() ?? 'بدون طرف حساب',
+                item['person_name']?.toString() ?? appL10n().whWizNoCounterparty,
           ),
           DateColumn(
             'document_date',
-            'تاریخ',
+            appL10n().dateLabel,
             width: ColumnWidth.medium,
             formatter: (item) {
               final dateStr = item['document_date']?.toString();
@@ -348,7 +350,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
           ),
           NumberColumn(
             'net_amount',
-            'مبلغ',
+            appL10n().loanFacilityAmount,
             width: ColumnWidth.medium,
             decimalPlaces: 0,
             formatter: (item) {
@@ -359,7 +361,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
           ),
           CustomColumn(
             'warehouse_state',
-            'وضعیت',
+            appL10n().loanFacilitySummaryStatus,
             width: ColumnWidth.small,
             builder: (item, index) {
               final state = item['warehouse_state']?.toString() ?? 'missing';
@@ -401,7 +403,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
             Future.microtask(() => _confirmInvoiceSelection());
           }
         },
-        emptyStateMessage: 'فاکتوری مطابق فیلتر یافت نشد',
+        emptyStateMessage: appL10n().whWizNoInvoiceMatchesTheFilter,
       ),
       fromJson: (json) => json,
       calendarController: widget.calendarController,
@@ -416,13 +418,13 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'انتخاب فاکتور مرتبط (${_selectedOption?.title ?? ''})',
+          appL10n().whWizSelectRelatedInvoiceP0('${_selectedOption?.title ?? ''}'),
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 12),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('نمایش فاکتورهایی که حواله کامل دارند'),
+          title: Text(appL10n().whWizShowInvoicesThatAlreadyHaveA),
           value: _includeCompleted,
           onChanged: (val) {
             setState(() {
@@ -443,18 +445,18 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
             _currentStep = 0;
             _selectedInvoice = null;
           }),
-          child: const Text('بازگشت'),
+          child: Text(appL10n().undo),
         ),
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('انصراف'),
+        child: Text(appL10n().cancel),
       ),
       const SizedBox(width: 8),
       FilledButton(
         onPressed: _currentStep == 0
             ? (_selectedOption == null ? null : _goToInvoices)
             : (_selectedInvoice == null ? null : _confirmInvoiceSelection),
-        child: Text(_currentStep == 0 ? 'ادامه' : 'تأیید و ادامه'),
+        child: Text(_currentStep == 0 ? appL10n().authContinue : appL10n().whWizConfirmAndContinue),
       ),
     ];
 
@@ -472,7 +474,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
                     : (_selectedInvoice == null
                           ? null
                           : _confirmInvoiceSelection),
-                child: Text(_currentStep == 0 ? 'ادامه' : 'تأیید و ادامه'),
+                child: Text(_currentStep == 0 ? appL10n().authContinue : appL10n().whWizConfirmAndContinue),
               ),
               const SizedBox(height: 8),
               Row(
@@ -484,13 +486,13 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
                         _currentStep = 0;
                         _selectedInvoice = null;
                       }),
-                      child: const Text('بازگشت'),
+                      child: Text(appL10n().undo),
                     )
                   else
                     const SizedBox.shrink(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('انصراف'),
+                    child: Text(appL10n().cancel),
                   ),
                 ],
               ),
@@ -533,8 +535,8 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
                 : (isMobile ? screenHeight * 0.75 : 580.0))
             .toDouble();
 
-    final titleText = _currentStep == 0 ? 'ایجاد حواله جدید' : 'انتخاب فاکتور';
-    final stepLabel = 'مرحله ${_currentStep + 1} از ۲';
+    final titleText = _currentStep == 0 ? appL10n().whWizCreateANewTransfer : appL10n().installmentsFiltersInvoiceButton;
+    final stepLabel = appL10n().whWizStepP0Of2('${_currentStep + 1}');
 
     if (isMobile) {
       return PopScope(
@@ -545,7 +547,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
               leading: IconButton(
                 icon: const Icon(Icons.close),
                 onPressed: () => Navigator.of(context).pop(),
-                tooltip: 'بستن',
+                tooltip: appL10n().close,
               ),
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -647,7 +649,7 @@ class _WarehouseDocWizardDialogState extends State<WarehouseDocWizardDialog> {
                     IconButton(
                       icon: const Icon(Icons.close),
                       onPressed: () => Navigator.of(context).pop(),
-                      tooltip: 'بستن',
+                      tooltip: appL10n().close,
                     ),
                   ],
                 ),

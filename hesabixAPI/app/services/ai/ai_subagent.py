@@ -168,6 +168,7 @@ def _envelope(
     citations: Any = None,
     error: Optional[str] = None,
     iterations: Optional[int] = None,
+    usage: Any = None,
 ) -> Dict[str, Any]:
     return {
         "ok": error is None and status in {"completed", "cancelled"},
@@ -179,6 +180,7 @@ def _envelope(
         "function_results": function_results or {},
         "citations": citations or [],
         "iterations": iterations,
+        "usage": usage or {},
         "error": error,
     }
 
@@ -389,13 +391,51 @@ def _extract_child_payload(raw: Dict[str, Any]) -> Dict[str, Any]:
     if isinstance(results, dict) and not citations:
         citations = results.get("_citations") or []
     iterations = raw.get("iterations") or raw.get("iteration")
+    usage = raw.get("usage") if isinstance(raw.get("usage"), dict) else {}
     return {
         "content": content,
         "function_calls": calls,
         "function_results": results,
         "citations": citations,
         "iterations": iterations,
+        "usage": usage,
     }
+
+
+def merge_child_usage_into_parent(parent: Any, result: Optional[Dict[str, Any]]) -> None:
+    """Child LLM tokens count toward the parent turn and agent budget."""
+    if not isinstance(result, dict):
+        return
+    usage = result.get("usage")
+    if not isinstance(usage, dict):
+        return
+    from app.services.ai.ai_usage_accumulate import merge_usage
+
+    parent._turn_usage = merge_usage(getattr(parent, "_turn_usage", None), usage)
+    budget = getattr(parent, "_active_agent_budget", None)
+    add_tokens = getattr(budget, "add_tokens", None)
+    if callable(add_tokens):
+        total = usage.get("total_tokens")
+        if not total:
+            total = int(usage.get("input_tokens") or 0) + int(usage.get("output_tokens") or 0)
+        add_tokens(total)
+
+
+def subagent_policy_prompt_block(
+    user_query: Optional[str],
+    *,
+    is_subagent: bool = False,
+) -> str:
+    """Instruct the parent to spawn per domain; never auto-call spawn."""
+    if is_subagent or not should_expose_subagent_tools(user_query):
+        return ""
+    return (
+        "\n\n[سیاست زیر-ایجنت]\n"
+        "این پرسش چنددامنه‌ای یا پیچیده است. برای هر دامنهٔ مستقل "
+        "(مالی، انبار، CRM، اشخاص، مالیات، پروژه، باشگاه مشتریان، یکپارچه‌سازی) "
+        "از spawn_subagent با هدف و allowlist همان دامنه استفاده کن و نتایج را ترکیب کن. "
+        "خودت همه دامنه‌ها را در یک نوبت ابزار نزن مگر اینکه spawn در دسترس نباشد."
+    )
 
 
 def has_running_session_subagents(session_id: Optional[int]) -> bool:

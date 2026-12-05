@@ -3,6 +3,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -66,16 +68,16 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
         _jobId = jobId;
         _jobStatus = {
           'state': 'queued',
-          'message': adminTx(context, 'در انتظار شروع کار پس‌زمینه', 'Waiting for the background job'),
+          'message': appL10n().aTaxProductCodesPageWaitingForTheBackgroundJob,
         };
       });
-      SnackBarHelper.show(context, message: adminTx(context, 'ایمپورت آغاز شد. وضعیت در نوار بالا دیده می‌شود.', 'Import started. Status is shown in the banner.'));
+      SnackBarHelper.show(context, message: appL10n().aTaxProductCodesPageImportStartedStatusIsShownIn);
       _startJobPolling();
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: '${adminTx(context, 'ارسال فایل ناموفق بود', 'Could not upload the file')}: ${ErrorExtractor.forContext(e, context)}',
+        message: '${appL10n().aTaxProductCodesPageCouldNotUploadTheFile}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     } finally {
@@ -108,12 +110,12 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
         _jobTimer?.cancel();
         _jobTimer = null;
         if (state == 'succeeded') {
-          SnackBarHelper.show(context, message: adminTx(context, 'ایمپورت تمام شد', 'Import finished'));
+          SnackBarHelper.show(context, message: appL10n().aTaxProductCodesPageImportFinished);
           setState(() {
             _tableRefreshToken++;
           });
         } else {
-          final err = status['error'] ?? status['message'] ?? adminTx(context, 'ایمپورت ناموفق بود', 'Import failed');
+          final err = status['error'] ?? status['message'] ?? appL10n().aTaxProductCodesPageImportFailed;
           SnackBarHelper.showError(context, message: err.toString());
         }
       }
@@ -124,7 +126,7 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
         SnackBarHelper.showError(
         context,
         message:
-            '${adminTx(context, 'وضعیت کار خوانده نشد', 'Could not read the job status')}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().aTaxProductCodesPageCouldNotReadTheJobStatus}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     }
@@ -133,13 +135,13 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AdminCompactScaffold(
-      title: adminTx(context, 'کدهای مالیاتی کالا', 'Tax product codes'),
-      subtitle: adminTx(context, 'فهرست کدهای سازمان امور مالیاتی', 'Tax authority product codes'),
+      title: appL10n().settingsTaxProductCodes,
+      subtitle: appL10n().aTaxProductCodesPageTaxAuthorityProductCodes,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'ورود XML یا ZIP', 'Import XML or ZIP'),
+          tooltip: appL10n().aTaxProductCodesPageImportXmlOrZip,
           onPressed: _importing ? null : _pickAndImportFile,
           icon: _importing
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -199,7 +201,7 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${adminTx(context, 'وضعیت ایمپورت', 'Import status')}: ${_jobStateLabel(state)}', style: theme.textTheme.titleSmall?.copyWith(color: color, fontSize: 13)),
+                Text('${appL10n().aTaxProductCodesPageImportStatus}: ${_jobStateLabel(state)}', style: theme.textTheme.titleSmall?.copyWith(color: color, fontSize: 13)),
                 if (progress != null) LinearProgressIndicator(value: progress.clamp(0, 100) / 100),
                 if (message.isNotEmpty)
                   Padding(
@@ -212,16 +214,16 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
           if (state == 'failed' && (_jobStatus?['error'] ?? '').toString().isNotEmpty)
             IconButton(
               icon: const Icon(Icons.info_outline),
-              tooltip: adminTx(context, 'جزئیات خطا', 'Error details'),
+              tooltip: appL10n().aEmailSettingsPageErrorDetails,
               onPressed: () {
-                final err = _jobStatus?['error'] ?? adminTx(context, 'نامشخص', 'Unknown');
+                final err = _jobStatus?['error'] ?? appL10n().taxVatUnknown;
                 showDialog(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: Text(adminTx(ctx, 'جزئیات خطا', 'Error details'), style: const TextStyle(fontSize: 16)),
+                    title: Text(AppLocalizations.of(ctx).aEmailSettingsPageErrorDetails, style: const TextStyle(fontSize: 16)),
                     content: Text(err.toString()),
                     actions: [
-                      TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(adminTx(ctx, 'بستن', 'Close'))),
+                      TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(AppLocalizations.of(ctx).close)),
                     ],
                   ),
                 );
@@ -257,19 +259,19 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
         ),
         TextColumn(
           'taxable_status',
-          adminTx(context, 'وضعیت مالیاتی', 'Tax status'),
+          appL10n().taxStatus,
           width: ColumnWidth.medium,
           formatter: (item) => item['taxable_status']?.toString(),
         ),
         TextColumn(
           'run_date',
-          adminTx(context, 'تاریخ اجرا', 'Effective date'),
+          appL10n().aTaxProductCodesPageEffectiveDate,
           width: ColumnWidth.small,
           formatter: (item) => item['run_date']?.toString(),
         ),
         TextColumn(
           'last_edit_date',
-          adminTx(context, 'آخرین ویرایش', 'Last edit'),
+          appL10n().aTaxProductCodesPageLastEdit,
           width: ColumnWidth.small,
           formatter: (item) => item['last_edit_date']?.toString(),
         ),
@@ -316,7 +318,7 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  adminTx(context, 'در حال بارگذاری فایل', 'Uploading file'),
+                  appL10n().aTaxProductCodesPageUploadingFile,
                   style: theme.textTheme.titleSmall,
                 ),
                 const SizedBox(height: 4),
@@ -335,10 +337,10 @@ class _TaxProductCodesPageState extends State<TaxProductCodesPage> {
 
   String _jobStateLabel(String state) {
     return switch (state) {
-      'succeeded' => adminTx(context, 'موفق', 'Succeeded'),
-      'failed' => adminTx(context, 'ناموفق', 'Failed'),
-      'running' => adminTx(context, 'در حال اجرا', 'Running'),
-      'queued' => adminTx(context, 'در صف', 'Queued'),
+      'succeeded' => appL10n().statusSucceeded,
+      'failed' => appL10n().statusFailed,
+      'running' => appL10n().aiSubagentStatusRunning,
+      'queued' => appL10n().taxKpiPending,
       _ => state,
     };
   }

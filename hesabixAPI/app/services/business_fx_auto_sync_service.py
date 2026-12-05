@@ -61,16 +61,14 @@ def _parse_daily_times(raw: Any) -> List[str]:
 	if raw is None:
 		return []
 	if not isinstance(raw, list):
-		raise ApiError("FX_AUTO_TIMES_INVALID", "daily_times باید آرایه ساعت‌ها باشد", http_status=400)
+		raise ApiError("FX_AUTO_TIMES_INVALID", "FX_AUTO_TIMES_INVALID", http_status=400)
 	out: List[str] = []
 	seen: set[str] = set()
 	for item in raw:
 		s = str(item).strip()
 		m = _TIME_RE.match(s)
 		if not m:
-			raise ApiError(
-				"FX_AUTO_TIMES_INVALID",
-				f"ساعت نامعتبر: {s} (فرمت HH:MM)",
+			raise ApiError("FX_AUTO_TIMES_INVALID", "FX_AUTO_TIMES_INVALID",
 				http_status=400,
 			)
 		norm = f"{int(m.group(1)):02d}:{m.group(2)}"
@@ -79,7 +77,7 @@ def _parse_daily_times(raw: Any) -> List[str]:
 			out.append(norm)
 	out.sort()
 	if len(out) > 12:
-		raise ApiError("FX_AUTO_TIMES_INVALID", "حداکثر ۱۲ ساعت در روز مجاز است", http_status=400)
+		raise ApiError("FX_AUTO_TIMES_INVALID", "FX_AUTO_TIMES_INVALID", http_status=400)
 	return out
 
 
@@ -152,15 +150,13 @@ def apply_offset(
 	val = abs(_dec(offset_value))
 	if otype == "percent":
 		if val > MAX_PERCENT_OFFSET:
-			raise ApiError(
-				"FX_OFFSET_TOO_LARGE",
-				f"آفست درصدی نباید بیشتر از {MAX_PERCENT_OFFSET}٪ باشد",
+			raise ApiError("FX_OFFSET_TOO_LARGE", "FX_OFFSET_TOO_LARGE",
 				http_status=400,
 			)
 		return base_rate * (Decimal(1) + sign * (val / Decimal(100)))
 	if otype == "amount":
 		return base_rate + sign * val
-	raise ApiError("FX_OFFSET_TYPE_INVALID", "نوع آفست نامعتبر است", http_status=400)
+	raise ApiError("FX_OFFSET_TYPE_INVALID", "FX_OFFSET_TYPE_INVALID", http_status=400)
 
 
 def _serialize_rule(rule: BusinessFxAutoSyncCurrencyRule) -> Dict[str, Any]:
@@ -282,7 +278,7 @@ def get_settings_payload(db: Session, business_id: int) -> Dict[str, Any]:
 	assert_multi_currency(db, business_id)
 	b = db.get(Business, int(business_id))
 	if not b or not b.default_currency_id:
-		raise ApiError("BUSINESS_CURRENCY", "ارز اصلی تعریف نشده است", http_status=400)
+		raise ApiError("BUSINESS_CURRENCY", "BUSINESS_CURRENCY", http_status=400)
 	settings = get_or_create_settings(db, business_id)
 	secondaries = _secondary_currencies(db, business_id, int(b.default_currency_id))
 	return serialize_settings(settings, secondary_currencies=secondaries)
@@ -292,18 +288,16 @@ def _validate_and_normalize_payload(data: Dict[str, Any], business: Business) ->
 	enabled = bool(data.get("enabled", False))
 	mode = str(data.get("schedule_mode") or "interval").strip().lower()
 	if mode not in ("interval", "daily_times"):
-		raise ApiError("FX_AUTO_MODE_INVALID", "حالت زمان‌بندی نامعتبر است", http_status=400)
+		raise ApiError("FX_AUTO_MODE_INVALID", "FX_AUTO_MODE_INVALID", http_status=400)
 
 	interval_hours = data.get("interval_hours")
 	if mode == "interval":
 		try:
 			interval_hours = int(interval_hours if interval_hours is not None else 6)
 		except (TypeError, ValueError) as exc:
-			raise ApiError("FX_AUTO_INTERVAL_INVALID", "بازه ساعتی نامعتبر است", http_status=400) from exc
+			raise ApiError("FX_AUTO_INTERVAL_INVALID", "FX_AUTO_INTERVAL_INVALID", http_status=400) from exc
 		if interval_hours not in ALLOWED_INTERVAL_HOURS:
-			raise ApiError(
-				"FX_AUTO_INTERVAL_INVALID",
-				f"بازه باید یکی از {sorted(ALLOWED_INTERVAL_HOURS)} باشد",
+			raise ApiError("FX_AUTO_INTERVAL_INVALID", "FX_AUTO_INTERVAL_INVALID",
 				http_status=400,
 			)
 	else:
@@ -313,7 +307,7 @@ def _validate_and_normalize_payload(data: Dict[str, Any], business: Business) ->
 		data.get("daily_times") or []
 	)
 	if mode == "daily_times" and not daily_times:
-		raise ApiError("FX_AUTO_TIMES_REQUIRED", "حداقل یک ساعت روزانه لازم است", http_status=400)
+		raise ApiError("FX_AUTO_TIMES_REQUIRED", "FX_AUTO_TIMES_REQUIRED", http_status=400)
 
 	tz = data.get("timezone")
 	if tz is None or str(tz).strip() == "":
@@ -325,19 +319,19 @@ def _validate_and_normalize_payload(data: Dict[str, Any], business: Business) ->
 	skip_if_unchanged = bool(data.get("skip_if_unchanged", True))
 	min_change = _dec(data.get("min_change_percent"), Decimal("0.01"))
 	if min_change < 0 or min_change > Decimal("100"):
-		raise ApiError("FX_AUTO_MIN_CHANGE_INVALID", "حداقل درصد تغییر نامعتبر است", http_status=400)
+		raise ApiError("FX_AUTO_MIN_CHANGE_INVALID", "FX_AUTO_MIN_CHANGE_INVALID", http_status=400)
 
 	block_if_stale = bool(data.get("block_if_stale", True))
 	try:
 		stale_after = int(data.get("stale_after_hours") if data.get("stale_after_hours") is not None else 24)
 	except (TypeError, ValueError) as exc:
-		raise ApiError("FX_AUTO_STALE_INVALID", "آستانه کهنگی نامعتبر است", http_status=400) from exc
+		raise ApiError("FX_AUTO_STALE_INVALID", "FX_AUTO_STALE_INVALID", http_status=400) from exc
 	if stale_after < 1 or stale_after > 168:
-		raise ApiError("FX_AUTO_STALE_INVALID", "آستانه کهنگی باید بین ۱ تا ۱۶۸ ساعت باشد", http_status=400)
+		raise ApiError("FX_AUTO_STALE_INVALID", "FX_AUTO_STALE_INVALID", http_status=400)
 
 	rules_in = data.get("rules") or []
 	if not isinstance(rules_in, list):
-		raise ApiError("FX_AUTO_RULES_INVALID", "rules باید آرایه باشد", http_status=400)
+		raise ApiError("FX_AUTO_RULES_INVALID", "FX_AUTO_RULES_INVALID", http_status=400)
 
 	norm_rules: List[Dict[str, Any]] = []
 	for raw in rules_in:
@@ -346,18 +340,16 @@ def _validate_and_normalize_payload(data: Dict[str, Any], business: Business) ->
 		try:
 			cid = int(raw.get("currency_id"))
 		except (TypeError, ValueError) as exc:
-			raise ApiError("CURRENCY_ID_INVALID", "شناسه ارز نامعتبر است", http_status=400) from exc
+			raise ApiError("CURRENCY_ID_INVALID", "CURRENCY_ID_INVALID", http_status=400) from exc
 		otype = str(raw.get("offset_type") or "none").strip().lower()
 		if otype not in ("none", "percent", "amount"):
-			raise ApiError("FX_OFFSET_TYPE_INVALID", "نوع آفست نامعتبر است", http_status=400)
+			raise ApiError("FX_OFFSET_TYPE_INVALID", "FX_OFFSET_TYPE_INVALID", http_status=400)
 		odir = str(raw.get("offset_direction") or "up").strip().lower()
 		if odir not in ("up", "down"):
-			raise ApiError("FX_OFFSET_DIR_INVALID", "جهت آفست نامعتبر است", http_status=400)
+			raise ApiError("FX_OFFSET_DIR_INVALID", "FX_OFFSET_DIR_INVALID", http_status=400)
 		oval = abs(_dec(raw.get("offset_value")))
 		if otype == "percent" and oval > MAX_PERCENT_OFFSET:
-			raise ApiError(
-				"FX_OFFSET_TOO_LARGE",
-				f"آفست درصدی نباید بیشتر از {MAX_PERCENT_OFFSET}٪ باشد",
+			raise ApiError("FX_OFFSET_TOO_LARGE", "FX_OFFSET_TOO_LARGE",
 				http_status=400,
 			)
 		# validate formula doesn't explode
@@ -391,7 +383,7 @@ def upsert_settings(db: Session, business_id: int, user_id: int, data: Dict[str,
 	assert_multi_currency(db, business_id)
 	b = db.get(Business, int(business_id))
 	if not b or not b.default_currency_id:
-		raise ApiError("BUSINESS_CURRENCY", "ارز اصلی تعریف نشده است", http_status=400)
+		raise ApiError("BUSINESS_CURRENCY", "BUSINESS_CURRENCY", http_status=400)
 	norm = _validate_and_normalize_payload(data, b)
 	default_id = int(b.default_currency_id)
 	secondaries = _secondary_currencies(db, business_id, default_id)
@@ -399,9 +391,9 @@ def upsert_settings(db: Session, business_id: int, user_id: int, data: Dict[str,
 
 	for rule in norm["rules"]:
 		if int(rule["currency_id"]) == default_id:
-			raise ApiError("CURRENCY_IS_BASE", "برای ارز اصلی آفست تعریف نمی‌شود", http_status=400)
+			raise ApiError("CURRENCY_IS_BASE", "CURRENCY_IS_BASE", http_status=400)
 		if int(rule["currency_id"]) not in sec_ids:
-			raise ApiError("CURRENCY_NOT_ALLOWED", "ارز در کسب‌وکار فعال نیست", http_status=400)
+			raise ApiError("CURRENCY_NOT_ALLOWED", "CURRENCY_NOT_ALLOWED", http_status=400)
 
 	settings = get_or_create_settings(db, business_id)
 	now = _now_utc()
@@ -588,7 +580,7 @@ def preview_auto_sync(
 	assert_multi_currency(db, business_id)
 	b = db.get(Business, int(business_id))
 	if not b or not b.default_currency_id:
-		raise ApiError("BUSINESS_CURRENCY", "ارز اصلی تعریف نشده است", http_status=400)
+		raise ApiError("BUSINESS_CURRENCY", "BUSINESS_CURRENCY", http_status=400)
 	settings = get_or_create_settings(db, business_id)
 	# پیش‌نمایش با پیش‌نویس UI (بدون ذخیره) — روی کپی در حافظه
 	work = settings
@@ -641,10 +633,10 @@ def run_auto_sync_for_business(
 ) -> Dict[str, Any]:
 	"""اجرای یک‌باره برای یک کسب‌وکار؛ ردیف‌های تسعیر می‌سازد."""
 	if not business_is_multi_currency(db, business_id):
-		raise ApiError("MULTI_CURRENCY_REQUIRED", "کسب‌وکار چندارزی نیست", http_status=400)
+		raise ApiError("MULTI_CURRENCY_REQUIRED", "MULTI_CURRENCY_REQUIRED", http_status=400)
 	b = db.get(Business, int(business_id))
 	if not b or not b.default_currency_id:
-		raise ApiError("BUSINESS_CURRENCY", "ارز اصلی تعریف نشده است", http_status=400)
+		raise ApiError("BUSINESS_CURRENCY", "BUSINESS_CURRENCY", http_status=400)
 
 	settings = get_or_create_settings(db, business_id)
 	now = _now_utc()
@@ -656,9 +648,7 @@ def run_auto_sync_for_business(
 
 	creator_id = actor_user_id or settings.updated_by_user_id or getattr(b, "owner_id", None)
 	if creator_id is None:
-		raise ApiError(
-			"FX_AUTO_NO_ACTOR",
-			"کاربر ثبت‌کننده نرخ مشخص نیست؛ تنظیمات را یک‌بار ذخیره کنید.",
+		raise ApiError("FX_AUTO_NO_ACTOR", "FX_AUTO_NO_ACTOR",
 			http_status=400,
 		)
 	base = db.get(Currency, int(b.default_currency_id))

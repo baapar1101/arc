@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="{{ html_lang | default('en') }}" dir="{{ html_dir | default('ltr') }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}نتیجه پرداخت — {{ app_name | default('حسابیکس') }}{% endblock %}</title>
+    <title>{% block title %}{{ tr.t("PAY_RESULT_TITLE", default="Payment result") }} — {{ app_name | default('Hesabix') }}{% endblock %}</title>
     {% include "public/_persian_fonts.html" %}
     <style>
         * {
@@ -17,7 +17,7 @@
         }
 
         body {
-            font-family: 'YekanBakhFaNum', Tahoma, 'Segoe UI', sans-serif;
+            font-family: {{ font_stack | default("YekanBakhFaNum, Tahoma, 'Segoe UI', sans-serif") }};
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
@@ -89,7 +89,7 @@
             border-radius: 12px;
             padding: 20px;
             margin-bottom: 25px;
-            text-align: right;
+            text-align: {{ details_align | default('left') }};
         }
 
         .detail-row {
@@ -201,11 +201,9 @@
 </head>
 <body>
     <div class="container">
-        <div class="logo">{{ app_name | default('حسابیکس') }}</div>
+        <div class="logo">{{ app_name | default('Hesabix') }}</div>
         {% block content %}{% endblock %}
     </div>
     {% block scripts %}{% endblock %}
 </body>
 </html>
-
-

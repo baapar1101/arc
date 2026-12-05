@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
@@ -100,7 +101,7 @@ class _ChecksPageState extends State<ChecksPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canReadSection('checks')) {
       return AccessDeniedPage(message: t.accessDenied);
@@ -131,7 +132,7 @@ class _ChecksPageState extends State<ChecksPage> {
       endpoint: '/api/v1/checks/businesses/${widget.businessId}/checks',
       businessId: widget.businessId,
       persistTableFiltersPageId: ListFilterPageIds.checksTable,
-      title: (t.localeName == 'fa') ? 'چک‌ها' : 'Checks',
+      title: appL10n().reportsChecksTitle,
       excelEndpoint: '/api/v1/checks/businesses/${widget.businessId}/checks/export/excel',
       pdfEndpoint: '/api/v1/checks/businesses/${widget.businessId}/checks/export/pdf',
       getExportParams: () => {
@@ -156,25 +157,25 @@ class _ChecksPageState extends State<ChecksPage> {
       columns: [
         TextColumn(
           'type',
-          'نوع',
+          appL10n().categoryType,
           width: ColumnWidth.small,
           filterType: ColumnFilterType.multiSelect,
-          filterOptions: const [
-            FilterOption(value: 'received', label: 'دریافتی'),
-            FilterOption(value: 'transferred', label: 'پرداختنی'),
+          filterOptions: [
+            FilterOption(value: 'received', label: appL10n().chkLeftReceivable),
+            FilterOption(value: 'transferred', label: appL10n().chkLeftPayable),
           ],
           formatter: (row) =>
-              (row['type'] == 'received') ? 'دریافتی' : (row['type'] == 'transferred' ? 'پرداختنی' : '-'),
+              (row['type'] == 'received') ? appL10n().chkLeftReceivable : (row['type'] == 'transferred' ? appL10n().chkLeftPayable : '-'),
         ),
         TextColumn(
           'person_name',
-          'صادرکننده / طرف',
+          appL10n().chkLeftIssuerParty,
           width: ColumnWidth.large,
           formatter: (row) => (row['drawer_person_name'] ?? row['person_name'] ?? '-'),
         ),
         TextColumn(
           'endorsed_to_person_name',
-          'واگذار به',
+          appL10n().chkLeftEndorsedTo,
           width: ColumnWidth.medium,
           formatter: (row) {
             final name = row['endorsed_to_person_name'] ?? row['current_holder_name'];
@@ -185,73 +186,73 @@ class _ChecksPageState extends State<ChecksPage> {
         ),
         DateColumn(
           'issue_date',
-          'تاریخ صدور',
+          appL10n().chkLeftIssueDate,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.dateRange,
           formatter: (row) => formatCheckDate(row, 'issue_date'),
         ),
         DateColumn(
           'due_date',
-          'تاریخ سررسید',
+          appL10n().installmentsTableDueDate,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.dateRange,
           formatter: (row) => formatCheckDate(row, 'due_date'),
         ),
         TextColumn(
           'check_number',
-          'شماره چک',
+          appL10n().workflowFieldCheckNumber,
           width: ColumnWidth.medium,
           formatter: (row) => (row['check_number'] ?? '-'),
         ),
         TextColumn(
           'sayad_code',
-          'شناسه صیاد',
+          appL10n().chkLeftSayadId,
           width: ColumnWidth.medium,
           formatter: (row) => (row['sayad_code'] ?? '-'),
         ),
-        TextColumn('bank_name', 'بانک', width: ColumnWidth.medium, formatter: (row) => (row['bank_name'] ?? '-')),
-        TextColumn('branch_name', 'شعبه', width: ColumnWidth.medium, formatter: (row) => (row['branch_name'] ?? '-')),
+        TextColumn('bank_name', appL10n().accountTypeBank, width: ColumnWidth.medium, formatter: (row) => (row['bank_name'] ?? '-')),
+        TextColumn('branch_name', appL10n().chkLeftBranch, width: ColumnWidth.medium, formatter: (row) => (row['branch_name'] ?? '-')),
         NumberColumn(
           'amount',
-          'مبلغ',
+          appL10n().loanFacilityAmount,
           width: ColumnWidth.medium,
           formatter: (row) => formatWithThousands(row['amount']),
         ),
-        TextColumn('currency', 'ارز', width: ColumnWidth.small, formatter: (row) => (row['currency'] ?? '-')),
+        TextColumn('currency', appL10n().loanFacilitySummaryCurrency, width: ColumnWidth.small, formatter: (row) => (row['currency'] ?? '-')),
         TextColumn(
           'status',
-          'وضعیت',
+          appL10n().loanFacilitySummaryStatus,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.multiSelect,
-          filterOptions: const [
-            FilterOption(value: 'RECEIVED_ON_HAND', label: 'در دست (دریافتی)'),
-            FilterOption(value: 'TRANSFERRED_ISSUED', label: 'صادر شده (پرداختنی)'),
-            FilterOption(value: 'DEPOSITED', label: 'سپرده به بانک'),
-            FilterOption(value: 'CLEARED', label: 'پاس/وصول شده'),
-            FilterOption(value: 'ENDORSED', label: 'واگذاری به شخص'),
-            FilterOption(value: 'RETURNED', label: 'عودت شده'),
-            FilterOption(value: 'BOUNCED', label: 'برگشت خورده'),
-            FilterOption(value: 'CANCELLED', label: 'ابطال'),
+          filterOptions: [
+            FilterOption(value: 'RECEIVED_ON_HAND', label: appL10n().chkLeftOnHandReceivable),
+            FilterOption(value: 'TRANSFERRED_ISSUED', label: appL10n().chkLeftIssuedPayable),
+            FilterOption(value: 'DEPOSITED', label: appL10n().chkLeftDepositedToBank),
+            FilterOption(value: 'CLEARED', label: appL10n().chkLeftClearedCollected),
+            FilterOption(value: 'ENDORSED', label: appL10n().chkLeftEndorsedToAPerson),
+            FilterOption(value: 'RETURNED', label: appL10n().chkLeftReturned),
+            FilterOption(value: 'BOUNCED', label: appL10n().chkLeftBounced),
+            FilterOption(value: 'CANCELLED', label: appL10n().procRevoke),
           ],
           formatter: (row) {
             final s = (row['status'] ?? '').toString();
             switch (s) {
               case 'RECEIVED_ON_HAND':
-                return 'در دست (دریافتی)';
+                return appL10n().chkLeftOnHandReceivable;
               case 'TRANSFERRED_ISSUED':
-                return 'صادر شده (پرداختنی)';
+                return appL10n().chkLeftIssuedPayable;
               case 'DEPOSITED':
-                return 'سپرده به بانک';
+                return appL10n().chkLeftDepositedToBank;
               case 'CLEARED':
-                return 'پاس/وصول شده';
+                return appL10n().chkLeftClearedCollected;
               case 'ENDORSED':
-                return 'واگذاری به شخص';
+                return appL10n().chkLeftEndorsedToAPerson;
               case 'RETURNED':
-                return 'عودت شده';
+                return appL10n().chkLeftReturned;
               case 'BOUNCED':
-                return 'برگشت خورده';
+                return appL10n().chkLeftBounced;
               case 'CANCELLED':
-                return 'ابطال';
+                return appL10n().procRevoke;
             }
             return '-';
           },
@@ -272,7 +273,7 @@ class _ChecksPageState extends State<ChecksPage> {
             ),
             DataTableAction(
               icon: Icons.arrow_forward,
-              label: 'واگذاری',
+              label: appL10n().chkLeftEndorsement,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
@@ -282,44 +283,44 @@ class _ChecksPageState extends State<ChecksPage> {
                 if (can) {
                   _openEndorseDialog(context, row as Map<String, dynamic>);
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای وضعیت فعلی مجاز نیست');
+                  SnackBarHelper.show(context, message: appL10n().chkLeftThisActionIsNotAllowedIn);
                 }
               },
             ),
             DataTableAction(
               icon: Icons.check_circle,
-              label: 'وصول',
+              label: appL10n().collect,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
                 if (type == 'received' && status != 'CLEARED') {
                   _openClearDialog(context, row as Map<String, dynamic>);
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای این چک قابل انجام نیست');
+                  SnackBarHelper.show(context, message: appL10n().chkLeftThisActionCannotBePerformedOn);
                 }
               },
             ),
             DataTableAction(
               icon: Icons.payment,
-              label: 'پرداخت',
+              label: appL10n().installmentsTablePaid,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
                 if (type == 'transferred' && status != 'CLEARED') {
                   _openPayDialog(context, row as Map<String, dynamic>);
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای این چک قابل انجام نیست');
+                  SnackBarHelper.show(context, message: appL10n().chkLeftThisActionCannotBePerformedOn);
                 }
               },
             ),
             DataTableAction(
               icon: Icons.reply,
-              label: 'عودت',
+              label: appL10n().oaReturn,
               onTap: (row) => _confirmReturn(context, row as Map<String, dynamic>),
             ),
             DataTableAction(
               icon: Icons.block,
-              label: 'برگشت',
+              label: appL10n().procReturn,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
@@ -331,23 +332,23 @@ class _ChecksPageState extends State<ChecksPage> {
                 } else if (type == 'received') {
                   SnackBarHelper.show(
                     context,
-                    message: 'برگشت از بانک فقط برای چک سپرده‌شده یا پاس‌شده مجاز است',
+                    message: appL10n().chkLeftBankReturnIsOnlyAllowedFor,
                   );
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای وضعیت فعلی مجاز نیست');
+                  SnackBarHelper.show(context, message: appL10n().chkLeftThisActionIsNotAllowedIn);
                 }
               },
             ),
             DataTableAction(
               icon: Icons.account_balance,
-              label: 'سپرده',
+              label: appL10n().dashDeposited,
               onTap: (row) {
                 final type = (row['type'] ?? '').toString();
                 final status = (row['status'] ?? '').toString();
                 if (type == 'received' && (status.isEmpty || status == 'RECEIVED_ON_HAND')) {
                   _confirmDeposit(context, row as Map<String, dynamic>);
                 } else {
-                  SnackBarHelper.show(context, message: 'این عملیات برای وضعیت فعلی مجاز نیست');
+                  SnackBarHelper.show(context, message: appL10n().chkLeftThisActionIsNotAllowedIn);
                 }
               },
             ),
@@ -379,14 +380,14 @@ class _ChecksPageState extends State<ChecksPage> {
               });
             },
             isRequired: false,
-            label: 'شخص',
-            hintText: 'جست‌وجوی شخص',
+            label: appL10n().person,
+            hintText: appL10n().crmEntLeftSearchPerson,
           ),
         ),
         if (_advancedAccountingActive) ...[
           const SizedBox(width: 8),
           Tooltip(
-            message: 'راس‌گیری چک‌ها',
+            message: appL10n().chkLeftCheckAveraging,
             child: IconButton(
               onPressed: () {
                 context.go('/business/${widget.businessId}/checks/reconciliation');
@@ -420,7 +421,7 @@ class _ChecksPageState extends State<ChecksPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           return AlertDialog(
-            title: const Text('واگذاری چک به شخص'),
+            title: Text(appL10n().chkLeftEndorseCheckToAPerson),
             content: SizedBox(
               width: 360,
               child: PersonComboboxWidget(
@@ -433,12 +434,12 @@ class _ChecksPageState extends State<ChecksPage> {
                   });
                 },
                 isRequired: true,
-                label: 'شخص مقصد',
-                hintText: 'انتخاب شخص',
+                label: appL10n().chkLeftDestinationPerson,
+                hintText: appL10n().invTxSelectPerson,
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+              TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().cancel)),
               FilledButton(
                 onPressed: () async {
                   if (selectedPerson == null) return;
@@ -454,10 +455,10 @@ class _ChecksPageState extends State<ChecksPage> {
                   } catch (e) {
                     if (!context.mounted) return;
                     Navigator.pop(ctx);
-                    SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+                    SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
                   }
                 },
-                child: const Text('ثبت'),
+                child: Text(appL10n().submit),
               ),
             ],
           );
@@ -472,7 +473,7 @@ class _ChecksPageState extends State<ChecksPage> {
     await showGlassDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('وصول چک به بانک'),
+        title: Text(appL10n().chkLeftCollectCheckAtBank),
         content: SizedBox(
           width: 420,
           child: BankAccountComboboxWidget(
@@ -480,13 +481,13 @@ class _ChecksPageState extends State<ChecksPage> {
             selectedAccountId: null,
             filterCurrencyId: currencyId,
             onChanged: (opt) => selected = opt,
-            label: 'حساب بانکی',
-            hintText: 'انتخاب حساب بانکی',
+            label: appL10n().loanFacilityBankAccount,
+            hintText: appL10n().walletSelectBankAccountHint,
             isRequired: true,
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () async {
               if (selected == null || (selected!.id).isEmpty) return;
@@ -502,10 +503,10 @@ class _ChecksPageState extends State<ChecksPage> {
               } catch (e) {
                 if (!context.mounted) return;
                 Navigator.pop(ctx);
-                SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+                SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
               }
             },
-            child: const Text('ثبت'),
+            child: Text(appL10n().submit),
           ),
         ],
       ),
@@ -518,7 +519,7 @@ class _ChecksPageState extends State<ChecksPage> {
     await showGlassDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('پرداخت چک پرداختنی'),
+        title: Text(appL10n().chkLeftPayPayableCheck),
         content: SizedBox(
           width: 420,
           child: BankAccountComboboxWidget(
@@ -526,13 +527,13 @@ class _ChecksPageState extends State<ChecksPage> {
             selectedAccountId: null,
             filterCurrencyId: currencyId,
             onChanged: (opt) => selected = opt,
-            label: 'حساب بانکی',
-            hintText: 'انتخاب حساب بانکی',
+            label: appL10n().loanFacilityBankAccount,
+            hintText: appL10n().walletSelectBankAccountHint,
             isRequired: true,
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () async {
               if (selected == null || (selected!.id).isEmpty) return;
@@ -548,10 +549,10 @@ class _ChecksPageState extends State<ChecksPage> {
               } catch (e) {
                 if (!context.mounted) return;
                 Navigator.pop(ctx);
-                SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+                SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
               }
             },
-            child: const Text('ثبت'),
+            child: Text(appL10n().submit),
           ),
         ],
       ),
@@ -564,11 +565,11 @@ class _ChecksPageState extends State<ChecksPage> {
     final checkId = row['id'] as int;
 
     if (status == 'CLEARED') {
-      SnackBarHelper.show(context, message: 'چک پاس‌شده قابل عودت نیست');
+      SnackBarHelper.show(context, message: appL10n().chkLeftAClearedCheckCannotBeReturned);
       return;
     }
     if (status == 'CANCELLED') {
-      SnackBarHelper.show(context, message: 'چک ابطال‌شده قابل عودت نیست');
+      SnackBarHelper.show(context, message: appL10n().chkLeftAVoidedCheckCannotBeReturned);
       return;
     }
 
@@ -577,13 +578,13 @@ class _ChecksPageState extends State<ChecksPage> {
 
     if (type == 'transferred') {
       if (status == 'RETURNED') {
-        SnackBarHelper.show(context, message: 'این چک قبلاً عودت شده است');
+        SnackBarHelper.show(context, message: appL10n().chkLeftThisCheckHasAlreadyBeenReturned);
         return;
       }
-      confirmMessage = 'چک پرداختنی به وضعیت عودت‌شده منتقل می‌شود. ادامه می‌دهید؟';
+      confirmMessage = appL10n().chkLeftThePayableCheckWillMoveTo;
     } else if (type == 'received') {
       if (status == 'RETURNED') {
-        SnackBarHelper.show(context, message: 'این چک قبلاً به صادرکننده عودت شده است');
+        SnackBarHelper.show(context, message: appL10n().chkLeftThisCheckHasAlreadyBeenReturned2);
         return;
       }
       if (status == 'ENDORSED') {
@@ -593,26 +594,26 @@ class _ChecksPageState extends State<ChecksPage> {
             var selected = 'from_endorsee';
             return StatefulBuilder(
               builder: (context, setState) => AlertDialog(
-                title: const Text('نوع عودت چک'),
+                title: Text(appL10n().chkLeftCheckReturnType),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'چک به ${row['endorsed_to_person_name'] ?? row['current_holder_name'] ?? 'شخص واگذارشونده'} واگذار شده است.',
+                      appL10n().chkLeftTheCheckWasEndorsedToP0('${row['endorsed_to_person_name'] ?? row['current_holder_name'] ?? appL10n().chkEndorseeFallback}'),
                     ),
                     const SizedBox(height: 16),
                     RadioListTile<String>(
-                      title: const Text('برگشت از واگذارشونده'),
-                      subtitle: const Text('چک دوباره در دست شما می‌ماند (اسناد دریافتنی)'),
+                      title: Text(appL10n().chkLeftReturnFromEndorsee),
+                      subtitle: Text(appL10n().chkLeftTheCheckStaysInYourHand),
                       value: 'from_endorsee',
                       groupValue: selected,
                       onChanged: (v) => setState(() => selected = v ?? 'from_endorsee'),
                     ),
                     RadioListTile<String>(
-                      title: const Text('عودت به صادرکننده'),
+                      title: Text(appL10n().chkLeftReturnToIssuer),
                       subtitle: Text(
-                        'لغو واگذاری و برگشت چک به ${row['drawer_person_name'] ?? row['person_name'] ?? 'صادرکننده'}',
+                        appL10n().chkLeftCancelEndorsementAndReturnTheCheck('${row['drawer_person_name'] ?? row['person_name'] ?? appL10n().chkDrawerFallback}'),
                       ),
                       value: 'to_drawer',
                       groupValue: selected,
@@ -621,8 +622,8 @@ class _ChecksPageState extends State<ChecksPage> {
                   ],
                 ),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
-                  FilledButton(onPressed: () => Navigator.pop(ctx, selected), child: const Text('ادامه')),
+                  TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().cancel)),
+                  FilledButton(onPressed: () => Navigator.pop(ctx, selected), child: Text(appL10n().authContinue)),
                 ],
               ),
             );
@@ -631,34 +632,34 @@ class _ChecksPageState extends State<ChecksPage> {
         if (choice == null || !context.mounted) return;
         returnType = choice;
         confirmMessage = choice == 'from_endorsee'
-            ? 'چک از واگذارشونده به دست شما برمی‌گردد. ادامه می‌دهید؟'
-            : 'واگذاری لغو و چک به صادرکننده عودت داده می‌شود. ادامه می‌دهید؟';
+            ? appL10n().chkLeftTheCheckWillComeBackTo
+            : appL10n().chkLeftEndorsementWillBeCancelledAndThe;
       } else if (status.isEmpty ||
           status == 'RECEIVED_ON_HAND' ||
           status == 'BOUNCED' ||
           status == 'DEPOSITED') {
         returnType = 'to_drawer';
-        final drawer = row['drawer_person_name'] ?? row['person_name'] ?? 'صادرکننده';
+        final drawer = row['drawer_person_name'] ?? row['person_name'] ?? appL10n().chkLeftIssuer;
         confirmMessage = status == 'DEPOSITED'
-            ? 'چک از سپرده خارج و سپس به $drawer عودت داده می‌شود. ادامه می‌دهید؟'
-            : 'چک به $drawer (صادرکننده) عودت داده می‌شود. ادامه می‌دهید؟';
+            ? appL10n().chkLeftTheCheckWillLeaveDepositAnd('${drawer}')
+            : appL10n().chkLeftTheCheckWillBeReturnedTo('${drawer}');
       } else {
-        SnackBarHelper.show(context, message: 'عودت در وضعیت فعلی مجاز نیست');
+        SnackBarHelper.show(context, message: appL10n().chkLeftReturnIsNotAllowedInThe);
         return;
       }
     } else {
-      SnackBarHelper.show(context, message: 'نوع چک نامعتبر است');
+      SnackBarHelper.show(context, message: appL10n().chkLeftInvalidCheckType);
       return;
     }
 
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('تأیید عودت'),
+        title: Text(appL10n().chkLeftConfirmReturn),
         content: Text(confirmMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('خیر')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بله')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().no)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().yes)),
         ],
       ),
     );
@@ -678,11 +679,11 @@ class _ChecksPageState extends State<ChecksPage> {
       await _checkService.returnCheck(checkId: checkId, body: body);
       _refresh();
       if (context.mounted) {
-        SnackBarHelper.showSuccess(context, message: 'عودت با موفقیت ثبت شد');
+        SnackBarHelper.showSuccess(context, message: appL10n().chkLeftReturnWasRecorded);
       }
     } catch (e) {
       if (!context.mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -690,11 +691,11 @@ class _ChecksPageState extends State<ChecksPage> {
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('برگشت چک'),
-        content: const Text('آیا از برگشت این چک مطمئن هستید؟'),
+        title: Text(appL10n().chkLeftBounceCheck),
+        content: Text(appL10n().chkLeftAreYouSureYouWantTo),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('خیر')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بله')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().no)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().yes)),
         ],
       ),
     );
@@ -705,7 +706,7 @@ class _ChecksPageState extends State<ChecksPage> {
       _refresh();
     } catch (e) {
       if (!context.mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -713,11 +714,11 @@ class _ChecksPageState extends State<ChecksPage> {
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('سپرده چک به بانک'),
-        content: const Text('چک به اسناد در جریان وصول منتقل می‌شود.'),
+        title: Text(appL10n().chkLeftDepositCheckToBank),
+        content: Text(appL10n().chkLeftTheCheckWillMoveToNotes),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('تایید')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateSetDefaultTitle)),
         ],
       ),
     );
@@ -728,38 +729,38 @@ class _ChecksPageState extends State<ChecksPage> {
       _refresh();
     } catch (e) {
       if (!context.mounted) return;
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
   Future<void> _confirmDelete(BuildContext context, Map<String, dynamic> row) async {
-    final checkNumber = row['check_number']?.toString() ?? 'نامشخص';
+    final checkNumber = row['check_number']?.toString() ?? appL10n().taxVatUnknown;
     final status = (row['status'] ?? '').toString();
 
     // بررسی وضعیت چک
     if (status == 'CLEARED') {
-      SnackBarHelper.show(context, message: 'نمی‌توان چک پاس شده را حذف کرد');
+      SnackBarHelper.show(context, message: appL10n().chkLeftAClearedCheckCannotBeDeleted);
       return;
     }
 
     if (status == 'DEPOSITED') {
-      SnackBarHelper.show(context, message: 'نمی‌توان چک سپرده شده را حذف کرد. لطفاً ابتدا چک را از سپرده خارج کنید');
+      SnackBarHelper.show(context, message: appL10n().chkLeftADepositedCheckCannotBeDeleted);
       return;
     }
 
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف چک'),
+        title: Text(appL10n().chkLeftDeleteCheck),
         content: Text(
-          'آیا از حذف چک شماره $checkNumber مطمئن هستید؟\n\nتوجه: تمام اسناد حسابداری مرتبط با این چک نیز حذف خواهند شد.',
+          appL10n().chkLeftAreYouSureYouWantTo2('${checkNumber}'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: const Text('حذف'),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -771,11 +772,11 @@ class _ChecksPageState extends State<ChecksPage> {
     try {
       await _checkService.delete(row['id'] as int);
       if (!context.mounted) return;
-      SnackBarHelper.show(context, message: 'چک با موفقیت حذف شد');
+      SnackBarHelper.show(context, message: appL10n().chkLeftCheckDeleted);
       _refresh();
     } catch (e) {
       if (!context.mounted) return;
-      SnackBarHelper.show(context, message: 'خطا در حذف چک: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.show(context, message: appL10n().chkLeftErrorDeletingCheckP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 

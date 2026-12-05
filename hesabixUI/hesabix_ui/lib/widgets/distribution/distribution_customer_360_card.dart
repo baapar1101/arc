@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/distribution_service.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 import 'package:hesabix_ui/widgets/distribution/distribution_ui_helpers.dart';
@@ -50,7 +51,7 @@ class _DistributionCustomer360CardState extends State<DistributionCustomer360Car
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     if (_loading) {
       return const Padding(

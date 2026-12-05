@@ -511,6 +511,11 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
         "aliases": ("حافظه دستیار", "چی درباره من می‌دانی"),
         "examples": ("چی درباره من می‌دانی؟",),
     },
+    "search_business_knowledge": {
+        "aliases": ("دانشنامه", "سیاست", "رویه", "دستورالعمل", "مقررات", "knowledge base", "policy"),
+        "examples": ("سیاست مرجوعی چیست؟", "رویه تسویه در دانشنامه"),
+        "keywords": ("دانشنامه", "سیاست", "رویه", "راهنما", "policy", "procedure"),
+    },
     "upsert_memory_entry": {
         "aliases": ("به خاطر بسپار", "ذخیره در حافظه", "remember this", "remember I prefer", "یادت باشه"),
         "examples": ("یادت باشه گزارش‌ها را به تومان بدهی", "remember this: invoices in toman"),
@@ -624,6 +629,34 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
     "reply_support_ticket": {
         "aliases": ("پاسخ تیکت", "جواب تیکت"),
         "examples": ("به این تیکت پاسخ بده",),
+    },
+    "close_support_ticket": {
+        "aliases": ("بستن تیکت", "بسته کردن تیکت"),
+        "examples": ("تیکت را ببند",),
+    },
+    "reopen_support_ticket": {
+        "aliases": ("بازگشایی تیکت", "باز کردن تیکت"),
+        "examples": ("تیکت را دوباره باز کن",),
+    },
+    "list_support_ticket_attachments": {
+        "aliases": ("پیوست تیکت", "فایل تیکت"),
+        "examples": ("پیوست‌های این تیکت کدام‌اند",),
+    },
+    "get_support_ticket_attachment": {
+        "aliases": ("دانلود پیوست تیکت", "فایل پیوست تیکت", "مشاهده پیوست تیکت"),
+        "examples": ("این پیوست تیکت را نشان بده",),
+    },
+    "upload_support_ticket_attachment": {
+        "aliases": ("آپلود پیوست تیکت", "ارسال فایل تیکت"),
+        "examples": ("این فایل را به تیکت پیوست کن",),
+    },
+    "suggest_support_ticket_reply": {
+        "aliases": ("پیشنهاد پاسخ تیکت", "پیش‌نویس پاسخ تیکت"),
+        "examples": ("برای این تیکت یک پاسخ پیشنهادی بده",),
+    },
+    "update_support_ticket_category": {
+        "aliases": ("دسته‌بندی تیکت", "تغییر دسته تیکت"),
+        "examples": ("دسته این تیکت را عوض کن",),
     },
 }
 

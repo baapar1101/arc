@@ -77,7 +77,7 @@ async def get_file_usage_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 	file_storage = db.query(FileStorage).filter(
 		FileStorage.id == file_id,
@@ -86,7 +86,7 @@ async def get_file_usage_endpoint(
 	).first()
 
 	if not file_storage:
-		raise ApiError("FILE_NOT_FOUND", "فایل یافت نشد", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	_hide_oa_file(db, business_id, ctx, file_id)
 
 	dependency_service = FileDependencyService(db)
@@ -116,7 +116,7 @@ def list_subscriptions_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = get_active_subscriptions(db, business_id)
 	return success_response(data, request)
@@ -136,11 +136,11 @@ def subscribe_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	plan_id = payload.get("plan_id")
 	if not plan_id:
-		raise ApiError("VALIDATION_ERROR", "plan_id الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	
 	auto_renew = bool(payload.get("auto_renew", False))
 	user_id = ctx.get_user_id()
@@ -150,7 +150,7 @@ def subscribe_endpoint(
 		and_(StoragePlan.id == plan_id, StoragePlan.is_active == True)
 	).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد یا غیرفعال است", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	plan_price = Decimal(str(plan.price or 0))
 	if plan_price < 0:
@@ -166,9 +166,7 @@ def subscribe_endpoint(
 		)
 		available_balance = Decimal(str(account.available_balance or 0)) if account else Decimal("0")
 		if available_balance < plan_price:
-			raise ApiError(
-				"INSUFFICIENT_WALLET_FUNDS",
-				"موجودی کیف پول کافی نیست. لطفاً ابتدا کیف پول را شارژ کنید.",
+			raise ApiError("INSUFFICIENT_WALLET_FUNDS", "INSUFFICIENT_WALLET_FUNDS",
 				http_status=400,
 			)
 	
@@ -184,9 +182,7 @@ def subscribe_endpoint(
 	if plan_price > 0 and not plan.is_free:
 		payment_result = pay_storage_invoice_from_wallet(db, business_id, invoice["id"], user_id)
 		if payment_result.get("status") == "insufficient_funds":
-			raise ApiError(
-				"INSUFFICIENT_WALLET_FUNDS",
-				"موجودی کیف پول کافی نیست. لطفاً ابتدا کیف پول را شارژ کنید.",
+			raise ApiError("INSUFFICIENT_WALLET_FUNDS", "INSUFFICIENT_WALLET_FUNDS",
 				http_status=400,
 			)
 	
@@ -222,7 +218,7 @@ def renew_subscription_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	# ایجاد صورتحساب تمدید
 	invoice = create_renewal_invoice(db, business_id, subscription_id)
@@ -246,10 +242,10 @@ def cancel_subscription_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = cancel_subscription(db, business_id, subscription_id)
-	return success_response(data, request, "اشتراک با موفقیت لغو شد")
+	return success_response(data, request, "SUBSCRIPTION_CANCELLED")
 
 
 @router.get(
@@ -265,7 +261,7 @@ def get_usage_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = get_storage_usage_info(db, business_id)
 	return success_response(data, request)
@@ -284,7 +280,7 @@ def list_plans_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = list_storage_plans(db, only_active=True)
 	return success_response(data, request)
@@ -307,7 +303,7 @@ def list_invoices_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	invoices = list_storage_invoices(db, business_id, limit=limit, skip=skip, status=status, invoice_type=invoice_type)
 	return success_response({"items": invoices}, request)
@@ -327,7 +323,7 @@ def get_invoice_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = get_storage_invoice(db, business_id, invoice_id)
 	return success_response(data, request)
@@ -352,7 +348,7 @@ def pay_invoice_endpoint(
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
 		logger.warning(f"کاربر {ctx.get_user_id()} دسترسی به کسب‌وکار {business_id} ندارد")
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	try:
 		result = pay_storage_invoice_from_wallet(db, business_id, invoice_id, ctx.get_user_id())
@@ -360,10 +356,10 @@ def pay_invoice_endpoint(
 		
 		if result.get("status") == "insufficient_funds":
 			logger.warning(f"موجودی کیف پول کافی نیست برای صورتحساب {invoice_id}")
-			return success_response(result, request, "موجودی کیف پول کافی نیست")
+			return success_response(result, request, "INSUFFICIENT_WALLET")
 		
 		logger.info(f"صورتحساب {invoice_id} با موفقیت پرداخت شد. document_id={result.get('document_id')}")
-		return success_response(result, request, "صورتحساب با موفقیت پرداخت شد")
+		return success_response(result, request, "INVOICE_PAID")
 	except Exception as e:
 		logger.error(f"خطا در پرداخت صورتحساب {invoice_id}: {type(e).__name__}: {e}", exc_info=True)
 		raise
@@ -383,13 +379,13 @@ def pay_over_usage_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	over_usage_gb = payload.get("over_usage_gb")
 	file_size_bytes = payload.get("file_size_bytes")
 	
 	if not over_usage_gb or over_usage_gb <= 0:
-		raise ApiError("VALIDATION_ERROR", "over_usage_gb باید بیشتر از صفر باشد", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	
 	# ایجاد صورتحساب
 	invoice = create_over_usage_invoice(db, business_id, over_usage_gb, file_size_bytes)
@@ -425,7 +421,7 @@ async def export_zip_endpoint(
 ):
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	# تبدیل تاریخ‌ها
 	from_dt = None
@@ -473,7 +469,7 @@ def get_export_info_endpoint(
 ) -> dict:
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	# تبدیل تاریخ‌ها
 	from_dt = None
@@ -514,7 +510,7 @@ def list_files_endpoint(
 	try:
 		# بررسی دسترسی به کسب‌وکار
 		if not ctx.can_access_business(business_id):
-			raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		
 		from sqlalchemy import and_
 		
@@ -581,9 +577,7 @@ def list_files_endpoint(
 	except ApiError:
 		raise
 	except Exception as e:
-		raise ApiError(
-			"INTERNAL_ERROR",
-			f"خطا در دریافت لیست فایل‌ها: {str(e)}",
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR",
 			http_status=500
 		)
 
@@ -603,7 +597,7 @@ async def download_file_endpoint(
 	"""دانلود فایل"""
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	from app.services.oa_document_service import require_business_file
 
 	require_business_file(db, business_id, file_id)
@@ -613,7 +607,7 @@ async def download_file_endpoint(
 	try:
 		file_data = await storage.download_file(UUID(file_id))
 	except Exception as e:
-		raise ApiError("FILE_NOT_FOUND", f"فایل یافت نشد: {str(e)}", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	
 	filename = file_data.get("filename") or "file"
 	return StreamingResponse(
@@ -640,7 +634,7 @@ async def upload_file_endpoint(
 	"""آپلود فایل برای کسب‌وکار"""
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	# تبدیل context_id به UUID یا string (می‌تواند ID سند یا UUID باشد)
 	context_id_final = None
@@ -667,7 +661,7 @@ async def upload_file_endpoint(
 			business_id=business_id,
 			check_storage_limit=True,
 		)
-		return success_response(saved, request, "فایل با موفقیت آپلود شد")
+		return success_response(saved, request, "FILE_UPLOADED")
 	except HTTPException as e:
 			# اگر خطای محدودیت ذخیره‌سازی باشد، جزئیات را برمی‌گردانیم
 			if e.status_code == 400 and isinstance(e.detail, dict) and e.detail.get("error") == "STORAGE_LIMIT_EXCEEDED":
@@ -708,7 +702,7 @@ async def download_file_thumbnail_endpoint(
 	"""دانلود thumbnail برای فایل‌های تصویری"""
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	from app.services.oa_document_service import require_business_file
 
 	require_business_file(db, business_id, file_id)
@@ -719,7 +713,7 @@ async def download_file_thumbnail_endpoint(
 		thumb_size = "medium" if size == "medium" else "small"
 		file_data = await storage.download_image_thumbnail(UUID(file_id), size=thumb_size)  # type: ignore[arg-type]
 	except Exception as e:
-		raise ApiError("FILE_NOT_FOUND", f"فایل یافت نشد: {str(e)}", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 
 	filename = file_data.get("filename") or "file"
 	return StreamingResponse(
@@ -745,7 +739,7 @@ async def rename_file_endpoint(
 	"""تغییر نام فایل"""
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	from adapters.db.models.file_storage import FileStorage
 	
@@ -759,12 +753,12 @@ async def rename_file_endpoint(
 	).first()
 	
 	if not file_storage:
-		raise ApiError("FILE_NOT_FOUND", "فایل یافت نشد", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	_hide_oa_file(db, business_id, ctx, file_id)
 	
 	# بررسی اعتبار نام جدید
 	if not new_name or not new_name.strip():
-		raise ApiError("INVALID_NAME", "نام فایل نمی‌تواند خالی باشد", http_status=400)
+		raise ApiError("INVALID_NAME", "INVALID_NAME", http_status=400)
 	
 	# تغییر نام
 	file_storage.original_name = new_name.strip()
@@ -792,7 +786,7 @@ async def delete_file_endpoint(
 	"""حذف فایل"""
 	# بررسی دسترسی به کسب‌وکار
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	from uuid import UUID
 	
@@ -806,7 +800,7 @@ async def delete_file_endpoint(
 	).first()
 	
 	if not file_storage:
-		raise ApiError("FILE_NOT_FOUND", "فایل یافت نشد", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	_hide_oa_file(db, business_id, ctx, file_id)
 	
 	dependency_service = FileDependencyService(db)
@@ -818,9 +812,9 @@ async def delete_file_endpoint(
 	try:
 		success = await storage.delete_file(UUID(file_id))
 		if not success:
-			raise ApiError("DELETE_ERROR", "خطا در حذف فایل", http_status=500)
+			raise ApiError("DELETE_ERROR", "DELETE_ERROR", http_status=500)
 	except Exception as e:
-		raise ApiError("DELETE_ERROR", f"خطا در حذف فایل: {str(e)}", http_status=500)
+		raise ApiError("DELETE_ERROR", "DELETE_ERROR", http_status=500)
 	
 	return success_response({
 		"ok": True,
@@ -843,7 +837,7 @@ def create_file_share_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	user_id = ctx.get_user_id()
 	password = payload.get("password")
 	if password is not None and not isinstance(password, str):
@@ -857,7 +851,7 @@ def create_file_share_endpoint(
 			try:
 				expires_in_days = int(v)
 			except (TypeError, ValueError):
-				raise ApiError("VALIDATION_ERROR", "expires_in_days نامعتبر است", http_status=422)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	try:
 		data = create_share(
 			db,
@@ -870,7 +864,7 @@ def create_file_share_endpoint(
 		)
 	except ApiError:
 		raise
-	return success_response(data, request, "لینک اشتراک ایجاد شد")
+	return success_response(data, request, "SHARE_LINK_CREATED")
 
 
 @router.get(
@@ -886,7 +880,7 @@ def list_file_shares_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	_hide_oa_file(db, business_id, ctx, file_id)
 	try:
 		items = list_shares_for_file(db, business_id, file_id)
@@ -910,7 +904,7 @@ def list_business_shares_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = list_shares_for_business(
 		db, business_id, page=page, limit=limit, only_active=only_active,
 		user_id=ctx.get_user_id(), is_admin=_oa_file_admin(ctx, business_id),
@@ -931,12 +925,12 @@ def revoke_file_share_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	try:
 		revoke_share(db, business_id, share_id)
 	except ApiError:
 		raise
-	return success_response({"ok": True}, request, "لینک اشتراک لغو شد")
+	return success_response({"ok": True}, request, "SHARE_LINK_REVOKED")
 
 
 @router.post(
@@ -951,9 +945,14 @@ def revoke_all_file_shares_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	n = revoke_all_for_business(db, business_id)
-	return success_response({"revoked_count": n}, request, f"{n} لینک لغو شد")
+	return success_response(
+		{"revoked_count": n},
+		request,
+		"STORAGE_SHARES_REVOKED",
+		message_params={"n": n},
+	)
 
 
 @router.patch(
@@ -970,7 +969,7 @@ def patch_file_share_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.can_access_business(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	clear_password = bool(payload.get("clear_password"))
 	password = payload.get("password")
 	if password is not None and not isinstance(password, str):
@@ -984,7 +983,7 @@ def patch_file_share_endpoint(
 			try:
 				exp_int = int(expires_in_days)
 			except (TypeError, ValueError):
-				raise ApiError("VALIDATION_ERROR", "expires_in_days نامعتبر است", http_status=422)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	try:
 		data = update_share(
 			db,
@@ -997,5 +996,5 @@ def patch_file_share_endpoint(
 		)
 	except ApiError:
 		raise
-	return success_response(data, request, "لینک به‌روزرسانی شد")
+	return success_response(data, request, "LINK_UPDATED")
 

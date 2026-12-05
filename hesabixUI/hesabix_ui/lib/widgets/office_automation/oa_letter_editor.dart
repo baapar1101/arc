@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'oa_letter_paper.dart';
 
@@ -55,7 +56,7 @@ class _OaLetterEditorState extends State<OaLetterEditor> {
   }
 
   Future<void> _insertLink() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final url = TextEditingController();
     final label = TextEditingController();
     final ok = await showDialog<bool>(
@@ -95,7 +96,7 @@ class _OaLetterEditorState extends State<OaLetterEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final isHtml = widget.bodyFormat == 'html';
     return Column(

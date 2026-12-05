@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
@@ -23,7 +25,7 @@ class ShahkarInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'لطفاً شماره موبایل و کد ملی را وارد کنید:',
+        appL10n().inqShahPleaseEnterTheMobileNumberAnd,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -32,11 +34,11 @@ class ShahkarInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: mobileController,
         decoration: InputDecoration(
-          labelText: 'شماره موبایل',
+          labelText: appL10n().workflowFieldDescMobile,
           hintText: '09123456789',
           prefixIcon: const Icon(Icons.phone),
           border: const OutlineInputBorder(),
-          helperText: 'شماره 11 رقمی موبایل',
+          helperText: appL10n().inqShah11DigitMobileNumber,
         ),
         keyboardType: TextInputType.phone,
         maxLength: 11,
@@ -46,14 +48,14 @@ class ShahkarInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'شماره موبایل الزامی است';
+            return appL10n().verifyPgMobileNumberIsRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length != 11) {
-            return 'شماره موبایل باید 11 رقم باشد';
+            return appL10n().inqShahMobileNumberMustBe11Digits;
           }
           if (!RegExp(r'^09\d{9}$').hasMatch(cleaned)) {
-            return 'شماره موبایل باید با 09 شروع شود';
+            return appL10n().inqShahMobileNumberMustStartWith09;
           }
           return null;
         },
@@ -62,11 +64,11 @@ class ShahkarInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: nationalCodeController,
         decoration: InputDecoration(
-          labelText: 'کد ملی',
+          labelText: appL10n().nationalId,
           hintText: '1234567890',
           prefixIcon: const Icon(Icons.badge),
           border: const OutlineInputBorder(),
-          helperText: 'کد ملی 10 رقمی',
+          helperText: appL10n().nationalIdHint,
         ),
         keyboardType: TextInputType.number,
         maxLength: 10,
@@ -76,11 +78,11 @@ class ShahkarInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'کد ملی الزامی است';
+            return appL10n().nationalIdRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length != 10) {
-            return 'کد ملی باید 10 رقم باشد';
+            return appL10n().nationalIdInvalidLength;
           }
           return null;
         },

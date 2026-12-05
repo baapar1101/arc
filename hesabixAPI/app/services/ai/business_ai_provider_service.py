@@ -128,7 +128,7 @@ def normalize_models_payload(models: Any) -> List[Dict[str, Any]]:
     if isinstance(models, str):
         return parse_models_json(models)
     if not isinstance(models, list):
-        raise ApiError("INVALID_MODELS", "لیست مدل‌ها نامعتبر است", http_status=400)
+        raise ApiError("INVALID_MODELS", "INVALID_MODELS", http_status=400)
     normalized: List[Dict[str, Any]] = []
     seen: set[str] = set()
     for item in models:
@@ -165,9 +165,7 @@ def normalize_models_payload(models: Any) -> List[Dict[str, Any]]:
             }
         )
     if len(normalized) > _MAX_MODELS:
-        raise ApiError(
-            "TOO_MANY_MODELS",
-            f"حداکثر {_MAX_MODELS} مدل مجاز است",
+        raise ApiError("TOO_MANY_MODELS", "TOO_MANY_MODELS",
             http_status=400,
         )
     return normalized
@@ -179,39 +177,31 @@ def validate_api_base_url(url: Optional[str], *, provider: str) -> Optional[str]
     cleaned = str(url).strip()
     if not cleaned:
         if provider == "local":
-            raise ApiError(
-                "API_BASE_URL_REQUIRED",
-                "برای Local/Ollama آدرس پایه الزامی است",
+            raise ApiError("API_BASE_URL_REQUIRED", "API_BASE_URL_REQUIRED",
                 http_status=400,
             )
         return None
     parsed = urlparse(cleaned)
     if parsed.scheme not in ("http", "https"):
-        raise ApiError(
-            "INVALID_API_BASE_URL",
-            "آدرس پایه باید با http یا https شروع شود",
+        raise ApiError("INVALID_API_BASE_URL", "INVALID_API_BASE_URL",
             http_status=400,
         )
     if not parsed.hostname:
-        raise ApiError("INVALID_API_BASE_URL", "آدرس پایه نامعتبر است", http_status=400)
+        raise ApiError("INVALID_API_BASE_URL", "INVALID_API_BASE_URL", http_status=400)
     host = parsed.hostname.lower()
     # Local/Ollama: localhost و شبکه خصوصی مجاز است
     if provider == "local":
         if host == "metadata.google.internal":
-            raise ApiError("INVALID_API_BASE_URL", "این میزبان مجاز نیست", http_status=400)
+            raise ApiError("INVALID_API_BASE_URL", "INVALID_API_BASE_URL", http_status=400)
         return cleaned.rstrip("/")
     if host in ("localhost", "127.0.0.1", "::1", "metadata.google.internal"):
-        raise ApiError(
-            "PRIVATE_API_BASE_URL_BLOCKED",
-            "برای OpenAI/Anthropic آدرس localhost مجاز نیست",
+        raise ApiError("PRIVATE_API_BASE_URL_BLOCKED", "PRIVATE_API_BASE_URL_BLOCKED",
             http_status=400,
         )
     try:
         infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80))
     except socket.gaierror as exc:
-        raise ApiError(
-            "INVALID_API_BASE_URL",
-            f"امکان resolve کردن میزبان وجود ندارد: {host}",
+        raise ApiError("INVALID_API_BASE_URL", "INVALID_API_BASE_URL",
             http_status=400,
         ) from exc
     for info in infos:
@@ -228,9 +218,7 @@ def validate_api_base_url(url: Optional[str], *, provider: str) -> Optional[str]
             or ip.is_multicast
             or ip.is_unspecified
         ):
-            raise ApiError(
-                "PRIVATE_API_BASE_URL_BLOCKED",
-                "آدرس‌های شبکه خصوصی برای این ارائه‌دهنده مجاز نیستند",
+            raise ApiError("PRIVATE_API_BASE_URL_BLOCKED", "PRIVATE_API_BASE_URL_BLOCKED",
                 http_status=400,
             )
     return cleaned.rstrip("/")
@@ -317,34 +305,28 @@ def upsert_config(
         db, user_id=user_id, business_id=business_id
     )
     if not has_byok:
-        raise ApiError(
-            "BYOK_PLAN_REQUIRED",
-            "برای تنظیم ارائه‌دهنده اختصاصی، ابتدا پلن «ارائه‌دهنده اختصاصی» را فعال کنید",
+        raise ApiError("BYOK_PLAN_REQUIRED", "BYOK_PLAN_REQUIRED",
             http_status=400,
         )
 
     provider = str(payload.get("provider") or "openai").strip().lower()
     allowed = get_byok_allowed_providers(plan)
     if provider not in ALLOWED_BYOK_PROVIDERS:
-        raise ApiError("INVALID_PROVIDER", f"ارائه‌دهنده «{provider}» پشتیبانی نمی‌شود", http_status=400)
+        raise ApiError("INVALID_PROVIDER", "INVALID_PROVIDER", http_status=400)
     if provider not in allowed:
-        raise ApiError(
-            "PROVIDER_NOT_ALLOWED",
-            f"ارائه‌دهنده «{provider}» در پلن فعلی مجاز نیست",
+        raise ApiError("PROVIDER_NOT_ALLOWED", "PROVIDER_NOT_ALLOWED",
             http_status=400,
         )
 
     api_base_url = validate_api_base_url(payload.get("api_base_url"), provider=provider)
     models = normalize_models_payload(payload.get("models"))
     if not models:
-        raise ApiError("BYOK_NO_MODELS", "حداقل یک مدل باید تعریف شود", http_status=400)
+        raise ApiError("BYOK_NO_MODELS", "BYOK_NO_MODELS", http_status=400)
 
     default_model = str(payload.get("default_model") or "").strip() or None
     model_codes = {m["code"] for m in models}
     if default_model and default_model not in model_codes:
-        raise ApiError(
-            "INVALID_DEFAULT_MODEL",
-            "مدل پیش‌فرض باید در لیست مدل‌ها باشد",
+        raise ApiError("INVALID_DEFAULT_MODEL", "INVALID_DEFAULT_MODEL",
             http_status=400,
         )
     if not default_model:
@@ -364,7 +346,7 @@ def upsert_config(
         if encrypted:
             cfg.api_key = encrypted
         elif not cfg.api_key:
-            raise ApiError("API_KEY_REQUIRED", "API Key الزامی است", http_status=400)
+            raise ApiError("API_KEY_REQUIRED", "API_KEY_REQUIRED", http_status=400)
         cfg.models_json = json.dumps(models, ensure_ascii=False)
         cfg.default_model = default_model
         cfg.function_calling_enabled = bool(payload.get("function_calling_enabled", True))
@@ -375,7 +357,7 @@ def upsert_config(
         cfg.last_tested_at = None
     else:
         if not encrypted:
-            raise ApiError("API_KEY_REQUIRED", "API Key الزامی است", http_status=400)
+            raise ApiError("API_KEY_REQUIRED", "API_KEY_REQUIRED", http_status=400)
         cfg = BusinessAIProviderConfig(
             business_id=int(business_id),
             provider=provider,
@@ -418,18 +400,14 @@ def resolve_byok_connection(
     """
     cfg = get_config(db, business_id)
     if not cfg or not cfg.is_active:
-        raise ApiError(
-            "BYOK_NOT_CONFIGURED",
-            "ارائه‌دهنده اختصاصی برای این کسب‌وکار تنظیم نشده است",
+        raise ApiError("BYOK_NOT_CONFIGURED", "BYOK_NOT_CONFIGURED",
             http_status=400,
         )
     if not cfg.api_key:
-        raise ApiError("BYOK_NOT_CONFIGURED", "API Key تنظیم نشده است", http_status=400)
+        raise ApiError("BYOK_NOT_CONFIGURED", "BYOK_NOT_CONFIGURED", http_status=400)
     api_key = decrypt_api_key(cfg.api_key)
     if not api_key:
-        raise ApiError(
-            "BYOK_KEY_DECRYPT_FAILED",
-            "امکان خواندن API Key وجود ندارد؛ لطفاً دوباره ذخیره کنید",
+        raise ApiError("BYOK_KEY_DECRYPT_FAILED", "BYOK_KEY_DECRYPT_FAILED",
             http_status=400,
         )
     return (
@@ -523,19 +501,17 @@ def test_connection(
         db, user_id=user_id, business_id=business_id
     )
     if not has_byok:
-        raise ApiError(
-            "BYOK_PLAN_REQUIRED",
-            "برای تست اتصال، پلن ارائه‌دهنده اختصاصی لازم است",
+        raise ApiError("BYOK_PLAN_REQUIRED", "BYOK_PLAN_REQUIRED",
             http_status=400,
         )
 
     cfg = get_config(db, business_id)
     if not cfg or not cfg.api_key:
-        raise ApiError("BYOK_NOT_CONFIGURED", "ابتدا تنظیمات را ذخیره کنید", http_status=400)
+        raise ApiError("BYOK_NOT_CONFIGURED", "BYOK_NOT_CONFIGURED", http_status=400)
 
     models = parse_models_json(cfg.models_json)
     if not models:
-        raise ApiError("BYOK_NO_MODELS", "حداقل یک مدل باید تعریف شود", http_status=400)
+        raise ApiError("BYOK_NO_MODELS", "BYOK_NO_MODELS", http_status=400)
 
     test_model_code = (model or cfg.default_model or models[0]["code"]).strip()
     api_model_id = get_byok_model_api_id(db, business_id, test_model_code)
@@ -581,9 +557,7 @@ def test_connection(
             ptype,
             err_msg,
         )
-        raise ApiError(
-            "BYOK_TEST_FAILED",
-            f"تست اتصال ناموفق بود: {err_msg}",
+        raise ApiError("BYOK_TEST_FAILED", "BYOK_TEST_FAILED",
             http_status=400,
             details={"provider": ptype, "model": test_model_code},
         ) from exc

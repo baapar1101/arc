@@ -120,9 +120,7 @@ def require_converted_legacy_openings(
 
     for warehouse_id, opening_id in opening_quantities:
         if opening_id not in converted_openings[warehouse_id]:
-            raise ApiError(
-                "LEGACY_OPENING_VARIANT_UNRESOLVED",
-                "تبدیل موجودی افتتاحیهٔ قدیمی به ترکیب‌ها برای این کالا و انبار قابل تأیید نیست",
+            raise ApiError("LEGACY_OPENING_VARIANT_UNRESOLVED", "LEGACY_OPENING_VARIANT_UNRESOLVED",
                 http_status=409,
                 details={
                     "product_id": product.id,

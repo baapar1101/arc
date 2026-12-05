@@ -92,7 +92,7 @@ def get_product_bundle(
 ) -> dict[str, Any]:
     result = get_bundle(db, business_id, bundle_id)
     if result is None:
-        raise ApiError("BUNDLE_NOT_FOUND", "باندل یافت نشد.", http_status=404)
+        raise ApiError("BUNDLE_NOT_FOUND", "BUNDLE_NOT_FOUND", http_status=404)
     return success_response(format_datetime_fields(result, request), request)
 
 
@@ -113,7 +113,7 @@ def update_product_bundle(
 ) -> dict[str, Any]:
     result = update_bundle(db, business_id, bundle_id, payload)
     if result is None:
-        raise ApiError("BUNDLE_NOT_FOUND", "باندل یافت نشد.", http_status=404)
+        raise ApiError("BUNDLE_NOT_FOUND", "BUNDLE_NOT_FOUND", http_status=404)
     return success_response(
         format_datetime_fields(result, request), request, message="BUNDLE_UPDATED"
     )
@@ -135,7 +135,7 @@ def delete_product_bundle(
 ) -> dict[str, Any]:
     deleted = delete_bundle(db, business_id, bundle_id)
     if not deleted:
-        raise ApiError("BUNDLE_NOT_FOUND", "باندل یافت نشد.", http_status=404)
+        raise ApiError("BUNDLE_NOT_FOUND", "BUNDLE_NOT_FOUND", http_status=404)
     return success_response({"deleted": True, "id": bundle_id}, request, message="BUNDLE_DELETED")
 
 

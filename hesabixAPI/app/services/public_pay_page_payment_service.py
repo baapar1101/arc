@@ -110,15 +110,15 @@ def _format_paid_at_display(when: datetime, business_id: int | None) -> str:
 def _active_page_or_error(db: Session, username: str) -> tuple[BusinessPayPage, Business]:
 	page, redirect_to = find_pay_page_by_username(db, username)
 	if not page:
-		raise ApiError("PAY_PAGE_NOT_FOUND", "صفحه پرداخت یافت نشد", http_status=404)
+		raise ApiError("PAY_PAGE_NOT_FOUND", "PAY_PAGE_NOT_FOUND", http_status=404)
 	if redirect_to and redirect_to != page.username:
 		# پرداخت فقط روی نام کاربری فعلی پذیرفته می‌شود
 		raise ApiError("PAY_PAGE_MOVED", redirect_to, http_status=409)
 	business = db.query(Business).filter(Business.id == int(page.business_id)).first()
 	if not business or getattr(business, "deleted_at", None):
-		raise ApiError("PAY_PAGE_NOT_FOUND", "صفحه پرداخت یافت نشد", http_status=404)
+		raise ApiError("PAY_PAGE_NOT_FOUND", "PAY_PAGE_NOT_FOUND", http_status=404)
 	if not page.is_enabled or not page.username or not page.gateway_id:
-		raise ApiError("PAY_PAGE_DISABLED", "دریافت آنلاین فعلاً غیرفعال است", http_status=403)
+		raise ApiError("PAY_PAGE_DISABLED", "PAY_PAGE_DISABLED", http_status=403)
 	return page, business
 
 
@@ -159,7 +159,7 @@ def _ensure_anonymous_customer(db: Session, business_id: int) -> Person:
 	)
 	person = _person_from_create_result(db, created)
 	if not person:
-		raise ApiError("ANONYMOUS_CUSTOMER_FAILED", "ایجاد مشتری ناشناس ناموفق بود", http_status=500)
+		raise ApiError("ANONYMOUS_CUSTOMER_FAILED", "ANONYMOUS_CUSTOMER_FAILED", http_status=500)
 	if row is None:
 		row = QuickSalesSetting(business_id=int(business_id))
 		db.add(row)
@@ -206,14 +206,12 @@ def resolve_pay_link_person(
 			person = _person_from_create_result(db, created)
 			if person:
 				return person
-			raise ApiError("CUSTOMER_CREATE_FAILED", "ثبت مشتری ناموفق بود", http_status=500)
+			raise ApiError("CUSTOMER_CREATE_FAILED", "CUSTOMER_CREATE_FAILED", http_status=500)
 
 	if page.use_anonymous_if_no_mobile:
 		return _ensure_anonymous_customer(db, int(business.id))
 
-	raise ApiError(
-		"CUSTOMER_REQUIRED",
-		"برای ثبت این واریز باید موبایل وارد شود یا مشتری ناشناس در تنظیمات فعال باشد",
+	raise ApiError("CUSTOMER_REQUIRED", "CUSTOMER_REQUIRED",
 		http_status=400,
 	)
 
@@ -239,10 +237,10 @@ def start_public_pay_page_payment(
 		acquire_transaction_lock(db, f"pay_page_request:{req_token}")
 		pay_req = get_pay_page_request_for_public(db, username=username, token=req_token)
 		if (pay_req.status or "") != PAY_PAGE_REQUEST_STATUS_OPEN:
-			raise ApiError("PAY_LINK_NOT_OPEN", "این لینک واریز قابل پرداخت نیست", http_status=409)
+			raise ApiError("PAY_LINK_NOT_OPEN", "PAY_LINK_NOT_OPEN", http_status=409)
 		if pay_req.amount_locked:
 			if pay_req.amount is None:
-				raise ApiError("PAY_LINK_INVALID", "مبلغ این لینک نامعتبر است", http_status=400)
+				raise ApiError("PAY_LINK_INVALID", "PAY_LINK_INVALID", http_status=400)
 			amount = pay_req.amount
 		if not payer_name and pay_req.payer_name:
 			payer_name = pay_req.payer_name
@@ -256,15 +254,13 @@ def start_public_pay_page_payment(
 	if min_amt < GATEWAY_MIN_AMOUNT:
 		min_amt = GATEWAY_MIN_AMOUNT
 	if amt < min_amt:
-		raise ApiError(
-			"AMOUNT_TOO_SMALL",
-			f"حداقل مبلغ پرداخت {min_amt} است",
+		raise ApiError("AMOUNT_TOO_SMALL", "AMOUNT_TOO_SMALL",
 			http_status=400,
 		)
 	if page.max_amount is not None:
 		max_amt = Decimal(str(page.max_amount))
 		if amt > max_amt:
-			raise ApiError("AMOUNT_TOO_LARGE", "مبلغ از سقف مجاز بیشتر است", http_status=400)
+			raise ApiError("AMOUNT_TOO_LARGE", "AMOUNT_TOO_LARGE", http_status=400)
 
 	name = validate_payer_name(payer_name)
 	mobile = validate_payer_mobile(payer_mobile)
@@ -273,7 +269,7 @@ def start_public_pay_page_payment(
 	wallet = get_wallet_settings(db)
 	currency_id = wallet.get("wallet_base_currency_id")
 	if not currency_id:
-		raise ApiError("WALLET_CURRENCY_NOT_SET", "ارز پایه درگاه تنظیم نشده است", http_status=400)
+		raise ApiError("WALLET_CURRENCY_NOT_SET", "WALLET_CURRENCY_NOT_SET", http_status=400)
 	ensure_wallet_currency_in_business(db, int(page.business_id))
 
 	fee_percent = Decimal(str(get_share_link_invoice_gateway_fee_percent(db)))
@@ -346,7 +342,7 @@ def start_public_pay_page_payment(
 		logger.exception("public_pay_page_gateway_init_failed")
 		tx.status = "failed"
 		db.flush()
-		raise ApiError("GATEWAY_INIT_FAILED", "خطا در ایجاد لینک پرداخت", http_status=502) from ex
+		raise ApiError("GATEWAY_INIT_FAILED", "GATEWAY_INIT_FAILED", http_status=502) from ex
 
 	db.flush()
 	return {
@@ -368,7 +364,7 @@ def confirm_public_pay_page_payment(
 	user_id: int | None = None,
 ) -> Dict[str, Any]:
 	if (tx.type or "") != WALLET_TX_TYPE_PUBLIC_PAY_LINK:
-		raise ApiError("INVALID_TX", "نوع تراکنش نامعتبر است", http_status=400)
+		raise ApiError("INVALID_TX", "INVALID_TX", http_status=400)
 
 	if (tx.status or "").lower() in ("succeeded", "failed"):
 		tx.external_ref = external_ref or tx.external_ref
@@ -508,7 +504,7 @@ def confirm_public_pay_page_payment(
 	receipt_id = int(rp_doc.get("id") or 0)
 	if not receipt_id:
 		db.rollback()
-		raise ApiError("RECEIPT_CREATE_FAILED", "ثبت سند دریافت ناموفق بود", http_status=500)
+		raise ApiError("RECEIPT_CREATE_FAILED", "RECEIPT_CREATE_FAILED", http_status=500)
 
 	ex["person_id"] = int(person.id)
 	tx.status = "succeeded"
@@ -647,13 +643,16 @@ def ensure_public_pay_receipt_token(db: Session, tx: WalletTransaction, *, usern
 	return token
 
 
-def _status_label(status: str) -> str:
+def _status_label(status: str, tr=None) -> str:
+	from app.core.i18n import get_translator
+
+	t = tr or get_translator("fa")
 	value = (status or "").strip().lower()
 	if value in ("succeeded", "success"):
-		return "موفق"
+		return t.t("PAY_STATUS_SUCCESS", default="Successful")
 	if value in ("failed", "fail"):
-		return "ناموفق"
-	return "در انتظار تأیید"
+		return t.t("PAY_STATUS_FAILED", default="Failed")
+	return t.t("PAY_STATUS_PENDING", default="Awaiting confirmation")
 
 
 def public_pay_receipt_url(db: Session, *, username: str, token: str, request_base: str | None = None) -> str:
@@ -685,23 +684,30 @@ def qr_png_data_uri(payload: str) -> str:
 	return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def get_public_pay_receipt(db: Session, username: str, token: str, *, request_base: str | None = None) -> Dict[str, Any]:
+def get_public_pay_receipt(
+	db: Session,
+	username: str,
+	token: str,
+	*,
+	request_base: str | None = None,
+	tr=None,
+) -> Dict[str, Any]:
 	from app.services.business_pay_page_service import get_public_pay_page, normalize_username
 
 	token = (token or "").strip()
 	if not token:
-		raise ApiError("RECEIPT_NOT_FOUND", "رسید یافت نشد", http_status=404)
+		raise ApiError("RECEIPT_NOT_FOUND", "RECEIPT_NOT_FOUND", http_status=404)
 	row = db.query(PublicPayPageReceipt).filter(PublicPayPageReceipt.token == token).first()
 	if not row:
-		raise ApiError("RECEIPT_NOT_FOUND", "رسید یافت نشد", http_status=404)
+		raise ApiError("RECEIPT_NOT_FOUND", "RECEIPT_NOT_FOUND", http_status=404)
 	tx = db.query(WalletTransaction).filter(WalletTransaction.id == int(row.wallet_transaction_id)).first()
 	if not tx or (tx.type or "").strip() != WALLET_TX_TYPE_PUBLIC_PAY_LINK:
-		raise ApiError("RECEIPT_NOT_FOUND", "رسید یافت نشد", http_status=404)
+		raise ApiError("RECEIPT_NOT_FOUND", "RECEIPT_NOT_FOUND", http_status=404)
 	page_payload = get_public_pay_page(db, username)
 	canonical = str(page_payload.get("username") or username)
 	wanted = normalize_username(username)
 	if normalize_username(row.username) not in {wanted, normalize_username(canonical)}:
-		raise ApiError("RECEIPT_NOT_FOUND", "رسید یافت نشد", http_status=404)
+		raise ApiError("RECEIPT_NOT_FOUND", "RECEIPT_NOT_FOUND", http_status=404)
 	ex = _parse_extra(tx)
 	when = tx.updated_at or tx.created_at or utc_now()
 	status = (tx.status or "").strip().lower()
@@ -733,7 +739,7 @@ def get_public_pay_receipt(db: Session, username: str, token: str, *, request_ba
 		"pdf_url": f"{url}/pdf",
 		"qr_data_uri": qr_uri,
 		"status": status or "pending",
-		"status_label": _status_label(status),
+		"status_label": _status_label(status, tr=tr),
 		"success": success,
 		"failed": failed,
 		"amount": amount,
@@ -748,7 +754,7 @@ def get_public_pay_receipt(db: Session, username: str, token: str, *, request_ba
 		"payer_note": ex.get("payer_note") or "",
 		"display_title": page_payload.get("display_title"),
 		"show_logo": bool(page_payload.get("show_logo")),
-		"business_rows": public_business_contact_rows(identity),
+		"business_rows": public_business_contact_rows(identity, tr=tr),
 		**identity,
 	}
 
@@ -757,7 +763,16 @@ def render_public_pay_receipt_pdf(context: Dict[str, Any]) -> bytes:
 	from app.core.payment_response import jinja_env, pay_page_font_file_uri
 	from app.core.weasyprint_runtime import load_weasyprint
 
+	from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator
+
 	pdf_ctx = dict(context)
+	tr = pdf_ctx.get("tr") or get_translator(pdf_ctx.get("locale") or "fa")
+	loc = getattr(tr, "locale", None) or pdf_ctx.get("locale") or "fa"
+	rtl = loc in ARABIC_SCRIPT_LOCALES
+	pdf_ctx["tr"] = tr
+	pdf_ctx.setdefault("html_lang", loc.replace("_", "-"))
+	pdf_ctx.setdefault("html_dir", "rtl" if rtl else "ltr")
+	pdf_ctx.setdefault("th_align", "right" if rtl else "left")
 	pdf_ctx.setdefault("fa_font_url_regular", pay_page_font_file_uri("YekanBakhFaNum-Regular.ttf"))
 	pdf_ctx.setdefault("fa_font_url_bold", pay_page_font_file_uri("YekanBakhFaNum-Bold.ttf"))
 	html = jinja_env.get_template("pdf/public_pay_receipt.html").render(**pdf_ctx)

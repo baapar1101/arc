@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -96,7 +98,7 @@ class _ProductionOrderDetailsPageState
       setState(() => _costing = data);
       SnackBarHelper.showSuccess(
         context,
-        message: 'بهای واقعی سفارش به‌روزرسانی شد',
+        message: appL10n().prodOrdActualOrderCostUpdated,
       );
     } catch (e) {
       if (!mounted) return;
@@ -366,7 +368,7 @@ class _ProductionOrderDetailsPageState
           setState(() => _order = updated);
           SnackBarHelper.showSuccess(
             context,
-            message: AppLocalizations.of(context).productionLotsSaved,
+            message: appL10n().productionLotsSaved,
           );
         }
       } catch (e) {
@@ -430,22 +432,22 @@ class _ProductionOrderDetailsPageState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('لغو سفارش'),
-        content: const Text(
-          'آیا از لغو این سفارش مطمئن هستید؟ رزرو مواد آزاد می‌شود. '
-          'اگر مواد صادر شده باشد، ابتدا باید حواله‌ها ابطال شوند.',
+        title: Text(appL10n().repairShopCancelOrder),
+        content: Text(
+          appL10n().prodOrdCancelThisOrderMaterialReservationWill +
+          appL10n().prodOrdIfMaterialsWereIssuedVoidThe,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: SemanticColorResolver.negative(context),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('لغو سفارش'),
+            child: Text(appL10n().repairShopCancelOrder),
           ),
         ],
       ),
@@ -457,7 +459,7 @@ class _ProductionOrderDetailsPageState
         orderId: _order!.id,
         version: _order!.version,
       ),
-      'سفارش لغو شد',
+      appL10n().repairShopOrderCancelled,
     );
   }
 
@@ -471,21 +473,21 @@ class _ProductionOrderDetailsPageState
       reason = await showDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('بستن سفارش با کسری تولید'),
+          title: Text(appL10n().prodOrdCloseOrderWithProductionShortfall),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'این سفارش کمتر از مقدار برنامه تولید شده است. برای ثبت نهایی، علت بستن را وارد کنید.',
+              Text(
+                appL10n().prodOrdThisOrderProducedLessThanPlanned,
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: controller,
                 maxLength: 2000,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'علت بستن سفارش',
+                decoration: InputDecoration(
+                  labelText: appL10n().prodOrdOrderCloseReason,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -494,14 +496,14 @@ class _ProductionOrderDetailsPageState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('انصراف'),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               onPressed: () {
                 if (controller.text.trim().isEmpty) return;
                 Navigator.pop(ctx, controller.text.trim());
               },
-              child: const Text('ادامه و بستن'),
+              child: Text(appL10n().prodOrdContinueAndClose),
             ),
           ],
         ),
@@ -516,7 +518,7 @@ class _ProductionOrderDetailsPageState
         version: order.version,
         closeReason: reason,
       ),
-      shortfalls.isEmpty ? 'سفارش تکمیل شد' : 'سفارش با علت ثبت‌شده بسته شد',
+      shortfalls.isEmpty ? appL10n().prodOrdOrderCompleted : appL10n().prodOrdOrderClosedWithTheRecordedReason,
     );
   }
 
@@ -551,7 +553,7 @@ class _ProductionOrderDetailsPageState
     final isJalali = _calendar?.isJalali ?? true;
     return Scaffold(
       appBar: AppBar(
-        title: Text(order == null ? 'سفارش تولید' : 'سفارش ${order.code}'),
+        title: Text(order == null ? appL10n().invLeftProductionOrder : appL10n().prodOrdOrderP0('${order.code}')),
         leading: hesabixBackAppBarLeading(
           context,
           businessId: widget.businessId,
@@ -571,7 +573,7 @@ class _ProductionOrderDetailsPageState
       body: _loading && order == null
           ? const Center(child: CircularProgressIndicator())
           : order == null
-          ? const Center(child: Text('سفارش یافت نشد'))
+          ? Center(child: Text(appL10n().repairShopOrderNotFound))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -588,7 +590,7 @@ class _ProductionOrderDetailsPageState
                           children: [
                             Chip(
                               label: Text(
-                                productionOrderStatusLabel(order.status),
+                                productionOrderStatusLabel(order.status, appL10n()),
                               ),
                               backgroundColor: _statusColor(
                                 order.status,
@@ -598,8 +600,8 @@ class _ProductionOrderDetailsPageState
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            Text('اولویت: ${order.priority}'),
-                            Text('نسخه: ${order.version}'),
+                            Text(appL10n().prodOrdPriorityP0('${order.priority}')),
+                            Text(appL10n().prodOrdVersionP0('${order.version}')),
                           ],
                         ),
                         const Divider(),
@@ -608,46 +610,46 @@ class _ProductionOrderDetailsPageState
                             SizedBox(
                               width: 260,
                               child: _infoTile(
-                                'کالا',
+                                appL10n().product,
                                 '${order.productName ?? '-'} (${order.productCode ?? order.productId})',
                               ),
                             ),
                             SizedBox(
                               width: 200,
-                              child: _infoTile('فرمول', 'BOM #${order.bomId}'),
+                              child: _infoTile(appL10n().prodOrdFormula, 'BOM #${order.bomId}'),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                'مقدار برنامه',
+                                appL10n().prodOrdPlannedQuantity,
                                 formatWithThousands(order.plannedQuantity),
                               ),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                'مقدار تولیدشده',
+                                appL10n().prodOrdProducedQuantity,
                                 formatWithThousands(order.producedQuantity),
                               ),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                'انبار مواد',
+                                appL10n().prodOrdMaterialsWarehouse,
                                 '#${order.warehouseId}',
                               ),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                'انبار محصول',
+                                appL10n().prodOrdFinishedGoodsWarehouse,
                                 '#${order.outputWarehouseId}',
                               ),
                             ),
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                'شروع برنامه',
+                                appL10n().advancedProductionColStart,
                                 HesabixDateUtils.formatApiDateForDisplay(
                                   order.plannedStartDate,
                                   isJalali,
@@ -658,7 +660,7 @@ class _ProductionOrderDetailsPageState
                             SizedBox(
                               width: 200,
                               child: _infoTile(
-                                'موعد',
+                                appL10n().prodOrdDueDate,
                                 HesabixDateUtils.formatApiDateForDisplay(
                                   order.dueDate,
                                   isJalali,
@@ -675,7 +677,7 @@ class _ProductionOrderDetailsPageState
                         if (order.closedShort &&
                             (order.closeReason ?? '').isNotEmpty) ...[
                           const Divider(),
-                          Text('علت بستن با کسری: ${order.closeReason}'),
+                          Text(appL10n().prodOrdClosedWithShortfallP0('${order.closeReason}')),
                         ],
                       ],
                     ),
@@ -697,10 +699,10 @@ class _ProductionOrderDetailsPageState
                                     orderId: order.id,
                                     version: order.version,
                                   ),
-                                  'مواد رزرو و سفارش آزادسازی شد',
+                                  appL10n().prodOrdMaterialsReservedAndTheOrderWas,
                                 ),
                           icon: const Icon(Icons.lock_open),
-                          label: const Text('آزادسازی و رزرو مواد'),
+                          label: Text(appL10n().prodOrdReleaseAndReserveMaterials),
                         ),
                       if (order.isReleased)
                         FilledButton.icon(
@@ -712,10 +714,10 @@ class _ProductionOrderDetailsPageState
                                     orderId: order.id,
                                     version: order.version,
                                   ),
-                                  'سفارش شروع شد',
+                                  appL10n().prodOrdOrderStarted,
                                 ),
                           icon: const Icon(Icons.play_arrow),
-                          label: const Text('شروع اجرا'),
+                          label: Text(appL10n().prodOrdStartRun),
                         ),
                       if (order.isInProgress)
                         FilledButton.icon(
@@ -723,7 +725,7 @@ class _ProductionOrderDetailsPageState
                               ? null
                               : () => _completeOrder(order),
                           icon: const Icon(Icons.check_circle),
-                          label: const Text('تکمیل'),
+                          label: Text(appL10n().prodOrdComplete),
                         ),
                       if (order.isDraft ||
                           order.isReleased ||
@@ -731,7 +733,7 @@ class _ProductionOrderDetailsPageState
                         OutlinedButton.icon(
                           onPressed: _acting ? null : _confirmCancel,
                           icon: const Icon(Icons.cancel_outlined),
-                          label: const Text('لغو'),
+                          label: Text(appL10n().aiVoiceAdminCancel),
                         ),
                       if (order.isInProgress)
                         OutlinedButton.icon(
@@ -744,7 +746,7 @@ class _ProductionOrderDetailsPageState
                             );
                           },
                           icon: const Icon(Icons.receipt_long),
-                          label: const Text('صدور فاکتور تولید'),
+                          label: Text(appL10n().prodOrdIssueProductionInvoice),
                         ),
                     ],
                   ),
@@ -755,7 +757,7 @@ class _ProductionOrderDetailsPageState
                     children: [
                       Expanded(
                         child: Text(
-                          'بهای تمام‌شده',
+                          appL10n().fixedAssetsCost,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
@@ -764,7 +766,7 @@ class _ProductionOrderDetailsPageState
                         TextButton.icon(
                           onPressed: _acting ? null : _refreshCosting,
                           icon: const Icon(Icons.sync),
-                          label: const Text('محاسبهٔ مجدد'),
+                          label: Text(appL10n().prodOrdRecalculate),
                         ),
                     ],
                   ),
@@ -776,45 +778,45 @@ class _ProductionOrderDetailsPageState
                         runSpacing: 12,
                         children: [
                           _infoTile(
-                            'مواد استاندارد',
+                            appL10n().advancedProductionStandardMaterials,
                             _costText(
                               (_costing!['standard']
                                   as Map?)?['materials_cost'],
                             ),
                           ),
                           _infoTile(
-                            'عملیات استاندارد',
+                            appL10n().advancedProductionStandardOperations,
                             _costText(
                               (_costing!['standard']
                                   as Map?)?['operations_cost'],
                             ),
                           ),
                           _infoTile(
-                            'کل استاندارد',
+                            appL10n().prodOrdTotalStandard,
                             _costText(
                               (_costing!['standard'] as Map?)?['total_cost'],
                             ),
                           ),
                           _infoTile(
-                            'مواد واقعی',
+                            appL10n().advancedProductionActualMaterials,
                             _costText(
                               (_costing!['actual'] as Map?)?['materials_cost'],
                             ),
                           ),
                           _infoTile(
-                            'عملیات واقعی',
+                            appL10n().advancedProductionActualOperations,
                             _costText(
                               (_costing!['actual'] as Map?)?['operations_cost'],
                             ),
                           ),
                           _infoTile(
-                            'کل واقعی',
+                            appL10n().prodOrdTotalActual,
                             _costText(
                               (_costing!['actual'] as Map?)?['total_cost'],
                             ),
                           ),
                           _infoTile(
-                            'انحراف کل',
+                            appL10n().prodOrdTotalVariance,
                             _costText(
                               (_costing!['variance'] as Map?)?['total_cost'],
                             ),
@@ -829,7 +831,7 @@ class _ProductionOrderDetailsPageState
                   children: [
                     Expanded(
                       child: Text(
-                        'مواد مصرفی',
+                        appL10n().prodOrdConsumedMaterials,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
@@ -837,7 +839,7 @@ class _ProductionOrderDetailsPageState
                       TextButton.icon(
                         onPressed: _acting ? null : () => _editLots(order),
                         icon: const Icon(Icons.qr_code_2),
-                        label: Text(AppLocalizations.of(context).productionEditLots),
+                        label: Text(appL10n().productionEditLots),
                       ),
                   ],
                 ),
@@ -848,14 +850,14 @@ class _ProductionOrderDetailsPageState
                     child: DataTable(
                       columns: [
                         const DataColumn(label: Text('#')),
-                        const DataColumn(label: Text('کالا')),
-                        const DataColumn(label: Text('برنامه')),
-                        const DataColumn(label: Text('رزرو')),
-                        const DataColumn(label: Text('صادر شده')),
-                        const DataColumn(label: Text('بهای استاندارد')),
-                        DataColumn(label: Text(AppLocalizations.of(context).lotPickerCode)),
-                        const DataColumn(label: Text('انبار')),
-                        const DataColumn(label: Text('مسیر BOM')),
+                        DataColumn(label: Text(appL10n().product)),
+                        DataColumn(label: Text(appL10n().advancedProductionColPlanned)),
+                        DataColumn(label: Text(appL10n().prodOrdReserve)),
+                        DataColumn(label: Text(appL10n().dashLeftIssued)),
+                        DataColumn(label: Text(appL10n().advancedProductionColStandard)),
+                        DataColumn(label: Text(appL10n().lotPickerCode)),
+                        DataColumn(label: Text(appL10n().advancedProductionColWarehouse)),
+                        DataColumn(label: Text(appL10n().prodOrdBomPath)),
                       ],
                       rows: order.materials
                           .map(
@@ -864,7 +866,7 @@ class _ProductionOrderDetailsPageState
                                 DataCell(Text('${m.lineNo}')),
                                 DataCell(
                                   Text(
-                                    '${m.productName ?? m.productId}${m.isOptional ? ' (اختیاری)' : ''}',
+                                    '${m.productName ?? m.productId}${m.isOptional ? appL10n().prodOptionalSuffix : ''}',
                                   ),
                                 ),
                                 DataCell(
@@ -889,7 +891,7 @@ class _ProductionOrderDetailsPageState
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  AppLocalizations.of(context).productionOutputsTitle,
+                  appL10n().productionOutputsTitle,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -899,13 +901,13 @@ class _ProductionOrderDetailsPageState
                     child: DataTable(
                       columns: [
                         const DataColumn(label: Text('#')),
-                        const DataColumn(label: Text('کالا')),
-                        const DataColumn(label: Text('برنامه')),
-                        const DataColumn(label: Text('تولیدشده')),
-                        const DataColumn(label: Text('ضایعات')),
-                        const DataColumn(label: Text('بهای استاندارد')),
-                        const DataColumn(label: Text('بهای واقعی')),
-                        DataColumn(label: Text(AppLocalizations.of(context).lotPickerCode)),
+                        DataColumn(label: Text(appL10n().product)),
+                        DataColumn(label: Text(appL10n().advancedProductionColPlanned)),
+                        DataColumn(label: Text(appL10n().advancedProductionColProduced)),
+                        DataColumn(label: Text(appL10n().invoiceTypeWaste)),
+                        DataColumn(label: Text(appL10n().advancedProductionColStandard)),
+                        DataColumn(label: Text(appL10n().advancedProductionColActual)),
+                        DataColumn(label: Text(appL10n().lotPickerCode)),
                       ],
                       rows: order.outputs
                           .map(

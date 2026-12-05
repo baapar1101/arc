@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -133,11 +135,11 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
         completedAt: DateTime.now(),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'تسک تکمیل شد');
+      SnackBarHelper.show(context, message: appL10n().crmTkTaskCompleted);
       _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -153,11 +155,11 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
         dueAt: due,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'سررسید به فردا ۱۰:۰۰ موکول شد');
+      SnackBarHelper.show(context, message: appL10n().crmTkDueDateMovedToTomorrow10);
       _load();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -177,13 +179,13 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
   String _priorityLabel(String? priority) {
     switch (priority) {
       case 'urgent':
-        return 'فوری';
+        return appL10n().urgent;
       case 'high':
-        return 'زیاد';
+        return appL10n().crmTkHigh;
       case 'low':
-        return 'کم';
+        return appL10n().low;
       case 'normal':
-        return 'معمولی';
+        return appL10n().crmTkNormal;
       default:
         return '';
     }
@@ -192,27 +194,27 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
     final canWrite = widget.authStore.hasBusinessPermission('crm', 'write');
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('صف کار'),
+        title: Text(appL10n().crmMenuTasks),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _loading ? null : _load,
-            tooltip: 'بروزرسانی',
+            tooltip: appL10n().pluginMarketplaceRefresh,
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(text: 'تسک‌های باز (${_tasks.length})'),
-            Tab(text: 'پیگیری‌ها (${_followUpLeads.length + _followUpDeals.length})'),
-            Tab(text: 'نقض SLA (${_slaBreachedLeads.length})'),
+            Tab(text: appL10n().crmTkOpenTasksP0('${_tasks.length}')),
+            Tab(text: appL10n().crmTkFollowUpsP0('${_followUpLeads.length + _followUpDeals.length}')),
+            Tab(text: appL10n().crmTkSlaBreachesP0('${_slaBreachedLeads.length}')),
           ],
         ),
       ),
@@ -225,7 +227,7 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
                     children: [
                       Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                       const SizedBox(height: 16),
-                      TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('تلاش مجدد')),
+                      TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -296,7 +298,7 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
 
   Widget _buildTasksTab(bool canWrite) {
     if (_tasks.isEmpty) {
-      return _emptyState(Icons.task_alt, 'تسک بازی برای شما ثبت نشده است.');
+      return _emptyState(Icons.task_alt, appL10n().crmTkNoOpenTaskIsAssignedTo);
     }
     return RefreshIndicator(
       onRefresh: _load,
@@ -305,7 +307,7 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
         itemCount: _tasks.length,
         itemBuilder: (context, index) {
           final task = _tasks[index];
-          final subject = task['subject']?.toString() ?? task['activity_type']?.toString() ?? 'تسک';
+          final subject = task['subject']?.toString() ?? task['activity_type']?.toString() ?? appL10n().crmTkTask;
           final due = task['due_at'];
           final overdue = _isOverdue(due);
           final priority = task['priority']?.toString();
@@ -316,8 +318,8 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
           final personId = (task['person_id'] as num?)?.toInt();
           final subtitleParts = <String>[
             if (personName != null && personName.isNotEmpty) personName,
-            if (leadName != null && leadName.isNotEmpty) 'سرنخ: $leadName',
-            if (due != null && due.toString().isNotEmpty) 'سررسید: ${_formatDateTime(due)}',
+            if (leadName != null && leadName.isNotEmpty) appL10n().crmEntLeftLeadP0('${leadName}'),
+            if (due != null && due.toString().isNotEmpty) appL10n().crmTkDueP0('${_formatDateTime(due)}'),
           ];
           return Card(
             margin: const EdgeInsets.only(bottom: 8),
@@ -356,12 +358,12 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
                       children: [
                         IconButton(
                           icon: const Icon(Icons.snooze_outlined),
-                          tooltip: 'به فردا موکول',
+                          tooltip: appL10n().crmTkSnoozeToTomorrow,
                           onPressed: () => _snoozeTask(task),
                         ),
                         IconButton(
                           icon: const Icon(Icons.done),
-                          tooltip: 'تکمیل تسک',
+                          tooltip: appL10n().crmTkCompleteTask,
                           onPressed: () => _completeTask(task),
                         ),
                       ],
@@ -378,7 +380,7 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
   Widget _buildFollowUpsTab() {
     final total = _followUpLeads.length + _followUpDeals.length;
     if (total == 0) {
-      return _emptyState(Icons.notifications_off_outlined, 'پیگیری سررسیدی وجود ندارد.');
+      return _emptyState(Icons.notifications_off_outlined, appL10n().crmTkThereIsNoDueFollowUp);
     }
     return RefreshIndicator(
       onRefresh: _load,
@@ -395,7 +397,7 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
                 title: Text(l['name']?.toString() ?? '-', overflow: TextOverflow.ellipsis),
                 subtitle: Text(
                   [
-                    'سرنخ',
+                    appL10n().crmEntLeftLead,
                     if ((l['person_name']?.toString() ?? '').trim().isNotEmpty) l['person_name'],
                     _formatDateTime(at),
                   ].join(' · '),
@@ -429,7 +431,7 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
 
   Widget _buildSlaTab() {
     if (_slaBreachedLeads.isEmpty) {
-      return _emptyState(Icons.verified_outlined, 'نقض SLA وجود ندارد.');
+      return _emptyState(Icons.verified_outlined, appL10n().crmTkThereIsNoSlaBreach);
     }
     return RefreshIndicator(
       onRefresh: _load,
@@ -448,7 +450,7 @@ class _CrmTasksPageState extends State<CrmTasksPage> with SingleTickerProviderSt
               ),
               title: Text(l['name']?.toString() ?? '-', overflow: TextOverflow.ellipsis),
               subtitle: Text(
-                'مهلت SLA: ${_formatDateTime(due)}',
+                appL10n().crmTkSlaDeadlineP0('${_formatDateTime(due)}'),
                 style: TextStyle(color: SemanticColorResolver.negative(context)),
               ),
               onTap: () => _navigateForEntity(leadId: (l['id'] as num?)?.toInt()),

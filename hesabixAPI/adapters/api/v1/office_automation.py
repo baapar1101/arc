@@ -1410,7 +1410,7 @@ def register_letter(
 		kind = getattr(letter, "letter_kind", "") or kind
 	if kind in {"incoming", "outgoing"}:
 		if not ctx.has_business_permission("office_automation", "secretariat") and not _is_admin(ctx, business_id):
-			raise ApiError("FORBIDDEN", "Missing business permission: office_automation.secretariat", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	return _ok(svc.register_letter(db, business_id, letter_id, payload or {}, ctx.get_user_id(), pid, lang=_lang(request), calendar_type=_cal(request), is_admin=_is_admin(ctx, business_id)), request)
 
 
@@ -1553,7 +1553,7 @@ async def upload_attachment(
 	)
 	file_id = saved.get("file_id") if isinstance(saved, dict) else None
 	if not file_id:
-		raise ApiError("FILE_NOT_FOUND", "Uploaded file was not stored.", http_status=500)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=500)
 	data = svc.add_attachment(
 		db, business_id, letter_id,
 		{"file_storage_id": str(file_id), "title": file.filename},

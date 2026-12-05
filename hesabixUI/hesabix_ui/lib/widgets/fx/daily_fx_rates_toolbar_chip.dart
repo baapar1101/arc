@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -149,9 +151,9 @@ class _DailyFxRatesToolbarChipState extends State<DailyFxRatesToolbarChip> {
   }
 
   String _summaryLabel() {
-    if (_loading && _items.isEmpty) return 'نرخ…';
-    if (_error != null && _items.isEmpty) return 'نرخ!';
-    if (_items.isEmpty) return 'نرخ ارز';
+    if (_loading && _items.isEmpty) return appL10n().fxChipRate;
+    if (_error != null && _items.isEmpty) return appL10n().fxChipRate2;
+    if (_items.isEmpty) return appL10n().fxChipExchangeRate;
     final parts = <String>[];
     for (final it in _items.take(3)) {
       final code = '${it['currency_code'] ?? ''}';
@@ -159,7 +161,7 @@ class _DailyFxRatesToolbarChipState extends State<DailyFxRatesToolbarChip> {
       if (code.isEmpty) continue;
       parts.add('$code $rate');
     }
-    if (parts.isEmpty) return 'نرخ ارز';
+    if (parts.isEmpty) return appL10n().fxChipExchangeRate;
     final more = _items.length > 3 ? ' +${_items.length - 3}' : '';
     return '${parts.join(' · ')}$more';
   }
@@ -202,10 +204,10 @@ class _DailyFxRatesToolbarChipState extends State<DailyFxRatesToolbarChip> {
           final dot = _freshnessColor(theme);
           final missing = _items.where((e) => e['missing'] == true).length;
           final tooltip = missing > 0
-              ? 'نرخ روز — $missing ارز بدون نرخ'
+              ? appL10n().fxChipDailyRateP0CurrenciesWithoutA('${missing}')
               : widget.iconOnly
-                  ? '${_summaryLabel()} — نرخ روز ارزهای فرعی'
-                  : 'نرخ روز ارزهای فرعی';
+                  ? appL10n().fxChipP0DailyExtraCurrencyRates('${_summaryLabel()}')
+                  : appL10n().fxChipDailyExtraCurrencyRates;
 
           Widget freshnessDot({double size = 7}) {
             return Container(
@@ -374,7 +376,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
   Future<void> _saveManual() async {
     final canAdd = widget.authStore.hasBusinessPermission('currency_revaluation', 'add');
     if (!canAdd) {
-      SnackBarHelper.showError(context, message: 'مجوز ثبت نرخ ندارید');
+      SnackBarHelper.showError(context, message: appL10n().fxChipYouDoNotHavePermissionTo);
       return;
     }
     final payloadItems = <Map<String, dynamic>>[];
@@ -385,23 +387,23 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
       if (raw.isEmpty) continue;
       final rate = parseFormattedDouble(raw);
       if (rate == null || rate <= 0) {
-        SnackBarHelper.showError(context, message: 'نرخ ${it['currency_code']} نامعتبر است');
+        SnackBarHelper.showError(context, message: appL10n().fxChipRateP0IsInvalid('${it['currency_code']}'));
         return;
       }
       payloadItems.add({'currency_id': id, 'rate': rate});
     }
     if (payloadItems.isEmpty) {
-      SnackBarHelper.showError(context, message: 'حداقل یک نرخ وارد کنید');
+      SnackBarHelper.showError(context, message: appL10n().fxChipEnterAtLeastOneRate);
       return;
     }
     setState(() => _saving = true);
     try {
       final res = await widget.rateService.bulkCreate(
         widget.businessId,
-        {'items': payloadItems, 'note': 'ثبت از نوار ابزار نرخ روز'},
+        {'items': payloadItems, 'note': appL10n().fxChipSavedFromTheDailyRateToolbar},
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: '${res['count'] ?? payloadItems.length} نرخ ثبت شد');
+      SnackBarHelper.show(context, message: appL10n().fxChipP0RatesSaved('${res['count'] ?? payloadItems.length}'));
       widget.onChanged();
       Navigator.of(context).pop();
     } catch (e) {
@@ -415,7 +417,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
   Future<void> _applyFromGlobal() async {
     final canAdd = widget.authStore.hasBusinessPermission('currency_revaluation', 'add');
     if (!canAdd) {
-      SnackBarHelper.showError(context, message: 'مجوز ثبت نرخ ندارید');
+      SnackBarHelper.showError(context, message: appL10n().fxChipYouDoNotHavePermissionTo);
       return;
     }
     setState(() => _applyingGlobal = true);
@@ -428,7 +430,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
         if (!mounted) return;
         SnackBarHelper.showError(
           context,
-          message: 'اسنپ‌شات مرکزی خالی است. از مدیریت کل، واکشی نرخ را انجام دهید.',
+          message: appL10n().fxChipTheCentralSnapshotIsEmptyFetch,
         );
         return;
       }
@@ -437,13 +439,13 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
         final cont = await showGlassDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('اسنپ‌شات قدیمی'),
+            title: Text(appL10n().invTxStaleSnapshot),
             content: Text(
-              'آخرین واکشی مرکزی حدود ${age ?? '—'} ساعت پیش بوده است. ادامه می‌دهید؟',
+              appL10n().invTxTheLastCentralFetchWasAbout('${age ?? '—'}'),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ادامه')),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().authContinue)),
             ],
           ),
         );
@@ -460,10 +462,10 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
       final res = await widget.globalService.applyFromGlobal(
         businessId: widget.businessId,
         items: applyItems,
-        note: 'از نرخ روز (نوار ابزار)',
+        note: appL10n().fxChipFromDailyRateToolbar,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: '${res['count'] ?? applyItems.length} نرخ از اسنپ‌شات ثبت شد');
+      SnackBarHelper.show(context, message: appL10n().fxChipP0RatesSavedFromSnapshot('${res['count'] ?? applyItems.length}'));
       widget.onChanged();
       Navigator.of(context).pop();
     } catch (e) {
@@ -477,7 +479,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final baseCode = '${widget.base?['code'] ?? 'پایه'}';
+    final baseCode = '${widget.base?['code'] ?? appL10n().fxBaseFallback}';
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -499,19 +501,19 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'نرخ روز ارز',
+                            appL10n().fxChipDailyExchangeRate,
                             style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '۱ واحد ارز فرعی = نرخ × $baseCode',
+                            appL10n().fxChip1ExtraCurrencyUnitRateP0('${baseCode}'),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'ثبت دستی یا دریافت از اسنپ‌شات مرکزی نرخ روز',
+                            appL10n().fxChipSaveManuallyOrFromTheCentral,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.w600,
@@ -521,7 +523,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'صفحه تاریخچه نرخ‌ها',
+                      tooltip: appL10n().fxChipRateHistoryPage,
                       onPressed: () {
                         Navigator.pop(context);
                         final path = BusinessRoutePaths.uri(
@@ -555,15 +557,15 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                       if (dt != null) {
                         final local = dt.toLocal();
                         effectiveLabel =
-                            '${local.year}/${local.month.toString().padLeft(2, '0')}/${local.day.toString().padLeft(2, '0')}'
+                            '${local.year}/${local.month.toString().padLeft(2, '0')}/${local.day.toString().padLeft(2, '0')}' +
                             ' ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
                       }
                     }
-                    String sourceLabel = 'ثبت‌شده';
-                    if (note.contains('اسنپ') || note.contains('نرخ روز') || note.contains('global') || note.contains('auto')) {
-                      sourceLabel = 'از اسنپ‌شات / همگام‌سازی';
-                    } else if (note.contains('نوار ابزار') || note.contains('دستی') || note.isNotEmpty) {
-                      sourceLabel = note.length > 42 ? '${note.substring(0, 42)}…' : (note.isEmpty ? 'ثبت دستی' : note);
+                    String sourceLabel = appL10n().fixedAssetsRunPostedStatus;
+                    if (note.contains(appL10n().fxChipSnap) || note.contains(appL10n().fxChipDailyRate) || note.contains('global') || note.contains('auto')) {
+                      sourceLabel = appL10n().fxChipFromSnapshotSync;
+                    } else if (note.contains(appL10n().fxChipToolbar) || note.contains(appL10n().manual) || note.isNotEmpty) {
+                      sourceLabel = note.length > 42 ? '${note.substring(0, 42)}…' : (note.isEmpty ? appL10n().fxChipManualSave : note);
                     }
                     final ctrl = id != null ? _controllers[id] : null;
                     return Card(
@@ -603,7 +605,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                 ),
                                 if (missing)
                                   Chip(
-                                    label: const Text('بدون نرخ'),
+                                    label: Text(appL10n().fxChipNoRate),
                                     visualDensity: VisualDensity.compact,
                                     labelStyle: TextStyle(
                                       color: theme.colorScheme.error,
@@ -616,10 +618,10 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                 else if (age != null)
                                   Text(
                                     age < 1
-                                        ? 'تازه'
+                                        ? appL10n().fxChipFresh
                                         : age < 24
-                                            ? '${age.toStringAsFixed(0)}س'
-                                            : '${(age / 24).toStringAsFixed(1)}روز',
+                                            ? appL10n().fxChipP0H('${age.toStringAsFixed(0)}')
+                                            : appL10n().fxChipP0D('${(age / 24).toStringAsFixed(1)}'),
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: theme.colorScheme.onSurfaceVariant,
                                     ),
@@ -634,7 +636,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                 children: [
                                   if (effectiveLabel != null)
                                     Text(
-                                      'مؤثر از: $effectiveLabel',
+                                      appL10n().fxChipEffectiveFromP0('${effectiveLabel}'),
                                       style: theme.textTheme.labelSmall?.copyWith(
                                         color: theme.colorScheme.onSurfaceVariant,
                                       ),
@@ -658,7 +660,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                               ],
                               decoration: InputDecoration(
-                                labelText: 'نرخ به $baseCode',
+                                labelText: appL10n().fxChipRateToP0('${baseCode}'),
                                 isDense: true,
                                 border: const OutlineInputBorder(),
                                 suffixText: baseCode,
@@ -687,7 +689,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.cloud_download_outlined),
-                          label: const Text('از نرخ روز'),
+                          label: Text(appL10n().fxChipFromDailyRate),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -702,7 +704,7 @@ class _FxRatesSheetState extends State<_FxRatesSheet> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.save_outlined),
-                          label: const Text('ثبت نرخ‌ها'),
+                          label: Text(appL10n().fxRevSaveRates),
                         ),
                       ),
                     ],

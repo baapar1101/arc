@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
 import '../../core/calendar_controller.dart';
@@ -124,7 +125,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
   }
 
   String _fiscalAutoTitle(DateTime end) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final endStr = HesabixDateUtils.formatForDisplay(
       end,
       widget.calendarController.isJalali,
@@ -138,7 +139,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
     // Localized auto titles always include a date with `/`.
     // Also treat legacy Persian prefix as auto.
     return trimmed.contains('/') &&
-        (trimmed.startsWith('سال مالی منتهی به') ||
+        (trimmed.startsWith(appL10n().fySetFiscalYearEnding) ||
             trimmed.toLowerCase().startsWith('fiscal year ending'));
   }
 
@@ -244,7 +245,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
   Future<void> _openLegacyImport() async {
     if (_isLoading || _legacyWizardOpen) return;
     if (!_legacyImportConfig.enabledForUsers) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       final msg = _legacyImportConfig.disabledMessage.trim().isNotEmpty
           ? _legacyImportConfig.disabledMessage
           : t.legacyApiImportUnavailableBody;
@@ -268,7 +269,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
   }
 
   Future<void> _importFromBackup() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -362,7 +363,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
   }
 
   Future<void> _pollImportJob(String jobId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final jobService = JobService();
     try {
       final poll = await jobService.pollUntilComplete(
@@ -436,7 +437,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
       if (_currentStep == 0) {
         setState(() => _showNameError = _businessData.name.trim().isEmpty);
       }
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(context, message: t.pleaseFillRequiredFields);
       return;
     }
@@ -483,7 +484,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
           _ => true,
         };
         if (!ok) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showError(
             context,
             message: t.pleaseFillRequiredFields,
@@ -504,7 +505,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
   }
 
   Future<void> _showVerificationRequiredDialog(String message) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final result = await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -548,7 +549,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
   }
 
   Future<void> _submitBusiness() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     _businessData.name = _nameController.text.trim();
     if (!_businessData.isFormValid()) {
       SnackBarHelper.showError(context, message: t.pleaseFillRequiredFields);
@@ -635,7 +636,7 @@ class _NewBusinessPageState extends State<NewBusinessPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final isDesktop = ResponsiveHelper.isDesktop(context);
     final showWizard = _phase == _NewBusinessPhase.wizard;

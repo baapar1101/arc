@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -192,7 +193,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   void _showHealthDetails() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final checks = _healthDetails?['checks'];
     showGlassDialog<void>(
       context: context,
@@ -256,7 +257,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
 
     return Scaffold(
@@ -474,7 +475,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<void> _onQuickAction(String action) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final api = widget.apiClient;
       final response = await api.post<Map<String, dynamic>>(
@@ -500,7 +501,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   void _showHelpDialog() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showGlassDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1206,7 +1207,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<int?> _pickTaxReferenceInvoice() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final api = widget.apiClient;
     List<Map<String, dynamic>> candidates = const [];
     try {
@@ -1255,7 +1256,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<void> _onLinkReferenceInvoice(Map<String, dynamic> item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final refId = await _pickTaxReferenceInvoice();
     if (refId == null || !mounted) return;
 
@@ -1286,7 +1287,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<void> _onCancelInModian(Map<String, dynamic> item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1311,7 +1312,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<void> _onSendCorrective(Map<String, dynamic> item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1370,7 +1371,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<void> _onSendSingleToSystem(Map<String, dynamic> item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1429,7 +1430,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<void> _onRemoveSingleFromWorkspace(Map<String, dynamic> item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1484,7 +1485,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<void> _onSendSelectedToSystem() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final dynamic state = _tableKey.currentState;
     if (state == null) return;
     List<Map<String, dynamic>> selectedItems = const [];
@@ -1596,7 +1597,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
 
   /// اعتبارسنجی قبل از ارسال گروهی. null = انصراف کاربر، [] = هیچ مورد معتبری نیست.
   Future<List<dynamic>?> _runSendPreflight(List<Map<String, dynamic>> sendableItems) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ids = sendableItems.map((e) => e['id']).toList();
 
     final navigator = Navigator.of(context, rootNavigator: true);
@@ -1709,7 +1710,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   void _showJobProgressDialog(String jobId, int totalCount) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     int sentCount = 0;
     int failedCount = 0;
     bool isCompleted = false;
@@ -1848,7 +1849,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<void> _onRemoveSelectedFromWorkspace() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final dynamic state = _tableKey.currentState;
     if (state == null) return;
     List<Map<String, dynamic>> selectedItems = const [];
@@ -1951,7 +1952,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   Future<void> _onInquireSelectedStatus() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final dynamic state = _tableKey.currentState;
     if (state == null) return;
     List<Map<String, dynamic>> selectedItems = const [];
@@ -2081,7 +2082,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
       return null;
     }();
     _showTaxFailureDialog(
-      title: AppLocalizations.of(context).taxSubmissionFailedTitle,
+      title: appL10n().taxSubmissionFailedTitle,
       message: row['tax_error_message']?.toString(),
       details: details,
       invoiceId: row['id'] is int ? row['id'] as int : int.tryParse(row['id']?.toString() ?? ''),
@@ -2096,7 +2097,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
     int? invoiceId,
     String? errorCode,
   }) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final resolvedDetails = details ?? const <String, dynamic>{};
     final trackingCode = resolvedDetails['tax_tracking_code']?.toString()
         ?? resolvedDetails['tracking_code']?.toString();
@@ -2110,13 +2111,13 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
         'message': message ?? title,
         'title': message ?? title,
         'explanation': message ?? title,
-        'action': AppLocalizations.of(context).taxHelpNoteConnection,
+        'action': appL10n().taxHelpNoteConnection,
         'action_route': errorCode.toUpperCase().contains('SETTINGS') || errorCode.toUpperCase().contains('NETWORK')
             ? 'tax_settings'
             : 'invoice',
         'action_label': errorCode.toUpperCase().contains('SETTINGS') || errorCode.toUpperCase().contains('NETWORK')
-            ? AppLocalizations.of(context).taxSettingsOpen
-            : AppLocalizations.of(context).taxOpenInvoice,
+            ? appL10n().taxSettingsOpen
+            : appL10n().taxOpenInvoice,
         'severity': 'error',
       });
     }
@@ -2310,7 +2311,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
     };
     if (failureCodes.contains(code) || (apiError.details?.isNotEmpty ?? false)) {
       _showTaxFailureDialog(
-        title: AppLocalizations.of(context).taxSubmissionFailedTitle,
+        title: appL10n().taxSubmissionFailedTitle,
         message: apiError.message,
         details: _unwrapApiErrorDetailsMap(apiError.details),
         invoiceId: finalInvoiceId,
@@ -2349,7 +2350,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   void _showBatchResultDialog(int successCount, List<dynamic> failedItems) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showGlassDialog<void>(
       context: context,
       builder: (context) {
@@ -2571,7 +2572,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   void _showValidationIssuesDialog(List<dynamic> issues, {int? invoiceId}) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showGlassDialog<void>(
       context: context,
       builder: (context) {
@@ -2877,7 +2878,7 @@ class _TaxWorkspacePageState extends State<TaxWorkspacePage> {
   }
 
   void _showInquiryResultDialog(List<dynamic> results) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showGlassDialog<void>(
       context: context,
       builder: (context) {

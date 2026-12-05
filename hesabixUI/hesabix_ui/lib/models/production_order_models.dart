@@ -1,3 +1,5 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 class ProductionOrderMaterial {
   final int? id;
   final int lineNo;
@@ -259,18 +261,18 @@ class ProductionOrder {
   bool get isCancelled => status == 'cancelled';
 }
 
-String productionOrderStatusLabel(String? status) {
+String productionOrderStatusLabel(String? status, AppLocalizations t) {
   switch (status) {
     case 'draft':
-      return 'پیش‌نویس';
+      return t.advancedProductionStatusDraft;
     case 'released':
-      return 'آزادسازی‌شده';
+      return t.advancedProductionStatusReleased;
     case 'in_progress':
-      return 'در حال اجرا';
+      return t.advancedProductionStatusInProgress;
     case 'completed':
-      return 'تکمیل‌شده';
+      return t.advancedProductionStatusCompleted;
     case 'cancelled':
-      return 'لغوشده';
+      return t.advancedProductionStatusCancelled;
     default:
       return status ?? '-';
   }

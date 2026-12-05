@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// Validator برای بررسی صحت workflow
 class WorkflowValidator {
@@ -9,32 +10,32 @@ class WorkflowValidator {
     required List<WorkflowNodeModel> nodes,
     required List<WorkflowConnectionModel> connections,
     BuildContext? context,
+    AppLocalizations? l10n,
   }) {
     final errors = <String>[];
-    final t = context != null ? AppLocalizations.of(context) : null;
+    final t = l10n ??
+        (context != null
+            ? appL10n()
+            : lookupAppLocalizations(const Locale('en')));
 
-    // 1. باید حداقل یک trigger node وجود داشته باشد
     final triggerNodes = nodes.where((n) => n.type == WorkflowNodeType.trigger).toList();
     if (triggerNodes.isEmpty) {
-      errors.add(t?.workflowValidationError ?? 'Workflow باید حداقل یک trigger داشته باشد');
+      errors.add(t.wfValNeedTrigger);
     }
 
-    // 2. بررسی node های بدون اتصال
     for (final node in nodes) {
       if (node.type != WorkflowNodeType.trigger) {
         final hasInput = connections.any((c) => c.targetNodeId == node.id);
         if (!hasInput) {
-          errors.add('Node "${node.label}" بدون ورودی است');
+          errors.add(t.wfValNodeNoInputP0(node.label));
         }
       }
     }
 
-    // 3. بررسی circular dependencies
     if (_hasCircularDependency(nodes, connections)) {
-      errors.add('Dependency دایره‌ای یافت شد. workflow نمی‌تواند شامل حلقه باشد');
+      errors.add(t.wfValCircularDependency);
     }
 
-    // 4. بررسی node های یتیم (orphan nodes)
     final connectedNodeIds = <String>{};
     for (final conn in connections) {
       connectedNodeIds.add(conn.sourceNodeId);
@@ -43,31 +44,28 @@ class WorkflowValidator {
 
     for (final node in nodes) {
       if (node.type != WorkflowNodeType.trigger && !connectedNodeIds.contains(node.id)) {
-        errors.add('Node "${node.label}" به workflow متصل نیست');
+        errors.add(t.wfValNodeNotConnectedP0(node.label));
       }
     }
 
-    // 5. بررسی اینکه trigger ها باید خروجی داشته باشند
     for (final trigger in triggerNodes) {
       final hasOutput = connections.any((c) => c.sourceNodeId == trigger.id);
       if (!hasOutput) {
-        errors.add('Trigger "${trigger.label}" باید حداقل یک خروجی داشته باشد');
+        errors.add(t.wfValTriggerNoOutputP0(trigger.label));
       }
     }
 
-    // 6. بررسی اینکه هر node باید label داشته باشد
     for (final node in nodes) {
       if (node.label.trim().isEmpty) {
-        errors.add('Node با ID "${node.id}" باید یک نام داشته باشد');
+        errors.add(t.wfValNodeNeedsNameP0(node.id));
       }
     }
 
-    // 7. بررسی duplicate connections
     final connectionKeys = <String>{};
     for (final conn in connections) {
       final key = '${conn.sourceNodeId}_${conn.targetNodeId}';
       if (connectionKeys.contains(key)) {
-        errors.add('اتصال تکراری بین node ها وجود دارد');
+        errors.add(t.wfValDuplicateConnection);
       }
       connectionKeys.add(key);
     }
@@ -80,13 +78,11 @@ class WorkflowValidator {
     List<WorkflowNodeModel> nodes,
     List<WorkflowConnectionModel> connections,
   ) {
-    // ساخت graph از connections
     final graph = <String, List<String>>{};
     for (final conn in connections) {
       graph.putIfAbsent(conn.sourceNodeId, () => []).add(conn.targetNodeId);
     }
 
-    // DFS برای تشخیص cycle
     final visited = <String>{};
     final recStack = <String>{};
 
@@ -118,7 +114,7 @@ class WorkflowValidator {
           return true;
         }
       } else if (recStack.contains(neighbor)) {
-        return true; // Cycle detected
+        return true;
       }
     }
 
@@ -135,4 +131,3 @@ class WorkflowValidator {
     return errors.isEmpty;
   }
 }
-

@@ -26,7 +26,7 @@ def _now() -> datetime:
 def _file(db: Session, business_id: int, file_id: str) -> FileStorage:
 	row = db.query(FileStorage).filter(FileStorage.id == file_id).first()
 	if row is None or row.business_id not in (None, business_id) or row.deleted_at is not None:
-		raise ApiError("FILE_NOT_FOUND", "Document file was not found.", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	return row
 
 
@@ -283,7 +283,7 @@ def require_business_file(db: Session, business_id: int, file_id: str) -> FileSt
 		.first()
 	)
 	if row is None:
-		raise ApiError("FILE_NOT_FOUND", "File was not found.", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	return row
 
 
@@ -293,7 +293,7 @@ def require_oa_file_visible(db: Session, business_id: int, user_id: int, file_id
 	hidden = hidden_oa_file_ids(db, business_id, user_id).subquery()
 	found = db.query(hidden.c.file_storage_id).filter(hidden.c.file_storage_id == str(file_id)).first()
 	if found is not None:
-		raise ApiError("FILE_NOT_FOUND", "File was not found.", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 
 
 def classified_file_anchors(db: Session, file_id: str) -> tuple[set[int], set[int]]:
@@ -412,7 +412,7 @@ def refuse_external_oa_file(db: Session, file_id: str, *, public: bool = False) 
 	)
 	if classified_letter or classified_document or on_classified_letter:
 		if public:
-			raise ApiError("FILE_NOT_FOUND", "File was not found.", http_status=404)
+			raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 		raise ApiError(
 			"OA_CLASSIFIED_EXTERNAL",
 			"Classified office files cannot be shared outside the organization.",

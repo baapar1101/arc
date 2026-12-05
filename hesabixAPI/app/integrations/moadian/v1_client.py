@@ -99,7 +99,7 @@ class MoadianV1Client:
             return self._simulate_submission(invoice_dto.to_dict())
 
         if not self.private_key:
-            raise ApiError("TAX_SETTINGS_INCOMPLETE", "کلید خصوصی برای ارسال الزامی است.", http_status=400)
+            raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE", http_status=400)
 
         # دریافت اطلاعات سرور و اطمینان از توکن معتبر مشابه فلو SDK PHP
         self._ensure_server_information()
@@ -124,9 +124,7 @@ class MoadianV1Client:
             # پردازش پاسخ مطابق کتابخانه PHP
             # پاسخ از async endpoint: { timestamp: <int>, result: [{ uid, referenceNumber, errorCode, errorDetail }] }
             if not isinstance(response_data, dict):
-                raise ApiError(
-                    "TAX_SUBMISSION_FAILED",
-                    "فرمت پاسخ نامعتبر از سامانه",
+                raise ApiError("TAX_SUBMISSION_FAILED", "TAX_SUBMISSION_FAILED",
                     http_status=502,
                     details={"raw_response": response_data},
                 )
@@ -134,9 +132,7 @@ class MoadianV1Client:
             result_list = response_data.get('result', [])
             if not isinstance(result_list, list) or not result_list:
                 error_msg = extract_moadian_error_message(response_data.get("errors", {}))
-                raise ApiError(
-                    "TAX_SUBMISSION_FAILED",
-                    error_msg or "پاسخ نامعتبر از سامانه",
+                raise ApiError("TAX_SUBMISSION_FAILED", "TAX_SUBMISSION_FAILED",
                     http_status=502,
                     details={"raw_response": response_data},
                 )
@@ -167,16 +163,12 @@ class MoadianV1Client:
         except ApiError:
             raise
         except httpx.HTTPError as exc:
-            raise ApiError(
-                "TAX_NETWORK_ERROR",
-                "خطا در ارتباط با سامانه مودیان",
+            raise ApiError("TAX_NETWORK_ERROR", "TAX_NETWORK_ERROR",
                 http_status=502,
                 details={"message": str(exc)},
             ) from exc
         except Exception as exc:
-            raise ApiError(
-                "TAX_SUBMISSION_FAILED",
-                f"خطا در ارسال فاکتور: {str(exc)}",
+            raise ApiError("TAX_SUBMISSION_FAILED", "TAX_SUBMISSION_FAILED",
                 http_status=500,
                 details={"error": str(exc)},
             ) from exc
@@ -192,7 +184,7 @@ class MoadianV1Client:
             نتایج استعلام
         """
         if not tracking_codes:
-            raise ApiError("INVALID_REQUEST", "شناسه رهگیری لازم است.", http_status=400)
+            raise ApiError("INVALID_REQUEST", "INVALID_REQUEST", http_status=400)
 
         if self.config.simulate:
             results = []
@@ -419,9 +411,7 @@ class MoadianV1Client:
             # ساختار پاسخ: { timestamp: <int>, result: { data: { publicKeys: [...] } } }
             if not isinstance(response_data, dict):
                 logger.error(f"پاسخ نامعتبر از سامانه: type={type(response_data).__name__}")
-                raise ApiError(
-                    "TAX_SERVER_PUBLIC_KEY_MISSING",
-                    "پاسخ نامعتبر از سامانه",
+                raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                     http_status=502,
                     details={"raw_response": response_data},
                 )
@@ -468,9 +458,7 @@ class MoadianV1Client:
                     
                     # بررسی اینکه کلیدها استخراج شدند
                     if not extracted_key or not extracted_id:
-                        raise ApiError(
-                            "TAX_SERVER_PUBLIC_KEY_MISSING",
-                            "کلید عمومی یا ID کلید در پاسخ موجود نیست.",
+                        raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                             http_status=502,
                             details={
                                 "raw_response": response_data,
@@ -487,9 +475,7 @@ class MoadianV1Client:
                     self._server_key_id = extracted_id
                     logger.info(f"کلید عمومی سازمان استخراج شد (key_id: {extracted_id}, key_length: {len(extracted_key) if extracted_key else 0})")
                 else:
-                    raise ApiError(
-                        "TAX_SERVER_PUBLIC_KEY_MISSING",
-                        "فرمت کلید عمومی در پاسخ نامعتبر است.",
+                    raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                         http_status=502,
                         details={
                             "raw_response": response_data,
@@ -500,9 +486,7 @@ class MoadianV1Client:
                     )
             else:
                 # اگر کلید برنگشت، خطای مشخص برگردانیم
-                raise ApiError(
-                    "TAX_SERVER_PUBLIC_KEY_MISSING",
-                    "کلید عمومی سازمان در پاسخ وجود ندارد.",
+                raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                     http_status=502,
                     details={
                         "raw_response": response_data,
@@ -522,9 +506,7 @@ class MoadianV1Client:
         except ApiError:
             raise
         except httpx.HTTPError as exc:
-            raise ApiError(
-                "TAX_NETWORK_ERROR",
-                "خطا در اتصال به سرور مالیاتی",
+            raise ApiError("TAX_NETWORK_ERROR", "TAX_NETWORK_ERROR",
                 http_status=502,
                 details={"message": str(exc)},
             ) from exc
@@ -538,11 +520,11 @@ class MoadianV1Client:
         """
         # مطابق SDK رسمی: دریافت توکن با packet_type=GET_TOKEN و مسیر req/api/self-tsp/sync/GET_TOKEN
         if not self.private_key:
-            raise ApiError("TAX_SETTINGS_INCOMPLETE", "کلید خصوصی برای لاگین الزامی است.", http_status=400)
+            raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE", http_status=400)
 
         username = (self.tax_memory_id or "").strip()
         if not username:
-            raise ApiError("TAX_SETTINGS_INCOMPLETE", "شناسه حافظه مالیاتی برای لاگین الزامی است.", http_status=400)
+            raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE", http_status=400)
 
         try:
             response_data = self._send_sync_packet(
@@ -554,9 +536,7 @@ class MoadianV1Client:
 
             token_data = self._extract_packet_result_data(response_data)
             if not isinstance(token_data, dict):
-                raise ApiError(
-                    "TAX_LOGIN_FAILED",
-                    "پاسخ نامعتبر از سرویس احراز هویت مالیاتی",
+                raise ApiError("TAX_LOGIN_FAILED", "TAX_LOGIN_FAILED",
                     # این 401 مربوط به سامانه مودیان است نه احراز هویت کاربر؛ 401 باعث ریدایرکت UI به صفحه ورود می‌شود.
                     http_status=502,
                     details={"raw_response": response_data},
@@ -564,9 +544,7 @@ class MoadianV1Client:
 
             token = token_data.get("token")
             if not token:
-                raise ApiError(
-                    "TAX_LOGIN_FAILED",
-                    "توکن احراز هویت دریافت نشد",
+                raise ApiError("TAX_LOGIN_FAILED", "TAX_LOGIN_FAILED",
                     # این 401 مربوط به سامانه مودیان است نه احراز هویت کاربر؛ 401 باعث ریدایرکت UI به صفحه ورود می‌شود.
                     http_status=502,
                     details={"raw_response": response_data},
@@ -613,9 +591,7 @@ class MoadianV1Client:
         except ApiError:
             raise
         except httpx.HTTPError as exc:
-            raise ApiError(
-                "TAX_NETWORK_ERROR",
-                "خطا در ارتباط با سرور احراز هویت",
+            raise ApiError("TAX_NETWORK_ERROR", "TAX_NETWORK_ERROR",
                 http_status=502,
                 details={"message": str(exc)},
             ) from exc
@@ -710,9 +686,7 @@ class MoadianV1Client:
             # بررسی اینکه کلیدها استخراج شدند
             if not self._server_public_key or not self._server_key_id:
                 logger.error(f"کلید عمومی سازمان پس از دریافت اطلاعات سرور استخراج نشد. server_info keys: {list(server_info.keys()) if isinstance(server_info, dict) else None}")
-                raise ApiError(
-                    "TAX_SERVER_PUBLIC_KEY_MISSING",
-                    "کلید عمومی سازمان پس از دریافت اطلاعات سرور استخراج نشد.",
+                raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                     http_status=502,
                     details={
                         "server_info_keys": list(server_info.keys()) if isinstance(server_info, dict) else None,
@@ -733,9 +707,7 @@ class MoadianV1Client:
             # propagate همان خطا برای مدیریت بالادستی
             raise
         except Exception as exc:
-            raise ApiError(
-                "TAX_SERVER_INFO_FAILED",
-                f"خطا در دریافت اطلاعات سرور مالیاتی: {str(exc)}",
+            raise ApiError("TAX_SERVER_INFO_FAILED", "TAX_SERVER_INFO_FAILED",
                 http_status=502,
             ) from exc
         finally:
@@ -760,7 +732,7 @@ class MoadianV1Client:
                 self._ensure_authenticated()
             if not self._auth_token:
                 # این خطا مربوط به توکن سامانه مودیان است نه سشن کاربر؛ 401 باعث logout در UI می‌شود.
-                raise ApiError("TAX_LOGIN_FAILED", "توکن معتبر برای ارسال درخواست موجود نیست.", http_status=502)
+                raise ApiError("TAX_LOGIN_FAILED", "TAX_LOGIN_FAILED", http_status=502)
             headers["Authorization"] = f"Bearer {self._auth_token}"
         return headers
 
@@ -839,7 +811,7 @@ class MoadianV1Client:
     def _php_sign_text(self, text: str) -> str:
         """امضای RSA-SHA256 مثل openssl_sign + base64 در PHP."""
         if not self.private_key:
-            raise ApiError("TAX_SETTINGS_INCOMPLETE", "کلید خصوصی برای امضا الزامی است.", http_status=400)
+            raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE", http_status=400)
         try:
             private_key_obj = self._load_private_key_obj()
             signature = private_key_obj.sign(
@@ -850,7 +822,7 @@ class MoadianV1Client:
             return base64.b64encode(signature).decode("utf-8")
         except Exception as exc:
             logger.error("Signature failed: %s", str(exc), exc_info=True)
-            raise ApiError("TAX_SIGNATURE_FAILED", f"خطا در امضای درخواست: {str(exc)}", http_status=500) from exc
+            raise ApiError("TAX_SIGNATURE_FAILED", "TAX_SIGNATURE_FAILED", http_status=500) from exc
 
     def _encrypt_with_server_public_key(self, data: bytes) -> str:
         """
@@ -860,9 +832,7 @@ class MoadianV1Client:
         """
         if self._fetching_server_info:
             logger.error("در حال دریافت اطلاعات سرور، نمی‌توان کلید عمومی را استفاده کرد")
-            raise ApiError(
-                "TAX_SERVER_PUBLIC_KEY_MISSING",
-                "کلید عمومی سازمان در حال دریافت است، لطفاً صبر کنید.",
+            raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                 http_status=502,
             )
 
@@ -872,9 +842,7 @@ class MoadianV1Client:
 
         if not self._server_public_key:
             logger.error("کلید عمومی سازمان پس از تلاش برای دریافت هنوز موجود نیست")
-            raise ApiError(
-                "TAX_SERVER_PUBLIC_KEY_MISSING",
-                "کلید عمومی سازمان دریافت نشده است.",
+            raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                 http_status=502,
             )
         try:
@@ -896,9 +864,7 @@ class MoadianV1Client:
             )
             return base64.b64encode(encrypted).decode("utf-8")
         except Exception as exc:
-            raise ApiError(
-                "TAX_ENCRYPTION_FAILED",
-                f"خطا در رمزگذاری کلید متقارن: {str(exc)}",
+            raise ApiError("TAX_ENCRYPTION_FAILED", "TAX_ENCRYPTION_FAILED",
                 http_status=500,
             ) from exc
 
@@ -909,7 +875,7 @@ class MoadianV1Client:
         - Base64 DER (بدون header/footer) که در برخی داده‌ها دیده می‌شود
         """
         if not self.private_key:
-            raise ApiError("TAX_SETTINGS_INCOMPLETE", "کلید خصوصی برای امضا الزامی است.", http_status=400)
+            raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE", http_status=400)
 
         raw = (self.private_key or "").strip()
         raw = raw.replace("\r\n", "\n").replace("\r", "\n")
@@ -996,9 +962,7 @@ class MoadianV1Client:
                     http_status=http_status,
                     details={"raw_response": data, "status_code": response.status_code},
                 )
-            raise ApiError(
-                "TAX_NETWORK_ERROR",
-                "خطا در ارتباط با سامانه مودیان",
+            raise ApiError("TAX_NETWORK_ERROR", "TAX_NETWORK_ERROR",
                 http_status=502,
                 details={"raw_response": data, "status_code": response.status_code},
             )
@@ -1197,9 +1161,7 @@ class MoadianV1Client:
                     http_status=response.status_code if response.status_code in (400, 403) else 502,
                     details={"raw_response": data, "status_code": response.status_code},
                 )
-            raise ApiError(
-                "TAX_NETWORK_ERROR",
-                "خطا در ارتباط با سامانه مودیان",
+            raise ApiError("TAX_NETWORK_ERROR", "TAX_NETWORK_ERROR",
                 http_status=502,
                 details={"raw_response": data, "status_code": response.status_code},
             )
@@ -1233,7 +1195,7 @@ class MoadianV1Client:
             payload امضا شده
         """
         if not self.private_key:
-            raise ApiError("TAX_SETTINGS_INCOMPLETE", "کلید خصوصی برای امضا الزامی است.", http_status=400)
+            raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE", http_status=400)
         
         try:
             # تبدیل payload به JSON string
@@ -1260,9 +1222,7 @@ class MoadianV1Client:
             }
             
         except Exception as exc:
-            raise ApiError(
-                "TAX_SIGNATURE_FAILED",
-                f"خطا در امضای دیجیتال: {str(exc)}",
+            raise ApiError("TAX_SIGNATURE_FAILED", "TAX_SIGNATURE_FAILED",
                 http_status=500,
             ) from exc
 

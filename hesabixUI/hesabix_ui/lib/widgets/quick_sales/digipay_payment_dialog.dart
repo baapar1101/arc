@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/auth_store.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/invoice_transaction.dart';
 import '../../services/digipay_service.dart';
 import '../../utils/error_extractor.dart';
@@ -117,7 +118,7 @@ class _DigipayPaymentDialogState extends State<DigipayPaymentDialog> {
   }
 
   Future<void> _submit() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_amount <= 0) return;
     setState(() {
       _busy = true;
@@ -192,7 +193,7 @@ class _DigipayPaymentDialogState extends State<DigipayPaymentDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AlertDialog(
       title: Text(t.digipayPayButton),
       content: SizedBox(

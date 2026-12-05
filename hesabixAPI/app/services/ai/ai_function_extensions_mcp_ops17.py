@@ -42,7 +42,7 @@ def preview_inventory_lot_dates_handler(args, context):
         .first()
     )
     if product is None:
-        raise ValueError("کالا در این کسب‌وکار یافت نشد")
+        raise ValueError("AI_VE_01a38dd5c399")
     dates = compute_lot_dates(
         product,
         manufacturing_date=_as_date(args.get("manufacturing_date")),
@@ -69,7 +69,7 @@ def get_hscript_doc_handler(args, context):
     mcp_bid(context)
     item = read_doc_by_id(str(args["doc_id"]))
     if not item:
-        raise ValueError("مستند HScript یافت نشد")
+        raise ValueError("AI_VE_aa5d9661f374")
     content = item.get("content") or ""
     if len(content) > 20000:
         content = content[:20000]

@@ -148,18 +148,14 @@ _LOGS_CACHE_TTL_SEC = 2.0
 
 def _require_journalctl() -> None:
 	if not shutil.which("journalctl"):
-		raise ApiError(
-			"SERVICE_LOGS_UNAVAILABLE",
-			"ابزار journalctl روی این میزبان در دسترس نیست؛ مشاهدهٔ لاگ سرویس فقط روی لینوکس با systemd پشتیبانی می‌شود.",
+		raise ApiError("SERVICE_LOGS_UNAVAILABLE", "SERVICE_LOGS_UNAVAILABLE",
 			http_status=503,
 		)
 
 
 def _require_systemctl() -> None:
 	if not shutil.which("systemctl"):
-		raise ApiError(
-			"SERVICE_CONTROL_UNAVAILABLE",
-			"ابزار systemctl روی این میزبان در دسترس نیست؛ مدیریت وضعیت/ری‌استارت واحد systemd فقط روی لینوکس با systemd پشتیبانی می‌شود.",
+		raise ApiError("SERVICE_CONTROL_UNAVAILABLE", "SERVICE_CONTROL_UNAVAILABLE",
 			http_status=503,
 		)
 
@@ -249,7 +245,7 @@ def _get_service_logs(service_name: str, lines: int = 100) -> Dict[str, Any]:
 	"""دریافت لاگ‌های یک سرویس از journalctl"""
 	service_name = _normalize_service_name(service_name)
 	if service_name not in _allowed_services():
-		raise ApiError("INVALID_SERVICE", f"سرویس '{service_name}' مجاز نیست", http_status=400)
+		raise ApiError("INVALID_SERVICE", "INVALID_SERVICE", http_status=400)
 
 	_require_journalctl()
 
@@ -313,19 +309,19 @@ def _get_service_logs(service_name: str, lines: int = 100) -> Dict[str, Any]:
 		_LOGS_CACHE[cache_key] = (now_m, copy.deepcopy(payload))
 		return copy.deepcopy(payload)
 	except subprocess.TimeoutExpired:
-		raise ApiError("TIMEOUT", "دریافت لاگ‌ها زمان‌بر شد", http_status=504)
+		raise ApiError("TIMEOUT", "TIMEOUT", http_status=504)
 	except ApiError:
 		raise
 	except Exception as e:
 		logger.error(f"Error getting service logs: {e}", exc_info=True)
-		raise ApiError("INTERNAL_ERROR", f"خطا در دریافت لاگ‌ها: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 def _restart_service(service_name: str) -> Dict[str, Any]:
 	"""Restart کردن یک سرویس systemd"""
 	service_name = _normalize_service_name(service_name)
 	if service_name not in _allowed_services():
-		raise ApiError("INVALID_SERVICE", f"سرویس '{service_name}' مجاز نیست", http_status=400)
+		raise ApiError("INVALID_SERVICE", "INVALID_SERVICE", http_status=400)
 
 	_require_systemctl()
 
@@ -342,7 +338,7 @@ def _restart_service(service_name: str) -> Dict[str, Any]:
 		
 		if result.returncode != 0:
 			logger.error(f"Error restarting {service_name}: {result.stderr}")
-			raise ApiError("INTERNAL_ERROR", f"خطا در restart کردن سرویس: {result.stderr}", http_status=500)
+			raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 		
 		# بررسی وضعیت سرویس
 		status_cmd = ["systemctl", "is-active", service_name]
@@ -361,17 +357,17 @@ def _restart_service(service_name: str) -> Dict[str, Any]:
 			"message": f"سرویس {service_name} با موفقیت restart شد"
 		}
 	except subprocess.TimeoutExpired:
-		raise ApiError("TIMEOUT", "Restart کردن سرویس زمان‌بر شد", http_status=504)
+		raise ApiError("TIMEOUT", "TIMEOUT", http_status=504)
 	except Exception as e:
 		logger.error(f"Error restarting service: {e}", exc_info=True)
-		raise ApiError("INTERNAL_ERROR", f"خطا در restart کردن سرویس: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 def _get_service_status(service_name: str) -> Dict[str, Any]:
 	"""دریافت وضعیت یک سرویس"""
 	service_name = _normalize_service_name(service_name)
 	if service_name not in _allowed_services():
-		raise ApiError("INVALID_SERVICE", f"سرویس '{service_name}' مجاز نیست", http_status=400)
+		raise ApiError("INVALID_SERVICE", "INVALID_SERVICE", http_status=400)
 
 	_require_systemctl()
 
@@ -415,10 +411,10 @@ def _get_service_status(service_name: str) -> Dict[str, Any]:
 			"status_output": status_text,
 		}
 	except subprocess.TimeoutExpired:
-		raise ApiError("TIMEOUT", "دریافت وضعیت سرویس زمان‌بر شد", http_status=504)
+		raise ApiError("TIMEOUT", "TIMEOUT", http_status=504)
 	except Exception as e:
 		logger.error(f"Error getting service status: {e}", exc_info=True)
-		raise ApiError("INTERNAL_ERROR", f"خطا در دریافت وضعیت سرویس: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.get(
@@ -475,7 +471,7 @@ def get_service_logs(
 		raise
 	except Exception as e:
 		logger.error(f"Unexpected error getting service logs: {e}", exc_info=True)
-		raise ApiError("INTERNAL_ERROR", f"خطای غیرمنتظره: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.get(
@@ -498,7 +494,7 @@ def get_service_status(
 		raise
 	except Exception as e:
 		logger.error(f"Unexpected error getting service status: {e}", exc_info=True)
-		raise ApiError("INTERNAL_ERROR", f"خطای غیرمنتظره: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.get(
@@ -529,7 +525,7 @@ def get_all_services_status(
 		return success_response({"services": services_status}, request)
 	except Exception as e:
 		logger.error(f"Unexpected error getting all services status: {e}", exc_info=True)
-		raise ApiError("INTERNAL_ERROR", f"خطای غیرمنتظره: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 @router.post(
@@ -564,5 +560,5 @@ def restart_service(
 		raise
 	except Exception as e:
 		logger.error(f"Unexpected error restarting service: {e}", exc_info=True)
-		raise ApiError("INTERNAL_ERROR", f"خطای غیرمنتظره: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 

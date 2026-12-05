@@ -149,7 +149,7 @@ def get_account_by_id(
 	
 	if not account:
 		from fastapi import HTTPException
-		raise HTTPException(status_code=404, detail="حساب یافت نشد")
+		raise HTTPException(status_code=404, detail="ACCOUNT_NOT_FOUND")
 	
 	account_data = {
 		"id": account.id,
@@ -250,7 +250,7 @@ def create_business_account(
 	# اگر والد عمومی است باید قبلا دارای زیرمجموعه باشد (اجازه ایجاد زیر شاخه برای برگ عمومی را نمی‌دهیم)
 	parent = db.get(Account, int(body.parent_id)) if body.parent_id is not None else None
 	if parent is None:
-		raise ApiError("PARENT_NOT_FOUND", "Parent account not found", http_status=400)
+		raise ApiError("PARENT_NOT_FOUND", "PARENT_NOT_FOUND", http_status=400)
 	if parent.business_id is None:
 		# lazy-load children count
 		if not parent.children or len(parent.children) == 0:
@@ -270,7 +270,7 @@ def create_business_account(
 		if code == "ACCOUNT_CODE_NOT_UNIQUE":
 			raise ApiError("ACCOUNT_CODE_NOT_UNIQUE", "Account code must be unique per business", http_status=400)
 		if code == "PARENT_NOT_FOUND":
-			raise ApiError("PARENT_NOT_FOUND", "Parent account not found", http_status=400)
+			raise ApiError("PARENT_NOT_FOUND", "PARENT_NOT_FOUND", http_status=400)
 		if code == "INVALID_PARENT_BUSINESS":
 			raise ApiError("INVALID_PARENT_BUSINESS", "Parent must be public or within the same business", http_status=400)
 		raise
@@ -291,11 +291,11 @@ def update_account_endpoint(
 ) -> dict:
 	data = get_account(db, account_id)
 	if not data:
-		raise ApiError("ACCOUNT_NOT_FOUND", "Account not found", http_status=404)
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 	acc_business_id = data.get("business_id")
 	# حساب‌های عمومی غیرقابل‌ویرایش هستند
 	if acc_business_id is None:
-		raise ApiError("FORBIDDEN", "Public accounts are immutable", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	try:
 		updated = update_account(
 			db,
@@ -306,18 +306,18 @@ def update_account_endpoint(
 			parent_id=body.parent_id,
 		)
 		if updated is None:
-			raise ApiError("ACCOUNT_NOT_FOUND", "Account not found", http_status=404)
+			raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 		return success_response(updated, request, message="ACCOUNT_UPDATED")
 	except ValueError as e:
 		code = str(e)
 		if code == "ACCOUNT_CODE_NOT_UNIQUE":
 			raise ApiError("ACCOUNT_CODE_NOT_UNIQUE", "Account code must be unique per business", http_status=400)
 		if code == "PARENT_NOT_FOUND":
-			raise ApiError("PARENT_NOT_FOUND", "Parent account not found", http_status=400)
+			raise ApiError("PARENT_NOT_FOUND", "PARENT_NOT_FOUND", http_status=400)
 		if code == "INVALID_PARENT_BUSINESS":
 			raise ApiError("INVALID_PARENT_BUSINESS", "Parent must be public or within the same business", http_status=400)
 		if code == "PUBLIC_IMMUTABLE":
-			raise ApiError("FORBIDDEN", "Public accounts are immutable", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		raise
 
 
@@ -335,15 +335,15 @@ def delete_account_endpoint(
 ) -> dict:
 	data = get_account(db, account_id)
 	if not data:
-		raise ApiError("ACCOUNT_NOT_FOUND", "Account not found", http_status=404)
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 	acc_business_id = data.get("business_id")
 	# حساب‌های عمومی غیرقابل‌حذف هستند
 	if acc_business_id is None:
-		raise ApiError("FORBIDDEN", "Public accounts are immutable", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	try:
 		ok = delete_account(db, account_id)
 		if not ok:
-			raise ApiError("ACCOUNT_NOT_FOUND", "Account not found", http_status=404)
+			raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 		return success_response(None, request, message="ACCOUNT_DELETED")
 	except ValueError as e:
 		code = str(e)

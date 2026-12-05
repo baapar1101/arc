@@ -27,7 +27,7 @@ def _ensure_plugin(db, business_id: int) -> None:
     from app.core.barcode_label_plugin_dependency import check_barcode_label_plugin_active
 
     if not check_barcode_label_plugin_active(db, int(business_id)):
-        raise ValueError("افزونه استودیو برچسب بارکد برای این کسب‌وکار فعال نیست.")
+        raise ValueError("AI_VE_bd254e0aeaf1")
 
 
 def _run(fn, *args, **kwargs):

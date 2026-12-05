@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_stream_event.dart';
 import 'package:hesabix_ui/utils/ai_content_sanitize.dart';
 import 'package:hesabix_ui/utils/ai_markdown_normalize.dart';
@@ -43,7 +44,7 @@ class AIChatMessageBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     var agentTrace = extractAgentTraceFromResults(functionResults);
     final agentBudget = extractAgentBudgetFromResults(functionResults);
     final agentTodos = extractAgentTodosFromResults(functionResults);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:printing/printing.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_api_service.dart';
 import 'package:hesabix_ui/services/pdf_output_service.dart';
 import '../../utils/error_extractor.dart';
@@ -31,16 +32,19 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
   final Map<String, _PrintConfig> _configs = {};
   String _selectedDocType = 'all';
 
-  final List<_DocTypeDef> _docTypes = const [
-    _DocTypeDef('all', 'تنظیمات عمومی (همه فاکتورها)'),
-    _DocTypeDef('invoice_sales', 'فاکتور فروش'),
-    _DocTypeDef('invoice_sales_return', 'برگشت از فروش'),
-    _DocTypeDef('invoice_purchase', 'فاکتور خرید'),
-    _DocTypeDef('invoice_purchase_return', 'برگشت از خرید'),
-    _DocTypeDef('invoice_direct_consumption', 'مصرف مستقیم'),
-    _DocTypeDef('invoice_production', 'تولید'),
-    _DocTypeDef('invoice_waste', 'ضایعات'),
-  ];
+  List<_DocTypeDef> _docTypes(BuildContext context) {
+    final l10n = appL10n();
+    return [
+      _DocTypeDef('all', appL10n().prnSetGeneralSettingsAllInvoices),
+      _DocTypeDef('invoice_sales', l10n.basalamSyncInvoiceTypeSales),
+      _DocTypeDef('invoice_sales_return', l10n.invoiceTypeSalesReturn),
+      _DocTypeDef('invoice_purchase', l10n.fixedAssetsViewInvoice),
+      _DocTypeDef('invoice_purchase_return', l10n.invoiceTypePurchaseReturn),
+      _DocTypeDef('invoice_direct_consumption', l10n.invoiceTypeDirectConsumption),
+      _DocTypeDef('invoice_production', l10n.invoiceTypeProduction),
+      _DocTypeDef('invoice_waste', l10n.invoiceTypeWaste),
+    ];
+  }
 
   final _footerController = TextEditingController();
 
@@ -86,10 +90,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
     try {
       await PdfOutputService.savePreferences(_outputPreferences, businessId: widget.businessId);
       if (!mounted) return;
-      final isFa = Localizations.localeOf(context).languageCode == 'fa';
-      SnackBarHelper.showSuccess(context, message: isFa
-          ? 'تنظیمات خروجی این دستگاه ذخیره شد'
-          : 'This device’s output settings were saved');
+      SnackBarHelper.showSuccess(context, message: appL10n().printDeviceSettingsSaved);
     } catch (e) {
       if (mounted) setState(() => _outputSettingsError = e.toString());
     } finally {
@@ -234,7 +235,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
       _syncFormWithConfig();
 
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.savedSuccessfully);
     } catch (e) {
       if (!mounted) return;
@@ -251,7 +252,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -283,7 +284,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
                         ),
-                        items: _docTypes
+                        items: _docTypes(context)
                             .map(
                               (d) => DropdownMenuItem<String>(
                                 value: d.key,
@@ -311,8 +312,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
                       if (_selectedDocType != 'all') ...[
                         SwitchListTile(
                           title: Text(t.printSettings),
-                          subtitle: const Text(
-                            'در صورت خاموش بودن، از تنظیمات عمومی (همه فاکتورها) استفاده می‌شود',
+                          subtitle: Text(
+                            appL10n().prnSetWhenOffGeneralSettingsAllInvoices,
                           ),
                           value: _hasCustomConfigForCurrentType(),
                           onChanged: (v) {
@@ -374,9 +375,9 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
 
   Widget _buildDeviceOutputSettings(BuildContext context) {
     if (kIsWeb) return const SizedBox.shrink();
-    final isFa = Localizations.localeOf(context).languageCode == 'fa';
+    final t = appL10n();
     final isWindows = defaultTargetPlatform == TargetPlatform.windows;
-    final title = isFa ? 'روش خروجی و چاپگرهای این دستگاه' : 'Output and printers on this device';
+    final title = t.printOutputAndPrinters;
     if (_loadingOutputSettings) {
       return Card(
         child: ListTile(
@@ -394,21 +395,18 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           children: [
             Text(title, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text(isFa
-                ? 'این تنظیم فقط روی همین دستگاه و برای این کسب‌وکار ذخیره می‌شود.'
-                : 'These settings are stored on this device for this business.',
-              style: Theme.of(context).textTheme.bodySmall),
+            Text(t.printDeviceSettingsHint, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
             DropdownButtonFormField<PdfOutputAction>(
               initialValue: _outputPreferences.action,
               decoration: InputDecoration(
-                labelText: isFa ? 'رفتار پیش‌فرض دکمه چاپ' : 'Default action for Print',
+                labelText: t.printDefaultPrintAction,
                 border: const OutlineInputBorder(),
               ),
               items: [
-                DropdownMenuItem(value: PdfOutputAction.print, child: Text(isFa ? 'بازکردن چاپگر' : 'Open printer')),
-                DropdownMenuItem(value: PdfOutputAction.save, child: Text(isFa ? 'ذخیره یا دانلود PDF' : 'Save or download PDF')),
-                DropdownMenuItem(value: PdfOutputAction.ask, child: Text(isFa ? 'هر بار بپرس' : 'Ask every time')),
+                DropdownMenuItem(value: PdfOutputAction.print, child: Text(t.printOpenPrinter)),
+                DropdownMenuItem(value: PdfOutputAction.save, child: Text(t.printSaveOrDownloadPdf)),
+                DropdownMenuItem(value: PdfOutputAction.ask, child: Text(t.printAskEveryTime)),
               ],
               onChanged: (value) {
                 if (value != null) setState(() => _outputPreferences = _outputPreferences.copyWith(action: value));
@@ -416,8 +414,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
             ),
             const SizedBox(height: 12),
             if (isWindows) ...[
-              Text(isFa ? 'چاپگر پیش‌فرض بر اساس کاغذ' : 'Default printer by paper size',
-                  style: Theme.of(context).textTheme.titleSmall),
+              Text(t.printDefaultPrinterByPaper, style: Theme.of(context).textTheme.titleSmall),
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton.icon(
@@ -425,7 +422,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
                   icon: _loadingPrinters
                       ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.refresh),
-                  label: Text(isFa ? 'یافتن چاپگرها' : 'Find printers'),
+                  label: Text(t.printFindPrinters),
                 ),
               ),
               const SizedBox(height: 8),
@@ -437,7 +434,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
                     isExpanded: true,
                     decoration: InputDecoration(labelText: paper, border: const OutlineInputBorder(), isDense: true),
                     items: [
-                      DropdownMenuItem<String?>(value: null, child: Text(isFa ? 'انتخاب در پنجره چاپ' : 'Choose in print dialog')),
+                      DropdownMenuItem<String?>(value: null, child: Text(t.printChooseInDialog)),
                       ..._availablePrinters.map((printer) => DropdownMenuItem<String?>(
                         value: printer.url,
                         child: Text(printer.name, overflow: TextOverflow.ellipsis),
@@ -449,21 +446,12 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
               if (_availablePrinters.isEmpty && !_loadingPrinters)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(isFa
-                      ? 'برای نمایش چاپگرهای نصب‌شده، «یافتن چاپگرها» را بزنید.'
-                      : 'Select “Find printers” to load printers installed in Windows.',
-                    style: Theme.of(context).textTheme.bodySmall),
+                  child: Text(t.printFindPrintersHint, style: Theme.of(context).textTheme.bodySmall),
                 ),
             ] else if (defaultTargetPlatform == TargetPlatform.android) ...[
-              Text(isFa
-                  ? 'در Android چاپگر از پنجرهٔ چاپ سیستم انتخاب می‌شود. برای چاپ روی چاپگر دیگری، همان‌جا چاپگر موردنظر را برگزینید.'
-                  : 'On Android, select the printer in the system print screen. Choose another printer there when needed.',
-                style: Theme.of(context).textTheme.bodySmall),
+              Text(t.printAndroidPrinterHint, style: Theme.of(context).textTheme.bodySmall),
             ] else ...[
-              Text(isFa
-                  ? 'چاپگر از پنجره چاپ سیستم انتخاب می‌شود.'
-                  : 'Select the printer in the system print dialog.',
-                style: Theme.of(context).textTheme.bodySmall),
+              Text(t.printSystemDialogPrinterHint, style: Theme.of(context).textTheme.bodySmall),
             ],
             if (_outputSettingsError != null) ...[
               const SizedBox(height: 8),
@@ -477,7 +465,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
                 icon: _savingOutputSettings
                     ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.save_outlined),
-                label: Text(isFa ? 'ذخیره تنظیمات دستگاه' : 'Save device settings'),
+                label: Text(t.printSaveDeviceSettings),
               ),
             ),
           ],
@@ -488,14 +476,14 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
 
   Widget _buildConfigForm(BuildContext context) {
     final cfg = _currentConfig();
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SwitchListTile(
           title: Text(t.printDocuments),
-          subtitle: const Text('نمایش لوگوی کسب‌وکار در بالای فاکتور'),
+          subtitle: Text(appL10n().prnSetShowTheBusinessLogoAtThe),
           value: cfg.showLogo,
           onChanged: (v) {
             setState(() {
@@ -504,8 +492,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: const Text('نمایش مهر / امضای شرکت'),
-          subtitle: const Text('درج تصویر مهر و امضای ثبت‌شده داخل بلوک فروشنده (در صورت خاموشی، تصویر بارگذاری نمی‌شود)'),
+          title: Text(appL10n().prnSetShowCompanyStampSignature),
+          subtitle: Text(appL10n().prnSetInsertTheSavedStampAndSignature),
           value: cfg.showStamp,
           onChanged: (v) {
             setState(() {
@@ -518,7 +506,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
             child: Text(
-              'اندازه مهر در PDF',
+              appL10n().prnSetStampSizeInPdf,
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
@@ -539,7 +527,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
               child: _ScaleSlider(
-                label: 'مقیاس مهر',
+                label: appL10n().prnSetStampScale,
                 value: cfg.stampScalePercent,
                 onChanged: (v) {
                   setState(() {
@@ -553,7 +541,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
             child: Text(
-              'اندازه امضا در PDF',
+              appL10n().prnSetSignatureSizeInPdf,
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
@@ -574,7 +562,7 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 8, end: 8),
               child: _ScaleSlider(
-                label: 'مقیاس امضا',
+                label: appL10n().prnSetSignatureScale,
                 value: cfg.signatureScalePercent,
                 onChanged: (v) {
                   setState(() {
@@ -587,8 +575,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           const SizedBox(height: 8),
         ],
         SwitchListTile(
-          title: const Text('نمایش بلوک امضا / مهر فروشنده'),
-          subtitle: const Text('کل بخش امضای فروشنده در انتهای صفحهٔ PDF؛ می‌توانید بدون خاموش کردن بقیهٔ فاکتور مخفی کنید'),
+          title: Text(appL10n().prnSetShowSellerSignatureStampBlock),
+          subtitle: Text(appL10n().prnSetTheWholeSellerSignatureSectionAt),
           value: cfg.showSellerSignatureArea,
           onChanged: (v) {
             setState(() {
@@ -597,8 +585,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: const Text('نمایش بلوک امضای خریدار'),
-          subtitle: const Text('قاب خالی امضای خریدار در پایین چاپ فاکتور'),
+          title: Text(appL10n().prnSetShowBuyerSignatureBlock),
+          subtitle: Text(appL10n().prnSetEmptyBuyerSignatureFrameAtThe),
           value: cfg.showBuyerSignatureArea,
           onChanged: (v) {
             setState(() {
@@ -607,9 +595,9 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: const Text('نمایش تراز و وضعیت حساب طرف سند'),
-          subtitle: const Text(
-            'برای پیش‌فاکتور: تراز فعلی و تراز احتمالی؛ برای فاکتور قطعی: تراز حساب شخص (در یک کادر جدا از پرداخت‌ها)',
+          title: Text(appL10n().prnSetShowTheDocumentPartyAccountBalance),
+          subtitle: Text(
+            appL10n().prnSetForAProformaCurrentAndProjected,
           ),
           value: cfg.showCustomerBalance,
           onChanged: (v) {
@@ -619,9 +607,9 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: const Text('نمایش نماد ارز کنار مبالغ'),
-          subtitle: const Text(
-            'نماد ارز فاکتور کنار مبالغ ردیف‌ها و خلاصه در PDF نمایش داده شود. اگر روی تنظیمات عمومی بزنید، روی انواعی که مقدار اختصاصی جدا ندارند هم اعمال می‌شود.',
+          title: Text(appL10n().prnSetShowTheCurrencySymbolNextTo),
+          subtitle: Text(
+            appL10n().prnSetShowTheInvoiceCurrencySymbolNext,
           ),
           value: cfg.showCurrencySymbol,
           onChanged: (v) => setState(() {
@@ -629,8 +617,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           }),
         ),
         SwitchListTile(
-          title: const Text('نمایش تراکنش‌های پرداخت مرتبط'),
-          subtitle: const Text('جدول رسیدها / پرداخت‌های متصل به فاکتور در پایین صفحه'),
+          title: Text(appL10n().prnSetShowRelatedPaymentTransactions),
+          subtitle: Text(appL10n().prnSetTableOfReceiptsPaymentsLinkedTo),
           value: cfg.showPayments,
           onChanged: (v) {
             setState(() {
@@ -639,8 +627,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: const Text('نمایش برنامه اقساط'),
-          subtitle: const Text('در صورت فروش اقساطی، برنامه اقساط در صفحه جداگانه چاپ شود'),
+          title: Text(appL10n().prnSetShowInstallmentSchedule),
+          subtitle: Text(appL10n().prnSetForInstallmentSalesPrintTheInstallment),
           value: cfg.showInstallmentPlan,
           onChanged: (v) {
             setState(() {
@@ -649,8 +637,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: const Text('QR نمایش آنلاین / اعتبارسنجی'),
-          subtitle: const Text('امکان درج QR در فاکتور چاپی برای مشاهدهٔ آنلاین (در صدور/چاپ موردی قابل خاموش)'),
+          title: Text(appL10n().invLeftQrForOnlineViewValidation),
+          subtitle: Text(appL10n().prnSetAllowAQrCodeOnThe),
           value: cfg.showShareQr,
           onChanged: (v) {
             setState(() {
@@ -659,8 +647,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: const Text('نمایش زمان چاپ در پاورقی صفحهٔ PDF'),
-          subtitle: const Text('متن «زمان چاپ» در نوار پایین هر صفحهٔ خروجی PDF فاکتور'),
+          title: Text(appL10n().prnSetShowPrintTimeInThePdf),
+          subtitle: Text(appL10n().prnSetThePrintTimeTextInThe),
           value: cfg.showFooterPrintTime,
           onChanged: (v) {
             setState(() {
@@ -669,8 +657,8 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
           },
         ),
         SwitchListTile(
-          title: const Text('نمایش تهیه‌کننده در پاورقی صفحهٔ PDF'),
-          subtitle: const Text('نام کاربری که فاکتور را ثبت کرده در کنار زمان چاپ (نوار پایین صفحه)'),
+          title: Text(appL10n().prnSetShowTheAuthorInThePdf),
+          subtitle: Text(appL10n().prnSetTheUsernameWhoSavedTheInvoice),
           value: cfg.showFooterPreparer,
           onChanged: (v) {
             setState(() {
@@ -680,59 +668,59 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
         ),
         const SizedBox(height: 16),
         Text(
-          'نمایش مبالغ مالیات و تخفیف',
+          appL10n().prnSetShowTaxAndDiscountAmounts,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 4),
         Text(
-          'حالت «هوشمند»: اگر مقدار مربوطه در فاکتور صفر باشد، در خروجی PDF نمایش داده نمی‌شود.',
+          appL10n().prnSetSmartModeIfTheRelatedAmount,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
         _TaxDiscountDisplayModeTile(
-          title: 'ستون تخفیف (جدول اقلام)',
+          title: appL10n().prnSetDiscountColumnItemTable,
           value: cfg.lineDiscountDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(lineDiscountDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: 'ستون مالیات (جدول اقلام)',
+          title: appL10n().prnSetTaxColumnItemTable,
           value: cfg.lineTaxDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(lineTaxDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: 'ستون جمع بدون تخفیف (جدول اقلام)',
+          title: appL10n().prnSetAmountBeforeDiscountColumnItemTable,
           value: cfg.lineAmountBeforeDiscountDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(lineAmountBeforeDiscountDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: 'ستون جمع بدون مالیات (جدول اقلام)',
+          title: appL10n().prnSetAmountBeforeTaxColumnItemTable,
           value: cfg.lineAmountBeforeTaxDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(lineAmountBeforeTaxDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: 'ردیف تخفیف (خلاصه مالی)',
+          title: appL10n().prnSetDiscountRowFinancialSummary,
           value: cfg.summaryDiscountDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(summaryDiscountDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: 'ردیف مبلغ بدون مالیات (خلاصه مالی)',
+          title: appL10n().prnSetAmountBeforeTaxRowFinancialSummary,
           value: cfg.summaryAmountWithoutTaxDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(summaryAmountWithoutTaxDisplay: v));
           }),
         ),
         _TaxDiscountDisplayModeTile(
-          title: 'ردیف مالیات (خلاصه مالی)',
+          title: appL10n().prnSetTaxRowFinancialSummary,
           value: cfg.summaryTaxDisplay,
           onChanged: (v) => setState(() {
             _updateCurrentConfig(cfg.copyWith(summaryTaxDisplay: v));
@@ -742,9 +730,9 @@ class _BusinessPrintSettingsPageState extends State<BusinessPrintSettingsPage> {
         TextFormField(
           controller: _footerController,
           maxLines: 4,
-          decoration: const InputDecoration(
-            labelText: 'متن ثابت انتهای فاکتور (پاورقی)',
-            hintText: 'مثال: این فاکتور بر اساس قوانین و مقررات مالیاتی جاری صادر شده است.',
+          decoration: InputDecoration(
+            labelText: appL10n().prnSetFixedTextAtTheEndOf,
+            hintText: appL10n().prnSetExampleThisInvoiceIsIssuedUnder,
             border: OutlineInputBorder(),
           ),
         ),
@@ -1032,21 +1020,22 @@ class _TaxDiscountDisplayModeTile extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const _labels = <String, String>{
-    _PrintConfig.displaySmart: 'هوشمند',
-    _PrintConfig.displayAlways: 'همیشه',
-    _PrintConfig.displayNever: 'هرگز',
+  Map<String, String> _labels(BuildContext context) => {
+    _PrintConfig.displaySmart: appL10n().prnSetSmart,
+    _PrintConfig.displayAlways: appL10n().prnSetAlways,
+    _PrintConfig.displayNever: appL10n().prnSetNever,
   };
 
   @override
   Widget build(BuildContext context) {
+    final labels = _labels(context);
     return ListTile(
       contentPadding: const EdgeInsetsDirectional.only(start: 8, end: 8),
       title: Text(title),
       trailing: DropdownButton<String>(
-        value: _labels.containsKey(value) ? value : _PrintConfig.displaySmart,
+        value: labels.containsKey(value) ? value : _PrintConfig.displaySmart,
         underline: const SizedBox.shrink(),
-        items: _labels.entries
+        items: labels.entries
             .map(
               (e) => DropdownMenuItem<String>(
                 value: e.key,
@@ -1100,22 +1089,22 @@ class _ScalePresetRow extends StatelessWidget {
       runSpacing: 8,
       children: [
         ChoiceChip(
-          label: const Text('کوچک'),
+          label: Text(appL10n().prnSetSmall),
           selected: selected == 'small',
           onSelected: (_) => onChanged(70),
         ),
         ChoiceChip(
-          label: const Text('متوسط'),
+          label: Text(appL10n().medium),
           selected: selected == 'medium',
           onSelected: (_) => onChanged(100),
         ),
         ChoiceChip(
-          label: const Text('بزرگ'),
+          label: Text(appL10n().prnSetLarge),
           selected: selected == 'large',
           onSelected: (_) => onChanged(140),
         ),
         ChoiceChip(
-          label: Text(_isCustomScale(value) ? 'سفارشی ($value٪)' : 'سفارشی'),
+          label: Text(_isCustomScale(value) ? appL10n().prnSetCustomP0('${value}') : appL10n().productCommercialInsightsPresetCustom),
           selected: selected == 'custom',
           onSelected: (_) {
             if (!_isCustomScale(value)) {
@@ -1146,7 +1135,7 @@ class _ScaleSlider extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('$label: $value٪')),
+            Expanded(child: Text(appL10n().prnSetP0P1('${label}', '${value}'))),
           ],
         ),
         Slider(
@@ -1154,7 +1143,7 @@ class _ScaleSlider extends StatelessWidget {
           min: 50,
           max: 200,
           divisions: 30,
-          label: '$value٪',
+          label: appL10n().crmEntLeftP0('${value}'),
           onChanged: (v) => onChanged(v.round()),
         ),
       ],

@@ -54,7 +54,7 @@ def _owned_category(db, bid: int, category_id: int):
 
     obj = db.get(BusinessCategory, int(category_id))
     if not obj or int(obj.business_id) != int(bid):
-        raise ValueError("دسته در این کسب‌وکار یافت نشد")
+        raise ValueError("AI_VE_73de0829c62c")
     return obj
 
 
@@ -110,7 +110,7 @@ def update_product_category_handler(args, context):
         parent_id=args.get("parent_id") if "parent_id" in args else None,
     )
     if not obj:
-        raise ValueError("دسته یافت نشد")
+        raise ValueError("AI_VE_bd9f850c650a")
     return {"item": _cat_item(obj)}
 
 
@@ -126,7 +126,7 @@ def move_product_category_handler(args, context):
         new_parent_id=args.get("new_parent_id"),
     )
     if not obj:
-        raise ValueError("دسته یافت نشد")
+        raise ValueError("AI_VE_bd9f850c650a")
     return {"item": _cat_item(obj)}
 
 
@@ -142,7 +142,7 @@ def resolve_or_create_quick_customer_handler(args, context):
     from app.services.customer_quick_entry_service import resolve_or_create_quick_customer
 
     if not (args.get("alias_name") or args.get("mobile")):
-        raise ValueError("نام یا موبایل مشتری لازم است")
+        raise ValueError("AI_VE_27e7aa217231")
     resolution = mcp_run(
         resolve_or_create_quick_customer,
         mcp_db(context),

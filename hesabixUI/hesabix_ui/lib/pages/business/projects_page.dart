@@ -11,6 +11,7 @@ import 'package:hesabix_ui/services/task_service.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'package:hesabix_ui/utils/responsive_helper.dart';
@@ -82,14 +83,14 @@ class _ProjectsPageState extends State<ProjectsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final contentPadding = ResponsiveHelper.getPadding(context);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        title: const Text('مدیریت پروژه‌ها'),
+        title: Text(appL10n().businessPanelTabRouteProjects),
         leading: businessSubpageBackLeading(context, widget.businessId),
         actions: [
           IconButton(
@@ -108,7 +109,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
               child: ElevatedButton.icon(
                 onPressed: widget.authStore.hasProjectPermission('project_create') ? _onAddProject : null,
                 icon: const Icon(Icons.add),
-                label: const Text('پروژه جدید'),
+                label: Text(appL10n().projNewProject),
               ),
             ),
         ],
@@ -172,27 +173,27 @@ class _ProjectsPageState extends State<ProjectsPage> {
               segments: [
                 ButtonSegment<String?>(
                   value: null,
-                  label: const Text('همه'),
+                  label: Text(appL10n().expiryReportAllStatuses),
                   icon: const Icon(Icons.all_inclusive),
                 ),
                 ButtonSegment<String?>(
                   value: 'active',
-                  label: const Text('فعال'),
+                  label: Text(appL10n().isActive),
                   icon: const Icon(Icons.check_circle_outline),
                 ),
                 ButtonSegment<String?>(
                   value: 'completed',
-                  label: const Text('تکمیل شده'),
+                  label: Text(appL10n().woocommerceOrderStatusCompleted),
                   icon: const Icon(Icons.done_all),
                 ),
                 ButtonSegment<String?>(
                   value: 'on_hold',
-                  label: const Text('معلق'),
+                  label: Text(appL10n().woocommerceOrderStatusOnHold),
                   icon: const Icon(Icons.pause_circle_outline),
                 ),
                 ButtonSegment<String?>(
                   value: 'cancelled',
-                  label: const Text('لغو شده'),
+                  label: Text(appL10n().statusCanceled),
                   icon: const Icon(Icons.cancel_outlined),
                 ),
               ],
@@ -218,7 +219,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
                   _refreshData();
                 },
               ),
-              const Text('فقط پروژه‌های فعال'),
+              Text(appL10n().projActiveProjectsOnly),
             ],
           ),
         ],
@@ -245,13 +246,13 @@ class _ProjectsPageState extends State<ProjectsPage> {
       columns: [
         TextColumn(
           'code',
-          'کد',
+          appL10n().code,
           width: ColumnWidth.small,
           formatter: (item) => (item as ProjectModel).code,
         ),
         CustomColumn(
           'name',
-          'نام پروژه',
+          appL10n().projProjectName,
           width: ColumnWidth.medium,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -263,7 +264,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         CustomColumn(
           'status_name',
-          'وضعیت',
+          appL10n().loanFacilitySummaryStatus,
           width: ColumnWidth.small,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -307,7 +308,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         DateColumn(
           'start_date',
-          'تاریخ شروع',
+          appL10n().fiscalStartDate,
           width: ColumnWidth.small,
           formatter: (item) {
             final project = item as ProjectModel;
@@ -316,7 +317,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         DateColumn(
           'end_date',
-          'تاریخ پایان',
+          appL10n().fiscalEndDate,
           width: ColumnWidth.small,
           formatter: (item) {
             final project = item as ProjectModel;
@@ -325,7 +326,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         CustomColumn(
           'person_name',
-          'مشتری/تامین‌کننده',
+          appL10n().projCustomerSupplier,
           width: ColumnWidth.medium,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -334,7 +335,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         CustomColumn(
           'manager_name',
-          'مدیر پروژه',
+          appL10n().projProjectManager,
           width: ColumnWidth.medium,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -343,7 +344,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         CustomColumn(
           'budget',
-          'بودجه',
+          appL10n().procBudgets,
           width: ColumnWidth.medium,
           builder: (item, index) {
             final project = item as ProjectModel;
@@ -353,7 +354,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         DateColumn(
           'created_at',
-          'تاریخ ایجاد',
+          appL10n().ticketCreatedAt,
           width: ColumnWidth.medium,
           formatter: (item) {
             final project = item as ProjectModel;
@@ -362,24 +363,24 @@ class _ProjectsPageState extends State<ProjectsPage> {
         ),
         ActionColumn(
           'actions',
-          'عملیات',
+          appL10n().reportTemplateRowActions,
           width: ColumnWidth.small,
           actions: [
             DataTableAction(
               icon: Icons.visibility,
-              label: 'مشاهده',
+              label: appL10n().view,
               onTap: _onViewProject,
             ),
             if (widget.authStore.hasProjectPermission('project_edit'))
               DataTableAction(
                 icon: Icons.edit,
-                label: 'ویرایش',
+                label: appL10n().reportTemplateEdit,
                 onTap: _onEditProject,
               ),
             if (widget.authStore.hasProjectPermission('project_delete'))
               DataTableAction(
                 icon: Icons.delete,
-                label: 'حذف',
+                label: appL10n().reportTemplateDelete,
                 onTap: _onDeleteProject,
                 isDestructive: true,
               ),
@@ -447,7 +448,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
       SnackBarHelper.showError(
         context,
         message:
-            'خطا در دریافت اطلاعات پروژه: ${ErrorExtractor.forContext(e, context)}',
+            appL10n().projErrorLoadingProjectDetailsP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -460,12 +461,12 @@ class _ProjectsPageState extends State<ProjectsPage> {
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('حذف پروژه'),
-        content: Text('آیا از حذف پروژه "$projectName" اطمینان دارید؟'),
+        title: Text(appL10n().projDeleteProject),
+        content: Text(appL10n().projAreYouSureYouWantTo('${projectName}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -473,7 +474,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
               backgroundColor: SemanticColorResolver.negative(context),
               foregroundColor: Colors.white,
             ),
-            child: const Text('حذف'),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -485,13 +486,13 @@ class _ProjectsPageState extends State<ProjectsPage> {
       await _projectService.deleteProject(projectId);
       
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'پروژه با موفقیت حذف شد');
+      SnackBarHelper.showSuccess(context, message: appL10n().projTheProjectWasDeleted);
       _refreshData();
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در حذف پروژه: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().projErrorDeletingTheProjectP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -500,12 +501,12 @@ class _ProjectsPageState extends State<ProjectsPage> {
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('حذف گروهی'),
-        content: Text('آیا از حذف ${selectedItems.length} پروژه اطمینان دارید؟'),
+        title: Text(appL10n().projBulkDelete),
+        content: Text(appL10n().projAreYouSureYouWantTo2('${selectedItems.length}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
@@ -513,7 +514,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
               backgroundColor: SemanticColorResolver.negative(context),
               foregroundColor: Colors.white,
             ),
-            child: const Text('حذف همه'),
+            child: Text(appL10n().sessionsDeleteAll),
           ),
         ],
       ),
@@ -537,11 +538,11 @@ class _ProjectsPageState extends State<ProjectsPage> {
     if (!mounted) return;
     
     if (errorCount == 0) {
-      SnackBarHelper.showSuccess(context, message: '$successCount پروژه با موفقیت حذف شد');
+      SnackBarHelper.showSuccess(context, message: appL10n().projP0ProjectsWereDeleted('${successCount}'));
     } else {
       SnackBarHelper.showWarning(
         context,
-        message: '$successCount موفقیت، $errorCount خطا',
+        message: appL10n().projP0SucceededP1Failed('${successCount}', '${errorCount}'),
       );
     }
     

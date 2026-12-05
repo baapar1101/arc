@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any, Dict
 
 from app.services.ai.ai_mcp_tool_util import (
+    mcp_fmt,
     mcp_await,
     mcp_bid,
     mcp_db,
@@ -94,7 +95,7 @@ def _pin_fiscal(db, business_id: int, fiscal_year_id: int):
 
     fy = FiscalYearRepository(db).get_by_id(int(fiscal_year_id))
     if not fy or int(fy.business_id) != int(business_id):
-        raise ValueError("سال مالی یافت نشد")
+        raise ValueError("AI_VE_1d41a09b096c")
     return fy
 
 
@@ -108,12 +109,12 @@ def create_fiscal_year_handler(args, context):
     start = _date(args["start_date"])
     end = _date(args["end_date"])
     if start >= end:
-        raise ValueError("تاریخ شروع باید قبل از تاریخ پایان باشد")
+        raise ValueError("AI_VE_73ede0d970ed")
     repo = FiscalYearRepository(db)
     all_fiscal = repo.list_by_business(bid)
     for fy in all_fiscal:
         if _date_ranges_overlap(start, end, fy.start_date, fy.end_date):
-            raise ValueError(f"بازهٔ انتخاب‌شده با سال مالی «{fy.title}» همپوشانی دارد.")
+            raise ValueError(mcp_fmt("AI_VF_33708f100fb3", fy=fy))
     is_last = bool(args.get("set_as_current")) or len(all_fiscal) == 0
     if is_last and all_fiscal:
         for fy in all_fiscal:
@@ -153,7 +154,7 @@ def update_current_fiscal_year_handler(args, context):
     start = _date(args["start_date"])
     end = _date(args["end_date"])
     if start >= end:
-        raise ValueError("تاریخ شروع باید قبل از تاریخ پایان باشد")
+        raise ValueError("AI_VE_73ede0d970ed")
     repo = FiscalYearRepository(db)
     all_fiscal = repo.list_by_business(bid)
     current = repo.get_current_for_business(bid)
@@ -162,10 +163,10 @@ def update_current_fiscal_year_handler(args, context):
         if exclude_id is not None and int(fy.id) == exclude_id:
             continue
         if _date_ranges_overlap(start, end, fy.start_date, fy.end_date):
-            raise ValueError(f"بازهٔ انتخاب‌شده با سال مالی «{fy.title}» همپوشانی دارد.")
+            raise ValueError(mcp_fmt("AI_VF_33708f100fb3", fy=fy))
     if current:
         if int(current.business_id) != bid:
-            raise ValueError("سال مالی متعلق به این کسب‌وکار نیست")
+            raise ValueError("AI_VE_294b572df418")
         current.title = str(args["title"]).strip()
         current.start_date = start
         current.end_date = end
@@ -240,9 +241,9 @@ def close_fiscal_year_handler(args, context):
     bid = mcp_bid(context)
     _pin_fiscal(mcp_db(context), bid, int(args["fiscal_year_id"]))
     if args.get("tax_percentage") is not None and args.get("tax_amount") is not None:
-        raise ValueError("فقط یکی از درصد یا مبلغ مالیات باید وارد شود")
+        raise ValueError("AI_VE_c5cb9e54dc85")
     if args.get("profit_distribution_percentage") is not None and args.get("profit_distribution_amount") is not None:
-        raise ValueError("فقط یکی از درصد یا مبلغ تقسیم سود باید وارد شود")
+        raise ValueError("AI_VE_5cf004f598a3")
     distributions = None
     if args.get("shareholder_distributions"):
         distributions = [

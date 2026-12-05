@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/config/app_config.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/public_pay_page_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
@@ -65,7 +66,8 @@ class _PublicPayPageState extends State<PublicPayPage> {
     super.didChangeDependencies();
     if (!_calendarReady) {
       _calendarReady = true;
-      _useJalali = Localizations.localeOf(context).languageCode == 'fa';
+      // تقویم مستقل از زبان UI است؛ پیش‌فرض برنامه شمسی است.
+      _useJalali = true;
     }
   }
 
@@ -146,7 +148,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
   }
 
   String? _validateName(String? v) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final s = (v ?? '').trim();
     if (s.isEmpty) return null;
     if (s.length > 30) return t.payPageInvalidName;
@@ -157,7 +159,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
   }
 
   String? _validateMobile(String? v) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final s = (v ?? '').trim();
     if (s.isEmpty) return null;
     if (!RegExp(r'^09\d{9}$').hasMatch(s)) return t.payPageInvalidMobile;
@@ -165,7 +167,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
   }
 
   String? _validateAmount(String? v) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final n = parseFormattedDouble(v ?? '');
     if (n == null || n <= 0) return t.payPageAmount;
     final minAmt = (_payload?['min_amount'] as num?)?.toDouble() ?? 50000;
@@ -192,7 +194,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
       final url = started['payment_url']?.toString();
       if (url == null || url.isEmpty) {
         if (!mounted) return;
-        throw Exception(AppLocalizations.of(context).payPageReceiptFailed);
+        throw Exception(appL10n().payPageReceiptFailed);
       }
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (e) {
@@ -205,7 +207,7 @@ class _PublicPayPageState extends State<PublicPayPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(

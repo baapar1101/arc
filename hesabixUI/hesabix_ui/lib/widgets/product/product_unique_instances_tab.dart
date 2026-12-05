@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../models/warehouse_model.dart';
@@ -42,13 +44,13 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
   static String _statusLabel(String? s) {
     switch (s) {
       case 'available':
-        return 'موجود';
+        return appL10n().storageFilesAvailable2;
       case 'sold':
-        return 'فروخته‌شده';
+        return appL10n().prodPgSold;
       case 'warranty':
-        return 'گارانتی';
+        return appL10n().warranty;
       case 'defective':
-        return 'معیوب';
+        return appL10n().prodPgDefective;
       default:
         return s ?? '-';
     }
@@ -115,7 +117,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
       productCode: code,
       serialNumber: serial,
       instanceBarcode: (bc != null && bc.isNotEmpty) ? bc : null,
-      warehouseLabel: 'انبار: ${_warehouseLine(row)}',
+      warehouseLabel: appL10n().qsWarehouseP0('${_warehouseLine(row)}'),
       status: st,
     );
   }
@@ -130,7 +132,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
 
   Future<void> _printSelected() async {
     if (_selected.isEmpty) {
-      SnackBarHelper.showError(context, message: 'حداقل یک ردیف را انتخاب کنید');
+      SnackBarHelper.showError(context, message: appL10n().uniqInstSelectAtLeastOneRow);
       return;
     }
     final list = _rows
@@ -147,7 +149,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
   Future<void> _copy(String text) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-    SnackBarHelper.show(context, message: 'در کلیپ‌بورد کپی شد');
+    SnackBarHelper.show(context, message: appL10n().reportTemplateCopied);
   }
 
   @override
@@ -168,7 +170,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
               FilledButton.icon(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
-                label: const Text('تلاش مجدد'),
+                label: Text(appL10n().loanFacilityRetry),
               ),
             ],
           ),
@@ -181,7 +183,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'هنوز واحد یونیکی برای این کالا ثبت نشده است.',
+            appL10n().uniqInstNoUniqueUnitsAreRecordedFor,
             style: theme.textTheme.bodyLarge,
             textAlign: TextAlign.center,
           ),
@@ -202,15 +204,15 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
               OutlinedButton.icon(
                 onPressed: _selected.isEmpty ? null : _printSelected,
                 icon: const Icon(Icons.print_outlined),
-                label: Text('چاپ انتخاب‌شده (${_selected.length})'),
+                label: Text(appL10n().uniqInstPrintSelectedP0('${_selected.length}')),
               ),
               FilledButton.icon(
                 onPressed: _printAll,
                 icon: const Icon(Icons.print),
-                label: const Text('چاپ همه'),
+                label: Text(appL10n().uniqInstPrintAll),
               ),
               IconButton(
-                tooltip: 'بارگذاری مجدد',
+                tooltip: appL10n().reload,
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
               ),
@@ -247,11 +249,11 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                       },
                     ),
                   ),
-                  const DataColumn(label: Text('سریال')),
-                  const DataColumn(label: Text('بارکد')),
-                  const DataColumn(label: Text('انبار')),
-                  const DataColumn(label: Text('وضعیت')),
-                  const DataColumn(label: Text('عملیات')),
+                  DataColumn(label: Text(appL10n().repairShopSerial)),
+                  DataColumn(label: Text(appL10n().barcode)),
+                  DataColumn(label: Text(appL10n().advancedProductionColWarehouse)),
+                  DataColumn(label: Text(appL10n().loanFacilitySummaryStatus)),
+                  DataColumn(label: Text(appL10n().reportTemplateRowActions)),
                 ],
                 rows: _rows.map((row) {
                   final id = _parseId(row['id']);
@@ -285,7 +287,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                             IconButton(
                               icon: const Icon(Icons.copy, size: 18),
                               onPressed: serial.isEmpty ? null : () => _copy(serial),
-                              tooltip: 'کپی سریال',
+                              tooltip: appL10n().uniqInstCopySerial,
                             ),
                           ],
                         ),
@@ -299,7 +301,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                               IconButton(
                                 icon: const Icon(Icons.copy, size: 18),
                                 onPressed: () => _copy(bc),
-                                tooltip: 'کپی بارکد',
+                                tooltip: appL10n().uniqInstCopyBarcode,
                               ),
                           ],
                         ),
@@ -309,7 +311,7 @@ class _ProductUniqueInstancesTabState extends State<ProductUniqueInstancesTab> {
                       DataCell(
                         IconButton(
                           icon: const Icon(Icons.print_outlined),
-                          tooltip: 'چاپ این واحد',
+                          tooltip: appL10n().uniqInstPrintThisUnit,
                           onPressed: () => _printOne(row),
                         ),
                       ),

@@ -17,10 +17,14 @@ from adapters.db.repositories.business_permission_repo import BusinessPermission
 from app.services.business_service import get_user_businesses
 from app.services.messenger_operator.crm_web_chat_access import user_has_crm_web_chat_messenger_access
 
+from app.core.i18n import DEFAULT_LOCALE, canonical_locale, get_translator
 from app.services.telegram_ai_chat_text import (
-	TELEGRAM_APPROVAL_HINT_FA,
+	TELEGRAM_LEGACY_CHAT_TITLE_TOKEN,
+	TELEGRAM_NEW_CHAT_TITLE_TOKEN,
 	split_telegram_text,
+	telegram_approval_hint,
 	telegram_approval_inline_rows,
+	tg_t,
 )
 from app.services.ai.ai_write_guard import extract_pending_approval_ops
 
@@ -35,12 +39,14 @@ class TelegramAIChatService:
 		db: Session,
 		user_id: int,
 		chat_id: int,
-		telegram_provider: TelegramProvider
+		telegram_provider: TelegramProvider,
+		locale: str | None = None,
 	):
 		self.db = db
 		self.user_id = user_id
 		self.chat_id = chat_id
 		self.telegram_provider = telegram_provider
+		self.locale = canonical_locale(locale) or DEFAULT_LOCALE
 		self.session_repo = TelegramAISessionRepository(db)
 		self.ai_chat_repo = AIChatSessionRepository(db)
 		self.ai_message_repo = AIChatMessageRepository(db)
@@ -57,7 +63,16 @@ class TelegramAIChatService:
 		
 		from app.core.auth_dependency import AuthContext
 		# برای تلگرام، api_key_id را 0 می‌گذاریم (نشان می‌دهد از طریق تلگرام است)
-		return AuthContext(db=self.db, user=user, api_key_id=0)
+		return AuthContext(
+			db=self.db,
+			user=user,
+			api_key_id=0,
+			language=self.locale,
+			calendar_type="gregorian",
+		)
+
+	def _t(self, key: str, default: str, **kwargs: Any) -> str:
+		return tg_t(get_translator(self.locale), key, default, **kwargs)
 	
 	def _build_inline_keyboard(self, buttons: List[List[Dict[str, str]]]) -> Dict[str, Any]:
 		"""ساخت Inline Keyboard از لیست دکمه‌ها"""
@@ -68,28 +83,28 @@ class TelegramAIChatService:
 		buttons: List[List[Dict[str, str]]] = []
 		
 		# دکمه‌های عمومی
-		buttons.append([{"text": "💬 گفت‌وگو با AI", "callback_data": "menu:chat"}])
+		buttons.append([{"text": self._t("TG_MENU_CHAT", "💬 Chat with AI"), "callback_data": "menu:chat"}])
 		
 		# دکمه تیکت‌ها (فقط برای اپراتورها)
 		if user_context.can_access_support_operator():
-			buttons.append([{"text": "🎫 تیکت‌های پشتیبانی", "callback_data": "menu:tickets"}])
+			buttons.append([{"text": self._t("TG_MENU_TICKETS", "🎫 Support tickets"), "callback_data": "menu:tickets"}])
 
 		# چت وب CRM (ویجت) — کاربران با مجوز پاسخ
 		u = user_context.user
 		if u is not None and user_has_crm_web_chat_messenger_access(self.db, u):
-			buttons.append([{"text": "🖥 چت وب CRM", "callback_data": "crm:start"}])
+			buttons.append([{"text": self._t("TG_MENU_CRM_WEB", "🖥 CRM web chat"), "callback_data": "crm:start"}])
 
 		# دکمه مدیریت (فقط برای SuperAdmin)
 		if user_context.is_superadmin():
-			buttons.append([{"text": "👥 مدیریت سیستم", "callback_data": "menu:admin"}])
+			buttons.append([{"text": self._t("TG_MENU_ADMIN", "👥 System admin"), "callback_data": "menu:admin"}])
 		
 		# دکمه جلسات
-		buttons.append([{"text": "📋 جلسات من", "callback_data": "menu:sessions"}])
+		buttons.append([{"text": self._t("TG_MENU_SESSIONS", "📋 My sessions"), "callback_data": "menu:sessions"}])
 		
 		keyboard = self._build_inline_keyboard(buttons)
 		return self.telegram_provider.send_text(
 			chat_id=self.chat_id,
-			text="منوی اصلی:",
+			text=self._t("TG_MAIN_MENU", "Main menu:"),
 			reply_markup=keyboard
 		)
 	
@@ -108,7 +123,7 @@ class TelegramAIChatService:
 			for j in range(2):
 				if i + j < len(businesses):
 					business = businesses[i + j]
-					business_name = business.get("name", f"کسب‌وکار {business.get('id')}")
+					business_name = business.get("name") or self._t("TG_BUSINESS_N", "Business {id}", id=business.get("id"))
 					# محدود کردن طول نام برای دکمه
 					if len(business_name) > 20:
 						business_name = business_name[:17] + "..."
@@ -119,13 +134,13 @@ class TelegramAIChatService:
 			if row:
 				buttons.append(row)
 		
-		buttons.append([{"text": "➕ گفت‌وگوی جدید", "callback_data": "chat:new"}])
-		buttons.append([{"text": "⬅️ بازگشت", "callback_data": "back:main"}])
+		buttons.append([{"text": self._t("TG_NEW_CHAT", "➕ New chat"), "callback_data": "chat:new"}])
+		buttons.append([{"text": self._t("TG_BACK", "⬅️ Back"), "callback_data": "back:main"}])
 		
 		keyboard = self._build_inline_keyboard(buttons)
 		return self.telegram_provider.send_text(
 			chat_id=self.chat_id,
-			text="لطفاً کسب‌وکار خود را انتخاب کنید:",
+			text=self._t("TG_SELECT_BUSINESS", "Please select your business:"),
 			reply_markup=keyboard
 		)
 	
@@ -135,13 +150,13 @@ class TelegramAIChatService:
 		
 		if not sessions:
 			buttons = [
-				[{"text": "➕ گفت‌وگوی جدید", "callback_data": "chat:new"}],
-				[{"text": "⬅️ بازگشت", "callback_data": "back:main"}]
+				[{"text": self._t("TG_NEW_CHAT", "➕ New chat"), "callback_data": "chat:new"}],
+				[{"text": self._t("TG_BACK", "⬅️ Back"), "callback_data": "back:main"}]
 			]
 			keyboard = self._build_inline_keyboard(buttons)
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="جلسه‌ای وجود ندارد. برای شروع گفت‌وگوی جدید، دکمه زیر را بزنید:",
+				text=self._t("TG_NO_SESSIONS", "There are no sessions. Tap below to start a new chat:"),
 				reply_markup=keyboard
 			)
 		
@@ -162,15 +177,15 @@ class TelegramAIChatService:
 			if row:
 				buttons.append(row)
 		
-		buttons.append([{"text": "➕ گفت‌وگوی جدید", "callback_data": "chat:new"}])
-		buttons.append([{"text": "⬅️ بازگشت", "callback_data": "back:main"}])
+		buttons.append([{"text": self._t("TG_NEW_CHAT", "➕ New chat"), "callback_data": "chat:new"}])
+		buttons.append([{"text": self._t("TG_BACK", "⬅️ Back"), "callback_data": "back:main"}])
 		
 		keyboard = self._build_inline_keyboard(buttons)
 		
 		# ساخت متن لیست جلسات
-		sessions_text = "جلسات فعال شما:\n\n"
+		sessions_text = self._t("TG_ACTIVE_SESSIONS", "Your active sessions:") + "\n\n"
 		for idx, session in enumerate(sessions[:10], 1):
-			title = "گفت‌وگوی جدید"
+			title = self._t("TG_NEW_CHAT_TITLE", "New chat")
 			if session.session_id:
 				ai_session = self.ai_chat_repo.get_by_id(session.session_id)
 				if ai_session:
@@ -190,7 +205,7 @@ class TelegramAIChatService:
 		if not business:
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="❌ کسب‌وکار یافت نشد."
+				text=self._t("TG_BUSINESS_NOT_FOUND", "❌ Business not found.")
 			)
 		
 		# بررسی دسترسی کاربر
@@ -199,7 +214,7 @@ class TelegramAIChatService:
 			if not permission:
 				return self.telegram_provider.send_text(
 					chat_id=self.chat_id,
-					text="❌ شما به این کسب‌وکار دسترسی ندارید."
+					text=self._t("TG_NO_BUSINESS_ACCESS", "❌ You do not have access to this business.")
 				)
 		
 		# دریافت یا ایجاد جلسه AI
@@ -217,7 +232,7 @@ class TelegramAIChatService:
 			ai_session = AIChatSession(
 				user_id=self.user_id,
 				business_id=business_id,
-				title="گفت‌وگوی جدید"
+				title=TELEGRAM_NEW_CHAT_TITLE_TOKEN
 			)
 			self.db.add(ai_session)
 			self.db.commit()
@@ -233,14 +248,14 @@ class TelegramAIChatService:
 		
 		# ارسال پیام تایید
 		buttons = [
-			[{"text": "💬 سوال بپرس", "callback_data": "chat:ask"}],
-			[{"text": "⬅️ بازگشت", "callback_data": "back:chat"}]
+			[{"text": self._t("TG_ASK_QUESTION", "💬 Ask a question"), "callback_data": "chat:ask"}],
+			[{"text": self._t("TG_BACK", "⬅️ Back"), "callback_data": "back:chat"}]
 		]
 		keyboard = self._build_inline_keyboard(buttons)
 		
 		return self.telegram_provider.send_text(
 			chat_id=self.chat_id,
-			text=f"✅ گفت‌وگو با کسب‌وکار {business.name} شروع شد.\n\nچه کمکی می‌تونم بکنم؟",
+			text=self._t("TG_CHAT_STARTED", "✅ Chat with {name} started.\n\nHow can I help?", name=business.name),
 			reply_markup=keyboard
 		)
 	
@@ -251,9 +266,9 @@ class TelegramAIChatService:
 		if not active_session or not active_session.session_id:
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="❌ ابتدا یک کسب‌وکار را انتخاب کنید.",
+				text=self._t("TG_SELECT_BUSINESS_FIRST", "❌ Select a business first."),
 				reply_markup=self._build_inline_keyboard([
-					[{"text": "🏢 انتخاب کسب‌وکار", "callback_data": "menu:chat"}]
+					[{"text": self._t("TG_CHOOSE_BUSINESS", "🏢 Choose business"), "callback_data": "menu:chat"}]
 				])
 			)
 		
@@ -262,9 +277,9 @@ class TelegramAIChatService:
 			logger.warning(f"Session without business_id for user {self.user_id}, chat {self.chat_id}")
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="❌ کسب‌وکار انتخاب شده نامعتبر است. لطفاً دوباره کسب‌وکار را انتخاب کنید.",
+				text=self._t("TG_INVALID_BUSINESS", "❌ The selected business is invalid. Please choose a business again."),
 				reply_markup=self._build_inline_keyboard([
-					[{"text": "🏢 انتخاب کسب‌وکار", "callback_data": "menu:chat"}]
+					[{"text": self._t("TG_CHOOSE_BUSINESS", "🏢 Choose business"), "callback_data": "menu:chat"}]
 				])
 			)
 		
@@ -329,13 +344,15 @@ class TelegramAIChatService:
 			input_tokens = usage.get("input_tokens", 0)
 			output_tokens = usage.get("output_tokens", 0)
 			
-			charge_result = ai_service.check_quota_and_charge(input_tokens, output_tokens)
+			charge_result = ai_service.check_quota_and_charge(
+				input_tokens, output_tokens, usage=usage
+			)
 
 			assistant_content = sanitize_assistant_content(
 				response["message"]["content"] or ""
 			)
 			if response.get("awaiting_approval"):
-				assistant_content = (assistant_content or "").rstrip() + TELEGRAM_APPROVAL_HINT_FA
+				assistant_content = (assistant_content or "").rstrip() + telegram_approval_hint(get_translator(self.locale))
 
 			# ذخیره پاسخ AI
 			assistant_message = AIChatMessage(
@@ -369,7 +386,7 @@ class TelegramAIChatService:
 			if ai_session:
 				ai_session.updated_at = datetime.utcnow()
 				# اگر عنوان پیش‌فرض است و این اولین پیام است، عنوان هوشمند بساز
-				if ai_session.title == "گفت‌وگوی جدید" or ai_session.title == "جلسه چت جدید":
+				if ai_session.title in (TELEGRAM_NEW_CHAT_TITLE_TOKEN, TELEGRAM_LEGACY_CHAT_TITLE_TOKEN):
 					generated_title = await ai_service.generate_chat_title(text)
 					if generated_title:
 						ai_session.title = generated_title[:80]
@@ -390,11 +407,11 @@ class TelegramAIChatService:
 			pending_ops = extract_pending_approval_ops(
 				response.get("_function_results")
 			)
-			buttons = telegram_approval_inline_rows(pending_ops)
+			buttons = telegram_approval_inline_rows(pending_ops, tr=get_translator(self.locale))
 			buttons.extend(
 				[
-					[{"text": "💬 سوال دیگر", "callback_data": "chat:ask"}],
-					[{"text": "⬅️ بازگشت", "callback_data": "back:chat"}],
+					[{"text": self._t("TG_ANOTHER_QUESTION", "💬 Another question"), "callback_data": "chat:ask"}],
+					[{"text": self._t("TG_BACK", "⬅️ Back"), "callback_data": "back:chat"}],
 				]
 			)
 			keyboard = self._build_inline_keyboard(buttons)
@@ -413,51 +430,45 @@ class TelegramAIChatService:
 			logger.error(f"Error processing AI message: {e}", exc_info=True)
 			
 			# بررسی نوع خطا و نمایش پیام مناسب
-			error_message = "❌ خطا در پردازش پیام"
+			error_message = self._t("TG_PROCESS_ERROR", "❌ Error processing the message")
 			from app.core.responses import ApiError
 			
 			if isinstance(e, ApiError):
 				error_code = e.error_code
 				
 				if error_code == "NO_ACTIVE_SUBSCRIPTION":
-					error_message = """❌ اشتراک فعالی ندارید
-
-برای استفاده از هوش مصنوعی، ابتدا یک پلن را از داخل برنامه انتخاب کنید.
-
-💡 پلن‌های موجود:
-• رایگان: ۵۰۰۰ توکن
-• پایه: ۵۰٬۰۰۰ توکن ماهانه
-• حرفه‌ای: نامحدود"""
+					error_message = self._t(
+						"TG_NO_SUBSCRIPTION",
+						"❌ You do not have an active subscription.\n\nChoose a plan in the app to use AI.",
+					)
 				
 				elif error_code == "QUOTA_EXCEEDED":
 					extra_data = getattr(e, 'extra_data', {})
 					tokens_used = extra_data.get('tokens_used', 0)
 					tokens_limit = extra_data.get('tokens_limit', 0)
-					error_message = f"""⚠️ سهمیه شما تمام شده است
-
-استفاده شده: {tokens_used:,}
-سقف: {tokens_limit:,}
-
-💡 برای ادامه:
-• ارتقا به پلن بالاتر از داخل برنامه
-• منتظر تمدید ماهانه بمانید"""
+					error_message = self._t(
+						"TG_QUOTA_EXCEEDED",
+						"⚠️ Your quota is used up.\n\nUsed: {used}\nLimit: {limit}",
+						used=f"{tokens_used:,}",
+						limit=f"{tokens_limit:,}",
+					)
 				
 				elif error_code == "INSUFFICIENT_FUNDS":
 					extra_data = getattr(e, 'extra_data', {})
 					wallet = extra_data.get('wallet', {})
 					balance = wallet.get('balance', 0)
 					estimated_cost = wallet.get('estimated_cost', 0)
-					error_message = f"""💰 موجودی کیف پول ناکافی
-
-موجودی فعلی: {balance:,.0f} ریال
-هزینه تخمینی: {estimated_cost:,.0f} ریال
-
-لطفاً از داخل برنامه، کیف پول خود را شارژ کنید."""
+					error_message = self._t(
+						"TG_INSUFFICIENT_FUNDS",
+						"💰 Insufficient wallet balance.\n\nCurrent balance: {balance}\nEstimated cost: {cost}",
+						balance=f"{balance:,.0f}",
+						cost=f"{estimated_cost:,.0f}",
+					)
 				
 				else:
-					error_message = f"❌ خطا: {e.message}"
+					error_message = self._t("TG_ERROR_WITH_MSG", "❌ Error: {message}", message=e.message)
 			else:
-				error_message = f"❌ خطا در پردازش پیام: {str(e)}"
+				error_message = self._t("TG_PROCESS_ERROR_DETAIL", "❌ Error processing the message: {error}", error=str(e))
 			
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
@@ -476,26 +487,26 @@ class TelegramAIChatService:
 		if not aid:
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="❌ شناسهٔ تأیید نامعتبر است.",
+				text=self._t("TG_INVALID_APPROVAL_ID", "❌ Invalid approval id."),
 			)
 
 		active_session = self.session_repo.get_active_session(self.user_id, self.chat_id)
 		if not active_session or not active_session.session_id or not active_session.business_id:
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="❌ ابتدا یک کسب‌وکار را انتخاب کنید.",
+				text=self._t("TG_SELECT_BUSINESS_FIRST", "❌ Select a business first."),
 				reply_markup=self._build_inline_keyboard([
-					[{"text": "🏢 انتخاب کسب‌وکار", "callback_data": "menu:chat"}]
+					[{"text": self._t("TG_CHOOSE_BUSINESS", "🏢 Choose business"), "callback_data": "menu:chat"}]
 				]),
 			)
 
 		if not approved:
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="عملیات رد شد. تغییری اعمال نشد.",
+				text=self._t("TG_OPERATION_REJECTED", "The operation was rejected. Nothing was changed."),
 				reply_markup=self._build_inline_keyboard([
-					[{"text": "💬 سوال دیگر", "callback_data": "chat:ask"}],
-					[{"text": "⬅️ بازگشت", "callback_data": "back:chat"}],
+					[{"text": self._t("TG_ANOTHER_QUESTION", "💬 Another question"), "callback_data": "chat:ask"}],
+					[{"text": self._t("TG_BACK", "⬅️ Back"), "callback_data": "back:chat"}],
 				]),
 			)
 
@@ -514,7 +525,7 @@ class TelegramAIChatService:
 		if not last_assistant or not last_assistant.function_results:
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="❌ کارت تأیید منقضی شده است. دوباره درخواست را بفرستید.",
+				text=self._t("TG_APPROVAL_EXPIRED", "❌ This approval card has expired. Send the request again."),
 			)
 		try:
 			stored = json.loads(last_assistant.function_results)
@@ -528,11 +539,11 @@ class TelegramAIChatService:
 		if not matched:
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="❌ این تأیید دیگر معتبر نیست.",
+				text=self._t("TG_APPROVAL_INVALID", "❌ This approval is no longer valid."),
 			)
 
 		self.telegram_provider.send_chat_action(self.chat_id, "typing")
-		confirm_text = "کاربر عملیات را از تلگرام تأیید کرد. همان عملیات تأییدشده را اجرا کن."
+		confirm_text = "The user approved the operation from Telegram. Execute the approved operation."
 		previous_messages = self.ai_message_repo.get_session_messages(
 			active_session.session_id,
 			limit=50,
@@ -572,7 +583,9 @@ class TelegramAIChatService:
 			usage = response.get("usage") or {}
 			input_tokens = usage.get("input_tokens", 0)
 			output_tokens = usage.get("output_tokens", 0)
-			charge_result = ai_service.check_quota_and_charge(input_tokens, output_tokens)
+			charge_result = ai_service.check_quota_and_charge(
+				input_tokens, output_tokens, usage=usage
+			)
 			assistant_content = sanitize_assistant_content(
 				response["message"]["content"] or ""
 			)
@@ -610,8 +623,8 @@ class TelegramAIChatService:
 				)
 			chunks = split_telegram_text(assistant_content)
 			keyboard = self._build_inline_keyboard([
-				[{"text": "💬 سوال دیگر", "callback_data": "chat:ask"}],
-				[{"text": "⬅️ بازگشت", "callback_data": "back:chat"}],
+				[{"text": self._t("TG_ANOTHER_QUESTION", "💬 Another question"), "callback_data": "chat:ask"}],
+				[{"text": self._t("TG_BACK", "⬅️ Back"), "callback_data": "back:chat"}],
 			])
 			sent_ok = True
 			for index, chunk in enumerate(chunks):
@@ -627,52 +640,46 @@ class TelegramAIChatService:
 			logger.error(f"Error confirming telegram write: {e}", exc_info=True)
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
-				text="❌ خطا در اجرای عملیات تأییدشده. لطفاً دوباره امتحان کنید.",
+				text=self._t("TG_APPROVAL_EXEC_ERROR", "❌ Could not run the approved operation. Please try again."),
 			)
 	
 	def _send_availability_error(self, availability: Dict[str, Any]) -> bool:
 		"""ارسال پیام خطای عدم امکان استفاده از AI"""
 		reason = availability.get("reason")
 		details = availability.get("details", {})
-		message = details.get("message", "خطای نامشخص")
+		message = details.get("message") or self._t("TG_UNKNOWN_ERROR", "Unknown error")
 		suggestions = details.get("suggestions", [])
 		
 		if reason == "NO_ACTIVE_SUBSCRIPTION":
-			text = """❌ اشتراک فعالی ندارید
-
-برای استفاده از هوش مصنوعی، ابتدا یک پلن را از داخل برنامه انتخاب کنید.
-
-💡 پلن‌های موجود:
-• رایگان: ۵۰۰۰ توکن
-• پایه: ۵۰٬۰۰۰ توکن ماهانه
-• حرفه‌ای: نامحدود"""
+			text = self._t(
+				"TG_NO_SUBSCRIPTION",
+				"❌ You do not have an active subscription.\n\nChoose a plan in the app to use AI.",
+			)
 		
 		elif reason == "QUOTA_EXCEEDED":
 			subscription = details.get("subscription", {})
 			tokens_used = subscription.get("tokens_used", 0)
 			tokens_limit = subscription.get("tokens_limit", 0)
-			text = f"""⚠️ سهمیه شما تمام شده است
-
-استفاده شده: {tokens_used:,}
-سقف: {tokens_limit:,}
-
-💡 برای ادامه:
-• ارتقا به پلن بالاتر از داخل برنامه
-• منتظر تمدید ماهانه بمانید"""
+			text = self._t(
+				"TG_QUOTA_EXCEEDED",
+				"⚠️ Your quota is used up.\n\nUsed: {used}\nLimit: {limit}",
+				used=f"{tokens_used:,}",
+				limit=f"{tokens_limit:,}",
+			)
 		
 		elif reason == "INSUFFICIENT_FUNDS":
 			wallet = details.get("wallet", {})
 			balance = wallet.get("balance", 0)
 			estimated_cost = wallet.get("estimated_cost", 0)
-			text = f"""💰 موجودی کیف پول ناکافی
-
-موجودی فعلی: {balance:,.0f} ریال
-هزینه تخمینی: {estimated_cost:,.0f} ریال
-
-لطفاً از داخل برنامه، کیف پول خود را شارژ کنید."""
+			text = self._t(
+				"TG_INSUFFICIENT_FUNDS",
+				"💰 Insufficient wallet balance.\n\nCurrent balance: {balance}\nEstimated cost: {cost}",
+				balance=f"{balance:,.0f}",
+				cost=f"{estimated_cost:,.0f}",
+			)
 		
 		else:
-			text = f"❌ {message}"
+			text = self._t("TG_GENERIC_ERROR", "❌ {message}", message=message)
 			if suggestions:
 				text += "\n\n" + "\n".join(f"• {s}" for s in suggestions)
 		
@@ -680,7 +687,7 @@ class TelegramAIChatService:
 			chat_id=self.chat_id,
 			text=text,
 			reply_markup=self._build_inline_keyboard([
-				[{"text": "🔙 بازگشت", "callback_data": "back:main"}]
+				[{"text": self._t("TG_BACK", "⬅️ Back"), "callback_data": "back:main"}]
 			])
 		)
 

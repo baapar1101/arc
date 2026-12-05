@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/account_model.dart';
 import '../../services/account_service.dart';
 
@@ -7,17 +9,17 @@ class AccountComboboxWidget extends StatefulWidget {
   final int businessId;
   final Account? selectedAccount;
   final ValueChanged<Account?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final bool isRequired;
 
-  const AccountComboboxWidget({
+  AccountComboboxWidget({
     super.key,
     required this.businessId,
     this.selectedAccount,
     required this.onChanged,
-    this.label = 'حساب',
-    this.hintText = 'انتخاب حساب',
+    this.label,
+    this.hintText,
     this.isRequired = false,
   });
 
@@ -91,8 +93,8 @@ class _AccountComboboxWidgetState extends State<AccountComboboxWidget> {
     return TextFormField(
       controller: _searchController,
       decoration: InputDecoration(
-        labelText: widget.label,
-        hintText: widget.hintText,
+        labelText: (widget.label ?? appL10n().ledgerAccount),
+        hintText: (widget.hintText ?? appL10n().workflowConfigSelectAccount),
         suffixIcon: _isLoading
             ? const SizedBox(
                 width: 20,
@@ -109,7 +111,7 @@ class _AccountComboboxWidgetState extends State<AccountComboboxWidget> {
       validator: widget.isRequired
           ? (value) {
               if (value == null || value.isEmpty) {
-                return '${widget.label} الزامی است';
+                return appL10n().detSelP0IsRequired('${(widget.label ?? appL10n().ledgerAccount)}');
               }
               return null;
             }
@@ -201,7 +203,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      'انتخاب حساب',
+                      appL10n().workflowConfigSelectAccount,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: theme.colorScheme.onPrimaryContainer,
                       ),
@@ -210,7 +212,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
-                    tooltip: 'بستن',
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -221,9 +223,9 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
               padding: const EdgeInsets.all(16),
               child: TextField(
                 controller: _searchController,
-                decoration: const InputDecoration(
-                  labelText: 'جستجو',
-                  hintText: 'نام یا کد حساب...',
+                decoration: InputDecoration(
+                  labelText: appL10n().searchInNameEmail,
+                  hintText: appL10n().acctTreeAccountNameOrCode,
                   prefixIcon: Icon(Icons.search),
                   border: OutlineInputBorder(),
                 ),
@@ -240,7 +242,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                   if (filtered.isEmpty) {
                     return Center(
                       child: Text(
-                        queryEmpty ? 'هیچ حسابی یافت نشد' : 'نتیجه‌ای یافت نشد',
+                        queryEmpty ? appL10n().acctRevNoAccountsFound : appL10n().businessesHubNoSearchResults,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -255,7 +257,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
 
                       return ListTile(
                         title: Text(account.name),
-                        subtitle: Text('کد: ${account.code}'),
+                        subtitle: Text(appL10n().rpCodeP0('${account.code}')),
                         selected: isSelected,
                         onTap: () {
                           widget.onAccountSelected(account);
@@ -281,7 +283,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('انصراف'),
+                    child: Text(appL10n().cancel),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -289,7 +291,7 @@ class _AccountSelectionDialogState extends State<_AccountSelectionDialog> {
                       widget.onAccountSelected(null);
                       Navigator.pop(context);
                     },
-                    child: const Text('پاک کردن انتخاب'),
+                    child: Text(appL10n().glRepClearSelection),
                   ),
                 ],
               ),

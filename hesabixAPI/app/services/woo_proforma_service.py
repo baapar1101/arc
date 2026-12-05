@@ -31,9 +31,7 @@ def prepare_woo_proforma_finalization(db, document, data, invoice_type):
         return data
 
     def ambiguous():
-        return ApiError(
-            "WOO_PROFORMA_SOURCE_AMBIGUOUS",
-            "اولین تبدیل پیش‌فاکتور ووکامرس یا انتساب ردیف Variant قابل تأیید نیست. سند و حواله را بررسی کنید.",
+        return ApiError("WOO_PROFORMA_SOURCE_AMBIGUOUS", "WOO_PROFORMA_SOURCE_AMBIGUOUS",
             http_status=409,
         )
 

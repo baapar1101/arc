@@ -15,6 +15,8 @@ from app.services.ai.ai_skill_service import list_installed
 MAX_METADATA_SKILLS = 32
 MAX_ACTIVATED_SKILLS = 3
 MAX_ACTIVATED_BODY_CHARS = 12_000
+# Weak overlap still prefers skill tools; body is stuffed only on strong match.
+STRONG_SKILL_OVERLAP = 3
 
 
 @dataclass
@@ -56,6 +58,30 @@ def list_enabled_metadata(db: Session, business_id: int) -> List[SkillMetadata]:
     return out
 
 
+def skill_overlap_score(user_query: str, meta: SkillMetadata) -> int:
+    q_tokens = set(_tokenize(user_query))
+    if not q_tokens and not (user_query or "").strip():
+        return 0
+    desc_tokens = set(_tokenize(meta.description))
+    slug_tokens = set(_tokenize(meta.skill_slug.replace("-", " ").replace("_", " ")))
+    overlap = len(q_tokens & desc_tokens) + len(q_tokens & slug_tokens) * 2
+    slug_l = (meta.skill_slug or "").lower()
+    if slug_l and slug_l in (user_query or "").lower():
+        overlap += STRONG_SKILL_OVERLAP
+    return overlap
+
+
+def is_strong_skill_match(
+    user_query: str,
+    meta: SkillMetadata,
+    *,
+    forced: bool = False,
+) -> bool:
+    if forced:
+        return True
+    return skill_overlap_score(user_query, meta) >= STRONG_SKILL_OVERLAP
+
+
 def select_skills_for_query(
     user_query: str,
     metadata: List[SkillMetadata],
@@ -68,18 +94,9 @@ def select_skills_for_query(
         forced = {s.strip().lower() for s in forced_slugs if s}
         return [m for m in metadata if m.skill_slug in forced][:MAX_ACTIVATED_SKILLS]
 
-    q_tokens = set(_tokenize(user_query))
-    if not q_tokens:
-        return []
-
     scored: List[tuple[int, SkillMetadata]] = []
     for m in metadata:
-        desc_tokens = set(_tokenize(m.description))
-        slug_tokens = set(_tokenize(m.skill_slug.replace("-", " ").replace("_", " ")))
-        overlap = len(q_tokens & desc_tokens) + len(q_tokens & slug_tokens) * 2
-        slug_l = (m.skill_slug or "").lower()
-        if slug_l and slug_l in (user_query or "").lower():
-            overlap += 3
+        overlap = skill_overlap_score(user_query, m)
         if overlap > 0:
             scored.append((overlap, m))
 
@@ -94,8 +111,8 @@ def format_skills_metadata_for_prompt(metadata: List[SkillMetadata]) -> str:
     for m in metadata:
         lines.append(f"- **{m.skill_slug}**: {m.description}")
     lines.append(
-        "\nاگر سوال کاربر با description یکی از مهارت‌ها همخوان است، "
-        "دستورالعمل همان مهارت را در بخش بعدی دنبال کن."
+        "\nفقط مهارت با تطبیق قوی دستورالعمل کامل در بخش بعدی دارد. "
+        "برای تطبیق ضعیف فقط از ابزارهای مرتبط مهارت استفاده کن."
     )
     return "\n".join(lines)
 
@@ -153,14 +170,23 @@ def get_runtime_skill_context(
     activated = select_skills_for_query(
         user_query, metadata, forced_slugs=forced_skill_slugs
     )
+    forced = {s.strip().lower() for s in (forced_skill_slugs or []) if s}
+    strong = [
+        m
+        for m in activated
+        if is_strong_skill_match(
+            user_query, m, forced=m.skill_slug in forced
+        )
+    ]
     return {
         "metadata": metadata,
         "activated": activated,
+        "strong_activated": strong,
         "metadata_prompt": format_skills_metadata_for_prompt(metadata),
-        "activated_prompt": format_activated_skills_for_prompt(db, activated),
+        "activated_prompt": format_activated_skills_for_prompt(db, strong),
         "anthropic_skill_ids": [
             m.anthropic_skill_id
-            for m in activated
+            for m in strong
             if m.anthropic_skill_id and m.source_type == "anthropic_prebuilt"
         ],
     }

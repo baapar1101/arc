@@ -73,15 +73,11 @@ def enqueue_quick_sale_invoice(
 			.first()
 		)
 		if job is not None and int(job.user_id) != int(user_id):
-			raise ApiError(
-				"QUICK_SALE_REQUEST_ID_CONFLICT",
-				"شناسهٔ این درخواست قبلاً برای کاربر دیگری استفاده شده است.",
+			raise ApiError("QUICK_SALE_REQUEST_ID_CONFLICT", "QUICK_SALE_REQUEST_ID_CONFLICT",
 				http_status=409,
 			)
 		if int(existing_invoice.created_by_user_id or 0) != int(user_id):
-			raise ApiError(
-				"QUICK_SALE_REQUEST_ID_CONFLICT",
-				"شناسهٔ این درخواست قبلاً برای کاربر دیگری استفاده شده است.",
+			raise ApiError("QUICK_SALE_REQUEST_ID_CONFLICT", "QUICK_SALE_REQUEST_ID_CONFLICT",
 				http_status=409,
 			)
 		if job is None:
@@ -109,9 +105,7 @@ def enqueue_quick_sale_invoice(
 	)
 	if job is not None:
 		if int(job.user_id) != int(user_id):
-			raise ApiError(
-				"QUICK_SALE_REQUEST_ID_CONFLICT",
-				"شناسهٔ این درخواست قبلاً برای کاربر دیگری استفاده شده است.",
+			raise ApiError("QUICK_SALE_REQUEST_ID_CONFLICT", "QUICK_SALE_REQUEST_ID_CONFLICT",
 				http_status=409,
 			)
 		return job
@@ -143,9 +137,7 @@ def enqueue_quick_sale_invoice(
 		if job is None:
 			raise
 	if int(job.user_id) != int(user_id):
-		raise ApiError(
-			"QUICK_SALE_REQUEST_ID_CONFLICT",
-			"شناسهٔ این درخواست قبلاً برای کاربر دیگری استفاده شده است.",
+		raise ApiError("QUICK_SALE_REQUEST_ID_CONFLICT", "QUICK_SALE_REQUEST_ID_CONFLICT",
 			http_status=409,
 		)
 	return job

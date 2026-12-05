@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any, Dict, List, Optional
 
 from app.core.product_measurements import MEASUREMENT_FIELDS
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 _LINE_ROOT_TO_EXTRA = (
     "unit_price",
@@ -433,7 +434,7 @@ def _as_dict(value: Any) -> Dict[str, Any]:
 def normalize_ai_invoice_line(line: Any) -> Dict[str, Any]:
     """unit_price و فیلدهای سطر فرم را به extra_info ببر (قرارداد create_invoice)."""
     if not isinstance(line, dict):
-        raise ValueError("هر سطر فاکتور باید object باشد")
+        raise ValueError("AI_VE_a3243e824304")
     out = dict(line)
     extra = _as_dict(out.get("extra_info"))
     for key in _LINE_ROOT_TO_EXTRA:
@@ -455,10 +456,10 @@ def normalize_ai_invoice_line(line: Any) -> Dict[str, Any]:
         ]
     product_id = coerce_positive_int(out.get("product_id"))
     if product_id is None:
-        raise ValueError("هر سطر فاکتور به product_id عددی نیاز دارد. از search_products بگیر.")
+        raise ValueError("AI_VE_ccdcfac853d9")
     qty = coerce_number(out.get("quantity"))
     if qty is None or qty <= 0:
-        raise ValueError("هر سطر فاکتور به quantity بزرگتر از صفر نیاز دارد.")
+        raise ValueError("AI_VE_131818af3520")
     out["product_id"] = product_id
     out["quantity"] = qty
     out["extra_info"] = extra
@@ -505,7 +506,7 @@ def _normalize_invoice_adjustments(raw: Any) -> Optional[List[Dict[str, Any]]]:
     if raw is None:
         return None
     if not isinstance(raw, list):
-        raise ValueError("invoice_adjustments باید آرایه باشد.")
+        raise ValueError("AI_VE_9becc294e03c")
     out: List[Dict[str, Any]] = []
     for item in raw:
         if not isinstance(item, dict):
@@ -538,7 +539,7 @@ def _normalize_invoice_payments(raw: Any) -> Optional[List[Dict[str, Any]]]:
     if raw is None:
         return None
     if not isinstance(raw, list):
-        raise ValueError("payments باید آرایه باشد.")
+        raise ValueError("AI_VE_652ad58e068d")
     out: List[Dict[str, Any]] = []
     for item in raw:
         if not isinstance(item, dict):
@@ -559,9 +560,7 @@ def _normalize_invoice_payments(raw: Any) -> Optional[List[Dict[str, Any]]]:
             "cash": "cash_register",
         }.get(ttype, ttype)
         if ttype not in ("bank", "cash_register", "petty_cash", "check", "person", "account"):
-            raise ValueError(
-                "type هر پرداخت باید bank، cash_register، petty_cash، check، person یا account باشد."
-            )
+            raise ValueError("AI_VE_bf6d976747d3")
         row: Dict[str, Any] = {
             "type": ttype,
             "transaction_type": ttype,
@@ -682,14 +681,12 @@ def build_create_invoice_payload(
 
     lines_in = raw.get("lines") or raw.get("items") or []
     if not isinstance(lines_in, list) or not lines_in:
-        raise ValueError("lines الزامی است و باید حداقل یک قلم کالا داشته باشد.")
+        raise ValueError("AI_VE_465759b54c72")
     lines: List[Dict[str, Any]] = [normalize_ai_invoice_line(item) for item in lines_in]
 
     invoice_type = _normalize_invoice_type(raw.get("invoice_type") or raw.get("type"))
     if invoice_type in _INVOICE_PERSON_TYPES and not person_id:
-        raise ValueError(
-            "person_id الزامی است. ابتدا search_persons را صدا بزن و id عددی شخص را بفرست."
-        )
+        raise ValueError("AI_VE_d88046004e8e")
 
     currency_id = coerce_positive_int(raw.get("currency_id")) or _default_currency_id(
         db, business_id or raw.get("business_id")
@@ -844,14 +841,10 @@ def build_update_invoice_payload(
     elif db is not None and iid:
         existing = load_existing_invoice_lines(db, iid)
         if not existing:
-            raise ValueError(
-                "این فاکتور سطری ندارد. برای ویرایش اقلام، lines را با product_id و unit_price بفرست."
-            )
+            raise ValueError("AI_VE_489cad496db7")
         payload["lines"] = existing
     else:
-        raise ValueError(
-            "برای ویرایش فاکتور invoice_id لازم است؛ اگر اقلام را عوض نمی‌کنی همان id کافی است."
-        )
+        raise ValueError("AI_VE_9d39c1ed7b36")
     return payload
 
 
@@ -905,18 +898,18 @@ def build_create_check_payload(
     ctype = str(raw.get("type") or "").strip()
     ctype = _CHECK_TYPE_ALIASES.get(ctype, ctype.lower())
     if ctype not in ("received", "transferred"):
-        raise ValueError("type باید received یا transferred باشد.")
+        raise ValueError("AI_VE_45c68dde409c")
     person_id = _person_id_from_args(raw)
     if ctype == "received" and not person_id:
-        raise ValueError("برای چک دریافتی person_id الزامی است. از search_persons بگیر.")
+        raise ValueError("AI_VE_e56ad165e4f9")
     amount = coerce_number(raw.get("amount"))
     if amount is None or amount <= 0:
-        raise ValueError("amount باید عدد بزرگتر از صفر باشد.")
+        raise ValueError("AI_VE_c76527784f49")
     currency_id = coerce_positive_int(raw.get("currency_id")) or _default_currency_id(
         db, business_id or raw.get("business_id")
     )
     if not currency_id:
-        raise ValueError("currency_id مشخص نیست. list_currencies را صدا بزن.")
+        raise ValueError("AI_VE_6d929a1453df")
     return {
         "type": ctype,
         "check_number": str(raw.get("check_number") or "").strip(),
@@ -976,7 +969,7 @@ def _normalize_cash_side_line(
 ) -> Dict[str, Any]:
     """سطر بانک/صندوق/تنخواه/چک/شخص (و در هزینه: حساب) مطابق فرم UI."""
     if not isinstance(item, dict):
-        raise ValueError("هر سطر نقدی باید object باشد.")
+        raise ValueError("AI_VE_d7b9a97064af")
     ttype = _transaction_kind(
         item.get("transaction_type") or item.get("type") or item.get("account_type")
     )
@@ -984,16 +977,12 @@ def _normalize_cash_side_line(
     if allow_account:
         allowed.add("account")
     if ttype not in allowed:
-        raise ValueError(
-            "transaction_type باید bank، cash_register، petty_cash، check، person"
-            + (" یا account" if allow_account else "")
-            + " باشد."
-        )
+        raise ValueError("AI_VE_2c2da60b435a")
     amount = coerce_number(item.get("amount"))
     if amount is None:
         amount = default_amount
     if amount is None or amount <= 0:
-        raise ValueError("مبلغ هر سطر باید بزرگتر از صفر باشد.")
+        raise ValueError("AI_VE_009185a83266")
     row: Dict[str, Any] = {
         "transaction_type": ttype,
         "amount": amount,
@@ -1021,7 +1010,7 @@ def _normalize_cash_side_line(
             item.get("bank_id") or item.get("bank_account_id") or generic_id
         )
         if not bank_id:
-            raise ValueError("برای بانک، bank_id را از list_bank_accounts بگیر.")
+            raise ValueError("AI_VE_b51f70218470")
         row["bank_id"] = bank_id
         row["bank_account_id"] = bank_id
         if item.get("bank_name"):
@@ -1031,35 +1020,35 @@ def _normalize_cash_side_line(
     elif ttype == "cash_register":
         cid = coerce_positive_int(item.get("cash_register_id") or generic_id)
         if not cid:
-            raise ValueError("برای صندوق، cash_register_id را از list_cash_registers بگیر.")
+            raise ValueError("AI_VE_7359a2806a89")
         row["cash_register_id"] = cid
         if item.get("cash_register_name"):
             row["cash_register_name"] = item.get("cash_register_name")
     elif ttype == "petty_cash":
         pid = coerce_positive_int(item.get("petty_cash_id") or generic_id)
         if not pid:
-            raise ValueError("برای تنخواه، petty_cash_id را از list_petty_cash بگیر.")
+            raise ValueError("AI_VE_0fce7e287437")
         row["petty_cash_id"] = pid
         if item.get("petty_cash_name"):
             row["petty_cash_name"] = item.get("petty_cash_name")
     elif ttype == "check":
         cid = coerce_positive_int(item.get("check_id") or generic_id)
         if not cid:
-            raise ValueError("برای چک، check_id را از search_checks بگیر.")
+            raise ValueError("AI_VE_6db070195af4")
         row["check_id"] = cid
         if item.get("check_number"):
             row["check_number"] = item.get("check_number")
     elif ttype == "person":
         pid = coerce_positive_int(item.get("person_id") or generic_id)
         if not pid:
-            raise ValueError("برای شخص، person_id را از search_persons بگیر.")
+            raise ValueError("AI_VE_ba496b1f1ca8")
         row["person_id"] = pid
         if item.get("person_name"):
             row["person_name"] = item.get("person_name")
     else:
         aid = coerce_positive_int(item.get("account_id") or generic_id)
         if not aid:
-            raise ValueError("برای حساب، account_id را از list_accounts بگیر.")
+            raise ValueError("AI_VE_1e1388b80ea1")
         row["account_id"] = aid
         if item.get("account_name"):
             row["account_name"] = item.get("account_name")
@@ -1083,13 +1072,13 @@ def _normalize_cash_side_line(
 
 def _normalize_person_doc_line(item: Any) -> Dict[str, Any]:
     if not isinstance(item, dict):
-        raise ValueError("هر سطر شخص باید object باشد.")
+        raise ValueError("AI_VE_45a963cd1722")
     person_id = coerce_positive_int(item.get("person_id"))
     amount = coerce_number(item.get("amount"))
     if not person_id:
-        raise ValueError("هر سطر شخص به person_id از search_persons نیاز دارد.")
+        raise ValueError("AI_VE_8149bd93bed4")
     if amount is None or amount <= 0:
-        raise ValueError("مبلغ سطر شخص باید بزرگتر از صفر باشد.")
+        raise ValueError("AI_VE_8d2a5389e071")
     row: Dict[str, Any] = {"person_id": person_id, "amount": amount}
     if item.get("person_name"):
         row["person_name"] = item.get("person_name")
@@ -1273,22 +1262,19 @@ def build_create_transfer_payload(
     from_id = coerce_positive_int(raw.get("from_account_id") or src.get("id"))
     to_id = coerce_positive_int(raw.get("to_account_id") or dst.get("id"))
     if from_type not in ("bank", "cash_register", "petty_cash"):
-        raise ValueError("from_account_type باید bank یا cash_register یا petty_cash باشد.")
+        raise ValueError("AI_VE_075d835e7839")
     if to_type not in ("bank", "cash_register", "petty_cash"):
-        raise ValueError("to_account_type باید bank یا cash_register یا petty_cash باشد.")
+        raise ValueError("AI_VE_c36f9ecacd2f")
     if not from_id or not to_id:
-        raise ValueError(
-            "from_account_id و to_account_id الزامی است. از list_bank_accounts / "
-            "list_cash_registers / list_petty_cash بگیر."
-        )
+        raise ValueError("AI_VE_e4b98acd4b4c")
     amount = coerce_number(raw.get("amount"))
     if amount is None or amount <= 0:
-        raise ValueError("amount باید بزرگتر از صفر باشد.")
+        raise ValueError("AI_VE_e297f690c4a6")
     currency_id = coerce_positive_int(raw.get("currency_id")) or _default_currency_id(
         db, business_id or raw.get("business_id")
     )
     if not currency_id:
-        raise ValueError("currency_id مشخص نیست. list_currencies را صدا بزن.")
+        raise ValueError("AI_VE_6d929a1453df")
     return {
         "document_date": raw.get("document_date") or date.today().isoformat(),
         "currency_id": currency_id,
@@ -1454,7 +1440,7 @@ def _build_receipt_payment_body(
     dtype = str(raw.get("type") or raw.get("document_type") or "").strip()
     dtype = _RECEIPT_TYPE_ALIASES.get(dtype, dtype.lower())
     if require_type and dtype not in ("receipt", "payment"):
-        raise ValueError("type باید receipt یا payment باشد.")
+        raise ValueError("AI_VE_3f8398412f29")
     person_id = _person_id_from_args(raw)
     amount = coerce_number(raw.get("amount"))
     desc = raw.get("description") or ""
@@ -1464,9 +1450,7 @@ def _build_receipt_payment_body(
         person_lines = [_normalize_person_doc_line(item) for item in raw_person_lines]
     else:
         if not person_id or amount is None or amount <= 0:
-            raise ValueError(
-                "person_lines یا person_id+amount الزامی است. person_id را از search_persons بگیر."
-            )
+            raise ValueError("AI_VE_4820213620de")
         shortcut_person: Dict[str, Any] = {
             "person_id": person_id,
             "amount": amount,
@@ -1490,7 +1474,7 @@ def _build_receipt_payment_body(
         ]
     else:
         if amount is None or amount <= 0:
-            raise ValueError("amount باید بزرگتر از صفر باشد.")
+            raise ValueError("AI_VE_e297f690c4a6")
         account_type = _transaction_kind(raw.get("account_type") or raw.get("transaction_type"))
         account_id = coerce_positive_int(
             raw.get("account_id")
@@ -1500,11 +1484,7 @@ def _build_receipt_payment_body(
             or raw.get("check_id")
         )
         if account_type not in ("bank", "cash_register", "petty_cash", "check", "person") or not account_id:
-            raise ValueError(
-                "account_lines یا account_type+account_id الزامی است. "
-                "id را از list_bank_accounts / list_cash_registers / list_petty_cash / search_checks بگیر "
-                "نه از list_accounts."
-            )
+            raise ValueError("AI_VE_b8df1ccf4005")
         shortcut_account: Dict[str, Any] = {
             "transaction_type": account_type,
             "amount": amount,
@@ -1528,7 +1508,7 @@ def _build_receipt_payment_body(
         db, business_id or raw.get("business_id")
     )
     if not currency_id:
-        raise ValueError("currency_id مشخص نیست. list_currencies را صدا بزن.")
+        raise ValueError("AI_VE_6d929a1453df")
     extra = _as_dict(raw.get("extra_info"))
     settlements = _normalize_settlements(raw.get("settlements") or extra.get("settlements"))
     if not settlements:
@@ -1675,22 +1655,20 @@ def build_create_warehouse_document_payload(args: Dict[str, Any]) -> Dict[str, A
     doc_type = _WH_DOC_TYPE_ALIASES.get(doc_type, doc_type.lower())
     allowed = ("receipt", "issue", "transfer", "adjustment", "production_in", "production_out")
     if doc_type not in allowed:
-        raise ValueError(
-            "doc_type باید یکی از receipt/issue/transfer/adjustment باشد."
-        )
+        raise ValueError("AI_VE_cf67c9f9c3c0")
     lines_in = raw.get("lines") or raw.get("items") or []
     if not isinstance(lines_in, list) or not lines_in:
-        raise ValueError("lines الزامی است؛ هر سطر product_id و quantity دارد.")
+        raise ValueError("AI_VE_4d5ff8a3ce29")
     lines: List[Dict[str, Any]] = []
     for item in lines_in:
         if not isinstance(item, dict):
-            raise ValueError("هر سطر حواله باید object باشد.")
+            raise ValueError("AI_VE_8f3dd34c1878")
         pid = coerce_positive_int(item.get("product_id"))
         qty = coerce_number(item.get("quantity"))
         if not pid:
-            raise ValueError("هر سطر به product_id عددی نیاز دارد. از search_products بگیر.")
+            raise ValueError("AI_VE_7f87c2f03654")
         if qty is None or qty <= 0:
-            raise ValueError("هر سطر به quantity بزرگتر از صفر نیاز دارد.")
+            raise ValueError("AI_VE_cb9fd52972ff")
         line = {"product_id": pid, "quantity": qty}
         if item.get("description"):
             line["description"] = item.get("description")
@@ -1719,18 +1697,18 @@ def build_create_warehouse_document_payload(args: Dict[str, Any]) -> Dict[str, A
     if doc_type in ("receipt", "production_in"):
         w_to = w_to or wid
         if not w_to:
-            raise ValueError("برای حواله ورود warehouse_id یا warehouse_id_to لازم است. از list_warehouses بگیر.")
+            raise ValueError("AI_VE_d7d97dace967")
     elif doc_type in ("issue", "production_out"):
         w_from = w_from or wid
         if not w_from:
-            raise ValueError("برای حواله خروج warehouse_id یا warehouse_id_from لازم است. از list_warehouses بگیر.")
+            raise ValueError("AI_VE_5aa9d23c047e")
     elif doc_type == "transfer":
         if not w_from or not w_to:
-            raise ValueError("برای انتقال، warehouse_id_from و warehouse_id_to هر دو لازم است.")
+            raise ValueError("AI_VE_d586dc4f7513")
     else:
         w_to = w_to or w_from or wid
         if not w_to and not w_from:
-            raise ValueError("برای تعدیل حداقل یک انبار لازم است.")
+            raise ValueError("AI_VE_60b67a25a935")
     payload: Dict[str, Any] = {
         "doc_type": doc_type,
         "warehouse_id_from": w_from,
@@ -1755,19 +1733,15 @@ _WORKFLOW_STATUS_ALIASES = {
 
 def normalize_workflow_graph(data: Any) -> Dict[str, Any]:
     if not isinstance(data, dict):
-        raise ValueError(
-            "workflow_data باید object با nodes و connections باشد. "
-            "اول get_workflow_design_rules سپس list_workflow_trigger_catalog و "
-            "validate_workflow_draft را صدا بزن."
-        )
+        raise ValueError("AI_VE_24cac02ee3b0")
     nodes = data.get("nodes")
     connections = data.get("connections")
     if not isinstance(nodes, list):
-        raise ValueError("workflow_data.nodes باید آرایه باشد.")
+        raise ValueError("AI_VE_19f5a12cbb1e")
     if connections is None:
         connections = []
     if not isinstance(connections, list):
-        raise ValueError("workflow_data.connections باید آرایه باشد.")
+        raise ValueError("AI_VE_28d5b960dc3c")
     return {**data, "nodes": nodes, "connections": connections}
 
 
@@ -1775,7 +1749,7 @@ def build_create_workflow_payload(args: Dict[str, Any]) -> Dict[str, Any]:
     raw = dict(args or {})
     name = str(raw.get("name") or "").strip()
     if not name:
-        raise ValueError("name الزامی است.")
+        raise ValueError("AI_VE_fe401abfb763")
     data = normalize_workflow_graph(raw.get("workflow_data"))
     status = str(raw.get("status") or "پیش‌نویس").strip()
     status = _WORKFLOW_STATUS_ALIASES.get(status, status)
@@ -1892,13 +1866,13 @@ UPDATE_EXPENSE_INCOME_DESCRIPTION = (
 
 def _normalize_expense_item_line(item: Any) -> Dict[str, Any]:
     if not isinstance(item, dict):
-        raise ValueError("هر سطر حساب هزینه/درآمد باید object باشد.")
+        raise ValueError("AI_VE_3ab60054f31f")
     account_id = coerce_positive_int(item.get("account_id"))
     amount = coerce_number(item.get("amount"))
     if not account_id:
-        raise ValueError("هر سطر حساب به account_id از list_accounts نیاز دارد.")
+        raise ValueError("AI_VE_84155a1c23f3")
     if amount is None or amount <= 0:
-        raise ValueError("مبلغ سطر حساب باید بزرگتر از صفر باشد.")
+        raise ValueError("AI_VE_6c57860d941b")
     row: Dict[str, Any] = {"account_id": account_id, "amount": amount}
     if item.get("description"):
         row["description"] = item.get("description")
@@ -1918,7 +1892,7 @@ def _build_expense_income_body(
         dtype, dtype
     )
     if require_type and dtype not in ("expense", "income"):
-        raise ValueError("document_type باید expense یا income باشد.")
+        raise ValueError("AI_VE_61cda9c2af7b")
     amount = coerce_number(raw.get("amount"))
     desc = raw.get("description")
     raw_items = raw.get("item_lines") if isinstance(raw.get("item_lines"), list) else []
@@ -1932,9 +1906,7 @@ def _build_expense_income_body(
     else:
         account_id = coerce_positive_int(raw.get("account_id"))
         if not account_id or amount is None or amount <= 0:
-            raise ValueError(
-                "item_lines یا account_id+amount الزامی است. account_id را از list_accounts بگیر."
-            )
+            raise ValueError("AI_VE_35f9ba4939a7")
         item_lines = [
             _normalize_expense_item_line(
                 {
@@ -1962,11 +1934,9 @@ def _build_expense_income_body(
         cp_type = _transaction_kind(raw_cp)
         cp_id = coerce_positive_int(raw.get("counterparty_id"))
         if cp_type not in ("bank", "cash_register", "petty_cash", "check", "person", "account") or not cp_id:
-            raise ValueError(
-                "counterparty_lines یا counterparty_type+counterparty_id الزامی است."
-            )
+            raise ValueError("AI_VE_ff5e868db0d0")
         if amount is None or amount <= 0:
-            raise ValueError("amount باید بزرگتر از صفر باشد.")
+            raise ValueError("AI_VE_e297f690c4a6")
         shortcut: Dict[str, Any] = {
             "transaction_type": cp_type,
             "amount": amount,
@@ -1985,7 +1955,7 @@ def _build_expense_income_body(
         db, business_id or raw.get("business_id")
     )
     if not currency_id:
-        raise ValueError("currency_id مشخص نیست. list_currencies را صدا بزن.")
+        raise ValueError("AI_VE_6d929a1453df")
     payload: Dict[str, Any] = {
         "currency_id": currency_id,
         "item_lines": item_lines,
@@ -2286,11 +2256,7 @@ def normalize_person_type_value(raw: Any) -> Optional[str]:
     mapped = _PERSON_TYPE_ALIASES.get(key) or _PERSON_TYPE_ALIASES.get(key.lower())
     if mapped:
         return mapped
-    raise ValueError(
-        "نوع شخص نامعتبر است. مقادیر مجاز: "
-        + "، ".join(PERSON_TYPE_ENUM)
-        + " یا معادل فارسی (مشتری، تامین‌کننده، بازاریاب، کارمند، همکار، فروشنده، سهامدار)."
-    )
+    raise ValueError("AI_VE_c52221629c4d")
 
 
 def normalize_person_types(args: Dict[str, Any]) -> List[str]:
@@ -2311,7 +2277,7 @@ def _normalize_person_bank_accounts(raw: Any) -> Optional[List[Dict[str, Any]]]:
     if raw is None:
         return None
     if not isinstance(raw, list):
-        raise ValueError("bank_accounts باید آرایه باشد.")
+        raise ValueError("AI_VE_6d01fee043ff")
     out: List[Dict[str, Any]] = []
     for item in raw:
         if not isinstance(item, dict):
@@ -2344,7 +2310,7 @@ def _normalize_person_social_contacts(raw: Any) -> Optional[List[Dict[str, Any]]
     if raw is None:
         return None
     if not isinstance(raw, list):
-        raise ValueError("social_contacts باید آرایه باشد.")
+        raise ValueError("AI_VE_ee503ab88a98")
     out: List[Dict[str, Any]] = []
     for item in raw:
         if not isinstance(item, dict):
@@ -2365,7 +2331,7 @@ def _normalize_opening_balance(raw: Any) -> Optional[Dict[str, Any]]:
     if raw is None:
         return None
     if not isinstance(raw, dict):
-        raise ValueError("opening_balance باید شیء باشد.")
+        raise ValueError("AI_VE_cbb97ad4ed81")
     payload: Dict[str, Any] = {}
     if "amount" in raw and raw.get("amount") is not None:
         payload["amount"] = float(raw["amount"])
@@ -2381,7 +2347,7 @@ def _normalize_opening_balance(raw: Any) -> Optional[Dict[str, Any]]:
         }
         mapped = aliases.get(bt)
         if not mapped:
-            raise ValueError("balance_type باید debit یا credit باشد.")
+            raise ValueError("AI_VE_2baff14d6b75")
         payload["balance_type"] = mapped
     if raw.get("fiscal_year_id") is not None:
         payload["fiscal_year_id"] = int(raw["fiscal_year_id"])
@@ -2480,13 +2446,10 @@ def build_create_person_payload(args: Dict[str, Any]) -> Dict[str, Any]:
         last = _blank_to_none(args.get("last_name"))
         name = " ".join(p for p in (first, last) if p) or None
     if not name:
-        raise ValueError("name الزامی است.")
+        raise ValueError("AI_VE_fe401abfb763")
     types = normalize_person_types(args)
     if not types:
-        raise ValueError(
-            "person_type یا person_types الزامی است "
-            "(customer، supplier، marketer، employee، partner، seller، shareholder)."
-        )
+        raise ValueError("AI_VE_dfdb78b3ae6f")
     payload: Dict[str, Any] = {
         "alias_name": name,
         "person_types": types,
@@ -2840,7 +2803,7 @@ def normalize_product_item_type(raw: Any) -> Optional[str]:
     mapped = _PRODUCT_ITEM_TYPE_ALIASES.get(s) or _PRODUCT_ITEM_TYPE_ALIASES.get(s.lower())
     if mapped:
         return mapped
-    raise ValueError("item_type باید کالا یا خدمت باشد (یا product/service).")
+    raise ValueError("AI_VE_4648ad77f072")
 
 
 def normalize_product_inventory_mode(raw: Any) -> Optional[str]:
@@ -2852,7 +2815,7 @@ def normalize_product_inventory_mode(raw: Any) -> Optional[str]:
     mapped = _PRODUCT_INVENTORY_MODE_ALIASES.get(s) or _PRODUCT_INVENTORY_MODE_ALIASES.get(s.lower())
     if mapped:
         return mapped
-    raise ValueError("inventory_mode باید bulk یا unique باشد.")
+    raise ValueError("AI_VE_32f4d339b4b0")
 
 
 def _with_product_aliases(args: Dict[str, Any]) -> Dict[str, Any]:
@@ -2879,7 +2842,7 @@ def _int_id_list(raw: Any, field: str) -> Optional[List[int]]:
     if raw is None:
         return None
     if not isinstance(raw, list):
-        raise ValueError(f"{field} باید آرایه عدد باشد.")
+        raise ValueError(mcp_fmt("AI_VF_344046d834c2", field=field))
     out: List[int] = []
     for item in raw:
         if item is None or item == "":
@@ -2887,7 +2850,7 @@ def _int_id_list(raw: Any, field: str) -> Optional[List[int]]:
         try:
             out.append(int(item))
         except (TypeError, ValueError) as exc:
-            raise ValueError(f"{field} باید شامل شناسه عددی باشد.") from exc
+            raise ValueError(mcp_fmt("AI_VF_b5da7bb6c7f2", field=field)) from exc
     return out
 
 
@@ -2895,7 +2858,7 @@ def _str_id_list(raw: Any, field: str) -> Optional[List[str]]:
     if raw is None:
         return None
     if not isinstance(raw, list):
-        raise ValueError(f"{field} باید آرایه رشته باشد.")
+        raise ValueError(mcp_fmt("AI_VF_de2b7bdc306c", field=field))
     return [s for s in (_blank_to_none(x) for x in raw) if s]
 
 
@@ -2903,7 +2866,7 @@ def _normalize_catalog_specifications(raw: Any) -> Optional[List[Dict[str, Any]]
     if raw is None:
         return None
     if not isinstance(raw, list):
-        raise ValueError("catalog_specifications باید آرایه باشد.")
+        raise ValueError("AI_VE_ed30af8e7675")
     out: List[Dict[str, Any]] = []
     for i, item in enumerate(raw):
         if not isinstance(item, dict):
@@ -2926,7 +2889,7 @@ def _normalize_product_suppliers(raw: Any) -> Optional[List[Dict[str, Any]]]:
     if raw is None:
         return None
     if not isinstance(raw, list):
-        raise ValueError("suppliers باید آرایه باشد.")
+        raise ValueError("AI_VE_8beaf69b205e")
     out: List[Dict[str, Any]] = []
     for i, item in enumerate(raw):
         if not isinstance(item, dict):
@@ -2957,7 +2920,7 @@ def _normalize_product_opening_balance(raw: Any) -> Optional[Dict[str, Any]]:
     if raw is None:
         return None
     if not isinstance(raw, dict):
-        raise ValueError("opening_balance باید شیء باشد.")
+        raise ValueError("AI_VE_cbb97ad4ed81")
     payload: Dict[str, Any] = {}
     qty = raw.get("quantity")
     if qty is None:
@@ -3075,7 +3038,7 @@ def build_create_product_payload(args: Dict[str, Any]) -> Dict[str, Any]:
     src = _with_product_aliases(args)
     name = _blank_to_none(src.get("name"))
     if not name:
-        raise ValueError("name الزامی است.")
+        raise ValueError("AI_VE_fe401abfb763")
     payload: Dict[str, Any] = {"name": name}
     _apply_product_write_fields(src, payload)
     if payload.get("item_type") is None:
@@ -3089,7 +3052,7 @@ def build_update_product_payload(args: Dict[str, Any]) -> Dict[str, Any]:
     if "name" in src:
         name = _blank_to_none(src.get("name"))
         if not name:
-            raise ValueError("name نمی‌تواند خالی باشد.")
+            raise ValueError("AI_VE_669ddc0123b1")
         payload["name"] = name
     _apply_product_write_fields(src, payload)
     return payload
@@ -3101,7 +3064,7 @@ def extract_product_price_list_items(args: Dict[str, Any]) -> Optional[List[Dict
     if raw is None:
         return None
     if not isinstance(raw, list):
-        raise ValueError("price_list_items باید آرایه باشد.")
+        raise ValueError("AI_VE_853224e060d2")
     out: List[Dict[str, Any]] = []
     for item in raw:
         if not isinstance(item, dict):
@@ -3135,10 +3098,7 @@ def extract_product_price_list_items(args: Dict[str, Any]) -> Optional[List[Dict
         if code:
             row["currency_code"] = code
         if "price_list_id" not in row and "price_list_name" not in row:
-            raise ValueError(
-                "هر ردیف price_list_items باید price_list_id یا price_list_name داشته باشد. "
-                "ابتدا list_price_lists را صدا بزن."
-            )
+            raise ValueError("AI_VE_65e5f4b6cdb9")
         tier = _blank_to_none(item.get("tier_name") or item.get("tier"))
         if tier:
             row["tier_name"] = tier

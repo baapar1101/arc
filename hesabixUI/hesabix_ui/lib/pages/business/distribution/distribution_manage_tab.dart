@@ -5,6 +5,7 @@ import '../../../core/calendar_controller.dart';
 import '../../../core/date_utils.dart' as Hd;
 import '../../../core/distribution_map_tiles.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../models/person_model.dart';
 import '../../../models/business_user_model.dart';
 import '../../../services/business_user_service.dart';
@@ -155,7 +156,7 @@ class DistributionManageTabState extends State<DistributionManageTab> {
                   border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                  DropdownMenuItem<int?>(value: null, child: Text('—')),
                   ..._territories.map((raw) {
                     final m = Map<String, dynamic>.from(raw as Map);
                     final id = int.tryParse('${m['id']}');
@@ -178,7 +179,7 @@ class DistributionManageTabState extends State<DistributionManageTab> {
                   border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                  DropdownMenuItem<int?>(value: null, child: Text('—')),
                   ...team.map(
                     (u) => DropdownMenuItem<int?>(
                       value: u.userId,
@@ -258,7 +259,7 @@ class DistributionManageTabState extends State<DistributionManageTab> {
                   border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                  DropdownMenuItem<int?>(value: null, child: Text('—')),
                   ..._territories.map<DropdownMenuItem<int?>>((e) {
                     final m = Map<String, dynamic>.from(e as Map);
                     return DropdownMenuItem<int?>(
@@ -380,7 +381,7 @@ class DistributionManageTabState extends State<DistributionManageTab> {
                   border: const OutlineInputBorder(),
                 ),
                 items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('—')),
+                  DropdownMenuItem<String?>(value: null, child: Text('—')),
                   DropdownMenuItem(value: 'A', child: Text(t.distributionClassA)),
                   DropdownMenuItem(value: 'B', child: Text(t.distributionClassB)),
                   DropdownMenuItem(value: 'C', child: Text(t.distributionClassC)),
@@ -605,7 +606,7 @@ class DistributionManageTabState extends State<DistributionManageTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return ListView(
       children: [
         Padding(
@@ -736,7 +737,7 @@ class DistributionManageTabState extends State<DistributionManageTab> {
                       dense: true,
                       title: Text('${m['person_name'] ?? m['person_id']}'),
                       subtitle: Text(
-                        '${t.distributionSortOrder} ${m['sort_order']} · '
+                        '${t.distributionSortOrder} ${m['sort_order']} · ' +
                         '${t.distributionWeekdayLabel}: ${distributionWeekdayLabel(t, m['weekday'] as int?)}',
                       ),
                       trailing: Row(

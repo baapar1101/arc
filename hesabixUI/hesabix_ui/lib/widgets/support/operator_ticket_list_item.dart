@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
 import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
@@ -102,7 +103,7 @@ class OperatorTicketListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final colors = SupportSemanticColors.of(context);
     final ticket = _ticket;
     final id = row['id'];
@@ -124,13 +125,13 @@ class OperatorTicketListItem extends StatelessWidget {
             : null);
     final planTooltip = () {
       if (sub == null) {
-        return row['is_priority_subscriber'] == true ? 'مشترک اولویت‌دار' : null;
+        return row['is_priority_subscriber'] == true ? appL10n().opTliPrioritySubscriber : null;
       }
       final parts = <String>[sub.planName, sub.statusLabel];
       if (sub.endsAt != null) {
         final isJalali = calendarController?.isJalali ?? true;
         parts.add(
-          'تا ${date_utils.HesabixDateUtils.formatForDisplay(sub.endsAt!, isJalali)}',
+          appL10n().aiSubUntilP0('${date_utils.HesabixDateUtils.formatForDisplay(sub.endsAt!, isJalali)}'),
         );
       }
       return parts.join(' · ');
@@ -193,7 +194,7 @@ class OperatorTicketListItem extends StatelessWidget {
                         if (sub != null || row['is_priority_subscriber'] == true) ...[
                           const SizedBox(width: 4),
                           Tooltip(
-                            message: planTooltip ?? 'مشترک اولویت‌دار',
+                            message: planTooltip ?? appL10n().opTliPrioritySubscriber,
                             child: Icon(
                               Icons.workspace_premium_rounded,
                               size: 14,
@@ -326,9 +327,9 @@ class _CompactSlaIcon extends StatelessWidget {
 
     final colors = SupportSemanticColors.of(context);
     final (color, label, icon) = switch (slaStatus) {
-      'breached' => (colors.slaBreached, 'نقض SLA', Icons.error_outline),
-      'warning' => (colors.slaWarning, 'نزدیک SLA', Icons.schedule),
-      _ => (colors.slaOk, 'در SLA', Icons.check_circle_outline),
+      'breached' => (colors.slaBreached, appL10n().opTliSlaBreach, Icons.error_outline),
+      'warning' => (colors.slaWarning, appL10n().opTliNearSla, Icons.schedule),
+      _ => (colors.slaOk, appL10n().opTliWithinSla, Icons.check_circle_outline),
     };
 
     return Tooltip(

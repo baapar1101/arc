@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 
@@ -25,7 +27,7 @@ class CardToIbanResultWidget extends ZohalResultWidget {
     if (iban.isEmpty) {
       return [
         Text(
-          'اطلاعات شبا یافت نشد.',
+          appL10n().zohC2iIbanInformationWasNotFound,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -52,20 +54,20 @@ class CardToIbanResultWidget extends ZohalResultWidget {
             ),
             const SizedBox(height: 16),
             if (name.isNotEmpty) ...[
-              _buildInfoRow(context, theme, 'نام صاحب حساب', name),
+              _buildInfoRow(context, theme, appL10n().zohC2iAccountHolderName, name),
               const SizedBox(height: 12),
             ],
             _buildInfoRow(
               context,
               theme,
-              'شماره شبا',
+              appL10n().shebaNumber,
               iban,
               onTap: () => _copyToClipboard(context, iban),
               isCopyable: true,
             ),
             if (bankName.isNotEmpty) ...[
               const SizedBox(height: 12),
-              _buildInfoRow(context, theme, 'نام بانک', bankName),
+              _buildInfoRow(context, theme, appL10n().bankName, bankName),
             ],
           ],
         ),
@@ -130,7 +132,7 @@ class CardToIbanResultWidget extends ZohalResultWidget {
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('کپی شد')),
+      SnackBar(content: Text(appL10n().copied)),
     );
   }
 }

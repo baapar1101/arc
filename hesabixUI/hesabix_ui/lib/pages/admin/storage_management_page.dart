@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_list_widget.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_config_form_dialog.dart';
 import 'package:hesabix_ui/widgets/admin/file_storage/storage_share_link_settings_card.dart';
@@ -19,11 +20,11 @@ class _AdminStorageManagementPageState extends State<AdminStorageManagementPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return AdminCompactScaffold(
       title: t.storageManagement,
-      subtitle: adminTx(context, 'محل فایل‌ها و پیوندهای اشتراک', 'File locations and share links'),
+      subtitle: appL10n().aStorageManagementPageFileLocationsAndShareLinks,
       actions: [
         IconButton(
           tooltip: t.addStorageConfig,
@@ -59,7 +60,7 @@ class _AdminStorageManagementPageState extends State<AdminStorageManagementPage>
           // Show success message
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('${AppLocalizations.of(context).addStorageConfig} ${AppLocalizations.of(context).save}'),
+              content: Text('${appL10n().addStorageConfig} ${appL10n().save}'),
               backgroundColor: SemanticColorResolver.positive(context),
             ),
           );

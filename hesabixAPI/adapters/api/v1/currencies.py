@@ -76,7 +76,7 @@ def list_business_currencies(
     # دریافت business برای بررسی default_currency_id
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise ApiError("NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
     seen_ids = set()
     result = []

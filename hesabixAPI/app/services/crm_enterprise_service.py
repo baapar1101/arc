@@ -46,7 +46,7 @@ def _commit(db: Session, code: str, message: str) -> None:
 def _person(db: Session, business_id: int, person_id: int) -> Person:
     row = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
     if row is None:
-        raise ApiError("CRM_PERSON_NOT_IN_BUSINESS", "شخص در این کسب‌وکار نیست.", http_status=400)
+        raise ApiError("CRM_PERSON_NOT_IN_BUSINESS", "CRM_PERSON_NOT_IN_BUSINESS", http_status=400)
     return row
 
 
@@ -55,7 +55,7 @@ def _member(db: Session, business_id: int, user_id: int) -> None:
         BusinessPermission.business_id == business_id, BusinessPermission.user_id == user_id
     ).first()
     if row is None:
-        raise ApiError("CRM_USER_NOT_IN_BUSINESS", "کاربر عضو این کسب‌وکار نیست.", http_status=400)
+        raise ApiError("CRM_USER_NOT_IN_BUSINESS", "CRM_USER_NOT_IN_BUSINESS", http_status=400)
 
 
 def _settings(db: Session, business_id: int) -> BusinessCrmSettings:
@@ -147,9 +147,7 @@ def update_organization_contacts(
             .first()
         )
         if linked is not None:
-            raise ApiError(
-                "CRM_ORG_CONTACT_IN_USE",
-                "این مخاطب هنوز روی یک فرصت همین سازمان است. اول سازمان فرصت را عوض کنید.",
+            raise ApiError("CRM_ORG_CONTACT_IN_USE", "CRM_ORG_CONTACT_IN_USE",
                 http_status=400,
             )
     for person_id in removed:
@@ -167,9 +165,7 @@ def delete_organization(db: Session, business_id: int, organization_id: int) -> 
     used_by_deal = db.query(Deal.id).filter(Deal.business_id == business_id, Deal.organization_id == org.id).first()
     used_by_lead = db.query(Lead.id).filter(Lead.business_id == business_id, Lead.organization_id == org.id).first()
     if used_by_deal is not None or used_by_lead is not None:
-        raise ApiError(
-            "CRM_ORG_IN_USE",
-            "این سازمان هنوز به یک سرنخ یا فرصت وصل است. اول آن اتصال را بردارید.",
+        raise ApiError("CRM_ORG_IN_USE", "CRM_ORG_IN_USE",
             http_status=400,
         )
     db.delete(org)
@@ -179,7 +175,7 @@ def delete_organization(db: Session, business_id: int, organization_id: int) -> 
 def _organization(db: Session, business_id: int, organization_id: int) -> CrmOrganization:
     row = db.query(CrmOrganization).filter(CrmOrganization.id == organization_id, CrmOrganization.business_id == business_id).first()
     if row is None:
-        raise ApiError("NOT_FOUND", "سازمان یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return row
 
 
@@ -188,7 +184,7 @@ def change_deal_person(db: Session, business_id: int, deal: Deal, person_id: int
     if int(person_id) == int(deal.person_id):
         return
     if db.query(Person.id).filter(Person.id == int(person_id), Person.business_id == business_id).first() is None:
-        raise ApiError("CRM_PERSON_NOT_IN_BUSINESS", "شخص در این کسب‌وکار نیست.", http_status=400)
+        raise ApiError("CRM_PERSON_NOT_IN_BUSINESS", "CRM_PERSON_NOT_IN_BUSINESS", http_status=400)
     if deal.organization_id:
         org = db.query(CrmOrganization).filter(
             CrmOrganization.id == deal.organization_id, CrmOrganization.business_id == business_id
@@ -196,9 +192,7 @@ def change_deal_person(db: Session, business_id: int, deal: Deal, person_id: int
         if org is not None:
             contacts = {int(item.person_id) for item in org.contacts}
             if not person_belongs_to_organization(org.billing_person_id, contacts, int(person_id)):
-                raise ApiError(
-                    "CRM_ORG_PERSON_MISMATCH",
-                    "شخص فرصت باید شخص صورتحساب یا یکی از مخاطبان سازمان باشد.",
+                raise ApiError("CRM_ORG_PERSON_MISMATCH", "CRM_ORG_PERSON_MISMATCH",
                     http_status=400,
                 )
     deal.person_id = int(person_id)
@@ -231,7 +225,7 @@ def attach_organization_to_deal(
 ) -> Deal:
     deal = db.query(Deal).filter(Deal.id == deal_id, Deal.business_id == business_id).first()
     if deal is None:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if ctx is not None:
         assert_can_view_record(db, business_id, ctx, "deal", deal, write=True)
     if organization_id is None:
@@ -239,7 +233,7 @@ def attach_organization_to_deal(
     else:
         org = _organization(db, business_id, organization_id)
         if not _organization_matches_person(org, int(deal.person_id)):
-            raise ApiError("CRM_ORG_PERSON_MISMATCH", "شخص فرصت باید شخص صورتحساب یا یکی از مخاطبان سازمان باشد.", http_status=400)
+            raise ApiError("CRM_ORG_PERSON_MISMATCH", "CRM_ORG_PERSON_MISMATCH", http_status=400)
         deal.organization_id = org.id
     db.commit()
     db.refresh(deal)
@@ -251,7 +245,7 @@ def attach_organization_to_lead(
 ) -> Lead:
     lead = db.query(Lead).filter(Lead.id == lead_id, Lead.business_id == business_id).first()
     if lead is None:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if ctx is not None:
         assert_can_view_record(db, business_id, ctx, "lead", lead, write=True)
     if organization_id is None:
@@ -259,7 +253,7 @@ def attach_organization_to_lead(
     else:
         org = _organization(db, business_id, organization_id)
         if lead.person_id is not None and not _organization_matches_person(org, int(lead.person_id)):
-            raise ApiError("CRM_ORG_PERSON_MISMATCH", "شخص سرنخ باید شخص صورتحساب یا یکی از مخاطبان سازمان باشد.", http_status=400)
+            raise ApiError("CRM_ORG_PERSON_MISMATCH", "CRM_ORG_PERSON_MISMATCH", http_status=400)
         lead.organization_id = org.id
     db.commit()
     db.refresh(lead)
@@ -269,11 +263,11 @@ def attach_organization_to_lead(
 def set_forecast_category(db: Session, business_id: int, deal_id: int, category: str | None, ctx: Any = None) -> Deal:
     deal = db.query(Deal).filter(Deal.id == deal_id, Deal.business_id == business_id).first()
     if deal is None:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if ctx is not None:
         assert_can_view_record(db, business_id, ctx, "deal", deal, write=True)
     if category is not None and category not in OPEN_FORECAST_CATEGORIES:
-        raise ApiError("CRM_FORECAST_CATEGORY_INVALID", "دسته پیش‌بینی باید pipeline، best_case یا commit باشد.", http_status=400)
+        raise ApiError("CRM_FORECAST_CATEGORY_INVALID", "CRM_FORECAST_CATEGORY_INVALID", http_status=400)
     deal.forecast_category = category
     db.commit()
     db.refresh(deal)
@@ -282,9 +276,9 @@ def set_forecast_category(db: Session, business_id: int, deal_id: int, category:
 
 def create_quota(db: Session, business_id: int, user_id: int, period_start: date, period_end: date, amount: float, currency_id: int) -> CrmQuota:
     if period_end < period_start:
-        raise ApiError("CRM_QUOTA_PERIOD_INVALID", "پایان دوره نباید پیش از شروع باشد.", http_status=400)
+        raise ApiError("CRM_QUOTA_PERIOD_INVALID", "CRM_QUOTA_PERIOD_INVALID", http_status=400)
     if amount < 0:
-        raise ApiError("CRM_QUOTA_AMOUNT_INVALID", "مبلغ سهمیه منفی نیست.", http_status=400)
+        raise ApiError("CRM_QUOTA_AMOUNT_INVALID", "CRM_QUOTA_AMOUNT_INVALID", http_status=400)
     _member(db, business_id, user_id)
     from app.services.crm_guards import assert_currency_enabled_for_business
 
@@ -344,7 +338,7 @@ def list_quotas(db: Session, business_id: int) -> list[dict[str, Any]]:
 def delete_quota(db: Session, business_id: int, quota_id: int) -> None:
     row = db.query(CrmQuota).filter(CrmQuota.id == quota_id, CrmQuota.business_id == business_id).first()
     if row is None:
-        raise ApiError("NOT_FOUND", "سهمیه یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     db.delete(row)
     db.commit()
 
@@ -358,7 +352,7 @@ def set_manager(db: Session, business_id: int, manager_user_id: int, member_user
         if int(row.member_user_id) != int(member_user_id)
     ]
     if manager_link_creates_cycle(links, manager_user_id, member_user_id):
-        raise ApiError("CRM_MANAGER_CYCLE", "این ارتباط مدیر چرخه می‌سازد.", http_status=400)
+        raise ApiError("CRM_MANAGER_CYCLE", "CRM_MANAGER_CYCLE", http_status=400)
     row = db.query(CrmManagerLink).filter(CrmManagerLink.business_id == business_id, CrmManagerLink.member_user_id == member_user_id).first()
     if row is None:
         row = CrmManagerLink(business_id=business_id, manager_user_id=manager_user_id, member_user_id=member_user_id)
@@ -381,7 +375,7 @@ def list_manager_links(db: Session, business_id: int) -> list[dict[str, Any]]:
 def delete_manager_link(db: Session, business_id: int, link_id: int) -> None:
     row = db.query(CrmManagerLink).filter(CrmManagerLink.id == link_id, CrmManagerLink.business_id == business_id).first()
     if row is None:
-        raise ApiError("NOT_FOUND", "ارتباط مدیر یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     db.delete(row)
     db.commit()
 
@@ -395,7 +389,7 @@ def manager_rollup(db: Session, business_id: int, manager_user_id: int, ctx: Any
     if ctx is not None and not _sees_all(ctx, business_id):
         viewer = int(ctx.get_user_id())
         if viewer != int(manager_user_id) and int(manager_user_id) not in descendant_ids(links, viewer):
-            raise ApiError("NOT_FOUND", "جمع این مدیر در دسترس نیست.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     team = [manager_user_id, *descendant_ids(links, manager_user_id)]
     deals = (
         db.query(Deal.currency_id, func.coalesce(func.sum(Deal.amount), 0), func.count(Deal.id))
@@ -437,12 +431,10 @@ def list_queues(db: Session, business_id: int) -> list[dict[str, Any]]:
 def delete_queue(db: Session, business_id: int, queue_id: int) -> None:
     queue = db.query(CrmLeadQueue).filter(CrmLeadQueue.id == queue_id, CrmLeadQueue.business_id == business_id).first()
     if queue is None:
-        raise ApiError("NOT_FOUND", "صف یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     in_use = db.query(Lead.id).filter(Lead.business_id == business_id, Lead.queue_id == queue.id).first()
     if in_use is not None:
-        raise ApiError(
-            "CRM_QUEUE_IN_USE",
-            "هنوز سرنخی در این صف است. اول سرنخ را از صف بردارید.",
+        raise ApiError("CRM_QUEUE_IN_USE", "CRM_QUEUE_IN_USE",
             http_status=400,
         )
     db.delete(queue)
@@ -453,20 +445,20 @@ def claim_lead(db: Session, business_id: int, lead_id: int, user_id: int) -> Lea
     _member(db, business_id, user_id)
     lead = db.query(Lead).filter(Lead.id == lead_id, Lead.business_id == business_id).first()
     if lead is None or lead.queue_id is None:
-        raise ApiError("CRM_QUEUE_LEAD_NOT_FOUND", "این سرنخ در صفی نیست.", http_status=404)
+        raise ApiError("CRM_QUEUE_LEAD_NOT_FOUND", "CRM_QUEUE_LEAD_NOT_FOUND", http_status=404)
     actor = acl_actor(db, user_id)
     if record_acl_enforced(db, business_id, actor):
         try:
             assert_can_view_record(db, business_id, actor, "lead", lead, write=False)
         except ApiError:
-            raise ApiError("CRM_QUEUE_LEAD_NOT_FOUND", "این سرنخ در صفی نیست.", http_status=404) from None
+            raise ApiError("CRM_QUEUE_LEAD_NOT_FOUND", "CRM_QUEUE_LEAD_NOT_FOUND", http_status=404) from None
     member = db.query(CrmLeadQueueMember.id).filter(
         CrmLeadQueueMember.queue_id == lead.queue_id, CrmLeadQueueMember.user_id == user_id
     ).first()
     if member is None:
-        raise ApiError("CRM_QUEUE_FORBIDDEN", "عضو این صف نیستید.", http_status=403)
+        raise ApiError("CRM_QUEUE_FORBIDDEN", "CRM_QUEUE_FORBIDDEN", http_status=403)
     if lead.assigned_to_user_id not in (None, user_id):
-        raise ApiError("CRM_QUEUE_ALREADY_CLAIMED", "این سرنخ را شخص دیگری برداشته است.", http_status=409)
+        raise ApiError("CRM_QUEUE_ALREADY_CLAIMED", "CRM_QUEUE_ALREADY_CLAIMED", http_status=409)
     lead.assigned_to_user_id = user_id
     db.commit()
     db.refresh(lead)
@@ -476,13 +468,13 @@ def claim_lead(db: Session, business_id: int, lead_id: int, user_id: int) -> Lea
 def assign_lead_queue(db: Session, business_id: int, lead_id: int, queue_id: int | None, ctx: Any = None) -> Lead:
     lead = db.query(Lead).filter(Lead.id == lead_id, Lead.business_id == business_id).first()
     if lead is None:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if ctx is not None:
         assert_can_view_record(db, business_id, ctx, "lead", lead, write=True)
     if queue_id is not None:
         queue = db.query(CrmLeadQueue).filter(CrmLeadQueue.id == queue_id, CrmLeadQueue.business_id == business_id).first()
         if queue is None:
-            raise ApiError("NOT_FOUND", "صف یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         lead.queue_id = queue.id
         lead.assigned_to_user_id = None
     else:
@@ -494,12 +486,12 @@ def assign_lead_queue(db: Session, business_id: int, lead_id: int, queue_id: int
 
 def grant_record_access(db: Session, business_id: int, entity_type: str, entity_id: int, user_id: int, access: str, ctx: Any = None) -> CrmRecordAcl:
     if entity_type not in {"lead", "deal"} or access not in {"view", "edit"}:
-        raise ApiError("CRM_ACL_INVALID", "نوع رکورد یا سطح دسترسی نامعتبر است.", http_status=400)
+        raise ApiError("CRM_ACL_INVALID", "CRM_ACL_INVALID", http_status=400)
     _member(db, business_id, user_id)
     model = Lead if entity_type == "lead" else Deal
     target = db.query(model).filter(model.id == entity_id, model.business_id == business_id).first()
     if target is None:
-        raise ApiError("NOT_FOUND", "رکورد یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if ctx is not None:
         assert_can_view_record(db, business_id, ctx, entity_type, target, write=True)
     row = db.query(CrmRecordAcl).filter(
@@ -576,12 +568,12 @@ def list_record_access(db: Session, business_id: int, ctx: Any = None) -> list[d
 def revoke_record_access(db: Session, business_id: int, acl_id: int, ctx: Any = None) -> None:
     row = db.query(CrmRecordAcl).filter(CrmRecordAcl.id == acl_id, CrmRecordAcl.business_id == business_id).first()
     if row is None:
-        raise ApiError("NOT_FOUND", "دسترسی رکورد یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if ctx is not None:
         model = Lead if row.entity_type == "lead" else Deal
         target = db.query(model).filter(model.id == row.entity_id, model.business_id == business_id).first()
         if target is None:
-            raise ApiError("NOT_FOUND", "دسترسی رکورد یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         assert_can_view_record(db, business_id, ctx, row.entity_type, target, write=True)
     db.delete(row)
     db.commit()
@@ -691,7 +683,7 @@ def _assert_activity_link(db: Session, business_id: int, ctx: Any, entity_type: 
     row = db.query(model).filter(and_(model.id == int(row_id), model.business_id == business_id)).first()
     if row is None:
         if record_acl_enforced(db, business_id, ctx):
-            raise ApiError("NOT_FOUND", "رکورد یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         return
     assert_can_view_record(db, business_id, ctx, entity_type, row, write=write)
 
@@ -733,9 +725,9 @@ def assert_can_view_record(db: Session, business_id: int, ctx: Any, entity_type:
         queue_member=context["queue_member"],
     )
     if access == "none":
-        raise ApiError("NOT_FOUND", "رکورد یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if write and access != "edit":
-        raise ApiError("CRM_RECORD_FORBIDDEN", "مجوز ویرایش این رکورد را ندارید.", http_status=403)
+        raise ApiError("CRM_RECORD_FORBIDDEN", "CRM_RECORD_FORBIDDEN", http_status=403)
 
 
 def restrict_visibility_query(query, db: Session, business_id: int, ctx: Any, model, entity_type: str):

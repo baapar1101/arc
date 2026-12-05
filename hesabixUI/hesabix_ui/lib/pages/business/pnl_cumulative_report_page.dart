@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -198,7 +199,7 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final isMobile = ResponsiveHelper.isMobile(context);
     final pagePadding = ResponsiveHelper.getPadding(context);
@@ -212,7 +213,7 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
           children: [
             Text(t.reportsPnlCumulativeTitle, style: TextStyle(fontSize: 18)),
             Text(
-              'از ابتدای سال مالی تا تاریخ انتخابی',
+              appL10n().pnlCumFromTheStartOfTheFiscal,
               style: TextStyle(
                 fontSize: 12,
                 color: cs.onSurface.withValues(alpha: 0.65),
@@ -342,98 +343,98 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
                           const SizedBox(height: 16),
                           if (_salesItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'فروش و درآمد عملیاتی (تجمعی)',
+                              title: appL10n().pnlCumSalesAndOperatingIncomeCumulative,
                               count: _salesItems.length,
                               icon: Icons.storefront_outlined,
                               accent: const Color(0xFF15803D),
-                              emptyText: 'موردی یافت نشد',
-                              headers: const ['کد حساب', 'نام حساب', 'بستانکار', 'بدهکار', 'درآمد خالص'],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().credit, appL10n().debit, appL10n().pnlCumNetIncome],
                               rows: PnlTableRows.revenueRows(_salesItems),
-                              totalLabel: 'جمع فروش',
+                              totalLabel: appL10n().pnlCumTotalSales,
                               totalValue: PnlTableRows.fmt(_summary?['total_sales']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_otherIncomeItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'درآمدهای عملیاتی (۶۰۱) — تجمعی',
+                              title: appL10n().pnlCumOperatingIncome601Cumulative,
                               count: _otherIncomeItems.length,
                               icon: Icons.trending_up_rounded,
                               accent: const Color(0xFF059669),
-                              emptyText: 'موردی یافت نشد',
-                              headers: const ['کد حساب', 'نام حساب', 'بستانکار', 'بدهکار', 'درآمد خالص'],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().credit, appL10n().debit, appL10n().pnlCumNetIncome],
                               rows: PnlTableRows.revenueRows(_otherIncomeItems),
-                              totalLabel: 'جمع درآمد عملیاتی',
+                              totalLabel: appL10n().pnlCumTotalOperatingIncome,
                               totalValue: PnlTableRows.fmt(_summary?['total_other_income']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_cogsItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'بهای تمام‌شده (تجمعی)',
+                              title: appL10n().pnlCumCostOfGoodsSoldCumulative,
                               count: _cogsItems.length,
                               icon: Icons.inventory_2_outlined,
                               accent: const Color(0xFFB45309),
-                              emptyText: 'موردی یافت نشد',
-                              headers: const ['کد حساب', 'نام حساب', 'بدهکار', 'بستانکار', 'هزینه خالص'],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().debit, appL10n().credit, appL10n().pnlCumNetExpense],
                               rows: PnlTableRows.expenseRows(_cogsItems),
-                              totalLabel: 'جمع بهای تمام‌شده',
+                              totalLabel: appL10n().pnlCumTotalCostOfGoodsSold,
                               totalValue: PnlTableRows.fmt(_summary?['total_cogs']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_operatingItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'هزینه‌های عملیاتی (تجمعی)',
+                              title: appL10n().pnlCumOperatingExpensesCumulative,
                               count: _operatingItems.length,
                               icon: Icons.trending_down_rounded,
                               accent: const Color(0xFFB91C1C),
-                              emptyText: 'موردی یافت نشد',
-                              headers: const ['کد حساب', 'نام حساب', 'بدهکار', 'بستانکار', 'هزینه خالص'],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().debit, appL10n().credit, appL10n().pnlCumNetExpense],
                               rows: PnlTableRows.expenseRows(_operatingItems),
-                              totalLabel: 'جمع هزینه عملیاتی',
+                              totalLabel: appL10n().pnlCumTotalOperatingExpenses,
                               totalValue: PnlTableRows.fmt(_summary?['total_operating_expense']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_nonOperatingIncomeItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'درآمدهای غیرعملیاتی (تجمعی)',
+                              title: appL10n().pnlCumNonOperatingIncomeCumulative,
                               count: _nonOperatingIncomeItems.length,
                               icon: Icons.savings_outlined,
                               accent: const Color(0xFF047857),
-                              emptyText: 'موردی یافت نشد',
-                              headers: const ['کد حساب', 'نام حساب', 'بستانکار', 'بدهکار', 'درآمد خالص'],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().credit, appL10n().debit, appL10n().pnlCumNetIncome],
                               rows: PnlTableRows.revenueRows(_nonOperatingIncomeItems),
-                              totalLabel: 'جمع درآمد غیرعملیاتی',
+                              totalLabel: appL10n().pnlCumTotalNonOperatingIncome,
                               totalValue: PnlTableRows.fmt(_summary?['total_non_operating_income']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_nonOperatingExpenseItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'هزینه‌های غیرعملیاتی (تجمعی)',
+                              title: appL10n().pnlCumNonOperatingExpensesCumulative,
                               count: _nonOperatingExpenseItems.length,
                               icon: Icons.money_off_csred_outlined,
                               accent: const Color(0xFF9F1239),
-                              emptyText: 'موردی یافت نشد',
-                              headers: const ['کد حساب', 'نام حساب', 'بدهکار', 'بستانکار', 'هزینه خالص'],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().debit, appL10n().credit, appL10n().pnlCumNetExpense],
                               rows: PnlTableRows.expenseRows(_nonOperatingExpenseItems),
-                              totalLabel: 'جمع هزینه غیرعملیاتی',
+                              totalLabel: appL10n().pnlCumTotalNonOperatingExpenses,
                               totalValue: PnlTableRows.fmt(_summary?['total_non_operating_expense']),
                             ),
                             const SizedBox(height: 16),
                           ],
                           if (_taxItems.isNotEmpty)
                             PnlDetailSection(
-                              title: 'مالیات بر درآمد (تجمعی)',
+                              title: appL10n().pnlCumIncomeTaxCumulative,
                               count: _taxItems.length,
                               icon: Icons.receipt_long_outlined,
                               accent: const Color(0xFF9A3412),
-                              emptyText: 'موردی یافت نشد',
-                              headers: const ['کد حساب', 'نام حساب', 'بدهکار', 'بستانکار', 'هزینه خالص'],
+                              emptyText: appL10n().pnlCumNoItemsFound,
+                              headers: [appL10n().pnlCumAccountCode, appL10n().pnlCumAccountName, appL10n().debit, appL10n().credit, appL10n().pnlCumNetExpense],
                               rows: PnlTableRows.expenseRows(_taxItems),
-                              totalLabel: 'جمع مالیات',
+                              totalLabel: appL10n().payrollTaxTotal,
                               totalValue: PnlTableRows.fmt(_summary?['total_tax_expense']),
                             ),
                         ],
@@ -459,11 +460,11 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
         children: [
           Icon(Icons.error_outline, color: cs.error, size: 36),
           const SizedBox(height: 12),
-          Text('خطا در دریافت گزارش', style: TextStyle(fontWeight: FontWeight.w700, color: cs.error)),
+          Text(appL10n().pnlCumErrorLoadingReport, style: TextStyle(fontWeight: FontWeight.w700, color: cs.error)),
           const SizedBox(height: 8),
           Text(_error ?? '', textAlign: TextAlign.center),
           const SizedBox(height: 16),
-          FilledButton.tonal(onPressed: _fetchData, child: const Text('تلاش مجدد')),
+          FilledButton.tonal(onPressed: _fetchData, child: Text(appL10n().loanFacilityRetry)),
         ],
       ),
     );

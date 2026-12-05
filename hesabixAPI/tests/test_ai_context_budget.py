@@ -1,9 +1,12 @@
 """تست بودجه context."""
 from __future__ import annotations
 
+from app.services.ai.ai_constants import PERSIAN_TOKEN_COEFFICIENT
 from app.services.ai.ai_context_budget import (
+    arabic_script_ratio,
     compress_history_messages,
     compute_context_usage,
+    estimate_text_tokens,
     is_context_overflow_error,
     prepare_messages_for_context,
 )
@@ -12,6 +15,16 @@ from app.services.ai.ai_context_budget import (
 class _FakeProvider:
     def estimate_tokens(self, text: str) -> int:
         return max(1, len(text) // 4)
+
+
+def test_persian_text_uses_tokenizer_coefficient():
+    latin = "abcd" * 50
+    persian = "سلام" * 50
+    assert arabic_script_ratio(persian) >= 0.3
+    assert arabic_script_ratio(latin) < 0.3
+    latin_tokens = estimate_text_tokens(_FakeProvider(), latin)
+    persian_tokens = estimate_text_tokens(_FakeProvider(), persian)
+    assert persian_tokens == int(latin_tokens * PERSIAN_TOKEN_COEFFICIENT)
 
 
 def test_compute_context_usage_ratio():

@@ -65,24 +65,24 @@ def register_user(*, db: Session, first_name: str | None, last_name: str | None,
 	# در استقرار اولیه (بدون هیچ کاربر)، ثبت‌نام اولیه همیشه مجاز است
 	is_first_user_bootstrap = repo.count_all() == 0
 	if not is_first_user_bootstrap and not is_registration_enabled(db):
-		raise ApiError("REGISTRATION_DISABLED", "ثبت‌نام در حال حاضر غیرفعال است", http_status=403)
+		raise ApiError("REGISTRATION_DISABLED", "REGISTRATION_DISABLED", http_status=403)
 	
 	# بررسی محدودیت تعداد کاربران
 	max_users = get_max_users(db)
 	if max_users > 0:  # 0 به معنی نامحدود است
 		current_user_count = repo.count_all()
 		if current_user_count >= max_users:
-			raise ApiError("MAX_USERS_REACHED", f"حداکثر تعداد کاربران ({max_users}) رسیده است", http_status=403)
+			raise ApiError("MAX_USERS_REACHED", "MAX_USERS_REACHED", http_status=403)
 	
 	if not validate_captcha(db, captcha_id, captcha_code, client_ip=client_ip):
-		raise ApiError("INVALID_CAPTCHA", "Invalid captcha code")
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA")
 
 	email_n = _normalize_email(email)
 	mobile_n = _normalize_mobile(mobile)
 	if not email_n and not mobile_n:
 		# اگر کاربر موبایل وارد کرده اما نامعتبر بوده، پیام دقیق‌تر بدهیم
 		if mobile and mobile.strip():
-			raise ApiError("INVALID_MOBILE", "Invalid mobile number")
+			raise ApiError("INVALID_MOBILE", "INVALID_MOBILE")
 		# در غیر این صورت، هیچ شناسهٔ معتبری ارائه نشده است
 		raise ApiError("IDENTIFIER_REQUIRED", "Email or mobile is required")
 
@@ -149,12 +149,12 @@ def login_user(*, db: Session, identifier: str, password: str, captcha_id: str, 
 		)
 	if not validate_captcha(db, captcha_id, captcha_code, client_ip=ip):
 		from app.core.responses import ApiError
-		raise ApiError("INVALID_CAPTCHA", "Invalid captcha code")
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA")
 
 	kind, email, mobile = _detect_identifier(identifier)
 	if kind == "invalid":
 		from app.core.responses import ApiError
-		raise ApiError("INVALID_IDENTIFIER", "Identifier must be a valid email or mobile number")
+		raise ApiError("INVALID_IDENTIFIER", "INVALID_IDENTIFIER")
 
 	repo = UserRepository(db)
 	user = repo.get_by_email(email) if email else repo.get_by_mobile(mobile)  # type: ignore[arg-type]
@@ -193,7 +193,7 @@ def login_user(*, db: Session, identifier: str, password: str, captcha_id: str, 
 		raise ApiError("INVALID_CREDENTIALS", "Invalid credentials")
 	if not user.is_active:
 		from app.core.responses import ApiError
-		raise ApiError("ACCOUNT_DISABLED", "Your account is disabled")
+		raise ApiError("ACCOUNT_DISABLED", "ACCOUNT_DISABLED")
 
 	# تبدیل خودکار رمز bcrypt به Argon2 در صورت نیاز
 	# این کار باعث می‌شود که به تدریج تمام رمزها به Argon2 تبدیل شوند
@@ -262,12 +262,12 @@ def _hash_reset_token(token: str) -> str:
 def create_password_reset(*, db: Session, identifier: str, captcha_id: str, captcha_code: str, client_ip: str | None = None) -> str:
 	if not validate_captcha(db, captcha_id, captcha_code, client_ip=client_ip):
 		from app.core.responses import ApiError
-		raise ApiError("INVALID_CAPTCHA", "Invalid captcha code")
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA")
 
 	kind, email, mobile = _detect_identifier(identifier)
 	if kind == "invalid":
 		from app.core.responses import ApiError
-		raise ApiError("INVALID_IDENTIFIER", "Identifier must be a valid email or mobile number")
+		raise ApiError("INVALID_IDENTIFIER", "INVALID_IDENTIFIER")
 
 	repo = UserRepository(db)
 	user = repo.get_by_email(email) if email else repo.get_by_mobile(mobile)  # type: ignore[arg-type]
@@ -281,9 +281,7 @@ def create_password_reset(*, db: Session, identifier: str, captcha_id: str, capt
 	acquire_sms_rate_lock(db, f"pwd_reset_link_user:{user.id}")
 	if pr_repo.count_recent_by_user(user.id, hours=24) >= 3:
 		from app.core.responses import ApiError
-		raise ApiError(
-			"RATE_LIMIT_EXCEEDED",
-			"حداکثر ۳ درخواست بازیابی رمز عبور در ۲۴ ساعت مجاز است. لطفاً بعداً تلاش کنید.",
+		raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED",
 			http_status=429,
 		)
 
@@ -299,7 +297,7 @@ def create_password_reset(*, db: Session, identifier: str, captcha_id: str, capt
 def reset_password(*, db: Session, token: str, new_password: str, captcha_id: str, captcha_code: str, client_ip: str | None = None) -> None:
 	if not validate_captcha(db, captcha_id, captcha_code, client_ip=client_ip):
 		from app.core.responses import ApiError
-		raise ApiError("INVALID_CAPTCHA", "Invalid captcha code")
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA")
 
 	pr_repo = PasswordResetRepository(db)
 	token_hash = _hash_reset_token(token)
@@ -330,7 +328,7 @@ def change_password(*, db: Session, user_id: int, current_password: str, new_pas
 	# بررسی تطبیق کلمه عبور جدید و تکرار آن
 	if new_password != confirm_password:
 		from app.core.responses import ApiError
-		raise ApiError("PASSWORDS_DO_NOT_MATCH", "New password and confirm password do not match", translator=translator)
+		raise ApiError("PASSWORDS_DO_NOT_MATCH", "PASSWORDS_DO_NOT_MATCH", translator=translator)
 	
 	# بررسی اینکه کلمه عبور جدید با کلمه عبور فعلی متفاوت باشد
 	if current_password == new_password:
@@ -342,7 +340,7 @@ def change_password(*, db: Session, user_id: int, current_password: str, new_pas
 	user = db.get(User, user_id)
 	if not user:
 		from app.core.responses import ApiError
-		raise ApiError("USER_NOT_FOUND", "User not found", translator=translator)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", translator=translator)
 	
 	# بررسی کلمه عبور فعلی
 	if not verify_password(current_password, user.password_hash):
@@ -352,7 +350,7 @@ def change_password(*, db: Session, user_id: int, current_password: str, new_pas
 	# بررسی اینکه کاربر فعال باشد
 	if not user.is_active:
 		from app.core.responses import ApiError
-		raise ApiError("ACCOUNT_DISABLED", "Your account is disabled", translator=translator)
+		raise ApiError("ACCOUNT_DISABLED", "ACCOUNT_DISABLED", translator=translator)
 	
 	# تغییر کلمه عبور
 	user.password_hash = hash_password(new_password)
@@ -426,7 +424,7 @@ def validate_new_password_policy(new_password: str) -> None:
 	"""قوانین حداقلی طول رمز (هم‌تراز با ثبت‌نام/تغییر رمز)."""
 	from app.core.responses import ApiError
 	if not new_password or len(new_password) < 8 or len(new_password) > 128:
-		raise ApiError("INVALID_PASSWORD", "رمز عبور باید بین ۸ تا ۱۲۸ نویسه باشد", http_status=400)
+		raise ApiError("INVALID_PASSWORD", "INVALID_PASSWORD", http_status=400)
 
 
 def admin_set_user_password(
@@ -446,18 +444,18 @@ def admin_set_user_password(
 	from app.core.responses import ApiError
 
 	if mode not in ("direct", "random"):
-		raise ApiError("VALIDATION_ERROR", "mode باید direct یا random باشد", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 
 	user = db.get(User, target_user_id)
 	if not user:
-		raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 
 	plain_out: str | None = None
 	if mode == "direct":
 		if not new_password or not confirm_password:
-			raise ApiError("VALIDATION_ERROR", "رمز و تکرار آن الزامی است", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		if new_password != confirm_password:
-			raise ApiError("PASSWORDS_DO_NOT_MATCH", "رمز و تکرار آن یکسان نیست", http_status=400)
+			raise ApiError("PASSWORDS_DO_NOT_MATCH", "PASSWORDS_DO_NOT_MATCH", http_status=400)
 		validate_new_password_policy(new_password)
 		user.password_hash = hash_password(new_password)
 	else:
@@ -561,7 +559,7 @@ def check_mobile_availability(db: Session, mobile: str, current_user_id: int) ->
 	# نرمال‌سازی شماره موبایل
 	mobile_n = _normalize_mobile(mobile)
 	if not mobile_n:
-		raise ApiError("INVALID_MOBILE", "شماره موبایل نامعتبر است", http_status=400)
+		raise ApiError("INVALID_MOBILE", "INVALID_MOBILE", http_status=400)
 	
 	repo = UserRepository(db)
 	existing_user = repo.get_by_mobile(mobile_n)
@@ -609,7 +607,7 @@ def check_email_availability(db: Session, email: str, current_user_id: int) -> d
 	# نرمال‌سازی ایمیل
 	email_n = _normalize_email(email)
 	if not email_n:
-		raise ApiError("INVALID_EMAIL", "ایمیل نامعتبر است", http_status=400)
+		raise ApiError("INVALID_EMAIL", "INVALID_EMAIL", http_status=400)
 	
 	repo = UserRepository(db)
 	existing_user = repo.get_by_email(email_n)
@@ -670,7 +668,7 @@ def update_user_mobile(
 	
 	# 1. تایید کپچا
 	if not validate_captcha(db, captcha_id, captcha_code, client_ip=client_ip):
-		raise ApiError("INVALID_CAPTCHA", "کد کپچا نامعتبر است", http_status=400)
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA", http_status=400)
 	
 	# 2. بررسی Rate Limiting (حداکثر 3 بار در 24 ساعت)
 	limiter = get_rate_limiter()
@@ -681,21 +679,19 @@ def update_user_mobile(
 		window_seconds=86400,  # 24 ساعت
 	)
 	if not allowed:
-		raise ApiError(
-			"RATE_LIMIT_EXCEEDED",
-			f"تعداد درخواست‌های تغییر شماره موبایل بیش از حد مجاز است. لطفاً بعداً تلاش کنید.",
+		raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED",
 			http_status=429
 		)
 	
 	# 3. دریافت کاربر
 	user = db.get(User, user_id)
 	if not user:
-		raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 	
 	# 4. نرمال‌سازی شماره موبایل
 	mobile_n = _normalize_mobile(mobile)
 	if not mobile_n:
-		raise ApiError("INVALID_MOBILE", "شماره موبایل نامعتبر است", http_status=400)
+		raise ApiError("INVALID_MOBILE", "INVALID_MOBILE", http_status=400)
 	
 	# 5. بررسی اینکه آیا شماره همان شماره فعلی است
 	if user.mobile == mobile_n:
@@ -707,9 +703,7 @@ def update_user_mobile(
 	
 	# 6. بررسی اینکه آیا شماره قبلی تایید شده بود
 	if getattr(user, "mobile_verified", False) and user.mobile:
-		raise ApiError(
-			"MOBILE_ALREADY_VERIFIED",
-			"شما نمی‌توانید شماره موبایل تایید شده را تغییر دهید. لطفاً با پشتیبانی تماس بگیرید.",
+		raise ApiError("MOBILE_ALREADY_VERIFIED", "MOBILE_ALREADY_VERIFIED",
 			http_status=400
 		)
 	
@@ -786,7 +780,7 @@ def update_user_email(
 	
 	# 1. تایید کپچا
 	if not validate_captcha(db, captcha_id, captcha_code, client_ip=client_ip):
-		raise ApiError("INVALID_CAPTCHA", "کد کپچا نامعتبر است", http_status=400)
+		raise ApiError("INVALID_CAPTCHA", "INVALID_CAPTCHA", http_status=400)
 	
 	# 2. بررسی Rate Limiting (حداکثر 3 بار در 24 ساعت)
 	limiter = get_rate_limiter()
@@ -797,21 +791,19 @@ def update_user_email(
 		window_seconds=86400,  # 24 ساعت
 	)
 	if not allowed:
-		raise ApiError(
-			"RATE_LIMIT_EXCEEDED",
-			f"تعداد درخواست‌های تغییر ایمیل بیش از حد مجاز است. لطفاً بعداً تلاش کنید.",
+		raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED",
 			http_status=429
 		)
 	
 	# 3. دریافت کاربر
 	user = db.get(User, user_id)
 	if not user:
-		raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+		raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 	
 	# 4. نرمال‌سازی ایمیل
 	email_n = _normalize_email(email)
 	if not email_n:
-		raise ApiError("INVALID_EMAIL", "ایمیل نامعتبر است", http_status=400)
+		raise ApiError("INVALID_EMAIL", "INVALID_EMAIL", http_status=400)
 	
 	# 5. بررسی اینکه آیا ایمیل همان ایمیل فعلی است
 	if user.email == email_n:
@@ -823,9 +815,7 @@ def update_user_email(
 	
 	# 6. بررسی اینکه آیا ایمیل قبلی تایید شده بود
 	if getattr(user, "email_verified", False) and user.email:
-		raise ApiError(
-			"EMAIL_ALREADY_VERIFIED",
-			"شما نمی‌توانید ایمیل تایید شده را تغییر دهید. لطفاً با پشتیبانی تماس بگیرید.",
+		raise ApiError("EMAIL_ALREADY_VERIFIED", "EMAIL_ALREADY_VERIFIED",
 			http_status=400
 		)
 	

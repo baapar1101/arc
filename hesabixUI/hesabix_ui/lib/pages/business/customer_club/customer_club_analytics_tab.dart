@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../services/customer_club_service.dart';
@@ -134,7 +135,7 @@ class _CustomerClubAnalyticsTabState extends State<CustomerClubAnalyticsTab> {
   Future<void> _onCampaignExport() async {
     if (_analysisDisabled || _exportingCampaign) return;
     setState(() => _exportingCampaign = true);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final data = await _svc.listRfmPersonIds(
         businessId: widget.businessId,
@@ -207,7 +208,7 @@ class _CustomerClubAnalyticsTabState extends State<CustomerClubAnalyticsTab> {
     try {
       await _svc.recalculateRfm(businessId: widget.businessId);
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).customerClubAnalyticsRecalculateDone);
+      SnackBarHelper.showSuccess(context, message: appL10n().customerClubAnalyticsRecalculateDone);
       await _loadSummary();
       await _loadPersons(reset: true);
     } catch (e) {
@@ -235,7 +236,7 @@ class _CustomerClubAnalyticsTabState extends State<CustomerClubAnalyticsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     if (_loadingBoot) {

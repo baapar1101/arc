@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/calendar_controller.dart';
 import '../../models/product_form_data.dart';
@@ -158,7 +159,7 @@ class _ProductVariantInventorySectionState extends State<ProductVariantInventory
   }
 
   void _toggleDimension(int attributeId, bool enabled) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final next = Set<int>.from(widget.formData.inventoryDimensionAttributeIds);
     if (enabled) {
       if (next.length >= 2 && !next.contains(attributeId)) {
@@ -173,7 +174,7 @@ class _ProductVariantInventorySectionState extends State<ProductVariantInventory
   }
 
   Future<void> _addCombination() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final productId = widget.productId;
     if (productId == null) {
       SnackBarHelper.show(context, message: t.productVariantSaveThenCombine);
@@ -270,7 +271,7 @@ class _ProductVariantInventorySectionState extends State<ProductVariantInventory
       ),
     );
     if (result == true && mounted) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).productVariantEnableSuccess);
+      SnackBarHelper.show(context, message: appL10n().productVariantEnableSuccess);
     }
   }
 
@@ -279,7 +280,7 @@ class _ProductVariantInventorySectionState extends State<ProductVariantInventory
     if (!_isBulk || widget.formData.selectedAttributeIds.isEmpty) {
       return const SizedBox.shrink();
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final selectAttrs = _selectAttributes;
     if (selectAttrs.isEmpty) return const SizedBox.shrink();
     return Column(
@@ -472,7 +473,7 @@ class _ProductVariantEnableWizardDialogState extends State<ProductVariantEnableW
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AlertDialog(
       title: Text(t.productVariantEnableWizardTitle),
       content: SizedBox(

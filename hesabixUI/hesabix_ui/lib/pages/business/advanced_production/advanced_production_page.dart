@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/api_client.dart';
 import '../../../core/auth_store.dart';
@@ -209,7 +210,7 @@ class _AdvancedProductionPageState extends State<AdvancedProductionPage>
         _ledgerMode = (saved['general_ledger_posting'] ?? _ledgerMode).toString();
         _saving = false;
       });
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).advancedProductionSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().advancedProductionSaved);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -912,7 +913,7 @@ class _AdvancedProductionPageState extends State<AdvancedProductionPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final reports = <String>[
       'orders',
       'progress',
@@ -1360,7 +1361,7 @@ class _AdvancedProductionPageState extends State<AdvancedProductionPage>
       await _svc.createMaster(businessId: widget.businessId, kind: _recordKind, payload: payload);
       if (!mounted) return;
       setState(() => _saving = false);
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).advancedProductionSaved);
+      SnackBarHelper.showSuccess(context, message: appL10n().advancedProductionSaved);
       await _load();
     } catch (e) {
       if (!mounted) return;

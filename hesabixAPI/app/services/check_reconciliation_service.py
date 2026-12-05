@@ -62,7 +62,7 @@ def calculate_checks_reconciliation(
         }
     """
     if not check_ids or len(check_ids) < 2:
-        raise ApiError("INSUFFICIENT_CHECKS", "حداقل 2 چک برای محاسبه راس لازم است", http_status=400)
+        raise ApiError("INSUFFICIENT_CHECKS", "INSUFFICIENT_CHECKS", http_status=400)
     
     base_date_dt = _parse_iso(base_date)
     
@@ -80,12 +80,12 @@ def calculate_checks_reconciliation(
     checks = query.all()
     
     if len(checks) != len(check_ids):
-        raise ApiError("CHECKS_NOT_FOUND", "برخی چک‌ها پیدا نشدند", http_status=404)
+        raise ApiError("CHECKS_NOT_FOUND", "CHECKS_NOT_FOUND", http_status=404)
     
     # بررسی ارز یکسان
     currency_ids = {c.currency_id for c in checks}
     if len(currency_ids) > 1:
-        raise ApiError("MIXED_CURRENCIES", "تمام چک‌ها باید ارز یکسان داشته باشند", http_status=400)
+        raise ApiError("MIXED_CURRENCIES", "MIXED_CURRENCIES", http_status=400)
     
     currency_id = checks[0].currency_id
     
@@ -94,9 +94,7 @@ def calculate_checks_reconciliation(
     invalid_checks = [c for c in checks if c.status in invalid_statuses]
     if invalid_checks:
         check_numbers = [c.check_number for c in invalid_checks]
-        raise ApiError(
-            "INVALID_CHECK_STATUS",
-            f"چک‌های پاس شده یا ابطال شده قابل محاسبه نیستند: {', '.join(check_numbers)}",
+        raise ApiError("INVALID_CHECK_STATUS", "INVALID_CHECK_STATUS",
             http_status=400
         )
     
@@ -111,9 +109,7 @@ def calculate_checks_reconciliation(
         
         # بررسی اینکه تاریخ سررسید بعد از تاریخ مبنا باشد
         if days_to_maturity < 0:
-            raise ApiError(
-                "INVALID_DUE_DATE",
-                f"تاریخ سررسید چک {check.check_number} قبل از تاریخ مبنا است",
+            raise ApiError("INVALID_DUE_DATE", "INVALID_DUE_DATE",
                 http_status=400
             )
         
@@ -132,7 +128,7 @@ def calculate_checks_reconciliation(
         })
     
     if total_amount == 0:
-        raise ApiError("ZERO_AMOUNT", "مجموع مبالغ چک‌ها نمی‌تواند صفر باشد", http_status=400)
+        raise ApiError("ZERO_AMOUNT", "ZERO_AMOUNT", http_status=400)
     
     average_days = float(total_weighted / total_amount)
     calculated_date = base_date_dt + timedelta(days=average_days)
@@ -173,11 +169,11 @@ def create_reconciliation(
     """
     name = str(data.get("name", "")).strip()
     if not name:
-        raise ApiError("NAME_REQUIRED", "نام جلسه راس‌گیری الزامی است", http_status=400)
+        raise ApiError("NAME_REQUIRED", "NAME_REQUIRED", http_status=400)
     
     check_ids = data.get("check_ids", [])
     if not isinstance(check_ids, list) or len(check_ids) < 2:
-        raise ApiError("INSUFFICIENT_CHECKS", "حداقل 2 چک برای محاسبه راس لازم است", http_status=400)
+        raise ApiError("INSUFFICIENT_CHECKS", "INSUFFICIENT_CHECKS", http_status=400)
     
     base_date = _parse_iso(data.get("base_date"))
     description = (str(data.get("description", "")).strip() or None) if data.get("description") else None
@@ -291,7 +287,7 @@ def delete_reconciliation(db: Session, reconciliation_id: int) -> bool:
     ).first()
     
     if not reconciliation:
-        raise ApiError("RECONCILIATION_NOT_FOUND", "جلسه راس‌گیری پیدا نشد", http_status=404)
+        raise ApiError("RECONCILIATION_NOT_FOUND", "RECONCILIATION_NOT_FOUND", http_status=404)
     
     db.delete(reconciliation)
     db.commit()

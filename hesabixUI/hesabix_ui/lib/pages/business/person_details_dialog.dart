@@ -12,6 +12,7 @@ import 'package:hesabix_ui/core/fiscal_year_controller.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/models/person_social_platforms.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -212,13 +213,13 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
 
   String get _baseCurrencyUnit {
     final c = widget.authStore.currentBusiness?.defaultCurrency;
-    if (c == null) return 'ریال';
+    if (c == null) return appL10n().taxCurrencyRial;
     final symbol = c.symbol.trim();
     if (symbol.isNotEmpty) return symbol;
     final code = c.code.trim();
     if (code.isNotEmpty) return code;
     final title = c.title.trim();
-    return title.isNotEmpty ? title : 'ریال';
+    return title.isNotEmpty ? title : appL10n().taxCurrencyRial;
   }
 
   String? _documentCurrencyUnit(Map<String, dynamic> item) {
@@ -287,7 +288,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _shareLinkError = _friendlyShareLinkError(e);
+        _shareLinkError = _friendlyShareLinkError(context, e);
         _loadingShareLink = false;
       });
     }
@@ -319,14 +320,14 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       setState(() {
         _shareLink = link;
       });
-      SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).personShareLinkCreated);
+      SnackBarHelper.showSuccess(context, message: appL10n().personShareLinkCreated);
     } catch (e) {
       if (!mounted) return;
-      final friendly = _friendlyShareLinkError(e);
+      final friendly = _friendlyShareLinkError(context, e);
       setState(() {
         _shareLinkError = friendly;
       });
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).personShareLinkCreateError);
+      SnackBarHelper.showError(context, message: appL10n().personShareLinkCreateError);
     } finally {
       if (mounted) {
         setState(() => _creatingShareLink = false);
@@ -351,13 +352,13 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
         _includeInvoiceLines = true;
         _documentsLimit = 50;
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).personShareLinkRevoked);
+      SnackBarHelper.show(context, message: appL10n().personShareLinkRevoked);
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _shareLinkError = _friendlyShareLinkError(e);
+        _shareLinkError = _friendlyShareLinkError(context, e);
       });
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).personShareLinkRevokeError);
+      SnackBarHelper.showError(context, message: appL10n().personShareLinkRevokeError);
     } finally {
       if (mounted) {
         setState(() => _revokingShareLink = false);
@@ -366,19 +367,19 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
   }
 
   /// پیام خطای قابل‌نمایش برای کاربر (بدون جزئیات فنی)
-  static String _friendlyShareLinkError(Object? e) {
+  static String _friendlyShareLinkError(BuildContext context, Object? e) {
     if (e is DioException) {
       final code = e.response?.statusCode;
-      if (code == 403) return 'دسترسی غیرمجاز.';
-      if (code == 404) return 'منبع یافت نشد.';
-      if (code != null && code >= 500) return 'خطای سرور. لطفاً بعداً تلاش کنید.';
+      if (code == 403) return appL10n().perDetUnauthorizedAccess;
+      if (code == 404) return appL10n().perDetResourceNotFound;
+      if (code != null && code >= 500) return appL10n().perDetServerErrorPleaseTryAgainLater;
       if (e.type == DioExceptionType.connectionTimeout ||
           e.type == DioExceptionType.receiveTimeout ||
           e.type == DioExceptionType.connectionError) {
-        return 'خطای ارتباط با سرور.';
+        return appL10n().perDetServerConnectionError;
       }
     }
-    return 'عملیات ناموفق بود.';
+    return appL10n().perDetTheOperationFailed;
   }
 
   Future<void> _loadPersonCalls() async {
@@ -416,7 +417,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     if (link == null || link.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: link));
     if (!mounted) return;
-    SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).personShareLinkCopied);
+    SnackBarHelper.showSuccess(context, message: appL10n().personShareLinkCopied);
   }
 
   Future<void> _copyAndShareLink() async {
@@ -425,12 +426,12 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     await Clipboard.setData(ClipboardData(text: link));
     await Share.share(link);
     if (!mounted) return;
-    SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).personShareLinkCopiedAndShare);
+    SnackBarHelper.showSuccess(context, message: appL10n().personShareLinkCopiedAndShare);
   }
 
   /// ارسال لینک کارت حساب با پیامک از طریق قالب تایید‌شده نوتیفیکیشن
   Future<void> _sendShareLinkBySms() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final personId = _person?.id;
     final link = _shareLink?.shortUrl;
     final mobileFromPerson = _firstNonEmptyPersonMobile(_person);
@@ -442,7 +443,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       return;
     }
     if (personId == null) {
-      SnackBarHelper.showError(context, message: 'شناسه شخص معتبر نیست.');
+      SnackBarHelper.showError(context, message: appL10n().personDlgThePersonIdIsNotValid);
       return;
     }
     if ((effectiveMobile ?? '').isEmpty) {
@@ -450,7 +451,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       return;
     }
     if (!widget.authStore.hasBusinessPermission('notifications', 'send')) {
-      SnackBarHelper.showError(context, message: 'دسترسی ارسال نوتیفیکیشن ندارید.');
+      SnackBarHelper.showError(context, message: appL10n().personDlgYouDoNotHavePermissionTo);
       return;
     }
 
@@ -479,8 +480,8 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       if (success) {
         SnackBarHelper.showSuccess(context, message: t.personShareSmsSent);
       } else {
-        final error = smsResult?['error']?.toString() ?? 'خطا در ارسال';
-        if (error.contains('قالب') || error.contains('فعال')) {
+        final error = smsResult?['error']?.toString() ?? appL10n().personDlgSendFailed;
+        if (error.contains(appL10n().personDlgTemplate) || error.contains(appL10n().personDlgActive)) {
           SnackBarHelper.showError(context, message: t.personShareNoTemplateHint);
         } else {
           SnackBarHelper.showError(context, message: error);
@@ -490,13 +491,13 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       if (!mounted) return;
       final raw = e.toString();
       if (raw.contains('403') || raw.contains('FORBIDDEN')) {
-        SnackBarHelper.showError(context, message: 'دسترسی ارسال نوتیفیکیشن ندارید.');
-      } else if (raw.contains('قالب') || raw.contains('فعال')) {
+        SnackBarHelper.showError(context, message: appL10n().personDlgYouDoNotHavePermissionTo);
+      } else if (raw.contains(appL10n().personDlgTemplate) || raw.contains(appL10n().personDlgActive)) {
         SnackBarHelper.showError(context, message: t.personShareNoTemplateHint);
       } else {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در ارسال پیامک: ${ErrorExtractor.forContext(e, context)}',
+          message: appL10n().personDlgErrorSendingSmsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -526,7 +527,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       if (!mounted) return;
       setState(() {
         _detailsError =
-            'خطا در بارگذاری اطلاعات شخص: ${ErrorExtractor.forContext(e, context)}';
+            appL10n().perDetErrorLoadingPersonDetailsP0('${ErrorExtractor.forContext(e, context)}');
         _loadingDetails = false;
       });
     }
@@ -565,7 +566,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Dialog(
       insetPadding: const EdgeInsets.all(24),
@@ -580,18 +581,18 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                 controller: _tabController,
                 isScrollable: true,
                 tabs: [
-                  const Tab(icon: Icon(Icons.info_outline), text: 'اطلاعات شخص'),
-                  const Tab(icon: Icon(Icons.assignment), text: 'کارت حساب'),
+                  Tab(icon: Icon(Icons.info_outline), text: appL10n().personDlgPersonInfo),
+                  Tab(icon: Icon(Icons.assignment), text: appL10n().personDlgAccountCard),
                   if (widget.isWarrantyPluginActive)
-                    Tab(icon: const Icon(Icons.verified_user), text: t.warranty ?? 'گارانتی'),
-                  const Tab(icon: Icon(Icons.attach_file), text: 'فایل‌ها'),
+                    Tab(icon: const Icon(Icons.verified_user), text: t.warranty ?? appL10n().personDlgWarranty),
+                  Tab(icon: Icon(Icons.attach_file), text: appL10n().personDlgFiles),
                   if (widget.authStore.canReadSection('crm'))
-                    const Tab(icon: Icon(Icons.history), text: 'تاریخچه تعامل'),
+                    Tab(icon: Icon(Icons.history), text: appL10n().personDlgInteractionHistory),
                   if (widget.authStore.canReadSection('crm'))
-                    const Tab(icon: Icon(Icons.trending_up), text: 'فرصت‌های فروش'),
+                    Tab(icon: Icon(Icons.trending_up), text: appL10n().personDlgSalesOpportunities),
                   if (widget.isTelephonyPluginActive)
                     Tab(icon: const Icon(Icons.call), text: t.telephonyCallsTab),
-                  const Tab(icon: Icon(Icons.share), text: 'اشتراک‌گذاری'),
+                  Tab(icon: Icon(Icons.share), text: appL10n().personDlgShare),
                 ],
               ),
             ),
@@ -619,10 +620,12 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
   Widget _buildHeader(ThemeData theme) {
     final balance = _person?.balance ?? 0;
     final rawStatus = _person?.status;
-    final statusText = personBalanceStatusLabel(rawStatus);
-    final balanceColor = _statusColor(statusText.isNotEmpty ? statusText : personBalanceStatusFromSignedAmount(balance));
+    final l10n = appL10n();
+    final statusText = personBalanceStatusLabel(rawStatus, l10n);
+    final balanceColor = _statusColor(rawStatus?.toString().isNotEmpty == true ? rawStatus : personBalanceStatusFromSignedAmount(balance));
     final balanceLabel = formatPersonNetBalanceDisplay(
       balance: balance,
+      l10n: l10n,
       status: rawStatus,
       unit: _baseCurrencyUnit,
       decimalPlaces: 0,
@@ -655,7 +658,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _person?.displayName ?? 'بدون نام',
+                      _person?.displayName ?? appL10n().personDlgUnnamed,
                       style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
@@ -664,7 +667,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                       runSpacing: 4,
                       children: [
                         if (_person?.code != null)
-                          _buildHeaderChip('کد: ${_person!.code}', theme),
+                          _buildHeaderChip(appL10n().rpCodeP0('${_person!.code}'), theme),
                         _buildHeaderChip(
                           balanceLabel,
                           theme,
@@ -676,14 +679,14 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                         if (_loadingDetails)
                           Row(
                             mainAxisSize: MainAxisSize.min,
-                            children: const [
+                            children: [
                               SizedBox(
                                 width: 14,
                                 height: 14,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               ),
                               SizedBox(width: 6),
-                              Text('در حال بروزرسانی...'),
+                              Text(appL10n().personDlgUpdating),
                             ],
                           ),
                       ],
@@ -719,7 +722,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             const SizedBox(height: 12),
             Text(_detailsError!),
             const SizedBox(height: 12),
-            FilledButton(onPressed: _loadPersonDetails, child: const Text('تلاش مجدد')),
+            FilledButton(onPressed: _loadPersonDetails, child: Text(appL10n().personDlgRetry)),
           ],
         ),
       );
@@ -727,10 +730,10 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
 
     final person = _person;
     if (person == null) {
-      return const Center(child: Text('اطلاعاتی برای نمایش وجود ندارد.'));
+      return Center(child: Text(appL10n().personDlgNothingToDisplay));
     }
 
-    final t = AppLocalizations.of(context)!;
+    final t = appL10n()!;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -738,20 +741,20 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
         children: [
           _buildFinancialSummaryCard(theme),
           const SizedBox(height: 24),
-          _buildSectionHeader('مشخصات پایه'),
+          _buildSectionHeader(appL10n().docDetailsBasics),
           _buildInfoGrid([
-            _InfoRow('نام مستعار', person.aliasName),
+            _InfoRow(appL10n().personAliasName, person.aliasName),
             _InfoRow(t.personNamePrefix, (person.namePrefix != null && person.namePrefix!.trim().isNotEmpty) ? person.namePrefix! : '—'),
             _InfoRow(t.personLegalEntityType, person.legalEntityType == 'legal' ? t.personLegalEntityLegal : t.personLegalEntityNatural),
-            _InfoRow('نام', person.firstName),
-            _InfoRow('نام خانوادگی', person.lastName),
-            _InfoRow('انواع شخص', person.personTypes.map((e) => e.persianName).join('، ')),
+            _InfoRow(appL10n().firstName, person.firstName),
+            _InfoRow(appL10n().lastName, person.lastName),
+            _InfoRow(appL10n().workflowFieldPersonTypesList, person.personTypes.map((e) => e.localizedName(t)).join('، ')),
             _InfoRow(t.personGroup, person.personGroupName ?? '—'),
-            _InfoRow('نام سازمان', person.companyName),
-            _InfoRow('شناسه پرداخت', person.paymentId),
+            _InfoRow(appL10n().crmEntLeftOrganizationName, person.companyName),
+            _InfoRow(appL10n().personPaymentId, person.paymentId),
           ]),
           const SizedBox(height: 24),
-          _buildSectionHeader('اطلاعات تماس'),
+          _buildSectionHeader(appL10n().businessContactInfo),
           if (widget.isTelephonyPluginActive) ...[
             _buildPersonCallButtons(person, t),
             const SizedBox(height: 12),
@@ -760,11 +763,11 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             _InfoRow(t.personMobile, person.mobile),
             _InfoRow(t.personMobile2, person.mobile2),
             _InfoRow(t.personMobile3, person.mobile3),
-            _InfoRow('تلفن ثابت', person.phone),
-            _InfoRow('ایمیل', person.email),
-            _InfoRow('وب‌سایت', person.website),
-            _InfoRow('کد پستی', person.postalCode),
-            _InfoRow('آدرس', person.address),
+            _InfoRow(appL10n().phone, person.phone),
+            _InfoRow(appL10n().email, person.email),
+            _InfoRow(appL10n().personWebsite, person.website),
+            _InfoRow(appL10n().postalCode, person.postalCode),
+            _InfoRow(appL10n().address, person.address),
           ]),
           if (person.socialContacts.isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -778,7 +781,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                     SizedBox(
                       width: 140,
                       child: Text(
-                        personSocialPlatformLabelFa(s.platformKey, customLabel: s.customLabel),
+                        personSocialPlatformLabel(appL10n(), s.platformKey, customLabel: s.customLabel),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -791,14 +794,14 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             ),
           ],
           const SizedBox(height: 24),
-          _buildSectionHeader('اطلاعات ثبتی'),
+          _buildSectionHeader(appL10n().perDetRegisteredDetails),
           _buildInfoGrid([
-            _InfoRow('کد ملی', person.nationalId),
-            _InfoRow('شناسه اقتصادی', person.economicId),
-            _InfoRow('شماره ثبت', person.registrationNumber),
-            _InfoRow('کشور', person.country),
-            _InfoRow('استان', person.province),
-            _InfoRow('شهر', person.city),
+            _InfoRow(appL10n().nationalId, person.nationalId),
+            _InfoRow(appL10n().economicId, person.economicId),
+            _InfoRow(appL10n().registrationNumber, person.registrationNumber),
+            _InfoRow(appL10n().country, person.country),
+            _InfoRow(appL10n().province, person.province),
+            _InfoRow(appL10n().city, person.city),
           ]),
         ],
       ),
@@ -810,7 +813,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       if ((person.mobile ?? '').trim().isNotEmpty) (t.personMobile, person.mobile!.trim()),
       if ((person.mobile2 ?? '').trim().isNotEmpty) (t.personMobile2, person.mobile2!.trim()),
       if ((person.mobile3 ?? '').trim().isNotEmpty) (t.personMobile3, person.mobile3!.trim()),
-      if ((person.phone ?? '').trim().isNotEmpty) ('تلفن ثابت', person.phone!.trim()),
+      if ((person.phone ?? '').trim().isNotEmpty) (appL10n().phone, person.phone!.trim()),
     ];
     if (numbers.isEmpty) return const SizedBox.shrink();
     return Wrap(
@@ -837,7 +840,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
           children: [
             Text(_callsError!),
             const SizedBox(height: 12),
-            FilledButton(onPressed: _loadPersonCalls, child: const Text('تلاش مجدد')),
+            FilledButton(onPressed: _loadPersonCalls, child: Text(appL10n().personDlgRetry)),
           ],
         ),
       );
@@ -877,12 +880,13 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
 
   Widget _buildAccountCardTab(AppLocalizations t, ThemeData theme) {
     if (widget.person.id == null) {
-      return const Center(child: Text('این شخص شناسه معتبر ندارد.'));
+      return Center(child: Text(appL10n().personDlgThisPersonDoesNotHaveA));
     }
 
-    final statusText = personBalanceStatusLabel(_person?.status);
+    final statusText = personBalanceStatusLabel(_person?.status, t);
     final balanceLabel = formatPersonNetBalanceDisplay(
       balance: _person?.balance ?? 0,
+      l10n: t,
       status: _person?.status,
       unit: _baseCurrencyUnit,
     );
@@ -906,7 +910,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                 children: [
                   Expanded(
                     child: Text(
-                      'معین جامع طرف‌حساب (ریز خرید/فروش + دریافت/پرداخت)',
+                      appL10n().personDlgFullCounterpartyLedgerSalesPurchaseLines,
                       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -921,7 +925,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                     )
                   else
                     Text(
-                      'سال مالی انتخاب‌شده',
+                      appL10n().personDlgSelectedFiscalYear,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   if (_loadingFiscalYear) ...[
@@ -933,7 +937,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                     ),
                   ],
                   IconButton(
-                    tooltip: 'بروزرسانی کارت حساب',
+                    tooltip: appL10n().personDlgRefreshAccountCard,
                     onPressed: () {
                       _loadPersonDetails();
                       _refreshKardexTable();
@@ -949,14 +953,14 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    'مانده این سال: $balanceLabel',
+                    appL10n().personDlgBalanceThisYearP0('${balanceLabel}'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: _statusColor(statusText),
                     ),
                   ),
                   Text(
-                    'تراز متحرک از ابتدای سال است؛ مانده نهایی همین عدد بالاست.',
+                    appL10n().personDlgTheRunningBalanceStartsAtThe,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
@@ -964,7 +968,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
               if (isMc) ...[
                 const SizedBox(height: 4),
                 Text(
-                  'ستون بدهکار/بستانکار و تراز متحرک به $_baseCurrencyUnit (ارز پایه) است. فی و تعداد به ارز همان سند است.',
+                  appL10n().personDlgDebitCreditColumnsAndRunningBalance('${_baseCurrencyUnit}'),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ],
@@ -1088,7 +1092,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
         ),
         TextColumn(
           'product_name',
-          'کالا/خدمت',
+          appL10n().productsAndServices,
           width: ColumnWidth.large,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -1106,7 +1110,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
         ),
         NumberColumn(
           'unit_price',
-          'فی',
+          appL10n().docDetailsUnitPrice,
           formatter: (item) => formatUnitPrice(item as Map<String, dynamic>),
         ),
         TextColumn(
@@ -1136,6 +1140,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             return Text(
               formatPersonRunningBalanceDisplay(
                 runningBalance: amount,
+                l10n: t,
                 unit: widget.authStore.isMultiCurrency ? _baseCurrencyUnit : '',
               ),
               style: TextStyle(
@@ -1178,7 +1183,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                 Icon(Icons.error_outline, size: 56, color: theme.colorScheme.error),
                 const SizedBox(height: 12),
                 Text(
-                  'خطا در بارگذاری گارانتی‌ها: ${snapshot.error}',
+                  appL10n().personDlgErrorLoadingWarrantiesP0('${snapshot.error}'),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
                 ),
@@ -1195,7 +1200,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                 Icon(Icons.verified_user_outlined, size: 64, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(height: 16),
                 Text(
-                  'گارانتی‌ای برای این شخص ثبت نشده است',
+                  appL10n().personDlgNoWarrantyIsRecordedForThis,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -1210,7 +1215,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                t.warrantyCodes ?? 'کدهای گارانتی',
+                t.warrantyCodes ?? appL10n().personDlgWarrantyCodes,
                 style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
@@ -1254,10 +1259,10 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('سریال: ${warranty.warrantySerial}'),
-            Text('وضعیت: ${_getStatusLabel(warranty.status, t)}'),
+            Text(appL10n().personDlgSerialP0('${warranty.warrantySerial}')),
+            Text(appL10n().personDlgStatusP0('${_getStatusLabel(warranty.status, t)}')),
             if (warranty.activatedAt != null)
-              Text('فعال شده: ${HesabixDateUtils.formatDateTime(warranty.activatedAt!, _calendarController?.isJalali ?? true)}'),
+              Text(appL10n().personDlgActivatedP0('${HesabixDateUtils.formatDateTime(warranty.activatedAt!, _calendarController?.isJalali ?? true)}')),
           ],
         ),
         trailing: IconButton(
@@ -1322,7 +1327,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
   Widget _buildAttachmentsTab(ThemeData theme) {
     final personId = widget.person.id;
     if (personId == null) {
-      return const Center(child: Text('برای الصاق فایل نیاز به شناسه معتبر شخص است.'));
+      return Center(child: Text(appL10n().personDlgAValidPersonIdIsRequired));
     }
 
     final canAttach = widget.authStore.canWriteSection('people');
@@ -1338,7 +1343,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
               businessId: widget.businessId,
               moduleContext: 'persons',
               contextId: personId.toString(),
-              title: 'فایل‌های الصاق شده',
+              title: appL10n().personDlgAttachedFiles,
               allowDelete: canAttach,
             ),
           ),
@@ -1348,7 +1353,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             icon: _uploadingFile
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.attach_file),
-            label: Text(_uploadingFile ? 'در حال آپلود...' : 'افزودن فایل'),
+            label: Text(_uploadingFile ? appL10n().personDlgUploading : appL10n().personDlgAddFile),
           ),
         ],
       ),
@@ -1358,7 +1363,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
   Widget _buildActivitiesTab(AppLocalizations t, ThemeData theme) {
     final personId = widget.person.id;
     if (personId == null) {
-      return const Center(child: Text('برای مشاهده تاریخچه تعامل نیاز به شناسه معتبر شخص است.'));
+      return Center(child: Text(appL10n().personDlgAValidPersonIdIsRequired2));
     }
     final crmService = CrmService(apiClient: ApiClient());
     final canAdd = widget.authStore.hasBusinessPermission('crm', 'write');
@@ -1377,7 +1382,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
               children: [
                 Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
                 const SizedBox(height: 12),
-                Text('خطا در بارگذاری: ${snapshot.error}', textAlign: TextAlign.center),
+                Text(appL10n().personDlgErrorLoadingP0('${snapshot.error}'), textAlign: TextAlign.center),
               ],
             ),
           );
@@ -1395,7 +1400,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                     setState(() => _activitiesRefreshKey++);
                   }),
                   icon: const Icon(Icons.add),
-                  label: const Text('ثبت فعالیت'),
+                  label: Text(appL10n().personDlgLogActivity),
                 ),
               ),
             Expanded(
@@ -1406,7 +1411,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                         children: [
                           Icon(Icons.history, size: 48, color: theme.colorScheme.outline),
                           const SizedBox(height: 12),
-                          Text('هنوز فعالیتی ثبت نشده است.', style: theme.textTheme.bodyMedium),
+                          Text(appL10n().personDlgNoActivityHasBeenRecordedYet, style: theme.textTheme.bodyMedium),
                         ],
                       ),
                     )
@@ -1441,8 +1446,8 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                                           if (v == 'delete' && activityId != null) _deleteActivity(crmService, activityId, () => setState(() => _activitiesRefreshKey++));
                                         },
                                         itemBuilder: (_) => [
-                                          const PopupMenuItem(value: 'edit', child: Text('ویرایش')),
-                                          const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                          PopupMenuItem(value: 'edit', child: Text(appL10n().personDlgEdit)),
+                                          PopupMenuItem(value: 'delete', child: Text(appL10n().personDlgDelete)),
                                         ],
                                       ),
                                     ],
@@ -1464,7 +1469,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
   Widget _buildDealsTab(AppLocalizations t, ThemeData theme) {
     final personId = widget.person.id;
     if (personId == null) {
-      return const Center(child: Text('برای مشاهده فرصت‌های فروش نیاز به شناسه معتبر شخص است.'));
+      return Center(child: Text(appL10n().personDlgAValidPersonIdIsRequired3));
     }
     final crmService = CrmService(apiClient: ApiClient());
     return FutureBuilder<Map<String, dynamic>>(
@@ -1484,7 +1489,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
               children: [
                 Icon(Icons.error_outline, size: 48, color: theme.colorScheme.error),
                 const SizedBox(height: 12),
-                Text('خطا در بارگذاری: ${snapshot.error}', textAlign: TextAlign.center),
+                Text(appL10n().personDlgErrorLoadingP0('${snapshot.error}'), textAlign: TextAlign.center),
               ],
             ),
           );
@@ -1500,7 +1505,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
               children: [
                 Icon(Icons.trending_up_outlined, size: 48, color: theme.colorScheme.outline),
                 const SizedBox(height: 12),
-                Text('فرصت فروشی برای این مشتری ثبت نشده است.', style: theme.textTheme.bodyMedium),
+                Text(appL10n().personDlgNoSalesOpportunityIsRecordedFor, style: theme.textTheme.bodyMedium),
               ],
             ),
           );
@@ -1522,7 +1527,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                   child: Icon(Icons.trending_up, color: theme.colorScheme.onPrimaryContainer),
                 ),
                 title: Text(title),
-                subtitle: Text('$stageName · ${formatter.format(amount)} ریال'),
+                subtitle: Text(appL10n().personDlgP0P1Rial('${stageName}', '${formatter.format(amount)}')),
               ),
             );
           },
@@ -1549,15 +1554,15 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
   String _activityTypeLabel(String type) {
     switch (type) {
       case 'call':
-        return 'تماس';
+        return appL10n().authStepContact;
       case 'email':
-        return 'ایمیل';
+        return appL10n().email;
       case 'meeting':
-        return 'جلسه';
+        return appL10n().crmActivityTypeMeeting;
       case 'note':
-        return 'یادداشت';
+        return appL10n().loanFacilityFieldNotes;
       default:
-        return type.isNotEmpty ? type : 'فعالیت';
+        return type.isNotEmpty ? type : appL10n().rptLeftActivity;
     }
   }
 
@@ -1589,10 +1594,10 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     } catch (_) {}
     if (activityTypes.isEmpty) {
       activityTypes = [
-        {'code': 'call', 'name': 'تماس'},
-        {'code': 'email', 'name': 'ایمیل'},
-        {'code': 'meeting', 'name': 'جلسه'},
-        {'code': 'note', 'name': 'یادداشت'},
+        {'code': 'call', 'name': appL10n().authStepContact},
+        {'code': 'email', 'name': appL10n().email},
+        {'code': 'meeting', 'name': appL10n().crmActivityTypeMeeting},
+        {'code': 'note', 'name': appL10n().loanFacilityFieldNotes},
       ];
     }
     final subjectController = TextEditingController();
@@ -1607,7 +1612,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('ثبت فعالیت'),
+          title: Text(appL10n().personDlgLogActivity),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1615,7 +1620,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
               children: [
                 DropdownButtonFormField<String>(
                   value: selectedType,
-                  decoration: const InputDecoration(labelText: 'نوع فعالیت'),
+                  decoration: InputDecoration(labelText: appL10n().personDlgActivityType),
                   items: activityTypes.map((t) => DropdownMenuItem<String>(
                         value: t['code'] as String?,
                         child: Text(t['name']?.toString() ?? t['code']?.toString() ?? ''),
@@ -1625,30 +1630,30 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                 const SizedBox(height: 12),
                 TextField(
                   controller: subjectController,
-                  decoration: const InputDecoration(labelText: 'موضوع'),
+                  decoration: InputDecoration(labelText: appL10n().personDlgSubject),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: descController,
-                  decoration: const InputDecoration(labelText: 'توضیحات'),
+                  decoration: InputDecoration(labelText: appL10n().personDlgDescription),
                   maxLines: 3,
                 ),
                 const SizedBox(height: 12),
                 ListTile(
-                  title: Text('تاریخ: ${_activityDateDisplayLabel(selectedDate)}'),
+                  title: Text(appL10n().personDlgDateP0('${_activityDateDisplayLabel(selectedDate)}')),
                   trailing: TextButton(
                     onPressed: () async {
                       final picked = await _pickActivityDate(context, selectedDate);
                       if (picked != null) setState(() => selectedDate = picked);
                     },
-                    child: const Text('تغییر'),
+                    child: Text(appL10n().personDlgChange),
                   ),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('انصراف')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(appL10n().personDlgCancel)),
             FilledButton(
               onPressed: () async {
                 try {
@@ -1662,13 +1667,13 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                   );
                   if (!mounted) return;
                   Navigator.of(ctx).pop(true);
-                  SnackBarHelper.show(context, message: 'فعالیت ثبت شد');
+                  SnackBarHelper.show(context, message: appL10n().personDlgActivityRecorded);
                   onSaved();
                 } catch (e) {
-                  if (mounted) SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+                  if (mounted) SnackBarHelper.show(context, message: appL10n().personDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
                 }
               },
-              child: const Text('ذخیره'),
+              child: Text(appL10n().personDlgSave),
             ),
           ],
         ),
@@ -1689,7 +1694,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('ویرایش فعالیت'),
+          title: Text(appL10n().personDlgEditActivity),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1697,35 +1702,35 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
               children: [
                 DropdownButtonFormField<String>(
                   value: selectedType,
-                  decoration: const InputDecoration(labelText: 'نوع فعالیت'),
-                  items: const [
-                    DropdownMenuItem(value: 'call', child: Text('تماس')),
-                    DropdownMenuItem(value: 'email', child: Text('ایمیل')),
-                    DropdownMenuItem(value: 'meeting', child: Text('جلسه')),
-                    DropdownMenuItem(value: 'note', child: Text('یادداشت')),
+                  decoration: InputDecoration(labelText: appL10n().personDlgActivityType),
+                  items: [
+                    DropdownMenuItem(value: 'call', child: Text(appL10n().personDlgCall)),
+                    DropdownMenuItem(value: 'email', child: Text(appL10n().personDlgEmail)),
+                    DropdownMenuItem(value: 'meeting', child: Text(appL10n().personDlgMeeting)),
+                    DropdownMenuItem(value: 'note', child: Text(appL10n().personDlgNote)),
                   ],
                   onChanged: (v) => setState(() => selectedType = v ?? selectedType),
                 ),
                 const SizedBox(height: 12),
-                TextField(controller: subjectController, decoration: const InputDecoration(labelText: 'موضوع')),
+                TextField(controller: subjectController, decoration: InputDecoration(labelText: appL10n().personDlgSubject)),
                 const SizedBox(height: 12),
-                TextField(controller: descController, decoration: const InputDecoration(labelText: 'توضیحات'), maxLines: 3),
+                TextField(controller: descController, decoration: InputDecoration(labelText: appL10n().personDlgDescription), maxLines: 3),
                 const SizedBox(height: 12),
                 ListTile(
-                  title: Text('تاریخ: ${_activityDateDisplayLabel(selectedDate)}'),
+                  title: Text(appL10n().personDlgDateP0('${_activityDateDisplayLabel(selectedDate)}')),
                   trailing: TextButton(
                     onPressed: () async {
                       final picked = await _pickActivityDate(context, selectedDate);
                       if (picked != null) setState(() => selectedDate = picked);
                     },
-                    child: const Text('تغییر'),
+                    child: Text(appL10n().personDlgChange),
                   ),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('انصراف')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(appL10n().personDlgCancel)),
             FilledButton(
               onPressed: () async {
                 try {
@@ -1739,13 +1744,13 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                   );
                   if (!mounted) return;
                   Navigator.of(ctx).pop(true);
-                  SnackBarHelper.show(context, message: 'فعالیت ویرایش شد');
+                  SnackBarHelper.show(context, message: appL10n().personDlgActivityUpdated);
                   onSaved();
                 } catch (e) {
-                  if (mounted) SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+                  if (mounted) SnackBarHelper.show(context, message: appL10n().personDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
                 }
               },
-              child: const Text('ذخیره'),
+              child: Text(appL10n().personDlgSave),
             ),
           ],
         ),
@@ -1758,11 +1763,11 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف فعالیت'),
-        content: const Text('آیا از حذف این فعالیت اطمینان دارید؟'),
+        title: Text(appL10n().personDlgDeleteActivity),
+        content: Text(appL10n().personDlgDeleteThisActivity),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('خیر')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('بله، حذف')),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(appL10n().personDlgNo)),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(appL10n().personDlgYesDelete)),
         ],
       ),
     );
@@ -1770,11 +1775,11 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     try {
       await crmService.deleteActivity(businessId: widget.businessId, activityId: activityId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'فعالیت حذف شد');
+      SnackBarHelper.show(context, message: appL10n().personDlgActivityDeleted);
       onSaved();
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: appL10n().personDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -1827,10 +1832,10 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
 
     Color statusColor;
     switch (link.status) {
-      case 'فعال':
+      case 'active':
         statusColor = SemanticColorResolver.positive(context);
         break;
-      case 'منقضی':
+      case 'expired':
         statusColor = theme.colorScheme.error;
         break;
       default:
@@ -2018,7 +2023,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                   min: 10,
                   max: 200,
                   divisions: 19,
-                  label: '$_documentsLimit ردیف',
+                  label: appL10n().personDlgP0Rows('${_documentsLimit}'),
                   onChanged: (value) => setState(() => _documentsLimit = value.round()),
                 ),
               ],
@@ -2032,8 +2037,8 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             if (_includeLedger)
               SwitchListTile.adaptive(
                 value: _includeInvoiceLines,
-                title: const Text('ریز اقلام خرید/فروش در کارت حساب'),
-                subtitle: const Text('نمایش کالا، تعداد و فی همراه دریافت و پرداخت'),
+                title: Text(appL10n().personDlgSalesPurchaseLineDetailsOnThe),
+                subtitle: Text(appL10n().personDlgShowProductQuantityAndPriceWith),
                 onChanged: (value) => setState(() => _includeInvoiceLines = value),
               ),
             SwitchListTile.adaptive(
@@ -2099,7 +2104,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
   }
 
   Widget _buildFinancialSummaryCard(ThemeData theme) {
-    final statusText = personBalanceStatusLabel(_person?.status);
+    final statusText = personBalanceStatusLabel(_person?.status, appL10n());
     final balance = _person?.balance;
     final unit = _baseCurrencyUnit;
     return Card(
@@ -2112,7 +2117,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             Row(
               children: [
                 Text(
-                  'خلاصه وضعیت مالی',
+                  appL10n().personDlgFinancialStatusSummary,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 SizedBox(width: 12),
@@ -2124,12 +2129,12 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                   )
                 else
                   Text(
-                    'سال مالی انتخاب‌شده',
+                    appL10n().personDlgSelectedFiscalYear,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'تازه‌سازی خلاصه مالی',
+                  tooltip: appL10n().personDlgRefreshFinancialSummary,
                   onPressed: _loadingDetails ? null : _loadPersonDetails,
                   icon: _loadingDetails
                       ? const SizedBox(
@@ -2143,7 +2148,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             ),
             const SizedBox(height: 4),
             Text(
-              'مبالغ به $unit (ارز پایه) در همین سال مالی است.',
+              appL10n().personDlgAmountsAreInP0BaseCurrency('${unit}'),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 12),
@@ -2156,7 +2161,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
                     ),
                   ),
-                  TextButton(onPressed: _loadPersonDetails, child: const Text('تلاش مجدد')),
+                  TextButton(onPressed: _loadPersonDetails, child: Text(appL10n().personDlgRetry)),
                 ],
               )
             else if (_loadingDetails && _person?.totalDebit == null && _person?.totalCredit == null)
@@ -2168,7 +2173,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                 children: [
                   _buildSummaryStat(
                     theme,
-                    label: 'جمع بدهکار',
+                    label: appL10n().personDlgTotalDebit,
                     display: _person?.totalDebit == null
                         ? '-'
                         : formatAmountWithCurrencyUnit(_person!.totalDebit, unit: unit, decimalPlaces: 0),
@@ -2177,7 +2182,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                   ),
                   _buildSummaryStat(
                     theme,
-                    label: 'جمع بستانکار',
+                    label: appL10n().personDlgTotalCredit,
                     display: _person?.totalCredit == null
                         ? '-'
                         : formatAmountWithCurrencyUnit(_person!.totalCredit, unit: unit, decimalPlaces: 0),
@@ -2186,13 +2191,14 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                   ),
                   _buildSummaryStat(
                     theme,
-                    label: 'مانده',
+                    label: appL10n().personDlgBalance,
                     display: formatPersonNetBalanceDisplay(
                       balance: balance ?? 0,
+                      l10n: appL10n(),
                       status: _person?.status,
                       unit: unit,
                     ),
-                    color: _statusColor(statusText),
+                    color: _statusColor(_person?.status),
                     icon: Icons.account_balance_wallet,
                   ),
                   Container(
@@ -2210,9 +2216,9 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('وضعیت', style: theme.textTheme.bodySmall),
+                            Text(appL10n().personDlgStatus, style: theme.textTheme.bodySmall),
                             Text(
-                              statusText.isEmpty ? 'نامشخص' : statusText,
+                              statusText.isEmpty ? appL10n().personDlgUnknown : statusText,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 color: _statusColor(statusText),
                                 fontWeight: FontWeight.w700,
@@ -2268,15 +2274,15 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     );
   }
 
-  Color _statusColor(String status) {
-    switch (personBalanceStatusLabel(status)) {
-      case 'بستانکار':
+  Color _statusColor(String? status) {
+    switch (personBalanceStatusCode(status)) {
+      case 'creditor':
         return SemanticColorResolver.positive(context);
-      case 'بدهکار':
+      case 'debtor':
         return SemanticColorResolver.negative(context);
-      case 'بدون تراکنش':
+      case 'no_transaction':
         return Colors.blueGrey;
-      case 'تسویه':
+      case 'settled':
         return SemanticColorResolver.warning(context);
       default:
         return Colors.blueGrey;
@@ -2380,7 +2386,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
           contextId: personId.toString(),
         );
         if (!mounted) return;
-        SnackBarHelper.showSuccess(context, message: 'فایل با موفقیت الصاق شد');
+        SnackBarHelper.showSuccess(context, message: appL10n().personDlgFileAttachedSuccessfully);
         _attachedFilesKey.refresh();
       } on DioException catch (e) {
         if (!mounted) return;
@@ -2390,7 +2396,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
         SnackBarHelper.showError(
           context,
           message:
-              'خطا در آپلود فایل: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().personDlgErrorUploadingFileP0('${ErrorExtractor.forContext(e, context)}'),
         );
       } finally {
         if (mounted) {
@@ -2400,7 +2406,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
     } catch (e) {
       if (!mounted) return;
       setState(() => _uploadingFile = false);
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: appL10n().personDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -2421,7 +2427,7 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
       }
     }
     if (!mounted) return;
-    SnackBarHelper.showError(context, message: 'خطا در آپلود فایل');
+    SnackBarHelper.showError(context, message: appL10n().personDlgErrorUploadingFile);
   }
 
   Future<void> _showStorageLimitDialog(Map<String, dynamic> error) async {
@@ -2441,32 +2447,32 @@ class _PersonDetailsDialogState extends State<PersonDetailsDialog> with SingleTi
             children: [
               Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.warning(context)),
               const SizedBox(width: 8),
-              const Text('محدودیت فضای ذخیره‌سازی'),
+              Text(appL10n().personDlgStorageSpaceLimit),
             ],
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(error['message']?.toString() ?? 'حجم فایل از محدودیت فضای ذخیره‌سازی بیشتر است.'),
+              Text(error['message']?.toString() ?? appL10n().personDlgTheFileExceedsTheStorageSpace),
               const SizedBox(height: 16),
-              _buildStorageInfoRow('فضای کل', '$totalLimit GB', theme),
-              _buildStorageInfoRow('مصرف شده', '$currentUsage GB', theme),
-              _buildStorageInfoRow('فضای آزاد', '$available GB', theme),
+              _buildStorageInfoRow(appL10n().personDlgTotalSpace, '$totalLimit GB', theme),
+              _buildStorageInfoRow(appL10n().perDetUsed, '$currentUsage GB', theme),
+              _buildStorageInfoRow(appL10n().perDetFreeSpace, '$available GB', theme),
               const Divider(),
-              _buildStorageInfoRow('حجم مورد نیاز', '$required GB', theme, highlight: true),
-              _buildStorageInfoRow('حجم اضافه', '$overUsage GB', theme, highlight: true, isError: true),
+              _buildStorageInfoRow(appL10n().perDetRequiredSize, '$required GB', theme, highlight: true),
+              _buildStorageInfoRow(appL10n().perDetExtraSize, '$overUsage GB', theme, highlight: true, isError: true),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('باشه')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().personDlgOk)),
             FilledButton.icon(
               onPressed: () {
                 Navigator.pop(ctx);
                 context.go('/business/${widget.businessId}/storage-files');
               },
               icon: const Icon(Icons.storage),
-              label: const Text('مدیریت فضا'),
+              label: Text(appL10n().personDlgManageStorage),
             ),
           ],
         );

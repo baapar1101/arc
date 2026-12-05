@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -112,7 +113,7 @@ class _MobileLauncherShellState extends State<MobileLauncherShell> {
           WidgetsBinding.instance.addPostFrameCallback((_) async {
             if (!context.mounted) return;
             final messenger = ScaffoldMessenger.maybeOf(context);
-            final l10n = AppLocalizations.of(context);
+            final l10n = appL10n();
             final router = GoRouter.of(context);
             await MobileLauncherPrefs.clearResumeLauncher(
               widget.authStore.currentUserId,
@@ -127,7 +128,7 @@ class _MobileLauncherShellState extends State<MobileLauncherShell> {
         }
         final loadErr = r.loadError;
         if (loadErr != null) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           final msg = ErrorExtractor.extractErrorMessage(loadErr, t);
           return _guardBack(
             Scaffold(

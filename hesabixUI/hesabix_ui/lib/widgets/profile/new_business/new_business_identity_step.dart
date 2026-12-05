@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../models/business_models.dart';
 import '../../../utils/number_normalizer.dart';
@@ -26,7 +27,7 @@ class NewBusinessIdentityStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final spacing = ResponsiveHelper.responsiveValue(
@@ -179,7 +180,7 @@ class _OptionalDetailsForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final spacing = 14.0;
     final twoCol = !ResponsiveHelper.isMobile(context);
 
@@ -216,7 +217,7 @@ class _OptionalDetailsForm extends StatelessWidget {
                   label: t.phone,
                   value: data.phone,
                   hint: '${t.example}: ${t.phoneExample}',
-                  errorText: data.getValidationError('phone'),
+                  errorText: data.getValidationError('phone', t),
                   keyboardType: TextInputType.phone,
                   inputFormatters: [EnglishDigitsFormatter()],
                   onFieldChanged: (v) => onChanged(data.copyWith(phone: v)),
@@ -228,7 +229,7 @@ class _OptionalDetailsForm extends StatelessWidget {
                   label: t.mobile,
                   value: data.mobile,
                   hint: '${t.example}: ${t.mobileExample}',
-                  errorText: data.getValidationError('mobile'),
+                  errorText: data.getValidationError('mobile', t),
                   keyboardType: TextInputType.phone,
                   inputFormatters: [EnglishDigitsFormatter()],
                   onFieldChanged: (v) =>
@@ -243,7 +244,7 @@ class _OptionalDetailsForm extends StatelessWidget {
                 label: t.phone,
                 value: data.phone,
                 hint: '${t.example}: ${t.phoneExample}',
-                errorText: data.getValidationError('phone'),
+                errorText: data.getValidationError('phone', t),
                 keyboardType: TextInputType.phone,
                 inputFormatters: [EnglishDigitsFormatter()],
                 onFieldChanged: (v) => onChanged(data.copyWith(phone: v)),
@@ -253,7 +254,7 @@ class _OptionalDetailsForm extends StatelessWidget {
                 label: t.mobile,
                 value: data.mobile,
                 hint: '${t.example}: ${t.mobileExample}',
-                errorText: data.getValidationError('mobile'),
+                errorText: data.getValidationError('mobile', t),
                 keyboardType: TextInputType.phone,
                 inputFormatters: [EnglishDigitsFormatter()],
                 onFieldChanged: (v) =>
@@ -337,7 +338,7 @@ class _OptionalDetailsForm extends StatelessWidget {
           label: t.nationalId,
           value: data.nationalId,
           hint: '${t.example}: ${t.nationalIdExample}',
-          errorText: data.getValidationError('nationalId'),
+          errorText: data.getValidationError('nationalId', t),
           keyboardType: TextInputType.number,
           inputFormatters: [
             EnglishDigitsFormatter(),

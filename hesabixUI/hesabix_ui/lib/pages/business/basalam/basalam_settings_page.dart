@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/business_nav.dart';
 import '../../../core/auth_store.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../core/permission_guard.dart';
 import 'basalam_plugin_settings_body.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
@@ -21,7 +22,7 @@ class BasalamSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final canView =
         authStore.hasBusinessPermission('basalam', 'view') ||
             authStore.currentBusiness?.isOwner == true;

@@ -6,6 +6,7 @@ from datetime import datetime
 
 from ...base_pdf_service import BasePDFModule
 from app.core.calendar import CalendarType
+from app.core.i18n import ARABIC_SCRIPT_LOCALES
 
 
 class MarketingPDFModule(BasePDFModule):
@@ -18,8 +19,8 @@ class MarketingPDFModule(BasePDFModule):
     def generate_pdf(
         self, 
         data: Dict[str, Any], 
-        calendar_type: CalendarType = "jalali",
-        locale: str = "fa"
+        calendar_type: CalendarType = "gregorian",
+        locale: str = "en"
     ) -> bytes:
         """Generate marketing referrals PDF"""
         # Get translator
@@ -40,8 +41,8 @@ class MarketingPDFModule(BasePDFModule):
     def generate_excel_data(
         self, 
         data: Dict[str, Any], 
-        calendar_type: CalendarType = "jalali",
-        locale: str = "fa"
+        calendar_type: CalendarType = "gregorian",
+        locale: str = "en"
     ) -> list:
         """Generate marketing referrals Excel data"""
         # Get translator
@@ -111,10 +112,16 @@ class MarketingPDFModule(BasePDFModule):
             'report_time': formatted_now.split(' ')[1] if ' ' in formatted_now else '',
             'selected_only': data.get('selected_only', False),
             'stats': data.get('stats', {}),
-            'filters': self._format_filters(data.get('filters', []), translator),
+            'filters': (
+                self._format_filters(data.get('filters'), translator.locale, calendar_type)
+                if hasattr(data.get('filters'), 'search')
+                else (data.get('filters') or [])
+            ),
             'calendar_type': calendar_type,
             'locale': translator.locale,
-            't': translator,  # Pass translator to template
+            'is_rtl': translator.locale in ARABIC_SCRIPT_LOCALES,
+            't': translator,
+            'tr': translator,
         }
         
         return template_data

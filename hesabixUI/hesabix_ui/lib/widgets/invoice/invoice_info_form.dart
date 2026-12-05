@@ -3,6 +3,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/customer_model.dart';
 import 'package:hesabix_ui/models/invoice_type_model.dart';
 import 'package:hesabix_ui/models/person_model.dart';
@@ -179,8 +180,8 @@ class InvoiceInfoForm extends StatelessWidget {
         businessId: businessId,
         authStore: authStore,
         isRequired: false,
-        label: 'طرف حساب',
-        hintText: 'انتخاب طرف حساب',
+        label: appL10n().fixedAssetsCounterparty,
+        hintText: appL10n().invInfoSelectCounterparty,
         showFinancialBalance: true,
         dense: true,
       );
@@ -192,10 +193,10 @@ class InvoiceInfoForm extends StatelessWidget {
         selectedPerson: selectedSupplier,
         onChanged: onSupplierChanged,
         isRequired: false,
-        label: 'تامین‌کننده',
-        hintText: 'انتخاب تامین‌کننده',
-        personTypes: const ['تامین‌کننده', 'فروشنده'],
-        searchHint: 'جست‌وجو در تامین‌کنندگان...',
+        label: appL10n().personTypeSupplier,
+        hintText: appL10n().invInfoSelectSupplier,
+        personTypes: [appL10n().personTypeSupplier, appL10n().personTypeSeller],
+        searchHint: appL10n().invInfoSearchSuppliers,
         dense: true,
       );
     }
@@ -204,7 +205,7 @@ class InvoiceInfoForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final counterparty = _counterpartyField();
     final showToggles = enableDraftToggle || showAutoGenerateToggle;
 
@@ -218,8 +219,8 @@ class InvoiceInfoForm extends StatelessWidget {
         enableTypeChange: enableTypeChange,
         allowedTypes: allowedInvoiceTypes,
         isRequired: true,
-        label: 'نوع فاکتور',
-        hintText: 'انتخاب نوع فاکتور',
+        label: appL10n().workflowConfigFieldInvoiceType,
+        hintText: appL10n().invInfoSelectInvoiceType,
         compact: true,
       ),
       Column(
@@ -230,10 +231,10 @@ class InvoiceInfoForm extends StatelessWidget {
             onChanged: onInvoiceNumberChanged,
             onAutoGenerateChanged: onAutoGenerateInvoiceNumberChanged,
             isRequired: true,
-            label: 'شماره فاکتور',
+            label: appL10n().workflowFieldInvoiceNumber,
             hintText: autoGenerateInvoiceNumber && invoiceNumberLoading
-                ? 'در حال دریافت شماره...'
-                : 'مثال: INV-2024-001',
+                ? appL10n().invInfoFetchingNumber
+                : appL10n().invInfoExampleInv2024001,
             autoGenerateCode: autoGenerateInvoiceNumber,
             invoiceDocumentCode: true,
             showAutoManualToggle: showAutoGenerateToggle,
@@ -263,7 +264,7 @@ class InvoiceInfoForm extends StatelessWidget {
                   if (onRetryReserveInvoiceNumber != null)
                     TextButton(
                       onPressed: onRetryReserveInvoiceNumber,
-                      child: const Text('تلاش مجدد'),
+                      child: Text(appL10n().loanFacilityRetry),
                     ),
                 ],
               ),
@@ -272,16 +273,16 @@ class InvoiceInfoForm extends StatelessWidget {
       ),
       DateInputField(
         value: invoiceDate,
-        labelText: 'تاریخ فاکتور *',
-        hintText: 'انتخاب تاریخ',
+        labelText: appL10n().invInfoInvoiceDate,
+        hintText: appL10n().selectDate,
         calendarController: calendarController,
         onChanged: onInvoiceDateChanged,
         isDense: true,
       ),
       DateInputField(
         value: dueDate,
-        labelText: 'تاریخ سررسید',
-        hintText: 'انتخاب تاریخ',
+        labelText: appL10n().installmentsTableDueDate,
+        hintText: appL10n().selectDate,
         calendarController: calendarController,
         onChanged: onDueDateChanged,
         isDense: true,
@@ -291,20 +292,20 @@ class InvoiceInfoForm extends StatelessWidget {
         TextField(
           controller: loyaltyPointsController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'مصرف امتیاز باشگاه', hintText: 'اختیاری'),
+          decoration: InputDecoration(labelText: appL10n().invInfoUseClubPoints, hintText: appL10n().loanFacilityFieldFirstInstallmentHint),
         ),
       if (_isSalesFamily && voucherCodeController != null)
         TextField(
           controller: voucherCodeController,
           textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(labelText: 'کد پاداش باشگاه', hintText: 'اختیاری'),
+          decoration: InputDecoration(labelText: appL10n().invInfoClubRewardCode, hintText: appL10n().loanFacilityFieldFirstInstallmentHint),
         ),
       CurrencyPickerWidget(
         businessId: businessId,
         selectedCurrencyId: selectedCurrencyId,
         onChanged: onCurrencyChanged,
-        label: 'ارز فاکتور',
-        hintText: 'انتخاب ارز',
+        label: appL10n().invTxInvoiceCurrency,
+        hintText: appL10n().loanFacilityFieldCurrencyHint,
         isDense: true,
       ),
       if (showFxRateField)
@@ -321,7 +322,7 @@ class InvoiceInfoForm extends StatelessWidget {
         selectedProjectId: selectedProjectId,
         onChanged: onProjectChanged,
         allowNull: true,
-        labelText: 'پروژه',
+        labelText: appL10n().documentProject,
         isDense: true,
       ),
       TextFormField(
@@ -331,9 +332,9 @@ class InvoiceInfoForm extends StatelessWidget {
         },
         decoration: InvoiceFormFieldMetrics.mergeDecoration(
           context,
-          const InputDecoration(
-            labelText: 'ارجاع',
-            hintText: 'مثال: PO-2024-001',
+          InputDecoration(
+            labelText: appL10n().oaRefer,
+            hintText: appL10n().invInfoExamplePo2024001,
           ),
         ),
         textInputAction: TextInputAction.next,
@@ -345,8 +346,8 @@ class InvoiceInfoForm extends StatelessWidget {
           businessId: businessId,
           authStore: authStore,
           isRequired: false,
-          label: 'فروشنده/بازاریاب',
-          hintText: 'انتخاب فروشنده',
+          label: appL10n().invInfoSellerMarketer,
+          hintText: appL10n().invInfoSelectSeller,
           showFinancialBalance: false,
         ),
       if (showSellerCommissionSection && _isSalesFamily && selectedSeller != null)
@@ -354,8 +355,8 @@ class InvoiceInfoForm extends StatelessWidget {
           selectedType: commissionType,
           onTypeChanged: onCommissionTypeChanged,
           isRequired: false,
-          label: 'نوع کارمزد',
-          hintText: 'انتخاب نوع',
+          label: appL10n().invInfoCommissionType,
+          hintText: appL10n().invInfoSelectType,
           compact: true,
         ),
       if (showSellerCommissionSection &&
@@ -363,22 +364,24 @@ class InvoiceInfoForm extends StatelessWidget {
           selectedSeller != null &&
           commissionType == CommissionType.percentage)
         CommissionPercentageField(
+          key: ValueKey('commission-pct-${selectedSeller?.id}'),
           initialValue: commissionPercentage,
           onChanged: onCommissionPercentageChanged,
           isRequired: false,
-          label: 'درصد کارمزد',
-          hintText: 'مثال: 5.5',
+          label: appL10n().digipayCommissionPercentLabel,
+          hintText: appL10n().invInfoExample55,
         ),
       if (showSellerCommissionSection &&
           _isSalesFamily &&
           selectedSeller != null &&
           commissionType == CommissionType.amount)
         CommissionAmountField(
+          key: ValueKey('commission-amt-${selectedSeller?.id}'),
           initialValue: commissionAmount,
           onChanged: onCommissionAmountChanged,
           isRequired: false,
-          label: 'مبلغ کارمزد',
-          hintText: 'مثال: 100000',
+          label: appL10n().invInfoCommissionAmount,
+          hintText: appL10n().invInfoExample100000,
           currencyUnit: currencyUnitLabel,
         ),
     ];
@@ -401,13 +404,13 @@ class InvoiceInfoForm extends StatelessWidget {
               children: [
                 if (enableDraftToggle)
                   InvoiceFormCompactToggle(
-                    label: 'پیش‌نویس',
+                    label: appL10n().reportTemplateStatusDraft,
                     value: isDraft,
                     onChanged: onDraftChanged,
                   ),
                 if (showAutoGenerateToggle)
                   InvoiceFormCompactToggle(
-                    label: 'شماره خودکار',
+                    label: appL10n().invInfoAutomaticNumber,
                     value: autoGenerateInvoiceNumber,
                     onChanged: onAutoGenerateInvoiceNumberChanged,
                   ),

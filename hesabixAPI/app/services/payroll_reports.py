@@ -24,9 +24,7 @@ from app.core.responses import ApiError
 
 def _ensure_plugin(db: Session, business_id: int) -> None:
 	if not check_payroll_plugin_active(db, business_id):
-		raise ApiError(
-			"PAYROLL_PLUGIN_NOT_ACTIVE",
-			"افزونه حقوق و دستمزد برای این کسب‌وکار فعال نیست.",
+		raise ApiError("PAYROLL_PLUGIN_NOT_ACTIVE", "PAYROLL_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": "payroll"},
 		)
@@ -53,7 +51,7 @@ def get_item_summary_report(
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	if period_id is None and run_id is None:
-		raise ApiError("FILTER_REQUIRED", "period_id یا run_id الزامی است.", http_status=400)
+		raise ApiError("FILTER_REQUIRED", "FILTER_REQUIRED", http_status=400)
 
 	run_ids = [r.id for r in _runs_filter_query(db, business_id, period_id=period_id, run_id=run_id).all()]
 	if not run_ids:
@@ -135,7 +133,7 @@ def get_employee_summary_report(
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	if period_id is None and run_id is None:
-		raise ApiError("FILTER_REQUIRED", "period_id یا run_id الزامی است.", http_status=400)
+		raise ApiError("FILTER_REQUIRED", "FILTER_REQUIRED", http_status=400)
 
 	q = (
 		db.query(

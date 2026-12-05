@@ -89,7 +89,7 @@ def get_price_list_endpoint(
 ) -> Dict[str, Any]:
     item = get_price_list(db, business_id, price_list_id)
     if not item:
-        raise ApiError("NOT_FOUND", "Price list not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data=format_datetime_fields({"item": item}, request), request=request)
 
 
@@ -110,7 +110,7 @@ def update_price_list_endpoint(
 ) -> Dict[str, Any]:
     result = update_price_list(db, business_id, price_list_id, payload)
     if not result:
-        raise ApiError("NOT_FOUND", "Price list not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data=format_datetime_fields(result["data"], request), request=request, message=result.get("message"))
 
 

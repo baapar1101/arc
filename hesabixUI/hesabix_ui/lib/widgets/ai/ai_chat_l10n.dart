@@ -176,7 +176,7 @@ String aiToolLabel(AppLocalizations l10n, String toolName, {String? toolKey}) {
     case 'aiToolCancelSubagent':
       return l10n.aiToolCancelSubagent;
     default:
-      return _toolLabelFallbackFa[toolName] ?? l10n.aiToolGeneric;
+      return _extraToolLabel(l10n, toolName) ?? l10n.aiToolGeneric;
   }
 }
 
@@ -322,91 +322,183 @@ String _toolNameToKey(String name) {
   return map[name] ?? 'aiToolGeneric';
 }
 
-const _toolLabelFallbackFa = <String, String>{
-  'batch_query_business_data': 'پرس‌وجوی دسته‌ای',
-  'get_report': 'گزارش یکپارچه',
-  'search_categories': 'جستجوی دسته‌بندی',
-  'list_person_groups': 'گروه‌های اشخاص',
-  'list_currencies': 'لیست ارزها',
-  'delete_person': 'حذف شخص',
-  'create_product': 'ایجاد کالا',
-  'update_product': 'ویرایش کالا',
-  'create_check': 'ثبت چک',
-  'create_transfer': 'ثبت انتقال',
-  'create_expense_income': 'ثبت هزینه/درآمد',
-  'update_invoice': 'ویرایش فاکتور',
-  'delete_invoice': 'حذف فاکتور',
-  'create_lead': 'ایجاد سرنخ CRM',
-    'execute_workflow': 'اجرای workflow',
-    'list_workflow_trigger_catalog': 'کاتالوگ تریگرهای اتوماسیون',
-    'list_workflow_action_catalog': 'کاتالوگ اکشن‌های اتوماسیون',
-    'list_workflow_builtin_nodes': 'نودهای شرط و حلقه',
-    'get_workflow_component_schema': 'schema جزء workflow',
-    'get_workflow_design_rules': 'قوانین طراحی workflow',
-    'validate_workflow_draft': 'اعتبارسنجی workflow',
-    'get_workflow': 'دریافت workflow',
-    'create_workflow': 'ایجاد اتوماسیون',
-    'update_workflow': 'ویرایش اتوماسیون',
-    'delete_workflow': 'حذف اتوماسیون',
-    'test_workflow': 'تست اتوماسیون',
-    'get_workflow_execution_debug': 'دیباگ اجرای workflow',
-    'poll_workflow_execution': 'پیگیری اجرای workflow',
-  'export_business_data': 'خروجی داده',
-  'list_queryable_fields': 'فیلدهای قابل جستجو',
-  'list_available_reports': 'فهرست گزارش‌های مجاز',
-  'list_report_templates': 'لیست قالب گزارش',
-  'get_report_template': 'جزئیات قالب گزارش',
-  'get_report_template_scope_catalog': 'کاتالوگ scope قالب',
-  'set_default_report_template': 'قالب پیش‌فرض',
-  'publish_report_template': 'انتشار قالب گزارش',
-  'list_marketplace_plugins': 'کاتالوگ افزونه‌ها',
-  'list_business_plugins': 'افزونه‌های کسب‌وکار',
-  'get_basalam_overview': 'خلاصه باسلام',
-  'list_basalam_dead_letter': 'خطاهای باسلام',
-  'adjust_customer_club_points': 'تنظیم امتیاز باشگاه',
-  'recalculate_customer_club_rfm': 'محاسبه مجدد RFM',
-  'update_customer_club_settings': 'تنظیمات باشگاه مشتری',
-  'get_user_memory': 'خواندن حافظه دستیار',
-  'update_user_memory': 'به‌روزرسانی دستورات همیشگی',
-  'list_memory_items': 'فهرست حافظه یادگرفته‌شده',
-  'upsert_memory_item': 'ذخیره حقیقت در حافظه',
-  'delete_memory_item': 'حذف حقیقت از حافظه',
-  'read_memory': 'خواندن حافظه دستیار',
-  'upsert_memory_entry': 'ذخیره در حافظه',
-  'delete_memory_entry': 'حذف از حافظه',
-  'get_oa_dashboard': 'داشبورد اتوماسیون اداری',
-  'get_oa_settings': 'تنظیمات اتوماسیون اداری',
-  'update_oa_settings': 'ویرایش تنظیمات اتوماسیون',
-  'list_oa_org_units': 'واحدهای سازمانی',
-  'create_oa_org_unit': 'ساخت واحد سازمانی',
-  'update_oa_org_unit': 'ویرایش واحد سازمانی',
-  'list_oa_positions': 'فهرست سمت‌ها',
-  'create_oa_position': 'ساخت سمت',
-  'update_oa_position': 'ویرایش سمت',
-  'list_my_oa_positions': 'سمت‌های من',
-  'list_oa_position_holders': 'تصدی سمت‌ها',
-  'assign_oa_position_holder': 'واگذاری سمت',
-  'end_oa_position_holder': 'پایان تصدی سمت',
-  'list_oa_delegations': 'فهرست جانشینی',
-  'create_oa_delegation': 'تعیین جانشین',
-  'end_oa_delegation': 'پایان جانشینی',
-  'list_oa_cartable': 'کارتابل نامه',
-  'get_oa_letter': 'جزئیات نامه',
-  'get_oa_letter_print': 'چاپ نامه',
-  'create_oa_letter_draft': 'پیش‌نویس نامه',
-  'update_oa_letter_draft': 'ویرایش پیش‌نویس نامه',
-  'delete_oa_letter_draft': 'حذف پیش‌نویس نامه',
-  'register_oa_letter': 'ثبت و شماره‌گذاری نامه',
-  'refer_oa_letter': 'ارجاع نامه',
-  'complete_oa_referral': 'اقدام روی ارجاع',
-  'return_oa_referral': 'عودت ارجاع',
-  'add_oa_paraph': 'ثبت پاراف',
-  'add_oa_letter_attachment': 'پیوست نامه',
-  'remove_oa_letter_attachment': 'حذف پیوست نامه',
-  'archive_oa_letter': 'بایگانی نامه',
-  'set_oa_follow_up': 'تعیین پیگیری نامه',
-  'link_oa_letters': 'پیوند نامه‌ها',
-};
+String? _extraToolLabel(AppLocalizations l10n, String toolName) {
+  switch (toolName) {
+    case 'batch_query_business_data':
+      return l10n.aiToolBatchQueryBusinessData;
+    case 'get_report':
+      return l10n.aiToolGetReport;
+    case 'search_categories':
+      return l10n.aiToolSearchCategories;
+    case 'list_person_groups':
+      return l10n.aiToolListPersonGroups;
+    case 'list_currencies':
+      return l10n.aiToolListCurrencies;
+    case 'delete_person':
+      return l10n.aiToolDeletePerson;
+    case 'create_product':
+      return l10n.aiToolCreateProduct;
+    case 'update_product':
+      return l10n.aiToolUpdateProduct;
+    case 'create_check':
+      return l10n.aiToolCreateCheck;
+    case 'create_transfer':
+      return l10n.aiToolCreateTransfer;
+    case 'create_expense_income':
+      return l10n.aiToolCreateExpenseIncome;
+    case 'update_invoice':
+      return l10n.aiToolUpdateInvoice;
+    case 'delete_invoice':
+      return l10n.aiToolDeleteInvoice;
+    case 'create_lead':
+      return l10n.aiToolCreateLead;
+    case 'execute_workflow':
+      return l10n.aiToolExecuteWorkflow;
+    case 'list_workflow_trigger_catalog':
+      return l10n.aiToolListWorkflowTriggerCatalog;
+    case 'list_workflow_action_catalog':
+      return l10n.aiToolListWorkflowActionCatalog;
+    case 'list_workflow_builtin_nodes':
+      return l10n.aiToolListWorkflowBuiltinNodes;
+    case 'get_workflow_component_schema':
+      return l10n.aiToolGetWorkflowComponentSchema;
+    case 'get_workflow_design_rules':
+      return l10n.aiToolGetWorkflowDesignRules;
+    case 'validate_workflow_draft':
+      return l10n.aiToolValidateWorkflowDraft;
+    case 'get_workflow':
+      return l10n.aiToolGetWorkflow;
+    case 'create_workflow':
+      return l10n.aiToolCreateWorkflow;
+    case 'update_workflow':
+      return l10n.aiToolUpdateWorkflow;
+    case 'delete_workflow':
+      return l10n.aiToolDeleteWorkflow;
+    case 'test_workflow':
+      return l10n.aiToolTestWorkflow;
+    case 'get_workflow_execution_debug':
+      return l10n.aiToolGetWorkflowExecutionDebug;
+    case 'poll_workflow_execution':
+      return l10n.aiToolPollWorkflowExecution;
+    case 'export_business_data':
+      return l10n.aiToolExportBusinessData;
+    case 'list_queryable_fields':
+      return l10n.aiToolListQueryableFields2;
+    case 'list_available_reports':
+      return l10n.aiToolListAvailableReports;
+    case 'list_report_templates':
+      return l10n.aiToolListReportTemplates;
+    case 'get_report_template':
+      return l10n.aiToolGetReportTemplate;
+    case 'get_report_template_scope_catalog':
+      return l10n.aiToolGetReportTemplateScopeCatalog;
+    case 'set_default_report_template':
+      return l10n.aiToolSetDefaultReportTemplate;
+    case 'publish_report_template':
+      return l10n.aiToolPublishReportTemplate;
+    case 'list_marketplace_plugins':
+      return l10n.aiToolListMarketplacePlugins;
+    case 'list_business_plugins':
+      return l10n.aiToolListBusinessPlugins;
+    case 'get_basalam_overview':
+      return l10n.aiToolGetBasalamOverview;
+    case 'list_basalam_dead_letter':
+      return l10n.aiToolListBasalamDeadLetter;
+    case 'adjust_customer_club_points':
+      return l10n.aiToolAdjustCustomerClubPoints;
+    case 'recalculate_customer_club_rfm':
+      return l10n.aiToolRecalculateCustomerClubRfm;
+    case 'update_customer_club_settings':
+      return l10n.aiToolUpdateCustomerClubSettings;
+    case 'get_user_memory':
+      return l10n.aiToolGetUserMemory;
+    case 'update_user_memory':
+      return l10n.aiToolUpdateUserMemory;
+    case 'list_memory_items':
+      return l10n.aiToolListMemoryItems;
+    case 'upsert_memory_item':
+      return l10n.aiToolUpsertMemoryItem;
+    case 'delete_memory_item':
+      return l10n.aiToolDeleteMemoryItem;
+    case 'read_memory':
+      return l10n.aiToolReadMemory;
+    case 'search_business_knowledge':
+      return l10n.aiToolSearchBusinessKnowledge;
+    case 'search_business_knowledge':
+      return l10n.aiToolSearchBusinessKnowledge;
+    case 'upsert_memory_entry':
+      return l10n.aiToolUpsertMemoryEntry;
+    case 'delete_memory_entry':
+      return l10n.aiToolDeleteMemoryEntry;
+    case 'get_oa_dashboard':
+      return l10n.aiToolGetOaDashboard;
+    case 'get_oa_settings':
+      return l10n.aiToolGetOaSettings;
+    case 'update_oa_settings':
+      return l10n.aiToolUpdateOaSettings;
+    case 'list_oa_org_units':
+      return l10n.aiToolListOaOrgUnits;
+    case 'create_oa_org_unit':
+      return l10n.aiToolCreateOaOrgUnit;
+    case 'update_oa_org_unit':
+      return l10n.aiToolUpdateOaOrgUnit;
+    case 'list_oa_positions':
+      return l10n.aiToolListOaPositions;
+    case 'create_oa_position':
+      return l10n.aiToolCreateOaPosition;
+    case 'update_oa_position':
+      return l10n.aiToolUpdateOaPosition;
+    case 'list_my_oa_positions':
+      return l10n.aiToolListMyOaPositions;
+    case 'list_oa_position_holders':
+      return l10n.aiToolListOaPositionHolders;
+    case 'assign_oa_position_holder':
+      return l10n.aiToolAssignOaPositionHolder;
+    case 'end_oa_position_holder':
+      return l10n.aiToolEndOaPositionHolder;
+    case 'list_oa_delegations':
+      return l10n.aiToolListOaDelegations;
+    case 'create_oa_delegation':
+      return l10n.aiToolCreateOaDelegation;
+    case 'end_oa_delegation':
+      return l10n.aiToolEndOaDelegation;
+    case 'list_oa_cartable':
+      return l10n.aiToolListOaCartable;
+    case 'get_oa_letter':
+      return l10n.aiToolGetOaLetter;
+    case 'get_oa_letter_print':
+      return l10n.aiToolGetOaLetterPrint;
+    case 'create_oa_letter_draft':
+      return l10n.aiToolCreateOaLetterDraft;
+    case 'update_oa_letter_draft':
+      return l10n.aiToolUpdateOaLetterDraft;
+    case 'delete_oa_letter_draft':
+      return l10n.aiToolDeleteOaLetterDraft;
+    case 'register_oa_letter':
+      return l10n.aiToolRegisterOaLetter;
+    case 'refer_oa_letter':
+      return l10n.aiToolReferOaLetter;
+    case 'complete_oa_referral':
+      return l10n.aiToolCompleteOaReferral;
+    case 'return_oa_referral':
+      return l10n.aiToolReturnOaReferral;
+    case 'add_oa_paraph':
+      return l10n.aiToolAddOaParaph;
+    case 'add_oa_letter_attachment':
+      return l10n.aiToolAddOaLetterAttachment;
+    case 'remove_oa_letter_attachment':
+      return l10n.aiToolRemoveOaLetterAttachment;
+    case 'archive_oa_letter':
+      return l10n.aiToolArchiveOaLetter;
+    case 'set_oa_follow_up':
+      return l10n.aiToolSetOaFollowUp;
+    case 'link_oa_letters':
+      return l10n.aiToolLinkOaLetters;
+    default:
+      return null;
+  }
+}
+
 
 /// خلاصهٔ بودجه agent برای نمایش در استریم.
 String aiAgentBudgetSummary(
@@ -614,43 +706,36 @@ String aiTraceStepTitle(AppLocalizations l10n, AIAgentTraceStep step) {
   }
 }
 
-bool _isFaLocale(AppLocalizations l10n) =>
-    l10n.localeName.toLowerCase().startsWith('fa');
-
 String aiSessionPlanDefaultTitle(AppLocalizations l10n) =>
-    _isFaLocale(l10n) ? 'برنامهٔ کاری' : 'Work plan';
+    l10n.aiSessionPlanDefaultTitle;
 
 String aiSessionPlanReasoningTitle(AppLocalizations l10n) =>
-    _isFaLocale(l10n) ? 'تحلیل و برنامهٔ کاری' : 'Analysis & work plan';
+    l10n.aiSessionPlanReasoningTitle;
 
 String aiSessionPlanProgressLabel(
   AppLocalizations l10n, {
   required int completed,
   required int total,
 }) =>
-    _isFaLocale(l10n)
-        ? '$completed از $total مرحله انجام شد'
-        : '$completed of $total steps done';
+    l10n.aiSessionPlanProgressLabel(completed, total);
 
 String aiSessionPlanSkipLabel(AppLocalizations l10n) =>
-    _isFaLocale(l10n) ? 'رد کردن' : 'Skip';
+    l10n.aiSessionPlanSkipLabel;
 
 String aiSessionPlanConfirmLabel(AppLocalizations l10n) =>
-    _isFaLocale(l10n) ? 'انجام شد' : 'Done';
+    l10n.aiSessionPlanConfirmLabel;
 
 String aiSessionPlanLinkedToolLabel(AppLocalizations l10n, String tool) =>
-    _isFaLocale(l10n) ? 'ابزار: $tool' : 'Tool: $tool';
+    l10n.aiSessionPlanLinkedToolLabel(tool);
 
 String aiStatusLoadingSessionPlan(AppLocalizations l10n) =>
-    _isFaLocale(l10n) ? 'بارگذاری برنامهٔ کاری…' : 'Loading work plan…';
+    l10n.aiStatusLoadingSessionPlan;
 
 String aiCitationSourcesLabel(AppLocalizations l10n) =>
-    _isFaLocale(l10n) ? 'منابع' : 'Sources';
+    l10n.aiCitationSourcesLabel;
 
 String aiCitationUngroundedWarning(AppLocalizations l10n) =>
-    _isFaLocale(l10n)
-        ? 'اعداد این پاسخ به رکورد منبع در نتایج ابزار وصل نشد.'
-        : 'Numbers in this answer are not linked to a source record.';
+    l10n.aiCitationUngroundedWarning;
 
 String aiActivatedSkillsLabel(AppLocalizations l10n) =>
-    _isFaLocale(l10n) ? 'مهارت فعال' : 'Active skill';
+    l10n.aiActivatedSkillsLabel;

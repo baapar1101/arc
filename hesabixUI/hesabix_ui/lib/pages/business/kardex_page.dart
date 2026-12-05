@@ -5,6 +5,7 @@ import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
 import 'package:hesabix_ui/services/list_filter_preferences_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
@@ -260,11 +261,11 @@ class _KardexPageState extends State<KardexPage> {
         _presets = updated;
         _selectedPresetName = name;
       });
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.presetSaved);
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message: t.presetSaveError(ErrorExtractor.forContext(e, context)),
@@ -289,7 +290,7 @@ class _KardexPageState extends State<KardexPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message: t.presetDeleteError(ErrorExtractor.forContext(e, context)),
@@ -458,7 +459,6 @@ class _KardexPageState extends State<KardexPage> {
   }
 
   DataTableConfig<Map<String, dynamic>> _buildTableConfig(AppLocalizations t) {
-    final isFa = Localizations.localeOf(context).languageCode == 'fa';
     Map<String, dynamic>? baseCurrency;
     for (final currency in _currencies) {
       if (currency['is_default'] == true) {
@@ -468,7 +468,7 @@ class _KardexPageState extends State<KardexPage> {
     }
     baseCurrency ??= _currencies.isNotEmpty ? _currencies.first : null;
     final baseCurrencyCode =
-        (baseCurrency?['code'] ?? (isFa ? 'ارز پایه' : 'base currency'))
+        (baseCurrency?['code'] ?? (t.kardexBaseCurrency))
             .toString();
     final displayCurrency = _selectedCurrencyId == null
         ? baseCurrency
@@ -1048,7 +1048,7 @@ class _KardexPageState extends State<KardexPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
@@ -1309,15 +1309,15 @@ class _KardexPageState extends State<KardexPage> {
               child: DropdownButtonFormField<int?>(
                 value: _selectedCurrencyId,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'ارز نمایش',
+                decoration: InputDecoration(
+                  labelText: appL10n().krdxDisplayCurrency,
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
                 items: [
-                  const DropdownMenuItem<int?>(
+                  DropdownMenuItem<int?>(
                     value: null,
-                    child: Text('همهٔ تراکنش‌ها (ارز پایه)'),
+                    child: Text(appL10n().krdxAllTransactionsBaseCurrency),
                   ),
                   ..._currencies.map(
                     (currency) => DropdownMenuItem<int?>(

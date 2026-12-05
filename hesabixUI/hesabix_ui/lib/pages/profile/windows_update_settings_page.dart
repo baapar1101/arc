@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/windows_update_platform.dart';
@@ -62,7 +63,7 @@ class _WindowsUpdateSettingsPageState extends State<WindowsUpdateSettingsPage> {
         _lastCheckAt = lastCheck;
       });
       if (!silent && mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         if (result.availability == WindowsUpdateAvailability.upToDate) {
           SnackBarHelper.show(context, message: t.windowsUpdateUpToDate);
         } else if (result.hasUpdate) {
@@ -78,7 +79,7 @@ class _WindowsUpdateSettingsPageState extends State<WindowsUpdateSettingsPage> {
       if (!mounted) return;
       setState(() => _error = e.toString());
       if (!silent) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: t.windowsUpdateCheckFailed,
@@ -114,7 +115,7 @@ class _WindowsUpdateSettingsPageState extends State<WindowsUpdateSettingsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!supportsWindowsDesktopUpdate) {
       return Scaffold(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/glass.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../core/auth_store.dart';
 import '../core/locale_controller.dart';
 import '../core/calendar_controller.dart';
@@ -31,7 +32,7 @@ class CombinedUserMenuButton extends StatelessWidget {
   });
 
   void _showUserMenu(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final userName = authStore.currentUserName;
     final userMobile = authStore.currentUserMobile;
@@ -372,7 +373,7 @@ class CombinedUserMenuButton extends StatelessWidget {
   }
 
   void _confirmLogout(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     showGlassDialog(
@@ -517,7 +518,7 @@ class CombinedUserMenuButton extends StatelessWidget {
         child: Icon(Icons.person, size: iconSz),
       ),
       onPressed: () => _showUserMenu(context),
-      tooltip: AppLocalizations.of(context).profile,
+      tooltip: appL10n().profile,
     );
   }
 }

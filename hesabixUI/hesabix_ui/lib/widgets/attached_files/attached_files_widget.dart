@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_storage_service.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -121,7 +123,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
       if (mounted) {
         setState(() {
           _error =
-              'خطا در بارگذاری فایل‌ها: ${ErrorExtractor.forContext(e, context)}';
+              appL10n().attFilErrorLoadingFilesP0('${ErrorExtractor.forContext(e, context)}');
           _loading = false;
         });
       }
@@ -151,7 +153,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
         SnackBarHelper.showError(
         context,
         message:
-            'خطا در دانلود فایل: ${ErrorExtractor.forContext(e, context)}',
+            appL10n().storageFilesErrorDownloadingFileP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -175,13 +177,13 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
         
         widget.onFileDeleted?.call(fileId);
         
-        SnackBarHelper.showSuccess(context, message: 'فایل با موفقیت حذف شد');
+        SnackBarHelper.showSuccess(context, message: appL10n().storageFilesFileDeletedSuccessfully);
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
         context,
-        message: 'خطا در حذف فایل: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().attFilErrorDeletingFileP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -210,29 +212,29 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
     return showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('حذف فایل'),
+        title: Text(appL10n().storageFilesDeleteFile),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'آیا از حذف فایل "${file['original_name']}" اطمینان دارید؟',
+              appL10n().attFilDeleteFileP0('${file['original_name']}'),
               style: theme.textTheme.bodyMedium,
             ),
             SizedBox(height: 16),
             if (usageError != null)
               Text(
-                'خطا در دریافت وابستگی‌ها: $usageError',
+                appL10n().storageFilesErrorLoadingDependenciesP0('${usageError}'),
                 style: theme.textTheme.bodySmall?.copyWith(color: SemanticColorResolver.negative(context)),
               )
             else if (dependencies.isEmpty)
               Text(
-                'این فایل در هیچ بخش دیگری استفاده نشده است.',
+                appL10n().attFilThisFileIsNotUsedIn,
                 style: theme.textTheme.bodySmall,
               )
             else ...[
               Text(
-                'این فایل در بخش‌های زیر استفاده شده است:',
+                appL10n().storageFilesThisFileIsUsedInThe,
                 style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
@@ -259,7 +261,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
               ),
               SizedBox(height: 8),
               Text(
-                'با حذف فایل، لینک‌های مرتبط نیز پاک می‌شوند.',
+                appL10n().attFilDeletingTheFileAlsoRemovesRelated,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -268,12 +270,12 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: const Text('حذف'),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -325,7 +327,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
                 IconButton(
                   icon: Icon(Icons.refresh),
                   onPressed: _loadFiles,
-                  tooltip: 'بروزرسانی',
+                  tooltip: appL10n().pluginMarketplaceRefresh,
                 ),
             ],
           ),
@@ -356,7 +358,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
                   ),
                   TextButton(
                     onPressed: _loadFiles,
-                    child: const Text('تلاش مجدد'),
+                    child: Text(appL10n().loanFacilityRetry),
                   ),
                 ],
               ),
@@ -368,7 +370,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
               padding: const EdgeInsets.all(16),
               child: Center(
                 child: Text(
-                  'هیچ فایلی الصاق نشده است',
+                  appL10n().attFilNoFilesAreAttached,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.grey,
                   ),
@@ -386,7 +388,7 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
               separatorBuilder: (context, index) => const Divider(height: 1),
               itemBuilder: (context, index) {
                 final file = _files[index];
-                final filename = file['original_name'] as String? ?? 'نامشخص';
+                final filename = file['original_name'] as String? ?? appL10n().taxVatUnknown;
                 final fileSize = file['file_size'] as int? ?? 0;
                 final mimeType = file['mime_type'] as String?;
 
@@ -411,14 +413,14 @@ class _AttachedFilesWidgetState extends State<AttachedFilesWidget> {
                       IconButton(
                         icon: Icon(Icons.download),
                         onPressed: () => _downloadFile(file),
-                        tooltip: 'دانلود',
+                        tooltip: appL10n().reportTemplateDownload,
                         color: theme.colorScheme.primary,
                       ),
                       if (widget.allowDelete)
                         IconButton(
                           icon: const Icon(Icons.delete_outline),
                           onPressed: () => _deleteFile(file),
-                          tooltip: 'حذف',
+                          tooltip: appL10n().reportTemplateDelete,
                           color: SemanticColorResolver.negative(context),
                         ),
                     ],

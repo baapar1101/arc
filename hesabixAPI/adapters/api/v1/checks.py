@@ -88,7 +88,7 @@ async def create_check_endpoint(
     payload: Dict[str, Any] = body.model_dump(exclude_unset=True)
     # ثبت سند حسابداری الزامی است - بررسی دسترسی نوشتن حسابداری
     if not ctx.has_any_permission("accounting", "write"):
-        raise ApiError("FORBIDDEN", "Missing permission: accounting.write (required for check creation)", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     created = create_check(db, business_id, ctx.get_user_id(), payload)
     return success_response(data=format_datetime_fields(created, request), request=request, message="CHECK_CREATED")
 @router.post(
@@ -107,16 +107,16 @@ async def endorse_check_endpoint(
     # access check
     before = get_check_by_id(db, check_id)
     if not before:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     try:
         biz_id = int(before.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     # ثبت سند حسابداری الزامی است - بررسی دسترسی نوشتن حسابداری
     if not ctx.has_any_permission("accounting", "write"):
-        raise ApiError("FORBIDDEN", "Missing permission: accounting.write (required for check actions)", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = endorse_check(db, check_id, ctx.get_user_id(), payload)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_ENDORSED")
 
@@ -136,16 +136,16 @@ async def clear_check_endpoint(
     payload: Dict[str, Any] = body.model_dump(exclude_unset=True)
     before = get_check_by_id(db, check_id)
     if not before:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     try:
         biz_id = int(before.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     # ثبت سند حسابداری الزامی است - بررسی دسترسی نوشتن حسابداری
     if not ctx.has_any_permission("accounting", "write"):
-        raise ApiError("FORBIDDEN", "Missing permission: accounting.write (required for check actions)", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = clear_check(db, check_id, ctx.get_user_id(), payload)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_CLEARED")
 
@@ -165,16 +165,16 @@ async def return_check_endpoint(
     payload: Dict[str, Any] = body.model_dump(exclude_unset=True)
     before = get_check_by_id(db, check_id)
     if not before:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     try:
         biz_id = int(before.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     # ثبت سند حسابداری الزامی است - بررسی دسترسی نوشتن حسابداری
     if not ctx.has_any_permission("accounting", "write"):
-        raise ApiError("FORBIDDEN", "Missing permission: accounting.write (required for check actions)", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = return_check(db, check_id, ctx.get_user_id(), payload)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_RETURNED")
 
@@ -194,16 +194,16 @@ async def bounce_check_endpoint(
     payload: Dict[str, Any] = body.model_dump(exclude_unset=True)
     before = get_check_by_id(db, check_id)
     if not before:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     try:
         biz_id = int(before.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     # ثبت سند حسابداری الزامی است - بررسی دسترسی نوشتن حسابداری
     if not ctx.has_any_permission("accounting", "write"):
-        raise ApiError("FORBIDDEN", "Missing permission: accounting.write (required for check actions)", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = bounce_check(db, check_id, ctx.get_user_id(), payload)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_BOUNCED")
 
@@ -223,16 +223,16 @@ async def pay_check_endpoint(
     payload: Dict[str, Any] = body.model_dump(exclude_unset=True)
     before = get_check_by_id(db, check_id)
     if not before:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     try:
         biz_id = int(before.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     # ثبت سند حسابداری الزامی است - بررسی دسترسی نوشتن حسابداری
     if not ctx.has_any_permission("accounting", "write"):
-        raise ApiError("FORBIDDEN", "Missing permission: accounting.write (required for check actions)", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = pay_check(db, check_id, ctx.get_user_id(), payload)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_PAID")
 
@@ -252,16 +252,16 @@ async def deposit_check_endpoint(
     payload: Dict[str, Any] = body.model_dump(exclude_unset=True)
     before = get_check_by_id(db, check_id)
     if not before:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     try:
         biz_id = int(before.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     # ثبت سند حسابداری الزامی است - بررسی دسترسی نوشتن حسابداری
     if not ctx.has_any_permission("accounting", "write"):
-        raise ApiError("FORBIDDEN", "Missing permission: accounting.write (required for check actions)", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = deposit_check(db, check_id, ctx.get_user_id(), payload)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_DEPOSITED")
 
@@ -280,13 +280,13 @@ async def get_check_endpoint(
 ):
     result = get_check_by_id(db, check_id)
     if not result:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     try:
         biz_id = int(result.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_DETAILS")
 
 
@@ -304,13 +304,13 @@ async def get_check_history_endpoint(
     # بررسی دسترسی
     check = get_check_by_id(db, check_id)
     if not check:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     try:
         biz_id = int(check.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     result = get_check_history_and_documents(db, check_id)
     
@@ -339,18 +339,18 @@ async def update_check_endpoint(
     # بررسی دسترسی قبل از update
     before = get_check_by_id(db, check_id)
     if not before:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     try:
         biz_id = int(before.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     payload: Dict[str, Any] = body.model_dump(exclude_unset=True)
     result = update_check(db, check_id, payload)
     if result is None:
-        raise ApiError("CHECK_NOT_FOUND", "Check not found", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
     return success_response(data=format_datetime_fields(result, request), request=request, message="CHECK_UPDATED")
 
 
@@ -373,10 +373,10 @@ async def delete_check_endpoint(
         except Exception:
             biz_id = None
         if biz_id is not None and not ctx.can_access_business(biz_id):
-            raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     # بررسی دسترسی حسابداری برای حذف اسناد مرتبط
     if not ctx.has_any_permission("accounting", "write"):
-        raise ApiError("FORBIDDEN", "Missing permission: accounting.write (required for check deletion)", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     delete_check(db, check_id, user_id=ctx.get_user_id())
     return success_response(data=None, request=request, message="CHECK_DELETED")
 
@@ -468,13 +468,13 @@ async def get_reconciliation_endpoint(
 ):
     result = get_reconciliation_by_id(db, reconciliation_id)
     if not result:
-        raise ApiError("RECONCILIATION_NOT_FOUND", "جلسه راس‌گیری پیدا نشد", http_status=404)
+        raise ApiError("RECONCILIATION_NOT_FOUND", "RECONCILIATION_NOT_FOUND", http_status=404)
     try:
         biz_id = int(result.get("business_id"))
     except Exception:
         biz_id = None
     if biz_id is not None and not ctx.can_access_business(biz_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     return success_response(data=format_datetime_fields(result, request), request=request, message="RECONCILIATION_DETAILS")
 
 
@@ -496,7 +496,7 @@ async def delete_reconciliation_endpoint(
         except Exception:
             biz_id = None
         if biz_id is not None and not ctx.can_access_business(biz_id):
-            raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     delete_reconciliation(db, reconciliation_id)
     return success_response(data=None, request=request, message="RECONCILIATION_DELETED")
 
@@ -523,7 +523,7 @@ async def export_checks_excel(
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
     from fastapi.responses import Response
-    from app.core.i18n import negotiate_locale, locale_dependency, Translator
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, locale_dependency, Translator
     from app.core.calendar import CalendarConverter, get_calendar_type_from_header
     import datetime as dt_module
     
@@ -535,7 +535,7 @@ async def export_checks_excel(
     # Get calendar type
     calendar_type = get_calendar_type_from_header(request.headers.get("X-Calendar-Type"))
     if not calendar_type:
-        calendar_type = "jalali" if is_fa else "gregorian"
+        calendar_type = "gregorian"
     
     # Build query dict from flat body
     max_export_records = 10000
@@ -850,7 +850,7 @@ async def export_checks_pdf(
     """خروجی PDF لیست چک‌ها"""
     from weasyprint import HTML, CSS
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale, locale_dependency, Translator
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, locale_dependency, Translator
     from app.core.calendar import CalendarConverter, get_calendar_type_from_header
     from html import escape
     from fastapi.responses import Response
@@ -860,13 +860,12 @@ async def export_checks_pdf(
     # Get locale and translator
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     translator = await locale_dependency(request)
-    is_rtl = locale.startswith('fa')
-    is_fa = locale == 'fa'
+    is_rtl = locale in ARABIC_SCRIPT_LOCALES
     
     # Get calendar type
     calendar_type = get_calendar_type_from_header(request.headers.get("X-Calendar-Type"))
     if not calendar_type:
-        calendar_type = "jalali" if is_fa else "gregorian"
+        calendar_type = "gregorian"
     
     # Build query dict from flat body
     max_export_records = 10000

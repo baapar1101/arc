@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:data_table_2/data_table_2.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/services/report_template_service.dart';
@@ -1054,7 +1055,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
         setState(() {
           _error = ErrorExtractor.extractErrorMessage(
             e,
-            AppLocalizations.of(context),
+            appL10n(),
           );
         });
       }
@@ -2019,7 +2020,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
     final t = Localizations.of<AppLocalizations>(context, AppLocalizations)!;
     final theme = Theme.of(context);
 
-    final List<Widget> tableBodyColumnChildren = [
+    final tableBodyColumnChildren = <Widget>[
       // Header
       if (_shouldShowHeader()) ...[
         _buildHeader(t, theme),
@@ -2079,7 +2080,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
               Icon(Icons.check_box, size: 18, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
               Text(
-                '${_selectedRows.length} مورد انتخاب شده',
+                appL10n().dtSelectedCountP0('${_selectedRows.length}'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onPrimaryContainer,
@@ -2089,7 +2090,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
               TextButton.icon(
                 onPressed: _clearRowSelection,
                 icon: const Icon(Icons.clear),
-                label: const Text('لغو انتخاب'),
+                label: Text(appL10n().dtCancelSelection),
               ),
             ],
           ),
@@ -2308,11 +2309,11 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
 
         if (isMobileHeader)
           Tooltip(
-            message: 'امکانات بیشتر',
+            message: appL10n().dtMoreFeatures,
             child: IconButton(
               onPressed: () => _showMobileHeaderActionsSheet(t, theme),
               icon: const Icon(Icons.tune),
-              tooltip: 'امکانات بیشتر',
+              tooltip: appL10n().dtMoreFeatures,
             ),
           )
         else
@@ -2360,7 +2361,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
         // Actions menu
         PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert),
-          tooltip: 'عملیات',
+          tooltip: appL10n().dtOperations,
           onSelected: (value) {
             switch (value) {
               case 'refresh':
@@ -2546,7 +2547,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
                     size: 20,
                   ),
                   const SizedBox(width: 8),
-                  const Text('حالت فشرده'),
+                  Text(appL10n().dtCompactMode),
                 ],
               ),
             ),
@@ -2691,7 +2692,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'امکانات جدول',
+                  appL10n().dtTableFeatures,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -2796,7 +2797,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
                 if (customActions.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'سایر عملیات',
+                    appL10n().dtOtherActions,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -3033,7 +3034,7 @@ class _DataTableWidgetState<T> extends State<DataTableWidget<T>> {
                           ),
                           const SizedBox(width: 8),
                           IconButton(
-                            tooltip: AppLocalizations.of(context).reload,
+                            tooltip: appL10n().reload,
                             onPressed: _isLoadingTemplates
                                 ? null
                                 : () {
@@ -4501,7 +4502,7 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
 
     return Tooltip(
       message:
-          'کلیک برای مرتب‌سازی • Shift+کلیک برای افزودن سطح دوم مرتب‌سازی • راست‌کلیک برای منوی تنظیمات • درگ لبه راست برای تغییر عرض',
+          appL10n().dtSortTooltip,
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() {
@@ -4589,7 +4590,7 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
                     top: 0,
                     bottom: 0,
                     child: Tooltip(
-                      message: 'تنظیمات ستون',
+                      message: appL10n().columnSettings,
                       waitDuration: const Duration(milliseconds: 400),
                       child: PopupMenuButton<String>(
                         padding: EdgeInsets.zero,
@@ -4645,7 +4646,7 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
                                       : theme.iconTheme.color,
                                 ),
                                 const SizedBox(width: 8),
-                                Text('جست‌وجو'),
+                                Text(appL10n().search),
                                 if (widget.hasActiveFilter) ...[
                                   const Spacer(),
                                   Container(
@@ -4662,34 +4663,34 @@ class _ColumnHeaderWithSearchState extends State<_ColumnHeaderWithSearch> {
                           ),
                           if (showColumnSettings) const PopupMenuDivider(),
                           if (widget.onPinLeft != null)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'pinLeft',
-                              child: Text('پین چپ'),
+                              child: Text(appL10n().dtPinLeft),
                             ),
                           if (widget.onPinRight != null)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'pinRight',
-                              child: Text('پین راست'),
+                              child: Text(appL10n().dtPinRight),
                             ),
                           if (widget.onUnpin != null)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'unpin',
-                              child: Text('برداشتن پین'),
+                              child: Text(appL10n().dtUnpin),
                             ),
                           if (widget.onUnpin != null ||
                               widget.onPinLeft != null ||
                               widget.onPinRight != null)
                             const PopupMenuDivider(),
                           if (widget.onHide != null)
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'hide',
-                              child: Text('مخفی کردن ستون'),
+                              child: Text(appL10n().dtHideColumn),
                             ),
                           if (widget.onResetColumns != null) ...[
                             const PopupMenuDivider(),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'reset',
-                              child: Text('بازنشانی ستون‌ها'),
+                              child: Text(appL10n().dtResetColumns),
                             ),
                           ],
                         ],

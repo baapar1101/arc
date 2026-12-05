@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/ai_models.dart';
@@ -28,47 +30,47 @@ class SlashCommand {
   });
 }
 
-const kSlashCommands = [
+List<SlashCommand> slashCommands() => [
   SlashCommand(
-    command: '/گزارش',
-    description: 'گزارش جامع مالی',
-    prompt: 'یک گزارش جامع از وضعیت مالی کسب‌وکار شامل فروش، هزینه‌ها و سود تهیه کن.',
+    command: appL10n().aiCompReport,
+    description: appL10n().aiCompFullFinancialReport,
+    prompt: appL10n().aiCompPrepareAFullFinancialReportIncluding,
     icon: Icons.bar_chart_rounded,
   ),
   SlashCommand(
-    command: '/فاکتور',
-    description: 'جستجوی فاکتورها',
-    prompt: 'فاکتورهای اخیر کسب‌وکار را نشان بده.',
+    command: appL10n().aiCompInvoice,
+    description: appL10n().aiCompSearchInvoices,
+    prompt: appL10n().aiCompShowRecentBusinessInvoices,
     icon: Icons.receipt_long_outlined,
   ),
   SlashCommand(
-    command: '/موجودی',
-    description: 'وضعیت موجودی انبار',
-    prompt: 'وضعیت موجودی انبار و کالاهای کم‌موجود را بررسی کن.',
+    command: appL10n().aiCompStock,
+    description: appL10n().aiCompWarehouseStockStatus,
+    prompt: appL10n().aiCompCheckWarehouseStockAndLowStock,
     icon: Icons.inventory_2_outlined,
   ),
   SlashCommand(
-    command: '/مشتریان',
-    description: 'لیست مشتریان و بدهکاران',
-    prompt: 'لیست مشتریان با بیشترین بدهی را نشان بده.',
+    command: appL10n().aiCompCustomers,
+    description: appL10n().aiCompCustomersAndDebtors,
+    prompt: appL10n().aiCompShowCustomersWithTheHighestDebt,
     icon: Icons.people_outline_rounded,
   ),
   SlashCommand(
-    command: '/داشبورد',
-    description: 'خلاصه داشبورد',
-    prompt: 'خلاصه‌ای از وضعیت کلی کسب‌وکار امروز بده.',
+    command: appL10n().aiCompDashboard,
+    description: appL10n().aiCompDashboardSummary,
+    prompt: appL10n().aiCompSummarizeTheOverallBusinessStatusFor,
     icon: Icons.dashboard_outlined,
   ),
   SlashCommand(
-    command: '/مقایسه',
-    description: 'مقایسه ماهانه',
-    prompt: 'فروش و درآمد این ماه را با ماه گذشته مقایسه کن.',
+    command: appL10n().aiCompCompare,
+    description: appL10n().advancedProductionReportMonthly,
+    prompt: appL10n().aiCompCompareThisMonthSSalesAnd,
     icon: Icons.compare_arrows_rounded,
   ),
   SlashCommand(
-    command: '/هشدار',
-    description: 'هشدارهای مالی',
-    prompt: 'هشدارها و نکات مهم مالی کسب‌وکار را بررسی کن.',
+    command: appL10n().aiCompAlert,
+    description: appL10n().aiCompFinancialAlerts,
+    prompt: appL10n().aiCompReviewImportantFinancialAlertsAndNotes,
     icon: Icons.warning_amber_rounded,
   ),
 ];
@@ -207,7 +209,7 @@ class _AIChatComposerState extends State<AIChatComposer> {
     }
 
     final query = text.toLowerCase();
-    final matches = kSlashCommands
+    final matches = slashCommands()
         .where((c) =>
             c.command.toLowerCase().startsWith(query) ||
             c.description.contains(query.replaceAll('/', '')))
@@ -268,7 +270,7 @@ class _AIChatComposerState extends State<AIChatComposer> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final compact = AIChatDesign.isCompactWidth(context);
     final isCenter = widget.placement == AIChatComposerPlacement.center;
     final composerHint = compact
@@ -598,7 +600,7 @@ class _SlashCommandOverlay extends StatelessWidget {
                       size: 14, color: scheme.primary),
                   const SizedBox(width: 4),
                   Text(
-                    'دستورات سریع',
+                    appL10n().aiCompQuickCommands,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.primary,
                       fontWeight: FontWeight.w600,
@@ -688,7 +690,7 @@ class _SendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
 
     return Semantics(
       button: true,

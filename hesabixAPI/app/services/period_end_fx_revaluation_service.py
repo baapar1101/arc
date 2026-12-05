@@ -52,9 +52,7 @@ def _get_account_by_code(db: Session, code: str) -> Account:
 		and_(Account.business_id == None, Account.code == str(code))  # noqa: E711
 	).first()
 	if not acc:
-		raise ApiError(
-			"FX_ACCOUNT_MISSING",
-			f"حساب تسعیر با کد {code} در درخت حساب‌ها یافت نشد",
+		raise ApiError("FX_ACCOUNT_MISSING", "FX_ACCOUNT_MISSING",
 			http_status=400,
 		)
 	return acc
@@ -289,7 +287,7 @@ def preview_period_end_fx_revaluation(
 	assert_multi_currency(db, int(business_id))
 	biz = db.get(Business, int(business_id))
 	if not biz or not biz.default_currency_id:
-		raise ApiError("NO_DEFAULT_CURRENCY", "ارز پایه تنظیم نشده", http_status=400)
+		raise ApiError("NO_DEFAULT_CURRENCY", "NO_DEFAULT_CURRENCY", http_status=400)
 	base_id = int(biz.default_currency_id)
 
 	fy = None
@@ -302,7 +300,7 @@ def preview_period_end_fx_revaluation(
 			.first()
 		)
 	if not fy or int(fy.business_id) != int(business_id):
-		raise ApiError("FISCAL_YEAR_NOT_FOUND", "سال مالی یافت نشد", http_status=404)
+		raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 
 	when = as_of or datetime.now(timezone.utc)
 	base_quant, round_on = get_currency_quant_and_round(db, base_id)
@@ -574,9 +572,7 @@ def create_period_end_fx_revaluation_document(
 		if not p.get("skipped") and not p.get("error") and _d(p.get("adjustment_base")) != 0
 	]
 	if not adjustable:
-		raise ApiError(
-			"NO_FX_ADJUSTMENTS",
-			"هیچ ماندهٔ ارزی نیازمند تسعیر یافت نشد (یا ارزش دفتری با نرخ روز یکی است)",
+		raise ApiError("NO_FX_ADJUSTMENTS", "NO_FX_ADJUSTMENTS",
 			http_status=400,
 		)
 

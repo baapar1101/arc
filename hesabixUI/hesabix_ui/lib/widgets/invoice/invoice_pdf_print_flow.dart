@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/business_api_service.dart';
@@ -132,7 +134,7 @@ class InvoicePdfPrintFlow {
       if (!context.mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در تولید PDF: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().docDlgErrorGeneratingPdfP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }

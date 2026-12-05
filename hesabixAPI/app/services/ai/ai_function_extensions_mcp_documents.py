@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Any, Dict, List
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 _MAX_BULK = 100
 _MAX_LINES = 200
@@ -65,9 +66,7 @@ def _current_fiscal_year(db, business_id: int):
         .first()
     )
     if not fy:
-        raise ValueError(
-            "سال مالی جاری برای این کسب‌وکار یافت نشد. ابتدا سال مالی ایجاد/فعال کنید."
-        )
+        raise ValueError("AI_VE_a1e7542b9cfa")
     return fy
 
 
@@ -80,7 +79,7 @@ def _tenant_document(db, business_id: int, document_id: int):
         .first()
     )
     if not doc:
-        raise ValueError("سند در کسب‌وکار متصل پیدا نشد")
+        raise ValueError("AI_VE_d56496277cd4")
     return doc
 
 
@@ -90,7 +89,7 @@ def _require_delete_permission(ctx, db, business_id: int) -> None:
     if not has_business_permission_for_business(
         ctx, db, business_id, "accounting_documents", "delete"
     ):
-        raise ValueError("مجوز accounting_documents.delete برای حذف سند لازم است")
+        raise ValueError("AI_VE_b0140820c84c")
 
 
 CREATE_MANUAL_DOCUMENT_SCHEMA = _schema(
@@ -160,7 +159,7 @@ def _line_amount(lines: List[Dict[str, Any]]) -> float:
 def _unique_ids(raw: List[Any], *, field: str) -> List[int]:
     ids = [int(value) for value in raw]
     if len(ids) != len(set(ids)):
-        raise ValueError(f"{field} نباید شناسهٔ تکراری داشته باشد")
+        raise ValueError(mcp_fmt("AI_VF_e0e3bc16cd8d", field=field))
     return ids
 
 
@@ -216,13 +215,11 @@ def update_manual_document_handler(args: Dict[str, Any], context: Dict[str, Any]
     document_id = int(args["document_id"])
     doc = _tenant_document(db, business_id, document_id)
     if getattr(doc, "document_type", None) != "manual":
-        raise ValueError(
-            "فقط اسناد دستی (manual) قابل ویرایش هستند. اسناد خودکار را از منبع اصلی ویرایش کنید."
-        )
+        raise ValueError("AI_VE_5b557af4b831")
     fy = _current_fiscal_year(db, business_id)
     doc_fy = getattr(doc, "fiscal_year_id", None)
     if doc_fy is not None and int(doc_fy) != int(fy.id):
-        raise ValueError("ویرایش سند فقط در سال مالی جاری مجاز است.")
+        raise ValueError("AI_VE_f52845d24ccc")
     data = {key: value for key, value in args.items() if key != "document_id"}
     try:
         return update_manual_document(db, document_id, data)
@@ -239,9 +236,7 @@ def delete_manual_document_handler(args: Dict[str, Any], context: Dict[str, Any]
     _require_delete_permission(context["user_context"], db, business_id)
     doc = _tenant_document(db, business_id, document_id)
     if getattr(doc, "document_type", None) != "manual":
-        raise ValueError(
-            "فقط اسناد دستی (manual) قابل حذف هستند. اسناد خودکار را از منبع اصلی حذف کنید."
-        )
+        raise ValueError("AI_VE_c3a3edd93f6a")
     try:
         success = delete_document(db, document_id)
     except Exception as exc:
@@ -265,7 +260,7 @@ def bulk_delete_manual_documents_handler(args: Dict[str, Any], context: Dict[str
     )
     found = {int(doc.id): doc for doc in docs}
     if len(found) != len(ids):
-        raise ValueError("همهٔ شناسه‌ها باید متعلق به کسب‌وکار متصل باشند")
+        raise ValueError("AI_VE_d4cc3aa9412e")
 
     deleted_ids: List[int] = []
     errors: List[Dict[str, Any]] = []

@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/widgets/ai/ai_channel_assist_stream.dart';
@@ -96,7 +97,7 @@ class _AITicketAssistantState extends State<AITicketAssistant>
       });
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).aiTicketSuggestFailed(
+        message: appL10n().aiTicketSuggestFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -107,18 +108,18 @@ class _AITicketAssistantState extends State<AITicketAssistant>
     if (await showGlassDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(AppLocalizations.of(context).aiTicketAutoReplyConfirmTitle),
+            title: Text(appL10n().aiTicketAutoReplyConfirmTitle),
             content: Text(
-              AppLocalizations.of(context).aiTicketAutoReplyConfirmBody,
+              appL10n().aiTicketAutoReplyConfirmBody,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('لغو'),
+                child: Text(appL10n().aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('تأیید'),
+                child: Text(appL10n().businessConfirmation),
               ),
             ],
           ),
@@ -139,7 +140,7 @@ class _AITicketAssistantState extends State<AITicketAssistant>
         final replyText = data?['content'] as String? ??
             data?['suggested_reply'] as String? ??
             result['message'] as String? ??
-            'پاسخی ارسال نشد';
+            appL10n().aiTktNoReplyWasSent;
 
         setState(() {
           _autoReplying = false;
@@ -150,7 +151,7 @@ class _AITicketAssistantState extends State<AITicketAssistant>
         }
 
         if (mounted) {
-          SnackBarHelper.show(context, message: 'پاسخ با موفقیت ارسال شد');
+          SnackBarHelper.show(context, message: appL10n().aiTktReplySentSuccessfully);
         }
       } catch (e) {
         setState(() {
@@ -160,7 +161,7 @@ class _AITicketAssistantState extends State<AITicketAssistant>
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: 'خطا در ارسال پاسخ: ${ErrorExtractor.forContext(e, context)}',
+            message: appL10n().aiTktErrorSendingReplyP0('${ErrorExtractor.forContext(e, context)}'),
           );
         }
       }
@@ -170,7 +171,7 @@ class _AITicketAssistantState extends State<AITicketAssistant>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
 
     final suggestButton = OutlinedButton.icon(
       onPressed: _suggesting ? null : _suggestReply,

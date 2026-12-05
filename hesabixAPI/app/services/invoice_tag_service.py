@@ -74,9 +74,9 @@ def create_invoice_tag(
 ) -> Dict[str, Any]:
 	name = (name or "").strip()
 	if not name:
-		raise ApiError("INVALID_NAME", "نام برچسب الزامی است", http_status=400)
+		raise ApiError("INVALID_NAME", "INVALID_NAME", http_status=400)
 	if len(name) > 120:
-		raise ApiError("INVALID_NAME", "نام برچسب بیش‌از حد طولانی است", http_status=400)
+		raise ApiError("INVALID_NAME", "INVALID_NAME", http_status=400)
 	dup = (
 		db.query(DocumentInvoiceTag)
 		.filter(
@@ -88,7 +88,7 @@ def create_invoice_tag(
 		.first()
 	)
 	if dup is not None:
-		raise ApiError("TAG_NAME_DUPLICATE", "برچسبی با این نام از قبل وجود دارد", http_status=400)
+		raise ApiError("TAG_NAME_DUPLICATE", "TAG_NAME_DUPLICATE", http_status=400)
 	mx = (
 		db.query(func.max(DocumentInvoiceTag.sort_order))
 		.filter(DocumentInvoiceTag.business_id == business_id)
@@ -110,9 +110,7 @@ def create_invoice_tag(
 
 
 def _raise_system_tag_protected(action: str) -> None:
-	raise ApiError(
-		"SYSTEM_TAG_PROTECTED",
-		f"برچسب پیش‌فرض قابل {action} نیست",
+	raise ApiError("SYSTEM_TAG_PROTECTED", "SYSTEM_TAG_PROTECTED",
 		http_status=400,
 	)
 
@@ -126,7 +124,7 @@ def update_invoice_tag(
 		.first()
 	)
 	if t is None:
-		raise ApiError("TAG_NOT_FOUND", "برچسب یافت نشد", http_status=404)
+		raise ApiError("TAG_NOT_FOUND", "TAG_NOT_FOUND", http_status=404)
 	if t.is_system:
 		if "name" in data and data["name"] is not None:
 			new_name = str(data["name"]).strip()
@@ -145,7 +143,7 @@ def update_invoice_tag(
 	if "name" in data and data["name"] is not None:
 		new_name = str(data["name"]).strip()
 		if not new_name:
-			raise ApiError("INVALID_NAME", "نام برچسب نامعتبر است", http_status=400)
+			raise ApiError("INVALID_NAME", "INVALID_NAME", http_status=400)
 		od = (
 			db.query(DocumentInvoiceTag)
 			.filter(
@@ -158,7 +156,7 @@ def update_invoice_tag(
 			.first()
 		)
 		if od is not None:
-			raise ApiError("TAG_NAME_DUPLICATE", "برچسبی با این نام از قبل وجود دارد", http_status=400)
+			raise ApiError("TAG_NAME_DUPLICATE", "TAG_NAME_DUPLICATE", http_status=400)
 		t.name = new_name
 	if "color" in data:
 		t.color = (str(data["color"])[:32] if data["color"] is not None else None) or None
@@ -183,7 +181,7 @@ def replace_document_invoice_tags(
 		try:
 			v = int(x)
 		except (TypeError, ValueError):
-			raise ApiError("INVALID_TAG_IDS", "شناسه برچسب نامعتبر است", http_status=400)
+			raise ApiError("INVALID_TAG_IDS", "INVALID_TAG_IDS", http_status=400)
 		if v not in seen:
 			seen.add(v)
 			ids.append(v)
@@ -206,7 +204,7 @@ def replace_document_invoice_tags(
 		.all()
 	)
 	if len(q) != len(set(ids)):
-		raise ApiError("INVALID_TAG_IDS", "یک یا چند برچسب نامعتبر یا غیرفعال است", http_status=400)
+		raise ApiError("INVALID_TAG_IDS", "INVALID_TAG_IDS", http_status=400)
 	for tid in ids:
 		db.add(DocumentInvoiceTagLink(document_id=document_id, tag_id=tid))
 	db.flush()

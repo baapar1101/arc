@@ -5,8 +5,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/core/locale_support.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/business_panel_ui_store.dart';
 import 'package:hesabix_ui/pages/business/pay_page_payment_details_dialog.dart';
 import 'package:hesabix_ui/pages/business/pay_page_poster_pdf.dart';
@@ -163,8 +165,8 @@ class _PayPageSettingsPageState extends State<PayPageSettingsPage>
           _usernameOk = r['available'] == true;
           _usernameStatus = (r['message'] as String?) ??
               (r['available'] == true
-                  ? AppLocalizations.of(context).payPageUsernameAvailable
-                  : AppLocalizations.of(context).payPageUsernameTaken);
+                  ? appL10n().payPageUsernameAvailable
+                  : appL10n().payPageUsernameTaken);
         });
       } catch (_) {
         if (!mounted) return;
@@ -177,7 +179,7 @@ class _PayPageSettingsPageState extends State<PayPageSettingsPage>
   }
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_enabled) {
       if (_usernameCtrl.text.trim().isEmpty) {
         SnackBarHelper.showError(context, message: t.payPageUsernameInvalid);
@@ -243,7 +245,7 @@ class _PayPageSettingsPageState extends State<PayPageSettingsPage>
     if (url == null) return;
     await Clipboard.setData(ClipboardData(text: url));
     if (!mounted) return;
-    SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).payPageLinkCopied);
+    SnackBarHelper.showSuccess(context, message: appL10n().payPageLinkCopied);
   }
 
   Future<Uint8List?> _loadLogoBytes() async {
@@ -264,7 +266,7 @@ class _PayPageSettingsPageState extends State<PayPageSettingsPage>
   }
 
   Future<void> _printPoster() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final url = _publicUrl;
     if (url == null || url.isEmpty) {
       SnackBarHelper.showError(context, message: t.payPagePrintNeedLink);
@@ -284,7 +286,7 @@ class _PayPageSettingsPageState extends State<PayPageSettingsPage>
         footer: t.payPagePosterFooter,
         introText: _introCtrl.text.trim().isEmpty ? null : _introCtrl.text.trim(),
         logoBytes: await _loadLogoBytes(),
-        isPersian: Localizations.localeOf(context).languageCode == 'fa',
+        isPersian: AppLocale.usesArabicScript(Localizations.localeOf(context)),
       );
       if (!mounted) return;
       await PdfOutputService.deliverPdf(
@@ -307,7 +309,7 @@ class _PayPageSettingsPageState extends State<PayPageSettingsPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.businessSettingsPayPage),
@@ -621,7 +623,7 @@ class _PayPageSettingsPageState extends State<PayPageSettingsPage>
                 }
                 return HesabixDateUtils.formatApiDateForDisplay(
                   it is Map ? it['created_at'] : it,
-                  Localizations.localeOf(context).languageCode == 'fa',
+                  ApiClient.getCalendarController()?.isJalali ?? true,
                 );
               },
             ),

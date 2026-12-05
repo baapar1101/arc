@@ -1,7 +1,7 @@
 """MCP tools for Woo control extras, Fanava extras, DigiPay settlements, leave business."""
 from __future__ import annotations
 
-from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_commit, mcp_db, mcp_jsonable, mcp_run, mcp_schema, mcp_uid
+from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_commit, mcp_db, mcp_jsonable, mcp_locale, mcp_run, mcp_schema, mcp_uid
 
 EMPTY = mcp_schema({})
 PAGE_SEARCH = mcp_schema(
@@ -44,7 +44,7 @@ def _woo(context) -> None:
     from app.core.woocommerce_plugin_dependency import check_woocommerce_plugin_active
 
     if not check_woocommerce_plugin_active(mcp_db(context), mcp_bid(context)):
-        raise ValueError("افزونه ووکامرس برای این کسب‌وکار فعال نیست")
+        raise ValueError("AI_VE_58c50869bd1d")
 
 
 def _mask(data):
@@ -175,7 +175,7 @@ def delete_fanava_invoice_handler(args, context):
     history = _fanava(context, lambda client, token, account: client.check_status(token, int(account.cartable_id), fid))
     latest = history[-1] if isinstance(history, list) and history else {}
     if str((latest or {}).get("status") or "").upper() != "SAVE":
-        raise ValueError("فقط صورتحساب ذخیره‌شده و ارسال‌نشده از فن‌آوا قابل حذف است.")
+        raise ValueError("AI_VE_727f95336027")
     result = _fanava(context, lambda client, token, account: client.delete_invoice(token, int(account.cartable_id), fid))
     return {"deleted": True, "result": result}
 
@@ -194,7 +194,7 @@ def list_digipay_settlements_handler(args, context):
             list_settlements,
             mcp_db(context),
             mcp_bid(context),
-            locale="fa",
+            locale=mcp_locale(),
             calendar_type="jalali",
             limit=int(args.get("limit") or 50),
             offset=int(args.get("offset") or 0),
@@ -212,7 +212,7 @@ def attach_digipay_purchase_invoice_handler(args, context):
         int(args["purchase_id"]),
         int(args["invoice_id"]),
         int(args["receipt_document_id"]) if args.get("receipt_document_id") else None,
-        locale="fa",
+        locale=mcp_locale(),
     )
     return mcp_jsonable(data)
 
@@ -226,16 +226,16 @@ def leave_connected_business_handler(args, context):
     uid = mcp_uid(context)
     business = db.get(Business, bid)
     if business is None:
-        raise ValueError("کسب‌وکار یافت نشد")
+        raise ValueError("AI_VE_5a7532a17e71")
     if int(business.owner_id or 0) == uid:
-        raise ValueError("مالک نمی‌تواند از کسب‌وکار خارج شود")
+        raise ValueError("AI_VE_10f38470af2c")
     repo = BusinessPermissionRepository(db)
     permission_obj = repo.get_by_user_and_business(uid, bid)
     if not permission_obj:
-        raise ValueError("شما عضو این کسب‌وکار نیستید")
+        raise ValueError("AI_VE_7b0e4fa859f6")
     success = repo.delete_by_user_and_business(uid, bid)
     if not success:
-        raise ValueError("خروج از کسب‌وکار ناموفق بود")
+        raise ValueError("AI_VE_b909ee5493f6")
     mcp_commit(context)
     return {"left": True, "business_id": bid}
 

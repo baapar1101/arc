@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../theme/tokens/extensions.dart';
 import 'admin_compact_scaffold.dart';
@@ -23,15 +25,15 @@ class AIAdminHubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final hub = context.settingsHub;
     final tabs = [
-      adminTx(context, 'تنظیمات', 'Settings'),
-      adminTx(context, 'کلیدها', 'Keys'),
-      adminTx(context, 'مدل‌ها', 'Models'),
-      adminTx(context, 'صدا', 'Voice'),
-      adminTx(context, 'پلن‌ها', 'Plans'),
-      adminTx(context, 'پرامپت', 'Prompts'),
-      adminTx(context, 'مهارت', 'Skills'),
-      adminTx(context, 'بازارچه', 'Marketplace'),
-      adminTx(context, 'ارزیابی', 'Evaluation'),
+      appL10n().settings,
+      appL10n().aAiAdminHubPageKeys,
+      appL10n().aAiAdminHubPageModels,
+      appL10n().aiVoicePickTts,
+      appL10n().storageFilesPlans,
+      appL10n().aAiAdminHubPagePrompts,
+      appL10n().aAiAdminHubPageSkills,
+      appL10n().aAiAdminHubPageMarketplace,
+      appL10n().aAiAdminHubPageEvaluation,
     ];
     final index = initialIndex.clamp(0, tabs.length - 1);
     return DefaultTabController(
@@ -39,12 +41,8 @@ class AIAdminHubPage extends StatelessWidget {
       length: tabs.length,
       initialIndex: index,
       child: AdminCompactScaffold(
-        title: adminTx(context, 'هوش مصنوعی', 'Artificial intelligence'),
-        subtitle: adminTx(
-          context,
-          'کلید فقط در زبانهٔ اعتبارنامه نگه داشته می‌شود',
-          'API keys live only on the credentials tab',
-        ),
+        title: appL10n().aiMenu,
+        subtitle: appL10n().aAiAdminHubPageApiKeysLiveOnlyOnThe,
         body: Column(
           children: [
             Padding(

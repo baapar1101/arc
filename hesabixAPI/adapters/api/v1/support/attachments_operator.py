@@ -149,7 +149,7 @@ async def update_response_template(
     repo = ResponseTemplateRepository(db)
     row = repo.get_by_id(template_id)
     if not row:
-        raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+        raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
     updates = {k: v for k, v in body.dict(exclude_unset=True).items() if v is not None}
     row = repo.update(row, updates)
     data = {
@@ -178,6 +178,6 @@ async def delete_response_template(
     repo = ResponseTemplateRepository(db)
     row = repo.get_by_id(template_id)
     if not row:
-        raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+        raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
     repo.soft_delete(row)
     return success_response({"id": template_id, "deleted": True}, request)

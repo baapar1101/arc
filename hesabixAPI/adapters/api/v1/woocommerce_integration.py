@@ -36,9 +36,7 @@ if not woocommerce_bridge_tls_verify_enabled():
 
 def _ensure_plugin(db: Session, business_id: int) -> None:
 	if not check_woocommerce_plugin_active(db, business_id):
-		raise ApiError(
-			"WOOCOMMERCE_PLUGIN_NOT_ACTIVE",
-			"افزونهٔ ووکامرس برای این کسب‌وکار فعال نیست.",
+		raise ApiError("WOOCOMMERCE_PLUGIN_NOT_ACTIVE", "WOOCOMMERCE_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": PLUGIN_CODE},
 		)
@@ -327,7 +325,7 @@ def post_woocommerce_bridge_control_sync_product(
 	if vid_i is not None and vid_i < 1:
 		vid_i = None
 	if pid < 1:
-		raise ApiError("INVALID_PRODUCT_ID", "شناسهٔ محصول نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_PRODUCT_ID", "INVALID_PRODUCT_ID", http_status=400)
 	data = wc_svc.post_control_sync_product(db, business_id, product_id=pid, variation_id=vid_i)
 	return success_response(data, request)
 

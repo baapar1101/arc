@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -83,7 +85,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'خطا در بارگذاری اطلاعات چک: ${ErrorExtractor.forContext(e, context)}';
+          _error = appL10n().chkDetErrorLoadingCheckDetailsP0('${ErrorExtractor.forContext(e, context)}');
           _loading = false;
         });
       }
@@ -108,7 +110,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
         setState(() {
           _loadingHistory = false;
         });
-        SnackBarHelper.show(context, message: 'خطا در بارگذاری سوابق: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.show(context, message: appL10n().chkDetErrorLoadingHistoryP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -134,7 +136,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
         );
 
         if (mounted) {
-          SnackBarHelper.showSuccess(context, message: 'فایل با موفقیت الصاق شد');
+          SnackBarHelper.showSuccess(context, message: appL10n().docDlgFileAttachedSuccessfully);
           _attachedFilesKey.refresh();
         }
       } on DioException catch (e) {
@@ -143,7 +145,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
         }
       } catch (e) {
         if (mounted) {
-          SnackBarHelper.showError(context, message: 'خطا در آپلود فایل: ${ErrorExtractor.forContext(e, context)}');
+          SnackBarHelper.showError(context, message: appL10n().docDlgErrorUploadingFileP0('${ErrorExtractor.forContext(e, context)}'));
         }
       } finally {
         if (mounted) {
@@ -152,7 +154,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
         setState(() => _uploadingFile = false);
       }
     }
@@ -170,7 +172,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
       }
     }
 
-    String errorMessage = 'خطا در آپلود فایل';
+    String errorMessage = appL10n().errorExtractorFileUpload;
     if (response?.data is Map) {
       final data = response!.data as Map<String, dynamic>;
       if (data.containsKey('message')) {
@@ -202,8 +204,8 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
           children: [
             Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.warning(context), size: 28),
             const SizedBox(width: 12),
-            const Expanded(
-              child: Text('محدودیت ذخیره‌سازی', style: TextStyle(fontWeight: FontWeight.bold)),
+            Expanded(
+              child: Text(appL10n().docDlgStorageLimit, style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -213,7 +215,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                error['message'] as String? ?? 'حجم فایل از محدودیت ذخیره‌سازی تجاوز می‌کند',
+                error['message'] as String? ?? appL10n().docDlgTheFileExceedsTheStorageLimit,
                 style: theme.textTheme.bodyLarge,
               ),
               const SizedBox(height: 20),
@@ -226,18 +228,18 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildStorageInfoRow('محدودیت کل:', '${totalLimit.toStringAsFixed(3)} GB', theme),
-                    _buildStorageInfoRow('استفاده شده:', '${currentUsage.toStringAsFixed(3)} GB', theme),
-                    _buildStorageInfoRow('موجود:', '${available.toStringAsFixed(3)} GB', theme),
+                    _buildStorageInfoRow(appL10n().storageFilesTotalLimit, '${totalLimit.toStringAsFixed(3)} GB', theme),
+                    _buildStorageInfoRow(appL10n().storageFilesUsed, '${currentUsage.toStringAsFixed(3)} GB', theme),
+                    _buildStorageInfoRow(appL10n().storageFilesAvailable, '${available.toStringAsFixed(3)} GB', theme),
                     const Divider(height: 24),
                     _buildStorageInfoRow(
-                      'حجم مورد نیاز:',
+                      appL10n().storageFilesRequiredSize,
                       '${required.toStringAsFixed(3)} GB',
                       theme,
                       isHighlight: true,
                     ),
                     _buildStorageInfoRow(
-                      'حجم اضافی:',
+                      appL10n().storageFilesExtraSize,
                       '${overUsage.toStringAsFixed(3)} GB',
                       theme,
                       isHighlight: true,
@@ -248,21 +250,21 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
               ),
               const SizedBox(height: 16),
               Text(
-                'برای آپلود این فایل، لطفاً پلن ذخیره‌سازی خود را ارتقا دهید یا فایل کوچکتری انتخاب کنید.',
+                appL10n().docDlgToUploadThisFileUpgradeYour,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('متوجه شدم')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(appL10n().gotIt)),
           FilledButton.icon(
             onPressed: () {
               Navigator.pop(context);
               context.go('/business/${widget.businessId}/storage-files');
             },
             icon: const Icon(Icons.storage_outlined),
-            label: const Text('مدیریت ذخیره‌سازی'),
+            label: Text(appL10n().storageManagement),
           ),
         ],
       ),
@@ -318,10 +320,10 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
             // تب‌ها
             TabBar(
               controller: _tabController,
-              tabs: const [
-                Tab(icon: Icon(Icons.info_outline), text: 'اطلاعات چک'),
-                Tab(icon: Icon(Icons.history), text: 'سوابق و اسناد'),
-                Tab(icon: Icon(Icons.attach_file), text: 'فایل‌ها'),
+              tabs: [
+                Tab(icon: Icon(Icons.info_outline), text: appL10n().chkDetCheckDetails),
+                Tab(icon: Icon(Icons.history), text: appL10n().chkDetHistoryAndDocuments),
+                Tab(icon: Icon(Icons.attach_file), text: appL10n().deleteFiles),
               ],
             ),
 
@@ -338,7 +340,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
                           const SizedBox(height: 16),
                           Text(_error!),
                           const SizedBox(height: 16),
-                          ElevatedButton(onPressed: _loadCheckData, child: const Text('تلاش مجدد')),
+                          ElevatedButton(onPressed: _loadCheckData, child: Text(appL10n().loanFacilityRetry)),
                         ],
                       ),
                     )
@@ -372,7 +374,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'جزئیات چک - $checkNumber',
+              appL10n().chkDetCheckDetailsP0('${checkNumber}'),
               style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
@@ -391,10 +393,10 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('بستن')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(appL10n().close)),
           if (widget.authStore.canWriteSection('checks') && widget.onEdit != null) ...[
             const SizedBox(width: 8),
-            FilledButton(onPressed: widget.onEdit, child: const Text('ویرایش')),
+            FilledButton(onPressed: widget.onEdit, child: Text(appL10n().reportTemplateEdit)),
           ],
         ],
       ),
@@ -403,7 +405,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
 
   Widget _buildInfoTab(ThemeData theme) {
     if (_checkData == null && widget.initialData == null) {
-      return const Center(child: Text('اطلاعاتی یافت نشد'));
+      return Center(child: Text(appL10n().chkDetNoInformationFound));
     }
 
     final data = _checkData ?? widget.initialData!;
@@ -420,7 +422,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
     final branchName = data['branch_name']?.toString();
     final currency = data['currency']?.toString() ?? '-';
     final status = _formatStatus(data['status']?.toString() ?? '');
-    final typeLabel = type == 'received' ? 'دریافتی' : (type == 'transferred' ? 'پرداختنی' : '-');
+    final typeLabel = type == 'received' ? appL10n().chkLeftReceivable : (type == 'transferred' ? appL10n().chkLeftPayable : '-');
     final amountValue = data['amount'];
     final amountStr = _formatAmount(amountValue);
 
@@ -438,36 +440,36 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
             checkNumber: checkNumber,
           ),
           const SizedBox(height: 24),
-          Text('اطلاعات کلیدی', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+          Text(appL10n().chkDetKeyInformation, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
-              _buildInfoCard(theme, title: 'صادرکننده / طرف ثبت', value: personName, icon: Icons.person_outline),
+              _buildInfoCard(theme, title: appL10n().chkDetIssuerRecordedParty, value: personName, icon: Icons.person_outline),
               if (endorsedToName != null && endorsedToName.isNotEmpty)
                 _buildInfoCard(
                   theme,
-                  title: 'واگذار شده به',
+                  title: appL10n().chkDetEndorsedTo,
                   value: endorsedToName,
                   icon: Icons.swap_horiz,
                 )
               else if (holderType == 'PERSON' && (data['current_holder_name']?.toString().isNotEmpty ?? false))
                 _buildInfoCard(
                   theme,
-                  title: 'نگهدارنده فعلی',
+                  title: appL10n().chkDetCurrentHolder,
                   value: data['current_holder_name'].toString(),
                   icon: Icons.how_to_reg_outlined,
                 ),
-              _buildInfoCard(theme, title: 'شماره چک', value: checkNumber, icon: Icons.confirmation_number),
-              _buildInfoCard(theme, title: 'تاریخ صدور', value: issueDate, icon: Icons.event_available),
-              _buildInfoCard(theme, title: 'تاریخ سررسید', value: dueDate, icon: Icons.event_note),
+              _buildInfoCard(theme, title: appL10n().workflowFieldCheckNumber, value: checkNumber, icon: Icons.confirmation_number),
+              _buildInfoCard(theme, title: appL10n().chkLeftIssueDate, value: issueDate, icon: Icons.event_available),
+              _buildInfoCard(theme, title: appL10n().installmentsTableDueDate, value: dueDate, icon: Icons.event_note),
               if (sayadCode != null && sayadCode.isNotEmpty)
-                _buildInfoCard(theme, title: 'شناسه صیاد', value: sayadCode, icon: Icons.qr_code_2),
+                _buildInfoCard(theme, title: appL10n().chkLeftSayadId, value: sayadCode, icon: Icons.qr_code_2),
               if (bankName != null && bankName.isNotEmpty)
-                _buildInfoCard(theme, title: 'بانک', value: bankName, icon: Icons.account_balance),
+                _buildInfoCard(theme, title: appL10n().accountTypeBank, value: bankName, icon: Icons.account_balance),
               if (branchName != null && branchName.isNotEmpty)
-                _buildInfoCard(theme, title: 'شعبه', value: branchName, icon: Icons.location_city),
+                _buildInfoCard(theme, title: appL10n().chkLeftBranch, value: branchName, icon: Icons.location_city),
             ],
           ),
           const SizedBox(height: 28),
@@ -509,7 +511,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'چک شماره $checkNumber',
+            appL10n().chkDetCheckNoP0('${checkNumber}'),
             style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -582,7 +584,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('زمان‌بندی چک', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+        Text(appL10n().chkDetCheckSchedule, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(20),
@@ -592,7 +594,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
           ),
           child: Row(
             children: [
-              _buildTimelineNode(theme, title: 'صدور', date: issueDate, icon: Icons.event_available),
+              _buildTimelineNode(theme, title: appL10n().aSupportBillingStatsAdminIssued, date: issueDate, icon: Icons.event_available),
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 8),
@@ -603,7 +605,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
                   ),
                 ),
               ),
-              _buildTimelineNode(theme, title: 'سررسید', date: dueDate, icon: Icons.event_note),
+              _buildTimelineNode(theme, title: appL10n().distributionChequeDueDate, date: dueDate, icon: Icons.event_note),
             ],
           ),
         ),
@@ -660,14 +662,14 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // سوابق چک
-              Text('سوابق چک', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              Text(appL10n().chkDetCheckHistory, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               if (history.isEmpty)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Center(
-                      child: Text('سابقه‌ای یافت نشد', style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
+                      child: Text(appL10n().chkDetNoHistoryFound, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
                     ),
                   ),
                 )
@@ -677,14 +679,14 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
               const SizedBox(height: 32),
 
               // اسناد حسابداری
-              Text('اسناد حسابداری مرتبط', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              Text(appL10n().payrollAccountingLinks, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               if (documents.isEmpty)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Center(
-                      child: Text('سندی یافت نشد', style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
+                      child: Text(appL10n().chkDetNoDocumentFound, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
                     ),
                   ),
                 )
@@ -698,7 +700,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
   }
 
   Widget _buildHistoryItem(Map<String, dynamic> item, ThemeData theme) {
-    final action = item['action']?.toString() ?? 'عملیات';
+    final action = item['action']?.toString() ?? appL10n().reportTemplateRowActions;
     final date = item['date'];
     final description = item['description']?.toString() ?? '';
     final documentCode = item['document_code']?.toString();
@@ -715,9 +717,9 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
           children: [
             if (description.isNotEmpty) Text(description),
             if (targetName != null && targetName.isNotEmpty)
-              Text('طرف: $targetName', style: theme.textTheme.bodySmall),
+              Text(appL10n().chkDetPartyP0('${targetName}'), style: theme.textTheme.bodySmall),
             if (drawerName != null && drawerName.isNotEmpty)
-              Text('صادرکننده: $drawerName', style: theme.textTheme.bodySmall),
+              Text(appL10n().chkDetIssuerP0('${drawerName}'), style: theme.textTheme.bodySmall),
             const SizedBox(height: 4),
             Text(_formatDate(date, rawValue: item['date_raw']), style: theme.textTheme.bodySmall),
           ],
@@ -755,11 +757,11 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('نوع: $docType'),
+            Text(appL10n().rpTypeP0('${docType}')),
             const SizedBox(height: 4),
-            Text('تاریخ: ${_formatDate(date, rawValue: doc['document_date_raw'])}', style: theme.textTheme.bodySmall),
+            Text(appL10n().rpDateP0('${_formatDate(date, rawValue: doc['document_date_raw'])}'), style: theme.textTheme.bodySmall),
             if (amount != null && amount > 0)
-              Text('مبلغ: ${formatWithThousands(amount)}', style: theme.textTheme.bodySmall),
+              Text(appL10n().docDetailsAmountP0('${formatWithThousands(amount)}'), style: theme.textTheme.bodySmall),
           ],
         ),
         trailing: IconButton(
@@ -793,7 +795,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
                   businessId: widget.businessId,
                   moduleContext: 'checks',
                   contextId: widget.checkId.toString(),
-                  title: 'فایل‌های الصاق شده',
+                  title: appL10n().docDlgAttachedFiles,
                   autoLoad: true,
                   allowDelete: widget.authStore.canWriteSection('checks'),
                 ),
@@ -807,7 +809,7 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
               icon: _uploadingFile
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.attach_file),
-              label: const Text('افزودن فایل'),
+              label: Text(appL10n().docDlgAddFile),
             ),
           ],
         ],
@@ -827,21 +829,21 @@ class _CheckDetailsDialogState extends State<CheckDetailsDialog> with SingleTick
   String _formatStatus(String status) {
     switch (status) {
       case 'RECEIVED_ON_HAND':
-        return 'در دست (دریافتی)';
+        return appL10n().chkLeftOnHandReceivable;
       case 'TRANSFERRED_ISSUED':
-        return 'صادر شده (پرداختنی)';
+        return appL10n().chkLeftIssuedPayable;
       case 'DEPOSITED':
-        return 'سپرده به بانک';
+        return appL10n().chkLeftDepositedToBank;
       case 'CLEARED':
-        return 'پاس/وصول شده';
+        return appL10n().chkLeftClearedCollected;
       case 'ENDORSED':
-        return 'واگذاری به شخص';
+        return appL10n().chkLeftEndorsedToAPerson;
       case 'RETURNED':
-        return 'عودت شده';
+        return appL10n().chkLeftReturned;
       case 'BOUNCED':
-        return 'برگشت خورده';
+        return appL10n().chkLeftBounced;
       case 'CANCELLED':
-        return 'ابطال';
+        return appL10n().procRevoke;
       default:
         return status.isEmpty ? '-' : status;
     }

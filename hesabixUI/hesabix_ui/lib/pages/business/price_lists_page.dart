@@ -1,6 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/price_list_service.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -57,7 +58,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
         SnackBarHelper.show(
         context,
         message:
-            'خطا در بارگذاری لیست‌ها: ${ErrorExtractor.forContext(e, context)}',
+            appL10n().priceListErrorLoadingListsP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -70,7 +71,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Column(
       children: [
@@ -83,8 +84,8 @@ class _PriceListsPageState extends State<PriceListsPage> {
               Expanded(
                 child: TextField(
                   controller: _searchController,
-                  decoration: const InputDecoration(
-                    labelText: 'جستجو در لیست‌های قیمت',
+                  decoration: InputDecoration(
+                    labelText: appL10n().priceListSearchPriceLists,
                     prefixIcon: Icon(Icons.search),
                     border: OutlineInputBorder(),
                   ),
@@ -127,7 +128,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                   IconButton(
                     onPressed: _loadPriceLists,
                     icon: const Icon(Icons.refresh),
-                    tooltip: 'تازه‌سازی',
+                    tooltip: appL10n().whLocRefresh,
                   ),
                   ElevatedButton.icon(
                     onPressed: () async {
@@ -137,7 +138,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                       }
                     },
                     icon: const Icon(Icons.add),
-                    label: const Text('ایجاد لیست قیمت'),
+                    label: Text(appL10n().priceListCreatePriceList),
                   ),
                 ],
               ),
@@ -162,8 +163,8 @@ class _PriceListsPageState extends State<PriceListsPage> {
                           const SizedBox(height: 16),
                           Text(
                             _searchController.text.trim().isNotEmpty
-                                ? 'هیچ لیست قیمتی یافت نشد'
-                                : 'هیچ لیست قیمتی وجود ندارد',
+                                ? appL10n().priceListNoPriceListsFound
+                                : appL10n().priceListThereAreNoPriceLists,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   color: Colors.grey[600],
                                 ),
@@ -171,7 +172,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                           if (_searchController.text.trim().isEmpty) ...[
                             const SizedBox(height: 8),
                             Text(
-                              'برای شروع، یک لیست قیمت جدید ایجاد کنید',
+                              appL10n().priceListCreateANewPriceListTo,
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                     color: Colors.grey[500],
                                   ),
@@ -204,7 +205,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    priceList['name']?.toString() ?? 'بدون نام',
+                                    priceList['name']?.toString() ?? appL10n().apiKeyWithoutName,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w500,
                                       color: isActive ? null : Colors.grey,
@@ -219,7 +220,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(
-                                      'غیرفعال',
+                                      appL10n().authChannelUnavailable,
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: Colors.grey[600],
@@ -229,7 +230,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                               ],
                             ),
                             subtitle: Text(
-                              'ایجاد شده: ${DateFormatters.formatServerDate(priceList['created_at_formatted'])}',
+                              appL10n().priceListCreatedP0('${DateFormatters.formatServerDate(priceList['created_at_formatted'])}'),
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -237,12 +238,12 @@ class _PriceListsPageState extends State<PriceListsPage> {
                                 IconButton(
                                   icon: Icon(Icons.edit),
                                   onPressed: () => _openEditDialog(context, priceList),
-                                  tooltip: 'ویرایش',
+                                  tooltip: appL10n().reportTemplateEdit,
                                 ),
                                 IconButton(
                                   icon: Icon(Icons.delete, color: SemanticColorResolver.negative(context)),
                                   onPressed: () => _deletePriceList(context, priceList),
-                                  tooltip: 'حذف',
+                                  tooltip: appL10n().reportTemplateDelete,
                                 ),
                               ],
                             ),
@@ -263,7 +264,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
     return showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('ایجاد لیست قیمت'),
+        title: Text(appL10n().priceListCreatePriceList),
         content: SizedBox(
           width: 400,
           child: Form(
@@ -272,11 +273,11 @@ class _PriceListsPageState extends State<PriceListsPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextFormField(
-                  decoration: const InputDecoration(
-                    labelText: 'نام لیست قیمت',
+                  decoration: InputDecoration(
+                    labelText: appL10n().priceListPriceListName,
                     border: OutlineInputBorder(),
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'نام لیست قیمت ضروری است' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? appL10n().priceListPriceListNameIsRequired : null,
                   onChanged: (v) => name = v,
                 ),
               ],
@@ -286,7 +287,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -298,17 +299,17 @@ class _PriceListsPageState extends State<PriceListsPage> {
                 );
                 if (!ctx.mounted) return;
                 Navigator.of(ctx).pop(true);
-                SnackBarHelper.show(ctx, message: 'لیست قیمت با موفقیت ایجاد شد');
+                SnackBarHelper.show(ctx, message: appL10n().priceListPriceListCreated);
               } catch (e) {
                 if (!ctx.mounted) return;
                 SnackBarHelper.show(
                 ctx,
                 message:
-                    'خطا در ایجاد لیست قیمت: ${ErrorExtractor.forContext(e, ctx)}',
+                    appL10n().priceListErrorCreatingPriceListP0('${ErrorExtractor.forContext(e, ctx)}'),
               );
               }
             },
-            child: const Text('ایجاد'),
+            child: Text(appL10n().create),
           ),
         ],
       ),
@@ -324,7 +325,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
     final result = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('ویرایش لیست قیمت'),
+        title: Text(appL10n().priceListEditPriceList),
         content: SizedBox(
           width: 400,
           child: Form(
@@ -334,17 +335,17 @@ class _PriceListsPageState extends State<PriceListsPage> {
               children: [
                 TextFormField(
                   initialValue: name,
-                  decoration: const InputDecoration(
-                    labelText: 'نام لیست قیمت',
+                  decoration: InputDecoration(
+                    labelText: appL10n().priceListPriceListName,
                     border: OutlineInputBorder(),
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'نام لیست قیمت ضروری است' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? appL10n().priceListPriceListNameIsRequired : null,
                   onChanged: (v) => name = v,
                 ),
                 const SizedBox(height: 16),
                 CheckboxListTile(
-                  title: const Text('فعال'),
-                  subtitle: const Text('لیست قیمت در دسترس باشد'),
+                  title: Text(appL10n().isActive),
+                  subtitle: Text(appL10n().priceListPriceListIsAvailable),
                   value: isActive,
                   onChanged: (value) => setState(() => isActive = value ?? false),
                   controlAffinity: ListTileControlAffinity.leading,
@@ -356,7 +357,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () async {
@@ -372,17 +373,17 @@ class _PriceListsPageState extends State<PriceListsPage> {
                 );
                 if (!ctx.mounted) return;
                 Navigator.of(ctx).pop(true);
-                SnackBarHelper.show(ctx, message: 'لیست قیمت با موفقیت بروزرسانی شد');
+                SnackBarHelper.show(ctx, message: appL10n().priceListPriceListUpdated);
               } catch (e) {
                 if (!ctx.mounted) return;
                 SnackBarHelper.show(
                 ctx,
                 message:
-                    'خطا در ویرایش لیست قیمت: ${ErrorExtractor.forContext(e, ctx)}',
+                    appL10n().priceListErrorEditingPriceListP0('${ErrorExtractor.forContext(e, ctx)}'),
               );
               }
             },
-            child: const Text('ذخیره'),
+            child: Text(appL10n().save),
           ),
         ],
       ),
@@ -394,18 +395,18 @@ class _PriceListsPageState extends State<PriceListsPage> {
   }
 
   Future<void> _deletePriceList(BuildContext context, Map<String, dynamic> priceList) async {
-    final priceListName = priceList['name']?.toString() ?? 'بدون نام';
+    final priceListName = priceList['name']?.toString() ?? appL10n().apiKeyWithoutName;
     final priceListId = priceList['id'] as int;
 
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف لیست قیمت'),
+        title: Text(appL10n().priceListDeletePriceList),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('آیا از حذف لیست قیمت "$priceListName" اطمینان دارید؟'),
+            Text(appL10n().priceListDeletePriceListP0('${priceListName}')),
             SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
@@ -420,7 +421,7 @@ class _PriceListsPageState extends State<PriceListsPage> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'تمام آیتم‌های قیمت این لیست نیز حذف خواهند شد.',
+                      appL10n().priceListAllPricesInThisListWill,
                       style: TextStyle(
                         color: SemanticColorResolver.negative(context),
                         fontSize: 14,
@@ -435,12 +436,12 @@ class _PriceListsPageState extends State<PriceListsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: const Text('حذف'),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -457,17 +458,17 @@ class _PriceListsPageState extends State<PriceListsPage> {
         
         if (!ctx.mounted) return;
         if (success) {
-          SnackBarHelper.show(ctx, message: 'لیست قیمت "$priceListName" با موفقیت حذف شد');
+          SnackBarHelper.show(ctx, message: appL10n().priceListPriceListP0WasDeleted('${priceListName}'));
           _loadPriceLists(); // Refresh the list
         } else {
-          SnackBarHelper.show(ctx, message: 'خطا در حذف لیست قیمت');
+          SnackBarHelper.show(ctx, message: appL10n().priceListErrorDeletingPriceList);
         }
       } catch (e) {
         if (!ctx.mounted) return;
         SnackBarHelper.show(
         ctx,
         message:
-            'خطا در حذف لیست قیمت: ${ErrorExtractor.forContext(e, ctx)}',
+            appL10n().priceListErrorDeletingPriceListP0('${ErrorExtractor.forContext(e, ctx)}'),
       );
       }
     }

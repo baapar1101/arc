@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/backup_service.dart';
 import 'package:hesabix_ui/services/errors/api_error.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -75,7 +76,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
   }
 
   Future<void> _restore() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     // نمایش دیالوگ تایید
     final confirmed = await _showConfirmDialog();
@@ -130,7 +131,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
   }
 
   Future<bool?> _showConfirmDialog() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     
@@ -226,7 +227,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.dataRestore),
@@ -513,7 +514,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
                     (e) => DropdownMenuItem<String>(
                       value: e['id'] as String,
                       child: Text(
-                        (e['filename'] as String?) ?? AppLocalizations.of(context).defaultBackupFilename,
+                        (e['filename'] as String?) ?? appL10n().defaultBackupFilename,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -700,7 +701,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
 
   /// استخراج پیام خطا از DioException
   String _extractErrorMessage(DioException e) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (e.error is ApiErrorDetails) {
       final apiError = e.error as ApiErrorDetails;
       return apiError.message ?? t.errorUnknown;
@@ -738,7 +739,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
 
   /// تبدیل پیام‌های خطای فنی به پیام‌های قابل فهم برای کاربر
   String _getUserFriendlyError(String error) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lowerError = error.toLowerCase();
     
     if (lowerError.contains('network') || lowerError.contains('connection')) {
@@ -779,7 +780,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
 
   /// پارس کردن خطای job و تبدیل به پیام قابل فهم
   String _parseJobError(String? error) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (error == null || error.isEmpty) {
       return t.errorRestoreFailed;
     }
@@ -807,7 +808,7 @@ class _BusinessRestorePageState extends State<BusinessRestorePage> {
     if (message == null || message.isEmpty) {
       return message;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lowerMessage = message.toLowerCase().trim();
     
     if (lowerMessage == 'backup completed') {

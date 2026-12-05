@@ -20,15 +20,15 @@ def upsert_feedback(
     comment: Optional[str] = None,
 ) -> AIMessageFeedback:
     if rating not in (-1, 1):
-        raise ApiError("INVALID_RATING", "امتیاز باید ۱ یا ‎-۱ باشد", http_status=400)
+        raise ApiError("INVALID_RATING", "INVALID_RATING", http_status=400)
 
     msg = db.query(AIChatMessage).filter(AIChatMessage.id == message_id).first()
     if not msg:
-        raise ApiError("MESSAGE_NOT_FOUND", "پیام یافت نشد", http_status=404)
+        raise ApiError("MESSAGE_NOT_FOUND", "MESSAGE_NOT_FOUND", http_status=404)
 
     session = db.query(AIChatSession).filter(AIChatSession.id == msg.session_id).first()
     if not session or session.user_id != user_id:
-        raise ApiError("FORBIDDEN", "دسترسی به این پیام مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     row = (
         db.query(AIMessageFeedback)

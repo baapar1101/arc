@@ -85,7 +85,7 @@ def update_location_endpoint(
 ) -> Dict[str, Any]:
 	result = update_location(db, business_id, warehouse_id, location_id, payload.model_dump(exclude_unset=True))
 	if not result:
-		raise ApiError("NOT_FOUND", "محل یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return success_response(data=format_datetime_fields(result, request), request=request)
 
 
@@ -187,7 +187,7 @@ def update_placement_endpoint(
 ) -> Dict[str, Any]:
 	result = update_placement(db, business_id, warehouse_id, placement_id, payload.model_dump(exclude_unset=True))
 	if not result:
-		raise ApiError("NOT_FOUND", "رکورد قرارگیری یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return success_response(data=format_datetime_fields(result, request), request=request)
 
 

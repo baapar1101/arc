@@ -17,6 +17,7 @@ from adapters.db.models.ai_session_todo import AISessionTodo, AISessionTodoStatu
 from app.services.ai.ai_constants import PROVIDERS_WITH_FORCED_TOOLS
 from app.services.ai.ai_session_todo_events import emit_session_todo_sse
 from app.services.ai.ai_tool_intent import estimate_query_complexity
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 AGENT_TODOS_STORAGE_KEY = "_agent_todos"
 
@@ -45,14 +46,14 @@ def new_todo_public_id() -> str:
 def _normalize_status(value: Optional[str]) -> str:
     status = (value or AISessionTodoStatus.PENDING).strip().lower()
     if status not in AISessionTodoStatus.ALL:
-        raise ValueError(f"وضعیت نامعتبر: {value}")
+        raise ValueError(mcp_fmt("AI_VF_a63e4e614447", value=value))
     return status
 
 
 def _clamp_text(value: Optional[str], max_len: int) -> str:
     text = (value or "").strip()
     if not text:
-        raise ValueError("متن خالی مجاز نیست")
+        raise ValueError("AI_VE_2bf627562437")
     if len(text) > max_len:
         return text[: max_len - 1] + "…"
     return text
@@ -232,9 +233,9 @@ def create_session_plan(
     replace_existing: bool = True,
 ) -> List[AISessionTodo]:
     if not items:
-        raise ValueError("حداقل یک آیتم برای برنامه لازم است")
+        raise ValueError("AI_VE_d8e33f396eee")
     if len(items) > MAX_TODOS_PER_SESSION:
-        raise ValueError(f"حداکثر {MAX_TODOS_PER_SESSION} آیتم در هر برنامه مجاز است")
+        raise ValueError(mcp_fmt("AI_VF_455946f975a2", MAX_TODOS_PER_SESSION=MAX_TODOS_PER_SESSION))
 
     if replace_existing:
         existing = list_session_todos(db, session_id)
@@ -246,7 +247,7 @@ def create_session_plan(
     now = datetime.utcnow()
     for idx, raw in enumerate(items):
         if not isinstance(raw, dict):
-            raise ValueError("هر آیتم باید شیء باشد")
+            raise ValueError("AI_VE_71cc40598760")
         title = _clamp_text(raw.get("title"), MAX_TODO_TITLE_CHARS)
         description = (raw.get("description") or "").strip() or None
         if description and len(description) > MAX_TODO_DESCRIPTION_CHARS:
@@ -285,10 +286,10 @@ def apply_user_todo_status(
     """رد یا تأیید آیتم باز توسط کاربر — فقط skipped/done از pending/in_progress."""
     wanted = _normalize_status(status)
     if wanted not in (AISessionTodoStatus.SKIPPED, AISessionTodoStatus.DONE):
-        raise ValueError("فقط رد کردن یا انجام‌شده برای تصمیم کاربر مجاز است")
+        raise ValueError("AI_VE_c52c2af46f9f")
     public_id = (todo_id or "").strip()
     if not public_id:
-        raise ValueError("شناسه آیتم الزامی است")
+        raise ValueError("AI_VE_89d0c334335d")
     row = db.scalar(
         select(AISessionTodo).where(
             and_(
@@ -298,12 +299,12 @@ def apply_user_todo_status(
         )
     )
     if row is None:
-        raise ValueError("آیتم برنامه یافت نشد")
+        raise ValueError("AI_VE_cde3ad834e67")
     if row.status not in (
         AISessionTodoStatus.PENDING,
         AISessionTodoStatus.IN_PROGRESS,
     ):
-        raise ValueError("فقط آیتم باز را می‌توان رد یا تأیید کرد")
+        raise ValueError("AI_VE_2038e7452c38")
     update_session_todo(db, session_id, todo_id=public_id, status=wanted)
     return list_session_todos(db, session_id)
 
@@ -322,7 +323,7 @@ def update_session_todo(
 ) -> AISessionTodo:
     public_id = (todo_id or "").strip()
     if not public_id:
-        raise ValueError("شناسه آیتم الزامی است")
+        raise ValueError("AI_VE_89d0c334335d")
 
     row = db.scalar(
         select(AISessionTodo).where(
@@ -333,7 +334,7 @@ def update_session_todo(
         )
     )
     if row is None:
-        raise ValueError("آیتم برنامه یافت نشد")
+        raise ValueError("AI_VE_cde3ad834e67")
 
     now = datetime.utcnow()
     if title is not None:
@@ -507,7 +508,7 @@ def parse_plan_items_arg(raw_items: Any) -> List[Dict[str, Any]]:
         try:
             parsed = json.loads(raw_items)
         except json.JSONDecodeError as exc:
-            raise ValueError("فرمت items نامعتبر است") from exc
+            raise ValueError("AI_VE_86cf54a50c84") from exc
         if isinstance(parsed, list):
             return [dict(x) for x in parsed if isinstance(x, dict)]
-    raise ValueError("پارامتر items باید آرایه‌ای از اشیاء باشد")
+    raise ValueError("AI_VE_7167b83d8bb3")

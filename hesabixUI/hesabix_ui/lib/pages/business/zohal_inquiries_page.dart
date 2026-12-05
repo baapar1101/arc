@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../services/zohal_service.dart';
@@ -160,9 +161,9 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
 
       if (mounted) {
         if (result['success'] == true) {
-          SnackBarHelper.show(context, message: 'استعلام با موفقیت انجام شد');
+          SnackBarHelper.show(context, message: appL10n().zohInqInquirySucceeded);
         } else {
-          SnackBarHelper.showError(context, message: 'استعلام ناموفق بود');
+          SnackBarHelper.showError(context, message: appL10n().zohInqInquiryFailed);
         }
       }
     } catch (e) {
@@ -170,7 +171,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در اجرای استعلام: ${ErrorExtractor.forContext(e, context)}',
+          message: appL10n().zohInqInquiryErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -238,7 +239,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
               ),
               if (!isActive)
                 Chip(
-                  label: const Text('غیرفعال'),
+                  label: Text(appL10n().authChannelUnavailable),
                   backgroundColor: theme.colorScheme.errorContainer,
                   labelStyle: TextStyle(color: theme.colorScheme.onErrorContainer),
                 )
@@ -290,17 +291,17 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('استعلامات'),
+        title: Text(appL10n().inquiries),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: _load,
-            tooltip: 'بارگذاری مجدد',
+            tooltip: appL10n().reload,
           ),
         ],
       ),
@@ -318,7 +319,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
                       ElevatedButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('تلاش مجدد'),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -342,7 +343,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'موجودی کیف پول: ',
+                            appL10n().zohInqWalletBalance,
                             style: theme.textTheme.titleMedium,
                           ),
                           Text(
@@ -370,7 +371,7 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'موجودی کم',
+                                    appL10n().zohInqLowBalance,
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.onErrorContainer,
                                     ),
@@ -387,17 +388,17 @@ class _ZohalInquiriesPageState extends State<ZohalInquiriesPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: DropdownButtonFormField<String>(
                         value: _selectedCategory,
-                        decoration: const InputDecoration(
-                          labelText: 'دسته‌بندی',
+                        decoration: InputDecoration(
+                          labelText: appL10n().category,
                           border: OutlineInputBorder(),
                           contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         ),
                         items: [
-                          const DropdownMenuItem<String>(value: null, child: Text('همه')),
-                          const DropdownMenuItem<String>(value: 'بانکی', child: Text('بانکی')),
-                          const DropdownMenuItem<String>(value: 'احراز هویت', child: Text('احراز هویت')),
-                          const DropdownMenuItem<String>(value: 'خدماتی', child: Text('خدماتی')),
-                          const DropdownMenuItem<String>(value: 'شرکت', child: Text('شرکت')),
+                          DropdownMenuItem<String>(value: null, child: Text(appL10n().expiryReportAllStatuses)),
+                          DropdownMenuItem<String>(value: 'بانکی', child: Text(appL10n().aZohalServicesAdminPageBanking)),
+                          DropdownMenuItem<String>(value: 'احراز هویت', child: Text(appL10n().aZohalServicesAdminPageIdentity)),
+                          DropdownMenuItem<String>(value: 'خدماتی', child: Text(appL10n().service)),
+                          DropdownMenuItem<String>(value: 'شرکت', child: Text(appL10n().company)),
                         ],
                         onChanged: (v) {
                           setState(() => _selectedCategory = v);

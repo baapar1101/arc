@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from adapters.db.models.business import Business
 from adapters.db.models.currency import Currency
 from adapters.db.models.price_list import PriceItem, PriceList
-from app.core.i18n import negotiate_locale
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, get_translator
 from app.core.responses import format_datetime_fields
 
 logger = logging.getLogger(__name__)
@@ -71,10 +71,13 @@ def should_include_inventory_for_product_export(body: dict) -> bool:
 	return False
 
 
-def enrich_product_export_items(items: List[dict], *, is_fa: bool = True) -> None:
+def enrich_product_export_items(items: List[dict], *, is_fa: bool = True, locale: str | None = None) -> None:
 	"""پر کردن فیلدهای محاسباتی مخصوص خروجی و نرمال‌سازی نمایش."""
-	yes_label = "بله" if is_fa else "Yes"
-	no_label = "خیر" if is_fa else "No"
+	from app.core.export_i18n import resolve_export_locale
+
+	tr = get_translator(resolve_export_locale(locale, is_fa))
+	yes_label = tr.t("UI_YES", default="Yes")
+	no_label = tr.t("UI_NO", default="No")
 	dash = "-"
 
 	for it in items:
@@ -388,7 +391,7 @@ def build_products_excel_export(
 	accept_language = accept_language or "fa"
 	locale = negotiate_locale(accept_language)
 	if not calendar_type:
-		calendar_type = "jalali" if locale == "fa" else "gregorian"
+		calendar_type = "gregorian"
 
 	items = load_product_export_items(
 		db,
@@ -400,12 +403,12 @@ def build_products_excel_export(
 	dynamic_price_columns = _attach_price_list_columns(db, business_id, items, body)
 	headers, keys = _resolve_headers_keys(body, dynamic_price_columns)
 
-	enrich_product_export_items(items, is_fa=(locale == "fa"))
+	enrich_product_export_items(items, locale=locale)
 
 	# write_only: حافظه کمتر برای کاتالوگ‌های بزرگ؛ استایل فقط برای هدر
 	wb = Workbook(write_only=True)
 	ws = wb.create_sheet(title="Products")
-	if locale == "fa":
+	if locale in ARABIC_SCRIPT_LOCALES:
 		try:
 			ws.sheet_view.rightToLeft = True
 		except Exception:

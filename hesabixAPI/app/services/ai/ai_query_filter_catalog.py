@@ -7,6 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
+
 # عملگرهای استاندارد QueryInfo / QueryBuilder
 STANDARD_OPERATORS: Tuple[str, ...] = (
     "=",
@@ -217,8 +219,7 @@ def resolve_filter_property(entity: Optional[str], prop: str) -> str:
         mapped = aliases[prop]
         if mapped is None:
             raise ValueError(
-                f"فیلتر '{prop}' برای entity '{entity}' مجاز نیست. "
-                f"برای پیدا کردن رکورد از پارامتر search استفاده کن، نه filters.property={prop}."
+                mcp_fmt("AI_VF_FILTER_USE_SEARCH", prop=prop, entity=entity)
             )
         return mapped
     return prop

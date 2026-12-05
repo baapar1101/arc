@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'ai_chat_design.dart';
 import 'ai_chat_enter_to_send.dart';
 
@@ -125,7 +126,7 @@ class _AiQuickLauncherState extends State<AiQuickLauncher>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final topPad = MediaQuery.paddingOf(context).top;

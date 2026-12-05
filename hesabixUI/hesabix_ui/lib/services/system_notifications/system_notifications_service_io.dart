@@ -1,6 +1,9 @@
 import 'dart:ui' show Color;
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../config/brand_config.dart';
@@ -9,9 +12,15 @@ import '../../core/android_system_notifications_platform.dart';
 import 'android_notification_content_builder.dart';
 import 'notification_payload_codec.dart';
 
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
+
 const String _kAndroidChannelId = 'hesabix_inapp_v2';
-String get _kAndroidChannelName => BrandConfig.rebrand('اعلان‌های حسابیکس');
-String get _kAndroidChannelDescription => BrandConfig.rebrand('اعلان‌های درون‌برنامه‌ای حسابیکس');
+String get _kAndroidChannelName => BrandConfig.rebrand(_svcL10n().ntfAndroidChannelName);
+String get _kAndroidChannelDescription => BrandConfig.rebrand(_svcL10n().ntfAndroidChannelDescription);
 
 /// Android system-tray notifications via flutter_local_notifications.
 class SystemNotificationsService {

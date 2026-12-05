@@ -74,7 +74,12 @@ class BrandConfig {
   }) {
     final fa = appNameFa.trim();
     final en = appNameEn.trim();
-    if (languageCode.toLowerCase().startsWith('fa')) {
+    final lang = languageCode.toLowerCase();
+    final arabicScript = lang.startsWith('fa') ||
+        lang.startsWith('ar') ||
+        lang.startsWith('ps') ||
+        lang.startsWith('ckb');
+    if (arabicScript) {
       if (fa.isNotEmpty) return fa;
       if (en.isNotEmpty) return en;
       return fallback;
@@ -107,7 +112,10 @@ class BrandConfig {
   static String displayName({String languageCode = 'fa'}) {
     return resolve(
       languageCode: languageCode,
-      fallback: languageCode.toLowerCase().startsWith('fa')
+      fallback: languageCode.toLowerCase().startsWith('fa') ||
+              languageCode.toLowerCase().startsWith('ar') ||
+              languageCode.toLowerCase().startsWith('ps') ||
+              languageCode.toLowerCase().startsWith('ckb')
           ? 'مارک‌استریت'
           : 'MarkStreet',
     );

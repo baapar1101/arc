@@ -52,7 +52,7 @@ def parse_payload_allocations(payload: Dict[str, Any] | None) -> List[Dict[str, 
             return [{"variant_id": variant_id, "quantity": qty}]
         return []
     if not isinstance(raw, list):
-        raise ApiError("INVALID_VARIANT_ALLOCATION", "ساختار تخصیص ویژگی نامعتبر است", http_status=422)
+        raise ApiError("INVALID_VARIANT_ALLOCATION", "INVALID_VARIANT_ALLOCATION", http_status=422)
     return [item for item in raw if isinstance(item, dict)]
 
 
@@ -67,10 +67,10 @@ def _normalized_items(items: Sequence[Dict[str, Any]]) -> List[Tuple[int, Decima
         try:
             variant_id = int(item.get("variant_id"))
         except (TypeError, ValueError):
-            raise ApiError("INVALID_VARIANT_ALLOCATION", "شناسه ترکیب نامعتبر است", http_status=422)
+            raise ApiError("INVALID_VARIANT_ALLOCATION", "INVALID_VARIANT_ALLOCATION", http_status=422)
         qty = _d(item.get("quantity"))
         if qty <= 0:
-            raise ApiError("INVALID_VARIANT_ALLOCATION", "مقدار تخصیص باید بزرگ‌تر از صفر باشد", http_status=422)
+            raise ApiError("INVALID_VARIANT_ALLOCATION", "INVALID_VARIANT_ALLOCATION", http_status=422)
         unit_price = None
         if item.get("unit_price") is not None:
             unit_price = _d(item.get("unit_price"))
@@ -82,9 +82,7 @@ def _normalized_items(items: Sequence[Dict[str, Any]]) -> List[Tuple[int, Decima
 def validate_allocation_sum(line_quantity: Decimal, allocated: Sequence[Tuple[int, Decimal, Any]]) -> None:
     total = sum((qty for _, qty, _ in allocated), ZERO)
     if total != _d(line_quantity):
-        raise ApiError(
-            "VARIANT_ALLOCATION_MISMATCH",
-            "جمع تخصیص‌ها با مقدار ردیف برابر نیست",
+        raise ApiError("VARIANT_ALLOCATION_MISMATCH", "VARIANT_ALLOCATION_MISMATCH",
             http_status=422,
             details={"line_quantity": str(_d(line_quantity)), "allocated": str(total)},
         )
@@ -104,22 +102,18 @@ def validate_payload_for_product(
     variant_mode = str(getattr(product, "variant_mode", None) or "none")
     if variant_mode != VARIANT_MODE_INVENTORY:
         if items:
-            raise ApiError(
-                "VARIANT_NOT_ALLOWED",
-                "برای کالای بدون تفکیک موجودی نمی‌توان تخصیص ویژگی ثبت کرد",
+            raise ApiError("VARIANT_NOT_ALLOWED", "VARIANT_NOT_ALLOWED",
                 http_status=422,
             )
         return []
     if str(product.inventory_mode or "bulk") == "unique":
-        raise ApiError(
-            "VARIANT_UNIQUE_NOT_SUPPORTED",
-            "تفکیک موجودی ویژگی برای کالای یونیک پشتیبانی نمی‌شود",
+        raise ApiError("VARIANT_UNIQUE_NOT_SUPPORTED", "VARIANT_UNIQUE_NOT_SUPPORTED",
             http_status=422,
         )
     if not items:
         if allow_missing_for_migration:
             return []
-        raise ApiError("VARIANT_REQUIRED", "برای این کالا انتخاب ویژگی انباری الزامی است", http_status=422)
+        raise ApiError("VARIANT_REQUIRED", "VARIANT_REQUIRED", http_status=422)
     normalized = _normalized_items(items)
     validate_allocation_sum(_d(line_quantity), normalized)
     for variant_id, _, _ in normalized:
@@ -131,7 +125,7 @@ def validate_payload_for_product(
             require_active=require_active,
         )
         if int(variant.business_id) != int(business_id):
-            raise ApiError("VARIANT_BUSINESS_MISMATCH", "ترکیب متعلق به این کسب‌وکار نیست", http_status=403)
+            raise ApiError("VARIANT_BUSINESS_MISMATCH", "VARIANT_BUSINESS_MISMATCH", http_status=403)
     return normalized
 
 
@@ -180,7 +174,7 @@ def convert_allocations_to_main(
     for variant_id, qty, price in allocations:
         qty_main = quantity_line_to_main(qty, product, line_unit, strict=True)
         if qty_main <= 0:
-            raise ApiError("VARIANT_ALLOCATION_MISMATCH", "مقدار تخصیص پس از تبدیل واحد نامعتبر است", http_status=422)
+            raise ApiError("VARIANT_ALLOCATION_MISMATCH", "VARIANT_ALLOCATION_MISMATCH", http_status=422)
         converted.append((variant_id, qty_main, price))
     return converted
 
@@ -280,13 +274,13 @@ def copy_invoice_allocations_to_warehouse_line(
     converted: List[Tuple[int, Decimal, Optional[Decimal]]] = []
     source_map: Dict[int, int] = {}
     if return_quantity_main is not None and len(src_rows) != 1:
-        raise ApiError("WOO_RETURN_SOURCE_AMBIGUOUS", "تخصیص ردیف برگشت ووکامرس قابل تطبیق نیست.", http_status=409)
+        raise ApiError("WOO_RETURN_SOURCE_AMBIGUOUS", "WOO_RETURN_SOURCE_AMBIGUOUS", http_status=409)
     for row in src_rows:
         qty_main = return_quantity_main or quantity_line_to_main(row.quantity, product, unit, strict=True)
         converted.append((int(row.variant_id), qty_main, row.unit_price))
         source_map[int(row.variant_id)] = int(row.id)
     if is_variant_inventory_product(product) and not converted:
-        raise ApiError("VARIANT_REQUIRED", "برای این کالا انتخاب ویژگی انباری الزامی است", http_status=422)
+        raise ApiError("VARIANT_REQUIRED", "VARIANT_REQUIRED", http_status=422)
     if converted:
         validate_allocation_sum(_d(warehouse_line.quantity), converted)
     return persist_warehouse_allocations(
@@ -350,9 +344,7 @@ def assert_transfer_allocations_match(
         for r in list_warehouse_line_allocations(db, int(in_line.id))
     }
     if out_rows != in_rows:
-        raise ApiError(
-            "TRANSFER_VARIANT_MISMATCH",
-            "تخصیص ویژگی دو سمت حواله انتقال یکسان نیست",
+        raise ApiError("TRANSFER_VARIANT_MISMATCH", "TRANSFER_VARIANT_MISMATCH",
             http_status=422,
         )
 
@@ -368,9 +360,7 @@ def assert_transfer_document_allocations_match(db: Session, lines: Sequence[Ware
         )
         sides[str(line.movement)][signature] += 1
     if sides["in"] != sides["out"]:
-        raise ApiError(
-            "TRANSFER_VARIANT_MISMATCH",
-            "مقدار و تخصیص ویژگی دو سمت حواله انتقال یکسان نیست",
+        raise ApiError("TRANSFER_VARIANT_MISMATCH", "TRANSFER_VARIANT_MISMATCH",
             http_status=422,
         )
 

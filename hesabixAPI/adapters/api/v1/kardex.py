@@ -11,7 +11,7 @@ from adapters.api.v1.schemas import QueryInfo
 from adapters.api.v1.list_query_common import KardexListQueryBody, kardex_list_query_to_dict
 from app.services.kardex_service import list_kardex_lines
 from app.services.pdf.template_renderer import render_template
-from app.core.i18n import negotiate_locale
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, negotiate_locale, get_translator, apply_format
 from adapters.db.models.business import Business
 from app.core.cache import get_cache
 
@@ -133,12 +133,13 @@ async def export_kardex_excel_endpoint(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = (locale == "fa")
+    tr = get_translator(locale)
 
     wb = Workbook()
     ws = wb.active
     ws.title = "Kardex"
 
-    if is_fa:
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -202,27 +203,27 @@ async def export_kardex_excel_endpoint(
         headers = [c.get("label") or c.get("key") for c in export_columns if c.get("key")]
     else:
         # Default columns (labels localized)
-        display_unit = result_meta.get("display_currency_code") or ("ارز پایه" if is_fa else "base currency")
-        base_unit = result_meta.get("base_currency_code") or ("ارز پایه" if is_fa else "base currency")
+        display_unit = result_meta.get("display_currency_code") or (tr.t("UI_BASE_CURRENCY", default="base currency"))
+        base_unit = result_meta.get("base_currency_code") or (tr.t("UI_BASE_CURRENCY", default="base currency"))
         headers = [
-            ("document_date", "تاریخ سند" if is_fa else "Date"),
-            ("document_code", "کد سند" if is_fa else "Code"),
-            ("document_type_name", "نوع سند" if is_fa else "Type"),
-            ("warehouse_name", "انبار" if is_fa else "Warehouse"),
-            ("movement", "جهت" if is_fa else "Movement"),
-            ("description", "شرح" if is_fa else "Description"),
-            ("debit", f"بدهکار ({display_unit})" if is_fa else f"Debit ({display_unit})"),
-            ("credit", f"بستانکار ({display_unit})" if is_fa else f"Credit ({display_unit})"),
+            ("document_date", tr.t("UI_DATE", default="Date")),
+            ("document_code", tr.t("UI_CODE", default="Code")),
+            ("document_type_name", tr.t("UI_TYPE", default="Type")),
+            ("warehouse_name", tr.t("UI_WAREHOUSE", default="Warehouse")),
+            ("movement", tr.t("UI_MOVEMENT", default="Movement")),
+            ("description", tr.t("UI_DESCRIPTION", default="Description")),
+            ("debit", apply_format(tr.t("UI_DEBIT_DISPLAY_UNIT", default="Debit ({display_unit})"), display_unit=display_unit)),
+            ("credit", apply_format(tr.t("UI_CREDIT_DISPLAY_UNIT", default="Credit ({display_unit})"), display_unit=display_unit)),
             *([
-                ("debit_base", f"بدهکار ({base_unit})" if is_fa else f"Debit ({base_unit})"),
-                ("credit_base", f"بستانکار ({base_unit})" if is_fa else f"Credit ({base_unit})"),
+                ("debit_base", apply_format(tr.t("UI_DEBIT_BASE_UNIT", default="Debit ({base_unit})"), base_unit=base_unit)),
+                ("credit_base", apply_format(tr.t("UI_CREDIT_BASE_UNIT", default="Credit ({base_unit})"), base_unit=base_unit)),
             ] if result_meta.get("multi_currency") else []),
-            ("quantity", "تعداد" if is_fa else "Qty"),
+            ("quantity", tr.t("UI_QTY", default="Qty")),
         ]
         if bool(query_dict.get("include_running_balance", False)):
             headers += [
-                ("running_amount", "مانده مبلغ" if is_fa else "Running Amount"),
-                ("running_quantity", "مانده تعداد" if is_fa else "Running Qty"),
+                ("running_amount", tr.t("UI_RUNNING_AMOUNT", default="Running Amount")),
+                ("running_quantity", tr.t("UI_RUNNING_QTY", default="Running Qty")),
             ]
         keys = [k for k, _ in headers]
         headers = [h for _, h in headers]
@@ -271,7 +272,7 @@ async def export_kardex_excel_endpoint(
         # style row
         for j, cell in enumerate(ws[ws.max_row], start=1):
             cell.border = thin_border
-            if is_fa:
+            if locale in ARABIC_SCRIPT_LOCALES:
                 cell.alignment = Alignment(horizontal="right")
 
         # Apply number formats for the row cells
@@ -412,34 +413,35 @@ async def export_kardex_pdf_endpoint(
     try:
         # locale/is_fa are set later too; compute early for summary
         _locale0 = negotiate_locale(request.headers.get("Accept-Language"))
-        _is_fa0 = (_locale0 == "fa")
+        _tr0 = get_translator(_locale0)
+        _sep = "، " if _locale0 in ARABIC_SCRIPT_LOCALES else ", "
 
-        def _add(label_fa: str, label_en: str, value: Any):
+        def _add(msgid: str, default: str, value: Any):
             if value is None:
                 return
             if isinstance(value, str) and not value.strip():
                 return
             if isinstance(value, (list, tuple)) and len(value) == 0:
                 return
-            label = label_fa if _is_fa0 else label_en
+            label = _tr0.t(msgid, default=default)
             if isinstance(value, (list, tuple)):
                 vals = [str(v) for v in value if v is not None and str(v).strip()]
                 if not vals:
                     return
                 if len(vals) <= 3:
-                    vtxt = "، ".join(vals) if _is_fa0 else ", ".join(vals)
+                    vtxt = _sep.join(vals)
                 else:
-                    vtxt = (f"{'، '.join(vals[:3])} (+{len(vals)-3})" if _is_fa0 else f"{', '.join(vals[:3])} (+{len(vals)-3})")
+                    vtxt = _sep.join(vals[:3]) + f" (+{len(vals)-3})"
             else:
                 vtxt = str(value)
             filters_summary.append({"label": label, "value": vtxt})
 
-        _add("از تاریخ", "From", query_dict.get("from_date"))
-        _add("تا تاریخ", "To", query_dict.get("to_date"))
-        _add("سال مالی", "Fiscal year", query_dict.get("fiscal_year_id"))
+        _add("UI_FROM", "From", query_dict.get("from_date"))
+        _add("UI_TO", "To", query_dict.get("to_date"))
+        _add("UI_FISCAL_YEAR", "Fiscal year", query_dict.get("fiscal_year_id"))
         if result_meta.get("display_currency_code"):
             _add(
-                "واحد نمایش مبالغ",
+                "UI_AMOUNT_DISPLAY_CURRENCY",
                 "Amount display currency",
                 result_meta.get("display_currency_code"),
             )
@@ -465,22 +467,20 @@ async def export_kardex_pdf_endpoint(
                 uniq.append(i)
             return uniq
 
-        def _names_or_count(label_fa: str, label_en: str, ids_any: Any, rows: list[Any], pick_name):
+        def _names_or_count(msgid: str, default: str, ids_any: Any, rows: list[Any], pick_name):
             ids = _as_int_list(ids_any)
             if not ids:
                 return
-            # show names for small lists; otherwise first 3 + (+N)
             try:
                 if len(ids) <= 3:
                     names = [pick_name(r) for r in rows if r is not None]
                     names = [n for n in names if n]
                     if names:
-                        _add(label_fa, label_en, names)
+                        _add(msgid, default, names)
                         return
-                # fallback to count
-                _add(label_fa, label_en, [f"{len(ids)} مورد" if _is_fa0 else f"{len(ids)} items"])
+                _add(msgid, default, [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(ids))])
             except Exception:
-                _add(label_fa, label_en, [f"{len(ids)} مورد" if _is_fa0 else f"{len(ids)} items"])
+                _add(msgid, default, [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(ids))])
 
         # persons (show alias_name)
         person_ids = _as_int_list(query_dict.get("person_ids"))
@@ -492,9 +492,9 @@ async def export_kardex_pdf_endpoint(
                     .filter(Person.business_id == business_id, Person.id.in_(person_ids[:3]))
                     .all()
                 )
-                _names_or_count("اشخاص", "Persons", person_ids, people, lambda p: getattr(p, "alias_name", None) or "")
+                _names_or_count("UI_PERSONS", "Persons", person_ids, people, lambda p: getattr(p, "alias_name", None) or "")
             except Exception:
-                _add("اشخاص", "Persons", [f"{len(person_ids)} مورد" if _is_fa0 else f"{len(person_ids)} items"])
+                _add("UI_PERSONS", "Persons", [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(person_ids))])
 
         # products
         product_ids = _as_int_list(query_dict.get("product_ids"))
@@ -510,9 +510,9 @@ async def export_kardex_pdf_endpoint(
                     code = getattr(p, "code", None)
                     name = getattr(p, "name", None)
                     return f"{code} - {name}" if code and name else (name or code or "")
-                _names_or_count("کالاها", "Products", product_ids, prows, _pname)
+                _names_or_count("UI_PRODUCTS", "Products", product_ids, prows, _pname)
             except Exception:
-                _add("کالاها", "Products", [f"{len(product_ids)} مورد" if _is_fa0 else f"{len(product_ids)} items"])
+                _add("UI_PRODUCTS", "Products", [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(product_ids))])
 
         # bank accounts
         bank_ids = _as_int_list(query_dict.get("bank_account_ids"))
@@ -528,9 +528,9 @@ async def export_kardex_pdf_endpoint(
                     code = getattr(b, "code", None)
                     name = getattr(b, "name", None)
                     return f"{code} - {name}" if code and name else (name or code or "")
-                _names_or_count("حساب‌های بانکی", "Bank accounts", bank_ids, brows, _bname)
+                _names_or_count("UI_BANK_ACCOUNTS", "Bank accounts", bank_ids, brows, _bname)
             except Exception:
-                _add("حساب‌های بانکی", "Bank accounts", [f"{len(bank_ids)} مورد" if _is_fa0 else f"{len(bank_ids)} items"])
+                _add("UI_BANK_ACCOUNTS", "Bank accounts", [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(bank_ids))])
 
         # cash registers
         cash_ids = _as_int_list(query_dict.get("cash_register_ids"))
@@ -542,9 +542,9 @@ async def export_kardex_pdf_endpoint(
                     .filter(CashRegister.business_id == business_id, CashRegister.id.in_(cash_ids[:3]))
                     .all()
                 )
-                _names_or_count("صندوق‌ها", "Cash registers", cash_ids, crows, lambda c: getattr(c, "name", None) or "")
+                _names_or_count("UI_CASH_REGISTERS", "Cash registers", cash_ids, crows, lambda c: getattr(c, "name", None) or "")
             except Exception:
-                _add("صندوق‌ها", "Cash registers", [f"{len(cash_ids)} مورد" if _is_fa0 else f"{len(cash_ids)} items"])
+                _add("UI_CASH_REGISTERS", "Cash registers", [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(cash_ids))])
 
         # petty cash
         petty_ids = _as_int_list(query_dict.get("petty_cash_ids"))
@@ -556,9 +556,9 @@ async def export_kardex_pdf_endpoint(
                     .filter(PettyCash.business_id == business_id, PettyCash.id.in_(petty_ids[:3]))
                     .all()
                 )
-                _names_or_count("تنخواه‌ها", "Petty cash", petty_ids, prows, lambda p: getattr(p, "name", None) or "")
+                _names_or_count("UI_PETTY_CASH", "Petty cash", petty_ids, prows, lambda p: getattr(p, "name", None) or "")
             except Exception:
-                _add("تنخواه‌ها", "Petty cash", [f"{len(petty_ids)} مورد" if _is_fa0 else f"{len(petty_ids)} items"])
+                _add("UI_PETTY_CASH", "Petty cash", [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(petty_ids))])
 
         # accounts
         acc_ids = _as_int_list(query_dict.get("account_ids"))
@@ -574,9 +574,9 @@ async def export_kardex_pdf_endpoint(
                     code = getattr(a, "code", None)
                     name = getattr(a, "name", None)
                     return f"{code} - {name}" if code and name else (name or code or "")
-                _names_or_count("حساب‌ها", "Accounts", acc_ids, arows, _aname)
+                _names_or_count("UI_ACCOUNTS", "Accounts", acc_ids, arows, _aname)
             except Exception:
-                _add("حساب‌ها", "Accounts", [f"{len(acc_ids)} مورد" if _is_fa0 else f"{len(acc_ids)} items"])
+                _add("UI_ACCOUNTS", "Accounts", [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(acc_ids))])
 
         # checks
         check_ids = _as_int_list(query_dict.get("check_ids"))
@@ -597,11 +597,11 @@ async def export_kardex_pdf_endpoint(
                     if num:
                         return f"#{num}"
                     if sayad:
-                        return f"صیاد {sayad}" if _is_fa0 else f"Sayad {sayad}"
+                        return apply_format(_tr0.t("UI_SAYAD_P0", default="Sayad {sayad}"), sayad=sayad)
                     return ""
-                _names_or_count("چک‌ها", "Checks", check_ids, chrows, _cname)
+                _names_or_count("UI_CHECKS", "Checks", check_ids, chrows, _cname)
             except Exception:
-                _add("چک‌ها", "Checks", [f"{len(check_ids)} مورد" if _is_fa0 else f"{len(check_ids)} items"])
+                _add("UI_CHECKS", "Checks", [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(check_ids))])
 
         # warehouses
         wh_ids = _as_int_list(query_dict.get("warehouse_ids"))
@@ -613,26 +613,31 @@ async def export_kardex_pdf_endpoint(
                     .filter(Warehouse.business_id == business_id, Warehouse.id.in_(wh_ids[:3]))
                     .all()
                 )
-                _names_or_count("انبارها", "Warehouses", wh_ids, wrows, lambda w: getattr(w, "name", None) or "")
+                _names_or_count("UI_WAREHOUSES", "Warehouses", wh_ids, wrows, lambda w: getattr(w, "name", None) or "")
             except Exception:
-                _add("انبارها", "Warehouses", [f"{len(wh_ids)} مورد" if _is_fa0 else f"{len(wh_ids)} items"])
+                _add("UI_WAREHOUSES", "Warehouses", [apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(wh_ids))])
 
         mm = str(query_dict.get("match_mode") or "").lower()
         if mm:
-            mm_map_fa = {"any": "هرکدام", "same_line": "همان سطر", "document_and": "همان سند (AND)"}
-            mm_map_en = {"any": "Any", "same_line": "Same line", "document_and": "Same document (AND)"}
-            _add("حالت تطبیق", "Match mode", mm_map_fa.get(mm, mm) if _is_fa0 else mm_map_en.get(mm, mm))
+            mm_map = {
+                "any": _tr0.t("UI_MATCH_ANY", default="Any"),
+                "same_line": _tr0.t("UI_MATCH_SAME_LINE", default="Same line"),
+                "document_and": _tr0.t("UI_MATCH_DOCUMENT_AND", default="Same document (AND)"),
+            }
+            _add("UI_MATCH_MODE", "Match mode", mm_map.get(mm, mm))
         rs = str(query_dict.get("result_scope") or "").lower()
         if rs:
-            rs_map_fa = {"lines_matching": "فقط سطرهای منطبق", "lines_of_document": "تمام سطرهای سند"}
-            rs_map_en = {"lines_matching": "Matching lines", "lines_of_document": "All lines of document"}
-            _add("دامنه نتایج", "Result scope", rs_map_fa.get(rs, rs) if _is_fa0 else rs_map_en.get(rs, rs))
+            rs_map = {
+                "lines_matching": _tr0.t("UI_RESULT_MATCHING_LINES", default="Matching lines"),
+                "lines_of_document": _tr0.t("UI_RESULT_ALL_DOCUMENT_LINES", default="All lines of document"),
+            }
+            _add("UI_RESULT_SCOPE", "Result scope", rs_map.get(rs, rs))
 
         if query_dict.get("search"):
-            _add("جستجو", "Search", query_dict.get("search"))
+            _add("UI_SEARCH", "Search", query_dict.get("search"))
         flt = query_dict.get("filters")
         if isinstance(flt, list) and flt:
-            _add("فیلترهای ستونی", "Column filters", f"{len(flt)} مورد" if _is_fa0 else f"{len(flt)} items")
+            _add("UI_COLUMN_FILTERS", "Column filters", apply_format(_tr0.t("UI_N_ITEMS", default="{count} items"), count=len(flt)))
     except Exception:
         filters_summary = []
 
@@ -758,10 +763,11 @@ async def export_kardex_pdf_endpoint(
         # Locale و جهت
         locale = negotiate_locale(request.headers.get("Accept-Language"))
         is_fa = (locale == "fa")
+        tr = get_translator(locale)
         calendar_type = getattr(request.state, "calendar_type", "jalali")
         # Load font data URIs early so templates (base.html) can use them
         try:
-            if is_fa:
+            if locale in ARABIC_SCRIPT_LOCALES:
                 from app.services.pdf.template_renderer import load_farsi_font_data_uris
                 fa_reg, fa_bold = load_farsi_font_data_uris()
                 fa_font_url_regular = fa_reg or ""
@@ -783,7 +789,7 @@ async def export_kardex_pdf_endpoint(
         try:
             from app.services.print_footer_settings import build_report_title_and_time_footer
 
-            _kt = "گزارش کاردکس" if is_fa else "Kardex Report"
+            _kt = tr.t("UI_KARDEX_REPORT", default="Kardex Report")
             _pn = ""
             try:
                 _pn = ctx.get_user_name() or ""
@@ -796,9 +802,10 @@ async def export_kardex_pdf_endpoint(
                 time_part=generated_at,
                 preparer_name=_pn or None,
                 is_fa=is_fa,
-            )
+            locale=locale,
+        )
         except Exception:
-            kardex_lines_footer = f"{'گزارش کاردکس' if is_fa else 'Kardex Report'} • {generated_at}"
+            kardex_lines_footer = f"{tr.t("UI_KARDEX_REPORT", default="Kardex Report")} • {generated_at}"
         # پارامترهای صفحه از کوئری (اختیاری)
         try:
             qp = request.query_params
@@ -811,10 +818,11 @@ async def export_kardex_pdf_endpoint(
             disposition = "attachment"
         # کانتکست مشترک
         template_context = {
-            "title_text": "گزارش کاردکس" if is_fa else "Kardex Report",
+            "title_text": tr.t("UI_KARDEX_REPORT", default="Kardex Report"),
             "business_name": business_name,
             "generated_at": generated_at,
             "is_fa": is_fa,
+            "tr": tr,
             "locale": locale,
             "paper_size": paper_size,
             "orientation": orientation,
@@ -860,22 +868,23 @@ async def export_kardex_pdf_endpoint(
             kardex_lines_footer = build_report_title_and_time_footer(
                 db,
                 business_id,
-                title="گزارش کاردکس" if is_fa else "Kardex Report",
+                title=tr.t("UI_KARDEX_REPORT", default="Kardex Report"),
                 time_part=gen_at,
                 preparer_name=ctx.get_user_name() or None,
                 is_fa=is_fa,
-            )
+            locale=locale,
+        )
         except Exception:
-            kardex_lines_footer = f"{'گزارش کاردکس' if is_fa else 'Kardex Report'} • {gen_at}"
+            kardex_lines_footer = f"{tr.t("UI_KARDEX_REPORT", default="Kardex Report")} • {gen_at}"
 
     # Inject Persian fonts (YekanBakhFaNum/Vazirmatn) for PDF rendering (CSS fallback)
     font_face_css = ""
-    if is_fa and fa_font_url_regular:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_regular:
         font_face_css += f"@font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_regular}') format('truetype'); font-weight: 400; font-style: normal; }}\n"
-    if is_fa and fa_font_url_bold:
+    if locale in ARABIC_SCRIPT_LOCALES and fa_font_url_bold:
         font_face_css += f"@font-face {{ font-family: 'YekanBakhFaNum'; src: url('{fa_font_url_bold}') format('truetype'); font-weight: 700; font-style: normal; }}\n"
     
-    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if is_fa else "Arial, sans-serif"
+    body_font_family = "YekanBakhFaNum, Vazirmatn, Tahoma, Arial, sans-serif" if locale in ARABIC_SCRIPT_LOCALES else "Arial, sans-serif"
     
     html = f"""
     <html>
@@ -890,7 +899,7 @@ async def export_kardex_pdf_endpoint(
         </style>
       </head>
       <body>
-        <h3>{'گزارش کاردکس' if is_fa else 'Kardex Report'}</h3>
+        <h3>{tr.t("UI_KARDEX_REPORT", default="Kardex Report")}</h3>
         {(
           "<div style='margin:6px 0 10px 0; font-size:11px; color:#555'>" +
           "".join([f'''<span style="display:inline-block;border:1px solid #e5e7eb;border-radius:999px;padding:3px 8px;margin:2px 4px;background:#fff"><b>{escape(str(f.get('label')))}:</b> {escape(str(f.get('value')))}</span>''' for f in (filters_summary or [])]) +
@@ -900,18 +909,18 @@ async def export_kardex_pdf_endpoint(
           <thead>
             <tr>
               <th>#</th>
-              <th>تاریخ سند</th>
-              <th>کد سند</th>
-              <th>نوع سند</th>
-              <th>انبار</th>
-              <th>جهت حرکت</th>
-              <th>شرح</th>
-              <th>{'بدهکار' if is_fa else 'Debit'} ({escape(str(result_meta.get('display_currency_code') or ''))})</th>
-              <th>{'بستانکار' if is_fa else 'Credit'} ({escape(str(result_meta.get('display_currency_code') or ''))})</th>
-              {((f"<th>بدهکار ({escape(str(result_meta.get('base_currency_code') or 'ارز پایه'))})</th><th>بستانکار ({escape(str(result_meta.get('base_currency_code') or 'ارز پایه'))})</th>") if is_fa else (f"<th>Debit ({escape(str(result_meta.get('base_currency_code') or 'base currency'))})</th><th>Credit ({escape(str(result_meta.get('base_currency_code') or 'base currency'))})</th>")) if result_meta.get('multi_currency') else ''}
-              <th>تعداد</th>
-              <th>مانده مبلغ</th>
-              <th>مانده تعداد</th>
+              <th>{tr.t("UI_DOCUMENT_DATE", default="Document date")}</th>
+              <th>{tr.t("UI_DOCUMENT_CODE", default="Document code")}</th>
+              <th>{tr.t("UI_DOCUMENT_TYPE", default="Document type")}</th>
+              <th>{tr.t("UI_WAREHOUSE", default="Warehouse")}</th>
+              <th>{tr.t("UI_MOVEMENT", default="Movement")}</th>
+              <th>{tr.t("UI_DESCRIPTION", default="Description")}</th>
+              <th>{tr.t("UI_DEBIT", default="Debit")} ({escape(str(result_meta.get('display_currency_code') or ''))})</th>
+              <th>{tr.t("UI_CREDIT", default="Credit")} ({escape(str(result_meta.get('display_currency_code') or ''))})</th>
+              {(f"<th>{tr.t('UI_DEBIT', default='Debit')} ({escape(str(result_meta.get('base_currency_code') or tr.t('UI_BASE_CURRENCY', default='base currency')))})</th><th>{tr.t('UI_CREDIT', default='Credit')} ({escape(str(result_meta.get('base_currency_code') or tr.t('UI_BASE_CURRENCY', default='base currency')))})</th>" if result_meta.get('multi_currency') else '')}
+              <th>{tr.t("UI_QTY", default="Qty")}</th>
+              <th>{tr.t("UI_AMOUNT_BALANCE", default="Amount balance")}</th>
+              <th>{tr.t("UI_QTY_BALANCE", default="Qty balance")}</th>
             </tr>
           </thead>
           <tbody>
@@ -926,10 +935,11 @@ async def export_kardex_pdf_endpoint(
     if not resolved_html:
         try:
             final_html = render_template("pdf/kardex/list.html", {
-                "title_text": "گزارش کاردکس" if is_fa else "Kardex Report",
+                "title_text": tr.t("UI_KARDEX_REPORT", default="Kardex Report"),
                 "business_name": business_name,
                 "generated_at": generated_at if 'generated_at' in locals() else datetime.datetime.now().strftime("%Y/%m/%d %H:%M"),
                 "is_fa": is_fa,
+                "tr": tr,
                 "locale": locale,
                 "paper_size": paper_size or "A4",
                 "orientation": orientation or "landscape",

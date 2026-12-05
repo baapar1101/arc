@@ -4,6 +4,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' as Hd;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/business_user_model.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/services/business_user_service.dart';
@@ -132,7 +133,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
     try {
       await widget.service.confirmOrder(businessId: widget.businessId, orderId: id);
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).distributionOrderConfirmed);
+        SnackBarHelper.showSuccess(context, message: appL10n().distributionOrderConfirmed);
       }
       await _load();
     } catch (e) {
@@ -143,7 +144,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
   }
 
   Future<void> _buildLoadPlan() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     List<dynamic> vans = const [];
     try {
       vans = await widget.service.listVans(businessId: widget.businessId);
@@ -220,7 +221,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
   }
 
   Future<void> _confirmPlan(int id, {Map<String, dynamic>? plan}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lines = ((plan?['lines'] as List?) ?? const [])
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
@@ -297,7 +298,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
   }
 
   Future<void> _createTripFromConfirmedOrders() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = _orders
         .where((o) => o is Map && (o['status'] == 'confirmed' || o['status'] == 'loaded' || o['status'] == 'picking'))
         .map((o) => int.tryParse('${(o as Map)['id']}') ?? 0)
@@ -328,7 +329,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
                 border: const OutlineInputBorder(),
               ),
               items: [
-                const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                DropdownMenuItem<int?>(value: null, child: Text('—')),
                 ...vans.map((raw) {
                   final m = Map<String, dynamic>.from(raw as Map);
                   return DropdownMenuItem<int?>(
@@ -388,7 +389,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
   }
 
   Future<void> _addPromoDialog({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final nameCtl = TextEditingController(text: existing?['name']?.toString() ?? '');
     final cfg = existing?['config'] is Map ? Map<String, dynamic>.from(existing!['config'] as Map) : <String, dynamic>{};
     final pctCtl = TextEditingController(text: '${cfg['percent'] ?? 5}');
@@ -449,7 +450,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
@@ -528,7 +529,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    '${t.distributionOrderStatus}: $status · ${t.distributionNetTotal}: ${m['net_total'] ?? 0}'
+                    '${t.distributionOrderStatus}: $status · ${t.distributionNetTotal}: ${m['net_total'] ?? 0}' +
                     '${m['document_id'] != null ? ' · #${m['document_id']}' : ''}',
                   ),
                   trailing: status == 'draft' && widget.canOperate
@@ -893,7 +894,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
   }
 
   Future<void> _addCommissionRuleDialog() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final nameCtl = TextEditingController();
     final pctCtl = TextEditingController(text: '1');
     var onCollection = false;
@@ -968,7 +969,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
   }
 
   Future<void> _computeCommissionDialog() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     List<BusinessUser> users = const [];
     try {
       users = (await BusinessUserService(ApiClient()).getBusinessUsers(widget.businessId)).users;
@@ -1108,7 +1109,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
                 child: ListTile(
                   title: Text(m['asset_type']?.toString() ?? t.distributionAssetType),
                   subtitle: Text(
-                    '${m['person_name'] ?? m['person_id']}'
+                    '${m['person_name'] ?? m['person_id']}' +
                     '${m['status'] != null ? ' · ${m['status']}' : ''}',
                   ),
                   trailing: IconButton(
@@ -1142,7 +1143,7 @@ class _DistributionCommercialPanelState extends State<DistributionCommercialPane
   }
 
   Future<void> _addAssetDialog({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final types = <String, String>{
       'cooler': t.distributionAssetTypeCooler,
       'freezer': t.distributionAssetTypeFreezer,

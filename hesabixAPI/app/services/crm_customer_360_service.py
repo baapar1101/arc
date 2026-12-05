@@ -128,7 +128,7 @@ def get_customer_360(db: Session, business_id: int, person_id: int, ctx: Any | N
         .first()
     )
     if not person:
-        raise ApiError("NOT_FOUND", "شخص یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
     # اطلاعات پایه شخص
     core = {

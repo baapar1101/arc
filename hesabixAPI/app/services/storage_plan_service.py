@@ -23,29 +23,29 @@ def create_storage_plan(
 	"""ایجاد پلن جدید توسط مدیر"""
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "نام پلن الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	
 	code = str(payload.get("code") or "").strip()
 	if not code:
-		raise ApiError("VALIDATION_ERROR", "کد پلن الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	
 	# بررسی یکتایی کد
 	existing = db.query(StoragePlan).filter(StoragePlan.code == code).first()
 	if existing:
-		raise ApiError("DUPLICATE_CODE", "پلن با این کد قبلاً ایجاد شده است", http_status=400)
+		raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=400)
 	
 	# بررسی storage_limit_gb
 	try:
 		storage_limit_gb = float(payload.get("storage_limit_gb") or 0)
 		if storage_limit_gb <= 0:
-			raise ApiError("VALIDATION_ERROR", "محدودیت حجم باید بیشتر از صفر باشد", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	except (ValueError, TypeError):
-		raise ApiError("VALIDATION_ERROR", "محدودیت حجم نامعتبر است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	
 	# بررسی period
 	period = str(payload.get("period") or "").strip().lower()
 	if period not in ("monthly", "yearly", "lifetime"):
-		raise ApiError("VALIDATION_ERROR", "دوره باید یکی از: monthly, yearly, lifetime باشد", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	
 	# بررسی period_months
 	period_months = None
@@ -53,26 +53,26 @@ def create_storage_plan(
 		try:
 			period_months = int(payload.get("period_months") or 0)
 			if period_months <= 0:
-				raise ApiError("VALIDATION_ERROR", "تعداد ماه‌ها باید بیشتر از صفر باشد", http_status=422)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		except (ValueError, TypeError):
-			raise ApiError("VALIDATION_ERROR", "تعداد ماه‌ها نامعتبر است", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	
 	# بررسی currency_id
 	try:
 		currency_id = int(payload.get("currency_id") or 0)
 		if currency_id <= 0:
-			raise ApiError("VALIDATION_ERROR", "ارز الزامی است", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		currency = db.query(Currency).filter(Currency.id == currency_id).first()
 		if not currency:
-			raise ApiError("CURRENCY_NOT_FOUND", "ارز یافت نشد", http_status=404)
+			raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 	except (ValueError, TypeError):
-		raise ApiError("VALIDATION_ERROR", "شناسه ارز نامعتبر است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	
 	# بررسی price
 	try:
 		price = float(payload.get("price") or 0)
 		if price < 0:
-			raise ApiError("VALIDATION_ERROR", "قیمت نمی‌تواند منفی باشد", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	except (ValueError, TypeError):
 		price = 0.0
 	
@@ -82,7 +82,7 @@ def create_storage_plan(
 		try:
 			price_per_gb = float(payload.get("price_per_gb") or 0)
 			if price_per_gb < 0:
-				raise ApiError("VALIDATION_ERROR", "قیمت هر گیگابایت نمی‌تواند منفی باشد", http_status=422)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		except (ValueError, TypeError):
 			price_per_gb = None
 	
@@ -130,7 +130,7 @@ def update_storage_plan(
 	"""ویرایش پلن"""
 	plan = db.query(StoragePlan).filter(StoragePlan.id == plan_id).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 	
 	# به‌روزرسانی فیلدها
 	if "name" in payload:
@@ -145,7 +145,7 @@ def update_storage_plan(
 				and_(StoragePlan.code == code, StoragePlan.id != plan_id)
 			).first()
 			if existing:
-				raise ApiError("DUPLICATE_CODE", "پلن با این کد قبلاً ایجاد شده است", http_status=400)
+				raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=400)
 			plan.code = code
 	
 	if "storage_limit_gb" in payload:
@@ -228,7 +228,7 @@ def get_storage_plan(db: Session, plan_id: int) -> Dict[str, Any]:
 	"""دریافت جزئیات یک پلن"""
 	plan = db.query(StoragePlan).filter(StoragePlan.id == plan_id).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 	
 	return {
 		"id": plan.id,
@@ -269,7 +269,7 @@ def delete_storage_plan(db: Session, plan_id: int) -> bool:
 	"""حذف/غیرفعال کردن پلن"""
 	plan = db.query(StoragePlan).filter(StoragePlan.id == plan_id).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 	
 	# بررسی اینکه آیا اشتراک فعالی برای این پلن وجود دارد
 	from adapters.db.models.storage_plan import BusinessStorageSubscription

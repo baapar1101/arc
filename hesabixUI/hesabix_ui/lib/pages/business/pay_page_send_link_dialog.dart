@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_pay_page_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
@@ -116,7 +117,7 @@ class _PayPageSendLinkDialogState extends State<PayPageSendLinkDialog> {
   }
 
   String? _validateName(String? v) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final s = (v ?? '').trim();
     if (s.isEmpty) return null;
     if (s.length > 30) return t.payPageInvalidName;
@@ -127,7 +128,7 @@ class _PayPageSendLinkDialogState extends State<PayPageSendLinkDialog> {
   }
 
   String? _validateMobile(String? v) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final s = (v ?? '').trim();
     if (s.isEmpty) {
       if (_sendSms) return t.payPageMobileRequiredForSms;
@@ -138,7 +139,7 @@ class _PayPageSendLinkDialogState extends State<PayPageSendLinkDialog> {
   }
 
   String? _validateAmount(String? v) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final raw = (v ?? '').trim();
     if (raw.isEmpty) return null;
     final n = parseFormattedDouble(raw);
@@ -152,7 +153,7 @@ class _PayPageSendLinkDialogState extends State<PayPageSendLinkDialog> {
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_sendSms && _mobileCtrl.text.trim().isEmpty) {
       SnackBarHelper.showError(context, message: t.payPageMobileRequiredForSms);
       return;
@@ -190,7 +191,7 @@ class _PayPageSendLinkDialogState extends State<PayPageSendLinkDialog> {
   Future<void> _copy(String url) async {
     await Clipboard.setData(ClipboardData(text: url));
     if (!mounted) return;
-    SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).payPageLinkCopied);
+    SnackBarHelper.showSuccess(context, message: appL10n().payPageLinkCopied);
   }
 
   Future<void> _share(String url) async {
@@ -199,7 +200,7 @@ class _PayPageSendLinkDialogState extends State<PayPageSendLinkDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final currency = (_settings['currency_title'] ?? _settings['currency_code'] ?? '').toString();
     return AlertDialog(

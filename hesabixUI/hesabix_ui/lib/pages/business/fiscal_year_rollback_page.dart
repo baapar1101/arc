@@ -6,6 +6,7 @@ import 'package:hesabix_ui/widgets/business_subpage_back_leading.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/backup_service.dart';
 import 'package:hesabix_ui/services/business_ftp_backup_service.dart';
 import 'package:hesabix_ui/services/fiscal_year_rollback_service.dart';
@@ -74,7 +75,7 @@ class _FiscalYearRollbackPageState extends State<FiscalYearRollbackPage> {
   }
 
   Future<void> _load() async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     setState(() {
       _loading = true;
       _error = null;
@@ -99,7 +100,7 @@ class _FiscalYearRollbackPageState extends State<FiscalYearRollbackPage> {
   }
 
   Future<void> _execute() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final tokenInitial = _preview?['confirmation_token'] as String?;
     if (tokenInitial == null || tokenInitial.isEmpty) {
       SnackBarHelper.showError(
@@ -155,7 +156,7 @@ class _FiscalYearRollbackPageState extends State<FiscalYearRollbackPage> {
 
       if (_backupBeforeRollback) {
         if (!mounted) return;
-        final l10n = AppLocalizations.of(context);
+        final l10n = appL10n();
         setState(() {
           _phaseMessage = l10n.fiscalYearRollbackPhaseBackupStarting;
           _backupProgress = 0;
@@ -193,7 +194,7 @@ class _FiscalYearRollbackPageState extends State<FiscalYearRollbackPage> {
           _phaseMessage = l10n.fiscalYearRollbackPhasePreviewRefresh;
           _backupProgress = 0;
         });
-        final p = await _service.preview(widget.businessId, AppLocalizations.of(context));
+        final p = await _service.preview(widget.businessId, appL10n());
         if (p['can_execute'] != true) {
           throw Exception(l10n.fiscalYearRollbackAfterBackupBlocked);
         }
@@ -211,7 +212,7 @@ class _FiscalYearRollbackPageState extends State<FiscalYearRollbackPage> {
       if (!mounted) return;
       setState(() => _phaseMessage = t.fiscalYearRollbackPhaseDeleting);
 
-      final result = await _service.execute(widget.businessId, token, AppLocalizations.of(context));
+      final result = await _service.execute(widget.businessId, token, appL10n());
       final newId = result['current_fiscal_year_id'];
       if (newId is int && mounted) {
         final c = await FiscalYearController.load(widget.businessId);
@@ -241,7 +242,7 @@ class _FiscalYearRollbackPageState extends State<FiscalYearRollbackPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cur = _preview?['current_fiscal_year'] as Map?;
     final prev = _preview?['previous_fiscal_year'] as Map?;

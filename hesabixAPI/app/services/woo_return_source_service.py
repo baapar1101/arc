@@ -22,9 +22,7 @@ QUANT = Decimal("0.000001")
 
 
 def _ambiguous():
-    return ApiError(
-        "WOO_RETURN_SOURCE_AMBIGUOUS",
-        "ردیف و تخصیص قطعی فروش مبدأ برگشت ووکامرس قابل تطبیق نیست.",
+    return ApiError("WOO_RETURN_SOURCE_AMBIGUOUS", "WOO_RETURN_SOURCE_AMBIGUOUS",
         http_status=409,
     )
 
@@ -196,7 +194,7 @@ def prepare_woo_return_stock(db, business_id, data, lines, invoice_type):
 
         main = issued_alloc.quantity
         if returned_lines + take > ordered or returned_main >= main:
-            raise ApiError("WOO_RETURN_EXCEEDS_ISSUE", "مقدار برگشت از ماندهٔ خروج قطعی فروش بیشتر است.", http_status=409)
+            raise ApiError("WOO_RETURN_EXCEEDS_ISSUE", "WOO_RETURN_EXCEEDS_ISSUE", http_status=409)
         cumulative = (main * (returned_lines + take) / ordered).quantize(QUANT, rounding=ROUND_HALF_UP)
         expected_prior = (main * returned_lines / ordered).quantize(QUANT, rounding=ROUND_HALF_UP)
         if returned_main != expected_prior or cumulative <= returned_main:

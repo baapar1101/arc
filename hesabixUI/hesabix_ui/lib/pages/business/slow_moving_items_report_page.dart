@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
@@ -108,7 +109,7 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
       persistTableFiltersPageId: ListFilterPageIds.slowMovingItemsReportTable,
       reportModuleKey: 'slow_moving_items',
       reportSubtype: 'list',
-      title: 'گزارش کالاهای کم‌گردش',
+      title: appL10n().reportsSlowMovingItemsTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -120,30 +121,30 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد محصول',
+          appL10n().workflowFieldProductCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام محصول',
+          appL10n().workflowFieldProductName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         NumberColumn(
           'current_stock',
-          'موجودی فعلی',
+          appL10n().workflowFieldCurrentQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['current_stock']),
         ),
         TextColumn(
           'unit',
-          'واحد',
+          appL10n().productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
         NumberColumn(
           'days_without_movement',
-          'روز بدون حرکت',
+          appL10n().advancedProductionIdleDays,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['days_without_movement']),
         ),
       ],
@@ -156,13 +157,13 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش کالاهای کم‌گردش'),
+        title: Text(appL10n().reportsSlowMovingItemsTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -191,7 +192,7 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
                     width: 180,
                     child: TextField(
                       decoration: InputDecoration(
-                        labelText: 'روز بدون حرکت',
+                        labelText: appL10n().advancedProductionIdleDays,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -223,8 +224,8 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: appL10n().advancedProductionColWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                   SizedBox(
@@ -239,7 +240,7 @@ class _SlowMovingItemsReportPageState extends State<SlowMovingItemsReportPage> {
                         });
                         _refreshData();
                       },
-                      label: 'دسته‌بندی',
+                      label: appL10n().category,
                     ),
                   ),
                 ],

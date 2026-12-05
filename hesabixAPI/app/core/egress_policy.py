@@ -33,7 +33,7 @@ def assert_public_egress_host(host: str, *, purpose: str = "connection") -> None
 	"""
 	raw = (host or "").strip()
 	if not raw:
-		raise ApiError("INVALID_HOST", "آدرس میزبان نامعتبر است", http_status=400)
+		raise ApiError("INVALID_HOST", "INVALID_HOST", http_status=400)
 
 	# حذف براکت IPv6
 	if raw.startswith("[") and raw.endswith("]"):
@@ -44,9 +44,7 @@ def assert_public_egress_host(host: str, *, purpose: str = "connection") -> None
 	try:
 		parsed = ipaddress.ip_address(candidate)
 		if _is_blocked_ip(parsed):
-			raise ApiError(
-				"EGRESS_BLOCKED",
-				f"اتصال {purpose} به آدرس‌های داخلی مجاز نیست",
+			raise ApiError("EGRESS_BLOCKED", "EGRESS_BLOCKED",
 				http_status=400,
 			)
 		return
@@ -56,10 +54,10 @@ def assert_public_egress_host(host: str, *, purpose: str = "connection") -> None
 	try:
 		results = socket.getaddrinfo(raw, None, type=socket.SOCK_STREAM)
 	except socket.gaierror as exc:
-		raise ApiError("INVALID_HOST", "نام میزبان قابل resolve نیست", http_status=400) from exc
+		raise ApiError("INVALID_HOST", "INVALID_HOST", http_status=400) from exc
 
 	if not results:
-		raise ApiError("INVALID_HOST", "نام میزبان قابل resolve نیست", http_status=400)
+		raise ApiError("INVALID_HOST", "INVALID_HOST", http_status=400)
 
 	for item in results:
 		ip_str = item[4][0]
@@ -68,8 +66,6 @@ def assert_public_egress_host(host: str, *, purpose: str = "connection") -> None
 		except ValueError:
 			continue
 		if _is_blocked_ip(addr):
-			raise ApiError(
-				"EGRESS_BLOCKED",
-				f"اتصال {purpose} به آدرس‌های داخلی مجاز نیست",
+			raise ApiError("EGRESS_BLOCKED", "EGRESS_BLOCKED",
 				http_status=400,
 			)

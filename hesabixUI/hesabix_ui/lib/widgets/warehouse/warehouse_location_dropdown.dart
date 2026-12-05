@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/warehouse_location_service.dart';
 
@@ -8,16 +10,16 @@ class WarehouseLocationDropdown extends StatefulWidget {
   final int? warehouseId;
   final int? selectedLocationId;
   final ValueChanged<int?> onChanged;
-  final String label;
+  final String? label;
   final bool enabled;
 
-  const WarehouseLocationDropdown({
+  WarehouseLocationDropdown({
     super.key,
     required this.businessId,
     required this.warehouseId,
     required this.selectedLocationId,
     required this.onChanged,
-    this.label = 'محل انبار',
+    this.label,
     this.enabled = true,
   });
 
@@ -99,9 +101,9 @@ class _WarehouseLocationDropdownState extends State<WarehouseLocationDropdown> {
     }
 
     final items = <DropdownMenuItem<int?>>[
-      const DropdownMenuItem<int?>(
+      DropdownMenuItem<int?>(
         value: null,
-        child: Text('— بدون محل —'),
+        child: Text(appL10n().whLocNoLocation),
       ),
       ..._flat.map((loc) {
         final id = loc['id'] as int?;
@@ -123,7 +125,7 @@ class _WarehouseLocationDropdownState extends State<WarehouseLocationDropdown> {
       key: ValueKey('whloc_${wid}_${selected}_${_flat.length}'),
       initialValue: selected,
       decoration: InputDecoration(
-        labelText: widget.label,
+        labelText: (widget.label ?? appL10n().whDocWarehouseLocation),
         border: const OutlineInputBorder(),
         isDense: true,
       ),

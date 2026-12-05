@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth_dependency import AuthContext
 from app.services.ai.ai_constants import AI_LIST_TAKE_DEFAULT, AI_LIST_TAKE_MAX
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 logger = logging.getLogger(__name__)
 
@@ -134,13 +135,22 @@ def query_business_data(
         }
         hint = ""
         if entity_key in dedicated:
-            hint = f" به‌جای این entity از ابزار {dedicated[entity_key]} استفاده کن."
+            hint = mcp_fmt("AI_VF_USE_DEDICATED_TOOL", tool=dedicated[entity_key])
         raise ValueError(
-            f"entity نامعتبر: {entity_key}. مقادیر مجاز: {', '.join(sorted(SUPPORTED_ENTITIES))}.{hint}"
+            mcp_fmt(
+                "AI_VF_INVALID_ENTITY",
+                entity_key=entity_key,
+                allowed=", ".join(sorted(SUPPORTED_ENTITIES)),
+                hint=hint,
+            )
         )
     if action_key not in SUPPORTED_ACTIONS:
         raise ValueError(
-            f"action نامعتبر: {action_key}. مقادیر مجاز: {', '.join(sorted(SUPPORTED_ACTIONS))}"
+            mcp_fmt(
+                "AI_VF_INVALID_ACTION",
+                action_key=action_key,
+                allowed=", ".join(sorted(SUPPORTED_ACTIONS)),
+            )
         )
 
     perms = ENTITY_READ_PERMISSIONS.get(entity_key, [])
@@ -150,7 +160,7 @@ def query_business_data(
         if not has_any_ai_tool_permission(
             user_context, perms, business_id=business_id
         ):
-            raise PermissionError(f"دسترسی به {entity_key} وجود ندارد")
+            raise PermissionError(mcp_fmt("AI_VF_NO_ENTITY_ACCESS", entity_key=entity_key))
 
     flt = dict(filters or {})
     try:
@@ -308,10 +318,7 @@ def _entity_search(
             q["search_fields"] = ["code", "name", "barcode"]
         return list_products(db, business_id, q)
 
-    raise ValueError(
-        f"entity پیاده‌سازی نشده: {entity}. "
-        "برای اشخاص search_persons و برای کالا search_products را صدا بزن."
-    )
+    raise ValueError(mcp_fmt("AI_VF_ENTITY_NOT_IMPLEMENTED", entity=entity))
 
 
 def _entity_get(
@@ -343,7 +350,7 @@ def _entity_get(
 
         doc_id = rid or _to_int(filters.get("id"))
         if doc_id is None:
-            raise ValueError("warehouse_document_id یا id الزامی است")
+            raise ValueError("AI_VE_3179722c3190")
         wh = (
             db.query(WarehouseDocument)
             .filter(
@@ -353,7 +360,7 @@ def _entity_get(
             .first()
         )
         if not wh:
-            raise ValueError(f"حواله انبار {doc_id} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_58de5ad449de", doc_id=doc_id))
         return warehouse_document_to_dict(db, wh)
 
     if entity == "warehouse":
@@ -361,10 +368,10 @@ def _entity_get(
 
         wid = rid or _to_int(filters.get("id"))
         if wid is None:
-            raise ValueError("warehouse_id الزامی است")
+            raise ValueError("AI_VE_7d53276e81a1")
         data = get_warehouse(db, business_id, wid)
         if not data:
-            raise ValueError(f"انبار {wid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_a09286afb39f", wid=wid))
         return data
 
     if entity == "check":
@@ -373,10 +380,10 @@ def _entity_get(
 
         cid = rid or _to_int(filters.get("id"))
         if cid is None:
-            raise ValueError("check_id الزامی است")
+            raise ValueError("AI_VE_7ed76ae60b7f")
         chk = db.query(Check).filter(Check.id == cid, Check.business_id == business_id).first()
         if not chk:
-            raise ValueError(f"چک {cid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_06b4f61f69f0", cid=cid))
         return get_check_by_id(db, cid)
 
     if entity == "transfer":
@@ -385,15 +392,15 @@ def _entity_get(
 
         tid = rid or _to_int(filters.get("id"))
         if tid is None:
-            raise ValueError("transfer_id یا document_id الزامی است")
+            raise ValueError("AI_VE_28ca01ce18fd")
         doc = db.query(Document).filter(
             Document.id == tid, Document.business_id == business_id
         ).first()
         if not doc:
-            raise ValueError(f"انتقال {tid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_ac329a3edcb6", tid=tid))
         data = get_transfer(db, tid)
         if not data:
-            raise ValueError(f"انتقال {tid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_ac329a3edcb6", tid=tid))
         return data
 
     if entity == "document":
@@ -402,15 +409,15 @@ def _entity_get(
 
         did = rid or _to_int(filters.get("id"))
         if did is None:
-            raise ValueError("document_id الزامی است")
+            raise ValueError("AI_VE_e74e51f664f1")
         doc = db.query(Document).filter(
             Document.id == did, Document.business_id == business_id
         ).first()
         if not doc:
-            raise ValueError(f"سند {did} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_5683abbbe2dc", did=did))
         data = get_document(db, did)
         if not data:
-            raise ValueError(f"سند {did} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_5683abbbe2dc", did=did))
         return data
 
     if entity == "invoice":
@@ -420,14 +427,14 @@ def _entity_get(
 
         iid = rid or _to_int(filters.get("invoice_id") or filters.get("id"))
         if iid is None:
-            raise ValueError("invoice_id الزامی است")
+            raise ValueError("AI_VE_8574b1aad19c")
         document = (
             db.query(Document)
             .filter(Document.id == iid, Document.business_id == business_id)
             .first()
         )
         if not document or document.document_type not in SUPPORTED_INVOICE_TYPES:
-            raise ValueError(f"فاکتور {iid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_068dbd84aca4", iid=iid))
         return invoice_document_to_dict(db, document)
 
     if entity == "person":
@@ -435,10 +442,10 @@ def _entity_get(
 
         pid = rid or _to_int(filters.get("person_id") or filters.get("id"))
         if pid is None:
-            raise ValueError("person_id الزامی است")
+            raise ValueError("AI_VE_f86c8d63088b")
         data = get_person_by_id(db, pid, business_id)
         if not data:
-            raise ValueError(f"شخص {pid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_2236c0f91e42", pid=pid))
         return data
 
     if entity == "product":
@@ -446,16 +453,16 @@ def _entity_get(
 
         pid = rid or _to_int(filters.get("product_id") or filters.get("id"))
         if pid is None:
-            raise ValueError("product_id الزامی است")
+            raise ValueError("AI_VE_c99adacf1430")
         data = get_product(db, pid, business_id)
         if not data:
-            raise ValueError(f"کالا/خدمت {pid} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_15ba27268c62", pid=pid))
         return data
 
     if entity == "fiscal_year":
         return get_current_fiscal_year_data(db, business_id)
 
-    raise ValueError(f"get برای entity «{entity}» پشتیبانی نمی‌شود")
+    raise ValueError(mcp_fmt("AI_VF_38e6909cf8bd", entity=entity))
 
 
 def list_fiscal_years_data(db: Session, business_id: int) -> Dict[str, Any]:

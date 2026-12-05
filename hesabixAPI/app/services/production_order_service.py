@@ -42,7 +42,7 @@ def _parse_optional_date(value: Any) -> Optional[date]:
 	try:
 		return date.fromisoformat(str(value)[:10])
 	except ValueError as exc:
-		raise ApiError("INVALID_LOT_DATE", "تاریخ لات نامعتبر است", http_status=422) from exc
+		raise ApiError("INVALID_LOT_DATE", "INVALID_LOT_DATE", http_status=422) from exc
 
 
 def _issuable_stock(
@@ -73,7 +73,7 @@ def _validate_warehouse(db: Session, business_id: int, warehouse_id: int, label:
 		Warehouse.id == int(warehouse_id), Warehouse.business_id == int(business_id)
 	).first()
 	if not warehouse:
-		raise ApiError("WAREHOUSE_NOT_FOUND", f"{label} انتخاب‌شده در این کسب‌وکار وجود ندارد", http_status=404)
+		raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 	return warehouse
 
 
@@ -85,7 +85,7 @@ def _get_order(db: Session, business_id: int, order_id: int, *, for_update: bool
 		query = query.with_for_update()
 	order = query.first()
 	if not order:
-		raise ApiError("PRODUCTION_ORDER_NOT_FOUND", "سفارش تولید یافت نشد", http_status=404)
+		raise ApiError("PRODUCTION_ORDER_NOT_FOUND", "PRODUCTION_ORDER_NOT_FOUND", http_status=404)
 	return order
 
 
@@ -221,9 +221,9 @@ def _apply_explosion_snapshot(
 		))
 
 	if material_line == 0:
-		raise ApiError("BOM_MATERIAL_REQUIRED", "فرمول برای سفارش تولید باید حداقل یک مادهٔ مصرفی داشته باشد", http_status=409)
+		raise ApiError("BOM_MATERIAL_REQUIRED", "BOM_MATERIAL_REQUIRED", http_status=409)
 	if not output_rows:
-		raise ApiError("BOM_OUTPUT_REQUIRED", "فرمول تأییدشده باید حداقل یک محصول خروجی داشته باشد", http_status=409)
+		raise ApiError("BOM_OUTPUT_REQUIRED", "BOM_OUTPUT_REQUIRED", http_status=409)
 
 	order.standard_materials_cost = _money(materials_total)
 	order.standard_operations_cost = _money(ops_total)
@@ -311,9 +311,7 @@ def refresh_production_order_actual_costs(db: Session, business_id: int, order_i
 				except (TypeError, ValueError):
 					candidates = []
 			if not candidates:
-				raise ApiError(
-					"PRODUCTION_COST_ROW_NOT_FOUND",
-					f"ردیف فاکتور تولید برای کالای #{pid} به ردیف معتبر سفارش متصل نیست",
+				raise ApiError("PRODUCTION_COST_ROW_NOT_FOUND", "PRODUCTION_COST_ROW_NOT_FOUND",
 					http_status=409,
 				)
 			# Keep duplicate BOM lines distinct. Aggregate lines are distributed by
@@ -339,9 +337,7 @@ def refresh_production_order_actual_costs(db: Session, business_id: int, order_i
 				remaining_qty -= row_qty
 				remaining_amount -= share
 			if remaining_qty > 0:
-				raise ApiError(
-					"PRODUCTION_COST_ALLOCATION_FAILED",
-					f"مقدار فاکتور تولید برای کالای #{pid} به ردیف‌های برنامه‌ریزی‌شدهٔ سفارش تخصیص‌پذیر نیست",
+				raise ApiError("PRODUCTION_COST_ALLOCATION_FAILED", "PRODUCTION_COST_ALLOCATION_FAILED",
 					http_status=409,
 					details={"product_id": pid, "movement": movement, "unallocated_quantity": float(remaining_qty)},
 				)
@@ -474,20 +470,20 @@ def update_production_order_lots(
 ) -> Dict[str, Any]:
 	order = _get_order(db, business_id, order_id, for_update=True)
 	if expected_version is not None and int(expected_version) != int(order.version):
-		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "سفارش هم‌زمان تغییر کرده است؛ اطلاعات را تازه‌سازی کنید", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "PRODUCTION_ORDER_VERSION_CONFLICT", http_status=409)
 	if order.status in ("completed", "cancelled"):
-		raise ApiError("PRODUCTION_ORDER_LOTS_LOCKED", "برای سفارش بسته‌شده امکان ویرایش بچ/لات نیست", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_LOTS_LOCKED", "PRODUCTION_ORDER_LOTS_LOCKED", http_status=409)
 	if material_lots:
 		by_id = {int(m.id): m for m in order.materials}
 		for row in material_lots:
 			mid = int(row["id"])
 			material = by_id.get(mid)
 			if not material:
-				raise ApiError("PRODUCTION_MATERIAL_NOT_FOUND", f"ماده #{mid} در سفارش نیست", http_status=404)
+				raise ApiError("PRODUCTION_MATERIAL_NOT_FOUND", "PRODUCTION_MATERIAL_NOT_FOUND", http_status=404)
 			code = row.get("lot_code")
 			new_code = None if code in (None, "") else str(code).strip()[:64]
 			if _as_decimal(material.issued_quantity) > 0 and new_code != material.lot_code:
-				raise ApiError("PRODUCTION_MATERIAL_LOT_LOCKED", "پس از صدور ماده از انبار، کد لات آن قابل تغییر نیست", http_status=409)
+				raise ApiError("PRODUCTION_MATERIAL_LOT_LOCKED", "PRODUCTION_MATERIAL_LOT_LOCKED", http_status=409)
 			material.lot_code = new_code
 			if "manufacturing_date" in row:
 				material.manufacturing_date = _parse_optional_date(row.get("manufacturing_date"))
@@ -509,11 +505,11 @@ def update_production_order_lots(
 			oid = int(row["id"])
 			output = by_id.get(oid)
 			if not output:
-				raise ApiError("PRODUCTION_OUTPUT_NOT_FOUND", f"خروجی #{oid} در سفارش نیست", http_status=404)
+				raise ApiError("PRODUCTION_OUTPUT_NOT_FOUND", "PRODUCTION_OUTPUT_NOT_FOUND", http_status=404)
 			code = row.get("lot_code")
 			new_code = None if code in (None, "") else str(code).strip()[:64]
 			if _as_decimal(output.produced_quantity) > 0 and new_code != output.lot_code:
-				raise ApiError("PRODUCTION_OUTPUT_LOT_LOCKED", "پس از ثبت ورود محصول، کد لات آن قابل تغییر نیست", http_status=409)
+				raise ApiError("PRODUCTION_OUTPUT_LOT_LOCKED", "PRODUCTION_OUTPUT_LOT_LOCKED", http_status=409)
 			output.lot_code = new_code
 			if "manufacturing_date" in row:
 				output.manufacturing_date = _parse_optional_date(row.get("manufacturing_date"))
@@ -522,7 +518,7 @@ def update_production_order_lots(
 			if row.get("scrap_quantity") is not None:
 				scrap = _as_decimal(row.get("scrap_quantity"))
 				if scrap < 0:
-					raise ApiError("INVALID_SCRAP_QUANTITY", "ضایعات نمی‌تواند منفی باشد", http_status=400)
+					raise ApiError("INVALID_SCRAP_QUANTITY", "INVALID_SCRAP_QUANTITY", http_status=400)
 				output.scrap_quantity = scrap
 	order.version += 1
 	db.flush()
@@ -532,7 +528,7 @@ def update_production_order_lots(
 def list_production_orders_by_lot(db: Session, business_id: int, lot_code: str) -> Dict[str, Any]:
 	code = (lot_code or "").strip()
 	if not code:
-		raise ApiError("LOT_CODE_REQUIRED", "کد بچ/لات الزامی است", http_status=400)
+		raise ApiError("LOT_CODE_REQUIRED", "LOT_CODE_REQUIRED", http_status=400)
 	material_hits = db.query(ProductionOrderMaterial).join(
 		ProductionOrder, ProductionOrder.id == ProductionOrderMaterial.production_order_id
 	).filter(
@@ -730,25 +726,25 @@ def create_production_order(
 		Product.id == payload.product_id, Product.business_id == int(business_id)
 	).first()
 	if not product:
-		raise ApiError("PRODUCT_NOT_FOUND", "محصول تولیدی یافت نشد", http_status=404)
+		raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
 	bom = db.query(ProductBOM).filter(
 		ProductBOM.id == payload.bom_id,
 		ProductBOM.business_id == int(business_id),
 		ProductBOM.product_id == int(payload.product_id),
 	).first()
 	if not bom:
-		raise ApiError("BOM_NOT_FOUND", "فرمول تولید برای این محصول یافت نشد", http_status=404)
+		raise ApiError("BOM_NOT_FOUND", "BOM_NOT_FOUND", http_status=404)
 	if (bom.status or "").strip().lower() != "approved":
-		raise ApiError("BOM_NOT_APPROVED", "برای ایجاد سفارش تولید، نسخهٔ تأییدشدهٔ BOM لازم است", http_status=409)
+		raise ApiError("BOM_NOT_APPROVED", "BOM_NOT_APPROVED", http_status=409)
 	as_of = payload.planned_start_date or business_today(business_id)
 	if bom.effective_from and as_of < bom.effective_from:
-		raise ApiError("BOM_NOT_EFFECTIVE", "تاریخ شروع سفارش پیش از تاریخ اثر فرمول است", http_status=409)
+		raise ApiError("BOM_NOT_EFFECTIVE", "BOM_NOT_EFFECTIVE", http_status=409)
 	if bom.effective_to and as_of > bom.effective_to:
-		raise ApiError("BOM_EXPIRED", "فرمول در تاریخ شروع برنامه‌ریزی‌شده معتبر نیست", http_status=409)
+		raise ApiError("BOM_EXPIRED", "BOM_EXPIRED", http_status=409)
 	if payload.due_date and payload.planned_start_date and payload.due_date < payload.planned_start_date:
-		raise ApiError("INVALID_PRODUCTION_DATES", "موعد سفارش نمی‌تواند قبل از تاریخ برنامه‌ریزی‌شدهٔ شروع باشد", http_status=400)
+		raise ApiError("INVALID_PRODUCTION_DATES", "INVALID_PRODUCTION_DATES", http_status=400)
 	if not payload.quantity or payload.quantity <= 0:
-		raise ApiError("INVALID_PRODUCTION_QUANTITY", "مقدار تولید باید بزرگ‌تر از صفر باشد", http_status=400)
+		raise ApiError("INVALID_PRODUCTION_QUANTITY", "INVALID_PRODUCTION_QUANTITY", http_status=400)
 	_validate_warehouse(db, business_id, payload.warehouse_id, "انبار مصرف مواد")
 	_validate_warehouse(db, business_id, payload.output_warehouse_id, "انبار محصول")
 
@@ -760,9 +756,7 @@ def create_production_order(
 		BOMExplosionRequest(bom_id=payload.bom_id, quantity=payload.quantity, date=as_of.isoformat(), recursive=True),
 	)
 	if not any(int(row.get("output_product_id", 0)) == int(payload.product_id) for row in explosion.get("outputs", [])):
-		raise ApiError(
-			"BOM_PRIMARY_OUTPUT_REQUIRED",
-			"محصول اصلی سفارش باید یکی از خروجی‌های فرمول تأییدشده باشد",
+		raise ApiError("BOM_PRIMARY_OUTPUT_REQUIRED", "BOM_PRIMARY_OUTPUT_REQUIRED",
 			http_status=409,
 		)
 
@@ -812,7 +806,7 @@ def list_production_orders(
 	query = db.query(ProductionOrder).filter(ProductionOrder.business_id == int(business_id))
 	if status:
 		if status not in ALLOWED_STATUSES:
-			raise ApiError("INVALID_PRODUCTION_ORDER_STATUS", "وضعیت سفارش تولید معتبر نیست", http_status=400)
+			raise ApiError("INVALID_PRODUCTION_ORDER_STATUS", "INVALID_PRODUCTION_ORDER_STATUS", http_status=400)
 		query = query.filter(ProductionOrder.status == status)
 	if product_id:
 		query = query.filter(ProductionOrder.product_id == int(product_id))
@@ -934,14 +928,14 @@ def get_production_order(db: Session, business_id: int, order_id: int) -> Dict[s
 def update_production_order(db: Session, business_id: int, order_id: int, payload: Any) -> Dict[str, Any]:
 	order = _get_order(db, business_id, order_id, for_update=True)
 	if order.status != "draft":
-		raise ApiError("PRODUCTION_ORDER_NOT_EDITABLE", "فقط سفارش تولید پیش‌نویس قابل ویرایش است", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_NOT_EDITABLE", "PRODUCTION_ORDER_NOT_EDITABLE", http_status=409)
 	values = payload.model_dump(exclude_unset=True)
 	if int(values.get("version", -1)) != int(order.version):
-		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "سفارش هم‌زمان تغییر کرده است؛ اطلاعات را تازه‌سازی کنید", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "PRODUCTION_ORDER_VERSION_CONFLICT", http_status=409)
 	new_start = values.get("planned_start_date", order.planned_start_date)
 	new_due = values.get("due_date", order.due_date)
 	if new_due and new_start and new_due < new_start:
-		raise ApiError("INVALID_PRODUCTION_DATES", "موعد سفارش نمی‌تواند قبل از تاریخ شروع باشد", http_status=400)
+		raise ApiError("INVALID_PRODUCTION_DATES", "INVALID_PRODUCTION_DATES", http_status=400)
 	needs_snapshot = any(name in values for name in ("quantity", "planned_start_date", "warehouse_id"))
 	if needs_snapshot:
 		bom = db.query(ProductBOM).filter(
@@ -950,12 +944,12 @@ def update_production_order(db: Session, business_id: int, order_id: int, payloa
 			ProductBOM.product_id == int(order.product_id),
 		).first()
 		if not bom or (bom.status or "").strip().lower() != "approved":
-			raise ApiError("BOM_NOT_APPROVED", "نسخهٔ تأییدشدهٔ فرمول سفارش دیگر در دسترس نیست", http_status=409)
+			raise ApiError("BOM_NOT_APPROVED", "BOM_NOT_APPROVED", http_status=409)
 		as_of = new_start or business_today(business_id)
 		if bom.effective_from and as_of < bom.effective_from:
-			raise ApiError("BOM_NOT_EFFECTIVE", "تاریخ شروع سفارش پیش از تاریخ اثر فرمول است", http_status=409)
+			raise ApiError("BOM_NOT_EFFECTIVE", "BOM_NOT_EFFECTIVE", http_status=409)
 		if bom.effective_to and as_of > bom.effective_to:
-			raise ApiError("BOM_EXPIRED", "فرمول در تاریخ شروع سفارش معتبر نیست", http_status=409)
+			raise ApiError("BOM_EXPIRED", "BOM_EXPIRED", http_status=409)
 	for name in ("warehouse_id", "output_warehouse_id"):
 		if name in values and values[name] is not None:
 			_validate_warehouse(db, business_id, values[name], name)
@@ -965,7 +959,7 @@ def update_production_order(db: Session, business_id: int, order_id: int, payloa
 	if needs_snapshot:
 		if "quantity" in values and values["quantity"] is not None:
 			if values["quantity"] <= 0:
-				raise ApiError("INVALID_PRODUCTION_QUANTITY", "مقدار تولید باید بزرگ‌تر از صفر باشد", http_status=400)
+				raise ApiError("INVALID_PRODUCTION_QUANTITY", "INVALID_PRODUCTION_QUANTITY", http_status=400)
 			order.planned_quantity = values["quantity"]
 		from adapters.api.v1.schema_models.product_bom import BOMExplosionRequest
 		from app.services.bom_service import explode_bom
@@ -996,11 +990,11 @@ def update_production_order(db: Session, business_id: int, order_id: int, payloa
 def release_production_order(db: Session, business_id: int, order_id: int, expected_version: int) -> Dict[str, Any]:
 	order = _get_order(db, business_id, order_id, for_update=True)
 	if expected_version is not None and int(expected_version) != order.version:
-		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "سفارش هم‌زمان تغییر کرده است؛ اطلاعات را تازه‌سازی کنید", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "PRODUCTION_ORDER_VERSION_CONFLICT", http_status=409)
 	if order.status != "draft":
-		raise ApiError("INVALID_PRODUCTION_ORDER_TRANSITION", "فقط سفارش پیش‌نویس قابل آزادسازی است", http_status=409)
+		raise ApiError("INVALID_PRODUCTION_ORDER_TRANSITION", "INVALID_PRODUCTION_ORDER_TRANSITION", http_status=409)
 	if not order.materials or not order.outputs:
-		raise ApiError("PRODUCTION_ORDER_INCOMPLETE", "سفارش باید مواد و خروجی‌های معتبر داشته باشد", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_INCOMPLETE", "PRODUCTION_ORDER_INCOMPLETE", http_status=409)
 	from app.core.transaction_lock import acquire_transaction_lock
 
 	keys = sorted({(m.product_id, m.warehouse_id) for m in order.materials if not m.is_optional})
@@ -1014,7 +1008,7 @@ def release_production_order(db: Session, business_id: int, order_id: int, expec
 			continue
 		product = db.query(Product).filter(Product.id == material.product_id, Product.business_id == business_id).first()
 		if not product:
-			raise ApiError("PRODUCTION_ORDER_PRODUCT_MISSING", "یکی از مواد سفارش دیگر در این کسب‌وکار وجود ندارد", http_status=409)
+			raise ApiError("PRODUCTION_ORDER_PRODUCT_MISSING", "PRODUCTION_ORDER_PRODUCT_MISSING", http_status=409)
 		if not product.track_inventory:
 			material.reserved_quantity = Decimal("0")
 			continue
@@ -1039,7 +1033,7 @@ def release_production_order(db: Session, business_id: int, order_id: int, expec
 				"shortage_quantity": float(requirement["quantity"] - max(available, Decimal("0"))),
 			})
 	if shortages:
-		raise ApiError("PRODUCTION_MATERIAL_SHORTAGE", "موجودی آزاد برای رزرو کامل مواد سفارش کافی نیست", http_status=409, details={"shortages": shortages})
+		raise ApiError("PRODUCTION_MATERIAL_SHORTAGE", "PRODUCTION_MATERIAL_SHORTAGE", http_status=409, details={"shortages": shortages})
 	for material in order.materials:
 		if not material.is_optional and (int(material.product_id), int(material.warehouse_id)) in tracked_requirements:
 			material.reserved_quantity = material.planned_quantity
@@ -1055,9 +1049,9 @@ def release_production_order(db: Session, business_id: int, order_id: int, expec
 def start_production_order(db: Session, business_id: int, order_id: int, expected_version: int) -> Dict[str, Any]:
 	order = _get_order(db, business_id, order_id, for_update=True)
 	if expected_version is not None and int(expected_version) != order.version:
-		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "سفارش هم‌زمان تغییر کرده است؛ اطلاعات را تازه‌سازی کنید", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "PRODUCTION_ORDER_VERSION_CONFLICT", http_status=409)
 	if order.status != "released":
-		raise ApiError("INVALID_PRODUCTION_ORDER_TRANSITION", "برای شروع، سفارش باید آزادسازی شده باشد", http_status=409)
+		raise ApiError("INVALID_PRODUCTION_ORDER_TRANSITION", "INVALID_PRODUCTION_ORDER_TRANSITION", http_status=409)
 	order.status = "in_progress"
 	order.started_at = datetime.now(timezone.utc)
 	order.version += 1
@@ -1074,11 +1068,11 @@ def complete_production_order(
 ) -> Dict[str, Any]:
 	order = _get_order(db, business_id, order_id, for_update=True)
 	if expected_version is not None and int(expected_version) != order.version:
-		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "سفارش هم‌زمان تغییر کرده است؛ اطلاعات را تازه‌سازی کنید", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "PRODUCTION_ORDER_VERSION_CONFLICT", http_status=409)
 	if order.status != "in_progress":
-		raise ApiError("INVALID_PRODUCTION_ORDER_TRANSITION", "فقط سفارش در حال اجرا قابل تکمیل است", http_status=409)
+		raise ApiError("INVALID_PRODUCTION_ORDER_TRANSITION", "INVALID_PRODUCTION_ORDER_TRANSITION", http_status=409)
 	if _as_decimal(order.produced_quantity) <= 0:
-		raise ApiError("PRODUCTION_OUTPUT_REQUIRED", "پیش از تکمیل سفارش باید محصول تولیدی ثبت شده باشد", http_status=409)
+		raise ApiError("PRODUCTION_OUTPUT_REQUIRED", "PRODUCTION_OUTPUT_REQUIRED", http_status=409)
 	shortfalls = [
 		{
 			"product_id": int(output.product_id),
@@ -1090,14 +1084,12 @@ def complete_production_order(
 		if _as_decimal(output.produced_quantity) < _as_decimal(output.planned_quantity)
 	]
 	if shortfalls and not (close_reason or "").strip():
-		raise ApiError(
-			"PRODUCTION_ORDER_SHORT_CLOSE_REQUIRES_REASON",
-			"تولید کمتر از برنامه است؛ برای بستن ناقص باید علت ثبت شود",
+		raise ApiError("PRODUCTION_ORDER_SHORT_CLOSE_REQUIRES_REASON", "PRODUCTION_ORDER_SHORT_CLOSE_REQUIRES_REASON",
 			http_status=409,
 			details={"shortfalls": shortfalls},
 		)
 	if close_reason and len(close_reason.strip()) > 2000:
-		raise ApiError("INVALID_PRODUCTION_ORDER_CLOSE_REASON", "علت بستن سفارش حداکثر ۲۰۰۰ نویسه است", http_status=400)
+		raise ApiError("INVALID_PRODUCTION_ORDER_CLOSE_REASON", "INVALID_PRODUCTION_ORDER_CLOSE_REASON", http_status=400)
 	if close_reason:
 		info = dict(order.extra_info or {})
 		info["close_reason"] = close_reason.strip()
@@ -1119,16 +1111,14 @@ def complete_production_order(
 def cancel_production_order(db: Session, business_id: int, order_id: int, expected_version: int) -> Dict[str, Any]:
 	order = _get_order(db, business_id, order_id, for_update=True)
 	if expected_version is not None and int(expected_version) != order.version:
-		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "سفارش هم‌زمان تغییر کرده است؛ اطلاعات را تازه‌سازی کنید", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_VERSION_CONFLICT", "PRODUCTION_ORDER_VERSION_CONFLICT", http_status=409)
 	if order.status not in ("draft", "released", "in_progress"):
-		raise ApiError("INVALID_PRODUCTION_ORDER_TRANSITION", "این سفارش در وضعیت فعلی قابل لغو نیست", http_status=409)
+		raise ApiError("INVALID_PRODUCTION_ORDER_TRANSITION", "INVALID_PRODUCTION_ORDER_TRANSITION", http_status=409)
 	if _as_decimal(order.produced_quantity) > 0:
-		raise ApiError("PRODUCTION_ORDER_HAS_OUTPUT", "سفارشی که تولید ثبت‌شده دارد قابل لغو نیست؛ ابتدا مقدار تولید را تعیین تکلیف کنید", http_status=409)
+		raise ApiError("PRODUCTION_ORDER_HAS_OUTPUT", "PRODUCTION_ORDER_HAS_OUTPUT", http_status=409)
 	issued_total = sum((_as_decimal(m.issued_quantity) for m in order.materials), Decimal("0"))
 	if issued_total > 0:
-		raise ApiError(
-			"PRODUCTION_ORDER_HAS_ISSUED_MATERIALS",
-			"سفارشی که مواد از انبار برای آن صادر شده قابل لغو نیست؛ ابتدا حواله‌های مصرف را ابطال کنید",
+		raise ApiError("PRODUCTION_ORDER_HAS_ISSUED_MATERIALS", "PRODUCTION_ORDER_HAS_ISSUED_MATERIALS",
 			http_status=409,
 			details={"issued_quantity": float(issued_total)},
 		)

@@ -287,7 +287,7 @@ def _get_person_account(
     ).first()
     
     if not person:
-        raise ApiError("PERSON_NOT_FOUND", "Person not found", http_status=404)
+        raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
     
     # کد حساب عمومی (بدون ایجاد حساب جداگانه)
     account_code = "10401" if is_receivable else "20201"
@@ -309,15 +309,13 @@ def _validate_check_transaction_line(
     """اعتبارسنجی الزامات انتخاب چک برای سطر دریافت/پرداخت"""
     check_id_raw = account_line.get("check_id")
     if not check_id_raw:
-        raise ApiError(
-            "CHECK_ID_REQUIRED",
-            "برای تراکنش از نوع چک، انتخاب چک الزامی است",
+        raise ApiError("CHECK_ID_REQUIRED", "CHECK_ID_REQUIRED",
             http_status=400,
         )
     try:
         check_id = int(check_id_raw)
     except Exception:
-        raise ApiError("CHECK_ID_INVALID", "شناسه چک نامعتبر است", http_status=400)
+        raise ApiError("CHECK_ID_INVALID", "CHECK_ID_INVALID", http_status=400)
 
     check = (
         db.query(Check)
@@ -330,21 +328,17 @@ def _validate_check_transaction_line(
         .first()
     )
     if not check:
-        raise ApiError("CHECK_NOT_FOUND", "چک انتخاب‌شده یافت نشد", http_status=404)
+        raise ApiError("CHECK_NOT_FOUND", "CHECK_NOT_FOUND", http_status=404)
 
     expected_type = CheckType.RECEIVED if is_receipt else CheckType.TRANSFERRED
     if check.type != expected_type:
-        raise ApiError(
-            "CHECK_TYPE_MISMATCH",
-            "نوع چک با نوع سند هم‌خوانی ندارد",
+        raise ApiError("CHECK_TYPE_MISMATCH", "CHECK_TYPE_MISMATCH",
             http_status=400,
         )
 
     allowed_statuses = ALLOWED_RECEIPT_CHECK_STATUSES if is_receipt else ALLOWED_PAYMENT_CHECK_STATUSES
     if check.status not in allowed_statuses:
-        raise ApiError(
-            "CHECK_STATUS_INVALID",
-            "وضعیت فعلی چک اجازه استفاده در این سند را نمی‌دهد",
+        raise ApiError("CHECK_STATUS_INVALID", "CHECK_STATUS_INVALID",
             http_status=409,
         )
 
@@ -356,9 +350,7 @@ def _validate_check_transaction_line(
         except Exception:
             native_cur_i = None
         if native_cur_i is None or int(check.currency_id) != native_cur_i:
-            raise ApiError(
-                "CHECK_CURRENCY_MISMATCH",
-                "ارز چک با ارز سند دریافت/پرداخت یکسان نیست",
+            raise ApiError("CHECK_CURRENCY_MISMATCH", "CHECK_CURRENCY_MISMATCH",
                 http_status=400,
             )
 
@@ -370,9 +362,7 @@ def _validate_check_transaction_line(
         except Exception:
             compare_amount = amount_decimal
     if compare_amount != Decimal(str(check.amount)):
-        raise ApiError(
-            "CHECK_AMOUNT_MISMATCH",
-            "مبلغ تراکنش با مبلغ ثبت‌شده چک برابر نیست",
+        raise ApiError("CHECK_AMOUNT_MISMATCH", "CHECK_AMOUNT_MISMATCH",
             http_status=400,
         )
 
@@ -388,9 +378,7 @@ def _validate_check_transaction_line(
         existing_q = existing_q.filter(Document.id != exclude_document_id)
 
     if existing_q.first():
-        raise ApiError(
-            "CHECK_ALREADY_LINKED",
-            "این چک قبلاً در سند دریافت/پرداخت دیگری استفاده شده است",
+        raise ApiError("CHECK_ALREADY_LINKED", "CHECK_ALREADY_LINKED",
             http_status=409,
         )
 
@@ -430,7 +418,7 @@ def create_receipt_payment(
     document_type = str(data.get("document_type", "")).lower()
     logger.info(f"نوع سند: {document_type}")
     if document_type not in (DOCUMENT_TYPE_RECEIPT, DOCUMENT_TYPE_PAYMENT):
-        raise ApiError("INVALID_DOCUMENT_TYPE", "document_type must be 'receipt' or 'payment'", http_status=400)
+        raise ApiError("INVALID_DOCUMENT_TYPE", "INVALID_DOCUMENT_TYPE", http_status=400)
     
     is_receipt = (document_type == DOCUMENT_TYPE_RECEIPT)
     logger.info(f"آیا دریافت است: {is_receipt}")
@@ -467,11 +455,11 @@ def create_receipt_payment(
     # اعتبارسنجی ارز
     currency_id = data.get("currency_id")
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id is required", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
     
     currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
     if not currency:
-        raise ApiError("CURRENCY_NOT_FOUND", "Currency not found", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
     currency_id = int(currency_id)
     
     # دریافت سال مالی فعلی
@@ -519,9 +507,7 @@ def create_receipt_payment(
         left = person_total + fx_adj_debit
         right = account_total + fx_adj_credit
     if abs(left - right) > 0.01:
-        raise ApiError(
-            "UNBALANCED_AMOUNTS",
-            f"مبالغ سند نامتوازن است (چپ={left}, راست={right})",
+        raise ApiError("UNBALANCED_AMOUNTS", "UNBALANCED_AMOUNTS",
             http_status=400,
         )
     
@@ -544,7 +530,7 @@ def create_receipt_payment(
             and_(Project.id == project_id, Project.business_id == business_id, Project.is_active == True)
         ).first()
         if not project:
-            raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد یا غیرفعال است", http_status=404)
+            raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 
     # ایجاد سند (شماره بر اساس تنظیمات شماره‌گذاری کسب‌وکار)
     document: Optional[Document] = None
@@ -580,9 +566,7 @@ def create_receipt_payment(
             break
 
     if not document:
-        raise ApiError(
-            "DOCUMENT_CODE_RACE",
-            "تولید شماره سند پس از چند تلاش ناموفق بود. لطفاً دوباره تلاش کنید.",
+        raise ApiError("DOCUMENT_CODE_RACE", "DOCUMENT_CODE_RACE",
             http_status=409,
         )
     
@@ -592,9 +576,7 @@ def create_receipt_payment(
     if settlements_input:
         # فقط روی دریافت مجاز است
         if not is_receipt:
-            raise ApiError(
-                "INSTALLMENT_NOT_ALLOWED_FOR_PAYMENT",
-                "تخصیص اقساط فقط در اسناد دریافت مجاز است",
+            raise ApiError("INSTALLMENT_NOT_ALLOWED_FOR_PAYMENT", "INSTALLMENT_NOT_ALLOWED_FOR_PAYMENT",
                 http_status=400,
             )
         # نقشه مبلغ خطوط هر شخص
@@ -614,25 +596,21 @@ def create_receipt_payment(
             try:
                 st_person_id = int(st.get("person_id"))
             except Exception:
-                raise ApiError(
-                    "INSTALLMENT_PERSON_REQUIRED",
-                    "برای هر تخصیص قسط، person_id الزامی است",
+                raise ApiError("INSTALLMENT_PERSON_REQUIRED", "INSTALLMENT_PERSON_REQUIRED",
                     http_status=400,
                 )
             if st_person_id not in person_amount_by_id:
-                raise ApiError(
-                    "INSTALLMENT_PERSON_MISMATCH",
-                    "شخص تخصیص قسط باید در خطوط اشخاص سند وجود داشته باشد",
+                raise ApiError("INSTALLMENT_PERSON_MISMATCH", "INSTALLMENT_PERSON_MISMATCH",
                     http_status=400,
                 )
             # اعتبارسنجی فاکتور و ارز
             try:
                 invoice_id = int(st.get("invoice_id"))
             except Exception:
-                raise ApiError("INSTALLMENT_INVOICE_INVALID", "شناسه فاکتور اقساط نامعتبر است", http_status=400)
+                raise ApiError("INSTALLMENT_INVOICE_INVALID", "INSTALLMENT_INVOICE_INVALID", http_status=400)
             invoice_doc = db.query(Document).filter(Document.id == invoice_id).first()
             if not invoice_doc:
-                raise ApiError("INSTALLMENT_INVOICE_NOT_FOUND", "فاکتور اقساط پیدا نشد", http_status=404)
+                raise ApiError("INSTALLMENT_INVOICE_NOT_FOUND", "INSTALLMENT_INVOICE_NOT_FOUND", http_status=404)
             if int(invoice_doc.currency_id) != int(currency_id):
                 # V2-P4: پس از بازنویسی بین‌ارزی، ارز سند = پایه؛ ارز تسویه در extra_info است
                 settles_cur = None
@@ -642,18 +620,14 @@ def create_receipt_payment(
                     except Exception:
                         settles_cur = None
                 if settles_cur is None or int(invoice_doc.currency_id) != int(settles_cur):
-                    raise ApiError(
-                        "INSTALLMENT_CURRENCY_MISMATCH",
-                        "ارز فاکتور اقساط با ارز سند دریافت یکسان نیست",
+                    raise ApiError("INSTALLMENT_CURRENCY_MISMATCH", "INSTALLMENT_CURRENCY_MISMATCH",
                         http_status=400,
                     )
             inv_extra = invoice_doc.extra_info or {}
             plan = inv_extra.get("installment_plan")
             schedule = (plan or {}).get("schedule")
             if not (isinstance(plan, dict) and isinstance(schedule, list) and schedule):
-                raise ApiError(
-                    "INSTALLMENT_PLAN_NOT_FOUND",
-                    "برای فاکتور انتخاب‌شده، طرح اقساط ثبت نشده است",
+                raise ApiError("INSTALLMENT_PLAN_NOT_FOUND", "INSTALLMENT_PLAN_NOT_FOUND",
                     http_status=404,
                 )
             # بررسی عدم بیش‌پرداخت در هر قسط
@@ -668,31 +642,27 @@ def create_receipt_payment(
                     continue
             allocations = st.get("allocations") or []
             if not isinstance(allocations, list) or not allocations:
-                raise ApiError("INSTALLMENT_ALLOCATIONS_REQUIRED", "لیست تخصیص اقساط خالی است", http_status=400)
+                raise ApiError("INSTALLMENT_ALLOCATIONS_REQUIRED", "INSTALLMENT_ALLOCATIONS_REQUIRED", http_status=400)
             for al in allocations:
                 try:
                     seq = int(al.get("seq"))
                     amt = Decimal(str(al.get("amount", 0) or 0))
                 except Exception:
-                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "تخصیص قسط نامعتبر است", http_status=400)
+                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "INSTALLMENT_ALLOCATION_INVALID", http_status=400)
                 if seq <= 0 or amt <= 0:
-                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "تخصیص قسط نامعتبر است", http_status=400)
+                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "INSTALLMENT_ALLOCATION_INVALID", http_status=400)
                 remain = remaining_by_seq.get(seq, None)
                 if remain is None:
-                    raise ApiError("INSTALLMENT_SEQ_NOT_FOUND", "شماره قسط در طرح اقساط یافت نشد", http_status=404)
+                    raise ApiError("INSTALLMENT_SEQ_NOT_FOUND", "INSTALLMENT_SEQ_NOT_FOUND", http_status=404)
                 if amt > remain:
-                    raise ApiError(
-                        "INSTALLMENT_OVERPAY_PER_SEQ",
-                        "مبلغ تخصیص از مانده همان قسط بیشتر است",
+                    raise ApiError("INSTALLMENT_OVERPAY_PER_SEQ", "INSTALLMENT_OVERPAY_PER_SEQ",
                         http_status=400,
                     )
                 allocated_by_person[st_person_id] = allocated_by_person.get(st_person_id, Decimal(0)) + amt
         # کنترل سقف مجموع تخصیص هر شخص نسبت به مبلغ خطوط همان شخص
         for pid, alloc_sum in allocated_by_person.items():
             if alloc_sum > person_amount_by_id.get(pid, Decimal(0)):
-                raise ApiError(
-                    "INSTALLMENT_OVER_PERSON_LINES",
-                    "جمع تخصیص اقساط یک شخص از مجموع مبلغ خطوط همان شخص بیشتر است",
+                raise ApiError("INSTALLMENT_OVER_PERSON_LINES", "INSTALLMENT_OVER_PERSON_LINES",
                     http_status=400,
                 )
     
@@ -1256,21 +1226,21 @@ def create_receipt_payment(
             invoice_id = int(st.get("invoice_id"))
             invoice_doc = db.query(Document).filter(Document.id == invoice_id).first()
             if not invoice_doc:
-                raise ApiError("INSTALLMENT_INVOICE_NOT_FOUND", "فاکتور اقساط پیدا نشد", http_status=404)
+                raise ApiError("INSTALLMENT_INVOICE_NOT_FOUND", "INSTALLMENT_INVOICE_NOT_FOUND", http_status=404)
             inv_extra = invoice_doc.extra_info or {}
             plan = inv_extra.get("installment_plan")
             schedule = (plan or {}).get("schedule")
             if not (isinstance(plan, dict) and isinstance(schedule, list) and schedule):
-                raise ApiError("INSTALLMENT_PLAN_NOT_FOUND", "طرح اقساط برای فاکتور یافت نشد", http_status=404)
+                raise ApiError("INSTALLMENT_PLAN_NOT_FOUND", "INSTALLMENT_PLAN_NOT_FOUND", http_status=404)
             allocations = st.get("allocations") or []
             if not isinstance(allocations, list) or not allocations:
-                raise ApiError("INSTALLMENT_ALLOCATIONS_REQUIRED", "لیست تخصیص اقساط خالی است", http_status=400)
+                raise ApiError("INSTALLMENT_ALLOCATIONS_REQUIRED", "INSTALLMENT_ALLOCATIONS_REQUIRED", http_status=400)
             seq_to_amount: Dict[int, Decimal] = {}
             for al in allocations:
                 seq = int(al.get("seq"))
                 amt = Decimal(str(al.get("amount", 0) or 0))
                 if seq <= 0 or amt <= 0:
-                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "تخصیص قسط نامعتبر است", http_status=400)
+                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "INSTALLMENT_ALLOCATION_INVALID", http_status=400)
                 seq_to_amount[seq] = seq_to_amount.get(seq, Decimal(0)) + amt
             # کنترل مانده هر قسط (با اتکا به اعتبارسنجی بالادستی remaining)
             remaining_by_seq: Dict[int, Decimal] = {}
@@ -1282,9 +1252,9 @@ def create_receipt_payment(
             for seq, alloc in seq_to_amount.items():
                 remain = remaining_by_seq.get(seq)
                 if remain is None:
-                    raise ApiError("INSTALLMENT_SEQ_NOT_FOUND", "شماره قسط یافت نشد", http_status=404)
+                    raise ApiError("INSTALLMENT_SEQ_NOT_FOUND", "INSTALLMENT_SEQ_NOT_FOUND", http_status=404)
                 if alloc > remain:
-                    raise ApiError("INSTALLMENT_OVERPAY_PER_SEQ", "مبلغ تخصیص از مانده قسط بیشتر است", http_status=400)
+                    raise ApiError("INSTALLMENT_OVERPAY_PER_SEQ", "INSTALLMENT_OVERPAY_PER_SEQ", http_status=400)
             # اعمال و محاسبه سود
             interest_delta_for_invoice = Decimal(0)
             new_schedule: List[Dict[str, Any]] = []
@@ -1691,9 +1661,7 @@ def delete_receipt_payment(db: Session, document_id: int, *, commit: bool = True
     try:
         fiscal_year = db.query(FiscalYear).filter(FiscalYear.id == document.fiscal_year_id).first()
         if fiscal_year is not None and getattr(fiscal_year, "is_last", False) is not True:
-            raise ApiError(
-                "FISCAL_YEAR_LOCKED",
-                "سند متعلق به سال مالی جاری نیست و قابل حذف نمی‌باشد",
+            raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED",
                 http_status=409,
             )
     except ApiError:
@@ -1713,9 +1681,7 @@ def delete_receipt_payment(db: Session, document_id: int, *, commit: bool = True
             locked_flags.append(bool(document.developer_settings.get("locked")))
             locked_flags.append(bool(document.developer_settings.get("is_locked")))
         if any(locked_flags):
-            raise ApiError(
-                "DOCUMENT_LOCKED",
-                "این سند قفل است و قابل حذف نمی‌باشد",
+            raise ApiError("DOCUMENT_LOCKED", "DOCUMENT_LOCKED",
                 http_status=409,
             )
     except ApiError:
@@ -1732,9 +1698,7 @@ def delete_receipt_payment(db: Session, document_id: int, *, commit: bool = True
             )
         ).first() is not None
         if has_related_checks:
-            raise ApiError(
-                "DOCUMENT_REFERENCED",
-                "این سند دارای اقلام مرتبط با چک است و قابل حذف نمی‌باشد",
+            raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED",
                 http_status=409,
             )
     except ApiError:
@@ -1820,21 +1784,19 @@ def update_receipt_payment(
     logger.info(f"[UPDATE_RECEIPT_PAYMENT] data دریافتی: {data}")
     document = db.query(Document).filter(Document.id == document_id).first()
     if document is None:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     from app.services.sepidar_native_service import assert_document_editable
     assert_document_editable(document)
     logger.info(f"[UPDATE_RECEIPT_PAYMENT] document.extra_info قبل از تغییر: {document.extra_info}")
 
     if document.document_type not in (DOCUMENT_TYPE_RECEIPT, DOCUMENT_TYPE_PAYMENT):
-        raise ApiError("INVALID_DOCUMENT_TYPE", "Invalid document type", http_status=400)
+        raise ApiError("INVALID_DOCUMENT_TYPE", "INVALID_DOCUMENT_TYPE", http_status=400)
 
     # 1) محدودیت‌های سال مالی/قفل/وابستگی مشابه حذف
     try:
         fiscal_year = db.query(FiscalYear).filter(FiscalYear.id == document.fiscal_year_id).first()
         if fiscal_year is not None and getattr(fiscal_year, "is_last", False) is not True:
-            raise ApiError(
-                "FISCAL_YEAR_LOCKED",
-                "سند متعلق به سال مالی جاری نیست و قابل ویرایش نمی‌باشد",
+            raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED",
                 http_status=409,
             )
     except ApiError:
@@ -1851,9 +1813,7 @@ def update_receipt_payment(
             locked_flags.append(bool(document.developer_settings.get("locked")))
             locked_flags.append(bool(document.developer_settings.get("is_locked")))
         if any(locked_flags):
-            raise ApiError(
-                "DOCUMENT_LOCKED",
-                "این سند قفل است و قابل ویرایش نمی‌باشد",
+            raise ApiError("DOCUMENT_LOCKED", "DOCUMENT_LOCKED",
                 http_status=409,
             )
     except ApiError:
@@ -1869,9 +1829,7 @@ def update_receipt_payment(
             )
         ).first() is not None
         if has_related_checks:
-            raise ApiError(
-                "DOCUMENT_REFERENCED",
-                "این سند دارای اقلام مرتبط با چک است و قابل ویرایش نمی‌باشد",
+            raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED",
                 http_status=409,
             )
     except ApiError:
@@ -1903,10 +1861,10 @@ def update_receipt_payment(
 
     currency_id = data.get("currency_id", document.currency_id)
     if not currency_id:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id is required", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
     currency = db.query(Currency).filter(Currency.id == int(currency_id)).first()
     if not currency:
-        raise ApiError("CURRENCY_NOT_FOUND", "Currency not found", http_status=404)
+        raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
     person_lines = data.get("person_lines", [])
     account_lines = data.get("account_lines", [])
@@ -1935,9 +1893,7 @@ def update_receipt_payment(
         left = person_total + fx_adj_debit
         right = account_total + fx_adj_credit
     if abs(left - right) > 0.01:
-        raise ApiError(
-            "UNBALANCED_AMOUNTS",
-            f"مبالغ سند نامتوازن است (چپ={left}, راست={right})",
+        raise ApiError("UNBALANCED_AMOUNTS", "UNBALANCED_AMOUNTS",
             http_status=400,
         )
 
@@ -1968,7 +1924,7 @@ def update_receipt_payment(
                 )
             ).first()
             if not project:
-                raise ApiError("PROJECT_NOT_FOUND", "پروژه یافت نشد یا غیرفعال است", http_status=404)
+                raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
             document.project_id = int(project_id)
         else:
             document.project_id = None
@@ -2044,9 +2000,7 @@ def update_receipt_payment(
         # فقط روی دریافت مجاز است
         if not is_receipt:
             logger.error(f"[UPDATE_RECEIPT_PAYMENT] خطا: settlements برای payment مجاز نیست")
-            raise ApiError(
-                "INSTALLMENT_NOT_ALLOWED_FOR_PAYMENT",
-                "تخصیص اقساط فقط در اسناد دریافت مجاز است",
+            raise ApiError("INSTALLMENT_NOT_ALLOWED_FOR_PAYMENT", "INSTALLMENT_NOT_ALLOWED_FOR_PAYMENT",
                 http_status=400,
             )
         person_amount_by_id: Dict[int, Decimal] = {}
@@ -2069,16 +2023,16 @@ def update_receipt_payment(
             try:
                 st_person_id = int(st.get("person_id"))
             except Exception:
-                raise ApiError("INSTALLMENT_PERSON_REQUIRED", "برای هر تخصیص قسط، person_id الزامی است", http_status=400)
+                raise ApiError("INSTALLMENT_PERSON_REQUIRED", "INSTALLMENT_PERSON_REQUIRED", http_status=400)
             if st_person_id not in person_amount_by_id:
-                raise ApiError("INSTALLMENT_PERSON_MISMATCH", "شخص تخصیص قسط باید در خطوط اشخاص سند وجود داشته باشد", http_status=400)
+                raise ApiError("INSTALLMENT_PERSON_MISMATCH", "INSTALLMENT_PERSON_MISMATCH", http_status=400)
             try:
                 invoice_id = int(st.get("invoice_id"))
             except Exception:
-                raise ApiError("INSTALLMENT_INVOICE_INVALID", "شناسه فاکتور اقساط نامعتبر است", http_status=400)
+                raise ApiError("INSTALLMENT_INVOICE_INVALID", "INSTALLMENT_INVOICE_INVALID", http_status=400)
             invoice_doc = db.query(Document).filter(Document.id == invoice_id).first()
             if not invoice_doc:
-                raise ApiError("INSTALLMENT_INVOICE_NOT_FOUND", "فاکتور اقساط پیدا نشد", http_status=404)
+                raise ApiError("INSTALLMENT_INVOICE_NOT_FOUND", "INSTALLMENT_INVOICE_NOT_FOUND", http_status=404)
             if int(invoice_doc.currency_id) != int(currency_id):
                 settles_cur = None
                 if isinstance(extra_info_all, dict):
@@ -2087,12 +2041,12 @@ def update_receipt_payment(
                     except Exception:
                         settles_cur = None
                 if settles_cur is None or int(invoice_doc.currency_id) != int(settles_cur):
-                    raise ApiError("INSTALLMENT_CURRENCY_MISMATCH", "ارز فاکتور اقساط با ارز سند دریافت یکسان نیست", http_status=400)
+                    raise ApiError("INSTALLMENT_CURRENCY_MISMATCH", "INSTALLMENT_CURRENCY_MISMATCH", http_status=400)
             inv_extra = invoice_doc.extra_info or {}
             plan = inv_extra.get("installment_plan")
             schedule = (plan or {}).get("schedule")
             if not (isinstance(plan, dict) and isinstance(schedule, list) and schedule):
-                raise ApiError("INSTALLMENT_PLAN_NOT_FOUND", "برای فاکتور انتخاب‌شده، طرح اقساط ثبت نشده است", http_status=404)
+                raise ApiError("INSTALLMENT_PLAN_NOT_FOUND", "INSTALLMENT_PLAN_NOT_FOUND", http_status=404)
             
             # یافتن allocations قبلی این سند برای این فاکتور
             old_allocations_by_seq_for_validation: Dict[int, Decimal] = {}
@@ -2121,26 +2075,26 @@ def update_receipt_payment(
                     continue
             allocations = st.get("allocations") or []
             if not isinstance(allocations, list) or not allocations:
-                raise ApiError("INSTALLMENT_ALLOCATIONS_REQUIRED", "لیست تخصیص اقساط خالی است", http_status=400)
+                raise ApiError("INSTALLMENT_ALLOCATIONS_REQUIRED", "INSTALLMENT_ALLOCATIONS_REQUIRED", http_status=400)
             for al in allocations:
                 try:
                     seq = int(al.get("seq"))
                     amt = Decimal(str(al.get("amount", 0) or 0))
                 except Exception:
-                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "تخصیص قسط نامعتبر است", http_status=400)
+                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "INSTALLMENT_ALLOCATION_INVALID", http_status=400)
                 if seq <= 0 or amt <= 0:
-                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "تخصیص قسط نامعتبر است", http_status=400)
+                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "INSTALLMENT_ALLOCATION_INVALID", http_status=400)
                 remain = remaining_by_seq.get(seq, None)
                 if remain is None:
-                    raise ApiError("INSTALLMENT_SEQ_NOT_FOUND", "شماره قسط در طرح اقساط یافت نشد", http_status=404)
+                    raise ApiError("INSTALLMENT_SEQ_NOT_FOUND", "INSTALLMENT_SEQ_NOT_FOUND", http_status=404)
                 logger.info(f"[UPDATE_RECEIPT_PAYMENT] validation قسط {seq}: alloc={amt}, remain={remain}")
                 if amt > remain:
                     logger.error(f"[UPDATE_RECEIPT_PAYMENT] خطا در validation قسط {seq}: alloc={amt} > remain={remain}")
-                    raise ApiError("INSTALLMENT_OVERPAY_PER_SEQ", "مبلغ تخصیص از مانده همان قسط بیشتر است", http_status=400)
+                    raise ApiError("INSTALLMENT_OVERPAY_PER_SEQ", "INSTALLMENT_OVERPAY_PER_SEQ", http_status=400)
                 allocated_by_person[st_person_id] = allocated_by_person.get(st_person_id, Decimal(0)) + amt
         for pid, alloc_sum in allocated_by_person.items():
             if alloc_sum > person_amount_by_id.get(pid, Decimal(0)):
-                raise ApiError("INSTALLMENT_OVER_PERSON_LINES", "جمع تخصیص اقساط یک شخص از مجموع مبلغ خطوط همان شخص بیشتر است", http_status=400)
+                raise ApiError("INSTALLMENT_OVER_PERSON_LINES", "INSTALLMENT_OVER_PERSON_LINES", http_status=400)
 
     # خطوط حساب‌ها + کارمزدها
     total_commission = Decimal(0)
@@ -2196,7 +2150,7 @@ def update_receipt_payment(
                 )
             ).first()
         if not account:
-            raise ApiError("ACCOUNT_NOT_FOUND", "Account not found for transaction_type", http_status=404)
+            raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 
         extra_info: Dict[str, Any] = {}
         if transaction_type:
@@ -2397,14 +2351,14 @@ def update_receipt_payment(
             invoice_id = int(st.get("invoice_id"))
             invoice_doc = db.query(Document).filter(Document.id == invoice_id).first()
             if not invoice_doc:
-                raise ApiError("INSTALLMENT_INVOICE_NOT_FOUND", "فاکتور اقساط پیدا نشد", http_status=404)
+                raise ApiError("INSTALLMENT_INVOICE_NOT_FOUND", "INSTALLMENT_INVOICE_NOT_FOUND", http_status=404)
             inv_extra = invoice_doc.extra_info or {}
             plan = inv_extra.get("installment_plan")
             schedule = (plan or {}).get("schedule")
             logger.info(f"[INSTALLMENT] فاکتور {invoice_id}: plan={plan}")
             logger.info(f"[INSTALLMENT] فاکتور {invoice_id}: schedule={schedule}")
             if not (isinstance(plan, dict) and isinstance(schedule, list) and schedule):
-                raise ApiError("INSTALLMENT_PLAN_NOT_FOUND", "طرح اقساط برای فاکتور یافت نشد", http_status=404)
+                raise ApiError("INSTALLMENT_PLAN_NOT_FOUND", "INSTALLMENT_PLAN_NOT_FOUND", http_status=404)
             allocations = st.get("allocations") or []
             logger.info(f"[INSTALLMENT] شروع پردازش allocations برای فاکتور {invoice_id} (سند {document.id})")
             
@@ -2429,7 +2383,7 @@ def update_receipt_payment(
                 seq = int(al.get("seq"))
                 amt = Decimal(str(al.get("amount", 0) or 0))
                 if seq <= 0 or amt <= 0:
-                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "تخصیص قسط نامعتبر است", http_status=400)
+                    raise ApiError("INSTALLMENT_ALLOCATION_INVALID", "INSTALLMENT_ALLOCATION_INVALID", http_status=400)
                 seq_to_amount[seq] = seq_to_amount.get(seq, Decimal(0)) + amt
             logger.info(f"[INSTALLMENT] seq_to_amount برای فاکتور {invoice_id}: {seq_to_amount}")
             
@@ -2476,12 +2430,12 @@ def update_receipt_payment(
                     remain = remaining_by_seq.get(seq)
                     if remain is None:
                         logger.error(f"[INSTALLMENT] قسط {seq} در schedule یافت نشد")
-                        raise ApiError("INSTALLMENT_SEQ_NOT_FOUND", "شماره قسط یافت نشد", http_status=404)
+                        raise ApiError("INSTALLMENT_SEQ_NOT_FOUND", "INSTALLMENT_SEQ_NOT_FOUND", http_status=404)
                     logger.info(f"[INSTALLMENT] اعتبارسنجی قسط {seq}: alloc={alloc}, remain={remain}")
                     if alloc > remain:
                         logger.error(f"[INSTALLMENT] خطا در قسط {seq}: alloc={alloc} > remain={remain}")
                         logger.error(f"[INSTALLMENT] جزئیات قسط {seq}: total={schedule[seq-1].get('total') if seq <= len(schedule) else 'N/A'}, paid_i={schedule[seq-1].get('paid_amount') if seq <= len(schedule) else 'N/A'}, old_alloc={old_allocations_by_seq.get(seq, 0)}")
-                        raise ApiError("INSTALLMENT_OVERPAY_PER_SEQ", "مبلغ تخصیص از مانده قسط بیشتر است", http_status=400)
+                        raise ApiError("INSTALLMENT_OVERPAY_PER_SEQ", "INSTALLMENT_OVERPAY_PER_SEQ", http_status=400)
                 logger.info(f"[INSTALLMENT] اعتبارسنجی موفق برای فاکتور {invoice_id}")
             else:
                 # اگر allocations تغییر نکرده باشند، از اعمال مجدد صرف نظر می‌کنیم

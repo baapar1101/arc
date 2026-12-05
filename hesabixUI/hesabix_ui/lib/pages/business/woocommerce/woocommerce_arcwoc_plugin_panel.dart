@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/woocommerce_integration_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
@@ -665,7 +666,7 @@ class _WooArcwocPluginSettingsPanelState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canWooCommerceView()) {
       return const SizedBox.shrink();
     }

@@ -36,10 +36,10 @@ def create_storage_plan_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = create_storage_plan(db, payload)
-	return success_response(data, request, "پلن با موفقیت ایجاد شد")
+	return success_response(data, request, "PLAN_CREATED")
 
 
 @router.put(
@@ -55,10 +55,10 @@ def update_storage_plan_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = update_storage_plan(db, plan_id, payload)
-	return success_response(data, request, "پلن با موفقیت به‌روزرسانی شد")
+	return success_response(data, request, "PLAN_UPDATED")
 
 
 @router.get(
@@ -73,7 +73,7 @@ def list_storage_plans_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = list_storage_plans(db, only_active=only_active)
 	return success_response(data, request)
@@ -91,7 +91,7 @@ def get_storage_plan_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	data = get_storage_plan(db, plan_id)
 	return success_response(data, request)
@@ -109,7 +109,7 @@ def delete_storage_plan_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	
 	deleted = delete_storage_plan(db, plan_id)
 	message = "پلن با موفقیت حذف شد" if deleted else "پلن با موفقیت غیرفعال شد"

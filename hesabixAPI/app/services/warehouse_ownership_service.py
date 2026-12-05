@@ -10,7 +10,7 @@ from app.services.invoice_unit_conversion_service import extra_info_dict
 
 
 def _warehouse_not_found() -> ApiError:
-    return ApiError("WAREHOUSE_NOT_FOUND", "انبار انتخاب‌شده یافت نشد", http_status=404)
+    return ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
 
 
 def require_owned_warehouses(db: Session, business_id: int, references: Iterable[Any]) -> None:

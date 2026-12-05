@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../models/warehouse_model.dart';
@@ -14,14 +16,17 @@ import '../../widgets/invoice/code_field_widget.dart';
 import '../../core/hesabix_back.dart';
 import '../../core/hesabix_back.dart';
 
-const _kLocationKinds = <String, String>{
-  'zone': 'منطقه',
-  'aisle': 'ردیف / راهرو',
-  'rack': 'قفسه',
-  'shelf': 'طبقه',
-  'bin': 'سلول / باکس',
-  'other': 'سایر',
-};
+Map<String, String> _locationKinds(BuildContext context) {
+  final l10n = appL10n();
+  return {
+    'zone': l10n.whLocKindZone,
+    'aisle': l10n.whLocKindAisle,
+    'rack': l10n.distributionAssetTypeShelf,
+    'shelf': l10n.fixedAssetsClass,
+    'bin': l10n.whLocKindBin,
+    'other': l10n.other,
+  };
+}
 
 IconData _warehouseLocationKindIcon(String kind) {
   switch (kind) {
@@ -163,7 +168,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               ListTile(
-                title: const Text('همهٔ قرارگیری‌ها در این انبار'),
+                title: Text(appL10n().whLocAllPlacementsInThisWarehouse),
                 leading: const Icon(Icons.all_inclusive),
                 onTap: () => Navigator.pop(ctx, -1),
               ),
@@ -223,7 +228,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
     final notesCtrl = TextEditingController(text: existing?['notes']?.toString() ?? '');
     final sortOrderCtrl = TextEditingController(text: '${existing?['sort_order'] ?? 0}');
     String kind = (existing?['location_kind']?.toString() ?? 'zone');
-    if (!_kLocationKinds.containsKey(kind)) kind = 'zone';
+    if (!_locationKinds(context).containsKey(kind)) kind = 'zone';
     bool active = existing?['is_active'] != false;
     var autoGenerateLocationCode = existing == null;
     String? manualLocationCode = existing?['code']?.toString();
@@ -275,12 +280,12 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            existing == null ? 'محل جدید' : 'ویرایش محل',
+                            existing == null ? appL10n().whLocNewLocation : appL10n().whLocEditLocation,
                             style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            _warehouse?.name ?? 'انبار',
+                            _warehouse?.name ?? appL10n().advancedProductionColWarehouse,
                             style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                           ),
                           if (parentSummary != null) ...[
@@ -303,7 +308,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'افزودن به عنوان زیرمجموعه',
+                                            appL10n().whLocAddAsAChildLocation,
                                             style: tt.labelSmall?.copyWith(color: cs.primary),
                                           ),
                                           const SizedBox(height: 2),
@@ -328,7 +333,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _locationDialogSectionTitle(ctx, 'شناسه و نام', Icons.tag_outlined, first: true),
+                        _locationDialogSectionTitle(ctx, appL10n().whLocIdAndName, Icons.tag_outlined, first: true),
                         CodeFieldWidget(
                           key: ValueKey<Object?>(
                             existing == null ? 'loc_new' : 'loc_edit_${existing['id']}',
@@ -339,8 +344,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                           showAutoManualToggle: existing == null,
                           showInlineAutoToggle: existing == null,
                           isRequired: true,
-                          label: 'کد محل',
-                          hintText: 'مثال: LOC-20260419-0001',
+                          label: appL10n().whLocLocationCode,
+                          hintText: appL10n().whLocExampleLoc202604190001,
                           onChanged: (v) => manualLocationCode = v,
                           onAutoGenerateChanged: existing == null
                               ? (auto) {
@@ -353,7 +358,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
-                              'کد از تنظیمات «کد محل انبار» در شماره‌گذاری اسناد تولید می‌شود.',
+                              appL10n().whLocTheCodeIsGeneratedFromThe,
                               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                             ),
                           ),
@@ -362,30 +367,30 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                           controller: nameCtrl,
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
-                            labelText: 'نام نمایشی',
-                            hintText: 'مثال: ردیف الف — قفسه ۳',
+                            labelText: appL10n().displayName,
+                            hintText: appL10n().whLocExampleAisleAShelf3,
                             filled: true,
                             fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.35),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return 'نام نمایشی الزامی است';
+                              return appL10n().whLocDisplayNameIsRequired;
                             }
                             return null;
                           },
                         ),
-                        _locationDialogSectionTitle(ctx, 'نوع محل', Icons.category_outlined),
+                        _locationDialogSectionTitle(ctx, appL10n().whLocLocationType, Icons.category_outlined),
                         DropdownButtonFormField<String>(
                           key: ValueKey(kind),
                           initialValue: kind,
                           decoration: InputDecoration(
-                            labelText: 'نوع در سلسله‌مراتب',
+                            labelText: appL10n().whLocTypeInTheHierarchy,
                             filled: true,
                             fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.35),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           ),
-                          items: _kLocationKinds.entries
+                          items: _locationKinds(ctx).entries
                               .map(
                                 (e) => DropdownMenuItem<String>(
                                   value: e.key,
@@ -401,7 +406,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                               .toList(),
                           onChanged: (v) => setLocal(() => kind = v ?? 'zone'),
                         ),
-                        _locationDialogSectionTitle(ctx, 'نمایش و وضعیت', Icons.tune_outlined),
+                        _locationDialogSectionTitle(ctx, appL10n().whLocDisplayAndStatus, Icons.tune_outlined),
                         Material(
                           color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
                           borderRadius: BorderRadius.circular(12),
@@ -414,8 +419,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                   controller: sortOrderCtrl,
                                   keyboardType: TextInputType.number,
                                   decoration: InputDecoration(
-                                    labelText: 'ترتیب نمایش در درخت',
-                                    hintText: 'عدد کوچکتر = بالاتر (مثلاً ۰، ۱، ۲)',
+                                    labelText: appL10n().whLocOrderInTheTree,
+                                    hintText: appL10n().whLocSmallerNumbersAppearHigherForExample,
                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                     isDense: true,
                                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -423,7 +428,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                   validator: (v) {
                                     if (v == null || v.trim().isEmpty) return null;
                                     if (int.tryParse(v.trim()) == null) {
-                                      return 'عدد معتبر وارد کنید';
+                                      return appL10n().repairShopEnterValidNumber;
                                     }
                                     return null;
                                   },
@@ -431,11 +436,11 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                 const SizedBox(height: 4),
                                 SwitchListTile(
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                                  title: const Text('فعال در سیستم'),
+                                  title: Text(appL10n().aMarketplacePluginsAdminPageEnabledInTheSystem),
                                   subtitle: Text(
                                     active
-                                        ? 'در لیست محل‌ها و انتخاب‌ها دیده می‌شود.'
-                                        : 'نامعتبر؛ در انتخاب‌های جدید پیشنهاد نمی‌شود.',
+                                        ? appL10n().whLocShownInLocationListsAndPickers
+                                        : appL10n().whLocInvalidNotOfferedInNewPickers,
                                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                                   ),
                                   value: active,
@@ -445,13 +450,13 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                             ),
                           ),
                         ),
-                        _locationDialogSectionTitle(ctx, 'یادداشت', Icons.notes_outlined),
+                        _locationDialogSectionTitle(ctx, appL10n().loanFacilityFieldNotes, Icons.notes_outlined),
                         TextField(
                           controller: notesCtrl,
                           minLines: 2,
                           maxLines: 4,
                           decoration: InputDecoration(
-                            hintText: 'اختیاری — برای راهنمای پرسنل انبار',
+                            hintText: appL10n().whLocOptionalForWarehouseStaffGuidance,
                             filled: true,
                             fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.35),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -466,7 +471,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('انصراف'),
+                    child: Text(appL10n().cancel),
                   ),
                   FilledButton.icon(
                     onPressed: () {
@@ -474,7 +479,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       Navigator.pop(ctx, true);
                     },
                     icon: const Icon(Icons.save_outlined, size: 20),
-                    label: const Text('ذخیره'),
+                    label: Text(appL10n().save),
                   ),
                 ],
               );
@@ -523,7 +528,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
         );
       }
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'ذخیره شد');
+      SnackBarHelper.showSuccess(context, message: appL10n().saved);
       await _reloadTree();
     } catch (e) {
       if (!mounted) return;
@@ -539,11 +544,11 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
     final confirm = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف محل'),
-        content: Text('حذف «${loc['name']}»؟ زیرمجموعه یا قرارگیری‌ها مانع حذف می‌شوند.'),
+        title: Text(appL10n().whLocDeleteLocation),
+        content: Text(appL10n().whLocDeleteP0ChildLocationsOrPlacements('${loc['name']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('خیر')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().no)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
         ],
       ),
     );
@@ -556,7 +561,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
       );
       if (!mounted) return;
       if (deleted) {
-        SnackBarHelper.showSuccess(context, message: 'حذف شد');
+        SnackBarHelper.showSuccess(context, message: appL10n().loanFacilityDeleted);
         await _reloadTree();
         await _reloadPlacements();
       }
@@ -588,7 +593,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
         return StatefulBuilder(
           builder: (ctx, setLocal) {
             return AlertDialog(
-              title: Text(existing == null ? 'قرارگیری کالا' : 'ویرایش قرارگیری'),
+              title: Text(existing == null ? appL10n().whLocItemPlacement : appL10n().whLocEditPlacement),
               content: SizedBox(
                 width: 420,
                 child: SingleChildScrollView(
@@ -598,8 +603,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                     children: [
                       if (existing == null) ...[
                         TextField(
-                          decoration: const InputDecoration(
-                            labelText: 'جستجوی کالا (نام یا کد)',
+                          decoration: InputDecoration(
+                            labelText: appL10n().whLocSearchItemsNameOrCode,
                           ),
                           onChanged: (v) async {
                             if (v.trim().length < 2) {
@@ -617,7 +622,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                         const SizedBox(height: 8),
                         if (productId != null)
                           Text(
-                            'کالای انتخاب‌شده: ${pickedSummary ?? productId}',
+                            appL10n().whLocSelectedItemP0('${pickedSummary ?? productId}'),
                             style: Theme.of(ctx).textTheme.bodySmall,
                           ),
                         ...searchResults.map((p) {
@@ -644,7 +649,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       DropdownButtonFormField<int>(
                         key: ValueKey(locationId ?? -1),
                         initialValue: locationId,
-                        decoration: const InputDecoration(labelText: 'محل انبار'),
+                        decoration: InputDecoration(labelText: appL10n().whDocWarehouseLocation),
                         items: _flat
                             .map(
                               (loc) => DropdownMenuItem(
@@ -662,13 +667,13 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       const SizedBox(height: 8),
                       TextField(
                         controller: qtyCtrl,
-                        decoration: const InputDecoration(labelText: 'مقدار در این محل'),
+                        decoration: InputDecoration(labelText: appL10n().whLocQuantityAtThisLocation),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       ),
                       const SizedBox(height: 8),
                       TextField(
                         controller: notesCtrl,
-                        decoration: const InputDecoration(labelText: 'یادداشت'),
+                        decoration: InputDecoration(labelText: appL10n().loanFacilityFieldNotes),
                         maxLines: 2,
                       ),
                     ],
@@ -676,15 +681,15 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('بستن')),
+                TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close)),
                 FilledButton(
                   onPressed: () async {
                     if (productId == null && existing == null) {
-                      SnackBarHelper.showError(ctx, message: 'کالا را انتخاب کنید');
+                      SnackBarHelper.showError(ctx, message: appL10n().whLocSelectAnItem);
                       return;
                     }
                     if (locationId == null) {
-                      SnackBarHelper.showError(ctx, message: 'محل را انتخاب کنید');
+                      SnackBarHelper.showError(ctx, message: appL10n().whLocSelectALocation);
                       return;
                     }
                     try {
@@ -714,7 +719,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       }
                       if (ctx.mounted) Navigator.pop(ctx);
                       if (!mounted) return;
-                      SnackBarHelper.showSuccess(context, message: 'ذخیره شد');
+                      SnackBarHelper.showSuccess(context, message: appL10n().saved);
                       await _reloadPlacements();
                     } catch (e) {
                       if (ctx.mounted) {
@@ -722,7 +727,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                       }
                     }
                   },
-                  child: const Text('ذخیره'),
+                  child: Text(appL10n().save),
                 ),
               ],
             );
@@ -746,7 +751,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
       await showGlassDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('تطبیق قرارگیری با موجودی حسابداری'),
+          title: Text(appL10n().whLocMatchPlacementsToAccountingStock),
           content: SizedBox(
             width: 520,
             height: 360,
@@ -754,15 +759,15 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'کالاهایی که حداقل یک قرارگیری ثبت شده دارند. تفاوت مثبت یعنی مجموع محل‌ها بیشتر از ماندهٔ سیستم است.',
+                  appL10n().whLocItemsWithAtLeastOnePlacement,
                   style: Theme.of(ctx).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
-                Text('تعداد اختلاف معنادار: ${mismatch ?? 0}'),
+                Text(appL10n().whLocMeaningfulDifferencesP0('${mismatch ?? 0}')),
                 const SizedBox(height: 8),
                 Expanded(
                   child: items.isEmpty
-                      ? const Center(child: Text('داده‌ای برای مقایسه نیست'))
+                      ? Center(child: Text(appL10n().whLocThereIsNoDataToCompare))
                       : ListView.separated(
                           itemCount: items.length,
                           separatorBuilder: (_, index) => const Divider(height: 1),
@@ -773,7 +778,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                               dense: true,
                               title: Text(row['product_name']?.toString() ?? ''),
                               subtitle: Text(
-                                'حسابداری: ${row['accounting_quantity']} — مجموع محل‌ها: ${row['placed_quantity_sum']} — اختلاف: $diff',
+                                appL10n().whLocAccountingP0LocationTotalP1Difference('${row['accounting_quantity']}', '${row['placed_quantity_sum']}', '${diff}'),
                               ),
                             );
                           },
@@ -783,7 +788,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('بستن')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close)),
           ],
         ),
       );
@@ -797,11 +802,11 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف قرارگیری'),
-        content: Text('حذف رکورد برای «${row['product_name']}»؟'),
+        title: Text(appL10n().whLocDeletePlacement),
+        content: Text(appL10n().whLocDeleteTheRecordForP0('${row['product_name']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('خیر')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().no)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
         ],
       ),
     );
@@ -813,7 +818,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
         placementId: row['id'] as int,
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'حذف شد');
+      SnackBarHelper.showSuccess(context, message: appL10n().loanFacilityDeleted);
       await _reloadPlacements();
     } catch (e) {
       if (!mounted) return;
@@ -824,8 +829,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
   @override
   Widget build(BuildContext context) {
     final title = _warehouse == null
-        ? 'چیدمان انبار'
-        : 'چیدمان: ${_warehouse!.name}';
+        ? appL10n().whLocWarehouseLayout
+        : appL10n().whLocLayoutP0('${_warehouse!.name}');
 
     return Scaffold(
       appBar: AppBar(
@@ -833,12 +838,12 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
-            tooltip: 'تطبیق موجودی با قرارگیری',
+            tooltip: appL10n().whLocMatchStockToPlacements,
             onPressed: _showReconciliationDialog,
             icon: const Icon(Icons.fact_check_outlined),
           ),
           IconButton(
-            tooltip: 'تازه‌سازی',
+            tooltip: appL10n().whLocRefresh,
             onPressed: () {
               _loadAll();
             },
@@ -863,7 +868,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                             child: Row(
                               children: [
                                 Text(
-                                  'درخت محل‌ها',
+                                  appL10n().whLocLocationTree,
                                   style: Theme.of(context).textTheme.titleMedium,
                                 ),
                                 const Spacer(),
@@ -872,7 +877,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                       ? null
                                       : () => _showLocationDialog(parentId: null),
                                   icon: const Icon(Icons.add, size: 18),
-                                  label: const Text('ریشه'),
+                                  label: Text(appL10n().whLocRoot),
                                 ),
                               ],
                             ),
@@ -884,7 +889,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                 : _roots.isEmpty
                                     ? Center(
                                         child: Text(
-                                          'هنوز محلی تعریف نشده.\nاز «ریشه» یک منطقه یا قفسه اضافه کنید.',
+                                          appL10n().whLocNoLocationIsDefinedYetAdd,
                                           textAlign: TextAlign.center,
                                           style: Theme.of(context).textTheme.bodyMedium,
                                         ),
@@ -920,7 +925,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                 Row(
                                   children: [
                                     Text(
-                                      'قرارگیری کالاها',
+                                      appL10n().whLocItemPlacements,
                                       style: Theme.of(context).textTheme.titleMedium,
                                     ),
                                     const Spacer(),
@@ -929,7 +934,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                           ? null
                                           : () => _showPlacementDialog(),
                                       icon: const Icon(Icons.add, size: 18),
-                                      label: const Text('افزودن'),
+                                      label: Text(appL10n().add),
                                     ),
                                   ],
                                 ),
@@ -939,8 +944,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                   icon: const Icon(Icons.filter_alt_outlined, size: 18),
                                   label: Text(
                                     _selectedLocationId == null
-                                        ? 'فیلتر: همهٔ انبار'
-                                        : 'فیلتر: یک محل خاص',
+                                        ? appL10n().whLocFilterWholeWarehouse
+                                        : appL10n().whLocFilterOneLocation,
                                   ),
                                 ),
                               ],
@@ -952,8 +957,8 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                 ? Center(
                                     child: Text(
                                       _flat.isEmpty
-                                          ? 'ابتدا محل تعریف کنید.'
-                                          : 'برای این فیلتر قرارگیری ثبت نشده.',
+                                          ? appL10n().whLocDefineALocationFirst
+                                          : appL10n().whLocNoPlacementIsRecordedForThis,
                                       style: Theme.of(context).textTheme.bodyMedium,
                                     ),
                                   )
@@ -970,7 +975,7 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         subtitle: Text(
-                                          '${row['path_codes'] ?? row['location_code']} — '
+                                          '${row['path_codes'] ?? row['location_code']} — ' +
                                           '${row['quantity']} ${row['main_unit']}',
                                           maxLines: 2,
                                         ),
@@ -978,13 +983,13 @@ class _WarehouseLocationsPageState extends State<WarehouseLocationsPage> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             IconButton(
-                                              tooltip: 'ویرایش',
+                                              tooltip: appL10n().reportTemplateEdit,
                                               icon: const Icon(Icons.edit_outlined),
                                               onPressed: () =>
                                                   _showPlacementDialog(existing: row),
                                             ),
                                             IconButton(
-                                              tooltip: 'حذف',
+                                              tooltip: appL10n().reportTemplateDelete,
                                               icon: const Icon(Icons.delete_outline),
                                               onPressed: () => _deletePlacement(row),
                                             ),
@@ -1040,7 +1045,7 @@ class _LocationNodeTile extends StatelessWidget {
     final code = node['code']?.toString() ?? '';
     final name = node['name']?.toString() ?? '';
     final kind = node['location_kind']?.toString() ?? '';
-    final kindLabel = _kLocationKinds[kind] ?? kind;
+    final kindLabel = _locationKinds(context)[kind] ?? kind;
     final active = node['is_active'] != false;
 
     return ExpansionTile(
@@ -1062,17 +1067,17 @@ class _LocationNodeTile extends StatelessWidget {
               TextButton.icon(
                 onPressed: () => onAddChild(node['id'] as int),
                 icon: const Icon(Icons.subdirectory_arrow_right, size: 18),
-                label: const Text('زیرمجموعه'),
+                label: Text(appL10n().whLocChild),
               ),
               TextButton.icon(
                 onPressed: () => onEdit(node),
                 icon: const Icon(Icons.edit_outlined, size: 18),
-                label: const Text('ویرایش'),
+                label: Text(appL10n().reportTemplateEdit),
               ),
               TextButton.icon(
                 onPressed: () => onDelete(node),
                 icon: const Icon(Icons.delete_outline, size: 18),
-                label: const Text('حذف'),
+                label: Text(appL10n().reportTemplateDelete),
               ),
             ],
           ),

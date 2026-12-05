@@ -63,9 +63,7 @@ def _parse_iso_date(value: Optional[str], field_name: str) -> Optional[date]:
 
 def _ensure_plugin(db: Session, business_id: int) -> None:
 	if not check_distribution_plugin_active(db, business_id):
-		raise ApiError(
-			"DISTRIBUTION_PLUGIN_NOT_ACTIVE",
-			"Distribution add-on is not active.",
+		raise ApiError("DISTRIBUTION_PLUGIN_NOT_ACTIVE", "DISTRIBUTION_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": "distribution"},
 		)
@@ -77,7 +75,7 @@ def require_distribution_operate_dep(
 	"""عملیات میدانی: operate یا manage."""
 	if ctx.has_business_permission("distribution", "operate") or ctx.has_business_permission("distribution", "manage"):
 		return
-	raise ApiError("FORBIDDEN", "distribution.operate or distribution.manage required", http_status=403)
+	raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 def require_distribution_settle_dep(
@@ -89,7 +87,7 @@ def require_distribution_settle_dep(
 		or ctx.has_business_permission("distribution", "manage")
 	):
 		return
-	raise ApiError("FORBIDDEN", "distribution.settle or distribution.manage required", http_status=403)
+	raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 def require_distribution_approve_returns_dep(
@@ -101,7 +99,7 @@ def require_distribution_approve_returns_dep(
 		or ctx.has_business_permission("distribution", "manage")
 	):
 		return
-	raise ApiError("FORBIDDEN", "distribution.approve_returns or distribution.manage required", http_status=403)
+	raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get(
@@ -422,20 +420,18 @@ def daily_plan(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "No user id", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	can_team = dist_svc._can_see_team_distribution(ctx, business_id)
 	can_field = ctx.has_business_permission("distribution", "operate") or ctx.has_business_permission(
 		"distribution", "manage"
 	)
 	if target_user_id is not None:
 		if not can_team:
-			raise ApiError("FORBIDDEN", "Only managers can load another user's plan", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		dist_svc.assert_user_visible_for_ctx(db, business_id, ctx, int(target_user_id))
 		uid = int(target_user_id)
 	elif not can_field and not ctx.has_business_permission("distribution", "reports_team"):
-		raise ApiError(
-			"FORBIDDEN",
-			"distribution.operate or distribution.manage or distribution.reports_team required for daily plan",
+		raise ApiError("FORBIDDEN", "FORBIDDEN",
 			http_status=403,
 		)
 	d = _parse_iso_date(plan_date, "plan_date") if plan_date else business_today(business_id)
@@ -478,7 +474,7 @@ def get_my_preferences(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "No user id", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	row = dist_svc.get_user_preference(db, business_id, int(uid))
 	if not row:
 		return success_response({"user_id": int(uid), "location_consent": False, "location_consent_at": None}, request)
@@ -503,7 +499,7 @@ def update_my_preferences(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "No user id", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	data = dist_svc.upsert_user_preference(db, business_id, int(uid), body.model_dump(exclude_none=True))
 	return success_response(data, request)
 
@@ -526,7 +522,7 @@ def publish_daily_plan(
 	_ensure_plugin(db, business_id)
 	actor = ctx.get_user_id()
 	if actor is None:
-		raise ApiError("UNAUTHORIZED", "No user id", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	d = _parse_iso_date(body.plan_date, "plan_date") if body.plan_date else business_today(business_id)
 	if body.all_assigned:
 		data = dist_svc.publish_daily_plans_for_date(
@@ -559,7 +555,7 @@ def unpublish_daily_plan(
 	_ensure_plugin(db, business_id)
 	actor = ctx.get_user_id()
 	if actor is None:
-		raise ApiError("UNAUTHORIZED", "No user id", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	target = int(target_user_id) if target_user_id else int(actor)
 	d = _parse_iso_date(plan_date, "plan_date") if plan_date else business_today(business_id)
 	dist_svc.unpublish_daily_plan(db, business_id, target, d, ctx=ctx)
@@ -584,7 +580,7 @@ def start_visit(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	data = dist_svc.start_visit(db, business_id, uid, body.model_dump(exclude_none=True), ctx=ctx)
 	return success_response(data, request)
 
@@ -608,7 +604,7 @@ def complete_visit(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	override = ctx.has_business_permission("distribution", "manage")
 	data = dist_svc.complete_visit(
 		db, business_id, uid, visit_id, body.model_dump(exclude_none=True), allow_manage_override=override
@@ -635,7 +631,7 @@ def cancel_visit(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	override = ctx.has_business_permission("distribution", "manage")
 	data = dist_svc.cancel_visit(
 		db,
@@ -667,7 +663,7 @@ def visit_heartbeat(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	data = dist_svc.heartbeat_visit(db, business_id, uid, visit_id, body.latitude, body.longitude)
 	return success_response(data, request)
 
@@ -690,7 +686,7 @@ def report_live_location(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	from app.services import distribution_commercial_service as dist_c
 
 	data = dist_c.report_live_location(
@@ -742,7 +738,7 @@ def create_return(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	payload = body.model_dump()
 	payload["lines"] = [ln.model_dump(exclude_none=True) for ln in body.lines]
 	data = dist_svc.create_return_request(db, business_id, uid, payload, ctx=ctx)
@@ -788,7 +784,7 @@ def resolve_return(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	data = dist_svc.resolve_return_request(db, business_id, uid, request_id, body.model_dump(exclude_none=True))
 	return success_response(data, request)
 
@@ -853,7 +849,7 @@ def distribution_reports_dashboard(
 	fd = _parse_iso_date(from_date, "from_date")
 	td = _parse_iso_date(to_date, "to_date")
 	if fd is None or td is None:
-		raise ApiError("VALIDATION_ERROR", "from_date and to_date are required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	data = dist_svc.get_distribution_reports_dashboard(db, business_id, ctx, fd, td, target_user_id)
 	return success_response(data, request)
 
@@ -955,7 +951,7 @@ def load_van(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	lines = [ln.model_dump(exclude_none=True) for ln in body.lines]
 	data = dist_p3.load_van(db, business_id, uid, van_id, lines, body.source_warehouse_id, ctx=ctx)
 	return success_response(data, request)
@@ -980,7 +976,7 @@ def unload_van(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	lines = [ln.model_dump(exclude_none=True) for ln in body.lines]
 	data = dist_p3.unload_van(db, business_id, uid, van_id, lines, body.dest_warehouse_id, ctx=ctx)
 	return success_response(data, request)
@@ -1003,7 +999,7 @@ def my_van_stock(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	van = dist_p3.get_van_for_user(db, business_id, uid)
 	if not van:
 		return success_response({"van_id": None, "items": []}, request)
@@ -1054,7 +1050,7 @@ def optimize_route(
 	d = _parse_iso_date(plan_date, "plan_date") if plan_date else business_today(business_id)
 	if persist:
 		if not dist_svc._can_manage_distribution(ctx, business_id):
-			raise ApiError("FORBIDDEN", "ذخیرهٔ بهینه‌سازی مسیر نیاز به distribution.manage دارد.", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		data = dist_p3.apply_route_optimize(db, business_id, route_id, d, start_latitude, start_longitude)
 	else:
 		data = dist_p3.optimize_route_plan(db, business_id, route_id, d, start_latitude, start_longitude)
@@ -1100,7 +1096,7 @@ def sync_offline(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	data = dist_p3.process_offline_sync(
 		db,
 		business_id,
@@ -1154,7 +1150,7 @@ def upsert_target(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	data = dist_p4.upsert_sales_target(db, business_id, uid, body.model_dump(exclude_none=True))
 	return success_response(data, request)
 
@@ -1198,7 +1194,7 @@ def settlement_preview(
 	_ensure_plugin(db, business_id)
 	uid = target_user_id or ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	d = _parse_iso_date(settlement_date, "settlement_date") if settlement_date else business_today(business_id)
 	data = dist_p4.preview_settlement(db, business_id, ctx, int(uid), d)
 	return success_response(data, request)
@@ -1246,7 +1242,7 @@ def upsert_settlement(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	data = dist_p4.upsert_settlement(db, business_id, uid, ctx, body.model_dump(exclude_none=True))
 	return success_response(data, request)
 
@@ -1270,7 +1266,7 @@ def confirm_settlement(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	payload = body.model_dump(exclude_none=True) if body else {}
 	data = dist_p4.confirm_settlement(db, business_id, uid, ctx, settlement_id, payload)
 	return success_response(data, request)
@@ -1340,7 +1336,7 @@ def daily_plan_pdf(
 	_ensure_plugin(db, business_id)
 	uid = target_user_id or ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	dist_svc.assert_user_visible_for_ctx(db, business_id, ctx, int(uid))
 	d = _parse_iso_date(plan_date, "plan_date") if plan_date else business_today(business_id)
 	return dist_p4.export_daily_plan_pdf(db, request, business_id, int(uid), d)
@@ -1447,7 +1443,7 @@ def create_order(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	data = dist_c.create_visit_order(db, business_id, int(uid), body.model_dump(exclude_none=True), ctx=ctx)
 	return success_response(data, request)
 
@@ -1470,7 +1466,7 @@ def confirm_order(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	return success_response(dist_c.confirm_visit_order(db, business_id, int(uid), order_id, ctx=ctx), request)
 
 
@@ -1637,7 +1633,7 @@ def create_trip(
 	_ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("UNAUTHORIZED", "", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	return success_response(
 		dist_c.create_delivery_trip(db, business_id, int(uid), body.model_dump(exclude_none=True), ctx=ctx),
 		request,
@@ -1796,7 +1792,7 @@ def user_day_trail(
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	if not dist_svc._can_see_team_distribution(ctx, business_id):
-		raise ApiError("FORBIDDEN", "Day trail requires manage or reports_team", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	dist_svc.assert_user_visible_for_ctx(db, business_id, ctx, int(user_id))
 	d = _parse_iso_date(day, "day") if day else business_today(business_id)
 	return success_response(dist_c.get_user_day_trail(db, business_id, user_id, d), request)

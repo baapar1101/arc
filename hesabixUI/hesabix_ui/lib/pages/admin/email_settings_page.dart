@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/email_models.dart';
 import 'package:hesabix_ui/services/email_service.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
@@ -89,7 +90,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
 
     setState(() => _isLoading = true);
     try {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       
       if (_isEditing && _selectedConfig != null) {
         // Update existing config
@@ -149,7 +150,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
     try {
       final response = await _emailService.testEmailConfig(config.id);
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       if (response.connected) {
         _showSuccessSnackBar(t.connectionSuccessful);
       } else {
@@ -175,20 +176,20 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
     Map<String, dynamic>? errorDetails,
   }) async {
     if (!mounted) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     // ساخت متن کامل برای کپی
     String fullErrorText = errorMessage;
     if (errorDetails != null) {
-      fullErrorText += '\n\n=== ${adminTx(context, 'جزئیات فنی', 'Technical details')} ===\n';
+      fullErrorText += '\n\n=== ${appL10n().aEmailSettingsPageTechnicalDetails} ===\n';
       if (errorDetails['error_type'] != null) {
-        fullErrorText += '${adminTx(context, 'نوع خطا', 'Error type')}: ${errorDetails['error_type']}\n';
+        fullErrorText += '${appL10n().aEmailSettingsPageErrorType}: ${errorDetails['error_type']}\n';
       }
       if (errorDetails['host'] != null) {
-        fullErrorText += '${adminTx(context, 'میزبان', 'Host')}: ${errorDetails['host']}\n';
+        fullErrorText += '${appL10n().ftpHost}: ${errorDetails['host']}\n';
       }
       if (errorDetails['port'] != null) {
-        fullErrorText += '${adminTx(context, 'پورت', 'Port')}: ${errorDetails['port']}\n';
+        fullErrorText += '${appL10n().ftpPort}: ${errorDetails['port']}\n';
       }
       if (errorDetails['use_ssl'] != null) {
         fullErrorText += 'SSL: ${errorDetails['use_ssl']}\n';
@@ -197,7 +198,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
         fullErrorText += 'TLS: ${errorDetails['use_tls']}\n';
       }
       if (errorDetails['raw_error'] != null) {
-        fullErrorText += '\n${adminTx(context, 'خطای خام', 'Raw error')}:\n${errorDetails['raw_error']}\n';
+        fullErrorText += '\n${appL10n().aEmailSettingsPageRawError}:\n${errorDetails['raw_error']}\n';
       }
     }
     
@@ -226,7 +227,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                adminTx(context, 'جزئیات خطا', 'Error details'),
+                appL10n().aEmailSettingsPageErrorDetails,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
@@ -254,7 +255,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
               if (errorDetails != null) ...[
                 const SizedBox(height: 16),
                 Text(
-                  adminTx(context, 'اطلاعات فنی', 'Technical details'),
+                  appL10n().aEmailSettingsPageTechnicalDetails2,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
@@ -274,11 +275,11 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (errorDetails['error_type'] != null)
-                        _buildDetailRow(adminTx(context, 'نوع خطا', 'Error type'), errorDetails['error_type'].toString()),
+                        _buildDetailRow(appL10n().aEmailSettingsPageErrorType, errorDetails['error_type'].toString()),
                       if (errorDetails['host'] != null)
-                        _buildDetailRow(adminTx(context, 'میزبان', 'Host'), errorDetails['host'].toString()),
+                        _buildDetailRow(appL10n().ftpHost, errorDetails['host'].toString()),
                       if (errorDetails['port'] != null)
-                        _buildDetailRow(adminTx(context, 'پورت', 'Port'), errorDetails['port'].toString()),
+                        _buildDetailRow(appL10n().ftpPort, errorDetails['port'].toString()),
                       if (errorDetails['use_ssl'] != null)
                         _buildDetailRow('SSL', errorDetails['use_ssl'].toString()),
                       if (errorDetails['use_tls'] != null)
@@ -290,7 +291,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
                   const SizedBox(height: 12),
                   ExpansionTile(
                     title: Text(
-                      adminTx(context, 'خطای خام', 'Raw error'),
+                      appL10n().aEmailSettingsPageRawError,
                       style: const TextStyle(fontSize: 13),
                     ),
                     children: [
@@ -315,33 +316,33 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
               ],
               const SizedBox(height: 16),
               Text(
-                adminTx(context, 'پیشنهادها', 'Suggestions'),
+                appL10n().aEmailSettingsPageSuggestions,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
               const SizedBox(height: 8),
-              _buildSuggestionItem(adminTx(context, 'آدرس میزبان SMTP را بررسی کنید', 'Check the SMTP host')),
-              _buildSuggestionItem(adminTx(context, 'پورت را بررسی کنید (معمولاً ۲۵، ۵۸۷ یا ۴۶۵)', 'Check the port (usually 25, 587, or 465)')),
-              _buildSuggestionItem(adminTx(context, 'نام کاربری و رمز را بررسی کنید', 'Check the username and password')),
-              _buildSuggestionItem(adminTx(context, 'تنظیم TLS/SSL را بررسی کنید', 'Check TLS/SSL')),
-              _buildSuggestionItem(adminTx(context, 'فایروال و شبکه را بررسی کنید', 'Check the firewall and network')),
+              _buildSuggestionItem(appL10n().aEmailSettingsPageCheckTheSmtpHost),
+              _buildSuggestionItem(appL10n().aEmailSettingsPageCheckThePortUsually25587),
+              _buildSuggestionItem(appL10n().aEmailSettingsPageCheckTheUsernameAndPassword),
+              _buildSuggestionItem(appL10n().aEmailSettingsPageCheckTlsSsl),
+              _buildSuggestionItem(appL10n().aEmailSettingsPageCheckTheFirewallAndNetwork),
             ],
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(adminTx(context, 'بستن', 'Close')),
+            child: Text(appL10n().close),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
               Clipboard.setData(ClipboardData(text: fullErrorText));
-              _showSuccessSnackBar(adminTx(context, 'جزئیات کپی شد', 'Details copied'));
+              _showSuccessSnackBar(appL10n().aEmailSettingsPageDetailsCopied);
             },
-            child: Text(adminTx(context, 'کپی خطا', 'Copy error')),
+            child: Text(appL10n().aEmailSettingsPageCopyError),
           ),
         ],
       ),
@@ -402,7 +403,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
   }
 
   Future<void> _setAsDefault(EmailConfig config) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -442,7 +443,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
     if (_selectedConfig == null) return;
 
     try {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       await _emailService.sendCustomEmail(
         to: _fromEmailController.text,
         subject: t.testEmailSubject,
@@ -494,14 +495,14 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return AdminCompactScaffold(
       title: t.emailSettings,
-      subtitle: adminTx(context, 'پیکربندی ارسال ایمیل سیستم', 'System email delivery'),
+      subtitle: appL10n().aEmailSettingsPageSystemEmailDelivery,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: appL10n().workflowRefresh,
           onPressed: _loadConfigs,
           icon: const Icon(Icons.refresh, size: 20),
         ),
@@ -868,7 +869,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
   }
 
   Future<void> _deleteConfig(int configId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -891,7 +892,7 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
       try {
       await _emailService.deleteEmailConfig(configId);
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       _showSuccessSnackBar(t.emailConfigDeletedSuccessfully);
       _loadConfigs();
       } catch (e) {

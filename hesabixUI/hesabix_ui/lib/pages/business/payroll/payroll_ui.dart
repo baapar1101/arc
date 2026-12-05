@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 import '../../../utils/number_formatters.dart' show formatWithThousands;
@@ -239,7 +240,7 @@ class PayrollUi {
     String? confirmLabel,
     bool destructive = false,
   }) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final accent = iconColor ?? (destructive ? cs.error : cs.primary);
 

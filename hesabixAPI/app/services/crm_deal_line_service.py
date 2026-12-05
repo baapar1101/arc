@@ -54,7 +54,7 @@ def _get_deal(db: Session, business_id: int, deal_id: int) -> Deal:
         .first()
     )
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return deal
 
 
@@ -81,7 +81,7 @@ def replace_lines(
         }
         missing = [p for p in product_ids if p not in valid_products]
         if missing:
-            raise ApiError("CRM_DEAL_LINE_PRODUCT_NOT_FOUND", f"کالا(های) نامعتبر: {missing}", http_status=400)
+            raise ApiError("CRM_DEAL_LINE_PRODUCT_NOT_FOUND", "CRM_DEAL_LINE_PRODUCT_NOT_FOUND", http_status=400)
 
     db.query(CrmDealLine).filter(CrmDealLine.deal_id == deal.id).delete(synchronize_session=False)
 
@@ -90,9 +90,7 @@ def replace_lines(
         product_id = int(l["product_id"]) if l.get("product_id") else None
         description = (l.get("description") or None)
         if not product_id and not description:
-            raise ApiError(
-                "CRM_DEAL_LINE_INVALID",
-                "هر خط باید product_id یا description داشته باشد.",
+            raise ApiError("CRM_DEAL_LINE_INVALID", "CRM_DEAL_LINE_INVALID",
                 http_status=400,
             )
         try:
@@ -100,9 +98,9 @@ def replace_lines(
             unit_price = Decimal(str(l.get("unit_price", 0) or 0))
             discount_percent = Decimal(str(l.get("discount_percent", 0) or 0))
         except (TypeError, ValueError):
-            raise ApiError("CRM_DEAL_LINE_INVALID", "مقادیر عددی خط نامعتبر است.", http_status=400)
+            raise ApiError("CRM_DEAL_LINE_INVALID", "CRM_DEAL_LINE_INVALID", http_status=400)
         if quantity <= 0:
-            raise ApiError("CRM_DEAL_LINE_INVALID", "تعداد باید بزرگ‌تر از صفر باشد.", http_status=400)
+            raise ApiError("CRM_DEAL_LINE_INVALID", "CRM_DEAL_LINE_INVALID", http_status=400)
         line_total = _compute_line_total(quantity, unit_price, discount_percent)
         total_sum += line_total
         db.add(

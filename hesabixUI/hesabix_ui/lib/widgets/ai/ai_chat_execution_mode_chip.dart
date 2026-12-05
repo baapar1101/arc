@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'ai_chat_design.dart';
 import 'ai_execution_mode.dart';
@@ -22,11 +24,12 @@ class AIChatExecutionModeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = appL10n();
     final mode = AIExecutionMode.normalize(selectedMode);
     final accent = AIExecutionMode.accentColor(context, mode);
 
     return PopupMenuButton<String>(
-      tooltip: 'حالت اجرای دستیار',
+      tooltip: l10n.aiExecAssistantMode,
       enabled: enabled && onChanged != null,
       initialValue: mode,
       onSelected: onChanged,
@@ -60,7 +63,7 @@ class AIChatExecutionModeChip extends StatelessWidget {
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                AIExecutionMode.label(mode),
+                AIExecutionMode.label(mode, l10n),
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -85,6 +88,7 @@ class _ModeMenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = appL10n();
     final accent = AIExecutionMode.accentColor(context, mode);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,14 +104,14 @@ class _ModeMenuRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AIExecutionMode.label(mode),
+                AIExecutionMode.label(mode, l10n),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
-                AIExecutionMode.description(mode),
+                AIExecutionMode.description(mode, l10n),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

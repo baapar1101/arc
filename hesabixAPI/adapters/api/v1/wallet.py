@@ -362,9 +362,9 @@ def approve_payout_request_endpoint(
 	# Ensure payout belongs to the same business
 	payout = db.query(WalletPayout).filter(WalletPayout.id == int(payout_id)).first()
 	if not payout:
-		raise ApiError("PAYOUT_NOT_FOUND", "درخواست تسویه یافت نشد", http_status=404)
+		raise ApiError("PAYOUT_NOT_FOUND", "PAYOUT_NOT_FOUND", http_status=404)
 	if int(payout.business_id) != int(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این درخواست تسویه مجاز نیست", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = approve_payout_request(db, payout_id, ctx.get_user_id())
 	return success_response(data, request, message="PAYOUT_APPROVED")
 
@@ -385,9 +385,9 @@ def cancel_payout_request_endpoint(
 	# Ensure payout belongs to the same business
 	payout = db.query(WalletPayout).filter(WalletPayout.id == int(payout_id)).first()
 	if not payout:
-		raise ApiError("PAYOUT_NOT_FOUND", "درخواست تسویه یافت نشد", http_status=404)
+		raise ApiError("PAYOUT_NOT_FOUND", "PAYOUT_NOT_FOUND", http_status=404)
 	if int(payout.business_id) != int(business_id):
-		raise ApiError("FORBIDDEN", "دسترسی به این درخواست تسویه مجاز نیست", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = cancel_payout_request(db, payout_id, ctx.get_user_id())
 	return success_response(data, request, message="PAYOUT_CANCELED")
 

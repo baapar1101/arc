@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/glass.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../core/auth_store.dart';import '../utils/snackbar_helper.dart';
 
 
@@ -14,7 +15,7 @@ class UserAccountMenuButton extends StatelessWidget {
   });
 
   void _showUserMenu(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     showGlassDialog(
@@ -57,7 +58,7 @@ class UserAccountMenuButton extends StatelessWidget {
   }
 
   void _confirmLogout(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     showGlassDialog(
       context: context,
@@ -95,7 +96,7 @@ class UserAccountMenuButton extends StatelessWidget {
         child: const Icon(Icons.person, size: 18),
       ),
       onPressed: () => _showUserMenu(context),
-      tooltip: AppLocalizations.of(context).profile,
+      tooltip: appL10n().profile,
     );
   }
 }

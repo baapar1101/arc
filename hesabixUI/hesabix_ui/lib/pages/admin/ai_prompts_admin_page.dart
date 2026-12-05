@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
@@ -36,21 +38,21 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
   String _categoryLabel(String? key) {
     switch (key) {
       case 'chat':
-        return adminTx(context, 'چت اصلی', 'Main chat');
+        return appL10n().aAiPromptsAdminPageMainChat;
       case 'auxiliary':
-        return adminTx(context, 'کمکی', 'Auxiliary');
+        return appL10n().aAiPromptsAdminPageAuxiliary;
       case 'support':
-        return adminTx(context, 'پشتیبانی', 'Support');
+        return appL10n().support;
       case 'crm':
         return 'CRM';
       case 'moderation':
-        return adminTx(context, 'بررسی محتوا', 'Moderation');
+        return appL10n().aAiPromptsAdminPageModeration;
       case 'scheduled':
-        return adminTx(context, 'زمان‌بندی‌شده', 'Scheduled');
+        return appL10n().aAiPromptsAdminPageScheduled;
       case 'insight':
-        return adminTx(context, 'بینش و پیشنهاد', 'Insight');
+        return appL10n().aAiPromptsAdminPageInsight;
       case 'memory':
-        return adminTx(context, 'حافظه', 'Memory');
+        return appL10n().aAiPromptsAdminPageMemory;
       default:
         return key ?? '—';
     }
@@ -134,24 +136,24 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('${adminTx(context, 'کلید', 'Key')}: $promptKey'),
+                        Text('${appL10n().columnKey}: $promptKey'),
                         const SizedBox(height: 8),
-                        Text('${adminTx(context, 'دسته', 'Category')}: ${_categoryLabel(prompt.category)}'),
+                        Text('${appL10n().procCategory}: ${_categoryLabel(prompt.category)}'),
                         const SizedBox(height: 8),
                         Text(
-                          '${adminTx(context, 'منبع', 'Source')}: ${prompt.source == 'database' ? adminTx(context, 'دیتابیس', 'Database') : adminTx(context, 'پیش‌فرض کد', 'Code default')}',
+                          '${appL10n().aAiPromptsAdminPageSource}: ${prompt.source == 'database' ? appL10n().aAiPromptsAdminPageDatabase : appL10n().aAiPromptsAdminPageCodeDefault}',
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: contentController,
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: adminTx(context, 'متن پرامپت', 'Prompt text'),
+                            labelText: appL10n().aAiPromptsAdminPagePromptText,
                             alignLabelWithHint: true,
                             border: const OutlineInputBorder(),
                           ),
                           maxLines: 18,
-                          validator: (v) => (v?.isEmpty ?? true) ? adminTx(context, 'الزامی است', 'Required') : null,
+                          validator: (v) => (v?.isEmpty ?? true) ? appL10n().aAiPlansAdminPageRequired : null,
                         ),
                       ],
                     ),
@@ -165,7 +167,7 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
-                      child: Text(adminTx(context, 'لغو', 'Cancel')),
+                      child: Text(appL10n().aiVoiceAdminCancel),
                     ),
                     const SizedBox(width: 12),
                     OutlinedButton(
@@ -175,16 +177,16 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                           if (!context.mounted) return;
                           Navigator.pop(context);
                           _load(category: _selectedCategory);
-                          SnackBarHelper.showSuccess(context, message: adminTx(context, 'به پیش‌فرض کد بازگشت', 'Restored to the code default'));
+                          SnackBarHelper.showSuccess(context, message: appL10n().aAiPromptsAdminPageRestoredToTheCodeDefault);
                         } catch (e) {
                           if (!context.mounted) return;
                           SnackBarHelper.showError(
                             context,
-                            message: '${adminTx(context, 'خطا', 'Error')}: ${ErrorExtractor.forContext(e, context)}',
+                            message: '${appL10n().error}: ${ErrorExtractor.forContext(e, context)}',
                           );
                         }
                       },
-                      child: Text(adminTx(context, 'بازگشت به پیش‌فرض', 'Restore default')),
+                      child: Text(appL10n().aAiPromptsAdminPageRestoreDefault),
                     ),
                     const SizedBox(width: 12),
                     FilledButton(
@@ -198,16 +200,16 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                           if (!context.mounted) return;
                           Navigator.pop(context);
                           _load(category: _selectedCategory);
-                          SnackBarHelper.showSuccess(context, message: adminTx(context, 'ذخیره شد', 'Saved'));
+                          SnackBarHelper.showSuccess(context, message: appL10n().saved);
                         } catch (e) {
                           if (!context.mounted) return;
                           SnackBarHelper.showError(
                             context,
-                            message: '${adminTx(context, 'خطا', 'Error')}: ${ErrorExtractor.forContext(e, context)}',
+                            message: '${appL10n().error}: ${ErrorExtractor.forContext(e, context)}',
                           );
                         }
                       },
-                      child: Text(adminTx(context, 'ذخیره', 'Save')),
+                      child: Text(appL10n().save),
                     ),
                   ],
                 ),
@@ -227,7 +229,7 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
       return Scaffold(
         appBar: aiHubAppBar(
           embedded: widget.embedded,
-          title: Text(adminTx(context, 'پرامپت‌های پیش‌فرض', 'Default prompts')),
+          title: Text(appL10n().aAiPromptsAdminPageDefaultPrompts),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -236,7 +238,7 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(adminTx(context, 'پرامپت‌های پیش‌فرض', 'Default prompts')),
+        title: Text(appL10n().aAiPromptsAdminPageDefaultPrompts),
       ),
       body: Column(
         children: [
@@ -250,9 +252,9 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(adminTx(context, 'دسته', 'Category')),
+                Text(appL10n().procCategory),
                 ChoiceChip(
-                  label: Text(adminTx(context, 'همه', 'All')),
+                  label: Text(appL10n().expiryReportAllStatuses),
                   visualDensity: VisualDensity.compact,
                   selected: _selectedCategory == null,
                   onSelected: (_) => _load(),
@@ -274,11 +276,11 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('${adminTx(context, 'خطا', 'Error')}: $_error'),
+                        Text('${appL10n().error}: $_error'),
                         const SizedBox(height: 12),
                         FilledButton(
                           onPressed: () => _load(category: _selectedCategory),
-                          child: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                          child: Text(appL10n().loanFacilityRetry),
                         ),
                       ],
                     ),
@@ -292,8 +294,8 @@ class _AIPromptsAdminPageState extends State<AIPromptsAdminPage> {
                         final prompt = _prompts[index];
                         final sourceLabel =
                             prompt.source == 'database'
-                                ? adminTx(context, 'دیتابیس', 'Database')
-                                : adminTx(context, 'پیش‌فرض کد', 'Code default');
+                                ? appL10n().aAiPromptsAdminPageDatabase
+                                : appL10n().aAiPromptsAdminPageCodeDefault;
                         return Card(
                           margin: const EdgeInsets.only(bottom: 12),
                           child: ExpansionTile(

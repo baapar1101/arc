@@ -10,7 +10,11 @@ const String kLoaderBrandKey = 'hesabix_theme_brand';
 
 void syncLoaderLocale(Locale locale) {
   if (!kIsWeb) return;
-  setLocalStorageValue(kLoaderLocaleKey, locale.languageCode);
+  final country = locale.countryCode;
+  final tag = (country != null && country.isNotEmpty)
+      ? '${locale.languageCode}-$country'
+      : locale.languageCode;
+  setLocalStorageValue(kLoaderLocaleKey, tag);
 }
 
 void syncLoaderThemeMode(int modeIndex) {

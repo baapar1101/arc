@@ -1,3 +1,5 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:intl/intl.dart';
 import 'package:data_table_2/data_table_2.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -134,13 +136,13 @@ class DataTableUtils {
   static String getSearchOperatorLabel(String operator) {
     switch (operator) {
       case '*':
-        return 'شامل';
+        return appL10n().contains;
       case '*?':
-        return 'شروع با';
+        return appL10n().startsWith;
       case '?*':
-        return 'خاتمه با';
+        return appL10n().endsWith;
       case '=':
-        return 'مطابقت دقیق';
+        return appL10n().exactMatch;
       default:
         return operator;
     }
@@ -169,17 +171,17 @@ class DataTableUtils {
 
   /// Get default empty state message
   static String getDefaultEmptyMessage() {
-    return 'هیچ داده‌ای یافت نشد';
+    return appL10n().noDataFound;
   }
 
   /// Get default loading message
   static String getDefaultLoadingMessage() {
-    return 'در حال بارگذاری...';
+    return appL10n().loading;
   }
 
   /// Get default error message
   static String getDefaultErrorMessage() {
-    return 'خطا در بارگذاری داده‌ها';
+    return appL10n().dataLoadingError;
   }
 
   /// Create filter item for date range

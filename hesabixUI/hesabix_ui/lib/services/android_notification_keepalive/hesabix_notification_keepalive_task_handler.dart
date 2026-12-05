@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../notifications_ws_client.dart';
 import '../system_notifications/android_notification_content_builder.dart';
@@ -12,6 +15,12 @@ import '../system_notifications/notification_payload_codec.dart';
 import '../telephony/softphone_background_presence.dart';
 import '../telephony/softphone_incoming_notifications.dart';
 import '../telephony/softphone_ws_client.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// Background isolate entry for [FlutterForegroundTask].
 @pragma('vm:entry-point')
@@ -165,7 +174,7 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
     final ext = '${msg['extension'] ?? _softphoneExtension ?? ''}'.trim();
     final callId = int.tryParse('${msg['call_id'] ?? ''}');
     await _softphoneNotif.showIncomingCall(
-      caller: caller.isEmpty ? 'شماره ناشناس' : caller,
+      caller: caller.isEmpty ? _svcL10n().keepAlUnknownCaller : caller,
       extension: ext.isEmpty ? '—' : ext,
       callId: callId,
       sessionId: _softphoneSessionId,
@@ -178,7 +187,7 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
   }
 
   Future<void> _showTray(Map<String, dynamic> msg) async {
-    final title = '${msg['title'] ?? 'پیام'}';
+    final title = '${msg['title'] ?? _svcL10n().ntfFallbackMessage}';
     final body = '${msg['body'] ?? ''}';
     final aid = msg['announcement_id'];
     final int? annId = aid is int ? aid : int.tryParse('$aid');
@@ -205,8 +214,10 @@ class HesabixNotificationKeepAliveTaskHandler extends TaskHandler {
       if (_softphoneDesired) {
         final ext = (_softphoneExtension ?? '').trim();
         await FlutterForegroundTask.updateService(
-          notificationTitle: 'Softphone آنلاین',
-          notificationText: ext.isEmpty ? 'آماده دریافت تماس' : 'داخلی $ext · آماده دریافت تماس',
+          notificationTitle: _svcL10n().keepAlSoftphoneOnline,
+          notificationText: ext.isEmpty
+              ? _svcL10n().keepAlReadyToReceiveCalls
+              : _svcL10n().keepAlExtP0ReadyToReceiveCalls(ext),
           notificationIcon: _notificationIcon,
         );
         return;

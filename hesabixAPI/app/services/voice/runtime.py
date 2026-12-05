@@ -37,9 +37,7 @@ def _extra(model: AIVoiceModel | None) -> dict[str, Any]:
 
 def _require_cloud_or_raise(allow_cloud: bool, model: AIVoiceModel) -> None:
 	if provider_is_cloud(model.provider) and not allow_cloud:
-		raise ApiError(
-			"CLOUD_AUDIO_DISABLED",
-			"ارسال صوت به ابر برای این کسب‌وکار مجاز نیست. از موتور محلی استفاده کنید یا در تنظیمات اجازه دهید.",
+		raise ApiError("CLOUD_AUDIO_DISABLED", "CLOUD_AUDIO_DISABLED",
 			http_status=403,
 		)
 
@@ -136,7 +134,7 @@ def _build_stt(db: Session, model: Optional[AIVoiceModel], language: str, allow_
 			language=language or model.language or "fa",
 			audio_endpoint=audio_endpoint,
 		)
-	raise ApiError("VOICE_PROVIDER_UNSUPPORTED", f"ارائه‌دهنده STT «{provider}» پشتیبانی نمی‌شود", http_status=400)
+	raise ApiError("VOICE_PROVIDER_UNSUPPORTED", "VOICE_PROVIDER_UNSUPPORTED", http_status=400)
 
 
 def _build_tts_engine(db: Session, model: Optional[AIVoiceModel], language: str, allow_cloud: bool):
@@ -175,7 +173,7 @@ def _build_tts_engine(db: Session, model: Optional[AIVoiceModel], language: str,
 			voice_id=model.voice_id,
 			response_format=str(extra.get("response_format") or "pcm"),
 		)
-	raise ApiError("VOICE_PROVIDER_UNSUPPORTED", f"ارائه‌دهنده TTS «{provider}» پشتیبانی نمی‌شود", http_status=400)
+	raise ApiError("VOICE_PROVIDER_UNSUPPORTED", "VOICE_PROVIDER_UNSUPPORTED", http_status=400)
 
 
 def resolve_voice_stack(db: Session, request: VoiceResolveRequest) -> ResolvedVoiceStack:

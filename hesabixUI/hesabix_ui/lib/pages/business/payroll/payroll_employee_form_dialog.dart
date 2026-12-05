@@ -1,6 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/calendar_controller.dart';
 import '../../../core/date_utils.dart';
@@ -100,7 +101,7 @@ class _PayrollEmployeeFormDialogState extends State<PayrollEmployeeFormDialog> {
     if (!_isEdit) {
       if (_person == null) return;
       if (!_person!.personTypes.contains(PersonType.employee)) {
-        SnackBarHelper.showError(context, message: AppLocalizations.of(context).payrollEmployeePersonHint);
+        SnackBarHelper.showError(context, message: appL10n().payrollEmployeePersonHint);
         return;
       }
     }
@@ -134,7 +135,7 @@ class _PayrollEmployeeFormDialogState extends State<PayrollEmployeeFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return PayrollUi.dialogShell(
       context: context,
       title: _isEdit ? t.payrollEditEmployee : t.payrollAddEmployee,

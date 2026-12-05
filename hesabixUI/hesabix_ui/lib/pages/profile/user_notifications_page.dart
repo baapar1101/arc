@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/api_client.dart';
@@ -332,7 +333,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${t.notificationsTelegramConnectionError}\n'
+            '${t.notificationsTelegramConnectionError}\n' +
             '${ErrorExtractor.forContext(e, context)}',
           ),
         ),
@@ -506,7 +507,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${t.notificationsTelegramDisconnectError}\n'
+            '${t.notificationsTelegramDisconnectError}\n' +
             '${ErrorExtractor.forContext(e, context)}',
           ),
         ),
@@ -555,13 +556,13 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
   }
 
   String _formatRemainingTime(int seconds) {
-    if (seconds <= 0) return 'منقضی شده';
+    if (seconds <= 0) return appL10n().pluginMarketplaceStatusExpired;
     final minutes = seconds ~/ 60;
     final remainingSecs = seconds % 60;
     if (minutes > 0) {
-      return '${minutes} دقیقه و ${remainingSecs} ثانیه باقیمانده';
+      return appL10n().usrNtfP0MinutesAndP1SecondsRemaining('${minutes}', '${remainingSecs}');
     } else {
-      return '${remainingSecs} ثانیه باقیمانده';
+      return appL10n().usrNtfP0SecondsRemaining('${remainingSecs}');
     }
   }
 
@@ -569,7 +570,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
@@ -616,7 +617,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
         description: t.notificationsChannelEmailDescription,
         onChanged: (v) => setState(() => _email = v),
         canEnable: _emailVerified,
-        disabledReason: _emailVerified ? null : 'برای فعال کردن نوتیفیکیشن ایمیل، ابتدا باید ایمیل خود را تایید کنید',
+        disabledReason: _emailVerified ? null : appL10n().usrNtfVerifyYourEmailBeforeEnablingEmail,
       ),
       _ChannelOption(
         key: 'sms',
@@ -626,7 +627,7 @@ class _UserNotificationsPageState extends State<UserNotificationsPage> {
         description: t.notificationsChannelSmsDescription,
         onChanged: (v) => setState(() => _sms = v),
         canEnable: _mobileVerified,
-        disabledReason: _mobileVerified ? null : 'برای فعال کردن نوتیفیکیشن پیامک، ابتدا باید شماره موبایل خود را تایید کنید',
+        disabledReason: _mobileVerified ? null : appL10n().usrNtfVerifyYourMobileNumberBeforeEnabling,
       ),
       _ChannelOption(
         key: 'inapp',

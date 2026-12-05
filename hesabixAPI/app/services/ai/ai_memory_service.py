@@ -261,7 +261,7 @@ def pin_user_memory_text(
 
     text = (content or "").strip()
     if not text:
-        raise ValueError("متن حافظه خالی است")
+        raise ValueError("AI_VE_d5d828a6714d")
     cat = canonical_kind(kind, default="context")
     if cat == "instruction":
         row = upsert_memory(db, business_id, user_id, text)
@@ -549,7 +549,7 @@ def append_to_memory(
     """
     note = (note or "").strip()
     if not note:
-        raise ValueError("متن حافظه خالی است")
+        raise ValueError("AI_VE_d5d828a6714d")
     from app.services.ai.ai_memory_item_service import upsert_memory_item
 
     upsert_memory_item(

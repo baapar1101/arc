@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// پد امضای لمسی برای POD — مختصات نسبت به خود پد است.
 class DistributionSignaturePad extends StatefulWidget {
@@ -72,7 +73,7 @@ class _DistributionSignaturePadState extends State<DistributionSignaturePad> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

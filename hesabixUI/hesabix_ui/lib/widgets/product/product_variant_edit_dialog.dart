@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/number_normalizer.dart';
 
@@ -48,7 +49,7 @@ class _ProductVariantEditDialogState extends State<ProductVariantEditDialog> {
         .first
         .replaceFirst(_signAndLeadingZeros, '');
     if (!_decimal.hasMatch(value) || integer.length > 16) {
-      return AppLocalizations.of(context).errorInvalidInput;
+      return appL10n().errorInvalidInput;
     }
     return null;
   }
@@ -94,7 +95,7 @@ class _ProductVariantEditDialogState extends State<ProductVariantEditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final title =
         widget.variant['display_title'] ?? widget.variant['combination_key'];
     return PopScope(

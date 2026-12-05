@@ -89,6 +89,13 @@ def mcp_support_visible_definitions(
         and bool(function.allowed_roles & operator_roles)
         and not bool(function.allowed_roles & business_roles)
     ]
+    allowed_tools = getattr(ctx, "mcp_tool_permissions", None)
+    if allowed_tools is not None:
+        definitions = [
+            item
+            for item in definitions
+            if str((item.get("function") or {}).get("name", "")) in allowed_tools
+        ]
     return registry, definitions
 
 
@@ -193,7 +200,7 @@ def visible_tool_catalog(
     if _channel_uses_mcp_filter(ctx):
         from app.core.ai_mcp_plugin_dependency import apply_visible_catalog_plugin_gate
 
-        return apply_visible_catalog_plugin_gate(db, business_id, catalog)
+        return apply_visible_catalog_plugin_gate(db, business_id, catalog, locale=getattr(ctx, "language", None))
     return catalog
 
 

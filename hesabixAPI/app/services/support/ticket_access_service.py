@@ -15,20 +15,18 @@ class TicketAccessService:
     def get_user_ticket(self, ticket_id: int, user_id: int) -> Ticket:
         ticket = self.ticket_repo.get_ticket_with_details(ticket_id, user_id)
         if not ticket:
-            raise ApiError("TICKET_NOT_FOUND", "تیکت یافت نشد", http_status=404)
+            raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
         return ticket
 
     def get_operator_ticket(self, ticket_id: int) -> Ticket:
         ticket = self.ticket_repo.get_operator_ticket_with_details(ticket_id)
         if not ticket:
-            raise ApiError("TICKET_NOT_FOUND", "تیکت یافت نشد", http_status=404)
+            raise ApiError("TICKET_NOT_FOUND", "TICKET_NOT_FOUND", http_status=404)
         return ticket
 
     @staticmethod
     def assert_ticket_open(ticket: Ticket) -> None:
         if ticket.status and ticket.status.is_final:
-            raise ApiError(
-                "TICKET_CLOSED",
-                "این تیکت بسته شده و امکان ارسال پیام وجود ندارد",
+            raise ApiError("TICKET_CLOSED", "TICKET_CLOSED",
                 http_status=409,
             )

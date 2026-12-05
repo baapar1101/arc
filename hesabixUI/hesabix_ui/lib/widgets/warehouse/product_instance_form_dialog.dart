@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../utils/number_normalizer.dart' show parseFormattedNumber;
 import '../../widgets/date_input_field.dart';
@@ -82,11 +84,11 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
     if (!_formKey.currentState!.validate()) return;
 
     if (widget.trackSerial && _serialController.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: 'لطفاً شماره سریال را وارد کنید');
+      SnackBarHelper.show(context, message: appL10n().uniqFrmPleaseEnterTheSerialNumber);
       return;
     }
     if (widget.trackExpiry && _manufacturingDate == null && _expiryDate == null) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.instanceDatesRequired);
       return;
     }
@@ -108,7 +110,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
 
   Widget _buildAttributeField(Map<String, dynamic> attribute) {
     final attrId = attribute['id'] as int?;
-    final attrName = (attribute['title'] ?? 'ویژگی ${attrId}').toString();
+    final attrName = (attribute['title'] ?? appL10n().prodBasAttributeP0('${attrId}')).toString();
     // استفاده از data_type به جای attribute_type (برای سازگاری با هر دو)
     final attrType = (attribute['data_type'] ?? attribute['attribute_type'] ?? 'text').toString();
     final isRequired = (attribute['is_required'] == true);
@@ -130,7 +132,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
           ],
           validator: isRequired
               ? (value) => value == null || value.trim().isEmpty
-                  ? 'لطفاً $attrName را وارد کنید'
+                  ? appL10n().uniqFrmPleaseEnterP0('${attrName}')
                   : null
               : null,
           onChanged: (value) {
@@ -156,7 +158,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
             decoration: InputDecoration(
               labelText: attrName + (isRequired ? ' *' : ''),
               border: const OutlineInputBorder(),
-              hintText: 'در حال بارگذاری...',
+              hintText: appL10n().loading,
             ),
             enabled: false,
           );
@@ -192,7 +194,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
           }).toList(),
           validator: isRequired
               ? (value) => value == null || value.isEmpty
-                  ? 'لطفاً $attrName را انتخاب کنید'
+                  ? appL10n().uniqFrmPleaseSelectP0('${attrName}')
                   : null
               : null,
           onChanged: (value) {
@@ -228,7 +230,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
           ),
           validator: isRequired
               ? (value) => value == null || value.trim().isEmpty
-                  ? 'لطفاً $attrName را وارد کنید'
+                  ? appL10n().uniqFrmPleaseEnterP0('${attrName}')
                   : null
               : null,
           onChanged: (value) {
@@ -244,7 +246,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Dialog(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 600, maxHeight: 700),
@@ -270,7 +272,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'ثبت اطلاعات کالای یونیک',
+                      appL10n().uniqFrmRegisterUniqueProductData,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -279,7 +281,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                    tooltip: 'بستن',
+                    tooltip: appL10n().close,
                   ),
                 ],
               ),
@@ -300,7 +302,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                           color: Theme.of(context).colorScheme.surfaceContainerHighest.withOpacity(0.5),
                           child: ListTile(
                             leading: const Icon(Icons.inventory_2),
-                            title: const Text('کالا'),
+                            title: Text(appL10n().product),
                             subtitle: Text(widget.productName),
                           ),
                         ),
@@ -309,14 +311,14 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                         if (widget.trackSerial)
                           TextFormField(
                             controller: _serialController,
-                            decoration: const InputDecoration(
-                              labelText: 'شماره سریال *',
+                            decoration: InputDecoration(
+                              labelText: appL10n().uniqFrmSerialNumber,
                               border: OutlineInputBorder(),
-                              hintText: 'مثال: SN-123456',
+                              hintText: appL10n().uniqFrmExampleSn123456,
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return 'لطفاً شماره سریال را وارد کنید';
+                                return appL10n().uniqFrmPleaseEnterTheSerialNumber;
                               }
                               return null;
                             },
@@ -326,10 +328,10 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                         if (widget.trackBarcode)
                           TextFormField(
                             controller: _barcodeController,
-                            decoration: const InputDecoration(
-                              labelText: 'بارکد',
+                            decoration: InputDecoration(
+                              labelText: appL10n().barcode,
                               border: OutlineInputBorder(),
-                              hintText: 'مثال: BC-789012',
+                              hintText: appL10n().uniqFrmExampleBc789012,
                             ),
                           ),
                         if (widget.trackBarcode) const SizedBox(height: 16),
@@ -352,7 +354,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                         // ویژگی‌های کالا
                         if (widget.productAttributes.isNotEmpty) ...[
                           Text(
-                            'ویژگی‌های کالا',
+                            appL10n().permInfoProductAttributes,
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -384,7 +386,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                 children: [
                   TextButton(
                     onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                    child: const Text('انصراف'),
+                    child: Text(appL10n().cancel),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
@@ -395,7 +397,7 @@ class _ProductInstanceFormDialogState extends State<ProductInstanceFormDialog> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('ذخیره'),
+                        : Text(appL10n().save),
                   ),
                 ],
               ),

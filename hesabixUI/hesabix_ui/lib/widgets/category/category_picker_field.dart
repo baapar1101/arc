@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/category_service.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -23,7 +24,7 @@ class CategoryPickerField extends FormField<int?> {
   }) : super(
           builder: (state) {
             final context = state.context;
-            final t = AppLocalizations.of(context);
+            final t = appL10n();
             final selectedLabel = _selectedCategoryBreadcrumb(
               categoriesTree,
               state.value,
@@ -53,7 +54,7 @@ class CategoryPickerField extends FormField<int?> {
                   border: const OutlineInputBorder(),
                   suffixIcon: const Icon(Icons.expand_more),
                 ),
-                child: _BreadcrumbChips(label: selectedLabel ?? 'انتخاب'),
+                child: _BreadcrumbChips(label: selectedLabel ?? appL10n().loanFacilityFieldContractDateHint),
               ),
             );
           },
@@ -72,7 +73,7 @@ class _BreadcrumbChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final parts = label.split(' / ').where((e) => e.trim().isNotEmpty).toList();
     if (parts.isEmpty) {
-      return Text('انتخاب');
+      return Text(appL10n().loanFacilityFieldContractDateHint);
     }
     return Wrap(
       spacing: 6,
@@ -160,7 +161,7 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final useServer = _query.trim().length >= 3 || _countNodes(_currentTree) > 500;
     final filteredTree = useServer
         ? _resultsToTree(_serverResults)
@@ -219,7 +220,7 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _selectedId),
-          child: const Text('انتخاب'),
+          child: Text(appL10n().loanFacilityFieldContractDateHint),
         ),
       ],
     );
@@ -325,14 +326,14 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
         SnackBarHelper.show(
           context,
           message:
-              'خطا در به‌روزرسانی لیست: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().catPickErrorUpdatingTheListP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
   }
 
   Future<void> _showAddCategoryDialog(BuildContext context, int? parentId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final formKey = GlobalKey<FormState>();
     final labelCtrl = TextEditingController();
     final descriptionCtrl = TextEditingController();
@@ -365,9 +366,9 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: descriptionCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'توضیحات',
-                    hintText: 'توضیحات اختیاری',
+                  decoration: InputDecoration(
+                    labelText: appL10n().reportTemplateFieldDescription,
+                    hintText: appL10n().whDocOptionalNotes,
                     prefixIcon: Icon(Icons.description_outlined),
                   ),
                   maxLines: 3,
@@ -412,17 +413,17 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
       );
       await _refreshCategories();
       if (mounted) {
-        SnackBarHelper.show(context, message: '${t.addCategory} با موفقیت انجام شد');
+        SnackBarHelper.show(context, message: appL10n().catPickP0CompletedSuccessfully('${t.addCategory}'));
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
 
   Future<void> _showEditCategoryDialog(BuildContext context, int categoryId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final category = _findCategoryById(_currentTree, categoryId);
     if (category == null) return;
 
@@ -458,9 +459,9 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: descriptionCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'توضیحات',
-                    hintText: 'توضیحات اختیاری',
+                  decoration: InputDecoration(
+                    labelText: appL10n().reportTemplateFieldDescription,
+                    hintText: appL10n().whDocOptionalNotes,
                     prefixIcon: Icon(Icons.description_outlined),
                   ),
                   maxLines: 3,
@@ -505,17 +506,17 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
       );
       await _refreshCategories();
       if (mounted) {
-        SnackBarHelper.show(context, message: '${t.updateCategory} با موفقیت انجام شد');
+        SnackBarHelper.show(context, message: appL10n().catPickP0CompletedSuccessfully('${t.updateCategory}'));
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
 
   Future<void> _showDeleteCategoryDialog(BuildContext context, int categoryId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -550,7 +551,7 @@ class _CategoryPickerDialogState extends State<_CategoryPickerDialog> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -628,7 +629,7 @@ class _CategoryList extends StatelessWidget {
                     if (canAdd)
                       IconButton(
                         icon: const Icon(Icons.add_circle_outline, size: 18),
-                        tooltip: 'افزودن زیردسته',
+                        tooltip: appL10n().catPickAddSubcategory,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () => onAdd?.call(id),
@@ -636,7 +637,7 @@ class _CategoryList extends StatelessWidget {
                     if (canEdit)
                       IconButton(
                         icon: const Icon(Icons.edit_outlined, size: 18),
-                        tooltip: 'ویرایش',
+                        tooltip: appL10n().reportTemplateEdit,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () => onEdit?.call(id),
@@ -644,7 +645,7 @@ class _CategoryList extends StatelessWidget {
                     if (canDelete)
                       IconButton(
                         icon: Icon(Icons.delete_outline, size: 18, color: theme.colorScheme.error),
-                        tooltip: 'حذف',
+                        tooltip: appL10n().reportTemplateDelete,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () => onDelete?.call(id),

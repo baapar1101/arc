@@ -43,13 +43,13 @@ def create_catalog_spec_field(
 		)
 	).first()
 	if dup:
-		raise ApiError("DUPLICATE_CATALOG_SPEC_FIELD", "عنوان فیلد مشخصات تکراری است", http_status=400)
+		raise ApiError("DUPLICATE_CATALOG_SPEC_FIELD", "DUPLICATE_CATALOG_SPEC_FIELD", http_status=400)
 
 	data_type = payload.data_type or "text"
 	options_dict = None
 	if data_type == "select":
 		if not payload.options:
-			raise ApiError("INVALID_OPTIONS", "برای نوع select باید حداقل یک گزینه مشخص شود", http_status=400)
+			raise ApiError("INVALID_OPTIONS", "INVALID_OPTIONS", http_status=400)
 		options_dict = {"items": payload.options}
 
 	obj = BusinessCatalogSpecField(
@@ -129,7 +129,7 @@ def update_catalog_spec_field(
 			)
 		).first()
 		if dup:
-			raise ApiError("DUPLICATE_CATALOG_SPEC_FIELD", "عنوان فیلد مشخصات تکراری است", http_status=400)
+			raise ApiError("DUPLICATE_CATALOG_SPEC_FIELD", "DUPLICATE_CATALOG_SPEC_FIELD", http_status=400)
 		obj.title = title
 
 	if payload.description is not None:
@@ -149,7 +149,7 @@ def update_catalog_spec_field(
 		if new_data_type == "select":
 			opts = payload.options if payload.options is not None else _options_raw_to_api_list(obj.options)
 			if not opts:
-				raise ApiError("INVALID_OPTIONS", "برای نوع select باید حداقل یک گزینه مشخص شود", http_status=400)
+				raise ApiError("INVALID_OPTIONS", "INVALID_OPTIONS", http_status=400)
 			obj.options = {"items": opts}
 		else:
 			obj.options = None

@@ -34,7 +34,6 @@ const Set<String> kAdvancedAccountingMenuKeys = {
   'year-end-closing',
   'currency-revaluation',
   'loan-facilities',
-  'report-templates',
 };
 
 /// مسیرهای تنظیمات کسب‌وکار که فقط با لایسنس این افزونه دیده می‌شوند.
@@ -42,7 +41,6 @@ const Set<String> kAdvancedAccountingSettingsKeys = {
   'backup',
   'ftp_backup',
   'restore',
-  'report_templates',
 };
 
 /// کلید کارت گزارش در hub که با همین افزونه گیت می‌شود.
@@ -88,9 +86,9 @@ String pluginCategoryLabel(AppLocalizations t, String? category) {
     case 'accounting':
       return t.pluginMarketplaceCategoryAccounting;
     case 'hr_payroll':
-      return t.localeName.startsWith('fa') ? 'منابع انسانی و حقوق' : 'HR & Payroll';
+      return t.pluginMarketplaceCategoryHrPayroll;
     case 'reporting':
-      return t.localeName.startsWith('fa') ? 'گزارش‌گیری' : 'Reporting';
+      return t.pluginMarketplaceCategoryReporting;
     default:
       return category ?? t.pluginMarketplaceCategoryAll;
   }

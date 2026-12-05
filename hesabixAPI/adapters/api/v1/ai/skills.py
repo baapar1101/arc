@@ -83,7 +83,7 @@ async def marketplace_get_package(
         .first()
     )
     if not pkg:
-        raise ApiError("SKILL_PACKAGE_NOT_FOUND", "بسته یافت نشد", http_status=404)
+        raise ApiError("SKILL_PACKAGE_NOT_FOUND", "SKILL_PACKAGE_NOT_FOUND", http_status=404)
     rows, avg, count = list_skill_reviews(db, package_id)
     data = package_to_dict(pkg, include_body=True)
     data["reviews"] = {
@@ -117,7 +117,7 @@ async def install_anthropic_skill(
 ) -> dict:
     sid = body.get("anthropic_skill_id")
     if not sid:
-        raise ApiError("ANTHROPIC_SKILL_ID_REQUIRED", "شناسه مهارت الزامی است", http_status=400)
+        raise ApiError("ANTHROPIC_SKILL_ID_REQUIRED", "ANTHROPIC_SKILL_ID_REQUIRED", http_status=400)
     try:
         inst = install_anthropic_prebuilt(
             db,
@@ -128,7 +128,7 @@ async def install_anthropic_skill(
     except ValueError as e:
         code = str(e.args[0]) if e.args else "SKILL_ERROR"
         if code == "ANTHROPIC_SKILL_UNKNOWN":
-            raise ApiError(code, "مهارت Anthropic ناشناخته است", http_status=400)
+            raise ApiError(code, code, http_status=400)
         _skill_value_error(e)
     return success_response(
         data=install_to_dict(inst, db=db),
@@ -151,7 +151,7 @@ async def post_review(
 ) -> dict:
     rating = body.get("rating")
     if rating is None:
-        raise ApiError("RATING_REQUIRED", "امتیاز الزامی است", http_status=400)
+        raise ApiError("RATING_REQUIRED", "RATING_REQUIRED", http_status=400)
     try:
         row = add_skill_review(
             db,
@@ -325,7 +325,7 @@ async def import_git(
 ) -> dict:
     git_url = body.get("git_url") or body.get("url")
     if not git_url:
-        raise ApiError("GIT_URL_REQUIRED", "آدرس Git الزامی است", http_status=400)
+        raise ApiError("GIT_URL_REQUIRED", "GIT_URL_REQUIRED", http_status=400)
     try:
         pkg = import_skill_from_git(
             db,
@@ -358,7 +358,7 @@ async def purchase_skill(
 ) -> dict:
     package_id = body.get("package_id")
     if not package_id:
-        raise ApiError("PACKAGE_ID_REQUIRED", "شناسه بسته الزامی است", http_status=400)
+        raise ApiError("PACKAGE_ID_REQUIRED", "PACKAGE_ID_REQUIRED", http_status=400)
     try:
         result = purchase_skill_package(
             db,
@@ -420,7 +420,7 @@ async def install_skill(
 ) -> dict:
     package_id = body.get("package_id")
     if not package_id:
-        raise ApiError("PACKAGE_ID_REQUIRED", "شناسه بسته الزامی است", http_status=400)
+        raise ApiError("PACKAGE_ID_REQUIRED", "PACKAGE_ID_REQUIRED", http_status=400)
     try:
         inst = install_package(
             db,
@@ -515,7 +515,7 @@ async def get_package(
 ) -> dict:
     pkg = get_package_for_business(db, package_id, business_id)
     if not pkg:
-        raise ApiError("SKILL_PACKAGE_NOT_FOUND", "بسته یافت نشد", http_status=404)
+        raise ApiError("SKILL_PACKAGE_NOT_FOUND", "SKILL_PACKAGE_NOT_FOUND", http_status=404)
     return success_response(
         data=package_to_dict(pkg, include_body=True, business_id=business_id, db=db),
         request=request,

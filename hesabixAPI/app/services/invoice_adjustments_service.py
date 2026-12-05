@@ -92,9 +92,7 @@ def _validate_account_for_business(db: Session, business_id: int, account_id: in
         .first()
     )
     if not acc:
-        raise ApiError(
-            "ADJUSTMENT_ACCOUNT_NOT_FOUND",
-            f"حساب اضافات/کسورات با شناسه {account_id} یافت نشد",
+        raise ApiError("ADJUSTMENT_ACCOUNT_NOT_FOUND", "ADJUSTMENT_ACCOUNT_NOT_FOUND",
             http_status=404,
         )
     return acc
@@ -109,31 +107,27 @@ def normalize_invoice_adjustments(
     if raw is None or raw == []:
         return []
     if invoice_type not in _ADJUSTMENT_SUPPORTED:
-        raise ApiError(
-            "INVOICE_ADJUSTMENTS_NOT_ALLOWED",
-            "اضافات و کسورات فقط برای فاکتور فروش یا خرید مجاز است",
+        raise ApiError("INVOICE_ADJUSTMENTS_NOT_ALLOWED", "INVOICE_ADJUSTMENTS_NOT_ALLOWED",
             http_status=400,
         )
     if not isinstance(raw, list):
-        raise ApiError("INVALID_INVOICE_ADJUSTMENTS", "invoice_adjustments باید آرایه باشد", http_status=400)
+        raise ApiError("INVALID_INVOICE_ADJUSTMENTS", "INVALID_INVOICE_ADJUSTMENTS", http_status=400)
 
     out: List[Dict[str, Any]] = []
     for i, row in enumerate(raw):
         if not isinstance(row, dict):
-            raise ApiError("INVALID_INVOICE_ADJUSTMENTS", f"ردیف {i + 1} نامعتبر است", http_status=400)
+            raise ApiError("INVALID_INVOICE_ADJUSTMENTS", "INVALID_INVOICE_ADJUSTMENTS", http_status=400)
         kind = str(row.get("kind") or "").strip().lower()
         if kind not in (_KIND_ADD, _KIND_DED):
-            raise ApiError(
-                "INVALID_ADJUSTMENT_KIND",
-                f"ردیف {i + 1}: kind باید addition یا deduction باشد",
+            raise ApiError("INVALID_ADJUSTMENT_KIND", "INVALID_ADJUSTMENT_KIND",
                 http_status=400,
             )
         try:
             amount = Decimal(str(row.get("amount", 0) or 0))
         except Exception as exc:
-            raise ApiError("INVALID_ADJUSTMENT_AMOUNT", f"ردیف {i + 1}: مبلغ نامعتبر", http_status=400) from exc
+            raise ApiError("INVALID_ADJUSTMENT_AMOUNT", "INVALID_ADJUSTMENT_AMOUNT", http_status=400) from exc
         if amount <= 0:
-            raise ApiError("INVALID_ADJUSTMENT_AMOUNT", f"ردیف {i + 1}: مبلغ باید مثبت باشد", http_status=400)
+            raise ApiError("INVALID_ADJUSTMENT_AMOUNT", "INVALID_ADJUSTMENT_AMOUNT", http_status=400)
 
         tax_rate = row.get("tax_rate")
         tr = Decimal(0)
@@ -141,20 +135,20 @@ def normalize_invoice_adjustments(
             try:
                 tr = Decimal(str(tax_rate))
             except Exception as exc:
-                raise ApiError("INVALID_ADJUSTMENT_TAX", f"ردیف {i + 1}: نرخ مالیات نامعتبر", http_status=400) from exc
+                raise ApiError("INVALID_ADJUSTMENT_TAX", "INVALID_ADJUSTMENT_TAX", http_status=400) from exc
         if tr < 0 or tr > 100:
-            raise ApiError("INVALID_ADJUSTMENT_TAX", f"ردیف {i + 1}: نرخ مالیات باید بین 0 و 100 باشد", http_status=400)
+            raise ApiError("INVALID_ADJUSTMENT_TAX", "INVALID_ADJUSTMENT_TAX", http_status=400)
 
         tax_amt = _money_quant(amount * tr / Decimal(100)) if tr > 0 else Decimal(0)
         total = _money_quant(amount + tax_amt)
 
         aid = row.get("account_id")
         if aid is None:
-            raise ApiError("ADJUSTMENT_ACCOUNT_REQUIRED", f"ردیف {i + 1}: انتخاب حساب الزامی است", http_status=400)
+            raise ApiError("ADJUSTMENT_ACCOUNT_REQUIRED", "ADJUSTMENT_ACCOUNT_REQUIRED", http_status=400)
         try:
             acc_id = int(aid)
         except Exception as exc:
-            raise ApiError("ADJUSTMENT_ACCOUNT_REQUIRED", f"ردیف {i + 1}: شناسه حساب نامعتبر", http_status=400) from exc
+            raise ApiError("ADJUSTMENT_ACCOUNT_REQUIRED", "ADJUSTMENT_ACCOUNT_REQUIRED", http_status=400) from exc
         _validate_account_for_business(db, business_id, acc_id)
 
         desc = row.get("description")

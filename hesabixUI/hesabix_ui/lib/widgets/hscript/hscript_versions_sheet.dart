@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../services/hscript_report_service.dart';
 import '../../utils/error_extractor.dart';
@@ -104,14 +106,14 @@ class _VersionsSheetState extends State<_VersionsSheet> {
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('بازگردانی نسخه'),
+        title: Text(appL10n().hsVerRestoreVersion),
         content: Text(
-          'نسخه ${item['version_no']} روی گزارش فعلی اعمال شود؟\n'
-          'تاریخچه حفظ می‌شود و در صورت انتشار، گزارش به پیش‌نویس برمی‌گردد.',
+          appL10n().hsVerApplyVersionP0ToTheCurrent('${item['version_no']}') +
+          appL10n().hsVerHistoryIsKeptAndIfPublished,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('بازگردانی')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().workflowUndo)),
         ],
       ),
     );
@@ -148,10 +150,10 @@ class _VersionsSheetState extends State<_VersionsSheet> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('تاریخچه نسخه‌ها', style: Theme.of(context).textTheme.titleLarge),
+                    child: Text(appL10n().hsLeftVersionHistory, style: Theme.of(context).textTheme.titleLarge),
                   ),
                   IconButton(
-                    tooltip: 'بازنشانی',
+                    tooltip: appL10n().reset,
                     onPressed: _busy ? null : _load,
                     icon: const Icon(Icons.refresh),
                   ),
@@ -165,7 +167,7 @@ class _VersionsSheetState extends State<_VersionsSheet> {
                   : _items.isEmpty
                       ? Center(
                           child: Text(
-                            'هنوز نسخه‌ای ثبت نشده است.',
+                            appL10n().hsVerNoVersionsAreRecordedYet,
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                         )
@@ -205,7 +207,7 @@ class _VersionsSheetState extends State<_VersionsSheet> {
                                               Text(
                                                 item['changelog']?.toString().isNotEmpty == true
                                                     ? item['changelog'].toString()
-                                                    : 'نسخه ${item['version_no']}',
+                                                    : appL10n().hsVerVersionP0('${item['version_no']}'),
                                               ),
                                               Text(
                                                 item['created_at']?.toString() ?? '',
@@ -218,11 +220,11 @@ class _VersionsSheetState extends State<_VersionsSheet> {
                                         ),
                                         TextButton(
                                           onPressed: _busy || id == null ? null : () => _preview(id),
-                                          child: Text(expanded ? 'جزئیات' : 'مشاهده'),
+                                          child: Text(expanded ? appL10n().crmNoteTabDetails : appL10n().view),
                                         ),
                                         FilledButton.tonal(
                                           onPressed: _busy ? null : () => _restore(item),
-                                          child: const Text('بازگردانی'),
+                                          child: Text(appL10n().workflowUndo),
                                         ),
                                       ],
                                     ),

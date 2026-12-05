@@ -1,4 +1,13 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class BusinessPayPageService {
   BusinessPayPageService({ApiClient? apiClient})
@@ -10,7 +19,7 @@ class BusinessPayPageService {
     final response = await _api.get<Map<String, dynamic>>(
       '/api/v1/businesses/$businessId/pay-page/status',
     );
-    final data = _data(response.data, 'خطا در دریافت وضعیت لینک واریز');
+    final data = _data(response.data, _svcL10n().payLnkErrorLoadingPayLinkStatus);
     final value = data['is_enabled'];
     if (value == true || value == 1) return true;
     if (value is String) {
@@ -24,7 +33,7 @@ class BusinessPayPageService {
     final response = await _api.get<Map<String, dynamic>>(
       '/api/v1/businesses/$businessId/pay-page',
     );
-    return _data(response.data, 'خطا در دریافت تنظیمات لینک واریز');
+    return _data(response.data, _svcL10n().payLnkErrorLoadingPayLinkSettings);
   }
 
   Future<Map<String, dynamic>> updateSettings(
@@ -35,7 +44,7 @@ class BusinessPayPageService {
       '/api/v1/businesses/$businessId/pay-page',
       data: payload,
     );
-    return _data(response.data, 'خطا در ذخیره تنظیمات لینک واریز');
+    return _data(response.data, _svcL10n().payLnkErrorSavingPayLinkSettings);
   }
 
   Future<Map<String, dynamic>> createRequest(
@@ -56,7 +65,7 @@ class BusinessPayPageService {
         'send_sms': sendSms,
       },
     );
-    return _data(response.data, 'خطا در ساخت لینک واریز');
+    return _data(response.data, _svcL10n().payLnkErrorCreatingThePayLink);
   }
 
   Future<Map<String, dynamic>> checkUsername(int businessId, String username) async {
@@ -64,7 +73,7 @@ class BusinessPayPageService {
       '/api/v1/businesses/$businessId/pay-page/username-availability',
       query: {'username': username},
     );
-    return _data(response.data, 'خطا در بررسی نام کاربری');
+    return _data(response.data, _svcL10n().payLnkErrorCheckingTheUsername);
   }
 
   Map<String, dynamic> _data(Map<String, dynamic>? body, String fallback) {

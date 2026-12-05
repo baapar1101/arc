@@ -49,7 +49,7 @@ def _parse_date(value: Any) -> date:
 	try:
 		return datetime.fromisoformat(str(value)).date()
 	except Exception as exc:
-		raise ApiError("INVALID_DATE", "فرمت تاریخ نامعتبر است", http_status=400) from exc
+		raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400) from exc
 
 
 @router.get(
@@ -310,7 +310,7 @@ async def from_stock_count_endpoint(
 ):
 	items = body.get("items") or []
 	if not items:
-		raise ApiError("ITEMS_REQUIRED", "لیست اقلام الزامی است", http_status=400)
+		raise ApiError("ITEMS_REQUIRED", "ITEMS_REQUIRED", http_status=400)
 	from app.core.business_calendar import business_today
 
 	stock_count_code = str(body.get("stock_count_code") or "").strip() or "SC"

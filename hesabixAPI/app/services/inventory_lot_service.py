@@ -62,7 +62,7 @@ def _as_date(value: Any) -> date | None:
     try:
         return date.fromisoformat(text[:10])
     except ValueError as exc:
-        raise ApiError("INVALID_LOT_DATE", "تاریخ لات نامعتبر است", http_status=422) from exc
+        raise ApiError("INVALID_LOT_DATE", "INVALID_LOT_DATE", http_status=422) from exc
 
 
 def is_expiry_tracked_product(product: Any) -> bool:
@@ -261,9 +261,7 @@ def pick_unique_instances_fefo(
         scored.append((exp, int(inst.id)))
     scored.sort(key=lambda row: (row[0], row[1]))
     if len(scored) < need:
-        raise ApiError(
-            "INSUFFICIENT_UNIQUE",
-            "واحد یونیک قابل‌مصرف کافی در انبار نیست",
+        raise ApiError("INSUFFICIENT_UNIQUE", "INSUFFICIENT_UNIQUE",
             http_status=409,
         )
     return [inst_id for _, inst_id in scored[:need]]
@@ -344,12 +342,12 @@ def find_or_create_lot(
     allow_missing_dates: bool = False,
 ) -> InventoryLot:
     if not is_expiry_tracked_product(product) and not is_undated:
-        raise ApiError("EXPIRY_NOT_ENABLED", "ردیابی تاریخ برای این کالا فعال نیست", http_status=422)
+        raise ApiError("EXPIRY_NOT_ENABLED", "EXPIRY_NOT_ENABLED", http_status=422)
 
     policy = str(getattr(product, "lot_policy", None) or LOT_POLICY_OPTIONAL)
     code = (lot_code or UNDATED_LOT_CODE).strip() or UNDATED_LOT_CODE
     if policy == LOT_POLICY_REQUIRED and not is_undated and code == UNDATED_LOT_CODE:
-        raise ApiError("LOT_CODE_REQUIRED", "برای این کالا شماره لات الزامی است", http_status=422)
+        raise ApiError("LOT_CODE_REQUIRED", "LOT_CODE_REQUIRED", http_status=422)
 
     dates = compute_lot_dates(
         product,
@@ -365,9 +363,7 @@ def find_or_create_lot(
         and dates["manufacturing_date"] is None
         and dates["expiry_date"] is None
     ):
-        raise ApiError(
-            "LOT_DATE_REQUIRED",
-            "برای کالای تاریخ‌دار باید تاریخ تولید یا تاریخ انقضا ثبت شود",
+        raise ApiError("LOT_DATE_REQUIRED", "LOT_DATE_REQUIRED",
             http_status=422,
         )
 
@@ -796,9 +792,7 @@ def suggest_fefo(
         if need <= 0:
             break
     if need > ZERO:
-        raise ApiError(
-            "INSUFFICIENT_SELLABLE_LOT",
-            f"موجودی قابل‌فروش لات برای کالای «{product.name}» کافی نیست (کمبود {need})",
+        raise ApiError("INSUFFICIENT_SELLABLE_LOT", "INSUFFICIENT_SELLABLE_LOT",
             http_status=409,
             details={"shortage_main": str(need), "product_id": int(product.id)},
         )

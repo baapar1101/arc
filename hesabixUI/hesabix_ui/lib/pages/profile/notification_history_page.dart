@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table.dart';
@@ -26,8 +28,8 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'تاریخچه ناتیفیکیشن‌ها',
+        title: Text(
+          appL10n().accountSettingsNotificationHistoryTitle,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         leading: IconButton(
@@ -38,18 +40,18 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
       body: DataTableWidget<Map<String, dynamic>>(
         config: DataTableConfig<Map<String, dynamic>>(
           endpoint: '/api/v1/notifications/history',
-          title: 'تاریخچه ناتیفیکیشن‌ها',
-          subtitle: 'مشاهده تمام ناتیفیکیشن‌های ارسال شده به شما',
+          title: appL10n().accountSettingsNotificationHistoryTitle,
+          subtitle: appL10n().notifHistViewAllNotificationsSentToYou,
           columns: [
             TextColumn(
               'id',
-              'شناسه',
+              appL10n().workflowFieldPersonId,
               width: ColumnWidth.small,
               sortable: true,
             ),
             CustomColumn(
               'channel',
-              'کانال',
+              appL10n().aNotificationModerationQueuePageChannel,
               width: ColumnWidth.medium,
               builder: (item, index) {
                 final channel = item['channel'] as String? ?? '';
@@ -61,27 +63,27 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
                   case 'email':
                     icon = Icons.email_outlined;
                     color = SemanticColorResolver.info(context);
-                    label = 'ایمیل';
+                    label = appL10n().email;
                     break;
                   case 'sms':
                     icon = Icons.sms_outlined;
                     color = SemanticColorResolver.positive(context);
-                    label = 'پیامک';
+                    label = appL10n().notificationsChannelSms;
                     break;
                   case 'telegram':
                     icon = Icons.telegram;
                     color = Colors.lightBlue;
-                    label = 'تلگرام';
+                    label = appL10n().notificationsChannelTelegram;
                     break;
                   case 'bale':
                     icon = Icons.chat_bubble_outline;
                     color = Colors.indigo;
-                    label = 'بله';
+                    label = appL10n().yes;
                     break;
                   case 'inapp':
                     icon = Icons.notifications_active_outlined;
                     color = SemanticColorResolver.warning(context);
-                    label = 'درون برنامه';
+                    label = appL10n().notifHistInApp;
                     break;
                   default:
                     icon = Icons.notifications_outlined;
@@ -110,14 +112,14 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
             ),
             TextColumn(
               'event_title',
-              'نوع رویداد',
+              appL10n().notifHistEventType,
               width: ColumnWidth.large,
               sortable: true,
               searchable: true,
             ),
             CustomColumn(
               'status',
-              'وضعیت',
+              appL10n().loanFacilitySummaryStatus,
               width: ColumnWidth.medium,
               builder: (item, index) {
                 final status = item['status'] as String? ?? 'pending';
@@ -129,17 +131,17 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
                   case 'sent':
                     bgColor = SemanticColorResolver.positive(context).withValues(alpha: 0.18);
                     textColor = SemanticColorResolver.positive(context);
-                    label = 'ارسال شده';
+                    label = appL10n().taxStatusSent;
                     break;
                   case 'failed':
                     bgColor = SemanticColorResolver.negative(context).withValues(alpha: 0.18);
                     textColor = SemanticColorResolver.negative(context);
-                    label = 'ناموفق';
+                    label = appL10n().statusFailed;
                     break;
                   case 'pending':
                     bgColor = SemanticColorResolver.warning(context).withValues(alpha: 0.18);
                     textColor = SemanticColorResolver.warning(context);
-                    label = 'در انتظار';
+                    label = appL10n().pending;
                     break;
                   default:
                     bgColor = Colors.grey.shade100;
@@ -169,7 +171,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
             ),
             CustomColumn(
               'payload',
-              'محتوا',
+              appL10n().aNotificationTemplatesAdminPageBody,
               width: ColumnWidth.large,
               builder: (item, index) {
                 final payload = item['payload'] as Map<String, dynamic>? ?? {};
@@ -182,7 +184,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
                   // نمایش کد OTP کامل
                   final code = payload['code'] as String?;
                   if (code != null) {
-                    content = 'کد: $code';
+                    content = appL10n().rpCodeP0('${code}');
                   }
                 } else if (payload.containsKey('subject')) {
                   content = payload['subject'] as String? ?? '';
@@ -209,7 +211,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
             ),
             DateColumn(
               'created_at',
-              'تاریخ و زمان',
+              appL10n().dateTimeLabel,
               width: ColumnWidth.medium,
               sortable: true,
               showTime: true,
@@ -224,7 +226,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
             ),
             CustomColumn(
               'error_message',
-              'خطا',
+              appL10n().error,
               width: ColumnWidth.medium,
               builder: (item, index) {
                 final errorMessage = item['error_message'] as String?;
@@ -276,7 +278,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
           enableGlobalSearch: true,
           showRefreshButton: true,
           showBackButton: false,
-          emptyStateMessage: 'ناتیفیکیشنی یافت نشد',
+          emptyStateMessage: appL10n().notifHistNoNotificationsFound,
           tableId: 'notification_history',
           onRowTap: (item) {
             _showNotificationDetails(context, item);
@@ -334,7 +336,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'جزئیات ناتیفیکیشن',
+                    appL10n().notifHistNotificationDetails,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -352,24 +354,24 @@ class _NotificationDetailsDialog extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildDetailRow('شناسه', notification['id'].toString()),
-                    _buildDetailRow('کانال', _getChannelLabel(channel)),
-                    _buildDetailRow('نوع رویداد', notification['event_title'] as String? ?? '-'),
-                    _buildDetailRow('وضعیت', _getStatusLabel(status)),
+                    _buildDetailRow(appL10n().workflowFieldPersonId, notification['id'].toString()),
+                    _buildDetailRow(appL10n().aNotificationModerationQueuePageChannel, _getChannelLabel(channel)),
+                    _buildDetailRow(appL10n().notifHistEventType, notification['event_title'] as String? ?? '-'),
+                    _buildDetailRow(appL10n().loanFacilitySummaryStatus, _getStatusLabel(status)),
                     if (createdAt != null)
                       _buildDetailRow(
-                        'تاریخ و زمان',
+                        appL10n().dateTimeLabel,
                         HesabixDateUtils.formatDateTime(
                           DateTime.tryParse(createdAt),
                           calendarController.isJalali,
                         ),
                       ),
                     if (retryCount > 0)
-                      _buildDetailRow('تعداد تلاش مجدد', retryCount.toString()),
+                      _buildDetailRow(appL10n().workflowConfigFieldRetryCount, retryCount.toString()),
                     if (errorMessage != null && errorMessage.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(
-                        'پیام خطا:',
+                        appL10n().notifHistErrorMessage,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: SemanticColorResolver.negative(context),
@@ -391,7 +393,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
                     ],
                     const SizedBox(height: 16),
                     Text(
-                      'محتوا:',
+                      appL10n().aNotificationModerationQueuePageContent,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -416,7 +418,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
               children: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('بستن'),
+                  child: Text(appL10n().close),
                 ),
               ],
             ),
@@ -463,7 +465,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
         children: [
           if (code != null) ...[
             Text(
-              'کد OTP:',
+              appL10n().notifHistOtpCode,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
@@ -491,7 +493,7 @@ class _NotificationDetailsDialog extends StatelessWidget {
           ],
           if (expiryMinutes != null) ...[
             const SizedBox(height: 12),
-            Text('اعتبار: $expiryMinutes دقیقه'),
+            Text(appL10n().notifHistValidForP0Minutes('${expiryMinutes}')),
           ],
         ],
       );
@@ -531,15 +533,15 @@ class _NotificationDetailsDialog extends StatelessWidget {
   String _getChannelLabel(String channel) {
     switch (channel) {
       case 'email':
-        return 'ایمیل';
+        return appL10n().email;
       case 'sms':
-        return 'پیامک';
+        return appL10n().notificationsChannelSms;
       case 'telegram':
-        return 'تلگرام';
+        return appL10n().notificationsChannelTelegram;
       case 'bale':
-        return 'بله';
+        return appL10n().yes;
       case 'inapp':
-        return 'درون برنامه';
+        return appL10n().notifHistInApp;
       default:
         return channel;
     }
@@ -548,11 +550,11 @@ class _NotificationDetailsDialog extends StatelessWidget {
   String _getStatusLabel(String status) {
     switch (status) {
       case 'sent':
-        return 'ارسال شده';
+        return appL10n().taxStatusSent;
       case 'failed':
-        return 'ناموفق';
+        return appL10n().statusFailed;
       case 'pending':
-        return 'در انتظار';
+        return appL10n().pending;
       default:
         return status;
     }

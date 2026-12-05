@@ -13,6 +13,7 @@ import '../../../widgets/business_subpage_back_leading.dart';
 import 'repair_shop_calendar_utils.dart';
 import 'repair_shop_status.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 /// صفحه لیست سفارشات تعمیر
@@ -127,7 +128,7 @@ class _RepairOrdersListPageState extends State<RepairOrdersListPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = AppLocalizations.of(context).repairShopLoadOrdersError(
+        _errorMessage = appL10n().repairShopLoadOrdersError(
           ErrorExtractor.forContext(e, context),
         );
         _isLoading = false;
@@ -160,19 +161,19 @@ class _RepairOrdersListPageState extends State<RepairOrdersListPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    AppLocalizations.of(context).repairShopDateFilter,
+                    appL10n().repairShopDateFilter,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 16),
                   DateInputField(
-                    labelText: AppLocalizations.of(context).repairShopDateFrom,
+                    labelText: appL10n().repairShopDateFrom,
                     value: fromDate,
                     calendarController: widget.calendarController,
                     onChanged: (value) => setModalState(() => fromDate = value),
                   ),
                   const SizedBox(height: 12),
                   DateInputField(
-                    labelText: AppLocalizations.of(context).repairShopDateTo,
+                    labelText: appL10n().repairShopDateTo,
                     value: toDate,
                     calendarController: widget.calendarController,
                     onChanged: (value) => setModalState(() => toDate = value),
@@ -187,12 +188,12 @@ class _RepairOrdersListPageState extends State<RepairOrdersListPage> {
                             toDate = null;
                           });
                         },
-                        child: Text(AppLocalizations.of(context).clear),
+                        child: Text(appL10n().clear),
                       ),
                       const Spacer(),
                       FilledButton(
                         onPressed: () => Navigator.pop(context, true),
-                        child: Text(AppLocalizations.of(context).apply),
+                        child: Text(appL10n().apply),
                       ),
                     ],
                   ),
@@ -223,7 +224,7 @@ class _RepairOrdersListPageState extends State<RepairOrdersListPage> {
         final theme = Theme.of(context);
         final colorScheme = theme.colorScheme;
 
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         return Scaffold(
           appBar: AppBar(
             title: Text(t.repairShopTitle),
@@ -301,7 +302,7 @@ class _RepairOrdersListPageState extends State<RepairOrdersListPage> {
   }
 
   Widget _buildBody(ThemeData theme, ColorScheme colorScheme) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -390,7 +391,7 @@ class _RepairOrdersListPageState extends State<RepairOrdersListPage> {
   }
 
   Widget _buildSearchBar(ThemeData theme, ColorScheme colorScheme) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isJalali = widget.calendarController.isJalali;
 
     return Container(
@@ -500,7 +501,7 @@ class _RepairOrdersListPageState extends State<RepairOrdersListPage> {
     ThemeData theme,
     ColorScheme colorScheme,
   ) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final status = order.status;
     final statusLabel = RepairShopStatus.label(status, t);
     final statusColor = RepairShopStatus.color(context, status);

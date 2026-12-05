@@ -85,19 +85,19 @@ def cancel_background_job_handler(args, context):
     job_id = str(args["job_id"])
     queue_service = get_queue_service()
     if not queue_service or not queue_service.enabled:
-        raise ValueError("سرویس صف غیرفعال است")
+        raise ValueError("AI_VE_9f6735bf6871")
     job = queue_service.get_job(job_id)
     if job is None:
-        raise ValueError("کار پس‌زمینه یافت نشد")
+        raise ValueError("AI_VE_79d89c5b04cb")
     meta = getattr(job, "meta", None) or {}
     owner = meta.get("user_id")
     if owner is None or int(owner) != mcp_uid(context):
-        raise ValueError("دسترسی به این کار پس‌زمینه مجاز نیست")
+        raise ValueError("AI_VE_e4dbcb3c815b")
     cancelled = queue_service.cancel_job(job_id)
     if not cancelled:
         deleted = queue_service.delete_job(job_id)
         if not deleted:
-            raise ValueError("لغو کار پس‌زمینه ناموفق بود")
+            raise ValueError("AI_VE_ffa5616a969e")
     return {"job_id": job_id, "cancelled": True}
 
 
@@ -118,7 +118,7 @@ def recalculate_invoice_profits_handler(args, context):
     bid = mcp_bid(context)
     business = db.query(Business).filter(Business.id == bid).first()
     if business is None:
-        raise ValueError("کسب‌وکار یافت نشد")
+        raise ValueError("AI_VE_5a7532a17e71")
     if business.invoice_profit_calculation_method == "disabled":
         return {"processed": 0, "skipped": 0, "message": "محاسبه سود برای این کسب‌وکار غیرفعال است"}
     query = db.query(Document).filter(
@@ -131,7 +131,7 @@ def recalculate_invoice_profits_handler(args, context):
     if args.get("document_type"):
         dtype = str(args["document_type"])
         if dtype not in SUPPORTED_INVOICE_TYPES:
-            raise ValueError("نوع فاکتور نامعتبر است")
+            raise ValueError("AI_VE_ce87f5e3942d")
         query = query.filter(Document.document_type == dtype)
     if args.get("fiscal_year_id"):
         query = query.filter(Document.fiscal_year_id == int(args["fiscal_year_id"]))

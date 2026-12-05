@@ -41,15 +41,15 @@ router = APIRouter(prefix="/ai/voice", tags=["هوش مصنوعی"])
 def _require_business(ctx: AuthContext, business_id: Optional[int]) -> int:
 	bid = business_id or ctx.business_id
 	if not bid:
-		raise ApiError("BUSINESS_REQUIRED", "شناسه کسب‌وکار الزامی است", http_status=400)
+		raise ApiError("BUSINESS_REQUIRED", "BUSINESS_REQUIRED", http_status=400)
 	if not ctx.can_access_business(int(bid)):
-		raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	return int(bid)
 
 
 def _ensure_voice_enabled() -> None:
 	if not get_settings().voice_enabled:
-		raise ApiError("VOICE_DISABLED", "گفت‌وگوی صوتی در این سرور غیرفعال است", http_status=403)
+		raise ApiError("VOICE_DISABLED", "VOICE_DISABLED", http_status=403)
 
 
 def _ensure_quota(db: Session, ctx: AuthContext, business_id: int) -> None:
@@ -66,13 +66,13 @@ def _ensure_quota(db: Session, ctx: AuthContext, business_id: int) -> None:
 async def _pcm_from_upload(upload: UploadFile, sample_rate_hz: int) -> tuple[bytes, int]:
 	raw = await upload.read()
 	if not raw:
-		raise ApiError("EMPTY_AUDIO", "فایل صوتی خالی است", http_status=400)
+		raise ApiError("EMPTY_AUDIO", "EMPTY_AUDIO", http_status=400)
 	filename = (upload.filename or "").lower()
 	content_type = (upload.content_type or "").lower()
 	if looks_like_wav(raw) or filename.endswith(".wav") or "wav" in content_type:
 		pcm, rate, channels = wav_to_pcm16(raw)
 		if channels != 1:
-			raise ApiError("INVALID_AUDIO", "فقط صدای مونو پشتیبانی می‌شود", http_status=400)
+			raise ApiError("INVALID_AUDIO", "INVALID_AUDIO", http_status=400)
 		return pcm, rate
 	if filename.endswith(".webm") or "webm" in content_type:
 		from app.services.voice.webm_decode import WebmOpusStreamDecoder
@@ -80,7 +80,7 @@ async def _pcm_from_upload(upload: UploadFile, sample_rate_hz: int) -> tuple[byt
 		decoder = WebmOpusStreamDecoder(sample_rate_hz)
 		pcm = decoder.feed(raw)
 		if not pcm:
-			raise ApiError("INVALID_AUDIO", "رمزگشایی WebM ناموفق بود", http_status=400)
+			raise ApiError("INVALID_AUDIO", "INVALID_AUDIO", http_status=400)
 		return pcm, sample_rate_hz
 	# raw pcm16le
 	return raw, sample_rate_hz
@@ -126,15 +126,13 @@ async def update_business_voice_settings(
 ) -> Dict[str, Any]:
 	bid = _require_business(ctx, business_id)
 	if not (ctx.is_superadmin() or ctx.is_business_owner(bid)):
-		raise ApiError("FORBIDDEN", "فقط مالک کسب‌وکار می‌تواند تنظیمات صوت را تغییر دهد", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	row = BusinessAIVoiceSettingsRepository(db).get_or_create(bid)
 	policy = AIVoicePolicyRepository(db).get_or_create()
 	if "allow_cloud_audio" in payload:
 		want = bool(payload.get("allow_cloud_audio"))
 		if want and not policy.allow_cloud_audio and not ctx.is_superadmin():
-			raise ApiError(
-				"CLOUD_AUDIO_DISABLED",
-				"ارسال صوت به ابر در سطح سیستم خاموش است",
+			raise ApiError("CLOUD_AUDIO_DISABLED", "CLOUD_AUDIO_DISABLED",
 				http_status=403,
 			)
 		row.allow_cloud_audio = want
@@ -148,7 +146,7 @@ async def update_business_voice_settings(
 	out = serialize_business_voice_settings(row)
 	out["policy_allow_cloud_audio"] = bool(policy.allow_cloud_audio)
 	out["effective_allow_cloud_audio"] = cloud_audio_allowed(db, bid)
-	return success_response(out, request, "تنظیمات صوت ذخیره شد")
+	return success_response(out, request, "VOICE_SETTINGS_SAVED")
 
 
 @router.post("/stt", summary="تبدیل صدا به متن (دیکته)", description="ورودی باینری صدا است و در MCP ثبت نشده. تنظیمات: `get_business_voice_settings`.")
@@ -169,7 +167,7 @@ async def transcribe_audio(
 	pcm, rate = await _pcm_from_upload(file, target_rate)
 	max_bytes = max_pcm_bytes_for_seconds(int(settings.voice_stt_max_seconds), rate)
 	if len(pcm) > max_bytes:
-		raise ApiError("AUDIO_TOO_LONG", "مدت صدا از سقف مجاز بیشتر است", http_status=400)
+		raise ApiError("AUDIO_TOO_LONG", "AUDIO_TOO_LONG", http_status=400)
 	stack = resolve_voice_stack(
 		db,
 		VoiceResolveRequest(business_id=bid, stt_code=stt_code),
@@ -225,7 +223,7 @@ async def synthesize_speech(
 	_ensure_quota(db, ctx, bid)
 	text = str(payload.get("text") or "").strip()
 	if not text:
-		raise ApiError("TEXT_REQUIRED", "متن برای تبدیل به صدا الزامی است", http_status=400)
+		raise ApiError("TEXT_REQUIRED", "TEXT_REQUIRED", http_status=400)
 	if len(text) > 4000:
 		text = text[:4000]
 	tts_code = payload.get("tts_code")

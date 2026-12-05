@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 from app.services.ai.ai_constants import (
@@ -11,6 +12,8 @@ from app.services.ai.ai_constants import (
     CONTEXT_KEEP_HEAD_MESSAGES,
     CONTEXT_KEEP_RECENT_MESSAGES,
     CONTEXT_SUMMARIZE_THRESHOLD_RATIO,
+    PERSIAN_SCRIPT_RATIO_THRESHOLD,
+    PERSIAN_TOKEN_COEFFICIENT,
 )
 from app.services.ai.ai_message_budget import trim_messages_for_llm, trim_system_prompt
 from app.services.ai.ai_system_prompt import (
@@ -23,12 +26,30 @@ logger = logging.getLogger(__name__)
 SummarizeFn = Callable[[List[Dict[str, Any]]], str]
 
 
+_ARABIC_SCRIPT_RE = re.compile(r"[\u0600-\u06FF]")
+
+
+def arabic_script_ratio(text: str) -> float:
+    if not text:
+        return 0.0
+    letters = [ch for ch in text if ch.isalpha() or ("\u0600" <= ch <= "\u06FF")]
+    sample = letters if letters else list(text)
+    if not sample:
+        return 0.0
+    arabic = sum(1 for ch in sample if "\u0600" <= ch <= "\u06FF")
+    return arabic / len(sample)
+
+
 def estimate_text_tokens(provider: Any, text: str) -> int:
     if not text:
         return 0
     if provider is not None and hasattr(provider, "estimate_tokens"):
-        return int(provider.estimate_tokens(text))
-    return max(1, len(text) // 4)
+        base = int(provider.estimate_tokens(text))
+    else:
+        base = max(1, len(text) // 4)
+    if arabic_script_ratio(text) >= PERSIAN_SCRIPT_RATIO_THRESHOLD:
+        base = int(base * PERSIAN_TOKEN_COEFFICIENT)
+    return max(1, base)
 
 
 def estimate_messages_tokens(
@@ -254,6 +275,9 @@ def context_usage_event_payload(
         "semi_static_tokens",
         "insights_tokens",
         "runtime_tokens",
+        "billed_input_tokens",
+        "cache_hit_ratio",
+        "schema_k",
     ):
         if meta.get(key) is not None:
             payload[key] = meta.get(key)

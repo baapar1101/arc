@@ -4,6 +4,7 @@ import '../../models/ai_models.dart';
 import '../../models/ai_voice_models.dart';
 import '../../services/voice/voice_phase.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_stream_event.dart';
 import 'ai_chat_composer.dart';
 import 'ai_chat_design.dart';
@@ -65,6 +66,8 @@ class AIChatThreadView extends StatelessWidget {
   final double? contextUsageRatio;
   final double? contextUsagePercent;
   final bool contextHistorySummarized;
+  final int? billedInputTokens;
+  final double? cacheHitRatio;
   final List<GlobalKey>? messageKeys;
   final int? businessId;
   final bool suppressApprovalToolChips;
@@ -150,6 +153,8 @@ class AIChatThreadView extends StatelessWidget {
     this.contextUsageRatio,
     this.contextUsagePercent,
     this.contextHistorySummarized = false,
+    this.billedInputTokens,
+    this.cacheHitRatio,
     this.messageKeys,
     this.availableModels = const [],
     this.selectedModelCode,
@@ -346,6 +351,8 @@ class AIChatThreadView extends StatelessWidget {
           usageRatio: contextUsageRatio,
           usagePercent: contextUsagePercent,
           historySummarized: contextHistorySummarized,
+          billedInputTokens: billedInputTokens,
+          cacheHitRatio: cacheHitRatio,
         ),
         if (creditWarningMessage != null)
           AIChatCreditHint(
@@ -416,7 +423,7 @@ class _AutonomousModeBanner extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'حالت خودکار فعال است — تغییرات معمولی بدون تأیید اجرا می‌شوند.',
+                      appL10n().aiThrdAutonomousModeIsOnOrdinaryChanges,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -613,7 +620,7 @@ class _StreamingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final statusLabel = statusPhase != null
         ? aiStreamStatusLabel(
             l10n,
@@ -744,7 +751,7 @@ class _StreamingStatusPulseState extends State<_StreamingStatusPulse>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final elapsed = widget.elapsedSeconds;
     final displayLabel = elapsed != null && elapsed > 0
         ? '${widget.label} · ${l10n.aiStatusElapsed(elapsed)}'
@@ -800,14 +807,14 @@ class _ScrollFab extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(24),
-        child: const Padding(
+        child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.keyboard_arrow_down_rounded, size: 20),
               SizedBox(width: 4),
-              Text('پایین'),
+              Text(appL10n().down),
             ],
           ),
         ),

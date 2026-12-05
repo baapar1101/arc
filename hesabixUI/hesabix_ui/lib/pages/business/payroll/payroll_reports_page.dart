@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
@@ -168,7 +169,7 @@ class _PayrollReportsPageState extends State<PayrollReportsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),

@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
@@ -71,27 +72,27 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canReadSection('checks')) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('راس‌گیری چک‌ها'),
+          title: Text(appL10n().chkRecCheckAveraging),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
-        body: const Center(child: Text('دسترسی ندارید')),
+        body: Center(child: Text(appL10n().chkRecYouDoNotHaveAccess)),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('راس‌گیری چک‌ها'),
+        title: Text(appL10n().chkRecCheckAveraging),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(icon: Icon(Icons.calculate), text: 'محاسبه راس'),
-            Tab(icon: Icon(Icons.history), text: 'تاریخچه'),
+          tabs: [
+            Tab(icon: Icon(Icons.calculate), text: appL10n().chkRecCalculateAverage),
+            Tab(icon: Icon(Icons.history), text: appL10n().history),
           ],
         ),
       ),
@@ -118,7 +119,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('انتخاب چک‌ها', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          Text(appL10n().chkRecSelectChecks, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                           if (_selectedCheckIds.isNotEmpty)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -127,7 +128,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Text(
-                                '${_selectedCheckIds.length} چک انتخاب شده',
+                                appL10n().chkRecP0ChecksSelected('${_selectedCheckIds.length}'),
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                                   fontWeight: FontWeight.bold,
@@ -151,12 +152,12 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('تاریخ مبنا', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      Text(appL10n().chkRecBaseDate, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 16),
                       DateInputField(
                         value: _baseDate,
-                        labelText: 'تاریخ مبنا *',
-                        hintText: 'انتخاب تاریخ مبنا',
+                        labelText: appL10n().chkRecBaseDate2,
+                        hintText: appL10n().chkRecSelectBaseDate,
                         calendarController: widget.calendarController,
                         onChanged: (d) => setState(() => _baseDate = d),
                       ),
@@ -174,7 +175,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                 icon: _calculating
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.calculate),
-                label: Text(_calculating ? 'در حال محاسبه...' : 'محاسبه راس'),
+                label: Text(_calculating ? appL10n().chkRecCalculating : appL10n().chkRecCalculateAverage),
                 style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 16)),
               ),
               const SizedBox(height: 16),
@@ -230,19 +231,19 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
           columns: [
             TextColumn(
               'check_number',
-              'شماره چک',
+              appL10n().workflowFieldCheckNumber,
               width: ColumnWidth.medium,
               formatter: (row) => (row['check_number'] ?? '-').toString(),
             ),
             TextColumn(
               'person_name',
-              'شخص',
+              appL10n().person,
               width: ColumnWidth.large,
               formatter: (row) => (row['person_name'] ?? '-').toString(),
             ),
             DateColumn(
               'due_date',
-              'تاریخ سررسید',
+              appL10n().installmentsTableDueDate,
               width: ColumnWidth.medium,
               formatter: (row) {
                 return _formatDate(row['due_date'], rawValue: row['due_date_raw']);
@@ -250,33 +251,33 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
             ),
             NumberColumn(
               'amount',
-              'مبلغ',
+              appL10n().loanFacilityAmount,
               width: ColumnWidth.medium,
               formatter: (row) => formatWithThousands(row['amount']),
             ),
             TextColumn(
               'status',
-              'وضعیت',
+              appL10n().loanFacilitySummaryStatus,
               width: ColumnWidth.small,
               formatter: (row) {
                 final s = (row['status'] ?? '').toString();
                 switch (s) {
                   case 'RECEIVED_ON_HAND':
-                    return 'در دست';
+                    return appL10n().dashOnHand;
                   case 'TRANSFERRED_ISSUED':
-                    return 'صادر شده';
+                    return appL10n().chkRecIssued;
                   case 'DEPOSITED':
-                    return 'سپرده';
+                    return appL10n().dashDeposited;
                   case 'CLEARED':
-                    return 'پاس شده';
+                    return appL10n().chkRecCleared;
                   case 'ENDORSED':
-                    return 'واگذار شده';
+                    return appL10n().chkRecTransferred;
                   case 'RETURNED':
-                    return 'عودت';
+                    return appL10n().oaReturn;
                   case 'BOUNCED':
-                    return 'برگشت';
+                    return appL10n().procReturn;
                   case 'CANCELLED':
-                    return 'ابطال';
+                    return appL10n().procRevoke;
                 }
                 return '-';
               },
@@ -377,13 +378,13 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'نتیجه محاسبه راس‌گیری',
+                          Text(
+                            appL10n().chkRecAveragingResult,
                             style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '${formatWithThousands(checkCount)} چک',
+                            appL10n().chkRecP0Checks('${formatWithThousands(checkCount)}'),
                             style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 14),
                           ),
                         ],
@@ -408,7 +409,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                         children: [
                           Expanded(
                             child: _buildSummaryCard(
-                              'مجموع مبلغ',
+                              appL10n().chkRecTotalAmount,
                               formatWithThousands(totalAmount),
                               Icons.account_balance_wallet,
                               colorScheme.primary,
@@ -417,8 +418,8 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildSummaryCard(
-                              'میانگین سررسید',
-                              '${averageDays.toStringAsFixed(2)} روز',
+                              appL10n().chkRecAverageDueDate,
+                              appL10n().aSupportBillingStatsAdminP0Days('${averageDays.toStringAsFixed(2)}'),
                               Icons.calendar_today,
                               colorScheme.secondary,
                             ),
@@ -426,7 +427,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildSummaryCard(
-                              'تاریخ راس',
+                              appL10n().chkRecAverageDate,
                               _formatDate(calculatedDate, rawValue: result['calculated_date_raw']),
                               Icons.event,
                               colorScheme.tertiary,
@@ -450,8 +451,8 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                               children: [
                                 Icon(Icons.bar_chart, color: colorScheme.primary, size: 24),
                                 const SizedBox(width: 8),
-                                const Text(
-                                  'نمودار وزن چک‌ها',
+                                Text(
+                                  appL10n().chkRecCheckWeightChart,
                                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                                 ),
                               ],
@@ -477,7 +478,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                               children: [
                                 Icon(Icons.list_alt, color: colorScheme.primary, size: 24),
                                 const SizedBox(width: 8),
-                                const Text('جزئیات چک‌ها', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                                Text(appL10n().chkRecCheckDetails, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                               ],
                             ),
                             const SizedBox(height: 16),
@@ -502,7 +503,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('بستن')),
+                    TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(appL10n().close)),
                     const SizedBox(width: 12),
                     FilledButton.icon(
                       onPressed: () async {
@@ -517,7 +518,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                         }
                       },
                       icon: const Icon(Icons.save),
-                      label: const Text('ذخیره جلسه راس‌گیری'),
+                      label: Text(appL10n().chkRecSaveAveragingSession),
                     ),
                   ],
                 ),
@@ -605,7 +606,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                         decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                       ),
                       const SizedBox(width: 8),
-                      Text('چک #$checkNumber', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      Text(appL10n().chkRecCheckP0('${checkNumber}'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                     ],
                   ),
                   Text(
@@ -629,7 +630,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${formatWithThousands(amount)} × $days روز',
+                    appL10n().chkRecP0P1Days('${formatWithThousands(amount)}', '${days}'),
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
                   Text(
@@ -660,11 +661,11 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
         TableRow(
           decoration: BoxDecoration(color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3)),
           children: [
-            _buildTableCell('ردیف', isHeader: true),
-            _buildTableCell('شماره چک', isHeader: true),
-            _buildTableCell('مبلغ', isHeader: true),
-            _buildTableCell('روز تا سررسید', isHeader: true),
-            _buildTableCell('وزن', isHeader: true),
+            _buildTableCell(appL10n().rowNumber, isHeader: true),
+            _buildTableCell(appL10n().workflowFieldCheckNumber, isHeader: true),
+            _buildTableCell(appL10n().loanFacilityAmount, isHeader: true),
+            _buildTableCell(appL10n().chkRecDaysUntilDue, isHeader: true),
+            _buildTableCell(appL10n().chkRecWeight, isHeader: true),
           ],
         ),
         // Rows
@@ -743,7 +744,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
     final saved = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('ذخیره جلسه راس‌گیری'),
+        title: Text(appL10n().chkRecSaveAveragingSession),
         content: SizedBox(
           width: 400,
           child: Column(
@@ -751,28 +752,28 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
             children: [
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(labelText: 'نام جلسه *', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: appL10n().chkRecSessionName, border: OutlineInputBorder()),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: descriptionController,
-                decoration: const InputDecoration(labelText: 'توضیحات (اختیاری)', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: appL10n().ntfLeftDescriptionOptional, border: OutlineInputBorder()),
                 maxLines: 3,
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () {
               if (nameController.text.trim().isEmpty) {
-                SnackBarHelper.show(ctx, message: 'نام جلسه الزامی است');
+                SnackBarHelper.show(ctx, message: appL10n().chkRecSessionNameIsRequired);
                 return;
               }
               Navigator.pop(ctx, true);
             },
-            child: const Text('ذخیره'),
+            child: Text(appL10n().save),
           ),
         ],
       ),
@@ -792,14 +793,14 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
       );
 
       if (mounted) {
-        SnackBarHelper.show(context, message: 'جلسه راس‌گیری با موفقیت ذخیره شد');
+        SnackBarHelper.show(context, message: appL10n().chkRecAveragingSessionSaved);
         _tabController.animateTo(1);
         _refreshHistory();
       }
       return true;
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'خطا در ذخیره: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.show(context, message: appL10n().docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}'));
       }
       return false;
     }
@@ -819,7 +820,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
       endpoint: '/api/v1/checks/businesses/${widget.businessId}/checks/reconciliations/list',
       businessId: widget.businessId,
       persistTableFiltersPageId: ListFilterPageIds.checkReconciliationHistoryTable,
-      title: 'تاریخچه راس‌گیری',
+      title: appL10n().chkRecAveragingHistory,
       showBackButton: false,
       showTableIcon: false,
       showRowNumbers: true,
@@ -828,10 +829,10 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
       showActiveFilters: false,
       showClearFiltersButton: false,
       columns: [
-        TextColumn('name', 'نام جلسه', width: ColumnWidth.large, formatter: (row) => (row['name'] ?? '-').toString()),
+        TextColumn('name', appL10n().chkRecSessionName2, width: ColumnWidth.large, formatter: (row) => (row['name'] ?? '-').toString()),
         DateColumn(
           'base_date',
-          'تاریخ مبنا',
+          appL10n().chkRecBaseDate,
           width: ColumnWidth.medium,
           formatter: (row) {
             return _formatDate(row['base_date'], rawValue: row['base_date_raw']);
@@ -839,7 +840,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
         ),
         DateColumn(
           'calculated_date',
-          'تاریخ راس',
+          appL10n().chkRecAverageDate,
           width: ColumnWidth.medium,
           formatter: (row) {
             return _formatDate(row['calculated_date'], rawValue: row['calculated_date_raw']);
@@ -847,25 +848,25 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
         ),
         NumberColumn(
           'calculated_average_days',
-          'میانگین (روز)',
+          appL10n().chkRecAverageDays,
           width: ColumnWidth.small,
           formatter: (row) => (row['calculated_average_days'] ?? 0).toStringAsFixed(2),
         ),
         NumberColumn(
           'total_amount',
-          'مجموع مبلغ',
+          appL10n().chkRecTotalAmount,
           width: ColumnWidth.medium,
           formatter: (row) => formatWithThousands(row['total_amount']),
         ),
         NumberColumn(
           'check_count',
-          'تعداد چک',
+          appL10n().chkRecCheckCount,
           width: ColumnWidth.small,
           formatter: (row) => (row['check_count'] ?? 0).toString(),
         ),
         DateColumn(
           'created_at',
-          'تاریخ ایجاد',
+          appL10n().ticketCreatedAt,
           width: ColumnWidth.medium,
           formatter: (row) {
             return _formatDate(row['created_at'], rawValue: row['created_at_raw']);
@@ -877,7 +878,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
           actions: [
             DataTableAction(
               icon: Icons.visibility,
-              label: 'جزئیات',
+              label: appL10n().crmNoteTabDetails,
               onTap: (row) => _showReconciliationDetails(row as Map<String, dynamic>),
             ),
             if (widget.authStore.canWriteSection('checks'))
@@ -911,9 +912,9 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
 
           if (snapshot.hasError || !snapshot.hasData) {
             return AlertDialog(
-              title: const Text('خطا'),
-              content: Text(snapshot.error?.toString() ?? 'خطا در بارگذاری'),
-              actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('بستن'))],
+              title: Text(appL10n().error),
+              content: Text(snapshot.error?.toString() ?? appL10n().crmNotesErrorLoading),
+              actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close))],
             );
           }
 
@@ -921,7 +922,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
           final items = data['items'] as List<dynamic>? ?? [];
 
           return AlertDialog(
-            title: Text(data['name']?.toString() ?? 'جزئیات راس‌گیری'),
+            title: Text(data['name']?.toString() ?? appL10n().chkRecAveragingDetails),
             content: SizedBox(
               width: 600,
               child: SingleChildScrollView(
@@ -929,17 +930,17 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildDetailRow('تعداد چک‌ها', (data['check_count'] ?? 0).toString()),
-                    _buildDetailRow('مجموع مبلغ', formatWithThousands(data['total_amount'] ?? 0)),
+                    _buildDetailRow(appL10n().chkRecNumberOfChecks, (data['check_count'] ?? 0).toString()),
+                    _buildDetailRow(appL10n().chkRecTotalAmount, formatWithThousands(data['total_amount'] ?? 0)),
                     _buildDetailRow(
-                      'میانگین سررسید',
-                      '${(data['calculated_average_days'] ?? 0).toStringAsFixed(2)} روز',
+                      appL10n().chkRecAverageDueDate,
+                      appL10n().aSupportBillingStatsAdminP0Days('${(data['calculated_average_days'] ?? 0).toStringAsFixed(2)}'),
                     ),
-                    if (data['description'] != null) _buildDetailRow('توضیحات', data['description'].toString()),
+                    if (data['description'] != null) _buildDetailRow(appL10n().reportTemplateFieldDescription, data['description'].toString()),
                     const SizedBox(height: 16),
                     const Divider(),
                     const SizedBox(height: 8),
-                    const Text('جزئیات چک‌ها:', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text(appL10n().chkRecCheckDetails2, style: TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     ...items.map((item) {
                       final checkNumber = item['check_number']?.toString() ?? '-';
@@ -950,7 +951,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(
                           children: [
-                            Expanded(child: Text('چک #$checkNumber: ${formatWithThousands(amount)} × $days روز')),
+                            Expanded(child: Text(appL10n().chkRecCheckP0P1P2Days('${checkNumber}', '${formatWithThousands(amount)}', '${days}'))),
                             Text(
                               '= ${formatWithThousands(weighted)}',
                               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -963,7 +964,7 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
                 ),
               ),
             ),
-            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('بستن'))],
+            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().close))],
           );
         },
       ),
@@ -985,20 +986,20 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
 
   Future<void> _confirmDelete(Map<String, dynamic> row) async {
     final id = row['id'] as int?;
-    final name = row['name']?.toString() ?? 'نامشخص';
+    final name = row['name']?.toString() ?? appL10n().taxVatUnknown;
     if (id == null) return;
 
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف جلسه راس‌گیری'),
-        content: Text('آیا از حذف جلسه "$name" مطمئن هستید؟'),
+        title: Text(appL10n().chkRecDeleteAveragingSession),
+        content: Text(appL10n().chkRecAreYouSureYouWantTo('${name}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('خیر')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().no)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(context)),
-            child: const Text('بله، حذف کن'),
+            child: Text(appL10n().chkRecYesDelete),
           ),
         ],
       ),
@@ -1009,12 +1010,12 @@ class _CheckReconciliationPageState extends State<CheckReconciliationPage> with 
     try {
       await _checkService.deleteReconciliation(id);
       if (mounted) {
-        SnackBarHelper.show(context, message: 'جلسه راس‌گیری با موفقیت حذف شد');
+        SnackBarHelper.show(context, message: appL10n().chkRecAveragingSessionDeleted);
         _refreshHistory();
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'خطا در حذف: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.show(context, message: appL10n().chkRecDeleteErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }

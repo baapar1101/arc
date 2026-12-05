@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart' show toEnglishDigits, EnglishDigitsFormatter;
@@ -24,7 +26,7 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'لطفاً کد ملی و تاریخ تولد را وارد کنید:',
+        appL10n().inqIdPleaseEnterTheNationalIdAnd,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -33,11 +35,11 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: nationalCodeController,
         decoration: InputDecoration(
-          labelText: 'کد ملی',
+          labelText: appL10n().nationalId,
           hintText: '1234567890',
           prefixIcon: const Icon(Icons.badge),
           border: const OutlineInputBorder(),
-          helperText: 'کد ملی 10 رقمی',
+          helperText: appL10n().nationalIdHint,
         ),
         keyboardType: TextInputType.number,
         maxLength: 10,
@@ -47,15 +49,15 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
         ],
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'کد ملی الزامی است';
+            return appL10n().nationalIdRequired;
           }
           final cleaned = toEnglishDigits(value.trim());
           if (cleaned.length != 10) {
-            return 'کد ملی باید 10 رقم باشد';
+            return appL10n().nationalIdInvalidLength;
           }
           // اعتبارسنجی الگوریتم کد ملی
           if (!_isValidNationalId(cleaned)) {
-            return 'کد ملی نامعتبر است';
+            return appL10n().nationalIdInvalid;
           }
           return null;
         },
@@ -64,26 +66,26 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: birthDateController,
         decoration: InputDecoration(
-          labelText: 'تاریخ تولد',
-          hintText: '1370-01-01 یا 1370/01/01',
+          labelText: appL10n().birthDate,
+          hintText: appL10n().inqId13700101Or137001,
           prefixIcon: const Icon(Icons.calendar_today),
           border: const OutlineInputBorder(),
-          helperText: 'تاریخ تولد به فرمت شمسی (YYYY-MM-DD یا YYYY/MM/DD)',
+          helperText: appL10n().inqIdBirthDateInJalaliFormatYyyy,
           suffixIcon: IconButton(
             icon: const Icon(Icons.date_range),
             onPressed: () => _selectBirthDate(context, birthDateController),
-            tooltip: 'انتخاب تاریخ',
+            tooltip: appL10n().selectDate,
           ),
         ),
         keyboardType: TextInputType.datetime,
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
-            return 'تاریخ تولد الزامی است';
+            return appL10n().birthDateRequired;
           }
           final cleaned = value.trim();
           // اعتبارسنجی فرمت تاریخ شمسی
           if (!_isValidJalaliDate(cleaned)) {
-            return 'فرمت تاریخ نامعتبر است. مثال: 1370-01-01 یا 1370/01/01';
+            return appL10n().inqIdInvalidDateFormatExample137001;
           }
           return null;
         },
@@ -158,11 +160,11 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
     await showGlassDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تاریخ تولد'),
+        title: Text(appL10n().birthDate),
         content: TextField(
           controller: textController,
-          decoration: const InputDecoration(
-            labelText: 'تاریخ تولد (YYYY-MM-DD)',
+          decoration: InputDecoration(
+            labelText: appL10n().inqIdBirthDateYyyyMmDd,
             hintText: '1370-01-01',
           ),
           keyboardType: TextInputType.datetime,
@@ -170,7 +172,7 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -179,7 +181,7 @@ class IdentityInquiryWidget extends ZohalInquiryFormWidget {
               }
               Navigator.pop(context);
             },
-            child: const Text('تأیید'),
+            child: Text(appL10n().businessConfirmation),
           ),
         ],
       ),

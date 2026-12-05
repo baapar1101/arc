@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
@@ -53,7 +55,7 @@ class _PayPageSystemSettingsPageState extends State<PayPageSystemSettingsPage> {
   }
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
     try {
@@ -86,11 +88,11 @@ class _PayPageSystemSettingsPageState extends State<PayPageSystemSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     return AdminCompactScaffold(
       title: t.settingsPayPageDomain,
-      subtitle: adminTx(context, 'دامنهٔ عمومی صفحهٔ پرداخت', 'Public domain of the payment page'),
+      subtitle: appL10n().aPayPageSystemSettingsPublicDomainOfThePaymentPage,
       actions: [
         IconButton(
           tooltip: t.save,

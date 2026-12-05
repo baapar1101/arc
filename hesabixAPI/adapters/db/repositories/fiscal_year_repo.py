@@ -78,9 +78,7 @@ class FiscalYearRepository(BaseRepository[FiscalYear]):
         if target is None:
             from app.core.responses import ApiError
 
-            raise ApiError(
-                "FISCAL_YEAR_NOT_FOUND",
-                "سال مالی یافت نشد یا به این کسب‌وکار تعلق ندارد",
+            raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND",
                 http_status=404,
             )
 

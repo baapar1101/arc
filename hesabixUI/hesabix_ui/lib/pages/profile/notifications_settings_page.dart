@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/in_app_notification_preferences_controller.dart';
@@ -422,7 +423,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
@@ -476,12 +477,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     );
     if (widget.scope == NotificationsSettingsScope.systemChannels) {
       return AdminCompactScaffold(
-        title: adminTx(context, 'کانال‌های اعلان سیستم', 'System notification channels'),
-        subtitle: adminTx(
-          context,
-          'توکن ربات، وب‌هوک و پیامک. ترجیح شخصی در تنظیمات حساب است.',
-          'Bot tokens, webhooks, and SMS. Personal preferences stay in account settings.',
-        ),
+        title: appL10n().systemAdminNotificationChannelsTitle,
+        subtitle: appL10n().aNotificationsSettingsPageBotTokensWebhooksAndSmsPersonal,
         body: page,
       );
     }
@@ -926,11 +923,11 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
           color: colorScheme.primary,
         ),
         title: Text(
-          adminTx(context, 'تنظیمات پیشرفته تلگرام', 'Advanced Telegram'),
+          appL10n().aNotificationsSettingsPageAdvancedTelegram,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          adminTx(context, 'توکن ربات، نام کاربری و وب‌هوک', 'Bot token, username, and webhook'),
+          appL10n().aNotificationsSettingsPageBotTokenUsernameAndWebhook,
           style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -1074,11 +1071,11 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
           color: colorScheme.primary,
         ),
         title: Text(
-          adminTx(context, 'تنظیمات پیشرفته پیامک', 'Advanced SMS'),
+          appL10n().aNotificationsSettingsPageAdvancedSms,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          adminTx(context, 'ارائه‌دهنده، کلید و فرستنده', 'Provider, key, and sender'),
+          appL10n().aNotificationsSettingsPageProviderKeyAndSender,
           style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -1096,7 +1093,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                   value: _selectedSmsProvider,
                   decoration: InputDecoration(
                     labelText: t.notificationsFieldSmsProvider,
-                    helperText: adminTx(context, 'از فهرست انتخاب کنید یا نام دلخواه بنویسید', 'Pick from the list or type a custom name'),
+                    helperText: appL10n().aNotificationsSettingsPagePickFromTheListOrType,
                     border: const OutlineInputBorder(),
                   ),
                   items: [
@@ -1106,7 +1103,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                     )),
                     DropdownMenuItem(
                       value: _customProviderValue,
-                      child: Text(adminTx(context, 'سایر', 'Other')),
+                      child: Text(appL10n().other),
                     ),
                   ],
                   onChanged: (value) {
@@ -1291,11 +1288,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
 
   Widget _buildCredentialField(TextEditingController controller, String label, {String? helper, bool secret = false}) {
     final clearHint = secret
-        ? adminTx(
-            context,
-            'خالی کردن و ذخیره، رمز را پاک می‌کند. مقدار ماسک را عوض نکنید تا همان رمز بماند.',
-            'Clear and save to remove the secret. Leave the mask unchanged to keep it.',
-          )
+        ? appL10n().aNotificationsSettingsPageClearAndSaveToRemoveThe
         : null;
     final helperText = [helper, clearHint].whereType<String>().where((part) => part.isNotEmpty).join(' ');
     return TextField(

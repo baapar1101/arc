@@ -63,7 +63,7 @@ class MobileVerificationService:
 		# بررسی وجود کاربر
 		user = self.user_repo.get_by_id(user_id)
 		if not user:
-			raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+			raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 		
 		# نرمال‌سازی شماره موبایل
 		try:
@@ -73,13 +73,13 @@ class MobileVerificationService:
 		
 		# بررسی اینکه SMS Provider پیکربندی شده باشد
 		if not self.sms_provider.is_configured():
-			raise ApiError("SMS_NOT_CONFIGURED", "سرویس پیامک پیکربندی نشده است. لطفاً با مدیر سیستم تماس بگیرید", http_status=503)
+			raise ApiError("SMS_NOT_CONFIGURED", "SMS_NOT_CONFIGURED", http_status=503)
 		
 		# سهمیه ۳/ساعت + جلوگیری از race
 		acquire_sms_rate_lock(self.db, f"mobile_ver_otp_user:{user_id}")
 		recent_count = self.repo.count_recent_by_user(user_id, hours=1)
 		if recent_count >= 3:
-			raise ApiError("RATE_LIMIT_EXCEEDED", "حداکثر 3 درخواست در ساعت امکان‌پذیر است. لطفاً بعداً تلاش کنید", http_status=429)
+			raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED", http_status=429)
 		
 		# تولید OTP (پس از اطمینان از سهمیه)
 		otp_code = generate_otp()
@@ -124,16 +124,16 @@ class MobileVerificationService:
 			ApiError: در صورت خطا
 		"""
 		if not otp_code or len(otp_code) != 6 or not otp_code.isdigit():
-			raise ApiError("INVALID_OTP_FORMAT", "کد تایید باید 6 رقم باشد", http_status=400)
+			raise ApiError("INVALID_OTP_FORMAT", "INVALID_OTP_FORMAT", http_status=400)
 		
 		# دریافت آخرین token فعال
 		token = self.repo.get_active_by_user(user_id)
 		if not token:
-			raise ApiError("OTP_NOT_FOUND", "کد تایید یافت نشد یا منقضی شده است. لطفاً کد جدید دریافت کنید", http_status=404)
+			raise ApiError("OTP_NOT_FOUND", "OTP_NOT_FOUND", http_status=404)
 		
 		# بررسی تعداد تلاش‌ها (حداکثر 5 تلاش)
 		if token.attempts >= 5:
-			raise ApiError("OTP_ATTEMPTS_EXCEEDED", "تعداد تلاش‌های مجاز به پایان رسیده است. لطفاً کد جدید دریافت کنید", http_status=429)
+			raise ApiError("OTP_ATTEMPTS_EXCEEDED", "OTP_ATTEMPTS_EXCEEDED", http_status=429)
 		
 		# Hash کردن OTP و مقایسه
 		otp_hash = _hash_otp(otp_code)
@@ -141,7 +141,7 @@ class MobileVerificationService:
 			# افزایش تعداد تلاش‌های ناموفق
 			self.repo.increment_attempts(token)
 			remaining = 5 - token.attempts - 1
-			raise ApiError("INVALID_OTP", f"کد تایید اشتباه است. {remaining} تلاش باقی مانده است", http_status=400)
+			raise ApiError("INVALID_OTP", "INVALID_OTP", http_status=400)
 		
 		# تایید موفق
 		self.repo.mark_verified(token)
@@ -178,11 +178,11 @@ class MobileVerificationService:
 		"""
 		user = self.user_repo.get_by_id(user_id)
 		if not user:
-			raise ApiError("USER_NOT_FOUND", "کاربر یافت نشد", http_status=404)
+			raise ApiError("USER_NOT_FOUND", "USER_NOT_FOUND", http_status=404)
 		
 		mobile = getattr(user, 'mobile', None)
 		if not mobile:
-			raise ApiError("NO_MOBILE", "کاربر شماره موبایل ثبت نکرده است", http_status=400)
+			raise ApiError("NO_MOBILE", "NO_MOBILE", http_status=400)
 		
 		return self.create_mobile_verification(user_id, mobile)
 

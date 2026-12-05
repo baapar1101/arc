@@ -30,6 +30,8 @@ def mcp_client_kind(oauth_client_id: str | None, *, oauth: bool) -> str:
         return "chatgpt"
     if "claude.ai" in host or "anthropic.com" in host:
         return "claude"
+    if "cursor.com" in host or "cursor.sh" in host:
+        return "cursor"
     return "oauth"
 
 
@@ -86,9 +88,9 @@ def require_managed_connection(db: Session, ctx: AuthContext, connection_id: int
         or not ctx.db
         or not _has_explicit_business_access(ctx.db, ctx.get_user_id(), row.business_id)
     ):
-        raise ApiError("MCP_CONNECTION_NOT_FOUND", "اتصال پیدا نشد", http_status=404)
+        raise ApiError("MCP_CONNECTION_NOT_FOUND", "MCP_CONNECTION_NOT_FOUND", http_status=404)
     if not can_manage_connection(ctx, row):
-        raise ApiError("FORBIDDEN", "مدیریت این اتصال مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     return row
 
 
@@ -216,22 +218,16 @@ def grantable_tool_catalog(db: Session, user: User, business_id: int) -> list[di
 
 def parse_tool_permissions(raw: Any) -> list[str]:
     if not isinstance(raw, list) or not all(isinstance(name, str) for name in raw):
-        raise ApiError(
-            "MCP_INVALID_TOOL_PERMISSIONS",
-            "فهرست ابزارها باید آرایه‌ای از نام‌های یکتا باشد",
+        raise ApiError("MCP_INVALID_TOOL_PERMISSIONS", "MCP_INVALID_TOOL_PERMISSIONS",
             http_status=400,
         )
     cleaned = [name.strip() for name in raw if name.strip()]
     if len(cleaned) != len(set(cleaned)):
-        raise ApiError(
-            "MCP_INVALID_TOOL_PERMISSIONS",
-            "فهرست ابزارها نباید نام تکراری داشته باشد",
+        raise ApiError("MCP_INVALID_TOOL_PERMISSIONS", "MCP_INVALID_TOOL_PERMISSIONS",
             http_status=400,
         )
     if any(name in _HIDDEN_MANAGED_TOOLS for name in cleaned):
-        raise ApiError(
-            "MCP_TOOL_NOT_PERMITTED",
-            "این ابزار از داخل حسابیکس قابل اعطا نیست",
+        raise ApiError("MCP_TOOL_NOT_PERMITTED", "MCP_TOOL_NOT_PERMITTED",
             http_status=400,
         )
     return cleaned
@@ -246,11 +242,9 @@ def resolve_write_enabled(
     if enable_writes is None:
         return has_write_tools
     if enable_writes is not True and enable_writes is not False:
-        raise ApiError("MCP_INVALID_TOOL_PERMISSIONS", "مقدار نوشتن نامعتبر است", http_status=400)
+        raise ApiError("MCP_INVALID_TOOL_PERMISSIONS", "MCP_INVALID_TOOL_PERMISSIONS", http_status=400)
     if enable_writes is False and has_write_tools:
-        raise ApiError(
-            "MCP_WRITE_TOOLS_REQUIRE_WRITE_SCOPE",
-            "برای اتصال فقط‌خواندنی ابزارهای نوشتنی را بردارید",
+        raise ApiError("MCP_WRITE_TOOLS_REQUIRE_WRITE_SCOPE", "MCP_WRITE_TOOLS_REQUIRE_WRITE_SCOPE",
             http_status=400,
         )
     return bool(enable_writes and has_write_tools)
@@ -297,6 +291,7 @@ def apply_permissions_to_grant(
     *,
     tool_permissions: list[str] | None,
     enable_writes: bool,
+    key_type: str = "mcp",
 ) -> None:
     now = datetime.utcnow()
     scope_json = access_scope_payload(enable_writes)
@@ -305,7 +300,7 @@ def apply_permissions_to_grant(
         keys = (
             db.query(ApiKey)
             .filter(
-                ApiKey.key_type == "mcp",
+                ApiKey.key_type == key_type,
                 ApiKey.oauth_grant_id == row.oauth_grant_id,
                 ApiKey.revoked_at.is_(None),
             )
@@ -361,16 +356,14 @@ def update_connection_permissions(
 
     row = require_managed_connection(db, ctx, connection_id)
     if row.revoked_at is not None:
-        raise ApiError("MCP_CONNECTION_REVOKED", "این اتصال قبلاً قطع شده است", http_status=409)
+        raise ApiError("MCP_CONNECTION_REVOKED", "MCP_CONNECTION_REVOKED", http_status=409)
     if row.expires_at is not None and row.expires_at <= datetime.utcnow():
-        raise ApiError("MCP_CONNECTION_EXPIRED", "این اتصال منقضی شده است", http_status=409)
+        raise ApiError("MCP_CONNECTION_EXPIRED", "MCP_CONNECTION_EXPIRED", http_status=409)
     user = db.get(User, row.user_id)
     if not user or not user.is_active:
-        raise ApiError("MCP_MEMBERSHIP_INACTIVE", "صاحب این اتصال دیگر فعال نیست", http_status=409)
+        raise ApiError("MCP_MEMBERSHIP_INACTIVE", "MCP_MEMBERSHIP_INACTIVE", http_status=409)
     if not row.business_id or not _has_explicit_business_access(db, user.id, row.business_id):
-        raise ApiError(
-            "MCP_MEMBERSHIP_INACTIVE",
-            "صاحب این اتصال دیگر عضو کسب‌وکار نیست",
+        raise ApiError("MCP_MEMBERSHIP_INACTIVE", "MCP_MEMBERSHIP_INACTIVE",
             http_status=409,
         )
 
@@ -383,15 +376,13 @@ def update_connection_permissions(
         elif enable_writes_raw is True or enable_writes_raw is False:
             enable_writes = bool(enable_writes_raw)
         else:
-            raise ApiError("MCP_INVALID_TOOL_PERMISSIONS", "مقدار نوشتن نامعتبر است", http_status=400)
+            raise ApiError("MCP_INVALID_TOOL_PERMISSIONS", "MCP_INVALID_TOOL_PERMISSIONS", http_status=400)
         selected = None
     else:
         selected = parse_tool_permissions(tool_permissions_raw)
         unknown = [name for name in selected if name not in catalog_by_name]
         if unknown:
-            raise ApiError(
-                "MCP_TOOL_NOT_PERMITTED",
-                "یکی از ابزارها برای این کاربر مجاز نیست",
+            raise ApiError("MCP_TOOL_NOT_PERMITTED", "MCP_TOOL_NOT_PERMITTED",
                 http_status=400,
                 details={"tools": unknown[:20]},
             )
@@ -469,9 +460,7 @@ def revoke_connection(db: Session, ctx: AuthContext, connection_id: int) -> dict
 
 def revoke_all_connections(db: Session, ctx: AuthContext, business_id: int) -> dict[str, Any]:
     if not ctx.is_business_owner(business_id):
-        raise ApiError(
-            "MCP_REVOKE_ALL_OWNER_ONLY",
-            "قطع همه اتصال‌ها فقط برای مالک کسب‌وکار مجاز است",
+        raise ApiError("MCP_REVOKE_ALL_OWNER_ONLY", "MCP_REVOKE_ALL_OWNER_ONLY",
             http_status=403,
         )
     now = datetime.utcnow()

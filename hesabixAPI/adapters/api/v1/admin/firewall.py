@@ -17,7 +17,7 @@ router = APIRouter(prefix="/admin/firewall", tags=["فایروال داخلی"])
 
 def _perm(ctx: AuthContext) -> None:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 class FirewallRuleCreatePayload(BaseModel):
@@ -149,7 +149,7 @@ def update_rule_endpoint(
 	except ValueError as e:
 		raise ApiError("VALIDATION_ERROR", str(e), http_status=400)
 	if not row:
-		raise ApiError("NOT_FOUND", "Rule not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	fw.invalidate_rules_cache()
 	return success_response(fw.rule_to_dict(row), request, message="FIREWALL_RULE_UPDATED")
 
@@ -164,7 +164,7 @@ def delete_rule_endpoint(
 	_perm(ctx)
 	ok = fw.delete_rule(db, rule_id, ctx.get_user_id())
 	if not ok:
-		raise ApiError("NOT_FOUND", "Rule not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	fw.invalidate_rules_cache()
 	return success_response({"deleted": True, "id": rule_id}, request, message="FIREWALL_RULE_DELETED")
 
@@ -271,7 +271,7 @@ def update_rate_policy_endpoint(
 	except ValueError as e:
 		raise ApiError("VALIDATION_ERROR", str(e), http_status=400) from e
 	if not row:
-		raise ApiError("NOT_FOUND", "Policy not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	fw.invalidate_rate_policies_cache()
 	return success_response(fw.rate_policy_to_dict(row), request, message="FIREWALL_RATE_POLICY_UPDATED")
 
@@ -286,7 +286,7 @@ def delete_rate_policy_endpoint(
 	_perm(ctx)
 	ok = fw.delete_rate_policy(db, policy_id)
 	if not ok:
-		raise ApiError("NOT_FOUND", "Policy not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	fw.invalidate_rate_policies_cache()
 	return success_response({"deleted": True, "id": policy_id}, request, message="FIREWALL_RATE_POLICY_DELETED")
 

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'ai_chat_design.dart';
 
@@ -48,35 +50,35 @@ class AIChatSuggestion {
 }
 
 /// پیشنهادهای شروع گفتگو — هم‌راستا با کلیدهای insight در API.
-const List<AIChatSuggestion> kDefaultAIChatSuggestions = [
+List<AIChatSuggestion> defaultAIChatSuggestions() => [
   AIChatSuggestion(
-    label: 'خلاصه وضعیت امروز',
-    prompt: 'با توجه به داده‌های لحظه‌ای و toolها، خلاصه وضعیت مالی امروز کسب‌وکارم را بده.',
+    label: appL10n().aiSugTodayStatusSummary,
+    prompt: appL10n().aiSugUsingLiveDataAndToolsSummarize,
     icon: Icons.dashboard_outlined,
   ),
   AIChatSuggestion(
-    label: 'هشدار موجودی',
-    prompt: 'کالاهای کم‌موجود را با get_inventory_status لیست کن و پیشنهاد سفارش مجدد بده.',
+    label: appL10n().aiSugStockAlert,
+    prompt: appL10n().aiSugListLowStockProductsWithGet,
     icon: Icons.inventory_2_outlined,
   ),
   AIChatSuggestion(
-    label: 'راهنمای ثبت فاکتور',
-    prompt: 'گام‌به‌گام نحوه ثبت فاکتور فروش در حسابیکس را توضیح بده.',
+    label: appL10n().aiSugInvoiceEntryGuide,
+    prompt: appL10n().aiSugExplainStepByStepHowTo,
     icon: Icons.receipt_long_outlined,
   ),
   AIChatSuggestion(
-    label: 'پیگیری بدهکاران',
-    prompt: 'مهم‌ترین بدهکاران را با get_debtors_report و aging بده و پیشنهاد پیگیری بده.',
+    label: appL10n().aiSugFollowUpDebtors,
+    prompt: appL10n().aiSugShowTheMainDebtorsWithGet,
     icon: Icons.people_outline_rounded,
   ),
   AIChatSuggestion(
-    label: 'گزارش سود و زیان',
-    prompt: 'گزارش سود و زیان دوره جاری را با get_report(pnl_period) بخوان و به زبان ساده تفسیر کن.',
+    label: appL10n().aiSugProfitAndLossReport,
+    prompt: appL10n().aiSugReadTheCurrentPeriodPAnd,
     icon: Icons.pie_chart_outline_rounded,
   ),
   AIChatSuggestion(
-    label: 'کمک در حسابداری',
-    prompt: 'در ثبت سند حسابداری، انتخاب حساب‌ها و تفاوت سند با فاکتور در حسابیکس راهنمایی‌ام کن.',
+    label: appL10n().aiSugAccountingHelp,
+    prompt: appL10n().aiSugHelpMePostAJournalPick,
     icon: Icons.account_balance_outlined,
   ),
 ];
@@ -86,12 +88,12 @@ class AIChatSuggestionChips extends StatelessWidget {
   final ValueChanged<AIChatSuggestion> onSelected;
   final bool enabled;
 
-  const AIChatSuggestionChips({
+  AIChatSuggestionChips({
     super.key,
-    this.suggestions = kDefaultAIChatSuggestions,
+    List<AIChatSuggestion>? suggestions,
     required this.onSelected,
     this.enabled = true,
-  });
+  }) : suggestions = suggestions ?? defaultAIChatSuggestions();
 
   @override
   Widget build(BuildContext context) {

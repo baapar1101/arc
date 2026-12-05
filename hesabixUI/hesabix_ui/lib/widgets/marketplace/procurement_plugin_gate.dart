@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/business_nav.dart';
 import '../../services/marketplace_service.dart';
@@ -60,13 +62,13 @@ class _ProcurementPluginGateState extends State<ProcurementPluginGate> {
 
   @override
   Widget build(BuildContext context) {
-    final fa = Localizations.localeOf(context).languageCode == 'fa';
+    final t = appL10n();
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (!_active) {
       return Scaffold(
-        appBar: AppBar(title: Text(fa ? 'تدارکات' : 'Procurement')),
+        appBar: AppBar(title: Text(t.procurementMenu)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -76,13 +78,13 @@ class _ProcurementPluginGateState extends State<ProcurementPluginGate> {
                 Icon(Icons.lock_outline, size: 64, color: Theme.of(context).colorScheme.outline),
                 const SizedBox(height: 16),
                 Text(
-                  fa ? 'افزونه مدیریت خرید و تدارکات برای این کسب‌وکار فعال نیست.' : 'The procurement plugin is not active for this business.',
+                  t.procurementPluginInactive,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () => context.go(context.businessPanelUrl(widget.businessId, 'plugin-marketplace')),
-                  child: Text(fa ? 'بازار افزونه‌ها' : 'Plugin marketplace'),
+                  child: Text(t.pluginMarketplace),
                 ),
               ],
             ),

@@ -1,4 +1,14 @@
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../core/api_client.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class CurrencyService {
   final ApiClient _api;
@@ -43,9 +53,9 @@ class CurrencyService {
       return Map<String, dynamic>.from(body['data'] as Map);
     }
     if (body is Map<String, dynamic>) {
-      throw Exception(body['message'] ?? 'خطا در اضافه کردن ارز');
+      throw Exception(body['message'] ?? _svcL10n().curSvcErrorAddingTheCurrency);
     }
-    throw Exception('خطا در اضافه کردن ارز');
+    throw Exception(_svcL10n().curSvcErrorAddingTheCurrency);
   }
 
   /// حذف ارز جانبی از کسب‌وکار
@@ -61,13 +71,13 @@ class CurrencyService {
       final error = body['error'];
       if (error is Map<String, dynamic>) {
         final code = error['code'] as String?;
-        final message = error['message'] as String? ?? 'خطا در حذف ارز';
+        final message = error['message'] as String? ?? _svcL10n().curSvcErrorDeletingTheCurrency;
         throw Exception('$code: $message');
       }
       if (body is Map<String, dynamic>) {
-        throw Exception(body['message'] ?? 'خطا در حذف ارز');
+        throw Exception(body['message'] ?? _svcL10n().curSvcErrorDeletingTheCurrency);
       }
-      throw Exception('خطا در حذف ارز');
+      throw Exception(_svcL10n().curSvcErrorDeletingTheCurrency);
     }
   }
 
@@ -84,9 +94,9 @@ class CurrencyService {
       return Map<String, dynamic>.from(body['data'] as Map);
     }
     if (body is Map<String, dynamic>) {
-      throw Exception(body['message'] ?? 'خطا در بررسی استفاده ارز');
+      throw Exception(body['message'] ?? _svcL10n().curSvcErrorCheckingCurrencyUsage);
     }
-    throw Exception('خطا در بررسی استفاده ارز');
+    throw Exception(_svcL10n().curSvcErrorCheckingCurrencyUsage);
   }
 }
 

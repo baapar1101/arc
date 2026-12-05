@@ -1,4 +1,13 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class OpeningBalanceService {
   final ApiClient _apiClient;
@@ -15,7 +24,7 @@ class OpeningBalanceService {
     if (resp.statusCode == 200) {
       return (resp.data?['data'] as Map<String, dynamic>?) ?? {};
     }
-    throw Exception('خطا در دریافت تراز افتتاحیه: ${resp.statusMessage}');
+    throw Exception(_svcL10n().obalSvcErrorLoadingTheOpeningBalanceP0('${resp.statusMessage}'));
   }
 
   Future<Map<String, dynamic>> save({
@@ -29,7 +38,7 @@ class OpeningBalanceService {
     if (resp.statusCode == 200) {
       return (resp.data?['data'] as Map<String, dynamic>? ?? {});
     }
-    throw Exception('خطا در ذخیره تراز افتتاحیه: ${resp.statusMessage}');
+    throw Exception(_svcL10n().obalSvcErrorSavingTheOpeningBalanceP0('${resp.statusMessage}'));
   }
 
   Future<Map<String, dynamic>> post({required int businessId, int? fiscalYearId}) async {
@@ -42,7 +51,7 @@ class OpeningBalanceService {
     if (resp.statusCode == 200) {
       return (resp.data?['data'] as Map<String, dynamic>? ?? {});
     }
-    throw Exception('خطا در نهایی‌سازی تراز افتتاحیه: ${resp.statusMessage}');
+    throw Exception(_svcL10n().obalSvcErrorFinalizingTheOpeningBalanceP0('${resp.statusMessage}'));
   }
 
   Future<Map<String, dynamic>> unpost({required int businessId, int? fiscalYearId}) async {
@@ -55,7 +64,7 @@ class OpeningBalanceService {
     if (resp.statusCode == 200) {
       return (resp.data?['data'] as Map<String, dynamic>? ?? {});
     }
-    throw Exception('خطا در لغو نهایی‌سازی تراز افتتاحیه: ${resp.statusMessage}');
+    throw Exception(_svcL10n().obalSvcErrorUnlockingTheOpeningBalanceP0('${resp.statusMessage}'));
   }
 
   Future<Map<String, dynamic>> fetchPersonLineEligibility({
@@ -73,7 +82,7 @@ class OpeningBalanceService {
     if (resp.statusCode == 200) {
       return Map<String, dynamic>.from((resp.data?['data'] as Map?) ?? {});
     }
-    throw Exception('خطا در بررسی امکان مانده افتتاحیه: ${resp.statusMessage}');
+    throw Exception(_svcL10n().obalSvcErrorCheckingOpeningBalanceEligibilityP0('${resp.statusMessage}'));
   }
 
   Future<Map<String, dynamic>> fetchProductLineEligibility({
@@ -93,7 +102,7 @@ class OpeningBalanceService {
     if (resp.statusCode == 200) {
       return Map<String, dynamic>.from((resp.data?['data'] as Map?) ?? {});
     }
-    throw Exception('خطا در بررسی امکان تعداد اولیه: ${resp.statusMessage}');
+    throw Exception(_svcL10n().obalSvcErrorCheckingInitialQuantityEligibilityP0('${resp.statusMessage}'));
   }
 }
 

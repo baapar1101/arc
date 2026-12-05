@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
@@ -63,7 +64,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
   }
 
   Future<void> _pickAddMembershipEndDate() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final now = DateTime.now();
     final initial = _addMembershipEndDate ?? now.add(const Duration(days: 1));
     final picked = await showAdaptiveDatePicker(
@@ -104,7 +105,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
           _error = ErrorExtractor.forContext(e, context);
         });
         _showErrorSnackBar(
-          '${AppLocalizations.of(context).dataLoadingError}: ${ErrorExtractor.forContext(e, context)}',
+          '${appL10n().dataLoadingError}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     }
@@ -112,7 +113,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
 
   Future<void> _addUser() async {
     if (_emailOrPhoneController.text.trim().isEmpty) {
-      _showErrorSnackBar(AppLocalizations.of(context).userEmailOrPhoneHint);
+      _showErrorSnackBar(appL10n().userEmailOrPhoneHint);
       return;
     }
 
@@ -191,7 +192,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
 
 
   Future<void> _removeUser(BusinessUser user) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -261,7 +262,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
   }
 
   void _showOwnerWarning() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -284,7 +285,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
   }
 
   void _showAlreadyAddedWarning() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -312,7 +313,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -868,7 +869,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
           ),
           SizedBox(width: 4),
           Text(
-            AppLocalizations.of(context).owner,
+            appL10n().owner,
             style: TextStyle(
               color: SemanticColorResolver.warning(context),
               fontSize: 11,
@@ -904,7 +905,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
     } catch (e) {
       if (mounted) {
         _showErrorSnackBar(
-        'خطا در بارگذاری دسترسی‌ها: ${ErrorExtractor.forContext(e, context)}',
+        appL10n().usrPermErrorLoadingPermissionsP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     }
@@ -953,22 +954,21 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
               Icons.exit_to_app,
               color: colorScheme.error,
             ),
-      tooltip: 'خروج از کسب و کار',
+      tooltip: appL10n().businessSettingsLeaveBusiness,
       onPressed: _isLeaving ? null : () => _handleLeave(context),
     );
   }
 
   Future<void> _handleLeave(BuildContext context) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     // Show confirmation dialog
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('خروج از کسب و کار'),
-        content: const Text(
-          'آیا مطمئن هستید که می‌خواهید از این کسب و کار خارج شوید؟\n\n'
-          'پس از خروج، دسترسی شما به این کسب و کار حذف خواهد شد.',
+        title: Text(appL10n().businessSettingsLeaveBusiness),
+        content: Text(
+          '${appL10n().usrPermAreYouSureYouWantTo}${appL10n().usrPermAfterLeavingYourAccessToThis}',
         ),
         actions: [
           TextButton(
@@ -980,7 +980,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('خروج'),
+            child: Text(appL10n().logout),
           ),
         ],
       ),
@@ -1014,7 +1014,7 @@ class _UsersPermissionsPageState extends State<UsersPermissionsPage> {
     } catch (e) {
       if (mounted) {
         _showErrorSnackBar(
-        'خطا در خروج از کسب و کار: ${ErrorExtractor.forContext(e, context)}',
+        appL10n().usrPermErrorLeavingTheBusinessP0('${ErrorExtractor.forContext(e, context)}'),
       );
       }
     } finally {
@@ -1120,7 +1120,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
 
     _currentPermissions = _mergePermissions(
       widget.user.permissions,
-      AppLocalizations.of(context),
+      appL10n(),
     );
     _permissionsInitialized = true;
   }
@@ -1216,11 +1216,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'confirm_expired_sale': t.permissionInvoiceConfirmExpiredSale,
       },
       'quick_sales': {
-        'create_customer': 'ثبت سریع مشتری در فروش سریع',
-        'view_customer_contact': 'مشاهده اطلاعات تماس مشتری در فروش سریع',
-        'view_customer_balance': 'مشاهده مانده حساب مشتری در فروش سریع',
+        'create_customer': appL10n().usrPermQuickCustomerCreateInQuickSales,
+        'view_customer_contact': appL10n().usrPermViewCustomerContactDetailsInQuick,
+        'view_customer_balance': appL10n().usrPermViewCustomerBalanceInQuickSales,
         'manage_default_payment_shortcuts':
-            'مدیریت میانبرهای پیش‌فرض پرداخت در فروش سریع',
+            appL10n().usrPermManageDefaultPaymentShortcutsInQuick,
       },
       'invoice_types': {
         'sales': t.invoiceTypeSales,
@@ -1243,15 +1243,15 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'draft': '${t.draft} ${t.expensesIncome}',
       },
       'goods_expense_income': {
-        'view': 'مشاهده کالای هزینه/درآمد شده',
-        'add': 'ایجاد کالای هزینه/درآمد شده',
-        'edit': 'ویرایش کالای هزینه/درآمد شده',
-        'delete': 'حذف کالای هزینه/درآمد شده',
-        'submit': 'ارسال به حسابداری',
-        'allocate': 'تخصیص حساب معین',
-        'post': 'قطعی‌سازی (انبار + دفتر)',
-        'cancel': 'ابطال سند قطعی',
-        'change_unit_cost': 'تغییر دستی بهای واحد',
+        'view': appL10n().usrPermViewExpensedIncomeGoods,
+        'add': appL10n().usrPermCreateExpensedIncomeGoods,
+        'edit': appL10n().usrPermEditExpensedIncomeGoods,
+        'delete': appL10n().usrPermDeleteExpensedIncomeGoods,
+        'submit': appL10n().geiFmSendToAccounting,
+        'allocate': appL10n().usrPermAssignSubsidiaryAccount,
+        'post': appL10n().usrPermFinalizeWarehouseLedger,
+        'cancel': appL10n().usrPermVoidFinalizedDocument,
+        'change_unit_cost': appL10n().usrPermManualUnitCostChange,
       },
       'accounting_documents': {
         'add': '${t.add} ${t.accountingDocuments}',
@@ -1283,8 +1283,8 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'delete': '${t.delete} ${t.warehouses}',
       },
       'inventory': {
-        'view': 'مشاهده موجودی و مغایرت‌ها',
-        'negative_stock_override': 'ثبت یک‌باره فروش سریع با موجودی منفی',
+        'view': appL10n().usrPermViewStockAndDiscrepancies,
+        'negative_stock_override': appL10n().usrPermOneTimeQuickSaleWithNegative,
       },
       'warehouse_transfers': {
         'add': '${t.add} ${t.warehouseTransfers}',
@@ -1299,7 +1299,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'history': t.eventHistory,
         'users': t.usersAndPermissions,
         'manage_ftp': t.settingsPermissionManageFtp,
-        'manage_ai_provider': 'مدیریت ارائه‌دهنده هوش مصنوعی',
+        'manage_ai_provider': appL10n().usrPermManageAiProvider,
       },
       'storage': {
         'view': '${t.view} ${t.storageSpace}',
@@ -1319,11 +1319,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'export': '${t.export} ${t.reports}',
       },
       'hscript': {
-        'view': t.localeName.startsWith('fa') ? 'مشاهده گزارش‌ساز اسکریپتی' : 'View script report builder',
-        'write': t.localeName.startsWith('fa') ? 'ویرایش و ساخت اسکریپت' : 'Edit & create scripts',
-        'publish': t.localeName.startsWith('fa') ? 'انتشار گزارش اسکریپتی' : 'Publish script reports',
-        'export': t.localeName.startsWith('fa') ? 'خروجی PDF/Excel اسکریپت' : 'Export script PDF/Excel',
-        'schedule': t.localeName.startsWith('fa') ? 'زمان‌بندی گزارش اسکریپتی' : 'Schedule script reports',
+        'view': t.permissionScriptReportView,
+        'write': t.permissionScriptReportWrite,
+        'publish': t.permissionScriptReportPublish,
+        'export': t.permissionScriptReportExport,
+        'schedule': t.permissionScriptReportSchedule,
       },
       'fiscal_years': {
         'view': '${t.view} ${t.fiscalYears}',
@@ -1392,11 +1392,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       for (final specialist in ['contracting','payroll_calendar_tax','conditional_pricing','inventory_trace_cost'])
         specialist: {'view':'مشاهده','write':'ثبت و ویرایش و پیش‌نویس مالی','settings':'تنظیمات و ردپای تغییرات','approve':'تأیید مدیر، صدور و برگشت سند مالی'},
       'procurement': {
-        'view': t.localeName.startsWith('fa') ? 'مشاهده تدارکات' : 'View procurement',
-        'operate': t.localeName.startsWith('fa') ? 'ثبت عملیات خرید' : 'Operate procurement',
-        'approve': t.localeName.startsWith('fa') ? 'تأیید خرید' : 'Approve procurement',
-        'manage': t.localeName.startsWith('fa') ? 'تنظیم تدارکات' : 'Manage procurement',
-        'admin': t.localeName.startsWith('fa') ? 'مدیریت کامل تدارکات' : 'Administer procurement',
+        'view': t.permissionProcurementView,
+        'operate': t.permissionProcurementOperate,
+        'approve': t.permissionProcurementApprove,
+        'manage': t.permissionProcurementManage,
+        'admin': t.permissionProcurementAdmin,
       },
       'advanced_production': {
         'view': '${t.view} ${t.advancedProductionMenu}',
@@ -1437,9 +1437,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'control_calls': t.telephonyPermControl,
       },
       'basalam': {
-        'view': t.localeName.startsWith('fa') ? 'مشاهدهٔ اتصال باسلام' : 'View Basalam integration',
-        'manage': t.localeName.startsWith('fa') ? 'مدیریت تنظیمات باسلام' : 'Manage Basalam settings',
-        'sync': t.localeName.startsWith('fa') ? 'همگام‌سازی و انتشار باسلام' : 'Basalam sync & publish',
+        'view': t.permissionBasalamView,
+        'manage': t.permissionBasalamManage,
+        'sync': t.permissionBasalamSync,
       },
       'woocommerce': {
         'view': t.permissionWooCommerceView,
@@ -1617,7 +1617,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
   }
 
   Future<void> _pickDialogMembershipEndDate() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final now = DateTime.now();
     final initial = _membershipEndDate ?? now.add(const Duration(days: 1));
     final picked = await showAdaptiveDatePicker(
@@ -1640,7 +1640,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
   /// به‌روزرسانی دسترسی‌ها
   Future<void> _updatePermissions() async {
     if (_isUpdating) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (widget.user.role != 'owner' && _membershipTouched && !_membershipUnlimited && _membershipEndDate == null) {
       _showErrorSnackBar(t.businessMembershipEndDateRequired);
       return;
@@ -1674,7 +1674,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         _showErrorSnackBar(
           t.permissionsUpdateError(ErrorExtractor.forContext(e, context)),
         );
@@ -1705,7 +1705,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
   }
 
   void _applyAllPermissions(bool enable) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final all = _getAllPermissions(t);
     for (final entry in all.entries) {
       final section = entry.key;
@@ -1729,7 +1729,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
   }
 
   void _applyCategoryPermissions(List<String> sectionKeys, bool enable) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final all = _getAllPermissions(t);
     for (final section in sectionKeys) {
       final def = all[section];
@@ -1758,7 +1758,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       _applyAllPermissions(true);
       return;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1791,7 +1791,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       _applyCategoryPermissions(sectionKeys, true);
       return;
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1817,7 +1817,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
           
@@ -2039,7 +2039,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'sections': ['fixed_assets','contracting','payroll_calendar_tax','conditional_pricing','inventory_trace_cost'],
       },
       {
-        'title': t.localeName.startsWith('fa') ? 'خرید و تدارکات' : 'Procurement',
+        'title': t.permissionSectionProcurement,
         'icon': Icons.shopping_cart_outlined,
         'sections': ['procurement'],
       },
@@ -2064,7 +2064,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         'sections': ['telephony'],
       },
       {
-        'title': t.localeName.startsWith('fa') ? 'اتصال فروشگاه' : 'Store integrations',
+        'title': t.permissionSectionStoreIntegrations,
         'icon': Icons.store_mall_directory_outlined,
         'sections': ['basalam', 'woocommerce', 'digipay'],
       },
@@ -2184,7 +2184,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'invoices':
         return t.invoices;
       case 'quick_sales':
-        return 'فروش سریع';
+        return appL10n().quickSalesMenu;
       case 'invoice_types':
         return t.permissionSectionInvoiceTypes;
       case 'pricing':
@@ -2202,11 +2202,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'warehouses':
         return t.warehouses;
       case 'inventory':
-        return 'موجودی و مغایرت‌ها';
+        return appL10n().usrPermStockAndDiscrepancies;
       case 'warehouse_transfers':
         return t.warehouseTransfers;
       case 'goods_expense_income':
-        return 'کالای هزینه/درآمد شده';
+        return t.permissionSectionGoodsExpenseIncome;
       case 'settings':
         return t.settings;
       case 'storage':
@@ -2218,7 +2218,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'reports':
         return t.reports;
       case 'hscript':
-        return t.localeName.startsWith('fa') ? 'گزارش‌ساز اسکریپتی' : 'Script report builder';
+        return t.permissionSectionScriptReportBuilder;
       case 'fiscal_years':
         return t.fiscalYears;
       case 'warranty':
@@ -2236,7 +2236,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'conditional_pricing': return 'قیمت‌گذاری شرطی';
       case 'inventory_trace_cost': return 'ردیابی بچ و بهای لایه‌ای';
       case 'procurement':
-        return t.localeName.startsWith('fa') ? 'خرید و تدارکات' : 'Procurement';
+        return t.permissionSectionProcurement;
       case 'advanced_production':
         return t.advancedProductionMenu;
       case 'office_automation':
@@ -2246,7 +2246,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'telephony':
         return t.telephonyMenu;
       case 'basalam':
-        return t.localeName.startsWith('fa') ? 'اتصال باسلام' : 'Basalam';
+        return t.permissionSectionBasalam;
       case 'woocommerce':
         return t.permissionSectionWooCommerce;
       case 'digipay':
@@ -2293,9 +2293,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'draft':
         return t.draft;
       case 'submit':
-        return 'ارسال به حسابداری';
+        return appL10n().geiFmSendToAccounting;
       case 'allocate':
-        return 'تخصیص حساب';
+        return appL10n().geiFmAssignAccount;
       case 'post':
         if (sectionKey == 'advanced_production') {
           return t.advancedProductionPermissionPost;
@@ -2306,11 +2306,11 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         if (sectionKey == 'payroll') {
           return t.payrollPermissionPost;
         }
-        return 'قطعی‌سازی';
+        return appL10n().payrollFinalizeRun;
       case 'cancel':
-        return 'ابطال';
+        return appL10n().procRevoke;
       case 'change_unit_cost':
-        return 'تغییر بهای واحد';
+        return appL10n().permInfoUnitCostChange;
       case 'read':
         return t.view;
       case 'write':
@@ -2335,9 +2335,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'manage_ftp':
         return t.settingsPermissionManageFtp;
       case 'manage_ai_provider':
-        return 'مدیریت ارائه‌دهنده هوش مصنوعی';
+        return appL10n().usrPermManageAiProvider;
       case 'manage_default_payment_shortcuts':
-        return 'مدیریت میانبرهای پیش‌فرض پرداخت در فروش سریع';
+        return appL10n().usrPermManageDefaultPaymentShortcutsInQuick;
       case 'collect':
         return t.collect;
       case 'transfer':
@@ -2410,7 +2410,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         return t.payrollPermissionApprove;
       case 'sync':
         if (sectionKey == 'basalam') {
-          return t.localeName.startsWith('fa') ? 'همگام‌سازی باسلام' : 'Basalam sync';
+          return t.permissionActionBasalamSync;
         }
         return action;
       case 'reports_team':
@@ -2425,9 +2425,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
       case 'reports':
         return sectionKey == 'crm' ? t.permissionCrmViewReports : t.reports;
       case 'schedule':
-        return t.localeName.startsWith('fa') ? 'زمان‌بندی' : 'Schedule';
+        return t.permissionActionSchedule;
       case 'publish':
-        return t.localeName.startsWith('fa') ? 'انتشار' : 'Publish';
+        return t.permissionActionPublish;
       default:
         return action;
     }

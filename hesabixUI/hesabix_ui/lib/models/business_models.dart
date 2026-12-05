@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
 import '../utils/number_normalizer.dart';
@@ -281,21 +282,21 @@ class BusinessData {
   }
 
   // دریافت پیام خطای اعتبارسنجی
-  String? getValidationError(String field) {
+  String? getValidationError(String field, AppLocalizations t) {
     switch (field) {
       case 'mobile':
         if (mobile != null && mobile!.isNotEmpty && !_isValidMobile(mobile!)) {
-          return 'شماره موبایل نامعتبر است. مثال: 09123456789';
+          return t.bizInvalidMobileExample;
         }
         break;
       case 'phone':
         if (phone != null && phone!.isNotEmpty && !_isValidPhone(phone!)) {
-          return 'شماره تلفن ثابت نامعتبر است. مثال: 02112345678';
+          return t.bizInvalidPhoneExample;
         }
         break;
       case 'nationalId':
         if (nationalId != null && nationalId!.isNotEmpty && !_isValidNationalId(nationalId!)) {
-          return 'کد ملی نامعتبر است. مثال: 1234567890';
+          return t.bizInvalidNationalIdExample;
         }
         break;
     }

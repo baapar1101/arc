@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/calendar_controller.dart';
@@ -88,7 +90,7 @@ class _QuickSalesStockDiscrepanciesPageState
       SnackBarHelper.showError(
         context,
         message:
-            'خطا در دریافت مغایرت‌ها: ${ErrorExtractor.forContext(error, context)}',
+            appL10n().qsDiscErrorLoadingDiscrepanciesP0('${ErrorExtractor.forContext(error, context)}'),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -119,7 +121,7 @@ class _QuickSalesStockDiscrepanciesPageState
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: 'مغایرت رفع و سند کالای درآمدشده قطعی شد',
+        message: appL10n().qsDiscTheDiscrepancyWasResolvedAndThe,
       );
       await _load();
     } catch (error) {
@@ -127,7 +129,7 @@ class _QuickSalesStockDiscrepanciesPageState
       SnackBarHelper.showError(
         context,
         message:
-            'اصلاح موجودی انجام نشد: ${ErrorExtractor.forContext(error, context)}',
+            appL10n().qsInventoryAdjustmentFailedP0('${ErrorExtractor.forContext(error, context)}'),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -137,11 +139,11 @@ class _QuickSalesStockDiscrepanciesPageState
   String _reasonLabel(String? code) {
     switch (code) {
       case 'physical_stock_exists':
-        return 'کالا به‌صورت فیزیکی موجود بوده است';
+        return appL10n().qsDiscTheGoodsWerePhysicallyOnHand;
       case 'urgent_sale':
-        return 'فروش فوری؛ اصلاح بعدی';
+        return appL10n().qsDiscImmediateSaleAdjustLater;
       case 'other':
-        return 'سایر';
+        return appL10n().other;
       default:
         return code ?? '-';
     }
@@ -159,10 +161,10 @@ class _QuickSalesStockDiscrepanciesPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مغایرت‌های موجودی فروش سریع'),
+        title: Text(appL10n().quickSalesStockDiscrepanciesMenu),
         actions: [
           IconButton(
-            tooltip: 'بازخوانی',
+            tooltip: appL10n().workflowRefresh,
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh),
           ),
@@ -178,17 +180,17 @@ class _QuickSalesStockDiscrepanciesPageState
                   width: 210,
                   child: DropdownButtonFormField<String>(
                     initialValue: _status,
-                    decoration: const InputDecoration(
-                      labelText: 'وضعیت پرونده',
+                    decoration: InputDecoration(
+                      labelText: appL10n().qsDiscCaseStatus,
                       isDense: true,
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 'open', child: Text('باز')),
+                    items: [
+                      DropdownMenuItem(value: 'open', child: Text(appL10n().open)),
                       DropdownMenuItem(
                         value: 'resolved',
-                        child: Text('رفع‌شده'),
+                        child: Text(appL10n().qsDiscResolved),
                       ),
-                      DropdownMenuItem(value: 'all', child: Text('همه')),
+                      DropdownMenuItem(value: 'all', child: Text(appL10n().expiryReportAllStatuses)),
                     ],
                     onChanged: _loading
                         ? null
@@ -202,7 +204,7 @@ class _QuickSalesStockDiscrepanciesPageState
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'فروش‌هایی که با مجوز یک‌باره موجودی منفی ثبت شده‌اند در این بخش رسیدگی می‌شوند.',
+                    appL10n().qsDiscSalesRecordedWithAOneTime,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -254,7 +256,7 @@ class _QuickSalesStockDiscrepanciesPageState
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  'پرونده #${item['id']}',
+                  appL10n().qsDiscCaseP0('${item['id']}'),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -266,27 +268,27 @@ class _QuickSalesStockDiscrepanciesPageState
                         : Icons.check_circle_outline,
                     size: 18,
                   ),
-                  label: Text(isOpen ? 'باز' : 'رفع‌شده'),
+                  label: Text(isOpen ? appL10n().open : appL10n().qsDiscResolved),
                   side: BorderSide.none,
                 ),
-                Text('فاکتور: ${invoiceCode ?? '#$invoiceId'}'),
-                Text('ثبت: ${_dateTime(item['created_at'])}'),
+                Text(appL10n().rpInvoiceP0('${invoiceCode ?? '#$invoiceId'}')),
+                Text(appL10n().qsDiscRecordedP0('${_dateTime(item['created_at'])}')),
                 if (!isOpen && item['resolved_at'] != null)
-                  Text('رفع: ${_dateTime(item['resolved_at'])}'),
+                  Text(appL10n().qsDiscResolvedP0('${_dateTime(item['resolved_at'])}')),
               ],
             ),
             const SizedBox(height: 6),
-            Text('علت: ${_reasonLabel(item['reason_code']?.toString())}'),
+            Text(appL10n().qsDiscReasonP0('${_reasonLabel(item['reason_code']?.toString())}')),
             if (note.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('توضیح: $note'),
+              Text(appL10n().qsDiscNoteP0('${note}')),
             ],
             const SizedBox(height: 12),
             _DiscrepancyLinesTable(lines: lines),
             if (!isOpen && item['resolution_document_id'] != null) ...[
               const SizedBox(height: 8),
               Text(
-                'سند اصلاح: #${item['resolution_document_id']}',
+                appL10n().qsDiscAdjustmentDocumentP0('${item['resolution_document_id']}'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -297,13 +299,13 @@ class _QuickSalesStockDiscrepanciesPageState
                 child: FilledButton.icon(
                   onPressed: _loading ? null : () => _resolve(item),
                   icon: const Icon(Icons.inventory_2_outlined),
-                  label: const Text('رفع مغایرت'),
+                  label: Text(appL10n().qsDiscResolveDiscrepancy),
                 ),
               ),
             ] else if (isOpen) ...[
               const SizedBox(height: 12),
               Text(
-                'برای رفع مغایرت، مجوزهای ایجاد و قطعی‌کردن کالای درآمدشده لازم است.',
+                appL10n().qsDiscResolvingADiscrepancyRequiresCreateAnd,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
@@ -331,17 +333,17 @@ class _DiscrepancyLinesTable extends StatelessWidget {
         headingRowHeight: 40,
         dataRowMinHeight: 42,
         dataRowMaxHeight: 56,
-        columns: const [
-          DataColumn(label: Text('کالا')),
-          DataColumn(label: Text('انبار')),
-          DataColumn(label: Text('موجودی زمان فروش'), numeric: true),
-          DataColumn(label: Text('مقدار فروش'), numeric: true),
-          DataColumn(label: Text('کسری'), numeric: true),
-          DataColumn(label: Text('اصلاح‌شده'), numeric: true),
+        columns: [
+          DataColumn(label: Text(appL10n().product)),
+          DataColumn(label: Text(appL10n().advancedProductionColWarehouse)),
+          DataColumn(label: Text(appL10n().qsDiscStockAtSaleTime), numeric: true),
+          DataColumn(label: Text(appL10n().productCommercialInsightsSaleQuantity), numeric: true),
+          DataColumn(label: Text(appL10n().advancedProductionColShortage), numeric: true),
+          DataColumn(label: Text(appL10n().qsDiscAdjusted), numeric: true),
         ],
         rows: lines.map((line) {
           final productName =
-              line['product_name'] ?? 'کالای #${line['product_id']}';
+              line['product_name'] ?? appL10n().qsDiscItemP0('${line['product_id']}');
           final productCode = line['product_code']?.toString();
           return DataRow(
             cells: [
@@ -457,7 +459,7 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
       if (rawCost.isNotEmpty && (unitCost == null || unitCost < 0)) {
         SnackBarHelper.showError(
           context,
-          message: 'بهای واحد سطر ${index + 1} معتبر نیست',
+          message: appL10n().qsDiscTheUnitCostOnRowP0('${index + 1}'),
         );
         return;
       }
@@ -481,7 +483,7 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('رفع مغایرت پرونده #${widget.discrepancy['id']}'),
+      title: Text(appL10n().qsDiscResolveDiscrepancyCaseP0('${widget.discrepancy['id']}')),
       content: SizedBox(
         width: 700,
         child: SingleChildScrollView(
@@ -489,12 +491,12 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'این عملیات به‌اندازه تمام کسری، سند قطعی «کالای درآمدشده» می‌سازد، موجودی را اصلاح می‌کند و بهای تمام‌شده فاکتور را بازشناسی می‌کند.',
+              Text(
+                appL10n().qsDiscThisPostsAGoodsReceivedDocument,
               ),
               const SizedBox(height: 8),
               Text(
-                'تاریخ اصلاح باید روز واقعی کشف و ثبت اصلاح باشد. اگر خرید، انتقال یا موجودی ابتدای دوره ثبت نشده، ابتدا همان سند اصلی را ثبت کنید.',
+                appL10n().qsDiscTheAdjustmentDateMustBeThe,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
@@ -503,7 +505,7 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
                 child: DateInputField(
                   value: _documentDate,
                   onChanged: (value) => setState(() => _documentDate = value),
-                  labelText: 'تاریخ اصلاح',
+                  labelText: appL10n().qsDiscAdjustmentDate,
                   calendarController: widget.calendarController,
                   isDense: true,
                 ),
@@ -527,14 +529,14 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${line['product_name'] ?? 'کالای #${line['product_id']}'}',
+                                '${line['product_name'] ?? appL10n().productHashP0('${line['product_id']}')}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'انبار: ${line['warehouse_name'] ?? '#${line['warehouse_id']}'} — مقدار اصلاح: ${formatWithThousands(remaining)}',
+                                appL10n().qsDiscWarehouseP0AdjustmentQtyP1('${line['warehouse_name'] ?? '#${line['warehouse_id']}'}', '${formatWithThousands(remaining)}'),
                               ),
                             ],
                           ),
@@ -555,14 +557,14 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
                             ],
                             decoration: InputDecoration(
                               labelText: widget.allowManualUnitCost
-                                  ? 'بهای واحد (اختیاری)'
-                                  : 'بهای واحد پایه',
+                                  ? appL10n().qsDiscUnitCostOptional
+                                  : appL10n().qsDiscBaseUnitCost,
                               hintText: suggested > 0
                                   ? formatWithThousands(suggested)
-                                  : 'قیمت خرید پایه',
+                                  : appL10n().qsDiscBasePurchasePrice,
                               helperText: widget.allowManualUnitCost
-                                  ? 'خالی = بهای پایه کالا'
-                                  : 'از قیمت خرید پایه کالا خوانده می‌شود',
+                                  ? appL10n().qsDiscEmptyItemBaseCost
+                                  : appL10n().qsDiscReadFromTheItemSBase,
                               isDense: true,
                             ),
                           ),
@@ -577,11 +579,11 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
                 value: _confirmed,
                 onChanged: (value) =>
                     setState(() => _confirmed = value == true),
-                title: const Text(
-                  'تأیید می‌کنم این موجودی فیزیکی، مازادِ ثبت‌نشده با منشأ نامشخص است.',
+                title: Text(
+                  appL10n().qsDiscIConfirmThisPhysicalStockIs,
                 ),
-                subtitle: const Text(
-                  'این گزینه جایگزین ثبت سند خرید، انتقال یا موجودی اول دوره نیست.',
+                subtitle: Text(
+                  appL10n().qsDiscThisIsNotASubstituteFor,
                 ),
                 controlAffinity: ListTileControlAffinity.leading,
               ),
@@ -592,11 +594,11 @@ class _ResolveDiscrepancyDialogState extends State<_ResolveDiscrepancyDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('انصراف'),
+          child: Text(appL10n().cancel),
         ),
         FilledButton(
           onPressed: _confirmed && _documentDate != null ? _submit : null,
-          child: const Text('ثبت اصلاح و بستن پرونده'),
+          child: Text(appL10n().qsDiscPostTheAdjustmentAndCloseThe),
         ),
       ],
     );
@@ -624,8 +626,8 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               status == 'open'
-                  ? 'پرونده مغایرت بازی وجود ندارد'
-                  : 'موردی برای نمایش پیدا نشد',
+                  ? appL10n().qsDiscThereIsNoOpenDiscrepancyCase
+                  : appL10n().qsDiscNothingToShow,
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ],

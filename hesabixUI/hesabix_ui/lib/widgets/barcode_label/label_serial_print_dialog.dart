@@ -1,6 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../utils/snackbar_helper.dart';
 import 'label_print_job_dialog.dart';
@@ -64,7 +65,7 @@ class _LabelSerialPrintDialogState extends State<LabelSerialPrintDialog> {
   }
 
   Future<void> _submit() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final start = int.tryParse(_startCtrl.text.trim());
     final end = int.tryParse(_endCtrl.text.trim());
     final pad = int.tryParse(_padCtrl.text.trim()) ?? 0;
@@ -118,7 +119,7 @@ class _LabelSerialPrintDialogState extends State<LabelSerialPrintDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final preview = _previewValues();
     return AlertDialog(
       title: Text(t.barcodeLabelSerialPrintTitle),

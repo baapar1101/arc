@@ -121,9 +121,7 @@ def apply_support_billing_settings(
 	if support_billing_mode is not None:
 		mode = str(support_billing_mode).strip().lower()
 		if mode not in ALLOWED_BILLING_MODES:
-			raise ApiError(
-				"INVALID_SUPPORT_BILLING_MODE",
-				"حالت صورتحساب پشتیبانی باید free، paid یا hybrid باشد",
+			raise ApiError("INVALID_SUPPORT_BILLING_MODE", "INVALID_SUPPORT_BILLING_MODE",
 				http_status=400,
 			)
 		_upsert_setting_string(db, SYSTEM_CONFIG_SUPPORT_BILLING_MODE, mode)
@@ -161,13 +159,13 @@ def apply_support_billing_settings(
 	elif support_default_gateway_id is not None:
 		gid = int(support_default_gateway_id)
 		if gid < 0:
-			raise ApiError("INVALID_GATEWAY", "شناسه درگاه نامعتبر است", http_status=400)
+			raise ApiError("INVALID_GATEWAY", "INVALID_GATEWAY", http_status=400)
 		if gid > 0:
 			from adapters.db.models.payment_gateway import PaymentGateway
 
 			gw = db.query(PaymentGateway).filter(PaymentGateway.id == gid).first()
 			if not gw:
-				raise ApiError("GATEWAY_NOT_FOUND", "درگاه پرداخت یافت نشد", http_status=404)
+				raise ApiError("GATEWAY_NOT_FOUND", "GATEWAY_NOT_FOUND", http_status=404)
 		_upsert_setting_int(db, SYSTEM_CONFIG_SUPPORT_DEFAULT_GATEWAY_ID, gid)
 
 	if support_invoice_prefix is not None:

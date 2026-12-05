@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../theme/tokens/extensions.dart';
@@ -131,7 +133,7 @@ class AdminLoadBody extends StatelessWidget {
             children: [
               Text(error!, textAlign: TextAlign.center),
               const SizedBox(height: 8),
-              TextButton(onPressed: onRetry, child: Text(adminTx(context, 'تلاش مجدد', 'Retry'))),
+              TextButton(onPressed: onRetry, child: Text(appL10n().loanFacilityRetry)),
             ],
           ),
         ),

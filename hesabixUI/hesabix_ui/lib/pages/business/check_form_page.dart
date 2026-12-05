@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
@@ -150,7 +151,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
       });
     } catch (e) {
       if (mounted) {
-        _showError('خطا در بارگذاری اطلاعات چک: ${ErrorExtractor.forContext(e, context)}');
+        _showError(appL10n().chkDetErrorLoadingCheckDetailsP0('${ErrorExtractor.forContext(e, context)}'));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -185,24 +186,24 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
   }
 
   String? _validate() {
-    if (_type != 'received' && _type != 'transferred') return 'نوع چک الزامی است';
+    if (_type != 'received' && _type != 'transferred') return appL10n().chkFormChequeTypeIsRequired;
     if (_selectedPerson == null) {
-      return _type == 'received' ? 'انتخاب شخص برای چک دریافتی الزامی است' : 'انتخاب گیرنده چک پرداختنی الزامی است';
+      return _type == 'received' ? appL10n().chkFormAPersonIsRequiredForA : appL10n().chkFormAPayeeIsRequiredForA;
     }
-    if ((_checkNumberCtrl.text.trim()).isEmpty) return 'شماره چک الزامی است';
+    if ((_checkNumberCtrl.text.trim()).isEmpty) return appL10n().chkFormChequeNumberIsRequired;
     final sayadText = _sayadCtrl.text.trim();
     if (sayadText.isNotEmpty) {
-      if (sayadText.length != 16) return 'شناسه صیاد باید 16 رقم باشد';
-      if (!RegExp(r'^\d+$').hasMatch(sayadText)) return 'شناسه صیاد باید فقط عدد باشد';
+      if (sayadText.length != 16) return appL10n().chkFormSayadIdMustBe16Digits;
+      if (!RegExp(r'^\d+$').hasMatch(sayadText)) return appL10n().chkFormSayadIdMustBeNumeric;
     }
-    if (_issueDate == null) return 'تاریخ صدور الزامی است';
-    if (_dueDate == null) return 'تاریخ سررسید الزامی است';
+    if (_issueDate == null) return appL10n().chkFormIssueDateIsRequired;
+    if (_dueDate == null) return appL10n().chkFormDueDateIsRequired;
     if (_issueDate != null && _dueDate != null && _dueDate!.isBefore(_issueDate!)) {
-      return 'تاریخ سررسید نمی‌تواند قبل از تاریخ صدور باشد';
+      return appL10n().chkFormDueDateCannotBeBeforeIssue;
     }
     final amount = num.tryParse(_amountCtrl.text.replaceAll(',', '').trim());
-    if (amount == null || amount <= 0) return 'مبلغ باید عددی بزرگتر از صفر باشد';
-    if (_currencyId == null) return 'واحد پول الزامی است';
+    if (amount == null || amount <= 0) return appL10n().chkFormAmountMustBeGreaterThanZero;
+    if (_currencyId == null) return appL10n().chkFormCurrencyIsRequired;
     return null;
   }
 
@@ -216,7 +217,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
     try {
       final payload = <String, dynamic>{
         'type': _type,
-        'person_id': _selectedPerson!.id, // همیشه باید مقدار داشته باشد (توسط اعتبارسنجی بررسی شده)
+        'person_id': _selectedPerson!.id, // همیشه باید مقدار داشته باشد (توسط اعتبارسنجی بررسی شده) +
         'issue_date': HesabixDateUtils.formatForApiDate(_issueDate!),
         'due_date': HesabixDateUtils.formatForApiDate(_dueDate!),
         'check_number': _checkNumberCtrl.text.trim(),
@@ -237,12 +238,12 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
       }
 
       if (!mounted) return;
-      SnackBarHelper.show(context, message: widget.checkId == null ? 'چک ثبت شد' : 'چک ویرایش شد');
+      SnackBarHelper.show(context, message: widget.checkId == null ? appL10n().chkFormChequeSaved : appL10n().chkFormChequeUpdated);
       Navigator.of(context).pop(true);
       widget.onSuccess?.call();
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         _showError(_buildSaveErrorMessage(error: e, t: t));
       }
     } finally {
@@ -272,7 +273,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
         rawError.contains('sayad') ||
         rawError.contains('sayad_code') ||
         extracted.contains('sayad') ||
-        extracted.contains('شناسه صیاد');
+        extracted.contains(appL10n().chkLeftSayadId);
 
     return looksLikeDuplicate && mentionsSayad;
   }
@@ -283,7 +284,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isEdit = widget.checkId != null;
 
     if (!widget.authStore.canWriteSection('checks')) {
@@ -332,12 +333,12 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                   // نوع چک
                   DropdownButtonFormField<String>(
                     initialValue: _type,
-                    items: const [
-                      DropdownMenuItem(value: 'received', child: Text('دریافتی')),
-                      DropdownMenuItem(value: 'transferred', child: Text('پرداختنی (صادرشده)')),
+                    items: [
+                      DropdownMenuItem(value: 'received', child: Text(appL10n().chkLeftReceivable)),
+                      DropdownMenuItem(value: 'transferred', child: Text(appL10n().chkFormPayableIssued)),
                     ],
                     onChanged: (val) => setState(() => _type = val),
-                    decoration: const InputDecoration(labelText: 'نوع چک *', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: appL10n().chkFormChequeType, border: OutlineInputBorder()),
                   ),
                   const SizedBox(height: 12),
 
@@ -348,10 +349,10 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                     selectedPerson: _selectedPerson,
                     onChanged: (p) => setState(() => _selectedPerson = p),
                     isRequired: true,
-                    label: _type == 'received' ? 'شخص (صادرکننده چک دریافتی)' : 'شخص (گیرنده چک پرداختنی)',
+                    label: _type == 'received' ? appL10n().chkFormPersonIssuerOfReceivedCheque : appL10n().chkFormPersonPayeeOfPayableCheque,
                     hintText: _type == 'received'
-                        ? 'جست‌وجو و انتخاب شخص'
-                        : 'جست‌وجو و انتخاب شخصی که چک به او داده می‌شود',
+                        ? appL10n().repairShopPersonHint
+                        : appL10n().chkFormSearchAndSelectThePersonThe,
                   ),
                   const SizedBox(height: 12),
 
@@ -365,8 +366,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             widget.calendarController != null
                                 ? DateInputField(
                                     value: _issueDate,
-                                    labelText: 'تاریخ صدور *',
-                                    hintText: 'انتخاب تاریخ صدور',
+                                    labelText: appL10n().chkFormIssueDate,
+                                    hintText: appL10n().chkFormSelectIssueDate,
                                     calendarController: widget.calendarController!,
                                     onChanged: (d) => setState(() => _issueDate = d),
                                   )
@@ -375,8 +376,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             widget.calendarController != null
                                 ? DateInputField(
                                     value: _dueDate,
-                                    labelText: 'تاریخ سررسید *',
-                                    hintText: 'انتخاب تاریخ سررسید',
+                                    labelText: appL10n().chkFormDueDate,
+                                    hintText: appL10n().chkFormSelectDueDate,
                                     calendarController: widget.calendarController!,
                                     onChanged: (d) => setState(() => _dueDate = d),
                                   )
@@ -390,8 +391,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                               child: widget.calendarController != null
                                   ? DateInputField(
                                       value: _issueDate,
-                                      labelText: 'تاریخ صدور *',
-                                      hintText: 'انتخاب تاریخ صدور',
+                                      labelText: appL10n().chkFormIssueDate,
+                                      hintText: appL10n().chkFormSelectIssueDate,
                                       calendarController: widget.calendarController!,
                                       onChanged: (d) => setState(() => _issueDate = d),
                                     )
@@ -402,8 +403,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                               child: widget.calendarController != null
                                   ? DateInputField(
                                       value: _dueDate,
-                                      labelText: 'تاریخ سررسید *',
-                                      hintText: 'انتخاب تاریخ سررسید',
+                                      labelText: appL10n().chkFormDueDate,
+                                      hintText: appL10n().chkFormSelectDueDate,
                                       calendarController: widget.calendarController!,
                                       onChanged: (d) => setState(() => _dueDate = d),
                                     )
@@ -425,12 +426,12 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                           children: [
                             TextFormField(
                               controller: _checkNumberCtrl,
-                              decoration: const InputDecoration(labelText: 'شماره چک *', border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().chkFormChequeNumber, border: OutlineInputBorder()),
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _sayadCtrl,
-                              decoration: const InputDecoration(labelText: 'شناسه صیاد', border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().chkLeftSayadId, border: OutlineInputBorder()),
                             ),
                           ],
                         );
@@ -440,8 +441,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             Expanded(
                               child: TextFormField(
                                 controller: _checkNumberCtrl,
-                                decoration: const InputDecoration(
-                                  labelText: 'شماره چک *',
+                                decoration: InputDecoration(
+                                  labelText: appL10n().chkFormChequeNumber,
                                   border: OutlineInputBorder(),
                                 ),
                               ),
@@ -450,8 +451,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             Expanded(
                               child: TextFormField(
                                 controller: _sayadCtrl,
-                                decoration: const InputDecoration(
-                                  labelText: 'شناسه صیاد',
+                                decoration: InputDecoration(
+                                  labelText: appL10n().chkLeftSayadId,
                                   border: OutlineInputBorder(),
                                 ),
                               ),
@@ -472,15 +473,15 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                           children: [
                             TextFormField(
                               controller: _bankCtrl,
-                              decoration: const InputDecoration(
-                                labelText: 'بانک صادرکننده',
+                              decoration: InputDecoration(
+                                labelText: appL10n().chkFormIssuingBank,
                                 border: OutlineInputBorder(),
                               ),
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
                               controller: _branchCtrl,
-                              decoration: const InputDecoration(labelText: 'شعبه', border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().chkLeftBranch, border: OutlineInputBorder()),
                             ),
                           ],
                         );
@@ -490,8 +491,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             Expanded(
                               child: TextFormField(
                                 controller: _bankCtrl,
-                                decoration: const InputDecoration(
-                                  labelText: 'بانک صادرکننده',
+                                decoration: InputDecoration(
+                                  labelText: appL10n().chkFormIssuingBank,
                                   border: OutlineInputBorder(),
                                 ),
                               ),
@@ -500,7 +501,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                             Expanded(
                               child: TextFormField(
                                 controller: _branchCtrl,
-                                decoration: const InputDecoration(labelText: 'شعبه', border: OutlineInputBorder()),
+                                decoration: InputDecoration(labelText: appL10n().chkLeftBranch, border: OutlineInputBorder()),
                               ),
                             ),
                           ],
@@ -524,15 +525,15 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                 EnglishDigitsFormatter(),
                                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                               ],
-                              decoration: const InputDecoration(labelText: 'مبلغ *', border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().docDlgAmount, border: OutlineInputBorder()),
                             ),
                             const SizedBox(height: 12),
                             CurrencyPickerWidget(
                               businessId: widget.businessId,
                               selectedCurrencyId: _currencyId,
                               onChanged: (id) => setState(() => _currencyId = id),
-                              label: 'واحد پول',
-                              hintText: 'انتخاب واحد پول',
+                              label: appL10n().currency,
+                              hintText: appL10n().chkFormSelectCurrency,
                             ),
                           ],
                         );
@@ -547,7 +548,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                   EnglishDigitsFormatter(),
                                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                                 ],
-                                decoration: const InputDecoration(labelText: 'مبلغ *', border: OutlineInputBorder()),
+                                decoration: InputDecoration(labelText: appL10n().docDlgAmount, border: OutlineInputBorder()),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -556,8 +557,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                 businessId: widget.businessId,
                                 selectedCurrencyId: _currencyId,
                                 onChanged: (id) => setState(() => _currencyId = id),
-                                label: 'واحد پول',
-                                hintText: 'انتخاب واحد پول',
+                                label: appL10n().currency,
+                                hintText: appL10n().chkFormSelectCurrency,
                               ),
                             ),
                           ],
@@ -577,8 +578,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                               widget.calendarController != null
                                   ? DateInputField(
                                       value: _documentDate,
-                                      labelText: 'تاریخ سند',
-                                      hintText: 'انتخاب تاریخ سند',
+                                      labelText: appL10n().yearEndSplitBasisDocumentDate,
+                                      hintText: appL10n().chkFormSelectDocumentDate,
                                       calendarController: widget.calendarController!,
                                       onChanged: (d) => setState(() => _documentDate = d),
                                     )
@@ -588,7 +589,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                 businessId: widget.businessId,
                                 scope: FrequentDescriptionScope.check,
                                 controller: _docDescCtrl,
-                                decoration: const InputDecoration(labelText: 'شرح سند', border: OutlineInputBorder()),
+                                decoration: InputDecoration(labelText: appL10n().workflowFieldDescDocDescription, border: OutlineInputBorder()),
                               ),
                             ],
                           );
@@ -599,8 +600,8 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                 child: widget.calendarController != null
                                     ? DateInputField(
                                         value: _documentDate,
-                                        labelText: 'تاریخ سند',
-                                        hintText: 'انتخاب تاریخ سند',
+                                        labelText: appL10n().yearEndSplitBasisDocumentDate,
+                                        hintText: appL10n().chkFormSelectDocumentDate,
                                         calendarController: widget.calendarController!,
                                         onChanged: (d) => setState(() => _documentDate = d),
                                       )
@@ -612,7 +613,7 @@ class _CheckFormDialogState extends State<CheckFormDialog> {
                                   businessId: widget.businessId,
                                   scope: FrequentDescriptionScope.check,
                                   controller: _docDescCtrl,
-                                  decoration: const InputDecoration(labelText: 'شرح سند', border: OutlineInputBorder()),
+                                  decoration: InputDecoration(labelText: appL10n().workflowFieldDescDocDescription, border: OutlineInputBorder()),
                                 ),
                               ),
                             ],

@@ -206,9 +206,7 @@ def assert_lead_identity_available(
         exclude_person_id=exclude_person_id,
     )
     if duplicate_should_block(matches, allow_similar):
-        raise ApiError(
-            "CRM_LEAD_DUPLICATE",
-            "سرنخ یا شخص مشابه با همین موبایل یا ایمیل وجود دارد (CRM_LEAD_DUPLICATE).",
+        raise ApiError("CRM_LEAD_DUPLICATE", "CRM_LEAD_DUPLICATE",
             http_status=409,
             details=matches,
         )

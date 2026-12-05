@@ -61,10 +61,17 @@ DEFAULT_NOTE_TYPES: List[Dict[str, Any]] = [
 def resolve_i18n_map(title_i18n: dict | None, lang: str) -> str:
     if not title_i18n or not isinstance(title_i18n, dict):
         return ""
-    base = (lang or "en").split("-")[0].lower()
-    if base not in ("fa", "en"):
-        base = "en"
-    v = title_i18n.get(base) or title_i18n.get("fa") or title_i18n.get("en")
+    raw = (lang or "en").replace("_", "-")
+    low = raw.lower()
+    base = low.split("-")[0]
+    candidates = [raw, low, base]
+    if low.startswith("fa-af") or low == "prs":
+        candidates.extend(["fa-AF", "fa"])
+    for key in candidates:
+        v = title_i18n.get(key)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    v = title_i18n.get("en") or title_i18n.get("fa")
     if isinstance(v, str) and v.strip():
         return v.strip()
     for _k, val in title_i18n.items():
@@ -407,7 +414,7 @@ def create_note(
     ensure_default_note_types(db, business_id)
     uid = ctx.get_user_id()
     if uid is None:
-        raise ApiError("UNAUTHORIZED", "Unauthorized", http_status=401, translator=translator)
+        raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401, translator=translator)
     if visibility not in ("private", "business_public", "shared"):
         raise ApiError("CRM_NOTE_VISIBILITY_INVALID", "Invalid visibility", translator=translator)
     ntype = db.get(CrmNoteType, note_type_id)
@@ -675,12 +682,12 @@ def _require_linked_record_access(db: Session, ctx: AuthContext, business_id: in
     if lead_id:
         lead = db.query(Lead).filter(Lead.id == lead_id, Lead.business_id == business_id).first()
         if lead is None:
-            raise ApiError("NOT_FOUND", "رکورد یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         assert_can_view_record(db, business_id, ctx, "lead", lead, write=write)
     if deal_id:
         deal = db.query(Deal).filter(Deal.id == deal_id, Deal.business_id == business_id).first()
         if deal is None:
-            raise ApiError("NOT_FOUND", "رکورد یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         assert_can_view_record(db, business_id, ctx, "deal", deal, write=write)
 
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/referral_store.dart';
 import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
@@ -318,9 +319,9 @@ class _MarketingPageState extends State<MarketingPage> {
                 pageSizeOptions: const [10, 20, 50, 100],
                 showRefreshButton: true,
                 showClearFiltersButton: true,
-                emptyStateMessage: 'هیچ معرفی‌ای یافت نشد',
-                loadingMessage: 'در حال بارگذاری معرفی‌ها...',
-                errorMessage: 'خطا در بارگذاری معرفی‌ها',
+                emptyStateMessage: appL10n().mktPageNoReferralsFound,
+                loadingMessage: appL10n().mktPageLoadingReferrals,
+                errorMessage: appL10n().mktPageErrorLoadingReferrals,
                 enableHorizontalScroll: true,
                 minTableWidth: 600,
                 showBorder: true,

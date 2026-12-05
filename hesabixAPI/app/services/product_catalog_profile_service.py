@@ -26,11 +26,11 @@ def normalize_catalog_specifications(raw: Any) -> Optional[List[Dict[str, Any]]]
 	if raw is None:
 		return None
 	if not isinstance(raw, list):
-		raise ApiError("INVALID_CATALOG_SPECIFICATIONS", "مشخصات کاتالوگ باید آرایه باشد", http_status=400)
+		raise ApiError("INVALID_CATALOG_SPECIFICATIONS", "INVALID_CATALOG_SPECIFICATIONS", http_status=400)
 	out: List[Dict[str, Any]] = []
 	for idx, item in enumerate(raw):
 		if not isinstance(item, dict):
-			raise ApiError("INVALID_CATALOG_SPECIFICATIONS", f"ردیف مشخصات {idx + 1} نامعتبر است", http_status=400)
+			raise ApiError("INVALID_CATALOG_SPECIFICATIONS", "INVALID_CATALOG_SPECIFICATIONS", http_status=400)
 		label = str(item.get("label") or "").strip()
 		value = str(item.get("value") or "").strip()
 		if not label:
@@ -40,7 +40,7 @@ def normalize_catalog_specifications(raw: Any) -> Optional[List[Dict[str, Any]]]
 			try:
 				field_id = int(field_id)
 			except (TypeError, ValueError):
-				raise ApiError("INVALID_CATALOG_SPECIFICATIONS", f"شناسه فیلد در ردیف {idx + 1} نامعتبر است", http_status=400)
+				raise ApiError("INVALID_CATALOG_SPECIFICATIONS", "INVALID_CATALOG_SPECIFICATIONS", http_status=400)
 		sort_order = item.get("sort_order", idx)
 		try:
 			sort_order = int(sort_order)
@@ -88,9 +88,7 @@ def validate_catalog_profile_for_publish(
 			values_by_field_id[int(fid)] = val
 	missing = [f.title for f in required_fields if f.id not in values_by_field_id]
 	if missing:
-		raise ApiError(
-			"CATALOG_REQUIRED_SPECS_MISSING",
-			f"فیلدهای اجباری کاتالوگ تکمیل نشده‌اند: {', '.join(missing)}",
+		raise ApiError("CATALOG_REQUIRED_SPECS_MISSING", "CATALOG_REQUIRED_SPECS_MISSING",
 			http_status=400,
 		)
 
@@ -122,7 +120,7 @@ def normalize_catalog_gallery_file_ids(raw: Any) -> Optional[List[str]]:
 	if raw is None:
 		return None
 	if not isinstance(raw, list):
-		raise ApiError("INVALID_CATALOG_GALLERY", "گالری کاتالوگ باید آرایه باشد", http_status=400)
+		raise ApiError("INVALID_CATALOG_GALLERY", "INVALID_CATALOG_GALLERY", http_status=400)
 	seen: set[str] = set()
 	out: List[str] = []
 	for item in raw:
@@ -130,13 +128,11 @@ def normalize_catalog_gallery_file_ids(raw: Any) -> Optional[List[str]]:
 		if not s or s in seen:
 			continue
 		if len(s) > 64:
-			raise ApiError("INVALID_CATALOG_GALLERY", "شناسه فایل گالری نامعتبر است", http_status=400)
+			raise ApiError("INVALID_CATALOG_GALLERY", "INVALID_CATALOG_GALLERY", http_status=400)
 		seen.add(s)
 		out.append(s)
 		if len(out) > _MAX_GALLERY_IMAGES:
-			raise ApiError(
-				"CATALOG_GALLERY_TOO_LARGE",
-				f"حداکثر {_MAX_GALLERY_IMAGES} تصویر در گالری مجاز است",
+			raise ApiError("CATALOG_GALLERY_TOO_LARGE", "CATALOG_GALLERY_TOO_LARGE",
 				http_status=400,
 			)
 	return out or None

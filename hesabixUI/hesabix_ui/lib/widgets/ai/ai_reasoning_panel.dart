@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_stream_event.dart';
 import 'ai_agent_trace_timeline.dart';
 import 'ai_agent_todo_list.dart';
@@ -120,7 +121,7 @@ class _AIReasoningPanelState extends State<AIReasoningPanel>
       return const SizedBox.shrink();
     }
 
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final detailCount = reasoning.length +

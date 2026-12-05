@@ -154,29 +154,21 @@ def validate_generate_keys_request(request_data: GenerateKeysRequest) -> None:
     national_id = re.sub(r"[\s\-]", "", request_data.national_id or "")
     is_valid, person_kind = validate_national_id(national_id)
     if not is_valid:
-        raise ApiError(
-            "TAX_INVALID_NATIONAL_ID",
-            "کد ملی / شناسه ملی نامعتبر است.",
+        raise ApiError("TAX_INVALID_NATIONAL_ID", "TAX_INVALID_NATIONAL_ID",
             http_status=400,
         )
 
     if request_data.person_type == "natural" and person_kind != "natural":
-        raise ApiError(
-            "TAX_INVALID_NATIONAL_ID",
-            "برای شخص حقیقی، کد ملی ۱۰ رقمی وارد کنید.",
+        raise ApiError("TAX_INVALID_NATIONAL_ID", "TAX_INVALID_NATIONAL_ID",
             http_status=400,
         )
     if request_data.person_type == "legal" and person_kind != "legal":
-        raise ApiError(
-            "TAX_INVALID_NATIONAL_ID",
-            "برای شخص حقوقی، شناسه ملی ۱۱ رقمی وارد کنید.",
+        raise ApiError("TAX_INVALID_NATIONAL_ID", "TAX_INVALID_NATIONAL_ID",
             http_status=400,
         )
 
     if not (request_data.name_fa or "").strip():
-        raise ApiError(
-            "TAX_CSR_NAME_REQUIRED",
-            "نام فارسی برای ساخت CSR الزامی است.",
+        raise ApiError("TAX_CSR_NAME_REQUIRED", "TAX_CSR_NAME_REQUIRED",
             http_status=400,
         )
 
@@ -193,16 +185,12 @@ def validate_tax_setting_key_material(payload: Dict[str, Any]) -> None:
         return
 
     if public_key and not private_key_matches_public_key(private_key, public_key):
-        raise ApiError(
-            "TAX_KEY_PUBLIC_MISMATCH",
-            "کلید عمومی ذخیره‌شده با کلید خصوصی هم‌خوان نیست.",
+        raise ApiError("TAX_KEY_PUBLIC_MISMATCH", "TAX_KEY_PUBLIC_MISMATCH",
             http_status=400,
         )
 
     if certificate and not private_key_matches_certificate(private_key, certificate):
-        raise ApiError(
-            "TAX_KEY_CERT_MISMATCH",
-            "گواهی دیجیتال با کلید خصوصی جفت نیست. همان گواهی صادرشده از CSR این کلید را بارگذاری کنید.",
+        raise ApiError("TAX_KEY_CERT_MISMATCH", "TAX_KEY_CERT_MISMATCH",
             http_status=400,
         )
 

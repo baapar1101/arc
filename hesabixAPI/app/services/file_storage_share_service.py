@@ -38,7 +38,7 @@ def _get_file_for_business(db: Session, business_id: int, file_id: str) -> FileS
 		.first()
 	)
 	if not row:
-		raise ApiError("FILE_NOT_FOUND", "فایل یافت نشد", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 	return row
 
 
@@ -57,7 +57,7 @@ def create_share(
 	refuse_external_oa_file(db, file_id)
 	require_oa_file_visible(db, business_id, user_id, file_id, is_admin=is_admin)
 	if expires_in_days is not None and (expires_in_days < 1 or expires_in_days > 365):
-		raise ApiError("VALIDATION_ERROR", "انقضا باید بین ۱ تا ۳۶۵ روز باشد یا خالی (بدون انقضا)", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 
 	raw = secrets.token_urlsafe(32)
 	th = _hash_share_token(raw)
@@ -180,7 +180,7 @@ def revoke_share(db: Session, business_id: int, share_id: int) -> None:
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "لینک اشتراک یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	row.revoked_at = _utcnow()
 	db.commit()
 
@@ -216,12 +216,12 @@ def update_share(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "لینک اشتراک یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if clear_password:
 		row.password_hash = None
 	elif password is not None:
 		if not password.strip():
-			raise ApiError("VALIDATION_ERROR", "رمز خالی مجاز نیست", http_status=422)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 		row.password_hash = hash_password(password.strip())
 
 	if set_expires:
@@ -229,7 +229,7 @@ def update_share(
 			row.expires_at = None
 		else:
 			if expires_in_days < 1 or expires_in_days > 365:
-				raise ApiError("VALIDATION_ERROR", "انقضا باید بین ۱ تا ۳۶۵ روز باشد یا null برای بدون انقضا", http_status=422)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 			row.expires_at = _utcnow() + timedelta(days=int(expires_in_days))
 
 	db.commit()
@@ -250,23 +250,23 @@ def get_share_by_public_token(db: Session, raw_token: str) -> FileStorageShare |
 
 def assert_share_usable(share: FileStorageShare) -> None:
 	if share.revoked_at is not None:
-		raise ApiError("SHARE_REVOKED", "این لینک غیرفعال شده است", http_status=410)
+		raise ApiError("SHARE_REVOKED", "SHARE_REVOKED", http_status=410)
 	if share.expires_at is not None and share.expires_at <= _utcnow():
-		raise ApiError("SHARE_EXPIRED", "این لینک منقضی شده است", http_status=410)
+		raise ApiError("SHARE_EXPIRED", "SHARE_EXPIRED", http_status=410)
 
 
 def unlock_share(db: Session, raw_token: str, password: Optional[str]) -> dict[str, Any]:
 	share = get_share_by_public_token(db, raw_token)
 	if not share:
-		raise ApiError("NOT_FOUND", "لینک نامعتبر است", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	assert_share_usable(share)
 	f = db.query(FileStorage).filter(FileStorage.id == share.file_storage_id).first()
 	if not f or f.deleted_at is not None:
-		raise ApiError("FILE_NOT_FOUND", "فایل دیگر در دسترس نیست", http_status=404)
+		raise ApiError("FILE_NOT_FOUND", "FILE_NOT_FOUND", http_status=404)
 
 	if share.password_hash:
 		if not password or not verify_password(password, share.password_hash):
-			raise ApiError("INVALID_PASSWORD", "رمز نادرست است", http_status=401)
+			raise ApiError("INVALID_PASSWORD", "INVALID_PASSWORD", http_status=401)
 		access = create_storage_share_access_token(share.id, ttl_seconds=6 * 3600)
 		return {"access_token": access, "expires_in_seconds": 6 * 3600}
 

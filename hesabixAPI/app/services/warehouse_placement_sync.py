@@ -35,9 +35,7 @@ def validate_warehouse_location_for_line(
 		.first()
 	)
 	if not loc:
-		raise ApiError(
-			"INVALID_WAREHOUSE_LOCATION",
-			"شناسه محل انبار معتبر نیست یا با این انبار هم‌خوان نیست",
+		raise ApiError("INVALID_WAREHOUSE_LOCATION", "INVALID_WAREHOUSE_LOCATION",
 			http_status=400,
 		)
 
@@ -76,9 +74,7 @@ def _upsert_placement_delta(
 	if row:
 		new_q = Decimal(str(row.quantity)) + delta
 		if new_q < 0:
-			raise ApiError(
-				"INSUFFICIENT_PLACEMENT_QTY",
-				"مقدار ثبت‌شده در محل برای این خروج کافی نیست؛ ابتدا قرارگیری را اصلاح کنید یا محل را خالی بگذارید",
+			raise ApiError("INSUFFICIENT_PLACEMENT_QTY", "INSUFFICIENT_PLACEMENT_QTY",
 				http_status=409,
 			)
 		if new_q == 0:
@@ -88,9 +84,7 @@ def _upsert_placement_delta(
 			row.updated_at = datetime.utcnow()
 	else:
 		if delta < 0:
-			raise ApiError(
-				"INSUFFICIENT_PLACEMENT_QTY",
-				"در این محل برای این کالا قرارگیری ثبت نشده است",
+			raise ApiError("INSUFFICIENT_PLACEMENT_QTY", "INSUFFICIENT_PLACEMENT_QTY",
 				http_status=409,
 			)
 		now = datetime.utcnow()

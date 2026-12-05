@@ -40,20 +40,20 @@ def wallet_webhook_endpoint(
 	if secret:
 		signature = request.headers.get("x-signature") or request.headers.get("X-Signature")
 		if not signature:
-			raise ApiError("INVALID_SIGNATURE", "امضای وبهوک ارسال نشده است", http_status=403)
+			raise ApiError("INVALID_SIGNATURE", "INVALID_SIGNATURE", http_status=403)
 		try:
 			body_str = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 			digest = hmac.new(secret.encode("utf-8"), body_str.encode("utf-8"), hashlib.sha256).hexdigest()
 			if not hmac.compare_digest(digest, str(signature).strip()):
-				raise ApiError("INVALID_SIGNATURE", "امضای وبهوک نامعتبر است", http_status=403)
+				raise ApiError("INVALID_SIGNATURE", "INVALID_SIGNATURE", http_status=403)
 		except ApiError:
 			raise
 		except Exception:
-			raise ApiError("INVALID_SIGNATURE", "خطا در اعتبارسنجی امضا", http_status=403)
+			raise ApiError("INVALID_SIGNATURE", "INVALID_SIGNATURE", http_status=403)
 
 	tx_id = int(payload.get("transaction_id") or 0)
 	if tx_id <= 0:
-		raise ApiError("INVALID_TX_ID", "شناسه تراکنش نامعتبر است", http_status=400)
+		raise ApiError("INVALID_TX_ID", "INVALID_TX_ID", http_status=400)
 	
 	status = str(payload.get("status") or "").lower()
 	success = status in ("success", "succeeded", "ok")
@@ -63,16 +63,16 @@ def wallet_webhook_endpoint(
 	# بارگذاری تراکنش برای بررسی‌های امنیتی
 	tx = db.query(WalletTransaction).filter(WalletTransaction.id == int(tx_id)).first()
 	if not tx:
-		raise ApiError("TX_NOT_FOUND", "تراکنش یافت نشد", http_status=404)
+		raise ApiError("TX_NOT_FOUND", "TX_NOT_FOUND", http_status=404)
 	
 	# بررسی نوع تراکنش
 	if tx.type != "top_up":
-		raise ApiError("INVALID_TX_TYPE", "تراکنش از نوع top_up نیست", http_status=400)
+		raise ApiError("INVALID_TX_TYPE", "INVALID_TX_TYPE", http_status=400)
 	
 	# بررسی تعلق تراکنش به کسب‌وکار (امنیتی)
 	business_id_from_payload = payload.get("business_id")
 	if business_id_from_payload and int(business_id_from_payload) != int(tx.business_id):
-		raise ApiError("BUSINESS_MISMATCH", "تراکنش متعلق به کسب‌وکار درخواستی نیست", http_status=403)
+		raise ApiError("BUSINESS_MISMATCH", "BUSINESS_MISMATCH", http_status=403)
 
 	# ضد تکرار ساده: ذخیره آخرین nonce در extra_info تراکنش و رد تکراری
 	user_id = None

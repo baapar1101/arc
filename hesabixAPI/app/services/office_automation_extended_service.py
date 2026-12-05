@@ -512,7 +512,7 @@ def save_sign_path_template(db: Session, business_id: int, payload: dict, user_i
 	_ensure_plugin(db, business_id)
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "Sign path name is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	row = None
 	if payload.get("id"):
 		row = db.query(OaSignPathTemplate).filter(
@@ -575,7 +575,7 @@ def start_sign_path(
 			for s in db.query(OaSignPathTemplateStep).filter(OaSignPathTemplateStep.template_id == tpl.id).order_by(OaSignPathTemplateStep.sort_order).all()
 		]
 	if not steps_payload:
-		raise ApiError("VALIDATION_ERROR", "Sign path steps are required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	for idx, item in enumerate(steps_payload):
 		pid = int(item.get("position_id") or 0)
 		_get_position(db, business_id, pid)
@@ -1128,7 +1128,7 @@ def save_cartable_rule(db: Session, business_id: int, payload: dict, user_id: in
 	_ensure_plugin(db, business_id)
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "Rule name is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	row = None
 	if payload.get("id"):
 		row = db.query(OaCartableRule).filter(OaCartableRule.id == int(payload["id"]), OaCartableRule.business_id == business_id).first()
@@ -1437,7 +1437,7 @@ def send_letter_email(
 	refuse_external_letter(letter)
 	to_email = str(payload.get("to_email") or "").strip()
 	if not to_email:
-		raise ApiError("VALIDATION_ERROR", "Destination email is required.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	from app.services.email_service import EmailService
 
 	ok = EmailService(db).send_email(

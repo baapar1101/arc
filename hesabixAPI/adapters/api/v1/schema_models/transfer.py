@@ -91,7 +91,7 @@ class TransferCreateRequest(BaseModel):
     def validate_account_type(cls, v):
         allowed_types = ['bank_account', 'cash_register', 'petty_cash']
         if v not in allowed_types:
-            raise ValueError(f'نوع حساب باید یکی از {allowed_types} باشد')
+            raise ValueError("INVALID_TRANSFER_ACCOUNT_TYPE")
         return v
     
     class Config:
@@ -155,7 +155,7 @@ class TransferUpdateRequest(BaseModel):
         if v is not None:
             allowed_types = ['bank_account', 'cash_register', 'petty_cash']
             if v not in allowed_types:
-                raise ValueError(f'نوع حساب باید یکی از {allowed_types} باشد')
+                raise ValueError("INVALID_TRANSFER_ACCOUNT_TYPE")
         return v
 
 

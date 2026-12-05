@@ -40,7 +40,7 @@ def create_bom_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.has_business_permission("inventory", "write"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = create_bom(db, business_id, payload)
     return success_response(data=format_datetime_fields(result["data"], request), request=request, message=result.get("message"))
 
@@ -59,7 +59,7 @@ def list_boms_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.can_read_section("inventory"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = list_boms(db, business_id, product_id)
     return success_response(data=format_datetime_fields(result, request), request=request)
 
@@ -78,10 +78,10 @@ def get_bom_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.can_read_section("inventory"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     item = get_bom(db, business_id, bom_id)
     if not item:
-        raise ApiError("NOT_FOUND", "BOM not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data=format_datetime_fields({"item": item}, request), request=request)
 
 
@@ -100,10 +100,10 @@ def update_bom_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.has_business_permission("inventory", "write"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = update_bom(db, business_id, bom_id, payload)
     if not result:
-        raise ApiError("NOT_FOUND", "BOM not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data=format_datetime_fields(result["data"], request), request=request, message=result.get("message"))
 
 
@@ -121,7 +121,7 @@ def delete_bom_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.has_business_permission("inventory", "delete"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.delete", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     ok = delete_bom(db, business_id, bom_id)
     return success_response({"deleted": ok}, request)
 
@@ -140,7 +140,7 @@ def explode_bom_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.can_read_section("inventory"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = explode_bom(db, business_id, payload)
     return success_response(data=format_datetime_fields(result, request), request=request)
 
@@ -159,6 +159,6 @@ def produce_draft_endpoint(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     if not ctx.has_business_permission("inventory", "write"):
-        raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     result = produce_draft(db, business_id, payload)
     return success_response(data=format_datetime_fields(result, request), request=request)

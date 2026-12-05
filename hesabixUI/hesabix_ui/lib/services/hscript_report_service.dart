@@ -1,8 +1,16 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 import '../core/api_client.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// کلاینت API گزارش‌های سفارشی HScript.
 class HScriptReportService {
@@ -211,7 +219,7 @@ class HScriptReportService {
     final raw = res.data;
     if (raw is Uint8List) return raw;
     if (raw is List<int>) return Uint8List.fromList(raw);
-    throw StateError('پاسخ PDF نامعتبر است');
+    throw StateError(_svcL10n().hscriptInvalidPdfResponse);
   }
 
   Future<Uint8List> exportPdfSaved({
@@ -232,7 +240,7 @@ class HScriptReportService {
     final raw = res.data;
     if (raw is Uint8List) return raw;
     if (raw is List<int>) return Uint8List.fromList(raw);
-    throw StateError('پاسخ PDF نامعتبر است');
+    throw StateError(_svcL10n().hscriptInvalidPdfResponse);
   }
 
   Future<Uint8List> exportExcelAdhoc({
@@ -258,7 +266,7 @@ class HScriptReportService {
     final raw = res.data;
     if (raw is Uint8List) return raw;
     if (raw is List<int>) return Uint8List.fromList(raw);
-    throw StateError('پاسخ Excel نامعتبر است');
+    throw StateError(_svcL10n().hscriptInvalidExcelResponse);
   }
 
   Future<Map<String, dynamic>> getCatalog({required int businessId}) async {

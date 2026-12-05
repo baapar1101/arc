@@ -1275,7 +1275,7 @@ def patch_call(
 	if payload.get("lead_id"):
 		linked_lead = db.query(Lead).filter(Lead.id == int(payload["lead_id"]), Lead.business_id == business_id).first()
 		if linked_lead is None:
-			raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		if auth_ctx is not None:
 			from app.services.crm_enterprise_service import assert_can_view_record
 
@@ -1286,7 +1286,7 @@ def patch_call(
 
 		linked_deal = db.query(Deal).filter(Deal.id == int(payload["deal_id"]), Deal.business_id == business_id).first()
 		if linked_deal is None:
-			raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		if auth_ctx is not None:
 			assert_can_view_record(db, business_id, auth_ctx, "deal", linked_deal, write=True)
 	for key in keys:

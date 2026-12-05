@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -129,9 +130,9 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
       if (_toDate != null) 'date_to': _toDate!.toIso8601String().split('T').first,
       if (_selectedFiscalYearId != null) 'fiscal_year_id': _selectedFiscalYearId,
       if (_selectedCurrencyId != null) 'currency_id': _selectedCurrencyId,
-      if (_selectedCashRegisterIds != null && _selectedCashRegisterIds!.isNotEmpty) 
+      if (_selectedCashRegisterIds != null && _selectedCashRegisterIds!.isNotEmpty)
         'cash_register_ids': _selectedCashRegisterIds,
-      if (_selectedPettyCashIds != null && _selectedPettyCashIds!.isNotEmpty) 
+      if (_selectedPettyCashIds != null && _selectedPettyCashIds!.isNotEmpty)
         'petty_cash_ids': _selectedPettyCashIds,
     };
   }
@@ -154,9 +155,9 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
     if (value == null) return '';
     final type = value.toString();
     if (type == 'cash_register') {
-      return 'صندوق';
+      return appL10n().cashBox;
     } else if (type == 'petty_cash') {
-      return 'تنخواه';
+      return appL10n().fixedAssetsCounterpartyPetty;
     }
     return type;
   }
@@ -173,52 +174,52 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ',
+          appL10n().dateLabel,
           formatter: (item) => _formatDate((item as Map<String, dynamic>)['document_date']),
         ),
         TextColumn(
           'document_type_name',
-          'نوع سند',
+          appL10n().documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          'شماره سند',
+          appL10n().docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'source_type',
-          'نوع',
+          appL10n().categoryType,
           formatter: (item) => _formatSourceType((item as Map<String, dynamic>)['source_type']),
         ),
         TextColumn(
           'source_code',
-          'کد',
+          appL10n().code,
           formatter: (item) => (item as Map<String, dynamic>)['source_code']?.toString() ?? '',
         ),
         TextColumn(
           'source_name',
-          'نام',
+          appL10n().firstName,
           formatter: (item) => (item as Map<String, dynamic>)['source_name']?.toString() ?? '',
         ),
         NumberColumn(
           'deposit',
-          'واریز',
+          appL10n().smsBankDeposit,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['deposit']),
         ),
         NumberColumn(
           'withdrawal',
-          'برداشت',
+          appL10n().smsBankWithdrawal,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['withdrawal']),
         ),
         NumberColumn(
           'balance',
-          'مانده',
+          appL10n().installmentsTableRemaining,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['balance']),
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          appL10n().reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -230,9 +231,9 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
       pdfEndpoint: '/api/v1/cash-registers/businesses/${widget.businessId}/reports/cash-petty-turnover/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'deposit': 'جمع واریز',
-        'withdrawal': 'جمع برداشت',
-        'balance': 'موجودی فعلی',
+        'deposit': appL10n().cashPtTotalDeposit,
+        'withdrawal': appL10n().cashPtTotalWithdrawal,
+        'balance': appL10n().workflowFieldCurrentQuantity,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -240,7 +241,7 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -309,9 +310,9 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int?>(
+                        DropdownMenuItem<int?>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int?>>((c) {
                         final id = c['id'] as int?;
@@ -359,20 +360,20 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
                         return DropdownButtonFormField<List<int>>(
                           value: currentValue,
                           decoration: InputDecoration(
-                            labelText: 'صندوق‌ها',
+                            labelText: appL10n().cashPtCashRegisters,
                             border: const OutlineInputBorder(),
                             isDense: true,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
-                          hint: const Text('همه صندوق‌ها'),
+                          hint: Text(appL10n().xferPgAllCashBoxes),
                           items: [
-                            const DropdownMenuItem<List<int>>(
+                            DropdownMenuItem<List<int>>(
                               value: null,
-                              child: Text('همه صندوق‌ها'),
+                              child: Text(appL10n().xferPgAllCashBoxes),
                             ),
                             ..._cashRegisters.map<DropdownMenuItem<List<int>>>((cr) {
                               final id = cr['id'] as int?;
-                              if (id == null) return const DropdownMenuItem<List<int>>(value: null, child: SizedBox.shrink());
+                              if (id == null) return DropdownMenuItem<List<int>>(value: null, child: SizedBox.shrink());
                               final code = (cr['code'] ?? '').toString();
                               final name = (cr['name'] ?? '').toString();
                               final displayName = code.isNotEmpty ? '$code - $name' : name;
@@ -421,20 +422,20 @@ class _CashPettyTurnoverReportPageState extends State<CashPettyTurnoverReportPag
                         return DropdownButtonFormField<List<int>>(
                           value: currentValue,
                           decoration: InputDecoration(
-                            labelText: 'تنخواه‌ها',
+                            labelText: appL10n().cashPtPettyCash,
                             border: const OutlineInputBorder(),
                             isDense: true,
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
-                          hint: const Text('همه تنخواه‌ها'),
+                          hint: Text(appL10n().xferPgAllPettyCashAccounts),
                           items: [
-                            const DropdownMenuItem<List<int>>(
+                            DropdownMenuItem<List<int>>(
                               value: null,
-                              child: Text('همه تنخواه‌ها'),
+                              child: Text(appL10n().xferPgAllPettyCashAccounts),
                             ),
                             ..._pettyCashList.map<DropdownMenuItem<List<int>>>((pc) {
                               final id = pc['id'] as int?;
-                              if (id == null) return const DropdownMenuItem<List<int>>(value: null, child: SizedBox.shrink());
+                              if (id == null) return DropdownMenuItem<List<int>>(value: null, child: SizedBox.shrink());
                               final code = (pc['code'] ?? '').toString();
                               final name = (pc['name'] ?? '').toString();
                               final displayName = code.isNotEmpty ? '$code - $name' : name;

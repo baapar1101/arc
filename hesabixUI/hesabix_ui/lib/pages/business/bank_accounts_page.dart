@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import '../../widgets/data_table/data_table_widget.dart';
 import '../../widgets/data_table/data_table_config.dart';
@@ -97,7 +98,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canReadSection('bank_accounts')) {
       return AccessDeniedPage(message: t.accessDenied);
@@ -168,7 +169,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
         ),
         TextColumn(
           'branch',
-          (t.localeName == 'fa') ? 'شعبه' : 'Branch',
+          appL10n().chkLeftBranch,
           width: ColumnWidth.medium,
           formatter: (account) => account.branch ?? '-',
         ),
@@ -198,7 +199,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
         ),
         TextColumn(
           'pos_number',
-          (t.localeName == 'fa') ? 'شماره پوز' : 'POS Number',
+          appL10n().bank_accountPosNumber,
           width: ColumnWidth.medium,
           formatter: (account) => account.posNumber ?? '-',
         ),
@@ -206,7 +207,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
           'currency_id',
           t.currency,
           width: ColumnWidth.medium,
-          formatter: (account) => _currencyNames[account.currencyId] ?? ((t.localeName == 'fa') ? 'نامشخص' : 'Unknown'),
+          formatter: (account) => _currencyNames[account.currencyId] ?? (appL10n().taxVatUnknown),
         ),
         TextColumn(
           'is_active',
@@ -222,7 +223,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
         ),
         CustomColumn(
           'balance',
-          (t.localeName == 'fa') ? 'موجودی' : 'Balance',
+          appL10n().inventory,
           width: ColumnWidth.medium,
           formatter: (account) {
             if (account.balance == null) return '-';
@@ -303,7 +304,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
             message: t.deleteBankAccounts,
             child: IconButton(
               onPressed: () async {
-                final t = AppLocalizations.of(context);
+                final t = appL10n();
                 try {
                   final state = _bankAccountsTableKey.currentState as dynamic;
                   final selectedIndices = (state?.getSelectedRowIndices() as List<int>?) ?? const <int>[];
@@ -350,7 +351,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
                   }
                 } catch (e) {
                   if (mounted) {
-                    final t = AppLocalizations.of(context);
+                    final t = appL10n();
                     SnackBarHelper.showError(
                     context,
                     message:
@@ -402,7 +403,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
   }
 
   void _deleteBankAccount(BankAccount account) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     showGlassDialog(
       context: context,
@@ -428,7 +429,7 @@ class _BankAccountsPageState extends State<BankAccountsPage> {
   }
 
   Future<void> _performDelete(BankAccount account) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       await _bankAccountService.delete(account.id!);
       if (mounted) {

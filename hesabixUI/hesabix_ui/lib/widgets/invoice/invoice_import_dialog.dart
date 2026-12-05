@@ -1,6 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../person/file_picker_bridge.dart';
 import '../../services/bytes_export/bytes_export_service.dart';
@@ -49,7 +50,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
   Future<void> _pickFile() async {
     if (!_isInitialized) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.loading);
       }
       return;
@@ -65,7 +66,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message:
@@ -87,7 +88,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
         filename: filename,
       );
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         BytesExportService.showFeedback(
           context,
           result,
@@ -96,7 +97,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message:
@@ -145,7 +146,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
         context,
         message: '${t.importError}: ${ErrorExtractor.forContext(e, context)}',
@@ -158,7 +159,7 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AlertDialog(
       title: Row(
         children: [
@@ -166,11 +167,11 @@ class _InvoiceImportDialogState extends State<InvoiceImportDialog> {
             child: Text(t.importFromExcel),
           ),
           Tooltip(
-            message: 'راهنمای استفاده از ایمپورت فاکتورها',
+            message: appL10n().invImpInvoiceImportGuide,
             child: IconButton(
               onPressed: _loading ? null : _showHelp,
               icon: const Icon(Icons.help_outline),
-              tooltip: 'راهنما',
+              tooltip: appL10n().taxSettingsTabGuide,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
             ),
@@ -265,7 +266,7 @@ class _ResultSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final data = result['data'] as Map<String, dynamic>?;
     final summary = (data?['summary'] as Map<String, dynamic>?) ?? {};
     final errors = (data?['errors'] as List?)?.cast<Map<String, dynamic>>() ?? const [];
@@ -280,7 +281,7 @@ class _ResultSummary extends StatelessWidget {
             _chip(t.total, summary['total']),
             _chip(t.valid, summary['valid']),
             _chip(t.invalid, summary['invalid']),
-            _chip('ایجاد شده', summary['created']),
+            _chip(appL10n().inserted, summary['created']),
             _chip(t.dryRun, summary['dry_run'] == true ? t.yes : t.no),
           ],
         ),
@@ -298,7 +299,7 @@ class _ResultSummary extends StatelessWidget {
                 return ListTile(
                   dense: true,
                   leading: Icon(Icons.error_outline, color: SemanticColorResolver.negative(context)),
-                  title: Text('فاکتور: $invoiceNumber (ردیف: $row)'),
+                  title: Text(appL10n().invImpInvoiceP0RowP1('${invoiceNumber}', '${row}')),
                   subtitle: Text(errorList.join(', ')),
                 );
               },
@@ -331,7 +332,7 @@ class _ImportHelpDialog extends StatelessWidget {
                 const Icon(Icons.help_outline, size: 28),
                 const SizedBox(width: 12),
                 Text(
-                  'راهنمای استفاده از ایمپورت فاکتورها',
+                  appL10n().invImpInvoiceImportGuide,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const Spacer(),
@@ -349,90 +350,90 @@ class _ImportHelpDialog extends StatelessWidget {
                   children: [
                     _buildSection(
                       context,
-                      '📋 ساختار فایل Excel',
+                      appL10n().invImpExcelFileStructure,
                       [
-                        'فایل Excel تمپلیت دارای یک Sheet است که در آن هر ردیف = یک ردیف فاکتور است.',
+                        appL10n().invImpTheExcelTemplateHasOneSheet,
                         '',
-                        'نکته مهم:',
-                        '• ردیف‌هایی که invoice_number یکسان دارند، متعلق به یک فاکتور هستند',
-                        '• برای هر فاکتور می‌توانید چند ردیف (چند کالا/خدمت) وارد کنید',
-                        '• اطلاعات هدر فاکتور (مثل نوع فاکتور، تاریخ، مشتری) باید فقط در ردیف اول هر فاکتور وارد شوند',
-                        '• در ردیف‌های بعدی همان فاکتور، ستون‌های هدر می‌توانند خالی باشند',
-                        '• فقط invoice_number و اطلاعات ردیف (product_code, quantity, ...) در همه ردیف‌ها باید وارد شوند',
+                        appL10n().invImpImportant,
+                        appL10n().invImpRowsWithTheSameInvoiceNumber,
+                        appL10n().invImpYouCanEnterSeveralRowsSeveral,
+                        appL10n().invImpHeaderFieldsTypeDateCustomerMust,
+                        appL10n().invImpOnLaterRowsOfTheSame,
+                        appL10n().invImpOnlyInvoiceNumberAndLineFields,
                       ],
                     ),
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      '📊 ستون‌های الزامی',
+                      appL10n().invImpRequiredColumns,
                       [
-                        'ستون‌های هدر فاکتور (فقط در ردیف اول):',
-                        '• invoice_number: شماره فاکتور (برای گروه‌بندی)',
-                        '• invoice_type: نوع فاکتور (sales, purchase, sales_return, purchase_return, direct_consumption, production, waste)',
-                        '• document_date: تاریخ فاکتور (YYYY-MM-DD)',
-                        '• currency_code: کد ارز (IRR, USD, ...)',
-                        '• person_code: کد مشتری/تامین‌کننده (برای sales/purchase الزامی است)',
+                        appL10n().invImpInvoiceHeaderColumnsFirstRowOnly,
+                        appL10n().invImpInvoiceNumberInvoiceNumberForGrouping,
+                        appL10n().invImpInvoiceTypeInvoiceTypeSalesPurchase,
+                        appL10n().invImpDocumentDateInvoiceDateYyyyMm,
+                        appL10n().invImpCurrencyCodeCurrencyCodeIrrUsd,
+                        appL10n().invImpPersonCodeCustomerSupplierCodeRequired,
                         '',
-                        'ستون‌های ردیف فاکتور (در همه ردیف‌ها):',
-                        '• product_code: کد کالا/خدمت',
-                        '• quantity: تعداد',
-                        '• unit_price: قیمت واحد',
+                        appL10n().invImpInvoiceLineColumnsEveryRow,
+                        appL10n().invImpProductCodeItemServiceCode,
+                        appL10n().invImpQuantityQuantity,
+                        appL10n().invImpUnitPriceUnitPrice,
                         '',
-                        'ستون‌های اختیاری:',
-                        '• is_proforma: پیش‌فاکتور (TRUE/FALSE)',
-                        '• description: توضیحات فاکتور',
-                        '• seller_code: کد فروشنده/بازاریاب',
-                        '• due_date: تاریخ سررسید',
-                        '• post_inventory: ثبت انبار (TRUE/FALSE)',
-                        '• unit: واحد (main/secondary)',
-                        '• discount_type: نوع تخفیف (percent/amount)',
-                        '• discount_value: مقدار تخفیف',
-                        '• tax_rate: نرخ مالیات (درصد)',
-                        '• line_description: توضیحات ردیف',
-                        '• movement: جهت حرکت (in/out - فقط برای فاکتور تولید)',
-                        '• warehouse_code: کد انبار',
+                        appL10n().invImpOptionalColumns,
+                        appL10n().invImpIsProformaProformaTrueFalse,
+                        appL10n().invImpDescriptionInvoiceNotes,
+                        appL10n().invImpSellerCodeSellerMarketerCode,
+                        appL10n().invImpDueDateDueDate,
+                        appL10n().invImpPostInventoryPostInventoryTrueFalse,
+                        appL10n().invImpUnitUnitMainSecondary,
+                        appL10n().invImpDiscountTypeDiscountTypePercentAmount,
+                        appL10n().invImpDiscountValueDiscountValue,
+                        appL10n().invImpTaxRateTaxRatePercent,
+                        appL10n().invImpLineDescriptionLineNotes,
+                        appL10n().invImpMovementDirectionInOutProductionInvoices,
+                        appL10n().invImpWarehouseCodeWarehouseCode,
                       ],
                     ),
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      '📝 مثال عملی',
+                      appL10n().invImpWorkedExample,
                       [
-                        'مثال: فاکتور فروش با 2 کالا',
+                        appL10n().invImpExampleASalesInvoiceWith2,
                         '',
-                        'ردیف 1:',
+                        appL10n().invImpRow1,
                         'INV-001 | sales | 2024-01-15 | IRR | FALSE | فاکتور فروش | CUST-001 | | 2024-02-15 | TRUE | P1001 | 10 | main | 100000 | amount | 5000 | 9',
                         '',
-                        'ردیف 2 (ستون‌های هدر خالی):',
+                        appL10n().invImpRow2EmptyHeaderColumns,
                         'INV-001 | | | | | | | | | | P1002 | 5 | main | 200000 | percent | 10 | 9',
                         '',
-                        'نکته: در ردیف دوم، فقط invoice_number و اطلاعات ردیف وارد شده است.',
+                        appL10n().invImpNoteTheSecondRowOnlyHas,
                       ],
                     ),
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      '✅ مراحل استفاده',
+                      appL10n().invImpHowToUse,
                       [
-                        '1. دانلود تمپلیت: روی دکمه "دانلود تمپلیت" کلیک کنید',
-                        '2. پر کردن فایل:',
-                        '   • برای هر فاکتور، یک invoice_number یکتا انتخاب کنید',
-                        '   • در ردیف اول، اطلاعات هدر را کامل وارد کنید',
-                        '   • در ردیف‌های بعدی، فقط invoice_number و اطلاعات ردیف را وارد کنید',
-                        '3. بررسی: روی "بررسی (Dry Run)" کلیک کنید تا خطاها را ببینید',
-                        '4. ایمپورت: پس از رفع خطاها، روی "ایمپورت واقعی" کلیک کنید',
+                        appL10n().invImp1DownloadTheTemplateClickDownload,
+                        appL10n().invImp2FillTheFile,
+                        appL10n().invImpChooseAUniqueInvoiceNumberFor,
+                        appL10n().invImpFillTheHeaderCompletelyOnThe,
+                        appL10n().invImpOnLaterRowsEnterOnlyInvoice,
+                        appL10n().invImp3ReviewClickDryRunTo,
+                        appL10n().invImp4ImportAfterFixingErrorsClick,
                       ],
                     ),
                     const SizedBox(height: 24),
                     _buildSection(
                       context,
-                      '⚠️ نکات مهم',
+                      appL10n().invImpImportantNotes,
                       [
-                        '• کدهای محصول، مشتری، ارز و انبار باید قبلاً در سیستم ثبت شده باشند',
-                        '• فرمت تاریخ: YYYY-MM-DD یا YYYY/MM/DD',
-                        '• برای فاکتور تولید، movement الزامی است (in/out)',
-                        '• برای فاکتورهای sales/purchase، person_code الزامی است',
-                        '• در ردیف‌های بعدی هر فاکتور، ستون‌های هدر می‌توانند خالی باشند',
+                        appL10n().invImpProductCustomerCurrencyAndWarehouseCodes,
+                        appL10n().invImpDateFormatYyyyMmDdOr,
+                        appL10n().invImpForProductionInvoicesMovementIsRequired,
+                        appL10n().invImpForSalesPurchaseInvoicesPersonCode,
+                        appL10n().invImpOnLaterRowsOfEachInvoice,
                       ],
                     ),
                   ],
@@ -445,7 +446,7 @@ class _ImportHelpDialog extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close),
-                label: const Text('بستن'),
+                label: Text(appL10n().close),
               ),
             ),
           ],

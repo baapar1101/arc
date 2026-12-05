@@ -1,6 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -140,7 +141,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
   /// بارگذاری لیست پروژه‌ها برای فیلتر
   Future<void> _loadProjects() async {
     if (!mounted) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _loadingProjects = true);
     
     try {
@@ -167,7 +168,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
         }
       }
     } catch (e) {
-      debugPrint('خطا در بارگذاری پروژه‌ها: $e');
+      debugPrint(appL10n().expIncCouldNotLoadProjectsP0('${e}'));
       if (mounted) setState(() => _loadingProjects = false);
     }
   }
@@ -192,7 +193,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final contentPadding = ResponsiveHelper.getPadding(context);
 
     return LayoutBuilder(
@@ -598,7 +599,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
       if (!mounted) return;
       final deletedCount = (result['deleted_count'] as int?) ?? 0;
       final skipped = (result['skipped_auto_documents'] as List?) ?? const [];
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       String message = t.documentDeletedCount('$deletedCount');
       if (skipped.isNotEmpty) {
         message += '\n${t.documentSkippedAutoCount('${skipped.length}')}';
@@ -606,7 +607,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
       SnackBarHelper.show(context, message: message);
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message: t.documentBulkDeleteError(ErrorExtractor.forContext(e, context)),
@@ -902,7 +903,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
   /// ویرایش سند
   Future<void> _editDocument(DocumentModel doc) async {
     if (!doc.isEditable) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).documentOnlyManualEditable);
+      SnackBarHelper.show(context, message: appL10n().documentOnlyManualEditable);
       return;
     }
 
@@ -933,7 +934,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: AppLocalizations.of(context).documentLoadError(ErrorExtractor.forContext(e, context)),
+          message: appL10n().documentLoadError(ErrorExtractor.forContext(e, context)),
         );
       }
     }
@@ -942,11 +943,11 @@ class _DocumentsPageState extends State<DocumentsPage> {
   /// حذف سند
   Future<void> _deleteDocument(DocumentModel doc) async {
     if (!doc.isDeletable) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).documentOnlyManualDeletable);
+      SnackBarHelper.show(context, message: appL10n().documentOnlyManualDeletable);
       return;
     }
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -973,14 +974,14 @@ class _DocumentsPageState extends State<DocumentsPage> {
       try {
         await _service.deleteDocument(doc.id);
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).documentDeleted);
+          SnackBarHelper.show(context, message: appL10n().documentDeleted);
           _refreshData();
         }
       } catch (e) {
         if (mounted) {
           SnackBarHelper.showError(
             context,
-            message: AppLocalizations.of(context).documentDeleteError(ErrorExtractor.forContext(e, context)),
+            message: appL10n().documentDeleteError(ErrorExtractor.forContext(e, context)),
           );
         }
       }
@@ -989,7 +990,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
 
   /// حذف گروهی اسناد
   Future<void> _handleBulkDelete() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -1029,7 +1030,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
               final deletedCount = result['deleted_count'] as int;
               final skipped = result['skipped_auto_documents'] as List;
 
-              final t = AppLocalizations.of(context);
+              final t = appL10n();
               String message = t.documentDeletedCount('$deletedCount');
               if (skipped.isNotEmpty) {
                 message += '\n${t.documentSkippedAutoCount('${skipped.length}')}';
@@ -1044,7 +1045,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
         if (mounted) {
           SnackBarHelper.showError(
             context,
-            message: AppLocalizations.of(context).documentBulkDeleteError(ErrorExtractor.forContext(e, context)),
+            message: appL10n().documentBulkDeleteError(ErrorExtractor.forContext(e, context)),
           );
         }
       }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/profile/legacy_import_wizard.dart';
 import 'package:hesabix_ui/widgets/profile/new_business/new_business_shared.dart';
 
@@ -39,7 +40,7 @@ class _LegacyBusinessImportPanelState extends State<LegacyBusinessImportPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final disabled = widget.isLoading || _wizardOpen;
 
     return Stack(

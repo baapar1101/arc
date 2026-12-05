@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// پیش‌نمایش کاغذی نامه با سربرگ، پس‌زمینه و حاشیه‌ها.
 class OaLetterPaper extends StatelessWidget {
@@ -45,7 +46,7 @@ class OaLetterPaper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final padTop = (marginTop.clamp(8, 60)).toDouble();
     final padRight = (marginRight.clamp(8, 60)).toDouble();

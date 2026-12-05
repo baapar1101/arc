@@ -10,7 +10,7 @@ num quickSalesPaymentTarget({
 }
 
 String quickSalesCustomerBalanceStatus(num balance) {
-  if (balance > 0) return 'بستانکار';
-  if (balance < 0) return 'بدهکار';
-  return 'تسویه';
+  if (balance > 0) return 'creditor';
+  if (balance < 0) return 'debtor';
+  return 'settled';
 }

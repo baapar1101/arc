@@ -262,14 +262,14 @@ def enroll_in_sequence(
     from app.core.responses import ApiError
 
     if entity_type not in ("lead", "deal"):
-        raise ApiError("CRM_SEQ_INVALID_ENTITY", "entity_type باید lead یا deal باشد.", http_status=400)
+        raise ApiError("CRM_SEQ_INVALID_ENTITY", "CRM_SEQ_INVALID_ENTITY", http_status=400)
     seq = (
         db.query(CrmSequence)
         .filter(and_(CrmSequence.id == sequence_id, CrmSequence.business_id == business_id))
         .first()
     )
     if not seq or not seq.is_active:
-        raise ApiError("CRM_SEQ_NOT_FOUND", "توالی یافت نشد یا غیرفعال است.", http_status=404)
+        raise ApiError("CRM_SEQ_NOT_FOUND", "CRM_SEQ_NOT_FOUND", http_status=404)
 
     # اعتبارسنجی وجود موجودیت
     if entity_type == "lead":
@@ -277,7 +277,7 @@ def enroll_in_sequence(
     else:
         ent = db.query(Deal.id).filter(Deal.id == entity_id, Deal.business_id == business_id).first()
     if not ent:
-        raise ApiError("NOT_FOUND", "موجودیت مورد نظر یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
     # جلوگیری از ثبت‌نام تکراری فعال
     existing = (

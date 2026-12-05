@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth_dependency import AuthContext
 from app.services.ai.ai_query_service import _clamp_pagination, _to_int
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 PHASE4_ENTITIES = frozenset({
     "category",
@@ -59,7 +60,7 @@ def _get_category(db: Session, business_id: int, record_id: int) -> Dict[str, An
         .first()
     )
     if not cat:
-        raise ValueError(f"دسته‌بندی {record_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_79729bbdfa66", record_id=record_id))
     tr = cat.title_translations or {}
     return {
         "id": cat.id,
@@ -92,7 +93,7 @@ def _get_person_group(db: Session, business_id: int, record_id: int) -> Dict[str
         .first()
     )
     if not row:
-        raise ValueError(f"گروه اشخاص {record_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_80cf636d4d3c", record_id=record_id))
     from app.services.person_group_service import serialize_person_group
 
     return serialize_person_group(row)
@@ -151,7 +152,7 @@ def phase4_entity_search(
         return _list_currencies(db, business_id, filters)
     if entity == "product_attribute":
         return _search_product_attributes(db, business_id, filters)
-    raise ValueError(f"entity فاز ۴ نامعتبر: {entity}")
+    raise ValueError(mcp_fmt("AI_VF_7049a5e133e3", entity=entity))
 
 
 def phase4_entity_get(
@@ -164,9 +165,9 @@ def phase4_entity_get(
 ) -> Any:
     rid = record_id or _to_int(filters.get("id"))
     if rid is None:
-        raise ValueError("record_id یا id الزامی است")
+        raise ValueError("AI_VE_b9b3613db3d5")
     if entity == "category":
         return _get_category(db, business_id, rid)
     if entity == "person_group":
         return _get_person_group(db, business_id, rid)
-    raise ValueError(f"get برای entity {entity} پشتیبانی نمی‌شود")
+    raise ValueError(mcp_fmt("AI_VF_e8fa405de230", entity=entity))

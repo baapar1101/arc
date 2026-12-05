@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/invoice/person_combobox_widget.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -984,7 +985,7 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
 
   Future<void> _openInstallmentDetail(int invoiceId) async {
     if (invoiceId <= 0) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     await showGlassDialog<void>(
       context: context,
@@ -1172,7 +1173,7 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
       });
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message:
@@ -1185,7 +1186,7 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = _isMobileWidth(MediaQuery.sizeOf(context).width);
     return Scaffold(
       appBar: AppBar(
@@ -1335,9 +1336,9 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
         DropdownButtonFormField<int?>(
           value: _selectedCurrencyId,
           items: <DropdownMenuItem<int?>>[
-            const DropdownMenuItem<int?>(
+            DropdownMenuItem<int?>(
               value: null,
-              child: Text('همه ارزها (معادل پایه)'),
+              child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
             ),
             ..._currencies.map((currency) {
               final id = (currency['id'] as num?)?.toInt();
@@ -1360,8 +1361,8 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
             });
             _fetch(resetPage: true);
           },
-          decoration: const InputDecoration(
-            labelText: 'ارز',
+          decoration: InputDecoration(
+            labelText: appL10n().loanFacilitySummaryCurrency,
             border: OutlineInputBorder(),
           ),
         ),
@@ -1630,7 +1631,7 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
       if (mounted) BytesExportService.showFeedback(context, result);
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message:
@@ -1668,7 +1669,7 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
       if (mounted) BytesExportService.showFeedback(context, result);
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message:
@@ -1681,7 +1682,7 @@ class _InstallmentsReportPageState extends State<InstallmentsReportPage> {
 
   Future<void> _pickInvoice() async {
     final svc = InvoiceService(apiClient: widget.apiClient);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final TextEditingController q = TextEditingController();
     List<Map<String, dynamic>> results = <Map<String, dynamic>>[];
     bool loading = false;

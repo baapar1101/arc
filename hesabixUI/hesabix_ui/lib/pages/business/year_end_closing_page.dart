@@ -18,6 +18,7 @@ import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/business_subpage_back_leading.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -132,12 +133,12 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               if (match != null) {
                 final year = int.tryParse(match.group(1) ?? '');
                 if (year != null) {
-                  _newFiscalYearTitleController.text = 'سال مالی ${year + 1}';
+                  _newFiscalYearTitleController.text = appL10n().yeCloseFiscalYearP0('${year + 1}');
                 } else {
-                  _newFiscalYearTitleController.text = 'سال مالی جدید';
+                  _newFiscalYearTitleController.text = appL10n().yeCloseNewFiscalYear;
                 }
               } else {
-                _newFiscalYearTitleController.text = 'سال مالی جدید';
+                _newFiscalYearTitleController.text = appL10n().yeCloseNewFiscalYear;
               }
             }
           } else {
@@ -150,14 +151,14 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       if (mounted) {
         setState(() {
           _error =
-              'خطا در دریافت سال مالی جاری: ${ErrorExtractor.forContext(e, context)}';
+              appL10n().yeCloseErrorLoadingTheCurrentFiscalYear('${ErrorExtractor.forContext(e, context)}');
         });
         SnackBarHelper.show(
           context,
-          message: 'خطا در دریافت اطلاعات: ${ErrorExtractor.forContext(e, context)}',
+          message: appL10n().yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
           action: SnackBarAction(
-            label: 'تلاش مجدد',
+            label: appL10n().loanFacilityRetry,
             onPressed: _loadCurrentFiscalYear,
           ),
         );
@@ -171,7 +172,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       final response = await personService.getPersons(
         businessId: widget.businessId,
         filters: {
-          'person_types': ['سهامدار'],
+          'person_types': [appL10n().personTypeShareholder],
         },
         limit: 1000,
       );
@@ -285,16 +286,16 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       if (mounted) {
         setState(() {
           _error =
-              'خطا در دریافت پیش‌نمایش: ${ErrorExtractor.forContext(e, context)}';
+              appL10n().yeCloseErrorLoadingPreviewP0('${ErrorExtractor.forContext(e, context)}');
           _loading = false;
         });
         SnackBarHelper.show(
           context,
           message:
-              'خطا در دریافت پیش‌نمایش: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().yeCloseErrorLoadingPreviewP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
           action: SnackBarAction(
-            label: 'تلاش مجدد',
+            label: appL10n().loanFacilityRetry,
             onPressed: _loadPreview,
           ),
         );
@@ -305,7 +306,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
   Future<void> _closeFiscalYear() async {
     if (_currentFiscalYearId == null) return;
     if (_newFiscalYearTitleController.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: 'لطفاً عنوان سال مالی جدید را وارد کنید');
+      SnackBarHelper.showError(context, message: appL10n().yeClosePleaseEnterATitleForThe);
       return;
     }
 
@@ -314,8 +315,8 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
     final netProfitLoss = _previewData?['summary']?['net_profit_loss'] as double? ?? 0.0;
     final isProfit = netProfitLoss >= 0;
     final profitLossText = isProfit 
-        ? 'سود خالص: ${formatWithThousands(netProfitLoss.abs())}'
-        : 'زیان خالص: ${formatWithThousands(netProfitLoss.abs())}';
+        ? appL10n().yeCloseNetProfitP0('${formatWithThousands(netProfitLoss.abs())}')
+        : appL10n().yeCloseNetLossP0('${formatWithThousands(netProfitLoss.abs())}');
 
     // تأیید از کاربر
     final confirmed = await showGlassDialog<bool>(
@@ -325,7 +326,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           children: [
             Icon(Icons.warning_amber_rounded, color: Theme.of(context).colorScheme.error),
             SizedBox(width: 8),
-            const Expanded(child: Text('تأیید بستن سال مالی')),
+            Expanded(child: Text(appL10n().yeCloseConfirmYearEndClosing)),
           ],
         ),
         content: SingleChildScrollView(
@@ -335,7 +336,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             children: [
               if (currentFiscalYearTitle.isNotEmpty) ...[
                 Text(
-                  'سال مالی جاری: $currentFiscalYearTitle',
+                  appL10n().yeCloseCurrentFiscalYearP0('${currentFiscalYearTitle}'),
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 const SizedBox(height: 12),
@@ -345,18 +346,13 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                 fontWeight: FontWeight.bold,
               )),
               const SizedBox(height: 16),
-              const Text(
-                'آیا از بستن سال مالی اطمینان دارید؟',
+              Text(
+                appL10n().yeCloseAreYouSureYouWantTo,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'این عمل باعث می‌شود:\n'
-                '• حساب‌های درآمد و هزینه بسته شوند\n'
-                '• سود/زیان به حساب سود یا زیان انباشته منتقل شود\n'
-                '• سال مالی جدید ایجاد شود\n'
-                '\n'
-                '⚠️ توجه: این عمل غیرقابل بازگشت است.',
+              Text(
+                '${appL10n().yeCloseThisWill}${appL10n().yeCloseCloseIncomeAndExpenseAccounts}${appL10n().yeCloseTransferProfitLossToRetainedEarnings}${appL10n().yeCloseCreateTheNewFiscalYear}\n${appL10n().yeCloseWarningThisCannotBeUndone}',
                 style: TextStyle(fontSize: 14),
               ),
             ],
@@ -365,12 +361,12 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('لغو'),
+            child: Text(appL10n().aiVoiceAdminCancel),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.of(context).pop(true),
             icon: const Icon(Icons.check_circle),
-            label: const Text('تأیید و بستن'),
+            label: Text(appL10n().yeCloseConfirmAndClose),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
@@ -479,7 +475,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                 children: [
                   Icon(Icons.check_circle, color: SemanticColorResolver.positive(context), size: 28),
                   SizedBox(width: 8),
-                  const Expanded(child: Text('بستن سال مالی با موفقیت انجام شد')),
+                  Expanded(child: Text(appL10n().yeCloseYearEndClosingCompleted)),
                 ],
               ),
               content: SingleChildScrollView(
@@ -498,9 +494,9 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                         children: [
                           Icon(Icons.check_circle, color: SemanticColorResolver.positive(context), size: 24),
                           SizedBox(width: 8),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'سال مالی با موفقیت بسته شد و تمام عملیات‌های لازم انجام شد.',
+                              appL10n().yeCloseTheFiscalYearWasClosedAnd,
                               style: TextStyle(fontSize: 14),
                             ),
                           ),
@@ -509,11 +505,11 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     ),
                     const SizedBox(height: 16),
                     if (documentCode.isNotEmpty) ...[
-                      _buildInfoRow('کد سند بستن', documentCode, Icons.receipt_long),
+                      _buildInfoRow(appL10n().yeCloseClosingDocumentCode, documentCode, Icons.receipt_long),
                       const SizedBox(height: 12),
                     ],
                     if (newFiscalYearTitle.isNotEmpty) ...[
-                      _buildInfoRow('سال مالی جدید', newFiscalYearTitle, Icons.calendar_today),
+                      _buildInfoRow(appL10n().yeCloseNewFiscalYear, newFiscalYearTitle, Icons.calendar_today),
                       const SizedBox(height: 12),
                     ],
                     if (openingBalanceCreated) ...[
@@ -528,9 +524,9 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                           children: [
                             Icon(Icons.info_outline, color: SemanticColorResolver.info(context), size: 20),
                             SizedBox(width: 8),
-                            const Expanded(
+                            Expanded(
                               child: Text(
-                                'تراز افتتاحیه سال مالی جدید به صورت خودکار ایجاد شد.',
+                                appL10n().yeCloseTheOpeningBalanceOfTheNew,
                                 style: TextStyle(fontSize: 13),
                               ),
                             ),
@@ -587,9 +583,9 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                             size: 20,
                           ),
                           const SizedBox(width: 8),
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'می‌توانید از منوی حسابداری به سال مالی جدید دسترسی داشته باشید.',
+                              appL10n().yeCloseYouCanOpenTheNewFiscal,
                               style: TextStyle(fontSize: 12),
                             ),
                           ),
@@ -603,7 +599,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                 FilledButton.icon(
                   onPressed: () => Navigator.of(dialogContext).pop(true),
                   icon: const Icon(Icons.arrow_back),
-                  label: const Text('بازگشت'),
+                  label: Text(appL10n().undo),
                 ),
               ],
             ),
@@ -617,7 +613,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
       if (mounted) {
         setState(() {
           _error =
-              'خطا در بستن سال مالی: ${ErrorExtractor.forContext(e, context)}';
+              appL10n().yeCloseErrorClosingTheFiscalYearP0('${ErrorExtractor.forContext(e, context)}');
           _closing = false;
         });
         
@@ -629,7 +625,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               children: [
                 Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error, size: 28),
                 const SizedBox(width: 8),
-                const Expanded(child: Text('خطا در بستن سال مالی')),
+                Expanded(child: Text(appL10n().yeCloseErrorClosingTheFiscalYear)),
               ],
             ),
             content: SingleChildScrollView(
@@ -637,8 +633,8 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'متأسفانه در بستن سال مالی خطایی رخ داد.',
+                  Text(
+                    appL10n().yeCloseClosingTheFiscalYearFailed,
                     style: TextStyle(fontSize: 16),
                   ),
                   const SizedBox(height: 12),
@@ -663,18 +659,14 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                       color: Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Row(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(Icons.help_outline, size: 20),
                         SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'لطفاً موارد زیر را بررسی کنید:\n'
-                            '• اتصال به اینترنت\n'
-                            '• دسترسی‌های لازم\n'
-                            '• وجود سال مالی جاری\n'
-                            '• وجود حساب‌های لازم',
+                            '${appL10n().yeClosePleaseCheck}${appL10n().yeCloseInternetConnection}${appL10n().yeCloseRequiredPermissions}${appL10n().yeCloseThatACurrentFiscalYearExists}${appL10n().yeCloseThatTheRequiredAccountsExist}',
                             style: TextStyle(fontSize: 12),
                           ),
                         ),
@@ -687,7 +679,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('بستن'),
+                child: Text(appL10n().close),
               ),
               FilledButton(
                 onPressed: () {
@@ -695,7 +687,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                   // تلاش مجدد
                   _closeFiscalYear();
                 },
-                child: const Text('تلاش مجدد'),
+                child: Text(appL10n().loanFacilityRetry),
               ),
             ],
           ),
@@ -748,7 +740,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
     
     return Scaffold(
         appBar: AppBar(
-          title: Text('بستن سال مالی'),
+          title: Text(appL10n().yearEndClosing),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: _loading
@@ -760,11 +752,11 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                       children: [
                         Icon(Icons.error_outline, size: 64, color: colorScheme.error),
                         SizedBox(height: 16),
-                        Text(_error ?? 'خطا'),
+                        Text(_error ?? appL10n().error),
                         const SizedBox(height: 16),
                         ElevatedButton(
                           onPressed: _loadPreview,
-                          child: const Text('تلاش مجدد'),
+                          child: Text(appL10n().loanFacilityRetry),
                         ),
                       ],
                     ),
@@ -776,7 +768,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                           children: [
                             Icon(Icons.info_outline, size: 64, color: colorScheme.primary),
                             const SizedBox(height: 16),
-                            const Text('سال مالی جاری یافت نشد'),
+                            Text(appL10n().documentCurrentFiscalYearMissing),
                           ],
                         ),
                       )
@@ -803,7 +795,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                               // لیست حساب‌های درآمد
                               if ((_previewData!['revenue_accounts'] as List?)?.isNotEmpty == true)
                                 _buildAccountsList(
-                                  'حساب‌های درآمد',
+                                  appL10n().yeCloseIncomeAccounts,
                                   _previewData!['revenue_accounts'],
                                   SemanticColorResolver.positive(context),
                                 ),
@@ -814,7 +806,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                               // لیست حساب‌های هزینه
                               if ((_previewData!['expense_accounts'] as List?)?.isNotEmpty == true)
                                 _buildAccountsList(
-                                  'حساب‌های هزینه',
+                                  appL10n().yeCloseExpenseAccounts,
                                   _previewData!['expense_accounts'],
                                   SemanticColorResolver.negative(context),
                                 ),
@@ -835,7 +827,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                                       SizedBox(width: 12),
                                       Expanded(
                                         child: Text(
-                                          'قبل از بستن دوره مالی، سیستم به طور خودکار از دیتابیس شما یک نسخه پشتیبان تهیه می‌کند. در صورتی که ثبتی را فراموش کرده باشید، می‌توانید دیتابیس خود را به قبل از بستن سال مالی برگردانید.',
+                                          appL10n().yeCloseBeforeClosingTheSystemAutomaticallyBacks,
                                           style: TextStyle(
                                             color: SemanticColorResolver.warning(context),
                                           ),
@@ -862,7 +854,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                                       child: CircularProgressIndicator(strokeWidth: 2),
                                     )
                                   : const Icon(Icons.check_circle),
-                              label: Text(_closing ? 'در حال بستن...' : 'بستن سال مالی'),
+                              label: Text(_closing ? appL10n().yeCloseClosing : appL10n().yearEndClosing),
                               style: FilledButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(vertical: 16),
                               ),
@@ -901,7 +893,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
 
   Widget _buildSplitYearOptionsCard() {
     final cal = _calendarController;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (cal == null || _previewData == null) {
       return const SizedBox.shrink();
     }
@@ -1089,7 +1081,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               ],
             ),
             const SizedBox(height: 8),
-            Text('از $startDateFormatted تا $endDateFormatted'),
+            Text(appL10n().yeCloseFromP0ToP1('${startDateFormatted}', '${endDateFormatted}')),
           ],
         ),
       ),
@@ -1108,7 +1100,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'خلاصه سود و زیان',
+              appL10n().yeCloseProfitAndLossSummary,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1117,7 +1109,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('جمع درآمدها:'),
+                Text(appL10n().yeCloseTotalIncome),
                 Text(
                   formatWithThousands(summary['total_revenue'] as double? ?? 0.0),
                   style: TextStyle(fontWeight: FontWeight.bold, color: SemanticColorResolver.positive(context)),
@@ -1128,7 +1120,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('جمع هزینه‌ها:'),
+                Text(appL10n().yeCloseTotalExpenses),
                 Text(
                   formatWithThousands(summary['total_expense'] as double? ?? 0.0),
                   style: TextStyle(fontWeight: FontWeight.bold, color: SemanticColorResolver.negative(context)),
@@ -1140,7 +1132,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  isProfit ? 'سود خالص:' : 'زیان خالص:',
+                  isProfit ? appL10n().yeCloseNetProfit : appL10n().yeCloseNetLoss,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -1178,7 +1170,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('مانده ابتدای سال:'),
+                Text(appL10n().yeCloseOpeningBalance),
                 Text(formatWithThousands(
                   retainedEarnings['opening_balance'] as double? ?? 0.0,
                 )),
@@ -1188,7 +1180,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('سود/زیان سال جاری:'),
+                Text(appL10n().yeCloseCurrentYearProfitLoss),
                 Text(
                   formatWithThousands(
                     retainedEarnings['current_year_profit_loss'] as double? ?? 0.0,
@@ -1206,7 +1198,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'مانده انتهای سال:',
+                  appL10n().yeCloseClosingBalance,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -1250,7 +1242,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               final account = accounts[index] as Map<String, dynamic>;
               return ListTile(
                 title: Text(account['account_name'] ?? ''),
-                subtitle: Text('کد: ${account['account_code'] ?? ''}'),
+                subtitle: Text(appL10n().rpCodeP0('${account['account_code'] ?? ''}')),
                 trailing: Text(
                   formatWithThousands(
                     account['closing_balance'] as double? ?? 0.0,
@@ -1313,14 +1305,14 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'مالیات',
+              appL10n().tax,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'سود خالص قبل از مالیات: ${formatWithThousands(netProfit)} ریال',
+              appL10n().yeCloseNetProfitBeforeTaxP0Irr('${formatWithThousands(netProfit)}'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -1340,7 +1332,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     });
                   },
                 ),
-                const Text('درصد'),
+                Text(appL10n().percent),
                 const SizedBox(width: 24),
                 Radio<bool>(
                   value: false,
@@ -1356,15 +1348,15 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     });
                   },
                 ),
-                const Text('مبلغ'),
+                Text(appL10n().loanFacilityAmount),
               ],
             ),
             const SizedBox(height: 12),
             if (_taxModePercentage)
               TextField(
                 controller: _taxPercentageController,
-                decoration: const InputDecoration(
-                  labelText: 'درصد مالیات',
+                decoration: InputDecoration(
+                  labelText: appL10n().yeCloseTaxPercent,
                   hintText: '0',
                   border: OutlineInputBorder(),
                   suffixText: '%',
@@ -1375,18 +1367,18 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             else
               TextField(
                 controller: _taxAmountController,
-                decoration: const InputDecoration(
-                  labelText: 'مبلغ مالیات',
+                decoration: InputDecoration(
+                  labelText: appL10n().workflowFieldTaxAmount,
                   hintText: '0',
                   border: OutlineInputBorder(),
-                  suffixText: 'ریال',
+                  suffixText: appL10n().taxCurrencyRial,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 onChanged: (_) => setState(() {}),
               ),
             const SizedBox(height: 12),
             Text(
-              'سود خالص پس از کسر مالیات: ${formatWithThousands(netProfitAfterTax)} ریال',
+              appL10n().yeCloseNetProfitAfterTaxP0Irr('${formatWithThousands(netProfitAfterTax)}'),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.primary,
@@ -1411,14 +1403,14 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'تقسیم سود',
+              appL10n().yeCloseProfitDistribution,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'سود خالص پس از مالیات: ${formatWithThousands(netProfitAfterTax)} ریال',
+              appL10n().yeCloseNetProfitAfterTaxP0Irr2('${formatWithThousands(netProfitAfterTax)}'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -1439,7 +1431,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     });
                   },
                 ),
-                const Text('درصد'),
+                Text(appL10n().percent),
                 const SizedBox(width: 24),
                 Radio<bool>(
                   value: false,
@@ -1456,15 +1448,15 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                     });
                   },
                 ),
-                const Text('مبلغ'),
+                Text(appL10n().loanFacilityAmount),
               ],
             ),
             const SizedBox(height: 12),
             if (_profitDistributionModePercentage)
               TextField(
                 controller: _profitDistributionPercentageController,
-                decoration: const InputDecoration(
-                  labelText: 'درصد تقسیم',
+                decoration: InputDecoration(
+                  labelText: appL10n().yeCloseDistributionPercent,
                   hintText: '0',
                   border: OutlineInputBorder(),
                   suffixText: '%',
@@ -1478,11 +1470,11 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             else
               TextField(
                 controller: _profitDistributionAmountController,
-                decoration: const InputDecoration(
-                  labelText: 'مبلغ تقسیم',
+                decoration: InputDecoration(
+                  labelText: appL10n().yeCloseDistributionAmount,
                   hintText: '0',
                   border: OutlineInputBorder(),
-                  suffixText: 'ریال',
+                  suffixText: appL10n().taxCurrencyRial,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 onChanged: (_) {
@@ -1492,7 +1484,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               ),
             const SizedBox(height: 12),
             Text(
-              'سود انباشته: ${formatWithThousands(retainedAmount)} ریال',
+              appL10n().yeCloseRetainedEarningsP0Irr('${formatWithThousands(retainedAmount)}'),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.primary,
@@ -1512,7 +1504,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'سهامداران',
+              appL10n().yeCloseShareholders,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1543,7 +1535,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                           ),
                         ),
                         Text(
-                          '${shareholder.shareCount ?? 0} سهم',
+                          appL10n().yeCloseP0Shares('${shareholder.shareCount ?? 0}'),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: (shareholder.shareCount ?? 0) == 0 
@@ -1558,14 +1550,14 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'درصد سهام: ${sharePercentage.toStringAsFixed(1)}%',
+                          appL10n().yeCloseOwnershipP0('${sharePercentage.toStringAsFixed(1)}'),
                           style: TextStyle(
                             fontSize: 12,
                             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                           ),
                         ),
                         Text(
-                          'سود: ${formatWithThousands(profit)}',
+                          appL10n().yeCloseProfitP0('${formatWithThousands(profit)}'),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Theme.of(context).colorScheme.primary,
@@ -1591,7 +1583,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'تنظیمات ثبت',
+              appL10n().yeClosePostingSettings,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1605,12 +1597,12 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                   _selectedShareholderProfitAccount = account;
                 });
               },
-              label: 'حساب ثبت سود/زیان سهامداران',
-              hintText: 'انتخاب حساب',
+              label: appL10n().yeCloseShareholderProfitLossAccount,
+              hintText: appL10n().workflowConfigSelectAccount,
             ),
             const SizedBox(height: 16),
             CheckboxListTile(
-              title: const Text('صدور خودکار سند توازن اشخاص'),
+              title: Text(appL10n().yeCloseAutoIssuePersonBalancingDocument),
               value: _autoIssuePersonBalanceDocument,
               onChanged: (value) {
                 setState(() {
@@ -1632,7 +1624,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'اطلاعات سال مالی جدید',
+              appL10n().yeCloseNewFiscalYearDetails,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1644,7 +1636,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                   Expanded(
                     child: DateInputField(
                       value: _newFiscalYearStartDate,
-                      labelText: 'تاریخ شروع',
+                      labelText: appL10n().fiscalStartDate,
                       firstDate: _previewData?['fiscal_year']?['end_date'] != null
                           ? DateTime.tryParse(_previewData!['fiscal_year']['end_date'].toString())
                           : null,
@@ -1667,7 +1659,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
                   Expanded(
                     child: DateInputField(
                       value: _newFiscalYearEndDate,
-                      labelText: 'تاریخ پایان',
+                      labelText: appL10n().fiscalEndDate,
                       firstDate: _newFiscalYearStartDate,
                       calendarController: _calendarController!,
                       onChanged: (date) {
@@ -1683,23 +1675,23 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             const SizedBox(height: 16),
             TextField(
               controller: _newFiscalYearTitleController,
-              decoration: const InputDecoration(
-                labelText: 'عنوان سال مالی',
-                hintText: 'سال مالی منتهی به 1406/1/1',
+              decoration: InputDecoration(
+                labelText: appL10n().fiscalYearTitleLabel,
+                hintText: appL10n().yeCloseFiscalYearEnding140611,
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               value: _inventoryValuationMethod,
-              decoration: const InputDecoration(
-                labelText: 'روش ارزیابی انبار',
+              decoration: InputDecoration(
+                labelText: appL10n().yeCloseInventoryValuationMethod,
                 border: OutlineInputBorder(),
               ),
-              items: const [
+              items: [
                 DropdownMenuItem(value: 'FIFO', child: Text('FIFO')),
                 DropdownMenuItem(value: 'LIFO', child: Text('LIFO')),
-                DropdownMenuItem(value: 'WeightedAverage', child: Text('میانگین موزون')),
+                DropdownMenuItem(value: 'WeightedAverage', child: Text(appL10n().advancedProductionCostingAverage)),
               ],
               onChanged: (value) {
                 setState(() {
@@ -1709,7 +1701,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'اگر انواع روش‌های ارزیابی انبار را نمی‌شناسید مقدار پیش‌فرض را تغییر ندهید.',
+              appL10n().yeCloseIfYouAreNotFamiliarWith,
               style: TextStyle(
                 fontSize: 12,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1729,7 +1721,7 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'تنظیمات پایه',
+              appL10n().yeCloseBasicSettings,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -1737,17 +1729,17 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
             const SizedBox(height: 16),
             TextField(
               controller: _retainedEarningsFromPreviousYearsController,
-              decoration: const InputDecoration(
-                labelText: 'سود یا زیان انباشته (سنواتی)',
+              decoration: InputDecoration(
+                labelText: appL10n().yeCloseRetainedEarningsPriorYears,
                 hintText: '0',
                 border: OutlineInputBorder(),
-                suffixText: 'ریال',
+                suffixText: appL10n().taxCurrencyRial,
               ),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
             ),
             const SizedBox(height: 16),
             CheckboxListTile(
-              title: const Text('ایجاد خودکار تراز افتتاحیه سال جدید'),
+              title: Text(appL10n().yeCloseAutomaticallyCreateTheNewYearOpening),
               value: _autoCreateOpeningBalance,
               onChanged: (value) {
                 setState(() {

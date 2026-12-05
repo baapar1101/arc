@@ -114,9 +114,7 @@ def _parse_iso_datetime(value: Any) -> Optional[datetime]:
 def _ensure_admin_or_settings(ctx: AuthContext) -> None:
 	"""دسترسی: سوپرادمین یا دارندهٔ مجوز system_settings."""
 	if not (ctx.is_superadmin() or ctx.has_app_permission("system_settings")):
-		raise ApiError(
-			"FORBIDDEN",
-			"system_settings permission required",
+		raise ApiError("FORBIDDEN", "FORBIDDEN",
 			http_status=403,
 		)
 
@@ -368,7 +366,7 @@ def get_activity_log_detail_admin(
 		.first()
 	)
 	if not log:
-		raise ApiError("NOT_FOUND", "Activity log not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
 	data = format_datetime_fields(_serialize_log(log), request)
 	return success_response(data=data, request=request)

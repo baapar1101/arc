@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/api_client.dart';
@@ -131,14 +132,14 @@ class _TransfersPageState extends State<TransfersPage> {
           setState(() {
             _projectFilterOptions = projects.map((p) => FilterOption(
               value: p['id'].toString(),
-              label: p['name'] ?? 'پروژه ${p['id']}',
+              label: p['name'] ?? appL10n().rpProjectP0('${p['id']}'),
               description: p['code'],
             )).toList();
           });
         }
       }
     } catch (e) {
-      debugPrint('خطا در بارگذاری پروژه‌ها: $e');
+      debugPrint(appL10n().expIncCouldNotLoadProjectsP0('${e}'));
     }
   }
 
@@ -161,7 +162,7 @@ class _TransfersPageState extends State<TransfersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final contentPadding = ResponsiveHelper.getPadding(context);
     final isMobile = ResponsiveHelper.isMobile(context);
 
@@ -229,7 +230,7 @@ class _TransfersPageState extends State<TransfersPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'مدیریت اسناد انتقال وجه',
+                  appL10n().xferPgManageFundTransferDocuments,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -239,7 +240,7 @@ class _TransfersPageState extends State<TransfersPage> {
           ),
           if (!isMobile)
             Tooltip(
-              message: 'افزودن انتقال جدید',
+              message: appL10n().xferPgAddANewTransfer,
               child: FilledButton.icon(
                 onPressed: _onAddNew,
                 icon: const Icon(Icons.add),
@@ -273,7 +274,7 @@ class _TransfersPageState extends State<TransfersPage> {
             IconButton.filledTonal(
               onPressed: () => _openMobileFiltersSheet(t),
               icon: const Icon(Icons.tune),
-              tooltip: 'فیلترها',
+              tooltip: appL10n().filters,
             ),
             if (_hasExternalFiltersActive()) ...[
               const SizedBox(width: 8),
@@ -315,7 +316,7 @@ class _TransfersPageState extends State<TransfersPage> {
                 icon:
                     Icon(_showDesktopFilters ? Icons.expand_less : Icons.tune),
                 label:
-                    Text(_showDesktopFilters ? 'بستن فیلترها' : 'فیلترها'),
+                    Text(_showDesktopFilters ? appL10n().rpCloseFilters : appL10n().filters),
               ),
               if (_hasExternalFiltersActive()) ...[
                 const SizedBox(width: 8),
@@ -406,7 +407,7 @@ class _TransfersPageState extends State<TransfersPage> {
           .map((o) => o.label)
           .firstWhere(
             (e) => e.trim().isNotEmpty,
-            orElse: () => 'پروژه: $_selectedProjectId',
+            orElse: () => appL10n().rpProjectP02('${_selectedProjectId}'),
           );
       chips.add(Chip(
         label: Text(label),
@@ -506,7 +507,7 @@ class _TransfersPageState extends State<TransfersPage> {
                 children: [
                   Row(
                     children: [
-                      Text('فیلترها',
+                      Text(appL10n().filters,
                           style: Theme.of(context).textTheme.titleMedium),
                       const Spacer(),
                       TextButton(
@@ -658,7 +659,7 @@ class _TransfersPageState extends State<TransfersPage> {
                 authStore: widget.authStore,
                 calendarController: widget.calendarController,
                 allowNull: true,
-                labelText: 'پروژه',
+                labelText: appL10n().documentProject,
               ),
             ),
             SizedBox(
@@ -667,8 +668,8 @@ class _TransfersPageState extends State<TransfersPage> {
                 businessId: widget.businessId,
                 selectedAccountId: filterBankAccount?.id,
                 onChanged: onBankAccountChanged,
-                label: 'بانک',
-                hintText: 'همه حساب‌های بانکی',
+                label: appL10n().accountTypeBank,
+                hintText: appL10n().xferPgAllBankAccounts,
               ),
             ),
             SizedBox(
@@ -677,8 +678,8 @@ class _TransfersPageState extends State<TransfersPage> {
                 businessId: widget.businessId,
                 selectedRegisterId: filterCashRegister?.id,
                 onChanged: onCashRegisterChanged,
-                label: 'صندوق',
-                hintText: 'همه صندوق‌ها',
+                label: appL10n().cashBox,
+                hintText: appL10n().xferPgAllCashBoxes,
               ),
             ),
             SizedBox(
@@ -687,8 +688,8 @@ class _TransfersPageState extends State<TransfersPage> {
                 businessId: widget.businessId,
                 selectedPettyCashId: filterPettyCash?.id,
                 onChanged: onPettyCashChanged,
-                label: 'تنخواه‌گردان',
-                hintText: 'همه تنخواه‌ها',
+                label: appL10n().xferPgPettyCash,
+                hintText: appL10n().xferPgAllPettyCashAccounts,
               ),
             ),
           ],
@@ -800,55 +801,55 @@ class _TransfersPageState extends State<TransfersPage> {
       columns: [
         TextColumn(
           'code',
-          'کد سند',
+          appL10n().productCommercialInsightsDocumentCode,
           width: ColumnWidth.medium,
           formatter: (it) => it.code,
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          appL10n().reportTemplateFieldDescription,
           width: ColumnWidth.large,
           formatter: (it) => (it.description ?? '').isNotEmpty ? it.description! : _composeDesc(it),
         ),
         TextColumn(
           'source',
-          'مبدا',
+          appL10n().xferPgOrigin,
           width: ColumnWidth.large,
           formatter: (it) => _composeSource(it),
         ),
         TextColumn(
           'destination',
-          'مقصد',
+          appL10n().xferPgDestination,
           width: ColumnWidth.large,
           formatter: (it) => _composeDestination(it),
         ),
         DateColumn(
           'document_date',
-          'تاریخ سند',
+          appL10n().yearEndSplitBasisDocumentDate,
           width: ColumnWidth.medium,
           formatter: (it) => HesabixDateUtils.formatForDisplay(it.documentDate, widget.calendarController.isJalali),
         ),
         TextColumn(
           'total_amount',
-          'مبلغ کل',
+          appL10n().totalAmount,
           width: ColumnWidth.large,
-          formatter: (it) => '${formatWithThousands(it.totalAmount)} ${it.currencyCode ?? 'ریال'}',
+          formatter: (it) => '${formatWithThousands(it.totalAmount)} ${it.currencyCode ?? appL10n().invTxRial}',
         ),
         TextColumn(
           'created_by_name',
-          'ایجادکننده',
+          appL10n().docDlgCreatedBy,
           width: ColumnWidth.medium,
-          formatter: (it) => it.createdByName ?? 'نامشخص',
+          formatter: (it) => it.createdByName ?? appL10n().taxVatUnknown,
         ),
         DateColumn(
           'registered_at',
-          'تاریخ ثبت',
+          appL10n().registrationDate,
           width: ColumnWidth.medium,
           formatter: (it) => HesabixDateUtils.formatForDisplay(it.registeredAt, widget.calendarController.isJalali),
         ),
         TextColumn(
           'project_name',
-          'پروژه',
+          appL10n().documentProject,
           width: ColumnWidth.medium,
           formatter: (it) => it.projectName ?? '-',
           searchable: true,
@@ -857,12 +858,12 @@ class _TransfersPageState extends State<TransfersPage> {
         ),
         ActionColumn(
           'actions',
-          'عملیات',
+          appL10n().reportTemplateRowActions,
           width: ColumnWidth.medium,
           actions: [
-            DataTableAction(icon: Icons.visibility, label: 'مشاهده', onTap: (it) => _onView(it as TransferDocument)),
-            DataTableAction(icon: Icons.edit, label: 'ویرایش', onTap: (it) => _onEdit(it as TransferDocument)),
-            DataTableAction(icon: Icons.delete, label: 'حذف', onTap: (it) => _onDelete(it as TransferDocument), isDestructive: true),
+            DataTableAction(icon: Icons.visibility, label: appL10n().view, onTap: (it) => _onView(it as TransferDocument)),
+            DataTableAction(icon: Icons.edit, label: appL10n().reportTemplateEdit, onTap: (it) => _onEdit(it as TransferDocument)),
+            DataTableAction(icon: Icons.delete, label: appL10n().reportTemplateDelete, onTap: (it) => _onDelete(it as TransferDocument), isDestructive: true),
           ],
         ),
       ],
@@ -885,9 +886,9 @@ class _TransfersPageState extends State<TransfersPage> {
       additionalParams: _transferTableExtraParams(),
       onRowTap: (item) => _onView(item as TransferDocument),
       onRowDoubleTap: (item) => _onEdit(item as TransferDocument),
-      emptyStateMessage: 'هیچ سند انتقالی یافت نشد',
-      loadingMessage: 'در حال بارگذاری اسناد انتقال...',
-      errorMessage: 'خطا در بارگذاری اسناد انتقال',
+      emptyStateMessage: appL10n().xferPgNoTransferDocumentWasFound,
+      loadingMessage: appL10n().xferPgLoadingTransferDocuments,
+      errorMessage: appL10n().xferPgErrorLoadingTransferDocuments,
       expandBodyHeightToFitRows: true,
     );
   }
@@ -895,11 +896,11 @@ class _TransfersPageState extends State<TransfersPage> {
   String _typeFa(String? t) {
     switch (t) {
       case 'bank':
-        return 'بانک';
+        return appL10n().accountTypeBank;
       case 'cash_register':
-        return 'صندوق';
+        return appL10n().cashBox;
       case 'petty_cash':
-        return 'تنخواه';
+        return appL10n().fixedAssetsCounterpartyPetty;
       default:
         return t ?? '';
     }
@@ -917,7 +918,7 @@ class _TransfersPageState extends State<TransfersPage> {
     final src = _composeSource(it);
     final dst = _composeDestination(it);
     if (src.isEmpty && dst.isEmpty) return '';
-    return 'انتقال $src → $dst';
+    return appL10n().xferPgTransferP0P1('${src}', '${dst}');
   }
 
   void _onAddNew() async {
@@ -969,11 +970,11 @@ class _TransfersPageState extends State<TransfersPage> {
     final confirm = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف انتقال'),
-        content: Text('آیا از حذف سند ${item.code} مطمئن هستید؟'),
+        title: Text(appL10n().xferPgDeleteTransfer),
+        content: Text(appL10n().xferPgAreYouSureYouWantTo('${item.code}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
         ],
       ),
     );
@@ -982,12 +983,12 @@ class _TransfersPageState extends State<TransfersPage> {
         final svc = TransferService(widget.apiClient);
         await svc.deleteById(item.id);
         if (mounted) {
-          SnackBarHelper.showSuccess(context, message: 'حذف شد');
+          SnackBarHelper.showSuccess(context, message: appL10n().loanFacilityDeleted);
         }
         _refreshData();
       } catch (e) {
         if (mounted) {
-          SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+          SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
         }
       }
     }

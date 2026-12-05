@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -178,7 +179,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ',
+          appL10n().dateLabel,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
             return _formatDate(m['document_date']);
@@ -186,57 +187,57 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
         ),
         TextColumn(
           'document_type_name',
-          'نوع سند',
+          appL10n().documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          'شماره سند',
+          appL10n().docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_code',
-          'کد کالا',
+          appL10n().barcodeBindingProductCode,
           formatter: (item) => (item as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام کالا',
+          appL10n().productName,
           formatter: (item) => (item as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         NumberColumn(
           'quantity_in',
-          'ورود',
+          appL10n().login,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['quantity_in']),
         ),
         NumberColumn(
           'quantity_out',
-          'خروج',
+          appL10n().logout,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['quantity_out']),
         ),
         NumberColumn(
           'balance',
-          'مانده',
+          appL10n().installmentsTableRemaining,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['balance']),
         ),
         NumberColumn(
           'unit_price',
-          'قیمت واحد',
+          appL10n().unitPrice,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['unit_price']),
         ),
         NumberColumn(
           'total_amount',
-          'مبلغ کل',
+          appL10n().totalAmount,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['total_amount']),
         ),
         TextColumn(
           'warehouse_name',
-          'انبار',
+          appL10n().advancedProductionColWarehouse,
           formatter: (item) => (item as Map<String, dynamic>)['warehouse_name']?.toString() ?? '',
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          appL10n().reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -253,7 +254,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -286,7 +287,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: appL10n().installmentsFiltersFiscalYear,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
@@ -345,15 +346,15 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedWarehouseId,
                       decoration: InputDecoration(
-                        labelText: 'انبار',
+                        labelText: appL10n().advancedProductionColWarehouse,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه انبارها'),
+                          child: Text(appL10n().invStockAllWarehouses),
                         ),
                         ..._warehouses.map((wh) {
                           return DropdownMenuItem<int>(
@@ -382,7 +383,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                       businessId: widget.businessId,
                       categoriesTree: _categories,
                       initialValue: _selectedCategoryId,
-                      label: 'دسته‌بندی',
+                      label: appL10n().category,
                       onChanged: (value) {
                         setState(() {
                           _selectedCategoryId = value;
@@ -399,7 +400,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'کالا',
+                          appL10n().product,
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
                         const SizedBox(height: 8),
@@ -412,7 +413,7 @@ class _InventoryKardexReportPageState extends State<InventoryKardexReportPage> {
                             });
                             _refreshData();
                           },
-                          hintText: 'همه کالاها',
+                          hintText: appL10n().warrAllItems,
                         ),
                       ],
                     ),

@@ -1,6 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/distribution_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -53,7 +54,7 @@ class _AssortmentSheetState extends State<_AssortmentSheet> {
   }
 
   Future<void> _edit({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final nameCtl = TextEditingController(text: existing?['name']?.toString() ?? '');
     var outlet = (existing?['outlet_type'] ?? 'grocery').toString();
     final must = <int>{
@@ -160,7 +161,7 @@ class _AssortmentSheetState extends State<_AssortmentSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 4, 20, 16 + MediaQuery.of(context).viewInsets.bottom),
       child: SizedBox(

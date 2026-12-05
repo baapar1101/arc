@@ -245,7 +245,7 @@ async def handle_mcp_request(
     if not eff_business:
         return _jsonrpc_error(req_id, -32001, "Business-bound MCP credential required")
 
-    plugin_access = get_ai_mcp_plugin_access(db, eff_business)
+    plugin_access = get_ai_mcp_plugin_access(db, eff_business, locale=getattr(ctx, "language", None))
     channel_open = bool(plugin_access.get("is_active"))
     mcp_instructions = (
         _ACTIVE_MCP_INSTRUCTIONS if channel_open else mcp_plugin_inactive_instructions(plugin_access)

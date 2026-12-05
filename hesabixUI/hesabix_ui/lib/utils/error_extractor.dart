@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show BuildContext, Locale;
 import '../config/brand_config.dart';
 import '../core/api_client.dart';
 import '../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../services/errors/api_error.dart';
 import '../services/document_policy_guard.dart';
 
@@ -20,14 +21,14 @@ class ErrorExtractor {
     return lookupAppLocalizations(const Locale('en'));
   }
 
-  /// پیام خطا برای نمایش به کاربر؛ ترجیحاً [t] را از `AppLocalizations.of(context)` بدهید.
+  /// پیام خطا برای نمایش به کاربر؛ ترجیحاً [t] را از `appL10n()` بدهید.
   static String userMessage(Object e, [AppLocalizations? t]) {
     return _userMessage(e, _resolve(t));
   }
 
   /// راحت‌تر وقتی [BuildContext] در دسترس است (زبان از همان context).
   static String forContext(Object e, BuildContext context) {
-    return userMessage(e, AppLocalizations.of(context));
+    return userMessage(e, appL10n());
   }
 
   /// همان [userMessage]؛ امضای دومین آرگومان اختیاری برای سازگاری با فراخوانی‌های `extractErrorMessage(e, t)`.
@@ -193,8 +194,7 @@ class ErrorExtractor {
           try {
             final availGb = (available is num) ? available.toDouble() : double.parse('$available');
             final reqGb = (required is num) ? required.toDouble() : double.parse('$required');
-            return '$base (فضای آزاد: ${availGb.toStringAsFixed(2)} گیگابایت، '
-                'حجم موردنیاز: ${reqGb.toStringAsFixed(2)} گیگابایت)';
+            return '$base${t.errStorageDetailsP0P1(availGb.toStringAsFixed(2), reqGb.toStringAsFixed(2))}';
           } catch (_) {
             return base;
           }

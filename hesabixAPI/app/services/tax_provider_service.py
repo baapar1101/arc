@@ -28,7 +28,7 @@ def _encrypt(value: str | None) -> str | None:
         return None
     encrypted = encrypt_api_key(value)
     if not encrypted:
-        raise ApiError("SECRET_ENCRYPTION_FAILED", "رمزنگاری اطلاعات اتصال مالیاتی ناموفق بود.", http_status=500)
+        raise ApiError("SECRET_ENCRYPTION_FAILED", "SECRET_ENCRYPTION_FAILED", http_status=500)
     return encrypted
 
 
@@ -37,7 +37,7 @@ def _decrypt(value: str | None, label: str) -> str | None:
         return None
     decrypted = decrypt_api_key(value)
     if not decrypted:
-        raise ApiError("SECRET_DECRYPTION_FAILED", f"بازیابی امن {label} ممکن نیست.", http_status=500)
+        raise ApiError("SECRET_DECRYPTION_FAILED", "SECRET_DECRYPTION_FAILED", http_status=500)
     return decrypted
 
 
@@ -77,9 +77,9 @@ def save_provider_credential(db: Session, payload: dict[str, Any]) -> TaxProvide
     base_url = str(payload.get("base_url") or FANAVA_BASE_URL).strip().rstrip("/")
     parsed = urlsplit(base_url)
     if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
-        raise ApiError("INVALID_PROVIDER_URL", "نشانی API فن‌آوا باید HTTPS معتبر باشد.", http_status=400)
+        raise ApiError("INVALID_PROVIDER_URL", "INVALID_PROVIDER_URL", http_status=400)
     if parsed.query or parsed.fragment:
-        raise ApiError("INVALID_PROVIDER_URL", "نشانی API نباید query یا fragment داشته باشد.", http_status=400)
+        raise ApiError("INVALID_PROVIDER_URL", "INVALID_PROVIDER_URL", http_status=400)
 
     username = str(payload.get("username") or "").strip()
     password = str(payload.get("password") or "")
@@ -87,16 +87,16 @@ def save_provider_credential(db: Session, payload: dict[str, Any]) -> TaxProvide
     try:
         broker_code = int(broker_code) if broker_code not in (None, "") else None
     except (TypeError, ValueError) as exc:
-        raise ApiError("INVALID_BROKER_CODE", "کد بروکر باید عددی باشد.", http_status=400) from exc
+        raise ApiError("INVALID_BROKER_CODE", "INVALID_BROKER_CODE", http_status=400) from exc
     if broker_code is not None and broker_code <= 0:
-        raise ApiError("INVALID_BROKER_CODE", "کد بروکر نامعتبر است.", http_status=400)
+        raise ApiError("INVALID_BROKER_CODE", "INVALID_BROKER_CODE", http_status=400)
 
     try:
         duration = int(payload.get("contract_duration_days", 365))
     except (TypeError, ValueError) as exc:
-        raise ApiError("INVALID_CONTRACT_DURATION", "مدت قرارداد باید عددی باشد.", http_status=400) from exc
+        raise ApiError("INVALID_CONTRACT_DURATION", "INVALID_CONTRACT_DURATION", http_status=400) from exc
     if duration < 1 or duration > 3650:
-        raise ApiError("INVALID_CONTRACT_DURATION", "مدت قرارداد باید بین ۱ تا ۳۶۵۰ روز باشد.", http_status=400)
+        raise ApiError("INVALID_CONTRACT_DURATION", "INVALID_CONTRACT_DURATION", http_status=400)
 
     credential = get_provider_credential(db)
     if credential is None:
@@ -126,14 +126,14 @@ def _read_provider_secrets(credential: TaxProviderCredential) -> tuple[str, str]
     username = _decrypt(credential.username_encrypted, "نام کاربری بروکر")
     password = _decrypt(credential.password_encrypted, "رمز بروکر")
     if not username or not password:
-        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "اعتبارنامهٔ بروکر فن‌آوا در مدیریت سیستم کامل نیست.", http_status=503)
+        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "TAX_PROVIDER_NOT_CONFIGURED", http_status=503)
     return username, password
 
 
 def test_provider_connection(db: Session) -> dict[str, Any]:
     credential = get_provider_credential(db)
     if credential is None:
-        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "ابتدا اعتبارنامهٔ فن‌آوا را در مدیریت سیستم ثبت کنید.", http_status=400)
+        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "TAX_PROVIDER_NOT_CONFIGURED", http_status=400)
     username, password = _read_provider_secrets(credential)
     client = FanavaClient(credential.base_url, username=username, password=password)
     try:
@@ -166,7 +166,7 @@ def get_business_provider_state(db: Session, business_id: int) -> dict[str, Any]
         .first()
     )
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار پیدا نشد.", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 
     account = (
         db.query(BusinessTaxProviderAccount)
@@ -251,11 +251,11 @@ def _account_login(db: Session, client: FanavaClient, account: BusinessTaxProvid
     username = _decrypt(account.username_encrypted, "شناسه ورود کسب‌وکار فن‌آوا")
     password = _decrypt(account.password_encrypted, "رمز کسب‌وکار فن‌آوا")
     if not username or not password:
-        raise ApiError("FANAVA_ACCOUNT_CREDENTIALS_MISSING", "اطلاعات لازم برای تمدید اتصال فن‌آوا موجود نیست.", http_status=409)
+        raise ApiError("FANAVA_ACCOUNT_CREDENTIALS_MISSING", "FANAVA_ACCOUNT_CREDENTIALS_MISSING", http_status=409)
     try:
         token = client.login(username, password)
     except FanavaApiError as exc:
-        raise ApiError("FANAVA_REAUTH_FAILED", "تمدید دسترسی حساب فن‌آوا ناموفق بود؛ پشتیبانی باید اتصال را بررسی کند.", http_status=502) from exc
+        raise ApiError("FANAVA_REAUTH_FAILED", "FANAVA_REAUTH_FAILED", http_status=502) from exc
     _set_account_token(account, token, credential.contract_duration_days)
     db.flush()
     return token
@@ -294,9 +294,9 @@ def _account_for(db: Session, business_id: int) -> tuple[TaxProviderCredential, 
         .first()
     )
     if not credential or not credential.is_active:
-        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "ارسال از طریق فن‌آوا در مدیریت سیستم فعال نیست.", http_status=503)
+        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "TAX_PROVIDER_NOT_CONFIGURED", http_status=503)
     if not account or account.status != "connected" or not account.cartable_id or not account.memory_id:
-        raise ApiError("FANAVA_ACCOUNT_NOT_CONNECTED", "حساب مالیاتی این کسب‌وکار در فن‌آوا هنوز فعال نشده است.", http_status=409)
+        raise ApiError("FANAVA_ACCOUNT_NOT_CONNECTED", "FANAVA_ACCOUNT_NOT_CONNECTED", http_status=409)
     _read_provider_secrets(credential)
     return credential, account
 
@@ -376,29 +376,27 @@ def select_business_provider(
             economic_code=(enrollment or {}).get("economic_code"),
         )
     if provider_code not in {DIRECT_PROVIDER, FANAVA_PROVIDER}:
-        raise ApiError("INVALID_TAX_PROVIDER", "روش ارسال مالیاتی نامعتبر است.", http_status=400)
+        raise ApiError("INVALID_TAX_PROVIDER", "INVALID_TAX_PROVIDER", http_status=400)
     setting = db.query(TaxSetting).filter(TaxSetting.business_id == int(business_id)).first()
     if not setting or not (setting.economic_code and setting.tax_memory_id and setting.private_key):
-        raise ApiError("TAX_SETTINGS_INCOMPLETE", "ابتدا کد اقتصادی، شناسه حافظه و کلید امضای همین کسب‌وکار را در تنظیمات مودیان کامل کنید.", http_status=400)
+        raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE", http_status=400)
     if provider_code == DIRECT_PROVIDER:
         setting.submission_provider = DIRECT_PROVIDER
         db.commit()
         return get_business_provider_state(db, business_id)
     if setting.sandbox_mode:
-        raise ApiError(
-            "FANAVA_SANDBOX_UNAVAILABLE",
-            "فن‌آوا محیط آزمایشی ندارد؛ برای انتخاب این روش، حالت آزمایشی ارسال مستقیم را خاموش کنید.",
+        raise ApiError("FANAVA_SANDBOX_UNAVAILABLE", "FANAVA_SANDBOX_UNAVAILABLE",
             http_status=400,
         )
     if not consent:
-        raise ApiError("FANAVA_CONSENT_REQUIRED", "برای ثبت کاربر این کسب‌وکار در بروکر فن‌آوا، تأیید صریح لازم است.", http_status=400)
+        raise ApiError("FANAVA_CONSENT_REQUIRED", "FANAVA_CONSENT_REQUIRED", http_status=400)
 
     credential = get_provider_credential(db)
     if not credential or not credential.is_active:
-        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "فن‌آوا هنوز در مدیریت سیستم پیکربندی و فعال نشده است.", http_status=503)
+        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "TAX_PROVIDER_NOT_CONFIGURED", http_status=503)
     broker_username, broker_password = _read_provider_secrets(credential)
     if not credential.broker_code:
-        raise ApiError("FANAVA_BROKER_CODE_MISSING", "کد بروکر فن‌آوا در مدیریت سیستم ثبت نشده است.", http_status=503)
+        raise ApiError("FANAVA_BROKER_CODE_MISSING", "FANAVA_BROKER_CODE_MISSING", http_status=503)
 
     account = (
         db.query(BusinessTaxProviderAccount)
@@ -413,9 +411,7 @@ def select_business_provider(
     if account and account.status == "registering":
         updated_at = account.updated_at
         if updated_at is not None and (datetime.utcnow() - updated_at).total_seconds() < 120:
-            raise ApiError(
-                "FANAVA_REGISTRATION_IN_PROGRESS",
-                "درخواست ثبت فن‌آوا هنوز در حال اجراست؛ کمی بعد وضعیت اتصال را بررسی کنید.",
+            raise ApiError("FANAVA_REGISTRATION_IN_PROGRESS", "FANAVA_REGISTRATION_IN_PROGRESS",
                 http_status=409,
             )
     if account and account.status in {"registering", "registration_unknown"}:
@@ -423,7 +419,7 @@ def select_business_provider(
             setting.submission_provider = FANAVA_PROVIDER
             db.commit()
             return get_business_provider_state(db, business_id)
-        raise ApiError("FANAVA_REGISTRATION_UNCERTAIN", account.last_error or "وضعیت ثبت در فن‌آوا نامشخص است.", http_status=409)
+        raise ApiError("FANAVA_REGISTRATION_UNCERTAIN", "FANAVA_REGISTRATION_UNCERTAIN", http_status=409)
 
     owner = db.query(User).filter(User.id == int(business.owner_id)).first()
     enrollment = enrollment or {}
@@ -445,16 +441,14 @@ def select_business_provider(
         ) if not value
     ]
     if missing:
-        raise ApiError(
-            "FANAVA_ENROLLMENT_DATA_MISSING",
-            "برای ثبت خودکار در فن‌آوا چند مشخصهٔ الزامی نیاز است.",
+        raise ApiError("FANAVA_ENROLLMENT_DATA_MISSING", "FANAVA_ENROLLMENT_DATA_MISSING",
             http_status=400,
             details={"missing_fields": missing},
         )
     if not _is_valid_iranian_national_code(national_code):
-        raise ApiError("FANAVA_INVALID_NATIONAL_CODE", "کد ملی مالک باید ۱۰ رقم باشد.", http_status=400)
+        raise ApiError("FANAVA_INVALID_NATIONAL_CODE", "FANAVA_INVALID_NATIONAL_CODE", http_status=400)
     if not re.fullmatch(r"09\d{9}", phone_number):
-        raise ApiError("FANAVA_INVALID_PHONE", "شمارهٔ تماس فن‌آوا معتبر نیست.", http_status=400)
+        raise ApiError("FANAVA_INVALID_PHONE", "FANAVA_INVALID_PHONE", http_status=400)
     try:
         import jdatetime
         parts = [int(part) for part in birth_date.split("/")]
@@ -462,7 +456,7 @@ def select_business_provider(
             raise ValueError
         jdatetime.date(*parts)
     except Exception as exc:
-        raise ApiError("FANAVA_INVALID_BIRTH_DATE", "تاریخ تولد را به شکل سال/ماه/روز شمسی وارد کنید.", http_status=400) from exc
+        raise ApiError("FANAVA_INVALID_BIRTH_DATE", "FANAVA_INVALID_BIRTH_DATE", http_status=400) from exc
 
     generated_password = secrets.token_urlsafe(32)
     if account is None:
@@ -564,7 +558,7 @@ def sync_business_fanava_account(db: Session, business_id: int) -> dict[str, Any
         token = _ensure_business_token(db, client, account, credential)
         match = _find_business_cartable(client, token, setting.economic_code or "", setting.tax_memory_id or "")
         if not match:
-            raise ApiError("FANAVA_ACCOUNT_NOT_FOUND", "پرونده و حافظهٔ متناظر در کارتابل فن‌آوا پیدا نشد.", http_status=404)
+            raise ApiError("FANAVA_ACCOUNT_NOT_FOUND", "FANAVA_ACCOUNT_NOT_FOUND", http_status=404)
         account.cartable_id, account.memory_id = match
         account.memory_number = setting.tax_memory_id
         account.status = "connected"

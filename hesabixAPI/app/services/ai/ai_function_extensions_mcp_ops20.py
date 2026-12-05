@@ -18,7 +18,7 @@ def get_receipt_payment_handler(args, context):
 
     data = mcp_run(get_receipt_payment, mcp_db(context), int(args["document_id"]))
     if not data or int(data.get("business_id") or 0) != mcp_bid(context):
-        raise ValueError("سند دریافت/پرداخت در کسب‌وکار متصل یافت نشد")
+        raise ValueError("AI_VE_5919d6a62e18")
     return _public_doc(data)
 
 
@@ -27,10 +27,10 @@ def get_expense_income_handler(args, context):
 
     data = mcp_run(get_expense_income, mcp_db(context), int(args["document_id"]))
     if not data or int(data.get("business_id") or 0) != mcp_bid(context):
-        raise ValueError("سند هزینه/درآمد در کسب‌وکار متصل یافت نشد")
+        raise ValueError("AI_VE_1bd1b4658f5a")
     dtype = str(data.get("document_type") or "")
     if dtype not in ("expense", "income"):
-        raise ValueError("این سند هزینه یا درآمد نیست")
+        raise ValueError("AI_VE_e93046e77dae")
     return _public_doc(data)
 
 

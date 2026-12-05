@@ -57,9 +57,7 @@ def _raise_bridge_http_error(resp: httpx.Response, *, business_id: int, path: st
 			business_id=int(business_id),
 			path=path,
 		)
-		raise ApiError(
-			"WOOCOMMERCE_BRIDGE_UNAUTHORIZED",
-			"توکن پل نامعتبر است یا پل در وردپرس غیرفعال است.",
+		raise ApiError("WOOCOMMERCE_BRIDGE_UNAUTHORIZED", "WOOCOMMERCE_BRIDGE_UNAUTHORIZED",
 			http_status=401,
 		)
 	if resp.status_code == 403:
@@ -71,15 +69,11 @@ def _raise_bridge_http_error(resp: httpx.Response, *, business_id: int, path: st
 			body_len=len(resp.text or ""),
 		)
 		if is_html:
-			raise ApiError(
-				"WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN",
-				"هاست فروشگاه درخواست را مسدود کرده است (فایروال/WAF). مسیر پل یا IP سرور حسابیکس را در لیست سفید قرار دهید.",
+			raise ApiError("WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN", "WOOCOMMERCE_BRIDGE_HOST_FORBIDDEN",
 				http_status=502,
 				details={"body_preview": body_preview},
 			)
-		raise ApiError(
-			"WOOCOMMERCE_BRIDGE_FORBIDDEN",
-			"پل REST در وردپرس غیرفعال است.",
+		raise ApiError("WOOCOMMERCE_BRIDGE_FORBIDDEN", "WOOCOMMERCE_BRIDGE_FORBIDDEN",
 			http_status=403,
 		)
 	logger.warning(
@@ -89,9 +83,7 @@ def _raise_bridge_http_error(resp: httpx.Response, *, business_id: int, path: st
 		status_code=resp.status_code,
 		body_len=len(resp.text or ""),
 	)
-	raise ApiError(
-		"WOOCOMMERCE_BRIDGE_HTTP",
-		f"پاسخ فروشگاه: HTTP {resp.status_code}",
+	raise ApiError("WOOCOMMERCE_BRIDGE_HTTP", "WOOCOMMERCE_BRIDGE_HTTP",
 		http_status=502,
 		details={"body_preview": body_preview},
 	)
@@ -124,9 +116,7 @@ def _encrypt_bridge_token_for_storage(plain: str) -> str:
 		enc = get_encryption_service().encrypt(s)
 	except Exception as exc:
 		logger.error("woocommerce_bridge_token_encrypt_failed", error=str(exc))
-		raise ApiError(
-			"WOOCOMMERCE_TOKEN_ENCRYPT_FAILED",
-			"رمزنگاری توکن پل انجام نشد؛ تنظیمات سرور را بررسی کنید.",
+		raise ApiError("WOOCOMMERCE_TOKEN_ENCRYPT_FAILED", "WOOCOMMERCE_TOKEN_ENCRYPT_FAILED",
 			http_status=500,
 		) from exc
 	return _WOOCOMMERCE_TOKEN_STORE_PREFIX + enc
@@ -143,9 +133,7 @@ def _encrypt_bridge_token_always(plain: str) -> str:
 		enc = get_encryption_service().encrypt(s)
 	except Exception as exc:
 		logger.error("woocommerce_bridge_token_encrypt_failed", error=str(exc))
-		raise ApiError(
-			"WOOCOMMERCE_TOKEN_ENCRYPT_FAILED",
-			"رمزنگاری توکن پل انجام نشد؛ تنظیمات سرور را بررسی کنید.",
+		raise ApiError("WOOCOMMERCE_TOKEN_ENCRYPT_FAILED", "WOOCOMMERCE_TOKEN_ENCRYPT_FAILED",
 			http_status=500,
 		) from exc
 	return _WOOCOMMERCE_TOKEN_STORE_PREFIX + enc
@@ -165,9 +153,7 @@ def _decrypt_bridge_token_for_use(stored: str) -> str:
 def _find_plugin_row(db: Session) -> MarketplacePlugin:
 	plugin = db.query(MarketplacePlugin).filter(MarketplacePlugin.code == PLUGIN_CODE).first()
 	if not plugin:
-		raise ApiError(
-			"WOOCOMMERCE_PLUGIN_NOT_REGISTERED",
-			"افزونهٔ ووکامرس در بازار ثبت نشده است.",
+		raise ApiError("WOOCOMMERCE_PLUGIN_NOT_REGISTERED", "WOOCOMMERCE_PLUGIN_NOT_REGISTERED",
 			http_status=404,
 		)
 	return plugin
@@ -182,9 +168,7 @@ def _find_business_plugin(db: Session, business_id: int, *, create_if_global: bo
 		row = ensure_plugin_config_row(db, business_id, plugin)
 		if row:
 			return row
-	raise ApiError(
-		"WOOCOMMERCE_LICENSE_NOT_FOUND",
-		"افزونهٔ ووکامرس برای این کسب‌وکار از بازار فعال یا ثبت نشده است؛ ابتدا از «بازار افزونه‌ها» آن را فعال کنید.",
+	raise ApiError("WOOCOMMERCE_LICENSE_NOT_FOUND", "WOOCOMMERCE_LICENSE_NOT_FOUND",
 		http_status=403,
 	)
 
@@ -202,14 +186,12 @@ def _default_settings() -> Dict[str, Any]:
 def _normalize_store_url(raw: str) -> str:
 	u = (raw or "").strip().rstrip("/")
 	if not u.startswith(("http://", "https://")):
-		raise ApiError(
-			"INVALID_STORE_URL",
-			"آدرس فروشگاه باید با https:// یا http:// شروع شود.",
+		raise ApiError("INVALID_STORE_URL", "INVALID_STORE_URL",
 			http_status=400,
 		)
 	parsed = urlparse(u)
 	if not parsed.netloc:
-		raise ApiError("INVALID_STORE_URL", "آدرس فروشگاه نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_STORE_URL", "INVALID_STORE_URL", http_status=400)
 	return u
 
 
@@ -253,9 +235,7 @@ def _mask_settings_for_client(settings: Dict[str, Any]) -> Dict[str, Any]:
 
 def get_settings(db: Session, business_id: int) -> Dict[str, Any]:
 	if not check_woocommerce_plugin_active(db, int(business_id)):
-		raise ApiError(
-			"WOOCOMMERCE_PLUGIN_NOT_ACTIVE",
-			"افزونهٔ ووکامرس برای این کسب‌وکار فعال نیست.",
+		raise ApiError("WOOCOMMERCE_PLUGIN_NOT_ACTIVE", "WOOCOMMERCE_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": PLUGIN_CODE},
 		)
@@ -271,9 +251,7 @@ def get_settings(db: Session, business_id: int) -> Dict[str, Any]:
 
 def update_settings(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
 	if not check_woocommerce_plugin_active(db, int(business_id)):
-		raise ApiError(
-			"WOOCOMMERCE_PLUGIN_NOT_ACTIVE",
-			"افزونهٔ ووکامرس برای این کسب‌وکار فعال نیست.",
+		raise ApiError("WOOCOMMERCE_PLUGIN_NOT_ACTIVE", "WOOCOMMERCE_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": PLUGIN_CODE},
 		)
@@ -302,9 +280,7 @@ def update_settings(db: Session, business_id: int, payload: Dict[str, Any]) -> D
 
 def _load_bridge_credentials(db: Session, business_id: int) -> Tuple[str, str]:
 	if not check_woocommerce_plugin_active(db, int(business_id)):
-		raise ApiError(
-			"WOOCOMMERCE_PLUGIN_NOT_ACTIVE",
-			"افزونهٔ ووکامرس برای این کسب‌وکار فعال نیست.",
+		raise ApiError("WOOCOMMERCE_PLUGIN_NOT_ACTIVE", "WOOCOMMERCE_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": PLUGIN_CODE},
 		)
@@ -328,9 +304,7 @@ def _load_bridge_credentials(db: Session, business_id: int) -> Tuple[str, str]:
 	if store:
 		validate_woocommerce_store_base_url(store)
 	if not store or not token:
-		raise ApiError(
-			"WOOCOMMERCE_BRIDGE_NOT_CONFIGURED",
-			"آدرس فروشگاه یا توکن پل در تنظیمات ذخیره نشده است.",
+		raise ApiError("WOOCOMMERCE_BRIDGE_NOT_CONFIGURED", "WOOCOMMERCE_BRIDGE_NOT_CONFIGURED",
 			http_status=400,
 		)
 	return _normalize_store_url(store), token
@@ -356,9 +330,7 @@ def _bridge_get(db: Session, business_id: int, path: str, params: Dict[str, Any]
 			path=path,
 			error=str(exc),
 		)
-		raise ApiError(
-			"WOOCOMMERCE_BRIDGE_NETWORK",
-			f"خطا در اتصال به فروشگاه: {exc!s}",
+		raise ApiError("WOOCOMMERCE_BRIDGE_NETWORK", "WOOCOMMERCE_BRIDGE_NETWORK",
 			http_status=502,
 		) from exc
 
@@ -374,10 +346,10 @@ def _bridge_get(db: Session, business_id: int, path: str, params: Dict[str, Any]
 			path=path,
 			error=str(exc),
 		)
-		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_JSON", "پاسخ فروشگاه JSON معتبر نیست.", http_status=502) from exc
+		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_JSON", "WOOCOMMERCE_BRIDGE_BAD_JSON", http_status=502) from exc
 
 	if not isinstance(data, dict):
-		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_JSON", "ساختار پاسخ فروشگاه نامعتبر است.", http_status=502)
+		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_JSON", "WOOCOMMERCE_BRIDGE_BAD_JSON", http_status=502)
 	return data
 
 
@@ -409,9 +381,7 @@ def _bridge_post(
 			path=path,
 			error=str(exc),
 		)
-		raise ApiError(
-			"WOOCOMMERCE_BRIDGE_NETWORK",
-			f"خطا در اتصال به فروشگاه: {exc!s}",
+		raise ApiError("WOOCOMMERCE_BRIDGE_NETWORK", "WOOCOMMERCE_BRIDGE_NETWORK",
 			http_status=502,
 		) from exc
 
@@ -427,10 +397,10 @@ def _bridge_post(
 			path=path,
 			error=str(exc),
 		)
-		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_JSON", "پاسخ فروشگاه JSON معتبر نیست.", http_status=502) from exc
+		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_JSON", "WOOCOMMERCE_BRIDGE_BAD_JSON", http_status=502) from exc
 
 	if not isinstance(data, dict):
-		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_JSON", "ساختار پاسخ فروشگاه نامعتبر است.", http_status=502)
+		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_JSON", "WOOCOMMERCE_BRIDGE_BAD_JSON", http_status=502)
 	return data
 
 
@@ -457,7 +427,7 @@ def _unwrap_bridge_body(body: Dict[str, Any], *, business_id: Optional[int] = No
 				business_id=int(business_id),
 				path=path,
 			)
-		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_SHAPE", "ساختار پاسخ فروشگاه نامعتبر است.", http_status=502)
+		raise ApiError("WOOCOMMERCE_BRIDGE_BAD_SHAPE", "WOOCOMMERCE_BRIDGE_BAD_SHAPE", http_status=502)
 	return inner
 
 

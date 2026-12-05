@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/windows_update_platform.dart';
 import '../../core/windows_update_prefs.dart';
@@ -68,7 +69,7 @@ class WindowsUpdateFlow {
     if (autoDownload) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).windowsUpdateAvailableTitle,
+        message: appL10n().windowsUpdateAvailableTitle,
       );
       final proceed = await _confirmUpdate(context, result, emphasizeAuto: true);
       if (!context.mounted) return;
@@ -102,7 +103,7 @@ class WindowsUpdateFlow {
     required bool emphasizeAuto,
   }) async {
     final remote = result.remote!;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     final action = await showGlassDialog<bool>(
       context: context,
@@ -205,7 +206,7 @@ class WindowsUpdateFlow {
     BuildContext context,
     WindowsRemoteRelease remote,
   ) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     var cancelled = false;
     final progressNotifier =
         ValueNotifier<WindowsUpdateDownloadProgress?>(null);
@@ -312,7 +313,7 @@ class WindowsUpdateFlow {
     String path, {
     required bool isMsi,
   }) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,

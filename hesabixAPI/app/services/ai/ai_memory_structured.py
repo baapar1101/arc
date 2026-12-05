@@ -23,7 +23,7 @@ DEFAULT_STRUCTURED: Dict[str, Any] = {
 
 ALLOWED_CURRENCY = {"toman", "rial", "usd", "eur"}
 ALLOWED_REPORT_STYLE = {"summary", "table", "detailed"}
-ALLOWED_LANGUAGE = {"fa", "en"}
+ALLOWED_LANGUAGE = {"fa", "fa-AF", "ps", "ar", "tr", "ckb", "en"}
 
 
 def _empty_structured() -> Dict[str, Any]:

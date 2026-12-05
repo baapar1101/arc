@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -146,47 +147,47 @@ class _DailySalesReportPageState extends State<DailySalesReportPage> {
       columns: [
         DateColumn(
           'date',
-          'تاریخ',
+          appL10n().dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) => _formatDate(row['date']),
         ),
         NumberColumn(
           'invoice_count',
-          'تعداد فاکتور',
+          appL10n().monthSalesInvoiceCount,
           width: ColumnWidth.small,
           formatter: (row) => _formatNumber(row['invoice_count']),
         ),
         NumberColumn(
           'total_gross',
-          'جمع کل',
+          appL10n().installmentsSummaryTotal,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_gross']),
         ),
         NumberColumn(
           'total_discount',
-          'جمع تخفیف',
+          appL10n().invoiceSummaryDiscount,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_discount']),
         ),
         NumberColumn(
           'total_tax',
-          'جمع مالیات',
+          appL10n().payrollTaxTotal,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_tax']),
         ),
         NumberColumn(
           'total_net',
-          'جمع خالص',
+          appL10n().monthSalesNetTotal,
           width: ColumnWidth.medium,
           formatter: (row) => _formatNumber(row['total_net']),
         ),
       ],
       footerTotals: {
-        'invoice_count': 'جمع تعداد',
-        'total_gross': 'جمع کل',
-        'total_discount': 'جمع تخفیف',
-        'total_tax': 'جمع مالیات',
-        'total_net': 'جمع خالص',
+        'invoice_count': appL10n().totalsQuantity,
+        'total_gross': appL10n().installmentsSummaryTotal,
+        'total_discount': appL10n().invoiceSummaryDiscount,
+        'total_tax': appL10n().payrollTaxTotal,
+        'total_net': appL10n().monthSalesNetTotal,
       },
       defaultPageSize: 50,
       defaultSortBy: 'date',
@@ -197,7 +198,7 @@ class _DailySalesReportPageState extends State<DailySalesReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -233,7 +234,7 @@ class _DailySalesReportPageState extends State<DailySalesReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: appL10n().installmentsFiltersFiscalYear,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 16,
@@ -243,9 +244,9 @@ class _DailySalesReportPageState extends State<DailySalesReportPage> {
                         ),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه سال‌های مالی'),
+                          child: Text(appL10n().monthSalesAllFiscalYears),
                         ),
                         ..._fiscalYears.map((fy) {
                           final id = fy['id'] as int?;
@@ -275,7 +276,7 @@ class _DailySalesReportPageState extends State<DailySalesReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedCurrencyId,
                       decoration: InputDecoration(
-                        labelText: 'واحد پول',
+                        labelText: appL10n().currency,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 16,
@@ -285,9 +286,9 @@ class _DailySalesReportPageState extends State<DailySalesReportPage> {
                         ),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map((curr) {
                           final id = curr['id'] as int?;
@@ -319,7 +320,7 @@ class _DailySalesReportPageState extends State<DailySalesReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -335,7 +336,7 @@ class _DailySalesReportPageState extends State<DailySalesReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {

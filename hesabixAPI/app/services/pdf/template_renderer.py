@@ -148,6 +148,17 @@ def render_template(template_path: str, context: Dict[str, Any]) -> str:
 	Example: render_template("pdf/invoices/detail.html", ctx)
 	"""
 	enriched = dict(context or {})
+	from app.core.i18n import ARABIC_SCRIPT_LOCALES, DEFAULT_LOCALE, canonical_locale, get_translator
+
+	tr = enriched.get("tr")
+	loc = enriched.get("locale") or getattr(tr, "locale", None)
+	if not loc:
+		loc = "fa" if enriched.get("is_fa") else DEFAULT_LOCALE
+	loc = canonical_locale(str(loc)) or str(loc)
+	enriched["locale"] = loc
+	enriched["is_rtl"] = loc in ARABIC_SCRIPT_LOCALES
+	if tr is None:
+		enriched["tr"] = get_translator(str(loc))
 	if "brand_primary" not in enriched:
 		try:
 			from app.services.theme_brand_colors import resolve_theme_brand_context

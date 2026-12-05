@@ -5,6 +5,7 @@ import 'package:hesabix_ui/core/business_nav.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/pages/business/woocommerce/woocommerce_l10n_format.dart';
 import 'package:hesabix_ui/services/woocommerce_integration_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -13,7 +14,7 @@ import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
 
 Widget _reportsWooSettingsPromoCard(BuildContext context, int businessId) {
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   final theme = Theme.of(context);
   return Card(
     child: ListTile(
@@ -110,7 +111,7 @@ class _WooCommerceReportsOverviewPageState extends State<WooCommerceReportsOverv
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -380,7 +381,7 @@ class _WooCommerceRecentOrdersReportPageState extends State<WooCommerceRecentOrd
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -536,7 +537,7 @@ class _WooCommerceCatalogReportPageState extends State<WooCommerceCatalogReportP
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -632,7 +633,7 @@ class _WooCommerceBridgeHealthReportPageState extends State<WooCommerceBridgeHea
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final keys = (_remote ?? {}).keys.toList()..sort();
     return Scaffold(

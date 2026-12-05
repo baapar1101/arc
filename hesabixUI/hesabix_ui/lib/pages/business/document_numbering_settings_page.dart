@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/document_numbering_models.dart';
 import 'package:hesabix_ui/services/document_numbering_api_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -20,27 +22,30 @@ class _DocumentNumberingSettingsPageState
     extends State<DocumentNumberingSettingsPage> {
   bool _loading = true;
   List<DocumentNumberingSetting> _settings = [];
-  final Map<String, String> _documentTypeNames = {
-    'invoice_sales': 'فاکتور فروش',
-    'invoice_sales_return': 'برگشت از فروش',
-    'invoice_purchase': 'فاکتور خرید',
-    'invoice_purchase_return': 'برگشت از خرید',
-    'invoice_direct_consumption': 'مصرف مستقیم',
-    'invoice_production': 'تولید',
-    'invoice_waste': 'ضایعات',
-    'receipt': 'دریافت',
-    'payment': 'پرداخت',
-    'transfer': 'انتقال',
-    'expense': 'هزینه',
-    'income': 'درآمد',
-    'manual': 'سند دستی',
-    'opening_balance': 'تراز افتتاحیه',
-    'warehouse_document': 'حواله انبار',
-    'warehouse_location': 'کد محل انبار',
-    'crm_lead': 'کد سرنخ',
-    'crm_deal': 'کد فرصت فروش',
-    'crm_activity': 'کد فعالیت',
-  };
+  Map<String, String> _documentTypeNames(BuildContext context) {
+    final l10n = appL10n();
+    return {
+      'invoice_sales': l10n.basalamSyncInvoiceTypeSales,
+      'invoice_sales_return': l10n.invoiceTypeSalesReturn,
+      'invoice_purchase': l10n.fixedAssetsViewInvoice,
+      'invoice_purchase_return': l10n.invoiceTypePurchaseReturn,
+      'invoice_direct_consumption': l10n.invoiceTypeDirectConsumption,
+      'invoice_production': l10n.invoiceTypeProduction,
+      'invoice_waste': l10n.invoiceTypeWaste,
+      'receipt': l10n.repairShopReceived,
+      'payment': l10n.installmentsTablePaid,
+      'transfer': l10n.transfers,
+      'expense': l10n.documentTypeExpense,
+      'income': l10n.documentTypeIncome,
+      'manual': l10n.documentTypeManual,
+      'opening_balance': l10n.openingBalance,
+      'warehouse_document': l10n.warehouseDocument,
+      'warehouse_location': l10n.docNumWarehouseLocationCode,
+      'crm_lead': l10n.wfNodeLeadCode,
+      'crm_deal': l10n.docNumSalesOpportunityCode,
+      'crm_activity': l10n.wfNodeActivityCode,
+    };
+  }
 
   @override
   void initState() {
@@ -63,7 +68,7 @@ class _DocumentNumberingSettingsPageState
         SnackBarHelper.show(
           context,
           message:
-              'خطا در بارگذاری: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -160,7 +165,7 @@ class _DocumentNumberingSettingsPageState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تنظیمات شماره‌گذاری اسناد'),
+        title: Text(appL10n().docNumDocumentNumberingSettings),
         leading: businessSubpageBackLeading(context, widget.businessId),
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
@@ -169,10 +174,10 @@ class _DocumentNumberingSettingsPageState
           ? const Center(child: CircularProgressIndicator())
           : ListView.builder(
               padding: const EdgeInsets.all(16),
-              itemCount: _documentTypeNames.length,
+              itemCount: _documentTypeNames(context).length,
               itemBuilder: (context, index) {
-                final documentType = _documentTypeNames.keys.elementAt(index);
-                final documentName = _documentTypeNames[documentType]!;
+                final documentType = _documentTypeNames(context).keys.elementAt(index);
+                final documentName = _documentTypeNames(context)[documentType]!;
                 final setting = _settings.firstWhere(
                   (s) => s.documentType == documentType,
                   orElse: () => _getDefaultSetting(documentType),
@@ -201,7 +206,7 @@ class _DocumentNumberingSettingsPageState
       context: pageContext,
       builder: (dialogContext) => _EditDocumentNumberingDialog(
         documentType: documentType,
-        documentTypeName: _documentTypeNames[documentType]!,
+        documentTypeName: _documentTypeNames(context)[documentType]!,
         setting: setting,
         onSave: (updatedSetting) async {
           try {
@@ -213,7 +218,7 @@ class _DocumentNumberingSettingsPageState
             if (!pageContext.mounted) return true;
             SnackBarHelper.show(
               pageContext,
-              message: 'تنظیمات با موفقیت ذخیره شد',
+              message: appL10n().settingsSavedSuccessfully,
             );
             return true;
           } catch (e) {
@@ -221,7 +226,7 @@ class _DocumentNumberingSettingsPageState
             SnackBarHelper.show(
               pageContext,
               message:
-                  'خطا در ذخیره: ${ErrorExtractor.forContext(e, pageContext)}',
+                  appL10n().docDlgErrorSavingP0('${ErrorExtractor.forContext(e, pageContext)}'),
             );
             return false;
           }
@@ -236,7 +241,7 @@ class _DocumentNumberingSettingsPageState
             if (!pageContext.mounted) return true;
             SnackBarHelper.show(
               pageContext,
-              message: 'تنظیمات حذف شد و به پیش‌فرض بازگشت',
+              message: appL10n().docNumSettingsWereDeletedAndRestoredTo,
             );
             return true;
           } catch (e) {
@@ -244,7 +249,7 @@ class _DocumentNumberingSettingsPageState
             SnackBarHelper.show(
               pageContext,
               message:
-                  'خطا در حذف: ${ErrorExtractor.forContext(e, pageContext)}',
+                  appL10n().docNumDeleteErrorP0('${ErrorExtractor.forContext(e, pageContext)}'),
             );
             return false;
           }
@@ -385,17 +390,17 @@ class _EditDocumentNumberingDialogState
     final confirm = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('حذف تنظیمات'),
-        content: const Text(
-            'آیا مطمئن هستید که می‌خواهید تنظیمات سفارشی را حذف کنید و به حالت پیش‌فرض بازگردید؟'),
+        title: Text(appL10n().docNumDeleteSettings),
+        content: Text(
+            appL10n().docNumAreYouSureYouWantTo),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('حذف'),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -419,7 +424,7 @@ class _EditDocumentNumberingDialogState
     final preview = widget.formatPreview(currentSetting);
 
     return AlertDialog(
-      title: Text('ویرایش تنظیمات: ${widget.documentTypeName}'),
+      title: Text(appL10n().monEditSettingsP0('${widget.documentTypeName}')),
       content: SizedBox(
         width: 600,
         child: Form(
@@ -440,7 +445,7 @@ class _EditDocumentNumberingDialogState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'پیش‌نمایش:',
+                        appL10n().docNumPreview,
                         style: TextStyle(
                           fontSize: 12,
                           color: cs.onSurfaceVariant,
@@ -463,21 +468,21 @@ class _EditDocumentNumberingDialogState
                 // پیشوند
                 TextFormField(
                   controller: _prefixController,
-                  decoration: const InputDecoration(
-                    labelText: 'پیشوند *',
-                    hintText: 'مثلاً INV, RC, PY',
+                  decoration: InputDecoration(
+                    labelText: appL10n().docNumPrefix,
+                    hintText: appL10n().docNumForExampleInvRcPy,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
                   validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'پیشوند الزامی است' : null,
+                      (v == null || v.trim().isEmpty) ? appL10n().repairShopPrefixRequired : null,
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 12),
 
                 // شامل تاریخ
                 SwitchListTile(
-                  title: const Text('شامل تاریخ'),
+                  title: Text(appL10n().docNumIncludeDate),
                   value: _includeDate,
                   onChanged: (v) => setState(() => _includeDate = v),
                   contentPadding: EdgeInsets.zero,
@@ -488,9 +493,9 @@ class _EditDocumentNumberingDialogState
                 if (_includeDate)
                   DropdownButtonFormField<String>(
                     value: _calendarType,
-                    items: const [
-                      DropdownMenuItem(value: 'gregorian', child: Text('میلادی')),
-                      DropdownMenuItem(value: 'jalali', child: Text('شمسی')),
+                    items: [
+                      DropdownMenuItem(value: 'gregorian', child: Text(appL10n().gregorian)),
+                      DropdownMenuItem(value: 'jalali', child: Text(appL10n().jalali)),
                     ],
                     onChanged: (v) {
                       setState(() {
@@ -501,8 +506,8 @@ class _EditDocumentNumberingDialogState
                         }
                       });
                     },
-                    decoration: const InputDecoration(
-                      labelText: 'نوع تقویم',
+                    decoration: InputDecoration(
+                      labelText: appL10n().calendarType,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -517,8 +522,8 @@ class _EditDocumentNumberingDialogState
                         .map((f) => DropdownMenuItem(value: f, child: Text(f)))
                         .toList(),
                     onChanged: (v) => setState(() => _dateFormat = v),
-                    decoration: const InputDecoration(
-                      labelText: 'فرمت تاریخ',
+                    decoration: InputDecoration(
+                      labelText: appL10n().docNumDateFormat,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -528,9 +533,9 @@ class _EditDocumentNumberingDialogState
                 // جداکننده
                 TextFormField(
                   controller: _separatorController,
-                  decoration: const InputDecoration(
-                    labelText: 'جداکننده',
-                    hintText: 'مثلاً -, _, /',
+                  decoration: InputDecoration(
+                    labelText: appL10n().divider,
+                    hintText: appL10n().docNumForExample,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -545,8 +550,8 @@ class _EditDocumentNumberingDialogState
                     Expanded(
                       child: TextFormField(
                         controller: _startNumberController,
-                        decoration: const InputDecoration(
-                          labelText: 'شماره شروع',
+                        decoration: InputDecoration(
+                          labelText: appL10n().docNumStartingNumber,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -554,7 +559,7 @@ class _EditDocumentNumberingDialogState
                         validator: (v) {
                           final num = int.tryParse(v ?? '');
                           if (num == null || num < 1) {
-                            return 'باید عدد مثبت باشد';
+                            return appL10n().mustBePositiveNumber;
                           }
                           return null;
                         },
@@ -565,8 +570,8 @@ class _EditDocumentNumberingDialogState
                     Expanded(
                       child: TextFormField(
                         controller: _numberPaddingController,
-                        decoration: const InputDecoration(
-                          labelText: 'تعداد صفرهای پیش‌رو',
+                        decoration: InputDecoration(
+                          labelText: appL10n().docNumLeadingZeroCount,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -574,7 +579,7 @@ class _EditDocumentNumberingDialogState
                         validator: (v) {
                           final num = int.tryParse(v ?? '');
                           if (num == null || num < 1 || num > 10) {
-                            return 'باید بین 1 تا 10 باشد';
+                            return appL10n().docNumMustBeBetween1And10;
                           }
                           return null;
                         },
@@ -588,15 +593,15 @@ class _EditDocumentNumberingDialogState
                 // دوره ریست
                 DropdownButtonFormField<String>(
                   value: _resetPeriod,
-                  items: const [
-                    DropdownMenuItem(value: 'never', child: Text('هرگز')),
-                    DropdownMenuItem(value: 'daily', child: Text('روزانه')),
-                    DropdownMenuItem(value: 'monthly', child: Text('ماهانه')),
-                    DropdownMenuItem(value: 'yearly', child: Text('سالانه')),
+                  items: [
+                    DropdownMenuItem(value: 'never', child: Text(appL10n().docNumNever)),
+                    DropdownMenuItem(value: 'daily', child: Text(appL10n().systemReportGranularityDay)),
+                    DropdownMenuItem(value: 'monthly', child: Text(appL10n().systemReportGranularityMonth)),
+                    DropdownMenuItem(value: 'yearly', child: Text(appL10n().pluginMarketplacePlanYearly)),
                   ],
                   onChanged: (v) => setState(() => _resetPeriod = v),
-                  decoration: const InputDecoration(
-                    labelText: 'دوره ریست شماره‌گذاری',
+                  decoration: InputDecoration(
+                    labelText: appL10n().docNumNumberingResetPeriod,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -605,8 +610,8 @@ class _EditDocumentNumberingDialogState
 
                 // فعال/غیرفعال
                 SwitchListTile(
-                  title: const Text('فعال'),
-                  subtitle: const Text('در صورت غیرفعال بودن، از تنظیمات پیش‌فرض استفاده می‌شود'),
+                  title: Text(appL10n().isActive),
+                  subtitle: Text(appL10n().docNumWhenDisabledDefaultSettingsAreUsed),
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
                   contentPadding: EdgeInsets.zero,
@@ -627,12 +632,12 @@ class _EditDocumentNumberingDialogState
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.delete_outline),
-            label: const Text('حذف تنظیمات'),
+            label: Text(appL10n().docNumDeleteSettings),
             style: TextButton.styleFrom(foregroundColor: cs.error),
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('انصراف'),
+          child: Text(appL10n().cancel),
         ),
         FilledButton.icon(
           onPressed: _saving ? null : _handleSave,
@@ -643,7 +648,7 @@ class _EditDocumentNumberingDialogState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.save),
-          label: const Text('ذخیره'),
+          label: Text(appL10n().save),
         ),
       ],
     );

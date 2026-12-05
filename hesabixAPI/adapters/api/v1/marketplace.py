@@ -124,9 +124,7 @@ def list_business_plugins_endpoint(
 			}
 		)
 		db.rollback()
-		raise ApiError(
-			"DATABASE_ERROR",
-			"خطا در ارتباط با پایگاه داده. لطفاً بعداً تلاش کنید.",
+		raise ApiError("DATABASE_ERROR", "DATABASE_ERROR",
 			http_status=503
 		)
 	except Exception as e:
@@ -139,9 +137,7 @@ def list_business_plugins_endpoint(
 				"path": request.url.path,
 			}
 		)
-		raise ApiError(
-			"INTERNAL_SERVER_ERROR",
-			"خطای داخلی سرور رخ داد. لطفاً با پشتیبانی تماس بگیرید.",
+		raise ApiError("INTERNAL_SERVER_ERROR", "INTERNAL_SERVER_ERROR",
 			http_status=500
 		)
 
@@ -161,7 +157,7 @@ def get_business_plugin_status_endpoint(
 ) -> dict:
 	data = get_business_plugin_status(db, business_id=int(business_id), plugin_id=int(plugin_id))
 	if data is None:
-		return success_response(None, request, "این افزونه برای این کسب‌وکار فعال نیست")
+		return success_response(None, request, "PLUGIN_NOT_ACTIVE")
 	return success_response(data, request)
 
 
@@ -185,6 +181,6 @@ def start_trial_plugin_endpoint(
 		user_id=ctx.get_user_id(),
 		user_can_buy=has_business_permission_for_business(ctx, db, business_id, "marketplace", "buy"),
 	)
-	return success_response(result, request, "دوره trial با موفقیت شروع شد")
+	return success_response(result, request, "TRIAL_STARTED")
 
 

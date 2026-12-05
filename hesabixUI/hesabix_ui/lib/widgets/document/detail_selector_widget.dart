@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/account_model.dart';
 import 'package:hesabix_ui/models/person_model.dart';
 import 'package:hesabix_ui/models/product_model.dart';
@@ -33,14 +35,14 @@ class DetailSelectorWidget extends StatefulWidget {
   final String label;
   final bool isRequired;
 
-  const DetailSelectorWidget({
+  DetailSelectorWidget({
     super.key,
     this.selectedAccount,
     required this.businessId,
     this.detailType,
     this.selectedDetailId,
     required this.onChanged,
-    this.label = 'تفضیل',
+    this.label = '',
     this.isRequired = false,
   });
 
@@ -124,7 +126,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         case 'check':
           final service = CheckService();
           final checkData = await service.getById(widget.selectedDetailId!);
-          _controller.text = 'چک شماره ${checkData['check_number'] ?? widget.selectedDetailId}';
+          _controller.text = appL10n().chkDetCheckNoP0('${checkData['check_number'] ?? widget.selectedDetailId}');
           break;
 
         default:
@@ -139,6 +141,10 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
     }
   }
 
+  String _resolvedLabel(BuildContext context) {
+    return widget.label.isEmpty ? appL10n().detSelDetail : widget.label;
+  }
+
   @override
   Widget build(BuildContext context) {
     // اگر حساب انتخاب نشده یا نیاز به تفضیل ندارد
@@ -146,8 +152,8 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
       return TextFormField(
         enabled: false,
         decoration: InputDecoration(
-          labelText: widget.label,
-          hintText: 'ابتدا حساب را انتخاب کنید',
+          labelText: _resolvedLabel(context),
+          hintText: appL10n().detSelSelectAnAccountFirst,
           border: const OutlineInputBorder(),
           suffixIcon: const Icon(Icons.lock),
         ),
@@ -158,8 +164,8 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
       controller: _controller,
       readOnly: true,
       decoration: InputDecoration(
-        labelText: '${widget.label} (${_getDetailTypeLabel()})',
-        hintText: 'انتخاب ${_getDetailTypeLabel()}',
+        labelText: '${_resolvedLabel(context)} (${_getDetailTypeLabel()})',
+        hintText: appL10n().productTaxSelectP0('${_getDetailTypeLabel()}'),
         border: const OutlineInputBorder(),
         suffixIcon: _isLoading
             ? const SizedBox(
@@ -175,7 +181,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
       validator: widget.isRequired
           ? (value) {
               if (value == null || value.isEmpty) {
-                return '${_getDetailTypeLabel()} الزامی است';
+                return appL10n().detSelP0IsRequired('${_getDetailTypeLabel()}');
               }
               return null;
             }
@@ -207,7 +213,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         break;
       default:
         if (mounted) {
-          SnackBarHelper.show(context, message: 'انتخاب ${_getDetailTypeLabel()} الزامی است');
+          SnackBarHelper.show(context, message: appL10n().detSelSelectingP0IsRequired('${_getDetailTypeLabel()}'));
         }
     }
   }
@@ -251,7 +257,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              'خطا در بارگذاری اشخاص: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().detSelErrorLoadingPeopleP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -298,7 +304,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              'خطا در بارگذاری کالاها: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().detSelErrorLoadingItemsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -348,7 +354,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              'خطا در بارگذاری حساب‌های بانکی: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().detSelErrorLoadingBankAccountsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -398,7 +404,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              'خطا در بارگذاری صندوق‌ها: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().detSelErrorLoadingCashBoxesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -448,7 +454,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              'خطا در بارگذاری تنخواه‌ها: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().detSelErrorLoadingPettyCashAccountsP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -485,7 +491,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
 
       if (selected != null) {
         setState(() {
-          _controller.text = 'چک شماره ${selected['check_number'] ?? selected['id']}';
+          _controller.text = appL10n().chkDetCheckNoP0('${selected['check_number'] ?? selected['id']}');
         });
         
         widget.onChanged({
@@ -498,7 +504,7 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
         SnackBarHelper.show(
           context,
           message:
-              'خطا در بارگذاری چک‌ها: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().detSelErrorLoadingChecksP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -512,19 +518,19 @@ class _DetailSelectorWidgetState extends State<DetailSelectorWidget> {
   String _getDetailTypeLabel() {
     switch (widget.detailType) {
       case 'person':
-        return 'شخص';
+        return appL10n().person;
       case 'product':
-        return 'کالا';
+        return appL10n().product;
       case 'bank_account':
-        return 'حساب بانکی';
+        return appL10n().loanFacilityBankAccount;
       case 'cash_register':
-        return 'صندوق';
+        return appL10n().cashBox;
       case 'petty_cash':
-        return 'تنخواه';
+        return appL10n().fixedAssetsCounterpartyPetty;
       case 'check':
-        return 'چک';
+        return appL10n().checks;
       default:
-        return 'تفصیل';
+        return appL10n().docDlgDetail;
     }
   }
 }
@@ -573,13 +579,13 @@ class _PersonSelectionDialogState extends State<_PersonSelectionDialog> {
         child: Column(
           children: [
             Text(
-              'انتخاب شخص',
+              appL10n().invTxSelectPerson,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
-              decoration: const InputDecoration(
-                labelText: 'جستجو',
+              decoration: InputDecoration(
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -593,7 +599,7 @@ class _PersonSelectionDialogState extends State<_PersonSelectionDialog> {
                   final person = _filteredPersons[index];
                   return ListTile(
                     title: Text(person.aliasName),
-                    subtitle: Text('کد: ${person.code ?? "-"}'),
+                    subtitle: Text(appL10n().rpCodeP0('${person.code ?? "-"}')),
                     onTap: () => Navigator.pop(context, person),
                   );
                 },
@@ -601,7 +607,7 @@ class _PersonSelectionDialogState extends State<_PersonSelectionDialog> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('انصراف'),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -653,13 +659,13 @@ class _ProductSelectionDialogState extends State<_ProductSelectionDialog> {
         child: Column(
           children: [
             Text(
-              'انتخاب کالا',
+              appL10n().distributionSelectProduct,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
-              decoration: const InputDecoration(
-                labelText: 'جستجو',
+              decoration: InputDecoration(
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -673,7 +679,7 @@ class _ProductSelectionDialogState extends State<_ProductSelectionDialog> {
                   final product = _filteredProducts[index];
                   return ListTile(
                     title: Text(product.name),
-                    subtitle: Text('کد: ${product.code ?? "-"}'),
+                    subtitle: Text(appL10n().rpCodeP0('${product.code ?? "-"}')),
                     onTap: () => Navigator.pop(context, product),
                   );
                 },
@@ -681,7 +687,7 @@ class _ProductSelectionDialogState extends State<_ProductSelectionDialog> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('انصراف'),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -733,13 +739,13 @@ class _BankAccountSelectionDialogState extends State<_BankAccountSelectionDialog
         child: Column(
           children: [
             Text(
-              'انتخاب حساب بانکی',
+              appL10n().walletSelectBankAccountHint,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
-              decoration: const InputDecoration(
-                labelText: 'جستجو',
+              decoration: InputDecoration(
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -753,7 +759,7 @@ class _BankAccountSelectionDialogState extends State<_BankAccountSelectionDialog
                   final account = _filteredAccounts[index];
                   return ListTile(
                     title: Text(account.name),
-                    subtitle: Text('شماره حساب: ${account.accountNumber ?? "-"}'),
+                    subtitle: Text(appL10n().detSelAccountNumberP0('${account.accountNumber ?? "-"}')),
                     onTap: () => Navigator.pop(context, account),
                   );
                 },
@@ -761,7 +767,7 @@ class _BankAccountSelectionDialogState extends State<_BankAccountSelectionDialog
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('انصراف'),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -813,13 +819,13 @@ class _CashRegisterSelectionDialogState extends State<_CashRegisterSelectionDial
         child: Column(
           children: [
             Text(
-              'انتخاب صندوق',
+              appL10n().quickSalesPayCashRegisterHint,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
-              decoration: const InputDecoration(
-                labelText: 'جستجو',
+              decoration: InputDecoration(
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -833,7 +839,7 @@ class _CashRegisterSelectionDialogState extends State<_CashRegisterSelectionDial
                   final register = _filteredRegisters[index];
                   return ListTile(
                     title: Text(register.name),
-                    subtitle: Text('کد: ${register.code ?? "-"}'),
+                    subtitle: Text(appL10n().rpCodeP0('${register.code ?? "-"}')),
                     onTap: () => Navigator.pop(context, register),
                   );
                 },
@@ -841,7 +847,7 @@ class _CashRegisterSelectionDialogState extends State<_CashRegisterSelectionDial
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('انصراف'),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -893,13 +899,13 @@ class _PettyCashSelectionDialogState extends State<_PettyCashSelectionDialog> {
         child: Column(
           children: [
             Text(
-              'انتخاب تنخواه',
+              appL10n().detSelSelectPettyCash,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
-              decoration: const InputDecoration(
-                labelText: 'جستجو',
+              decoration: InputDecoration(
+                labelText: appL10n().searchInNameEmail,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -913,7 +919,7 @@ class _PettyCashSelectionDialogState extends State<_PettyCashSelectionDialog> {
                   final cash = _filteredCashes[index];
                   return ListTile(
                     title: Text(cash.name),
-                    subtitle: Text('کد: ${cash.code ?? "-"}'),
+                    subtitle: Text(appL10n().rpCodeP0('${cash.code ?? "-"}')),
                     onTap: () => Navigator.pop(context, cash),
                   );
                 },
@@ -921,7 +927,7 @@ class _PettyCashSelectionDialogState extends State<_PettyCashSelectionDialog> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('انصراف'),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),
@@ -974,13 +980,13 @@ class _CheckSelectionDialogState extends State<_CheckSelectionDialog> {
         child: Column(
           children: [
             Text(
-              'انتخاب چک',
+              appL10n().expIncFSelectCheck,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
             TextField(
-              decoration: const InputDecoration(
-                labelText: 'جستجو بر اساس شماره چک',
+              decoration: InputDecoration(
+                labelText: appL10n().detSelSearchByCheckNumber,
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.search),
               ),
@@ -993,8 +999,8 @@ class _CheckSelectionDialogState extends State<_CheckSelectionDialog> {
                 itemBuilder: (context, index) {
                   final check = _filteredChecks[index];
                   return ListTile(
-                    title: Text('چک شماره ${check['check_number'] ?? check['id']}'),
-                    subtitle: Text('مبلغ: ${check['amount'] ?? "-"}'),
+                    title: Text(appL10n().chkDetCheckNoP0('${check['check_number'] ?? check['id']}')),
+                    subtitle: Text(appL10n().docDetailsAmountP0('${check['amount'] ?? "-"}')),
                     onTap: () => Navigator.pop(context, check),
                   );
                 },
@@ -1002,7 +1008,7 @@ class _CheckSelectionDialogState extends State<_CheckSelectionDialog> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('انصراف'),
+              child: Text(appL10n().cancel),
             ),
           ],
         ),

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_models.dart';
 import 'ai_chat_design.dart';
 import 'ai_session_pins_store.dart';
@@ -19,17 +21,17 @@ extension _SessionGroupLabel on _SessionGroup {
   String label() {
     switch (this) {
       case _SessionGroup.pinned:
-        return 'پین‌شده';
+        return appL10n().aiSidePinned;
       case _SessionGroup.today:
-        return 'امروز';
+        return appL10n().today;
       case _SessionGroup.yesterday:
-        return 'دیروز';
+        return appL10n().sessionsYesterday;
       case _SessionGroup.thisWeek:
-        return 'این هفته';
+        return appL10n().dashThisWeek;
       case _SessionGroup.lastMonth:
-        return 'ماه گذشته';
+        return appL10n().aiSideLastMonth;
       case _SessionGroup.older:
-        return 'قدیمی‌تر';
+        return appL10n().aiSideOlder;
     }
   }
 }
@@ -210,7 +212,7 @@ class _AIChatSidebarState extends State<AIChatSidebar> {
                   child: FilledButton.tonalIcon(
                     onPressed: widget.onNewChat,
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('جدید'),
+                    label: Text(appL10n().payPageAbuseStatusNew),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
@@ -218,7 +220,7 @@ class _AIChatSidebarState extends State<AIChatSidebar> {
                 ),
                 const SizedBox(width: 6),
                 IconButton(
-                  tooltip: 'جستجو',
+                  tooltip: appL10n().searchInNameEmail,
                   onPressed: () => setState(() => _searchExpanded = !_searchExpanded),
                   icon: Icon(
                     _searchExpanded ? Icons.close_rounded : Icons.search_rounded,
@@ -239,7 +241,7 @@ class _AIChatSidebarState extends State<AIChatSidebar> {
                   setState(() {});
                 },
                 decoration: InputDecoration(
-                  hintText: 'جستجو...',
+                  hintText: appL10n().workflowPaletteSearch,
                   isDense: true,
                   suffixIcon: _searchCtrl.text.isNotEmpty
                       ? IconButton(
@@ -265,7 +267,7 @@ class _AIChatSidebarState extends State<AIChatSidebar> {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            'هنوز گفت‌وگویی ندارید',
+                            appL10n().aiSideYouHaveNoConversationsYet,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: scheme.onSurfaceVariant,
@@ -372,7 +374,7 @@ class _SessionTileState extends State<_SessionTile> {
                         IconButton(
                           visualDensity: VisualDensity.compact,
                           iconSize: 16,
-                          tooltip: widget.isPinned ? 'برداشتن پین' : 'پین کردن',
+                          tooltip: widget.isPinned ? appL10n().businessPanelTabUnpin : appL10n().aiSidePin,
                           onPressed: widget.onTogglePin,
                           icon: Icon(
                             widget.isPinned
@@ -386,7 +388,7 @@ class _SessionTileState extends State<_SessionTile> {
                         IconButton(
                           visualDensity: VisualDensity.compact,
                           iconSize: 16,
-                          tooltip: 'حذف',
+                          tooltip: appL10n().reportTemplateDelete,
                           onPressed: widget.onDelete,
                           icon: Icon(
                             Icons.delete_outline_rounded,

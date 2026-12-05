@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/telephony/telephony_session_controller.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../utils/error_extractor.dart';
 
 /// لینک شماره‌گیری کنار فیلد تلفن در CRM / اشخاص.
@@ -23,7 +24,7 @@ class TelephonyPhoneLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!enabled || number.trim().isEmpty) {
       return SelectableText(number);
     }

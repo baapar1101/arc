@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../utils/workflow_basalam_guard.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
@@ -84,46 +85,46 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
   }
 
   List<WorkflowNodeMetadata> _getStaticConditionNodes() {
-    return const [
+    return [
       WorkflowNodeMetadata(
         key: 'condition.if',
-        name: 'شرط IF',
-        description: 'بررسی یک شرط و اجرای مسیر مناسب',
+        name: appL10n().wfPalIfCondition,
+        description: appL10n().wfPalEvaluateAConditionAndTakeThe,
         type: WorkflowNodeType.condition,
       ),
       WorkflowNodeMetadata(
         key: 'condition.switch',
-        name: 'شرط چندگانه (Switch)',
-        description: 'بررسی چند شرط و انتخاب یک مسیر',
+        name: appL10n().wfPalMultiConditionSwitch,
+        description: appL10n().wfPalEvaluateSeveralConditionsAndPickOne,
         type: WorkflowNodeType.condition,
       ),
       WorkflowNodeMetadata(
         key: 'condition.compare',
-        name: 'مقایسه مقادیر',
-        description: 'مقایسه دو مقدار (بزرگتر، کوچکتر، مساوی)',
+        name: appL10n().wfPalCompareValues,
+        description: appL10n().wfPalCompareTwoValuesGreaterLessEqual,
         type: WorkflowNodeType.condition,
       ),
     ];
   }
 
   List<WorkflowNodeMetadata> _getStaticLoopNodes() {
-    return const [
+    return [
       WorkflowNodeMetadata(
         key: 'loop.for_each',
-        name: 'حلقه For Each',
-        description: 'تکرار روی آرایه یا لیست',
+        name: appL10n().wfPalForEachLoop,
+        description: appL10n().wfPalRepeatOverAnArrayOrList,
         type: WorkflowNodeType.loop,
       ),
       WorkflowNodeMetadata(
         key: 'loop.while',
-        name: 'حلقه While',
-        description: 'تکرار تا زمانی که شرط برقرار است',
+        name: appL10n().wfPalWhileLoop,
+        description: appL10n().wfPalRepeatWhileTheConditionIsTrue,
         type: WorkflowNodeType.loop,
       ),
       WorkflowNodeMetadata(
         key: 'loop.for',
-        name: 'حلقه For',
-        description: 'تکرار با بازه عددی مشخص',
+        name: appL10n().wfPalForLoop,
+        description: appL10n().wfPalRepeatOverANumericRange,
         type: WorkflowNodeType.loop,
       ),
     ];
@@ -149,7 +150,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
               Icon(Icons.view_list, color: theme.colorScheme.onPrimaryContainer),
               const SizedBox(width: 12),
               Text(
-                'Node ها',
+                appL10n().wfPalNodes,
                 style: theme.textTheme.titleLarge?.copyWith(
                   color: theme.colorScheme.onPrimaryContainer,
                 ),
@@ -169,7 +170,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context).workflowPaletteSearch,
+                        hintText: appL10n().workflowPaletteSearch,
                         prefixIcon: const Icon(Icons.search),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -205,7 +206,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                 child: Row(
                   children: [
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteAll),
+                      label: Text(appL10n().workflowPaletteAll),
                       selected: _filterType == null,
                       onSelected: (selected) {
                         setState(() {
@@ -215,7 +216,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteTriggers),
+                      label: Text(appL10n().workflowPaletteTriggers),
                       avatar: const Icon(Icons.bolt, size: 16),
                       selected: _filterType == WorkflowNodeType.trigger,
                       onSelected: (selected) {
@@ -226,7 +227,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteActions),
+                      label: Text(appL10n().workflowPaletteActions),
                       avatar: const Icon(Icons.play_arrow, size: 16),
                       selected: _filterType == WorkflowNodeType.action,
                       onSelected: (selected) {
@@ -237,7 +238,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteLoops),
+                      label: Text(appL10n().workflowPaletteLoops),
                       avatar: const Icon(Icons.loop, size: 16),
                       selected: _filterType == WorkflowNodeType.loop,
                       onSelected: (selected) {
@@ -248,7 +249,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: Text(AppLocalizations.of(context).workflowPaletteConditions),
+                      label: Text(appL10n().workflowPaletteConditions),
                       avatar: const Icon(Icons.code, size: 16),
                       selected: _filterType == WorkflowNodeType.condition,
                       onSelected: (selected) {
@@ -280,7 +281,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.trigger)
                     _buildSection(
                       context,
-                      title: 'Trigger ها',
+                      title: appL10n().wfPalTriggers,
                       icon: Icons.bolt,
                       color: SemanticColorResolver.positive(context),
                       items: filteredTriggers,
@@ -289,7 +290,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.action)
                     _buildSection(
                       context,
-                      title: 'Action ها',
+                      title: appL10n().wfPalActions,
                       icon: Icons.play_arrow,
                       color: theme.colorScheme.primary,
                       items: filteredActions,
@@ -298,7 +299,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.loop)
                     _buildSection(
                       context,
-                      title: 'Loop ها',
+                      title: appL10n().wfPalLoops,
                       icon: Icons.loop,
                       color: Colors.purple,
                       items: filteredLoops,
@@ -307,7 +308,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   if (_filterType == null || _filterType == WorkflowNodeType.condition)
                     _buildSection(
                       context,
-                      title: 'Condition ها',
+                      title: appL10n().wfPalConditions,
                       icon: Icons.code,
                       color: SemanticColorResolver.warning(context),
                       items: filteredConditions,
@@ -349,7 +350,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'هیچ ${title.toLowerCase()}ی یافت نشد',
+                    appL10n().wfPalNoP0Found('${title.toLowerCase()}'),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -436,7 +437,7 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context).workflowBasalamPluginInactivePalette,
+                      appL10n().workflowBasalamPluginInactivePalette,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: Colors.amber.shade900,
                         fontSize: 11,
@@ -465,37 +466,37 @@ class _WorkflowNodePaletteContentState extends State<WorkflowNodePaletteContent>
       case 'invoice.sales.created':
       case 'invoice.purchase.created':
       case 'invoice.created':
-        return 'بعد از ایجاد فاکتور فعال می‌شود';
+        return appL10n().wfPalRunsAfterAnInvoiceIsCreated;
       case 'document.created':
-        return 'بعد از ایجاد سند حسابداری فعال می‌شود';
+        return appL10n().wfPalRunsAfterAnAccountingDocumentIs;
       case 'receipt_payment.created':
-        return 'بعد از ثبت دریافت/پرداخت فعال می‌شود';
+        return appL10n().wfPalRunsAfterAReceiptPaymentIs;
       case 'receipt_payment.updated':
-        return 'بعد از ویرایش سند دریافت/پرداخت فعال می‌شود';
+        return appL10n().wfPalRunsAfterAReceiptPaymentDocument;
       case 'person.created':
-        return 'بعد از ایجاد شخص جدید فعال می‌شود';
+        return appL10n().wfPalRunsAfterANewPersonIs;
       case 'inventory.low':
-        return 'زمانی که موجودی کم شود فعال می‌شود';
+        return appL10n().wfPalRunsWhenStockIsLow;
       case 'check.due_date':
-        return 'زمانی که چک به سررسید برسد فعال می‌شود';
+        return appL10n().wfPalRunsWhenAChequeReachesDue;
       case 'scheduled':
-        return 'بر اساس زمان‌بندی (cron) فعال می‌شود';
+        return appL10n().wfPalRunsOnAScheduleCron;
       case 'webhook':
-        return 'از طریق webhook خارجی فعال می‌شود';
+        return appL10n().wfPalRunsFromAnExternalWebhook;
       case 'crm.chat.conversation.started':
-        return 'بعد از ثبت مکالمه جدید در ویجت چت وب';
+        return appL10n().wfPalAfterANewWebChatConversation;
       case 'crm.chat.message.received':
-        return 'وقتی بازدیدکننده در چت وب پیام بفرستد';
+        return appL10n().wfPalWhenAVisitorSendsAWeb;
       case 'crm.chat.message.sent':
-        return 'وقتی عامل یا سیستم در چت وب پیام بفرستد';
+        return appL10n().wfPalWhenAnAgentOrTheSystem;
       case 'crm.chat.conversation.assigned':
-        return 'وقتی مسئول مکالمه چت وب عوض شود';
+        return appL10n().wfPalWhenTheWebChatConversationOwner;
       case 'crm.chat.conversation.resolved':
-        return 'وقتی مکالمه چت وب به حل‌شده برود';
+        return appL10n().wfPalWhenAWebChatConversationIs;
       case 'crm.chat.conversation.reopened':
-        return 'وقتی مکالمه حل‌شده دوباره باز شود';
+        return appL10n().wfPalWhenAResolvedConversationIsReopened;
       default:
-        return 'رویداد سیستم';
+        return appL10n().wfPalSystemEvent;
     }
   }
 

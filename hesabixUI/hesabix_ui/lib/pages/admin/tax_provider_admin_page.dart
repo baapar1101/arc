@@ -1,6 +1,8 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/tax_provider_admin_service.dart';
@@ -70,7 +72,7 @@ class _TaxProviderAdminPageState extends State<TaxProviderAdminPage> {
   }
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_active &&
         _settings['username_configured'] != true &&
@@ -113,7 +115,7 @@ class _TaxProviderAdminPageState extends State<TaxProviderAdminPage> {
   }
 
   Future<void> _testConnection() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_username.text.trim().isNotEmpty ||
         _password.text.isNotEmpty ||
         _baseUrl.text.trim() != (_settings['base_url']?.toString() ?? 'https://avatsp.net') ||
@@ -162,17 +164,17 @@ class _TaxProviderAdminPageState extends State<TaxProviderAdminPage> {
 
   String? _required(String? value) {
     return value == null || value.trim().isEmpty
-        ? AppLocalizations.of(context).required
+        ? appL10n().required
         : null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     return AdminCompactScaffold(
       title: t.taxProviderAdminTitle,
-      subtitle: adminTx(context, 'ارائه‌دهندهٔ ارسال صورتحساب مالیاتی', 'Tax invoice provider'),
+      subtitle: appL10n().aTaxProviderAdminPageTaxInvoiceProvider,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null

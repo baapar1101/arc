@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/woocommerce_integration_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
@@ -169,7 +170,7 @@ class _WoocommerceOpeningInventoryBridgePageState
             : const [];
       });
       _append(
-        '${AppLocalizations.of(context).woocommerceOpeningInvLoadAccounts}: ${_accounts.length}',
+        '${appL10n().woocommerceOpeningInvLoadAccounts}: ${_accounts.length}',
       );
     } catch (e) {
       if (mounted) {
@@ -215,14 +216,14 @@ class _WoocommerceOpeningInventoryBridgePageState
     if (_inventoryAccountId == null || _inventoryAccountId! < 1) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).woocommerceOpeningInvPickInventoryHint,
+        message: appL10n().woocommerceOpeningInvPickInventoryHint,
       );
       return;
     }
     if (_autoBalance && (_equityAccountId == null || _equityAccountId! < 1)) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).woocommerceOpeningInvPickEquityHint,
+        message: appL10n().woocommerceOpeningInvPickEquityHint,
       );
       return;
     }
@@ -249,7 +250,7 @@ class _WoocommerceOpeningInventoryBridgePageState
   }
 
   Future<void> _runAllBatchesToEnd() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canManage()) return;
     final jid = _activeJobId;
     if (jid == null || jid.isEmpty) {
@@ -279,7 +280,7 @@ class _WoocommerceOpeningInventoryBridgePageState
   }
 
   Future<void> _finalizeOnly() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canManage()) return;
     final jid = _activeJobId;
     if (jid == null || jid.isEmpty) {
@@ -336,7 +337,7 @@ class _WoocommerceOpeningInventoryBridgePageState
   }
 
   Future<String?> _promptPostPhrase() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final phrase = _postConfirmPhrase ?? '';
     final ctl = TextEditingController();
     try {
@@ -386,7 +387,7 @@ class _WoocommerceOpeningInventoryBridgePageState
     _append('finalize: ${r['message'] ?? r}');
     SnackBarHelper.showSuccess(
       context,
-      message: r['message']?.toString() ?? AppLocalizations.of(context).woocommerceSyncDone,
+      message: r['message']?.toString() ?? appL10n().woocommerceSyncDone,
     );
     await _loadStatus();
   }
@@ -417,7 +418,7 @@ class _WoocommerceOpeningInventoryBridgePageState
     if (_activeJobId == null || _activeJobId!.isEmpty) {
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).woocommerceOpeningInvNeedActiveJob,
+        message: appL10n().woocommerceOpeningInvNeedActiveJob,
       );
       return;
     }
@@ -454,7 +455,7 @@ class _WoocommerceOpeningInventoryBridgePageState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canManage()) {
       return Scaffold(
         appBar: AppBar(
@@ -524,7 +525,7 @@ class _WoocommerceOpeningInventoryBridgePageState
                 value: _inventoryAccountId,
                 hint: const Text('—'),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                  DropdownMenuItem<int?>(value: null, child: Text('—')),
                   ..._accounts.map((a) {
                     final id = int.tryParse('${a['id']}') ?? 0;
                     final lab = '${a['label'] ?? a['name'] ?? id}';
@@ -553,7 +554,7 @@ class _WoocommerceOpeningInventoryBridgePageState
                 value: _equityAccountId,
                 hint: const Text('—'),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('—')),
+                  DropdownMenuItem<int?>(value: null, child: Text('—')),
                   ..._accounts.map((a) {
                     final id = int.tryParse('${a['id']}') ?? 0;
                     final lab = '${a['label'] ?? a['name'] ?? id}';

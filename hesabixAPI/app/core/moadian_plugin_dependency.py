@@ -19,9 +19,7 @@ def ensure_moadian_plugin_active(db: Session, business_id: int) -> None:
 	"""در صورت غیرفعال بودن افزونه، خطای 403 برمی‌گرداند."""
 	if check_moadian_plugin_active(db, business_id):
 		return
-	raise ApiError(
-		"MOADIAN_PLUGIN_NOT_ACTIVE",
-		"افزونه اتصال به سامانه مودیان برای این کسب‌وکار فعال نیست.",
+	raise ApiError("MOADIAN_PLUGIN_NOT_ACTIVE", "MOADIAN_PLUGIN_NOT_ACTIVE",
 		http_status=403,
 		details={
 			"plugin_code": PLUGIN_CODE,

@@ -139,7 +139,7 @@ def validate_geofence_on_start(
 		return {"ok": True, "distance_meters": None}
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
-		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	plats = person_coords(person)
 	ok, dist, msg = check_geofence(plats[0], plats[1], start_lat, start_lng, radius, True)
 	if ok:
@@ -152,7 +152,7 @@ def validate_geofence_on_start(
 def update_person_location(db: Session, business_id: int, person_id: int, lat: float, lng: float) -> Dict[str, Any]:
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
-		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	person.latitude = lat
 	person.longitude = lng
 	person.updated_at = datetime.utcnow()
@@ -190,7 +190,7 @@ def update_van(db: Session, business_id: int, van_id: int, payload: Dict[str, An
 	dist_svc._ensure_plugin(db, business_id)
 	van = db.query(DistributionVan).filter(DistributionVan.id == van_id, DistributionVan.business_id == business_id).first()
 	if not van:
-		raise ApiError("NOT_FOUND", "Van not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if "name" in payload and payload["name"]:
 		van.name = str(payload["name"]).strip()[:255]
 	if "user_id" in payload:
@@ -225,9 +225,9 @@ def create_van(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict[s
 	code = str(payload.get("code") or "").strip()
 	name = str(payload.get("name") or "").strip()
 	if not code or not name:
-		raise ApiError("VALIDATION_ERROR", "code and name required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if db.query(DistributionVan).filter(DistributionVan.business_id == business_id, DistributionVan.code == code).first():
-		raise ApiError("DUPLICATE", "Van code exists", http_status=400)
+		raise ApiError("DUPLICATE", "DUPLICATE", http_status=400)
 	wh_code = f"VAN-{code}"[:64]
 	wh = Warehouse(
 		business_id=business_id,
@@ -273,14 +273,14 @@ def get_van_stock(db: Session, business_id: int, van_id: int, ctx: Optional[Auth
 	dist_svc._ensure_plugin(db, business_id)
 	van = db.query(DistributionVan).filter(DistributionVan.id == van_id, DistributionVan.business_id == business_id).first()
 	if not van:
-		raise ApiError("NOT_FOUND", "Van not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if ctx is not None:
 		dist_svc._assert_owner_or_access(
 			ctx,
 			business_id,
 			van.user_id,
 			write=False,
-			message="موجودی این ون در دسترس شما نیست.",
+			message="DIST_VAN_STOCK_FORBIDDEN",
 			db=db,
 		)
 	from app.services.distribution_documents import _resolve_unit_price
@@ -343,22 +343,22 @@ def load_van(
 	dist_svc._ensure_plugin(db, business_id)
 	van = db.query(DistributionVan).filter(DistributionVan.id == van_id, DistributionVan.business_id == business_id).first()
 	if not van:
-		raise ApiError("NOT_FOUND", "Van not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if ctx is not None:
 		dist_svc._assert_owner_or_access(
 			ctx,
 			business_id,
 			van.user_id,
 			write=True,
-			message="بارگیری این ون برای شما مجاز نیست.",
+			message="DIST_VAN_LOAD_FORBIDDEN",
 			db=db,
 		)
 	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
 	src = source_warehouse_id or getattr(settings, "default_source_warehouse_id", None)
 	if not src:
-		raise ApiError("VALIDATION_ERROR", "source_warehouse_id required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if not lines:
-		raise ApiError("VALIDATION_ERROR", "lines required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	from adapters.db.models.product import Product
 	from app.services.inventory_lot_service import is_expiry_tracked_product, suggest_fefo
 	from decimal import Decimal as _Dec
@@ -521,24 +521,24 @@ def unload_van(
 	dist_svc._ensure_plugin(db, business_id)
 	van = db.query(DistributionVan).filter(DistributionVan.id == van_id, DistributionVan.business_id == business_id).first()
 	if not van:
-		raise ApiError("NOT_FOUND", "Van not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if ctx is not None:
 		dist_svc._assert_owner_or_access(
 			ctx,
 			business_id,
 			van.user_id,
 			write=True,
-			message="تخلیهٔ این ون برای شما مجاز نیست.",
+			message="DIST_VAN_UNLOAD_FORBIDDEN",
 			db=db,
 		)
 	settings = dist_svc.get_or_create_distribution_settings(db, business_id)
 	dest = dest_warehouse_id or getattr(settings, "default_source_warehouse_id", None)
 	if not dest:
-		raise ApiError("VALIDATION_ERROR", "dest_warehouse_id required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if int(dest) == int(van.warehouse_id):
-		raise ApiError("VALIDATION_ERROR", "destination must differ from van warehouse", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if not lines:
-		raise ApiError("VALIDATION_ERROR", "lines required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	from adapters.db.models.distribution import DistributionVanLot
 	from app.services.distribution_field_ops_service import NO_EXPIRY
 
@@ -634,7 +634,7 @@ def apply_route_optimize(
 		DistributionRoute.business_id == business_id,
 	).first()
 	if not route:
-		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	overrides = dict(route.plan_sort_overrides or {})
 	day_key = plan_date.isoformat()
 	day_map: Dict[str, int] = {}
@@ -671,7 +671,7 @@ def record_van_sale_issue(
 		return None
 	van = get_van_for_user(db, business_id, user_id)
 	if not van:
-		raise ApiError("VALIDATION_ERROR", "No van assigned to this user", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	wh_lines = []
 	for ln in van_lines:
 		pid = int(ln.get("product_id") or 0)
@@ -719,7 +719,7 @@ def optimize_route_plan(
 	dist_svc._ensure_plugin(db, business_id)
 	route = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not route:
-		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	stops = (
 		db.query(DistributionRouteStop)
 		.filter(DistributionRouteStop.route_id == route_id)
@@ -807,7 +807,7 @@ def get_team_map(
 ) -> Dict[str, Any]:
 	dist_svc._ensure_plugin(db, business_id)
 	if not dist_svc._can_see_team_distribution(ctx, business_id):
-		raise ApiError("FORBIDDEN", "Team map requires manage or reports_team", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	from app.services.distribution_documents import user_label
 
 	d = plan_date or business_today(business_id)

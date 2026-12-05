@@ -2,10 +2,12 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
 import '../../widgets/permission/access_denied_page.dart';
 import '../../widgets/invoice/invoice_info_form.dart';
+import '../../widgets/invoice/commission_type_selector.dart';
 import '../../widgets/invoice/line_items_table.dart';
 import '../../widgets/invoice/invoice_transactions_widget.dart';
 import '../../widgets/invoice/invoice_fx_dual_totals_banner.dart';
@@ -80,7 +82,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
   List<Map<String, dynamic>>? _businessCurrenciesCache;
   int _invoiceCurrencyDecimalPlaces = 2;
   bool _invoiceCurrencyRoundMonetary = true;
-  String _invoiceCurrencyUnitLabel = 'ریال';
+  String _invoiceCurrencyUnitLabel = '';
   int? _selectedProjectId;
   List<int> _selectedTagIds = [];
   String? _invoiceTitle;
@@ -111,6 +113,12 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
   // طرف حساب (فروش/برگشت فروش: مشتری؛ خرید/برگشت خرید: تامین‌کننده)
   Customer? _selectedCustomer;
   Person? _selectedSupplier;
+  Person? _selectedSeller;
+  CommissionType? _commissionType;
+  double? _commissionPercentage;
+  double? _commissionAmount;
+  /// وقتی بازاریاب از سند خوانده شد (یا کاربر آن را عوض کرد). اگر بارگذاری شخص شکست بخورد false می‌ماند تا ذخیره، seller_id قبلی را پاک نکند.
+  bool _sellerCommissionHydrated = false;
 
   // Lines
   List<InvoiceLineItem> _lineItems = <InvoiceLineItem>[];
@@ -172,7 +180,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
   String get _baseCurrencyUnitLabel {
     final defId = _defaultBusinessCurrencyId;
     return currencyUnitLabelForBusinessCurrencyIdOrNull(defId, _businessCurrenciesCache) ??
-        'پایه';
+        appL10n().invLeftBase;
   }
 
   int get _baseCurrencyDecimalPlaces {
@@ -354,7 +362,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
         !widget.authStore.canAccessInvoiceType('invoice_${type.value}', action: 'edit')) {
       SnackBarHelper.showError(
         context,
-        message: 'دسترسی به این نوع فاکتور برای شما فعال نیست',
+        message: appL10n().invLeftYouDoNotHaveAccessTo,
       );
       return;
     }
@@ -370,6 +378,13 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
       if (_isProforma ||
           (type != InvoiceType.sales && type != InvoiceType.salesReturn)) {
         _useInstallments = false;
+      }
+      if (type != InvoiceType.sales && type != InvoiceType.salesReturn) {
+        _selectedSeller = null;
+        _commissionType = null;
+        _commissionPercentage = null;
+        _commissionAmount = null;
+        _sellerCommissionHydrated = true;
       }
       _syncTabControllerLength();
       _recalculateTotals();
@@ -401,6 +416,111 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     if (_adjustmentsTabVisibleForType(_selectedInvoiceType)) n += 1;
     if (_shouldShowInstallmentsTab) n += 1;
     return n;
+  }
+
+  bool get _isSalesOrReturnInvoice =>
+      _selectedInvoiceType == InvoiceType.sales ||
+      _selectedInvoiceType == InvoiceType.salesReturn;
+
+  Future<void> _hydrateSellerCommission() async {
+    _selectedSeller = null;
+    _commissionType = null;
+    _commissionPercentage = null;
+    _commissionAmount = null;
+    _sellerCommissionHydrated = false;
+
+    if (!_isSalesOrReturnInvoice) {
+      _sellerCommissionHydrated = true;
+      return;
+    }
+
+    final sellerRaw = _originalExtraInfo['seller_id'];
+    final sellerId = sellerRaw == null
+        ? null
+        : (sellerRaw is num
+            ? sellerRaw.toInt()
+            : int.tryParse(sellerRaw.toString()));
+    if (sellerId != null) {
+      try {
+        _selectedSeller = await PersonService(apiClient: ApiClient()).getPerson(sellerId);
+      } catch (_) {
+        return;
+      }
+    }
+
+    final commission = _originalExtraInfo['commission'];
+    if (commission is Map) {
+      final ts = commission['type']?.toString();
+      final rawVal = commission['value'];
+      final val = rawVal is num
+          ? rawVal.toDouble()
+          : double.tryParse(rawVal?.toString() ?? '');
+      if (ts == 'percentage') {
+        _commissionType = CommissionType.percentage;
+        _commissionPercentage = val;
+      } else if (ts == 'amount') {
+        _commissionType = CommissionType.amount;
+        _commissionAmount = val;
+      }
+    }
+    _sellerCommissionHydrated = true;
+  }
+
+  void _handleSellerSelection(Person? seller) {
+    setState(() {
+      _sellerCommissionHydrated = true;
+      _selectedSeller = seller;
+      if (seller != null) {
+        final percent = _selectedInvoiceType == InvoiceType.salesReturn
+            ? seller.commissionSalesReturnPercent
+            : seller.commissionSalePercent;
+        final amount = _selectedInvoiceType == InvoiceType.salesReturn
+            ? seller.commissionSalesReturnAmount
+            : seller.commissionSalesAmount;
+        if (percent != null) {
+          _commissionType = CommissionType.percentage;
+          _commissionPercentage = percent;
+          _commissionAmount = null;
+        } else if (amount != null) {
+          _commissionType = CommissionType.amount;
+          _commissionAmount = amount;
+          _commissionPercentage = null;
+        }
+      } else {
+        _commissionType = null;
+        _commissionPercentage = null;
+        _commissionAmount = null;
+      }
+    });
+  }
+
+  void _writeSellerCommission(Map<String, dynamic> extra) {
+    // به‌روزرسانی فاکتور extra_info را merge می‌کند؛ حذف کلید مقدار قبلی را نگه می‌دارد.
+    // برای پاک کردن باید null ارسال شود.
+    if (!_isSalesOrReturnInvoice) {
+      extra['seller_id'] = null;
+      extra['commission'] = null;
+      return;
+    }
+    if (_selectedSeller == null) {
+      if (_sellerCommissionHydrated) {
+        extra['seller_id'] = null;
+        extra['commission'] = null;
+      }
+      return;
+    }
+    extra['seller_id'] = _selectedSeller!.id;
+    if (_commissionType != null) {
+      extra['commission'] = {
+        'type': _commissionType == CommissionType.percentage ? 'percentage' : 'amount',
+        if (_commissionType == CommissionType.percentage && _commissionPercentage != null)
+          'value': _commissionPercentage,
+        if (_commissionType == CommissionType.amount && _commissionAmount != null)
+          'value': _commissionAmount,
+      };
+    } else {
+      extra['commission'] = null;
+    }
   }
 
   // بررسی اینکه آیا تب تراکنش‌ها باید نمایش داده شود
@@ -643,6 +763,8 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
         }
       } catch (_) {}
 
+      await _hydrateSellerCommission();
+
       // به‌روزرسانی TabController بر اساس تعداد تب‌ها
       final newTabCount = _getTabCount();
       if (newTabCount != _tabController.length) {
@@ -721,7 +843,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     }
     _invoiceCurrencyDecimalPlaces = dp;
     _invoiceCurrencyRoundMonetary = rm;
-    _invoiceCurrencyUnitLabel = unitLabel ?? 'ریال';
+    _invoiceCurrencyUnitLabel = unitLabel ?? appL10n().taxCurrencyRial;
   }
 
   Future<void> _reloadFxRates() async {
@@ -802,7 +924,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canWriteSection('invoices')) {
       return AccessDeniedPage(message: t.accessDenied);
@@ -853,7 +975,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
             if (_shouldShowTransactionsTab)
               Tab(icon: const Icon(Icons.receipt_long_outlined), text: t.invoiceTransactionsTab),
             if (_adjustmentsTabVisibleForType(_selectedInvoiceType))
-              const Tab(icon: Icon(Icons.tune), text: 'اضافات و کسورات'),
+              Tab(icon: Icon(Icons.tune), text: appL10n().invLeftAdditionsAndDeductions),
             if (_shouldShowInstallmentsTab)
               Tab(icon: const Icon(Icons.payments_outlined), text: t.invoiceInstallmentsTab),
             Tab(icon: const Icon(Icons.settings_outlined), text: t.invoiceSettingsTab),
@@ -901,7 +1023,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('فرصت فروش', style: Theme.of(context).textTheme.labelLarge),
+              Text(appL10n().oaLinkDeal, style: Theme.of(context).textTheme.labelLarge),
               for (final deal in _crmDeals)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -950,14 +1072,13 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
       lines.add(reason);
     } else if (inWorkspaceHint) {
       lines.add(
-        'این فاکتور در کارپوشه مالیاتی است. فقط «فروش» و «برگشت از فروش» مجازند؛ '
-        'برای تغییر به نوع دیگر ابتدا از کارپوشه خارج کنید.',
+        '${appL10n().editInvThisInvoiceIsInTheTax}${appL10n().editInvLeaveTheTaxInboxBeforeChanging}',
       );
     }
     if (_taxTrackingCode != null && _taxTrackingCode!.trim().isNotEmpty) {
-      lines.add('کد رهگیری مودیان: ${_taxTrackingCode!.trim()}');
+      lines.add(appL10n().editInvTaxTrackingCodeP0('${_taxTrackingCode!.trim()}'));
     } else if (_taxStatus != null && _taxStatus!.trim().isNotEmpty) {
-      lines.add('وضعیت مالیاتی: ${_taxStatus!.trim()}');
+      lines.add(appL10n().editInvTaxStatusP0('${_taxStatus!.trim()}'));
     }
 
     return Padding(
@@ -1047,15 +1168,27 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
             },
             selectedTagIds: _selectedTagIds,
             onTagsChanged: (v) => setState(() => _selectedTagIds = v),
-            showSellerCommissionSection: false,
-            selectedSeller: null,
-            onSellerChanged: (_) {},
-            commissionType: null,
-            onCommissionTypeChanged: (_) {},
-            commissionPercentage: null,
-            onCommissionPercentageChanged: (_) {},
-            commissionAmount: null,
-            onCommissionAmountChanged: (_) {},
+            selectedSeller: _selectedSeller,
+            onSellerChanged: _handleSellerSelection,
+            commissionType: _commissionType,
+            onCommissionTypeChanged: (type) {
+              setState(() {
+                _commissionType = type;
+                if (type == CommissionType.percentage) {
+                  _commissionAmount = null;
+                } else if (type == CommissionType.amount) {
+                  _commissionPercentage = null;
+                }
+              });
+            },
+            commissionPercentage: _commissionPercentage,
+            onCommissionPercentageChanged: (percentage) {
+              setState(() => _commissionPercentage = percentage);
+            },
+            commissionAmount: _commissionAmount,
+            onCommissionAmountChanged: (amount) {
+              setState(() => _commissionAmount = amount);
+            },
             invoiceReference: null,
             onInvoiceReferenceChanged: (_) {},
             invoiceTitleController: _invoiceTitleController,
@@ -1089,7 +1222,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
 
   Widget _buildProductsTab() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final showGlobalDisc = invoiceTypeSupportsGlobalDiscount(_selectedInvoiceType?.value);
     final lineDiscOnly = _lineItems.fold<num>(0, (acc, e) => acc + e.discountAmount);
     final filledProductLines = _lineItems.where((e) => e.productId != null).toList();
@@ -1112,7 +1245,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
                   child: OutlinedButton.icon(
                     onPressed: _addProductBundleRows,
                     icon: const Icon(Icons.inventory_2_outlined),
-                    label: const Text('وارد کردن باندل'),
+                    label: Text(appL10n().invLeftImportBundle),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -1218,10 +1351,10 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
                     Text('${t.invoiceSummarySubtotal}: ${formatWithThousands(_sumSubtotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyLarge),
                     Text('${t.invoiceSummaryDiscount}: ${formatWithThousands(_sumDiscount, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyLarge),
                     Text('${t.invoiceSummaryTax}: ${formatWithThousands(_sumTax, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyLarge),
-                    Text('جمع پس از ردیف‌ها: ${formatWithThousands(_sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[700])),
+                    Text(appL10n().invLeftTotalAfterRowsP0('${formatWithThousands(_sumTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[700])),
                     if (_adjustmentsNetSum != 0 || _adjustmentsTaxSum != 0) ...[
-                      Text('جمع خالص اضافات/کسورات: ${formatWithThousands(_adjustmentsNetSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyMedium),
-                      Text('مالیات اضافات/کسورات: ${formatWithThousands(_adjustmentsTaxSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyMedium),
+                      Text(appL10n().invLeftNetAdditionsDeductionsP0('${formatWithThousands(_adjustmentsNetSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'), style: Theme.of(context).textTheme.bodyMedium),
+                      Text(appL10n().invLeftTaxOnAdditionsDeductionsP0('${formatWithThousands(_adjustmentsTaxSum, decimalPlaces: _invoiceCurrencyDecimalPlaces)}'), style: Theme.of(context).textTheme.bodyMedium),
                     ],
                     Text('${t.invoiceSummaryTotal}: ${formatWithThousands(_invoiceGrandTotal, decimalPlaces: _invoiceCurrencyDecimalPlaces)}', style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                     if (widget.authStore.isMultiCurrency &&
@@ -1277,7 +1410,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
   Widget _buildTransactionsTab() {
     if (!_shouldShowTransactionsTab) {
-      return const Center(child: Text('تراکنش‌ها برای این نوع فاکتور در دسترس نیست'));
+      return Center(child: Text(appL10n().editInvTransactionsAreNotAvailableForThis));
     }
     
     return Padding(
@@ -1306,7 +1439,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
   }
 
   Widget _buildSettingsTab() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isSalesOrReturn =
         _selectedInvoiceType == InvoiceType.sales || _selectedInvoiceType == InvoiceType.salesReturn;
 
@@ -1371,9 +1504,8 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
                         },
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'توجه: با ذخیرهٔ فاکتور، حواله‌های قبلی مرتبط با همین فاکتور با تنظیمات بالا جایگزین می‌شوند؛ '
-                        'حوالهٔ پیش‌نویس حذف می‌شود و برای حوالهٔ قطعی، سند معکوس ثبت می‌شود. اگر خطای همگام‌سازی دیدید، وضعیت انبار را بررسی کنید.',
+                      Text(
+                        '${appL10n().editInvNoteSavingTheInvoiceReplacesPrevious}${appL10n().editInvDraftNotesAreDeletedAndA}',
                         style: TextStyle(fontSize: 13),
                       ),
                     ],
@@ -1429,7 +1561,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
           payload: payload,
         );
         if (!mounted) return;
-        SnackBarHelper.show(context, message: 'تغییرات فاکتور با موفقیت ذخیره شد');
+        SnackBarHelper.show(context, message: appL10n().editInvInvoiceChangesSaved);
         if (mounted) {
           InvoicesListPage.popOrGoToInvoiceList(context, widget.businessId);
         }
@@ -1438,7 +1570,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
         SnackBarHelper.show(
           context,
           message:
-              'خطا در ذخیره تغییرات: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().bomErrorSavingChangesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -1459,26 +1591,21 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
           color: theme.colorScheme.error,
           size: 48,
         ),
-        title: const Text('هشدار: مبلغ فاکتور صفر است'),
-        content: const Text(
-          'مبلغ کل فاکتور شما صفر است. این می‌تواند به دلایل زیر باشد:\n\n'
-          '• کالای رایگان یا نمونه\n'
-          '• تخفیف ۱۰۰٪\n'
-          '• کالای تبلیغاتی\n\n'
-          'آیا مطمئن هستید که می‌خواهید این فاکتور را ثبت کنید؟\n\n'
-          'توجه: فاکتور با مبلغ صفر در گزارش‌های مالی نمایش داده می‌شود و ممکن است ثبت‌های حسابداری با مبلغ صفر ایجاد شود.',
+        title: Text(appL10n().invLeftWarningInvoiceAmountIsZero),
+        content: Text(
+          '${appL10n().invLeftTheInvoiceTotalIsZeroThis}${appL10n().invLeftFreeOrSampleItem}${appL10n().invLeft100Discount}${appL10n().invLeftPromotionalItem}${appL10n().invLeftAreYouSureYouWantTo}${appL10n().invLeftNoteAZeroAmountInvoiceAppears}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error,
             ),
-            child: const Text('بله، ثبت کن'),
+            child: Text(appL10n().invLeftYesSave),
           ),
         ],
       ),
@@ -1488,19 +1615,19 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
   dynamic _validateAndBuildPayload() {
     if (_selectedInvoiceType == null) {
-      return 'نوع فاکتور نامعتبر است';
+      return appL10n().editInvInvalidInvoiceType;
     }
     if (_invoiceDate == null) {
-      return 'تاریخ فاکتور الزامی است';
+      return appL10n().invLeftInvoiceDateIsRequired;
     }
     if (_selectedCurrencyId == null) {
-      return 'ارز فاکتور الزامی است';
+      return appL10n().invLeftInvoiceCurrencyIsRequired;
     }
     if (_lineItems.isEmpty) {
-      return 'حداقل یک ردیف کالا/خدمت وارد کنید';
+      return appL10n().invLeftEnterAtLeastOneProductService;
     }
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final invTypeVal0 = _selectedInvoiceType?.value;
     if (invoiceTypeSupportsGlobalDiscount(invTypeVal0)) {
       final graw = _globalDiscountValueController.text.replaceAll(',', '').trim();
@@ -1518,10 +1645,10 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
     final codeTrimmed = (_invoiceNumber ?? '').trim();
     if (codeTrimmed.isEmpty) {
-      return 'شماره فاکتور الزامی است';
+      return appL10n().invLeftInvoiceNumberIsRequired;
     }
     if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(codeTrimmed)) {
-      return 'شماره فاکتور فقط می‌تواند شامل حروف انگلیسی، اعداد، خط تیره و زیرخط باشد';
+      return appL10n().invLeftInvoiceNumberMayOnlyContainEnglish;
     }
 
     // ساخت extra_info با حفظ اطلاعات قبلی
@@ -1568,7 +1695,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     } else {
       final st = _installmentsEditorKey.currentState;
       if (st == null) {
-        return 'برای ذخیرهٔ طرح اقساط، یک بار به تب «اقساط» بروید تا فرم بارگذاری شود.';
+        return appL10n().editInvToSaveTheInstallmentPlanOpen;
       }
       final instErr = st.validate();
       if (instErr != null) {
@@ -1589,10 +1716,20 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     if (adjValidationMsg != null) return adjValidationMsg;
 
     if (isSalesOrReturn && _selectedCustomer == null) {
-      return 'انتخاب طرف حساب الزامی است';
+      return appL10n().invLeftACounterpartyIsRequired;
     }
     if (isPurchaseOrReturn && _selectedSupplier == null) {
-      return 'انتخاب تامین‌کننده الزامی است';
+      return appL10n().invLeftASupplierIsRequired;
+    }
+
+    if (isSalesOrReturn && _selectedSeller != null && _commissionType != null) {
+      if (_commissionType == CommissionType.percentage) {
+        final p = _commissionPercentage ?? 0;
+        if (p < 0 || p > 100) return appL10n().invLeftFeePercentMustBeBetween0;
+      } else if (_commissionType == CommissionType.amount) {
+        final a = _commissionAmount ?? 0;
+        if (a < 0) return appL10n().invLeftFeeAmountCannotBeNegative;
+      }
     }
 
     // هم‌راستا با new_invoice_page: person_id باید از انتخاب فعلی در extra_info برود
@@ -1601,6 +1738,7 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
     } else if (isPurchaseOrReturn && _selectedSupplier != null) {
       mergedExtra['person_id'] = _selectedSupplier!.id;
     }
+    _writeSellerCommission(mergedExtra);
 	final clubInfo = Map<String, dynamic>.from(mergedExtra['customer_club'] is Map ? mergedExtra['customer_club'] as Map : const {});
 	if (_loyaltyPointsController.text.trim().isEmpty) {
 		clubInfo.remove('redeem_points_requested');

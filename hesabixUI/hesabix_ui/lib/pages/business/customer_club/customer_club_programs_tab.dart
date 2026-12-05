@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../models/person_model.dart';
@@ -35,8 +37,7 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
   bool _canManage = false;
   bool _canRedeem = false;
 
-  bool get _fa => Localizations.localeOf(context).languageCode == 'fa';
-  String s(String fa, String en) => _fa ? fa : en;
+  AppLocalizations get t => appL10n();
 
   @override
   void initState() {
@@ -103,9 +104,9 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
         payload: {'sms_consent': _smsConsent, 'email_consent': _emailConsent, if (_referrerCodeCtl.text.trim().isNotEmpty) 'referral_code': _referrerCodeCtl.text.trim()},
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: s('تنظیم رضایت ارتباطی ذخیره شد', 'Communication preferences saved'));
+      SnackBarHelper.showSuccess(context, message: t.clubCommunicationPreferencesSaved);
       final code = member['referral_code']?.toString();
-      if (code?.isNotEmpty == true) _showInfo(s('کد معرفی', 'Referral code'), code!);
+      if (code?.isNotEmpty == true) _showInfo(t.clubReferralCode, code!);
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
     } finally {
@@ -120,12 +121,12 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
     final selected = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: Text(s('انتخاب پاداش', 'Choose a reward')),
+        title: Text(t.clubChooseAReward),
         children: [
           for (final reward in _rewards.where((e) => e['active'] == true))
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, reward),
-              child: Text('${reward['name']} · ${reward['points_cost']} ${s('امتیاز', 'points')}'),
+              child: Text('${reward['name']} · ${reward['points_cost']} ${t.clubPoints}'),
             ),
         ],
       ),
@@ -139,7 +140,7 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
       );
       if (!mounted) return;
       await _load();
-      _showInfo(s('کد پاداش صادر شد', 'Reward issued'), '${voucher['code']}');
+      _showInfo(t.clubRewardIssued, '${voucher['code']}');
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
     }
@@ -161,19 +162,19 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(s('جایزهٔ جدید', 'New reward')),
+          title: Text(t.clubNewReward),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(controller: name, decoration: InputDecoration(labelText: s('نام جایزه', 'Reward name'))),
-              TextField(controller: description, decoration: InputDecoration(labelText: s('توضیحات', 'Description'))),
+              TextField(controller: name, decoration: InputDecoration(labelText: t.clubRewardName)),
+              TextField(controller: description, decoration: InputDecoration(labelText: t.description)),
               DropdownButtonFormField<String>(
                 value: type,
-                decoration: InputDecoration(labelText: s('نوع پاداش', 'Reward type')),
+                decoration: InputDecoration(labelText: t.clubRewardType),
                 items: [
-                  DropdownMenuItem(value: 'discount_amount', child: Text(s('تخفیف مبلغی', 'Fixed discount'))),
-                  DropdownMenuItem(value: 'discount_percent', child: Text(s('تخفیف درصدی', 'Percentage discount'))),
-                  DropdownMenuItem(value: 'wallet_credit', child: Text(s('اعتبار هدیه', 'Gift credit'))),
-                  DropdownMenuItem(value: 'free_product', child: Text(s('محصول رایگان', 'Free product'))),
+                  DropdownMenuItem(value: 'discount_amount', child: Text(t.clubFixedDiscount)),
+                  DropdownMenuItem(value: 'discount_percent', child: Text(t.clubPercentageDiscount)),
+                  DropdownMenuItem(value: 'wallet_credit', child: Text(t.clubGiftCredit)),
+                  DropdownMenuItem(value: 'free_product', child: Text(t.clubFreeProduct)),
                 ],
                 onChanged: (v) => setDialogState(() {
                   type = v ?? type;
@@ -184,23 +185,23 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
               ),
               if (type == 'free_product') DropdownButtonFormField<int>(
                 value: productId,
-                decoration: InputDecoration(labelText: s('کالای مشمول', 'Eligible product')),
+                decoration: InputDecoration(labelText: t.clubEligibleProduct),
                 items: products.map((product) => DropdownMenuItem<int>(
                   value: int.tryParse('${product['id']}'),
                   child: Text('${product['name'] ?? product['title'] ?? product['id']}'),
                 )).where((item) => item.value != null).toList(),
                 onChanged: (v) => setDialogState(() => productId = v),
               ),
-              TextField(controller: cost, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: s('هزینه به امتیاز', 'Points cost'))),
-              TextField(controller: value, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: s('ارزش/درصد پاداش', 'Reward value / percent'))),
-              TextField(controller: days, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: s('اعتبار کد (روز)', 'Voucher validity (days)'))),
+              TextField(controller: cost, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: t.clubPointsCost)),
+              TextField(controller: value, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: t.clubRewardValuePercent)),
+              TextField(controller: days, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: t.clubVoucherValidityDays)),
             ]),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(s('لغو', 'Cancel'))),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(t.cancel)),
             FilledButton(onPressed: () {
               if (type == 'free_product' && productId == null) {
-                SnackBarHelper.showError(context, message: s('ابتدا کالا را انتخاب کنید.', 'Select a product first.'));
+                SnackBarHelper.showError(context, message: t.clubSelectAProductFirst);
                 return;
               }
               Navigator.pop(dialogContext, {
@@ -209,7 +210,7 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
               if (type == 'free_product' && productId != null) 'product_id': productId,
               'valid_days': int.tryParse(days.text), 'active': true,
             });
-            }, child: Text(s('ذخیره', 'Save'))),
+            }, child: Text(t.save)),
           ],
         ),
       ),
@@ -232,7 +233,7 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
     final maxRecency = TextEditingController();
     final minPurchase = TextEditingController();
     final amount = TextEditingController(text: '50');
-    final message = TextEditingController(text: s('{name} عزیز، پاداش باشگاه شما آماده است: {voucher_code}', 'Hi {name}, your loyalty reward is ready: {voucher_code}'));
+    final message = TextEditingController(text: t.clubHiNameYourLoyaltyRewardIsReadyVoucherCode('{name}', '{voucher_code}'));
     String rewardType = 'points';
     String trigger = 'manual';
     String channel = 'none';
@@ -240,55 +241,55 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(s('کمپین وفاداری', 'Loyalty campaign')),
+          title: Text(t.clubLoyaltyCampaign),
           content: SizedBox(
             width: 460,
             child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(controller: name, decoration: InputDecoration(labelText: s('نام کمپین', 'Campaign name'))),
+              TextField(controller: name, decoration: InputDecoration(labelText: t.clubCampaignName)),
               DropdownButtonFormField<String>(
                 value: trigger,
-                decoration: InputDecoration(labelText: s('زمان اجرای کمپین', 'Campaign trigger')),
+                decoration: InputDecoration(labelText: t.clubCampaignTrigger),
                 items: [
-                  DropdownMenuItem(value: 'manual', child: Text(s('اجرای دستی', 'Manual run'))),
-                  DropdownMenuItem(value: 'purchase', child: Text(s('پس از خرید واجد شرایط', 'Qualifying purchase'))),
-                  DropdownMenuItem(value: 'inactivity', child: Text(s('کمپین خودکار بازگشت', 'Automated win-back'))),
+                  DropdownMenuItem(value: 'manual', child: Text(t.clubManualRun)),
+                  DropdownMenuItem(value: 'purchase', child: Text(t.clubQualifyingPurchase)),
+                  DropdownMenuItem(value: 'inactivity', child: Text(t.clubAutomatedWinBack)),
                 ],
                 onChanged: (v) => setDialogState(() => trigger = v ?? trigger),
               ),
-              TextField(controller: rfm, decoration: InputDecoration(labelText: s('بخش RFM (اختیاری)', 'RFM segment (optional)'))),
-              TextField(controller: minBalance, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: s('حداقل مانده امتیاز', 'Minimum points balance'))),
+              TextField(controller: rfm, decoration: InputDecoration(labelText: t.clubRfmSegmentOptional)),
+              TextField(controller: minBalance, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: t.clubMinimumPointsBalance)),
               if (trigger == 'inactivity') TextField(controller: minRecency, keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: s('حداقل روز از آخرین خرید', 'Minimum days since last purchase'))),
-              TextField(controller: maxRecency, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: s('حداکثر روز از خرید', 'Maximum days since purchase'))),
+                decoration: InputDecoration(labelText: t.clubMinimumDaysSinceLastPurchase)),
+              TextField(controller: maxRecency, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: t.clubMaximumDaysSincePurchase)),
               if (trigger == 'purchase') TextField(controller: minPurchase, keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: s('حداقل مبلغ این خرید', 'Minimum purchase amount'))),
+                decoration: InputDecoration(labelText: t.clubMinimumPurchaseAmount)),
               DropdownButtonFormField<String>(
                 value: rewardType,
-                decoration: InputDecoration(labelText: s('پاداش کمپین', 'Campaign reward')),
+                decoration: InputDecoration(labelText: t.clubCampaignReward),
                 items: [
-                  DropdownMenuItem(value: 'points', child: Text(s('امتیاز', 'Points'))),
-                  DropdownMenuItem(value: 'discount_amount', child: Text(s('کد تخفیف مبلغی', 'Fixed-discount voucher'))),
-                  DropdownMenuItem(value: 'discount_percent', child: Text(s('کد تخفیف درصدی', 'Percentage voucher'))),
+                  DropdownMenuItem(value: 'points', child: Text(t.clubPoints2)),
+                  DropdownMenuItem(value: 'discount_amount', child: Text(t.clubFixedDiscountVoucher)),
+                  DropdownMenuItem(value: 'discount_percent', child: Text(t.clubPercentageVoucher)),
                 ],
                 onChanged: (v) => setDialogState(() => rewardType = v ?? rewardType),
               ),
-              TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: s('مقدار پاداش', 'Reward amount'))),
+              TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: t.clubRewardAmount)),
               DropdownButtonFormField<String>(
                 value: channel,
-                decoration: InputDecoration(labelText: s('کانال پیام', 'Message channel')),
+                decoration: InputDecoration(labelText: t.clubMessageChannel),
                 items: [
-                  DropdownMenuItem(value: 'none', child: Text(s('فقط اعطای پاداش', 'Reward only'))),
+                  DropdownMenuItem(value: 'none', child: Text(t.clubRewardOnly)),
                   DropdownMenuItem(value: 'sms', child: Text('SMS')),
-                  DropdownMenuItem(value: 'email', child: Text('Email')),
+                  DropdownMenuItem(value: 'email', child: Text(t.email)),
                 ],
                 onChanged: (v) => setDialogState(() => channel = v ?? channel),
               ),
               if (channel != 'none') ...[
-                TextField(controller: message, maxLines: 3, decoration: InputDecoration(labelText: s('متن پیام', 'Message template'))),
+                TextField(controller: message, maxLines: 3, decoration: InputDecoration(labelText: t.clubMessageTemplate)),
                 Align(alignment: AlignmentDirectional.centerStart, child: Text(channel == 'sms'
-                    ? s('ارسال فقط برای مشتریانی انجام می‌شود که رضایت پیامکی ثبت کرده‌اند.', 'Messages are sent only to customers with recorded SMS consent.')
-                    : s('ارسال فقط برای مشتریانی انجام می‌شود که رضایت ایمیلی و نشانی ایمیل ثبت‌شده دارند.', 'Messages are sent only to customers with email consent and a saved email address.'), style: Theme.of(context).textTheme.bodySmall)),
-                Align(alignment: AlignmentDirectional.centerStart, child: Text(s('متغیرها: {name}، {points}، {voucher_code}', 'Variables: {name}, {points}, {voucher_code}'), style: Theme.of(context).textTheme.bodySmall)),
+                    ? t.clubMessagesAreSentOnlyToCustomersWithRecordedSMSConsent
+                    : t.clubMessagesAreSentOnlyToCustomersWithEmailConsentAndASavedEmailAddress, style: Theme.of(context).textTheme.bodySmall)),
+                Align(alignment: AlignmentDirectional.centerStart, child: Text(t.clubVariablesNamePointsVoucherCode('{name}', '{points}', '{voucher_code}'), style: Theme.of(context).textTheme.bodySmall)),
               ],
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -304,15 +305,15 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
                     }..removeWhere((key, value) => value == null);
                     final preview = await _service.previewSegment(businessId: widget.businessId, filters: filters);
                     if (dialogContext.mounted) showDialog<void>(context: dialogContext, builder: (ctx) => AlertDialog(
-                      title: Text(s('پیش‌نمایش مخاطبان', 'Audience preview')),
-                      content: Text('${s('تعداد مشمولان', 'Eligible members')}: ${preview['total'] ?? 0}'),
-                      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s('بستن', 'Close')))],
+                      title: Text(t.clubAudiencePreview),
+                      content: Text('${t.clubEligibleMembers}: ${preview['total'] ?? 0}'),
+                      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t.close))],
                     ));
                   } catch (e) {
                     if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                   }
                 },
-                icon: const Icon(Icons.groups_outlined), label: Text(s('پیش‌نمایش مخاطبان', 'Preview audience')),
+                icon: const Icon(Icons.groups_outlined), label: Text(t.clubPreviewAudience),
               ),
               OutlinedButton.icon(
                 onPressed: () => _copyAudienceCsv(<String, dynamic>{
@@ -323,12 +324,12 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
                   if (channel == 'sms') 'sms_consent': true,
                   if (channel == 'email') 'email_consent': true,
                 }..removeWhere((key, value) => value == null)),
-                icon: const Icon(Icons.content_copy_outlined), label: Text(s('کپی خروجی CSV', 'Copy CSV export')),
+                icon: const Icon(Icons.content_copy_outlined), label: Text(t.clubCopyCSVExport),
               ),
             ])),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(s('لغو', 'Cancel'))),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(t.cancel)),
             FilledButton(onPressed: () => Navigator.pop(dialogContext, {
               'name': name.text.trim(), 'trigger_type': trigger, 'min_purchase_amount': num.tryParse(minPurchase.text), 'segment': <String, dynamic>{
                 if (rfm.text.trim().isNotEmpty) 'rfm_segment': rfm.text.trim(),
@@ -341,7 +342,7 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
               'reward_type': rewardType, 'reward_value': num.tryParse(amount.text) ?? 0,
               'channel': channel, 'message_template': message.text.trim(), 'status': 'active',
               'starts_at': DateTime.now().toUtc().toIso8601String(),
-            }), child: Text(s('فعال و ذخیره', 'Save active'))),
+            }), child: Text(t.clubSaveActive)),
           ],
         ),
       ),
@@ -371,8 +372,8 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
       }
       await Clipboard.setData(ClipboardData(text: rows.join('\n')));
       if (!mounted) return;
-      final suffix = data['truncated'] == true ? s(' (خروجی محدود شده است)', ' (export is truncated)') : '';
-      SnackBarHelper.showSuccess(context, message: '${s('مخاطبان', 'Audience')}: ${data['total'] ?? items.length}$suffix');
+      final suffix = data['truncated'] == true ? t.clubExportIsTruncated : '';
+      SnackBarHelper.showSuccess(context, message: '${t.clubAudience}: ${data['total'] ?? items.length}$suffix');
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
     }
@@ -380,19 +381,18 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
 
   Future<void> _runCampaign(Map<String, dynamic> campaign) async {
     final approved = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: Text(s('اجرای کمپین', 'Run campaign')),
-      content: Text(s('پاداش برای مخاطبان واجد شرایط صادر می‌شود. اگر پیامک فعال باشد، برای افراد دارای رضایت ارسال خواهد شد.',
-          'Rewards will be issued to eligible members. SMS will be sent only to members who consented.')),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(s('لغو', 'Cancel'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(s('اجرا', 'Run')))],
+      title: Text(t.clubRunCampaign),
+      content: Text(t.clubRewardsWillBeIssuedToEligibleMembersSMSWillBeSentOnlyToMembersWhoConsented),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.clubRun))],
     ));
     if (approved != true) return;
     try {
       final result = await _service.runCampaign(businessId: widget.businessId, campaignId: int.parse('${campaign['id']}'));
       if (!mounted) return;
       await _load();
-      _showInfo(s('نتیجهٔ اجرا', 'Run results'),
-          '${s('مخاطب', 'Audience')}: ${result['audience_size']} · ${s('پاداش', 'Rewards')}: ${result['rewards_issued']} · SMS: ${result['messages_sent']} · ${s('خطا', 'Errors')}: ${result['errors']}');
+      _showInfo(t.clubRunResults,
+          '${t.clubAudience}: ${result['audience_size']} · ${t.clubRewards}: ${result['rewards_issued']} · SMS: ${result['messages_sent']} · ${t.clubErrors}: ${result['errors']}');
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
     }
@@ -400,7 +400,7 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
 
   void _showInfo(String title, String body) {
     showDialog<void>(context: context, builder: (ctx) => AlertDialog(title: Text(title), content: SelectableText(body),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s('بستن', 'Close')))]));
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t.close))]));
   }
 
   @override
@@ -417,33 +417,33 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
       onRefresh: _load,
       child: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 96), children: [
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [const Icon(Icons.card_giftcard_outlined), const SizedBox(width: 8), Expanded(child: Text(s('کاتالوگ پاداش‌ها', 'Reward catalogue'), style: theme.textTheme.titleMedium)),
+          Row(children: [const Icon(Icons.card_giftcard_outlined), const SizedBox(width: 8), Expanded(child: Text(t.clubRewardCatalogue, style: theme.textTheme.titleMedium)),
             if (_canManage) IconButton(onPressed: _createReward, icon: const Icon(Icons.add_circle_outline))]),
-          if (_rewards.isEmpty) Text(s('هنوز پاداشی تعریف نشده است.', 'No rewards have been defined yet.')),
+          if (_rewards.isEmpty) Text(t.clubNoRewardsHaveBeenDefinedYet),
           for (final reward in _rewards) ListTile(dense: true, contentPadding: EdgeInsets.zero,
             leading: Icon(reward['active'] == true ? Icons.redeem_outlined : Icons.block_outlined),
             title: Text('${reward['name'] ?? ''}'),
-            subtitle: Text('${reward['points_cost'] ?? 0} ${s('امتیاز', 'points')} · ${reward['reward_type']} · ${reward['value'] ?? 0}'),
-            trailing: Text(reward['active'] == true ? s('فعال', 'Active') : s('غیرفعال', 'Inactive'))),
+            subtitle: Text('${reward['points_cost'] ?? 0} ${t.clubPoints} · ${reward['reward_type']} · ${reward['value'] ?? 0}'),
+            trailing: Text(reward['active'] == true ? t.active : t.clubInactive)),
         ]))),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [const Icon(Icons.campaign_outlined), const SizedBox(width: 8), Expanded(child: Text(s('کمپین‌ها', 'Campaigns'), style: theme.textTheme.titleMedium)),
+          Row(children: [const Icon(Icons.campaign_outlined), const SizedBox(width: 8), Expanded(child: Text(t.clubCampaigns, style: theme.textTheme.titleMedium)),
             if (_canManage) IconButton(onPressed: _createCampaign, icon: const Icon(Icons.add_circle_outline))]),
-          if (_campaigns.isEmpty) Text(s('کمپینی ثبت نشده است.', 'No campaigns yet.')),
+          if (_campaigns.isEmpty) Text(t.clubNoCampaignsYet),
           for (final campaign in _campaigns) Card(color: theme.colorScheme.surfaceContainerLow, child: ListTile(
             title: Text('${campaign['name'] ?? ''}'),
             subtitle: Text('${campaign['status']} · ${campaign['reward_type']} ${campaign['reward_value']} · ${campaign['channel']}'),
             trailing: _canManage &&
                 (campaign['status'] == 'active' || (campaign['status'] == 'completed' && {'sms', 'email'}.contains(campaign['channel'])))
-                ? IconButton(tooltip: s('اجرا', 'Run'), onPressed: () => _runCampaign(campaign), icon: const Icon(Icons.play_arrow_rounded))
+                ? IconButton(tooltip: t.clubRun, onPressed: () => _runCampaign(campaign), icon: const Icon(Icons.play_arrow_rounded))
                 : null,
           )),
         ]))),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(s('پروفایل باشگاه مشتری', 'Customer club profile'), style: theme.textTheme.titleMedium),
+          Text(t.clubCustomerClubProfile, style: theme.textTheme.titleMedium),
           const SizedBox(height: 12),
           PersonComboboxWidget(businessId: widget.businessId, selectedPerson: _person,
-            label: s('مشتری', 'Customer'), hintText: s('انتخاب مشتری', 'Select customer'),
+            label: t.clubCustomer, hintText: t.clubSelectCustomer,
             onChanged: (person) {
               _referrerCodeCtl.clear();
               setState(() => _person = person);
@@ -451,24 +451,24 @@ class _CustomerClubProgramsTabState extends State<CustomerClubProgramsTab> {
               if (personId != null) _loadMember(personId);
             }),
           if (_person != null) ...[
-            if (_ownReferralCode.isNotEmpty) SelectableText('${s('کد معرفی مشتری', 'Customer referral code')}: $_ownReferralCode'),
+            if (_ownReferralCode.isNotEmpty) SelectableText('${t.clubCustomerReferralCode}: $_ownReferralCode'),
             TextField(controller: _referrerCodeCtl,
-              decoration: InputDecoration(labelText: s('کد معرف این مشتری', 'Referrer code for this customer'), helperText: s('برای معرفی‌کننده و مشتری جدید، پس از اولین خرید امتیاز ثبت می‌شود.', 'Both inviter and referred customer earn points after the first sale.')),
+              decoration: InputDecoration(labelText: t.clubReferrerCodeForThisCustomer, helperText: t.clubBothInviterAndReferredCustomerEarnPointsAfterTheFirstSale),
               readOnly: !_canManage),
-            CheckboxListTile(contentPadding: EdgeInsets.zero, title: Text(s('رضایت دریافت پیامک', 'SMS consent')), value: _smsConsent,
+            CheckboxListTile(contentPadding: EdgeInsets.zero, title: Text(t.clubSmsConsent), value: _smsConsent,
               onChanged: _canManage ? (v) => setState(() => _smsConsent = v ?? false) : null),
-            CheckboxListTile(contentPadding: EdgeInsets.zero, title: Text(s('رضایت دریافت ایمیل', 'Email consent')), value: _emailConsent,
+            CheckboxListTile(contentPadding: EdgeInsets.zero, title: Text(t.clubEmailConsent), value: _emailConsent,
               onChanged: _canManage ? (v) => setState(() => _emailConsent = v ?? false) : null),
             Wrap(spacing: 8, children: [
-              if (_canManage) OutlinedButton.icon(onPressed: _saving ? null : _saveConsent, icon: const Icon(Icons.save_outlined), label: Text(s('ذخیره رضایت', 'Save consent'))),
+              if (_canManage) OutlinedButton.icon(onPressed: _saving ? null : _saveConsent, icon: const Icon(Icons.save_outlined), label: Text(t.clubSaveConsent)),
               if (_canRedeem) FilledButton.tonalIcon(onPressed: _rewards.isEmpty ? null : _redeemSelectedReward,
-                icon: const Icon(Icons.redeem), label: Text(s('صدور پاداش', 'Issue reward'))),
+                icon: const Icon(Icons.redeem), label: Text(t.clubIssueReward)),
             ]),
           ],
         ]))),
         Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(s('کدهای پاداش', 'Reward vouchers'), style: theme.textTheme.titleMedium),
-          if (_vouchers.isEmpty) Text(s('کدی صادر نشده است.', 'No vouchers issued.')),
+          Text(t.clubRewardVouchers, style: theme.textTheme.titleMedium),
+          if (_vouchers.isEmpty) Text(t.clubNoVouchersIssued),
           for (final voucher in _vouchers.take(50)) ListTile(dense: true, contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.confirmation_number_outlined), title: SelectableText('${voucher['code']}'),
             subtitle: Text('${voucher['status']} · ${voucher['reward_type']} · ${voucher['value']}')),

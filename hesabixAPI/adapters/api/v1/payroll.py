@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
 from app.core.auth_dependency import AuthContext, get_current_user
-from app.core.i18n import locale_dependency, negotiate_locale
+from app.core.i18n import locale_dependency, negotiate_locale, get_translator
 from app.core.permissions import require_business_access_dep, require_business_permission_dep
 from app.core.responses import ApiError, format_datetime_fields, success_response
 from app.services import payroll_service as svc
@@ -643,6 +643,7 @@ async def payslip_pdf_endpoint(
 
 	locale = negotiate_locale(request.headers.get("Accept-Language"))
 	is_fa = locale == "fa"
+	tr = get_translator(locale)
 	calendar_type = getattr(request.state, "calendar_type", "jalali") or "jalali"
 	ctx_data = svc.build_payslip_render_context(
 		db, business_id, run_id, line_id=line_id, calendar_type=calendar_type
@@ -653,7 +654,8 @@ async def payslip_pdf_endpoint(
 		{
 			**ctx_data,
 			"is_fa": is_fa,
-			"title_text": "فیش حقوق" if is_fa else "Payslip",
+			"tr": tr,
+			"title_text": tr.t("UI_PAYSLIP", default="Payslip"),
 			"fa_font_url_regular": fa_reg,
 			"fa_font_url_bold": fa_bold,
 			"paper_size": "A4",
@@ -850,7 +852,7 @@ async def import_employees_excel_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not file.filename or not str(file.filename).lower().endswith(".xlsx"):
-		raise ApiError("INVALID_FILE", "فقط فایل‌های .xlsx پشتیبانی می‌شوند", http_status=400)
+		raise ApiError("INVALID_FILE", "INVALID_FILE", http_status=400)
 	content = await file.read()
 	data = excel_svc.import_employees_from_excel(
 		db, business_id, content, dry_run=dry_run, user_id=ctx.get_user_id()
@@ -902,7 +904,7 @@ async def import_run_lines_excel_endpoint(
 	ctx: AuthContext = Depends(get_current_user),
 ) -> dict:
 	if not file.filename or not str(file.filename).lower().endswith(".xlsx"):
-		raise ApiError("INVALID_FILE", "فقط فایل‌های .xlsx پشتیبانی می‌شوند", http_status=400)
+		raise ApiError("INVALID_FILE", "INVALID_FILE", http_status=400)
 	content = await file.read()
 	data = excel_svc.import_run_lines_from_excel(
 		db, business_id, run_id, content, dry_run=dry_run, user_id=ctx.get_user_id()
@@ -987,7 +989,7 @@ def post_payment_endpoint(
 ) -> dict:
 	payment_account_id = payload.get("payment_account_id")
 	if payment_account_id is None:
-		raise ApiError("PAYMENT_ACCOUNT_REQUIRED", "payment_account_id الزامی است.", http_status=400)
+		raise ApiError("PAYMENT_ACCOUNT_REQUIRED", "PAYMENT_ACCOUNT_REQUIRED", http_status=400)
 	data = svc.post_run_payment(
 		db, business_id, run_id, ctx.get_user_id(), int(payment_account_id)
 	)

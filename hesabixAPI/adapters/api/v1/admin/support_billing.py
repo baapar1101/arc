@@ -26,7 +26,7 @@ router = APIRouter(prefix="/admin/support-billing", tags=["admin-support-billing
 
 def _require_admin(ctx: AuthContext) -> None:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "Missing permission: system_settings", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.post("/plans")
@@ -38,7 +38,7 @@ def create_plan(
 ) -> dict:
 	_require_admin(ctx)
 	data = create_support_plan(db, payload)
-	return success_response(data, request, "پلن پشتیبانی ایجاد شد")
+	return success_response(data, request, "SUPPORT_PLAN_CREATED")
 
 
 @router.get("/plans")
@@ -73,7 +73,7 @@ def update_plan(
 ) -> dict:
 	_require_admin(ctx)
 	data = update_support_plan(db, plan_id, payload)
-	return success_response(data, request, "پلن پشتیبانی به‌روزرسانی شد")
+	return success_response(data, request, "SUPPORT_PLAN_UPDATED")
 
 
 @router.delete("/plans/{plan_id}")
@@ -116,7 +116,7 @@ def void_invoice(
 ) -> dict:
 	_require_admin(ctx)
 	data = admin_void_invoice(db, invoice_id)
-	return success_response(data, request, "صورت‌حساب ابطال شد")
+	return success_response(data, request, "INVOICE_VOIDED")
 
 
 @router.get("/stats")

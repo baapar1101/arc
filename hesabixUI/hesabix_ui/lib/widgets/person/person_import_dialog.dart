@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'file_picker_bridge.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/bytes_export/bytes_export_service.dart';
@@ -45,7 +46,7 @@ class _PersonImportDialogState extends State<PersonImportDialog> {
   Future<void> _pickFile() async {
     if (!_isInitialized) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.loading);
       }
       return;
@@ -60,7 +61,7 @@ class _PersonImportDialogState extends State<PersonImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: '${t.pickFileError}: ${ErrorExtractor.forContext(e, context)}',
@@ -99,7 +100,7 @@ class _PersonImportDialogState extends State<PersonImportDialog> {
         filename: filename,
       );
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         BytesExportService.showFeedback(
           context,
           result,
@@ -108,7 +109,7 @@ class _PersonImportDialogState extends State<PersonImportDialog> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: '${t.templateDownloadError}: ${ErrorExtractor.forContext(e, context)}',
@@ -151,12 +152,12 @@ class _PersonImportDialogState extends State<PersonImportDialog> {
         }
       });
       if (!dryRun && mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.personImportSuccess);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: '${t.importError}: ${ErrorExtractor.forContext(e, context)}',
@@ -169,7 +170,7 @@ class _PersonImportDialogState extends State<PersonImportDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return ExcelImportDialogShell(
       title: t.importPersonsFromExcel,
@@ -265,7 +266,7 @@ class _ResultSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final data = result['data'] as Map<String, dynamic>?;
     final summary = (data?['summary'] as Map<String, dynamic>?) ?? {};
     final errors = (data?['errors'] as List?)?.cast<Map<String, dynamic>>() ?? const [];

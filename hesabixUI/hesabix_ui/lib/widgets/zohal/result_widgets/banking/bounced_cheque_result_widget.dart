@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_result_widget.dart';
 
 /// ویجت نمایش نتیجه برای استعلام چک برگشتی
@@ -42,7 +44,7 @@ class BouncedChequeResultWidget extends ZohalResultWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'تعداد چک‌های برگشتی',
+              appL10n().zohBncBouncedChequeCount,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -74,7 +76,7 @@ class BouncedChequeResultWidget extends ZohalResultWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'این فرد دارای $count چک برگشتی است',
+                        appL10n().zohBncThisPersonHasP0BouncedCheques('${count}'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onErrorContainer,
                           fontWeight: FontWeight.bold,
@@ -101,7 +103,7 @@ class BouncedChequeResultWidget extends ZohalResultWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'این فرد چک برگشتی ندارد',
+                        appL10n().zohBncThisPersonHasNoBouncedCheques,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onPrimaryContainer,
                           fontWeight: FontWeight.bold,

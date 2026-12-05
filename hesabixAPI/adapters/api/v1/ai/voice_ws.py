@@ -20,6 +20,7 @@ from adapters.db.models.ai_voice_interaction import AIVoiceInteraction
 from app.core.security import hash_api_key
 from app.services.ai.ai_service import AIService
 from app.core.auth_dependency import AuthContext
+from app.core.i18n import apply_format, get_translator, negotiate_locale
 from app.core.responses import ApiError
 from app.core.settings import get_settings
 import time
@@ -58,30 +59,43 @@ def _voice_deps_ready() -> str | None:
 	return None
 
 
-def _availability_error_message(reason: str | None, details: dict[str, Any]) -> str:
-	message = details.get("message", "خطای نامشخص")
+def _availability_error_message(
+	reason: str | None,
+	details: dict[str, Any],
+	tr=None,
+) -> str:
+	tr = tr or get_translator("en")
+	message = details.get("message") or tr.t("VOICE_UNKNOWN_ERROR", default="Unknown error")
 	if reason == "NO_ACTIVE_SUBSCRIPTION":
-		return (
-			"❌ اشتراک فعالی ندارید\n\n"
-			"برای استفاده از هوش مصنوعی، ابتدا یک پلن را از داخل برنامه انتخاب کنید."
+		return tr.t(
+			"VOICE_NO_ACTIVE_SUBSCRIPTION",
+			default="No active subscription.\n\nChoose a plan in the app to use AI.",
 		)
 	if reason == "QUOTA_EXCEEDED":
 		subscription = details.get("subscription", {})
 		tokens_used = subscription.get("tokens_used", 0)
 		tokens_limit = subscription.get("tokens_limit", 0)
-		return (
-			f"⚠️ سهمیه شما تمام شده است\n\n"
-			f"استفاده شده: {tokens_used:,}\nسقف: {tokens_limit:,}"
+		return apply_format(
+			tr.t(
+				"VOICE_QUOTA_EXCEEDED",
+				default="Your quota is used up.\n\nUsed: {used}\nLimit: {limit}",
+			),
+			used=f"{tokens_used:,}",
+			limit=f"{tokens_limit:,}",
 		)
 	if reason == "INSUFFICIENT_FUNDS":
 		wallet = details.get("wallet", {})
 		balance = wallet.get("balance", 0)
 		estimated_cost = wallet.get("estimated_cost", 0)
-		return (
-			f"💰 موجودی کیف پول ناکافی\n\n"
-			f"موجودی فعلی: {balance:,.0f} ریال\nهزینه تخمینی: {estimated_cost:,.0f} ریال"
+		return apply_format(
+			tr.t(
+				"VOICE_INSUFFICIENT_FUNDS",
+				default="Insufficient wallet balance.\n\nCurrent balance: {balance}\nEstimated cost: {cost}",
+			),
+			balance=f"{balance:,.0f}",
+			cost=f"{estimated_cost:,.0f}",
 		)
-	return f"❌ {message}"
+	return apply_format(tr.t("VOICE_GENERIC_ERROR", default="{message}"), message=message)
 
 
 async def _forward_agent_chunk(chunk: dict[str, Any], send_event) -> bool:
@@ -147,6 +161,8 @@ async def ai_voice_ws(websocket: WebSocket):
 	- خروجی: JSON event + PCM16 output به صورت binary frame
 	"""
 	await websocket.accept()
+	locale = negotiate_locale(websocket.headers.get("accept-language"))
+	tr = get_translator(locale)
 	try:
 		api_key = await read_api_key_from_first_text_message(websocket)
 	except WsAuthClientDisconnected:
@@ -203,7 +219,7 @@ async def ai_voice_ws(websocket: WebSocket):
 				{
 					"type": "error",
 					"error": deps_error,
-					"message": "وابستگی‌های صوتی سرور نصب نیست. pip install -e \".[voice]\"",
+					"message": tr.t("VOICE_DEPS_NOT_INSTALLED", default="Voice server dependencies are not installed."),
 				},
 				ensure_ascii=False,
 			)
@@ -282,12 +298,12 @@ async def ai_voice_ws(websocket: WebSocket):
 		nonlocal currently_speaking, last_activity_time
 		last_activity_time = time.time()
 		if stt is None or tts is None:
-			await send_event({"type": "error", "error": "NOT_STARTED", "message": "ابتدا پیام start را ارسال کنید"})
+			await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
 			return
 
 		max_bytes = max_pcm_bytes_for_seconds(int(settings.voice_stt_max_seconds), audio_sample_rate)
 		if len(utterance_pcm) > max_bytes:
-			await send_event({"type": "error", "error": "AUDIO_TOO_LONG", "message": "مدت صدا از سقف مجاز بیشتر است"})
+			await send_event({"type": "error", "error": "AUDIO_TOO_LONG", "message": tr.t("VOICE_AUDIO_TOO_LONG", default="Audio duration exceeds the allowed limit")})
 			return
 
 		await send_event({"type": "speech_end"})
@@ -327,19 +343,19 @@ async def ai_voice_ws(websocket: WebSocket):
 					return
 
 		if not text:
-			await send_event({"type": "error", "error": "EMPTY_TRANSCRIPT", "message": "متن قابل تشخیص نیست"})
+			await send_event({"type": "error", "error": "EMPTY_TRANSCRIPT", "message": tr.t("VOICE_EMPTY_TRANSCRIPT", default="No speech could be recognized")})
 			return
 
 		messages: list[dict[str, Any]]
 		with get_db_session() as db_utterance:
-			ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language="fa", db=db_utterance)
+			ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db_utterance)
 			ai_service = AIService(db_utterance, ctx, business_id)
 			estimated_tokens = max(100, len(text) * 2)
 			availability = ai_service.check_availability(estimated_tokens=estimated_tokens)
 			if not availability["can_use"]:
 				reason = availability.get("reason")
 				details = availability.get("details", {}) or {}
-				error_msg = _availability_error_message(reason, details)
+				error_msg = _availability_error_message(reason, details, tr=tr)
 				await send_event(
 					{
 						"type": "error",
@@ -380,7 +396,7 @@ async def ai_voice_ws(websocket: WebSocket):
 
 		try:
 			with get_db_session() as db4:
-				ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language="fa", db=db4)
+				ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db4)
 				ai_service = AIService(db4, ctx, business_id)
 
 				async for chunk in ai_service.chat_completion_stream(
@@ -452,15 +468,17 @@ async def ai_voice_ws(websocket: WebSocket):
 					session_repo = AIChatSessionRepository(db_commit)
 					commit_session = session_repo.get_by_id(session_id)
 					if not commit_session:
-						raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+						raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
-					ctx_commit = AuthContext(user=user, api_key_id=api_key_id or 0, language="fa", db=None)
+					ctx_commit = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=None)
 					ai_commit_service = AIService(db_commit, ctx_commit, business_id)
 
 					usage = final_usage or {}
 					input_tokens = int(usage.get("input_tokens", 0) or 0)
 					output_tokens = int(usage.get("output_tokens", 0) or 0)
-					charge_result = ai_commit_service.check_quota_and_charge(input_tokens, output_tokens)
+					charge_result = ai_commit_service.check_quota_and_charge(
+						input_tokens, output_tokens, usage=usage
+					)
 
 					from app.services.ai.ai_content_sanitize import sanitize_assistant_content
 
@@ -603,10 +621,10 @@ async def ai_voice_ws(websocket: WebSocket):
 			# Check for timeout
 			current_time = time.time()
 			if session_id is not None and current_time - connection_start_time > SESSION_TIMEOUT_SECONDS:
-				await send_event({"type": "error", "error": "SESSION_TIMEOUT", "message": "جلسه به دلیل timeout بسته شد"})
+				await send_event({"type": "error", "error": "SESSION_TIMEOUT", "message": tr.t("VOICE_SESSION_TIMEOUT", default="Session closed because of timeout")})
 				break
 			if session_id is not None and current_time - last_activity_time > ACTIVITY_TIMEOUT_SECONDS:
-				await send_event({"type": "error", "error": "INACTIVITY_TIMEOUT", "message": "جلسه به دلیل عدم فعالیت بسته شد"})
+				await send_event({"type": "error", "error": "INACTIVITY_TIMEOUT", "message": tr.t("VOICE_INACTIVITY_TIMEOUT", default="Session closed because of inactivity")})
 				break
 			
 			# Use asyncio.wait_for for message receive timeout
@@ -624,22 +642,22 @@ async def ai_voice_ws(websocket: WebSocket):
 				try:
 					payload = json.loads(message["text"])
 				except Exception:
-					await send_event({"type": "error", "error": "INVALID_JSON", "message": "فرمت پیام نامعتبر است"})
+					await send_event({"type": "error", "error": "INVALID_JSON", "message": tr.t("VOICE_INVALID_JSON", default="Invalid message format")})
 					continue
 
 				action = payload.get("type")
 				if action == "audio":
 					b64 = payload.get("audio_b64")
 					if not isinstance(b64, str) or not b64:
-						await send_event({"type": "error", "error": "INVALID_AUDIO", "message": "audio_b64 نامعتبر است"})
+						await send_event({"type": "error", "error": "INVALID_AUDIO", "message": tr.t("VOICE_INVALID_AUDIO_B64", default="audio_b64 is invalid")})
 						continue
 					try:
 						frame = base64.b64decode(b64)
 					except Exception:
-						await send_event({"type": "error", "error": "INVALID_AUDIO", "message": "base64 نامعتبر است"})
+						await send_event({"type": "error", "error": "INVALID_AUDIO", "message": tr.t("VOICE_INVALID_BASE64", default="base64 is invalid")})
 						continue
 					if session_id is None or business_id is None:
-						await send_event({"type": "error", "error": "NOT_STARTED", "message": "ابتدا پیام start را ارسال کنید"})
+						await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
 						continue
 					_process_audio_frame(frame)
 					continue
@@ -647,17 +665,17 @@ async def ai_voice_ws(websocket: WebSocket):
 				if action == "audio_webm":
 					b64 = payload.get("data_b64")
 					if not isinstance(b64, str) or not b64:
-						await send_event({"type": "error", "error": "INVALID_AUDIO", "message": "data_b64 نامعتبر است"})
+						await send_event({"type": "error", "error": "INVALID_AUDIO", "message": tr.t("VOICE_INVALID_DATA_B64", default="data_b64 is invalid")})
 						continue
 					if session_id is None or business_id is None:
-						await send_event({"type": "error", "error": "NOT_STARTED", "message": "ابتدا پیام start را ارسال کنید"})
+						await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
 						continue
 					if webm_decoder is None:
 						await send_event(
 							{
 								"type": "error",
 								"error": "WEBM_NOT_SUPPORTED",
-								"message": "سرور از WebM/Opus پشتیبانی نمی‌کند (PyAV نصب نیست).",
+								"message": tr.t("VOICE_WEBM_NOT_SUPPORTED", default="Server does not support WebM/Opus (PyAV is not installed)."),
 							}
 						)
 						continue
@@ -673,7 +691,7 @@ async def ai_voice_ws(websocket: WebSocket):
 				if action == "start":
 					requested_session_id = payload.get("session_id")
 					if not isinstance(requested_session_id, int):
-						await send_event({"type": "error", "error": "SESSION_ID_REQUIRED", "message": "session_id الزامی است"})
+						await send_event({"type": "error", "error": "SESSION_ID_REQUIRED", "message": tr.t("VOICE_SESSION_ID_REQUIRED", default="session_id is required")})
 						continue
 
 					collect_data_opt_in = bool(payload.get("collect_data", False))
@@ -682,20 +700,20 @@ async def ai_voice_ws(websocket: WebSocket):
 
 					transport = payload.get("audio_transport", "binary")
 					if transport not in ("binary", "base64"):
-						await send_event({"type": "error", "error": "INVALID_TRANSPORT", "message": "audio_transport نامعتبر است"})
+						await send_event({"type": "error", "error": "INVALID_TRANSPORT", "message": tr.t("VOICE_INVALID_TRANSPORT", default="audio_transport is invalid")})
 						continue
 					audio_transport = transport
 
 					codec = str(payload.get("input_codec", "pcm") or "pcm").strip().lower()
 					if codec not in ("pcm", "webm_opus"):
-						await send_event({"type": "error", "error": "INVALID_CODEC", "message": "input_codec نامعتبر است"})
+						await send_event({"type": "error", "error": "INVALID_CODEC", "message": tr.t("VOICE_INVALID_CODEC", default="input_codec is invalid")})
 						continue
 					if codec == "webm_opus" and not webm_opus_available():
 						await send_event(
 							{
 								"type": "error",
 								"error": "WEBM_NOT_SUPPORTED",
-								"message": "برای WebM/Opus محلی، PyAV را نصب کنید: pip install -e \".[voice]\"",
+								"message": tr.t("VOICE_INSTALL_PYAV", default="For local WebM/Opus, install PyAV."),
 							}
 						)
 						continue
@@ -706,13 +724,13 @@ async def ai_voice_ws(websocket: WebSocket):
 						session_repo = AIChatSessionRepository(db2)
 						ai_session = session_repo.get_by_id(requested_session_id)
 						if not ai_session or ai_session.user_id != user.id:
-							await send_event({"type": "error", "error": "SESSION_NOT_FOUND", "message": "گفت‌وگو یافت نشد"})
+							await send_event({"type": "error", "error": "SESSION_NOT_FOUND", "message": tr.t("VOICE_SESSION_NOT_FOUND", default="Conversation not found")})
 							continue
 						
 						# Check business access
-						ctx_check = AuthContext(user=user, api_key_id=api_key_id or 0, language="fa", db=db2)
+						ctx_check = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db2)
 						if not ctx_check.can_access_business(ai_session.business_id):
-							await send_event({"type": "error", "error": "FORBIDDEN", "message": "شما به این کسب‌وکار دسترسی ندارید"})
+							await send_event({"type": "error", "error": "FORBIDDEN", "message": tr.t("VOICE_FORBIDDEN_BUSINESS", default="You do not have access to this business")})
 							continue
 						
 						# Check availability before starting session
@@ -722,7 +740,7 @@ async def ai_voice_ws(websocket: WebSocket):
 						if not availability["can_use"]:
 							reason = availability.get("reason")
 							details = availability.get("details", {}) or {}
-							error_msg = _availability_error_message(reason, details)
+							error_msg = _availability_error_message(reason, details, tr=tr)
 							await send_event(
 								{
 									"type": "error",
@@ -812,13 +830,13 @@ async def ai_voice_ws(websocket: WebSocket):
 					await send_event({"type": "stopped"})
 					break
 
-				await send_event({"type": "error", "error": "UNKNOWN_COMMAND", "message": "دستور ناشناخته"})
+				await send_event({"type": "error", "error": "UNKNOWN_COMMAND", "message": tr.t("VOICE_UNKNOWN_COMMAND", default="Unknown command")})
 				continue
 
 			# audio frames — حتی اگر کلاینت webm اعلام کرده، PCM باینری را هم بپذیر
 			if msg_type == "websocket.receive" and message.get("bytes") is not None:
 				if session_id is None or business_id is None:
-					await send_event({"type": "error", "error": "NOT_STARTED", "message": "ابتدا پیام start را ارسال کنید"})
+					await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
 					continue
 
 				frame = message["bytes"]

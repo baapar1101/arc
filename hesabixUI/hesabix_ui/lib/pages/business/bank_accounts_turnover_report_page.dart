@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -109,7 +110,7 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
       if (_toDate != null) 'date_to': _toDate!.toIso8601String().split('T').first,
       if (_selectedFiscalYearId != null) 'fiscal_year_id': _selectedFiscalYearId,
       if (_selectedCurrencyId != null) 'currency_id': _selectedCurrencyId,
-      if (_selectedBankAccountIds != null && _selectedBankAccountIds!.isNotEmpty) 
+      if (_selectedBankAccountIds != null && _selectedBankAccountIds!.isNotEmpty)
         'bank_account_ids': _selectedBankAccountIds,
     };
   }
@@ -140,47 +141,47 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
       columns: [
         DateColumn(
           'document_date',
-          'تاریخ',
+          appL10n().dateLabel,
           formatter: (item) => _formatDate((item as Map<String, dynamic>)['document_date']),
         ),
         TextColumn(
           'document_type_name',
-          'نوع سند',
+          appL10n().documentType,
           formatter: (item) => (item as Map<String, dynamic>)['document_type_name']?.toString() ?? '',
         ),
         TextColumn(
           'document_code',
-          'شماره سند',
+          appL10n().docDetailsDocumentNumber,
           formatter: (item) => (item as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'bank_account_code',
-          'کد حساب',
+          appL10n().pnlPerAccountCode,
           formatter: (item) => (item as Map<String, dynamic>)['bank_account_code']?.toString() ?? '',
         ),
         TextColumn(
           'bank_account_name',
-          'نام حساب',
+          appL10n().pnlPerAccountName,
           formatter: (item) => (item as Map<String, dynamic>)['bank_account_name']?.toString() ?? '',
         ),
         NumberColumn(
           'deposit',
-          'واریز',
+          appL10n().smsBankDeposit,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['deposit']),
         ),
         NumberColumn(
           'withdrawal',
-          'برداشت',
+          appL10n().smsBankWithdrawal,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['withdrawal']),
         ),
         NumberColumn(
           'balance',
-          'مانده',
+          appL10n().installmentsTableRemaining,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['balance']),
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          appL10n().reportTemplateFieldDescription,
           formatter: (item) => (item as Map<String, dynamic>)['description']?.toString() ?? '',
         ),
       ],
@@ -192,9 +193,9 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
       pdfEndpoint: '/api/v1/bank-accounts/businesses/${widget.businessId}/reports/bank-accounts-turnover/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'deposit': 'جمع واریز',
-        'withdrawal': 'جمع برداشت',
-        'balance': 'موجودی فعلی',
+        'deposit': appL10n().cashPtTotalDeposit,
+        'withdrawal': appL10n().cashPtTotalWithdrawal,
+        'balance': appL10n().workflowFieldCurrentQuantity,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -202,7 +203,7 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -271,9 +272,9 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int?>(
+                        DropdownMenuItem<int?>(
                           value: null,
-                          child: Text('همه ارزها (معادل پایه)'),
+                          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
                         ),
                         ..._currencies.map<DropdownMenuItem<int?>>((c) {
                         final id = c['id'] as int?;
@@ -303,16 +304,16 @@ class _BankAccountsTurnoverReportPageState extends State<BankAccountsTurnoverRep
                     child: DropdownButtonFormField<List<int>>(
                       value: _selectedBankAccountIds?.isEmpty == false ? _selectedBankAccountIds : null,
                       decoration: InputDecoration(
-                        labelText: 'حساب‌های بانکی',
+                        labelText: appL10n().bankAccounts,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
-                      hint: const Text('همه حساب‌ها'),
+                      hint: Text(appL10n().bankTurnAllAccounts),
                       items: [
-                        const DropdownMenuItem<List<int>>(
+                        DropdownMenuItem<List<int>>(
                           value: null,
-                          child: Text('همه حساب‌ها'),
+                          child: Text(appL10n().bankTurnAllAccounts),
                         ),
                         ..._bankAccounts.map<DropdownMenuItem<List<int>>>((ba) {
                           final id = ba['id'] as int?;

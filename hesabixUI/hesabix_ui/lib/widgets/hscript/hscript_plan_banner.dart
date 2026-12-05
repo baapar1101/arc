@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/business_nav.dart';
@@ -48,7 +50,7 @@ class _HScriptPlanBannerState extends State<HScriptPlanBanner> {
     final maxReports = _plan!['max_saved_reports'];
     final used = _plan!['saved_reports_count'];
     final hint = _plan!['upgrade_hint']?.toString() ??
-        'برای سقف بالاتر، افزونه گزارش‌ساز اسکریپتی را فعال کنید.';
+        appL10n().hsPlanEnableTheScriptedReportBuilderAdd;
 
     return Material(
       color: cs.secondaryContainer.withValues(alpha: 0.55),
@@ -60,8 +62,8 @@ class _HScriptPlanBannerState extends State<HScriptPlanBanner> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                '$hint'
-                '${maxReports != null ? ' (گزارش‌ها: ${used ?? 0}/$maxReports)' : ''}',
+                '$hint' +
+                '${maxReports != null ? appL10n().hsReportsUsageP0P1('${used ?? 0}', '$maxReports') : ''}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: cs.onSecondaryContainer,
                     ),
@@ -71,10 +73,10 @@ class _HScriptPlanBannerState extends State<HScriptPlanBanner> {
               onPressed: () => context.go(
                 context.businessPanelUrl(widget.businessId, 'plugin-marketplace'),
               ),
-              child: const Text('بازار افزونه‌ها'),
+              child: Text(appL10n().pluginMarketplace),
             ),
             IconButton(
-              tooltip: 'بستن',
+              tooltip: appL10n().close,
               onPressed: () => setState(() => _dismissed = true),
               icon: const Icon(Icons.close, size: 18),
             ),

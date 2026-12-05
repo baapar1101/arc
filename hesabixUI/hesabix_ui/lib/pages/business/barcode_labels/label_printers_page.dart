@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../models/barcode_label/label_printer_profile.dart';
@@ -76,7 +77,7 @@ class _LabelPrintersPageState extends State<LabelPrintersPage> {
         _settings = saved;
         _saving = false;
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).barcodeLabelPrintersSaved);
+      SnackBarHelper.show(context, message: appL10n().barcodeLabelPrintersSaved);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -107,11 +108,11 @@ class _LabelPrintersPageState extends State<LabelPrintersPage> {
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(context).delete),
+        title: Text(appL10n().delete),
         content: Text(profile.name),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(context).delete)),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().delete)),
         ],
       ),
     );
@@ -129,7 +130,7 @@ class _LabelPrintersPageState extends State<LabelPrintersPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -199,9 +200,9 @@ class _LabelPrintersPageState extends State<LabelPrintersPage> {
                             ),
                             title: Text(p.name),
                             subtitle: Text(
-                              '${p.mode} · ${p.connection}'
-                              '${p.host != null ? ' · ${p.host}:${p.port ?? 9100}' : ''}'
-                              ' · ${p.labelWidthMm.toStringAsFixed(0)}×${p.labelHeightMm.toStringAsFixed(0)} mm'
+                              '${p.mode} · ${p.connection}' +
+                              '${p.host != null ? ' · ${p.host}:${p.port ?? 9100}' : ''}' +
+                              ' · ${p.labelWidthMm.toStringAsFixed(0)}×${p.labelHeightMm.toStringAsFixed(0)} mm' +
                               '${p.enabled ? '' : ' · ${t.barcodeLabelPrinterDisabled}'}',
                             ),
                             isThreeLine: true,
@@ -305,7 +306,7 @@ class _PrinterProfileDialogState extends State<_PrinterProfileDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AlertDialog(
       title: Text(widget.initial == null ? t.barcodeLabelPrinterAdd : t.barcodeLabelPrinterEdit),
       content: SizedBox(

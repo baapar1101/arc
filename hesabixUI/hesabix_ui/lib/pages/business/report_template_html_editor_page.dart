@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -250,7 +252,7 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
       items.insert(0, current);
     }
     return items
-        .map((e) => DropdownMenuItem(value: e, child: Text(reportTemplatePaperSizeLabel(e))))
+        .map((e) => DropdownMenuItem(value: e, child: Text(reportTemplatePaperSizeLabel(e, appL10n()))))
         .toList();
   }
 
@@ -259,11 +261,11 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('خروج بدون ذخیره؟'),
-        content: const Text('تغییرات ذخیره نشده از بین می‌رود.'),
+        title: Text(appL10n().stPageLeaveWithoutSaving),
+        content: Text(appL10n().stPageUnsavedChangesWillBeLost),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ماندن')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('خروج')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().unsavedChangesStay)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().logout)),
         ],
       ),
     );
@@ -284,10 +286,10 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
   }
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      SnackBarHelper.showError(context, message: 'نام قالب الزامی است');
+      SnackBarHelper.showError(context, message: appL10n().stPageTemplateNameIsRequired);
       return;
     }
 
@@ -355,7 +357,7 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
   }
 
   Future<void> _preview() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _previewLoading = true);
     try {
       Map<String, dynamic> sampleContext = const {};
@@ -438,10 +440,10 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.hasBusinessPermission('report_templates', 'write')) {
-      return const AccessDeniedPage(message: 'شما دسترسی لازم برای ویرایش قالب‌ها را ندارید');
+      return AccessDeniedPage(message: appL10n().stPageYouDoNotHavePermissionTo);
     }
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final title = widget.isNew ? t.reportTemplateNewHtml : t.reportTemplateEdit;
 
     return HesabixBackInterceptor(
@@ -452,17 +454,17 @@ class _ReportTemplateHtmlEditorPageState extends State<ReportTemplateHtmlEditorP
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
           actions: [
             if (_convertFromStudio)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
                 child: Chip(
-                  label: Text('تبدیل از استودیو'),
+                  label: Text(appL10n().rptHtmlConvertFromStudio),
                   visualDensity: VisualDensity.compact,
                 ),
               ),
             if (_hasUnsavedChanges)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Chip(label: Text('ذخیره نشده'), visualDensity: VisualDensity.compact),
+                child: Chip(label: Text(appL10n().stPageNotSaved), visualDensity: VisualDensity.compact),
               ),
             TextButton.icon(
               onPressed: _previewLoading ? null : _preview,

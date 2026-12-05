@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -82,7 +84,7 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('درآمد مهارت‌های AI'),
+        title: Text(appL10n().aiRevAiSkillsRevenue),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
@@ -104,7 +106,7 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                       padding: const EdgeInsets.all(16),
                       decoration: AIChatDesign.elevatedCard(theme, alpha: 0.92),
                       child: Text(
-                        'سهم ناشر: ${sharePct.toStringAsFixed(0)}٪',
+                        appL10n().aiRevPublisherShareP0('${sharePct.toStringAsFixed(0)}'),
                         style: theme.textTheme.titleSmall?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -114,19 +116,19 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        Expanded(child: _statCard('فروش', '${_data['sales_count'] ?? 0}', theme)),
+                        Expanded(child: _statCard(appL10n().sales, '${_data['sales_count'] ?? 0}', theme)),
                         const SizedBox(width: 8),
-                        Expanded(child: _statCard('درآمد شما', _money(_data['publisher_earnings'] as num?), theme)),
+                        Expanded(child: _statCard(appL10n().aiRevYourRevenue, _money(_data['publisher_earnings'] as num?), theme)),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Expanded(child: _statCard('فروش کل', _money(_data['gross_sales'] as num?), theme)),
+                        Expanded(child: _statCard(appL10n().aiRevTotalSales, _money(_data['gross_sales'] as num?), theme)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: _statCard(
-                            'موجودی کیف پول',
+                            appL10n().aiRevWalletBalance,
                             _money((_wallet['available_balance'] as num?)?.toDouble()),
                             theme,
                           ),
@@ -137,16 +139,16 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                     OutlinedButton.icon(
                       onPressed: () => context.push('/business/${widget.businessId}/wallet'),
                       icon: const Icon(Icons.account_balance_wallet_outlined),
-                      label: const Text('مدیریت کیف پول و برداشت'),
+                      label: Text(appL10n().aiRevManageWalletAndPayouts),
                     ),
                     const SizedBox(height: 24),
-                    Text('پرفروش‌ترین مهارت‌ها', style: theme.textTheme.titleMedium),
+                    Text(appL10n().aiRevBestSellingSkills, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
                     if (top.isEmpty)
-                      const AIEmptyState(
+                      AIEmptyState(
                         icon: Icons.extension_off_outlined,
-                        title: 'هنوز مهارت منتشرشده‌ای ندارید',
-                        subtitle: 'مهارت خود را از بخش مهارت‌های AI منتشر کنید.',
+                        title: appL10n().aiRevYouHaveNoPublishedSkillsYet,
+                        subtitle: appL10n().aiRevPublishYourSkillFromTheAi,
                       )
                     else
                       ...top.map((p) {
@@ -156,19 +158,19 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                           decoration: AIChatDesign.subtlePanel(theme),
                           child: ListTile(
                             title: Text(m['title']?.toString() ?? ''),
-                            subtitle: Text('${m['install_count'] ?? 0} نصب'),
+                            subtitle: Text(appL10n().aiRevP0Installs('${m['install_count'] ?? 0}')),
                             trailing: Text(_money(m['price_amount'] as num?)),
                           ),
                         );
                       }),
                     const Divider(height: 32),
-                    Text('فروش‌های اخیر', style: theme.textTheme.titleMedium),
+                    Text(appL10n().aiRevRecentSales, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
                     if (recent.isEmpty)
-                      const AIEmptyState(
+                      AIEmptyState(
                         icon: Icons.receipt_long_outlined,
-                        title: 'فروشی ثبت نشده است',
-                        subtitle: 'پس از اولین فروش، جزئیات اینجا نمایش داده می‌شود.',
+                        title: appL10n().aiRevNoSalesRecorded,
+                        subtitle: appL10n().aiRevDetailsAppearHereAfterTheFirst,
                       )
                     else
                       ...recent.map((raw) {
@@ -186,7 +188,7 @@ class _AISkillsPublisherRevenuePageState extends State<AISkillsPublisherRevenueP
                                 Text(_money(s['publisher_amount'] as num? ?? s['amount'] as num?)),
                                 if (s['publisher_amount'] != null)
                                   Text(
-                                    'از ${_money(s['amount'] as num?)}',
+                                    appL10n().aiRevFromP0('${_money(s['amount'] as num?)}'),
                                     style: theme.textTheme.labelSmall,
                                   ),
                               ],

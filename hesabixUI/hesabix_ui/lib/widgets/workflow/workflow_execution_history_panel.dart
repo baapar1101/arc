@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:intl/intl.dart';
 import '../../l10n/app_localizations.dart';
@@ -70,7 +72,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
         SnackBarHelper.show(
           context,
           message:
-              '${AppLocalizations.of(context).workflowErrorLoadHistory}: ${ErrorExtractor.forContext(e, context)}',
+              '${appL10n().workflowErrorLoadHistory}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     }
@@ -83,7 +85,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
     if (!mounted) return;
     SnackBarHelper.show(
       context,
-      message: AppLocalizations.of(context).reportTemplateCopied,
+      message: appL10n().reportTemplateCopied,
     );
   }
 
@@ -93,7 +95,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
     if (!mounted) return;
     SnackBarHelper.show(
       context,
-      message: AppLocalizations.of(context).reportTemplateCopied,
+      message: appL10n().reportTemplateCopied,
     );
   }
 
@@ -112,7 +114,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
         SnackBarHelper.show(
           context,
           message:
-              '${AppLocalizations.of(context).workflowErrorLoadLogs}: ${ErrorExtractor.forContext(e, context)}',
+              '${appL10n().workflowErrorLoadLogs}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     }
@@ -162,7 +164,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                 Icon(Icons.history, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
-                  AppLocalizations.of(context).workflowExecutionHistory,
+                  appL10n().workflowExecutionHistory,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -172,7 +174,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                   IconButton(
                     icon: const Icon(Icons.layers_clear_outlined),
                     onPressed: widget.onClearCanvasHighlight,
-                    tooltip: AppLocalizations.of(context).workflowHistoryClearCanvasHighlight,
+                    tooltip: appL10n().workflowHistoryClearCanvasHighlight,
                   ),
                 IconButton(
                   icon: const Icon(Icons.analytics_outlined),
@@ -185,12 +187,12 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                       ),
                     );
                   },
-                  tooltip: 'آمار و تحلیل',
+                  tooltip: appL10n().workflowAnalyticsTitle,
                 ),
                 IconButton(
                   icon: const Icon(Icons.refresh),
                   onPressed: _loadExecutions,
-                  tooltip: 'به‌روزرسانی',
+                  tooltip: appL10n().refresh,
                 ),
               ],
             ),
@@ -211,7 +213,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'هیچ اجرایی یافت نشد',
+                              appL10n().wfHistNoRunsFound,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -367,7 +369,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
           child: Row(
             children: [
               Text(
-                'جزئیات اجرا',
+                appL10n().aSystemScriptsPageRun,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -388,7 +390,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                     );
                   }
                 },
-                tooltip: 'مشاهده Timeline',
+                tooltip: appL10n().wfHistViewTimeline,
               ),
               IconButton(
                 icon: const Icon(Icons.close, size: 18),
@@ -398,7 +400,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                     _logs = [];
                   });
                 },
-                tooltip: 'بستن',
+                tooltip: appL10n().close,
               ),
             ],
           ),
@@ -410,17 +412,17 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildDetailRow('وضعیت', _selectedExecution!['status']?.toString() ?? ''),
+                _buildDetailRow(appL10n().loanFacilitySummaryStatus, _selectedExecution!['status']?.toString() ?? ''),
                 SizedBox(height: 8),
                 if (_selectedExecution!['started_at'] != null)
                   _buildDetailRow(
-                    'شروع',
+                    appL10n().workflowConfigFieldStart,
                     _formatDate(_selectedExecution!['started_at']?.toString()),
                   ),
                 if (_selectedExecution!['completed_at'] != null) ...[
                   const SizedBox(height: 8),
                   _buildDetailRow(
-                    'پایان',
+                    appL10n().workflowConfigFieldEnd,
                     _formatDate(_selectedExecution!['completed_at']?.toString()),
                   ),
                 ],
@@ -454,7 +456,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                 Row(
                   children: [
                     Text(
-                      'لاگ‌های اجرا',
+                      appL10n().wfHistRunLogs,
                       style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -468,7 +470,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                         minWidth: 32,
                         minHeight: 32,
                       ),
-                      tooltip: AppLocalizations.of(context).workflowExecutionLogsCopyAll,
+                      tooltip: appL10n().workflowExecutionLogsCopyAll,
                       onPressed: _logs.isEmpty ? null : _copyAllLogsToClipboard,
                     ),
                   ],
@@ -478,7 +480,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      'لاگی یافت نشد',
+                      appL10n().workflowNoLogs,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -576,7 +578,7 @@ class _WorkflowExecutionHistoryPanelState extends State<WorkflowExecutionHistory
                   minWidth: 32,
                   minHeight: 32,
                 ),
-                tooltip: AppLocalizations.of(context).workflowExecutionLogCopyOne,
+                tooltip: appL10n().workflowExecutionLogCopyOne,
                 onPressed: () => _copyOneLogToClipboard(log),
               ),
               if (createdAt != null)

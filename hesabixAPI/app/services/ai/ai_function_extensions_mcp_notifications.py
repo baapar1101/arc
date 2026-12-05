@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_db, mcp_jsonable, mcp_run, mcp_schema, mcp_uid
+from app.services.ai.ai_mcp_tool_util import mcp_bid, mcp_db, mcp_jsonable, mcp_run, mcp_schema, mcp_uid, mcp_fmt
 
 CREATE_BUSINESS_NOTIFICATION_TEMPLATE_SCHEMA: Dict[str, Any] = {}
 UPDATE_BUSINESS_NOTIFICATION_TEMPLATE_SCHEMA: Dict[str, Any] = {}
@@ -83,7 +83,7 @@ def get_business_notification_template_handler(args, context):
         int(args["template_id"]), mcp_bid(context)
     )
     if not template:
-        raise ValueError("قالب اعلان یافت نشد")
+        raise ValueError("AI_VE_6e856a8117d4")
     return _public_template(template)
 
 
@@ -112,15 +112,15 @@ def create_business_notification_template_handler(args, context):
     bid = mcp_bid(context)
     repo = BusinessNotificationTemplateRepository(db)
     if repo.get_by_code(bid, data.code):
-        raise ValueError("کد قالب تکراری است")
+        raise ValueError("AI_VE_511b2f487615")
     event_type = NotificationEventTypeRepository(db).get_by_code(data.event_type)
     if not event_type:
-        raise ValueError("نوع رویداد نامعتبر است")
+        raise ValueError("AI_VE_b19b3c751ecd")
     validation = TemplateRenderService().validate_template(
         data.body, [var["key"] for var in (event_type.available_variables or [])]
     )
     if not validation.get("is_valid"):
-        raise ValueError(f"قالب نامعتبر است: {', '.join(validation.get('errors') or [])}")
+        raise ValueError(mcp_fmt("AI_VF_b364658d68e3", p0=', '.join(validation.get('errors') or [])))
     payload = data.dict()
     payload.update(
         {
@@ -149,7 +149,7 @@ def update_business_notification_template_handler(args, context):
     repo = BusinessNotificationTemplateRepository(db)
     template = repo.get_by_id(int(args["template_id"]), mcp_bid(context))
     if not template:
-        raise ValueError("قالب اعلان یافت نشد")
+        raise ValueError("AI_VE_6e856a8117d4")
     update_data = {k: v for k, v in args.items() if k in ("name", "description", "subject", "body", "daily_limit", "is_automated", "is_active")}
     repo.update(template, update_data)
     db.commit()
@@ -168,12 +168,12 @@ def submit_business_notification_template_handler(args, context):
     template_repo = BusinessNotificationTemplateRepository(db)
     template = template_repo.get_by_id(template_id, bid)
     if not template:
-        raise ValueError("قالب اعلان یافت نشد")
+        raise ValueError("AI_VE_6e856a8117d4")
     if template.status not in ["draft", "rejected"]:
-        raise ValueError("قالب در این وضعیت قابل ارسال برای تایید نیست")
+        raise ValueError("AI_VE_7ce261a1f62e")
     queue_repo = NotificationModerationQueueRepository(db)
     if queue_repo.get_by_template(template_id):
-        raise ValueError("این قالب در حال حاضر در صف بررسی است")
+        raise ValueError("AI_VE_07ba7d4911c3")
     queue_repo.create({"template_id": template_id, "business_id": bid, "status": "pending", "priority": 0})
     template_repo.update(template, {"status": "pending_approval"})
     db.commit()

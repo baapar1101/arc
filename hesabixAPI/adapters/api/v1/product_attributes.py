@@ -92,7 +92,7 @@ def get_product_attribute(
 ) -> Dict[str, Any]:
     item = get_attribute(db, attribute_id, business_id)
     if not item:
-        raise ApiError("NOT_FOUND", "Attribute not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data=format_datetime_fields({"item": item}, request), request=request)
 
 
@@ -113,7 +113,7 @@ def update_product_attribute(
 ) -> Dict[str, Any]:
     result = update_attribute(db, attribute_id, business_id, payload)
     if not result:
-        raise ApiError("NOT_FOUND", "Attribute not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(
         data=format_datetime_fields(result["data"], request),
         request=request,

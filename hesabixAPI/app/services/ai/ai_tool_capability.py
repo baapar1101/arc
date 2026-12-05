@@ -13,6 +13,7 @@ from typing import Dict, Tuple
 # مجموعهٔ مجاز — هر Capability باید نقطه‌ای باشد
 TOOL_CAPABILITIES: frozenset[str] = frozenset({
     "agent.memory",
+    "agent.knowledge",
     "agent.plan",
     "agent.subagent",
     "automation.workflow",
@@ -243,6 +244,7 @@ _EXACT: Dict[str, str] = {
     "resolve_date_range": "query.meta",
     "search_activities": "crm.activity",
     "search_activity_logs": "platform.audit",
+    "search_business_knowledge": "agent.knowledge",
     "search_categories": "inventory.product",
     "search_checks": "financial.check",
     "search_customer_club_rfm_persons": "customer_club.loyalty",

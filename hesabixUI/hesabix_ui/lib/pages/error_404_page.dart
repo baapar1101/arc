@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 class Error404Page extends StatelessWidget {
@@ -94,7 +96,7 @@ class Error404Page extends StatelessWidget {
                     children: [
                       // عنوان اصلی
                       Text(
-                        'صفحه مورد نظر یافت نشد',
+                        appL10n().err404ThePageWasNotFound,
                         style: TextStyle(
                           fontSize: 36,
                           fontWeight: FontWeight.bold,
@@ -111,7 +113,7 @@ class Error404Page extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Text(
-                          'متأسفانه صفحه‌ای که به دنبال آن هستید وجود ندارد یا حذف شده است. لطفاً آدرس را بررسی کنید یا از دکمه زیر استفاده کنید.',
+                          appL10n().err404ThePageYouAreLookingFor,
                           style: TextStyle(
                             fontSize: 18,
                             color: isDark 
@@ -133,7 +135,7 @@ class Error404Page extends StatelessWidget {
                           context.go('/user/profile/dashboard');
                         },
                         icon: const Icon(Icons.home, size: 20),
-                        label: const Text('صفحه نخست'),
+                        label: Text(appL10n().err404Home),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF6366F1),
                           foregroundColor: Colors.white,

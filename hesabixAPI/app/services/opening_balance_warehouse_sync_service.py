@@ -31,7 +31,7 @@ InventoryKey = tuple[int, int] | tuple[int, int, int]
 
 def _record_cost(costs: dict, key: InventoryKey, cost: Decimal) -> None:
     if len(key) == 3 and key in costs and costs[key] != cost:
-        raise ApiError("OPENING_VARIANT_COST_AMBIGUOUS", "بهای ثبت‌شدهٔ این ترکیب یکتا نیست؛ همگام‌سازی خودکار مجاز نیست", http_status=409)
+        raise ApiError("OPENING_VARIANT_COST_AMBIGUOUS", "OPENING_VARIANT_COST_AMBIGUOUS", http_status=409)
     costs[key] = cost
 
 
@@ -171,13 +171,13 @@ def _linked_opening_inventory(
         if is_variant_inventory_product(product):
             allocations = allocations_by_line[row.id]
             if any(a.business_id != business_id or a.product_id != row.product_id for a in allocations):
-                raise ApiError("OPENING_VARIANT_LINK_INVALID", "انتساب تخصیص حوالهٔ افتتاحیه نامعتبر است", http_status=409)
+                raise ApiError("OPENING_VARIANT_LINK_INVALID", "OPENING_VARIANT_LINK_INVALID", http_status=409)
             items = validate_payload_for_product(db, business_id, product, {"allocations": [
                 {"variant_id": a.variant_id, "quantity": a.quantity} for a in allocations
             ]}, quantity, require_active=False)
             quantities = [((int(row.product_id), int(row.warehouse_id), vid), qty) for vid, qty, _price in items]
             if "cost_price" not in (row.extra_info or {}):
-                raise ApiError("OPENING_VARIANT_COST_AMBIGUOUS", "بهای حوالهٔ افتتاحیه مشخص نیست", http_status=409)
+                raise ApiError("OPENING_VARIANT_COST_AMBIGUOUS", "OPENING_VARIANT_COST_AMBIGUOUS", http_status=409)
             cost = inventory_price_to_main(row.extra_info["cost_price"], product, row.extra_info, strict=True)
             for key, _qty in quantities:
                 _record_cost(costs, key, cost)
@@ -209,17 +209,13 @@ def _assert_products_can_sync(
     for product_id in product_ids:
         product = by_id.get(int(product_id))
         if product is None:
-            raise ApiError("PRODUCT_NOT_FOUND", f"کالا با شناسه {product_id} یافت نشد", http_status=404)
+            raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
         if not bool(product.track_inventory):
-            raise ApiError(
-                "OPENING_BALANCE_REQUIRES_TRACK_INVENTORY",
-                f"کنترل موجودی کالای «{product.name}» فعال نیست",
+            raise ApiError("OPENING_BALANCE_REQUIRES_TRACK_INVENTORY", "OPENING_BALANCE_REQUIRES_TRACK_INVENTORY",
                 http_status=400,
             )
         if str(product.inventory_mode or "bulk").strip().lower() == "unique":
-            raise ApiError(
-                "UNIQUE_OPENING_BALANCE_REQUIRES_INSTANCES",
-                f"ثبت خودکار موجودی اولیه کالای یونیک «{product.name}» بدون اطلاعات سریال/نمونه مجاز نیست",
+            raise ApiError("UNIQUE_OPENING_BALANCE_REQUIRES_INSTANCES", "UNIQUE_OPENING_BALANCE_REQUIRES_INSTANCES",
                 http_status=400,
             )
 
@@ -258,9 +254,7 @@ def _assert_no_unrelated_posted_history(
         db, business_id, product_ids
     )
     if conflicts:
-        raise ApiError(
-            "OPENING_BALANCE_WAREHOUSE_HISTORY_EXISTS",
-            "برای یکی از کالاهای ایمپورت‌شده قبلاً گردش انبار ثبت شده است؛ "
+        raise ApiError("OPENING_BALANCE_WAREHOUSE_HISTORY_EXISTS", "OPENING_BALANCE_WAREHOUSE_HISTORY_EXISTS"
             "تعداد افتتاحیه را تغییر ندهید و اختلاف را با رسید/حواله یا تعدیل انبار ثبت کنید",
             http_status=409,
             details={"product_ids": sorted(conflicts)},
@@ -334,7 +328,7 @@ def sync_opening_balance_warehouse_documents(
         Document.document_type == "opening_balance",
     ).with_for_update().first()
     if opening_document is None:
-        raise ApiError("OPENING_BALANCE_NOT_FOUND", "سند تراز افتتاحیه یافت نشد", http_status=404)
+        raise ApiError("OPENING_BALANCE_NOT_FOUND", "OPENING_BALANCE_NOT_FOUND", http_status=404)
 
     _assert_products_can_sync(db, business_id, product_ids)
     _assert_no_unrelated_posted_history(db, business_id, product_ids)

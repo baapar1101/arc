@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/api_client.dart';
 import '../../../core/auth_store.dart';
@@ -69,14 +71,14 @@ class _HScriptRunPageState extends State<HScriptRunPage> {
               .toList()
           : <Map<String, dynamic>>[];
       setState(() {
-        _title = data['title']?.toString() ?? 'گزارش';
+        _title = data['title']?.toString() ?? appL10n().firewallTabReports;
         _status = data['status']?.toString() ?? '';
         _paramValues = map;
         _paramFields = fields;
         _loading = false;
       });
       if (_status != 'published') {
-        SnackBarHelper.showError(context, message: 'فقط گزارش‌های منتشرشده قابل اجرا در این حالت هستند');
+        SnackBarHelper.showError(context, message: appL10n().hsRunOnlyPublishedReportsCanRunIn);
       }
     } catch (e) {
       if (!mounted) return;
@@ -108,7 +110,7 @@ class _HScriptRunPageState extends State<HScriptRunPage> {
         } else {
           _error = res['error'] is Map
               ? Map<String, dynamic>.from(res['error'] as Map)
-              : {'message': 'اجرا ناموفق'};
+              : {'message': appL10n().aBusinessActivityLogsAdminRunFailed};
           _spec = null;
         }
       });
@@ -139,7 +141,7 @@ class _HScriptRunPageState extends State<HScriptRunPage> {
       BytesExportService.showFeedback(
         context,
         result,
-        successOverride: 'PDF آماده شد',
+        successOverride: appL10n().hsLeftPdfIsReady,
       );
     } catch (e) {
       if (!mounted) return;
@@ -157,7 +159,7 @@ class _HScriptRunPageState extends State<HScriptRunPage> {
     return Scaffold(
       appBar: AppBar(
         leading: businessSubpageBackLeading(context, widget.businessId),
-        title: Text(_title.isEmpty ? 'اجرای گزارش' : _title),
+        title: Text(_title.isEmpty ? appL10n().systemReportApplyRange : _title),
         actions: [
           if (_status.isNotEmpty)
             Padding(
@@ -165,7 +167,7 @@ class _HScriptRunPageState extends State<HScriptRunPage> {
               child: Chip(label: Text(_status), visualDensity: VisualDensity.compact),
             ),
           IconButton(
-            tooltip: 'اجرا',
+            tooltip: appL10n().execute,
             onPressed: _running || _status != 'published' ? null : _run,
             icon: const Icon(Icons.play_arrow),
           ),
@@ -186,7 +188,7 @@ class _HScriptRunPageState extends State<HScriptRunPage> {
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: Text(
-                      'گام‌ها: ${_stats!['steps'] ?? '—'} · ${(_stats!['duration_ms'] ?? '—')}ms',
+                      appL10n().hsRunStepsP0P1Ms('${_stats!['steps'] ?? '—'}', '${(_stats!['duration_ms'] ?? '—')}'),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                     ),
                   ),
@@ -217,7 +219,7 @@ class _HScriptRunPageState extends State<HScriptRunPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('پارامترها', style: Theme.of(context).textTheme.titleSmall),
+          Text(appL10n().hsLeftParameters, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Expanded(
             child: DecoratedBox(
@@ -239,7 +241,7 @@ class _HScriptRunPageState extends State<HScriptRunPage> {
           FilledButton.icon(
             onPressed: _running || _status != 'published' ? null : _run,
             icon: const Icon(Icons.play_arrow),
-            label: const Text('اجرای گزارش'),
+            label: Text(appL10n().systemReportApplyRange),
           ),
           if (_paramFields.isEmpty)
             Padding(

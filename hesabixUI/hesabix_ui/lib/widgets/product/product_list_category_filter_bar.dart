@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/category_service.dart';
@@ -57,7 +58,7 @@ class _ProductListCategoryFilterBarState extends State<ProductListCategoryFilter
   }
 
   Future<void> _openFullPicker() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final picked = await showGlassDialog<Object?>(
       context: context,
@@ -109,7 +110,7 @@ class _ProductListCategoryFilterBarState extends State<ProductListCategoryFilter
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final browseAllLabel = t.productCategoryFilterBrowseAll;
     final subLabel = t.productCategorySubcategoriesLabel;
 
@@ -523,7 +524,7 @@ class _CategoryBrowsePanelState extends State<_CategoryBrowsePanel> {
                   : _searchHits.isEmpty
                       ? Center(
                           child: Text(
-                            AppLocalizations.of(context).categoryPickerSearchEmpty,
+                            appL10n().categoryPickerSearchEmpty,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),

@@ -23,16 +23,14 @@ from adapters.api.v1.schema_models.product_bom import (
 def _validate_product_belongs_to_business(db: Session, product_id: int, business_id: int, field_name: str = "product") -> Product:
     """بررسی می‌کند که محصول به business تعلق دارد"""
     if product_id <= 0:
-        raise ApiError("INVALID_PRODUCT", f"{field_name} باید انتخاب شود", http_status=400)
+        raise ApiError("INVALID_PRODUCT", "INVALID_PRODUCT", http_status=400)
     product = db.get(Product, product_id)
     if not product or product.business_id != business_id:
-        raise ApiError("INVALID_PRODUCT", f"{field_name} انتخابی معتبر نیست یا به کسب‌وکار دیگری تعلق دارد", http_status=400)
+        raise ApiError("INVALID_PRODUCT", "INVALID_PRODUCT", http_status=400)
     from app.services.product_variant_service import is_variant_inventory_product
 
     if is_variant_inventory_product(product):
-        raise ApiError(
-            "VARIANT_NOT_SUPPORTED_HERE",
-            f"{field_name} با تفکیک موجودی ویژگی در فرمول تولید پشتیبانی نمی‌شود",
+        raise ApiError("VARIANT_NOT_SUPPORTED_HERE", "VARIANT_NOT_SUPPORTED_HERE",
             http_status=422,
         )
     return product
@@ -49,7 +47,7 @@ def _validate_bom_items(db: Session, business_id: int, product_id: int, items: L
     for item in items:
         # بررسی component_product_id معتبر و تعلق به business
         if item.component_product_id <= 0:
-            raise ApiError("INVALID_BOM_ITEM", "کالای مواد اولیه باید انتخاب شود", http_status=400)
+            raise ApiError("INVALID_BOM_ITEM", "INVALID_BOM_ITEM", http_status=400)
         
         component_product = _validate_product_belongs_to_business(
             db, item.component_product_id, business_id, "کالای مواد اولیه"
@@ -57,20 +55,20 @@ def _validate_bom_items(db: Session, business_id: int, product_id: int, items: L
         
         # بررسی وابستگی چرخه‌ای - یک کالا نمی‌تواند برای خودش ماده اولیه باشد
         if item.component_product_id == product_id:
-            raise ApiError("CIRCULAR_DEPENDENCY", f"کالا نمی‌تواند برای خودش به عنوان ماده اولیه استفاده شود", http_status=400)
+            raise ApiError("CIRCULAR_DEPENDENCY", "CIRCULAR_DEPENDENCY", http_status=400)
         
         # بررسی qty_per مثبت
         if item.qty_per <= 0:
-            raise ApiError("INVALID_BOM_ITEM", "مقدار برای تولید (qty_per) باید بزرگ‌تر از صفر باشد", http_status=400)
+            raise ApiError("INVALID_BOM_ITEM", "INVALID_BOM_ITEM", http_status=400)
         
         # بررسی wastage_percent در محدوده 0-100
         if item.wastage_percent is not None:
             if item.wastage_percent < 0 or item.wastage_percent > 100:
-                raise ApiError("INVALID_BOM_ITEM", "درصد پرت باید بین 0 تا 100 باشد", http_status=400)
+                raise ApiError("INVALID_BOM_ITEM", "INVALID_BOM_ITEM", http_status=400)
         
         # بررسی line_no تکراری
         if item.line_no in line_nos:
-            raise ApiError("INVALID_BOM_ITEM", f"شماره ردیف {item.line_no} تکراری است", http_status=400)
+            raise ApiError("INVALID_BOM_ITEM", "INVALID_BOM_ITEM", http_status=400)
         line_nos.add(item.line_no)
         
         component_ids.add(item.component_product_id)
@@ -86,7 +84,7 @@ def _validate_bom_outputs(db: Session, business_id: int, outputs: List[BomOutput
     for output in outputs:
         # بررسی output_product_id معتبر و تعلق به business
         if output.output_product_id <= 0:
-            raise ApiError("INVALID_BOM_OUTPUT", "محصول خروجی باید انتخاب شود", http_status=400)
+            raise ApiError("INVALID_BOM_OUTPUT", "INVALID_BOM_OUTPUT", http_status=400)
         
         _validate_product_belongs_to_business(
             db, output.output_product_id, business_id, "محصول خروجی"
@@ -94,11 +92,11 @@ def _validate_bom_outputs(db: Session, business_id: int, outputs: List[BomOutput
         
         # بررسی ratio مثبت
         if output.ratio <= 0:
-            raise ApiError("INVALID_BOM_OUTPUT", "نسبت خروجی باید بزرگ‌تر از صفر باشد", http_status=400)
+            raise ApiError("INVALID_BOM_OUTPUT", "INVALID_BOM_OUTPUT", http_status=400)
         
         # بررسی line_no تکراری
         if output.line_no in line_nos:
-            raise ApiError("INVALID_BOM_OUTPUT", f"شماره ردیف {output.line_no} تکراری است", http_status=400)
+            raise ApiError("INVALID_BOM_OUTPUT", "INVALID_BOM_OUTPUT", http_status=400)
         line_nos.add(output.line_no)
 
 
@@ -112,11 +110,11 @@ def _validate_bom_operations(operations: List[BomOperation]) -> None:
     for op in operations:
         # بررسی نام عملیات خالی نباشد
         if not op.operation_name or not op.operation_name.strip():
-            raise ApiError("INVALID_BOM_OPERATION", "نام عملیات نمی‌تواند خالی باشد", http_status=400)
+            raise ApiError("INVALID_BOM_OPERATION", "INVALID_BOM_OPERATION", http_status=400)
         
         # بررسی line_no تکراری
         if op.line_no in line_nos:
-            raise ApiError("INVALID_BOM_OPERATION", f"شماره ردیف {op.line_no} تکراری است", http_status=400)
+            raise ApiError("INVALID_BOM_OPERATION", "INVALID_BOM_OPERATION", http_status=400)
         line_nos.add(op.line_no)
 
 
@@ -134,7 +132,7 @@ def _validate_version_uniqueness(db: Session, business_id: int, product_id: int,
     
     existing = query.first()
     if existing:
-        raise ApiError("DUPLICATE_VERSION", f"نسخه '{version}' برای این کالا قبلاً استفاده شده است", http_status=400)
+        raise ApiError("DUPLICATE_VERSION", "DUPLICATE_VERSION", http_status=400)
 
 
 def _validate_effective_dates(effective_from: Optional[str], effective_to: Optional[str]) -> None:
@@ -145,7 +143,7 @@ def _validate_effective_dates(effective_from: Optional[str], effective_to: Optio
             from_date = datetime.fromisoformat(effective_from.replace('Z', '+00:00') if 'Z' in effective_from else effective_from)
             to_date = datetime.fromisoformat(effective_to.replace('Z', '+00:00') if 'Z' in effective_to else effective_to)
             if from_date.date() > to_date.date():
-                raise ApiError("INVALID_DATE_RANGE", "تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد", http_status=400)
+                raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
         except (ValueError, AttributeError):
             pass  # اگر فرمت تاریخ اشتباه باشد، validation در schema انجام می‌شود
 
@@ -154,11 +152,11 @@ def _validate_yield_wastage_percent(yield_percent: Optional[Decimal], wastage_pe
     """اعتبارسنجی درصد بازده و پرت"""
     if yield_percent is not None:
         if yield_percent < 0 or yield_percent > 100:
-            raise ApiError("INVALID_YIELD_PERCENT", "درصد بازده باید بین 0 تا 100 باشد", http_status=400)
+            raise ApiError("INVALID_YIELD_PERCENT", "INVALID_YIELD_PERCENT", http_status=400)
     
     if wastage_percent is not None:
         if wastage_percent < 0 or wastage_percent > 100:
-            raise ApiError("INVALID_WASTAGE_PERCENT", "درصد پرت باید بین 0 تا 100 باشد", http_status=400)
+            raise ApiError("INVALID_WASTAGE_PERCENT", "INVALID_WASTAGE_PERCENT", http_status=400)
 
 
 def _to_bom_dict(bom: ProductBOM, db: Session) -> Dict[str, Any]:
@@ -297,14 +295,14 @@ def create_bom(db: Session, business_id: int, payload: ProductBOMCreateRequest) 
                 db.rollback()
             if isinstance(e, ApiError):
                 raise
-            raise ApiError("BOM_CREATE_FAILED", f"خطا در ایجاد اقلام فرمول تولید: {str(e)}", http_status=500)
+            raise ApiError("BOM_CREATE_FAILED", "BOM_CREATE_FAILED", http_status=500)
 
         return {"message": "BOM_CREATED", "data": _to_bom_dict(bom, db)}
     except Exception as e:
         db.rollback()
         if isinstance(e, ApiError):
             raise
-        raise ApiError("BOM_CREATE_FAILED", f"خطا در ایجاد فرمول تولید: {str(e)}", http_status=500)
+        raise ApiError("BOM_CREATE_FAILED", "BOM_CREATE_FAILED", http_status=500)
 
 
 def get_bom(db: Session, business_id: int, bom_id: int) -> Optional[Dict[str, Any]]:
@@ -333,7 +331,7 @@ def update_bom(db: Session, business_id: int, bom_id: int, payload: ProductBOMUp
         if isinstance(payload.version, str):
             version_stripped = payload.version.strip()
             if not version_stripped:
-                raise ApiError("INVALID_VERSION", "نسخه نمی‌تواند خالی باشد", http_status=400)
+                raise ApiError("INVALID_VERSION", "INVALID_VERSION", http_status=400)
             version_to_check = version_stripped
         else:
             version_to_check = payload.version
@@ -380,7 +378,7 @@ def update_bom(db: Session, business_id: int, bom_id: int, payload: ProductBOMUp
             if isinstance(payload.version, str):
                 version_stripped = payload.version.strip()
                 if not version_stripped:
-                    raise ApiError("INVALID_VERSION", "نسخه نمی‌تواند خالی باشد", http_status=400)
+                    raise ApiError("INVALID_VERSION", "INVALID_VERSION", http_status=400)
                 version_value = version_stripped
             else:
                 version_value = payload.version
@@ -390,7 +388,7 @@ def update_bom(db: Session, business_id: int, bom_id: int, payload: ProductBOMUp
             if isinstance(payload.name, str):
                 name_stripped = payload.name.strip()
                 if not name_stripped:
-                    raise ApiError("INVALID_NAME", "عنوان نمی‌تواند خالی باشد", http_status=400)
+                    raise ApiError("INVALID_NAME", "INVALID_NAME", http_status=400)
                 name_value = name_stripped
             else:
                 name_value = payload.name
@@ -454,14 +452,14 @@ def update_bom(db: Session, business_id: int, bom_id: int, payload: ProductBOMUp
             
             if isinstance(e, ApiError):
                 raise
-            raise ApiError("BOM_UPDATE_FAILED", f"خطا در به‌روزرسانی اقلام فرمول تولید: {str(e)}", http_status=500)
+            raise ApiError("BOM_UPDATE_FAILED", "BOM_UPDATE_FAILED", http_status=500)
 
         return {"message": "BOM_UPDATED", "data": _to_bom_dict(updated, db)}
     except Exception as e:
         db.rollback()
         if isinstance(e, ApiError):
             raise
-        raise ApiError("BOM_UPDATE_FAILED", f"خطا در به‌روزرسانی فرمول تولید: {str(e)}", http_status=500)
+        raise ApiError("BOM_UPDATE_FAILED", "BOM_UPDATE_FAILED", http_status=500)
 
 
 def delete_bom(db: Session, business_id: int, bom_id: int) -> bool:
@@ -475,20 +473,20 @@ def delete_bom(db: Session, business_id: int, bom_id: int) -> bool:
 def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict[str, Any]:
     # BOM explosion is planning-only: it never reserves or posts stock.
     if not req.bom_id and not req.product_id:
-        raise ApiError("INVALID_REQUEST", "bom_id یا product_id الزامی است", http_status=400)
+        raise ApiError("INVALID_REQUEST", "INVALID_REQUEST", http_status=400)
 
     from datetime import date as date_type
 
     try:
         as_of_date = date_type.fromisoformat(str(req.date)[:10]) if req.date else date_type.today()
     except (TypeError, ValueError) as exc:
-        raise ApiError("INVALID_BOM_DATE", "تاریخ اعتبار فرمول نامعتبر است", http_status=400) from exc
+        raise ApiError("INVALID_BOM_DATE", "INVALID_BOM_DATE", http_status=400) from exc
 
     bom: Optional[ProductBOM] = None
     if req.bom_id:
         bom = db.get(ProductBOM, req.bom_id)
         if not bom or bom.business_id != business_id:
-            raise ApiError("NOT_FOUND", "BOM یافت نشد", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     else:
         query = db.query(ProductBOM).filter(
             ProductBOM.business_id == business_id,
@@ -503,15 +501,15 @@ def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict
             )
         bom = query.order_by(ProductBOM.effective_from.desc().nullslast(), ProductBOM.id.desc()).first()
         if not bom:
-            raise ApiError("NOT_FOUND", "فرمول پیش‌فرض معتبر برای این کالا یافت نشد", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
     if req.recursive:
         if (bom.status or "").strip().lower() != "approved":
-            raise ApiError("BOM_NOT_APPROVED", "انفجار چندسطحی فقط با نسخهٔ تأییدشدهٔ فرمول مجاز است", http_status=409)
+            raise ApiError("BOM_NOT_APPROVED", "BOM_NOT_APPROVED", http_status=409)
         if bom.effective_from and bom.effective_from > as_of_date:
-            raise ApiError("BOM_NOT_EFFECTIVE", "فرمول در تاریخ انتخاب‌شده هنوز معتبر نشده است", http_status=409)
+            raise ApiError("BOM_NOT_EFFECTIVE", "BOM_NOT_EFFECTIVE", http_status=409)
         if bom.effective_to and bom.effective_to < as_of_date:
-            raise ApiError("BOM_EXPIRED", "اعتبار فرمول در تاریخ انتخاب‌شده پایان یافته است", http_status=409)
+            raise ApiError("BOM_EXPIRED", "BOM_EXPIRED", http_status=409)
 
     outputs = db.query(ProductBOMOutput).filter(ProductBOMOutput.bom_id == bom.id).order_by(ProductBOMOutput.line_no).all()
     qty = Decimal(str(req.quantity))
@@ -535,7 +533,7 @@ def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict
         if current.yield_percent:
             yield_percent = Decimal(str(current.yield_percent))
             if yield_percent <= 0 or yield_percent > 100:
-                raise ApiError("INVALID_BOM_YIELD", f"بازده فرمول {current.name} باید بیشتر از صفر و حداکثر ۱۰۰ باشد", http_status=409)
+                raise ApiError("INVALID_BOM_YIELD", "INVALID_BOM_YIELD", http_status=409)
             factor *= Decimal("100") / yield_percent
         return factor
 
@@ -556,9 +554,9 @@ def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict
         nonlocal ops_total
         if int(current.id) in ancestors:
             cycle = " → ".join(str(value) for value in (*ancestors, int(current.id)))
-            raise ApiError("CIRCULAR_BOM", f"وابستگی چرخه‌ای در فرمول تولید شناسایی شد: {cycle}", http_status=409)
+            raise ApiError("CIRCULAR_BOM", "CIRCULAR_BOM", http_status=409)
         if depth > req.max_depth:
-            raise ApiError("BOM_MAX_DEPTH", f"عمق انفجار فرمول از سقف {req.max_depth} بیشتر است", http_status=409)
+            raise ApiError("BOM_MAX_DEPTH", "BOM_MAX_DEPTH", http_status=409)
         operations = db.query(ProductBOMOperation).filter(
             ProductBOMOperation.bom_id == current.id
         ).order_by(ProductBOMOperation.line_no).all()
@@ -585,12 +583,12 @@ def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict
             if item.wastage_percent:
                 wastage = Decimal(str(item.wastage_percent))
                 if wastage < 0 or wastage > 100:
-                    raise ApiError("INVALID_BOM_WASTAGE", f"درصد پرت خط {item.line_no} در فرمول {current.name} نامعتبر است", http_status=409)
+                    raise ApiError("INVALID_BOM_WASTAGE", "INVALID_BOM_WASTAGE", http_status=409)
                 component_qty *= Decimal("1") + wastage / Decimal("100")
             component_qty *= factor
             component_product = _product(int(item.component_product_id))
             if not component_product:
-                raise ApiError("BOM_PRODUCT_NOT_FOUND", f"کالای جزء فرمول {current.name} دیگر در کسب‌وکار موجود نیست", http_status=409)
+                raise ApiError("BOM_PRODUCT_NOT_FOUND", "BOM_PRODUCT_NOT_FOUND", http_status=409)
             main_unit = getattr(component_product, "main_unit", None)
             secondary_unit = getattr(component_product, "secondary_unit", None)
             unit_factor = getattr(component_product, "unit_conversion_factor", None)
@@ -599,7 +597,7 @@ def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict
                 if str(item.uom) == str(secondary_unit):
                     conversion = Decimal(str(unit_factor))
                     if conversion <= 0:
-                        raise ApiError("INVALID_UNIT_CONVERSION", f"ضریب تبدیل کالای {component_product.name} باید مثبت باشد", http_status=409)
+                        raise ApiError("INVALID_UNIT_CONVERSION", "INVALID_UNIT_CONVERSION", http_status=409)
                     # Product.unit_conversion_factor is secondary units per main unit.
                     required_qty_main_unit = component_qty / conversion
                 elif str(item.uom) == str(main_unit):
@@ -607,9 +605,7 @@ def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict
             elif not item.uom or str(item.uom) == str(main_unit):
                 required_qty_main_unit = component_qty
             elif req.recursive:
-                raise ApiError(
-                    "BOM_UOM_NOT_CONVERTIBLE",
-                    f"واحد «{item.uom}» برای کالای {component_product.name} به واحد اصلی موجودی قابل تبدیل نیست",
+                raise ApiError("BOM_UOM_NOT_CONVERTIBLE", "BOM_UOM_NOT_CONVERTIBLE",
                     http_status=409,
                 )
             item_path = f"{path}/{current.id}:{item.line_no}:{item.component_product_id}"
@@ -618,7 +614,7 @@ def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict
             if child:
                 if int(child.id) in next_ancestors:
                     cycle = " → ".join(str(value) for value in (*next_ancestors, int(child.id)))
-                    raise ApiError("CIRCULAR_BOM", f"وابستگی چرخه‌ای در فرمول تولید شناسایی شد: {cycle}", http_status=409)
+                    raise ApiError("CIRCULAR_BOM", "CIRCULAR_BOM", http_status=409)
                 _walk(child, required_qty_main_unit, next_ancestors, item_path, optional, depth + 1)
                 continue
             explosion_items.append({
@@ -654,16 +650,14 @@ def explode_bom(db: Session, business_id: int, req: BOMExplosionRequest) -> Dict
             if str(ot.uom) == str(secondary_unit):
                 factor = Decimal(str(unit_factor))
                 if factor <= 0:
-                    raise ApiError("INVALID_UNIT_CONVERSION", f"ضریب تبدیل کالای خروجی {getattr(prod, 'name', ot.output_product_id)} باید مثبت باشد", http_status=409)
+                    raise ApiError("INVALID_UNIT_CONVERSION", "INVALID_UNIT_CONVERSION", http_status=409)
                 ratio_main_unit = ratio_val / factor
             elif str(ot.uom) == str(main_unit):
                 ratio_main_unit = ratio_val
         elif not ot.uom or str(ot.uom) == str(main_unit):
             ratio_main_unit = ratio_val
         elif req.recursive:
-            raise ApiError(
-                "BOM_OUTPUT_UOM_NOT_CONVERTIBLE",
-                f"واحد «{ot.uom}» برای کالای خروجی #{ot.output_product_id} به واحد اصلی موجودی قابل تبدیل نیست",
+            raise ApiError("BOM_OUTPUT_UOM_NOT_CONVERTIBLE", "BOM_OUTPUT_UOM_NOT_CONVERTIBLE",
                 http_status=409,
             )
         out_scaled.append({

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'distribution_field_helpers.dart';
 import 'distribution_ui_helpers.dart';
 
@@ -35,7 +36,7 @@ class DistributionPlanStopCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
     final lat = double.tryParse('${item['latitude']}');

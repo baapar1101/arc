@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../utils/snackbar_helper.dart';
@@ -72,7 +74,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
     } catch (e) {
       setState(() {
         _errorMessage =
-            'خطا در بارگذاری قالب‌ها: ${ErrorExtractor.forContext(e, context)}';
+            appL10n().ntfTplErrorLoadingTemplatesP0('${ErrorExtractor.forContext(e, context)}');
         _isLoading = false;
       });
     }
@@ -85,13 +87,13 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('قالب‌های نوتیفیکیشن'),
+        title: Text(appL10n().settingsNotificationTemplates),
         leading: businessSubpageBackLeading(context, widget.businessId),
         actions: [
           // فیلتر کانال
           PopupMenuButton<String>(
             icon: const Icon(Icons.filter_list),
-            tooltip: 'فیلتر کانال',
+            tooltip: appL10n().ntfTplChannelFilter,
             onSelected: (value) {
               setState(() {
                 _selectedChannel = value == 'all' ? null : value;
@@ -100,16 +102,16 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
               _loadTemplates();
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(value: 'all', child: Text('همه کانال‌ها')),
+              PopupMenuItem(value: 'all', child: Text(appL10n().ntfTplAllChannels)),
               const PopupMenuDivider(),
-              const PopupMenuItem(value: 'sms', child: Text('📱 پیامک')),
-              const PopupMenuItem(value: 'email', child: Text('📧 ایمیل')),
+              PopupMenuItem(value: 'sms', child: Text(appL10n().ntfTplSms)),
+              PopupMenuItem(value: 'email', child: Text(appL10n().ntfLeftEmail)),
             ],
           ),
           // فیلتر وضعیت
           PopupMenuButton<String>(
             icon: const Icon(Icons.tune),
-            tooltip: 'فیلتر وضعیت',
+            tooltip: appL10n().workflowConfigFieldStatusFilter,
             onSelected: (value) {
               setState(() {
                 _selectedStatus = value == 'all' ? null : value;
@@ -118,18 +120,18 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
               _loadTemplates();
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(value: 'all', child: Text('همه وضعیت‌ها')),
+              PopupMenuItem(value: 'all', child: Text(appL10n().allStatuses)),
               const PopupMenuDivider(),
-              const PopupMenuItem(value: 'draft', child: Text('📝 پیش‌نویس')),
-              const PopupMenuItem(value: 'pending_approval', child: Text('⏳ در انتظار تایید')),
-              const PopupMenuItem(value: 'approved', child: Text('✅ تایید شده')),
-              const PopupMenuItem(value: 'rejected', child: Text('❌ رد شده')),
+              PopupMenuItem(value: 'draft', child: Text(appL10n().ntfTplDraft)),
+              PopupMenuItem(value: 'pending_approval', child: Text(appL10n().ntfTplPendingApproval)),
+              PopupMenuItem(value: 'approved', child: Text(appL10n().verifyPgVerified)),
+              PopupMenuItem(value: 'rejected', child: Text(appL10n().ntfTplRejected)),
             ],
           ),
           // راهنما
           IconButton(
             icon: const Icon(Icons.help_outline),
-            tooltip: 'راهنما',
+            tooltip: appL10n().taxSettingsTabGuide,
             onPressed: () => _showHelp(),
           ),
         ],
@@ -138,7 +140,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _createTemplate(),
         icon: const Icon(Icons.add),
-        label: const Text('قالب جدید'),
+        label: Text(appL10n().oaNewTemplate),
       ),
     );
   }
@@ -160,7 +162,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
             ElevatedButton.icon(
               onPressed: _loadTemplates,
               icon: const Icon(Icons.refresh),
-              label: const Text('تلاش مجدد'),
+              label: Text(appL10n().loanFacilityRetry),
             ),
           ],
         ),
@@ -174,10 +176,10 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
           children: [
             Icon(Icons.notifications_off, size: 80, color: colorScheme.primary.withOpacity(0.3)),
             const SizedBox(height: 16),
-            Text('هنوز قالبی ایجاد نشده است', style: theme.textTheme.titleLarge),
+            Text(appL10n().ntfTplNoTemplatesYet, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(
-              'با ایجاد قالب‌های نوتیفیکیشن، به صورت خودکار برای مشتریان پیامک و ایمیل ارسال کنید',
+              appL10n().ntfTplCreateNotificationTemplatesToSendSms,
               style: theme.textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -185,7 +187,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
             ElevatedButton.icon(
               onPressed: _createTemplate,
               icon: const Icon(Icons.add),
-              label: const Text('ایجاد اولین قالب'),
+              label: Text(appL10n().ntfTplCreateFirstTemplate),
             ),
           ],
         ),
@@ -224,10 +226,10 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                             _loadTemplates();
                           }
                         : null,
-                    tooltip: 'صفحه قبل',
+                    tooltip: appL10n().previousPage,
                   ),
                   Text(
-                    '${_currentPage + 1} از ${(_totalItems / _itemsPerPage).ceil()}',
+                    appL10n().aAdminOperationsPagesP0OfP1('${_currentPage + 1}', '${(_totalItems / _itemsPerPage).ceil()}'),
                     style: theme.textTheme.bodyMedium,
                   ),
                   IconButton(
@@ -238,7 +240,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                             _loadTemplates();
                           }
                         : null,
-                    tooltip: 'صفحه بعد',
+                    tooltip: appL10n().nextPage,
                   ),
                 ],
               ),
@@ -302,7 +304,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      'رویداد: $eventType',
+                      appL10n().ntfLeftEventP0('${eventType}'),
                       style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
                     ),
                   ),
@@ -325,14 +327,14 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                 children: [
                   if (template['daily_limit'] != null)
                     Chip(
-                      label: Text('حد روزانه: ${template['daily_limit']}'),
+                      label: Text(appL10n().ntfTplDailyLimitP0('${template['daily_limit']}')),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
                       labelStyle: theme.textTheme.bodySmall,
                     ),
                   if (template['is_automated'] == true)
                     Chip(
-                      label: const Text('خودکار'),
+                      label: Text(appL10n().bizInfoAutomatic),
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       visualDensity: VisualDensity.compact,
                       labelStyle: theme.textTheme.bodySmall,
@@ -352,7 +354,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
               // تاریخ
               if (template['created_at'] != null)
                 Text(
-                  'ایجاد شده: ${_formatDate(template['created_at']?.toString())}',
+                  appL10n().priceListCreatedP0('${_formatDate(template['created_at']?.toString())}'),
                   style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey[500], fontSize: 11),
                 ),
               // دکمه‌های اقدام برای پیش‌نویس و رد شده: ارسال برای تایید + ویرایش
@@ -366,7 +368,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                       child: OutlinedButton.icon(
                         onPressed: () => _viewTemplate(template),
                         icon: const Icon(Icons.info_outline, size: 18),
-                        label: const Text('جزئیات'),
+                        label: Text(appL10n().crmNoteTabDetails),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -374,7 +376,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                       child: FilledButton.icon(
                         onPressed: () => _submitForApproval(template['id'] as int),
                         icon: const Icon(Icons.send, size: 18),
-                        label: const Text('ارسال برای تایید'),
+                        label: Text(appL10n().ntfTplSubmitForApproval),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -382,7 +384,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                       child: OutlinedButton.icon(
                         onPressed: () => _openEditPage(template['id'] as int),
                         icon: const Icon(Icons.edit, size: 18),
-                        label: const Text('ویرایش'),
+                        label: Text(appL10n().reportTemplateEdit),
                       ),
                     ),
                   ],
@@ -414,13 +416,13 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
 
   String _getStatusLabel(String status, String approvalStatus) {
     if (status == 'approved') {
-      if (approvalStatus == 'ai_approved') return '✅ تایید شده (AI)';
-      if (approvalStatus == 'admin_approved') return '✅ تایید شده';
-      return '✅ فعال';
+      if (approvalStatus == 'ai_approved') return appL10n().ntfTplApprovedAi;
+      if (approvalStatus == 'admin_approved') return appL10n().verifyPgVerified;
+      return appL10n().ntfTplActive;
     }
-    if (status == 'pending_approval') return '⏳ در حال بررسی';
-    if (status == 'rejected') return '❌ رد شده';
-    if (status == 'draft') return '📝 پیش‌نویس';
+    if (status == 'pending_approval') return appL10n().ntfTplUnderReview;
+    if (status == 'rejected') return appL10n().ntfTplRejected;
+    if (status == 'draft') return appL10n().ntfTplDraft;
     return status;
   }
 
@@ -455,22 +457,22 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
     showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(name.isEmpty ? 'قالب' : name),
+        title: Text(name.isEmpty ? appL10n().workflowTemplateDefault : name),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('کد: $code'),
-              Text('رویداد: $eventType'),
-              Text('کانال: $channel'),
-              Text('وضعیت: $status'),
+              Text(appL10n().rpCodeP0('${code}')),
+              Text(appL10n().ntfLeftEventP0('${eventType}')),
+              Text(appL10n().ntfTplChannelP0('${channel}')),
+              Text(appL10n().personDlgStatusP0('${status}')),
               // نمایش توضیحات/یادداشت برای مالک (دلیل تایید یا رد + نظر AI)
               if ((rejectionReason?.trim().isNotEmpty == true) ||
                   (adminNotes?.trim().isNotEmpty == true)) ...[
                 SizedBox(height: 12),
                 const Divider(),
-                Text('توضیحات بررسی (برای مالک کسب‌وکار):', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().ntfTplReviewNotesForTheBusinessOwner, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 if (rejectionReason != null && rejectionReason.trim().isNotEmpty) ...[
                   SelectableText(
@@ -486,7 +488,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                   ),
               ],
               const Divider(),
-              const Text('محتوا:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(appL10n().aNotificationModerationQueuePageContent, style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text(body),
               if ((status == 'draft' || status == 'rejected') && templateId != null && templateId > 0) ...[
@@ -500,7 +502,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                           _openEditPage(templateId);
                         },
                         icon: const Icon(Icons.edit, size: 18),
-                        label: const Text('ویرایش'),
+                        label: Text(appL10n().reportTemplateEdit),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -511,7 +513,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
                           _submitForApproval(templateId);
                         },
                         icon: const Icon(Icons.send, size: 18),
-                        label: const Text('ارسال برای تایید'),
+                        label: Text(appL10n().ntfTplSubmitForApproval),
                       ),
                     ),
                   ],
@@ -523,7 +525,7 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('بستن'),
+            child: Text(appL10n().close),
           ),
         ],
       ),
@@ -537,12 +539,12 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
       );
       
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: '✅ قالب برای تایید ارسال شد و به زودی بررسی خواهد شد');
+        SnackBarHelper.showSuccess(context, message: appL10n().ntfTplTheTemplateWasSubmittedForApproval);
         _loadTemplates();
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -551,31 +553,31 @@ class _NotificationTemplatesPageState extends State<NotificationTemplatesPage> {
     showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('راهنمای قالب‌های نوتیفیکیشن'),
-        content: const SingleChildScrollView(
+        title: Text(appL10n().ntfTplNotificationTemplatesGuide),
+        content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('قالب‌های نوتیفیکیشن به شما امکان می‌دهند برای رویدادهای مختلف (مانند ثبت فاکتور، تعمیر کالا، و...) به صورت خودکار به مشتریان پیام ارسال کنید.'),
+              Text(appL10n().ntfTplNotificationTemplatesLetYouSendCustomers),
               SizedBox(height: 16),
-              Text('ویژگی‌ها:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(appL10n().ntfTplFeatures, style: TextStyle(fontWeight: FontWeight.bold)),
               SizedBox(height: 8),
-              Text('✅ استفاده از متغیرها مانند {{ customer_name }}'),
-              Text('✅ تایید خودکار با هوش مصنوعی'),
-              Text('✅ پیشگیری از ارسال spam'),
-              Text('✅ محدودیت تعداد ارسال روزانه'),
+              Text(appL10n().ntfTplUseVariablesSuchAsCustomerName),
+              Text(appL10n().ntfTplAutomaticAiApproval),
+              Text(appL10n().ntfTplSpamPrevention),
+              Text(appL10n().ntfTplDailySendLimit),
               SizedBox(height: 16),
-              Text('توجه:', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(appL10n().ntfTplNote, style: TextStyle(fontWeight: FontWeight.bold)),
               SizedBox(height: 8),
-              Text('قالب‌ها قبل از فعال شدن توسط سیستم بررسی می‌شوند تا از ارسال محتوای تبلیغاتی جلوگیری شود.'),
+              Text(appL10n().ntfTplTemplatesAreReviewedBeforeActivationTo),
             ],
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('متوجه شدم'),
+            child: Text(appL10n().gotIt),
           ),
         ],
       ),

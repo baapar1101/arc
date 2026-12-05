@@ -503,7 +503,7 @@
   <div class="invoice-layout{{ ' show-currency-symbol' if show_currency_symbol else '' }}">
     {% if invoice.is_proforma %}
       <div class="proforma-watermark">
-        {{ 'پیش‌فاکتور' if is_fa else 'PROFORMA' }}
+        {{ tr.t("UI_PROFORMA", default="PROFORMA") }}
       </div>
     {% endif %}
     <div class="section-card inv-header-card">
@@ -516,26 +516,26 @@
           {% endif %}
           <td class="inv-header-main-cell">
             <div class="inv-header-title">
-              {{ title_text or invoice.title or ('فاکتور' if is_fa else 'Invoice') }}
+              {{ title_text or invoice.title or (tr.t("SHARE_INVOICE_TITLE", default="Invoice")) }}
             </div>
             <div class="inv-header-meta">
               {% if invoice.invoice_type_name %}
-                <span><b>{{ 'نوع فاکتور' if is_fa else 'Invoice type' }}:</b> {{ invoice.invoice_type_name }}</span>
+                <span><b>{{ tr.t("UI_INVOICE_TYPE", default="Invoice type") }}:</b> {{ invoice.invoice_type_name }}</span>
               {% endif %}
               {% if invoice.is_proforma %}
                 {% if invoice.invoice_type_name %}<span class="sep">|</span>{% endif %}
-                <span class="inv-header-badge proforma">{{ 'پیش‌فاکتور' if is_fa else 'Proforma' }}</span>
+                <span class="inv-header-badge proforma">{{ tr.t("UI_PROFORMA_2", default="Proforma") }}</span>
               {% endif %}
               {% set _currency_display = invoice.currency_title or invoice.currency_name or invoice.currency_code %}
               {% if _currency_display %}
                 {% if invoice.invoice_type_name or invoice.is_proforma %}<span class="sep">|</span>{% endif %}
-                <span><b>{{ 'واحد پول' if is_fa else 'Currency' }}:</b> {{ _currency_display }}</span>
+                <span><b>{{ tr.t("UI_CURRENCY", default="Currency") }}:</b> {{ _currency_display }}</span>
               {% endif %}
               <span class="sep">|</span>
-              <b>{{ 'کد' if is_fa else 'Code' }}:</b>
+              <b>{{ tr.t("UI_CODE", default="Code") }}:</b>
               <span class="code-value">{{ invoice.code or '-' }}</span>
               <span class="sep">|</span>
-              <b>{{ 'تاریخ' if is_fa else 'Date' }}:</b>
+              <b>{{ tr.t("UI_DATE", default="Date") }}:</b>
               {{ invoice.issue_date or '-' }}
             </div>
           </td>
@@ -552,7 +552,7 @@
 
     <div class="section-card">
       <div class="party-line">
-        <span class="party-label">{{ 'فروشنده' if is_fa else 'Seller' }}:</span>
+        <span class="party-label">{{ tr.t("UI_SELLER", default="Seller") }}:</span>
         {% if seller.get('name_prefix') %}
           {{ ((seller.name_prefix ~ ' ' ~ (seller.name or '')) | trim) or '-' }}
         {% else %}
@@ -562,27 +562,27 @@
           <span class="party-sep">|</span>{{ seller.legal_entity_type_label or seller.legal_entity_type }}
         {% endif %}
         {% if seller.national_id or seller.national_code %}
-          <span class="party-sep">|</span><b>{{ 'کد ملی' if is_fa else 'National ID' }}:</b> {{ seller.national_id or seller.national_code }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_NATIONAL_ID", default="National ID") }}:</b> {{ seller.national_id or seller.national_code }}
         {% endif %}
         {% if seller.economic_id or seller.economic_code %}
-          <span class="party-sep">|</span><b>{{ 'شناسه اقتصادی' if is_fa else 'Economic ID' }}:</b> {{ seller.economic_id or seller.economic_code }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_ECONOMIC_ID", default="Economic ID") }}:</b> {{ seller.economic_id or seller.economic_code }}
         {% endif %}
         {% if seller.registration_number %}
-          <span class="party-sep">|</span><b>{{ 'ثبت' if is_fa else 'Reg.' }}:</b> {{ seller.registration_number }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_REG", default="Reg.") }}:</b> {{ seller.registration_number }}
         {% endif %}
         {% if seller.address %}
-          <span class="party-sep">|</span><b>{{ 'آدرس' if is_fa else 'Address' }}:</b> {{ seller.address }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_ADDRESS", default="Address") }}:</b> {{ seller.address }}
         {% endif %}
         {% if seller.postal_code %}
-          <span class="party-sep">|</span><b>{{ 'کدپستی' if is_fa else 'Postal' }}:</b> {{ seller.postal_code }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_POSTAL", default="Postal") }}:</b> {{ seller.postal_code }}
         {% endif %}
         {% if seller.phone or seller.mobile %}
-          <span class="party-sep">|</span><b>{{ 'تلفن' if is_fa else 'Phone' }}:</b> {{ seller.phone or seller.mobile }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_PHONE", default="Phone") }}:</b> {{ seller.phone or seller.mobile }}
         {% endif %}
       </div>
 
       <div class="party-line">
-        <span class="party-label">{{ 'خریدار' if is_fa else 'Buyer' }}:</span>
+        <span class="party-label">{{ tr.t("UI_BUYER", default="Buyer") }}:</span>
         {% if buyer.get('name_prefix') %}
           {{ ((buyer.name_prefix ~ ' ' ~ (buyer.name or '')) | trim) or '-' }}
         {% else %}
@@ -592,27 +592,27 @@
           <span class="party-sep">|</span>{{ buyer.legal_entity_type_label or buyer.legal_entity_type }}
         {% endif %}
         {% if buyer.economic_id or buyer.economic_code %}
-          <span class="party-sep">|</span><b>{{ 'شناسه اقتصادی' if is_fa else 'Economic ID' }}:</b> {{ buyer.economic_id or buyer.economic_code }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_ECONOMIC_ID", default="Economic ID") }}:</b> {{ buyer.economic_id or buyer.economic_code }}
         {% elif buyer.national_id or buyer.national_code %}
-          <span class="party-sep">|</span><b>{{ 'کد ملی' if is_fa else 'National ID' }}:</b> {{ buyer.national_id or buyer.national_code }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_NATIONAL_ID", default="National ID") }}:</b> {{ buyer.national_id or buyer.national_code }}
         {% endif %}
         {% if buyer.registration_number %}
-          <span class="party-sep">|</span><b>{{ 'ثبت' if is_fa else 'Reg.' }}:</b> {{ buyer.registration_number }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_REG", default="Reg.") }}:</b> {{ buyer.registration_number }}
         {% endif %}
         {% if buyer.address %}
-          <span class="party-sep">|</span><b>{{ 'آدرس' if is_fa else 'Address' }}:</b> {{ buyer.address }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_ADDRESS", default="Address") }}:</b> {{ buyer.address }}
         {% endif %}
         {% if buyer.postal_code %}
-          <span class="party-sep">|</span><b>{{ 'کدپستی' if is_fa else 'Postal' }}:</b> {{ buyer.postal_code }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_POSTAL", default="Postal") }}:</b> {{ buyer.postal_code }}
         {% endif %}
         {% if buyer.mobile or buyer.phone %}
-          <span class="party-sep">|</span><b>{{ 'تلفن' if is_fa else 'Phone' }}:</b> {{ buyer.mobile or buyer.phone }}
+          <span class="party-sep">|</span><b>{{ tr.t("UI_PHONE", default="Phone") }}:</b> {{ buyer.mobile or buyer.phone }}
         {% endif %}
       </div>
 
       {% if invoice.description %}
         <div class="parties-desc-bottom">
-          <span class="party-label">{{ 'توضیحات فاکتور' if is_fa else 'Invoice notes' }}:</span>
+          <span class="party-label">{{ tr.t("UI_INVOICE_NOTES", default="Invoice notes") }}:</span>
           {{ invoice.description }}
         </div>
       {% endif %}
@@ -624,24 +624,24 @@
           <table>
             <thead>
               <tr>
-                <th>{{ 'ردیف' if is_fa else 'No.' }}</th>
-                <th>{{ 'کالا / خدمت و توضیحات' if is_fa else 'Item & description' }}</th>
-                <th class="line-numeric-strong">{{ 'تعداد' if is_fa else 'Qty' }}</th>
-                <th class="line-numeric-strong">{{ 'واحد' if is_fa else 'Unit' }}</th>
-                <th class="line-numeric-strong">{{ 'فی' if is_fa else 'Price' }}</th>
+                <th>{{ tr.t("UI_NO", default="No.") }}</th>
+                <th>{{ tr.t("UI_ITEM_DESCRIPTION", default="Item & description") }}</th>
+                <th class="line-numeric-strong">{{ tr.t("UI_QTY", default="Qty") }}</th>
+                <th class="line-numeric-strong">{{ tr.t("UI_UNIT", default="Unit") }}</th>
+                <th class="line-numeric-strong">{{ tr.t("UI_PRICE", default="Price") }}</th>
                 {% if show_line_discount_column | default(has_line_discount) %}
-                  <th class="line-numeric-strong">{{ 'تخفیف' if is_fa else 'Discount' }}</th>
+                  <th class="line-numeric-strong">{{ tr.t("PRINT_DISCOUNT", default="Discount") }}</th>
                 {% endif %}
                 {% if show_line_amount_before_discount_column | default(true) %}
-                  <th class="line-numeric-strong">{{ 'جمع بدون تخفیف' if is_fa else 'Amount before discount' }}</th>
+                  <th class="line-numeric-strong">{{ tr.t("UI_AMOUNT_BEFORE_DISCOUNT", default="Amount before discount") }}</th>
                 {% endif %}
                 {% if show_line_amount_before_tax_column | default(true) %}
-                  <th class="line-numeric-strong">{{ 'جمع بدون مالیات' if is_fa else 'Amount before tax' }}</th>
+                  <th class="line-numeric-strong">{{ tr.t("UI_AMOUNT_BEFORE_TAX", default="Amount before tax") }}</th>
                 {% endif %}
                 {% if show_line_tax_column | default(has_line_tax) %}
-                  <th class="line-numeric-strong">{{ 'مالیات' if is_fa else 'Tax' }}</th>
+                  <th class="line-numeric-strong">{{ tr.t("UI_TAX", default="Tax") }}</th>
                 {% endif %}
-                <th class="line-numeric-strong">{{ 'مبلغ' if is_fa else 'Amount' }}</th>
+                <th class="line-numeric-strong">{{ tr.t("UI_AMOUNT", default="Amount") }}</th>
               </tr>
             </thead>
             <tbody>
@@ -701,19 +701,19 @@
     {% set _adj_rows = (invoice.invoice_adjustments | default([], true)) or [] %}
     {% if _adj_rows|length > 0 %}
       <div class="section-card adjustments-card">
-        <h3 style="margin-top: 0;">{{ 'اضافات و کسورات فاکتور' if is_fa else 'Invoice adjustments' }}</h3>
+        <h3 style="margin-top: 0;">{{ tr.t("UI_INVOICE_ADJUSTMENTS", default="Invoice adjustments") }}</h3>
         <div class="adj-table-wrapper">
           <table>
             <thead>
               <tr>
-                <th>{{ 'ردیف' if is_fa else 'No.' }}</th>
-                <th>{{ 'نوع' if is_fa else 'Kind' }}</th>
-                <th>{{ 'حساب' if is_fa else 'Account' }}</th>
-                <th>{{ 'شرح' if is_fa else 'Description' }}</th>
-                <th class="line-numeric-strong">{{ 'مبلغ خالص' if is_fa else 'Net amount' }}</th>
-                <th class="line-numeric-strong">{{ 'نرخ مالیات' if is_fa else 'Tax rate' }}</th>
-                <th class="line-numeric-strong">{{ 'مالیات' if is_fa else 'Tax' }}</th>
-                <th class="line-numeric-strong">{{ 'جمع' if is_fa else 'Total' }}</th>
+                <th>{{ tr.t("UI_NO", default="No.") }}</th>
+                <th>{{ tr.t("UI_KIND", default="Kind") }}</th>
+                <th>{{ tr.t("UI_ACCOUNT", default="Account") }}</th>
+                <th>{{ tr.t("UI_DESCRIPTION", default="Description") }}</th>
+                <th class="line-numeric-strong">{{ tr.t("UI_NET_AMOUNT", default="Net amount") }}</th>
+                <th class="line-numeric-strong">{{ tr.t("UI_TAX_RATE", default="Tax rate") }}</th>
+                <th class="line-numeric-strong">{{ tr.t("UI_TAX", default="Tax") }}</th>
+                <th class="line-numeric-strong">{{ tr.t("UI_TOTAL", default="Total") }}</th>
               </tr>
             </thead>
             <tbody>
@@ -762,7 +762,7 @@
           {% if invoice_footer_note %}
             <div class="footer-info-section">
               <div class="footer-info-title meta">
-                {{ 'توضیحات:' if is_fa else 'Description:' }}
+                {{ tr.t("UI_DESCRIPTION_2", default="Description:") }}
               </div>
               <div class="meta">{{ invoice_footer_note }}</div>
             </div>
@@ -771,7 +771,7 @@
           {% if payments and payments|length > 0 %}
             <div class="footer-info-section">
               <div class="footer-info-title meta">
-                {{ 'اطلاعات پرداخت‌ها و اسناد مرتبط' if is_fa else 'Payment details & linked documents' }}
+                {{ tr.t("UI_PAYMENT_DETAILS_LINKED_DOCUMENTS", default="Payment details & linked documents") }}
               </div>
               <ul class="payments-list meta">
                 {% for p in payments %}
@@ -789,7 +789,7 @@
                         {{ (fx.settles_amount or 0) | format_amount(2) | ltr | safe }}{{ fx.settles_unit or '' }}
                         ({{ (fx.payment_amount or 0) | format_amount(0) | ltr | safe }}{{ fx.payment_unit or '' }}
                         {% if fx.rate %}
-                          {{ 'با نرخ' if is_fa else 'at rate' }} {{ fx.rate | format_amount(0) | ltr | safe }}
+                          {{ tr.t("UI_AT_RATE", default="at rate") }} {{ fx.rate | format_amount(0) | ltr | safe }}
                         {% endif %})
                       </div>
                     {% endif %}
@@ -810,7 +810,7 @@
                     {% endif %}
                     {% if p.description %}
                       <div style="margin-top: 2px; font-size: 9px; color: #555;">
-                        {{ 'توضیح سند:' if is_fa else 'Doc. note:' }} {{ p.description }}
+                        {{ tr.t("UI_DOC_NOTE", default="Doc. note:") }} {{ p.description }}
                       </div>
                     {% endif %}
                   </li>
@@ -822,23 +822,23 @@
           {% if customer_balance_info %}
             <div class="footer-info-section">
               <div class="footer-info-title meta">
-                {{ 'وضعیت حساب مشتری' if is_fa else 'Customer account status' }}
+                {{ tr.t("UI_CUSTOMER_ACCOUNT_STATUS", default="Customer account status") }}
               </div>
               <div class="meta" style="line-height: 1.45;">
                 {% if invoice.is_proforma %}
                   <div style="margin-bottom: 4px;">
-                    <strong>{{ 'تراز فعلی' if is_fa else 'Current balance' }}:</strong>
+                    <strong>{{ tr.t("UI_CURRENT_BALANCE", default="Current balance") }}:</strong>
                     <span class="amount base-currency-amount" style="margin-inline-start: 4px; font-weight: 700;">{{ customer_balance_info.current_balance | format_amount(0) | ltr | safe }}{{ money_suffix(base_currency_symbol) }}</span>
                     <span style="margin-inline-start: 6px; color: #555;">({{ customer_balance_info.current_status }})</span>
                   </div>
                   <div>
-                    <strong>{{ 'تراز احتمالی پس از قطعی شدن' if is_fa else 'Potential balance after finalization' }}:</strong>
+                    <strong>{{ tr.t("UI_POTENTIAL_BALANCE_AFTER_FINALIZATION", default="Potential balance after finalization") }}:</strong>
                     <span class="amount base-currency-amount" style="margin-inline-start: 4px; font-weight: 700;">{{ customer_balance_info.potential_balance | format_amount(0) | ltr | safe }}{{ money_suffix(base_currency_symbol) }}</span>
                     <span style="margin-inline-start: 6px; color: #555;">({{ customer_balance_info.potential_status }})</span>
                   </div>
                 {% else %}
                   <div>
-                    <strong>{{ 'تراز حساب' if is_fa else 'Account balance' }}:</strong>
+                    <strong>{{ tr.t("UI_ACCOUNT_BALANCE", default="Account balance") }}:</strong>
                     <span class="amount base-currency-amount" style="margin-inline-start: 4px; font-weight: 700;">{{ customer_balance_info.current_balance | format_amount(0) | ltr | safe }}{{ money_suffix(base_currency_symbol) }}</span>
                     <span style="margin-inline-start: 6px; color: #555;">({{ customer_balance_info.current_status }})</span>
                   </div>
@@ -853,21 +853,21 @@
       <div class="section-card" style="flex: 0 0 auto; min-width: 260px;">
         <div class="summary">
           <div class="meta" style="margin-bottom: 6px; font-size: 12px; font-weight: bold;">
-            {{ 'خلاصه مالی فاکتور' if is_fa else 'Invoice summary' }}
+            {{ tr.t("UI_INVOICE_SUMMARY", default="Invoice summary") }}
           </div>
           <div>
             <div style="display:flex; justify-content: space-between;">
-              <span class="meta">{{ 'مبلغ قبل از تخفیف و مالیات' if is_fa else 'Amount before discount & tax' }}:</span>
+              <span class="meta">{{ tr.t("UI_AMOUNT_BEFORE_DISCOUNT_TAX", default="Amount before discount & tax") }}:</span>
               <span class="amount">{{ (invoice.amount_before_discount_and_tax or invoice.subtotal or 0) | format_amount(0) | ltr | safe }}{{ money_suffix() }}</span>
             </div>
             {% if show_summary_discount | default(invoice.discount_total) %}
               {% if invoice.show_discount_breakdown %}
                 <div style="display:flex; justify-content: space-between;">
-                  <span class="meta">{{ invoice.discount_line_label | default(('تخفیف سطری' if is_fa else 'Line discount')) }}:</span>
+                  <span class="meta">{{ invoice.discount_line_label | default((tr.t("UI_LINE_DISCOUNT", default="Line discount"))) }}:</span>
                   <span class="amount">{{ (invoice.line_discount_total or 0) | format_amount(0) | ltr | safe }}{{ money_suffix() }}</span>
                 </div>
                 <div style="display:flex; justify-content: space-between;">
-                  <span class="meta">{{ invoice.discount_global_label | default(('تخفیف کلی' if is_fa else 'Invoice discount')) }}:</span>
+                  <span class="meta">{{ invoice.discount_global_label | default((tr.t("UI_INVOICE_DISCOUNT", default="Invoice discount"))) }}:</span>
                   <span class="amount">
                     {% if invoice.global_discount_display %}
                       {{ invoice.global_discount_display | ltr | safe }}{{ money_suffix() }}
@@ -878,7 +878,7 @@
                 </div>
               {% else %}
                 <div style="display:flex; justify-content: space-between;">
-                  <span class="meta">{{ invoice.discount_summary_label | default(('تخفیف' if is_fa else 'Discount')) }}:</span>
+                  <span class="meta">{{ invoice.discount_summary_label | default((tr.t("PRINT_DISCOUNT", default="Discount"))) }}:</span>
                   <span class="amount">
                     {% if invoice.discount_summary_display %}
                       {{ invoice.discount_summary_display | ltr | safe }}{{ money_suffix() }}
@@ -891,13 +891,13 @@
             {% endif %}
             {% if show_summary_amount_without_tax | default(invoice.amount_without_tax is not none) %}
               <div style="display:flex; justify-content: space-between;">
-                <span class="meta">{{ 'مبلغ بدون مالیات' if is_fa else 'Amount without tax' }}:</span>
+                <span class="meta">{{ tr.t("UI_AMOUNT_WITHOUT_TAX", default="Amount without tax") }}:</span>
                 <span class="amount">{{ (invoice.amount_without_tax or 0) | format_amount(0) | ltr | safe }}{{ money_suffix() }}</span>
               </div>
             {% endif %}
             {% if show_summary_tax | default(invoice.tax_total) %}
               <div style="display:flex; justify-content: space-between;">
-                <span class="meta">{{ 'مالیات' if is_fa else 'Tax' }}:</span>
+                <span class="meta">{{ tr.t("UI_TAX", default="Tax") }}:</span>
                 <span class="amount">{{ (invoice.tax_total or 0) | format_amount(0) | ltr | safe }}{{ money_suffix() }}</span>
               </div>
             {% endif %}
@@ -910,13 +910,13 @@
               <hr class="summary-divider" />
               {% if _adj_add_total %}
                 <div class="adj-row" style="display:flex; justify-content: space-between;">
-                  <span class="meta adj-tot-add">{{ 'اضافات (با مالیات)' if is_fa else 'Additions (incl. tax)' }}:</span>
+                  <span class="meta adj-tot-add">{{ tr.t("UI_ADDITIONS_INCL_TAX", default="Additions (incl. tax)") }}:</span>
                   <span class="amount adj-tot-add">+{{ _adj_add_total | format_amount(0) | ltr | safe }}{{ money_suffix() }}</span>
                 </div>
               {% endif %}
               {% if _adj_ded_total %}
                 <div class="adj-row" style="display:flex; justify-content: space-between;">
-                  <span class="meta adj-tot-ded">{{ 'کسورات (با مالیات)' if is_fa else 'Deductions (incl. tax)' }}:</span>
+                  <span class="meta adj-tot-ded">{{ tr.t("UI_DEDUCTIONS_INCL_TAX", default="Deductions (incl. tax)") }}:</span>
                   <span class="amount adj-tot-ded">−{{ _adj_ded_total | format_amount(0) | ltr | safe }}{{ money_suffix() }}</span>
                 </div>
               {% endif %}
@@ -925,7 +925,7 @@
 
             {% set _final_payable = (invoice.final_payable_total | default(invoice.payable_total, true)) | default(0, true) %}
             <div style="display:flex; justify-content: space-between; font-weight: bold; margin-top: 6px;">
-              <span>{{ 'قابل پرداخت' if is_fa else 'Payable' }}:</span>
+              <span>{{ tr.t("UI_PAYABLE", default="Payable") }}:</span>
               <span class="amount">{{ _final_payable | format_amount(0) | ltr | safe }}{{ money_suffix() }}</span>
             </div>
 
@@ -936,7 +936,7 @@
               {% set _fx_base = _fx.base if _fx.base is mapping else {} %}
               {% set _base_cur = base_currency if base_currency is mapping else {} %}
               <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ccc; font-size: 11px;">
-                <div class="meta" style="margin-bottom: 4px;">{{ 'معادل ارز پایه' if is_fa else 'Base currency equivalent' }}</div>
+                <div class="meta" style="margin-bottom: 4px;">{{ tr.t("UI_BASE_CURRENCY_EQUIVALENT", default="Base currency equivalent") }}</div>
                 <div style="display:flex; justify-content: space-between;">
                   <span class="meta">
                     {{ (_fx_foreign.payable | default(_fx_foreign.net, true)) | default(0, true) | format_amount(0) | ltr | safe }}
@@ -950,7 +950,7 @@
                 </div>
                 {% if _fx_base.rate %}
                   <div class="meta" style="margin-top: 2px;">
-                    {{ 'نرخ' if is_fa else 'Rate' }}:
+                    {{ tr.t("UI_RATE", default="Rate") }}:
                     {{ _fx_base.rate | smart_number(4) | ltr | safe }}
                   </div>
                 {% endif %}
@@ -988,12 +988,12 @@
           <tr class="sig-labels-row">
             {% if _show_sig_seller %}
               <td>
-                {{ 'امضای فروشنده / مهر شرکت' if is_fa else 'Seller signature / Company stamp' }}
+                {{ tr.t("UI_SELLER_SIGNATURE_COMPANY_STAMP", default="Seller signature / Company stamp") }}
               </td>
             {% endif %}
             {% if _show_sig_buyer %}
               <td>
-                {{ 'امضای خریدار' if is_fa else 'Buyer signature' }}
+                {{ tr.t("UI_BUYER_SIGNATURE", default="Buyer signature") }}
               </td>
             {% endif %}
           </tr>
@@ -1005,7 +1005,7 @@
       <div class="section-card table-card" style="page-break-before: always; margin-top: 16px;">
         <div class="table-inner">
           <div class="meta" style="font-weight:bold; margin-bottom:6px; font-size: 12px;">
-            {{ 'برنامه اقساط فاکتور' if is_fa else 'Invoice installment plan' }}
+            {{ tr.t("UI_INVOICE_INSTALLMENT_PLAN", default="Invoice installment plan") }}
             {% if installment_plan.meta.invoice_code %}
               ({{ installment_plan.meta.invoice_code }})
             {% endif %}
@@ -1014,14 +1014,14 @@
             <table>
               <thead>
                 <tr>
-                  <th>{{ 'قسط' if is_fa else 'Inst.' }}</th>
-                  <th>{{ 'تاریخ سررسید' if is_fa else 'Due date' }}</th>
-                  <th>{{ 'اصل' if is_fa else 'Principal' }}</th>
-                  <th>{{ 'سود' if is_fa else 'Interest' }}</th>
-                  <th>{{ 'مبلغ قسط' if is_fa else 'Installment' }}</th>
-                  <th>{{ 'پرداخت شده' if is_fa else 'Paid' }}</th>
-                  <th>{{ 'مانده' if is_fa else 'Remaining' }}</th>
-                  <th>{{ 'وضعیت' if is_fa else 'Status' }}</th>
+                  <th>{{ tr.t("UI_INST", default="Inst.") }}</th>
+                  <th>{{ tr.t("UI_DUE_DATE", default="Due date") }}</th>
+                  <th>{{ tr.t("UI_PRINCIPAL", default="Principal") }}</th>
+                  <th>{{ tr.t("UI_INTEREST", default="Interest") }}</th>
+                  <th>{{ tr.t("UI_INSTALLMENT", default="Installment") }}</th>
+                  <th>{{ tr.t("UI_PAID", default="Paid") }}</th>
+                  <th>{{ tr.t("UI_REMAINING", default="Remaining") }}</th>
+                  <th>{{ tr.t("UI_STATUS", default="Status") }}</th>
                 </tr>
               </thead>
               <tbody>

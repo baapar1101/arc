@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'ai_chat_design.dart';
 
@@ -31,7 +32,7 @@ class _AIChatMessageActionsState extends State<AIChatMessageActions> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final scheme = Theme.of(context).colorScheme;
     final alwaysVisible = AIChatDesign.isCompactWidth(context);
     final visible = alwaysVisible || _hovered;

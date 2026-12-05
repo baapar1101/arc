@@ -153,7 +153,7 @@ def link_reference_invoice(
     )
     if not ref:
         from app.core.responses import ApiError
-        raise ApiError("REFERENCE_INVOICE_NOT_FOUND", "فاکتور مرجع یافت نشد.", http_status=404)
+        raise ApiError("REFERENCE_INVOICE_NOT_FOUND", "REFERENCE_INVOICE_NOT_FOUND", http_status=404)
 
     extra = get_document_extra(document)
     extra["reference_invoice_id"] = int(reference_invoice_id)
@@ -256,9 +256,7 @@ def validate_invoice_type_change_for_tax(
         )
 
     if bool(extra.get("tax_workspace")) and new_t not in TAX_WORKSPACE_ALLOWED_TYPES:
-        raise ApiError(
-            "TAX_WORKSPACE_TYPE_RESTRICTED",
-            "فاکتور در کارپوشه مالیاتی است و فقط می‌تواند «فروش» یا «برگشت از فروش» باشد. "
+        raise ApiError("TAX_WORKSPACE_TYPE_RESTRICTED", "TAX_WORKSPACE_TYPE_RESTRICTED"
             "برای تغییر به نوع دیگر (مثل خرید)، ابتدا از کارپوشه مودیان خارج کنید.",
             http_status=409,
             details=constraints,
@@ -280,9 +278,7 @@ def validate_invoice_proforma_change_for_tax(
     extra = get_document_extra(document)
     if extra.get("tax_cancelled_in_modian") or is_modian_submitted(extra):
         constraints = build_tax_edit_constraints_for_api(document)
-        raise ApiError(
-            "TAX_EDIT_LOCKED",
-            "فاکتور ارسال‌شده یا ابطال‌شده در مودیان قابل تبدیل به پیش‌فاکتور/قطعی نیست.",
+        raise ApiError("TAX_EDIT_LOCKED", "TAX_EDIT_LOCKED",
             http_status=409,
             details=constraints,
         )

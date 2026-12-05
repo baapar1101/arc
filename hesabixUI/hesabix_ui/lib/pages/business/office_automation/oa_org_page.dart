@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../services/office_automation_service.dart';
@@ -281,14 +282,14 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
   }
 
   Future<void> _editUnit({Map<String, dynamic>? existing, int? parentId}) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return _editI18n(
       title: existing == null ? t.oaUnits : t.edit,
       existing: existing,
       seed: parentId != null ? {'parent_id': parentId} : null,
       forUnit: true,
       extra: (draft, setLocal) {
-        final loc = AppLocalizations.of(context);
+        final loc = appL10n();
         return [
           OaSearchableField(
             label: loc.oaParentUnit,
@@ -334,7 +335,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
   }
 
   Future<void> _editPosition({Map<String, dynamic>? existing, int? unitId}) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return _editI18n(
       title: existing == null ? t.oaPositions : t.edit,
       existing: existing,
@@ -342,7 +343,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
       forUnit: false,
       requireUnit: true,
       extra: (draft, setLocal) {
-        final loc = AppLocalizations.of(context);
+        final loc = appL10n();
         return [
           OaSearchableField(
             label: loc.oaUnits,
@@ -415,7 +416,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
   }
 
   Future<void> _assignHolder() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     int? positionId;
     int? userId;
     String? errorText;
@@ -503,7 +504,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
   }
 
   Future<void> _createDelegation() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     int? positionId;
     int? userId;
     var scope = 'full';
@@ -614,7 +615,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
             child: FilledButton.icon(
               onPressed: onAddRoot,
               icon: const Icon(Icons.add),
-              label: Text(AppLocalizations.of(context).add),
+              label: Text(appL10n().add),
             ),
           ),
         ),
@@ -628,7 +629,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
   }
 
   Widget _unitNode(Map<String, dynamic> node, {int depth = 0}) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final children = List<Map<String, dynamic>>.from(node['children'] as List? ?? const []);
     final id = oaId(node['id']);
     return ExpansionTile(
@@ -663,7 +664,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
   }
 
   Widget _positionUnitNode(Map<String, dynamic> node, {int depth = 0}) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final unitId = oaId(node['id']);
     final childUnits = List<Map<String, dynamic>>.from(node['children'] as List? ?? const []);
     final positions = _positions.where((p) => oaId(p['org_unit_id']) == unitId).toList();
@@ -715,7 +716,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
           alignment: AlignmentDirectional.centerEnd,
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: Text(AppLocalizations.of(context).add)),
+            child: FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add), label: Text(appL10n().add)),
           ),
         ),
         Expanded(
@@ -737,7 +738,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final forest = _unitForest();
     return Scaffold(
       appBar: AppBar(
@@ -836,7 +837,7 @@ class _OaOrgPageState extends State<OaOrgPage> with SingleTickerProviderStateMix
   }
 
   Future<void> _editSecretariat({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final fa = TextEditingController(text: '${(existing?['name_i18n'] as Map?)?['fa'] ?? existing?['title'] ?? ''}');
     final en = TextEditingController(text: '${(existing?['name_i18n'] as Map?)?['en'] ?? ''}');
     final code = TextEditingController(text: '${existing?['code'] ?? ''}');

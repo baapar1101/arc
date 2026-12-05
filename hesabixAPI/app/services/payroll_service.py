@@ -75,9 +75,7 @@ def _format_payroll_date_for_display(value: Any, calendar_type: CalendarType = "
 
 def _ensure_plugin(db: Session, business_id: int) -> None:
 	if not check_payroll_plugin_active(db, business_id):
-		raise ApiError(
-			"PAYROLL_PLUGIN_NOT_ACTIVE",
-			"افزونه حقوق و دستمزد برای این کسب‌وکار فعال نیست.",
+		raise ApiError("PAYROLL_PLUGIN_NOT_ACTIVE", "PAYROLL_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": "payroll"},
 		)
@@ -89,7 +87,7 @@ def _decimal(value: Any, default: Decimal = Decimal("0")) -> Decimal:
 	try:
 		return Decimal(str(value))
 	except (InvalidOperation, ValueError, TypeError):
-		raise ApiError("INVALID_AMOUNT", f"مقدار عددی نامعتبر: {value}", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 
 def _person_has_type(person: Person, type_value: str) -> bool:
@@ -108,9 +106,7 @@ def _person_has_type(person: Person, type_value: str) -> bool:
 def _validate_code(code: str) -> str:
 	c = str(code or "").strip().lower()
 	if not c or not _CODE_RE.match(c):
-		raise ApiError(
-			"INVALID_CODE",
-			"کد باید با حرف انگلیسی شروع شود و فقط شامل حروف کوچک، اعداد و _ باشد.",
+		raise ApiError("INVALID_CODE", "INVALID_CODE",
 			http_status=400,
 		)
 	return c
@@ -128,7 +124,7 @@ def _validate_account(db: Session, business_id: int, account_id: Optional[int]) 
 		.first()
 	)
 	if not acc:
-		raise ApiError("ACCOUNT_NOT_FOUND", "حساب یافت نشد یا متعلق به این کسب‌وکار نیست.", http_status=404)
+		raise ApiError("ACCOUNT_NOT_FOUND", "ACCOUNT_NOT_FOUND", http_status=404)
 
 
 def _is_payroll_unique_violation(exc: IntegrityError, constraint: str) -> bool:
@@ -281,7 +277,7 @@ def _get_or_create_settings(db: Session, business_id: int) -> PayrollSettings:
 		return row
 	business = db.query(Business).filter(Business.id == business_id).first()
 	if not business:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد.", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 
 	for _ in range(_SETTINGS_INIT_ATTEMPTS):
 		acquire_transaction_lock(db, f"payroll:settings:{int(business_id)}")
@@ -306,9 +302,7 @@ def _get_or_create_settings(db: Session, business_id: int) -> PayrollSettings:
 				_seed_defaults(db, business_id)
 				return row
 
-	raise ApiError(
-		"PAYROLL_SETTINGS_INIT_FAILED",
-		"ایجاد تنظیمات حقوق ناموفق بود. دوباره تلاش کنید.",
+	raise ApiError("PAYROLL_SETTINGS_INIT_FAILED", "PAYROLL_SETTINGS_INIT_FAILED",
 		http_status=500,
 	)
 
@@ -439,17 +433,17 @@ def create_item_category(
 	code = _validate_code(payload.get("code"))
 	kind = str(payload.get("item_kind") or "earning")
 	if kind not in _ITEM_KINDS:
-		raise ApiError("INVALID_ITEM_KIND", f"نوع آیتم نامعتبر: {kind}", http_status=400)
+		raise ApiError("INVALID_ITEM_KIND", "INVALID_ITEM_KIND", http_status=400)
 	dup = (
 		db.query(PayrollItemCategory)
 		.filter(PayrollItemCategory.business_id == business_id, PayrollItemCategory.code == code)
 		.first()
 	)
 	if dup:
-		raise ApiError("DUPLICATE_CODE", f"دسته با کد {code} از قبل وجود دارد.", http_status=409)
+		raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=409)
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("NAME_REQUIRED", "نام دسته الزامی است.", http_status=400)
+		raise ApiError("NAME_REQUIRED", "NAME_REQUIRED", http_status=400)
 	row = PayrollItemCategory(
 		business_id=business_id,
 		code=code,
@@ -482,17 +476,17 @@ def update_item_category(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "دسته یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	old = _category_to_dict(row)
 	if row.is_system and payload.get("code") and payload["code"] != row.code:
-		raise ApiError("SYSTEM_CATEGORY_LOCKED", "کد دسته سیستمی قابل تغییر نیست.", http_status=400)
+		raise ApiError("SYSTEM_CATEGORY_LOCKED", "SYSTEM_CATEGORY_LOCKED", http_status=400)
 	for field in ("name", "description", "sort_order", "is_active"):
 		if field in payload:
 			setattr(row, field, payload[field])
 	if "item_kind" in payload and not row.is_system:
 		kind = str(payload["item_kind"])
 		if kind not in _ITEM_KINDS:
-			raise ApiError("INVALID_ITEM_KIND", f"نوع آیتم نامعتبر: {kind}", http_status=400)
+			raise ApiError("INVALID_ITEM_KIND", "INVALID_ITEM_KIND", http_status=400)
 		row.item_kind = kind
 	row.updated_at = datetime.utcnow()
 	_audit(db, business_id, "payroll_item_category", row.id, "update", user_id, old, _category_to_dict(row))
@@ -514,9 +508,9 @@ def delete_item_category(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "دسته یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if row.is_system:
-		raise ApiError("SYSTEM_CATEGORY_LOCKED", "دسته سیستمی قابل حذف نیست.", http_status=400)
+		raise ApiError("SYSTEM_CATEGORY_LOCKED", "SYSTEM_CATEGORY_LOCKED", http_status=400)
 	has_items = (
 		db.query(PayrollItemDefinition.id)
 		.filter(PayrollItemDefinition.category_id == row.id)
@@ -524,7 +518,7 @@ def delete_item_category(
 		.first()
 	)
 	if has_items:
-		raise ApiError("CATEGORY_HAS_ITEMS", "ابتدا آیتم‌های این دسته را حذف یا منتقل کنید.", http_status=409)
+		raise ApiError("CATEGORY_HAS_ITEMS", "CATEGORY_HAS_ITEMS", http_status=409)
 	old = _category_to_dict(row)
 	db.delete(row)
 	_audit(db, business_id, "payroll_item_category", category_id, "delete", user_id, old, None)
@@ -589,20 +583,20 @@ def create_item_definition(
 	code = _validate_code(payload.get("code"))
 	kind = str(payload.get("item_kind") or "earning")
 	if kind not in _ITEM_KINDS:
-		raise ApiError("INVALID_ITEM_KIND", f"نوع آیتم نامعتبر: {kind}", http_status=400)
+		raise ApiError("INVALID_ITEM_KIND", "INVALID_ITEM_KIND", http_status=400)
 	calc = str(payload.get("calculation_type") or "manual")
 	if calc not in _CALCULATION_TYPES:
-		raise ApiError("INVALID_CALCULATION_TYPE", f"نوع محاسبه نامعتبر: {calc}", http_status=400)
+		raise ApiError("INVALID_CALCULATION_TYPE", "INVALID_CALCULATION_TYPE", http_status=400)
 	dup = (
 		db.query(PayrollItemDefinition)
 		.filter(PayrollItemDefinition.business_id == business_id, PayrollItemDefinition.code == code)
 		.first()
 	)
 	if dup:
-		raise ApiError("DUPLICATE_CODE", f"آیتم با کد {code} از قبل وجود دارد.", http_status=409)
+		raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=409)
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("NAME_REQUIRED", "نام آیتم الزامی است.", http_status=400)
+		raise ApiError("NAME_REQUIRED", "NAME_REQUIRED", http_status=400)
 
 	category_id = payload.get("category_id")
 	if category_id is not None:
@@ -615,7 +609,7 @@ def create_item_definition(
 			.first()
 		)
 		if not cat:
-			raise ApiError("CATEGORY_NOT_FOUND", "دسته یافت نشد.", http_status=404)
+			raise ApiError("CATEGORY_NOT_FOUND", "CATEGORY_NOT_FOUND", http_status=404)
 
 	account_id = payload.get("account_id")
 	counter_account_id = payload.get("counter_account_id")
@@ -667,10 +661,10 @@ def update_item_definition(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "آیتم یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	old = _item_to_dict(row)
 	if row.is_system and payload.get("code") and payload["code"] != row.code:
-		raise ApiError("SYSTEM_ITEM_LOCKED", "کد آیتم سیستمی قابل تغییر نیست.", http_status=400)
+		raise ApiError("SYSTEM_ITEM_LOCKED", "SYSTEM_ITEM_LOCKED", http_status=400)
 
 	for field in (
 		"name",
@@ -697,7 +691,7 @@ def update_item_definition(
 				.first()
 			)
 			if not cat:
-				raise ApiError("CATEGORY_NOT_FOUND", "دسته یافت نشد.", http_status=404)
+				raise ApiError("CATEGORY_NOT_FOUND", "CATEGORY_NOT_FOUND", http_status=404)
 		row.category_id = int(cid) if cid is not None else None
 
 	if "account_id" in payload:
@@ -722,12 +716,12 @@ def update_item_definition(
 		if "item_kind" in payload:
 			kind = str(payload["item_kind"])
 			if kind not in _ITEM_KINDS:
-				raise ApiError("INVALID_ITEM_KIND", f"نوع آیتم نامعتبر: {kind}", http_status=400)
+				raise ApiError("INVALID_ITEM_KIND", "INVALID_ITEM_KIND", http_status=400)
 			row.item_kind = kind
 		if "calculation_type" in payload:
 			calc = str(payload["calculation_type"])
 			if calc not in _CALCULATION_TYPES:
-				raise ApiError("INVALID_CALCULATION_TYPE", f"نوع محاسبه نامعتبر: {calc}", http_status=400)
+				raise ApiError("INVALID_CALCULATION_TYPE", "INVALID_CALCULATION_TYPE", http_status=400)
 			row.calculation_type = calc
 
 	row.updated_at = datetime.utcnow()
@@ -750,9 +744,9 @@ def delete_item_definition(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "آیتم یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if row.is_system:
-		raise ApiError("SYSTEM_ITEM_LOCKED", "آیتم سیستمی قابل حذف نیست؛ می‌توانید آن را غیرفعال کنید.", http_status=400)
+		raise ApiError("SYSTEM_ITEM_LOCKED", "SYSTEM_ITEM_LOCKED", http_status=400)
 	old = _item_to_dict(row)
 	row.is_active = False
 	row.updated_at = datetime.utcnow()
@@ -794,14 +788,14 @@ def create_department(
 	code = _validate_code(payload.get("code"))
 	name = str(payload.get("name") or "").strip()
 	if not name:
-		raise ApiError("NAME_REQUIRED", "نام بخش الزامی است.", http_status=400)
+		raise ApiError("NAME_REQUIRED", "NAME_REQUIRED", http_status=400)
 	dup = (
 		db.query(PayrollDepartment)
 		.filter(PayrollDepartment.business_id == business_id, PayrollDepartment.code == code)
 		.first()
 	)
 	if dup:
-		raise ApiError("DUPLICATE_CODE", f"بخش با کد {code} از قبل وجود دارد.", http_status=409)
+		raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=409)
 	parent_id = payload.get("parent_id")
 	if parent_id is not None:
 		parent = (
@@ -810,7 +804,7 @@ def create_department(
 			.first()
 		)
 		if not parent:
-			raise ApiError("PARENT_NOT_FOUND", "بخش والد یافت نشد.", http_status=404)
+			raise ApiError("PARENT_NOT_FOUND", "PARENT_NOT_FOUND", http_status=404)
 	row = PayrollDepartment(
 		business_id=business_id,
 		parent_id=int(parent_id) if parent_id is not None else None,
@@ -899,18 +893,16 @@ def create_employee(
 	_ensure_plugin(db, business_id)
 	person_id = payload.get("person_id")
 	if person_id is None:
-		raise ApiError("PERSON_REQUIRED", "انتخاب شخص الزامی است.", http_status=400)
+		raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
 	person = (
 		db.query(Person)
 		.filter(Person.business_id == business_id, Person.id == int(person_id))
 		.first()
 	)
 	if not person:
-		raise ApiError("PERSON_NOT_FOUND", "شخص یافت نشد.", http_status=404)
+		raise ApiError("PERSON_NOT_FOUND", "PERSON_NOT_FOUND", http_status=404)
 	if not _person_has_type(person, PersonType.EMPLOYEE.value):
-		raise ApiError(
-			"PERSON_NOT_EMPLOYEE",
-			"شخص انتخاب‌شده باید از نوع کارمند باشد.",
+		raise ApiError("PERSON_NOT_EMPLOYEE", "PERSON_NOT_EMPLOYEE",
 			http_status=400,
 		)
 	emp_code = str(payload.get("employee_code") or "").strip()
@@ -928,10 +920,10 @@ def create_employee(
 		.first()
 	)
 	if dup:
-		raise ApiError("EMPLOYEE_EXISTS", "این شخص یا کد پرسنلی قبلاً ثبت شده است.", http_status=409)
+		raise ApiError("EMPLOYEE_EXISTS", "EMPLOYEE_EXISTS", http_status=409)
 	emp_type = str(payload.get("employment_type") or "full_time")
 	if emp_type not in _EMPLOYMENT_TYPES:
-		raise ApiError("INVALID_EMPLOYMENT_TYPE", f"نوع استخدام نامعتبر: {emp_type}", http_status=400)
+		raise ApiError("INVALID_EMPLOYMENT_TYPE", "INVALID_EMPLOYMENT_TYPE", http_status=400)
 	row = PayrollEmployee(
 		business_id=business_id,
 		person_id=int(person_id),
@@ -991,14 +983,14 @@ def create_period(
 	year = int(payload.get("year") or 0)
 	month = int(payload.get("month") or 0)
 	if year < 1300 or year > 1500 or month < 1 or month > 12:
-		raise ApiError("INVALID_PERIOD", "سال یا ماه دوره نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_PERIOD", "INVALID_PERIOD", http_status=400)
 	dup = (
 		db.query(PayrollPeriod)
 		.filter(PayrollPeriod.business_id == business_id, PayrollPeriod.year == year, PayrollPeriod.month == month)
 		.first()
 	)
 	if dup:
-		raise ApiError("PERIOD_EXISTS", "دوره این ماه از قبل وجود دارد.", http_status=409)
+		raise ApiError("PERIOD_EXISTS", "PERIOD_EXISTS", http_status=409)
 	title = str(payload.get("title") or "").strip() or f"حقوق {year}/{month:02d}"
 	row = PayrollPeriod(
 		business_id=business_id,
@@ -1149,7 +1141,7 @@ def _generate_run_code(db: Session, business_id: int, settings: PayrollSettings)
 			)
 			if not exists:
 				return code
-		raise ApiError("CODE_GENERATION_FAILED", "تولید کد یکتا ناموفق بود.", http_status=500)
+		raise ApiError("CODE_GENERATION_FAILED", "CODE_GENERATION_FAILED", http_status=500)
 	acquire_transaction_lock(db, f"payroll:run-code:{int(business_id)}")
 	year = datetime.utcnow().year
 	existing = [
@@ -1180,12 +1172,10 @@ def _flush_new_payroll_run(
 			if not _is_payroll_unique_violation(exc, "uq_payroll_runs_biz_code"):
 				raise
 			if code_hint:
-				raise ApiError(
-					"DUPLICATE_CODE",
-					f"کد سند حقوق تکراری است: {code_hint}",
+				raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE",
 					http_status=409,
 				) from exc
-	raise ApiError("CODE_GENERATION_FAILED", "تولید کد یکتا ناموفق بود.", http_status=500)
+	raise ApiError("CODE_GENERATION_FAILED", "CODE_GENERATION_FAILED", http_status=500)
 
 
 def _run_has_accounting_amounts(run: PayrollRun) -> bool:
@@ -1390,9 +1380,7 @@ def _run_to_detail_dict(
 
 def _ensure_run_editable(run: PayrollRun) -> None:
 	if run.status not in ("draft",):
-		raise ApiError(
-			"RUN_NOT_EDITABLE",
-			f"اجرای حقوق در وضعیت {run.status} قابل ویرایش نیست.",
+		raise ApiError("RUN_NOT_EDITABLE", "RUN_NOT_EDITABLE",
 			http_status=409,
 		)
 
@@ -1404,7 +1392,7 @@ def _get_run_row(db: Session, business_id: int, run_id: int) -> PayrollRun:
 		.first()
 	)
 	if not run:
-		raise ApiError("NOT_FOUND", "اجرای حقوق یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return run
 
 
@@ -1417,7 +1405,7 @@ def _persist_run_lines(
 ) -> Tuple[Decimal, Decimal, Decimal, Decimal]:
 	items_map = _get_active_items_map(db, business_id)
 	if not items_map:
-		raise ApiError("NO_PAYROLL_ITEMS", "هیچ آیتم حقوق فعالی تعریف نشده است.", http_status=400)
+		raise ApiError("NO_PAYROLL_ITEMS", "NO_PAYROLL_ITEMS", http_status=400)
 	from app.services.advanced_plugin_operations import effective_payroll_settings
 	settings = effective_payroll_settings(db,business_id,run.run_date,settings)
 	if (settings.extra_settings or {}).get('advanced_tax_applied'):
@@ -1440,7 +1428,7 @@ def _persist_run_lines(
 	for idx, line_payload in enumerate(lines_payload, start=1):
 		employee_id = line_payload.get("employee_id")
 		if employee_id is None:
-			raise ApiError("EMPLOYEE_REQUIRED", "employee_id در هر ردیف الزامی است.", http_status=400)
+			raise ApiError("EMPLOYEE_REQUIRED", "EMPLOYEE_REQUIRED", http_status=400)
 		employee = (
 			db.query(PayrollEmployee)
 			.filter(
@@ -1451,7 +1439,7 @@ def _persist_run_lines(
 			.first()
 		)
 		if not employee:
-			raise ApiError("EMPLOYEE_NOT_FOUND", f"پرسنل {employee_id} یافت نشد یا غیرفعال است.", http_status=404)
+			raise ApiError("EMPLOYEE_NOT_FOUND", "EMPLOYEE_NOT_FOUND", http_status=404)
 
 		explicit_items = line_payload.get("items")
 		built = _build_default_line_items(
@@ -1464,9 +1452,7 @@ def _persist_run_lines(
 		gross, deductions, net, employer = _compute_amounts_from_items(amount_pairs, settings)
 
 		if not settings.allow_negative_net and net < 0:
-			raise ApiError(
-				"NEGATIVE_NET_NOT_ALLOWED",
-				f"خالص پرداختی پرسنل {employee.employee_code} منفی است.",
+			raise ApiError("NEGATIVE_NET_NOT_ALLOWED", "NEGATIVE_NET_NOT_ALLOWED",
 				http_status=400,
 			)
 
@@ -1561,7 +1547,7 @@ def create_run(
 	_ensure_plugin(db, business_id)
 	settings = _get_or_create_settings(db, business_id)
 	if not settings.enabled:
-		raise ApiError("PAYROLL_DISABLED", "ماژول حقوق غیرفعال است.", http_status=400)
+		raise ApiError("PAYROLL_DISABLED", "PAYROLL_DISABLED", http_status=400)
 
 	period_id = payload.get("period_id")
 	period = None
@@ -1572,9 +1558,9 @@ def create_run(
 			.first()
 		)
 		if not period:
-			raise ApiError("PERIOD_NOT_FOUND", "دوره حقوق یافت نشد.", http_status=404)
+			raise ApiError("PERIOD_NOT_FOUND", "PERIOD_NOT_FOUND", http_status=404)
 		if period.status == "closed":
-			raise ApiError("PERIOD_CLOSED", "دوره بسته شده و قابل ثبت نیست.", http_status=400)
+			raise ApiError("PERIOD_CLOSED", "PERIOD_CLOSED", http_status=400)
 
 	run_date_raw = payload.get("run_date")
 	run_date = date.fromisoformat(run_date_raw) if run_date_raw else date.today()
@@ -1613,11 +1599,11 @@ def create_run(
 			q = q.filter(PayrollEmployee.id.in_([int(x) for x in employee_ids]))
 		employees = q.order_by(PayrollEmployee.employee_code).all()
 		if not employees:
-			raise ApiError("NO_EMPLOYEES", "هیچ پرسنل فعالی برای ثبت حقوق یافت نشد.", http_status=400)
+			raise ApiError("NO_EMPLOYEES", "NO_EMPLOYEES", http_status=400)
 		lines_payload = [{"employee_id": e.id} for e in employees]
 
 	if not isinstance(lines_payload, list) or not lines_payload:
-		raise ApiError("LINES_REQUIRED", "حداقل یک ردیف پرسنل الزامی است.", http_status=400)
+		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 
 	_persist_run_lines(db, business_id, run, lines_payload, settings)
 	run.updated_at = datetime.utcnow()
@@ -1659,13 +1645,13 @@ def update_run(
 				.first()
 			)
 			if not period:
-				raise ApiError("PERIOD_NOT_FOUND", "دوره حقوق یافت نشد.", http_status=404)
+				raise ApiError("PERIOD_NOT_FOUND", "PERIOD_NOT_FOUND", http_status=404)
 		run.period_id = int(pid) if pid is not None else None
 
 	if "lines" in payload:
 		lines_payload = payload["lines"]
 		if not isinstance(lines_payload, list) or not lines_payload:
-			raise ApiError("LINES_REQUIRED", "حداقل یک ردیف پرسنل الزامی است.", http_status=400)
+			raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
 		_persist_run_lines(db, business_id, run, lines_payload, settings)
 
 	run.updated_at = datetime.utcnow()
@@ -1699,15 +1685,13 @@ def finalize_run(
 	settings = _get_or_create_settings(db, business_id)
 	settings, run = lock_context(db, business_id, run_id)
 	if run.status != "draft":
-		raise ApiError("INVALID_STATUS", "فقط پیش‌نویس قابل قطعی‌سازی است.", http_status=400)
+		raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 
 	line_count = db.query(func.count(PayrollRunLine.id)).filter(PayrollRunLine.run_id == run.id).scalar() or 0
 	if line_count == 0:
-		raise ApiError("NO_LINES", "سند حقوق بدون ردیف پرسنل قابل قطعی‌سازی نیست.", http_status=400)
+		raise ApiError("NO_LINES", "NO_LINES", http_status=400)
 	if not _run_has_accounting_amounts(run):
-		raise ApiError(
-			"NO_PAYROLL_AMOUNTS",
-			"سند حقوق بدون مبلغ قابل قطعی‌سازی نیست. ابتدا مبالغ را وارد کنید.",
+		raise ApiError("NO_PAYROLL_AMOUNTS", "NO_PAYROLL_AMOUNTS",
 			http_status=400,
 		)
 
@@ -1744,9 +1728,9 @@ def cancel_run(
 	_ensure_plugin(db, business_id)
 	_, run = lock_context(db, business_id, run_id)
 	if run.status not in ("draft", "pending_approval"):
-		raise ApiError("INVALID_STATUS", "این اجرا در وضعیت فعلی قابل لغو نیست.", http_status=400)
+		raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 	if _load_document_links(db, run.id):
-		raise ApiError("RUN_HAS_ACCOUNTING", "سند دارای پیوند حسابداری است و قابل لغو نیست.", http_status=409)
+		raise ApiError("RUN_HAS_ACCOUNTING", "RUN_HAS_ACCOUNTING", http_status=409)
 	old = _run_to_dict(run)
 	run.status = "cancelled"
 	run.cancelled_at = datetime.utcnow()
@@ -1770,7 +1754,7 @@ def update_employee(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "پرسنل یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	person = db.query(Person).filter(Person.id == row.person_id).first()
 	old = _employee_to_dict(row, person)
 
@@ -1783,7 +1767,7 @@ def update_employee(
 	if "employment_type" in payload:
 		et = str(payload["employment_type"])
 		if et not in _EMPLOYMENT_TYPES:
-			raise ApiError("INVALID_EMPLOYMENT_TYPE", f"نوع استخدام نامعتبر: {et}", http_status=400)
+			raise ApiError("INVALID_EMPLOYMENT_TYPE", "INVALID_EMPLOYMENT_TYPE", http_status=400)
 		row.employment_type = et
 	if "hire_date" in payload:
 		val = payload["hire_date"]
@@ -1807,7 +1791,7 @@ def update_employee(
 				.first()
 			)
 			if dup:
-				raise ApiError("DUPLICATE_CODE", "کد پرسنلی تکراری است.", http_status=409)
+				raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=409)
 			row.employee_code = code
 
 	row.updated_at = datetime.utcnow()
@@ -1832,7 +1816,7 @@ def update_department(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "بخش یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	old = _department_to_dict(row)
 	for field in ("name", "sort_order", "is_active"):
 		if field in payload:
@@ -1864,9 +1848,9 @@ def close_period(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "دوره حقوق یافت نشد.", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if row.status == "closed":
-		raise ApiError("PERIOD_ALREADY_CLOSED", "این دوره قبلاً بسته شده است.", http_status=409)
+		raise ApiError("PERIOD_ALREADY_CLOSED", "PERIOD_ALREADY_CLOSED", http_status=409)
 
 	draft_count = (
 		db.query(func.count(PayrollRun.id))
@@ -1879,9 +1863,7 @@ def close_period(
 		or 0
 	)
 	if draft_count > 0:
-		raise ApiError(
-			"DRAFT_RUNS_EXIST",
-			"قبل از بستن دوره، پیش‌نویس‌های حقوق این دوره را قطعی یا لغو کنید.",
+		raise ApiError("DRAFT_RUNS_EXIST", "DRAFT_RUNS_EXIST",
 			http_status=400,
 		)
 
@@ -1915,9 +1897,9 @@ def copy_run(
 			.first()
 		)
 		if not period:
-			raise ApiError("PERIOD_NOT_FOUND", "دوره حقوق یافت نشد.", http_status=404)
+			raise ApiError("PERIOD_NOT_FOUND", "PERIOD_NOT_FOUND", http_status=404)
 		if period.status == "closed":
-			raise ApiError("PERIOD_CLOSED", "دوره بسته شده و قابل ثبت نیست.", http_status=400)
+			raise ApiError("PERIOD_CLOSED", "PERIOD_CLOSED", http_status=400)
 
 	source_lines = (
 		db.query(PayrollRunLine)
@@ -1926,7 +1908,7 @@ def copy_run(
 		.all()
 	)
 	if not source_lines:
-		raise ApiError("NO_LINES", "سند مبدأ بدون ردیف پرسنل است.", http_status=400)
+		raise ApiError("NO_LINES", "NO_LINES", http_status=400)
 
 	line_ids = [ln.id for ln in source_lines]
 	item_rows = (
@@ -1994,7 +1976,7 @@ def build_payslip_render_context(
 	if line_id is not None:
 		lines = [ln for ln in lines if ln.get("id") == int(line_id)]
 		if not lines:
-			raise ApiError("LINE_NOT_FOUND", "ردیف پرسنل در این سند یافت نشد.", http_status=404)
+			raise ApiError("LINE_NOT_FOUND", "LINE_NOT_FOUND", http_status=404)
 
 	payslips: List[Dict[str, Any]] = []
 	for ln in lines:
@@ -2061,7 +2043,7 @@ def get_run_department_summary(
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	if period_id is None and run_id is None:
-		raise ApiError("FILTER_REQUIRED", "period_id یا run_id الزامی است.", http_status=400)
+		raise ApiError("FILTER_REQUIRED", "FILTER_REQUIRED", http_status=400)
 
 	q = (
 		db.query(
@@ -2136,7 +2118,7 @@ def approve_run(
 	if owner_approval_only(settings):
 		require_owner(db, business_id, user_id)
 	if run.status != "pending_approval":
-		raise ApiError("INVALID_STATUS", "فقط اجراهای در انتظار تأیید قابل تأیید هستند.", http_status=400)
+		raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 
 	old = _run_to_dict(run)
 	run.status = "finalized"
@@ -2174,7 +2156,7 @@ def reject_run(
 	if owner_approval_only(settings):
 		require_owner(db, business_id, user_id)
 	if run.status != "pending_approval":
-		raise ApiError("INVALID_STATUS", "فقط اجراهای در انتظار تأیید قابل رد هستند.", http_status=400)
+		raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 
 	old = _run_to_dict(run)
 	extra = dict(run.extra_info or {})
@@ -2209,9 +2191,7 @@ def post_run_to_accounting(
 	require_approved(db, business_id, user_id, run, settings)
 
 	if run.status not in ("finalized", "posted"):
-		raise ApiError(
-			"INVALID_STATUS",
-			"فقط اجرای قطعی‌شده قابل ثبت سند حسابداری است.",
+		raise ApiError("INVALID_STATUS", "INVALID_STATUS",
 			http_status=400,
 		)
 
@@ -2250,7 +2230,7 @@ def post_run_payment(
 			.first()
 		)
 		if not accrual:
-			raise ApiError("ACCRUAL_REQUIRED", "ابتدا سند تعهدی حقوق را ثبت کنید.", http_status=400)
+			raise ApiError("ACCRUAL_REQUIRED", "ACCRUAL_REQUIRED", http_status=400)
 
 	from app.services.payroll_accounting import post_payroll_payment_document
 

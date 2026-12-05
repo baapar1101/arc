@@ -15,6 +15,7 @@ from app.services.ai.ai_query_phase2_service import (
     search_tax_workspace,
 )
 from app.services.ai.function_registry import AIRole, AIFunction
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 if TYPE_CHECKING:
     from app.services.ai.function_registry import AIFunctionRegistry
@@ -317,7 +318,7 @@ def _get_bom(db, business_id, user_id, bom_id, **kwargs):
 
     data = get_bom(db, business_id, bom_id)
     if not data:
-        raise ValueError(f"BOM {bom_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_dacff7cc1881", bom_id=bom_id))
     return data
 
 
@@ -342,7 +343,7 @@ def _search_repair_orders(db, business_id, user_id, **kwargs):
             try:
                 parsed = datetime.fromisoformat(str(kwargs[key])).date()
             except ValueError as exc:
-                raise ValueError(f"{key} باید تاریخ ISO به شکل YYYY-MM-DD باشد") from exc
+                raise ValueError(mcp_fmt("AI_VF_97476c370a33", key=key)) from exc
             flt[key] = datetime.combine(parsed, boundary)
     return list_repair_orders(db, business_id, flt, offset=q["skip"], limit=q["take"])
 

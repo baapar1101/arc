@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/production_settings_service.dart';
 import '../../utils/error_extractor.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
@@ -68,7 +70,7 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
       setState(() {
         _saving = false;
         _errorMessage =
-            'خطا در ذخیره تنظیمات: ${ErrorExtractor.forContext(e, context)}';
+            appL10n().warSetErrorSavingSettingsP0('${ErrorExtractor.forContext(e, context)}');
       });
     }
   }
@@ -84,7 +86,7 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('تنظیمات حساب‌های تولید', style: Theme.of(context).textTheme.titleMedium),
+              Text(appL10n().prodSetProductionAccountSettings, style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 12),
               if (_loading) const Center(child: CircularProgressIndicator()) else ...[
                 Form(
@@ -96,17 +98,17 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                       TextFormField(
                         controller: _invCtrl,
                         enabled: !_saving,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           border: OutlineInputBorder(),
-                          labelText: 'کد حساب موجودی کالا (مصرف مواد)',
-                          helperText: 'کد حساب برای مصرف مواد اولیه در تولید',
+                          labelText: appL10n().prodSetInventoryAccountCodeMaterialConsumption,
+                          helperText: appL10n().prodSetAccountCodeForRawMaterialConsumption,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'لطفاً کد حساب را وارد کنید';
+                            return appL10n().prodSetPleaseEnterTheAccountCode;
                           }
                           if (value.trim().length < 3) {
-                            return 'کد حساب باید حداقل 3 کاراکتر باشد';
+                            return appL10n().prodSetAccountCodeMustBeAtLeast;
                           }
                           return null;
                         },
@@ -115,17 +117,17 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                       TextFormField(
                         controller: _wipCtrl,
                         enabled: !_saving,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           border: OutlineInputBorder(),
-                          labelText: 'کد حساب کالای در جریان ساخت/محصول تولیدی',
-                          helperText: 'کد حساب برای محصول در حال تولید',
+                          labelText: appL10n().prodSetWipFinishedGoodsAccountCode,
+                          helperText: appL10n().prodSetAccountCodeForWorkInProgress,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'لطفاً کد حساب را وارد کنید';
+                            return appL10n().prodSetPleaseEnterTheAccountCode;
                           }
                           if (value.trim().length < 3) {
-                            return 'کد حساب باید حداقل 3 کاراکتر باشد';
+                            return appL10n().prodSetAccountCodeMustBeAtLeast;
                           }
                           return null;
                         },
@@ -134,17 +136,17 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                       TextFormField(
                         controller: _overheadCtrl,
                         enabled: !_saving,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           border: OutlineInputBorder(),
-                          labelText: 'کد حساب هزینه عملیات/سربار تولید',
-                          helperText: 'برای ثبت هزینه عملیات تولید: بدهکار WIP / بستانکار این حساب',
+                          labelText: appL10n().prodSetProductionOperationsOverheadAccountCode,
+                          helperText: appL10n().prodSetToRecordProductionOperationsCostDebit,
                         ),
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'لطفاً کد حساب را وارد کنید';
+                            return appL10n().prodSetPleaseEnterTheAccountCode;
                           }
                           if (value.trim().length < 3) {
-                            return 'کد حساب باید حداقل 3 کاراکتر باشد';
+                            return appL10n().prodSetAccountCodeMustBeAtLeast;
                           }
                           return null;
                         },
@@ -181,7 +183,7 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                   children: [
                     TextButton(
                       onPressed: _saving ? null : () => Navigator.pop(context, false),
-                      child: const Text('انصراف'),
+                      child: Text(appL10n().cancel),
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
@@ -192,7 +194,7 @@ class _ProductionSettingsDialogState extends State<ProductionSettingsDialog> {
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('ذخیره'),
+                          : Text(appL10n().save),
                     ),
                   ],
                 )

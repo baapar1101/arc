@@ -158,9 +158,7 @@ def get_warranty_settings(
 ) -> Dict[str, Any]:
     """دریافت تنظیمات گارانتی"""
     if not _check_warranty_plugin_active(db, business_id):
-        raise ApiError(
-            "PLUGIN_NOT_ACTIVE",
-            "پلاگین گارانتی برای این کسب و کار فعال نیست",
+        raise ApiError("PLUGIN_NOT_ACTIVE", "PLUGIN_NOT_ACTIVE",
             http_status=403
         )
     
@@ -196,9 +194,7 @@ def update_warranty_settings(
 ) -> Dict[str, Any]:
     """به‌روزرسانی تنظیمات گارانتی"""
     if not _check_warranty_plugin_active(db, business_id):
-        raise ApiError(
-            "PLUGIN_NOT_ACTIVE",
-            "پلاگین گارانتی برای این کسب و کار فعال نیست",
+        raise ApiError("PLUGIN_NOT_ACTIVE", "PLUGIN_NOT_ACTIVE",
             http_status=403
         )
     
@@ -225,9 +221,7 @@ def generate_warranty_codes(
 ) -> List[Dict[str, Any]]:
     """تولید انبوه کدهای گارانتی"""
     if not _check_warranty_plugin_active(db, business_id):
-        raise ApiError(
-            "PLUGIN_NOT_ACTIVE",
-            "پلاگین گارانتی برای این کسب و کار فعال نیست",
+        raise ApiError("PLUGIN_NOT_ACTIVE", "PLUGIN_NOT_ACTIVE",
             http_status=403
         )
     
@@ -240,7 +234,7 @@ def generate_warranty_codes(
     ).first()
     
     if not product:
-        raise ApiError("PRODUCT_NOT_FOUND", "کالا یافت نشد", http_status=404)
+        raise ApiError("PRODUCT_NOT_FOUND", "PRODUCT_NOT_FOUND", http_status=404)
     
     # دریافت تنظیمات
     settings = _get_or_create_warranty_settings(db, business_id)
@@ -254,17 +248,13 @@ def generate_warranty_codes(
     # بررسی تعداد سریال‌های دلخواه
     if serial_format == "custom":
         if not custom_serials or len(custom_serials) != quantity:
-            raise ApiError(
-                "INVALID_CUSTOM_SERIALS",
-                f"تعداد سریال‌های دلخواه باید برابر با {quantity} باشد",
+            raise ApiError("INVALID_CUSTOM_SERIALS", "INVALID_CUSTOM_SERIALS",
                 http_status=400
             )
     
     if code_format == "custom":
         if not custom_codes or len(custom_codes) != quantity:
-            raise ApiError(
-                "INVALID_CUSTOM_CODES",
-                f"تعداد کدهای دلخواه باید برابر با {quantity} باشد",
+            raise ApiError("INVALID_CUSTOM_CODES", "INVALID_CUSTOM_CODES",
                 http_status=400
             )
     
@@ -276,9 +266,7 @@ def generate_warranty_codes(
         if code_format == "custom" and custom_codes:
             code = custom_codes[i]
             if repo.check_code_exists(code, business_id):
-                raise ApiError(
-                    "DUPLICATE_CODE",
-                    f"کد {code} در این کسب و کار تکراری است",
+                raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE",
                     http_status=409
                 )
         elif code_format == "sequential":
@@ -289,15 +277,13 @@ def generate_warranty_codes(
                 if not repo.check_code_exists(code, business_id):
                     break
             else:
-                raise ApiError("CODE_GENERATION_FAILED", "تولید کد یکتا ناموفق بود", http_status=500)
+                raise ApiError("CODE_GENERATION_FAILED", "CODE_GENERATION_FAILED", http_status=500)
         
         # تولید یا استفاده از سریال دلخواه
         if serial_format == "custom" and custom_serials:
             warranty_serial = custom_serials[i]
             if repo.check_serial_exists(business_id, warranty_serial):
-                raise ApiError(
-                    "DUPLICATE_SERIAL",
-                    f"سریال {warranty_serial} تکراری است",
+                raise ApiError("DUPLICATE_SERIAL", "DUPLICATE_SERIAL",
                     http_status=409
                 )
         else:  # random
@@ -306,7 +292,7 @@ def generate_warranty_codes(
                 if not repo.check_serial_exists(business_id, warranty_serial):
                     break
             else:
-                raise ApiError("SERIAL_GENERATION_FAILED", "تولید سریال یکتا ناموفق بود", http_status=500)
+                raise ApiError("SERIAL_GENERATION_FAILED", "SERIAL_GENERATION_FAILED", http_status=500)
         
         # محاسبه تاریخ انقضا
         expires_at = None
@@ -380,9 +366,7 @@ def _check_activation_attempts(
     
     lockout_minutes = settings.activation_lockout_duration_minutes or 30
     if attempts >= settings.max_activation_attempts:
-        raise ApiError(
-            "TOO_MANY_ATTEMPTS",
-            f"تعداد تلاش‌های شما بیش از حد مجاز است. لطفاً {lockout_minutes} دقیقه دیگر تلاش کنید.",
+        raise ApiError("TOO_MANY_ATTEMPTS", "TOO_MANY_ATTEMPTS",
             http_status=429
         )
     
@@ -419,36 +403,34 @@ def activate_warranty(
     # یافتن کد گارانتی در کسب و کار مشخص شده
     warranty_code = repo.get_by_code(warranty_code_str, business_id)
     if not warranty_code:
-        raise ApiError("WARRANTY_CODE_NOT_FOUND", "کد گارانتی در این کسب و کار یافت نشد", http_status=404)
+        raise ApiError("WARRANTY_CODE_NOT_FOUND", "WARRANTY_CODE_NOT_FOUND", http_status=404)
     
     # بررسی فعال بودن پلاگین برای کسب و کار
     if not _check_warranty_plugin_active(db, warranty_code.business_id):
-        raise ApiError(
-            "PLUGIN_NOT_ACTIVE",
-            "پلاگین گارانتی برای این کسب و کار فعال نیست",
+        raise ApiError("PLUGIN_NOT_ACTIVE", "PLUGIN_NOT_ACTIVE",
             http_status=403
         )
     
     # بررسی سریال گارانتی
     if warranty_code.warranty_serial != warranty_serial:
-        raise ApiError("INVALID_WARRANTY_SERIAL", "سریال گارانتی معتبر نیست", http_status=400)
+        raise ApiError("INVALID_WARRANTY_SERIAL", "INVALID_WARRANTY_SERIAL", http_status=400)
     
     # بررسی وضعیت
     if warranty_code.status != "generated":
         if warranty_code.status == "activated":
-            raise ApiError("WARRANTY_ALREADY_ACTIVATED", "این گارانتی قبلاً فعال شده است", http_status=400)
+            raise ApiError("WARRANTY_ALREADY_ACTIVATED", "WARRANTY_ALREADY_ACTIVATED", http_status=400)
         elif warranty_code.status == "expired":
-            raise ApiError("WARRANTY_EXPIRED", "این گارانتی منقضی شده است", http_status=400)
+            raise ApiError("WARRANTY_EXPIRED", "WARRANTY_EXPIRED", http_status=400)
         elif warranty_code.status == "revoked":
-            raise ApiError("WARRANTY_REVOKED", "این گارانتی لغو شده است", http_status=400)
+            raise ApiError("WARRANTY_REVOKED", "WARRANTY_REVOKED", http_status=400)
         else:
-            raise ApiError("INVALID_WARRANTY_STATUS", f"وضعیت گارانتی معتبر نیست: {warranty_code.status}", http_status=400)
+            raise ApiError("INVALID_WARRANTY_STATUS", "INVALID_WARRANTY_STATUS", http_status=400)
     
     # بررسی انقضا
     if warranty_code.expires_at and warranty_code.expires_at < datetime.utcnow():
         warranty_code.status = "expired"
         db.commit()
-        raise ApiError("WARRANTY_EXPIRED", "این گارانتی منقضی شده است", http_status=400)
+        raise ApiError("WARRANTY_EXPIRED", "WARRANTY_EXPIRED", http_status=400)
     
     # دریافت تنظیمات
     settings = _get_or_create_warranty_settings(db, warranty_code.business_id)
@@ -460,7 +442,7 @@ def activate_warranty(
     product_instance = None
     if settings.require_serial_verification or settings.require_product_instance_match:
         if not product_serial:
-            raise ApiError("PRODUCT_SERIAL_REQUIRED", "وارد کردن سریال کالا الزامی است", http_status=400)
+            raise ApiError("PRODUCT_SERIAL_REQUIRED", "PRODUCT_SERIAL_REQUIRED", http_status=400)
         
         # جستجوی product_instance
         product_instance = db.query(ProductInstance).filter(
@@ -472,7 +454,7 @@ def activate_warranty(
         ).first()
         
         if not product_instance:
-            raise ApiError("PRODUCT_SERIAL_NOT_FOUND", "سریال کالا یافت نشد", http_status=404)
+            raise ApiError("PRODUCT_SERIAL_NOT_FOUND", "PRODUCT_SERIAL_NOT_FOUND", http_status=404)
         
         if settings.require_product_instance_match:
             warranty_code.product_instance_id = product_instance.id
@@ -577,7 +559,7 @@ def track_warranty(
             warranty_code = repo.get_by_serial(business_id, code_or_serial)
     
     if not warranty_code:
-        raise ApiError("WARRANTY_NOT_FOUND", "گارانتی یافت نشد", http_status=404)
+        raise ApiError("WARRANTY_NOT_FOUND", "WARRANTY_NOT_FOUND", http_status=404)
     
     # دریافت اطلاعات کالا
     product = db.query(Product).filter(Product.id == warranty_code.product_id).first()
@@ -629,15 +611,15 @@ def track_warranty_by_link(
     link = link_repo.get_by_link_code(link_code)
     
     if not link:
-        raise ApiError("LINK_NOT_FOUND", "لینک رهگیری یافت نشد", http_status=404)
+        raise ApiError("LINK_NOT_FOUND", "LINK_NOT_FOUND", http_status=404)
     
     # بررسی انقضا
     if link.expires_at and link.expires_at < datetime.utcnow():
-        raise ApiError("LINK_EXPIRED", "لینک رهگیری منقضی شده است", http_status=400)
+        raise ApiError("LINK_EXPIRED", "LINK_EXPIRED", http_status=400)
     
     # بررسی فعال بودن
     if not link.is_active:
-        raise ApiError("LINK_INACTIVE", "لینک رهگیری غیرفعال است", http_status=400)
+        raise ApiError("LINK_INACTIVE", "LINK_INACTIVE", http_status=400)
     
     # افزایش تعداد دسترسی
     link_repo.increment_access_count(link.id)
@@ -648,7 +630,7 @@ def track_warranty_by_link(
     warranty_code = warranty_code_repo.get_by_id(link.warranty_code_id)
     
     if not warranty_code:
-        raise ApiError("WARRANTY_CODE_NOT_FOUND", "کد گارانتی مرتبط با لینک یافت نشد", http_status=404)
+        raise ApiError("WARRANTY_CODE_NOT_FOUND", "WARRANTY_CODE_NOT_FOUND", http_status=404)
     
     return track_warranty(db, warranty_code.code, warranty_code.business_id)
 
@@ -665,9 +647,7 @@ def list_warranty_codes(
 ) -> Dict[str, Any]:
     """لیست کدهای گارانتی"""
     if not _check_warranty_plugin_active(db, business_id):
-        raise ApiError(
-            "PLUGIN_NOT_ACTIVE",
-            "پلاگین گارانتی برای این کسب و کار فعال نیست",
+        raise ApiError("PLUGIN_NOT_ACTIVE", "PLUGIN_NOT_ACTIVE",
             http_status=403
         )
     
@@ -720,9 +700,7 @@ def list_warranty_codes_by_person(
 ) -> Dict[str, Any]:
     """لیست کدهای گارانتی یک Person"""
     if not _check_warranty_plugin_active(db, business_id):
-        raise ApiError(
-            "PLUGIN_NOT_ACTIVE",
-            "پلاگین گارانتی برای این کسب و کار فعال نیست",
+        raise ApiError("PLUGIN_NOT_ACTIVE", "PLUGIN_NOT_ACTIVE",
             http_status=403
         )
     
@@ -775,9 +753,7 @@ def delete_warranty_code(
 ) -> Dict[str, Any]:
     """حذف یک کد گارانتی به صورت ایمن"""
     if not _check_warranty_plugin_active(db, business_id):
-        raise ApiError(
-            "PLUGIN_NOT_ACTIVE",
-            "پلاگین گارانتی برای این کسب و کار فعال نیست",
+        raise ApiError("PLUGIN_NOT_ACTIVE", "PLUGIN_NOT_ACTIVE",
             http_status=403
         )
     
@@ -785,17 +761,15 @@ def delete_warranty_code(
     warranty_code = repo.get_by_id(code_id)
     
     if not warranty_code:
-        raise ApiError("WARRANTY_CODE_NOT_FOUND", "کد گارانتی یافت نشد", http_status=404)
+        raise ApiError("WARRANTY_CODE_NOT_FOUND", "WARRANTY_CODE_NOT_FOUND", http_status=404)
     
     # بررسی تعلق به کسب و کار
     if warranty_code.business_id != business_id:
-        raise ApiError("ACCESS_DENIED", "شما دسترسی به این کد گارانتی ندارید", http_status=403)
+        raise ApiError("ACCESS_DENIED", "ACCESS_DENIED", http_status=403)
     
     # بررسی وضعیت کد برای حذف ایمن
     if not force and warranty_code.status in ["activated", "used"]:
-        raise ApiError(
-            "WARRANTY_CODE_ACTIVE",
-            "این کد گارانتی فعال شده است. برای حذف از پارامتر force استفاده کنید.",
+        raise ApiError("WARRANTY_CODE_ACTIVE", "WARRANTY_CODE_ACTIVE",
             http_status=400
         )
     
@@ -844,14 +818,12 @@ def delete_warranty_codes_bulk(
 ) -> Dict[str, Any]:
     """حذف گروهی کدهای گارانتی به صورت ایمن"""
     if not _check_warranty_plugin_active(db, business_id):
-        raise ApiError(
-            "PLUGIN_NOT_ACTIVE",
-            "پلاگین گارانتی برای این کسب و کار فعال نیست",
+        raise ApiError("PLUGIN_NOT_ACTIVE", "PLUGIN_NOT_ACTIVE",
             http_status=403
         )
     
     if not code_ids:
-        raise ApiError("INVALID_INPUT", "لیست کدها خالی است", http_status=400)
+        raise ApiError("INVALID_INPUT", "INVALID_INPUT", http_status=400)
     
     repo = WarrantyCodeRepository(db)
     tracking_repo = WarrantyTrackingRepository(db)

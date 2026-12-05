@@ -3,6 +3,8 @@ import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:pdf/pdf.dart';
 import 'package:web/web.dart' as web;
 
@@ -62,7 +64,7 @@ class _LabelPdfPreviewEmbedState extends State<LabelPdfPreviewEmbed> {
       if (!mounted || seq != _seq) return;
       if (bytes.isEmpty) {
         setState(() {
-          _error = 'فایل PDF خالی است';
+          _error = appL10n().lblPdfPdfFileIsEmpty;
           _loading = false;
         });
         return;
@@ -116,7 +118,7 @@ class _LabelPdfPreviewEmbedState extends State<LabelPdfPreviewEmbed> {
   String _friendlyPreviewError(Object e) {
     final raw = e.toString();
     if (raw.contains('show_line_discount') || raw.contains('doscount') || raw.contains('is undefined')) {
-      return 'خطای داخلی رندر پیش‌نمایش. لطفاً تنظیمات چاپ را بررسی کنید یا دوباره تلاش کنید.';
+      return appL10n().lblPdfInternalPreviewRenderingErrorCheckPrint;
     }
     if (raw.length > 180) return '${raw.substring(0, 180)}…';
     return raw;
@@ -149,7 +151,7 @@ class _LabelPdfPreviewEmbedState extends State<LabelPdfPreviewEmbed> {
             const CircularProgressIndicator(),
             const SizedBox(height: 12),
             Text(
-              'در حال آماده‌سازی پیش‌نمایش…',
+              appL10n().lblPdfPreparingPreview,
               style: theme.textTheme.bodyMedium,
             ),
           ],
@@ -166,7 +168,7 @@ class _LabelPdfPreviewEmbedState extends State<LabelPdfPreviewEmbed> {
               Icon(Icons.broken_image_outlined, size: 48, color: theme.colorScheme.error),
               const SizedBox(height: 12),
               Text(
-                'پیش‌نمایش باز نشد.',
+                appL10n().lblPdfPreviewDidNotOpen,
                 style: theme.textTheme.titleSmall,
                 textAlign: TextAlign.center,
               ),

@@ -44,7 +44,7 @@ _HEADER_ALIGN = Alignment(horizontal="center", vertical="center", wrap_text=True
 
 def _validate_xlsx(content: bytes) -> None:
 	if len(content) < 100 or content[:2] != b"PK":
-		raise ApiError("INVALID_FILE", "فایل Excel معتبر نیست.", http_status=400)
+		raise ApiError("INVALID_FILE", "INVALID_FILE", http_status=400)
 
 
 def _cell_str(value: Any) -> str:
@@ -60,7 +60,7 @@ def _cell_decimal(value: Any) -> Optional[Decimal]:
 	try:
 		return Decimal(s.replace(",", ""))
 	except (InvalidOperation, ValueError):
-		raise ApiError("INVALID_AMOUNT", f"مقدار عددی نامعتبر: {value}", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 
 def _write_header_row(ws, headers: List[str]) -> None:
@@ -166,17 +166,15 @@ def import_employees_from_excel(
 	ws = wb.active
 	rows = list(ws.iter_rows(values_only=True))
 	if not rows:
-		raise ApiError("EMPTY_FILE", "فایل Excel خالی است.", http_status=400)
+		raise ApiError("EMPTY_FILE", "EMPTY_FILE", http_status=400)
 	headers = [_cell_str(h).lower() for h in rows[0]]
 	required = {"employee_code"}
 	if "person_id" not in headers and "person_code" not in headers:
-		raise ApiError(
-			"MISSING_COLUMNS",
-			"ستون person_id یا person_code الزامی است.",
+		raise ApiError("MISSING_COLUMNS", "MISSING_COLUMNS",
 			http_status=400,
 		)
 	if "employee_code" not in headers:
-		raise ApiError("MISSING_COLUMNS", "ستون employee_code الزامی است.", http_status=400)
+		raise ApiError("MISSING_COLUMNS", "MISSING_COLUMNS", http_status=400)
 
 	dept_by_code = {
 		d.code: d.id
@@ -360,10 +358,10 @@ def import_run_lines_from_excel(
 	ws = wb.active
 	rows = list(ws.iter_rows(values_only=True))
 	if not rows:
-		raise ApiError("EMPTY_FILE", "فایل Excel خالی است.", http_status=400)
+		raise ApiError("EMPTY_FILE", "EMPTY_FILE", http_status=400)
 	headers = [_cell_str(h) for h in rows[0]]
 	if "employee_code" not in headers:
-		raise ApiError("MISSING_COLUMNS", "ستون employee_code الزامی است.", http_status=400)
+		raise ApiError("MISSING_COLUMNS", "MISSING_COLUMNS", http_status=400)
 
 	item_cols: Dict[int, int] = {}
 	for idx, h in enumerate(headers):
@@ -394,7 +392,7 @@ def import_run_lines_from_excel(
 		lines_payload.append({"employee_id": emp.id, "items": line_items})
 
 	if not lines_payload:
-		raise ApiError("NO_DATA", "هیچ ردیف معتبری در فایل یافت نشد.", http_status=400)
+		raise ApiError("NO_DATA", "NO_DATA", http_status=400)
 
 	if errors and dry_run:
 		return {"dry_run": True, "would_update_lines": len(lines_payload), "errors": errors, "error_count": len(errors)}

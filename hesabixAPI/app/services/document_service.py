@@ -242,9 +242,7 @@ def delete_document(db: Session, document_id: int, *, commit: bool = True) -> bo
     # بررسی وجود سند
     document = repo.get_document(document_id)
     if not document:
-        raise ApiError(
-            "DOCUMENT_NOT_FOUND",
-            "DOCUMENT_NOT_FOUND",
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND",
             http_status=404
         )
 
@@ -719,9 +717,7 @@ def update_manual_document(
     # بررسی وجود سند
     document = repo.get_document(document_id)
     if not document:
-        raise ApiError(
-            "DOCUMENT_NOT_FOUND",
-            "DOCUMENT_NOT_FOUND",
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND",
             http_status=404
         )
 
@@ -791,9 +787,7 @@ def update_manual_document(
         updated_document = repo.update_document(document_id, data)
         
         if not updated_document:
-            raise ApiError(
-                "UPDATE_FAILED",
-                "UPDATE_FAILED",
+            raise ApiError("UPDATE_FAILED", "UPDATE_FAILED",
                 http_status=500
             )
         

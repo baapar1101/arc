@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
@@ -70,7 +72,7 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
     if (_transactions.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'برای تعدیل مطابق اقلام، حداقل یک ردیف طرف‌حساب لازم است',
+        message: appL10n().expIncAtLeastOnePersonRowIs,
       );
       return;
     }
@@ -81,7 +83,7 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: 'مبلغ ردیف آخر طرف‌حساب پس از تعدیل منفی می‌شود.',
+        message: appL10n().expIncFTheLastCounterpartyRowAmountWould,
       );
       return;
     }
@@ -95,7 +97,7 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
     if (_items.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: 'برای تعدیل مطابق طرف‌حساب، حداقل یک ردیف اقلام لازم است',
+        message: appL10n().expIncAtLeastOneItemRowIs,
       );
       return;
     }
@@ -106,7 +108,7 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
     if (newAmt < -_balanceEpsilon) {
       SnackBarHelper.showError(
         context,
-        message: 'مبلغ ردیف آخر اقلام پس از تعدیل منفی می‌شود.',
+        message: appL10n().expIncFTheLastItemRowAmountWould,
       );
       return;
     }
@@ -140,12 +142,12 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
         OutlinedButton.icon(
           onPressed: canMatchItems ? _onBalanceFavoringItemsColumn : null,
           icon: const Icon(Icons.receipt_long, size: 18),
-          label: const Text('مطابق اقلام'),
+          label: Text(appL10n().expIncMatchItems),
         ),
         OutlinedButton.icon(
           onPressed: canMatchTx ? _onBalanceFavoringCounterpartiesColumn : null,
           icon: const Icon(Icons.payments, size: 18),
-          label: const Text('مطابق طرف‌حساب'),
+          label: Text(appL10n().expIncMatchPerson),
         ),
       ],
     );
@@ -170,9 +172,9 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: Row(
                   children: [
-                    const Expanded(child: Text('هزینه و درآمد', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+                    Expanded(child: Text(appL10n().expenseAndIncome, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
                     SegmentedButton<String>(
-                      segments: const [ButtonSegment(value: 'expense', label: Text('هزینه')), ButtonSegment(value: 'income', label: Text('درآمد'))],
+                      segments: [ButtonSegment(value: 'expense', label: Text(appL10n().documentTypeExpense)), ButtonSegment(value: 'income', label: Text(appL10n().documentTypeIncome))],
                       selected: {_docType},
                       onSelectionChanged: (s) => setState(() => _docType = s.first),
                     ),
@@ -183,8 +185,8 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
                         value: _docDate,
                         calendarController: widget.calendarController,
                         onChanged: (d) => setState(() => _docDate = d ?? _docDate),
-                        labelText: 'تاریخ سند',
-                        hintText: 'انتخاب تاریخ',
+                        labelText: appL10n().yearEndSplitBasisDocumentDate,
+                        hintText: appL10n().selectDate,
                       ),
                     ),
                   ],
@@ -196,7 +198,7 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
                   businessId: widget.businessId,
                   scope: FrequentDescriptionScope.expenseIncome,
                   controller: _descCtrl,
-                  decoration: const InputDecoration(labelText: 'توضیحات کلی سند', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: appL10n().rpDocumentDescription, border: OutlineInputBorder()),
                   maxLines: 2,
                 ),
               ),
@@ -237,9 +239,9 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
                             spacing: 16,
                             runSpacing: 8,
                             children: [
-                              _chip(context, 'جمع اقلام', sumItems),
-                              _chip(context, 'جمع طرف‌حساب', sumTx),
-                              _chip(context, 'اختلاف', diff, isError: diff != 0),
+                              _chip(context, appL10n().stV3ItemsTotal, sumItems),
+                              _chip(context, appL10n().expIncPersonTotal, sumTx),
+                              _chip(context, appL10n().rpDifference, diff, isError: diff != 0),
                             ],
                           ),
                           Padding(
@@ -249,9 +251,9 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
                         ],
                       ),
                     ),
-                    TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
+                    TextButton(onPressed: () => Navigator.pop(context), child: Text(appL10n().cancel)),
                     const SizedBox(width: 8),
-                    FilledButton.icon(onPressed: _canSave ? _save : null, icon: const Icon(Icons.save), label: const Text('ثبت')),
+                    FilledButton.icon(onPressed: _canSave ? _save : null, icon: const Icon(Icons.save), label: Text(appL10n().submit)),
                   ],
                 ),
               ),
@@ -297,11 +299,11 @@ class _ExpenseIncomeDialogState extends State<ExpenseIncomeDialog> {
       if (!mounted) return;
       Navigator.pop(context); // loading
       Navigator.pop(context, true); // dialog success
-      SnackBarHelper.showSuccess(context, message: 'سند با موفقیت ثبت شد');
+      SnackBarHelper.showSuccess(context, message: appL10n().expIncDocumentPosted);
     } catch (e) {
       if (!mounted) return;
       Navigator.pop(context); // loading
-      SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+      SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
     }
   }
 
@@ -349,14 +351,14 @@ class _ItemsPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(child: Text('اقلام')),
+              Expanded(child: Text(appL10n().qsItems)),
               IconButton(onPressed: () { final nl = List<_ItemLine>.from(lines); nl.add(_ItemLine.empty()); onChanged(nl); }, icon: const Icon(Icons.add)),
             ],
           ),
           const SizedBox(height: 8),
           Expanded(
             child: lines.isEmpty
-                ? const Center(child: Text('موردی ثبت نشده'))
+                ? Center(child: Text(appL10n().expIncNoItemsYet))
                 : ListView.separated(
                     itemCount: lines.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
@@ -417,8 +419,8 @@ class _ItemTileState extends State<_ItemTile> {
                     businessId: widget.businessId,
                     selectedAccount: widget.line.account,
                     onChanged: (acc) => widget.onChanged(widget.line.copyWith(account: acc)),
-                    label: 'حساب *',
-                    hintText: 'انتخاب حساب',
+                    label: appL10n().docDlgAccount2,
+                    hintText: appL10n().workflowConfigSelectAccount,
                     isRequired: true,
                   ),
                 ),
@@ -427,7 +429,7 @@ class _ItemTileState extends State<_ItemTile> {
                   width: 180,
                   child: TextFormField(
                     controller: _amountCtrl,
-                    decoration: const InputDecoration(labelText: 'مبلغ', hintText: '1,000,000'),
+                    decoration: InputDecoration(labelText: appL10n().loanFacilityAmount, hintText: '1,000,000'),
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       EnglishDigitsFormatter(),
@@ -448,7 +450,7 @@ class _ItemTileState extends State<_ItemTile> {
               businessId: widget.businessId,
               scope: FrequentDescriptionScope.expenseIncome,
               controller: _descCtrl,
-              decoration: const InputDecoration(labelText: 'توضیحات'),
+              decoration: InputDecoration(labelText: appL10n().reportTemplateFieldDescription),
               onChanged: (v) => widget.onChanged(widget.line.copyWith(description: v.trim().isEmpty ? null : v.trim())),
             ),
           ],

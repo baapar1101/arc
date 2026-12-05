@@ -8,6 +8,7 @@ from enum import Enum
 from sqlalchemy.orm import Session
 from app.core.auth_dependency import AuthContext
 from app.services.ai.ai_handler_convention import wrap_registry_service_func
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 
 class AIRole(str, Enum):
@@ -385,6 +386,9 @@ class AIFunctionRegistry:
         from app.services.ai.ai_function_extensions_memory import register_memory_functions
 
         register_memory_functions(self)
+        from app.services.ai.ai_function_extensions_knowledge import register_knowledge_functions
+
+        register_knowledge_functions(self)
         from app.services.ai.ai_function_extensions_session_todos import (
             register_session_todo_functions,
         )
@@ -615,18 +619,11 @@ class AIFunctionRegistry:
                 "invoice_sales_return",
                 "invoice_purchase_return",
             } and not data.get("person_id"):
-                raise ValueError(
-                    "person_id الزامی است. ابتدا search_persons را صدا بزن و id عددی شخص را بفرست."
-                )
+                raise ValueError("AI_VE_d88046004e8e")
             if not data.get("currency_id"):
-                raise ValueError(
-                    "currency_id مشخص نیست. list_currencies را صدا بزن یا ارز پیش‌فرض کسب‌وکار را تنظیم کنید."
-                )
+                raise ValueError("AI_VE_312ab2b69ebf")
             if not data.get("invoice_type"):
-                raise ValueError(
-                    "invoice_type الزامی است: invoice_sales، invoice_purchase، "
-                    "invoice_sales_return یا invoice_purchase_return."
-                )
+                raise ValueError("AI_VE_1feeaefc3804")
             return create_invoice(db, business_id, user_id, data)
 
         from app.services.ai.ai_tool_payloads import (
@@ -701,10 +698,10 @@ class AIFunctionRegistry:
             """get_product امضای user_id ندارد — wrapper آرگومان‌های جلسه را می‌بلعد."""
             pid = product_id if product_id is not None else kwargs.get("id")
             if pid is None:
-                raise ValueError("product_id الزامی است. از search_products فیلد id را بردار.")
+                raise ValueError("AI_VE_a3e427d3cc48")
             data = get_product(db, int(pid), int(business_id))
             if not data:
-                raise ValueError(f"کالا/خدمت {pid} در این کسب‌وکار یافت نشد.")
+                raise ValueError(mcp_fmt("AI_VF_51971506b2a9", pid=pid))
             return data
 
         self.register(AIFunction(
@@ -935,9 +932,7 @@ class AIFunctionRegistry:
             if not has_business_permission_for_business(
                 user_context, db, int(business_id), "opening_balance", "edit"
             ):
-                raise ApiError(
-                    "OPENING_BALANCE_PERMISSION_REQUIRED",
-                    "برای ثبت مانده افتتاحیه به دسترسی ویرایش تراز افتتاحیه نیاز است",
+                raise ApiError("OPENING_BALANCE_PERMISSION_REQUIRED", "OPENING_BALANCE_PERMISSION_REQUIRED",
                     http_status=403,
                 )
 
@@ -997,7 +992,7 @@ class AIFunctionRegistry:
             business_id = args.get("business_id") or context.get("business_id")
             person_id = args.get("person_id")
             if not person_id:
-                raise ValueError("person_id الزامی است.")
+                raise ValueError("AI_VE_7665b9755366")
 
             person_data = PersonUpdateRequest(**build_update_person_payload(args))
             _ensure_person_opening_balance_permission(
@@ -2155,8 +2150,13 @@ class AIFunctionRegistry:
         if func.business_context_required and not effective_business_id:
             raise ValueError(f"Function {name} requires business context")
         
-        # فراخوانی handler (handler خودش business_id را از session inject می‌کند)
-        return func.handler(arguments, context)
+        from app.services.ai.ai_mcp_tool_util import bind_mcp_locale, reset_mcp_locale
+
+        token = bind_mcp_locale(context)
+        try:
+            return func.handler(arguments, context)
+        finally:
+            reset_mcp_locale(token)
 
 
 # Singleton instance

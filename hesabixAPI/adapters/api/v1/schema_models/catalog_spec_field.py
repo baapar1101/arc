@@ -20,7 +20,7 @@ class CatalogSpecFieldCreateRequest(BaseModel):
 			return "text"
 		valid_types = ["text", "number", "date", "select", "boolean"]
 		if v not in valid_types:
-			raise ValueError(f"data_type باید یکی از {valid_types} باشد")
+			raise ValueError("INVALID_DATA_TYPE")
 		return v
 
 	@field_validator("options")
@@ -30,7 +30,7 @@ class CatalogSpecFieldCreateRequest(BaseModel):
 			return None
 		if info.data and info.data.get("data_type") == "select":
 			if not v or len(v) == 0:
-				raise ValueError("برای نوع select باید حداقل یک گزینه مشخص شود")
+				raise ValueError("SELECT_OPTIONS_REQUIRED")
 		return v
 
 
@@ -50,5 +50,5 @@ class CatalogSpecFieldUpdateRequest(BaseModel):
 			return None
 		valid_types = ["text", "number", "date", "select", "boolean"]
 		if v not in valid_types:
-			raise ValueError(f"data_type باید یکی از {valid_types} باشد")
+			raise ValueError("INVALID_DATA_TYPE")
 		return v

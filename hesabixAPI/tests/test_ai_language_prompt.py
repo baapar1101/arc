@@ -14,6 +14,11 @@ from app.services.ai.ai_language_prompt import (
 def test_normalize_language_code():
     assert normalize_language_code("fa-IR") == "fa"
     assert normalize_language_code("en-US") == "en"
+    assert normalize_language_code("fa-AF") == "fa-AF"
+    assert normalize_language_code("ar-SA") == "ar"
+    assert normalize_language_code("tr") == "tr"
+    assert normalize_language_code("ps") == "ps"
+    assert normalize_language_code("ckb") == "ckb"
     assert normalize_language_code(None) == "fa"
 
 
@@ -56,6 +61,10 @@ def test_resolve_effective_chat_language_prefers_memory_without_message():
 def test_detect_message_language():
     assert detect_message_language("سلام گزارش بده") == "fa"
     assert detect_message_language("Show sales report") == "en"
+    assert detect_message_language("گزارش فروش را نشان بده") == "fa"
+    assert detect_message_language("فاتورة المبيعات") == "ar"
+    assert detect_message_language("Satış raporunu göster") == "tr"
+    assert detect_message_language("د پلور راپور وښایه ټ") == "ps"
     assert detect_message_language("") is None
 
 
@@ -87,6 +96,14 @@ def test_build_language_context_prompt_block_en():
     block = build_language_context_prompt_block("en")
     assert "English" in block
     assert "analysis-panel" in block or "analysis panel" in block
+
+
+def test_build_language_context_prompt_block_arabic_script_not_persian():
+    ar = build_language_context_prompt_block("ar")
+    assert "العربية" in ar
+    assert "فارسی" not in ar
+    dari = build_language_context_prompt_block("fa-AF")
+    assert "دری" in dari
 
 
 def test_visible_reasoning_markdown_hides_english_for_fa():

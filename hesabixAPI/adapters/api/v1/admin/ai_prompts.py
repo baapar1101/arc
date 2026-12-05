@@ -32,9 +32,7 @@ async def get_default_prompts(
     ctx: AuthContext = Depends(get_current_user),
 ) -> Dict[str, Any]:
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError(
-            "FORBIDDEN",
-            "فقط مدیر سیستم می‌تواند prompt های پیش‌فرض را مشاهده کند",
+        raise ApiError("FORBIDDEN", "FORBIDDEN",
             http_status=403,
         )
 
@@ -50,12 +48,12 @@ async def get_default_prompt(
     ctx: AuthContext = Depends(get_current_user),
 ) -> Dict[str, Any]:
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "دسترسی مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     prompts = list_effective_default_prompts(db)
     match = next((p for p in prompts if p["prompt_key"] == prompt_key), None)
     if not match:
-        raise ApiError("PROMPT_NOT_FOUND", f"Prompt یافت نشد: {prompt_key}", http_status=404)
+        raise ApiError("PROMPT_NOT_FOUND", "PROMPT_NOT_FOUND", http_status=404)
     return success_response(match, request)
 
 
@@ -68,7 +66,7 @@ async def update_default_prompt_endpoint(
     ctx: AuthContext = Depends(get_current_user),
 ) -> Dict[str, Any]:
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند prompt پیش‌فرض را ویرایش کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     try:
         prompt = update_default_prompt_by_key(db, prompt_key, body.content.strip())
@@ -99,14 +97,14 @@ async def reset_default_prompt_endpoint(
     ctx: AuthContext = Depends(get_current_user),
 ) -> Dict[str, Any]:
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "دسترسی مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     try:
         data = reset_default_prompt_by_key(db, prompt_key)
     except ValueError as exc:
         raise ApiError("INVALID_PROMPT_KEY", str(exc), http_status=400)
 
-    return success_response(data, request, "Prompt به مقدار پیش‌فرض بازگردانده شد")
+    return success_response(data, request, "PROMPT_RESTORED_DEFAULT")
 
 
 @router.delete("/default/{prompt_key}", summary="حذف prompt سفارشی (بازگشت به fallback)")
@@ -117,8 +115,8 @@ async def delete_default_prompt_endpoint(
     ctx: AuthContext = Depends(get_current_user),
 ) -> Dict[str, Any]:
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "دسترسی مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     delete_default_prompt_by_key(db, prompt_key)
     data = reset_default_prompt_by_key(db, prompt_key)
-    return success_response(data, request, "Prompt سفارشی حذف شد")
+    return success_response(data, request, "CUSTOM_PROMPT_DELETED")

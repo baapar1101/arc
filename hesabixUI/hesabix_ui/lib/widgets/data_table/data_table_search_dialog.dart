@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'data_table_config.dart';
 import 'helpers/data_table_utils.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -74,7 +75,7 @@ class _DataTableSearchDialogState extends State<DataTableSearchDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return AlertDialog(
@@ -122,7 +123,7 @@ class _DataTableSearchDialogState extends State<DataTableSearchDialog> {
       case ColumnFilterType.multiSelect:
         return t.multiSelectFilter;
       case ColumnFilterType.categoryTree:
-        return 'فیلتر دسته‌بندی درختی';
+        return appL10n().dtSrchTreeCategoryFilter;
       default:
         return t.searchInColumn(widget.columnLabel);
     }
@@ -261,7 +262,7 @@ class _DataTableSearchDialogState extends State<DataTableSearchDialog> {
     if (widget.businessId == null) {
       return [
         Text(
-          'برای استفاده از فیلتر دسته‌بندی، businessId لازم است',
+          appL10n().dtSrchBusinessidIsRequiredToUseThe,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -271,7 +272,7 @@ class _DataTableSearchDialogState extends State<DataTableSearchDialog> {
 
     return [
       Text(
-        'انتخاب دسته‌بندی (کالاهای زیرمجموعه‌ها نیز نمایش داده می‌شوند)',
+        appL10n().dtSrchSelectACategoryProductsInSubcategories,
         style: theme.textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.w600,
         ),
@@ -448,7 +449,7 @@ class _DataTableDateRangeDialogState extends State<DataTableDateRangeDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return AlertDialog(
@@ -572,7 +573,7 @@ class ActiveFiltersWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     
     final hasFilters = columnSearchValues.isNotEmpty || 
@@ -649,7 +650,7 @@ class ActiveFiltersWidget extends StatelessWidget {
                 final isCategoryTree = isCategoryId || 
                     (categoryNameColumn != null && categoryNameColumn.filterType == ColumnFilterType.categoryTree);
                 final columnLabel = isCategoryTree 
-                    ? 'دسته‌بندی' 
+                    ? appL10n().category 
                     : DataTableUtils.getColumnLabel(columnName, columns);
                 final filterOptions = DataTableUtils.getColumnFilterOptions(columnName, columns);
                 
@@ -664,7 +665,7 @@ class ActiveFiltersWidget extends StatelessWidget {
                   }).join(', ');
                   displayText += selectedLabels;
                 } else if (isCategoryTree) {
-                  displayText += '${selectedValues.length} دسته‌بندی انتخاب شده';
+                  displayText += appL10n().dtSrchP0CategoriesSelected('${selectedValues.length}');
                 } else {
                   displayText += selectedValues.join(', ');
                 }
@@ -983,15 +984,15 @@ class _CategoryTreeFilterWidgetState extends State<_CategoryTreeFilterWidget> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
-      return Center(child: Text('خطا: $_error'));
+      return Center(child: Text(appL10n().docDlgErrorP0('${_error}')));
     }
 
     return Column(
       children: [
         // جستجو
         TextField(
-          decoration: const InputDecoration(
-            hintText: 'جستجو در دسته‌بندی‌ها...',
+          decoration: InputDecoration(
+            hintText: appL10n().dtSrchSearchCategories,
             prefixIcon: Icon(Icons.search),
             border: OutlineInputBorder(),
             isDense: true,
@@ -1010,16 +1011,16 @@ class _CategoryTreeFilterWidgetState extends State<_CategoryTreeFilterWidget> {
             TextButton.icon(
               onPressed: _expandAll,
               icon: const Icon(Icons.unfold_more, size: 16),
-              label: const Text('باز کردن همه'),
+              label: Text(appL10n().expandAllCategories),
             ),
             TextButton.icon(
               onPressed: _collapseAll,
               icon: const Icon(Icons.unfold_less, size: 16),
-              label: const Text('بستن همه'),
+              label: Text(appL10n().collapseAllCategories),
             ),
             const Spacer(),
             Text(
-              '${_selectedIds.length} مورد انتخاب شده',
+              appL10n().warrP0ItemsSelected('${_selectedIds.length}'),
               style: theme.textTheme.bodySmall,
             ),
           ],

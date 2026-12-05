@@ -67,7 +67,7 @@ def get_catalog_spec_field_handler(args, context):
 
     data = mcp_run(get_catalog_spec_field, mcp_db(context), mcp_bid(context), int(args["field_id"]))
     if not data:
-        raise ValueError("فیلد مشخصات یافت نشد")
+        raise ValueError("AI_VE_88de32d5fc35")
     return mcp_jsonable(data)
 
 
@@ -86,7 +86,7 @@ def update_catalog_spec_field_handler(args, context):
     payload = CatalogSpecFieldUpdateRequest(**{k: v for k, v in args.items() if k in _CREATE_KEYS})
     result = mcp_run(update_catalog_spec_field, mcp_db(context), mcp_bid(context), int(args["field_id"]), payload)
     if not result:
-        raise ValueError("فیلد مشخصات یافت نشد")
+        raise ValueError("AI_VE_88de32d5fc35")
     return mcp_jsonable(mcp_unwrap(result) if isinstance(result, dict) else result)
 
 
@@ -95,7 +95,7 @@ def delete_catalog_spec_field_handler(args, context):
 
     ok = mcp_run(delete_catalog_spec_field, mcp_db(context), mcp_bid(context), int(args["field_id"]))
     if not ok:
-        raise ValueError("فیلد مشخصات یافت نشد")
+        raise ValueError("AI_VE_88de32d5fc35")
     return {"deleted": True, "id": int(args["field_id"])}
 
 

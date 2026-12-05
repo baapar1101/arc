@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'ai_chat_design.dart';
 
@@ -44,56 +46,56 @@ class AIChatToolbar extends StatelessWidget {
     if (!isHomeMode && hasSession && onSearch != null) {
       items.add(_ToolbarItem(
         icon: Icons.search_rounded,
-        label: 'جستجو',
+        label: appL10n().searchInNameEmail,
         onTap: onSearch!,
       ));
     }
     if (!isHomeMode && hasSession && onMemory != null) {
       items.add(_ToolbarItem(
         icon: Icons.psychology_outlined,
-        label: 'حافظه',
+        label: appL10n().aAiPromptsAdminPageMemory,
         onTap: onMemory!,
       ));
     }
     if (hasBusiness && onSkills != null) {
       items.add(_ToolbarItem(
         icon: Icons.extension_outlined,
-        label: 'مهارت‌ها',
+        label: appL10n().aiTbSkills,
         onTap: onSkills!,
       ));
     }
     if (hasBusiness && onConnectors != null) {
       items.add(_ToolbarItem(
         icon: Icons.link_rounded,
-        label: 'کانکتورها',
+        label: appL10n().aiChatConnectors,
         onTap: onConnectors!,
       ));
     }
     if (hasBusiness && onKnowledge != null) {
       items.add(_ToolbarItem(
         icon: Icons.menu_book_outlined,
-        label: 'دانشنامه',
+        label: appL10n().aiChatKnowledgeBase,
         onTap: onKnowledge!,
       ));
     }
     if (!isHomeMode && hasSession && onExport != null) {
       items.add(_ToolbarItem(
         icon: Icons.ios_share_outlined,
-        label: 'خروجی',
+        label: appL10n().export,
         onTap: onExport!,
       ));
     }
     if (onVoiceSettings != null) {
       items.add(_ToolbarItem(
         icon: Icons.tune_rounded,
-        label: 'صدا',
+        label: appL10n().aiVoicePickTts,
         onTap: onVoiceSettings!,
       ));
     }
     if (showFocusToggle && onToggleFocus != null) {
       items.add(_ToolbarItem(
         icon: focusMode ? Icons.view_sidebar_rounded : Icons.crop_landscape_rounded,
-        label: focusMode ? 'نمای کامل' : 'تمرکز',
+        label: focusMode ? appL10n().aiChatFullView : appL10n().aiTbFocus,
         onTap: onToggleFocus!,
         selected: focusMode,
       ));

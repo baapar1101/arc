@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/warehouse_model.dart';
 import '../../services/bulk_default_warehouse_service.dart';
 import '../../services/warehouse_service.dart';
@@ -66,7 +67,7 @@ class _BulkDefaultWarehouseDialogState extends State<BulkDefaultWarehouseDialog>
       });
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message: '${t.error}: ${ErrorExtractor.forContext(e, context)}',
@@ -107,7 +108,7 @@ class _BulkDefaultWarehouseDialogState extends State<BulkDefaultWarehouseDialog>
       setState(() => _preview = data);
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message: t.previewError(ErrorExtractor.forContext(e, context)),
@@ -118,7 +119,7 @@ class _BulkDefaultWarehouseDialogState extends State<BulkDefaultWarehouseDialog>
   }
 
   Future<void> _applyRequest() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirm = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -198,7 +199,7 @@ class _BulkDefaultWarehouseDialogState extends State<BulkDefaultWarehouseDialog>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AlertDialog(
       title: Text(t.bulkDefaultWarehouseTitle),
       content: SizedBox(
@@ -295,7 +296,7 @@ class _PreviewBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final total = preview['total_requested'];
     final found = preview['found_count'];
     final willUpdate = preview['will_update_count'];
@@ -366,7 +367,7 @@ class _ResultBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final total = result['total_requested'];
     final found = result['found_count'];
     final updated = result['updated_count'];

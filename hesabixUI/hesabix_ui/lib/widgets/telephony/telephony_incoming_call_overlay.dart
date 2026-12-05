@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/auth_store.dart';
 import '../../services/telephony/softphone_engine.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// Overlay سراسری تماس ورودی Softphone — روی هر صفحهٔ BusinessShell.
 class TelephonyIncomingCallOverlay extends StatefulWidget {
@@ -74,7 +75,7 @@ class _TelephonyIncomingCallOverlayState extends State<TelephonyIncomingCallOver
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).telephonyAnswerFailed('$e'))),
+        SnackBar(content: Text(appL10n().telephonyAnswerFailed('$e'))),
       );
     }
   }
@@ -87,7 +88,7 @@ class _TelephonyIncomingCallOverlayState extends State<TelephonyIncomingCallOver
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!widget.pluginActive) return const SizedBox.shrink();
     final engine = _engine;
     if (engine == null || engine.state != SoftphoneConnectionState.ringing) {

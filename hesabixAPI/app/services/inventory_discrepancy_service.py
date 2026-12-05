@@ -47,9 +47,7 @@ def _correction_request_fingerprint(document_date: date, lines: list[dict[str, A
             for line in lines
         )
     except (TypeError, ValueError, ArithmeticError) as exc:
-        raise ApiError(
-            "INVALID_STOCK_CORRECTION_LINES",
-            "اطلاعات ردیف‌های اصلاح موجودی نامعتبر است",
+        raise ApiError("INVALID_STOCK_CORRECTION_LINES", "INVALID_STOCK_CORRECTION_LINES",
             http_status=400,
         ) from exc
     raw = json.dumps(
@@ -65,9 +63,7 @@ def _normalize_correction_request_token(value: Any) -> str | None:
     if not token:
         return None
     if not _QUICK_SALES_CORRECTION_TOKEN_RE.fullmatch(token):
-        raise ApiError(
-            "INVALID_STOCK_CORRECTION_REQUEST_TOKEN",
-            "شناسه درخواست اصلاح موجودی نامعتبر است",
+        raise ApiError("INVALID_STOCK_CORRECTION_REQUEST_TOKEN", "INVALID_STOCK_CORRECTION_REQUEST_TOKEN",
             http_status=400,
         )
     return token
@@ -238,7 +234,7 @@ def get_case(db: Session, business_id: int, case_id: int) -> InventoryDiscrepanc
         InventoryDiscrepancyCase.business_id == int(business_id),
     ).first()
     if not row:
-        raise ApiError("INVENTORY_DISCREPANCY_NOT_FOUND", "پرونده مغایرت یافت نشد", http_status=404)
+        raise ApiError("INVENTORY_DISCREPANCY_NOT_FOUND", "INVENTORY_DISCREPANCY_NOT_FOUND", http_status=404)
     return row
 
 
@@ -259,9 +255,7 @@ def create_goods_income_correction(
 ) -> dict[str, Any]:
     """کسری ناشی از موجودی فیزیکی ثبت‌نشده را با تاریخ واقعی کشف اصلاح می‌کند."""
     if not user_can_post:
-        raise ApiError(
-            "GOODS_INCOME_POST_PERMISSION_REQUIRED",
-            "برای اصلاح فوری موجودی، مجوز قطعی‌کردن کالای درآمدشده لازم است",
+        raise ApiError("GOODS_INCOME_POST_PERMISSION_REQUIRED", "GOODS_INCOME_POST_PERMISSION_REQUIRED",
             http_status=403,
         )
     from app.services.goods_expense_income_service import (
@@ -285,9 +279,7 @@ def create_goods_income_correction(
         if existing is not None:
             existing_fingerprint = (existing.extra_info or {}).get("request_fingerprint")
             if existing_fingerprint != fingerprint:
-                raise ApiError(
-                    "STOCK_CORRECTION_REQUEST_TOKEN_REUSED",
-                    "این شناسه درخواست قبلاً برای اصلاح دیگری استفاده شده است",
+                raise ApiError("STOCK_CORRECTION_REQUEST_TOKEN_REUSED", "STOCK_CORRECTION_REQUEST_TOKEN_REUSED",
                     http_status=409,
                 )
             result = _document_to_dict(existing, db)
@@ -346,7 +338,7 @@ def resolve_case_with_goods_income(
     )
     case = get_case(db, business_id, case_id)
     if case.status != "open":
-        raise ApiError("INVENTORY_DISCREPANCY_ALREADY_RESOLVED", "این پرونده قبلاً رسیدگی شده است", http_status=409)
+        raise ApiError("INVENTORY_DISCREPANCY_ALREADY_RESOLVED", "INVENTORY_DISCREPANCY_ALREADY_RESOLVED", http_status=409)
     by_line_id = {int(x.get("case_line_id")): x for x in lines if x.get("case_line_id")}
     correction_lines: list[dict[str, Any]] = []
     for case_line in case.lines:
@@ -354,9 +346,7 @@ def resolve_case_with_goods_income(
         remaining = _decimal(case_line.shortage_quantity) - _decimal(case_line.resolved_quantity)
         qty = _decimal(requested.get("quantity", remaining))
         if qty <= 0 or qty != remaining:
-            raise ApiError(
-                "INVALID_RESOLUTION_QUANTITY",
-                "برای بستن پرونده باید تمام مقدار باقیمانده اصلاح شود",
+            raise ApiError("INVALID_RESOLUTION_QUANTITY", "INVALID_RESOLUTION_QUANTITY",
                 http_status=400,
             )
         correction_lines.append(
@@ -386,9 +376,7 @@ def resolve_case_with_goods_income(
     for case_line in case.lines:
         actual = actual_by_case_line.get(int(case_line.id))
         if not actual:
-            raise ApiError(
-                "INVENTORY_RESOLUTION_LINE_MISMATCH",
-                "ردیف سند اصلاح با پرونده مغایرت تطبیق ندارد",
+            raise ApiError("INVENTORY_RESOLUTION_LINE_MISMATCH", "INVENTORY_RESOLUTION_LINE_MISMATCH",
                 http_status=500,
             )
         qty = _decimal(actual.get("quantity"))

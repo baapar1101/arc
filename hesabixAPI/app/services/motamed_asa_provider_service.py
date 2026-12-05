@@ -99,14 +99,14 @@ def save_motamed_asa_credential(db: Session, payload: dict[str, Any]) -> TaxProv
     base_url = str(payload.get("base_url") or MOTAMED_ASA_BASE_URL).strip().rstrip("/")
     parsed = urlsplit(base_url)
     if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
-        raise ApiError("INVALID_PROVIDER_URL", "نشانی API معتمد آسا باید HTTPS معتبر باشد.", http_status=400)
+        raise ApiError("INVALID_PROVIDER_URL", "INVALID_PROVIDER_URL", http_status=400)
     if parsed.query or parsed.fragment or parsed.path not in ("", "/"):
-        raise ApiError("INVALID_PROVIDER_URL", "نشانی API معتمد آسا فقط دامنه است و مسیر، query یا fragment ندارد.", http_status=400)
+        raise ApiError("INVALID_PROVIDER_URL", "INVALID_PROVIDER_URL", http_status=400)
 
     client_id = str(payload.get("client_id") or "").strip()
     client_secret = str(payload.get("client_secret") or "")
     if client_id and not client_id.startswith("v2-partner-"):
-        raise ApiError("INVALID_CLIENT_ID", "شناسه کلاینت همکار باید با v2-partner- شروع شود.", http_status=400)
+        raise ApiError("INVALID_CLIENT_ID", "INVALID_CLIENT_ID", http_status=400)
 
     credential = get_motamed_asa_credential(db)
     if credential is None:
@@ -133,9 +133,7 @@ def _partner_secrets(credential: TaxProviderCredential) -> tuple[str, str]:
     client_id = _decrypt(credential.username_encrypted, "شناسه کلاینت همکار")
     client_secret = _decrypt(credential.password_encrypted, "رمز کلاینت همکار")
     if not client_id or not client_secret:
-        raise ApiError(
-            "TAX_PROVIDER_NOT_CONFIGURED",
-            "شناسه و رمز کلاینت حسابیکس در معتمد آسا در مدیریت سیستم کامل نیست.",
+        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "TAX_PROVIDER_NOT_CONFIGURED",
             http_status=503,
         )
     return client_id, client_secret
@@ -150,7 +148,7 @@ def _partner_token(client: MotamedAsaClient, credential: TaxProviderCredential) 
 def test_motamed_asa_connection(db: Session) -> dict[str, Any]:
     credential = get_motamed_asa_credential(db)
     if credential is None:
-        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "ابتدا شناسه و رمز کلاینت معتمد آسا را ثبت کنید.", http_status=400)
+        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "TAX_PROVIDER_NOT_CONFIGURED", http_status=400)
     client = MotamedAsaClient(credential.base_url)
     try:
         profile = client.partner_profile(_partner_token(client, credential))
@@ -215,9 +213,7 @@ def motamed_asa_provider_state(db: Session, business_id: int) -> dict[str, Any]:
 def _require_active_credential(db: Session) -> TaxProviderCredential:
     credential = get_motamed_asa_credential(db)
     if not motamed_asa_available(credential):
-        raise ApiError(
-            "TAX_PROVIDER_NOT_CONFIGURED",
-            "ارسال از طریق معتمد آسا هنوز در مدیریت سیستم فعال نشده است.",
+        raise ApiError("TAX_PROVIDER_NOT_CONFIGURED", "TAX_PROVIDER_NOT_CONFIGURED",
             http_status=503,
         )
     return credential  # type: ignore[return-value]
@@ -239,16 +235,12 @@ def _ensure_economic_code(db: Session, business_id: int, setting: TaxSetting | N
     if setting is not None and setting.economic_code:
         saved = _latin_digits(setting.economic_code)
         if requested and requested != saved:
-            raise ApiError(
-                "TAX_SETTINGS_UNSAVED",
-                "کد اقتصادی واردشده با کد ذخیره‌شده یکی نیست؛ ابتدا تنظیمات را ذخیره کنید.",
+            raise ApiError("TAX_SETTINGS_UNSAVED", "TAX_SETTINGS_UNSAVED",
                 http_status=400,
             )
         return setting
     if not re.fullmatch(r"\d{11}|\d{14}", requested or ""):
-        raise ApiError(
-            "TAX_SETTINGS_INCOMPLETE",
-            "برای اتصال به معتمد آسا ابتدا کد اقتصادی ۱۱ یا ۱۴ رقمی کسب‌وکار را وارد کنید.",
+        raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE",
             http_status=400,
         )
     if setting is None:
@@ -402,16 +394,14 @@ def start_motamed_asa_onboarding(
     otherwise a hosted sign-up link on ASA is returned under "motamed_asa_onboarding".
     """
     if not consent:
-        raise ApiError(
-            "MOTAMED_ASA_CONSENT_REQUIRED",
-            "برای اتصال به معتمد آسا، تأیید صریح شما لازم است.",
+        raise ApiError("MOTAMED_ASA_CONSENT_REQUIRED", "MOTAMED_ASA_CONSENT_REQUIRED",
             http_status=400,
         )
     credential = _require_active_credential(db)
     # The business row is the serialisation point, as for the other providers.
     business = db.query(Business).filter(Business.id == int(business_id)).with_for_update().first()
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار پیدا نشد.", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     setting = db.query(TaxSetting).filter(TaxSetting.business_id == int(business_id)).first()
     setting = _ensure_economic_code(db, business_id, setting, economic_code, consented_by_user_id)
 
@@ -478,17 +468,15 @@ def renew_motamed_asa_link(db: Session, business_id: int) -> dict[str, Any]:
     credential = _require_active_credential(db)
     account = _get_account(db, business_id, lock=True)
     if account is None or not account.consented_at:
-        raise ApiError(
-            "MOTAMED_ASA_CONSENT_REQUIRED",
-            "ابتدا روش ارسال «معتمد آسا» را انتخاب و شرایط آن را تأیید کنید.",
+        raise ApiError("MOTAMED_ASA_CONSENT_REQUIRED", "MOTAMED_ASA_CONSENT_REQUIRED",
             http_status=400,
         )
     if _is_connected(account):
-        raise ApiError("MOTAMED_ASA_ALREADY_CONNECTED", "این کسب‌وکار به معتمد آسا متصل است.", http_status=409)
+        raise ApiError("MOTAMED_ASA_ALREADY_CONNECTED", "MOTAMED_ASA_ALREADY_CONNECTED", http_status=409)
     business = db.query(Business).filter(Business.id == int(business_id)).first()
     setting = db.query(TaxSetting).filter(TaxSetting.business_id == int(business_id)).first()
     if business is None or setting is None or not setting.economic_code:
-        raise ApiError("TAX_SETTINGS_INCOMPLETE", "کد اقتصادی کسب‌وکار ثبت نشده است.", http_status=400)
+        raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE", http_status=400)
 
     client = MotamedAsaClient(credential.base_url)
     try:
@@ -504,7 +492,7 @@ def sync_motamed_asa_account(db: Session, business_id: int) -> dict[str, Any]:
     credential = _require_active_credential(db)
     account = _get_account(db, business_id, lock=True)
     if account is None:
-        raise ApiError("MOTAMED_ASA_ACCOUNT_NOT_FOUND", "این کسب‌وکار هنوز به معتمد آسا وصل نشده است.", http_status=404)
+        raise ApiError("MOTAMED_ASA_ACCOUNT_NOT_FOUND", "MOTAMED_ASA_ACCOUNT_NOT_FOUND", http_status=404)
     setting = db.query(TaxSetting).filter(TaxSetting.business_id == int(business_id)).first()
     client = MotamedAsaClient(credential.base_url)
     try:
@@ -534,9 +522,7 @@ def save_motamed_asa_business_credentials(
 ) -> dict[str, Any]:
     """The owner's own API v2 customer client id/secret, copied from the ASA panel."""
     if not consent:
-        raise ApiError(
-            "MOTAMED_ASA_CONSENT_REQUIRED",
-            "برای اتصال به معتمد آسا، تأیید صریح شما لازم است.",
+        raise ApiError("MOTAMED_ASA_CONSENT_REQUIRED", "MOTAMED_ASA_CONSENT_REQUIRED",
             http_status=400,
         )
     credential = _require_active_credential(db)
@@ -544,14 +530,12 @@ def save_motamed_asa_business_credentials(
     client_secret = str(client_secret or "").strip()
     match = _CUSTOMER_CLIENT_ID.fullmatch(client_id)
     if not match or not client_secret or len(client_secret) > 512:
-        raise ApiError(
-            "MOTAMED_ASA_CREDENTIALS_INVALID",
-            "شناسه کلاینت باید به شکل v2-customer-شماره باشد و رمز کلاینت خالی نباشد.",
+        raise ApiError("MOTAMED_ASA_CREDENTIALS_INVALID", "MOTAMED_ASA_CREDENTIALS_INVALID",
             http_status=400,
         )
     business = db.query(Business).filter(Business.id == int(business_id)).with_for_update().first()
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار پیدا نشد.", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     setting = db.query(TaxSetting).filter(TaxSetting.business_id == int(business_id)).first()
     setting = _ensure_economic_code(db, business_id, setting, economic_code, consented_by_user_id)
 
@@ -561,9 +545,7 @@ def save_motamed_asa_business_credentials(
     except MotamedAsaApiError as exc:
         if exc.is_transient:
             raise ApiError("MOTAMED_ASA_UNAVAILABLE", str(exc), http_status=502) from exc
-        raise ApiError(
-            "MOTAMED_ASA_CREDENTIALS_INVALID",
-            "معتمد آسا این شناسه و رمز کلاینت را نپذیرفت؛ مقدارها را از پنل معتمد آسا دوباره کپی کنید.",
+        raise ApiError("MOTAMED_ASA_CREDENTIALS_INVALID", "MOTAMED_ASA_CREDENTIALS_INVALID",
             http_status=400,
         ) from exc
     finally:
@@ -629,9 +611,7 @@ def _customer_token(
     client_id = _decrypt(account.username_encrypted, "شناسه کلاینت کسب‌وکار")
     client_secret = _decrypt(account.password_encrypted, "رمز کلاینت کسب‌وکار")
     if not client_id or not client_secret:
-        raise ApiError(
-            "MOTAMED_ASA_ACCOUNT_NOT_CONNECTED",
-            "کلید API معتمد آسا برای این کسب‌وکار ثبت نشده است.",
+        raise ApiError("MOTAMED_ASA_ACCOUNT_NOT_CONNECTED", "MOTAMED_ASA_ACCOUNT_NOT_CONNECTED",
             http_status=409,
         )
     try:
@@ -654,9 +634,7 @@ def get_motamed_asa_account(db: Session, business_id: int) -> tuple[TaxProviderC
     credential = _require_active_credential(db)
     account = _get_account(db, business_id)
     if not _is_connected(account):
-        raise ApiError(
-            "MOTAMED_ASA_ACCOUNT_NOT_CONNECTED",
-            "حساب این کسب‌وکار در معتمد آسا هنوز متصل نشده است.",
+        raise ApiError("MOTAMED_ASA_ACCOUNT_NOT_CONNECTED", "MOTAMED_ASA_ACCOUNT_NOT_CONNECTED",
             http_status=409,
         )
     return credential, account  # type: ignore[return-value]

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,7 +35,8 @@ String _keyOf(Map<String, dynamic> m) => _rowKey(
     );
 
 /// برچسب موجودی سیستم در انبارگردانی (فقط حواله‌های posted)
-const String _kStockCountSystemQtyLabel = 'موجودی سیستم (انبار posted)';
+String _stockCountSystemQtyLabel(BuildContext context) =>
+    appL10n().stCntSystemStockPostedWarehouse;
 
 double? _tryParseNum(String raw) {
   final s = raw.trim();
@@ -192,23 +195,23 @@ class _StockCountPageState extends State<StockCountPage> {
 
       final savedAt = decoded['saved_at'] as String?;
       final subtitle = savedAt == null
-          ? 'می‌توانید همان شمارش را ادامه دهید یا از نو شروع کنید.'
-          : 'آخرین ذخیرهٔ خودکار: $savedAt\nمی‌توانید همان شمارش را ادامه دهید یا از نو شروع کنید.';
+          ? appL10n().stCntYouCanContinueTheSameCount
+          : appL10n().stCntLastAutosaveP0YouCanContinue('${savedAt}');
 
       final choice = await showGlassDialog<String>(
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          title: const Text('انبارگردانی ناتمام'),
+          title: Text(appL10n().stCntUnfinishedStockCount),
           content: Text(subtitle),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop('discard'),
-              child: const Text('شروع جدید'),
+              child: Text(appL10n().stCntStartNew),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop('resume'),
-              child: const Text('ادامه'),
+              child: Text(appL10n().authContinue),
             ),
           ],
         ),
@@ -327,7 +330,7 @@ class _StockCountPageState extends State<StockCountPage> {
 
   Future<void> _startStockCount() async {
     if (_asOfDate == null) {
-      _showError('لطفاً تاریخ شمارش را انتخاب کنید');
+      _showError(appL10n().stCntPleaseSelectTheCountDate);
       return;
     }
 
@@ -386,7 +389,7 @@ class _StockCountPageState extends State<StockCountPage> {
     } catch (e) {
       if (!mounted) return;
       _showError(
-        'خطا در بارگذاری: ${ErrorExtractor.forContext(e, context)}',
+        appL10n().personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -397,14 +400,14 @@ class _StockCountPageState extends State<StockCountPage> {
 
   Future<void> _calculateDifferences() async {
     if (_rows.isEmpty) {
-      _showError('ابتدا لیست محصولات را بارگذاری کنید');
+      _showError(appL10n().stCntLoadTheProductListFirst);
       return;
     }
 
     // بررسی اینکه همه موجودی‌های فیزیکی وارد شده‌اند
     final missing = _rows.where((r) => _tryParseNum(r.physicalCtrl.text) == null).toList();
     if (missing.isNotEmpty) {
-      _showError('لطفاً موجودی فیزیکی همه محصولات را وارد کنید (می‌توانید از گزینه «کپی سیستم → فیزیکی» استفاده کنید)');
+      _showError(appL10n().stCntEnterPhysicalStockForEveryProduct);
       return;
     }
 
@@ -453,7 +456,7 @@ class _StockCountPageState extends State<StockCountPage> {
     } catch (e) {
       if (!mounted) return;
       _showError(
-        'خطا در محاسبه تفاوت‌ها: ${ErrorExtractor.forContext(e, context)}',
+        appL10n().stCntErrorCalculatingDifferencesP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -464,42 +467,42 @@ class _StockCountPageState extends State<StockCountPage> {
 
   Future<void> _createAdjustment() async {
     if (_calculatedByKey.isEmpty) {
-      _showError('ابتدا تفاوت‌ها را محاسبه کنید');
+      _showError(appL10n().stCntCalculateTheDifferencesFirst);
       return;
     }
 
     final calculatedItems = _calculatedByKey.values.toList();
     final itemsWithDifference = calculatedItems.where((item) => item['difference'] != 0).toList();
     if (itemsWithDifference.isEmpty) {
-      _showError('هیچ تفاوتی برای ایجاد حواله تعدیل وجود ندارد');
+      _showError(appL10n().stCntThereIsNoDifferenceToCreate);
       return;
     }
 
     if (_stockCountCodeController.text.trim().isEmpty) {
-      _showError('لطفاً کد انبار گردانی را وارد کنید');
+      _showError(appL10n().stCntPleaseEnterTheStockCountCode);
       return;
     }
 
     if (_asOfDate == null) {
-      _showError('لطفاً تاریخ شمارش را انتخاب کنید');
+      _showError(appL10n().stCntPleaseSelectTheCountDate);
       return;
     }
 
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('تایید ثبت اختلاف انبارگردانی'),
+        title: Text(appL10n().stCntConfirmStockCountVariancePosting),
         content: Text(
-          'برای ${itemsWithDifference.length} قلم دارای اختلاف، سند/حواله اصلاحی ایجاد شود؟',
+          appL10n().stCntCreateACorrectionDocumentTransferFor('${itemsWithDifference.length}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('لغو'),
+            child: Text(appL10n().aiVoiceAdminCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('تایید'),
+            child: Text(appL10n().reportTemplateSetDefaultTitle),
           ),
         ],
       ),
@@ -524,22 +527,22 @@ class _StockCountPageState extends State<StockCountPage> {
         final choice = await showGlassDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('نوع ثبت اختلاف انبارگردانی'),
-            content: const Text(
-              'می‌خواهید اختلاف‌ها به‌صورت کالای هزینه/درآمد (با سند حسابداری) ثبت شود یا فقط حواله تعدیل فیزیکی؟',
+            title: Text(appL10n().stCntStockCountVariancePostingType),
+            content: Text(
+              appL10n().stCntPostVariancesAsExpenseIncomeGoods,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('انصراف'),
+                child: Text(appL10n().cancel),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, 'physical_adjustment'),
-                child: const Text('فقط تعدیل فیزیکی'),
+                child: Text(appL10n().stCntPhysicalAdjustmentOnly),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, 'goods_docs'),
-                child: const Text('کالای هزینه/درآمد'),
+                child: Text(appL10n().stCntExpenseIncomeGoods),
               ),
             ],
           ),
@@ -564,7 +567,7 @@ class _StockCountPageState extends State<StockCountPage> {
     } catch (e) {
       if (!mounted) return;
       _showError(
-        'خطا در ایجاد حواله تعدیل: ${ErrorExtractor.forContext(e, context)}',
+        appL10n().stCntErrorCreatingTheAdjustmentTransferP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -577,11 +580,11 @@ class _StockCountPageState extends State<StockCountPage> {
     await _clearDraft();
     if (!mounted) return;
     if (mode == 'goods_docs' || data['expense'] != null || data['income'] != null) {
-      _showSuccess('اسناد کالای هزینه/درآمد از انبارگردانی ایجاد شد');
+      _showSuccess(appL10n().stCntExpenseIncomeDocumentsWereCreatedFrom);
       context.go('/business/${widget.businessId}/goods-expense-income');
       return;
     }
-    _showSuccess('حواله تعدیل با موفقیت ایجاد شد');
+    _showSuccess(appL10n().stCntTheAdjustmentTransferWasCreated);
     context.go('/business/${widget.businessId}/warehouse-docs');
   }
 
@@ -663,7 +666,7 @@ class _StockCountPageState extends State<StockCountPage> {
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: 'local_stock_count',
       tableId: 'stock_count_desktop_local',
-      title: 'اقلام انبارگردانی',
+      title: appL10n().stCntStockCountItems,
       showSearch: true,
       showFilters: false,
       // همهٔ اقلام در یک اسکرول صفحه؛ بدون صفحه‌بندی محلی
@@ -682,7 +685,7 @@ class _StockCountPageState extends State<StockCountPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد',
+          appL10n().code,
           width: ColumnWidth.small,
           sortable: false,
           searchable: false,
@@ -690,7 +693,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ),
         TextColumn(
           'product_name',
-          'نام محصول',
+          appL10n().workflowFieldProductName,
           width: ColumnWidth.large,
           sortable: false,
           searchable: false,
@@ -700,12 +703,12 @@ class _StockCountPageState extends State<StockCountPage> {
             final lot = m['lot_code']?.toString();
             final exp = m['expiry_date']?.toString();
             if (lot == null || lot.isEmpty) return name;
-            return exp == null || exp.isEmpty ? '$name · لات $lot' : '$name · لات $lot / $exp';
+            return exp == null || exp.isEmpty ? appL10n().stCntP0LotP1('${name}', '${lot}') : appL10n().stCntP0LotP1P2('${name}', '${lot}', '${exp}');
           },
         ),
         TextColumn(
           'warehouse_name',
-          'انبار',
+          appL10n().advancedProductionColWarehouse,
           width: ColumnWidth.medium,
           sortable: false,
           searchable: false,
@@ -713,7 +716,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ),
         NumberColumn(
           'system_quantity',
-          _kStockCountSystemQtyLabel,
+          _stockCountSystemQtyLabel(context),
           width: ColumnWidth.medium,
           sortable: false,
           searchable: false,
@@ -725,7 +728,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ),
         CustomColumn(
           'physical_quantity',
-          'موجودی فیزیکی',
+          appL10n().stCntPhysicalStock,
           width: ColumnWidth.medium,
           sortable: false,
           searchable: false,
@@ -751,7 +754,7 @@ class _StockCountPageState extends State<StockCountPage> {
                   border: const OutlineInputBorder(),
                   isDense: true,
                   suffixIcon: IconButton(
-                    tooltip: 'کپی سیستم → فیزیکی',
+                    tooltip: appL10n().stCntCopySystemPhysical,
                     icon: const Icon(Icons.content_copy, size: 18),
                     onPressed: () {
                       final systemQty = (m['system_quantity'] as num?)?.toDouble();
@@ -782,7 +785,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ),
         CustomColumn(
           'difference',
-          'تفاوت',
+          appL10n().stCntDifference,
           width: ColumnWidth.medium,
           sortable: false,
           searchable: false,
@@ -804,7 +807,7 @@ class _StockCountPageState extends State<StockCountPage> {
         ),
         TextColumn(
           'unit',
-          'واحد',
+          appL10n().productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           sortable: false,
           searchable: false,
@@ -850,15 +853,15 @@ class _StockCountPageState extends State<StockCountPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('مراحل انبارگردانی', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(appL10n().stCntStockCountSteps, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                chip('۱) فیلتر و بارگذاری', 1),
-                chip('۲) ثبت موجودی فیزیکی', 2),
-                chip('۳) محاسبه و ایجاد حواله', 3),
+                chip(appL10n().stCnt1FilterAndLoad, 1),
+                chip(appL10n().stCnt2EnterPhysicalStock, 2),
+                chip(appL10n().stCnt3CalculateAndCreateTransfer, 3),
               ],
             ),
             if (isMobile) const SizedBox(height: 4),
@@ -873,15 +876,15 @@ class _StockCountPageState extends State<StockCountPage> {
         ? DateInputField(
             value: _asOfDate,
             onChanged: (date) => setState(() => _asOfDate = date),
-            labelText: 'تاریخ شمارش',
+            labelText: appL10n().stCntCountDate,
             firstDate: DateTime(2000),
             lastDate: DateTime(2100),
             calendarController: widget.calendarController!,
             isDense: true,
           )
         : TextFormField(
-            decoration: const InputDecoration(
-              labelText: 'تاریخ شمارش',
+            decoration: InputDecoration(
+              labelText: appL10n().stCntCountDate,
               border: OutlineInputBorder(),
               isDense: true,
               contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
@@ -915,7 +918,7 @@ class _StockCountPageState extends State<StockCountPage> {
       businessId: widget.businessId,
       selectedWarehouseId: _selectedWarehouseId,
       onChanged: (id) => setState(() => _selectedWarehouseId = id),
-      label: 'انبار (اختیاری)',
+      label: appL10n().stCntWarehouseOptional,
       height: 56,
     );
 
@@ -923,7 +926,7 @@ class _StockCountPageState extends State<StockCountPage> {
       businessId: widget.businessId,
       selectedProduct: _selectedProduct,
       onChanged: (product) => setState(() => _selectedProduct = product),
-      label: 'محصول (اختیاری)',
+      label: appL10n().stCntProductOptional,
     );
 
     final loadButton = SizedBox(
@@ -937,7 +940,7 @@ class _StockCountPageState extends State<StockCountPage> {
                 child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
               )
             : const Icon(Icons.search),
-        label: Text(_loading ? 'در حال بارگذاری...' : 'بارگذاری لیست محصولات'),
+        label: Text(_loading ? appL10n().loading : appL10n().stCntLoadProductList),
         onPressed: _loading ? null : _startStockCount,
         style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
       ),
@@ -955,12 +958,12 @@ class _StockCountPageState extends State<StockCountPage> {
               children: [
                 Icon(Icons.filter_list, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 8),
-                Text('فیلترها', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                Text(appL10n().filters, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               ],
             ),
             const SizedBox(height: 12),
             FilterChip(
-              label: const Text('فقط کالاهای دارای سابقه حواله در انبار'),
+              label: Text(appL10n().stCntOnlyItemsWithAWarehouseTransfer),
               selected: _onlyWithWarehouseHistory,
               onSelected: _loading
                   ? null
@@ -1002,13 +1005,13 @@ class _StockCountPageState extends State<StockCountPage> {
     final isMobile = MediaQuery.of(context).size.width < ResponsiveHelper.shellPersistentNavMinWidth;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('انبار گردانی'),
+        title: Text(appL10n().stockCountMenu),
         actions: [
           if (_rows.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.refresh),
               onPressed: _startStockCount,
-              tooltip: 'بارگذاری مجدد از سرور ($_kStockCountSystemQtyLabel به‌روز؛ شمارش فیزیکی قبلی برای هر کالا حفظ می‌شود)',
+              tooltip: appL10n().stCntReloadFromServerP0UpdatedPrevious('${_stockCountSystemQtyLabel(context)}'),
             ),
         ],
       ),
@@ -1042,20 +1045,20 @@ class _StockCountPageState extends State<StockCountPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('اطلاعات انبار گردانی', style: Theme.of(context).textTheme.titleMedium),
+                        Text(appL10n().stCntStockCountDetails, style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _stockCountCodeController,
-                          decoration: const InputDecoration(
-                            labelText: 'کد انبار گردانی',
+                          decoration: InputDecoration(
+                            labelText: appL10n().stCntStockCountCode,
                             border: OutlineInputBorder(),
                           ),
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _notesController,
-                          decoration: const InputDecoration(
-                            labelText: 'یادداشت (اختیاری)',
+                          decoration: InputDecoration(
+                            labelText: appL10n().firewallNoteOptional,
                             border: OutlineInputBorder(),
                           ),
                           maxLines: 3,
@@ -1083,19 +1086,19 @@ class _StockCountPageState extends State<StockCountPage> {
                                 listenable: _searchController,
                                 builder: (context, _) {
                                   return Text(
-                                    'لیست محصولات (${_visibleRows().length}/${_rows.length})',
+                                    appL10n().stCntProductListP0P1('${_visibleRows().length}', '${_rows.length}'),
                                     style: Theme.of(context).textTheme.titleMedium,
                                   );
                                 },
                               ),
                             ),
                             IconButton(
-                              tooltip: 'کپی موجودی سیستم → فیزیکی (برای همه)',
+                              tooltip: appL10n().stCntCopySystemStockPhysicalForAll,
                               onPressed: _rows.isEmpty ? null : _fillAllPhysicalWithSystem,
                               icon: const Icon(Icons.content_copy),
                             ),
                             IconButton(
-                              tooltip: 'پاک کردن همه موجودی‌های فیزیکی',
+                              tooltip: appL10n().stCntClearAllPhysicalStock,
                               onPressed: _rows.isEmpty ? null : _clearAllPhysical,
                               icon: const Icon(Icons.clear_all),
                             ),
@@ -1103,13 +1106,13 @@ class _StockCountPageState extends State<StockCountPage> {
                             if (_calculatedByKey.isEmpty)
                               FilledButton.icon(
                                 icon: const Icon(Icons.calculate),
-                                label: Text(isMobile ? 'محاسبه' : 'محاسبه تفاوت‌ها'),
+                                label: Text(isMobile ? appL10n().stCntCalculate : appL10n().stCntCalculateDifferences),
                                 onPressed: _calculating ? null : _calculateDifferences,
                               )
                             else
                               FilledButton.icon(
                                 icon: const Icon(Icons.add),
-                                label: Text(isMobile ? 'ایجاد حواله' : 'ایجاد حواله تعدیل'),
+                                label: Text(isMobile ? appL10n().stCntCreateTransfer : appL10n().stCntCreateAdjustmentTransfer),
                                 onPressed: _loading ? null : _createAdjustment,
                               ),
                           ],
@@ -1122,8 +1125,8 @@ class _StockCountPageState extends State<StockCountPage> {
                               Expanded(
                                 child: TextField(
                                   controller: _searchController,
-                                  decoration: const InputDecoration(
-                                    labelText: 'جستجو (کد/نام/انبار)',
+                                  decoration: InputDecoration(
+                                    labelText: appL10n().stCntSearchCodeNameWarehouse,
                                     prefixIcon: Icon(Icons.search),
                                     border: OutlineInputBorder(),
                                   ),
@@ -1138,7 +1141,7 @@ class _StockCountPageState extends State<StockCountPage> {
                                       return const SizedBox.shrink();
                                     }
                                     return IconButton(
-                                      tooltip: 'پاک کردن جستجو',
+                                      tooltip: appL10n().stCntClearSearch,
                                       icon: const Icon(Icons.close),
                                       onPressed: () => _searchController.clear(),
                                     );
@@ -1155,7 +1158,7 @@ class _StockCountPageState extends State<StockCountPage> {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             FilterChip(
-                              label: const Text('فقط موارد اختلاف‌دار'),
+                              label: Text(appL10n().stCntVariancesOnly),
                               selected: _onlyDifferences,
                               onSelected: (_calculatedByKey.isEmpty)
                                   ? null
@@ -1165,7 +1168,7 @@ class _StockCountPageState extends State<StockCountPage> {
                             ),
                             if (_calculatedByKey.isEmpty)
                               Text(
-                                'برای فعال شدن این فیلتر ابتدا محاسبه را انجام دهید.',
+                                appL10n().stCntRunTheCalculationFirstToEnable,
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                           ],
@@ -1183,10 +1186,10 @@ class _StockCountPageState extends State<StockCountPage> {
                               runSpacing: 12,
                               alignment: WrapAlignment.spaceBetween,
                               children: [
-                                _buildSummaryItem('کل', '${_summary!['total_items']}'),
-                                _buildSummaryItem('با تفاوت', '${_summary!['items_with_difference']}'),
-                                _buildSummaryItem('افزایش', '${_summary!['items_increased']}'),
-                                _buildSummaryItem('کاهش', '${_summary!['items_decreased']}'),
+                                _buildSummaryItem(appL10n().total, '${_summary!['total_items']}'),
+                                _buildSummaryItem(appL10n().stCntWithDifference, '${_summary!['items_with_difference']}'),
+                                _buildSummaryItem(appL10n().increase, '${_summary!['items_increased']}'),
+                                _buildSummaryItem(appL10n().decrease, '${_summary!['items_decreased']}'),
                               ],
                             ),
                           ),
@@ -1303,7 +1306,7 @@ class _StockCountRowCard extends StatelessWidget {
     final nameBase = row.raw['product_name']?.toString() ?? '-';
     final name = (lot == null || lot.isEmpty)
         ? nameBase
-        : (exp == null || exp.isEmpty ? '$nameBase · لات $lot' : '$nameBase · لات $lot / $exp');
+        : (exp == null || exp.isEmpty ? appL10n().stCntP0LotP1('${nameBase}', '${lot}') : appL10n().stCntP0LotP1P2('${nameBase}', '${lot}', '${exp}'));
     final wh = row.raw['warehouse_name']?.toString() ?? '-';
     final unit = row.raw['unit']?.toString() ?? '-';
     final systemQty = (row.raw['system_quantity'] as num?)?.toDouble() ?? 0.0;
@@ -1337,18 +1340,18 @@ class _StockCountRowCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'کپی سیستم → فیزیکی',
+                  tooltip: appL10n().stCntCopySystemPhysical,
                   onPressed: onCopySystemToPhysical,
                   icon: const Icon(Icons.content_copy, size: 20),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            Text('انبار: $wh', style: Theme.of(context).textTheme.bodySmall),
+            Text(appL10n().qsWarehouseP0('${wh}'), style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: _kv(context, _kStockCountSystemQtyLabel, formatWithThousands(systemQty))),
+                Expanded(child: _kv(context, _stockCountSystemQtyLabel(context), formatWithThousands(systemQty))),
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextField(
@@ -1358,8 +1361,8 @@ class _StockCountRowCard extends StatelessWidget {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9\.,٬\s-]')),
                     ],
-                    decoration: const InputDecoration(
-                      labelText: 'موجودی فیزیکی',
+                    decoration: InputDecoration(
+                      labelText: appL10n().stCntPhysicalStock,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
@@ -1371,12 +1374,12 @@ class _StockCountRowCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: _kv(context, 'واحد', unit)),
+                Expanded(child: _kv(context, appL10n().productCommercialInsightsUnitShortLabel, unit)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _kv(
                     context,
-                    'تفاوت',
+                    appL10n().stCntDifference,
                     diff == null ? '-' : formatWithThousands(diff),
                     valueStyle: TextStyle(color: diffColor, fontWeight: diff != null && diff != 0 ? FontWeight.w700 : FontWeight.w400),
                   ),

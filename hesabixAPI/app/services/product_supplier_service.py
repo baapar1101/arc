@@ -21,9 +21,7 @@ def _validate_supplier_input(item: ProductSupplierInput, index: int) -> ProductS
     person_id = item.person_id
     name = _empty_to_none(item.name)
     if person_id is None and not name:
-        raise ApiError(
-            "INVALID_PRODUCT_SUPPLIER",
-            f"تأمین‌کنندهٔ ردیف {index + 1}: نام یا انتخاب شخص الزامی است",
+        raise ApiError("INVALID_PRODUCT_SUPPLIER", "INVALID_PRODUCT_SUPPLIER",
             http_status=400,
         )
     return item
@@ -40,15 +38,11 @@ def _resolve_supplier_name(db: Session, business_id: int, item: ProductSupplierI
             .first()
         )
         if person is None:
-            raise ApiError(
-                "INVALID_PRODUCT_SUPPLIER_PERSON",
-                "شخص تأمین‌کننده یافت نشد یا متعلق به این کسب‌وکار نیست",
+            raise ApiError("INVALID_PRODUCT_SUPPLIER_PERSON", "INVALID_PRODUCT_SUPPLIER_PERSON",
                 http_status=400,
             )
         return (person.alias_name or "").strip() or f"شخص #{person.id}"
-    raise ApiError(
-        "INVALID_PRODUCT_SUPPLIER",
-        "نام تأمین‌کننده الزامی است",
+    raise ApiError("INVALID_PRODUCT_SUPPLIER", "INVALID_PRODUCT_SUPPLIER",
         http_status=400,
     )
 
@@ -62,9 +56,7 @@ def _validate_person_id(db: Session, business_id: int, person_id: Optional[int])
         .first()
     )
     if person is None:
-        raise ApiError(
-            "INVALID_PRODUCT_SUPPLIER_PERSON",
-            "شخص تأمین‌کننده یافت نشد یا متعلق به این کسب‌وکار نیست",
+        raise ApiError("INVALID_PRODUCT_SUPPLIER_PERSON", "INVALID_PRODUCT_SUPPLIER_PERSON",
             http_status=400,
         )
 
@@ -88,9 +80,7 @@ def upsert_product_suppliers(
 
     preferred_count = sum(1 for s in validated if s.is_preferred)
     if preferred_count > 1:
-        raise ApiError(
-            "INVALID_PRODUCT_SUPPLIER",
-            "فقط یک تأمین‌کننده می‌تواند به‌عنوان ترجیحی علامت بخورد",
+        raise ApiError("INVALID_PRODUCT_SUPPLIER", "INVALID_PRODUCT_SUPPLIER",
             http_status=400,
         )
 
@@ -120,9 +110,7 @@ def upsert_product_suppliers(
             if not platform_key:
                 continue
             if platform_key == "other" and not _empty_to_none(sc.custom_label):
-                raise ApiError(
-                    "INVALID_PRODUCT_SUPPLIER_SOCIAL",
-                    "برای پلتفرم «سایر» باید برچسب وارد شود",
+                raise ApiError("INVALID_PRODUCT_SUPPLIER_SOCIAL", "INVALID_PRODUCT_SUPPLIER_SOCIAL",
                     http_status=400,
                 )
             db.add(

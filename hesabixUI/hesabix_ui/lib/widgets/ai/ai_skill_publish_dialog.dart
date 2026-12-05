@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
@@ -110,7 +112,7 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
         priceAmount: price,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مهارت برای بررسی ارسال شد');
+      SnackBarHelper.show(context, message: appL10n().aiSkPubSkillSubmittedForReview);
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
@@ -131,7 +133,7 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
     final publisherEarning = _isFree ? 0.0 : price * _publisherSharePercent / 100;
 
     return AlertDialog(
-      title: const Text('انتشار در مارکت‌پلیس'),
+      title: Text(appL10n().aiSkPubPublishToMarketplace),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -141,41 +143,41 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
             children: [
               TextFormField(
                 controller: _titleCtrl,
-                decoration: const InputDecoration(labelText: 'عنوان نمایشی'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'الزامی' : null,
+                decoration: InputDecoration(labelText: appL10n().aiSkPubDisplayTitle),
+                validator: (v) => (v == null || v.trim().isEmpty) ? appL10n().aiVoiceAdminRequired : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _shortCtrl,
-                decoration: const InputDecoration(labelText: 'توضیح کوتاه'),
+                decoration: InputDecoration(labelText: appL10n().aiSkPubShortDescription),
                 maxLines: 2,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _longCtrl,
-                decoration: const InputDecoration(labelText: 'توضیح کامل'),
+                decoration: InputDecoration(labelText: appL10n().workflowMarketplaceLongDescription),
                 maxLines: 4,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _tagsCtrl,
-                decoration: const InputDecoration(labelText: 'برچسب‌ها (با کاما)'),
+                decoration: InputDecoration(labelText: appL10n().aiSkPubTagsCommaSeparated),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _versionCtrl,
-                decoration: const InputDecoration(labelText: 'نسخه'),
+                decoration: InputDecoration(labelText: appL10n().oaVersion),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _changelogCtrl,
-                decoration: const InputDecoration(labelText: 'تغییرات نسخه'),
+                decoration: InputDecoration(labelText: appL10n().aiSkPubReleaseNotes),
                 maxLines: 2,
               ),
               const Divider(height: 24),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('رایگان'),
+                title: Text(appL10n().free),
                 value: _isFree,
                 onChanged: _busy
                     ? null
@@ -188,7 +190,7 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
                 TextFormField(
                   controller: _priceCtrl,
                   decoration: InputDecoration(
-                    labelText: 'قیمت',
+                    labelText: appL10n().price,
                     suffixText: _currencySymbol,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -196,14 +198,14 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
                   validator: (v) {
                     if (_isFree) return null;
                     final p = double.tryParse((v ?? '').trim().replaceAll(',', ''));
-                    if (p == null || p <= 0) return 'قیمت نامعتبر';
+                    if (p == null || p <= 0) return appL10n().aiSkPubInvalidPrice;
                     return null;
                   },
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'سهم شما: ${publisherEarning.toStringAsFixed(0)} $_currencySymbol ($_publisherSharePercent٪)',
+                  appL10n().aiSkPubYourShareP0P1P2('${publisherEarning.toStringAsFixed(0)}', '${_currencySymbol}', '${_publisherSharePercent}'),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary),
                 ),
               ],
@@ -214,13 +216,13 @@ class _AISkillPublishDialogState extends State<AISkillPublishDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: const Text('انصراف'),
+          child: Text(appL10n().cancel),
         ),
         FilledButton(
           onPressed: _busy ? null : _submit,
           child: _busy
               ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('ارسال برای بررسی'),
+              : Text(appL10n().rptTplSubmitForReview),
         ),
       ],
     );

@@ -62,7 +62,7 @@ class PayrollTableConfigs {
         ),
         TextColumn(
           'code',
-          t.localeName == 'fa' ? 'کد' : 'Code',
+          t.code,
           width: ColumnWidth.small,
           formatter: (row) => '${(row as Map<String, dynamic>)['code'] ?? '-'}',
         ),
@@ -204,7 +204,7 @@ class PayrollTableConfigs {
         ),
         TextColumn(
           'code',
-          t.localeName == 'fa' ? 'کد' : 'Code',
+          t.code,
           width: ColumnWidth.small,
           formatter: (row) => '${(row as Map)['code'] ?? '-'}',
         ),
@@ -216,7 +216,7 @@ class PayrollTableConfigs {
         ),
         TextColumn(
           'account_id',
-          t.localeName == 'fa' ? 'حساب' : 'Account',
+          t.ledgerAccount,
           width: ColumnWidth.small,
           sortable: false,
           formatter: (row) => (row as Map)['account_id'] != null ? '✓' : '-',

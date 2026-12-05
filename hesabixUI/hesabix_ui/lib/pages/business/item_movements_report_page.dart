@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -171,42 +172,42 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد کالا',
+          appL10n().barcodeBindingProductCode,
           formatter: (item) => (item as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام کالا',
+          appL10n().productName,
           formatter: (item) => (item as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         TextColumn(
           'unit',
-          'واحد',
+          appL10n().productCommercialInsightsUnitShortLabel,
           formatter: (item) => (item as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
         TextColumn(
           'category_name',
-          'دسته‌بندی',
+          appL10n().category,
           formatter: (item) => (item as Map<String, dynamic>)['category_name']?.toString() ?? '',
         ),
         NumberColumn(
           'opening_balance',
-          'مانده ابتدای دوره',
+          appL10n().glRepOpeningBalance,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['opening_balance']),
         ),
         NumberColumn(
           'total_in',
-          'ورود',
+          appL10n().login,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['total_in']),
         ),
         NumberColumn(
           'total_out',
-          'خروج',
+          appL10n().logout,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['total_out']),
         ),
         NumberColumn(
           'closing_balance',
-          'مانده انتهای دوره',
+          appL10n().glRepClosingBalance,
           formatter: (item) => _formatNumber((item as Map<String, dynamic>)['closing_balance']),
         ),
       ],
@@ -218,10 +219,10 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
       pdfEndpoint: '/api/v1/products/businesses/${widget.businessId}/reports/item-movements/export/pdf',
       getExportParams: () => _additionalParams(),
       footerTotals: {
-        'opening_balance': 'جمع مانده ابتدای دوره',
-        'total_in': 'جمع ورود',
-        'total_out': 'جمع خروج',
-        'closing_balance': 'جمع مانده انتهای دوره',
+        'opening_balance': appL10n().itemMovOpeningBalanceTotal,
+        'total_in': appL10n().itemMovTotalIn,
+        'total_out': appL10n().itemMovTotalOut,
+        'closing_balance': appL10n().itemMovClosingBalanceTotal,
       },
       expandBodyHeightToFitRows: true,
     );
@@ -229,7 +230,7 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
@@ -262,7 +263,7 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedFiscalYearId,
                       decoration: InputDecoration(
-                        labelText: 'سال مالی',
+                        labelText: appL10n().installmentsFiltersFiscalYear,
                         border: const OutlineInputBorder(),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
@@ -321,15 +322,15 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedWarehouseId,
                       decoration: InputDecoration(
-                        labelText: 'انبار',
+                        labelText: appL10n().advancedProductionColWarehouse,
                         border: const OutlineInputBorder(),
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه انبارها'),
+                          child: Text(appL10n().invStockAllWarehouses),
                         ),
                         ..._warehouses.map((wh) {
                           return DropdownMenuItem<int>(
@@ -358,7 +359,7 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                       businessId: widget.businessId,
                       categoriesTree: _categories,
                       initialValue: _selectedCategoryId,
-                      label: 'دسته‌بندی',
+                      label: appL10n().category,
                       onChanged: (value) {
                         setState(() {
                           _selectedCategoryId = value;
@@ -380,8 +381,8 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                         });
                         _refreshData();
                       },
-                      label: 'کالا',
-                      hintText: 'همه کالاها',
+                      label: appL10n().product,
+                      hintText: appL10n().warrAllItems,
                     ),
                   ),
                   
@@ -389,7 +390,7 @@ class _ItemMovementsReportPageState extends State<ItemMovementsReportPage> {
                   SizedBox(
                     width: 200,
                     child: CheckboxListTile(
-                      title: const Text('نمایش کالاهای با مانده صفر'),
+                      title: Text(appL10n().itemMovShowProductsWithZeroBalance),
                       value: _includeZeroBalance,
                       onChanged: (value) {
                         setState(() {

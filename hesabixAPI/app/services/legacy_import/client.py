@@ -63,9 +63,7 @@ class LegacyApiClient:
         self.timeout_sec = timeout_sec
         self.max_archive_bytes = max_archive_bytes
         if not self.api_key:
-            raise ApiError(
-                "LEGACY_API_KEY_REQUIRED",
-                "کلید API نسخه قدیم الزامی است",
+            raise ApiError("LEGACY_API_KEY_REQUIRED", "LEGACY_API_KEY_REQUIRED",
                 http_status=400,
             )
         self._validate_base_url()
@@ -73,9 +71,7 @@ class LegacyApiClient:
     def _validate_base_url(self) -> None:
         parsed = urlparse(self.base_url)
         if parsed.scheme not in ("http", "https") or not parsed.netloc:
-            raise ApiError(
-                "LEGACY_INVALID_SERVER_URL",
-                "آدرس سرور نسخه قدیم معتبر نیست",
+            raise ApiError("LEGACY_INVALID_SERVER_URL", "LEGACY_INVALID_SERVER_URL",
                 http_status=400,
             )
 
@@ -107,22 +103,16 @@ class LegacyApiClient:
         if response.status_code in (401, 403):
             # هرگز 401 به کلاینت پنل برنگردان: interceptor فرانت‌اند آن را
             # به‌معنای انقضای نشست کاربر فعلی می‌گیرد و به صفحه ورود می‌فرستد.
-            raise ApiError(
-                "LEGACY_API_UNAUTHORIZED",
-                "کلید API نسخه قدیم نامعتبر است یا دسترسی ندارد. لطفاً کلید را در حسابیکس قبلی بررسی کنید.",
+            raise ApiError("LEGACY_API_UNAUTHORIZED", "LEGACY_API_UNAUTHORIZED",
                 http_status=400,
                 details={"context": context, "status": response.status_code},
             )
         if response.status_code == 404:
-            raise ApiError(
-                "LEGACY_API_NOT_FOUND",
-                f"مسیر API نسخه قدیم یافت نشد ({context})",
+            raise ApiError("LEGACY_API_NOT_FOUND", "LEGACY_API_NOT_FOUND",
                 http_status=400,
                 details={"path": str(response.request.url)},
             )
-        raise ApiError(
-            "LEGACY_API_ERROR",
-            f"خطا در ارتباط با سرور نسخه قدیم: {context}",
+        raise ApiError("LEGACY_API_ERROR", "LEGACY_API_ERROR",
             http_status=502,
             details={
                 "status": response.status_code,
@@ -137,9 +127,7 @@ class LegacyApiClient:
             self._raise_for_status(resp, context="business/list")
             businesses = resp.json()
             if not isinstance(businesses, list) or not businesses:
-                raise ApiError(
-                    "LEGACY_NO_BUSINESS",
-                    "هیچ کسب‌وکاری برای این کلید API یافت نشد",
+                raise ApiError("LEGACY_NO_BUSINESS", "LEGACY_NO_BUSINESS",
                     http_status=400,
                 )
             biz = businesses[0]
@@ -161,9 +149,7 @@ class LegacyApiClient:
             self._raise_for_status(resp, context="business/info")
             data = resp.json()
             if not isinstance(data, dict):
-                raise ApiError(
-                    "LEGACY_INVALID_RESPONSE",
-                    "پاسخ نامعتبر از سرور نسخه قدیم",
+                raise ApiError("LEGACY_INVALID_RESPONSE", "LEGACY_INVALID_RESPONSE",
                     http_status=502,
                 )
             return data
@@ -209,9 +195,7 @@ class LegacyApiClient:
             return payload["data"]
         if isinstance(payload, dict):
             return payload
-        raise ApiError(
-            "LEGACY_INVALID_RESPONSE",
-            "پاسخ نامعتبر از جزئیات سند",
+        raise ApiError("LEGACY_INVALID_RESPONSE", "LEGACY_INVALID_RESPONSE",
             http_status=502,
         )
 
@@ -219,9 +203,7 @@ class LegacyApiClient:
         """جزئیات سند با کد (accounting/doc/get) — شامل relatedDocs."""
         code_str = str(code or "").strip()
         if not code_str:
-            raise ApiError(
-                "LEGACY_DOC_CODE_REQUIRED",
-                "کد سند برای دریافت جزئیات الزامی است",
+            raise ApiError("LEGACY_DOC_CODE_REQUIRED", "LEGACY_DOC_CODE_REQUIRED",
                 http_status=400,
             )
         with self._client() as client:
@@ -229,9 +211,7 @@ class LegacyApiClient:
             self._raise_for_status(resp, context="accounting/doc/get")
             payload = resp.json()
         if not isinstance(payload, dict):
-            raise ApiError(
-                "LEGACY_INVALID_RESPONSE",
-                "پاسخ نامعتبر از جزئیات سند",
+            raise ApiError("LEGACY_INVALID_RESPONSE", "LEGACY_INVALID_RESPONSE",
                 http_status=502,
             )
         return payload
@@ -250,16 +230,12 @@ class LegacyApiClient:
                     legacy_message=content.decode("utf-8", errors="replace")[:500] or None,
                 )
             if len(content) > self.max_archive_bytes:
-                raise ApiError(
-                    "LEGACY_ARCHIVE_TOO_LARGE",
-                    "حجم آرشیو نسخه قدیم بیش از حد مجاز است",
+                raise ApiError("LEGACY_ARCHIVE_TOO_LARGE", "LEGACY_ARCHIVE_TOO_LARGE",
                     http_status=400,
                     details={"size_bytes": len(content), "max_bytes": self.max_archive_bytes},
                 )
             if len(content) < 32:
-                raise ApiError(
-                    "LEGACY_ARCHIVE_EMPTY",
-                    "آرشیو دریافتی از نسخه قدیم خالی است",
+                raise ApiError("LEGACY_ARCHIVE_EMPTY", "LEGACY_ARCHIVE_EMPTY",
                     http_status=400,
                 )
             return content

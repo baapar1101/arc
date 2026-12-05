@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
@@ -113,7 +114,7 @@ class _PayrollMainPageState extends State<PayrollMainPage> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.payrollMenu),
@@ -375,7 +376,7 @@ class _PeriodsTab extends StatelessWidget {
     CalendarController calendarController,
     VoidCallback onChanged,
   ) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isJalali = calendarController.isJalali;
     final defaults = PayrollCalendarUtils.defaultDisplayYearMonth(isJalali);
     final yearCtrl = TextEditingController(text: '${defaults.year}');

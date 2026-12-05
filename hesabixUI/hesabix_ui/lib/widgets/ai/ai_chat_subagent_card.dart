@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_stream_event.dart';
 import 'ai_chat_l10n.dart';
 import 'ai_subagent_trace.dart';
@@ -73,7 +74,7 @@ class _AIChatSubagentCardState extends State<AIChatSubagentCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final children = subagentChildSteps(widget.allSteps, widget.step);
     final statusColor = _statusColor(scheme);
     final cancelId = widget.step.cancelableSubagentId;

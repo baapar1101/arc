@@ -5,6 +5,7 @@ import '../../../core/auth_store.dart';
 import '../../../core/date_utils.dart';
 import '../../../core/permission_guard.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/digipay_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/number_formatters.dart';
@@ -54,7 +55,7 @@ class _DigipayHubPageState extends State<DigipayHubPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canView) {
       return Scaffold(
         appBar: AppBar(title: Text(t.digipayMenuTitle)),
@@ -166,14 +167,14 @@ class _DigipaySettingsTabState extends State<_DigipaySettingsTab> {
       setState(() => _loading = false);
       SnackBarHelper.show(
         context,
-        message: ErrorExtractor.userMessage(e, AppLocalizations.of(context)),
+        message: ErrorExtractor.userMessage(e, appL10n()),
         isError: true,
       );
     }
   }
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _saving = true);
     try {
       await widget.service.updateSettings(
@@ -207,7 +208,7 @@ class _DigipaySettingsTabState extends State<_DigipaySettingsTab> {
   }
 
   Future<void> _test() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _saving = true);
     try {
       await widget.service.testConnection(businessId: widget.businessId);
@@ -227,7 +228,7 @@ class _DigipaySettingsTabState extends State<_DigipaySettingsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loading) return const Center(child: CircularProgressIndicator());
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -390,7 +391,7 @@ class _DigipayPurchasesTabState extends State<_DigipayPurchasesTab> {
       setState(() => _loading = false);
       SnackBarHelper.show(
         context,
-        message: ErrorExtractor.userMessage(e, AppLocalizations.of(context)),
+        message: ErrorExtractor.userMessage(e, appL10n()),
         isError: true,
       );
     }
@@ -403,7 +404,7 @@ class _DigipayPurchasesTabState extends State<_DigipayPurchasesTab> {
   }
 
   Future<void> _pick(bool from) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final picked = await showAdaptiveDatePicker(
       context: context,
       initialDate: from ? _from : _to,
@@ -431,7 +432,7 @@ class _DigipayPurchasesTabState extends State<_DigipayPurchasesTab> {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: ErrorExtractor.userMessage(e, AppLocalizations.of(context)),
+        message: ErrorExtractor.userMessage(e, appL10n()),
         isError: true,
       );
     }
@@ -448,7 +449,7 @@ class _DigipayPurchasesTabState extends State<_DigipayPurchasesTab> {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: ErrorExtractor.userMessage(e, AppLocalizations.of(context)),
+        message: ErrorExtractor.userMessage(e, appL10n()),
         isError: true,
       );
     }
@@ -477,7 +478,7 @@ class _DigipayPurchasesTabState extends State<_DigipayPurchasesTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       children: [
         Padding(
@@ -609,14 +610,14 @@ class _DigipaySettlementsTabState extends State<_DigipaySettlementsTab> {
       setState(() => _loading = false);
       SnackBarHelper.show(
         context,
-        message: ErrorExtractor.userMessage(e, AppLocalizations.of(context)),
+        message: ErrorExtractor.userMessage(e, appL10n()),
         isError: true,
       );
     }
   }
 
   Future<void> _register() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _saving = true);
     try {
       final dateStr = _isJalali
@@ -644,7 +645,7 @@ class _DigipaySettlementsTabState extends State<_DigipaySettlementsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loading) return const Center(child: CircularProgressIndicator());
     return ListView(
       padding: const EdgeInsets.all(16),

@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/api_client.dart';
 import '../../../core/auth_store.dart';
@@ -179,7 +180,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _linkCommercial() async {
     if (widget.letterId == null || _positionId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     var kind = 'document';
     final target = TextEditingController();
     final accepted = await showDialog<bool>(
@@ -393,7 +394,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
           payload: _payload(),
         );
         await _load();
-        if (mounted) SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).oaSaveDraft);
+        if (mounted) SnackBarHelper.showSuccess(context, message: appL10n().oaSaveDraft);
       }
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -434,7 +435,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
         );
       } else {
         await _load();
-        if (mounted) SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).oaRegister);
+        if (mounted) SnackBarHelper.showSuccess(context, message: appL10n().oaRegister);
       }
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -474,7 +475,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _refer() async {
     if (_positionId == null || widget.letterId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final recipients = <Map<String, dynamic>>[];
     var kind = 'action';
     final instruction = TextEditingController();
@@ -581,7 +582,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _paraph() async {
     final text = TextEditingController();
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -673,7 +674,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
     if (_positionId == null || widget.letterId == null) return;
     String kind = 'related';
     Map<String, dynamic>? related;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -727,7 +728,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _saveAsTemplate() async {
     if (!_canAdmin) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final name = TextEditingController(text: _subject.text.trim());
     final ok = await showDialog<bool>(
       context: context,
@@ -1111,7 +1112,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _requestProviderSignature() async {
     if (_positionId == null || widget.letterId == null || _providers.isEmpty) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     var providerId = oaId(_providers.first['id']);
     final ok = await showDialog<bool>(
       context: context,
@@ -1159,7 +1160,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
   }
 
   Future<void> _recordProviderResult(int requestId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final reference = TextEditingController();
     var outcome = 'completed';
     final ok = await showDialog<bool>(
@@ -1208,7 +1209,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _exchangeLetter() async {
     if (_positionId == null || widget.letterId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final business = TextEditingController();
     final position = TextEditingController();
     final ok = await showDialog<bool>(
@@ -1251,7 +1252,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _rejectSign() async {
     if (_positionId == null || widget.letterId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final note = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -1303,7 +1304,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _cancelReferral(int referralId) async {
     if (_positionId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final note = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
@@ -1334,7 +1335,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _sign() async {
     if (_positionId == null || widget.letterId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1356,7 +1357,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
   }
 
   Future<void> _dispatch() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     int? toId;
     final instruction = TextEditingController();
     final ok = await showDialog<bool>(
@@ -1403,7 +1404,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
   }
 
   Future<void> _startSignPath() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     int? templateId = _signPaths.isNotEmpty ? oaId(_signPaths.first['id']) : null;
     final ok = await showDialog<bool>(
       context: context,
@@ -1451,7 +1452,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
     try {
       final data = await _svc.exportEce(businessId: widget.businessId, letterId: widget.letterId!, positionId: _positionId!);
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -1476,7 +1477,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _sendEce() async {
     if (_positionId == null || widget.letterId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final email = TextEditingController(text: '${_letter['external_org_ece_email'] ?? ''}');
     try {
       final ok = await showDialog<bool>(
@@ -1507,7 +1508,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   Future<void> _sendEmail() async {
     if (_positionId == null || widget.letterId == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final email = TextEditingController(text: '${_letter['external_org_ece_email'] ?? ''}');
     try {
       final ok = await showDialog<bool>(
@@ -1557,7 +1558,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
   }
 
   Future<void> _archiveToFolder() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     int? folderId = _archiveFolders.isNotEmpty ? oaId(_archiveFolders.first['id']) : null;
     final ok = await showDialog<bool>(
       context: context,
@@ -1990,7 +1991,7 @@ class _OaLetterPageState extends State<OaLetterPage> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final wide = ResponsiveHelper.widthOf(context) >= 1100;
     final title = widget.letterId == null ? t.oaNewLetter : (_letter['subject']?.toString() ?? t.oaViewLetter);
     return Scaffold(

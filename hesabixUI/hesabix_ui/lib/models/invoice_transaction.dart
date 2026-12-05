@@ -1,3 +1,5 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 enum TransactionType {
   bank('bank', 'بانک'),
   cashRegister('cash_register', 'صندوق'),
@@ -10,7 +12,27 @@ enum TransactionType {
   const TransactionType(this.value, this.label);
 
   final String value;
+  /// Stored/API fallback. Use [localizedLabel] for UI.
   final String label;
+
+  String localizedLabel(AppLocalizations l10n) {
+    switch (this) {
+      case TransactionType.bank:
+        return l10n.expIncSvcBank;
+      case TransactionType.cashRegister:
+        return l10n.expIncSvcCashRegister;
+      case TransactionType.pettyCash:
+        return l10n.expIncSvcPettyCash;
+      case TransactionType.check:
+        return l10n.expIncSvcCheck;
+      case TransactionType.checkExpense:
+        return l10n.expIncSvcCheckExpenditure;
+      case TransactionType.person:
+        return l10n.expIncSvcPerson;
+      case TransactionType.account:
+        return l10n.expIncSvcAccount;
+    }
+  }
 
   static TransactionType? fromValue(String value) {
     for (final type in TransactionType.values) {

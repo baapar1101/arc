@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../models/ai_stream_event.dart';
 import 'ai_chat_l10n.dart';
@@ -41,7 +42,7 @@ class AIActivatedSkillChips extends StatelessWidget {
     if (skills.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Wrap(

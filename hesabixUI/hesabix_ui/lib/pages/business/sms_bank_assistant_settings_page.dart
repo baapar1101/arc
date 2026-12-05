@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart' show formatWithThousands;
 
 import '../../core/android_sms_bank_platform.dart';
@@ -105,7 +107,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
         if (mounted) {
           SnackBarHelper.showError(
             context,
-            message: 'برای فعال‌سازی، مجوز دسترسی به پیامک لازم است',
+            message: appL10n().smsBankSmsPermissionIsRequiredToEnable,
           );
         }
         setState(() => _smsGranted = false);
@@ -128,7 +130,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: 'دستیار پیامک برای این کسب‌وکار فعال شد',
+          message: appL10n().smsBankTheSmsAssistantWasEnabledFor,
         );
       }
     } else {
@@ -136,7 +138,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: 'تشخیص پیامک برای این کسب‌وکار خاموش شد',
+          message: appL10n().smsBankSmsDetectionWasTurnedOffFor,
         );
       }
     }
@@ -178,7 +180,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
   Future<void> _testSample() async {
     final body = _sampleController.text.trim();
     if (body.isEmpty) {
-      SnackBarHelper.showError(context, message: 'متن پیامک نمونه را وارد کنید');
+      SnackBarHelper.showError(context, message: appL10n().smsBankEnterASampleSms);
       return;
     }
     final sender = _sampleSenderController.text.trim();
@@ -190,22 +192,19 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
     );
     if (!mounted) return;
     if (!match.matched) {
-      SnackBarHelper.showError(context, message: 'هیچ الگویی با این پیامک جور نشد');
+      SnackBarHelper.showError(context, message: appL10n().smsBankNoPatternMatchedThisSms);
       return;
     }
     final dir = match.direction == SmsBankDirection.credit
-        ? 'واریز'
+        ? appL10n().smsBankDeposit
         : match.direction == SmsBankDirection.debit
-            ? 'برداشت'
-            : 'نامشخص';
-    final amb = match.needsBusinessChoice ? ' · نیاز به انتخاب کسب‌وکار' : '';
+            ? appL10n().smsBankWithdrawal
+            : appL10n().taxVatUnknown;
+    final amb = match.needsBusinessChoice ? appL10n().smsBankBusinessSelectionRequired : '';
     SnackBarHelper.show(
       context,
       message:
-          'تطبیق: $dir ${formatWithThousands(match.amount)} ریال'
-          '${match.patternName != null ? ' · ${match.patternName}' : ''}'
-          '${match.bankAccountName != null ? ' · ${match.bankAccountName}' : ''}'
-          '$amb',
+          '${appL10n().smsBankMatchP0P1Irr('${dir}', '${formatWithThousands(match.amount)}')}${match.patternName != null ? ' · ${match.patternName}' : ''}${match.bankAccountName != null ? ' · ${match.bankAccountName}' : ''}$amb',
     );
   }
 
@@ -213,7 +212,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
     final body = _sampleController.text.trim();
     if (body.isEmpty) return;
     if (!_enabledForThisBusiness) {
-      SnackBarHelper.showError(context, message: 'ابتدا قابلیت را برای این کسب‌وکار فعال کنید');
+      SnackBarHelper.showError(context, message: appL10n().smsBankEnableTheFeatureForThisBusiness);
       return;
     }
     final event = await _service.processIncomingSms(
@@ -226,12 +225,12 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
     );
     if (!mounted) return;
     if (event == null) {
-      SnackBarHelper.showError(context, message: 'شبیه‌سازی نتیجه‌ای نداشت (الگو/حداقل مبلغ)');
+      SnackBarHelper.showError(context, message: appL10n().smsBankSimulationReturnedNothingPatternMinimumAmount);
       return;
     }
     await _load();
     if (!mounted) return;
-    SnackBarHelper.show(context, message: 'رویداد ساخته شد — از نوتیفیکیشن یا صندوق ثبت کنید');
+    SnackBarHelper.show(context, message: appL10n().smsBankEventCreatedPostItFromThe);
   }
 
   @override
@@ -241,14 +240,14 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
     if (!supportsAndroidSmsBankAssistant) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('دستیار پیامک بانکی'),
+          title: Text(appL10n().smsBankBankSmsAssistant),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
-        body: const Center(
+        body: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'این قابلیت فقط در نسخهٔ اندروید در دسترس است و در وب فعال نمی‌شود.',
+              appL10n().smsBankThisFeatureIsOnlyAvailableOn,
               textAlign: TextAlign.center,
             ),
           ),
@@ -258,7 +257,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('دستیار پیامک بانکی'),
+        title: Text(appL10n().smsBankBankSmsAssistant),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           if (_saving)
@@ -281,12 +280,11 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                   child: SwitchListTile(
                     value: _enabledForThisBusiness,
                     onChanged: _toggleEnabled,
-                    title: const Text('فعال‌سازی برای این کسب‌وکار'),
+                    title: Text(appL10n().smsBankEnableForThisBusiness),
                     subtitle: Text(
                       _smsGranted
-                          ? 'فقط الگوها و حساب‌های بانکی همین کسب‌وکار در تشخیص شرکت می‌کنند'
-                              '${_settings.enabledBusinessIds.length > 1 ? ' · ${_settings.enabledBusinessIds.length} کسب‌وکار فعال' : ''}'
-                          : 'مجوز پیامک هنوز داده نشده — با روشن کردن درخواست می‌شود',
+                          ? '${appL10n().smsBankOnlyThisBusinessSPatternsAnd}${_settings.enabledBusinessIds.length > 1 ? ' · ${_settings.enabledBusinessIds.length} ${appL10n().smsBankSeveralBusinessesAreActive}' : ''}'
+                          : appL10n().smsBankSmsPermissionIsNotGrantedYet,
                     ),
                     secondary: Icon(
                       Icons.sms_outlined,
@@ -298,11 +296,11 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                   const SizedBox(height: 8),
                   Card(
                     color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.35),
-                    child: const ListTile(
+                    child: ListTile(
                       leading: Icon(Icons.info_outline),
-                      title: Text('چند کسب‌وکار فعال است'),
+                      title: Text(appL10n().smsBankSeveralBusinessesAreActive),
                       subtitle: Text(
-                        'اگر پیامک با الگوهای چند کسب‌وکار جور شود، هنگام ثبت از شما پرسیده می‌شود متعلق به کدام است.',
+                        appL10n().smsBankIfAnSmsMatchesSeveralBusinesses,
                       ),
                     ),
                   ),
@@ -312,8 +310,8 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                   child: Column(
                     children: [
                       ListTile(
-                        title: const Text('نحوهٔ اطلاع‌رسانی'),
-                        subtitle: const Text('حتی وقتی برنامه بسته است، رویداد در پس‌زمینه پردازش می‌شود'),
+                        title: Text(appL10n().smsBankHowYouAreNotified),
+                        subtitle: Text(appL10n().smsBankEventsAreProcessedInTheBackground),
                       ),
                       RadioListTile<SmsBankInterruptMode>(
                         value: SmsBankInterruptMode.notification,
@@ -324,7 +322,7 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                                 if (v == null) return;
                                 _persistSettings(_settings.copyWith(interruptMode: v));
                               },
-                        title: const Text('نوتیفیکیشن با دکمهٔ ثبت سریع (پیشنهادی)'),
+                        title: Text(appL10n().smsBankNotificationWithAQuickPostButton),
                       ),
                       RadioListTile<SmsBankInterruptMode>(
                         value: SmsBankInterruptMode.autoOpen,
@@ -335,14 +333,14 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                                 if (v == null) return;
                                 _persistSettings(_settings.copyWith(interruptMode: v));
                               },
-                        title: const Text('باز شدن خودکار صفحهٔ ثبت پس از ورود به برنامه'),
+                        title: Text(appL10n().smsBankOpenThePostingPageAutomaticallyAfter),
                       ),
                       SwitchListTile(
                         value: _settings.vibrate,
                         onChanged: !_enabledForThisBusiness
                             ? null
                             : (v) => _persistSettings(_settings.copyWith(vibrate: v)),
-                        title: const Text('لرزش / صدا همراه نوتیفیکیشن'),
+                        title: Text(appL10n().smsBankVibrateSoundWithTheNotification),
                       ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -350,9 +348,9 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                           controller: _minAmountController,
                           enabled: _enabledForThisBusiness,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'حداقل مبلغ برای اطلاع (ریال)',
-                            helperText: 'خالی = همهٔ مبالغ',
+                          decoration: InputDecoration(
+                            labelText: appL10n().smsBankMinimumAmountToNotifyIrr,
+                            helperText: appL10n().smsBankEmptyAllAmounts,
                             border: OutlineInputBorder(),
                           ),
                           onEditingComplete: () {
@@ -377,11 +375,11 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                                   _persistSettings(_settings.copyWith(clearQuiet: true));
                                 }
                               },
-                        title: const Text('ساعات سکوت'),
+                        title: Text(appL10n().smsBankQuietHours),
                         subtitle: Text(
                           _settings.quietHoursEnabled
-                              ? 'از ${_settings.quietStartHour}:00 تا ${_settings.quietEndHour}:00 فقط در صندوق ذخیره می‌شود'
-                              : 'خاموش',
+                              ? appL10n().smsBankFromP000ToP100('${_settings.quietStartHour}', '${_settings.quietEndHour}')
+                              : appL10n().basalamReportsOverviewStateOff,
                         ),
                       ),
                     ],
@@ -392,14 +390,14 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                   children: [
                     Expanded(
                       child: Text(
-                        'الگوهای این کسب‌وکار',
+                        appL10n().smsBankThisBusinessSPatterns,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     TextButton.icon(
                       onPressed: _openPatternEditor,
                       icon: const Icon(Icons.add),
-                      label: const Text('الگوی جدید'),
+                      label: Text(appL10n().smsBankNewPattern),
                     ),
                   ],
                 ),
@@ -415,8 +413,8 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                       subtitle: Text(
                         [
                           if (p.bankAccountName != null) p.bankAccountName!,
-                          if (p.senderHints.isNotEmpty) 'فرستنده: ${p.senderHints.join('، ')}',
-                          if (p.isSeed) 'پیش‌فرض',
+                          if (p.senderHints.isNotEmpty) appL10n().smsBankSenderP0('${p.senderHints.join('، ')}'),
+                          if (p.isSeed) appL10n().reportTemplateDefaultBadge,
                         ].where((e) => e.isNotEmpty).join(' · '),
                       ),
                       trailing: Switch(
@@ -434,11 +432,11 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                         final ok = await showGlassDialog<bool>(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            title: const Text('حذف الگو؟'),
-                            content: Text('«${p.name}» حذف شود؟'),
+                            title: Text(appL10n().smsBankDeletePattern),
+                            content: Text(appL10n().smsBankDeleteP0('${p.name}')),
                             actions: [
-                              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-                              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف')),
+                              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+                              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().reportTemplateDelete)),
                             ],
                           ),
                         );
@@ -451,15 +449,15 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                 }),
                 const SizedBox(height: 16),
                 Text(
-                  'آزمایش با پیامک نمونه',
+                  appL10n().smsBankTestWithASampleSms,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _sampleSenderController,
-                  decoration: const InputDecoration(
-                    labelText: 'فرستنده (برای تست واقعی‌تر)',
-                    hintText: 'مثلاً Tejarat یا بانک ملت',
+                  decoration: InputDecoration(
+                    labelText: appL10n().smsBankSenderForAMoreRealisticTest,
+                    hintText: appL10n().smsBankEGTejaratOrBankMellat,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -467,8 +465,8 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                 TextField(
                   controller: _sampleController,
                   maxLines: 6,
-                  decoration: const InputDecoration(
-                    hintText: 'متن یک پیامک بانکی را اینجا بچسبانید…',
+                  decoration: InputDecoration(
+                    hintText: appL10n().smsBankPasteABankSmsHere,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -478,44 +476,44 @@ class _SmsBankAssistantSettingsPageState extends State<SmsBankAssistantSettingsP
                     Expanded(
                       child: OutlinedButton(
                         onPressed: _testSample,
-                        child: const Text('تست تطبیق'),
+                        child: Text(appL10n().smsBankTestMatch),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: FilledButton(
                         onPressed: _simulateSample,
-                        child: const Text('شبیه‌سازی رویداد'),
+                        child: Text(appL10n().smsBankSimulateEvent),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'صندوق رویدادها',
+                  appL10n().smsBankEventInbox,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 if (_events.isEmpty)
-                  const Card(
+                  Card(
                     child: ListTile(
-                      title: Text('رویدادی ثبت نشده'),
-                      subtitle: Text('پس از دریافت پیامک بانکی، اینجا ظاهر می‌شود'),
+                      title: Text(appL10n().smsBankNoEventsRecorded),
+                      subtitle: Text(appL10n().smsBankItAppearsHereAfterABank),
                     ),
                   )
                 else
                   ..._events.take(30).map((e) {
                     final dir = e.direction == SmsBankDirection.credit
-                        ? 'واریز'
+                        ? appL10n().smsBankDeposit
                         : e.direction == SmsBankDirection.debit
-                            ? 'برداشت'
-                            : 'تراکنش';
+                            ? appL10n().smsBankWithdrawal
+                            : appL10n().rptLeftTransaction;
                     final biz = e.needsBusinessChoice
-                        ? 'نیاز به انتخاب کسب‌وکار'
-                        : (e.businessName ?? (e.businessId != null ? 'کسب‌وکار #${e.businessId}' : ''));
+                        ? appL10n().smsBankBusinessSelectionRequired2
+                        : (e.businessName ?? (e.businessId != null ? appL10n().smsBankBusinessP0('${e.businessId}') : ''));
                     return Card(
                       child: ListTile(
-                        title: Text('$dir ${formatWithThousands(e.amount)} ریال'),
+                        title: Text(appL10n().smsBankP0P1Irr('${dir}', '${formatWithThousands(e.amount)}')),
                         subtitle: Text(
                           [
                             if (biz.isNotEmpty) biz,
@@ -587,16 +585,15 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
     );
     setState(() {
       if (!match.matched) {
-        _testResult = 'تطبیق نشد — الگو یا نمونه را اصلاح کنید';
+        _testResult = appL10n().smsBankNoMatchAdjustThePatternOr;
       } else {
         final dir = match.direction == SmsBankDirection.credit
-            ? 'واریز'
+            ? appL10n().smsBankDeposit
             : match.direction == SmsBankDirection.debit
-                ? 'برداشت'
-                : 'نامشخص';
+                ? appL10n().smsBankWithdrawal
+                : appL10n().taxVatUnknown;
         _testResult =
-            'موفق: $dir ${formatWithThousands(match.amount)} ریال'
-            '${match.accountMask != null ? ' · حساب ${match.accountMask}' : ''}';
+            '${appL10n().smsBankMatchedP0P1Irr('${dir}', '${formatWithThousands(match.amount)}')}${match.accountMask != null ? ' · ${match.accountMask}' : ''}';
       }
     });
   }
@@ -604,14 +601,14 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
   void _learnFromSample() {
     final sample = _sample.text;
     if (sample.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: 'ابتدا پیامک نمونه را وارد کنید');
+      SnackBarHelper.showError(context, message: appL10n().smsBankEnterASampleSmsFirst);
       return;
     }
     // Auto-detect amount-like numbers and suggest wrapping first big number as {amount}
     final amountRe = RegExp(r'[+\-]?\d{1,3}(?:,\d{3})+|[+\-]?\d{4,}');
     final matches = amountRe.allMatches(sample).toList();
     if (matches.isEmpty) {
-      SnackBarHelper.showError(context, message: 'مبلغی در نمونه پیدا نشد');
+      SnackBarHelper.showError(context, message: appL10n().smsBankNoAmountWasFoundInThe);
       return;
     }
     final markers = <String, String>{
@@ -621,7 +618,7 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
     if (matches.length > 1) {
       markers['balance'] = matches.last.group(0)!;
     }
-    for (final word in ['برداشت', 'واریز', 'واريز']) {
+    for (final word in [appL10n().smsBankWithdrawal, appL10n().smsBankDeposit, appL10n().smsBankDeposit2]) {
       if (sample.contains(word)) {
         markers['direction'] = word;
         break;
@@ -634,7 +631,7 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
     final template = SmsBankPatternEngine.buildTemplateFromMarkers(sample, markers);
     setState(() {
       _template.text = template;
-      _testResult = 'الگو از روی نمونه ساخته شد — تست کنید و در صورت نیاز ویرایش کنید';
+      _testResult = appL10n().smsBankAPatternWasBuiltFromThe;
     });
   }
 
@@ -649,11 +646,11 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
   void _save() {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      SnackBarHelper.showError(context, message: 'نام الگو لازم است');
+      SnackBarHelper.showError(context, message: appL10n().smsBankPatternNameIsRequired);
       return;
     }
     if (_template.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: 'قالب الگو خالی است');
+      SnackBarHelper.showError(context, message: appL10n().smsBankThePatternTemplateIsEmpty);
       return;
     }
     final pattern = SmsBankPattern(
@@ -675,7 +672,7 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.initial == null ? 'الگوی جدید' : 'ویرایش الگو'),
+      title: Text(widget.initial == null ? appL10n().smsBankNewPattern : appL10n().smsBankEditPattern),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
@@ -685,17 +682,17 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
             children: [
               TextField(
                 controller: _name,
-                decoration: const InputDecoration(
-                  labelText: 'نام الگو',
+                decoration: InputDecoration(
+                  labelText: appL10n().smsBankPatternName,
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _hints,
-                decoration: const InputDecoration(
-                  labelText: 'راهنمای فرستنده (با ویرگول)',
-                  hintText: 'مثلاً تجارت، Tejarat',
+                decoration: InputDecoration(
+                  labelText: appL10n().smsBankSenderHintsCommaSeparated,
+                  hintText: appL10n().smsBankEGTejarat,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -703,8 +700,8 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
               BankAccountComboboxWidget(
                 businessId: widget.businessId,
                 selectedAccountId: _bankId,
-                label: 'حساب بانکی مرتبط',
-                hintText: 'این نوع پیامک مربوط به کدام حساب است؟',
+                label: appL10n().smsBankLinkedBankAccount,
+                hintText: appL10n().smsBankWhichAccountIsThisSmsType,
                 onChanged: (opt) {
                   setState(() {
                     _bankId = opt?.id;
@@ -715,16 +712,16 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
               const SizedBox(height: 4),
               Text(
                 _bankName == null
-                    ? 'حساب بانکی مقصد این نوع پیامک را انتخاب کنید'
-                    : 'انتخاب‌شده: $_bankName',
+                    ? appL10n().smsBankSelectTheDestinationBankAccountFor
+                    : appL10n().smsBankSelectedP0('${_bankName}'),
                 style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _sample,
                 maxLines: 5,
-                decoration: const InputDecoration(
-                  labelText: 'پیامک نمونه (برای ساخت/تست الگو)',
+                decoration: InputDecoration(
+                  labelText: appL10n().smsBankSampleSmsToBuildTestThe,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -735,11 +732,11 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
                   OutlinedButton.icon(
                     onPressed: _learnFromSample,
                     icon: const Icon(Icons.auto_awesome),
-                    label: const Text('ساخت الگو از نمونه'),
+                    label: Text(appL10n().smsBankBuildPatternFromSample),
                   ),
                   OutlinedButton(
                     onPressed: _runTest,
-                    child: const Text('تست قالب'),
+                    child: Text(appL10n().smsBankTestTemplate),
                   ),
                 ],
               ),
@@ -747,10 +744,10 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
               TextField(
                 controller: _template,
                 maxLines: 8,
-                decoration: const InputDecoration(
-                  labelText: 'قالب الگو',
+                decoration: InputDecoration(
+                  labelText: appL10n().smsBankPatternTemplate,
                   helperText:
-                      'جایگاه‌ها: {amount} {amount_signed} {direction} {balance} {account} {date} {time} {channel} {any}',
+                      appL10n().smsBankSlotsHint,
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -763,8 +760,8 @@ class _SmsBankPatternEditorDialogState extends State<SmsBankPatternEditorDialog>
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
-        FilledButton(onPressed: _save, child: const Text('ذخیره')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(appL10n().cancel)),
+        FilledButton(onPressed: _save, child: Text(appL10n().save)),
       ],
     );
   }

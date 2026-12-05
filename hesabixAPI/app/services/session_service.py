@@ -119,19 +119,19 @@ def revoke_session(db: Session, user_id: int, session_id: int, current_api_key_h
 	session = db.execute(stmt).scalars().first()
 	
 	if not session:
-		raise ApiError("NOT_FOUND", "Session یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	
 	if session.revoked_at is not None:
-		raise ApiError("BAD_REQUEST", "Session قبلاً حذف شده است", http_status=400)
+		raise ApiError("BAD_REQUEST", "BAD_REQUEST", http_status=400)
 	
 	# بررسی اینکه session فعلی نباشد
 	if session.key_hash == current_api_key_hash:
-		raise ApiError("BAD_REQUEST", "نمی‌توانید session فعلی را حذف کنید", http_status=400)
+		raise ApiError("BAD_REQUEST", "BAD_REQUEST", http_status=400)
 	
 	# حذف session
 	success = repo.revoke_session(session_id, user_id)
 	if not success:
-		raise ApiError("INTERNAL_ERROR", "خطا در حذف session", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 	
 	# لاگ‌گیری logout
 	try:

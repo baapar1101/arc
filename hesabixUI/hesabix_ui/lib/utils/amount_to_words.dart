@@ -1,177 +1,130 @@
+import 'dart:ui';
+
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
 
-const _scalesFa = <String>[
-  '',
-  'هزار',
-  'میلیون',
-  'میلیارد',
-  'بیلیون',
-  'بیلیارد',
-  'تریلیون',
-  'کواژیلیون',
-  'کوانتیلیون',
-];
+List<String> _ones(AppLocalizations l10n) => [
+      '',
+      l10n.atwOne,
+      l10n.atwTwo,
+      l10n.atwThree,
+      l10n.atwFour,
+      l10n.atwFive,
+      l10n.atwSix,
+      l10n.atwSeven,
+      l10n.atwEight,
+      l10n.atwNine,
+    ];
 
-const _scalesEn = <String>[
-  '',
-  'thousand',
-  'million',
-  'billion',
-  'trillion',
-  'quadrillion',
-  'quintillion',
-  'sextillion',
-  'septillion',
-];
+List<String> _teens(AppLocalizations l10n) => [
+      l10n.atwTen,
+      l10n.atwEleven,
+      l10n.atwTwelve,
+      l10n.atwThirteen,
+      l10n.atwFourteen,
+      l10n.atwFifteen,
+      l10n.atwSixteen,
+      l10n.atwSeventeen,
+      l10n.atwEighteen,
+      l10n.atwNineteen,
+    ];
 
-const _onesFa = <String>[
-  '',
-  'یک',
-  'دو',
-  'سه',
-  'چهار',
-  'پنج',
-  'شش',
-  'هفت',
-  'هشت',
-  'نه',
-];
+List<String> _tens(AppLocalizations l10n) => [
+      '',
+      '',
+      l10n.atwTwenty,
+      l10n.atwThirty,
+      l10n.atwForty,
+      l10n.atwFifty,
+      l10n.atwSixty,
+      l10n.atwSeventy,
+      l10n.atwEighty,
+      l10n.atwNinety,
+    ];
 
-const _teensFa = <String>[
-  'ده',
-  'یازده',
-  'دوازده',
-  'سیزده',
-  'چهارده',
-  'پانزده',
-  'شانزده',
-  'هفده',
-  'هجده',
-  'نوزده',
-];
+List<String> _hundredsFa(AppLocalizations l10n) => [
+      '',
+      l10n.atwH1,
+      l10n.atwH2,
+      l10n.atwH3,
+      l10n.atwH4,
+      l10n.atwH5,
+      l10n.atwH6,
+      l10n.atwH7,
+      l10n.atwH8,
+      l10n.atwH9,
+    ];
 
-const _tensFa = <String>[
-  '',
-  '',
-  'بیست',
-  'سی',
-  'چهل',
-  'پنجاه',
-  'شصت',
-  'هفتاد',
-  'هشتاد',
-  'نود',
-];
+List<String> _scales(AppLocalizations l10n) => [
+      '',
+      l10n.atwScale1,
+      l10n.atwScale2,
+      l10n.atwScale3,
+      l10n.atwScale4,
+      l10n.atwScale5,
+      l10n.atwScale6,
+      l10n.atwScale7,
+      l10n.atwScale8,
+    ];
 
-const _hundredsFa = <String>[
-  '',
-  'یکصد',
-  'دویست',
-  'سیصد',
-  'چهارصد',
-  'پانصد',
-  'ششصد',
-  'هفتصد',
-  'هشتصد',
-  'نهصد',
-];
+bool _persianFamily(Locale locale) => locale.languageCode.toLowerCase() == 'fa';
 
-const _onesEn = <String>[
-  '',
-  'one',
-  'two',
-  'three',
-  'four',
-  'five',
-  'six',
-  'seven',
-  'eight',
-  'nine',
-  'ten',
-  'eleven',
-  'twelve',
-  'thirteen',
-  'fourteen',
-  'fifteen',
-  'sixteen',
-  'seventeen',
-  'eighteen',
-  'nineteen',
-];
-
-const _tensEn = <String>[
-  '',
-  '',
-  'twenty',
-  'thirty',
-  'forty',
-  'fifty',
-  'sixty',
-  'seventy',
-  'eighty',
-  'ninety',
-];
-
-String _persianUnder100(int n) {
+String _persianUnder100(AppLocalizations l10n, int n) {
   assert(n >= 0 && n < 100);
-  if (n < 10) return _onesFa[n];
-  if (n < 20) return _teensFa[n - 10];
+  if (n < 10) return _ones(l10n)[n];
+  if (n < 20) return _teens(l10n)[n - 10];
   final t = n ~/ 10;
   final u = n % 10;
-  if (u == 0) return _tensFa[t];
-  return '${_tensFa[t]} و ${_onesFa[u]}';
+  if (u == 0) return _tens(l10n)[t];
+  return '${_tens(l10n)[t]} ${l10n.atwAnd} ${_ones(l10n)[u]}';
 }
 
-String _persianUnder1000(int n) {
+String _persianUnder1000(AppLocalizations l10n, int n) {
   assert(n >= 0 && n < 1000);
   if (n == 0) return '';
   final h = n ~/ 100;
   final rem = n % 100;
   final parts = <String>[];
   if (h > 0) {
-    parts.add(_hundredsFa[h]);
+    parts.add(_hundredsFa(l10n)[h]);
   }
   if (rem == 0) {
-    return parts.join(' و ');
+    return parts.join(' ${l10n.atwAnd} ');
   }
-  parts.add(_persianUnder100(rem));
-  return parts.join(' و ');
+  parts.add(_persianUnder100(l10n, rem));
+  return parts.join(' ${l10n.atwAnd} ');
 }
 
-String _englishUnder100(int n) {
+String _englishUnder100(AppLocalizations l10n, int n) {
   assert(n >= 0 && n < 100);
-  if (n < 10) return _onesEn[n];
-  if (n < 20) return _onesEn[n];
+  if (n < 10) return _ones(l10n)[n];
+  if (n < 20) return _teens(l10n)[n - 10];
   final t = n ~/ 10;
   final u = n % 10;
-  if (u == 0) return _tensEn[t];
-  return '${_tensEn[t]}-${_onesEn[u]}';
+  if (u == 0) return _tens(l10n)[t];
+  return '${_tens(l10n)[t]}-${_ones(l10n)[u]}';
 }
 
-String _englishUnder1000(int n) {
+String _englishUnder1000(AppLocalizations l10n, int n) {
   assert(n >= 0 && n < 1000);
   if (n == 0) return '';
   final h = n ~/ 100;
   final rem = n % 100;
   final parts = <String>[];
   if (h > 0) {
-    parts.add('${_onesEn[h]} hundred');
+    parts.add('${_ones(l10n)[h]} ${l10n.atwHundred}');
   }
   if (rem == 0) {
     return parts.join(' ');
   }
-  if (h > 0) {
-    parts.add(_englishUnder100(rem));
-  } else {
-    parts.add(_englishUnder100(rem));
-  }
+  parts.add(_englishUnder100(l10n, rem));
   return parts.join(' ');
 }
 
-String _integerToPersianWords(BigInt n) {
-  if (n == BigInt.zero) return 'صفر';
+String _integerToPersianWords(AppLocalizations l10n, BigInt n) {
+  if (n == BigInt.zero) return l10n.atwZero;
   if (n < BigInt.zero) {
-    return 'منفی ${_integerToPersianWords(-n)}';
+    return '${l10n.atwNegative} ${_integerToPersianWords(l10n, -n)}';
   }
   final groups = <int>[];
   var x = n;
@@ -180,24 +133,25 @@ String _integerToPersianWords(BigInt n) {
     x ~/= BigInt.from(1000);
   }
   final parts = <String>[];
+  final scales = _scales(l10n);
   for (var i = groups.length - 1; i >= 0; i--) {
     final t = groups[i];
     if (t == 0) continue;
-    final w = _persianUnder1000(t);
-    final scale = i < _scalesFa.length ? _scalesFa[i] : '';
+    final w = _persianUnder1000(l10n, t);
+    final scale = i < scales.length ? scales[i] : '';
     if (scale.isEmpty) {
       parts.add(w);
     } else {
       parts.add('$w $scale');
     }
   }
-  return parts.join(' و ');
+  return parts.join(' ${l10n.atwAnd} ');
 }
 
-String _integerToEnglishWords(BigInt n) {
-  if (n == BigInt.zero) return 'zero';
+String _integerToEnglishWords(AppLocalizations l10n, BigInt n) {
+  if (n == BigInt.zero) return l10n.atwZero;
   if (n < BigInt.zero) {
-    return 'negative ${_integerToEnglishWords(-n)}';
+    return '${l10n.atwNegative} ${_integerToEnglishWords(l10n, -n)}';
   }
   final groups = <int>[];
   var x = n;
@@ -206,11 +160,12 @@ String _integerToEnglishWords(BigInt n) {
     x ~/= BigInt.from(1000);
   }
   final parts = <String>[];
+  final scales = _scales(l10n);
   for (var i = groups.length - 1; i >= 0; i--) {
     final t = groups[i];
     if (t == 0) continue;
-    final w = _englishUnder1000(t);
-    final scale = i < _scalesEn.length ? _scalesEn[i] : '';
+    final w = _englishUnder1000(l10n, t);
+    final scale = i < scales.length ? scales[i] : '';
     if (scale.isEmpty) {
       parts.add(w);
     } else {
@@ -220,7 +175,6 @@ String _integerToEnglishWords(BigInt n) {
   return parts.join(', ');
 }
 
-/// تجزیهٔ رشتهٔ ورودی فیلد مبلغ (با کاما و ارقام فارسی) به بخش صحیح و صدم‌ها (۰–۹۹).
 ({BigInt integer, int cents})? _parseAmountParts(String raw) {
   var s = toEnglishDigits(raw).replaceAll(',', '').trim();
   if (s.isEmpty) return null;
@@ -263,7 +217,8 @@ String _integerToEnglishWords(BigInt n) {
 /// تبدیل متن فیلد مبلغ به جملهٔ قابل نمایش در tooltip؛ در صورت نامعتبر بودن ورودی `null`.
 String? amountFormattedInputToWords(
   String input, {
-  required bool usePersian,
+  required AppLocalizations l10n,
+  required Locale locale,
   required String currencyUnit,
 }) {
   final parsed = _parseAmountParts(input);
@@ -271,27 +226,28 @@ String? amountFormattedInputToWords(
 
   final trimmedUnit = currencyUnit.trim();
   final unitSuffix = trimmedUnit.isEmpty ? '' : ' $trimmedUnit';
+  final persian = _persianFamily(locale);
 
   var absInt = parsed.integer.abs();
   final signNegative = parsed.integer < BigInt.zero;
 
   String core;
-  if (usePersian) {
-    core = _integerToPersianWords(absInt);
+  if (persian) {
+    core = _integerToPersianWords(l10n, absInt);
     if (parsed.cents > 0) {
-      final frac = _persianUnder100(parsed.cents);
-      core = '$core و $frac صدم';
+      final frac = _persianUnder100(l10n, parsed.cents);
+      core = '$core ${l10n.atwAnd} $frac ${l10n.atwHundredths}';
     }
   } else {
-    core = _integerToEnglishWords(absInt);
+    core = _integerToEnglishWords(l10n, absInt);
     if (parsed.cents > 0) {
-      final frac = _englishUnder100(parsed.cents);
-      core = '$core and $frac hundredths';
+      final frac = _englishUnder100(l10n, parsed.cents);
+      core = '$core ${l10n.atwAnd} $frac ${l10n.atwHundredths}';
     }
   }
 
   if (signNegative) {
-    core = usePersian ? 'منفی $core' : 'negative $core';
+    core = '${l10n.atwNegative} $core';
   }
 
   if (unitSuffix.isEmpty) return core;

@@ -7,6 +7,7 @@ import '../../models/person_model.dart';
 import '../../services/telephony/telephony_api.dart';
 import '../../services/telephony/telephony_session_controller.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/telephony/telephony_l10n.dart';
 import '../../utils/error_extractor.dart';
 import '../person/person_form_dialog.dart';
@@ -107,7 +108,7 @@ class _TelephonyScreenPopOverlayState extends State<TelephonyScreenPopOverlay> {
       final lead = created['lead'] is Map ? Map<String, dynamic>.from(created['lead'] as Map) : null;
       final leadId = lead?['id'] ?? created['id'];
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).telephonyLeadCreated)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().telephonyLeadCreated)));
       _openLeadFile(leadId);
     } catch (e) {
       if (mounted) {
@@ -158,7 +159,7 @@ class _TelephonyScreenPopOverlayState extends State<TelephonyScreenPopOverlay> {
     try {
       await widget.session.saveCallNote(callId: int.parse('$callId'), note: _noteCtrl.text.trim());
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).telephonyNoteSaved)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().telephonyNoteSaved)));
       }
     } catch (e) {
       if (mounted) {
@@ -176,7 +177,7 @@ class _TelephonyScreenPopOverlayState extends State<TelephonyScreenPopOverlay> {
     try {
       await widget.session.hangupActiveCall();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).telephonyHangupSent)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().telephonyHangupSent)));
       }
     } catch (e) {
       if (mounted) {
@@ -190,12 +191,12 @@ class _TelephonyScreenPopOverlayState extends State<TelephonyScreenPopOverlay> {
   }
 
   String _headerTitle(String status) {
-    return telephonyScreenPopStatusLabel(AppLocalizations.of(context), status);
+    return telephonyScreenPopStatusLabel(appL10n(), status);
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width >= 900;

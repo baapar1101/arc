@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/frequent_description_item.dart';
 import '../../services/frequent_description_api_service.dart';
 
@@ -134,7 +135,7 @@ class _FrequentDescriptionTextFieldState extends State<FrequentDescriptionTextFi
   }
 
   Widget _buildOverlay(BuildContext overlayContext) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final box = _targetKey.currentContext?.findRenderObject() as RenderBox?;
     final w = (box != null && box.hasSize) ? box.size.width : MediaQuery.sizeOf(overlayContext).width * 0.92;
@@ -221,7 +222,7 @@ class _FrequentDescriptionTextFieldState extends State<FrequentDescriptionTextFi
 
   Future<void> _openManageSheet(BuildContext context) async {
     _removeOverlay();
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     await showGlassModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -251,7 +252,7 @@ class _FrequentDescriptionTextFieldState extends State<FrequentDescriptionTextFi
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final mergedDecor = widget.decoration.copyWith(
       suffixIcon: Row(
         mainAxisSize: MainAxisSize.min,
@@ -356,7 +357,7 @@ class _ManageFrequentDescriptionsSheetState extends State<_ManageFrequentDescrip
   }
 
   Future<void> _add() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final text = _newCtrl.text.trim();
     if (text.isEmpty) return;
     setState(() => _saving = true);
@@ -382,7 +383,7 @@ class _ManageFrequentDescriptionsSheetState extends State<_ManageFrequentDescrip
   }
 
   Future<void> _delete(FrequentDescriptionItem it) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -417,7 +418,7 @@ class _ManageFrequentDescriptionsSheetState extends State<_ManageFrequentDescrip
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Padding(
       padding: EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 16 + bottom),

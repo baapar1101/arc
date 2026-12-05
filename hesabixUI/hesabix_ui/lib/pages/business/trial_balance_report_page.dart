@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -68,7 +69,6 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
 
   String _localizedAccountType(AppLocalizations t, String? value) {
     if (value == null || value.isEmpty) return '-';
-    final ln = t.localeName;
     // مقادیر عددی از seed قدیمی چارت حساب
     const numericTypeMap = {
       '0': 'accounting_document',
@@ -78,29 +78,6 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
       '4': 'check',
     };
     final normalized = numericTypeMap[value] ?? value;
-    if (ln.startsWith('fa')) {
-      switch (normalized) {
-        case 'bank':
-          return t.accountTypeBank;
-        case 'cash_register':
-          return t.accountTypeCashRegister;
-        case 'petty_cash':
-          return t.accountTypePettyCash;
-        case 'check':
-          return t.accountTypeCheck;
-        case 'person':
-          return t.accountTypePerson;
-        case 'product':
-          return t.accountTypeProduct;
-        case 'service':
-          return t.accountTypeService;
-        case 'accounting_document':
-          return t.accountTypeAccountingDocument;
-        default:
-          return value;
-      }
-    }
-    // English and other locales: humanize
     String humanize(String v) {
       return v
           .split('_')
@@ -260,19 +237,19 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
     final cols = <DataTableColumn>[
       TextColumn(
         'account_code',
-        'کد حساب',
+        appL10n().pnlPerAccountCode,
         formatter: (item) =>
             (item as Map<String, dynamic>)['account_code']?.toString() ?? '',
       ),
       TextColumn(
         'account_name',
-        'نام حساب',
+        appL10n().pnlPerAccountName,
         formatter: (item) =>
             (item as Map<String, dynamic>)['account_name']?.toString() ?? '',
       ),
       TextColumn(
         'account_type',
-        'نوع حساب',
+        appL10n().tbRepAccountType,
         formatter: (item) {
           final type =
               (item as Map<String, dynamic>)['account_type']?.toString() ?? '';
@@ -285,7 +262,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
       cols.addAll([
         NumberColumn(
           'opening_debit',
-          'مانده ابتدای دوره (بدهکار)',
+          appL10n().tbRepOpeningBalanceDebit,
           formatter: (item) => _formatAmountWithBase(
             item as Map<String, dynamic>,
             'opening_debit',
@@ -293,7 +270,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
         ),
         NumberColumn(
           'opening_credit',
-          'مانده ابتدای دوره (بستانکار)',
+          appL10n().tbRepOpeningBalanceCredit,
           formatter: (item) => _formatAmountWithBase(
             item as Map<String, dynamic>,
             'opening_credit',
@@ -305,7 +282,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
       cols.addAll([
         NumberColumn(
           'period_debit',
-          'جمع بدهکار دوره',
+          appL10n().tbRepPeriodDebitTotal,
           formatter: (item) => _formatAmountWithBase(
             item as Map<String, dynamic>,
             'period_debit',
@@ -313,7 +290,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
         ),
         NumberColumn(
           'period_credit',
-          'جمع بستانکار دوره',
+          appL10n().tbRepPeriodCreditTotal,
           formatter: (item) => _formatAmountWithBase(
             item as Map<String, dynamic>,
             'period_credit',
@@ -324,7 +301,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
     cols.addAll([
       NumberColumn(
         'closing_debit',
-        'مانده انتهای دوره (بدهکار)',
+        appL10n().tbRepClosingBalanceDebit,
         formatter: (item) => _formatAmountWithBase(
           item as Map<String, dynamic>,
           'closing_debit',
@@ -332,7 +309,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
       ),
       NumberColumn(
         'closing_credit',
-        'مانده انتهای دوره (بستانکار)',
+        appL10n().tbRepClosingBalanceCredit,
         formatter: (item) => _formatAmountWithBase(
           item as Map<String, dynamic>,
           'closing_credit',
@@ -345,15 +322,15 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
   Map<String, String> _buildFooterTotals() {
     final totals = <String, String>{};
     if (_columnMode >= 6) {
-      totals['opening_debit'] = 'جمع مانده ابتدای دوره (بدهکار)';
-      totals['opening_credit'] = 'جمع مانده ابتدای دوره (بستانکار)';
+      totals['opening_debit'] = appL10n().tbRepOpeningBalanceTotalDebit;
+      totals['opening_credit'] = appL10n().tbRepOpeningBalanceTotalCredit;
     }
     if (_columnMode >= 4) {
-      totals['period_debit'] = 'جمع بدهکار دوره';
-      totals['period_credit'] = 'جمع بستانکار دوره';
+      totals['period_debit'] = appL10n().tbRepPeriodDebitTotal;
+      totals['period_credit'] = appL10n().tbRepPeriodCreditTotal;
     }
-    totals['closing_debit'] = 'جمع مانده انتهای دوره (بدهکار)';
-    totals['closing_credit'] = 'جمع مانده انتهای دوره (بستانکار)';
+    totals['closing_debit'] = appL10n().tbRepClosingBalanceTotalDebit;
+    totals['closing_credit'] = appL10n().tbRepClosingBalanceTotalCredit;
     return totals;
   }
 
@@ -369,7 +346,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
     final nativeAmount = _formatNumber(row[field]);
     final baseAmount = row['${field}_base'];
     if (!_includeBaseEquivalent || baseAmount == null) return nativeAmount;
-    return '$nativeAmount\nپایه: ${_formatNumber(baseAmount)}';
+    return appL10n().tbRepP0BaseP1('${nativeAmount}', '${_formatNumber(baseAmount)}');
   }
 
   InputDecoration _decoration(String label) => InputDecoration(
@@ -416,7 +393,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                 Icon(Icons.tune_rounded, size: 18, color: cs.primary),
                 const SizedBox(width: 8),
                 Text(
-                  'فیلترها',
+                  appL10n().filters,
                   style: Theme.of(
                     context,
                   ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -434,7 +411,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                   child: DropdownButtonFormField<int>(
                     value: _selectedFiscalYearId,
                     isExpanded: true,
-                    decoration: _decoration('سال مالی'),
+                    decoration: _decoration(appL10n().installmentsFiltersFiscalYear),
                     items: _fiscalYears
                         .map(
                           (fy) => DropdownMenuItem<int>(
@@ -458,7 +435,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                   child: DateInputField(
                     value: _fromDate,
                     calendarController: widget.calendarController,
-                    labelText: 'از تاریخ',
+                    labelText: appL10n().dateFrom,
                     isDense: true,
                     onChanged: (date) {
                       setState(() => _fromDate = date);
@@ -471,7 +448,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                   child: DateInputField(
                     value: _toDate,
                     calendarController: widget.calendarController,
-                    labelText: 'تا تاریخ',
+                    labelText: appL10n().dateTo,
                     isDense: true,
                     onChanged: (date) {
                       setState(() => _toDate = date);
@@ -485,12 +462,12 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                     child: DropdownButtonFormField<int>(
                       value: _selectedCurrencyId,
                       isExpanded: true,
-                      decoration: _decoration('ارز'),
+                      decoration: _decoration(appL10n().loanFacilitySummaryCurrency),
                       selectedItemBuilder: (context) => [
-                        const Align(
+                        Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
-                            'همه ارزها (معادل پایه)',
+                            appL10n().pplTxAllCurrenciesBaseEquivalent,
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                           ),
@@ -507,10 +484,10 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                         ),
                       ],
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
                           child: Text(
-                            'همه ارزها (معادل پایه)',
+                            appL10n().pplTxAllCurrenciesBaseEquivalent,
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                           ),
@@ -539,7 +516,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                   ),
                 if (_selectedCurrencyId != null)
                   FilterChip(
-                    label: const Text('نمایش معادل پایه'),
+                    label: Text(appL10n().tbRepShowBaseEquivalent),
                     selected: _includeBaseEquivalent,
                     onSelected: (value) {
                       setState(() => _includeBaseEquivalent = value);
@@ -551,18 +528,18 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                   child: DropdownButtonFormField<String>(
                     value: _selectedAccountType,
                     isExpanded: true,
-                    decoration: _decoration('نوع حساب'),
+                    decoration: _decoration(appL10n().tbRepAccountType),
                     items: [
-                      const DropdownMenuItem<String>(
+                      DropdownMenuItem<String>(
                         value: null,
                         child: Text(
-                          'همه انواع',
+                          appL10n().allTypes,
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
                         ),
                       ),
                       ..._accountTypes.map((type) {
-                        final loc = AppLocalizations.of(context);
+                        final loc = appL10n();
                         return DropdownMenuItem<String>(
                           value: type,
                           child: Text(
@@ -597,12 +574,12 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                   child: DropdownButtonFormField<int>(
                     value: _columnMode,
                     isExpanded: true,
-                    decoration: _decoration('تعداد ستون'),
-                    items: const [
-                      DropdownMenuItem(value: 2, child: Text('۲ ستونی')),
-                      DropdownMenuItem(value: 4, child: Text('۴ ستونی')),
-                      DropdownMenuItem(value: 6, child: Text('۶ ستونی')),
-                      DropdownMenuItem(value: 8, child: Text('۸ ستونی')),
+                    decoration: _decoration(appL10n().labelPdfColumns),
+                    items: [
+                      DropdownMenuItem(value: 2, child: Text(appL10n().tbRep2Columns)),
+                      DropdownMenuItem(value: 4, child: Text(appL10n().tbRep4Columns)),
+                      DropdownMenuItem(value: 6, child: Text(appL10n().tbRep6Columns)),
+                      DropdownMenuItem(value: 8, child: Text(appL10n().tbRep8Columns)),
                     ],
                     onChanged: (value) {
                       if (value == null) return;
@@ -616,10 +593,10 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                   child: DropdownButtonFormField<String>(
                     value: _displayMode,
                     isExpanded: true,
-                    decoration: _decoration('نحوه نمایش'),
-                    items: const [
-                      DropdownMenuItem(value: 'flat', child: Text('لیست تخت')),
-                      DropdownMenuItem(value: 'tree', child: Text('درختی')),
+                    decoration: _decoration(appL10n().tbRepDisplayMode),
+                    items: [
+                      DropdownMenuItem(value: 'flat', child: Text(appL10n().tbRepFlatList)),
+                      DropdownMenuItem(value: 'tree', child: Text(appL10n().rptLeftTree)),
                     ],
                     onChanged: (value) {
                       if (value == null) return;
@@ -637,12 +614,12 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                   child: DropdownButtonFormField<int>(
                     value: _accountLevel,
                     isExpanded: true,
-                    decoration: _decoration('سطح حساب'),
-                    items: const [
-                      DropdownMenuItem(value: 1, child: Text('گروه')),
-                      DropdownMenuItem(value: 2, child: Text('کل')),
-                      DropdownMenuItem(value: 3, child: Text('معین')),
-                      DropdownMenuItem(value: 4, child: Text('تفصیل')),
+                    decoration: _decoration(appL10n().tbRepAccountLevel),
+                    items: [
+                      DropdownMenuItem(value: 1, child: Text(appL10n().personGroupColumn)),
+                      DropdownMenuItem(value: 2, child: Text(appL10n().total)),
+                      DropdownMenuItem(value: 3, child: Text(appL10n().rptLeftSubsidiary)),
+                      DropdownMenuItem(value: 4, child: Text(appL10n().docDlgDetail)),
                     ],
                     onChanged: (value) {
                       if (value == null) return;
@@ -652,7 +629,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
                   ),
                 ),
                 FilterChip(
-                  label: const Text('مانده صفر'),
+                  label: Text(appL10n().tbRepZeroBalance),
                   selected: _includeZeroBalance,
                   onSelected: (selected) {
                     setState(() => _includeZeroBalance = selected);
@@ -722,7 +699,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -737,7 +714,7 @@ class _TrialBalanceReportPageState extends State<TrialBalanceReportPage> {
               style: const TextStyle(fontSize: 18),
             ),
             Text(
-              'برای مشاهده دفتر کل روی هر سطر کلیک کنید',
+              appL10n().tbRepClickARowToOpenThe,
               style: TextStyle(
                 fontSize: 12,
                 color: cs.onSurface.withValues(alpha: 0.65),

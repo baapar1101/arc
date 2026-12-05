@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -30,13 +32,13 @@ class QuickSalesPaymentComposer extends StatefulWidget {
   final String? defaultCashRegisterId;
   final bool enabled;
   final int? currencyId;
-  final String currencyUnit;
+  final String? currencyUnit;
   final int decimalPlaces;
   final AuthStore authStore;
   final CalendarController calendarController;
   final bool isAnonymousCustomer;
 
-  const QuickSalesPaymentComposer({
+  QuickSalesPaymentComposer({
     super.key,
     required this.businessId,
     required this.payments,
@@ -49,7 +51,7 @@ class QuickSalesPaymentComposer extends StatefulWidget {
     required this.authStore,
     required this.calendarController,
     this.currencyId,
-    this.currencyUnit = 'ریال',
+    this.currencyUnit,
     this.decimalPlaces = 0,
     this.isAnonymousCustomer = false,
   });
@@ -288,7 +290,7 @@ class _QuickSalesPaymentComposerState extends State<QuickSalesPaymentComposer> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 
@@ -307,7 +309,7 @@ class _QuickSalesPaymentComposerState extends State<QuickSalesPaymentComposer> {
               payment: widget.payments[i],
               businessId: widget.businessId,
               currencyId: widget.currencyId,
-              currencyUnit: widget.currencyUnit,
+              currencyUnit: (widget.currencyUnit ?? appL10n().taxCurrencyRial),
               decimalPlaces: widget.decimalPlaces,
               enabled: widget.enabled,
               remaining: _remaining,
@@ -378,7 +380,7 @@ class _QuickSalesPaymentComposerState extends State<QuickSalesPaymentComposer> {
       paymentId: widget.payments.first.id,
       amount: widget.payments.first.amount,
       decimalPlaces: widget.decimalPlaces,
-      currencyUnit: widget.currencyUnit,
+      currencyUnit: (widget.currencyUnit ?? appL10n().taxCurrencyRial),
       enabled: widget.enabled,
       autofocus: false,
       onAmountChanged: (v) => _onAmountEditedById(widget.payments.first.id, v),
@@ -579,7 +581,7 @@ class _PaymentRow extends StatelessWidget {
   final InvoiceTransaction payment;
   final int businessId;
   final int? currencyId;
-  final String currencyUnit;
+  final String? currencyUnit;
   final int decimalPlaces;
   final bool enabled;
   final num remaining;
@@ -613,7 +615,7 @@ class _PaymentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     return DecoratedBox(
@@ -768,7 +770,7 @@ class _MethodBadge extends StatelessWidget {
         icon = Icons.payments;
     }
     return Tooltip(
-      message: type.label,
+      message: type.localizedLabel(appL10n()),
       child: CircleAvatar(
         radius: 16,
         backgroundColor: cs.secondaryContainer,
@@ -783,7 +785,7 @@ class _PaymentAmountField extends StatefulWidget {
   final String paymentId;
   final num amount;
   final int decimalPlaces;
-  final String currencyUnit;
+  final String? currencyUnit;
   final bool enabled;
   final bool autofocus;
   final ValueChanged<num> onAmountChanged;
@@ -867,11 +869,11 @@ class _PaymentAmountFieldState extends State<_PaymentAmountField> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final allowDecimal = widget.decimalPlaces > 0;
     return AmountFieldWordsTooltip(
       controller: _controller,
-      currencyUnit: widget.currencyUnit,
+      currencyUnit: (widget.currencyUnit ?? appL10n().taxCurrencyRial),
       child: TextField(
         controller: _controller,
         focusNode: _focus,
@@ -892,7 +894,7 @@ class _PaymentAmountFieldState extends State<_PaymentAmountField> {
           labelText: t.quickSalesPayAmount,
           isDense: true,
           border: const OutlineInputBorder(),
-          suffixText: widget.currencyUnit,
+          suffixText: (widget.currencyUnit ?? appL10n().taxCurrencyRial),
         ),
         onChanged: (_) => _commitFromText(),
         onSubmitted: (_) => _commitFromText(),

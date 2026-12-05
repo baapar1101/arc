@@ -60,7 +60,7 @@ class LegacyApiOpeningBalanceImporter:
         old_year_id = doc.get("year_id")
         fiscal_year_id = self.id_map.get("fiscal_years", old_year_id)
         if not fiscal_year_id:
-            raise ApiError("LEGACY_NO_FISCAL_YEAR", "سال مالی برای تراز افتتاحیه یافت نشد", http_status=400)
+            raise ApiError("LEGACY_NO_FISCAL_YEAR", "LEGACY_NO_FISCAL_YEAR", http_status=400)
 
         equity_account = _get_fixed_account_by_code(self.db, "30101")
         account_lines: List[Dict[str, Any]] = []
@@ -152,7 +152,7 @@ class LegacyApiOpeningBalanceImporter:
                 )
 
         if not account_lines:
-            raise ApiError("LEGACY_OB_NO_LINES", "سطر تراز افتتاحیه یافت نشد", http_status=400)
+            raise ApiError("LEGACY_OB_NO_LINES", "LEGACY_OB_NO_LINES", http_status=400)
 
         payload = {
             "fiscal_year_id": int(fiscal_year_id),

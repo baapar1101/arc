@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 
 class TicketActionBar extends StatelessWidget {
@@ -30,7 +32,7 @@ class TicketActionBar extends StatelessWidget {
     final theme = Theme.of(context);
     final fieldWidth = compact ? 128.0 : 168.0;
     final fields = [
-      _field(context, width: fieldWidth, label: 'وضعیت', child: DropdownButton<int>(
+      _field(context, width: fieldWidth, label: appL10n().loanFacilitySummaryStatus, child: DropdownButton<int>(
         value: ticket.statusId,
         isExpanded: true,
         isDense: true,
@@ -38,7 +40,7 @@ class TicketActionBar extends StatelessWidget {
         items: statuses.map((s) => DropdownMenuItem(value: s.id, child: Text(s.name, overflow: TextOverflow.ellipsis))).toList(),
         onChanged: isBusy ? null : onStatusChanged,
       )),
-      _field(context, width: fieldWidth, label: 'اولویت', child: DropdownButton<int>(
+      _field(context, width: fieldWidth, label: appL10n().priority, child: DropdownButton<int>(
         value: ticket.priorityId,
         isExpanded: true,
         isDense: true,
@@ -46,13 +48,13 @@ class TicketActionBar extends StatelessWidget {
         items: priorities.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, overflow: TextOverflow.ellipsis))).toList(),
         onChanged: isBusy ? null : onPriorityChanged,
       )),
-      _field(context, width: fieldWidth, label: 'اپراتور', child: DropdownButton<int?>(
+      _field(context, width: fieldWidth, label: appL10n().operator, child: DropdownButton<int?>(
         value: ticket.assignedOperatorId,
         isExpanded: true,
         isDense: true,
         underline: const SizedBox.shrink(),
         items: [
-          const DropdownMenuItem<int?>(value: null, child: Text('بدون تخصیص', overflow: TextOverflow.ellipsis)),
+          DropdownMenuItem<int?>(value: null, child: Text(appL10n().tktActUnassigned, overflow: TextOverflow.ellipsis)),
           ...operators.map((op) => DropdownMenuItem<int?>(value: op.id, child: Text(op.displayName, overflow: TextOverflow.ellipsis))),
         ],
         onChanged: isBusy ? null : onAssignChanged,

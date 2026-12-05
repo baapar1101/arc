@@ -1,5 +1,15 @@
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../core/api_client.dart';
 import '../models/credit_models.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class CreditApiService {
   static final ApiClient _api = ApiClient();
@@ -12,7 +22,7 @@ class CreditApiService {
     if (resp.data['success'] == true) {
       return CreditSettings.fromJson(resp.data['data']);
     }
-    throw Exception(resp.data['message'] ?? 'خطا در دریافت تنظیمات اعتبار');
+    throw Exception(resp.data['message'] ?? _svcL10n().credApiErrorLoadingCreditSettings);
   }
 
   static Future<CreditSettings> updateCreditSettings(int businessId, CreditSettings settings) async {
@@ -20,7 +30,7 @@ class CreditApiService {
     if (resp.data['success'] == true) {
       return CreditSettings.fromJson(resp.data['data']);
     }
-    throw Exception(resp.data['message'] ?? 'خطا در ذخیره تنظیمات اعتبار');
+    throw Exception(resp.data['message'] ?? _svcL10n().credApiErrorSavingCreditSettings);
     }
 
   // Installment plans
@@ -31,7 +41,7 @@ class CreditApiService {
       final List items = resp.data['data']['items'] ?? [];
       return items.map((e) => InstallmentPlan.fromJson(e)).toList();
     }
-    throw Exception(resp.data['message'] ?? 'خطا در دریافت پلن‌های اقساط');
+    throw Exception(resp.data['message'] ?? _svcL10n().credApiErrorLoadingInstallmentPlans);
   }
 
   static Future<InstallmentPlan> createInstallmentPlan(int businessId, InstallmentPlan plan) async {
@@ -39,7 +49,7 @@ class CreditApiService {
     if (resp.data['success'] == true) {
       return InstallmentPlan.fromJson(resp.data['data']);
     }
-    throw Exception(resp.data['message'] ?? 'خطا در ایجاد پلن اقساط');
+    throw Exception(resp.data['message'] ?? _svcL10n().credApiErrorCreatingTheInstallmentPlan);
   }
 
   static Future<InstallmentPlan> updateInstallmentPlan(int businessId, int planId, Map<String, dynamic> updates) async {
@@ -47,13 +57,13 @@ class CreditApiService {
     if (resp.data['success'] == true) {
       return InstallmentPlan.fromJson(resp.data['data']);
     }
-    throw Exception(resp.data['message'] ?? 'خطا در ویرایش پلن اقساط');
+    throw Exception(resp.data['message'] ?? _svcL10n().credApiErrorUpdatingTheInstallmentPlan);
   }
 
   static Future<void> deleteInstallmentPlan(int businessId, int planId) async {
     final resp = await _api.delete('${_basePath(businessId)}/installment-plans/$planId');
     if (resp.data['success'] != true) {
-      throw Exception(resp.data['message'] ?? 'خطا در حذف پلن اقساط');
+      throw Exception(resp.data['message'] ?? _svcL10n().credApiErrorDeletingTheInstallmentPlan);
     }
   }
 
@@ -63,7 +73,7 @@ class CreditApiService {
     if (resp.data['success'] == true) {
       return Map<String, dynamic>.from(resp.data['data']);
     }
-    throw Exception(resp.data['message'] ?? 'خطا در دریافت اعتبار شخص');
+    throw Exception(resp.data['message'] ?? _svcL10n().credApiErrorLoadingThePersonSCredit);
   }
 
   static Future<Map<String, dynamic>> updatePersonCredit(
@@ -80,7 +90,7 @@ class CreditApiService {
     if (resp.data['success'] == true) {
       return Map<String, dynamic>.from(resp.data['data']);
     }
-    throw Exception(resp.data['message'] ?? 'خطا در ذخیره اعتبار شخص');
+    throw Exception(resp.data['message'] ?? _svcL10n().credApiErrorSavingThePersonSCredit);
   }
 }
 

@@ -8,8 +8,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/gestures.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
-import '../core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
+import '../core/api_client.dart';
 import '../core/calendar_controller.dart';
 import '../core/auth_store.dart';
 import '../core/locale_controller.dart';
@@ -457,6 +458,79 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     return ErrorExtractor.extractErrorMessage(e, t);
   }
 
+  int? _registerFieldToStep(String? field) {
+    switch (field) {
+      case 'email':
+      case 'mobile':
+        return 0;
+      case 'first_name':
+      case 'last_name':
+      case 'password':
+        return 1;
+      case 'captcha':
+      case 'captcha_code':
+        return 2;
+      default:
+        return null;
+    }
+  }
+
+  int? _inferRegisterErrorStep(Object e) {
+    try {
+      if (e is DioException) {
+        final data = e.response?.data;
+        if (data is Map) {
+          final err = data['error'] is Map ? data['error'] as Map : null;
+          final code = (err?['code'] ?? data['error_code'])?.toString();
+          switch (code) {
+            case 'EMAIL_IN_USE':
+            case 'MOBILE_IN_USE':
+            case 'INVALID_MOBILE':
+            case 'IDENTIFIER_REQUIRED':
+              return 0;
+            case 'INVALID_CAPTCHA':
+              return 2;
+          }
+
+          List<dynamic>? details;
+          if (err != null && err['details'] is List) {
+            details = err['details'] as List;
+          } else if (data['detail'] is List) {
+            details = data['detail'] as List;
+          }
+          if (details != null) {
+            for (final item in details) {
+              if (item is Map) {
+                final fieldRaw = (item['field'] ??
+                        (item['loc'] is List
+                            ? (item['loc'] as List).isNotEmpty
+                                ? (item['loc'] as List).last?.toString()
+                                : null
+                            : null))
+                    ?.toString();
+                final step = _registerFieldToStep(fieldRaw);
+                if (step != null) return step;
+              }
+            }
+          }
+
+          final message = (err?['message'] ?? data['message'])?.toString().toLowerCase() ?? '';
+          if (message.contains('email') ||
+              message.contains('mobile') ||
+              message.contains(appL10n().email) ||
+              message.contains(appL10n().mobile) ||
+              message.contains(appL10n().woocommerceColumnOrderNumber)) {
+            return 0;
+          }
+          if (message.contains('captcha') || message.contains(appL10n().loginPgCaptcha) || message.contains(appL10n().loginPgSecurity)) {
+            return 2;
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   void _showSnack(String message) {
     if (!mounted) return;
     SnackBarHelper.show(context, message: message);
@@ -467,20 +541,20 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     if (form == null || !form.validate()) return;
     
     if (_selectedChannel == null || _selectedChannel!.isEmpty) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).otpSelectChannelError);
+      SnackBarHelper.showError(context, message: appL10n().otpSelectChannelError);
       return;
     }
 
     if (_otpChannelOnServer[_selectedChannel!] != true) {
       SnackBarHelper.showError(
         context,
-        message: 'این روش دریافت کد روی سرور فعال نیست؛ روش دیگری را انتخاب کنید.',
+        message: appL10n().loginPgThisCodeDeliveryMethodIsNot,
       );
       return;
     }
 
     if ((_otpLoginCaptchaCtrl.text.trim().isEmpty) || (_otpLoginCaptchaId == null)) {
-      SnackBarHelper.showError(context, message: AppLocalizations.of(context).captchaRequired);
+      SnackBarHelper.showError(context, message: appL10n().captchaRequired);
       return;
     }
 
@@ -512,12 +586,12 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
           _availableChannels = availableChannels;
         });
         
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         final channelNames = {
           'sms': t.otpChannelSms,
           'email': t.otpChannelEmail,
           'telegram': t.otpChannelTelegram,
-          'bale': 'بله',
+          'bale': appL10n().yes,
         };
         final channelName = channelNames[_selectedChannel] ?? _selectedChannel ?? '';
         SnackBarHelper.show(context, message: t.otpCodeSentMessage(channelName));
@@ -526,8 +600,8 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         final verified = await showGlassDialog<bool>(
           context: context,
           builder: (ctx) => OtpInputDialog(
-            title: AppLocalizations.of(context).otpLoginTitle,
-            message: 'کد 6 رقمی ارسال شده را وارد کنید',
+            title: appL10n().otpLoginTitle,
+            message: appL10n().loginPgEnterThe6DigitCodeThat,
             onVerify: (otp) async {
               try {
                 final verifyResult = await service.verifyLoginOtp(
@@ -581,7 +655,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                 return false;
               } catch (e) {
                 // استخراج پیام خطای مناسب از ApiErrorDetails
-                String errorMessage = 'خطا در ورود';
+                String errorMessage = appL10n().loginPgSignInError;
                 if (e is DioException && e.error is ApiErrorDetails) {
                   final apiError = e.error as ApiErrorDetails;
                   errorMessage = apiError.message ?? errorMessage;
@@ -589,7 +663,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                   errorMessage = e.message ?? errorMessage;
                 } else {
                   errorMessage =
-                      'خطا در ورود: ${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(context))}';
+                      appL10n().loginPgSignInErrorP0('${ErrorExtractor.extractErrorMessage(e, appL10n())}');
                 }
                 
                 SnackBarHelper.showError(context, message: errorMessage);
@@ -599,7 +673,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
             onResend: () async {
               try {
                 // استفاده از همان کپتچای قبلی یا refresh در صورت نیاز
-                final t = AppLocalizations.of(context);
+                final t = appL10n();
                 if (_otpLoginCaptchaId == null) {
                   await _refreshCaptcha('otpLogin');
                   if (_otpLoginCaptchaId == null) {
@@ -627,11 +701,11 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                   setState(() {
                     _otpLoginSessionId = newSessionId;
                   });
-                  SnackBarHelper.show(context, message: AppLocalizations.of(context).otpCodeResentMessage);
+                  SnackBarHelper.show(context, message: appL10n().otpCodeResentMessage);
                 }
               } catch (e) {
                 // استخراج پیام خطای مناسب از ApiErrorDetails
-                String errorMessage = 'خطا در ارسال مجدد کد';
+                String errorMessage = appL10n().loginPgErrorResendingTheCode;
                 if (e is DioException && e.error is ApiErrorDetails) {
                   final apiError = e.error as ApiErrorDetails;
                   errorMessage = apiError.message ?? errorMessage;
@@ -639,7 +713,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                   errorMessage = e.message ?? errorMessage;
                 } else {
                   errorMessage =
-                      'خطا در ارسال مجدد کد: ${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(context))}';
+                      appL10n().loginPgErrorResendingTheCodeP0('${ErrorExtractor.extractErrorMessage(e, appL10n())}');
                 }
                 
                 SnackBarHelper.showError(context, message: errorMessage);
@@ -653,13 +727,13 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
           Navigator.of(context).pop();
         }
       } else {
-        SnackBarHelper.showError(context, message: 'خطا در ارسال کد ورود');
+        SnackBarHelper.showError(context, message: appL10n().otpSendError);
       }
     } catch (e) {
       if (!mounted) return;
       
       // استخراج پیام خطای مناسب از ApiErrorDetails
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       String errorMessage = t.otpSendError;
       if (e is DioException && e.error is ApiErrorDetails) {
         final apiError = e.error as ApiErrorDetails;
@@ -668,7 +742,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         errorMessage = e.message ?? errorMessage;
       } else {
         errorMessage =
-            'خطا در ارسال کد: ${ErrorExtractor.extractErrorMessage(e, t)}';
+            appL10n().loginPgErrorSendingTheCodeP0('${ErrorExtractor.extractErrorMessage(e, t)}');
       }
       
       SnackBarHelper.showError(context, message: errorMessage);
@@ -690,7 +764,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
 
   Future<void> _onSubmit() async {
     final form = _formKey.currentState;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (form == null || !form.validate()) return;
     if ((_loginCaptchaCtrl.text.trim().isEmpty) || (_loginCaptchaId == null)) {
       SnackBarHelper.show(context, message: t.captchaRequired);
@@ -790,7 +864,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         context.go(home);
       }
     } catch (e) {
-      final msg = _extractErrorMessage(e, AppLocalizations.of(context));
+      final msg = _extractErrorMessage(e, appL10n());
       _showSnack(msg);
       setState(() {
         _loginCaptchaCtrl.clear();
@@ -807,7 +881,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   }
 
   Future<void> _onRegister() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     // اعتبارسنجی دستی و نمایش فقط Snackbar
     if (_firstNameCtrl.text.trim().isEmpty) {
       _showSnack('${t.firstName} ${t.requiredField}');
@@ -919,7 +993,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       }
     } catch (e) {
       if (!mounted) return;
-      final msg = _extractErrorMessage(e, AppLocalizations.of(context));
+      final msg = _extractErrorMessage(e, appL10n());
       _showSnack(msg.isEmpty ? t.registerFailed : msg);
       setState(() {
         _registerCaptchaCtrl.clear();
@@ -931,7 +1005,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
   }
 
   Future<void> _onForgot() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     // اعتبارسنجی دستی و نمایش فقط Snackbar
     if (_forgotIdentifierCtrl.text.trim().isEmpty) {
       _showSnack('${t.identifier} ${t.requiredField}');
@@ -992,8 +1066,8 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         final verified = await showGlassDialog<bool>(
           context: context,
           builder: (ctx) => OtpInputDialog(
-            title: 'بازیابی رمز عبور',
-            message: 'کد 6 رقمی ارسال شده را وارد کنید',
+            title: appL10n().authForgotTitle,
+            message: appL10n().loginPgEnterThe6DigitCodeThat,
             onVerify: (otp) async {
               try {
                 final verifyResult = await otpService.verifyPasswordResetOtp(
@@ -1009,7 +1083,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
               } catch (e) {
                 SnackBarHelper.showError(
                   ctx,
-                  message: 'خطا در تایید: ${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(ctx))}',
+                  message: appL10n().verifyPgVerificationErrorP0('${ErrorExtractor.extractErrorMessage(e, AppLocalizations.of(ctx))}'),
                 );
                 return false;
               }
@@ -1018,7 +1092,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         );
         
         if (verified == true) {
-          _showSnack('رمز عبور با موفقیت تغییر کرد');
+          _showSnack(appL10n().loginPgPasswordChanged);
         }
       } else {
         // استفاده از روش قدیمی (ایمیل)
@@ -1043,7 +1117,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
           if (ok == true) {
             _showSnack(t.forgotSent);
           } else {
-            _showSnack('خطا در ارسال درخواست بازیابی رمز عبور');
+            _showSnack(appL10n().loginPgErrorSendingThePasswordResetRequest);
           }
         } else {
           _showSnack(t.forgotSent);
@@ -1051,7 +1125,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       }
     } catch (e) {
       if (!mounted) return;
-      final msg = _extractErrorMessage(e, AppLocalizations.of(context));
+      final msg = _extractErrorMessage(e, appL10n());
       _showSnack(msg);
       setState(() {
         _forgotCaptchaCtrl.clear();
@@ -1118,7 +1192,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('تغییر رمز عبور'),
+          title: Text(appL10n().loginPgChangePassword),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -1127,17 +1201,17 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                 children: [
                   TextFormField(
                     controller: newPasswordCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'رمز عبور جدید',
+                    decoration: InputDecoration(
+                      labelText: appL10n().loginPgNewPassword,
                       prefixIcon: Icon(Icons.lock),
                     ),
                     obscureText: true,
                     validator: (v) {
                       if (v == null || v.isEmpty) {
-                        return 'رمز عبور الزامی است';
+                        return appL10n().loginPgPasswordIsRequired;
                       }
                       if (v.length < 6) {
-                        return 'رمز عبور باید حداقل 6 کاراکتر باشد';
+                        return appL10n().loginPgPasswordMustBeAtLeast6;
                       }
                       if (passwordExceedsMaxBytes(v)) {
                         return AppLocalizations.of(dialogContext).passwordMaxLength;
@@ -1148,14 +1222,14 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: confirmPasswordCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'تکرار رمز عبور',
+                    decoration: InputDecoration(
+                      labelText: appL10n().loginPgConfirmPassword,
                       prefixIcon: Icon(Icons.lock_outline),
                     ),
                     obscureText: true,
                     validator: (v) {
                       if (v != newPasswordCtrl.text) {
-                        return 'رمز عبور با تکرار آن مطابقت ندارد';
+                        return appL10n().loginPgPasswordsDoNotMatch;
                       }
                       return null;
                     },
@@ -1166,8 +1240,8 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                       Expanded(
                         child: TextFormField(
                           controller: captchaCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'کد کپچا',
+                          decoration: InputDecoration(
+                            labelText: appL10n().verifyPgCaptchaCode,
                             prefixIcon: Icon(Icons.security),
                           ),
                           keyboardType: dialogCaptchaMode == 'alphanumeric' ? TextInputType.text : TextInputType.number,
@@ -1176,7 +1250,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                               : <TextInputFormatter>[const EnglishDigitsFormatter(), FilteringTextInputFormatter.digitsOnly],
                           validator: (v) {
                             if (v == null || v.trim().isEmpty) {
-                              return 'کد کپچا الزامی است';
+                              return appL10n().loginPgCaptchaCodeIsRequired;
                             }
                             return null;
                           },
@@ -1202,7 +1276,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                           setDialogState(() {});
                         },
                         icon: const Icon(Icons.refresh),
-                        tooltip: 'تازه‌سازی',
+                        tooltip: appL10n().whLocRefresh,
                       ),
                     ],
                   ),
@@ -1216,14 +1290,14 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                 captchaTimer?.cancel();
                 Navigator.of(dialogContext).pop(false);
               },
-              child: const Text('انصراف'),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               onPressed: saving ? null : () async {
                 if (!formKey.currentState!.validate()) return;
                 
                 if (captchaId == null || captchaCtrl.text.trim().isEmpty) {
-                  SnackBarHelper.showError(dialogContext, message: 'لطفاً کد کپچا را وارد کنید');
+                  SnackBarHelper.showError(dialogContext, message: appL10n().verifyPgPleaseEnterTheCaptchaCode);
                   return;
                 }
                 
@@ -1255,7 +1329,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                       dialogContext,
                       message: msg.isNotEmpty
                           ? msg
-                          : 'خطا در تغییر رمز عبور: ${ErrorExtractor.extractErrorMessage(e, tDialog)}',
+                          : appL10n().loginPgErrorChangingPasswordP0('${ErrorExtractor.extractErrorMessage(e, tDialog)}'),
                     );
                     // تازه‌سازی کپچا در صورت خطا
                     await loadCaptcha();
@@ -1275,7 +1349,10 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('تغییر رمز عبور'),
+                  : Text(
+                      appL10n().loginPgChangePassword,
+                      style: TextStyle(color: Theme.of(dialogContext).colorScheme.onPrimary),
+                    ),
             ),
           ],
         ),

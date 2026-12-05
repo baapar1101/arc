@@ -1,10 +1,10 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'dart:async';
 import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/calendar_controller.dart';
@@ -202,7 +202,7 @@ class _LoanFacilitiesPageState extends State<LoanFacilitiesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     if (!widget.authStore.canReadSection('loan_facilities')) {
       return AccessDeniedPage(message: t.accessDenied);
@@ -409,11 +409,6 @@ String _formatInputAmount(dynamic value, {int? decimalPlaces}) {
   return formatNumberForInput(n, decimalPlaces: decimalPlaces);
 }
 
-String _uiText(BuildContext context, {required String fa, required String en}) {
-  final locale = Localizations.localeOf(context).languageCode.toLowerCase();
-  return locale.startsWith('fa') ? fa : en;
-}
-
 /// نمایش تاریخ API (میلادی `YYYY-MM-DD`) مطابق تقویم انتخاب‌شده در اپ.
 String _formatLoanFacilityDateLabel(CalendarController calendar, dynamic apiValue) {
   if (apiValue == null) return '—';
@@ -606,7 +601,7 @@ class _LoanFacilityUpsertDialogState extends State<LoanFacilityUpsertDialog> {
   }
 
   Future<void> _submit() async {
-    final lt = AppLocalizations.of(context);
+    final lt = appL10n();
     final tTitle = _titleCtl.text.trim();
     if (tTitle.isEmpty) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -728,7 +723,7 @@ class _LoanFacilityUpsertDialogState extends State<LoanFacilityUpsertDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final finOpen = !_isEdit || _financialUnlockedInitial;
     final moneyDp = _moneyDpForForm();
     final allowDec = moneyDp > 0;
@@ -926,7 +921,7 @@ class _FacilityDetailSheetState extends State<_FacilityDetailSheet> {
   }
 
   String _currencyLabel(BuildContext context, int? id) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (id == null) return '—';
     final label = currencyUnitLabelForBusinessCurrencyIdOrNull(id, _bizCurrencies);
     if (label != null && label.isNotEmpty) return label;
@@ -975,7 +970,7 @@ class _FacilityDetailSheetState extends State<_FacilityDetailSheet> {
   }
 
   Future<void> _deleteFacility() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (dCtx) {
@@ -1013,7 +1008,7 @@ class _FacilityDetailSheetState extends State<_FacilityDetailSheet> {
   Future<void> _openRegenerateDialog() async {
     final d = _detail;
     if (d == null) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (dlgCtx) => _RegenerateScheduleDialog(
@@ -1081,7 +1076,7 @@ class _FacilityDetailSheetState extends State<_FacilityDetailSheet> {
         paymentId: pid,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).loanFacilityPaymentDeleted);
+      SnackBarHelper.show(context, message: appL10n().loanFacilityPaymentDeleted);
       await _reload();
       widget.onClosedRefreshList();
     } catch (e) {
@@ -1119,7 +1114,7 @@ class _FacilityDetailSheetState extends State<_FacilityDetailSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '${_uiText(dlgCtx, fa: 'مانده قابل پرداخت', en: 'Remaining payable')}: ${_formatMoneyLine(remainingTotal, currencyId: currencyId, bizCurrencies: _bizCurrencies, decimalPlaces: moneyDp)}',
+                    '${dt.loanRemainingPayable}: ${_formatMoneyLine(remainingTotal, currencyId: currencyId, bizCurrencies: _bizCurrencies, decimalPlaces: moneyDp)}',
                     style: Theme.of(dlgCtx).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 8),
@@ -1204,7 +1199,7 @@ class _FacilityDetailSheetState extends State<_FacilityDetailSheet> {
         },
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).loanFacilityPaymentRecorded);
+      SnackBarHelper.show(context, message: appL10n().loanFacilityPaymentRecorded);
       await _reload();
       widget.onClosedRefreshList();
     } catch (e) {
@@ -1228,7 +1223,7 @@ class _FacilityDetailSheetState extends State<_FacilityDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -1513,7 +1508,7 @@ class _RegenerateScheduleDialogState extends State<_RegenerateScheduleDialog> {
   }
 
   Future<void> _submit() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final n = _asInt(_countCtl.text.trim());
     if (n == null || n < 1) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -1578,7 +1573,7 @@ class _RegenerateScheduleDialogState extends State<_RegenerateScheduleDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final preview = _preview;
     final moneyDp = loanFacilityMoneyDecimalPlaces(
       Map<String, dynamic>.from(widget.detail),
@@ -1643,21 +1638,21 @@ class _RegenerateScheduleDialogState extends State<_RegenerateScheduleDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _uiText(context, fa: 'پیش‌نمایش اقساط', en: 'Installment preview'),
+                        appL10n().loanInstallmentPreview,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${_uiText(context, fa: 'قسط اول', en: 'First installment')}: ${_formatMoneyLine(preview.firstInstallment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
+                        '${appL10n().loanFirstInstallment}: ${_formatMoneyLine(preview.firstInstallment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
                       ),
                       Text(
-                        '${_uiText(context, fa: 'قسط آخر', en: 'Last installment')}: ${_formatMoneyLine(preview.lastInstallment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
+                        '${appL10n().loanLastInstallment}: ${_formatMoneyLine(preview.lastInstallment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
                       ),
                       Text(
-                        '${_uiText(context, fa: 'جمع بهره', en: 'Total interest')}: ${_formatMoneyLine(preview.totalInterest, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
+                        '${appL10n().loanTotalInterest}: ${_formatMoneyLine(preview.totalInterest, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
                       ),
                       Text(
-                        '${_uiText(context, fa: 'جمع بازپرداخت', en: 'Total repayment')}: ${_formatMoneyLine(preview.totalRepayment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
+                        '${appL10n().loanTotalRepayment}: ${_formatMoneyLine(preview.totalRepayment, currencyId: _currencyId, bizCurrencies: widget.businessCurrencies, decimalPlaces: moneyDp)}',
                       ),
                     ],
                   ),

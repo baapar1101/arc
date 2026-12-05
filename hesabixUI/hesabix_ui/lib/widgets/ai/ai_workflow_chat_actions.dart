@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/business_nav.dart';
@@ -153,12 +155,12 @@ class AIWorkflowChatActions extends StatelessWidget {
 
   String _labelFor(WorkflowEditorLink link) {
     if (link.sandboxPreview) {
-      return 'مشاهده پیش‌نمایش در ادیتور';
+      return appL10n().aiWfViewPreviewInEditor;
     }
     final name = link.workflowName?.trim();
     if (name != null && name.isNotEmpty && name != kAiSandboxWorkflowName) {
-      return 'ادیتور: $name';
+      return appL10n().aiWfEditorP0('${name}');
     }
-    return 'باز کردن در ادیتور اتوماسیون';
+    return appL10n().aiWfOpenInAutomationEditor;
   }
 }

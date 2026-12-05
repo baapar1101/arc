@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../services/telephony/telephony_api.dart';
 import '../../services/telephony/telephony_session_controller.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../utils/error_extractor.dart';
 
 Future<void> showTelephonyDialerSheet(
@@ -104,7 +105,7 @@ class _TelephonyDialerSheetState extends State<TelephonyDialerSheet> {
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).telephonyPlacingCall)),
+          SnackBar(content: Text(appL10n().telephonyPlacingCall)),
         );
       }
     } catch (e) {
@@ -166,7 +167,7 @@ class _TelephonyDialerSheetState extends State<TelephonyDialerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 

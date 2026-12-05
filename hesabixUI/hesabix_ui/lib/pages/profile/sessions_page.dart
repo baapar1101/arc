@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/session_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
@@ -36,7 +37,7 @@ class _SessionsPageState extends State<SessionsPage> {
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
         context,
         message:
@@ -51,7 +52,7 @@ class _SessionsPageState extends State<SessionsPage> {
   }
 
   Future<void> _revokeSession(SessionInfo session) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (session.isCurrent) {
       SnackBarHelper.showError(context, message: t.sessionsCannotDeleteCurrent);
       return;
@@ -90,12 +91,12 @@ class _SessionsPageState extends State<SessionsPage> {
         await _sessionService.revokeSession(session.id);
         _loadSessions();
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showSuccess(context, message: t.sessionsDeletedSuccessfully);
         }
       } catch (e) {
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showError(
           context,
           message:
@@ -107,7 +108,7 @@ class _SessionsPageState extends State<SessionsPage> {
   }
 
   Future<void> _revokeOtherSessions() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final otherSessions = _sessions.where((s) => !s.isCurrent).toList();
     if (otherSessions.isEmpty) {
       SnackBarHelper.showInfo(context, message: t.sessionsNoOtherSessions);
@@ -149,7 +150,7 @@ class _SessionsPageState extends State<SessionsPage> {
         final deletedCount = await _sessionService.revokeOtherSessions();
         _loadSessions();
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showSuccess(
             context,
             message: t.sessionsDeleted(deletedCount),
@@ -157,7 +158,7 @@ class _SessionsPageState extends State<SessionsPage> {
         }
       } catch (e) {
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.showError(
           context,
           message:
@@ -191,7 +192,7 @@ class _SessionsPageState extends State<SessionsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
@@ -282,7 +283,7 @@ class _SessionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 2,

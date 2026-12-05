@@ -202,7 +202,7 @@ async def get_queue_stats(request: Request, ctx: AuthContext = Depends(get_curre
     """دریافت آمار queues"""
     # اطلاعات عملیاتی → فقط superadmin
     if not ctx.is_superadmin():
-        raise ApiError("FORBIDDEN", "Superadmin access required", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     queue_service = get_queue_service()
     
     if not queue_service.enabled:
@@ -245,7 +245,7 @@ async def get_failed_jobs(
     """دریافت لیست jobs ناموفق"""
     # رجیستری failed می‌تواند شامل اطلاعات حساس باشد → فقط superadmin
     if not ctx.is_superadmin():
-        raise ApiError("FORBIDDEN", "Superadmin access required", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     queue_service = get_queue_service()
     
     if not queue_service.enabled:
@@ -282,13 +282,13 @@ async def enqueue_report_job(
     params: Dict[str, Any] = payload.get("params") or {}
     
     if not report_type or not business_id:
-        raise ApiError("VALIDATION_ERROR", "report_type و business_id الزامی هستند", http_status=400)
+        raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
     # business_id از body قابل جعل است → حتماً دسترسی را چک کن
     try:
         business_id_int = int(business_id)
     except Exception:
-        raise ApiError("VALIDATION_ERROR", "business_id نامعتبر است", http_status=400)
+        raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
     if not ctx.can_access_business(business_id_int):
         raise ApiError("FORBIDDEN", f"No access to business {business_id_int}", http_status=403)
     
@@ -305,7 +305,7 @@ async def enqueue_report_job(
         result_ttl=86400,
     )
     if not job:
-        raise ApiError("JOB_ENQUEUE_FAILED", "ثبت job گزارش در صف ناموفق بود", http_status=500)
+        raise ApiError("JOB_ENQUEUE_FAILED", "JOB_ENQUEUE_FAILED", http_status=500)
 
     # متادیتای مالکیت برای enforce کردن دسترسی در /jobs/{job_id}
     try:

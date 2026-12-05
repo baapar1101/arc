@@ -92,7 +92,21 @@ def test_validate_rejects_instruction_without_explicit_flag():
         }
     )
     assert op is None
-    assert reason == "instruction_not_explicit"
+    assert reason == "instruction_reserved_for_user"
+
+
+def test_validate_rejects_instruction_even_when_curator_marks_explicit():
+    op, reason = validate_curator_op(
+        {
+            "action": "upsert",
+            "key": "instruction",
+            "kind": "instruction",
+            "content": "همیشه جدول بده",
+            "user_explicit": True,
+        }
+    )
+    assert op is None
+    assert reason == "instruction_reserved_for_user"
 
 
 def test_validate_accepts_preferred_name():

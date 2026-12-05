@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/invoice_transaction.dart';
@@ -135,7 +137,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         symbol =
             currency['symbol']?.toString() ??
             currency['code']?.toString() ??
-            'ریال';
+            appL10n().invTxRial;
       }
       if (!mounted) return;
       setState(() {
@@ -145,12 +147,13 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _currencySymbol = widget.selectedCurrencyId != null ? 'ریال' : null;
+        _currencySymbol = widget.selectedCurrencyId != null ? appL10n().invTxRial : null;
       });
     }
   }
 
-  String _unitForCurrencyId(int? id, {String fallback = 'ریال'}) {
+  String _unitForCurrencyId(int? id, {String? fallback}) {
+    fallback ??= appL10n().invTxRial;
     if (id == null) return fallback;
     final c = _currencyById[id];
     if (c == null) return fallback;
@@ -227,12 +230,12 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         SnackBarHelper.showError(
           context,
           message:
-              'مجموع تراکنش‌ها از مبلغ فاکتور بیشتر است؛ ابتدا مبالغ را اصلاح کنید.',
+              appL10n().invTxTransactionsExceedTheInvoiceAmountAdjust,
         );
       } else {
         SnackBarHelper.showError(
           context,
-          message: 'مانده‌ای برای پر کردن وجود ندارد.',
+          message: appL10n().invTxThereIsNoRemainingAmountTo,
         );
       }
       return;
@@ -267,8 +270,8 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         onPressed: enabled ? _fillRemainingBalance : null,
         icon: const Icon(Icons.price_change_outlined),
         tooltip: enabled
-            ? 'پر کردن ماندهٔ باقی‌مانده در تراکنش (ردیف با مبلغ صفر یا تراکنش جدید)'
-            : 'ماندهٔ مثبت برای پر کردن وجود ندارد',
+            ? appL10n().invTxFillTheRemainingAmountOnA
+            : appL10n().invTxThereIsNoPositiveRemainingAmount,
         style: IconButton.styleFrom(
           visualDensity: widget.compactMode ? VisualDensity.compact : null,
           foregroundColor: enabled
@@ -288,7 +291,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         SizedBox(width: widget.compactMode ? 6 : 8),
         Expanded(
           child: Text(
-            'تراکنش‌ها',
+            appL10n().invTxTransactions,
             style: titleStyle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -300,7 +303,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
           ElevatedButton.icon(
             onPressed: _canAddTransaction ? _addTransaction : null,
             icon: const Icon(Icons.add),
-            label: const Text('افزودن تراکنش'),
+            label: Text(appL10n().invTxAddTransaction),
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
@@ -311,8 +314,8 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             onPressed: _canAddTransaction ? _addTransaction : null,
             icon: const Icon(Icons.add),
             tooltip: _canAddTransaction
-                ? 'افزودن تراکنش'
-                : 'ابتدا باید ردیف‌های کالا را اضافه کنید',
+                ? appL10n().invTxAddTransaction
+                : appL10n().invTxAddItemLinesFirst,
             style: IconButton.styleFrom(
               visualDensity: widget.compactMode ? VisualDensity.compact : null,
               backgroundColor: _canAddTransaction
@@ -417,7 +420,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
               Row(
                 children: [
                   Text(
-                    'لیست تراکنش‌ها',
+                    appL10n().invTxTransactionList,
                     style:
                         (widget.compactMode
                                 ? theme.textTheme.titleSmall
@@ -426,7 +429,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                   ),
                   const Spacer(),
                   Text(
-                    '${widget.transactions.length} تراکنش',
+                    appL10n().invTxP0Transactions('${widget.transactions.length}'),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -463,7 +466,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
               children: [
                 // هدر کارت مانده
                 Text(
-                  'خلاصه مالی',
+                  appL10n().invTxFinancialSummary,
                   style:
                       (widget.compactMode
                               ? theme.textTheme.titleSmall
@@ -486,7 +489,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
               children: [
                 // هدر
                 Text(
-                  'خلاصه مالی',
+                  appL10n().invTxFinancialSummary,
                   style:
                       (widget.compactMode
                               ? theme.textTheme.titleSmall
@@ -522,7 +525,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              'هیچ تراکنشی اضافه نشده است',
+              appL10n().invTxNoTransactionsHaveBeenAdded,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.outline,
               ),
@@ -530,7 +533,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             const SizedBox(height: 8),
             Text(
-              'برای افزودن تراکنش روی دکمه "افزودن تراکنش" کلیک کنید',
+              appL10n().invTxTapAddTransactionToAddA,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.outline,
               ),
@@ -564,7 +567,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  transaction.type.label,
+                  transaction.type.localizedLabel(appL10n()),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -587,7 +590,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 IconButton(
                   onPressed: () => _editTransaction(index),
                   icon: const Icon(Icons.edit),
-                  tooltip: 'ویرایش',
+                  tooltip: appL10n().invTxEdit,
                   visualDensity: widget.compactMode
                       ? VisualDensity.compact
                       : null,
@@ -595,7 +598,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 IconButton(
                   onPressed: () => _removeTransaction(index),
                   icon: const Icon(Icons.delete),
-                  tooltip: 'حذف',
+                  tooltip: appL10n().invTxDelete,
                   color: theme.colorScheme.error,
                   visualDensity: widget.compactMode
                       ? VisualDensity.compact
@@ -619,17 +622,17 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
       children: [
         // نام/عنوان تراکنش
         if (transaction.bankName != null)
-          _buildDetailRow('بانک:', transaction.bankName!),
+          _buildDetailRow(appL10n().invTxBank2, transaction.bankName!),
         if (transaction.cashRegisterName != null)
-          _buildDetailRow('صندوق:', transaction.cashRegisterName!),
+          _buildDetailRow(appL10n().invTxCashRegister2, transaction.cashRegisterName!),
         if (transaction.pettyCashName != null)
-          _buildDetailRow('تنخواهگردان:', transaction.pettyCashName!),
+          _buildDetailRow(appL10n().invTxPettyCash2, transaction.pettyCashName!),
         if (transaction.checkNumber != null)
-          _buildDetailRow('شماره چک:', transaction.checkNumber!),
+          _buildDetailRow(appL10n().invTxCheckNumber, transaction.checkNumber!),
         if (transaction.personName != null)
-          _buildDetailRow('شخص:', transaction.personName!),
+          _buildDetailRow(appL10n().invTxPerson2, transaction.personName!),
         if (transaction.accountName != null)
-          _buildDetailRow('حساب:', transaction.accountName!),
+          _buildDetailRow(appL10n().invTxAccount2, transaction.accountName!),
 
         const SizedBox(height: 8),
 
@@ -638,7 +641,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
           children: [
             Expanded(
               child: _buildDetailRow(
-                'تاریخ:',
+                appL10n().invTxDate,
                 HesabixDateUtils.formatForDisplay(
                   transaction.transactionDate,
                   widget.calendarController.isJalali == true,
@@ -647,7 +650,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             Expanded(
               child: _buildDetailRow(
-                transaction.settlesAmount != null ? 'مبلغ پرداخت:' : 'مبلغ:',
+                transaction.settlesAmount != null ? appL10n().invTxPaymentAmount : appL10n().invTxAmount2,
                 transaction.settlesAmount != null
                     ? formatAmountWithCurrencyUnit(
                         transaction.amount,
@@ -670,7 +673,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             if (transaction.commission != null)
               Expanded(
                 child: _buildDetailRow(
-                  'کارمزد بانکی:',
+                  appL10n().invTxBankFee,
                   formatWithThousands(
                     transaction.commission!,
                     decimalPlaces: _decimalPlacesForCurrency(
@@ -697,7 +700,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'تسویه بین‌ارزی',
+                    appL10n().invTxCrossCurrencySettlement,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -705,12 +708,13 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                   const SizedBox(height: 4),
                   Text(
                     formatCrossCurrencyPaymentDisplay(
+                      l10n: appL10n(),
                       settlesAmount: transaction.settlesAmount,
-                      invoiceCurrencyUnit: _currencySymbol ?? 'ارز فاکتور',
+                      invoiceCurrencyUnit: _currencySymbol ?? appL10n().invTxInvoiceCurrency,
                       paymentAmount: transaction.amount,
                       paymentCurrencyUnit: _unitForCurrencyId(
                         transaction.paymentCurrencyId,
-                        fallback: 'ارز پرداخت',
+                        fallback: appL10n().invTxPaymentCurrency,
                       ),
                       fxRate: transaction.fxRate,
                       settlesDecimalPlaces: _invoiceDecimalPlaces,
@@ -742,7 +746,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         if (transaction.description != null &&
             transaction.description!.isNotEmpty) ...[
           const SizedBox(height: 8),
-          _buildDetailRow('توضیحات:', transaction.description!),
+          _buildDetailRow(appL10n().invTxNotes, transaction.description!),
         ],
       ],
     );
@@ -806,19 +810,19 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
     showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('حذف تراکنش'),
-        content: const Text('آیا از حذف این تراکنش اطمینان دارید؟'),
+        title: Text(appL10n().invTxDeleteTransaction),
+        content: Text(appL10n().invTxDeleteThisTransaction),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('انصراف'),
+            child: Text(appL10n().invTxCancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               _removeTransactionAt(index);
             },
-            child: const Text('حذف'),
+            child: Text(appL10n().invTxDelete),
           ),
         ],
       ),
@@ -865,7 +869,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
         calendarController: widget.calendarController,
         invoiceType: widget.invoiceType,
         selectedCurrencyId: widget.selectedCurrencyId,
-        currencyUnit: _currencySymbol ?? 'ریال',
+        currencyUnit: _currencySymbol ?? appL10n().invTxRial,
         checkPickerMode: widget.checkPickerMode,
         authStore: widget.authStore,
         invoiceFxRate: widget.invoiceFxRate,
@@ -923,7 +927,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'مانده فاکتور',
+                    appL10n().invTxInvoiceRemaining,
                     style: isDesktop
                         ? theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -939,7 +943,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             // یک ستون تمام‌عرض در موبایل و دسکتاپ (جلوگیری از فشردگی و به‌هم‌ریختگی)
             _buildBalanceRow(
               theme,
-              'مبلغ کل فاکتور:',
+              appL10n().invTxInvoiceTotal,
               formatWithThousands(
                 widget.invoiceTotal!,
                 decimalPlaces: _invoiceDecimalPlaces,
@@ -950,7 +954,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             SizedBox(height: isDesktop ? 16 : 12),
             _buildBalanceRow(
               theme,
-              'مجموع تراکنش‌ها:',
+              appL10n().invTxTransactionsTotal,
               formatWithThousands(
                 _totalPaid,
                 decimalPlaces: _invoiceDecimalPlaces,
@@ -963,7 +967,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             SizedBox(height: isDesktop ? 16 : 12),
             _buildBalanceRow(
               theme,
-              'مانده فاکتور:',
+              appL10n().invTxInvoiceBalance,
               formatWithThousands(
                 _remainingBalance,
                 decimalPlaces: _invoiceDecimalPlaces,
@@ -975,7 +979,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             SizedBox(height: isDesktop ? 12 : 8),
             _buildBalanceRow(
               theme,
-              'درصد مانده:',
+              appL10n().invTxBalancePercent,
               '${_remainingPercentage.toStringAsFixed(1)}%',
               remainingColor,
               isBold: true,
@@ -985,7 +989,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             SizedBox(height: isDesktop ? 12 : 8),
             _buildBalanceRow(
               theme,
-              'درصد پرداخت شده:',
+              appL10n().invTxPaidPercent,
               '${_paidPercentage.toStringAsFixed(1)}%',
               theme.colorScheme.onSurface,
               isDesktop: isDesktop,
@@ -1011,7 +1015,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'فاکتور هنوز تسویه نشده است. مانده باقی‌مانده: ${formatWithThousands(_remainingBalance, decimalPlaces: _invoiceDecimalPlaces)} ${_currencySymbol ?? 'ریال'}',
+                        appL10n().invTxTheInvoiceIsNotFullySettled('${formatWithThousands(_remainingBalance, decimalPlaces: _invoiceDecimalPlaces)}', '${_currencySymbol ?? appL10n().invTxRial}'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.error,
                           fontWeight: FontWeight.w500,
@@ -1045,7 +1049,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'مبلغ پرداخت شده بیشتر از مبلغ فاکتور است. مبلغ اضافی: ${formatWithThousands(-_remainingBalance, decimalPlaces: _invoiceDecimalPlaces)} ${_currencySymbol ?? 'ریال'}',
+                        appL10n().invTxPaidAmountExceedsTheInvoiceOverpayment('${formatWithThousands(-_remainingBalance, decimalPlaces: _invoiceDecimalPlaces)}', '${_currencySymbol ?? appL10n().invTxRial}'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.tertiary,
                           fontWeight: FontWeight.w500,
@@ -1079,7 +1083,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'فاکتور به طور کامل تسویه شده است.',
+                        appL10n().invTxTheInvoiceIsFullySettled,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w500,
@@ -1163,7 +1167,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             const SizedBox(height: 16),
             Text(
-              'فاکتور بدون ردیف کالا',
+              appL10n().invTxInvoiceHasNoItemLines,
               style:
                   (isDesktop
                           ? theme.textTheme.titleLarge
@@ -1176,7 +1180,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
             ),
             const SizedBox(height: 8),
             Text(
-              'برای افزودن تراکنش، ابتدا باید ردیف‌های کالا و خدمات را در تب "کالاها و خدمات" اضافه کنید.',
+              appL10n().invTxToAddATransactionFirstAdd,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -1204,7 +1208,7 @@ class _InvoiceTransactionsWidgetState extends State<InvoiceTransactionsWidget> {
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'مبلغ کل فاکتور باید بیشتر از صفر باشد تا بتوانید تراکنش اضافه کنید.',
+                      appL10n().invTxTheInvoiceTotalMustBeGreater,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.primary,
                       ),
@@ -1243,7 +1247,7 @@ class TransactionDialog extends StatefulWidget {
   /// نرخ تسعیر فاکتور برای پیش‌فرض fx_rate.
   final num? invoiceFxRate;
 
-  const TransactionDialog({
+  TransactionDialog({
     super.key,
     this.transaction,
     this.initialAmount,
@@ -1252,7 +1256,7 @@ class TransactionDialog extends StatefulWidget {
     required this.calendarController,
     required this.invoiceType,
     this.selectedCurrencyId,
-    this.currencyUnit = 'ریال',
+    this.currencyUnit = '',
     required this.onSave,
     this.checkPickerMode = CheckPickerMode.any,
     this.authStore,
@@ -1427,10 +1431,10 @@ class _TransactionDialogState extends State<TransactionDialog> {
         widget.transaction!.fxRate,
       );
       _fxRateManuallyEdited = true;
-      _fxRateSourceHint = 'نرخ ثبت‌شده روی تراکنش';
+      _fxRateSourceHint = appL10n().invTxRateStoredOnTheTransaction;
     } else if (widget.invoiceFxRate != null) {
       _fxRateController.text = formatFxRateForDisplay(widget.invoiceFxRate);
-      _fxRateSourceHint = 'نرخ تسعیر سند';
+      _fxRateSourceHint = appL10n().invTxDocumentExchangeRate;
     }
 
     _settlesAmountController.addListener(_onSettlesOrRateChanged);
@@ -1613,7 +1617,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
   void _onFxRateEdited() {
     if (_syncingFxRate) return;
     _fxRateManuallyEdited = true;
-    _fxRateSourceHint = 'نرخ دستی';
+    _fxRateSourceHint = appL10n().invTxManualRate;
     _onSettlesOrRateChanged();
   }
 
@@ -1644,12 +1648,12 @@ class _TransactionDialogState extends State<TransactionDialog> {
 
   String get _fxRateHelperText {
     if (_paymentIsBase) {
-      return '۱ واحد ارز فاکتور = نرخ × ارز پایه (حساب پرداخت)';
+      return appL10n().invTx1InvoiceCurrencyUnitRateBase;
     }
     if (_settleIsBase) {
-      return '۱ واحد ارز حساب پرداخت = نرخ × ارز پایه';
+      return appL10n().invTx1PaymentAccountCurrencyUnitRate;
     }
-    return 'نرخ متقاطع: ۱ واحد ارز فاکتور ≈ نرخ × ارز حساب پرداخت';
+    return appL10n().invTxCrossRate1InvoiceCurrencyUnit;
   }
 
   /// مبلغ پرداخت مورد انتظار مطابق بک‌اند: تسویه × (نرخ‌تسویه / نرخ‌پرداخت).
@@ -1742,17 +1746,17 @@ class _TransactionDialogState extends State<TransactionDialog> {
       if (rSettle != null && rPay != null && rSettle > 0 && rPay > 0) {
         if (_paymentIsBase) {
           displayRate = rSettle;
-          hint = 'از آخرین نرخ تسعیر ارز فاکتور';
+          hint = appL10n().invTxFromTheLatestInvoiceCurrencyExchange;
         } else if (_settleIsBase) {
           displayRate = rPay;
-          hint = 'از آخرین نرخ تسعیر ارز حساب پرداخت';
+          hint = appL10n().invTxFromTheLatestPaymentAccountExchange;
         } else {
           displayRate = rSettle / rPay;
-          hint = 'نرخ متقاطع از آخرین تسعیر هر دو ارز';
+          hint = appL10n().invTxCrossRateFromTheLatestExchange;
         }
       } else if (widget.invoiceFxRate != null) {
         displayRate = widget.invoiceFxRate!.toDouble();
-        hint = 'نرخ تسعیر سند (نرخ دفتر برای این ارز یافت نشد)';
+        hint = appL10n().invTxDocumentExchangeRateNoLedgerRate;
       }
 
       if (displayRate != null && displayRate > 0) {
@@ -1763,7 +1767,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         _fxRateSourceHint = hint;
       } else if (_fxRateController.text.trim().isEmpty) {
         _fxRateSourceHint =
-            'نرخی در دفتر تسعیر یافت نشد — دستی وارد کنید یا از اسنپ‌شات بگیرید';
+            appL10n().invTxNoRateInTheExchangeLedger;
       }
 
       _recalcPaymentAmountFromSettles(
@@ -1785,7 +1789,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         false;
     if (!canAdd) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'مجوز ثبت نرخ تسعیر ندارید');
+        SnackBarHelper.showError(context, message: appL10n().invTxYouDoNotHavePermissionTo);
       }
       return;
     }
@@ -1813,7 +1817,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         SnackBarHelper.showError(
           context,
           message:
-              'اسنپ‌شات مرکزی خالی است. ابتدا از مدیریت کل، واکشی نرخ را انجام دهید.',
+              appL10n().invTxTheCentralSnapshotIsEmptyFetch,
         );
         return;
       }
@@ -1823,18 +1827,18 @@ class _TransactionDialogState extends State<TransactionDialog> {
         final cont = await showGlassDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('اسنپ‌شات قدیمی'),
+            title: Text(appL10n().invTxStaleSnapshot),
             content: Text(
-              'آخرین واکشی مرکزی حدود ${age ?? '—'} ساعت پیش بوده است. ادامه می‌دهید؟',
+              appL10n().invTxTheLastCentralFetchWasAbout('${age ?? '—'}'),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('انصراف'),
+                child: Text(appL10n().invTxCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('ادامه'),
+                child: Text(appL10n().invTxContinue),
               ),
             ],
           ),
@@ -1852,7 +1856,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         if (!mounted) return;
         SnackBarHelper.showError(
           context,
-          message: 'برای ارز(های) این تراکنش نرخی در اسنپ‌شات مرکزی نیست',
+          message: appL10n().invTxTheCentralSnapshotHasNoRate,
         );
         return;
       }
@@ -1860,7 +1864,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
       await _globalFxService.applyFromGlobal(
         businessId: widget.businessId,
         items: applyItems,
-        note: 'از دیالوگ تراکنش دریافت/پرداخت',
+        note: appL10n().invTxFromTheReceiptPaymentTransactionDialog,
       );
 
       _fxRateManuallyEdited = false;
@@ -1868,7 +1872,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: 'نرخ از اسنپ‌شات مرکزی ثبت و اعمال شد',
+        message: appL10n().invTxTheRateFromTheCentralSnapshot,
       );
     } catch (e) {
       if (!mounted) return;
@@ -2005,8 +2009,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
                   const SizedBox(width: 8),
                   Text(
                     widget.transaction != null
-                        ? 'ویرایش تراکنش'
-                        : 'افزودن تراکنش',
+                        ? appL10n().invTxEditTransaction
+                        : appL10n().invTxAddTransaction,
                     style: theme.textTheme.titleLarge?.copyWith(
                       color: theme.colorScheme.onPrimary,
                       fontWeight: FontWeight.bold,
@@ -2034,14 +2038,14 @@ class _TransactionDialogState extends State<TransactionDialog> {
                       // انتخاب نوع تراکنش
                       DropdownButtonFormField<TransactionType>(
                         initialValue: _selectedType,
-                        decoration: const InputDecoration(
-                          labelText: 'نوع تراکنش *',
+                        decoration: InputDecoration(
+                          labelText: appL10n().invTxTransactionType,
                           border: OutlineInputBorder(),
                         ),
                         items: _availableTransactionTypes().map((type) {
                           return DropdownMenuItem(
                             value: type,
-                            child: Text(type.label),
+                            child: Text(type.localizedLabel(appL10n())),
                           );
                         }).toList(),
                         onChanged: (value) {
@@ -2068,14 +2072,14 @@ class _TransactionDialogState extends State<TransactionDialog> {
                             });
                           }
                         },
-                        labelText: 'تاریخ تراکنش *',
-                        helpText: 'انتخاب تاریخ تراکنش',
+                        labelText: appL10n().invTxTransactionDate,
+                        helpText: appL10n().invTxSelectTransactionDate,
                         calendarController: widget.calendarController,
                         firstDate: DateTime(2020),
                         lastDate: DateTime(2030),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'تاریخ تراکنش الزامی است';
+                            return appL10n().invTxTransactionDateIsRequired;
                           }
                           return null;
                         },
@@ -2090,7 +2094,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                               child: _TransactionDialogMoneyField(
                                 key: const ValueKey('transaction_amount_field'),
                                 controller: _amountController,
-                                label: 'مبلغ *',
+                                label: appL10n().invTxAmount,
                                 currencyUnit: widget.currencyUnit,
                                 decimalPlaces: _paymentDecimalPlaces,
                                 isRequired: true,
@@ -2103,7 +2107,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                   'transaction_commission_field',
                                 ),
                                 controller: _commissionController,
-                                label: 'کارمزد',
+                                label: appL10n().invTxFee,
                                 currencyUnit: widget.currencyUnit,
                                 decimalPlaces: _paymentDecimalPlaces,
                                 isRequired: false,
@@ -2126,16 +2130,14 @@ class _TransactionDialogState extends State<TransactionDialog> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                'پرداخت بین‌ارزی',
+                                appL10n().invTxCrossCurrencyPayment,
                                 style: theme.textTheme.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'فقط «مبلغ تسویه» را وارد کنید؛ مبلغ پرداخت با نرخ '
-                                'به‌صورت خودکار محاسبه می‌شود. نرخ از آخرین تسعیر پر می‌شود '
-                                'و در صورت نیاز قابل ویرایش است.',
+                                '${appL10n().invTxEnterOnlyTheSettlementAmountThe}${appL10n().invTxAutomaticallyTheRateIsFilledFrom}${appL10n().invTxAndCanBeEditedIfNeeded}',
                                 style: theme.textTheme.bodySmall,
                               ),
                               const SizedBox(height: 12),
@@ -2144,7 +2146,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                   'transaction_settles_field',
                                 ),
                                 controller: _settlesAmountController,
-                                label: 'مبلغ تسویه (ارز فاکتور) *',
+                                label: appL10n().invTxSettlementAmountInvoiceCurrency,
                                 currencyUnit: widget.currencyUnit,
                                 decimalPlaces: _invoiceDecimalPlaces,
                                 isRequired: true,
@@ -2153,7 +2155,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                               TextFormField(
                                 controller: _fxRateController,
                                 decoration: InputDecoration(
-                                  labelText: 'نرخ تبدیل *',
+                                  labelText: appL10n().invTxConversionRate,
                                   border: const OutlineInputBorder(),
                                   helperText: _fxRateSourceHint != null
                                       ? '$_fxRateHelperText\n$_fxRateSourceHint'
@@ -2188,10 +2190,10 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                     ',',
                                     '',
                                   );
-                                  if (t.isEmpty) return 'نرخ تبدیل الزامی است';
+                                  if (t.isEmpty) return appL10n().invTxConversionRateIsRequired;
                                   final n = double.tryParse(t);
                                   if (n == null || n <= 0) {
-                                    return 'نرخ نامعتبر است';
+                                    return appL10n().invTxRateIsInvalid;
                                   }
                                   return null;
                                 },
@@ -2209,7 +2211,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                             force: true,
                                           ),
                                     icon: const Icon(Icons.history, size: 18),
-                                    label: const Text('آخرین تسعیر'),
+                                    label: Text(appL10n().invTxLatestRevaluation),
                                   ),
                                   FilledButton.tonalIcon(
                                     onPressed:
@@ -2220,7 +2222,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                       Icons.cloud_download_outlined,
                                       size: 18,
                                     ),
-                                    label: const Text('اسنپ‌شات مرکزی'),
+                                    label: Text(appL10n().invTxCentralSnapshot),
                                   ),
                                 ],
                               ),
@@ -2234,8 +2236,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                       ),
                                       controller: _amountController,
                                       label: _paymentAmountManuallyEdited
-                                          ? 'مبلغ پرداخت (دستی) *'
-                                          : 'مبلغ پرداخت (محاسبه‌شده) *',
+                                          ? appL10n().invTxPaymentAmountManual
+                                          : appL10n().invTxPaymentAmountCalculated,
                                       currencyUnit:
                                           _paymentCurrencyUnit ??
                                           widget.currencyUnit,
@@ -2248,7 +2250,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                     children: [
                                       IconButton(
                                         tooltip:
-                                            'بازنشانی مبلغ پرداخت از تسویه × نرخ',
+                                            appL10n().invTxResetPaymentAmountFromSettlementX,
                                         onPressed: () =>
                                             _recalcPaymentAmountFromSettles(
                                               force: true,
@@ -2259,7 +2261,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                       ),
                                       if (_paymentAmountManuallyEdited)
                                         Text(
-                                          'دستی',
+                                          appL10n().invTxManual,
                                           style: theme.textTheme.labelSmall
                                               ?.copyWith(
                                                 color:
@@ -2274,9 +2276,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                   _paymentAmountManuallyEdited) ...[
                                 const SizedBox(height: 8),
                                 Text(
-                                  'معادل نرخ‌دار: '
-                                  '${formatWithThousands(_expectedPaymentAmount(), decimalPlaces: _paymentDecimalPlaces)}'
-                                  ' ${_paymentCurrencyUnit ?? ''}',
+                                  '${appL10n().invTxRatedEquivalent}${formatWithThousands(_expectedPaymentAmount(), decimalPlaces: _paymentDecimalPlaces)} ${_paymentCurrencyUnit ?? ''}',
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
@@ -2288,7 +2288,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                                   'transaction_commission_field_cross',
                                 ),
                                 controller: _commissionController,
-                                label: 'کارمزد',
+                                label: appL10n().invTxFee,
                                 currencyUnit:
                                     _paymentCurrencyUnit ?? widget.currencyUnit,
                                 decimalPlaces: _paymentDecimalPlaces,
@@ -2303,8 +2303,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
                       // توضیحات
                       TextFormField(
                         controller: _descriptionController,
-                        decoration: const InputDecoration(
-                          labelText: 'توضیحات',
+                        decoration: InputDecoration(
+                          labelText: appL10n().invTxDescription,
                           border: OutlineInputBorder(),
                         ),
                         maxLines: 3,
@@ -2330,13 +2330,13 @@ class _TransactionDialogState extends State<TransactionDialog> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('انصراف'),
+                    child: Text(appL10n().invTxCancel),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: _saveTransaction,
                     child: Text(
-                      widget.transaction != null ? 'ذخیره' : 'افزودن',
+                      widget.transaction != null ? appL10n().invTxSave : appL10n().invTxAdd,
                     ),
                   ),
                 ],
@@ -2389,8 +2389,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
           _setPaymentCurrency(opt?.currencyId);
         });
       },
-      label: 'بانک *',
-      hintText: 'جست‌وجو و انتخاب بانک',
+      label: appL10n().invTxBank,
+      hintText: appL10n().invTxSearchAndSelectBank,
       isRequired: true,
     );
   }
@@ -2406,8 +2406,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
           _setPaymentCurrency(opt?.currencyId);
         });
       },
-      label: 'صندوق *',
-      hintText: 'جست‌وجو و انتخاب صندوق',
+      label: appL10n().invTxCashRegister,
+      hintText: appL10n().invTxSearchAndSelectCashRegister,
       isRequired: true,
     );
   }
@@ -2423,17 +2423,19 @@ class _TransactionDialogState extends State<TransactionDialog> {
           _setPaymentCurrency(opt?.currencyId);
         });
       },
-      label: 'تنخواهگردان *',
-      hintText: 'جست‌وجو و انتخاب تنخواه‌گردان',
+      label: appL10n().invTxPettyCash,
+      hintText: appL10n().invTxSearchAndSelectPettyCash,
       isRequired: true,
     );
   }
 
   Widget _buildCheckFields({
     CheckPickerMode? pickerMode,
-    String label = 'چک *',
-    String hintText = 'جست‌وجو و انتخاب چک',
+    String? label,
+    String? hintText,
   }) {
+    label ??= appL10n().invTxCheque;
+    hintText ??= appL10n().invTxSearchAndSelectACheck;
     return CheckComboboxWidget(
       businessId: widget.businessId,
       selectedCheckId: _selectedCheckId,
@@ -2451,8 +2453,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
   Widget _buildCheckExpenseFields() {
     return _buildCheckFields(
       pickerMode: CheckPickerMode.payment,
-      label: 'خرج چک *',
-      hintText: 'انتخاب چک خرج‌شده',
+      label: appL10n().invTxChequePayout,
+      hintText: appL10n().invTxSelectPaidOutCheque,
     );
   }
 
@@ -2488,8 +2490,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
           _selectedPersonId = person?.id?.toString();
         });
       },
-      label: 'شخص *',
-      hintText: 'انتخاب شخص',
+      label: appL10n().invTxPerson,
+      hintText: appL10n().invTxSelectPerson,
       isRequired: true,
     );
   }
@@ -2522,8 +2524,8 @@ class _TransactionDialogState extends State<TransactionDialog> {
               _selectedDetail = null;
             });
           },
-          label: 'حساب *',
-          hintText: 'انتخاب حساب',
+          label: appL10n().invTxAccount,
+          hintText: appL10n().invTxSelectAccount,
           isRequired: true,
         ),
         if (detailType != null && detailIdKey != null) ...[
@@ -2539,7 +2541,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
                 ? (_selectedDetail![detailIdKey] as num).toInt()
                 : int.tryParse(_selectedDetail?[detailIdKey]?.toString() ?? ''),
             onChanged: (detail) => setState(() => _selectedDetail = detail),
-            label: 'تفصیل',
+            label: appL10n().invTxDetail,
             isRequired: true,
           ),
         ],
@@ -2577,20 +2579,20 @@ class _TransactionDialogState extends State<TransactionDialog> {
     switch (_selectedType) {
       case TransactionType.person:
         if (_selectedPersonId == null || _selectedPersonId!.isEmpty) {
-          SnackBarHelper.showError(context, message: 'انتخاب شخص الزامی است');
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingAPersonIsRequired);
           return;
         }
         break;
       case TransactionType.bank:
         if (_selectedBankId == null || _selectedBankId!.isEmpty) {
-          SnackBarHelper.showError(context, message: 'انتخاب بانک الزامی است');
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingABankIsRequired);
           return;
         }
         break;
       case TransactionType.cashRegister:
         if (_selectedCashRegisterId == null ||
             _selectedCashRegisterId!.isEmpty) {
-          SnackBarHelper.showError(context, message: 'انتخاب صندوق الزامی است');
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingACashRegisterIsRequired);
           return;
         }
         break;
@@ -2598,7 +2600,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         if (_selectedPettyCashId == null || _selectedPettyCashId!.isEmpty) {
           SnackBarHelper.showError(
             context,
-            message: 'انتخاب تنخواه‌گردان الزامی است',
+            message: appL10n().invTxSelectingPettyCashIsRequired,
           );
           return;
         }
@@ -2606,13 +2608,13 @@ class _TransactionDialogState extends State<TransactionDialog> {
       case TransactionType.check:
       case TransactionType.checkExpense:
         if (_selectedCheckId == null || _selectedCheckId!.isEmpty) {
-          SnackBarHelper.showError(context, message: 'انتخاب چک الزامی است');
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingAChequeIsRequired);
           return;
         }
         break;
       case TransactionType.account:
         if (_selectedAccount == null) {
-          SnackBarHelper.showError(context, message: 'انتخاب حساب الزامی است');
+          SnackBarHelper.showError(context, message: appL10n().invTxSelectingAnAccountIsRequired);
           return;
         }
         final detailType = _accountDetailType(_selectedAccount!.toAccount());
@@ -2620,7 +2622,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         if (detailKey != null && _selectedDetail?[detailKey] == null) {
           SnackBarHelper.showError(
             context,
-            message: 'انتخاب تفصیل حساب الزامی است',
+            message: appL10n().invTxSelectingAnAccountDetailIsRequired,
           );
           return;
         }
@@ -2630,7 +2632,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
     final amountRaw = _amountController.text.replaceAll(',', '').trim();
     var amount = amountRaw.isEmpty ? 0.0 : (double.tryParse(amountRaw) ?? 0.0);
     if (amountRaw.isEmpty && !(_isMultiCurrency && _isCrossCurrencyPayment)) {
-      SnackBarHelper.showError(context, message: 'مبلغ الزامی است');
+      SnackBarHelper.showError(context, message: appL10n().invTxAmountIsRequired);
       return;
     }
     final commission = _commissionController.text.isNotEmpty
@@ -2649,7 +2651,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         accountCurrencyId = int.tryParse(
           '${bank['currency_id'] ?? bank['currencyId'] ?? ''}',
         );
-        mismatchMsg = 'ارز بانک انتخابی با ارز فاکتور هم‌خوانی ندارد';
+        mismatchMsg = appL10n().invTxSelectedBankCurrencyDoesNotMatch;
       } else if (_selectedType == TransactionType.cashRegister &&
           _selectedCashRegisterId != null) {
         final cr = _cashRegisters.firstWhere(
@@ -2659,7 +2661,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         accountCurrencyId = int.tryParse(
           '${cr['currency_id'] ?? cr['currencyId'] ?? ''}',
         );
-        mismatchMsg = 'ارز صندوق انتخابی با ارز فاکتور هم‌خوانی ندارد';
+        mismatchMsg = appL10n().invTxSelectedCashRegisterCurrencyDoesNot;
       } else if (_selectedType == TransactionType.pettyCash &&
           _selectedPettyCashId != null) {
         final pc = _pettyCashList.firstWhere(
@@ -2669,19 +2671,19 @@ class _TransactionDialogState extends State<TransactionDialog> {
         accountCurrencyId = int.tryParse(
           '${pc['currency_id'] ?? pc['currencyId'] ?? ''}',
         );
-        mismatchMsg = 'ارز تنخواه‌گردان انتخابی با ارز فاکتور هم‌خوانی ندارد';
+        mismatchMsg = appL10n().invTxSelectedPettyCashCurrencyDoesNot;
       } else if ((_selectedType == TransactionType.check ||
               _selectedType == TransactionType.checkExpense) &&
           _selectedCheckId != null) {
         accountCurrencyId = _selectedCheckCurrencyId;
-        mismatchMsg = 'ارز چک انتخابی با ارز فاکتور هم‌خوانی ندارد';
+        mismatchMsg = appL10n().invTxSelectedCheckCurrencyDoesNotMatch;
       }
 
       if (accountCurrencyId != null && accountCurrencyId != invoiceCurrencyId) {
         if (!_isMultiCurrency) {
           SnackBarHelper.showError(
             context,
-            message: mismatchMsg ?? 'عدم تطابق ارز',
+            message: mismatchMsg ?? appL10n().invTxCurrencyMismatch,
           );
           return;
         }
@@ -2737,13 +2739,13 @@ class _TransactionDialogState extends State<TransactionDialog> {
       if (settlesText.isEmpty) {
         SnackBarHelper.showError(
           context,
-          message: 'مبلغ تسویه به ارز فاکتور الزامی است',
+          message: appL10n().invTxSettlementAmountInTheInvoiceCurrency,
         );
         return;
       }
       settlesAmount = double.tryParse(settlesText);
       if (settlesAmount == null || settlesAmount <= 0) {
-        SnackBarHelper.showError(context, message: 'مبلغ تسویه نامعتبر است');
+        SnackBarHelper.showError(context, message: appL10n().invTxSettlementAmountIsInvalid);
         return;
       }
       if (_fxRateController.text.trim().isEmpty &&
@@ -2777,21 +2779,18 @@ class _TransactionDialogState extends State<TransactionDialog> {
             final cont = await showGlassDialog<bool>(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: const Text('اختلاف تسعیر غیرعادی'),
+                title: Text(appL10n().invTxUnusualFxDifference),
                 content: Text(
-                  'مبلغ پرداخت (${formatWithThousands(amount, decimalPlaces: _paymentDecimalPlaces)}) '
-                  'با معادل نرخ‌دار تسویه (${formatWithThousands(expected, decimalPlaces: _paymentDecimalPlaces)}) '
-                  'بیش از ۲۵٪ اختلاف دارد.\n'
-                  'آیا عمداً همین مبلغ را ثبت می‌کنید؟',
+                  '${appL10n().invTxPaymentAmountP0('${formatWithThousands(amount, decimalPlaces: _paymentDecimalPlaces)}')}${appL10n().invTxVsRatedSettlementEquivalentP0('${formatWithThousands(expected, decimalPlaces: _paymentDecimalPlaces)}')}${appL10n().invTxDiffersByMoreThan25}${appL10n().invTxDoYouWantToSaveThis}',
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('انصراف'),
+                    child: Text(appL10n().invTxCancel),
                   ),
                   FilledButton(
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('ثبت با همین مبلغ'),
+                    child: Text(appL10n().invTxPostWithThisAmount),
                   ),
                 ],
               ),
@@ -2806,7 +2805,7 @@ class _TransactionDialogState extends State<TransactionDialog> {
         amount = settlesAmount.toDouble();
       }
       if (amount <= 0) {
-        SnackBarHelper.showError(context, message: 'مبلغ پرداخت نامعتبر است');
+        SnackBarHelper.showError(context, message: appL10n().invTxPaymentAmountIsInvalid);
         return;
       }
     }
@@ -2947,11 +2946,11 @@ class _TransactionDialogMoneyFieldState
         validator: widget.isRequired
             ? (value) {
                 if (value == null || value.isEmpty) {
-                  return 'مبلغ الزامی است';
+                  return appL10n().invTxAmountIsRequired2;
                 }
                 final cleanValue = value.replaceAll(',', '');
                 if (double.tryParse(cleanValue) == null) {
-                  return 'مبلغ باید عدد باشد';
+                  return appL10n().invTxAmountMustBeANumber;
                 }
                 return null;
               }

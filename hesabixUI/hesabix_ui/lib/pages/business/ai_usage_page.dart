@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -129,7 +131,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
     if (_loading) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('آمار استفاده از AI'),
+          title: Text(appL10n().aiUseAiUsageStats),
           leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         ),
         body: const Center(child: CircularProgressIndicator()),
@@ -138,7 +140,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('آمار استفاده از AI'),
+        title: Text(appL10n().aiUseAiUsageStats),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           IconButton(
@@ -153,10 +155,10 @@ class _AIUsagePageState extends State<AIUsagePage> {
         child: Column(
           children: [
             TabBar(
-              tabs: const [
-                Tab(text: 'آمار کلی', icon: Icon(Icons.bar_chart)),
-                Tab(text: 'بازخورد', icon: Icon(Icons.thumb_up_outlined)),
-                Tab(text: 'لاگ استفاده', icon: Icon(Icons.list)),
+              tabs: [
+                Tab(text: appL10n().aWalletPayoutsAdminPageOverview, icon: Icon(Icons.bar_chart)),
+                Tab(text: appL10n().aiUseFeedback, icon: Icon(Icons.thumb_up_outlined)),
+                Tab(text: appL10n().aiUseUsageLog, icon: Icon(Icons.list)),
               ],
               onTap: (index) => setState(() => _selectedTab = index),
             ),
@@ -166,11 +168,11 @@ class _AIUsagePageState extends State<AIUsagePage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text('خطا: $_error'),
+                          Text(appL10n().docDlgErrorP0('${_error}')),
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: _load,
-                            child: const Text('تلاش مجدد'),
+                            child: Text(appL10n().loanFacilityRetry),
                           ),
                         ],
                       ),
@@ -193,7 +195,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
     
     if (stats == null) {
       debugPrint('[AIUsagePage] _buildStatsTab - stats is null, نمایش پیام خالی');
-      return const Center(child: Text('داده‌ای وجود ندارد'));
+      return Center(child: Text(appL10n().aSupportBillingStatsAdminNoData));
     }
 
     try {
@@ -220,7 +222,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
             children: [
               Expanded(
                 child: _StatCard(
-                  label: 'کل توکن',
+                  label: appL10n().aiUseTotalTokens,
                   value: _numberFormatter.format(totalTokens),
                   icon: Icons.token_outlined,
                   color: SemanticColorResolver.info(context),
@@ -229,8 +231,8 @@ class _AIUsagePageState extends State<AIUsagePage> {
               SizedBox(width: 12),
               Expanded(
                 child: _StatCard(
-                  label: 'کل هزینه',
-                  value: '${_numberFormatter.format(totalCost)} تومان',
+                  label: appL10n().aiUseTotalCost,
+                  value: appL10n().ntfLeftP0Toman('${_numberFormatter.format(totalCost)}'),
                   icon: Icons.attach_money,
                   color: SemanticColorResolver.positive(context),
                 ),
@@ -242,7 +244,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
             children: [
               Expanded(
                 child: _StatCard(
-                  label: 'کل درخواست‌ها',
+                  label: appL10n().aWalletPayoutsAdminPageAllRequests,
                   value: _numberFormatter.format(totalRequests),
                   icon: Icons.request_quote_outlined,
                   color: SemanticColorResolver.warning(context),
@@ -251,7 +253,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
               const SizedBox(width: 12),
               Expanded(
                 child: _StatCard(
-                  label: 'توکن ورودی',
+                  label: appL10n().aiUseInputTokens,
                   value: _numberFormatter.format(inputTokens),
                   icon: Icons.input_outlined,
                   color: Colors.purple,
@@ -275,28 +277,28 @@ class _AIUsagePageState extends State<AIUsagePage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'بر اساس مدل',
+                    appL10n().aiUseByModel,
                     style: theme.textTheme.titleLarge ?? theme.textTheme.titleMedium ?? const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                   if (stats.byModel.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.all(32.0),
-                      child: Center(child: Text('داده‌ای وجود ندارد')),
+                      child: Center(child: Text(appL10n().aSupportBillingStatsAdminNoData)),
                     )
                   else
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: DataTable(
-                        columns: const [
-                          DataColumn(label: Text('مدل')),
-                          DataColumn(label: Text('توکن'), numeric: true),
-                          DataColumn(label: Text('هزینه'), numeric: true),
-                          DataColumn(label: Text('درخواست'), numeric: true),
+                        columns: [
+                          DataColumn(label: Text(appL10n().aiUseModel)),
+                          DataColumn(label: Text(appL10n().aiUseTokens), numeric: true),
+                          DataColumn(label: Text(appL10n().documentTypeExpense), numeric: true),
+                          DataColumn(label: Text(appL10n().aZohalStatisticsPageRequests), numeric: true),
                         ],
                         rows: stats.byModel.map((model) {
                           try {
-                            final modelName = model['model'] as String? ?? 'نامشخص';
+                            final modelName = model['model'] as String? ?? appL10n().taxVatUnknown;
                             final tokens = (model['tokens'] as num?)?.toInt() ?? 0;
                             final cost = (model['cost'] as num?)?.toDouble() ?? 0.0;
                             final requests = (model['requests'] as num?)?.toInt() ?? 0;
@@ -305,7 +307,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
                               cells: [
                                 DataCell(Text(modelName)),
                                 DataCell(Text(_numberFormatter.format(tokens))),
-                                DataCell(Text('${_numberFormatter.format(cost)} تومان')),
+                                DataCell(Text(appL10n().ntfLeftP0Toman('${_numberFormatter.format(cost)}'))),
                                 DataCell(Text(_numberFormatter.format(requests))),
                               ],
                             );
@@ -313,7 +315,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
                             debugPrint('[AIUsagePage] خطا در پردازش model entry: $e');
                             return DataRow(
                               cells: [
-                                const DataCell(Text('خطا')),
+                                DataCell(Text(appL10n().error)),
                                 const DataCell(Text('-')),
                                 const DataCell(Text('-')),
                                 const DataCell(Text('-')),
@@ -340,12 +342,12 @@ class _AIUsagePageState extends State<AIUsagePage> {
             Icon(Icons.error_outline, size: 48, color: SemanticColorResolver.negative(context)),
             const SizedBox(height: 16),
             Text(
-              'خطا در نمایش آمار: ${ErrorExtractor.forContext(e, context)}',
+              appL10n().aiUseErrorShowingStatsP0('${ErrorExtractor.forContext(e, context)}'),
             ),
             const SizedBox(height: 8),
             ElevatedButton(
               onPressed: _load,
-              child: const Text('تلاش مجدد'),
+              child: Text(appL10n().loanFacilityRetry),
             ),
           ],
         ),
@@ -356,7 +358,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
   Widget _buildFeedbackTab(ThemeData theme) {
     final data = _feedbackAnalytics;
     if (data == null) {
-      return const Center(child: Text('داده بازخوردی ثبت نشده است'));
+      return Center(child: Text(appL10n().aiUseNoFeedbackHasBeenRecorded));
     }
     final summary = data['summary'] as Map<String, dynamic>? ?? {};
     final daily = (data['daily'] as List?) ?? [];
@@ -369,7 +371,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
           children: [
             Expanded(
               child: _StatCard(
-                label: 'مثبت',
+                label: appL10n().aiUsePositive,
                 value: '${summary['positive'] ?? 0}',
                 icon: Icons.thumb_up_outlined,
                 color: SemanticColorResolver.positive(context),
@@ -378,7 +380,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
             SizedBox(width: 12),
             Expanded(
               child: _StatCard(
-                label: 'منفی',
+                label: appL10n().aiUseNegative,
                 value: '${summary['negative'] ?? 0}',
                 icon: Icons.thumb_down_outlined,
                 color: SemanticColorResolver.negative(context),
@@ -387,7 +389,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
             SizedBox(width: 12),
             Expanded(
               child: _StatCard(
-                label: 'رضایت',
+                label: appL10n().aiUseSatisfaction,
                 value: summary['satisfaction_rate_percent'] != null
                     ? '${summary['satisfaction_rate_percent']}%'
                     : '—',
@@ -405,7 +407,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('روند روزانه', style: theme.textTheme.titleMedium),
+                  Text(appL10n().aiUseDailyTrend, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 12),
                   ...daily.map((d) {
                     final m = Map<String, dynamic>.from(d as Map);
@@ -423,7 +425,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
           ),
         if (negative.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('بازخورد منفی اخیر', style: theme.textTheme.titleMedium),
+          Text(appL10n().aiUseRecentNegativeFeedback, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           ...negative.map((item) {
             final m = Map<String, dynamic>.from(item as Map);
@@ -465,7 +467,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
 
     return DataTableConfig<AIUsageLog>(
       endpoint: '/api/v1/ai/usage/logs/table',
-      title: 'لاگ استفاده',
+      title: appL10n().aiUseUsageLog,
       tableId: 'ai_usage_logs',
       showTableIcon: false,
       showSearch: true,
@@ -477,11 +479,11 @@ class _AIUsagePageState extends State<AIUsagePage> {
       defaultSortDesc: true,
       searchFields: const ['model', 'provider', 'payment_method'],
       additionalParams: params.isEmpty ? null : params,
-      emptyStateMessage: 'هیچ لاگی ثبت نشده است',
+      emptyStateMessage: appL10n().aiUseNoLogHasBeenRecorded,
       columns: [
         TextColumn(
           'provider',
-          'ارائه‌دهنده',
+          appL10n().provider,
           width: ColumnWidth.small,
           filterType: ColumnFilterType.multiSelect,
           filterOptions: [
@@ -495,50 +497,50 @@ class _AIUsagePageState extends State<AIUsagePage> {
         ),
         TextColumn(
           'model',
-          'مدل',
+          appL10n().aiUseModel,
           width: ColumnWidth.medium,
           formatter: (item) => (item as AIUsageLog).model,
         ),
         NumberColumn(
           'input_tokens',
-          'توکن ورودی',
+          appL10n().aiUseInputTokens,
           width: ColumnWidth.medium,
           formatter: (item) => _numberFormatter.format((item as AIUsageLog).inputTokens),
         ),
         NumberColumn(
           'output_tokens',
-          'توکن خروجی',
+          appL10n().aiUseOutputTokens,
           width: ColumnWidth.medium,
           formatter: (item) => _numberFormatter.format((item as AIUsageLog).outputTokens),
         ),
         NumberColumn(
           'total_tokens',
-          'کل توکن',
+          appL10n().aiUseTotalTokens,
           width: ColumnWidth.medium,
           formatter: (item) => _numberFormatter.format((item as AIUsageLog).totalTokens),
         ),
         NumberColumn(
           'cost',
-          'هزینه',
+          appL10n().documentTypeExpense,
           width: ColumnWidth.medium,
           decimalPlaces: 2,
-          formatter: (item) => '${_numberFormatter.format((item as AIUsageLog).cost)} تومان',
+          formatter: (item) => appL10n().ntfLeftP0Toman('${_numberFormatter.format((item as AIUsageLog).cost)}'),
         ),
         TextColumn(
           'payment_method',
-          'روش پرداخت',
+          appL10n().workflowConfigPaymentMethod,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.multiSelect,
-          filterOptions: const [
-            FilterOption(value: 'free', label: 'رایگان'),
-            FilterOption(value: 'subscription', label: 'اشتراک'),
-            FilterOption(value: 'wallet', label: 'کیف پول'),
+          filterOptions: [
+            FilterOption(value: 'free', label: appL10n().free),
+            FilterOption(value: 'subscription', label: appL10n().labelPdfShare),
+            FilterOption(value: 'wallet', label: appL10n().wallet),
           ],
           formatter: (item) => _paymentMethodLabel((item as AIUsageLog).paymentMethod),
         ),
         DateColumn(
           'created_at',
-          'تاریخ',
+          appL10n().dateLabel,
           width: ColumnWidth.large,
           showTime: true,
           filterType: ColumnFilterType.dateRange,
@@ -557,7 +559,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
 
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: '/api/v1/ai/usage/daily/table',
-      title: 'آمار روزانه',
+      title: appL10n().aiUseDailyStats,
       tableId: 'ai_usage_daily',
       showTableIcon: false,
       showSearch: true,
@@ -571,27 +573,27 @@ class _AIUsagePageState extends State<AIUsagePage> {
       columns: [
         DateColumn(
           'date',
-          'تاریخ',
+          appL10n().dateLabel,
           showTime: false,
           filterType: ColumnFilterType.dateRange,
           formatter: (item) => _formatDailyDate((item as Map<String, dynamic>)['date']),
         ),
         NumberColumn(
           'tokens',
-          'کل توکن',
+          appL10n().aiUseTotalTokens,
           width: ColumnWidth.medium,
           formatter: (item) => _formatNumberField(item as Map<String, dynamic>, 'tokens'),
         ),
         NumberColumn(
           'cost',
-          'هزینه',
+          appL10n().documentTypeExpense,
           width: ColumnWidth.medium,
           decimalPlaces: 2,
           formatter: (item) => _formatCurrencyField(item as Map<String, dynamic>, 'cost'),
         ),
         NumberColumn(
           'requests',
-          'درخواست',
+          appL10n().aZohalStatisticsPageRequests,
           width: ColumnWidth.medium,
           formatter: (item) => _formatNumberField(item as Map<String, dynamic>, 'requests'),
         ),
@@ -607,7 +609,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
 
   String _formatCurrencyField(Map<String, dynamic> item, String key) {
     final value = item[key] ?? 0;
-    return '${_numberFormatter.format(value)} تومان';
+    return appL10n().ntfLeftP0Toman('${_numberFormatter.format(value)}');
   }
 
   String _formatDailyDate(dynamic value) {
@@ -630,7 +632,7 @@ class _AIUsagePageState extends State<AIUsagePage> {
       case 'anthropic':
         return 'Anthropic';
       case 'local':
-        return 'مدل محلی';
+        return appL10n().aiUseLocalModel;
       case 'hesabix':
         return BrandConfig.displayName(languageCode: 'en');
       default:
@@ -642,11 +644,11 @@ class _AIUsagePageState extends State<AIUsagePage> {
     final value = method?.toLowerCase() ?? '';
     switch (value) {
       case 'free':
-        return 'رایگان';
+        return appL10n().free;
       case 'subscription':
-        return 'اشتراک';
+        return appL10n().labelPdfShare;
       case 'wallet':
-        return 'کیف پول';
+        return appL10n().wallet;
       default:
         return method ?? '-';
     }

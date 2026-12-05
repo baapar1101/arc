@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
@@ -114,7 +116,7 @@ class _JalaliDatePickerState extends State<JalaliDatePicker> {
                 TextButton(
                   onPressed: () => context.pop(),
                   child: Text(
-                    'انصراف',
+                    appL10n().cancel,
                     style: TextStyle(color: theme.textTheme.bodyMedium?.color),
                   ),
                 ),
@@ -220,9 +222,9 @@ class _CustomPersianCalendarState extends State<_CustomPersianCalendar> {
   late Jalali _selectedDate;
 
   // Persian month names
-  static const List<String> _monthNames = [
-    'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
-    'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+  static List<String> get _monthNames => [
+    appL10n().dashLeftFarvardin, appL10n().dashLeftOrdibehesht, appL10n().dashLeftKhordad, appL10n().dashLeftTir, appL10n().dashLeftMordad, appL10n().dashLeftShahrivar,
+    appL10n().dashLeftMehr, appL10n().dashLeftAban, appL10n().dashLeftAzar, appL10n().dashLeftDey, appL10n().dashLeftBahman, appL10n().dashLeftEsfand
   ];
 
   // Persian day names (abbreviated)

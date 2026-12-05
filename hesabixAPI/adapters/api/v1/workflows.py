@@ -228,18 +228,16 @@ async def create_workflow(
     """ایجاد workflow جدید"""
     name = body.get("name")
     if not name:
-        raise ApiError("WORKFLOW_NAME_REQUIRED", "نام workflow الزامی است")
+        raise ApiError("WORKFLOW_NAME_REQUIRED", "WORKFLOW_NAME_REQUIRED")
     
     workflow_data = body.get("workflow_data", {})
     if not workflow_data:
-        raise ApiError("WORKFLOW_DATA_REQUIRED", "داده‌های workflow الزامی است")
+        raise ApiError("WORKFLOW_DATA_REQUIRED", "WORKFLOW_DATA_REQUIRED")
     
     # اعتبارسنجی ساختار workflow_data
     validation_errors = validate_workflow_data(workflow_data)
     if validation_errors:
-        raise ApiError(
-            "WORKFLOW_DATA_INVALID",
-            f"ساختار workflow_data نامعتبر است: {'; '.join(validation_errors)}"
+        raise ApiError("WORKFLOW_DATA_INVALID", "WORKFLOW_DATA_INVALID"
         )
     
     merged_settings = ensure_workflow_webhook_settings(
@@ -346,7 +344,7 @@ async def get_workflow(
     """دریافت workflow"""
     workflow = db.get(Workflow, workflow_id)
     if not workflow or workflow.business_id != business_id:
-        raise ApiError("WORKFLOW_NOT_FOUND", "Workflow یافت نشد")
+        raise ApiError("WORKFLOW_NOT_FOUND", "WORKFLOW_NOT_FOUND")
 
     payload = format_datetime_fields(workflow.__dict__, request)
     _attach_workflow_webhook_url(payload, request)
@@ -376,7 +374,7 @@ async def update_workflow(
     """به‌روزرسانی workflow"""
     workflow = db.get(Workflow, workflow_id)
     if not workflow or workflow.business_id != business_id:
-        raise ApiError("WORKFLOW_NOT_FOUND", "Workflow یافت نشد")
+        raise ApiError("WORKFLOW_NOT_FOUND", "WORKFLOW_NOT_FOUND")
     
     if "name" in body:
         workflow.name = body["name"]
@@ -388,9 +386,7 @@ async def update_workflow(
         # اعتبارسنجی ساختار workflow_data
         validation_errors = validate_workflow_data(body["workflow_data"])
         if validation_errors:
-            raise ApiError(
-                "WORKFLOW_DATA_INVALID",
-                f"ساختار workflow_data نامعتبر است: {'; '.join(validation_errors)}"
+            raise ApiError("WORKFLOW_DATA_INVALID", "WORKFLOW_DATA_INVALID"
             )
         workflow.workflow_data = body["workflow_data"]
         workflow.settings = ensure_workflow_webhook_settings(
@@ -433,7 +429,7 @@ async def delete_workflow(
     """حذف workflow"""
     workflow = db.get(Workflow, workflow_id)
     if not workflow or workflow.business_id != business_id:
-        raise ApiError("WORKFLOW_NOT_FOUND", "Workflow یافت نشد")
+        raise ApiError("WORKFLOW_NOT_FOUND", "WORKFLOW_NOT_FOUND")
     
     db.delete(workflow)
     db.commit()
@@ -463,10 +459,10 @@ async def execute_workflow(
     """اجرای workflow"""
     workflow = db.get(Workflow, workflow_id)
     if not workflow or workflow.business_id != business_id:
-        raise ApiError("WORKFLOW_NOT_FOUND", "Workflow یافت نشد")
+        raise ApiError("WORKFLOW_NOT_FOUND", "WORKFLOW_NOT_FOUND")
     
     if workflow.status != WorkflowStatus.ACTIVE:
-        raise ApiError("WORKFLOW_NOT_ACTIVE", "Workflow فعال نیست")
+        raise ApiError("WORKFLOW_NOT_ACTIVE", "WORKFLOW_NOT_ACTIVE")
     
     raw_trigger = body.get("trigger_data")
     trigger_data: Dict[str, Any] = raw_trigger if isinstance(raw_trigger, dict) else {}
@@ -520,7 +516,7 @@ async def list_workflow_executions(
     """لیست اجراهای workflow"""
     workflow = db.get(Workflow, workflow_id)
     if not workflow or workflow.business_id != business_id:
-        raise ApiError("WORKFLOW_NOT_FOUND", "Workflow یافت نشد")
+        raise ApiError("WORKFLOW_NOT_FOUND", "WORKFLOW_NOT_FOUND")
     
     # شمارش کل با استفاده از func.count() برای کارایی بهتر
     count_stmt = select(func.count(WorkflowExecution.id)).where(
@@ -565,11 +561,11 @@ async def get_workflow_execution(
 ):
     workflow = db.get(Workflow, workflow_id)
     if not workflow or workflow.business_id != business_id:
-        raise ApiError("WORKFLOW_NOT_FOUND", "Workflow یافت نشد")
+        raise ApiError("WORKFLOW_NOT_FOUND", "WORKFLOW_NOT_FOUND")
 
     execution = db.get(WorkflowExecution, execution_id)
     if not execution or execution.workflow_id != workflow_id:
-        raise ApiError("EXECUTION_NOT_FOUND", "اجرای workflow یافت نشد")
+        raise ApiError("EXECUTION_NOT_FOUND", "EXECUTION_NOT_FOUND")
 
     return success_response(
         data=format_datetime_fields(execution.__dict__, request),
@@ -600,11 +596,11 @@ async def get_workflow_execution_logs(
     """لاگ‌های اجرای workflow"""
     workflow = db.get(Workflow, workflow_id)
     if not workflow or workflow.business_id != business_id:
-        raise ApiError("WORKFLOW_NOT_FOUND", "Workflow یافت نشد")
+        raise ApiError("WORKFLOW_NOT_FOUND", "WORKFLOW_NOT_FOUND")
     
     execution = db.get(WorkflowExecution, execution_id)
     if not execution or execution.workflow_id != workflow_id:
-        raise ApiError("EXECUTION_NOT_FOUND", "اجرای workflow یافت نشد")
+        raise ApiError("EXECUTION_NOT_FOUND", "EXECUTION_NOT_FOUND")
     
     stmt = select(WorkflowLog).where(WorkflowLog.execution_id == execution_id)
     if after_log_id is not None and after_log_id > 0:
@@ -855,12 +851,12 @@ async def get_execution_timeline(
     # بررسی وجود workflow
     workflow = db.get(Workflow, workflow_id)
     if not workflow or workflow.business_id != business_id:
-        raise ApiError("WORKFLOW_NOT_FOUND", "Workflow یافت نشد")
+        raise ApiError("WORKFLOW_NOT_FOUND", "WORKFLOW_NOT_FOUND")
     
     # بررسی وجود execution
     execution = db.get(WorkflowExecution, execution_id)
     if not execution or execution.workflow_id != workflow_id:
-        raise ApiError("EXECUTION_NOT_FOUND", "اجرای workflow یافت نشد")
+        raise ApiError("EXECUTION_NOT_FOUND", "EXECUTION_NOT_FOUND")
     
     # دریافت تمام لاگ‌ها
     logs_stmt = select(WorkflowLog) \
@@ -1156,7 +1152,7 @@ async def workflow_webhook_inbound(
 ):
     secret = (webhook_secret or "").strip()
     if len(secret) < 16:
-        raise ApiError("WORKFLOW_WEBHOOK_NOT_FOUND", "نشانی webhook نامعتبر است", http_status=404)
+        raise ApiError("WORKFLOW_WEBHOOK_NOT_FOUND", "WORKFLOW_WEBHOOK_NOT_FOUND", http_status=404)
 
     stmt = select(Workflow).where(Workflow.status == WorkflowStatus.ACTIVE)
     candidates = list(db.execute(stmt).scalars().all())
@@ -1165,7 +1161,7 @@ async def workflow_webhook_inbound(
         None,
     )
     if wf is None:
-        raise ApiError("WORKFLOW_WEBHOOK_NOT_FOUND", "ورک‌فلو فعال با این نشانی یافت نشد", http_status=404)
+        raise ApiError("WORKFLOW_WEBHOOK_NOT_FOUND", "WORKFLOW_WEBHOOK_NOT_FOUND", http_status=404)
 
     nodes = (wf.workflow_data or {}).get("nodes") or []
     has_webhook_trigger = any(
@@ -1175,9 +1171,7 @@ async def workflow_webhook_inbound(
         for n in nodes
     )
     if not has_webhook_trigger:
-        raise ApiError(
-            "WORKFLOW_WEBHOOK_DISABLED",
-            "این ورک‌فلو تریگر webhook ندارد",
+        raise ApiError("WORKFLOW_WEBHOOK_DISABLED", "WORKFLOW_WEBHOOK_DISABLED",
             http_status=400,
         )
 
@@ -1208,9 +1202,7 @@ async def workflow_webhook_inbound(
             timeout=timeout_sec,
         )
     except asyncio.TimeoutError:
-        raise ApiError(
-            "WORKFLOW_WEBHOOK_TIMEOUT",
-            f"اجرای ورک‌فلو بیش از {int(timeout_sec)} ثانیه طول کشید",
+        raise ApiError("WORKFLOW_WEBHOOK_TIMEOUT", "WORKFLOW_WEBHOOK_TIMEOUT",
             http_status=504,
         )
     except ApiError:

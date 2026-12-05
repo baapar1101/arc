@@ -13,6 +13,7 @@ import '../../../widgets/telephony/telephony_recording_player.dart';
 import '../../../services/telephony/telephony_session_controller.dart';
 import '../../../widgets/business_subpage_back_leading.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/telephony/telephony_l10n.dart';
 
 class TelephonyHubPage extends StatefulWidget {
@@ -80,7 +81,7 @@ class _TelephonyHubPageState extends State<TelephonyHubPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     final today = _dashboard?['today'] as Map? ?? {};
     final pbx = (_dashboard?['pbx_connections'] as List? ?? const [])
@@ -380,12 +381,12 @@ class _TelephonyCallsPageState extends State<TelephonyCallsPage> {
   }
 
   String _statusFa(String status) {
-    return telephonyCallStatusLabel(AppLocalizations.of(context), status);
+    return telephonyCallStatusLabel(appL10n(), status);
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
@@ -590,7 +591,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
   }
 
   Future<void> _addPbx() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final nameCtrl = TextEditingController(text: t.telephonyDefaultPbxName);
     final ok = await showDialog<bool>(
       context: context,
@@ -613,7 +614,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
   }
 
   Future<void> _addExtension() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_pbx.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.telephonyCreatePbxFirst)));
       return;
@@ -683,7 +684,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
   }
 
   Future<void> _mapMe() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_extensions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.telephonyCreateExtFirst)));
       return;
@@ -714,7 +715,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
     var fallback = allowFallback;
     var primary = isPrimary;
     var supervise = canSuperviseTeam;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final sipCtrl = TextEditingController(text: directSipUser ?? '');
 
     final ok = await showGlassDialog<bool>(
@@ -837,7 +838,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
   }
 
   Future<void> _editPbxSoftphone(Map<String, dynamic> pbx) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final settings = Map<String, dynamic>.from((pbx['settings'] as Map?) ?? const {});
     final soft = Map<String, dynamic>.from((settings['softphone'] as Map?) ?? const {});
     var relay = soft['relay_enabled'] != false;
@@ -916,7 +917,7 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     if (!widget.authStore.hasBusinessPermission('telephony', 'manage')) {
       return Scaffold(
@@ -1192,9 +1193,9 @@ class _TelephonySettingsPageState extends State<TelephonySettingsPage> {
                       ),
                       title: Text('${p['name']}'),
                       subtitle: Text(
-                        '${p['status']} · Softphone: '
-                        '${relayOn ? 'Relay' : '—'}'
-                        '${directOn ? '+Direct' : ''} · '
+                        '${p['status']} · Softphone: ' +
+                        '${relayOn ? 'Relay' : '—'}' +
+                        '${directOn ? '+Direct' : ''} · ' +
                         '${p['connector_token_prefix'] ?? ''}…',
                       ),
                       trailing: Wrap(

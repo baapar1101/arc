@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_voice_models.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -103,7 +104,7 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) {
-          final l10n = AppLocalizations.of(context);
+          final l10n = appL10n();
           return AlertDialog(
             title: Text(isEdit ? l10n.aiVoiceAdminEdit : l10n.aiVoiceAdminNew),
             content: SizedBox(
@@ -304,7 +305,7 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
@@ -316,12 +317,12 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
             onPressed: _seed,
           ),
           IconButton(
-            tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+            tooltip: appL10n().workflowRefresh,
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
           ),
           IconButton(
-            tooltip: adminTx(context, 'مدل صوتی جدید', 'New voice model'),
+            tooltip: appL10n().aAiVoiceModelsAdminNewVoiceModel,
             icon: const Icon(Icons.add, size: 20),
             onPressed: () => _showEditor(),
           ),
@@ -360,8 +361,8 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
                             ),
                             title: Text(m.displayName),
                             subtitle: Text(
-                              '${m.kind} · ${m.code} · ${m.provider} · ${m.modelId}'
-                              '${m.isCloud ? ' · cloud' : ''}'
+                              '${m.kind} · ${m.code} · ${m.provider} · ${m.modelId}' +
+                              '${m.isCloud ? ' · cloud' : ''}' +
                               '${m.isDefault ? ' · default' : ''}',
                             ),
                             trailing: Row(

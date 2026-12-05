@@ -66,7 +66,7 @@ class CrmChatAgentMessageCreate(BaseModel):
 		b = (self.body or "").strip()
 		f = (self.file_storage_id or "").strip() or None
 		if not b and not f:
-			raise ValueError("متن پیام یا فایل (file_storage_id) الزامی است")
+			raise ValueError("MESSAGE_TEXT_OR_FILE_REQUIRED")
 		return self
 
 
@@ -91,9 +91,7 @@ class BusinessCrmSettingsUpdate(BaseModel):
 	@model_validator(mode="after")
 	def at_least_one_field(self) -> "BusinessCrmSettingsUpdate":
 		if self.allow_web_chat_file_upload is None and self.allow_web_chat_voice is None:
-			raise ValueError(
-				"حداقل یکی از فیلدهای allow_web_chat_file_upload یا allow_web_chat_voice الزامی است"
-			)
+			raise ValueError("CRM_CHAT_SETTING_FIELD_REQUIRED")
 		return self
 
 

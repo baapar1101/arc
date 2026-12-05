@@ -190,7 +190,7 @@ def purchase_plugin(
 		plan_id = int(payload.get("plan_id") or 0)
 		quantity = int(payload.get("quantity") or 1)
 		if quantity <= 0:
-			raise ApiError("INVALID_QUANTITY", "تعداد نامعتبر است", http_status=400)
+			raise ApiError("INVALID_QUANTITY", "INVALID_QUANTITY", http_status=400)
 
 		# بررسی افزونه و پلن با lock برای جلوگیری از race condition
 		plugin = db.query(MarketplacePlugin).filter(
@@ -198,9 +198,9 @@ def purchase_plugin(
 			MarketplacePlugin.is_active == True  # noqa: E712
 		).with_for_update().first()
 		if not plugin:
-			raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد یا غیرفعال است", http_status=404)
+			raise ApiError("PLUGIN_NOT_FOUND", "PLUGIN_NOT_FOUND", http_status=404)
 		if plugin.code == QUICK_SALES_PLUGIN_CODE and not user_can_buy:
-			raise ApiError("FORBIDDEN", "مجوز خرید افزونه را ندارید.", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		assert_plugin_purchasable(plugin)
 		
 		plan = db.query(MarketplacePluginPlan).filter(
@@ -209,12 +209,12 @@ def purchase_plugin(
 			MarketplacePluginPlan.is_active == True  # noqa: E712
 		).with_for_update().first()
 		if not plan:
-			raise ApiError("PLAN_NOT_FOUND", "پلن افزونه یافت نشد یا غیرفعال است", http_status=404)
+			raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 		# اعتبارسنجی ارز
 		currency = db.query(Currency).filter(Currency.id == int(plan.currency_id)).first()
 		if not currency:
-			raise ApiError("CURRENCY_NOT_FOUND", "ارز پلن نامعتبر است", http_status=400)
+			raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=400)
 		unit_price = Decimal(str(plan.price or 0))
 		total_price = unit_price * Decimal(quantity)
 		recipient_id = plugin.revenue_business_id if total_price > 0 else None
@@ -223,16 +223,11 @@ def purchase_plugin(
 			(recipient_id is not None or is_quick_sales_rial)
 			and get_wallet_settings(db)["wallet_base_currency_code"] != currency.code
 		):
-			raise ApiError(
-				"WALLET_CURRENCY_MISMATCH",
-				"برای پرداخت بهای ریالی فروش سریع، ارز پایهٔ کیف پول باید ریال ایران باشد."
-				if is_quick_sales_rial else "ارز پلن افزونه باید با ارز پایهٔ کیف پول یکسان باشد.",
-				http_status=400,
-			)
+			raise ApiError("WALLET_CURRENCY_MISMATCH", "WALLET_CURRENCY_MISMATCH", http_status=400)
 
 		business = db.query(Business).filter(Business.id == int(business_id)).first()
 		if not business:
-			raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+			raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 
 		wallet_ids = {business_id}
 		if recipient_id is not None:
@@ -392,7 +387,7 @@ def purchase_plugin(
 		if isinstance(e, ApiError):
 			raise
 		# در غیر این صورت، آن را به عنوان خطای داخلی می‌فرستیم
-		raise ApiError("INTERNAL_ERROR", f"خطا در خرید افزونه: {str(e)}", http_status=500)
+		raise ApiError("INTERNAL_ERROR", "INTERNAL_ERROR", http_status=500)
 
 
 def list_orders(db: Session, business_id: int, limit: int = 20, skip: int = 0) -> Dict[str, Any]:
@@ -482,13 +477,13 @@ def resolve_marketplace_recipient(db: Session, code: Any) -> Business:
 	# The business details page displays businesses.id as the administrator's ID.
 	value = str(code).strip()
 	if not value.isdecimal() or len(value) > 10 or not 0 < int(value) <= 2_147_483_647:
-		raise ApiError("INVALID_BUSINESS_CODE", "کد کسب‌وکار باید یک عدد معتبر باشد.", http_status=400)
+		raise ApiError("INVALID_BUSINESS_CODE", "INVALID_BUSINESS_CODE", http_status=400)
 	business = db.get(Business, int(value))
 	if business is None or business.deleted_at is not None:
-		raise ApiError("INVALID_BUSINESS_CODE", "کسب‌وکار فعالی با این کد پیدا نشد.", http_status=404)
+		raise ApiError("INVALID_BUSINESS_CODE", "INVALID_BUSINESS_CODE", http_status=404)
 	wallet = db.query(WalletAccount).filter(WalletAccount.business_id == business.id).first()
 	if wallet is not None and wallet.status != "active":
-		raise ApiError("MARKETPLACE_RECIPIENT_UNAVAILABLE", "کیف پول کسب‌وکار مقصد فعال نیست.", http_status=409)
+		raise ApiError("MARKETPLACE_RECIPIENT_UNAVAILABLE", "MARKETPLACE_RECIPIENT_UNAVAILABLE", http_status=409)
 	return business
 
 
@@ -516,14 +511,14 @@ def create_plugin(db: Session, payload: Dict[str, Any]) -> Dict[str, Any]:
 	trial_allowed = payload_flag(payload, "trial_allowed", default=False)
 
 	if not code:
-		raise ApiError("INVALID_CODE", "کد افزونه الزامی است", http_status=400)
+		raise ApiError("INVALID_CODE", "INVALID_CODE", http_status=400)
 	if not name:
-		raise ApiError("INVALID_NAME", "نام افزونه الزامی است", http_status=400)
+		raise ApiError("INVALID_NAME", "INVALID_NAME", http_status=400)
 	
 	# اعتبارسنجی trial_days
 	if trial_allowed:
 		if trial_days is None or int(trial_days or 0) <= 0:
-			raise ApiError("INVALID_TRIAL_DAYS", "تعداد روزهای trial باید بیشتر از صفر باشد", http_status=400)
+			raise ApiError("INVALID_TRIAL_DAYS", "INVALID_TRIAL_DAYS", http_status=400)
 		trial_days = int(trial_days)
 	else:
 		trial_days = None
@@ -531,7 +526,7 @@ def create_plugin(db: Session, payload: Dict[str, Any]) -> Dict[str, Any]:
 	# بررسی تکراری نبودن کد
 	existing = db.query(MarketplacePlugin).filter(MarketplacePlugin.code == code).first()
 	if existing:
-		raise ApiError("DUPLICATE_CODE", f"افزونه با کد {code} قبلاً ثبت شده است", http_status=400)
+		raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=400)
 
 	plugin = MarketplacePlugin(
 		code=code,
@@ -572,7 +567,7 @@ def create_plugin(db: Session, payload: Dict[str, Any]) -> Dict[str, Any]:
 def update_plugin(db: Session, plugin_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
 	plugin = db.query(MarketplacePlugin).filter(MarketplacePlugin.id == plugin_id).first()
 	if not plugin:
-		raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد", http_status=404)
+		raise ApiError("PLUGIN_NOT_FOUND", "PLUGIN_NOT_FOUND", http_status=404)
 	if "revenue_business_code" in payload:
 		plugin.revenue_business_id = _configured_recipient_id(db, payload["revenue_business_code"])
 
@@ -581,7 +576,7 @@ def update_plugin(db: Session, plugin_id: int, payload: Dict[str, Any]) -> Dict[
 		if new_code and new_code != plugin.code:
 			existing = db.query(MarketplacePlugin).filter(MarketplacePlugin.code == new_code, MarketplacePlugin.id != plugin_id).first()
 			if existing:
-				raise ApiError("DUPLICATE_CODE", f"افزونه با کد {new_code} قبلاً ثبت شده است", http_status=400)
+				raise ApiError("DUPLICATE_CODE", "DUPLICATE_CODE", http_status=400)
 			plugin.code = new_code
 
 	if "name" in payload:
@@ -616,7 +611,7 @@ def update_plugin(db: Session, plugin_id: int, payload: Dict[str, Any]) -> Dict[
 		if trial_allowed:
 			trial_days = payload.get("trial_days")
 			if trial_days is None or int(trial_days or 0) <= 0:
-				raise ApiError("INVALID_TRIAL_DAYS", "تعداد روزهای trial باید بیشتر از صفر باشد", http_status=400)
+				raise ApiError("INVALID_TRIAL_DAYS", "INVALID_TRIAL_DAYS", http_status=400)
 			plugin.trial_days = int(trial_days)
 			plugin.trial_allowed = True
 		else:
@@ -657,7 +652,7 @@ def update_plugin(db: Session, plugin_id: int, payload: Dict[str, Any]) -> Dict[
 def delete_plugin(db: Session, plugin_id: int) -> Dict[str, Any]:
 	plugin = db.query(MarketplacePlugin).filter(MarketplacePlugin.id == plugin_id).first()
 	if not plugin:
-		raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد", http_status=404)
+		raise ApiError("PLUGIN_NOT_FOUND", "PLUGIN_NOT_FOUND", http_status=404)
 
 	# بررسی استفاده از افزونه
 	has_orders = db.query(MarketplaceOrder).filter(MarketplaceOrder.plugin_id == plugin_id).first()
@@ -677,7 +672,7 @@ def delete_plugin(db: Session, plugin_id: int) -> Dict[str, Any]:
 def create_plugin_plan(db: Session, plugin_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
 	plugin = db.query(MarketplacePlugin).filter(MarketplacePlugin.id == plugin_id).first()
 	if not plugin:
-		raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد", http_status=404)
+		raise ApiError("PLUGIN_NOT_FOUND", "PLUGIN_NOT_FOUND", http_status=404)
 
 	period = str(payload.get("period") or "").strip().lower()
 	price = Decimal(str(payload.get("price") or 0))
@@ -685,15 +680,15 @@ def create_plugin_plan(db: Session, plugin_id: int, payload: Dict[str, Any]) -> 
 	is_active = bool(payload.get("is_active", True))
 
 	if period not in ("monthly", "yearly", "lifetime"):
-		raise ApiError("INVALID_PERIOD", "دوره باید یکی از monthly, yearly, lifetime باشد", http_status=400)
+		raise ApiError("INVALID_PERIOD", "INVALID_PERIOD", http_status=400)
 	if price < 0:
-		raise ApiError("INVALID_PRICE", "قیمت نمی‌تواند منفی باشد", http_status=400)
+		raise ApiError("INVALID_PRICE", "INVALID_PRICE", http_status=400)
 	if not currency_id:
-		raise ApiError("INVALID_CURRENCY", "ارز الزامی است", http_status=400)
+		raise ApiError("INVALID_CURRENCY", "INVALID_CURRENCY", http_status=400)
 
 	currency = db.query(Currency).filter(Currency.id == currency_id).first()
 	if not currency:
-		raise ApiError("CURRENCY_NOT_FOUND", "ارز یافت نشد", http_status=404)
+		raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
 	plan = MarketplacePluginPlan(
 		plugin_id=plugin_id,
@@ -721,18 +716,18 @@ def create_plugin_plan(db: Session, plugin_id: int, payload: Dict[str, Any]) -> 
 def update_plugin_plan(db: Session, plan_id: int, payload: Dict[str, Any]) -> Dict[str, Any]:
 	plan = db.query(MarketplacePluginPlan).filter(MarketplacePluginPlan.id == plan_id).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	if "period" in payload:
 		period = str(payload.get("period") or "").strip().lower()
 		if period not in ("monthly", "yearly", "lifetime"):
-			raise ApiError("INVALID_PERIOD", "دوره باید یکی از monthly, yearly, lifetime باشد", http_status=400)
+			raise ApiError("INVALID_PERIOD", "INVALID_PERIOD", http_status=400)
 		plan.period = period
 
 	if "price" in payload:
 		price = Decimal(str(payload.get("price") or 0))
 		if price < 0:
-			raise ApiError("INVALID_PRICE", "قیمت نمی‌تواند منفی باشد", http_status=400)
+			raise ApiError("INVALID_PRICE", "INVALID_PRICE", http_status=400)
 		plan.price = price
 
 	if "currency_id" in payload:
@@ -740,7 +735,7 @@ def update_plugin_plan(db: Session, plan_id: int, payload: Dict[str, Any]) -> Di
 		if currency_id:
 			currency = db.query(Currency).filter(Currency.id == currency_id).first()
 			if not currency:
-				raise ApiError("CURRENCY_NOT_FOUND", "ارز یافت نشد", http_status=404)
+				raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 			plan.currency_id = currency_id
 
 	if "is_active" in payload:
@@ -764,7 +759,7 @@ def update_plugin_plan(db: Session, plan_id: int, payload: Dict[str, Any]) -> Di
 def delete_plugin_plan(db: Session, plan_id: int) -> Dict[str, Any]:
 	plan = db.query(MarketplacePluginPlan).filter(MarketplacePluginPlan.id == plan_id).first()
 	if not plan:
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	# بررسی استفاده از پلن
 	has_orders = db.query(MarketplaceOrder).filter(MarketplaceOrder.plan_id == plan_id).first()
@@ -856,26 +851,26 @@ def start_trial_plugin(
 		MarketplacePlugin.is_active == True  # noqa: E712
 	).with_for_update().first()
 	if not plugin:
-		raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد یا غیرفعال است", http_status=404)
+		raise ApiError("PLUGIN_NOT_FOUND", "PLUGIN_NOT_FOUND", http_status=404)
 	if plugin.code == QUICK_SALES_PLUGIN_CODE and not user_can_buy:
-		raise ApiError("FORBIDDEN", "مجوز فعال‌سازی دوره آزمایشی را ندارید.", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	assert_plugin_purchasable(plugin)
 
 	# بررسی اینکه آیا trial مجاز است
 	if not plugin.trial_allowed or not plugin.trial_days or plugin.trial_days <= 0:
-		raise ApiError("TRIAL_NOT_ALLOWED", "این افزونه trial ندارد", http_status=400)
+		raise ApiError("TRIAL_NOT_ALLOWED", "TRIAL_NOT_ALLOWED", http_status=400)
 	
 	# بررسی کسب‌وکار
 	business = db.query(Business).filter(Business.id == int(business_id)).first()
 	if not business:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 	
 	existing = get_business_plugin_row(db, int(business_id), int(plugin.id))
 	if existing is not None:
 		if existing.is_trial or existing.trial_started_at is not None:
-			raise ApiError("TRIAL_ALREADY_USED", "شما قبلاً از trial این افزونه استفاده کرده‌اید", http_status=400)
+			raise ApiError("TRIAL_ALREADY_USED", "TRIAL_ALREADY_USED", http_status=400)
 		if license_row_is_valid(existing):
-			raise ApiError("PLUGIN_ALREADY_ACTIVE", "این افزونه قبلاً برای شما فعال شده است", http_status=400)
+			raise ApiError("PLUGIN_ALREADY_ACTIVE", "PLUGIN_ALREADY_ACTIVE", http_status=400)
 
 	# پیدا کردن اولین پلن فعال (برای ثبت در BusinessPlugin)
 	plan = (
@@ -888,7 +883,7 @@ def start_trial_plugin(
 		.first()
 	)
 	if not plan and plugin.code != QUICK_SALES_PLUGIN_CODE:
-		raise ApiError("NO_PLAN_AVAILABLE", "هیچ پلن فعالی برای این افزونه وجود ندارد", http_status=400)
+		raise ApiError("NO_PLAN_AVAILABLE", "NO_PLAN_AVAILABLE", http_status=400)
 	plan_id = plan.id if plan is not None else None
 	
 	# محاسبه تاریخ شروع و پایان trial

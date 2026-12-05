@@ -4,6 +4,7 @@ import 'package:reorderables/reorderables.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/business_dashboard_service.dart';
 import '../../../core/api_client.dart';
 import '../../../models/business_dashboard_models.dart';
@@ -377,7 +378,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         if (!mounted) return;
         SnackBarHelper.showError(
           context,
-          message: 'ذخیره چیدمان داشبورد انجام نشد. اتصال را بررسی کنید یا دوباره تلاش کنید.',
+          message: appL10n().dashTheDashboardLayoutCouldNotBe,
         );
       }
     });
@@ -454,7 +455,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final dashBg = context.shellColors.dashboardBackground;
     final padding = _getPadding(context);
 
@@ -483,7 +484,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             children: [
               Icon(Icons.error, size: 56, color: Theme.of(context).colorScheme.error),
               const SizedBox(height: 12),
-              Text('خطا در بارگذاری داشبورد:\n$_error', textAlign: TextAlign.center),
+              Text(appL10n().dashErrorLoadingDashboardP0('${_error}'), textAlign: TextAlign.center),
               const SizedBox(height: 12),
               ElevatedButton(onPressed: _loadAll, child: Text(t.retry)),
             ],
@@ -713,7 +714,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         trailing: _editMode
             ? const Icon(Icons.tune)
             : IconButton(
-                tooltip: 'بازخوانی',
+                tooltip: appL10n().dashRefresh,
                 icon: const Icon(Icons.refresh),
                 onPressed: _reloadDataOnly,
               ),
@@ -722,7 +723,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     }
     final trailing = _editMode
         ? PopupMenuButton<String>(
-            tooltip: 'ویرایش',
+            tooltip: appL10n().dashEdit,
             onSelected: (v) {
               if (v == 'w+1') _changeItemWidth(item, 1);
               if (v == 'w-1') _changeItemWidth(item, -1);
@@ -734,20 +735,20 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               final maxSpan = _layout?.columns ?? item.colSpan;
               return [
               if (item.colSpan < maxSpan)
-                PopupMenuItem(value: 'w+1', child: Row(children: const [Icon(Icons.open_in_full, size: 18), SizedBox(width: 8), Text('افزایش عرض')],)),
+                PopupMenuItem(value: 'w+1', child: Row(children: [Icon(Icons.open_in_full, size: 18), SizedBox(width: 8), Text(appL10n().dashIncreaseWidth)],)),
               if (item.colSpan > 1)
-                PopupMenuItem(value: 'w-1', child: Row(children: const [Icon(Icons.close_fullscreen, size: 18), SizedBox(width: 8), Text('کاهش عرض')],)),
+                PopupMenuItem(value: 'w-1', child: Row(children: [Icon(Icons.close_fullscreen, size: 18), SizedBox(width: 8), Text(appL10n().dashDecreaseWidth)],)),
               const PopupMenuDivider(),
-              PopupMenuItem(value: 'up', child: Row(children: const [Icon(Icons.arrow_upward, size: 18), SizedBox(width: 8), Text('بالا')],)),
-              PopupMenuItem(value: 'down', child: Row(children: const [Icon(Icons.arrow_downward, size: 18), SizedBox(width: 8), Text('پایین')],)),
+              PopupMenuItem(value: 'up', child: Row(children: [Icon(Icons.arrow_upward, size: 18), SizedBox(width: 8), Text(appL10n().dashUp)],)),
+              PopupMenuItem(value: 'down', child: Row(children: [Icon(Icons.arrow_downward, size: 18), SizedBox(width: 8), Text(appL10n().dashDown)],)),
               const PopupMenuDivider(),
-              PopupMenuItem(value: 'hide', child: Row(children: const [Icon(Icons.visibility_off, size: 18), SizedBox(width: 8), Text('پنهان کردن')],)),
+              PopupMenuItem(value: 'hide', child: Row(children: [Icon(Icons.visibility_off, size: 18), SizedBox(width: 8), Text(appL10n().dashHide)],)),
             ];
             },
             icon: const Icon(Icons.tune),
           )
         : IconButton(
-            tooltip: 'بازخوانی',
+            tooltip: appL10n().dashRefresh,
             icon: const Icon(Icons.refresh),
             onPressed: _reloadDataOnly,
           );
@@ -857,20 +858,20 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final editButtons = _editMode
         ? [
             IconButton(
-              tooltip: 'افزودن ویجت',
+              tooltip: appL10n().dashAddWidget,
               onPressed: _showAddWidgetDialog,
               icon: const Icon(Icons.add_box_outlined),
               iconSize: isMobile ? 20 : 24,
             ),
             IconButton(
-              tooltip: 'بازنشانی چیدمان',
+              tooltip: appL10n().dashResetLayout,
               onPressed: _resetLayoutToDefaults,
               icon: const Icon(Icons.restore),
               iconSize: isMobile ? 20 : 24,
             ),
             if ((widget.authStore?.currentBusiness?.isOwner ?? false))
               IconButton(
-                tooltip: 'انتشار چیدمان پیش‌فرض کسب‌وکار',
+                tooltip: appL10n().dashPublishBusinessDefaultLayout,
                 onPressed: _publishBusinessDefaultLayout,
                 icon: const Icon(Icons.publish),
                 iconSize: isMobile ? 20 : 24,
@@ -880,7 +881,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
 
     // Edit/Check button
     final editToggleButton = IconButton(
-      tooltip: _editMode ? 'خروج از ویرایش' : 'ویرایش چیدمان',
+      tooltip: _editMode ? appL10n().dashExitEdit : appL10n().dashEditLayout,
       onPressed: () => setState(() => _editMode = !_editMode),
       icon: Icon(_editMode ? Icons.check : Icons.edit),
       iconSize: isMobile ? 20 : 24,
@@ -1055,7 +1056,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         padding: const EdgeInsets.all(16.0),
         child: Center(
           child: Text(
-            'چک‌ای یافت نشد',
+            appL10n().dashNoChequesFound,
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ),
@@ -1078,7 +1079,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'مجموع: $summaryText ($count چک)',
+                appL10n().dashTotalP0P1Cheques('${summaryText}', '${count}'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w500,
@@ -1110,7 +1111,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               final status = (check['status'] ?? '').toString();
               final dueDate = check['due_date'] as String?;
               
-              final typeText = type == 'received' ? 'دریافتی' : type == 'transferred' ? 'پرداختنی' : type;
+              final typeText = type == 'received' ? appL10n().dashLeftReceivable : type == 'transferred' ? appL10n().dashLeftPayable : type;
               final statusText = _getCheckStatusText(status);
               
               final subtitle = StringBuffer();
@@ -1160,19 +1161,19 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   }
 
   Widget _checksTodayWidget(BuildContext context, dynamic data, DashboardLayoutItem item, {VoidCallback? onRefresh}) {
-    return _buildChecksWidget(context, data, 'چک‌های امروز', onRefresh);
+    return _buildChecksWidget(context, data, appL10n().dashLeftChecksToday, onRefresh);
   }
 
   Widget _checksTomorrowWidget(BuildContext context, dynamic data, DashboardLayoutItem item, {VoidCallback? onRefresh}) {
-    return _buildChecksWidget(context, data, 'چک‌های فردا', onRefresh);
+    return _buildChecksWidget(context, data, appL10n().dashLeftChecksTomorrow, onRefresh);
   }
 
   Widget _checksThisMonthWidget(BuildContext context, dynamic data, DashboardLayoutItem item, {VoidCallback? onRefresh}) {
-    return _buildChecksWidget(context, data, 'چک‌های این ماه', onRefresh);
+    return _buildChecksWidget(context, data, appL10n().dashLeftChecksThisMonth, onRefresh);
   }
 
   Widget _checksOverdueWidget(BuildContext context, dynamic data, DashboardLayoutItem item, {VoidCallback? onRefresh}) {
-    return _buildChecksWidget(context, data, 'چک‌های سررسید گذشته', onRefresh);
+    return _buildChecksWidget(context, data, appL10n().dashLeftOverdueChecks, onRefresh);
   }
 
   Widget _latestReceiptsPaymentsWidget(BuildContext context, dynamic data, DashboardLayoutItem item, {VoidCallback? onRefresh}) {
@@ -1184,7 +1185,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Center(
-          child: Text('داده‌ای یافت نشد', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          child: Text(appL10n().dashNoDataFound, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ),
       );
     }
@@ -1197,7 +1198,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           final it = items[index];
           final code = '${it['code'] ?? '-'}';
           final docType = it['document_type']?.toString() ?? '';
-          final typeName = it['document_type_name'] ?? (docType == 'receipt' ? 'دریافت' : 'پرداخت');
+          final typeName = it['document_type_name'] ?? (docType == 'receipt' ? appL10n().repairShopReceived : appL10n().installmentsTablePaid);
           DateTime? dateTime;
           try {
             final dateStr = it['document_date']?.toString();
@@ -1251,9 +1252,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('بدهکاری یافت نشد', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              Text(appL10n().dashNoDebtorsFound, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               if (totalCount == 0 && totalDebt == 0)
-                Text('جمع بدهکاران: ۰', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
+                Text(appL10n().dashTotalDebtors0, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
             ],
           ),
         ),
@@ -1271,7 +1272,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'جمع $totalCount بدهکار: ${formatWithThousands(totalDebt)}',
+                    appL10n().dashTotalOfP0DebtorsP1('${totalCount}', '${formatWithThousands(totalDebt)}'),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -1292,7 +1293,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               return ListTile(
                 dense: true,
                 leading: Icon(Icons.person_outline, color: theme.colorScheme.error),
-                title: Text(name.isEmpty ? 'نامشخص' : name),
+                title: Text(name.isEmpty ? appL10n().dashUnknown : name),
                 trailing: Text(
                   formatWithThousands(absBalance),
                   style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.error),
@@ -1319,9 +1320,9 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('بستانکاری یافت نشد', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              Text(appL10n().dashNoCreditorsFound, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               if (totalCount == 0 && totalCredit == 0)
-                Text('جمع بستانکاران: ۰', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
+                Text(appL10n().dashTotalCreditors0, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
             ],
           ),
         ),
@@ -1339,7 +1340,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'جمع $totalCount بستانکار: ${formatWithThousands(totalCredit)}',
+                    appL10n().dashTotalOfP0CreditorsP1('${totalCount}', '${formatWithThousands(totalCredit)}'),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -1359,7 +1360,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               return ListTile(
                 dense: true,
                 leading: Icon(Icons.group_outlined, color: theme.colorScheme.primary),
-                title: Text(name.isEmpty ? 'نامشخص' : name),
+                title: Text(name.isEmpty ? appL10n().dashUnknown : name),
                 trailing: Text(
                   formatWithThousands(balance),
                   style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: theme.colorScheme.primary),
@@ -1381,7 +1382,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Center(
-          child: Text('داده‌ای یافت نشد', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          child: Text(appL10n().dashNoDataFound, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ),
       );
     }
@@ -1402,7 +1403,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           final net = formatWithThousands(it['net_amount']);
           final currency = (it['currency_code'] ?? '').toString();
           final itemsCount = (it['items_count'] ?? 0) as int;
-          final subtitle = '$date • ${currency.isNotEmpty ? currency : '—'} • اقلام: $itemsCount';
+          final subtitle = appL10n().dashLeftP0P1ItemsP2('${date}', '${currency.isNotEmpty ? currency : '—'}', '${itemsCount}');
           return ListTile(
             dense: true,
             leading: const Icon(Icons.shopping_cart),
@@ -1438,7 +1439,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Center(
-          child: Text('داده‌ای یافت نشد', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          child: Text(appL10n().dashNoDataFound, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ),
       );
     }
@@ -1449,14 +1450,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final it = items[index];
-        final name = it['alias_name'] ?? it['person_name'] ?? 'نامشخص';
+        final name = it['alias_name'] ?? it['person_name'] ?? appL10n().taxVatUnknown;
         final totalSales = (it['total_sales'] as num?) ?? 0;
         final invoiceCount = (it['invoice_count'] as int?) ?? 0;
         return ListTile(
           dense: true,
           leading: Icon(Icons.star_outline, color: theme.colorScheme.primary),
           title: Text(name),
-          subtitle: Text('$invoiceCount فاکتور'),
+          subtitle: Text(appL10n().dashP0Invoices('${invoiceCount}')),
           trailing: Text(
             formatWithThousands(totalSales),
             style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -1474,7 +1475,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       return Padding(
         padding: const EdgeInsets.all(16.0),
         child: Center(
-          child: Text('داده‌ای یافت نشد', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          child: Text(appL10n().dashNoDataFound, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ),
       );
     }
@@ -1485,14 +1486,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final it = items[index];
-        final name = it['alias_name'] ?? it['person_name'] ?? 'نامشخص';
+        final name = it['alias_name'] ?? it['person_name'] ?? appL10n().taxVatUnknown;
         final totalPurchases = (it['total_purchases'] as num?) ?? 0;
         final invoiceCount = (it['invoice_count'] as int?) ?? 0;
         return ListTile(
           dense: true,
           leading: Icon(Icons.local_shipping_outlined, color: theme.colorScheme.primary),
           title: Text(name),
-          subtitle: Text('$invoiceCount فاکتور'),
+          subtitle: Text(appL10n().dashP0Invoices('${invoiceCount}')),
           trailing: Text(
             formatWithThousands(totalPurchases),
             style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -1515,11 +1516,11 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildPnlRow(theme, 'درآمد', totalRevenue, theme.colorScheme.primary),
+          _buildPnlRow(theme, appL10n().documentTypeIncome, totalRevenue, theme.colorScheme.primary),
           const SizedBox(height: 8),
-          _buildPnlRow(theme, 'هزینه', totalExpense, theme.colorScheme.error),
+          _buildPnlRow(theme, appL10n().documentTypeExpense, totalExpense, theme.colorScheme.error),
           const Divider(height: 24),
-          _buildPnlRow(theme, netProfitLoss >= 0 ? 'سود خالص' : 'زیان خالص', netProfitLoss, netProfitLoss >= 0 ? theme.colorScheme.primary : theme.colorScheme.error, isBold: true),
+          _buildPnlRow(theme, netProfitLoss >= 0 ? appL10n().docDlgNetProfit : appL10n().dashLeftNetLoss, netProfitLoss, netProfitLoss >= 0 ? theme.colorScheme.primary : theme.colorScheme.error, isBold: true),
         ],
       ),
     );
@@ -1545,7 +1546,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           ? Padding(
               padding: const EdgeInsets.all(16.0),
               child: Center(
-                child: Text('داده‌ای یافت نشد', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                child: Text(appL10n().dashNoDataFound, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ),
             )
           : Container(
@@ -1578,7 +1579,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                     ..write(' • ')
                     ..write(currency.isNotEmpty ? currency : '—')
                     ..write(' • ')
-                    ..write('اقلام: $itemsCount');
+                    ..write(appL10n().dashLeftItemsP0('${itemsCount}'));
                   return ListTile(
                     dense: true,
                     leading: const Icon(Icons.receipt_long),
@@ -1643,25 +1644,25 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
           runSpacing: runSpacing,
           children: [
             ChoiceChip(
-              label: Text('این هفته', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+              label: Text(appL10n().dashThisWeek, style: TextStyle(fontSize: isMobile ? 12 : 14)),
               selected: currentRange == 'week',
               onSelected: (_) => _reloadWith({'range': 'week'}),
               padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
             ),
             ChoiceChip(
-              label: Text('این ماه', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+              label: Text(appL10n().dashThisMonth, style: TextStyle(fontSize: isMobile ? 12 : 14)),
               selected: currentRange == 'month',
               onSelected: (_) => _reloadWith({'range': 'month'}),
               padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
             ),
             ChoiceChip(
-              label: Text('سال مالی', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+              label: Text(appL10n().dashFiscalYear, style: TextStyle(fontSize: isMobile ? 12 : 14)),
               selected: currentRange == 'fiscal',
               onSelected: (_) => _reloadWith({'range': 'fiscal'}),
               padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
             ),
             ActionChip(
-              label: Text('بازه سفارشی', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+              label: Text(appL10n().dashCustomRange, style: TextStyle(fontSize: isMobile ? 12 : 14)),
               onPressed: () async {
                 final picked = await _pickCustomRange(context);
                 if (picked != null) {
@@ -1673,20 +1674,20 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             SizedBox(width: isMobile ? 8 : 12),
             // Chart type
             ChoiceChip(
-              label: Text('میله‌ای', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+              label: Text(appL10n().dashBar, style: TextStyle(fontSize: isMobile ? 12 : 14)),
               selected: _salesChartType == 'bar',
               onSelected: (_) => setState(() => _salesChartType = 'bar'),
               padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
             ),
             ChoiceChip(
-              label: Text('خطی', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+              label: Text(appL10n().dashLine, style: TextStyle(fontSize: isMobile ? 12 : 14)),
               selected: _salesChartType == 'line',
               onSelected: (_) => setState(() => _salesChartType = 'line'),
               padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
             ),
             SizedBox(width: isMobile ? 8 : 12),
             ChoiceChip(
-              label: Text('روزانه', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+              label: Text(appL10n().dashDaily, style: TextStyle(fontSize: isMobile ? 12 : 14)),
               selected: _salesChartGroup == 'day',
               onSelected: (_) async {
                 setState(() => _salesChartGroup = 'day');
@@ -1695,7 +1696,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
             ),
             ChoiceChip(
-              label: Text('هفتگی', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+              label: Text(appL10n().dashWeekly, style: TextStyle(fontSize: isMobile ? 12 : 14)),
               selected: _salesChartGroup == 'week',
               onSelected: (_) async {
                 setState(() => _salesChartGroup = 'week');
@@ -1704,7 +1705,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
             ),
             ChoiceChip(
-              label: Text('ماهانه', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+              label: Text(appL10n().dashMonthly, style: TextStyle(fontSize: isMobile ? 12 : 14)),
               selected: _salesChartGroup == 'month',
               onSelected: (_) async {
                 setState(() => _salesChartGroup = 'month');
@@ -1763,13 +1764,13 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             // convert first day of that month to jalali month label
             final d = DateTime(year, month, 1);
             final j = Jalali.fromDateTime(d);
-            return _jalaliMonthName(j.month);
+            return _jalaliMonthName(context, j.month);
           }
-          return _gregorianMonthName(month);
+          return _gregorianMonthName(context, month);
         } else if (_salesChartGroup == 'week') {
           // key format: yyyy-ww; show 'Wxx'
           final ww = key.split('-').last;
-          return 'هفته $ww';
+          return appL10n().dashLeftWeekP0('${ww}');
         } else {
           // day: key is iso date
           final d = DateTime.parse(key);
@@ -1799,7 +1800,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
             child: Padding(
             padding: EdgeInsets.fromLTRB(isMobileChart ? 4 : 8, 0, isMobileChart ? 4 : 8, 8),
             child: grouped.isEmpty
-                ? Center(child: Text('داده‌ای برای نمایش نیست', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)))
+                ? Center(child: Text(appL10n().dashNothingToDisplay, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)))
                 : (_salesChartType == 'bar'
                     ? BarChart(
                         BarChartData(
@@ -2012,21 +2013,21 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   String _getCheckStatusText(String status) {
     switch (status) {
       case 'RECEIVED_ON_HAND':
-        return 'در دست';
+        return appL10n().dashOnHand;
       case 'DEPOSITED':
-        return 'سپرده';
+        return appL10n().dashDeposited;
       case 'ENDORSED':
-        return 'واگذار شده';
+        return appL10n().dashLeftEndorsed;
       case 'RETURNED':
-        return 'عودت';
+        return appL10n().oaReturn;
       case 'BOUNCED':
-        return 'برگشت';
+        return appL10n().procReturn;
       case 'TRANSFERRED_ISSUED':
-        return 'صادر شده';
+        return appL10n().dashLeftIssued;
       case 'CLEARED':
-        return 'پاس شده';
+        return appL10n().dashLeftCleared;
       case 'CANCELLED':
-        return 'ابطال';
+        return appL10n().procRevoke;
       default:
         return '';
     }
@@ -2043,7 +2044,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       initialDate: now,
       firstDate: DateTime(now.year - 10, 1, 1),
       lastDate: DateTime(now.year + 10, 12, 31),
-      helpText: 'انتخاب تاریخ شروع',
+      helpText: appL10n().dashLeftSelectStartDate,
     );
     if (from == null) return null;
     if (!ctx.mounted) return null;
@@ -2053,7 +2054,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       initialDate: from,
       firstDate: from,
       lastDate: DateTime(now.year + 10, 12, 31),
-      helpText: 'انتخاب تاریخ پایان',
+      helpText: appL10n().businessMembershipPickDate,
     );
     if (to == null) return null;
     final a = from.isBefore(to) ? from : to;
@@ -2123,7 +2124,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('ویجت‌های پنهان', style: Theme.of(context).textTheme.titleSmall),
+            Text(appL10n().dashHiddenWidgets, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -2152,7 +2153,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('افزودن ویجت'),
+          title: Text(appL10n().dashAddWidget),
           content: SizedBox(
             width: 420,
             child: StatefulBuilder(
@@ -2208,12 +2209,12 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TextField(
-                      decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'جست‌وجوی ویجت...'),
+                      decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: appL10n().dashSearchWidgets),
                       onChanged: (v) => setSt(() => query = v),
                     ),
                     const SizedBox(height: 8),
                     if (filtered.isEmpty)
-                      const Expanded(child: Center(child: Text('ویجت جدیدی برای افزودن موجود نیست.')))
+                      Expanded(child: Center(child: Text(appL10n().dashNoMoreWidgetsAreAvailableTo)))
                     else
                       Expanded(
                         child: ListView.builder(
@@ -2225,7 +2226,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                             DashboardLayoutItem? existingItem = existing.isNotEmpty ? existing.first : null;
                             final isVisible = existingItem != null && !existingItem.hidden;
                             final isHidden = existingItem != null && existingItem.hidden;
-                            final status = isVisible ? 'در حال نمایش' : (isHidden ? 'پنهان' : 'افزوده نشده');
+                            final status = isVisible ? appL10n().dashLeftVisible : (isHidden ? appL10n().dashLeftHidden : appL10n().dashLeftNotAdded);
                             return ListTile(
                               leading: const Icon(Icons.widgets_outlined),
                               title: Text(d.title),
@@ -2241,7 +2242,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
                                         }
                                         if (context.mounted) Navigator.pop(context);
                                       },
-                                      child: Text(isHidden ? 'نمایش' : 'افزودن'),
+                                      child: Text(isHidden ? appL10n().dashShow : appL10n().dashAdd),
                                     ),
                             );
                           },
@@ -2252,7 +2253,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
               },
             ),
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('بستن'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(appL10n().dashClose))],
         );
       },
     );
@@ -2359,12 +2360,12 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
         items: profile.items,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'چیدمان پیش‌فرض کسب‌وکار منتشر شد');
+      SnackBarHelper.show(context, message: appL10n().dashBusinessDefaultLayoutPublished);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در انتشار: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().dashErrorPublishingP0('${ErrorExtractor.forContext(e, context)}'),
       );
     }
   }
@@ -2409,14 +2410,14 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final children = <Widget>[
       Text(
-        'این ویجت در این نسخهٔ برنامه فقط به‌صورت ساده نمایش داده می‌شود. پس از به‌روزرسانی، نمای اختصاصی فعال می‌شود.',
+        appL10n().dashThisWidgetIsShownInA,
         style: muted,
       ),
       const SizedBox(height: 12),
     ];
 
     if (data is List) {
-      children.add(Text('تعداد: ${data.length}', style: theme.textTheme.titleSmall));
+      children.add(Text(appL10n().dashCountP0('${data.length}'), style: theme.textTheme.titleSmall));
       const preview = 8;
       for (var i = 0; i < data.length && i < preview; i++) {
         children.add(Padding(
@@ -2460,7 +2461,7 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
 
     children.add(Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: Text('کلید: $widgetKey', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
+      child: Text(appL10n().dashKeyP0('${widgetKey}'), style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline)),
     ));
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
@@ -2469,39 +2470,39 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   String _titleForKey(String key) {
     switch (key) {
       case 'latest_sales_invoices':
-        return 'آخرین فاکتورهای فروش';
+        return appL10n().dashLeftLatestSalesInvoices;
       case 'sales_bar_chart':
-        return 'نمودار فروش';
+        return appL10n().dashLeftSalesChart;
       case 'checks_today':
-        return 'چک‌های امروز';
+        return appL10n().dashLeftChecksToday;
       case 'checks_tomorrow':
-        return 'چک‌های فردا';
+        return appL10n().dashLeftChecksTomorrow;
       case 'checks_this_month':
-        return 'چک‌های این ماه';
+        return appL10n().dashLeftChecksThisMonth;
       case 'top_selling_products':
-        return 'کالاهای پرفروش';
+        return appL10n().dashLeftTopSellingProducts;
       case 'checks_overdue':
-        return 'چک‌های سررسید گذشته';
+        return appL10n().dashLeftOverdueChecks;
       case 'latest_receipts_payments':
-        return 'آخرین دریافت و پرداخت‌ها';
+        return appL10n().dashLeftLatestReceiptsAndPayments;
       case 'debtors_summary':
-        return 'خلاصه بدهکاران';
+        return appL10n().dashLeftDebtorsSummary;
       case 'creditors_summary':
-        return 'خلاصه بستانکاران';
+        return appL10n().dashLeftCreditorsSummary;
       case 'latest_purchase_invoices':
-        return 'آخرین فاکتورهای خرید';
+        return appL10n().dashLeftLatestPurchaseInvoices;
       case 'top_customers':
-        return 'بهترین مشتریان';
+        return appL10n().dashLeftTopCustomers;
       case 'top_suppliers':
-        return 'بهترین تأمین‌کنندگان';
+        return appL10n().dashLeftTopSuppliers;
       case 'pnl_summary':
-        return 'خلاصه سود و زیان';
+        return appL10n().dashLeftProfitAndLossSummary;
       case 'quick_links':
-        return 'دسترسی سریع';
+        return appL10n().systemAdminQuickAccessTitle;
       case 'crm_calendar':
-        return 'تقویم CRM';
+        return appL10n().dashLeftCrmCalendar;
       case 'pay_page_send_link':
-        return 'ارسال لینک واریز';
+        return appL10n().payPageSendLink;
       default:
         return key;
     }
@@ -2524,21 +2525,43 @@ class _BusinessDashboardPageState extends State<BusinessDashboardPage> {
   }
 }
 
-String _jalaliMonthName(int m) {
-  const months = [
+String _jalaliMonthName(BuildContext context, int m) {
+  final l10n = appL10n();
+  final months = [
     '',
-    'فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور',
-    'مهر','آبان','آذر','دی','بهمن','اسفند'
+    l10n.dashLeftFarvardin,
+    l10n.dashLeftOrdibehesht,
+    l10n.dashLeftKhordad,
+    l10n.dashLeftTir,
+    l10n.dashLeftMordad,
+    l10n.dashLeftShahrivar,
+    l10n.dashLeftMehr,
+    l10n.dashLeftAban,
+    l10n.dashLeftAzar,
+    l10n.dashLeftDey,
+    l10n.dashLeftBahman,
+    l10n.dashLeftEsfand,
   ];
   if (m >= 1 && m <= 12) return months[m];
   return '$m';
 }
 
-String _gregorianMonthName(int m) {
-  const months = [
+String _gregorianMonthName(BuildContext context, int m) {
+  final l10n = appL10n();
+  final months = [
     '',
-    'ژانویه','فوریه','مارس','آوریل','مه','ژوئن',
-    'ژوئیه','اوت','سپتامبر','اکتبر','نوامبر','دسامبر'
+    l10n.dashLeftJanuary,
+    l10n.dashLeftFebruary,
+    l10n.dashLeftMarch,
+    l10n.dashLeftApril,
+    l10n.dashLeftMay,
+    l10n.dashLeftJune,
+    l10n.dashLeftJuly,
+    l10n.dashLeftAugust,
+    l10n.dashLeftSeptember,
+    l10n.dashLeftOctober,
+    l10n.dashLeftNovember,
+    l10n.dashLeftDecember,
   ];
   if (m >= 1 && m <= 12) return months[m];
   return '$m';
@@ -2850,13 +2873,13 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
               children: [
                 // نوع محاسبه
                 ChoiceChip(
-                  label: Text('مقداری', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+                  label: Text(appL10n().dashAmount, style: TextStyle(fontSize: isMobile ? 12 : 14)),
                   selected: _calculationType == 'amount',
                   onSelected: (_) => _changeCalculationType('amount'),
                   padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
                 ),
                 ChoiceChip(
-                  label: Text('تعدادی', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+                  label: Text(appL10n().dashQuantity, style: TextStyle(fontSize: isMobile ? 12 : 14)),
                   selected: _calculationType == 'quantity',
                   onSelected: (_) => _changeCalculationType('quantity'),
                   padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
@@ -2864,19 +2887,19 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
                 SizedBox(width: isMobile ? 8 : 12),
                 // نوع نمایش
                 ChoiceChip(
-                  label: Text('میله‌ای', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+                  label: Text(appL10n().dashBar, style: TextStyle(fontSize: isMobile ? 12 : 14)),
                   selected: _viewType == 'bar',
                   onSelected: (_) => _changeViewType('bar'),
                   padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
                 ),
                 ChoiceChip(
-                  label: Text('دایره‌ای', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+                  label: Text(appL10n().dashPie, style: TextStyle(fontSize: isMobile ? 12 : 14)),
                   selected: _viewType == 'pie',
                   onSelected: (_) => _changeViewType('pie'),
                   padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
                 ),
                 ChoiceChip(
-                  label: Text('لیست', style: TextStyle(fontSize: isMobile ? 12 : 14)),
+                  label: Text(appL10n().dashList, style: TextStyle(fontSize: isMobile ? 12 : 14)),
                   selected: _viewType == 'list',
                   onSelected: (_) => _changeViewType('list'),
                   padding: EdgeInsets.symmetric(horizontal: isMobile ? 8 : 12),
@@ -2897,7 +2920,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('تعداد کالا: ', style: TextStyle(fontSize: 12)),
+                          Text(appL10n().dashItemCount, style: TextStyle(fontSize: 12)),
                           const SizedBox(width: 8),
                           DropdownButton<int>(
                             value: _limit.clamp(1, 50),
@@ -2916,7 +2939,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('ارز: ', style: TextStyle(fontSize: 12)),
+                            Text(appL10n().dashCurrency, style: TextStyle(fontSize: 12)),
                             const SizedBox(width: 8),
                             DropdownButton<int>(
                               value: _currencyId,
@@ -2928,7 +2951,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
                                 return DropdownMenuItem<int>(
                                   value: id,
                                   child: Text(
-                                    isDefault ? '$code (پیش‌فرض)' : (title.isNotEmpty ? title : code),
+                                    isDefault ? appL10n().dashP0Default('${code}') : (title.isNotEmpty ? title : code),
                                     style: const TextStyle(fontSize: 12),
                                   ),
                                 );
@@ -2936,7 +2959,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
                               onChanged: (v) {
                                 _changeCurrency(v);
                               },
-                              hint: const Text('انتخاب ارز', style: TextStyle(fontSize: 12)),
+                              hint: Text(appL10n().dashSelectCurrency, style: TextStyle(fontSize: 12)),
                               style: const TextStyle(fontSize: 12),
                               isDense: true,
                             ),
@@ -2950,7 +2973,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('تعداد کالا: '),
+                      Text(appL10n().dashItemCount),
                       const SizedBox(width: 8),
                       DropdownButton<int>(
                         value: _limit.clamp(1, 50),
@@ -2962,7 +2985,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
                       // انتخاب ارز (فقط برای محاسبه مقداری)
                       if (_calculationType == 'amount' && _currenciesLoaded) ...[
                         const SizedBox(width: 16),
-                        const Text('ارز: '),
+                        Text(appL10n().dashCurrency),
                         const SizedBox(width: 8),
                         DropdownButton<int>(
                           value: _currencyId,
@@ -2973,13 +2996,13 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
                             final isDefault = currency['is_default'] == true;
                             return DropdownMenuItem<int>(
                               value: id,
-                              child: Text(isDefault ? '$code (پیش‌فرض)' : (title.isNotEmpty ? title : code)),
+                              child: Text(isDefault ? appL10n().dashP0Default('${code}') : (title.isNotEmpty ? title : code)),
                             );
                           }).toList(),
                           onChanged: (v) {
                             _changeCurrency(v);
                           },
-                          hint: const Text('انتخاب ارز'),
+                          hint: Text(appL10n().dashSelectCurrency),
                         ),
                       ],
                     ],
@@ -2996,7 +3019,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
         return Padding(
           padding: const EdgeInsets.all(16.0),
           child: Center(
-            child: Text('داده‌ای برای نمایش نیست', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(appL10n().dashNothingToDisplay, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
         );
       }
@@ -3143,7 +3166,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
         return Padding(
           padding: const EdgeInsets.all(16.0),
           child: Center(
-            child: Text('داده‌ای برای نمایش نیست', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(appL10n().dashNothingToDisplay, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
         );
       }
@@ -3183,7 +3206,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
         return Padding(
           padding: const EdgeInsets.all(16.0),
           child: Center(
-            child: Text('داده‌ای برای نمایش نیست', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(appL10n().dashNothingToDisplay, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
         );
       }
@@ -3353,7 +3376,7 @@ class _TopSellingProductsWidgetContentState extends State<_TopSellingProductsWid
         return Padding(
           padding: const EdgeInsets.all(16.0),
           child: Center(
-            child: Text('داده‌ای برای نمایش نیست', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(appL10n().dashNothingToDisplay, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
         );
       }

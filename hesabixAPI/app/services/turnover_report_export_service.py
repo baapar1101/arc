@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.auth_dependency import AuthContext
 from app.core.datetime_utils import export_filename_timestamp, format_generated_at_for_pdf, resolve_calendar_type_for_request
+from app.core.export_i18n import statement_line_label
 from app.core.i18n import negotiate_locale
 from app.core.responses import ApiError, format_datetime_fields
 from app.services.list_report_export_service import ListReportColumn, list_pdf_response
@@ -54,7 +55,7 @@ def turnover_pdf_response(
     max_records: int = 10000,
 ):
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     fiscal_year_id = _fiscal_year_id_from_request(body, request, db, business_id)
     currency_id = body.get("currency_id")
@@ -94,7 +95,8 @@ def turnover_pdf_response(
         business_id=business_id,
         filename_prefix=filename_prefix,
         is_fa=is_fa,
-        title=title_fa if is_fa else title_en,
+        title=statement_line_label({"label_fa": title_fa, "label_en": title_en}, locale),
+        locale=locale,
         generated_at=generated_at,
         summary=summary or None,
         export_filename_timestamp=export_filename_timestamp,

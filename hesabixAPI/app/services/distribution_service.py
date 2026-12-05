@@ -33,9 +33,7 @@ from app.services.distribution_geo import person_coords
 
 def _ensure_plugin(db: Session, business_id: int) -> None:
 	if not check_distribution_plugin_active(db, business_id):
-		raise ApiError(
-			"DISTRIBUTION_PLUGIN_NOT_ACTIVE",
-			"Distribution field sales add-on is not active for this business.",
+		raise ApiError("DISTRIBUTION_PLUGIN_NOT_ACTIVE", "DISTRIBUTION_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": "distribution", "required_action": "activate_plugin", "marketplace_url": "/marketplace"},
 		)
@@ -166,7 +164,7 @@ def _assert_owner_or_access(
 	owner_user_id: Optional[int],
 	*,
 	write: bool = False,
-	message: str = "Forbidden",
+	message: str = "FORBIDDEN",
 	db: Optional[Session] = None,
 ) -> None:
 	"""مالک منبع، یا برای خواندن کاتالوگ کامل/تیم ناظر، یا برای نوشتن فقط manage."""
@@ -176,7 +174,7 @@ def _assert_owner_or_access(
 	if write:
 		if _can_manage_distribution(ctx, business_id):
 			return
-		raise ApiError("FORBIDDEN", message, http_status=403)
+		raise ApiError(message, message, http_status=403)
 	if _can_see_full_distribution_catalog(ctx, business_id):
 		return
 	if ctx.has_business_permission("distribution", "reports_team") and owner_user_id is not None:
@@ -188,7 +186,7 @@ def _assert_owner_or_access(
 		elif session is None:
 			# بدون سشن نمی‌توان قلمرو ناظر را سنجید؛ دسترسی همتا رد می‌شود.
 			pass
-	raise ApiError("FORBIDDEN", message, http_status=403)
+	raise ApiError(message, message, http_status=403)
 
 
 def allowed_person_ids_for_ctx(db: Session, business_id: int, ctx: AuthContext) -> Optional[set]:
@@ -226,9 +224,7 @@ def assert_person_visible_for_ctx(db: Session, business_id: int, ctx: AuthContex
 	if allowed is None:
 		return
 	if int(person_id) not in allowed:
-		raise ApiError(
-			"FORBIDDEN",
-			"این مشتری در مسیر یا برنامهٔ تخصیص‌یافتهٔ شما نیست.",
+		raise ApiError("FORBIDDEN", "FORBIDDEN",
 			http_status=403,
 		)
 
@@ -389,7 +385,7 @@ def assert_user_visible_for_ctx(
 	target_user_id: int,
 	*,
 	write: bool = False,
-	message: str = "این ویزیتور در قلمرو نظارتی شما نیست.",
+	message: str = "DIST_VISITOR_OUT_OF_SCOPE",
 ) -> None:
 	if write:
 		uid = ctx.get_user_id()
@@ -397,13 +393,13 @@ def assert_user_visible_for_ctx(
 			return
 		if _can_manage_distribution(ctx, business_id):
 			return
-		raise ApiError("FORBIDDEN", message, http_status=403)
+		raise ApiError(message, message, http_status=403)
 	ids = scoped_user_ids_for_ctx(db, business_id, ctx)
 	if ids is None:
 		return
 	if int(target_user_id) in ids:
 		return
-	raise ApiError("FORBIDDEN", message, http_status=403)
+	raise ApiError(message, message, http_status=403)
 
 
 def allowed_territory_ids_for_ctx(db: Session, business_id: int, ctx: AuthContext) -> Optional[set]:
@@ -568,7 +564,7 @@ def publish_daily_plan(
 			ctx,
 			int(target_user_id),
 			write=True,
-			message="نشر برنامه این ویزیتور برای شما مجاز نیست.",
+			message="DIST_PLAN_PUBLISH_FORBIDDEN",
 		)
 	row = _upsert_plan_lock_row(
 		db, business_id, actor_user_id, target_user_id, plan_date, locked=locked, notes=notes,
@@ -648,7 +644,7 @@ def unpublish_daily_plan(
 			ctx,
 			int(target_user_id),
 			write=True,
-			message="لغو نشر برنامه این ویزیتور برای شما مجاز نیست.",
+			message="DIST_PLAN_UNPUBLISH_FORBIDDEN",
 		)
 	row = get_plan_lock(db, business_id, target_user_id, plan_date)
 	if not row:
@@ -689,9 +685,7 @@ def assert_plan_unlocked_for_route(db: Session, business_id: int, route_id: int,
 		.first()
 	)
 	if locked:
-		raise ApiError(
-			"CONFLICT",
-			"برنامهٔ این روز منتشر و قفل شده است؛ برای تغییر ترتیب ابتدا قفل را بردارید.",
+		raise ApiError("CONFLICT", "CONFLICT",
 			http_status=409,
 		)
 
@@ -699,12 +693,12 @@ def assert_plan_unlocked_for_route(db: Session, business_id: int, route_id: int,
 def _validate_document_for_business(db: Session, business_id: int, document_id: int, person_id: Optional[int] = None) -> None:
 	doc = db.query(Document).filter(Document.id == document_id, Document.business_id == business_id).first()
 	if not doc:
-		raise ApiError("VALIDATION_ERROR", "document_id not found in this business", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if person_id is not None:
 		ex = doc.extra_info or {}
 		doc_person = ex.get("person_id")
 		if doc_person is not None and int(doc_person) != int(person_id):
-			raise ApiError("VALIDATION_ERROR", "document does not belong to this person", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 
 def _validate_return_lines(db: Session, business_id: int, lines: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -781,7 +775,7 @@ def _ensure_route_allowed_for_strict(db: Session, business_id: int, ctx: AuthCon
 	if uid is None:
 		return
 	if route_id not in _assigned_route_ids_for_user(db, business_id, uid, on_date=business_today(business_id)):
-		raise ApiError("FORBIDDEN", "مسیر به شما تخصیص داده نشده است.", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 
@@ -817,14 +811,14 @@ def _coerce_optional_int(value: Any) -> Optional[int]:
 
 def _assert_territory_parent_ok(db: Session, business_id: int, territory_id: Optional[int], parent_id: int) -> None:
 	if territory_id is not None and int(parent_id) == int(territory_id):
-		raise ApiError("VALIDATION_ERROR", "قلمرو نمی‌تواند والد خودش باشد.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	parent = (
 		db.query(DistributionTerritory)
 		.filter(DistributionTerritory.id == int(parent_id), DistributionTerritory.business_id == business_id)
 		.first()
 	)
 	if not parent:
-		raise ApiError("VALIDATION_ERROR", "قلمرو والد نامعتبر است.", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	walk = parent
 	seen = {int(parent_id)}
 	for _ in range(20):
@@ -832,9 +826,9 @@ def _assert_territory_parent_ok(db: Session, business_id: int, territory_id: Opt
 		if pid is None:
 			return
 		if territory_id is not None and int(pid) == int(territory_id):
-			raise ApiError("VALIDATION_ERROR", "سلسله‌مراتب قلمرو حلقه تشکیل می‌دهد.", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		if int(pid) in seen:
-			raise ApiError("VALIDATION_ERROR", "سلسله‌مراتب قلمرو حلقه تشکیل می‌دهد.", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		seen.add(int(pid))
 		walk = (
 			db.query(DistributionTerritory)
@@ -1055,14 +1049,14 @@ def create_territory(db: Session, business_id: int, payload: Dict[str, Any]) -> 
 	code = str(payload.get("code") or "").strip()
 	name = str(payload.get("name") or "").strip()
 	if not code or not name:
-		raise ApiError("VALIDATION_ERROR", "code and name are required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	exists = (
 		db.query(DistributionTerritory)
 		.filter(DistributionTerritory.business_id == business_id, DistributionTerritory.code == code)
 		.first()
 	)
 	if exists:
-		raise ApiError("DUPLICATE", "Territory code already exists", http_status=400)
+		raise ApiError("DUPLICATE", "DUPLICATE", http_status=400)
 	parent_id = _coerce_optional_int(payload.get("parent_id"))
 	supervisor_user_id = _coerce_optional_int(payload.get("supervisor_user_id"))
 	if parent_id is not None:
@@ -1092,7 +1086,7 @@ def update_territory(db: Session, business_id: int, territory_id: int, payload: 
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "Territory not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if "name" in payload:
 		row.name = str(payload["name"])[:255]
 	if "description" in payload:
@@ -1122,7 +1116,7 @@ def delete_territory(db: Session, business_id: int, territory_id: int) -> None:
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "Territory not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.query(DistributionRoute).filter(DistributionRoute.territory_id == territory_id).update({"territory_id": None})
 	db.delete(row)
 	db.commit()
@@ -1162,19 +1156,19 @@ def create_route(db: Session, business_id: int, payload: Dict[str, Any]) -> Dict
 	code = str(payload.get("code") or "").strip()
 	name = str(payload.get("name") or "").strip()
 	if not code or not name:
-		raise ApiError("VALIDATION_ERROR", "code and name are required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if (
 		db.query(DistributionRoute)
 		.filter(DistributionRoute.business_id == business_id, DistributionRoute.code == code)
 		.first()
 	):
-		raise ApiError("DUPLICATE", "Route code already exists", http_status=400)
+		raise ApiError("DUPLICATE", "DUPLICATE", http_status=400)
 	tid = payload.get("territory_id")
 	if tid is not None:
 		tid = int(tid)
 		check = db.query(DistributionTerritory).filter(DistributionTerritory.id == tid, DistributionTerritory.business_id == business_id).first()
 		if not check:
-			raise ApiError("VALIDATION_ERROR", "Invalid territory_id", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	row = DistributionRoute(
 		business_id=business_id,
 		territory_id=tid,
@@ -1199,7 +1193,7 @@ def delete_route(db: Session, business_id: int, route_id: int) -> None:
 	_ensure_plugin(db, business_id)
 	row = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not row:
-		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	in_progress = (
 		db.query(DistributionFieldVisit.id)
 		.filter(
@@ -1210,7 +1204,7 @@ def delete_route(db: Session, business_id: int, route_id: int) -> None:
 		.first()
 	)
 	if in_progress:
-		raise ApiError("CONFLICT", "Cannot delete route with visits in progress", http_status=409)
+		raise ApiError("CONFLICT", "CONFLICT", http_status=409)
 	db.delete(row)
 	db.commit()
 
@@ -1221,7 +1215,7 @@ def update_route(db: Session, business_id: int, route_id: int, payload: Dict[str
 	_ensure_plugin(db, business_id)
 	row = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not row:
-		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if "name" in payload:
 		row.name = str(payload["name"])[:255]
 	if "description" in payload:
@@ -1235,7 +1229,7 @@ def update_route(db: Session, business_id: int, route_id: int, payload: Dict[str
 		else:
 			check = db.query(DistributionTerritory).filter(DistributionTerritory.id == int(tid), DistributionTerritory.business_id == business_id).first()
 			if not check:
-				raise ApiError("VALIDATION_ERROR", "Invalid territory_id", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			row.territory_id = int(tid)
 	row.updated_at = datetime.utcnow()
 	db.commit()
@@ -1251,7 +1245,7 @@ def list_route_stops(db: Session, business_id: int, route_id: int, ctx: AuthCont
 	_ensure_plugin(db, business_id)
 	rt = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not rt:
-		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	_ensure_route_allowed_for_strict(db, business_id, ctx, route_id)
 	stops = (
 		db.query(DistributionRouteStop)
@@ -1286,19 +1280,19 @@ def upsert_route_stop(db: Session, business_id: int, route_id: int, payload: Dic
 	_ensure_plugin(db, business_id)
 	rt = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not rt:
-		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	person_id = int(payload.get("person_id") or 0)
 	if person_id <= 0:
-		raise ApiError("VALIDATION_ERROR", "person_id required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
-		raise ApiError("NOT_FOUND", "Person not found in this business", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	stop_id = payload.get("id")
 	weekday = payload.get("weekday")
 	if weekday is not None and weekday != "":
 		weekday = int(weekday)
 		if weekday < 0 or weekday > 6:
-			raise ApiError("VALIDATION_ERROR", "weekday must be 0-6 or null", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	else:
 		weekday = None
 	sort_order = int(payload.get("sort_order") or 0)
@@ -1308,11 +1302,11 @@ def upsert_route_stop(db: Session, business_id: int, route_id: int, payload: Dic
 	cycle_offset = max(0, int(payload.get("cycle_offset") or 0))
 	customer_class = str(payload.get("customer_class") or "").strip().upper() or None
 	if customer_class and customer_class not in ("A", "B", "C"):
-		raise ApiError("VALIDATION_ERROR", "customer_class must be A|B|C", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if stop_id:
 		row = db.query(DistributionRouteStop).filter(DistributionRouteStop.id == int(stop_id), DistributionRouteStop.route_id == route_id).first()
 		if not row:
-			raise ApiError("NOT_FOUND", "Stop not found", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		row.person_id = person_id
 		row.sort_order = sort_order
 		row.weekday = weekday
@@ -1353,10 +1347,10 @@ def delete_route_stop(db: Session, business_id: int, route_id: int, stop_id: int
 	_ensure_plugin(db, business_id)
 	rt = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not rt:
-		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	row = db.query(DistributionRouteStop).filter(DistributionRouteStop.id == stop_id, DistributionRouteStop.route_id == route_id).first()
 	if not row:
-		raise ApiError("NOT_FOUND", "Stop not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.delete(row)
 	db.commit()
 
@@ -1448,9 +1442,7 @@ def assert_assignment_exclusive(
 			if int(other.user_id) == int(user_id):
 				continue
 			if date_ranges_overlap(valid_from, valid_to, other.valid_from, other.valid_to):
-				raise ApiError(
-					"CONFLICT",
-					"این مسیر در این بازه به ویزیتور دیگری تخصیص داده شده است.",
+				raise ApiError("CONFLICT", "CONFLICT",
 					http_status=409,
 					details={"assignment_id": other.id, "user_id": other.user_id},
 				)
@@ -1475,9 +1467,7 @@ def assert_assignment_exclusive(
 		)
 		for other in others:
 			if date_ranges_overlap(valid_from, valid_to, other.valid_from, other.valid_to):
-				raise ApiError(
-					"CONFLICT",
-					"این قلمرو در این بازه به ویزیتور دیگری اختصاص دارد.",
+				raise ApiError("CONFLICT", "CONFLICT",
 					http_status=409,
 					details={"assignment_id": other.id, "user_id": other.user_id, "route_id": other.route_id},
 				)
@@ -1512,9 +1502,7 @@ def assert_customer_owner_allows_visit(
 		allowed = scoped_user_ids_for_ctx(db, business_id, ctx)
 		if allowed is None or int(owner) in allowed:
 			return
-	raise ApiError(
-		"FORBIDDEN",
-		"این مشتری در مالکیت ویزیتور دیگری است.",
+	raise ApiError("FORBIDDEN", "FORBIDDEN",
 		http_status=403,
 		details={"owner_user_id": int(owner)},
 	)
@@ -1525,13 +1513,13 @@ def create_assignment(db: Session, business_id: int, payload: Dict[str, Any]) ->
 	route_id = int(payload.get("route_id") or 0)
 	user_id = int(payload.get("user_id") or 0)
 	if route_id <= 0 or user_id <= 0:
-		raise ApiError("VALIDATION_ERROR", "route_id and user_id required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	rt = db.query(DistributionRoute).filter(DistributionRoute.id == route_id, DistributionRoute.business_id == business_id).first()
 	if not rt:
-		raise ApiError("NOT_FOUND", "Route not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	vf = payload.get("valid_from")
 	if not vf:
-		raise ApiError("VALIDATION_ERROR", "valid_from required (YYYY-MM-DD)", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	valid_from = date.fromisoformat(str(vf)[:10])
 	valid_to = None
 	if payload.get("valid_to"):
@@ -1600,7 +1588,7 @@ def delete_assignment(db: Session, business_id: int, assignment_id: int) -> None
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "Assignment not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.delete(row)
 	db.commit()
 
@@ -1703,13 +1691,13 @@ def start_visit(
 ) -> Dict[str, Any]:
 	_ensure_plugin(db, business_id)
 	if _active_visit(db, business_id, user_id):
-		raise ApiError("CONFLICT", "یک ویزیت باز دارید؛ ابتدا آن را تکمیل کنید.", http_status=409)
+		raise ApiError("CONFLICT", "CONFLICT", http_status=409)
 	person_id = int(payload.get("person_id") or 0)
 	if person_id <= 0:
-		raise ApiError("VALIDATION_ERROR", "person_id required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
-		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if ctx is not None:
 		assert_person_visible_for_ctx(db, business_id, ctx, person_id)
 	assert_customer_owner_allows_visit(db, business_id, user_id, person_id, ctx=ctx)
@@ -1718,18 +1706,14 @@ def start_visit(
 	if bool(getattr(settings_sv, "require_published_plan", False)):
 		lock = get_plan_lock(db, business_id, user_id, today)
 		if not lock:
-			raise ApiError(
-				"VALIDATION_ERROR",
-				"برنامهٔ امروز هنوز به‌صورت رسمی منتشر نشده است.",
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
 				http_status=400,
 			)
 	if settings_sv.require_visit_in_daily_plan:
 		_plan = get_daily_plan(db, business_id, user_id, today)
 		_allowed_pids = {int(it["person_id"]) for it in _plan["items"]}
 		if person_id not in _allowed_pids:
-			raise ApiError(
-				"VALIDATION_ERROR",
-				"این شخص در برنامهٔ روز ویزیت شما نیست.",
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
 				http_status=400,
 			)
 	route_id = payload.get("route_id")
@@ -1739,16 +1723,14 @@ def start_visit(
 	if ctx is not None and _use_strict_catalog_for_field_user(db, business_id, ctx):
 		allowed_routes = _assigned_route_ids_for_user(db, business_id, user_id, on_date=today)
 		if not allowed_routes:
-			raise ApiError("FORBIDDEN", "هیچ مسیری به شما تخصیص داده نشده است.", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		if route_id and int(route_id) not in allowed_routes:
-			raise ApiError("FORBIDDEN", "مسیر به شما تخصیص داده نشده است.", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 		if not route_id:
 			_plan = get_daily_plan(db, business_id, user_id, today)
 			plan_person_routes = {int(it["person_id"]): int(it["route_id"]) for it in _plan["items"]}
 			if person_id not in plan_person_routes:
-				raise ApiError(
-					"FORBIDDEN",
-					"این مشتری در مسیرهای تخصیص‌یافتهٔ شما برای امروز نیست.",
+				raise ApiError("FORBIDDEN", "FORBIDDEN",
 					http_status=403,
 				)
 	_lat = payload.get("start_latitude")
@@ -1765,16 +1747,12 @@ def start_visit(
 				"distribution", "manage"
 			)
 		if not can_override:
-			raise ApiError(
-				"FORBIDDEN",
-				"geofence_override requires distribution.manage",
+			raise ApiError("FORBIDDEN", "FORBIDDEN",
 				http_status=403,
 			)
 		override_reason = str(payload.get("geofence_override_reason") or "").strip()
 		if len(override_reason) < 3:
-			raise ApiError(
-				"VALIDATION_ERROR",
-				"geofence_override_reason required (min 3 chars)",
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
 				http_status=400,
 			)
 	geo = validate_geofence_on_start(
@@ -1787,7 +1765,7 @@ def start_visit(
 	)
 	_extra = payload.get("extra_info")
 	if _extra is not None and not isinstance(_extra, dict):
-		raise ApiError("VALIDATION_ERROR", "extra_info must be an object", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	_extra = dict(_extra) if isinstance(_extra, dict) else {}
 	if geo.get("geofence_warning"):
 		_extra["geofence_warning"] = geo["geofence_warning"]
@@ -1851,11 +1829,11 @@ def heartbeat_visit(
 		.first()
 	)
 	if not v:
-		raise ApiError("NOT_FOUND", "Visit not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if int(v.user_id) != int(user_id):
-		raise ApiError("FORBIDDEN", "Only the assigned visitor can update location", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	if v.status != "in_progress":
-		raise ApiError("VALIDATION_ERROR", "Visit is not in progress", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	if not live_tracking_allowed(db, business_id, user_id):
 		return {
 			"visit_id": v.id,
@@ -1895,7 +1873,7 @@ def get_person_credit_summary(db: Session, business_id: int, person_id: int) -> 
 
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
-		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	credit = get_person_credit(db, business_id, person_id)
 	biz_settings = get_business_credit_settings(db, business_id)
 	check_enabled = credit.get("credit_check_enabled")
@@ -1937,23 +1915,23 @@ def complete_visit(
 	_ensure_plugin(db, business_id)
 	v = db.query(DistributionFieldVisit).filter(DistributionFieldVisit.id == visit_id, DistributionFieldVisit.business_id == business_id).first()
 	if not v:
-		raise ApiError("NOT_FOUND", "Visit not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if v.user_id != user_id and not allow_manage_override:
-		raise ApiError("FORBIDDEN", "Only the assigned visitor can complete this visit", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	if v.status != "in_progress":
-		raise ApiError("VALIDATION_ERROR", "Visit is not in progress", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	outcome = str(payload.get("outcome") or "").strip()
 	if outcome not in ("order", "no_order"):
-		raise ApiError("VALIDATION_ERROR", "outcome must be order | no_order", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	reason_code = str(payload.get("no_order_reason_code") or "").strip().lower() or None
 	if outcome == "no_order":
 		from app.services.distribution_field_ops_service import NO_ORDER_REASONS
 
 		allowed = {r["code"] for r in NO_ORDER_REASONS}
 		if reason_code and reason_code not in allowed:
-			raise ApiError("VALIDATION_ERROR", "invalid no_order_reason_code", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		if not reason_code and not str(payload.get("no_order_reason") or "").strip():
-			raise ApiError("VALIDATION_ERROR", "دلیل عدم سفارش را انتخاب کنید", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	v.status = "completed"
 	v.ended_at = datetime.utcnow()
 	v.outcome = outcome
@@ -1970,7 +1948,7 @@ def complete_visit(
 		deal_id = int(payload["deal_id"])
 		deal = db.query(Deal).filter(Deal.id == deal_id, Deal.business_id == business_id).first()
 		if not deal:
-			raise ApiError("VALIDATION_ERROR", "deal_id not found in this business", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		from app.services.crm_enterprise_service import acl_actor, assert_can_view_record
 
 		assert_can_view_record(db, business_id, acl_actor(db, int(user_id)), "deal", deal, write=True)
@@ -1980,7 +1958,7 @@ def complete_visit(
 	if "extra_info" in payload:
 		_ex = payload.get("extra_info")
 		if _ex is not None and not isinstance(_ex, dict):
-			raise ApiError("VALIDATION_ERROR", "extra_info must be an object", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		_base = dict(v.extra_info or {})
 		_base.update(_ex or {})
 		v.extra_info = _base
@@ -1990,17 +1968,15 @@ def complete_visit(
 		pod_name = str(payload.get("pod_signer_name") or "").strip()
 		if pod_confirmed is True:
 			if len(pod_name) < 2:
-				raise ApiError(
-					"VALIDATION_ERROR",
-					"pod_signer_name required when pod_confirmed",
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
 					http_status=400,
 				)
 			settings_pod = get_or_create_distribution_settings(db, business_id)
 			sig = str(payload.get("pod_signature_png") or "").strip()
 			if getattr(settings_pod, "require_pod_signature", False) and len(sig) < 40 and not payload.get("pod_signature_file_id"):
-				raise ApiError("VALIDATION_ERROR", "امضای تحویل الزامی است", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			if getattr(settings_pod, "require_pod_photo", False) and not payload.get("pod_photo_file_id") and not payload.get("shelf_photo_file_id"):
-				raise ApiError("VALIDATION_ERROR", "عکس تحویل الزامی است", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			_base = dict(v.extra_info or {})
 			_base["pod"] = {
 				"confirmed": True,
@@ -2023,7 +1999,7 @@ def complete_visit(
 	if "checklist_answers" in payload:
 		_ans = payload.get("checklist_answers")
 		if _ans is not None and not isinstance(_ans, (dict, list)):
-			raise ApiError("VALIDATION_ERROR", "checklist_answers must be object or list", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		v.checklist_answers = _ans
 	if payload.get("shelf_photo_file_id"):
 		v.shelf_photo_file_id = int(payload["shelf_photo_file_id"])
@@ -2057,7 +2033,7 @@ def complete_visit(
 
 			van = get_van_for_user(db, business_id, user_id)
 			if not van:
-				raise ApiError("VALIDATION_ERROR", "No van assigned for van sale", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			if not v.document_id:
 				# Fail-closed: بدون فاکتور موفق، ویزیت کامل نمی‌شود (بدون حوالهٔ خام انبار)
 				today = business_today(business_id)
@@ -2185,11 +2161,11 @@ def cancel_visit(
 	_ensure_plugin(db, business_id)
 	v = db.query(DistributionFieldVisit).filter(DistributionFieldVisit.id == visit_id, DistributionFieldVisit.business_id == business_id).first()
 	if not v:
-		raise ApiError("NOT_FOUND", "Visit not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if v.user_id != user_id and not allow_manage_override:
-		raise ApiError("FORBIDDEN", "Only the visitor can cancel", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	if v.status != "in_progress":
-		raise ApiError("VALIDATION_ERROR", "Visit is not in progress", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	v.status = "cancelled"
 	v.ended_at = datetime.utcnow()
 	v.outcome = "cancelled"
@@ -2239,16 +2215,16 @@ def create_return_request(
 	_ensure_plugin(db, business_id)
 	person_id = int(payload.get("person_id") or 0)
 	if person_id <= 0:
-		raise ApiError("VALIDATION_ERROR", "person_id required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
-		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if ctx is not None:
 		assert_person_visible_for_ctx(db, business_id, ctx, person_id)
 	assert_customer_owner_allows_visit(db, business_id, user_id, person_id, ctx=ctx)
 	raw_lines = payload.get("lines") or []
 	if not isinstance(raw_lines, list) or not raw_lines:
-		raise ApiError("VALIDATION_ERROR", "lines must be a non-empty list", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	lines = _validate_return_lines(db, business_id, raw_lines)
 	vid = payload.get("visit_id")
 	source_document_id = payload.get("source_document_id")
@@ -2327,12 +2303,12 @@ def resolve_return_request(
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "Return request not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if row.status != "pending":
-		raise ApiError("VALIDATION_ERROR", "Return request already resolved", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	new_status = str(payload.get("status") or "").strip()
 	if new_status not in ("approved", "rejected"):
-		raise ApiError("VALIDATION_ERROR", "status must be approved or rejected", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	row.status = new_status
 	row.resolved_by_user_id = resolver_user_id
 	row.resolved_at = datetime.utcnow()
@@ -2381,9 +2357,9 @@ def resolve_return_request(
 					source_document_id = int(ln["source_document_id"])
 					break
 		if not wh_id:
-			raise ApiError("VALIDATION_ERROR", "No warehouse available for return", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		if not lines:
-			raise ApiError("VALIDATION_ERROR", "Return lines empty", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		# Fail-closed: تأیید مرجوعی بدون فاکتور برگشت مجاز نیست
 		inv = create_distribution_invoice(
 			db,

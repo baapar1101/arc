@@ -26,7 +26,7 @@ def _measurement_decimal(value: Any) -> Decimal | None:
         return Decimal(value)
     elif isinstance(value, Decimal) and value.is_finite() and not value.is_signed():
         return value
-    raise ValueError("مقدار باید عدد صحیح یا اعشاری غیرمنفی باشد")
+    raise ValueError("VALUE_MUST_BE_NON_NEGATIVE_NUMBER")
 
 
 PhysicalMeasurement = Annotated[
@@ -94,7 +94,7 @@ class ProductSupplierSocialContactInput(BaseModel):
     @model_validator(mode="after")
     def _other_needs_label(self):
         if self.platform_key == "other" and not self.custom_label:
-            raise ValueError("برای پلتفرم «سایر» باید نام/برچسب وارد شود")
+            raise ValueError("OTHER_PLATFORM_LABEL_REQUIRED")
         return self
 
 
@@ -171,7 +171,7 @@ class ProductOpeningBalanceInput(BaseModel):
         if self.clear:
             return self
         if self.quantity <= 0:
-            raise ValueError("تعداد اولیه باید بزرگتر از صفر باشد")
+            raise ValueError("INITIAL_QTY_MUST_BE_POSITIVE")
         return self
 
 
@@ -821,7 +821,7 @@ class BulkPriceUpdateRequest(BaseModel):
         update_type = info.data.get("update_type")
         # محدودیت منطقی برای درصد
         if update_type == BulkPriceUpdateType.PERCENTAGE and v > Decimal("1000"):
-            raise ValueError("درصد نمی‌تواند بیشتر از 1000 باشد")
+            raise ValueError("PERCENT_MAX_1000")
         return v
 
     @model_validator(mode="after")
@@ -830,9 +830,7 @@ class BulkPriceUpdateRequest(BaseModel):
             self.update_scope == BulkPriceUpdateScope.PRICE_LIST_ITEMS
             and self.target == BulkPriceUpdateTarget.PURCHASE_PRICE
         ):
-            raise ValueError(
-                "لیست‌های قیمت فقط قیمت فروش دارند؛ هدف «فقط قیمت خرید» با محدوده «فقط لیست قیمت» سازگار نیست"
-            )
+            raise ValueError("PRICE_LIST_PURCHASE_TARGET_INCOMPATIBLE")
         return self
 
     class Config:
@@ -975,7 +973,7 @@ class BulkProductPriceSheetRow(BaseModel):
             or self.base_purchase_price is not None
         )
         if not has_base and not self.price_item_updates:
-            raise ValueError("حداقل یک تغییر (قیمت پایه، پاک کردن پایه، یا قیمت لیست) لازم است")
+            raise ValueError("AT_LEAST_ONE_PRICE_CHANGE_REQUIRED")
         return self
 
 

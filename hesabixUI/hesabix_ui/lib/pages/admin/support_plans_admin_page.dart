@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/currency_service.dart';
@@ -82,7 +84,7 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(isEdit ? adminTx(ctx, 'ویرایش پلن', 'Edit plan') : adminTx(ctx, 'پلن جدید', 'New plan'), style: const TextStyle(fontSize: 16)),
+          title: Text(isEdit ? AppLocalizations.of(ctx).monEditPlan : AppLocalizations.of(ctx).newInstallmentPlan, style: const TextStyle(fontSize: 16)),
           content: SizedBox(
             width: 480,
             child: Form(
@@ -93,25 +95,25 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
                   children: [
                     TextFormField(
                       controller: nameCtrl,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'نام', 'Name'), isDense: true),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? adminTx(ctx, 'الزامی', 'Required') : null,
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).firstName, isDense: true),
+                      validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(ctx).aiVoiceAdminRequired : null,
                     ),
                     TextFormField(
                       controller: codeCtrl,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'کد', 'Code'), isDense: true),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? adminTx(ctx, 'الزامی', 'Required') : null,
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).code, isDense: true),
+                      validator: (v) => (v == null || v.trim().isEmpty) ? AppLocalizations.of(ctx).aiVoiceAdminRequired : null,
                     ),
                     DropdownButtonFormField<int>(
                       value: periodMonths,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'مدت (ماه)', 'Term (months)'), isDense: true),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).monDurationMonths, isDense: true),
                       items: [1, 3, 6, 12]
-                          .map((m) => DropdownMenuItem(value: m, child: Text('$m ${adminTx(ctx, 'ماه', 'mo')}')))
+                          .map((m) => DropdownMenuItem(value: m, child: Text('$m ${AppLocalizations.of(ctx).productCommercialInsightsBucketMonth}')))
                           .toList(),
                       onChanged: (v) => setLocal(() => periodMonths = v ?? 1),
                     ),
                     DropdownButtonFormField<int>(
                       value: currencyId,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'ارز', 'Currency'), isDense: true),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).loanFacilitySummaryCurrency, isDense: true),
                       items: _currencies
                           .map(
                             (c) => DropdownMenuItem<int>(
@@ -124,23 +126,23 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
                     ),
                     TextFormField(
                       controller: priceCtrl,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'قیمت', 'Price'), isDense: true),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).price, isDense: true),
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       enabled: !isFree,
                     ),
                     TextFormField(
                       controller: sortCtrl,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'ترتیب', 'Order'), isDense: true),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).order, isDense: true),
                       keyboardType: TextInputType.number,
                     ),
                     TextFormField(
                       controller: descCtrl,
-                      decoration: InputDecoration(labelText: adminTx(ctx, 'توضیح', 'Description'), isDense: true),
+                      decoration: InputDecoration(labelText: AppLocalizations.of(ctx).payPagePayerNote, isDense: true),
                       maxLines: 2,
                     ),
                     SwitchListTile(
-                      title: Text(adminTx(ctx, 'رایگان', 'Free'), style: const TextStyle(fontSize: 13)),
+                      title: Text(AppLocalizations.of(ctx).free, style: const TextStyle(fontSize: 13)),
                       value: isFree,
                       onChanged: (v) => setLocal(() {
                         isFree = v;
@@ -148,12 +150,12 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
                       }),
                     ),
                     SwitchListTile(
-                      title: Text(adminTx(ctx, 'فعال', 'Active'), style: const TextStyle(fontSize: 13)),
+                      title: Text(AppLocalizations.of(ctx).isActive, style: const TextStyle(fontSize: 13)),
                       value: isActive,
                       onChanged: (v) => setLocal(() => isActive = v),
                     ),
                     SwitchListTile(
-                      title: Text(adminTx(ctx, 'پشتیبانی اولویت‌دار', 'Priority support'), style: const TextStyle(fontSize: 13)),
+                      title: Text(AppLocalizations.of(ctx).aSupportPlansAdminPagePrioritySupport, style: const TextStyle(fontSize: 13)),
                       value: priority,
                       onChanged: (v) => setLocal(() => priority = v),
                     ),
@@ -163,13 +165,13 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(adminTx(ctx, 'انصراف', 'Cancel'))),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(ctx).cancel)),
             FilledButton(
               onPressed: () {
                 if (formKey.currentState?.validate() != true) return;
                 Navigator.pop(ctx, true);
               },
-              child: Text(adminTx(ctx, 'ذخیره', 'Save')),
+              child: Text(AppLocalizations.of(ctx).save),
             ),
           ],
         ),
@@ -196,7 +198,7 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
         await _service.createPlan(payload);
       }
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: adminTx(context, 'ذخیره شد', 'Saved'));
+        SnackBarHelper.showSuccess(context, message: appL10n().saved);
         await _load();
       }
     } catch (e) {
@@ -210,11 +212,11 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
     final confirm = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(adminTx(ctx, 'حذف یا غیرفعال', 'Delete or disable'), style: const TextStyle(fontSize: 16)),
-        content: Text(adminTx(ctx, 'پلن «${plan['name']}» حذف یا غیرفعال شود؟', 'Delete or disable “${plan['name']}”?')),
+        title: Text(AppLocalizations.of(ctx).aSupportPlansAdminPageDeleteOrDisable, style: const TextStyle(fontSize: 16)),
+        content: Text(AppLocalizations.of(ctx).aSupportPlansAdminPageDeleteOrDisableP0('${plan['name']}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(adminTx(ctx, 'انصراف', 'Cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(adminTx(ctx, 'تأیید', 'Confirm'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(ctx).cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppLocalizations.of(ctx).businessConfirmation)),
         ],
       ),
     );
@@ -222,7 +224,7 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
     try {
       await _service.deletePlan(plan['id'] as int);
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: adminTx(context, 'انجام شد', 'Done'));
+        SnackBarHelper.showSuccess(context, message: appL10n().aiSubagentStatusCompleted);
         await _load();
       }
     } catch (e) {
@@ -235,16 +237,16 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: adminTx(context, 'پلن‌های پشتیبانی', 'Support plans'),
-      subtitle: adminTx(context, 'بسته‌های پشتیبانی غیررایگان', 'Paid support packages'),
+      title: appL10n().settingsSupportPlans,
+      subtitle: appL10n().aSupportPlansAdminPagePaidSupportPackages,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: appL10n().workflowRefresh,
           onPressed: _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),
         IconButton(
-          tooltip: adminTx(context, 'پلن جدید', 'New plan'),
+          tooltip: appL10n().newInstallmentPlan,
           onPressed: () => _showForm(),
           icon: const Icon(Icons.add, size: 20),
         ),
@@ -262,24 +264,24 @@ class _SupportPlansAdminPageState extends State<SupportPlansAdminPage> {
                     return Card(
                       child: ListTile(
                         title: Text(
-                          '${p['name']} (${p['period_months']} ${adminTx(context, 'ماه', 'mo')})',
+                          '${p['name']} (${p['period_months']} ${appL10n().productCommercialInsightsBucketMonth})',
                           style: context.settingsHub.cardTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface),
                         ),
                         subtitle: Text(
-                          '${p['code']} · ${formatWithThousands(p['price'], decimalPlaces: 0)} · '
-                          '${p['is_active'] == true ? adminTx(context, 'فعال', 'Active') : adminTx(context, 'غیرفعال', 'Inactive')}'
-                          '${p['is_free'] == true ? ' · ${adminTx(context, 'رایگان', 'Free')}' : ''}',
+                          '${p['code']} · ${formatWithThousands(p['price'], decimalPlaces: 0)} · ' +
+                          '${p['is_active'] == true ? appL10n().isActive : appL10n().authChannelUnavailable}' +
+                          '${p['is_free'] == true ? ' · ${appL10n().free}' : ''}',
                           style: context.settingsHub.cardSubtitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                         trailing: Wrap(
                           children: [
                             IconButton(
-                              tooltip: adminTx(context, 'ویرایش', 'Edit'),
+                              tooltip: appL10n().reportTemplateEdit,
                               icon: const Icon(Icons.edit, size: 18),
                               onPressed: () => _showForm(initial: p),
                             ),
                             IconButton(
-                              tooltip: adminTx(context, 'حذف', 'Delete'),
+                              tooltip: appL10n().reportTemplateDelete,
                               icon: const Icon(Icons.delete_outline, size: 18),
                               onPressed: () => _delete(p),
                             ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// اینترفیس پایه برای ویجت‌های فرم ورودی سرویس‌های زحل
 abstract class ZohalInquiryFormWidget extends StatelessWidget {
@@ -54,7 +56,7 @@ abstract class ZohalInquiryFormWidget extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            service['service_name']?.toString() ?? 'استعلام',
+            service['service_name']?.toString() ?? appL10n().inquire,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -67,7 +69,7 @@ abstract class ZohalInquiryFormWidget extends StatelessWidget {
               Navigator.of(context).pop();
             }
           },
-          tooltip: 'بستن',
+          tooltip: appL10n().close,
         ),
       ],
     );
@@ -91,7 +93,7 @@ abstract class ZohalInquiryFormWidget extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : const Icon(Icons.send),
-      label: Text(isSubmitting ? 'در حال ارسال...' : 'ارسال درخواست'),
+      label: Text(isSubmitting ? appL10n().submittingTicket : appL10n().inqFormSubmitRequest),
       style: FilledButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
       ),

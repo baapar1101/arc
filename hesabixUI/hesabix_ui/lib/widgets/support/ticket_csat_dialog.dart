@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/support_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -58,7 +60,7 @@ class _TicketCsatDialogState extends State<TicketCsatDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      title: const Text('رضایت از پشتیبانی'),
+      title: Text(appL10n().tktCsatSupportSatisfaction),
       content: SizedBox(
         width: 360,
         child: Column(
@@ -66,7 +68,7 @@ class _TicketCsatDialogState extends State<TicketCsatDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'از پاسخگویی تیم پشتیبانی چقدر راضی بودید؟',
+              appL10n().tktCsatHowSatisfiedWereYouWithThe,
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
@@ -87,8 +89,8 @@ class _TicketCsatDialogState extends State<TicketCsatDialog> {
             const SizedBox(height: 8),
             TextField(
               controller: _comment,
-              decoration: const InputDecoration(
-                labelText: 'نظر (اختیاری)',
+              decoration: InputDecoration(
+                labelText: appL10n().aiVoiceFeedbackCommentLabel,
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -97,12 +99,12 @@ class _TicketCsatDialogState extends State<TicketCsatDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _submitting ? null : () => Navigator.pop(context, false), child: const Text('بعداً')),
+        TextButton(onPressed: _submitting ? null : () => Navigator.pop(context, false), child: Text(appL10n().verificationLater)),
         FilledButton(
           onPressed: _submitting || _rating < 1 ? null : _submit,
           child: _submitting
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('ثبت'),
+              : Text(appL10n().submit),
         ),
       ],
     );

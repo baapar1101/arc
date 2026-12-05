@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.models.user import User
 from app.services.messenger_operator.crm_web_chat_flow import CrmWebChatMessengerFlow
+from app.services.messenger_operator.i18n import bind_messenger_locale, reset_messenger_locale, t
 from app.services.messenger_operator.session_store import get_session
 
 logger = logging.getLogger(__name__)
@@ -55,6 +56,7 @@ def dispatch_operator_messenger_message(
 	flow_key = sess_row.flow_key if sess_row else CrmWebChatMessengerFlow.flow_key
 	handler = FLOW_HANDLERS.get(flow_key) or FLOW_HANDLERS[CrmWebChatMessengerFlow.flow_key]
 
+	token = bind_messenger_locale(message)
 	try:
 		return bool(
 			handler.handle(
@@ -69,7 +71,9 @@ def dispatch_operator_messenger_message(
 	except Exception:
 		logger.exception("messenger operator dispatch failed platform=%s user_id=%s", platform, user.id)
 		try:
-			send("خطای داخلی پل اپراتور. بعداً تلاش کنید.")
+			send(t("CRM_INTERNAL_ERROR", "Operator bridge internal error. Try again later."))
 		except Exception:
 			pass
 		return True
+	finally:
+		reset_messenger_locale(token)

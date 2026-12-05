@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
 import 'package:hesabix_ui/widgets/support/ticket_event_timeline.dart';
@@ -35,7 +36,7 @@ class TicketMetaSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,7 +44,7 @@ class TicketMetaSidebar extends StatelessWidget {
       children: [
         if (isOperator && ticket.user != null) ...[
           const SizedBox(height: 4),
-          _SectionTitle(icon: Icons.person_outline, title: 'مشتری'),
+          _SectionTitle(icon: Icons.person_outline, title: appL10n().personTypeCustomer),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: CircleAvatar(
@@ -63,7 +64,7 @@ class TicketMetaSidebar extends StatelessWidget {
           ] else ...[
             const SizedBox(height: 4),
             Text(
-              'بدون پلن پشتیبانی فعال',
+              appL10n().tktMetaNoActiveSupportPlan,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -71,7 +72,7 @@ class TicketMetaSidebar extends StatelessWidget {
           ],
           const SizedBox(height: 8),
         ],
-        _SectionTitle(icon: Icons.tune, title: 'مشخصات'),
+        _SectionTitle(icon: Icons.tune, title: appL10n().authStepProfile),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -88,7 +89,7 @@ class TicketMetaSidebar extends StatelessWidget {
           _MetaRow(label: l10n.assignedTo, value: ticket.assignedOperator!.displayName),
         if (isOperator && userTicketHistory.isNotEmpty) ...[
           const SizedBox(height: 16),
-          _SectionTitle(icon: Icons.history, title: 'تیکت‌های قبلی'),
+          _SectionTitle(icon: Icons.history, title: appL10n().tktMetaPreviousTickets),
           ...userTicketHistory.where((t) => t['id'] != ticket.id).map(
                 (t) => ListTile(
                   dense: true,
@@ -172,7 +173,7 @@ class _SupportPlanCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  subscription.planName.isNotEmpty ? subscription.planName : 'پلن پشتیبانی',
+                  subscription.planName.isNotEmpty ? subscription.planName : appL10n().tktMetaSupportPlan,
                   style: theme.textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: accent,
@@ -181,20 +182,20 @@ class _SupportPlanCard extends StatelessWidget {
               ),
               if (isPrioritySubscriber)
                 Tooltip(
-                  message: 'پشتیبانی اولویت‌دار',
+                  message: appL10n().aSupportPlansAdminPagePrioritySupport,
                   child: Icon(Icons.bolt_rounded, size: 16, color: accent),
                 ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            'وضعیت: ${subscription.statusLabel}',
+            appL10n().personDlgStatusP0('${subscription.statusLabel}'),
             style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           if (subscription.endsAt != null) ...[
             const SizedBox(height: 2),
             Text(
-              'پایان: ${formatDate(subscription.endsAt!)}',
+              appL10n().wfTimeEndP0('${formatDate(subscription.endsAt!)}'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -203,7 +204,7 @@ class _SupportPlanCard extends StatelessWidget {
           if (subscription.periodMonths != null) ...[
             const SizedBox(height: 2),
             Text(
-              'دوره: ${subscription.periodMonths} ماهه',
+              appL10n().tktMetaPeriodP0Months('${subscription.periodMonths}'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

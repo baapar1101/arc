@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../services/basalam_integration_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
@@ -28,6 +29,8 @@ class BasalamIntegrationPage extends StatefulWidget {
 
 class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
   final BasalamIntegrationService _svc = BasalamIntegrationService();
+  AppLocalizations get t => appL10n();
+
   bool _loading = true;
   bool _syncing = false;
   bool _syncingProducts = false;
@@ -240,7 +243,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
   }
 
   Future<void> _confirmClearDlq() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) {
@@ -312,9 +315,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       });
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'صف تضادها پاک شد'
-            : 'Conflict queue cleared',
+        message: appL10n().basalamConflictQueueCleared,
       );
     } catch (e) {
       if (mounted) {
@@ -347,9 +348,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'حل تضاد انجام شد: ${result['resolved'] ?? 0}'
-            : 'Conflict resolution done: ${result['resolved'] ?? 0}',
+        message: appL10n().basalamConflictResolutionDoneP0('${result['resolved'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -415,13 +414,13 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
   }
 
   Future<void> _showConflictDetailsDialog(Map<String, dynamic> item) async {
-    final isFa = AppLocalizations.of(context).localeName.startsWith('fa');
+    final t = appL10n();
     final conflictId = item['conflict_id']?.toString() ?? '';
     await showGlassDialog<void>(
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          title: Text(isFa ? 'جزئیات تضاد' : 'Conflict details'),
+          title: Text(t.basalamConflictDetails),
           content: SizedBox(
             width: 700,
             child: SingleChildScrollView(
@@ -456,7 +455,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                       item['local_product_name'] != null ||
                       item['local_product_code'] != null) ...[
                     Text(
-                      isFa ? 'اطلاعات محصول داخلی' : 'Local product',
+                      t.basalamLocalProduct,
                       style: Theme.of(ctx).textTheme.titleSmall,
                     ),
                     const SizedBox(height: 4),
@@ -480,7 +479,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                   if (item['basalam_product_id'] != null ||
                       item['remote_title'] != null) ...[
                     Text(
-                      isFa ? 'اطلاعات محصول باسلام' : 'Basalam product',
+                      t.basalamBasalamProduct,
                       style: Theme.of(ctx).textTheme.titleSmall,
                     ),
                     const SizedBox(height: 4),
@@ -501,7 +500,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                       item['local_stock'] != null ||
                       item['remote_stock'] != null) ...[
                     Text(
-                      isFa ? 'مقایسه فیلدها' : 'Field comparison',
+                      t.basalamFieldComparison,
                       style: Theme.of(ctx).textTheme.titleSmall,
                     ),
                     const SizedBox(height: 4),
@@ -528,7 +527,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                     const SizedBox(height: 8),
                   ],
                   ExpansionTile(
-                    title: Text(isFa ? 'JSON خام' : 'Raw JSON'),
+                    title: Text(t.basalamRawJSON),
                     children: [
                       Container(
                         width: double.infinity,
@@ -556,7 +555,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(isFa ? 'بستن' : 'Close'),
+              child: Text(t.close),
             ),
             FilledButton.tonal(
               onPressed: conflictId.isEmpty
@@ -568,7 +567,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         conflictIds: [conflictId],
                       );
                     },
-              child: Text(isFa ? 'local_wins' : 'local_wins'),
+              child: Text(t.basalamLocalWins),
             ),
             FilledButton.tonal(
               onPressed: conflictId.isEmpty
@@ -580,7 +579,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         conflictIds: [conflictId],
                       );
                     },
-              child: Text(isFa ? 'remote_wins' : 'remote_wins'),
+              child: Text(t.basalamRemoteWins),
             ),
             FilledButton.tonal(
               onPressed: conflictId.isEmpty
@@ -592,7 +591,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         conflictIds: [conflictId],
                       );
                     },
-              child: Text(isFa ? 'discard' : 'discard'),
+              child: Text(t.basalamDiscard),
             ),
           ],
         );
@@ -680,9 +679,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'سینک دستی انجام شد: ${result['processed_orders'] ?? 0}'
-            : 'Manual sync done: ${result['processed_orders'] ?? 0}',
+        message: appL10n().basalamManualSyncDoneP0('${result['processed_orders'] ?? 0}'),
       );
       await _refreshBasalamHealth();
     } catch (e) {
@@ -709,9 +706,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       final processed = result['processed'] ?? 0;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'همگام‌سازی پرداخت انجام شد: $synced از $processed'
-            : 'Payment sync done: $synced of $processed',
+        message: appL10n().basalamPaymentSyncDoneP0OfP1('${synced}', '${processed}'),
       );
       await _refreshBasalamHealth();
     } catch (e) {
@@ -745,9 +740,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'سینک کالا انجام شد: ${result['synced_products'] ?? 0}'
-            : 'Product sync done: ${result['synced_products'] ?? 0}',
+        message: appL10n().basalamProductSyncDoneP0('${result['synced_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -782,9 +775,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'انتشار کالا انجام شد: ${result['published_products'] ?? 0}'
-            : 'Product publish done: ${result['published_products'] ?? 0}',
+        message: appL10n().basalamProductPublishDoneP0('${result['published_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -811,9 +802,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'واکشی و سینک کالا انجام شد: ${result['synced_products'] ?? 0}'
-            : 'Pull+sync products done: ${result['synced_products'] ?? 0}',
+        message: appL10n().basalamPullSyncProductsDoneP0('${result['synced_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -841,9 +830,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'Push افزایشی انجام شد: ${result['published_products'] ?? 0}'
-            : 'Incremental push done: ${result['published_products'] ?? 0}',
+        message: appL10n().basalamIncrementalPushDoneP0('${result['published_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -870,9 +857,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'Retry انجام شد: ${result['published_products'] ?? 0}'
-            : 'Retry queue done: ${result['published_products'] ?? 0}',
+        message: appL10n().basalamRetryQueueDoneP0('${result['published_products'] ?? 0}'),
       );
       await _loadProductConflicts();
     } catch (e) {
@@ -902,9 +887,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'سینک چت انجام شد: ${result['processed_messages'] ?? 0}'
-            : 'Inbound chat synced: ${result['processed_messages'] ?? 0}',
+        message: appL10n().basalamInboundChatSyncedP0('${result['processed_messages'] ?? 0}'),
       );
       final convId = result['crm_conversation_id']?.toString() ?? '';
       if (convId.isNotEmpty) {
@@ -941,9 +924,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: AppLocalizations.of(context).localeName.startsWith('fa')
-            ? 'پاسخ ارسال شد (Chat: ${result['chat_id'] ?? '-'})'
-            : 'Reply sent (Chat: ${result['chat_id'] ?? '-'})',
+        message: appL10n().basalamReplySentChatP0('${result['chat_id'] ?? '-'}'),
       );
     } catch (e) {
       if (mounted) {
@@ -959,8 +940,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final isFa = t.localeName.startsWith('fa');
+    final t = appL10n();
     final canView =
         widget.authStore.hasBusinessPermission('basalam', 'view') ||
         widget.authStore.currentBusiness?.isOwner == true;
@@ -1115,17 +1095,13 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                     ),
                   ),
                 Text(
-                  isFa
-                      ? 'صف مردهٔ سینک سفارش و پرداخت'
-                      : 'Order/payment sync dead-letter',
+                  t.basalamOrderPaymentSyncDeadLetter,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 if (!canSync)
                   Text(
-                    isFa
-                        ? 'برای مشاهدهٔ این صف به مجوز همگام‌سازی باسلام نیاز دارید.'
-                        : 'Basalam sync permission is required to view this queue.',
+                    t.basalamBasalamSyncPermissionIsRequiredToViewThisQueue,
                     style: Theme.of(context).textTheme.bodySmall,
                   )
                 else ...[
@@ -1145,18 +1121,18 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                                   await _loadSyncDeadLetter();
                                 },
                           decoration: InputDecoration(
-                            labelText: isFa ? 'نوع صف' : 'Queue type',
+                            labelText: t.basalamQueueType,
                           ),
                           items: [
                             DropdownMenuItem(
                               value: 'all',
-                              child: Text(isFa ? 'همه' : 'all'),
+                              child: Text(t.all),
                             ),
-                            const DropdownMenuItem(
+                            DropdownMenuItem(
                               value: 'order_sync',
                               child: Text('order_sync'),
                             ),
-                            const DropdownMenuItem(
+                            DropdownMenuItem(
                               value: 'payment_sync',
                               child: Text('payment_sync'),
                             ),
@@ -1164,7 +1140,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         ),
                       ),
                       IconButton(
-                        tooltip: isFa ? 'به‌روزرسانی' : 'Refresh',
+                        tooltip: t.refresh,
                         onPressed: _loadingDlq
                             ? null
                             : () async {
@@ -1183,7 +1159,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                     ],
                   ),
                   Text(
-                    '${isFa ? 'کل ردیف‌ها' : 'Total rows'}: $_dlqTotal',
+                    '${t.basalamTotalRows}: $_dlqTotal',
                   ),
                   const SizedBox(height: 6),
                   if (_dlqItems.isNotEmpty)
@@ -1206,7 +1182,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                           var line = '';
                           if (oid.isNotEmpty) {
                             line =
-                                isFa ? 'شناسه: $oid' : 'Reference: $oid';
+                                t.basalamReferenceP0('${oid}');
                           }
                           if (created.isNotEmpty) {
                             line =
@@ -1225,7 +1201,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                     )
                   else if (!_loadingDlq)
                     Text(
-                      isFa ? 'صف خالی است.' : 'Queue is empty.',
+                      t.basalamQueueIsEmpty,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   if (_dlqTotal > _dlqPageSize || _dlqOffset > 0)
@@ -1247,7 +1223,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                                       await _loadSyncDeadLetter();
                                     },
                               icon: const Icon(Icons.chevron_left),
-                              label: Text(isFa ? 'قبلی' : 'Prev'),
+                              label: Text(t.basalamPrev),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -1262,7 +1238,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                                       await _loadSyncDeadLetter();
                                     },
                               icon: const Icon(Icons.chevron_right),
-                              label: Text(isFa ? 'بعدی' : 'Next'),
+                              label: Text(t.next),
                             ),
                           ),
                         ],
@@ -1287,9 +1263,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                                 )
                               : const Icon(Icons.delete_sweep_outlined),
                           label: Text(
-                            isFa
-                                ? 'پاک کردن کل صف مرده'
-                                : 'Clear dead-letter queue',
+                            t.basalamClearDeadLetterQueue,
                           ),
                         ),
                       ),
@@ -1297,7 +1271,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                 ],
                 const SizedBox(height: 8),
                 Text(
-                  '${isFa ? 'تضادهای محصول' : 'Product conflicts'}: ${_loadingConflicts ? '...' : _productConflictCount}',
+                  '${t.basalamProductConflicts}: ${_loadingConflicts ? '...' : _productConflictCount}',
                 ),
                 if (_conflictSummaryByType.isNotEmpty) ...[
                   const SizedBox(height: 6),
@@ -1339,7 +1313,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                           await _applyConflictFilters(offset: 0);
                         },
                         decoration: InputDecoration(
-                          labelText: isFa ? 'نوع تضاد' : 'Conflict type',
+                          labelText: t.basalamConflictType,
                         ),
                         items: const [
                           DropdownMenuItem(value: 'all', child: Text('all')),
@@ -1366,7 +1340,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                           await _applyConflictFilters(offset: 0);
                         },
                         decoration: InputDecoration(
-                          labelText: isFa ? 'جهت' : 'Direction',
+                          labelText: t.basalamDirection,
                         ),
                         items: const [
                           DropdownMenuItem(value: 'all', child: Text('all')),
@@ -1389,7 +1363,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                           await _applyConflictFilters(offset: 0);
                         },
                         decoration: InputDecoration(
-                          labelText: isFa ? 'مرتب‌سازی بر اساس' : 'Sort by',
+                          labelText: t.basalamSortBy,
                         ),
                         items: const [
                           DropdownMenuItem(
@@ -1421,7 +1395,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                           await _applyConflictFilters(offset: 0);
                         },
                         decoration: InputDecoration(
-                          labelText: isFa ? 'ترتیب' : 'Sort dir',
+                          labelText: t.basalamSortDir,
                         ),
                         items: const [
                           DropdownMenuItem(value: 'desc', child: Text('desc')),
@@ -1435,7 +1409,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                 TextField(
                   controller: _conflictSearchCtl,
                   decoration: InputDecoration(
-                    labelText: isFa ? 'جستجو در تضادها' : 'Search conflicts',
+                    labelText: t.basalamSearchConflicts,
                     suffixIcon: IconButton(
                       onPressed: () async {
                         _productConflictsOffset = 0;
@@ -1463,7 +1437,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                             _toggleSelectAllConflicts(v == true),
                       ),
                       Text(
-                        isFa ? 'انتخاب همه تضادها' : 'Select all conflicts',
+                        t.basalamSelectAllConflicts,
                       ),
                     ],
                   ),
@@ -1501,7 +1475,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                             'ID: ${conflictId.isEmpty ? '-' : conflictId} | $reason',
                           ),
                           secondary: IconButton(
-                            tooltip: isFa ? 'جزئیات' : 'Details',
+                            tooltip: t.basalamDetails,
                             onPressed: () => _showConflictDetailsDialog(item),
                             icon: const Icon(Icons.info_outline),
                           ),
@@ -1525,7 +1499,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                                 }
                               : null,
                           icon: const Icon(Icons.chevron_left),
-                          label: Text(isFa ? 'قبلی' : 'Previous'),
+                          label: Text(t.previous),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1541,7 +1515,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                                 }
                               : null,
                           icon: const Icon(Icons.chevron_right),
-                          label: Text(isFa ? 'بعدی' : 'Next'),
+                          label: Text(t.next),
                         ),
                       ),
                     ],
@@ -1552,7 +1526,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                   controller: _resolveLimitCtl,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: isFa ? 'تعداد حل تضاد' : 'Resolve limit',
+                    labelText: t.basalamResolveLimit,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1571,7 +1545,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                               )
                             : const Icon(Icons.call_split_outlined),
                         label: Text(
-                          isFa ? 'حل با local_wins' : 'Resolve local_wins',
+                          t.basalamResolveLocalWins,
                         ),
                       ),
                     ),
@@ -1583,7 +1557,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                             : null,
                         icon: const Icon(Icons.swap_horiz_outlined),
                         label: Text(
-                          isFa ? 'حل با remote_wins' : 'Resolve remote_wins',
+                          t.basalamResolveRemoteWins,
                         ),
                       ),
                     ),
@@ -1596,7 +1570,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                       : null,
                   icon: const Icon(Icons.remove_done_outlined),
                   label: Text(
-                    isFa ? 'رد تضادها (discard)' : 'Discard conflicts',
+                    t.basalamDiscardConflicts,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1612,14 +1586,12 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         )
                       : const Icon(Icons.cleaning_services_outlined),
                   label: Text(
-                    isFa ? 'پاک‌سازی صف تضادها' : 'Clear conflict queue',
+                    t.basalamClearConflictQueue,
                   ),
                 ),
                 const Divider(height: 28),
                 Text(
-                  isFa
-                      ? 'سینک دستی سفارش (تست/بازیابی)'
-                      : 'Manual order sync (test/recovery)',
+                  t.basalamManualOrderSyncTestRecovery,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -1628,9 +1600,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                   maxLines: 5,
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
-                    labelText: isFa
-                        ? 'لیست سفارش‌ها (JSON)'
-                        : 'Orders payload (JSON)',
+                    labelText: t.basalamOrdersPayloadJSON,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1643,7 +1613,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.sync),
-                  label: Text(isFa ? 'اجرای سینک دستی' : 'Run manual sync'),
+                  label: Text(t.basalamRunManualSync),
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -1651,9 +1621,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                   maxLines: 4,
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
-                    labelText: isFa
-                        ? 'لیست کالاها (JSON)'
-                        : 'Products payload (JSON)',
+                    labelText: t.basalamProductsPayloadJSON,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1669,7 +1637,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         )
                       : const Icon(Icons.inventory_2_outlined),
                   label: Text(
-                    isFa ? 'سینک دستی کالا' : 'Run manual product sync',
+                    t.basalamRunManualProductSync,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1678,9 +1646,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                   maxLines: 4,
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
-                    labelText: isFa
-                        ? 'لیست انتشار کالا به باسلام (JSON)'
-                        : 'Basalam publish payload (JSON)',
+                    labelText: t.basalamBasalamPublishPayloadJSON,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1696,9 +1662,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         )
                       : const Icon(Icons.cloud_upload_outlined),
                   label: Text(
-                    isFa
-                        ? 'انتشار/به‌روزرسانی کالا در باسلام'
-                        : 'Publish/update products to Basalam',
+                    t.basalamPublishUpdateProductsToBasalam,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1709,7 +1673,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         controller: _pullPageCtl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: isFa ? 'صفحه Pull' : 'Pull page',
+                          labelText: t.basalamPullPage,
                         ),
                       ),
                     ),
@@ -1719,7 +1683,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         controller: _pullPerPageCtl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: isFa ? 'تعداد هر صفحه' : 'Per page',
+                          labelText: t.basalamPerPage,
                         ),
                       ),
                     ),
@@ -1738,9 +1702,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         )
                       : const Icon(Icons.cloud_download_outlined),
                   label: Text(
-                    isFa
-                        ? 'واکشی افزایشی کالا از باسلام'
-                        : 'Pull products from Basalam',
+                    t.basalamPullProductsFromBasalam,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1751,7 +1713,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         controller: _pushSinceMinutesCtl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: isFa ? 'از N دقیقه قبل' : 'Since minutes',
+                          labelText: t.basalamSinceMinutes,
                         ),
                       ),
                     ),
@@ -1761,7 +1723,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         controller: _pushLimitCtl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: isFa ? 'حداکثر آیتم' : 'Push limit',
+                          labelText: t.basalamPushLimit,
                         ),
                       ),
                     ),
@@ -1780,9 +1742,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         )
                       : const Icon(Icons.publish_outlined),
                   label: Text(
-                    isFa
-                        ? 'Push افزایشی کالا به باسلام'
-                        : 'Push incremental products to Basalam',
+                    t.basalamPushIncrementalProductsToBasalam,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1793,7 +1753,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         controller: _retryLimitCtl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: isFa ? 'تعداد retry' : 'Retry limit',
+                          labelText: t.basalamRetryLimit,
                         ),
                       ),
                     ),
@@ -1813,7 +1773,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                               )
                             : const Icon(Icons.refresh_outlined),
                         label: Text(
-                          isFa ? 'Retry صف انتشار' : 'Retry publish queue',
+                          t.basalamRetryPublishQueue,
                         ),
                       ),
                     ),
@@ -1832,16 +1792,12 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         )
                       : const Icon(Icons.account_balance_wallet_outlined),
                   label: Text(
-                    isFa
-                        ? 'همگام‌سازی پرداخت‌های تاییدنشده'
-                        : 'Sync unverified payments',
+                    t.basalamSyncUnverifiedPayments,
                   ),
                 ),
                 const Divider(height: 28),
                 Text(
-                  isFa
-                      ? 'پل چت باسلام ↔ CRM (تست عملیاتی)'
-                      : 'Basalam ↔ CRM chat bridge (operational test)',
+                  t.basalamBasalamCRMChatBridgeOperationalTest,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
@@ -1850,9 +1806,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                   maxLines: 5,
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
-                    labelText: isFa
-                        ? 'نمونه پیام ورودی چت (JSON)'
-                        : 'Inbound chat payload (JSON)',
+                    labelText: t.basalamInboundChatPayloadJSON,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1868,7 +1822,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         )
                       : const Icon(Icons.forum_outlined),
                   label: Text(
-                    isFa ? 'سینک پیام ورودی چت' : 'Sync inbound chat message',
+                    t.basalamSyncInboundChatMessage,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1876,15 +1830,13 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                   controller: _replyConversationIdCtl,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: isFa ? 'شناسه مکالمه CRM' : 'CRM conversation ID',
+                    labelText: t.basalamCrmConversationID,
                   ),
                 ),
                 TextField(
                   controller: _replyChatIdCtl,
                   decoration: InputDecoration(
-                    labelText: isFa
-                        ? 'شناسه چت باسلام (اختیاری)'
-                        : 'Basalam chat ID (optional)',
+                    labelText: t.basalamBasalamChatIDOptional,
                   ),
                 ),
                 TextField(
@@ -1892,7 +1844,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                   minLines: 2,
                   maxLines: 4,
                   decoration: InputDecoration(
-                    labelText: isFa ? 'متن پاسخ اپراتور' : 'Operator reply text',
+                    labelText: t.basalamOperatorReplyText,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1908,7 +1860,7 @@ class _BasalamIntegrationPageState extends State<BasalamIntegrationPage> {
                         )
                       : const Icon(Icons.reply_outlined),
                   label: Text(
-                    isFa ? 'ارسال پاسخ به باسلام' : 'Send reply to Basalam',
+                    t.basalamSendReplyToBasalam,
                   ),
                 ),
               ],

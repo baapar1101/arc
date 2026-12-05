@@ -383,7 +383,7 @@ async def create_transfer_endpoint(
     # اطمینان از اینکه currency_id وجود دارد
     currency_id_value = body_dict.get("currency_id")
     if not currency_id_value:
-        raise ApiError("CURRENCY_REQUIRED", "currency_id is required", http_status=400)
+        raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED", http_status=400)
     
     service_data = {
         "document_date": body_dict.get("document_date"),
@@ -528,10 +528,10 @@ async def get_transfer_endpoint(
     """
     result = get_transfer(db, document_id)
     if not result:
-        raise ApiError("DOCUMENT_NOT_FOUND", "سند انتقال یافت نشد", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     business_id = result.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "شما به این سند دسترسی ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     return success_response(data=format_datetime_fields(result, request), request=request, message="TRANSFER_DETAILS")
 
 
@@ -550,7 +550,7 @@ async def export_single_transfer_pdf(
     """خروجی PDF تک سند انتقال"""
     from weasyprint import HTML
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import negotiate_locale, get_translator, apply_format
     from app.core.calendar import CalendarConverter, get_calendar_type_from_header
     from html import escape
     from app.services.pdf.template_renderer import render_template
@@ -558,16 +558,14 @@ async def export_single_transfer_pdf(
     # دریافت سند
     result = get_transfer(db, document_id)
     if not result:
-        raise ApiError(
-            "DOCUMENT_NOT_FOUND",
-            "Transfer document not found",
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND",
             http_status=404
         )
     
     # بررسی دسترسی
     business_id = result.get("business_id")
     if business_id and not auth_context.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت اطلاعات کسب‌وکار + فایل‌های گرافیکی (لوگو/مهر/امضا)
     business_name = ""
@@ -669,11 +667,12 @@ async def export_single_transfer_pdf(
     # Locale handling
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
     
     # Get calendar type for date formatting
     calendar_type = get_calendar_type_from_header(request.headers.get("X-Calendar-Type"))
     if not calendar_type:
-        calendar_type = "jalali" if is_fa else "gregorian"
+        calendar_type = "gregorian"
     
     # آماده‌سازی داده‌ها
     doc_type_name = result.get("document_type_name", "انتقال")
@@ -709,7 +708,7 @@ async def export_single_transfer_pdf(
     except Exception:
         generated_at = datetime.datetime.now().strftime('%Y/%m/%d %H:%M')
     
-    title_text = f"سند {doc_type_name}" if is_fa else f"{doc_type_name} Document"
+    title_text = apply_format(tr.t("UI_DOC_TYPE_NAME_DOCUMENT", default="{doc_type_name} Document"), doc_type_name=doc_type_name)
     try:
         from app.services.print_footer_settings import build_generated_at_pdf_footer
 
@@ -724,9 +723,10 @@ async def export_single_transfer_pdf(
             formatted_generated_at=generated_at,
             preparer_name=(result.get("created_by_name") or pn or None),
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
-        footer_text = f"تولید شده در {generated_at}" if is_fa else f"Generated at {generated_at}"
+        footer_text = apply_format(tr.t("UI_GENERATED_AT_GENERATED_AT", default="Generated at {generated_at}"), generated_at=generated_at)
 
     # تلاش برای رندر با قالب سفارشی (transfers/detail)
     resolved_html = None
@@ -757,6 +757,7 @@ async def export_single_transfer_pdf(
             "title_text": title_text,
             "generated_at": generated_at,
             "is_fa": is_fa,
+            "tr": tr,
             "business_logo_data_uri": business_logo_data_uri,
             "business_stamp_data_uri": business_stamp_data_uri,
             "owner_signature_data_uri": owner_signature_data_uri,
@@ -817,6 +818,7 @@ async def export_single_transfer_pdf(
             "title_text": title_text,
             "generated_at": generated_at,
             "is_fa": is_fa,
+            "tr": tr,
             "paper_size": paper_size,
             "orientation": orientation,
             "footer_text": footer_text,
@@ -969,10 +971,10 @@ async def delete_transfer_endpoint(
     if result:
         business_id = result.get("business_id")
         if business_id and not ctx.can_access_business(business_id):
-            raise ApiError("FORBIDDEN", "شما به این سند دسترسی ندارید", http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     ok = delete_transfer(db, document_id)
     if not ok:
-        raise ApiError("DOCUMENT_NOT_FOUND", "سند انتقال یافت نشد", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     return success_response(data={"deleted": True, "document_id": document_id}, request=request, message="TRANSFER_DELETED")
 
 
@@ -1101,10 +1103,10 @@ async def update_transfer_endpoint(
     """
     result = get_transfer(db, document_id)
     if not result:
-        raise ApiError("DOCUMENT_NOT_FOUND", "سند انتقال یافت نشد", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     business_id = result.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "شما به این سند دسترسی ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # تبدیل Pydantic model به dict (فقط فیلدهای set شده)
     body_dict = body.dict(exclude_unset=True)
@@ -1131,15 +1133,11 @@ async def update_transfer_endpoint(
         source_id = body_dict.get("source_id")
         
         if source_type is None:
-            raise ApiError(
-                "VALIDATION_ERROR",
-                "برای تغییر source، هر دو فیلد source_type و source_id باید ارائه شوند",
+            raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
                 http_status=400
             )
         if source_id is None:
-            raise ApiError(
-                "VALIDATION_ERROR",
-                "برای تغییر source، هر دو فیلد source_type و source_id باید ارائه شوند",
+            raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
                 http_status=400
             )
         
@@ -1155,15 +1153,11 @@ async def update_transfer_endpoint(
         destination_id = body_dict.get("destination_id")
         
         if destination_type is None:
-            raise ApiError(
-                "VALIDATION_ERROR",
-                "برای تغییر destination، هر دو فیلد destination_type و destination_id باید ارائه شوند",
+            raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
                 http_status=400
             )
         if destination_id is None:
-            raise ApiError(
-                "VALIDATION_ERROR",
-                "برای تغییر destination، هر دو فیلد destination_type و destination_id باید ارائه شوند",
+            raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR",
                 http_status=400
             )
         
@@ -1490,11 +1484,12 @@ async def export_transfers_pdf(
     # Locale and calendar
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
     
     # Get calendar type for date formatting
     calendar_type = get_calendar_type_from_header(request.headers.get("X-Calendar-Type"))
     if not calendar_type:
-        calendar_type = "jalali" if is_fa else "gregorian"
+        calendar_type = "gregorian"
     
     # Format generated date based on calendar
     try:
@@ -1605,7 +1600,7 @@ async def export_transfers_pdf(
     except Exception:
         business_name = ""
 
-    title_text = "لیست انتقال‌ها" if is_fa else "Transfers List"
+    title_text = tr.t("UI_TRANSFERS_LIST", default="Transfers List")
     try:
         from app.services.print_footer_settings import build_generated_at_pdf_footer
 
@@ -1620,9 +1615,10 @@ async def export_transfers_pdf(
             formatted_generated_at=generated_at,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
-        footer_text = f"تولید شده در {generated_at}" if is_fa else f"Generated at {generated_at}"
+        footer_text = apply_format(tr.t("UI_GENERATED_AT_GENERATED_AT", default="Generated at {generated_at}"), generated_at=generated_at)
 
     # Template context
     template_context: Dict[str, Any] = {
@@ -1630,6 +1626,7 @@ async def export_transfers_pdf(
         "business_name": business_name,
         "generated_at": generated_at,
         "is_fa": is_fa,
+        "tr": tr,
         "fa_font_url_regular": None,
         "fa_font_url_bold": None,
         "headers": headers,
@@ -1644,7 +1641,7 @@ async def export_transfers_pdf(
 
     # Embed Farsi fonts (YekanBakhFaNum)
     try:
-        if is_fa:
+        if locale in ARABIC_SCRIPT_LOCALES:
             project_root = Path(__file__).resolve().parents[4]
             fonts_dir = project_root / "hesabixUI" / "hesabix_ui" / "assets" / "fonts"
             regular_path = fonts_dir / "YekanBakhFaNum-Regular.ttf"

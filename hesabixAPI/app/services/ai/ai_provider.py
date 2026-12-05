@@ -122,40 +122,28 @@ class OpenAIProvider(AIProviderBase):
             )
             or ("context length" in el and ("exceed" in el or "exceeds" in el))
         ):
-            raise ApiError(
-                "AI_INVALID_MAX_TOKENS",
-                "مقدار «حداکثر توکن» در تنظیمات AI برای این سرویس بیش‌ازحد مجاز است. "
+            raise ApiError("AI_INVALID_MAX_TOKENS", "AI_INVALID_MAX_TOKENS"
                 f"لطفاً مقدار را به عددی معقول (مثلاً ۴۰۰۰ تا {_MAX_SAFE_CHAT_OUTPUT_TOKENS}) کاهش دهید.",
                 http_status=400,
             ) from e
         if _is_openai_model_unavailable_error(error_message):
-            raise ApiError(
-                "MODEL_NOT_AVAILABLE",
-                f"مدل '{model}' در دسترس نیست. لطفاً مدل دیگری را در تنظیمات AI انتخاب کنید.",
+            raise ApiError("MODEL_NOT_AVAILABLE", "MODEL_NOT_AVAILABLE",
                 http_status=400,
             ) from e
         if "api_key" in el or "authentication" in el:
-            raise ApiError(
-                "INVALID_API_KEY",
-                "API Key نامعتبر است. لطفاً API Key را در تنظیمات AI بررسی کنید.",
+            raise ApiError("INVALID_API_KEY", "INVALID_API_KEY",
                 http_status=400,
             ) from e
         if "rate_limit" in el or "quota" in el:
-            raise ApiError(
-                "RATE_LIMIT_EXCEEDED",
-                "محدودیت استفاده از API رسیده است. لطفاً بعداً تلاش کنید.",
+            raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED",
                 http_status=429,
             ) from e
         if "debtor" in el or "insufficient" in el and "balance" in el:
-            raise ApiError(
-                "AI_PROVIDER_BILLING",
-                "اعتبار حساب AI Provider (آروان کلاد) تمام شده است. "
+            raise ApiError("AI_PROVIDER_BILLING", "AI_PROVIDER_BILLING"
                 "لطفاً حساب را شارژ کنید یا مدل/ارائه‌دهنده دیگری تنظیم کنید.",
                 http_status=402,
             ) from e
-        raise ApiError(
-            "AI_PROVIDER_ERROR",
-            f"خطا در ارتباط با AI Provider: {error_message}",
+        raise ApiError("AI_PROVIDER_ERROR", "AI_PROVIDER_ERROR",
             http_status=500,
         ) from e
     

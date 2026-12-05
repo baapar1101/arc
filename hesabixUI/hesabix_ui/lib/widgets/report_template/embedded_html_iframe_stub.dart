@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class ReportTemplateEmbeddedHtml extends StatelessWidget {
   final String html;
@@ -12,8 +14,8 @@ class ReportTemplateEmbeddedHtml extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text('پیش‌نمایش HTML فقط در نسخه وب در دسترس است.'),
+    return Center(
+      child: Text(appL10n().rptHtmlPreviewIsOnlyAvailableOn),
     );
   }
 }

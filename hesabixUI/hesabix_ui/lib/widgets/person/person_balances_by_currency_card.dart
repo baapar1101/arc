@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/currency_display_utils.dart';
 import 'package:hesabix_ui/widgets/multi_currency_gate.dart';
 
@@ -53,10 +55,10 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
       for (final raw in balances) {
         final b = Map<String, dynamic>.from(raw as Map);
         if (b['is_base_currency'] == true) {
-          return (b['currency_symbol'] ?? b['currency_code'] ?? 'ریال').toString();
+          return (b['currency_symbol'] ?? b['currency_code'] ?? appL10n().taxCurrencyRial).toString();
         }
       }
-      return 'ریال';
+      return appL10n().taxCurrencyRial;
     }();
 
     return Padding(
@@ -78,7 +80,7 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'مانده به تفکیک ارز',
+                      appL10n().pBalBalanceByCurrency,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -94,21 +96,23 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
                 final dp = (b['decimal_places'] as num?)?.toInt() ?? 2;
                 final st = (b['status'] ?? '').toString();
                 final isBase = b['is_base_currency'] == true;
+                final l10n = appL10n();
                 final line = formatPersonCurrencyBalanceLine(
                   balance: bal,
                   currencyUnit: unit,
                   status: st,
+                  l10n: l10n,
                   baseEquivalent: baseEq,
                   baseUnit: baseUnit,
                   isBaseCurrency: isBase,
                   balanceDecimalPlaces: dp,
                   baseDecimalPlaces: 0,
                 );
-                final stLabel = personBalanceStatusLabel(st);
+                final statusCode = personBalanceStatusCode(st);
                 Color? accent;
-                if (stLabel == 'بدهکار') {
+                if (statusCode == 'debtor') {
                   accent = theme.colorScheme.error;
-                } else if (stLabel == 'بستانکار') {
+                } else if (statusCode == 'creditor') {
                   accent = const Color(0xFF2E7D32);
                 }
 
@@ -125,7 +129,7 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          isBase ? 'پایه' : code,
+                          isBase ? appL10n().invLeftBase : code,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w700,
@@ -149,12 +153,12 @@ class PersonBalancesByCurrencyCard extends StatelessWidget {
               }),
               const Divider(height: 18),
               Text(
-                'جمع معادل پایه: ${formatPersonNetBalanceDisplay(balance: totalBase, status: payload?['status']?.toString(), unit: baseUnit)}',
+                '${appL10n().personDlgBalance}: ${formatPersonNetBalanceDisplay(balance: totalBase, l10n: appL10n(), status: payload?['status']?.toString(), unit: baseUnit)}',
                 style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 2),
               Text(
-                'معادل ریالی بر اساس نرخ مرجع ثبت‌شده در اسناد محاسبه شده است.',
+                appL10n().pBalTheBaseCurrencyEquivalentIsCalculated,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

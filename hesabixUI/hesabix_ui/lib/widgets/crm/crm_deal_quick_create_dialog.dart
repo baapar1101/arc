@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/models/person_model.dart';
@@ -62,7 +64,7 @@ class _CrmDealQuickCreateDialogState extends State<CrmDealQuickCreateDialog> {
         businessId: widget.businessId,
         aliasName: widget.initialPersonName?.trim().isNotEmpty == true
             ? widget.initialPersonName!
-            : 'مشتری',
+            : appL10n().personTypeCustomer,
         personTypes: [PersonType.customer],
         createdAt: DateTime(2020, 1, 1),
         updatedAt: DateTime(2020, 1, 1),
@@ -98,15 +100,15 @@ class _CrmDealQuickCreateDialogState extends State<CrmDealQuickCreateDialog> {
 
   Future<void> _save() async {
     if (_titleCtrl.text.trim().isEmpty) {
-      SnackBarHelper.show(context, message: 'عنوان الزامی است', isError: true);
+      SnackBarHelper.show(context, message: appL10n().monTitleIsRequired, isError: true);
       return;
     }
     if (_personId == null) {
-      SnackBarHelper.show(context, message: 'انتخاب مشتری الزامی است', isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmDealCustomerIsRequired, isError: true);
       return;
     }
     if (_processId == null || _stageId == null) {
-      SnackBarHelper.show(context, message: 'پایپلاین و مرحله الزامی است', isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmDealPipelineAndStageAreRequired, isError: true);
       return;
     }
     final amount = double.tryParse(_amountCtrl.text.trim().replaceAll(',', '')) ?? 0;
@@ -124,10 +126,10 @@ class _CrmDealQuickCreateDialogState extends State<CrmDealQuickCreateDialog> {
       if (!mounted) return;
       Navigator.of(context).pop(created);
       widget.onSaved();
-      SnackBarHelper.show(context, message: 'فرصت فروش ایجاد شد');
+      SnackBarHelper.show(context, message: appL10n().crmQckDealCreated);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -136,28 +138,28 @@ class _CrmDealQuickCreateDialogState extends State<CrmDealQuickCreateDialog> {
   @override
   Widget build(BuildContext context) {
     return CrmResponsiveDialog(
-      title: 'فرصت فروش جدید',
-      subtitle: 'مشتری، عنوان و مرحله را مشخص کنید.',
+      title: appL10n().crmDlNewSalesOpportunity,
+      subtitle: appL10n().crmQckSpecifyTheCustomerTitleAndStage,
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('انصراف')),
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text(appL10n().cancel)),
         FilledButton(
           onPressed: _saving ? null : _save,
           child: _saving
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('ایجاد'),
+              : Text(appL10n().create),
         ),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CrmSectionCard(
-            title: 'مشتری و عنوان',
+            title: appL10n().crmQckCustomerAndTitle,
             child: Column(
               children: [
                 PersonComboboxWidget(
                   businessId: widget.businessId,
-                  label: 'مشتری *',
-                  hintText: 'جست‌وجو و انتخاب مشتری',
+                  label: appL10n().crmQckCustomer,
+                  hintText: appL10n().repairShopCustomerHint,
                   isRequired: true,
                   personTypes: [PersonType.customer.persianName],
                   selectedPerson: _person,
@@ -169,13 +171,13 @@ class _CrmDealQuickCreateDialogState extends State<CrmDealQuickCreateDialog> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _titleCtrl,
-                  decoration: const InputDecoration(labelText: 'عنوان *', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: appL10n().loanFacilityFieldTitle, border: OutlineInputBorder()),
                   autofocus: widget.initialPersonId != null,
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _amountCtrl,
-                  decoration: const InputDecoration(labelText: 'مبلغ', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: appL10n().loanFacilityAmount, border: OutlineInputBorder()),
                   keyboardType: TextInputType.number,
                 ),
               ],
@@ -183,14 +185,14 @@ class _CrmDealQuickCreateDialogState extends State<CrmDealQuickCreateDialog> {
           ),
           const SizedBox(height: 16),
           CrmSectionCard(
-            title: 'پایپلاین',
+            title: appL10n().crmRepPipeline,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (widget.processDefs.length > 1) ...[
                   DropdownButtonFormField<int?>(
                     value: _processId,
-                    decoration: const InputDecoration(labelText: 'پایپلاین فروش', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: appL10n().crmConvertPipelineLabel, border: OutlineInputBorder()),
                     items: widget.processDefs
                         .map((p) => DropdownMenuItem<int?>(value: p['id'] as int?, child: Text(p['name']?.toString() ?? '')))
                         .toList(),
@@ -210,7 +212,7 @@ class _CrmDealQuickCreateDialogState extends State<CrmDealQuickCreateDialog> {
                 ],
                 DropdownButtonFormField<int?>(
                   value: _stageId,
-                  decoration: const InputDecoration(labelText: 'مرحله', border: OutlineInputBorder()),
+                  decoration: InputDecoration(labelText: appL10n().step, border: OutlineInputBorder()),
                   items: _stages
                       .map((s) => DropdownMenuItem<int?>(value: s['id'] as int?, child: Text(s['name']?.toString() ?? '')))
                       .toList(),

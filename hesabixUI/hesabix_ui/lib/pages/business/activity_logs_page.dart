@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -100,49 +101,49 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
 
   String _getCategoryLabel(String? category) {
     if (category == null) return '';
-    const labels = {
-      'accounting': 'حسابداری',
-      'warehouse': 'انبار',
-      'product': 'کالا',
-      'person': 'شخص',
-      'business': 'کسب و کار',
-      'user': 'کاربر',
-      'settings': 'تنظیمات',
-      'invoice': 'فاکتور',
-      'document': 'سند',
-      'workflow': 'گردش کار',
-      'marketplace': 'مارکت‌پلیس',
-      'storage': 'ذخیره‌سازی',
-      'payment': 'پرداخت',
-      'wallet': 'کیف پول',
-      'warranty': 'گارانتی',
-      'ai': 'هوش مصنوعی',
-      'support': 'پشتیبانی',
-      'other': 'سایر',
+    final labels = {
+      'accounting': appL10n().accounting,
+      'warehouse': appL10n().advancedProductionColWarehouse,
+      'product': appL10n().product,
+      'person': appL10n().person,
+      'business': appL10n().business,
+      'user': appL10n().user,
+      'settings': appL10n().settings,
+      'invoice': appL10n().invoice,
+      'document': appL10n().document,
+      'workflow': appL10n().payrollWorkflowSettings,
+      'marketplace': appL10n().aBusinessActivityLogsAdminMarketplace,
+      'storage': appL10n().aBusinessActivityLogsAdminStorage,
+      'payment': appL10n().installmentsTablePaid,
+      'wallet': appL10n().wallet,
+      'warranty': appL10n().warranty,
+      'ai': appL10n().aiMenu,
+      'support': appL10n().support,
+      'other': appL10n().other,
     };
     return labels[category] ?? category;
   }
 
   String _getActionLabel(String? action) {
     if (action == null) return '';
-    const labels = {
-      'create': 'ایجاد',
-      'update': 'ویرایش',
-      'delete': 'حذف',
-      'post': 'ثبت',
-      'cancel': 'لغو',
-      'approve': 'تایید',
-      'reject': 'رد',
-      'export': 'خروجی',
-      'import': 'ورودی',
-      'login': 'ورود',
-      'logout': 'خروج',
-      'logout_all': 'خروج از همه',
-      'login_failed': 'ورود ناموفق',
-      'password_change': 'تغییر رمز',
-      'execute': 'اجرا',
-      'execute_failed': 'اجرا ناموفق',
-      'restart_service': 'راه‌اندازی مجدد',
+    final labels = {
+      'create': appL10n().create,
+      'update': appL10n().reportTemplateEdit,
+      'delete': appL10n().reportTemplateDelete,
+      'post': appL10n().submit,
+      'cancel': appL10n().aiVoiceAdminCancel,
+      'approve': appL10n().reportTemplateSetDefaultTitle,
+      'reject': appL10n().firewallActionDeny,
+      'export': appL10n().export,
+      'import': appL10n().movementIn,
+      'login': appL10n().login,
+      'logout': appL10n().logout,
+      'logout_all': appL10n().aBusinessActivityLogsAdminSignOutEverywhere,
+      'login_failed': appL10n().aBusinessActivityLogsAdminFailedSignIn,
+      'password_change': appL10n().aBusinessActivityLogsAdminPasswordChange,
+      'execute': appL10n().execute,
+      'execute_failed': appL10n().aBusinessActivityLogsAdminRunFailed,
+      'restart_service': appL10n().serviceLogsRestart,
     };
     return labels[action] ?? action;
   }
@@ -179,7 +180,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
       persistTableFiltersPageId: ListFilterPageIds.activityLogsTable,
       reportModuleKey: 'activity_logs',
       reportSubtype: 'list',
-      title: 'گزارش فعالیت‌های کاربران',
+      title: appL10n().reportsActivityLogsTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -193,7 +194,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
       columns: [
         DateColumn(
           'created_at',
-          'تاریخ و زمان',
+          appL10n().dateTimeLabel,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -202,16 +203,16 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
         ),
         TextColumn(
           'user_name',
-          'کاربر',
+          appL10n().user,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
-            return m['user_name']?.toString() ?? 'نامشخص';
+            return m['user_name']?.toString() ?? appL10n().taxVatUnknown;
           },
         ),
         TextColumn(
           'category',
-          'دسته فعالیت',
+          appL10n().aBusinessActivityLogsAdminCategory,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -220,7 +221,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
         ),
         TextColumn(
           'action',
-          'نوع عمل',
+          appL10n().aBusinessActivityLogsAdminAction,
           width: ColumnWidth.small,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -229,7 +230,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          appL10n().reportTemplateFieldDescription,
           width: ColumnWidth.large,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -238,7 +239,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
         ),
         TextColumn(
           'entity_info',
-          'موجودیت مرتبط',
+          appL10n().actLogRelatedEntity,
           width: ColumnWidth.medium,
           formatter: (item) {
             final m = item as Map<String, dynamic>;
@@ -260,14 +261,14 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
         leading: businessSubpageBackLeading(context, widget.businessId),
-        title: const Text('گزارش فعالیت‌های کاربران'),
+        title: Text(appL10n().reportsActivityLogsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -291,7 +292,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                       Icon(Icons.filter_list, color: cs.primary),
                       const SizedBox(width: 8),
                       Text(
-                        'فیلترها',
+                        appL10n().filters,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -306,7 +307,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                       SizedBox(
                         width: 160,
                         child: DateInputField(
-                          labelText: 'از تاریخ',
+                          labelText: appL10n().dateFrom,
                           value: _startDate,
                           calendarController: widget.calendarController,
                           onChanged: (date) {
@@ -320,7 +321,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                       SizedBox(
                         width: 160,
                         child: DateInputField(
-                          labelText: 'تا تاریخ',
+                          labelText: appL10n().dateTo,
                           value: _endDate,
                           calendarController: widget.calendarController,
                           onChanged: (date) {
@@ -335,15 +336,15 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                         width: 180,
                         child: DropdownButtonFormField<String>(
                           value: _selectedCategory,
-                          decoration: const InputDecoration(
-                            labelText: 'دسته فعالیت',
+                          decoration: InputDecoration(
+                            labelText: appL10n().aBusinessActivityLogsAdminCategory,
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
                           items: [
-                            const DropdownMenuItem<String>(
+                            DropdownMenuItem<String>(
                               value: null,
-                              child: Text('همه'),
+                              child: Text(appL10n().expiryReportAllStatuses),
                             ),
                             ..._categories.map((cat) => DropdownMenuItem<String>(
                               value: cat,
@@ -362,15 +363,15 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                         width: 180,
                         child: DropdownButtonFormField<String>(
                           value: _selectedEntityType,
-                          decoration: const InputDecoration(
-                            labelText: 'نوع موجودیت',
+                          decoration: InputDecoration(
+                            labelText: appL10n().woocommerceControlColumnEntityType,
                             border: OutlineInputBorder(),
                             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                           ),
                           items: [
-                            const DropdownMenuItem<String>(
+                            DropdownMenuItem<String>(
                               value: null,
-                              child: Text('همه'),
+                              child: Text(appL10n().expiryReportAllStatuses),
                             ),
                             ..._entityTypes.map((type) => DropdownMenuItem<String>(
                               value: type,
@@ -396,7 +397,7 @@ class _ActivityLogsPageState extends State<ActivityLogsPage> {
                           _refreshData();
                         },
                         icon: const Icon(Icons.clear),
-                        label: const Text('پاک کردن فیلترها'),
+                        label: Text(appL10n().woocommerceClearOrderFilters),
                       ),
                     ],
                   ),

@@ -196,16 +196,14 @@ def abandon_outbox_rows(
 	admin_note: str | None,
 ) -> int:
 	if confirm_phrase != ABANDON_CONFIRM_PHRASE:
-		raise ApiError(
-			"CONFIRM_REQUIRED",
-			"برای خالی کردن صف باید عبارت تأیید صحیح ارسال شود.",
+		raise ApiError("CONFIRM_REQUIRED", "CONFIRM_REQUIRED",
 			http_status=400,
 		)
 	if max_rows < 1 or max_rows > 500_000:
-		raise ApiError("INVALID_LIMIT", "max_rows باید بین 1 و 500000 باشد", http_status=400)
+		raise ApiError("INVALID_LIMIT", "INVALID_LIMIT", http_status=400)
 	for st in statuses:
 		if st not in ("failed", "pending"):
-			raise ApiError("INVALID_STATUS", "فقط failed یا pending مجاز است", http_status=400)
+			raise ApiError("INVALID_STATUS", "INVALID_STATUS", http_status=400)
 
 	note = (admin_note or "panel_abandon").strip()[:120]
 	suffix = f" | admin_abandon:{note}"

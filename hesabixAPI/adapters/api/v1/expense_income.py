@@ -143,9 +143,7 @@ async def get_expense_income_endpoint(
     
     if not result:
         from app.core.responses import ApiError
-        raise ApiError(
-            "DOCUMENT_NOT_FOUND",
-            "Expense/Income document not found",
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND",
             http_status=404
         )
     
@@ -153,7 +151,7 @@ async def get_expense_income_endpoint(
     business_id = result.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     return success_response(
         data=format_datetime_fields(result, request),
@@ -226,7 +224,7 @@ async def delete_multiple_expense_income_endpoint(
     document_ids = body.get("document_ids", [])
     if not document_ids:
         from app.core.responses import ApiError
-        raise ApiError("INVALID_REQUEST", "document_ids is required", http_status=400)
+        raise ApiError("INVALID_REQUEST", "INVALID_REQUEST", http_status=400)
     
     # بررسی دسترسی برای هر document
     from adapters.db.models.document import Document as DocumentModel
@@ -339,7 +337,7 @@ async def export_expense_income_pdf_endpoint(
     from fastapi.responses import Response
     from weasyprint import HTML
     from weasyprint.text.fonts import FontConfiguration
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import negotiate_locale, get_translator, apply_format
     from html import escape
     import datetime, json
     # دریافت پارامترهای فیلتر و تنظیمات
@@ -414,10 +412,11 @@ async def export_expense_income_pdf_endpoint(
     # Locale
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     now = datetime.datetime.now().strftime('%Y/%m/%d %H:%M')
-    title_text = "لیست اسناد هزینه/درآمد" if is_fa else "Expense/Income List"
-    label_biz = "کسب و کار" if is_fa else "Business"
-    label_date = "تاریخ تولید" if is_fa else "Generated Date"
+    title_text = tr.t("UI_EXPENSE_INCOME_LIST", default="Expense/Income List")
+    label_biz = tr.t("UI_BUSINESS", default="Business")
+    label_date = tr.t("UI_GENERATED_DATE", default="Generated Date")
     try:
         from app.services.print_footer_settings import build_generated_at_pdf_footer
 
@@ -432,9 +431,10 @@ async def export_expense_income_pdf_endpoint(
             formatted_generated_at=now,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
-        footer_text = f"تولید شده در {now}" if is_fa else f"Generated at {now}"
+        footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)
     headers_html = ''.join(f'<th>{escape(header)}</th>' for header in headers)
     rows_html = []
     for item in items:
@@ -453,6 +453,7 @@ async def export_expense_income_pdf_endpoint(
         "business_name": business_name,
         "generated_at": now,
         "is_fa": is_fa,
+        "tr": tr,
         "headers": headers,
         "keys": keys,
         "items": items,
@@ -538,11 +539,11 @@ async def get_expense_income_pdf_endpoint(
     item = get_expense_income(db, document_id)
     if not item:
         from app.core.responses import ApiError
-        raise ApiError("DOCUMENT_NOT_FOUND", "Document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
     business_id = item.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
         from app.core.responses import ApiError
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     # اطلاعات کسب‌وکار
     business_name = ""
@@ -595,6 +596,7 @@ async def get_expense_income_pdf_endpoint(
     # Locale و Calendar
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
+    tr = get_translator(locale)
     from app.core.calendar import CalendarConverter, get_calendar_type_from_header
     from datetime import datetime as _dt
     def _parse_dt(val: str | None) -> _dt | None:
@@ -658,9 +660,9 @@ async def get_expense_income_pdf_endpoint(
         from app.services.print_footer_settings import build_print_meta_footer_line
 
         _now_ft = datetime.datetime.now()
-        cal_str = str(calendar_type) if calendar_type else ("jalali" if is_fa else "gregorian")
+        cal_str = str(calendar_type) if calendar_type else ("gregorian")
         if cal_str not in ("jalali", "gregorian"):
-            cal_str = "jalali" if is_fa else "gregorian"
+            cal_str = "gregorian"
         _footer_text = build_print_meta_footer_line(
             db,
             business_id,
@@ -668,6 +670,7 @@ async def get_expense_income_pdf_endpoint(
             preparer_name=(item.get("created_by_name") or None),
             is_fa=is_fa,
             calendar_type=cal_str,
+            locale=locale,
         )
     except Exception:
         _footer_text = ""
@@ -680,6 +683,7 @@ async def get_expense_income_pdf_endpoint(
         "counterparty_lines": raw_cps,
         "counterparty_lines_fmt": counterparty_lines_fmt,
         "is_fa": is_fa,
+        "tr": tr,
         "is_jalali": (calendar_type == "jalali"),
         "fa_font_url_regular": fa_font_url_regular,
         "fa_font_url_bold": fa_font_url_bold,
@@ -721,7 +725,7 @@ async def get_expense_income_pdf_endpoint(
         "pdf/expense_income/detail.html",
         {
             **template_context,
-            "title_text": ("سند هزینه/درآمد" if is_fa else "Expense/Income"),
+            "title_text": (tr.t("UI_EXPENSE_INCOME", default="Expense/Income")),
             "paper_size": paper_size,
             "orientation": orientation,
         },

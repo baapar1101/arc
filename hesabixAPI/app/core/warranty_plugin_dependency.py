@@ -38,17 +38,13 @@ def require_warranty_plugin_active(business_id_param: str = "business_id"):
                 pass
         
         if not business_id:
-            raise ApiError(
-                "INVALID_BUSINESS_ID",
-                f"شناسه کسب و کار ({business_id_param}) معتبر نیست",
+            raise ApiError("INVALID_BUSINESS_ID", "INVALID_BUSINESS_ID",
                 http_status=400
             )
         
         # بررسی فعال بودن پلاگین
         if not _check_warranty_plugin_active(db, business_id):
-            raise ApiError(
-                "PLUGIN_NOT_ACTIVE",
-                "پلاگین گارانتی برای این کسب و کار فعال نیست",
+            raise ApiError("PLUGIN_NOT_ACTIVE", "PLUGIN_NOT_ACTIVE",
                 http_status=403
             )
         

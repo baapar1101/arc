@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'ai_visualization_spec.dart';
 
@@ -90,7 +92,10 @@ class AIChatTableWidget extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: Text(
-                'نمایش $maxDisplayRows از ${spec.rows.length} ردیف',
+                appL10n().aiTblShowingP0OfP1Rows(
+                  '$maxDisplayRows',
+                  '${spec.rows.length}',
+                ),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),

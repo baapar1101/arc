@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
 /// حالت‌های اجرای دستیار AI در چت کسب‌وکار.
 abstract final class AIExecutionMode {
@@ -18,27 +19,27 @@ abstract final class AIExecutionMode {
     return isValid(v) ? v : defaultMode;
   }
 
-  static String label(String mode) {
+  static String label(String mode, AppLocalizations l10n) {
     switch (normalize(mode)) {
       case supervised:
-        return 'با تأیید من';
+        return l10n.aiExecWithMyApproval;
       case autonomous:
-        return 'خودکار';
+        return l10n.bizInfoAutomatic;
       case analyzer:
       default:
-        return 'تحلیلگر';
+        return l10n.aiExecAnalyst;
     }
   }
 
-  static String description(String mode) {
+  static String description(String mode, AppLocalizations l10n) {
     switch (normalize(mode)) {
       case supervised:
-        return 'هر تغییر قبل از اجرا نیاز به تأیید شما دارد';
+        return l10n.aiExecSupervisedDescription;
       case autonomous:
-        return 'اجرای مستقیم تغییرات؛ عملیات پرریسک همچنان تأیید می‌خواهند';
+        return l10n.aiExecAutonomousDescription;
       case analyzer:
       default:
-        return 'فقط خواندن و تحلیل — بدون تغییر در داده‌ها';
+        return l10n.aiExecAnalyzerDescription;
     }
   }
 

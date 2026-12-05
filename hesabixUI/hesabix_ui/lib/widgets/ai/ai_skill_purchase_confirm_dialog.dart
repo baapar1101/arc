@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// تأیید خرید مهارت پولی از کیف پول
 class AISkillPurchaseConfirmDialog extends StatelessWidget {
@@ -42,15 +44,15 @@ class AISkillPurchaseConfirmDialog extends StatelessWidget {
     final insufficient = shortfall > 0;
 
     return AlertDialog(
-      title: const Text('تأیید خرید مهارت'),
+      title: Text(appL10n().aiBuyConfirmSkillPurchase),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _row('مهارت', skillTitle),
-          _row('مبلغ', '$price $currencySymbol'),
+          _row(appL10n().aAiAdminHubPageSkills, skillTitle),
+          _row(appL10n().loanFacilityAmount, '$price $currencySymbol'),
           const Divider(height: 20),
-          _row('موجودی کیف پول', '$walletBalance $currencySymbol'),
+          _row(appL10n().aiRevWalletBalance, '$walletBalance $currencySymbol'),
           if (insufficient) ...[
             const SizedBox(height: 12),
             Container(
@@ -60,23 +62,23 @@ class AISkillPurchaseConfirmDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                'موجودی کافی نیست. کمبود: ${shortfall.toStringAsFixed(0)} $currencySymbol',
+                appL10n().aiBuyInsufficientBalanceShortfallP0P1('${shortfall.toStringAsFixed(0)}', '${currencySymbol}'),
                 style: theme.textTheme.bodySmall?.copyWith(color: cs.onErrorContainer),
               ),
             ),
           ],
           const SizedBox(height: 8),
           Text(
-            'مبلغ از کیف پول کسر می‌شود.',
+            appL10n().aiBuyTheAmountWillBeDeductedFrom,
             style: theme.textTheme.labelSmall?.copyWith(color: cs.onSurfaceVariant),
           ),
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('انصراف')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(appL10n().cancel)),
         FilledButton(
           onPressed: insufficient ? null : () => Navigator.pop(context, true),
-          child: const Text('خرید و نصب'),
+          child: Text(appL10n().aiBuyBuyAndInstall),
         ),
       ],
     );

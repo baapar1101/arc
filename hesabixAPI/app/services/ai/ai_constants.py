@@ -78,9 +78,19 @@ VECTOR_CANDIDATE_RETRIEVAL = False
 # Refuse O(N) hashed-ngram scan above this authorized-set size.
 VECTOR_BRUTE_FORCE_MAX = 512
 # off | eval | canary | majority | full — never bypasses PROGRESSIVE_SCHEMA_LOADING.
+# Independent 5% canary (indexed-style): master flag stays False; percent can still enroll.
 PROGRESSIVE_ROLLOUT_STAGE = "off"
 PROGRESSIVE_CANARY_PERCENT = 5
+PROGRESSIVE_CANARY_SALT = "progressive-schema-v1"
 MAX_DISCOVERY_RETRIES = 1
+# Append-only discovered tool names per chat session (provider prefix cache).
+SESSION_TOOL_PREFIX_TTL_SEC = 6 * 60 * 60
+# Skill-first tool offer. Master flag stays False; percent canary is independent.
+SKILL_FIRST_ENABLED = False
+SKILL_FIRST_CANARY_PERCENT = 5
+SKILL_FIRST_CANARY_SALT = "skill-first-v1"
+SKILL_FIRST_MAX_TOOLS = 20
+SKILL_FIRST_DOMAIN_LIMIT = 2
 
 # سقف همزمانی ابزارهای read-only در یک نوبت (writeها همیشه سریال‌اند)
 MAX_PARALLEL_READ_TOOLS = 4
@@ -110,8 +120,14 @@ MAX_SYSTEM_PROMPT_CHARS = 32_000
 # دروازهٔ CI برای suite طلایی آفلاین (بدون فراخوانی مدل زنده)
 MIN_OFFLINE_EVAL_PASS_RATE = 100
 
-# بودجهٔ تخمینی توکن ورودی (قبل از ارسال به مدل)
+# بودجهٔ تخمینی توکن ورودی — پیش‌فرض وقتی پنجرهٔ مدل ناشناخته است.
 CONTEXT_INPUT_TOKEN_BUDGET = 28_000
+CONTEXT_BUDGET_OUTPUT_RESERVE = 1_024
+CONTEXT_BUDGET_MIN_INPUT = 8_000
+CONTEXT_BUDGET_MAX_INPUT = 200_000
+# تخمین توکن فارسی/عربی نسبت به chars/4 ارائه‌دهنده (صورتحساب واقعی از usage است).
+PERSIAN_TOKEN_COEFFICIENT = 1.6
+PERSIAN_SCRIPT_RATIO_THRESHOLD = 0.3
 CONTEXT_SUMMARIZE_THRESHOLD_RATIO = 0.72
 CONTEXT_KEEP_RECENT_MESSAGES = 24
 CONTEXT_KEEP_HEAD_MESSAGES = 4
@@ -259,5 +275,7 @@ PROMPT_CACHE_ENABLED = True
 PROMPT_CACHE_MIN_STATIC_TOKENS = 1024
 # TTL Anthropic: "5m" (پیش‌فرض) یا "1h"
 ANTHROPIC_PROMPT_CACHE_TTL = "5m"
+# هستهٔ نقش/سیاست پایدارتر از بینش جلسه است.
+ANTHROPIC_STATIC_PROMPT_CACHE_TTL = "1h"
 # OpenAI extended retention: "in_memory" (پیش‌فرض) یا "24h"
 OPENAI_PROMPT_CACHE_RETENTION = "in_memory"

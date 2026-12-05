@@ -339,7 +339,7 @@ def register_mcp_office_automation_functions(registry) -> None:
 		"sender_name": {"type": "string"}, "sender_org": {"type": "string"}, "receiver_name": {"type": "string"},
 		"receiver_org": {"type": "string"}, "sender_position_id": {"type": ["integer", "null"]},
 		"receiver_position_id": {"type": ["integer", "null"]}, "format_id": {"type": ["integer", "null"]},
-		"template_id": {"type": ["integer", "null"]}, "locale": {"type": "string", "enum": ["fa", "en"]},
+		"template_id": {"type": ["integer", "null"]}, "locale": {"type": "string", "enum": ["fa", "fa-AF", "ps", "ar", "tr", "ckb", "en"]},
 		"person_id": {"type": ["integer", "null"]}, "follow_up_at": {"type": ["string", "null"]},
 	}}
 	_register(registry, "create_oa_letter_draft", "ساخت پیش‌نویس نامه از سمت فعال. نیازمند تأیید.",

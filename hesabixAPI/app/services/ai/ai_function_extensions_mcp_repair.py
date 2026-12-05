@@ -139,7 +139,7 @@ def register_mcp_repair_functions(registry) -> None:
         db, bid, ctx = context["db"], int(context["business_id"]), context["user_context"]
         order = RepairOrderRepository(db).get_by_id(int(args["order_id"]), bid)
         if not order:
-            raise ValueError("سفارش تعمیر در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_a3c00d32d4c1")
         result = create_repair_invoice_accounting(db, bid, order, ctx.get_user_id())
         db.commit()
         return result

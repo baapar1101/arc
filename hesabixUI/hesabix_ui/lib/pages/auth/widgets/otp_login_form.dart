@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'auth_captcha_field.dart';
 import 'auth_primary_button.dart';
@@ -57,7 +58,7 @@ class OtpLoginForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     final sent = sessionId != null;
 
@@ -174,7 +175,7 @@ class OtpLoginForm extends StatelessWidget {
                     'sms': t.otpChannelSms,
                     'email': t.otpChannelEmail,
                     'telegram': t.otpChannelTelegram,
-                    'bale': 'بله',
+                    'bale': appL10n().yes,
                   };
                   return OutlinedButton(
                     onPressed: loading || onChangeChannel == null

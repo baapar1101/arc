@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/services/account_service.dart';
@@ -214,7 +215,7 @@ class _AccountsPageState extends State<AccountsPage> {
 	}
 
 	Future<void> _openCreateDialog({AccountNode? parent}) async {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		final codeCtrl = TextEditingController();
 		final nameCtrl = TextEditingController();
 		String? selectedType;
@@ -243,7 +244,7 @@ class _AccountsPageState extends State<AccountsPage> {
 												if (s != null) codeCtrl.text = s;
 											},
 											icon: const Icon(Icons.auto_fix_high, size: 18),
-											label: const Text('پیشنهاد کد'),
+											label: Text(appL10n().acctPgSuggestCode),
 										),
 									]),
 									const SizedBox(height: 10),
@@ -254,15 +255,15 @@ class _AccountsPageState extends State<AccountsPage> {
 									const SizedBox(height: 10),
 									DropdownButtonFormField<String>(
 										initialValue: selectedType,
-										items: const [
-											DropdownMenuItem(value: 'bank', child: Text('بانک')),
-											DropdownMenuItem(value: 'cash_register', child: Text('صندوق')),
-											DropdownMenuItem(value: 'petty_cash', child: Text('تنخواه')),
-											DropdownMenuItem(value: 'check', child: Text('چک')),
-											DropdownMenuItem(value: 'person', child: Text('شخص')),
-											DropdownMenuItem(value: 'product', child: Text('کالا')),
-											DropdownMenuItem(value: 'service', child: Text('خدمت')),
-											DropdownMenuItem(value: 'accounting_document', child: Text('سند حسابداری')),
+										items: [
+											DropdownMenuItem(value: 'bank', child: Text(appL10n().accountTypeBank)),
+											DropdownMenuItem(value: 'cash_register', child: Text(appL10n().cashBox)),
+											DropdownMenuItem(value: 'petty_cash', child: Text(appL10n().fixedAssetsCounterpartyPetty)),
+											DropdownMenuItem(value: 'check', child: Text(appL10n().checks)),
+											DropdownMenuItem(value: 'person', child: Text(appL10n().person)),
+											DropdownMenuItem(value: 'product', child: Text(appL10n().product)),
+											DropdownMenuItem(value: 'service', child: Text(appL10n().serviceType)),
+											DropdownMenuItem(value: 'accounting_document', child: Text(appL10n().accountTypeAccountingDocument)),
 										],
 										onChanged: (v) { selectedType = v; },
 										decoration: InputDecoration(labelText: t.type, prefixIcon: const Icon(Icons.category)),
@@ -292,7 +293,7 @@ class _AccountsPageState extends State<AccountsPage> {
 												if (s != null) codeCtrl.text = s;
 											}
 										},
-										decoration: const InputDecoration(labelText: 'حساب والد', prefixIcon: Icon(Icons.account_tree)),
+										decoration: InputDecoration(labelText: appL10n().acctPgParentAccount, prefixIcon: Icon(Icons.account_tree)),
 									),
 								],
 							),
@@ -329,7 +330,7 @@ class _AccountsPageState extends State<AccountsPage> {
 									if (!ctx.mounted) return;
          SnackBarHelper.show(
          ctx,
-         message: 'خطا در ایجاد حساب: ${ErrorExtractor.forContext(e, ctx)}',
+         message: appL10n().acctPgErrorCreatingAccountP0('${ErrorExtractor.forContext(e, ctx)}'),
        );
 								}
 							},
@@ -452,16 +453,16 @@ class _AccountsPageState extends State<AccountsPage> {
 											final bool canAddChild = widget.authStore.canWriteSection('accounting') && ((node.businessId == null && node.hasChildren) || isOwned);
 											final List<PopupMenuEntry<String>> items = <PopupMenuEntry<String>>[];
 											if (canAddChild) {
-												items.add(const PopupMenuItem<String>(value: 'add_child', child: Text('افزودن ریز حساب')));
+												items.add(PopupMenuItem<String>(value: 'add_child', child: Text(appL10n().acctPgAddSubAccount)));
 											}
 											if (canEdit) {
-												items.add(const PopupMenuItem<String>(value: 'edit', child: Text('ویرایش')));
+												items.add(PopupMenuItem<String>(value: 'edit', child: Text(appL10n().reportTemplateEdit)));
 											}
 											if (canDelete) {
-												items.add(const PopupMenuItem<String>(value: 'delete', child: Text('حذف')));
+												items.add(PopupMenuItem<String>(value: 'delete', child: Text(appL10n().reportTemplateDelete)));
 											}
 											if (items.isEmpty) {
-												return [const PopupMenuItem<String>(value: 'noop', enabled: false, child: Text('غیرقابل ویرایش'))];
+												return [PopupMenuItem<String>(value: 'noop', enabled: false, child: Text(appL10n().acctPgNotEditable))];
 											}
 											return items;
 										},
@@ -476,7 +477,7 @@ class _AccountsPageState extends State<AccountsPage> {
 	}
 
 	Future<void> _openEditDialog(AccountNode node) async {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		final codeCtrl = TextEditingController(text: node.code);
 		final nameCtrl = TextEditingController(text: node.name);
 		String? selectedType = node.accountType;
@@ -495,15 +496,15 @@ class _AccountsPageState extends State<AccountsPage> {
 								TextField(controller: nameCtrl, decoration: InputDecoration(labelText: t.title)),
 								DropdownButtonFormField<String>(
 									initialValue: selectedType,
-									items: const [
-										DropdownMenuItem(value: 'bank', child: Text('بانک')),
-										DropdownMenuItem(value: 'cash_register', child: Text('صندوق')),
-										DropdownMenuItem(value: 'petty_cash', child: Text('تنخواه')),
-										DropdownMenuItem(value: 'check', child: Text('چک')),
-										DropdownMenuItem(value: 'person', child: Text('شخص')),
-										DropdownMenuItem(value: 'product', child: Text('کالا')),
-										DropdownMenuItem(value: 'service', child: Text('خدمت')),
-										DropdownMenuItem(value: 'accounting_document', child: Text('سند حسابداری')),
+									items: [
+										DropdownMenuItem(value: 'bank', child: Text(appL10n().accountTypeBank)),
+										DropdownMenuItem(value: 'cash_register', child: Text(appL10n().cashBox)),
+										DropdownMenuItem(value: 'petty_cash', child: Text(appL10n().fixedAssetsCounterpartyPetty)),
+										DropdownMenuItem(value: 'check', child: Text(appL10n().checks)),
+										DropdownMenuItem(value: 'person', child: Text(appL10n().person)),
+										DropdownMenuItem(value: 'product', child: Text(appL10n().product)),
+										DropdownMenuItem(value: 'service', child: Text(appL10n().serviceType)),
+										DropdownMenuItem(value: 'accounting_document', child: Text(appL10n().accountTypeAccountingDocument)),
 									],
 									onChanged: (v) { selectedType = v; },
 									decoration: InputDecoration(labelText: t.type),
@@ -511,14 +512,14 @@ class _AccountsPageState extends State<AccountsPage> {
 								DropdownButtonFormField<String>(
 									initialValue: selectedParentId,
 									items: [
-										DropdownMenuItem<String>(value: null, child: Text('بدون والد')),
+										DropdownMenuItem<String>(value: null, child: Text(appL10n().acctPgNoParent)),
 										...parents.where((p) {
 											final bid = p['business_id'];
 											return (bid == null || bid.isEmpty) || bid == widget.businessId.toString();
 										}).map((p) => DropdownMenuItem<String>(value: p["id"], child: Text(p["title"]!))).toList(),
 									],
 									onChanged: (v) { selectedParentId = v; },
-									decoration: const InputDecoration(labelText: 'حساب والد'),
+									decoration: InputDecoration(labelText: appL10n().acctPgParentAccount),
 								),
 							],
 						),
@@ -547,7 +548,7 @@ class _AccountsPageState extends State<AccountsPage> {
 									if (!ctx.mounted) return;
          SnackBarHelper.show(
          ctx,
-         message: 'خطا در ویرایش حساب: ${ErrorExtractor.forContext(e, ctx)}',
+         message: appL10n().acctPgErrorEditingAccountP0('${ErrorExtractor.forContext(e, ctx)}'),
        );
 								}
 							},
@@ -567,14 +568,14 @@ class _AccountsPageState extends State<AccountsPage> {
 	}
 
 	Future<void> _confirmDelete(AccountNode node) async {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		final id = int.tryParse(node.id);
 		if (id == null) return;
 		final ok = await showGlassDialog<bool>(
 			context: context,
 			builder: (ctx) => AlertDialog(
 				title: Text(t.delete),
-				content: const Text('آیا مطمئن هستید؟'),
+				content: Text(appL10n().acctPgAreYouSure),
 				actions: [
 					TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t.cancel)),
 					FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(t.delete)),
@@ -596,7 +597,7 @@ class _AccountsPageState extends State<AccountsPage> {
 				if (!ctx.mounted) return;
     SnackBarHelper.show(
     ctx,
-    message: 'خطا در حذف حساب: ${ErrorExtractor.forContext(e, ctx)}',
+    message: appL10n().acctPgErrorDeletingAccountP0('${ErrorExtractor.forContext(e, ctx)}'),
   );
 			}
 		}
@@ -604,30 +605,6 @@ class _AccountsPageState extends State<AccountsPage> {
 
 	String _localizedAccountType(AppLocalizations t, String? value) {
 		if (value == null || value.isEmpty) return '-';
-		final ln = t.localeName;
-		if (ln.startsWith('fa')) {
-			switch (value) {
-				case 'bank':
-					return t.accountTypeBank;
-				case 'cash_register':
-					return t.accountTypeCashRegister;
-				case 'petty_cash':
-					return t.accountTypePettyCash;
-				case 'check':
-					return t.accountTypeCheck;
-				case 'person':
-					return t.accountTypePerson;
-				case 'product':
-					return t.accountTypeProduct;
-				case 'service':
-					return t.accountTypeService;
-				case 'accounting_document':
-					return t.accountTypeAccountingDocument;
-				default:
-					return value;
-			}
-		}
-		// English and other locales: humanize
 		String humanize(String v) {
 			return v
 				.split('_')
@@ -658,7 +635,7 @@ class _AccountsPageState extends State<AccountsPage> {
 
 	@override
 	Widget build(BuildContext context) {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		if (_loading && !_isSearchMode) return const Center(child: CircularProgressIndicator());
 		if (_error != null && !_isSearchMode) return Center(child: Text(_error!));
 		
@@ -676,7 +653,7 @@ class _AccountsPageState extends State<AccountsPage> {
 									child: TextField(
 										controller: _searchController,
 										decoration: InputDecoration(
-											hintText: 'جستجو در کد و نام حساب...',
+											hintText: appL10n().acctPgSearchAccountCodeAndName,
 											prefixIcon: const Icon(Icons.search),
 											border: OutlineInputBorder(
 												borderRadius: BorderRadius.circular(8),
@@ -779,7 +756,7 @@ class _AccountsPageState extends State<AccountsPage> {
 						Icon(Icons.search_off, size: 64, color: Colors.grey[400]),
 						const SizedBox(height: 16),
 						Text(
-							'نتیجه‌ای یافت نشد',
+							appL10n().businessesHubNoSearchResults,
 							style: TextStyle(fontSize: 16, color: Colors.grey[600]),
 						),
 					],
@@ -828,13 +805,13 @@ class _AccountsPageState extends State<AccountsPage> {
 														final bool canDelete = isOwned && !node.hasChildren;
 														final List<PopupMenuEntry<String>> items = <PopupMenuEntry<String>>[];
 														if (canEdit) {
-															items.add(const PopupMenuItem<String>(value: 'edit', child: Text('ویرایش')));
+															items.add(PopupMenuItem<String>(value: 'edit', child: Text(appL10n().reportTemplateEdit)));
 														}
 														if (canDelete) {
-															items.add(const PopupMenuItem<String>(value: 'delete', child: Text('حذف')));
+															items.add(PopupMenuItem<String>(value: 'delete', child: Text(appL10n().reportTemplateDelete)));
 														}
 														if (items.isEmpty) {
-															return [const PopupMenuItem<String>(value: 'noop', enabled: false, child: Text('غیرقابل ویرایش'))];
+															return [PopupMenuItem<String>(value: 'noop', enabled: false, child: Text(appL10n().acctPgNotEditable))];
 														}
 														return items;
 													},

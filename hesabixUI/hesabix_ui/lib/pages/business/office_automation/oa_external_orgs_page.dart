@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../services/office_automation_service.dart';
@@ -59,7 +60,7 @@ class _OaExternalOrgsPageState extends State<OaExternalOrgsPage> {
   }
 
   Future<void> _edit({Map<String, dynamic>? existing}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final fa = TextEditingController(text: '${(existing?['name_i18n'] as Map?)?['fa'] ?? existing?['title'] ?? ''}');
     final en = TextEditingController(text: '${(existing?['name_i18n'] as Map?)?['en'] ?? ''}');
     final code = TextEditingController(text: '${existing?['code'] ?? ''}');
@@ -139,7 +140,7 @@ class _OaExternalOrgsPageState extends State<OaExternalOrgsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.oaExternalOrgs),

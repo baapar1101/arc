@@ -240,9 +240,7 @@ class ReportTemplateService:
 			return
 		validation = validate_v4_design(module_key, subtype, design)
 		if validation.get("errors"):
-			raise ApiError(
-				"VALIDATION_ERROR",
-				"Invalid template design v4: " + "; ".join(validation["errors"]),
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR" + "; ".join(validation["errors"]),
 				http_status=400,
 				details={
 					"errors": validation["errors"],
@@ -274,7 +272,7 @@ class ReportTemplateService:
 			val = data.get(key)
 			if not is_update and key == "module_key":
 				if val is None or not str(val).strip():
-					raise ApiError("VALIDATION_ERROR", "Missing or empty field: module_key", http_status=400)
+					raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			if key in present and val is not None:
 				s = str(val).strip()
 				if not s:
@@ -298,12 +296,12 @@ class ReportTemplateService:
 			ch = data.get("content_html")
 			if not is_update:
 				if ch is None or not isinstance(ch, str) or not ch.strip():
-					raise ApiError("VALIDATION_ERROR", "Missing or empty field: content_html", http_status=400)
+					raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			if ch is not None:
 				if not isinstance(ch, str):
-					raise ApiError("VALIDATION_ERROR", "content_html must be a string", http_status=400)
+					raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 				if len(ch) > _MAX_HTML_LEN:
-					raise ApiError("VALIDATION_ERROR", "content_html is too large", http_status=413)
+					raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=413)
 
 		for frag in ("content_css", "header_html", "footer_html"):
 			if frag in present and data.get(frag) is not None:
@@ -316,27 +314,27 @@ class ReportTemplateService:
 		if "engine" in present and data.get("engine") is not None:
 			eng = str(data["engine"]).lower()
 			if eng not in _ALLOWED_ENGINES:
-				raise ApiError("VALIDATION_ERROR", "Invalid engine", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 		if "status" in present and data.get("status") is not None:
 			st = str(data["status"]).lower()
 			if st not in _ALLOWED_STATUS:
-				raise ApiError("VALIDATION_ERROR", "Invalid status", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 		if "paper_size" in present and data.get("paper_size") not in (None, ""):
 			ps = str(data["paper_size"]).strip()
 			if len(ps) > _MAX_PAPER_LEN:
-				raise ApiError("VALIDATION_ERROR", "paper_size is too long", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 		if "orientation" in present and data.get("orientation") not in (None, ""):
 			ori = str(data["orientation"]).lower()
 			if ori not in _ALLOWED_ORIENTATION:
-				raise ApiError("VALIDATION_ERROR", "Invalid orientation", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 		if "margins" in present and data.get("margins") is not None:
 			mg = data["margins"]
 			if not isinstance(mg, dict):
-				raise ApiError("VALIDATION_ERROR", "margins must be an object", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			for k, v in mg.items():
 				if k not in ("top", "right", "bottom", "left"):
 					raise ApiError("VALIDATION_ERROR", f"Invalid margin key: {k}", http_status=400)
@@ -344,18 +342,18 @@ class ReportTemplateService:
 					try:
 						float(v)
 					except (TypeError, ValueError):
-						raise ApiError("VALIDATION_ERROR", "Margin values must be numbers", http_status=400)
+						raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 		if "assets" in present and data.get("assets") is not None:
 			ass = data["assets"]
 			if not isinstance(ass, dict):
-				raise ApiError("VALIDATION_ERROR", "assets must be an object", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 			try:
 				encoded = json.dumps(ass, ensure_ascii=False)
 			except (TypeError, ValueError) as e:
 				raise ApiError("VALIDATION_ERROR", f"assets is not JSON-serializable: {e}", http_status=400)
 			if len(encoded) > _MAX_ASSETS_JSON_LEN:
-				raise ApiError("VALIDATION_ERROR", "assets payload is too large", http_status=413)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=413)
 
 		if "version" in present and data.get("version") is not None:
 			try:
@@ -363,7 +361,7 @@ class ReportTemplateService:
 				if vn < 1:
 					raise ValueError
 			except (TypeError, ValueError):
-				raise ApiError("VALIDATION_ERROR", "Invalid version", http_status=400)
+				raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 
 	@staticmethod
 	def create_template(db: Session, data: Dict[str, Any], user_id: int) -> ReportTemplate:
@@ -407,7 +405,7 @@ class ReportTemplateService:
 	def update_template(db: Session, template_id: int, data: Dict[str, Any], business_id: int) -> ReportTemplate:
 		entity = ReportTemplateService.get_template(db, template_id, business_id)
 		if not entity:
-			raise ApiError("NOT_FOUND", "Template not found", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		data = dict(data or {})
 		if data:
 			ReportTemplateService.validate_template_payload(data, is_update=True)
@@ -460,7 +458,7 @@ class ReportTemplateService:
 	def publish_template(db: Session, template_id: int, business_id: int, is_published: bool = True) -> ReportTemplate:
 		entity = ReportTemplateService.get_template(db, template_id, business_id)
 		if not entity:
-			raise ApiError("NOT_FOUND", "Template not found", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		target = "published" if is_published else "draft"
 		return ReportTemplateService.transition_status(
 			db=db,
@@ -482,10 +480,10 @@ class ReportTemplateService:
 	) -> ReportTemplate:
 		entity = ReportTemplateService.get_template(db, template_id, business_id)
 		if not entity:
-			raise ApiError("NOT_FOUND", "Template not found", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		dst = str(to_status or "").strip().lower()
 		if dst not in _ALLOWED_STATUS:
-			raise ApiError("VALIDATION_ERROR", "Invalid destination status", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		src = str(entity.status or "draft").strip().lower()
 		if src == dst:
 			return entity
@@ -515,7 +513,7 @@ class ReportTemplateService:
 	def set_default(db: Session, business_id: int, module_key: str, subtype: Optional[str], template_id: int) -> ReportTemplate:
 		entity = ReportTemplateService.get_template(db, template_id, business_id)
 		if not entity or entity.module_key != module_key or (entity.subtype or None) != (subtype or None):
-			raise ApiError("VALIDATION_ERROR", "Template does not match scope", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		# unset other defaults in scope
 		try:
 			db.query(ReportTemplate).filter(
@@ -584,9 +582,7 @@ class ReportTemplateService:
 				template = tmp  # type: ignore[assignment]
 			except Exception as ex:
 				logger.error("Template compile error (engine=%s): %s", engine_name, ex)
-				raise ApiError(
-					"TEMPLATE_COMPILE_ERROR",
-					f"خطا در کامپایل قالب: {ex}",
+				raise ApiError("TEMPLATE_COMPILE_ERROR", "TEMPLATE_COMPILE_ERROR",
 					http_status=400,
 				) from ex
 		"""رندر امن Jinja2"""
@@ -740,9 +736,7 @@ class ReportTemplateService:
 					e,
 					exc_info=True,
 				)
-				raise ApiError(
-					"TEMPLATE_SYNTAX_ERROR",
-					f"خطای دستور در {fragment}: {e.message} (خط {e.lineno})",
+				raise ApiError("TEMPLATE_SYNTAX_ERROR", "TEMPLATE_SYNTAX_ERROR",
 					http_status=400,
 				) from e
 			except UndefinedError as e:
@@ -753,9 +747,7 @@ class ReportTemplateService:
 					e,
 					exc_info=True,
 				)
-				raise ApiError(
-					"TEMPLATE_VARIABLE_ERROR",
-					f"متغیر تعریف نشده در {fragment}: {e.message}",
+				raise ApiError("TEMPLATE_VARIABLE_ERROR", "TEMPLATE_VARIABLE_ERROR",
 					http_status=400,
 				) from e
 			except Exception as e:
@@ -765,9 +757,7 @@ class ReportTemplateService:
 					getattr(template, "id", "unknown"),
 					e,
 				)
-				raise ApiError(
-					"TEMPLATE_RENDER_ERROR",
-					f"خطا در رندر {fragment}: {str(e)}",
+				raise ApiError("TEMPLATE_RENDER_ERROR", "TEMPLATE_RENDER_ERROR",
 					http_status=500,
 				) from e
 
@@ -827,7 +817,15 @@ class ReportTemplateService:
 			if page_css_parts:
 				page_css = "@page { " + " ".join(page_css_parts) + " }"
 				if is_receipt_paper(ps_eff):
-					cont = "ادامه فاکتور" if context.get("is_fa", True) else "Continued"
+					from app.core.i18n import DEFAULT_LOCALE, get_translator
+
+					tr = context.get("tr")
+					if tr is None:
+						loc = context.get("locale") or (
+							"fa" if context.get("is_fa") else DEFAULT_LOCALE
+						)
+						tr = get_translator(str(loc))
+					cont = tr.t("UI_INVOICE_CONTINUED", default="Continued")
 					page_css = page_css + receipt_page_chrome_css(continuation_label=cont)
 				if "</head>" in html:
 					html = html.replace("</head>", f"<style>{page_css}</style></head>")

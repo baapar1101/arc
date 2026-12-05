@@ -100,7 +100,7 @@ async def marketplace_get_package(
 ) -> dict:
     p = get_published_package(db, package_id)
     if not p:
-        raise ApiError("WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND", "بسته یافت نشد یا منتشر نیست", http_status=404)
+        raise ApiError("WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND", "WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND", http_status=404)
     data = package_detail_dict(db, p, request, include_graph=True)
     return success_response(data=data, request=request, message="WORKFLOW_MARKETPLACE_RETRIEVED")
 
@@ -149,7 +149,7 @@ async def marketplace_my_package_detail(
 ) -> dict:
     p = get_package_for_owner(db, package_id, business_id, ctx.get_user_id())
     if not p:
-        raise ApiError("WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND", "بسته یافت نشد", http_status=404)
+        raise ApiError("WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND", "WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND", http_status=404)
     data = package_detail_dict(db, p, request, include_graph=True)
     return success_response(data=data, request=request, message="WORKFLOW_MARKETPLACE_RETRIEVED")
 
@@ -170,7 +170,7 @@ async def marketplace_publish(
 ) -> dict:
     workflow_id = body.get("workflow_id")
     if not workflow_id:
-        raise ApiError("WORKFLOW_ID_REQUIRED", "شناسه ورک‌فلو الزامی است", http_status=400)
+        raise ApiError("WORKFLOW_ID_REQUIRED", "WORKFLOW_ID_REQUIRED", http_status=400)
 
     try:
         pkg = publish_package(
@@ -188,16 +188,14 @@ async def marketplace_publish(
     except ValueError as e:
         code = str(e.args[0]) if e.args else "WORKFLOW_MARKETPLACE_PUBLISH_FAILED"
         if code == "WORKFLOW_NOT_FOUND":
-            raise ApiError(code, "ورک‌فلو یافت نشد", http_status=404)
+            raise ApiError(code, code, http_status=404)
         if code == "WORKFLOW_MARKETPLACE_TITLE_INVALID":
-            raise ApiError(code, "عنوان نامعتبر است", http_status=400)
+            raise ApiError(code, code, http_status=400)
         if code == "WORKFLOW_DATA_INVALID_AFTER_SANITIZE":
-            raise ApiError(
-                "WORKFLOW_DATA_INVALID",
-                "پس از پاک‌سازی، ساختار ورک‌فلو نامعتبر است",
+            raise ApiError("WORKFLOW_DATA_INVALID", "WORKFLOW_DATA_INVALID",
                 http_status=400,
             )
-        raise ApiError(code, "انتشار ناموفق بود", http_status=400)
+        raise ApiError(code, code, http_status=400)
     return success_response(
         data=package_to_public_dict(db, pkg, request),
         request=request,
@@ -229,10 +227,10 @@ async def marketplace_unpublish(
     except ValueError as e:
         code = str(e.args[0]) if e.args else "UNPUBLISH_FAILED"
         if code == "WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND":
-            raise ApiError(code, "بسته یافت نشد", http_status=404)
+            raise ApiError(code, code, http_status=404)
         if code == "WORKFLOW_MARKETPLACE_NOT_PUBLISHED":
-            raise ApiError(code, "این بسته در حال حاضر منتشر نیست", http_status=400)
-        raise ApiError(code, "خروج از انتشار ناموفق بود", http_status=400)
+            raise ApiError(code, code, http_status=400)
+        raise ApiError(code, code, http_status=400)
     return success_response(
         data=package_to_public_dict(db, pkg, request),
         request=request,
@@ -264,10 +262,10 @@ async def marketplace_republish(
     except ValueError as e:
         code = str(e.args[0]) if e.args else "REPUBLISH_FAILED"
         if code == "WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND":
-            raise ApiError(code, "بسته یافت نشد", http_status=404)
+            raise ApiError(code, code, http_status=404)
         if code == "WORKFLOW_MARKETPLACE_NOT_HIDDEN":
-            raise ApiError(code, "فقط بسته‌های مخفی‌شده قابل انتشار مجدد هستند", http_status=400)
-        raise ApiError(code, "انتشار مجدد ناموفق بود", http_status=400)
+            raise ApiError(code, code, http_status=400)
+        raise ApiError(code, code, http_status=400)
     return success_response(
         data=package_to_public_dict(db, pkg, request),
         request=request,
@@ -291,7 +289,7 @@ async def marketplace_install(
 ) -> dict:
     package_id = body.get("package_id")
     if not package_id:
-        raise ApiError("PACKAGE_ID_REQUIRED", "شناسه بسته الزامی است", http_status=400)
+        raise ApiError("PACKAGE_ID_REQUIRED", "PACKAGE_ID_REQUIRED", http_status=400)
     pid = int(package_id)
     uid = ctx.get_user_id()
     _logger.info(
@@ -325,10 +323,10 @@ async def marketplace_install(
             exc_info=True,
         )
         if code == "WORKFLOW_MARKETPLACE_PACKAGE_NOT_FOUND":
-            raise ApiError(code, "بسته یافت نشد", http_status=404)
+            raise ApiError(code, code, http_status=404)
         if code == "WORKFLOW_DATA_INVALID_IMPORT":
-            raise ApiError("WORKFLOW_DATA_INVALID", "ساختار ورک‌فلو پس از نصب نامعتبر است", http_status=400)
-        raise ApiError(code, "نصب ناموفق بود", http_status=400)
+            raise ApiError("WORKFLOW_DATA_INVALID", "WORKFLOW_DATA_INVALID", http_status=400)
+        raise ApiError(code, code, http_status=400)
     except SQLAlchemyError as e:
         db.rollback()
         _logger.exception(
@@ -338,9 +336,7 @@ async def marketplace_install(
             uid,
             e,
         )
-        raise ApiError(
-            "WORKFLOW_MARKETPLACE_INSTALL_DB",
-            "ذخیره نصب ناموفق بود. در صورت تازه‌بودن قابلیت مخزن، migration پایگاه داده را اجرا کنید.",
+        raise ApiError("WORKFLOW_MARKETPLACE_INSTALL_DB", "WORKFLOW_MARKETPLACE_INSTALL_DB",
             http_status=500,
         )
 
@@ -356,8 +352,6 @@ async def marketplace_install(
             pid,
             e,
         )
-        raise ApiError(
-            "WORKFLOW_MARKETPLACE_INSTALL_RESPONSE",
-            "ساخت پاسخ نصب ناموفق بود. جزئیات در لاگ سرور ثبت شده است.",
+        raise ApiError("WORKFLOW_MARKETPLACE_INSTALL_RESPONSE", "WORKFLOW_MARKETPLACE_INSTALL_RESPONSE",
             http_status=500,
         )

@@ -475,15 +475,15 @@ class LabelPreset {
 /// کاتالوگ binding برای inspector.
 class LabelBindingCatalog {
   static const entries = <Map<String, String>>[
-    {'key': 'product.name', 'label_fa': 'نام کالا', 'label_en': 'Product name'},
-    {'key': 'product.code', 'label_fa': 'کد کالا', 'label_en': 'Product code'},
-    {'key': 'product.general_barcode', 'label_fa': 'بارکد عمومی', 'label_en': 'General barcode'},
-    {'key': 'product.price', 'label_fa': 'قیمت', 'label_en': 'Price'},
-    {'key': 'product.sale_price', 'label_fa': 'قیمت فروش', 'label_en': 'Sale price'},
-    {'key': 'instance.serial', 'label_fa': 'سریال', 'label_en': 'Serial'},
-    {'key': 'instance.barcode', 'label_fa': 'بارکد واحد', 'label_en': 'Instance barcode'},
-    {'key': 'warehouse.name', 'label_fa': 'انبار', 'label_en': 'Warehouse'},
-    {'key': 'business.name', 'label_fa': 'نام کسب‌وکار', 'label_en': 'Business name'},
-    {'key': 'print.counter', 'label_fa': 'شمارنده چاپ', 'label_en': 'Print counter'},
+    {'key': 'product.name'},
+    {'key': 'product.code'},
+    {'key': 'product.general_barcode'},
+    {'key': 'product.price'},
+    {'key': 'product.sale_price'},
+    {'key': 'instance.serial'},
+    {'key': 'instance.barcode'},
+    {'key': 'warehouse.name'},
+    {'key': 'business.name'},
+    {'key': 'print.counter'},
   ];
 }

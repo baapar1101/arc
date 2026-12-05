@@ -42,7 +42,7 @@ class EvalScheduleBody(BaseModel):
 
 def _require_admin(ctx: AuthContext) -> None:
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get("/cases", summary="لیست سناریوهای ارزیابی")
@@ -66,7 +66,7 @@ async def create_eval_case(
 ) -> Dict[str, Any]:
     _require_admin(ctx)
     row = eval_svc.create_case(db, body.model_dump())
-    return success_response(eval_svc.case_to_dict(row), request, "سناریو ایجاد شد")
+    return success_response(eval_svc.case_to_dict(row), request, "SCENARIO_CREATED")
 
 
 @router.put("/cases/{case_id}", summary="ویرایش سناریو")
@@ -80,7 +80,7 @@ async def update_eval_case(
     _require_admin(ctx)
     row = eval_svc.update_case(db, case_id, body.model_dump())
     if not row:
-        raise ApiError("NOT_FOUND", "سناریو یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(eval_svc.case_to_dict(row), request)
 
 
@@ -93,8 +93,8 @@ async def delete_eval_case(
 ) -> Dict[str, Any]:
     _require_admin(ctx)
     if not eval_svc.delete_case(db, case_id):
-        raise ApiError("NOT_FOUND", "سناریو یافت نشد", http_status=404)
-    return success_response({"id": case_id}, request, "حذف شد")
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
+    return success_response({"id": case_id}, request, "DELETED")
 
 
 @router.get("/runs", summary="اجراهای اخیر")
@@ -118,7 +118,7 @@ async def get_eval_run(
     _require_admin(ctx)
     data = eval_svc.get_run_with_results(db, run_id)
     if not data:
-        raise ApiError("NOT_FOUND", "اجرا یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data, request)
 
 
@@ -139,7 +139,7 @@ async def run_eval(
         )
     except ValueError as exc:
         raise ApiError("NO_CASES", str(exc), http_status=400) from exc
-    return success_response(result, request, "ارزیابی انجام شد")
+    return success_response(result, request, "EVAL_DONE")
 
 
 @router.post("/cases/seed-defaults", summary="ایجاد سناریوهای پیش‌فرض")
@@ -179,7 +179,7 @@ async def seed_default_eval_cases(
             continue
         eval_svc.create_case(db, item)
         created += 1
-    return success_response({"created": created}, request, "سناریوهای پیش‌فرض آماده شد")
+    return success_response({"created": created}, request, "DEFAULT_SCENARIOS_READY")
 
 
 @router.get("/schedule", summary="تنظیمات زمان‌بندی ارزیابی")
@@ -205,7 +205,7 @@ async def update_eval_schedule(
     from app.services.ai.ai_eval_schedule_service import schedule_to_dict, update_schedule
 
     row = update_schedule(db, body.model_dump(exclude_unset=True))
-    return success_response(schedule_to_dict(row), request, "زمان‌بندی ذخیره شد")
+    return success_response(schedule_to_dict(row), request, "SCHEDULE_SAVED")
 
 
 @router.post("/schedule/run-now", summary="اجرای فوری ارزیابی زمان‌بندی‌شده")
@@ -223,7 +223,7 @@ async def run_eval_schedule_now(
         result = await run_eval_suite(db, ctx, business_id=sched.business_id)
     except ValueError as exc:
         raise ApiError("NO_CASES", str(exc), http_status=400) from exc
-    return success_response(result, request, "ارزیابی اجرا شد")
+    return success_response(result, request, "EVAL_RAN")
 
 
 @router.get("/feedback/analytics", summary="تحلیل بازخورد سراسری")

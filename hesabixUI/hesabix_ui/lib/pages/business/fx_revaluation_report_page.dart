@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -77,7 +79,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
   DataTableConfig<Map<String, dynamic>> _config() => DataTableConfig(
     endpoint: '/api/v1/businesses/${widget.businessId}/reports/fx-revaluation',
     businessId: widget.businessId,
-    title: 'گزارش تسعیر ارز',
+    title: appL10n().reportsFxRevaluationTitle,
     reportModuleKey: 'fx_revaluation',
     reportSubtype: 'list',
     showRowNumbers: true,
@@ -95,32 +97,32 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
     columns: [
       TextColumn(
         'document_code',
-        'شماره سند',
+        appL10n().docDetailsDocumentNumber,
         formatter: (i) => (i as Map)['document_code']?.toString() ?? '',
       ),
       DateColumn(
         'document_date',
-        'تاریخ سند',
+        appL10n().yearEndSplitBasisDocumentDate,
         formatter: (i) => _date((i as Map)['document_date']),
       ),
       TextColumn(
         'description',
-        'شرح',
+        appL10n().workflowFieldDocDescription,
         formatter: (i) => (i as Map)['description']?.toString() ?? '',
       ),
       NumberColumn(
         'fx_gain',
-        'سود تسعیر',
+        appL10n().fxRevFxGain,
         formatter: (i) => _amount((i as Map)['fx_gain']),
       ),
       NumberColumn(
         'fx_loss',
-        'زیان تسعیر',
+        appL10n().fxRevFxLoss,
         formatter: (i) => _amount((i as Map)['fx_loss']),
       ),
       NumberColumn(
         'net_fx',
-        'خالص تسعیر',
+        appL10n().fxRevNetFx,
         formatter: (i) => _amount((i as Map)['net_fx']),
       ),
     ],
@@ -131,7 +133,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
     return Scaffold(
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: const Text('گزارش تسعیر ارز'),
+        title: Text(appL10n().reportsFxRevaluationTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -153,8 +155,8 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                     width: 260,
                     child: DropdownButtonFormField<int>(
                       value: _fiscalYearId,
-                      decoration: const InputDecoration(
-                        labelText: 'سال مالی',
+                      decoration: InputDecoration(
+                        labelText: appL10n().installmentsFiltersFiscalYear,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -173,7 +175,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (value) => setState(() => _fromDate = value),
@@ -182,7 +184,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (value) => setState(() => _toDate = value),
@@ -191,7 +193,7 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
                   FilledButton.icon(
                     onPressed: () => setState(() {}),
                     icon: const Icon(Icons.assessment_outlined),
-                    label: const Text('نمایش گزارش'),
+                    label: Text(appL10n().cashFlShowReport),
                   ),
                 ],
               ),
@@ -223,13 +225,13 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
         spacing: 24,
         children: [
           Text(
-            'جمع سود تسعیر: ${_amount(_summary!['fx_gain'] ?? _summary!['total_fx_gain'])}',
+            appL10n().fxRevTotalFxGainP0('${_amount(_summary!['fx_gain'] ?? _summary!['total_fx_gain'])}'),
           ),
           Text(
-            'جمع زیان تسعیر: ${_amount(_summary!['fx_loss'] ?? _summary!['total_fx_loss'])}',
+            appL10n().fxRevTotalFxLossP0('${_amount(_summary!['fx_loss'] ?? _summary!['total_fx_loss'])}'),
           ),
           Text(
-            'خالص تسعیر: ${_amount(_summary!['net_fx'] ?? _summary!['total_net_fx'])}',
+            appL10n().fxRevNetFxP0('${_amount(_summary!['net_fx'] ?? _summary!['total_net_fx'])}'),
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ],
@@ -241,11 +243,11 @@ class _FxRevaluationReportPageState extends State<FxRevaluationReportPage> {
     margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
     child: ListTile(
       leading: const Icon(Icons.visibility_outlined),
-      title: const Text('پیش‌نمایش تسعیر'),
+      title: Text(appL10n().fxRevFxPreview),
       subtitle: Text(
         _preview is Map
-            ? 'اطلاعات پیش‌نمایش برای دوره انتخاب‌شده آماده است.'
-            : 'پیش‌نمایش محاسبات تسعیر',
+            ? appL10n().fxRevPreviewDataForTheSelectedPeriod
+            : appL10n().fxRevFxCalculationPreview,
       ),
     ),
   );

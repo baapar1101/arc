@@ -115,10 +115,10 @@ def get_metrics(
 	try:
 		ctx: AuthContext = get_current_user(request, db)
 		if not ctx.has_app_permission("system_settings"):
-			raise ApiError("FORBIDDEN", "Missing permission", http_status=403)
+			raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	except Exception:
 		# اگر احراز هویت نشد، metrics را نشان نمی‌دهیم
-		raise ApiError("UNAUTHORIZED", "Authentication required", http_status=401)
+		raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 	
 	monitor = get_performance_monitor()
 	

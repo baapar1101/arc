@@ -9,6 +9,7 @@ import '../../../widgets/business_subpage_back_leading.dart';
 import '../../../widgets/invoice/product_combobox_widget.dart';
 import '../../../widgets/invoice/warehouse_combobox_widget.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 
 /// صفحه تنظیمات تعمیرگاه
@@ -84,7 +85,7 @@ class _RepairSettingsPageState extends State<RepairSettingsPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = AppLocalizations.of(context).repairShopLoadSettingsError(
+        _errorMessage = appL10n().repairShopLoadSettingsError(
           ErrorExtractor.forContext(e, context),
         );
         _isLoading = false;
@@ -117,7 +118,7 @@ class _RepairSettingsPageState extends State<RepairSettingsPage> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).repairShopSettingsSaved,
+          message: appL10n().repairShopSettingsSaved,
         );
         _loadSettings();
       }
@@ -125,7 +126,7 @@ class _RepairSettingsPageState extends State<RepairSettingsPage> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).repairShopSaveSettingsError(
+          message: appL10n().repairShopSaveSettingsError(
             ErrorExtractor.forContext(e, context),
           ),
         );
@@ -141,7 +142,7 @@ class _RepairSettingsPageState extends State<RepairSettingsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Scaffold(
       appBar: AppBar(

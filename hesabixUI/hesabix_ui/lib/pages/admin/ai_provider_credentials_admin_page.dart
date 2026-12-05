@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -79,7 +81,7 @@ class _AIProviderCredentialsAdminPageState
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(adminTx(context, 'اعتبارنامه $label', '$label credential')),
+          title: Text(appL10n().aAiProviderCredentialsAdminP0Credential('${label}')),
           content: SizedBox(
             width: 480,
             child: Column(
@@ -89,8 +91,8 @@ class _AIProviderCredentialsAdminPageState
                   controller: baseUrlCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: adminTx(context, 'آدرس پایه API', 'API base URL'),
-                    helperText: adminTx(context, 'اختیاری؛ برای درگاه سفارشی', 'Optional, for a custom gateway'),
+                    labelText: appL10n().aiVoiceAdminApiBaseUrl,
+                    helperText: appL10n().aAiProviderCredentialsAdminOptionalForACustomGateway,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -98,9 +100,9 @@ class _AIProviderCredentialsAdminPageState
                   controller: apiKeyCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: adminTx(context, 'کلید API', 'API key'),
+                    labelText: appL10n().notificationsFieldSmsApiKey,
                     helperText: existing?['api_key'] != null
-                        ? adminTx(context, 'خالی بگذارید تا کلید فعلی بماند', 'Leave empty to keep the current key')
+                        ? appL10n().aAiProviderCredentialsAdminLeaveEmptyToKeepTheCurrent
                         : null,
                   ),
                   obscureText: true,
@@ -110,20 +112,20 @@ class _AIProviderCredentialsAdminPageState
                   controller: testModelCtrl,
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: adminTx(context, 'مدل تست (اختیاری)', 'Test model (optional)'),
+                    labelText: appL10n().aAiProviderCredentialsAdminTestModelOptional,
                   ),
                 ),
                 SwitchListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(adminTx(context, 'فعال', 'Active')),
+                  title: Text(appL10n().isActive),
                   value: isActive,
                   onChanged: (v) => setDialogState(() => isActive = v),
                 ),
                 SwitchListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(adminTx(context, 'پشتیبانی از ابزارها', 'Tool support')),
+                  title: Text(appL10n().aAiModelsAdminPageToolSupport),
                   value: fce,
                   onChanged: (v) => setDialogState(() => fce = v),
                 ),
@@ -133,7 +135,7 @@ class _AIProviderCredentialsAdminPageState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(adminTx(context, 'لغو', 'Cancel')),
+              child: Text(appL10n().aiVoiceAdminCancel),
             ),
             OutlinedButton(
               onPressed: () async {
@@ -143,13 +145,13 @@ class _AIProviderCredentialsAdminPageState
                     model: testModelCtrl.text.trim().isEmpty ? null : testModelCtrl.text.trim(),
                   );
                   if (!context.mounted) return;
-                  SnackBarHelper.show(context, message: adminTx(context, 'اتصال برقرار شد', 'Connected'));
+                  SnackBarHelper.show(context, message: appL10n().aAiProviderCredentialsAdminConnected);
                 } catch (e) {
                   if (!context.mounted) return;
                   SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                 }
               },
-              child: Text(adminTx(context, 'تست اتصال', 'Test connection')),
+              child: Text(appL10n().testConnection),
             ),
             FilledButton(
               onPressed: () async {
@@ -172,7 +174,7 @@ class _AIProviderCredentialsAdminPageState
                   SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
                 }
               },
-              child: Text(adminTx(context, 'ذخیره', 'Save')),
+              child: Text(appL10n().save),
             ),
           ],
         ),
@@ -188,7 +190,7 @@ class _AIProviderCredentialsAdminPageState
     try {
       await _aiService.syncAIProviderCredentialsFromConfig();
       if (!mounted) return;
-      SnackBarHelper.show(context, message: adminTx(context, 'از تنظیمات AI همگام شد', 'Synced from AI settings'));
+      SnackBarHelper.show(context, message: appL10n().aAiProviderCredentialsAdminSyncedFromAiSettings);
       _load();
     } catch (e) {
       if (!mounted) return;
@@ -204,15 +206,15 @@ class _AIProviderCredentialsAdminPageState
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(adminTx(context, 'اعتبارنامه ارائه‌دهنده‌ها', 'Provider credentials')),
+        title: Text(appL10n().aAiProviderCredentialsAdminProviderCredentials),
         actions: [
           IconButton(
-            tooltip: adminTx(context, 'اگر اعتبارنامه کلید نداشته باشد، از تنظیمات قدیمی پر می‌شود', 'Fills a credential only when it has no key yet'),
+            tooltip: appL10n().aAiProviderCredentialsAdminFillsACredentialOnlyWhenIt,
             icon: const Icon(Icons.sync, size: 20),
             onPressed: _syncFromConfig,
           ),
           IconButton(
-            tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+            tooltip: appL10n().workflowRefresh,
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
           ),
@@ -226,11 +228,7 @@ class _AIProviderCredentialsAdminPageState
                   padding: context.settingsHub.pagePadding,
                   children: [
                     Text(
-                      adminTx(
-                        context,
-                        'کلید هر ارائه‌دهنده جدا ذخیره می‌شود. هنگام انتخاب مدل، اعتبارنامهٔ همان ارائه‌دهنده استفاده می‌شود.',
-                        'Each provider keeps its own key. Choosing a model uses that provider’s credential.',
-                      ),
+                      appL10n().aAiProviderCredentialsAdminEachProviderKeepsItsOwnKey,
                       style: context.settingsHub.cardSubtitleStyle(
                         Theme.of(context).textTheme,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -263,8 +261,8 @@ class _AIProviderCredentialsAdminPageState
                           ),
                           subtitle: Text(
                             configured
-                                ? '${adminTx(context, 'پیکربندی شده', 'Configured')} · ${active ? adminTx(context, 'فعال', 'Active') : adminTx(context, 'غیرفعال', 'Inactive')}'
-                                : adminTx(context, 'تنظیم نشده', 'Not configured'),
+                                ? '${appL10n().aAiProviderCredentialsAdminConfigured} · ${active ? appL10n().isActive : appL10n().authChannelUnavailable}'
+                                : appL10n().ftpNotConfigured,
                           ),
                           trailing: Icon(
                             Directionality.of(context) == TextDirection.rtl

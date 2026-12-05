@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/models/ai_models.dart';
@@ -85,7 +87,7 @@ class _AISettingsPageState extends State<AISettingsPage> {
       await _aiService.updateAIConfig(data);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'تنظیمات ذخیره شد', 'Settings saved'))),
+          SnackBar(content: Text(appL10n().advancedProductionSaved)),
         );
         _load();
       }
@@ -106,14 +108,14 @@ class _AISettingsPageState extends State<AISettingsPage> {
         showGlassDialog(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: Text(adminTx(context, 'تست اتصال', 'Connection test')),
+            title: Text(appL10n().testConnection),
             content: Text(
-              '${result['message'] ?? adminTx(context, 'اتصال برقرار شد', 'Connected')}',
+              '${result['message'] ?? appL10n().aAiProviderCredentialsAdminConnected}',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: Text(adminTx(context, 'بستن', 'Close')),
+                child: Text(appL10n().close),
               ),
             ],
           ),
@@ -123,7 +125,7 @@ class _AISettingsPageState extends State<AISettingsPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${adminTx(context, 'خطا در تست اتصال', 'Connection test failed')}: ${ErrorExtractor.forContext(e, context)}'),
+            content: Text('${appL10n().aAiSettingsPageConnectionTestFailed}: ${ErrorExtractor.forContext(e, context)}'),
           ),
         );
       }
@@ -141,7 +143,7 @@ class _AISettingsPageState extends State<AISettingsPage> {
     final scheme = theme.colorScheme;
     final appBar = aiHubAppBar(
       embedded: widget.embedded,
-      title: Text(adminTx(context, 'تنظیمات AI', 'AI settings')),
+      title: Text(appL10n().settingsAISettings),
       actions: [
         if (_testing)
           const Padding(
@@ -152,7 +154,7 @@ class _AISettingsPageState extends State<AISettingsPage> {
           IconButton(
             icon: const Icon(Icons.wifi_tethering_outlined, size: 20),
             onPressed: _testConnection,
-            tooltip: adminTx(context, 'تست اتصال با اعتبارنامه', 'Test connection with credentials'),
+            tooltip: appL10n().aAiSettingsPageTestConnectionWithCredentials,
           ),
       ],
     );
@@ -169,13 +171,13 @@ class _AISettingsPageState extends State<AISettingsPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                '${adminTx(context, 'خطا', 'Error')}: $_error',
+                '${appL10n().error}: $_error',
                 style: hub.cardSubtitleStyle(theme.textTheme, color: scheme.error),
               ),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: _load,
-                child: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                child: Text(appL10n().loanFacilityRetry),
               ),
             ],
           ),
@@ -199,7 +201,7 @@ class _AISettingsPageState extends State<AISettingsPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        adminTx(context, 'ارائه‌دهنده', 'Provider'),
+                        appL10n().provider,
                         style: hub.cardTitleStyle(theme.textTheme, color: scheme.onSurface),
                       ),
                       const SizedBox(height: 8),
@@ -207,7 +209,7 @@ class _AISettingsPageState extends State<AISettingsPage> {
                         value: _providerController.text.isEmpty ? null : _providerController.text,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'ارائه‌دهنده', 'Provider'),
+                          labelText: appL10n().provider,
                         ),
                         items: const [
                           DropdownMenuItem(value: 'openai', child: Text('OpenAI')),
@@ -215,33 +217,29 @@ class _AISettingsPageState extends State<AISettingsPage> {
                           DropdownMenuItem(value: 'local', child: Text('Local (Ollama)')),
                         ],
                         onChanged: (v) => setState(() => _providerController.text = v ?? ''),
-                        validator: (v) => v == null ? adminTx(context, 'ارائه‌دهنده الزامی است', 'Provider is required') : null,
+                        validator: (v) => v == null ? appL10n().aAiSettingsPageProviderIsRequired : null,
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _modelController,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'نام مدل', 'Model name'),
+                          labelText: appL10n().aAiSettingsPageModelName,
                         ),
-                        validator: (v) => (v?.isEmpty ?? true) ? adminTx(context, 'نام مدل الزامی است', 'Model name is required') : null,
+                        validator: (v) => (v?.isEmpty ?? true) ? appL10n().aAiSettingsPageModelNameIsRequired : null,
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _apiBaseUrlController,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'آدرس API (اختیاری)', 'API address (optional)'),
-                          helperText: adminTx(context, 'برای ارائه‌دهندهٔ محلی الزامی است', 'Required for a local provider'),
+                          labelText: appL10n().aAiSettingsPageApiAddressOptional,
+                          helperText: appL10n().aAiSettingsPageRequiredForALocalProvider,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        adminTx(
-                          context,
-                          'کلید API فقط در زبانهٔ اعتبارنامه‌ها ذخیره می‌شود.',
-                          'API keys are stored only on the credentials tab.',
-                        ),
+                        appL10n().aAiSettingsPageApiKeysAreStoredOnlyOn,
                         style: hub.cardSubtitleStyle(theme.textTheme, color: scheme.onSurfaceVariant),
                       ),
                     ],
@@ -256,7 +254,7 @@ class _AISettingsPageState extends State<AISettingsPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        adminTx(context, 'پیش‌فرض‌ها', 'Defaults'),
+                        appL10n().aAiSettingsPageDefaults,
                         style: hub.cardTitleStyle(theme.textTheme, color: scheme.onSurface),
                       ),
                       const SizedBox(height: 8),
@@ -264,13 +262,13 @@ class _AISettingsPageState extends State<AISettingsPage> {
                         controller: _maxTokensController,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'حداکثر توکن', 'Max tokens'),
+                          labelText: appL10n().aAiSettingsPageMaxTokens,
                         ),
                         keyboardType: TextInputType.number,
                         validator: (v) {
-                          if (v?.isEmpty ?? true) return adminTx(context, 'الزامی است', 'Required');
+                          if (v?.isEmpty ?? true) return appL10n().aAiPlansAdminPageRequired;
                           final val = int.tryParse(v!);
-                          if (val == null || val <= 0) return adminTx(context, 'باید عدد مثبت باشد', 'Must be a positive number');
+                          if (val == null || val <= 0) return appL10n().mustBePositiveNumber;
                           return null;
                         },
                       ),
@@ -280,14 +278,14 @@ class _AISettingsPageState extends State<AISettingsPage> {
                         decoration: InputDecoration(
                           isDense: true,
                           labelText: 'Temperature',
-                          helperText: adminTx(context, 'بین ۰ و ۲', 'Between 0 and 2'),
+                          helperText: appL10n().aAiSettingsPageBetween0And2,
                         ),
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         validator: (v) {
-                          if (v?.isEmpty ?? true) return adminTx(context, 'الزامی است', 'Required');
+                          if (v?.isEmpty ?? true) return appL10n().aAiPlansAdminPageRequired;
                           final val = double.tryParse(v!);
                           if (val == null || val < 0 || val > 2) {
-                            return adminTx(context, 'باید بین ۰ و ۲ باشد', 'Must be between 0 and 2');
+                            return appL10n().aAiSettingsPageMustBeBetween0And2;
                           }
                           return null;
                         },
@@ -295,21 +293,17 @@ class _AISettingsPageState extends State<AISettingsPage> {
                       SwitchListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: Text(adminTx(context, 'فعال', 'Active')),
-                        subtitle: Text(adminTx(context, 'هوش مصنوعی برای کاربران در دسترس باشد', 'Make AI available to users')),
+                        title: Text(appL10n().isActive),
+                        subtitle: Text(appL10n().aAiSettingsPageMakeAiAvailableToUsers),
                         value: _isActive,
                         onChanged: (v) => setState(() => _isActive = v),
                       ),
                       SwitchListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: Text(adminTx(context, 'فراخوانی ابزارها', 'Tool calling')),
+                        title: Text(appL10n().aAiSettingsPageToolCalling),
                         subtitle: Text(
-                          adminTx(
-                            context,
-                            'برای OpenAI یا vLLM با tool parser روشن بماند. اگر درگاه خطای tool choice می‌دهد، خاموش کنید.',
-                            'Leave on for OpenAI or vLLM with a tool parser. Turn off if the gateway rejects tool choice.',
-                          ),
+                          appL10n().aAiSettingsPageLeaveOnForOpenaiOrVllm,
                         ),
                         value: _functionCallingEnabled,
                         onChanged: (v) => setState(() => _functionCallingEnabled = v),
@@ -322,7 +316,7 @@ class _AISettingsPageState extends State<AISettingsPage> {
               FilledButton.icon(
                 onPressed: _save,
                 icon: const Icon(Icons.save_outlined, size: 18),
-                label: Text(adminTx(context, 'ذخیره تنظیمات', 'Save settings')),
+                label: Text(appL10n().repairShopSaveSettings),
               ),
             ],
           ),

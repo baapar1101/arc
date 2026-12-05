@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from app.services.ai.ai_mcp_tool_util import (
+    mcp_fmt,
     mcp_bid,
     mcp_commit,
     mcp_db,
@@ -141,7 +142,7 @@ AI_INV_ID = mcp_schema({"invoice_id": {"type": "integer", "minimum": 1}}, ["invo
 def _ctx(context):
     user = context.get("user_context")
     if user is None:
-        raise ValueError("هویت کاربر موجود نیست")
+        raise ValueError("AI_USER_IDENTITY_MISSING")
     return user
 
 
@@ -206,7 +207,7 @@ def get_motamed_asa_invoice_payments_handler(args, context):
         db.query(Document).filter(Document.id == int(args["invoice_id"]), Document.business_id == bid).first()
     )
     if document is None:
-        raise ValueError("فاکتور پیدا نشد.")
+        raise ValueError("AI_VE_451c66914fe6")
     return mcp_jsonable(mcp_run(motamed_asa_invoice_payments, db, bid, document))
 
 
@@ -221,7 +222,7 @@ def register_motamed_asa_invoice_payments_handler(args, context):
         db.query(Document).filter(Document.id == int(args["invoice_id"]), Document.business_id == bid).first()
     )
     if document is None:
-        raise ValueError("فاکتور پیدا نشد.")
+        raise ValueError("AI_VE_451c66914fe6")
     result = mcp_run(register_motamed_asa_payments, db, bid, document, args.get("payments"))
     mcp_commit(context)
     return mcp_jsonable(result)
@@ -266,7 +267,7 @@ def inquiry_fanava_invoice_status_handler(args, context):
     history = _fanava(context, lambda client, token, account: client.check_status(token, int(account.cartable_id), fid))
     latest = history[-1] if isinstance(history, list) and history else {}
     if str((latest or {}).get("status") or "").upper() != "SUCCESS":
-        raise ValueError("استعلام نهایی فقط پس از موفقیت پردازش صورتحساب در فن‌آوا امکان‌پذیر است.")
+        raise ValueError("AI_VE_2775084e3049")
     return _fanava(context, lambda client, token, account: client.inquiry_status(token, int(account.cartable_id), fid))
 
 
@@ -285,11 +286,11 @@ def test_tax_connection_stored_handler(args, context):
     bid = mcp_bid(context)
     stored = get_tax_setting(db, bid)
     if stored is None:
-        raise ValueError("تنظیمات سامانه مودیان یافت نشد.")
+        raise ValueError("AI_VE_48b42b5a8d6d")
     tax_setting = merge_tax_setting_for_test(stored, None, business_id=bid)
     missing = validate_tax_setting_complete(tax_setting)
     if missing:
-        raise ValueError("تنظیمات مالیاتی ناقص است: " + ", ".join(missing))
+        raise ValueError("AI_VE_039f4c2cb73a")
     client = MoadianClient(settings=get_settings(), tax_setting=tax_setting)
     server_info = mcp_run(client.get_server_information)
     token = mcp_run(client.login)
@@ -333,7 +334,7 @@ def get_ai_skill_package_handler(args, context):
 
     pkg = get_package_for_business(mcp_db(context), int(args["package_id"]), mcp_bid(context))
     if not pkg:
-        raise ValueError("بسته مهارت یافت نشد.")
+        raise ValueError("AI_VE_7a90f1d276b9")
     return mcp_jsonable(package_to_dict(pkg, include_body=True, business_id=mcp_bid(context), db=mcp_db(context)))
 
 
@@ -488,7 +489,9 @@ def list_mcp_connections_handler(args, context):
     return mcp_jsonable(
         {
             "items": items,
-            "plugin": public_ai_mcp_plugin_access(get_ai_mcp_plugin_access(db, bid)),
+            "plugin": public_ai_mcp_plugin_access(
+                get_ai_mcp_plugin_access(db, bid, locale=getattr(_ctx(context), "language", None))
+            ),
             "viewer_is_owner": bool(getattr(_ctx(context), "is_business_owner", lambda *_: False)(bid)),
         }
     )
@@ -563,7 +566,7 @@ def get_crm_process_definition_handler(args, context):
         .first()
     )
     if not proc:
-        raise ValueError("فرایند یافت نشد.")
+        raise ValueError("AI_VE_12a8cddc9223")
     return mcp_jsonable(_process_to_dict(proc))
 
 
@@ -596,7 +599,7 @@ def create_crm_process_definition_handler(args, context):
         .first()
     )
     if existing:
-        raise ValueError(f"فرایند با کد {body.code} از قبل وجود دارد.")
+        raise ValueError(mcp_fmt("AI_VF_34aee0e8fe2a", body=body))
     proc = CrmProcessDefinition(
         business_id=bid,
         process_type=body.process_type,
@@ -639,7 +642,7 @@ def update_crm_process_definition_handler(args, context):
         .first()
     )
     if not proc:
-        raise ValueError("فرایند یافت نشد.")
+        raise ValueError("AI_VE_12a8cddc9223")
     if "name" in args:
         proc.name = args["name"]
     if "description" in args:
@@ -666,11 +669,11 @@ def delete_crm_process_definition_handler(args, context):
         .first()
     )
     if not proc:
-        raise ValueError("فرایند یافت نشد.")
+        raise ValueError("AI_VE_12a8cddc9223")
     if db.query(Lead).filter(Lead.process_definition_id == definition_id).first():
-        raise ValueError("این فرایند روی سرنخ استفاده شده و قابل حذف نیست.")
+        raise ValueError("AI_VE_7a32033e2b65")
     if db.query(Deal).filter(Deal.process_definition_id == definition_id).first():
-        raise ValueError("این فرایند روی فرصت استفاده شده و قابل حذف نیست.")
+        raise ValueError("AI_VE_98d1f309a192")
     db.delete(proc)
     mcp_commit(context)
     return {"deleted": True, "definition_id": definition_id}

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/wallet_service.dart';
 import '../../services/payment_gateway_service.dart';
 import '../../core/api_client.dart';
@@ -63,12 +64,12 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
   bool _loadingGateways = true;
   List<Map<String, dynamic>> _gateways = const <Map<String, dynamic>>[];
   int? _gatewayId;
-  String _currencyLabel = 'تومان';
+  late String _currencyLabel;
 
   @override
   void initState() {
     super.initState();
-    _currencyLabel = widget.currencyLabel ?? 'تومان';
+    _currencyLabel = widget.currencyLabel ?? appL10n().currencyToman;
     _loadData();
   }
 
@@ -115,14 +116,14 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
     // بررسی وجود درگاه پرداخت
     if (_gateways.isEmpty) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'هیچ درگاه پرداختی تنظیم نشده است. لطفاً از بخش تنظیمات، درگاه پرداخت اضافه کنید.');
+        SnackBarHelper.show(context, message: appL10n().walTopNoPaymentGatewayIsConfiguredAdd);
       }
       return;
     }
     
     if (_gatewayId == null) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'لطفاً درگاه پرداخت را انتخاب کنید.');
+        SnackBarHelper.show(context, message: appL10n().walTopPleaseSelectAPaymentGateway);
       }
       return;
     }
@@ -132,7 +133,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
       final amount = double.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0;
       if (amount <= 0) {
         if (mounted) {
-          SnackBarHelper.showError(context, message: 'مبلغ باید بزرگتر از صفر باشد.');
+          SnackBarHelper.showError(context, message: appL10n().walTopAmountMustBeGreaterThanZero);
         }
         return;
       }
@@ -165,11 +166,11 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
           showGlassDialog(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Text('لینک پرداخت'),
+              title: Text(appL10n().walTopPaymentLink),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('لینک پرداخت با موفقیت ایجاد شد. لطفاً لینک زیر را کپی کرده و در مرورگر باز کنید:'),
+                  Text(appL10n().walTopPaymentLinkCreatedCopyTheLink),
                   const SizedBox(height: 12),
                   SelectableText(
                     paymentUrl,
@@ -180,14 +181,14 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('بستن'),
+                  child: Text(appL10n().close),
                 ),
                 FilledButton(
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: paymentUrl));
-                    SnackBarHelper.show(ctx, message: 'لینک کپی شد');
+                    SnackBarHelper.show(ctx, message: appL10n().docDlgLinkCopied);
                   },
-                  child: const Text('کپی لینک'),
+                  child: Text(appL10n().copyLink),
                 ),
               ],
             ),
@@ -195,7 +196,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
         }
       } else {
         if (mounted) {
-          final t = AppLocalizations.of(context);
+          final t = appL10n();
           SnackBarHelper.show(context, message: t.walletTopUpNoPaymentLink);
         }
       }
@@ -208,7 +209,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
       if (mounted) {
         final errorMsg = e.toString();
         widget.onError?.call(errorMsg);
-        SnackBarHelper.showError(context, message: 'خطا در افزایش اعتبار: $errorMsg');
+        SnackBarHelper.showError(context, message: appL10n().walTopErrorToppingUpP0('${errorMsg}'));
       }
     } finally {
       if (mounted) {
@@ -219,7 +220,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -287,7 +288,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'افزودن اعتبار به کیف پول کسب و کار',
+                          appL10n().walTopAddCreditToTheBusinessWallet,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.9),
                           ),
@@ -325,7 +326,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                             enabled: !_loading,
                             decoration: InputDecoration(
                               labelText: '${t.moneyAmount} ($_currencyLabel)',
-                              hintText: 'مبلغ مورد نظر را وارد کنید',
+                              hintText: appL10n().walTopEnterTheAmount,
                               prefixIcon: const Icon(Icons.currency_exchange),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -340,11 +341,11 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                             ],
                             validator: (v) {
                               if (v == null || v.isEmpty) {
-                                return 'وارد کردن مبلغ الزامی است';
+                                return appL10n().walTopAmountIsRequired;
                               }
                               final amount = double.tryParse(v.replaceAll(',', ''));
                               if (amount == null || amount <= 0) {
-                                return 'مبلغ معتبر وارد کنید';
+                                return appL10n().loanFacilityValidationAmountInvalid;
                               }
                               return null;
                             },
@@ -357,7 +358,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                             enabled: !_loading,
                             decoration: InputDecoration(
                               labelText: t.descriptionOptional,
-                              hintText: 'توضیحات مربوط به این تراکنش',
+                              hintText: appL10n().walTopNotesForThisTransaction,
                               prefixIcon: Icon(Icons.description_outlined),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -379,7 +380,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                                   value: _gatewayId,
                               decoration: InputDecoration(
                                 labelText: t.walletPaymentGateway,
-                                hintText: 'درگاه پرداخت را انتخاب کنید',
+                                hintText: appL10n().walTopSelectAPaymentGateway,
                                 prefixIcon: const Icon(Icons.payment),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -404,7 +405,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                                       ))
                                   .toList(),
                               onChanged: (v) => setState(() => _gatewayId = v),
-                              validator: (v) => (_gateways.isNotEmpty && v == null) ? 'انتخاب درگاه الزامی است' : null,
+                              validator: (v) => (_gateways.isNotEmpty && v == null) ? appL10n().walTopSelectingAGatewayIsRequired : null,
                                 ),
                               ),
                             ),
@@ -424,7 +425,7 @@ class _WalletTopUpDialogState extends State<WalletTopUpDialog> {
                                   SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      'هیچ درگاه پرداختی تنظیم نشده است. لطفاً از بخش تنظیمات، درگاه پرداخت اضافه کنید.',
+                                      appL10n().walTopNoPaymentGatewayIsConfiguredAdd,
                                       style: theme.textTheme.bodySmall?.copyWith(
                                         color: SemanticColorResolver.warning(context),
                                       ),

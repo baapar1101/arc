@@ -1,3 +1,6 @@
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -7,6 +10,13 @@ import '../../core/android_notification_keepalive_platform.dart';
 import '../../core/android_notification_prefs.dart';
 import '../system_notifications/android_notification_content_builder.dart';
 import 'hesabix_notification_keepalive_task_handler.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// Starts/stops Android foreground keep-alive for the notifications WebSocket.
 class AndroidNotificationKeepAliveService {
@@ -29,8 +39,8 @@ class AndroidNotificationKeepAliveService {
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
         channelId: 'hesabix_keepalive',
-        channelName: BrandConfig.rebrand('دریافت اعلان‌های حسابیکس'),
-        channelDescription: 'سرویس پس‌زمینه برای دریافت اعلان‌ها وقتی برنامه بسته است',
+        channelName: BrandConfig.rebrand(_svcL10n().keepAlReceivingHesabixNotifications),
+        channelDescription: _svcL10n().keepAlBackgroundServiceForNotificationsWhenThe,
         channelImportance: NotificationChannelImportance.LOW,
         priority: NotificationPriority.LOW,
         onlyAlertOnce: true,
@@ -128,16 +138,16 @@ class AndroidNotificationKeepAliveService {
           ForegroundServiceTypes.dataSync,
           ForegroundServiceTypes.microphone,
         ],
-        notificationTitle: 'Softphone آنلاین',
-        notificationText: extension.isEmpty ? 'آماده دریافت تماس' : 'داخلی $extension · آماده دریافت تماس',
+        notificationTitle: _svcL10n().keepAlSoftphoneOnline,
+        notificationText: extension.isEmpty ? _svcL10n().keepAlReadyToReceiveCalls : _svcL10n().keepAlExtP0ReadyToReceiveCalls('${extension}'),
         notificationIcon: notificationIcon,
         notificationInitialRoute: '/',
         callback: hesabixNotificationKeepAliveCallback,
       );
     } else {
       await FlutterForegroundTask.updateService(
-        notificationTitle: 'Softphone آنلاین',
-        notificationText: extension.isEmpty ? 'آماده دریافت تماس' : 'داخلی $extension · آماده دریافت تماس',
+        notificationTitle: _svcL10n().keepAlSoftphoneOnline,
+        notificationText: extension.isEmpty ? _svcL10n().keepAlReadyToReceiveCalls : _svcL10n().keepAlExtP0ReadyToReceiveCalls('${extension}'),
         notificationIcon: notificationIcon,
       );
     }

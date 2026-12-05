@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
 import 'package:hesabix_ui/models/support_models.dart';
@@ -18,15 +20,15 @@ class TicketEventTimeline extends StatelessWidget {
   String _labelFor(SupportTicketEvent event) {
     switch (event.eventType) {
       case 'status_changed':
-        return 'تغییر وضعیت';
+        return appL10n().changeStatus;
       case 'priority_changed':
-        return 'تغییر اولویت';
+        return appL10n().tktEvPriorityChange;
       case 'assigned':
-        return 'تخصیص اپراتور';
+        return appL10n().tktEvOperatorAssignment;
       case 'closed':
-        return 'بسته شد';
+        return appL10n().tktEvClosed;
       case 'reopened':
-        return 'بازگشایی شد';
+        return appL10n().tktEvReopened;
       default:
         return event.eventType;
     }
@@ -59,7 +61,7 @@ class TicketEventTimeline extends StatelessWidget {
     return ExpansionTile(
       initiallyExpanded: initiallyExpanded,
       leading: Icon(Icons.timeline, color: theme.colorScheme.primary),
-      title: Text('تاریخچه رویدادها (${events.length})'),
+      title: Text(appL10n().tktEvEventHistoryP0('${events.length}')),
       children: events
           .map(
             (event) => ListTile(

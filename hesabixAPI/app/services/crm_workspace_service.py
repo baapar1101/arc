@@ -35,9 +35,9 @@ def like_pattern(text: str) -> str:
 
 def clean_saved_filters(entity_type: str, raw: Any) -> dict[str, Any]:
     if entity_type not in ENTITY_TYPES:
-        raise ApiError("CRM_SAVED_VIEW_ENTITY_INVALID", "نوع نما نامعتبر است.", http_status=400)
+        raise ApiError("CRM_SAVED_VIEW_ENTITY_INVALID", "CRM_SAVED_VIEW_ENTITY_INVALID", http_status=400)
     if not isinstance(raw, dict):
-        raise ApiError("CRM_SAVED_VIEW_FILTERS_INVALID", "فیلتر نما باید شیء باشد.", http_status=400)
+        raise ApiError("CRM_SAVED_VIEW_FILTERS_INVALID", "CRM_SAVED_VIEW_FILTERS_INVALID", http_status=400)
     allowed = _LEAD_FILTERS if entity_type == "lead" else _DEAL_FILTERS
     cleaned: dict[str, Any] = {}
     for key, value in raw.items():
@@ -45,13 +45,13 @@ def clean_saved_filters(entity_type: str, raw: Any) -> dict[str, Any]:
             continue
         if key in _INT_FILTERS:
             if isinstance(value, bool) or not isinstance(value, int):
-                raise ApiError("CRM_SAVED_VIEW_FILTERS_INVALID", "شناسه فیلتر باید عدد باشد.", http_status=400)
+                raise ApiError("CRM_SAVED_VIEW_FILTERS_INVALID", "CRM_SAVED_VIEW_FILTERS_INVALID", http_status=400)
             if value <= 0:
                 continue
             cleaned[key] = int(value)
         elif key in _BOOL_FILTERS:
             if not isinstance(value, bool):
-                raise ApiError("CRM_SAVED_VIEW_FILTERS_INVALID", "فیلتر منطقی نامعتبر است.", http_status=400)
+                raise ApiError("CRM_SAVED_VIEW_FILTERS_INVALID", "CRM_SAVED_VIEW_FILTERS_INVALID", http_status=400)
             cleaned[key] = value
         elif key == "search":
             text = normalize_search_query(str(value))
@@ -74,7 +74,7 @@ def _view_dict(row: CrmSavedView, user_id: int) -> dict[str, Any]:
 
 def list_saved_views(db: Session, business_id: int, user_id: int, entity_type: str) -> list[dict[str, Any]]:
     if entity_type not in ENTITY_TYPES:
-        raise ApiError("CRM_SAVED_VIEW_ENTITY_INVALID", "نوع نما نامعتبر است.", http_status=400)
+        raise ApiError("CRM_SAVED_VIEW_ENTITY_INVALID", "CRM_SAVED_VIEW_ENTITY_INVALID", http_status=400)
     rows = (
         db.query(CrmSavedView)
         .filter(
@@ -100,7 +100,7 @@ def create_saved_view(
 ) -> dict[str, Any]:
     clean_name = " ".join(str(name or "").split())
     if not clean_name or len(clean_name) > 80:
-        raise ApiError("CRM_SAVED_VIEW_NAME_INVALID", "نام نما باید بین ۱ و ۸۰ نویسه باشد.", http_status=400)
+        raise ApiError("CRM_SAVED_VIEW_NAME_INVALID", "CRM_SAVED_VIEW_NAME_INVALID", http_status=400)
     owned = (
         db.query(CrmSavedView)
         .filter(
@@ -111,7 +111,7 @@ def create_saved_view(
         .count()
     )
     if owned >= _MAX_VIEWS:
-        raise ApiError("CRM_SAVED_VIEW_LIMIT", "سقف ۳۰ نما برای این فهرست پر شده است.", http_status=400)
+        raise ApiError("CRM_SAVED_VIEW_LIMIT", "CRM_SAVED_VIEW_LIMIT", http_status=400)
     row = CrmSavedView(
         business_id=business_id,
         owner_user_id=user_id,
@@ -125,7 +125,7 @@ def create_saved_view(
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise ApiError("CRM_SAVED_VIEW_EXISTS", "نمایی با این نام قبلاً ذخیره شده است.", http_status=409) from exc
+        raise ApiError("CRM_SAVED_VIEW_EXISTS", "CRM_SAVED_VIEW_EXISTS", http_status=409) from exc
     return _view_dict(row, user_id)
 
 
@@ -136,9 +136,9 @@ def delete_saved_view(db: Session, business_id: int, user_id: int, view_id: int)
         .first()
     )
     if row is None:
-        raise ApiError("CRM_SAVED_VIEW_NOT_FOUND", "نما پیدا نشد.", http_status=404)
+        raise ApiError("CRM_SAVED_VIEW_NOT_FOUND", "CRM_SAVED_VIEW_NOT_FOUND", http_status=404)
     if int(row.owner_user_id) != int(user_id):
-        raise ApiError("CRM_SAVED_VIEW_FORBIDDEN", "فقط سازنده نما می‌تواند آن را حذف کند.", http_status=403)
+        raise ApiError("CRM_SAVED_VIEW_FORBIDDEN", "CRM_SAVED_VIEW_FORBIDDEN", http_status=403)
     db.delete(row)
     db.flush()
 

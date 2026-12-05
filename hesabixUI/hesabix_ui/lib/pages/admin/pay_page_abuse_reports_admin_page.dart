@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
@@ -66,7 +68,7 @@ class _PayPageAbuseReportsAdminPageState
   }
 
   Future<void> _review(Map<String, dynamic> item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final noteCtrl = TextEditingController(text: '${item['admin_note'] ?? ''}');
     String nextStatus = '${item['status'] ?? 'new'}';
     final ok = await showDialog<bool>(
@@ -128,13 +130,13 @@ class _PayPageAbuseReportsAdminPageState
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AdminCompactScaffold(
       title: t.settingsPayPageAbuseReports,
-      subtitle: adminTx(context, 'گزارش‌های سوءاستفاده از صفحهٔ پرداخت', 'Payment page abuse reports'),
+      subtitle: appL10n().aPayPageAbuseReportsPaymentPageAbuseReports,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: appL10n().workflowRefresh,
           onPressed: _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),

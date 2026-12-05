@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_stream_event.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
@@ -24,7 +25,7 @@ class CrmAIAssistantWidget extends StatefulWidget {
     required this.crmService,
     this.leadId,
     this.dealId,
-  }) : assert(leadId != null || dealId != null, 'حداقل leadId یا dealId الزامی است');
+  }) : assert(leadId != null || dealId != null, 'at least leadId or dealId is required');
 
   @override
   State<CrmAIAssistantWidget> createState() => _CrmAIAssistantWidgetState();
@@ -109,7 +110,7 @@ class _CrmAIAssistantWidgetState extends State<CrmAIAssistantWidget> {
       setState(() => _loading = false);
       SnackBarHelper.show(
         context,
-        message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -127,7 +128,7 @@ class _CrmAIAssistantWidgetState extends State<CrmAIAssistantWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final hasBody = (_summary != null && _summary!.isNotEmpty) || _loading;
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 8),

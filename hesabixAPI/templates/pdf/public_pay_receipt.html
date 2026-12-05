@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="{{ html_lang | default('fa') }}" dir="{{ html_dir | default('rtl') }}">
 <head>
     <meta charset="UTF-8">
-    <title>رسید پرداخت</title>
+    <title>{{ tr.t("PAY_RECEIPT_TITLE", default="Payment receipt") }}</title>
     <style>
         @page { size: A5; margin: 16mm; }
         {% if fa_font_url_regular %}
@@ -26,7 +26,7 @@
         .sub { text-align: center; color: #444; margin-bottom: 16px; }
         .badge { text-align: center; font-weight: 700; margin-bottom: 14px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-        th, td { border: 1px solid #222; padding: 7px 8px; text-align: right; }
+        th, td { border: 1px solid #222; padding: 7px 8px; text-align: {{ th_align | default('right') }}; }
         th { width: 38%; background: #f3f3f3; font-weight: 700; }
         .qr { text-align: center; margin-top: 12px; }
         .qr img { width: 110px; height: 110px; }
@@ -35,17 +35,17 @@
     </style>
 </head>
 <body>
-    <h1>رسید پرداخت</h1>
+    <h1>{{ tr.t("PAY_RECEIPT_TITLE", default="Payment receipt") }}</h1>
     <div class="sub">{{ display_title }}</div>
-    <div class="badge">وضعیت: {{ status_label }}</div>
+    <div class="badge">{{ tr.t("PAY_STATUS", default="Status") }}: {{ status_label }}</div>
     <table>
-        <tr><th>مبلغ</th><td>{{ amount_formatted }} {% if currency_title %}{{ currency_title }}{% endif %}</td></tr>
-        {% if paid_at %}<tr><th>تاریخ</th><td>{{ paid_at }}</td></tr>{% endif %}
-        {% if external_ref %}<tr><th>شماره پیگیری بانک</th><td>{{ external_ref }}</td></tr>{% endif %}
-        <tr><th>شماره تراکنش</th><td>{{ transaction_id }}</td></tr>
-        {% if payer_name %}<tr><th>پرداخت‌کننده</th><td>{{ payer_name }}</td></tr>{% endif %}
-        {% if payer_mobile %}<tr><th>موبایل پرداخت‌کننده</th><td>{{ payer_mobile }}</td></tr>{% endif %}
-        {% if payer_note %}<tr><th>توضیح</th><td>{{ payer_note }}</td></tr>{% endif %}
+        <tr><th>{{ tr.t("PAY_AMOUNT", default="Amount") }}</th><td>{{ amount_formatted }} {% if currency_title %}{{ currency_title }}{% endif %}</td></tr>
+        {% if paid_at %}<tr><th>{{ tr.t("PAY_DATE", default="Date") }}</th><td>{{ paid_at }}</td></tr>{% endif %}
+        {% if external_ref %}<tr><th>{{ tr.t("PAY_BANK_TRACKING", default="Bank tracking number") }}</th><td>{{ external_ref }}</td></tr>{% endif %}
+        <tr><th>{{ tr.t("PAY_TRANSACTION_NO", default="Transaction no:") }}</th><td>{{ transaction_id }}</td></tr>
+        {% if payer_name %}<tr><th>{{ tr.t("PAY_PAYER", default="Payer") }}</th><td>{{ payer_name }}</td></tr>{% endif %}
+        {% if payer_mobile %}<tr><th>{{ tr.t("PAY_PAYER_MOBILE", default="Payer mobile") }}</th><td>{{ payer_mobile }}</td></tr>{% endif %}
+        {% if payer_note %}<tr><th>{{ tr.t("PAY_NOTE", default="Note") }}</th><td>{{ payer_note }}</td></tr>{% endif %}
         {% for row in business_rows %}
         <tr><th>{{ row.label }}</th><td>{{ row.value }}</td></tr>
         {% endfor %}
@@ -54,6 +54,6 @@
     <div class="qr"><img src="{{ qr_data_uri }}" alt="QR"></div>
     {% endif %}
     <div class="url">{{ receipt_url }}</div>
-    <div class="foot">این رسید برای ارائه به فروشنده صادر شده است. {{ app_name }}</div>
+    <div class="foot">{{ tr.t("PAY_RECEIPT_FOOTER", default="This receipt was issued to present to the seller.") }} {{ app_name }}</div>
 </body>
 </html>

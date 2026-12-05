@@ -29,11 +29,9 @@ def require_procurement_plugin_active(business_id_param: str = "business_id"):
 			except (TypeError, ValueError):
 				pass
 		if not business_id:
-			raise ApiError("INVALID_BUSINESS_ID", "شناسه کسب‌وکار نامعتبر است.", http_status=400)
+			raise ApiError("INVALID_BUSINESS_ID", "INVALID_BUSINESS_ID", http_status=400)
 		if not check_procurement_plugin_active(db, business_id):
-			raise ApiError(
-				"PROCUREMENT_PLUGIN_NOT_ACTIVE",
-				"افزونه تدارکات برای این کسب‌وکار فعال نیست.",
+			raise ApiError("PROCUREMENT_PLUGIN_NOT_ACTIVE", "PROCUREMENT_PLUGIN_NOT_ACTIVE",
 				http_status=403,
 				details={
 					"plugin_code": PLUGIN_CODE,

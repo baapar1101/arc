@@ -14,6 +14,8 @@ from xml.sax.saxutils import escape as xml_escape
 
 import httpx
 
+from app.core.i18n import DEFAULT_LOCALE, apply_format, get_translator
+
 logger = logging.getLogger(__name__)
 
 PROD_HOST = "https://pec.shaparak.ir"
@@ -252,7 +254,7 @@ def _token_ok(token: Optional[str]) -> bool:
 def parse_sale_response(raw: str) -> ParsianSaleResult:
 	root = _parse_xml(raw)
 	if root is None:
-		return ParsianSaleResult(ok=False, token=None, status="-138", message="پاسخ نامعتبر از درگاه پارسیان", raw=raw)
+		return ParsianSaleResult(ok=False, token=None, status="-138", message="PARSIAN_INVALID_RESPONSE", raw=raw)
 	fault = _first_text(root, "faultstring", "FaultString")
 	status = _first_text(root, "Status")
 	token = _first_text(root, "Token")
@@ -266,7 +268,7 @@ def parse_confirm_response(raw: str) -> ParsianConfirmResult:
 	if root is None:
 		return ParsianConfirmResult(
 			ok=False, status="-138", token=None, rrn=None, card_number=None,
-			message="پاسخ نامعتبر از درگاه پارسیان", raw=raw,
+			message="PARSIAN_INVALID_RESPONSE", raw=raw,
 		)
 	status = _first_text(root, "Status")
 	ok = str(status or "").strip() == "0"
@@ -302,7 +304,7 @@ def sale_payment_request(
 ) -> ParsianSaleResult:
 	login = resolve_login_account(cfg)
 	if not login:
-		return ParsianSaleResult(ok=False, token=None, status=None, message="شناسه پذیرنده (PIN) تنظیم نشده است")
+		return ParsianSaleResult(ok=False, token=None, status=None, message="PARSIAN_PIN_MISSING")
 	url = resolve_sale_url(cfg, is_sandbox=is_sandbox)
 	envelope = build_sale_envelope(
 		login_account=login,
@@ -314,7 +316,7 @@ def sale_payment_request(
 		raw = _soap_post(url, envelope, SALE_SOAP_ACTION)
 	except Exception as ex:
 		logger.warning("parsian_sale_http_failed url=%s err=%s", url, ex)
-		return ParsianSaleResult(ok=False, token=None, status="-138", message="ارتباط با درگاه پارسیان برقرار نشد")
+		return ParsianSaleResult(ok=False, token=None, status="-138", message="PARSIAN_CONNECT_FAILED")
 	result = parse_sale_response(raw)
 	if not result.ok:
 		logger.warning(
@@ -337,7 +339,7 @@ def confirm_payment(
 	if not login or not token:
 		return ParsianConfirmResult(
 			ok=False, status=None, token=None, rrn=None, card_number=None,
-			message="PIN یا توکن برای تأیید پارسیان موجود نیست",
+			message="PARSIAN_PIN_OR_TOKEN_MISSING",
 		)
 	url = resolve_confirm_url(cfg, is_sandbox=is_sandbox)
 	envelope = build_confirm_envelope(
@@ -350,7 +352,7 @@ def confirm_payment(
 		logger.warning("parsian_confirm_http_failed url=%s err=%s", url, ex)
 		return ParsianConfirmResult(
 			ok=False, status="-138", token=None, rrn=None, card_number=None,
-			message="ارتباط با درگاه پارسیان برای تأیید برقرار نشد",
+			message="PARSIAN_CONFIRM_CONNECT_FAILED",
 		)
 	result = parse_confirm_response(raw)
 	if not result.ok:
@@ -362,12 +364,31 @@ def confirm_payment(
 	return result
 
 
-def sale_error_message(result: ParsianSaleResult) -> str:
+_PARSIAN_INTERNAL_MSGIDS = frozenset({
+	"PARSIAN_INVALID_RESPONSE",
+	"PARSIAN_PIN_MISSING",
+	"PARSIAN_CONNECT_FAILED",
+	"PARSIAN_PIN_OR_TOKEN_MISSING",
+	"PARSIAN_CONFIRM_CONNECT_FAILED",
+})
+
+
+def sale_error_message(result: ParsianSaleResult, locale: str | None = None) -> str:
+	tr = get_translator(locale or DEFAULT_LOCALE)
 	msg = (result.message or "").strip()
+	if msg in _PARSIAN_INTERNAL_MSGIDS:
+		msg = tr.t(msg, default=msg)
 	if result.status and msg:
-		return f"خطای پارسیان (کد {result.status}): {msg}"
+		return apply_format(
+			tr.t("PARSIAN_ERROR_WITH_CODE", default="Parsian error (code {status}): {msg}"),
+			status=result.status,
+			msg=msg,
+		)
 	if msg:
 		return msg
 	if result.status:
-		return f"ایجاد تراکنش پارسیان ناموفق بود (کد {result.status})"
-	return "امکان ایجاد تراکنش در پارسیان نیست"
+		return apply_format(
+			tr.t("PARSIAN_INIT_FAILED_CODE", default="Could not create the Parsian transaction (code {status})"),
+			status=result.status,
+		)
+	return tr.t("PARSIAN_INIT_FAILED", default="Could not create a Parsian transaction")

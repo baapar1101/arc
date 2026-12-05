@@ -44,7 +44,7 @@ def _register(registry, name: str, description: str, schema: dict, handler: Call
         business_id = int(context["business_id"])
         if not check_distribution_plugin_active(context["db"], business_id):
             from app.core.responses import ApiError
-            raise ApiError("DISTRIBUTION_PLUGIN_NOT_ACTIVE", "افزونه توزیع برای این کسب‌وکار فعال نیست", http_status=403)
+            raise ApiError("DISTRIBUTION_PLUGIN_NOT_ACTIVE", "DISTRIBUTION_PLUGIN_NOT_ACTIVE", http_status=403)
         return handler(args, context)
     registry.register(AIFunction(name=name, description=description, parameters_schema=schema, handler=tenant_bound,
         allowed_roles=_ROLES, required_permissions=list(permissions) if isinstance(permissions, (list, tuple)) else [permissions],
@@ -116,12 +116,12 @@ def register_mcp_distribution_functions(registry) -> None:
         if uid is None: raise ValueError("Authenticated user id is required")
         if not (ctx.has_business_permission("distribution","operate") or ctx.has_business_permission("distribution","manage") or ctx.has_business_permission("distribution","reports_team")):
             from app.core.responses import ApiError
-            raise ApiError("FORBIDDEN","distribution.operate, distribution.manage or distribution.reports_team required",http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN",http_status=403)
         target=a.get("target_user_id")
         if target is not None:
             if not (ctx.has_business_permission("distribution","manage") or ctx.has_business_permission("distribution","reports_team")):
                 from app.core.responses import ApiError
-                raise ApiError("FORBIDDEN","Only managers or team-report users can inspect another user's plan",http_status=403)
+                raise ApiError("FORBIDDEN", "FORBIDDEN",http_status=403)
             uid=int(target)
         from app.core.business_calendar import business_today
         return base.get_daily_plan(c["db"],int(c["business_id"]),int(uid),date.fromisoformat(a["plan_date"]) if a.get("plan_date") else business_today(int(c["business_id"])))
@@ -246,7 +246,7 @@ def register_mcp_distribution_functions(registry) -> None:
         ctx=c["user_context"]
         if not base._can_see_team_distribution(ctx,int(c["business_id"])):
             from app.core.responses import ApiError
-            raise ApiError("FORBIDDEN","Day trail requires manage or reports_team",http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN",http_status=403)
         base.assert_user_visible_for_ctx(c["db"],int(c["business_id"]),ctx,int(a["user_id"]))
         from app.core.business_calendar import business_today
         day=date.fromisoformat(a["day"]) if a.get("day") else business_today(int(c["business_id"]))

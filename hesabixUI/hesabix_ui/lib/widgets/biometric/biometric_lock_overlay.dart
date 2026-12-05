@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/auth_store.dart';
 import '../../core/biometric_lock_controller.dart';
@@ -60,7 +61,7 @@ class _BiometricLockOverlayState extends State<BiometricLockOverlay> {
     if (!mounted) return;
 
     setState(() => _authenticating = true);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final result = await _biometric.authenticate(reason: t.biometricLockAuthReason);
     if (!mounted) return;
     setState(() => _authenticating = false);
@@ -99,7 +100,7 @@ class _BiometricLockOverlayState extends State<BiometricLockOverlay> {
     }
 
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final remaining = _maxAttempts - _failedAttempts;
 
     return Material(

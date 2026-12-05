@@ -3,6 +3,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
@@ -117,7 +119,7 @@ class _VerificationPageState extends State<VerificationPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در دریافت اطلاعات: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().yeCloseErrorLoadingDataP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -176,12 +178,12 @@ class _VerificationPageState extends State<VerificationPage> {
 
   Future<void> _updateMobile() async {
     if (_mobileCtrl.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: 'لطفاً شماره موبایل را وارد کنید');
+      SnackBarHelper.showError(context, message: appL10n().verifyPgPleaseEnterTheMobileNumber);
       return;
     }
     
     if (_mobileCaptchaId == null || _mobileCaptchaCtrl.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: 'لطفاً کد کپچا را وارد کنید');
+      SnackBarHelper.showError(context, message: appL10n().verifyPgPleaseEnterTheCaptchaCode);
       return;
     }
 
@@ -202,7 +204,7 @@ class _VerificationPageState extends State<VerificationPage> {
     
     // اعتبارسنجی فرمت نهایی (باید 0912... باشد)
     if (!RegExp(r'^09\d{9}$').hasMatch(iranianMobile)) {
-      SnackBarHelper.showError(context, message: 'شماره موبایل نامعتبر است. فرمت صحیح: 09123456789 یا +989123456789');
+      SnackBarHelper.showError(context, message: appL10n().verifyPgInvalidMobileNumberUse09123456789Or);
       return;
     }
 
@@ -223,12 +225,12 @@ class _VerificationPageState extends State<VerificationPage> {
       // به‌روزرسانی اطلاعات کاربر
       await _loadUserInfo();
       
-      SnackBarHelper.show(context, message: 'شماره موبایل با موفقیت به‌روزرسانی شد');
+      SnackBarHelper.show(context, message: appL10n().verifyPgMobileNumberUpdated);
       await _openMobileOtpDialog(iranianMobile);
     } on DioException catch (e) {
       if (!mounted) return;
       
-      String errorMessage = 'خطا در به‌روزرسانی شماره موبایل';
+      String errorMessage = appL10n().verifyPgErrorUpdatingMobileNumber;
       String? errorCode;
       
       if (e.error is ApiErrorDetails) {
@@ -252,16 +254,16 @@ class _VerificationPageState extends State<VerificationPage> {
         final confirmed = await showGlassDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('⚠️ هشدار'),
+            title: Text(appL10n().verifyPgWarning),
             content: Text(errorMessage),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('لغو'),
+                child: Text(appL10n().aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('ادامه'),
+                child: Text(appL10n().authContinue),
               ),
             ],
           ),
@@ -279,13 +281,13 @@ class _VerificationPageState extends State<VerificationPage> {
             
             if (!mounted) return;
             await _loadUserInfo();
-            SnackBarHelper.show(context, message: 'شماره موبایل با موفقیت به‌روزرسانی شد');
+            SnackBarHelper.show(context, message: appL10n().verifyPgMobileNumberUpdated);
             await _openMobileOtpDialog(iranianMobile);
           } catch (e2) {
             if (mounted) {
               SnackBarHelper.showError(
                 context,
-                message: 'خطا: ${ErrorExtractor.userMessage(e2)}',
+                message: appL10n().docDlgErrorP0('${ErrorExtractor.userMessage(e2)}'),
               );
             }
           }
@@ -298,7 +300,7 @@ class _VerificationPageState extends State<VerificationPage> {
       SnackBarHelper.showError(
         context,
         message:
-            'خطا در به‌روزرسانی شماره موبایل: ${ErrorExtractor.forContext(e, context)}',
+            appL10n().verifyPgErrorUpdatingMobileNumberP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -317,20 +319,20 @@ class _VerificationPageState extends State<VerificationPage> {
       final verified = await showGlassDialog<bool>(
         context: context,
         builder: (ctx) => OtpInputDialog(
-          title: 'تایید شماره موبایل',
-          message: 'کد 6 رقمی ارسال شده به شماره $mobile را وارد کنید',
+          title: appL10n().verifyPgVerifyMobileNumber,
+          message: appL10n().verifyPgEnterThe6DigitCodeSent('${mobile}'),
           onVerify: (otp) async {
             try {
               await _service.verifyMobile(otp);
               if (ctx.mounted) {
-                SnackBarHelper.show(ctx, message: 'شماره موبایل با موفقیت تایید شد');
+                SnackBarHelper.show(ctx, message: appL10n().verifyPgMobileNumberVerified);
                 return true;
               }
               return false;
             } catch (e) {
               SnackBarHelper.showError(
                 ctx,
-                message: 'خطا در تایید: ${ErrorExtractor.forContext(e, ctx)}',
+                message: appL10n().verifyPgVerificationErrorP0('${ErrorExtractor.forContext(e, ctx)}'),
               );
               return false;
             }
@@ -339,13 +341,13 @@ class _VerificationPageState extends State<VerificationPage> {
             try {
               await _service.resendMobileVerification();
               if (ctx.mounted) {
-                SnackBarHelper.show(ctx, message: 'کد جدید ارسال شد');
+                SnackBarHelper.show(ctx, message: appL10n().verifyPgANewCodeWasSent);
               }
             } catch (e) {
               SnackBarHelper.showError(
                 ctx,
                 message:
-                    'خطا در ارسال مجدد: ${ErrorExtractor.forContext(e, ctx)}',
+                    appL10n().verifyPgResendErrorP0('${ErrorExtractor.forContext(e, ctx)}'),
               );
             }
           },
@@ -357,26 +359,26 @@ class _VerificationPageState extends State<VerificationPage> {
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
 
   Future<void> _updateEmail() async {
     if (_emailCtrl.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: 'لطفاً ایمیل را وارد کنید');
+      SnackBarHelper.showError(context, message: appL10n().verifyPgPleaseEnterTheEmail);
       return;
     }
     
     if (_emailCaptchaId == null || _emailCaptchaCtrl.text.trim().isEmpty) {
-      SnackBarHelper.showError(context, message: 'لطفاً کد کپچا را وارد کنید');
+      SnackBarHelper.showError(context, message: appL10n().verifyPgPleaseEnterTheCaptchaCode);
       return;
     }
 
     // اعتبارسنجی فرمت ایمیل
     final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
     if (!emailRegex.hasMatch(_emailCtrl.text.trim())) {
-      SnackBarHelper.showError(context, message: 'ایمیل نامعتبر است');
+      SnackBarHelper.showError(context, message: appL10n().invalidEmail);
       return;
     }
 
@@ -397,18 +399,18 @@ class _VerificationPageState extends State<VerificationPage> {
       // به‌روزرسانی اطلاعات کاربر
       await _loadUserInfo();
       
-      SnackBarHelper.show(context, message: 'ایمیل با موفقیت به‌روزرسانی شد');
+      SnackBarHelper.show(context, message: appL10n().verifyPgEmailUpdated);
       
       // ارسال ایمیل تایید
       await _service.sendEmailVerification();
       if (mounted) {
-        SnackBarHelper.show(context, message: 'ایمیل تایید ارسال شد. لطفاً صندوق ورودی خود را بررسی کنید.');
+        SnackBarHelper.show(context, message: appL10n().verifyPgVerificationEmailSentCheckYourInbox);
       }
       
     } on DioException catch (e) {
       if (!mounted) return;
       
-      String errorMessage = 'خطا در به‌روزرسانی ایمیل';
+      String errorMessage = appL10n().verifyPgErrorUpdatingEmail;
       String? errorCode;
       
       if (e.error is ApiErrorDetails) {
@@ -432,16 +434,16 @@ class _VerificationPageState extends State<VerificationPage> {
         final confirmed = await showGlassDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('⚠️ هشدار'),
+            title: Text(appL10n().verifyPgWarning),
             content: Text(errorMessage),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('لغو'),
+                child: Text(appL10n().aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('ادامه'),
+                child: Text(appL10n().authContinue),
               ),
             ],
           ),
@@ -459,16 +461,16 @@ class _VerificationPageState extends State<VerificationPage> {
             
             if (!mounted) return;
             await _loadUserInfo();
-            SnackBarHelper.show(context, message: 'ایمیل با موفقیت به‌روزرسانی شد');
+            SnackBarHelper.show(context, message: appL10n().verifyPgEmailUpdated);
             await _service.sendEmailVerification();
             if (mounted) {
-              SnackBarHelper.show(context, message: 'ایمیل تایید ارسال شد');
+              SnackBarHelper.show(context, message: appL10n().verifyPgVerificationEmailSent);
             }
           } catch (e2) {
             if (mounted) {
               SnackBarHelper.showError(
                 context,
-                message: 'خطا: ${ErrorExtractor.userMessage(e2)}',
+                message: appL10n().docDlgErrorP0('${ErrorExtractor.userMessage(e2)}'),
               );
             }
           }
@@ -481,7 +483,7 @@ class _VerificationPageState extends State<VerificationPage> {
       SnackBarHelper.showError(
         context,
         message:
-            'خطا در به‌روزرسانی ایمیل: ${ErrorExtractor.forContext(e, context)}',
+            appL10n().verifyPgErrorUpdatingEmailP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -516,7 +518,7 @@ class _VerificationPageState extends State<VerificationPage> {
     if (_loadingUserInfo) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('تایید شماره موبایل و ایمیل'),
+          title: Text(appL10n().accountSettingsVerificationTitle),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -529,7 +531,7 @@ class _VerificationPageState extends State<VerificationPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تایید شماره موبایل و ایمیل'),
+        title: Text(appL10n().accountSettingsVerificationTitle),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -540,7 +542,7 @@ class _VerificationPageState extends State<VerificationPage> {
             _VerificationSection(
               captchaKeyboardType: _captchaMode == 'alphanumeric' ? TextInputType.text : TextInputType.number,
               captchaInputFormatters: _captchaInputFormatters,
-              title: 'شماره موبایل',
+              title: appL10n().workflowFieldDescMobile,
               icon: Icons.phone_android,
               value: mobile,
               maskedValue: _maskMobile(mobile),
@@ -564,7 +566,7 @@ class _VerificationPageState extends State<VerificationPage> {
               onSave: _updateMobile,
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return 'شماره موبایل الزامی است';
+                  return appL10n().verifyPgMobileNumberIsRequired;
                 }
                 final cleaned = toEnglishDigits(v.trim().replaceAll(RegExp(r'[\s\-\(\)]'), ''));
                 
@@ -592,7 +594,7 @@ class _VerificationPageState extends State<VerificationPage> {
                   return null; // فرمت‌های دیگر هم معتبرند
                 }
                 
-                return 'شماره موبایل نامعتبر است. فرمت صحیح: 09123456789 یا +989123456789';
+                return appL10n().verifyPgInvalidMobileNumberUse09123456789Or;
               },
             ),
             const SizedBox(height: 24),
@@ -600,7 +602,7 @@ class _VerificationPageState extends State<VerificationPage> {
             _VerificationSection(
               captchaKeyboardType: _captchaMode == 'alphanumeric' ? TextInputType.text : TextInputType.number,
               captchaInputFormatters: _captchaInputFormatters,
-              title: 'ایمیل',
+              title: appL10n().email,
               icon: Icons.email,
               value: email,
               maskedValue: _maskEmail(email),
@@ -624,11 +626,11 @@ class _VerificationPageState extends State<VerificationPage> {
               onSave: _updateEmail,
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
-                  return 'ایمیل الزامی است';
+                  return appL10n().verifyPgEmailIsRequired;
                 }
                 final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
                 if (!emailRegex.hasMatch(v.trim())) {
-                  return 'ایمیل نامعتبر است';
+                  return appL10n().invalidEmail;
                 }
                 return null;
               },
@@ -730,14 +732,14 @@ class _VerificationSectionState extends State<_VerificationSection> {
               SizedBox(height: 16),
               if (widget.verified)
                 Text(
-                  '✅ تایید شده',
+                  appL10n().verifyPgVerified,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: SemanticColorResolver.positive(context),
                   ),
                 )
               else
                 Text(
-                  '⚠️ تایید نشده',
+                  appL10n().verifyPgNotVerified,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: SemanticColorResolver.warning(context),
                   ),
@@ -750,13 +752,13 @@ class _VerificationSectionState extends State<_VerificationSection> {
                 )
               else
                 Text(
-                  widget.value ?? 'ثبت نشده',
+                  widget.value ?? appL10n().personShareNotSet,
                   style: theme.textTheme.bodyMedium,
                 ),
               const SizedBox(height: 16),
               Row(
                 children: [
-                  const Text('فعال‌سازی ویرایش'),
+                  Text(appL10n().verifyPgEnableEditing),
                   const Spacer(),
                   Switch(
                     value: widget.editEnabled,
@@ -779,11 +781,11 @@ class _VerificationSectionState extends State<_VerificationSection> {
                     border: const OutlineInputBorder(),
                     alignLabelWithHint: false,
                   ),
-                  keyboardType: widget.title == 'ایمیل' 
+                  keyboardType: widget.title == appL10n().email 
                       ? TextInputType.emailAddress 
                       : TextInputType.phone,
                   validator: widget.validator,
-                  inputFormatters: widget.title == 'شماره موبایل'
+                  inputFormatters: widget.title == appL10n().workflowFieldDescMobile
                       ? [
                           FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s]')),
                         ]
@@ -798,8 +800,8 @@ class _VerificationSectionState extends State<_VerificationSection> {
                         child: TextFormField(
                           controller: widget.captchaController,
                           enabled: !widget.loading,
-                          decoration: const InputDecoration(
-                            labelText: 'کد کپچا',
+                          decoration: InputDecoration(
+                            labelText: appL10n().verifyPgCaptchaCode,
                             border: OutlineInputBorder(),
                           ),
                           keyboardType: widget.captchaKeyboardType,
@@ -823,7 +825,7 @@ class _VerificationSectionState extends State<_VerificationSection> {
                       IconButton(
                         icon: const Icon(Icons.refresh),
                         onPressed: widget.onRefreshCaptcha,
-                        tooltip: 'تازه‌سازی کپچا',
+                        tooltip: appL10n().verifyPgRefreshCaptcha,
                       ),
                     ],
                   ),
@@ -836,7 +838,7 @@ class _VerificationSectionState extends State<_VerificationSection> {
                           if (_formKey.currentState!.validate()) {
                             if (widget.captchaId == null || widget.captchaController.text.trim().isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('لطفاً کد کپچا را وارد کنید')),
+                                SnackBar(content: Text(appL10n().verifyPgPleaseEnterTheCaptchaCode)),
                               );
                               return;
                             }
@@ -850,9 +852,9 @@ class _VerificationSectionState extends State<_VerificationSection> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.save),
-                  label: Text(widget.title == 'شماره موبایل' 
-                      ? 'به‌روزرسانی و ارسال کد تایید' 
-                      : 'به‌روزرسانی و ارسال ایمیل تایید'),
+                  label: Text(widget.title == appL10n().workflowFieldDescMobile 
+                      ? appL10n().verifyPgUpdateAndSendVerificationCode 
+                      : appL10n().verifyPgUpdateAndSendVerificationEmail),
                 ),
               ],
             ],

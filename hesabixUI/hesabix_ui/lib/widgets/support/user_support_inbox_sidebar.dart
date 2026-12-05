@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/support/user_support_tab_bar.dart';
 import 'package:hesabix_ui/widgets/support/user_support_types.dart';
 
@@ -60,7 +61,7 @@ class UserSupportInboxSidebar extends StatelessWidget {
                 if (onOpenBilling != null)
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'اشتراک و صورتحساب',
+                    tooltip: appL10n().supportPgSubscriptionAndBilling,
                     onPressed: onOpenBilling,
                     icon: const Icon(Icons.card_membership_outlined, size: 20),
                   ),
@@ -69,7 +70,7 @@ class UserSupportInboxSidebar extends StatelessWidget {
                   label: Text('$activeFilterCount'),
                   child: IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'فیلترها',
+                    tooltip: appL10n().filters,
                     onPressed: onOpenFilters,
                     icon: const Icon(Icons.tune_rounded, size: 20),
                   ),
@@ -87,7 +88,7 @@ class UserSupportInboxSidebar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
             child: SearchBar(
               controller: searchController,
-              hintText: 'جست‌وجو…',
+              hintText: appL10n().qLinkSearch,
               hintStyle: WidgetStatePropertyAll(
                 theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),

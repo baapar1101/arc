@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -58,51 +60,51 @@ class _AdminOperationsHomePageState extends State<AdminOperationsHomePage> {
     final fileCount = storage['files'];
     final cards = [
       _Stat(
-        adminTx(context, 'صف آماده ارسال', 'Ready to send'),
+        appL10n().aAdminOperationsPagesReadyToSend,
         '${outbox['retry_due_now'] ?? '—'}',
         route: superAdmin ? '/user/profile/system-settings/notification-outbox' : null,
       ),
       _Stat(
-        adminTx(context, 'اعلان در انتظار', 'Pending notifications'),
+        appL10n().aAdminOperationsPagesPendingNotifications,
         '${outbox['pending'] ?? '—'}',
         route: superAdmin ? '/user/profile/system-settings/notification-outbox' : null,
       ),
       _Stat(
-        adminTx(context, 'شکست ورود ۲۴ ساعت', 'Failed sign-ins, 24h'),
+        appL10n().aAdminOperationsPagesFailedSignIns24h,
         '${auth['failed_logins'] ?? '—'}',
         route: '/user/profile/system-settings/reports-failed-logins',
       ),
       _Stat(
-        adminTx(context, 'حجم فایل‌ها', 'Stored files'),
+        appL10n().aAdminOperationsPagesStoredFiles,
         '${_bytes(storage['bytes'])}${fileCount == null ? '' : ' · $fileCount'}',
         route: '/user/profile/system-settings/reports-storage',
       ),
       _Stat(
-        adminTx(context, 'درآمد پشتیبانی ۳۰ روز', 'Support revenue, 30 days'),
+        appL10n().aAdminOperationsPagesSupportRevenue30Days,
         '${support['revenue'] ?? '—'}',
         route: '/user/profile/system-settings/reports-support-revenue',
       ),
       _Stat(
-        adminTx(context, 'کسب‌وکار کم‌فعال ۹۰ روز', 'Quiet businesses, 90 days'),
+        appL10n().aAdminOperationsPagesQuietBusinesses90Days,
         '${businesses['inactive_90d'] ?? '—'}',
         route: '/user/profile/system-settings/reports-inactive-businesses',
       ),
       _Stat(
-        adminTx(context, 'کرون ورک‌فلو فعال', 'Active workflow cron jobs'),
+        appL10n().aAdminOperationsPagesActiveWorkflowCronJobs,
         '${jobs['workflow_cron'] ?? '—'}',
         route: '/user/profile/system-settings/schedules',
       ),
       _Stat(
-        adminTx(context, 'ارزیابی AI زمان‌بندی‌شده', 'Scheduled AI evaluation'),
+        appL10n().aAdminOperationsPagesScheduledAiEvaluation,
         jobs['ai_eval_enabled'] == true
-            ? adminTx(context, 'روشن', 'On')
-            : adminTx(context, 'خاموش', 'Off'),
+            ? appL10n().light
+            : appL10n().basalamReportsOverviewStateOff,
         route: '/user/profile/system-settings/ai-eval',
       ),
     ];
     return AdminCompactScaffold(
-      title: adminTx(context, 'خانه عملیاتی', 'Operations home'),
-      subtitle: adminTx(context, 'صف، ورود، ذخیره‌سازی و کارهای زمان‌بندی‌شده', 'Queue, sign-in, storage, and schedules'),
+      title: appL10n().systemAdminOpsHomeTitle,
+      subtitle: appL10n().aAdminOperationsPagesQueueSignInStorageAndSchedules,
       actions: [
         IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
       ],
@@ -116,38 +118,38 @@ class _AdminOperationsHomePageState extends State<AdminOperationsHomePage> {
             for (final card in cards) _statTile(context, card),
             SizedBox(height: hub.listTitleGap),
             Text(
-              adminTx(context, 'ادامه', 'More'),
+              appL10n().authContinue,
               style: hub.listTitleStyle(Theme.of(context).textTheme, color: Theme.of(context).colorScheme.onSurface),
             ),
             _statTile(
               context,
               _Stat(
-                adminTx(context, 'لاگ کارهای مدیر', 'Admin audit log'),
-                adminTx(context, 'پیکربندی، بکاپ، هدیه، استرداد و صف', 'Configuration, backup, gifts, refunds, and the queue'),
+                appL10n().systemAdminAuditTitle,
+                appL10n().aAdminOperationsPagesConfigurationBackupGiftsRefundsAndThe,
                 route: '/user/profile/system-settings/audit-log',
               ),
             ),
             _statTile(
               context,
               _Stat(
-                adminTx(context, 'کیف‌پول‌ها', 'Wallets'),
-                adminTx(context, 'مانده و استرداد', 'Balances and refunds'),
+                appL10n().aAdminOperationsPagesWallets,
+                appL10n().aAdminOperationsPagesBalancesAndRefunds,
                 route: '/user/profile/system-settings/wallets',
               ),
             ),
             _statTile(
               context,
               _Stat(
-                adminTx(context, 'اجرای HScript', 'HScript runs'),
-                adminTx(context, 'ممیزی گزارش‌های سفارشی', 'Custom report audit'),
+                appL10n().systemAdminHscriptTitle,
+                appL10n().aAdminOperationsPagesCustomReportAudit,
                 route: '/user/profile/system-settings/hscript-runs',
               ),
             ),
             _statTile(
               context,
               _Stat(
-                adminTx(context, 'انقضای لایسنس', 'License expiry'),
-                adminTx(context, '۳۰ روز آینده و سررسیدشدهٔ فعال', 'Next 30 days and overdue active licenses'),
+                appL10n().systemAdminLicensesTitle,
+                appL10n().aAdminOperationsPagesNext30DaysAndOverdueActive,
                 route: '/user/profile/system-settings/license-expiry',
               ),
             ),
@@ -199,8 +201,8 @@ class _AdminAuditLogPageState extends State<AdminAuditLogPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: adminTx(context, 'لاگ کارهای مدیر', 'Admin audit log'),
-      subtitle: adminTx(context, 'پیکربندی، بکاپ، هدیه، استرداد، اسکریپت و صف اعلان', 'Configuration, backup, gifts, refunds, scripts, and the queue'),
+      title: appL10n().systemAdminAuditTitle,
+      subtitle: appL10n().aAdminOperationsPagesConfigurationBackupGiftsRefundsScriptsAnd,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -259,8 +261,8 @@ class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
     return AdminCompactScaffold(
-      title: adminTx(context, 'کارهای زمان‌بندی‌شده', 'Scheduled jobs'),
-      subtitle: adminTx(context, 'کرون ورک‌فلو و ارزیابی AI', 'Workflow cron and AI evaluation'),
+      title: appL10n().systemAdminSchedulesTitle,
+      subtitle: appL10n().systemAdminSchedulesDescription,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -272,15 +274,15 @@ class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
             _statTile(
               context,
               _Stat(
-                adminTx(context, 'ارزیابی AI', 'AI evaluation'),
+                appL10n().aAdminOperationsPagesAiEvaluation,
                 ai['enabled'] == true
                     ? '${ai['cron_expression'] ?? '—'} · ${ai['timezone'] ?? ''}'
-                    : adminTx(context, 'خاموش', 'Off'),
+                    : appL10n().basalamReportsOverviewStateOff,
                 route: '/user/profile/system-settings/ai-eval',
               ),
             ),
             Text(
-              adminTx(context, 'ورک‌فلوهای زمان‌بندی‌شده', 'Scheduled workflows'),
+              appL10n().aAdminOperationsPagesScheduledWorkflows,
               style: context.settingsHub.listTitleStyle(
                 Theme.of(context).textTheme,
                 color: Theme.of(context).colorScheme.onSurface,
@@ -289,11 +291,7 @@ class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
             _recordList(
               context,
               workflows,
-              titleOf: (item) => adminTx(
-                context,
-                '${item['name'] ?? 'ورک‌فلو'} · کسب‌وکار ${item['business_id']}',
-                '${item['name'] ?? 'Workflow'} · business ${item['business_id']}',
-              ),
+              titleOf: (item) => appL10n().aAdminOperationsPagesP0BusinessP1('${item['name'] ?? 'ورک‌فلو'}', '${item['business_id']}'),
               subtitleOf: (item) => '${item['cron'] ?? '—'} · ${item['timezone'] ?? ''}',
               shrink: true,
             ),
@@ -351,7 +349,7 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
         return StatefulBuilder(
           builder: (context, setLocal) {
             return AlertDialog(
-              title: Text(adminTx(context, 'استرداد کسب‌وکار $businessId', 'Refund business $businessId')),
+              title: Text(appL10n().aAdminOperationsPagesRefundBusinessP0('${businessId}')),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -359,17 +357,17 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
                     controller: txController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'شناسه تراکنش', 'Transaction id'),
+                      labelText: appL10n().aAdminOperationsPagesTransactionId,
                     ),
                   ),
                   TextField(
                     controller: reasonController,
-                    decoration: InputDecoration(labelText: adminTx(context, 'دلیل', 'Reason')),
+                    decoration: InputDecoration(labelText: appL10n().reportsBasalamColumnReason),
                   ),
                   TextField(
                     controller: confirmController,
                     decoration: InputDecoration(
-                      labelText: adminTx(context, 'عبارت تأیید: استرداد یا REFUND', 'Type استرداد or REFUND'),
+                      labelText: appL10n().aAdminOperationsPagesTypeOrRefund,
                       errorText: phraseError.isEmpty ? null : phraseError,
                     ),
                   ),
@@ -378,7 +376,7 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text(adminTx(context, 'انصراف', 'Cancel')),
+                  child: Text(appL10n().cancel),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -386,23 +384,19 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
                     final txId = int.tryParse(txController.text.trim());
                     if (txId == null || txId <= 0) {
                       setLocal(() {
-                        phraseError = adminTx(context, 'شناسه تراکنش نامعتبر است', 'Invalid transaction id');
+                        phraseError = appL10n().aAdminOperationsPagesInvalidTransactionId;
                       });
                       return;
                     }
                     if (phrase != 'استرداد' && phrase != 'REFUND') {
                       setLocal(() {
-                        phraseError = adminTx(
-                          context,
-                          'عبارت تأیید باید استرداد یا REFUND باشد',
-                          'Confirmation must be استرداد or REFUND',
-                        );
+                        phraseError = appL10n().aAdminOperationsPagesConfirmationMustBeOrRefund;
                       });
                       return;
                     }
                     Navigator.pop(dialogContext, true);
                   },
-                  child: Text(adminTx(context, 'ثبت', 'Submit')),
+                  child: Text(appL10n().submit),
                 ),
               ],
             );
@@ -426,7 +420,7 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: adminTx(context, 'استرداد ثبت شد', 'Refund recorded'),
+        message: appL10n().aAdminOperationsPagesRefundRecorded,
       );
       await _load();
     } catch (e) {
@@ -442,8 +436,8 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: adminTx(context, 'کیف‌پول‌ها', 'Wallets'),
-      subtitle: adminTx(context, 'مانده کسب‌وکارها و استرداد مدیریتی', 'Business balances and admin refunds'),
+      title: appL10n().aAdminOperationsPagesWallets,
+      subtitle: appL10n().systemAdminWalletsDescription,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -457,22 +451,14 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
             return ListTile(
               dense: true,
               title: Text(
-                adminTx(
-                  context,
-                  '${item['business_name'] ?? adminTx(context, 'کسب‌وکار', 'Business')} · ${item['business_id']}',
-                  '${item['business_name'] ?? 'Business'} · ${item['business_id']}',
-                ),
+                '${item['business_name'] ?? appL10n().aAdminOperationsPagesBusiness} · ${item['business_id']}',
                 style: context.settingsHub.cardTitleStyle(
                   Theme.of(context).textTheme,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               subtitle: Text(
-                adminTx(
-                  context,
-                  'آزاد ${item['available_balance']} · بلوکه ${item['pending_balance']} · ${item['status']}',
-                  'Available ${item['available_balance']} · Pending ${item['pending_balance']} · ${item['status']}',
-                ),
+                appL10n().aAdminOperationsPagesAvailableP0PendingP1P2('${item['available_balance']}', '${item['pending_balance']}', '${item['status']}'),
                 style: context.settingsHub.cardSubtitleStyle(
                   Theme.of(context).textTheme,
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
@@ -481,7 +467,7 @@ class _AdminWalletsPageState extends State<AdminWalletsPage> {
               trailing: ApiClient.getAuthStore()?.isSuperAdmin == true
                   ? TextButton(
                       onPressed: () => _refund(item),
-                      child: Text(adminTx(context, 'استرداد', 'Refund')),
+                      child: Text(appL10n().walletTypeRefund),
                     )
                   : null,
             );
@@ -533,8 +519,8 @@ class _AdminHscriptRunsPageState extends State<AdminHscriptRunsPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: adminTx(context, 'اجرای HScript', 'HScript runs'),
-      subtitle: adminTx(context, 'همه کسب‌وکارها', 'All businesses'),
+      title: appL10n().systemAdminHscriptTitle,
+      subtitle: appL10n().monAllBusinesses,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -543,11 +529,7 @@ class _AdminHscriptRunsPageState extends State<AdminHscriptRunsPage> {
         child: _recordList(
           context,
           _items,
-          titleOf: (item) => adminTx(
-            context,
-            'کسب‌وکار ${item['business_id']} · گزارش ${item['report_id']} · ${item['status']}',
-            'Business ${item['business_id']} · report ${item['report_id']} · ${item['status']}',
-          ),
+          titleOf: (item) => appL10n().aAdminOperationsPagesBusinessP0ReportP1P2('${item['business_id']}', '${item['report_id']}', '${item['status']}'),
           subtitleOf: (item) =>
               '${item['created_at'] ?? ''} · ${item['duration_ms'] ?? '—'} ms · ${item['error_message'] ?? ''}',
         ),
@@ -597,8 +579,8 @@ class _AdminLicenseExpiryPageState extends State<AdminLicenseExpiryPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: adminTx(context, 'انقضای لایسنس افزونه', 'Plugin license expiry'),
-      subtitle: adminTx(context, '۳۰ روز آینده، تازه‌منقضی، و لایسنس فعالِ سررسیدشده', 'Next 30 days, recently expired, and overdue licenses still marked active'),
+      title: appL10n().aAdminOperationsPagesPluginLicenseExpiry,
+      subtitle: appL10n().aAdminOperationsPagesNext30DaysRecentlyExpiredAnd,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -609,8 +591,8 @@ class _AdminLicenseExpiryPageState extends State<AdminLicenseExpiryPage> {
           _items,
           titleOf: (item) => '${item['plugin_name'] ?? item['plugin_code']} · ${item['business_name']}',
           subtitleOf: (item) =>
-              '${item['status']} · ${item['ends_at'] ?? '—'}'
-              '${item['expired'] == true ? adminTx(context, ' · منقضی', ' · expired') : ''}',
+              '${item['status']} · ${item['ends_at'] ?? '—'}' +
+              '${item['expired'] == true ? appL10n().aAdminOperationsPagesExpired : ''}',
         ),
       ),
     );
@@ -693,7 +675,7 @@ class _AdminSystemReportPageState extends State<AdminSystemReportPage> {
       title: widget.title,
       subtitle: widget.subtitle,
       backFallback: '/user/profile/system-settings/reports',
-      actions: [IconButton(onPressed: _load, tooltip: adminTx(context, 'بازخوانی', 'Refresh'), icon: const Icon(Icons.refresh, size: 20))],
+      actions: [IconButton(onPressed: _load, tooltip: appL10n().workflowRefresh, icon: const Icon(Icons.refresh, size: 20))],
       body: AdminLoadBody(
         loading: _loading,
         error: _error,
@@ -725,11 +707,7 @@ class _AdminSystemReportPageState extends State<AdminSystemReportPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4, bottom: 8),
                   child: Text(
-                    adminTx(
-                      context,
-                      '${group.rows.length} از ${group.total}',
-                      '${group.rows.length} of ${group.total}',
-                    ),
+                    appL10n().aAdminOperationsPagesP0OfP1('${group.rows.length}', '${group.total}'),
                     style: context.settingsHub.cardSubtitleStyle(
                       Theme.of(context).textTheme,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -797,11 +775,7 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
     if (expected.isEmpty || typed != expected) {
       SnackBarHelper.showError(
         context,
-        message: adminTx(
-          context,
-          'عبارت تأیید باید دقیقاً همان عبارت سرور باشد.',
-          'Type the server confirmation phrase exactly.',
-        ),
+        message: appL10n().aAdminOperationsPagesTypeTheServerConfirmationPhraseExactly,
       );
       return;
     }
@@ -813,7 +787,7 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
         adminNote: _note.text.trim(),
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: '${adminTx(context, 'رها شد', 'Abandoned')}: ${result['abandoned_count'] ?? result}');
+      SnackBarHelper.showSuccess(context, message: '${appL10n().aAdminOperationsPagesAbandoned}: ${result['abandoned_count'] ?? result}');
       _phrase.clear();
       await _load();
     } catch (e) {
@@ -830,8 +804,8 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
     final retry = _summary['retry_queue'] as Map? ?? {};
     final pending = _summary['pending'] as Map? ?? {};
     return AdminCompactScaffold(
-      title: adminTx(context, 'صف اعلان', 'Notification queue'),
-      subtitle: adminTx(context, 'فقط مدیر کل؛ رها کردن صف با عبارت تأیید', 'Super admin only; abandon requires the confirmation phrase'),
+      title: appL10n().systemAdminOutboxTitle,
+      subtitle: appL10n().aAdminOperationsPagesSuperAdminOnlyAbandonRequiresThe,
       actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       body: AdminLoadBody(
         loading: _loading,
@@ -842,14 +816,14 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
           children: [
             _statTile(
               context,
-              _Stat(adminTx(context, 'آماده ارسال مجدد', 'Ready to retry'), '${retry['failed_due_now'] ?? '—'}'),
+              _Stat(appL10n().aAdminOperationsPagesReadyToRetry, '${retry['failed_due_now'] ?? '—'}'),
             ),
             _statTile(
               context,
-              _Stat(adminTx(context, 'در انتظار', 'Pending'), '${pending['all_channels'] ?? '—'}'),
+              _Stat(appL10n().pending, '${pending['all_channels'] ?? '—'}'),
             ),
             Text(
-              adminTx(context, 'عبارت تأیید سرور: $phrase', 'Server confirmation phrase: $phrase'),
+              appL10n().aAdminOperationsPagesServerConfirmationPhraseP0('${phrase}'),
               style: context.settingsHub.cardSubtitleStyle(
                 Theme.of(context).textTheme,
                 color: Theme.of(context).colorScheme.error,
@@ -859,21 +833,21 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
             TextField(
               controller: _phrase,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'عبارت تأیید', 'Confirmation phrase'),
+                labelText: appL10n().bizListConfirmationPhrase,
                 isDense: true,
               ),
             ),
             TextField(
               controller: _eventKey,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'کلید رویداد (اختیاری)', 'Event key (optional)'),
+                labelText: appL10n().aAdminOperationsPagesEventKeyOptional,
                 isDense: true,
               ),
             ),
             TextField(
               controller: _note,
               decoration: InputDecoration(
-                labelText: adminTx(context, 'یادداشت', 'Note'),
+                labelText: appL10n().loanFacilityFieldNotes,
                 isDense: true,
               ),
             ),
@@ -882,8 +856,8 @@ class _NotificationOutboxAdminPageState extends State<NotificationOutboxAdminPag
               onPressed: _running ? null : _abandon,
               child: Text(
                 _running
-                    ? adminTx(context, 'در حال اجرا', 'Working')
-                    : adminTx(context, 'رها کردن ردیف‌های مطابق فیلتر', 'Abandon matching rows'),
+                    ? appL10n().aiSubagentStatusRunning
+                    : appL10n().aAdminOperationsPagesAbandonMatchingRows,
               ),
             ),
           ],
@@ -914,11 +888,7 @@ class _AiOpsMetricsBannerState extends State<AiOpsMetricsBanner> {
       final data = await _ops().aiOpsMetrics();
       if (!mounted) return;
       setState(() {
-        _text = adminTx(
-          context,
-          'ناهماهنگی زبان تفکر: ${data['reasoning_language_mismatch'] ?? 0} · خطای ابزار: ${data['tool_error'] ?? 0}',
-          'Reasoning language mismatch: ${data['reasoning_language_mismatch'] ?? 0} · Tool errors: ${data['tool_error'] ?? 0}',
-        );
+        _text = appL10n().aAdminOperationsPagesReasoningLanguageMismatchP0ToolErrors('${data['reasoning_language_mismatch'] ?? 0}', '${data['tool_error'] ?? 0}');
       });
     } catch (e) {
       if (!mounted) return;
@@ -929,9 +899,9 @@ class _AiOpsMetricsBannerState extends State<AiOpsMetricsBanner> {
   @override
   Widget build(BuildContext context) {
     final value = _text.isEmpty
-        ? adminTx(context, 'در حال خواندن…', 'Loading…')
+        ? appL10n().aAdminOperationsPagesLoading
         : _text;
-    return _statTile(context, _Stat(adminTx(context, 'متریک این فرآیند', 'This process'), value));
+    return _statTile(context, _Stat(appL10n().aAdminOperationsPagesThisProcess, value));
   }
 }
 
@@ -968,7 +938,7 @@ Widget _recordList(
   if (items.isEmpty) {
     return Padding(
       padding: const EdgeInsets.all(12),
-      child: Text(adminTx(context, 'موردی نیست', 'Nothing to show')),
+      child: Text(appL10n().aAdminOperationsPagesNothingToShow),
     );
   }
   final list = ListView.separated(
@@ -1018,7 +988,7 @@ String _auditSubtitle(BuildContext context, Map<String, dynamic> item) {
       ? fields.map((e) => '$e').where((e) => e.isNotEmpty).join(', ')
       : '';
   final keyChanged = meta['api_key_changed'] == true
-      ? adminTx(context, 'کلید عوض شد', 'key changed')
+      ? appL10n().aAdminOperationsPagesKeyChanged
       : '';
   final extra = [names, keyChanged].where((part) => part.isNotEmpty).join(' · ');
   if (extra.isEmpty) return base;
@@ -1026,91 +996,53 @@ String _auditSubtitle(BuildContext context, Map<String, dynamic> item) {
 }
 
 String _auditActionLabel(BuildContext context, String action) {
-  final en = Localizations.localeOf(context).languageCode == 'en';
-  const fa = {
-    'system_configuration.update': 'به‌روزرسانی پیکربندی',
-    'database.backup': 'بکاپ دیتابیس',
-    'database.restore': 'ریستور دیتابیس',
-    'wallet.gift': 'شارژ هدیه',
-    'wallet.refund': 'استرداد کیف‌پول',
-    'admin_script.run': 'اجرای اسکریپت',
-    'legacy_import.run': 'ایمپورت دیتابیس قدیمی',
-    'notifications.outbox_abandon': 'رها کردن صف اعلان',
-    'notifications.channels_update': 'به‌روزرسانی کانال اعلان',
-    'ai.credential_update': 'به‌روزرسانی اعتبارنامه هوش مصنوعی',
+  final t = appL10n();
+  return switch (action) {
+    'system_configuration.update' => t.adminAuditSystemConfigurationUpdate,
+    'database.backup' => t.adminAuditDatabaseBackup,
+    'database.restore' => t.adminAuditDatabaseRestore,
+    'wallet.gift' => t.adminAuditWalletGift,
+    'wallet.refund' => t.adminAuditWalletRefund,
+    'admin_script.run' => t.adminAuditAdminScriptRun,
+    'legacy_import.run' => t.adminAuditLegacyImportRun,
+    'notifications.outbox_abandon' => t.adminAuditNotificationsOutboxAbandon,
+    'notifications.channels_update' => t.adminAuditNotificationsChannelsUpdate,
+    'ai.credential_update' => t.adminAuditAiCredentialUpdate,
+    _ => action,
   };
-  const enLabels = {
-    'system_configuration.update': 'Configuration update',
-    'database.backup': 'Database backup',
-    'database.restore': 'Database restore',
-    'wallet.gift': 'Gift balance',
-    'wallet.refund': 'Wallet refund',
-    'admin_script.run': 'Script run',
-    'legacy_import.run': 'Legacy import',
-    'notifications.outbox_abandon': 'Notification queue abandon',
-    'notifications.channels_update': 'Notification channel update',
-    'ai.credential_update': 'AI credential update',
-  };
-  final table = en ? enLabels : fa;
-  return table[action] ?? action;
 }
 
 String _reportLabel(BuildContext context, String key) {
-  final en = Localizations.localeOf(context).languageCode == 'en';
-  const fa = {
-    'revenue': 'درآمد',
-    'paid_count': 'پرداخت‌شده',
-    'failed_count': 'ناموفق',
-    'awaiting_payment_count': 'در انتظار پرداخت',
-    'success_rate_pct': 'نرخ موفقیت',
-    'active_subscriptions': 'اشتراک فعال',
-    'active_only': 'فقط فعال',
-    'grace_subscriptions': 'مهلت',
-    'expiring_in_7_days': 'انقضا تا ۷ روز',
-    'approximate_mrr': 'درآمد ماهانه تقریبی',
-    'total_bytes': 'حجم کل',
-    'period_hours': 'بازه (ساعت)',
-    'days': 'روز',
-    'date_from': 'از تاریخ',
-    'date_to': 'تا تاریخ',
-    'items': 'ردیف‌ها',
-    'recent': 'رویدادهای اخیر',
-    'revenue_by_plan': 'درآمد به تفکیک پلن',
-    'revenue_by_gateway': 'درآمد به تفکیک درگاه',
-    'subscriptions_by_plan': 'اشتراک به تفکیک پلن',
-    'timeseries': 'روند روزانه',
-    'by_type': 'به تفکیک نوع',
-  };
-  const enLabels = {
-    'revenue': 'Revenue',
-    'paid_count': 'Paid',
-    'failed_count': 'Failed',
-    'awaiting_payment_count': 'Awaiting payment',
-    'success_rate_pct': 'Success rate',
-    'active_subscriptions': 'Active subscriptions',
-    'active_only': 'Active only',
-    'grace_subscriptions': 'Grace',
-    'expiring_in_7_days': 'Expiring in 7 days',
-    'approximate_mrr': 'Approximate MRR',
-    'total_bytes': 'Total size',
-    'period_hours': 'Window (hours)',
-    'days': 'Days',
-    'date_from': 'From',
-    'date_to': 'To',
-    'items': 'Rows',
-    'recent': 'Recent events',
-    'revenue_by_plan': 'Revenue by plan',
-    'revenue_by_gateway': 'Revenue by gateway',
-    'subscriptions_by_plan': 'Subscriptions by plan',
-    'timeseries': 'Daily trend',
-    'by_type': 'By type',
-  };
-  final table = en ? enLabels : fa;
+  final t = appL10n();
+  String one(String part) => switch (part) {
+        'revenue' => t.adminRptRevenue,
+        'paid_count' => t.adminRptPaidCount,
+        'failed_count' => t.adminRptFailedCount,
+        'awaiting_payment_count' => t.adminRptAwaitingPaymentCount,
+        'success_rate_pct' => t.adminRptSuccessRatePct,
+        'active_subscriptions' => t.adminRptActiveSubscriptions,
+        'active_only' => t.adminRptActiveOnly,
+        'grace_subscriptions' => t.adminRptGraceSubscriptions,
+        'expiring_in_7_days' => t.adminRptExpiringIn7Days,
+        'approximate_mrr' => t.adminRptApproximateMrr,
+        'total_bytes' => t.adminRptTotalBytes,
+        'period_hours' => t.adminRptPeriodHours,
+        'days' => t.adminRptDays,
+        'date_from' => t.adminRptDateFrom,
+        'date_to' => t.adminRptDateTo,
+        'items' => t.adminRptItems,
+        'recent' => t.adminRptRecent,
+        'revenue_by_plan' => t.adminRptRevenueByPlan,
+        'revenue_by_gateway' => t.adminRptRevenueByGateway,
+        'subscriptions_by_plan' => t.adminRptSubscriptionsByPlan,
+        'timeseries' => t.adminRptTimeseries,
+        'by_type' => t.adminRptByType,
+        _ => part,
+      };
   if (key.contains('.')) {
-    final parts = key.split('.');
-    return parts.map((part) => table[part] ?? part).join(' · ');
+    return key.split('.').map(one).join(' · ');
   }
-  return table[key] ?? key;
+  return one(key);
 }
 
 String _bytes(Object? value) {

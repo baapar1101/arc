@@ -7,11 +7,13 @@ import pytest
 
 from app.services.ai.ai_subagent import (
     filter_subagent_tools,
+    merge_child_usage_into_parent,
     reset_subagent_runs_for_tests,
     should_expose_subagent_tools,
     spawn_subagent_async,
     cancel_subagent_async,
     await_subagent_async,
+    subagent_policy_prompt_block,
 )
 from app.services.ai.ai_write_guard import WRITE_FUNCTIONS
 
@@ -90,6 +92,7 @@ async def test_spawn_two_reads_in_child_and_write_fail_closed():
                 "get_inventory_status": {"low": 2},
             },
             "citations": [{"id": 1, "name": "فروش"}],
+            "usage": {"input_tokens": 20, "output_tokens": 8, "total_tokens": 28},
         }
 
     class _Parent:
@@ -114,6 +117,36 @@ async def test_spawn_two_reads_in_child_and_write_fail_closed():
     names = [c["name"] for c in result["function_calls"]]
     assert names == ["get_sales_report", "get_inventory_status"]
     assert not any(n in WRITE_FUNCTIONS for n in names)
+    assert result["usage"]["total_tokens"] == 28
+
+
+def test_multi_domain_prompt_asks_to_spawn():
+    query = "گزارش فروش این ماه، موجودی کالاهای کم، و سه بدهکار برتر را یکجا بده."
+    block = subagent_policy_prompt_block(query)
+    assert "spawn_subagent" in block
+    assert subagent_policy_prompt_block(query, is_subagent=True) == ""
+    assert subagent_policy_prompt_block("سلام") == ""
+
+
+def test_merge_child_usage_into_parent_budget():
+    class _Budget:
+        def __init__(self):
+            self.tokens = 0
+
+        def add_tokens(self, total):
+            self.tokens += int(total or 0)
+
+    class _Parent:
+        _turn_usage = None
+        _active_agent_budget = _Budget()
+
+    parent = _Parent()
+    merge_child_usage_into_parent(
+        parent,
+        {"usage": {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15}},
+    )
+    assert parent._turn_usage["total_tokens"] == 15
+    assert parent._active_agent_budget.tokens == 15
 
 
 @pytest.mark.asyncio

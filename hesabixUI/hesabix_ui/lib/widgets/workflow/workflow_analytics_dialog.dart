@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../l10n/app_localizations.dart';
@@ -78,7 +80,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
         SnackBarHelper.show(
         context,
         message:
-            '${AppLocalizations.of(context).workflowErrorLoadAnalytics}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().workflowErrorLoadAnalytics}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     }
@@ -104,7 +106,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
         SnackBarHelper.show(
         context,
         message:
-            '${AppLocalizations.of(context).workflowErrorLoadErrorStats}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().workflowErrorLoadErrorStats}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     }
@@ -113,7 +115,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     return Dialog(
       child: Container(
@@ -193,7 +195,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
     }
 
     if (_performanceData == null) {
-      return Center(child: Text(AppLocalizations.of(context).workflowNoData));
+      return Center(child: Text(appL10n().workflowNoData));
     }
 
     final workflows = (_performanceData!['workflows'] as List?)?.cast<Map<String, dynamic>>() ?? [];
@@ -206,7 +208,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
             Icon(Icons.inbox_outlined, size: 64, color: Colors.grey[400]),
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).workflowNoExecutions,
+              appL10n().workflowNoExecutions,
               style: TextStyle(color: Colors.grey[600]),
             ),
           ],
@@ -237,7 +239,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
 
   Widget _buildPerformanceCard(Map<String, dynamic> workflow) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final totalExecutions = workflow['total_executions'] as int? ?? 0;
     final successful = workflow['successful'] as int? ?? 0;
     final failed = workflow['failed'] as int? ?? 0;
@@ -341,13 +343,13 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
   }
 
   Widget _buildErrorsTab() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loadingErrors) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (_errorsData == null) {
-      return Center(child: Text(AppLocalizations.of(context).workflowNoData));
+      return Center(child: Text(appL10n().workflowNoData));
     }
 
     final totalErrors = _errorsData!['total_errors'] as int? ?? 0;
@@ -362,7 +364,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
             Icon(Icons.check_circle_outline, size: 64, color: SemanticColorResolver.positive(context)),
             SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context).workflowNoErrorsRecorded,
+              appL10n().workflowNoErrorsRecorded,
               style: TextStyle(
                 color: SemanticColorResolver.positive(context),
                 fontSize: 18,
@@ -416,7 +418,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
           // Errors Chart (Pie Chart)
           if (errorsByType.isNotEmpty) ...[
             Text(
-              'توزیع خطاها',
+              appL10n().wfAnErrorDistribution,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -431,7 +433,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
           
           // Errors List
           Text(
-            'جزئیات خطاها',
+            appL10n().wfAnErrorDetails,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -450,13 +452,13 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
   }) {
     return Row(
       children: [
-        Text('بازه زمانی:', style: Theme.of(context).textTheme.bodyMedium),
+        Text(appL10n().wfAnTimeRange, style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(width: 12),
         SegmentedButton<int>(
           segments: options.map((days) {
             return ButtonSegment<int>(
               value: days,
-              label: Text('$days روز'),
+              label: Text(appL10n().aSupportBillingStatsAdminP0Days('${days}')),
             );
           }).toList(),
           selected: {value},
@@ -558,7 +560,7 @@ class _WorkflowAnalyticsDialogState extends State<WorkflowAnalyticsDialog> with 
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: lastOccurrence != null
-            ? Text('آخرین رخداد: ${_formatDateTime(lastOccurrence)}')
+            ? Text(appL10n().wfAnLastOccurrenceP0('${_formatDateTime(lastOccurrence)}'))
             : null,
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

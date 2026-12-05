@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/auth_store.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -78,7 +80,7 @@ class PermissionInfoWidget extends StatelessWidget {
                       ),
                       SizedBox(width: 4),
                       Text(
-                        'مالک',
+                        appL10n().owner,
                         style: TextStyle(
                           color: SemanticColorResolver.warning(context),
                           fontSize: 11,
@@ -96,7 +98,7 @@ class PermissionInfoWidget extends StatelessWidget {
           // نمایش دسترسی‌ها
           if (showActions) ...[
             Text(
-              'دسترسی‌های موجود:',
+              appL10n().permInfoAvailablePermissions,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
@@ -186,86 +188,86 @@ class PermissionInfoWidget extends StatelessWidget {
   String _getSectionTitle(String section) {
     switch (section) {
       case 'people':
-        return 'اشخاص';
+        return appL10n().people;
       case 'products':
-        return 'کالا و خدمات';
+        return appL10n().taxDataQualityProductsHeader;
       case 'price_lists':
-        return 'لیست‌های قیمت';
+        return appL10n().priceLists;
       case 'categories':
-        return 'دسته‌بندی‌ها';
+        return appL10n().categories;
       case 'product_attributes':
-        return 'ویژگی‌های کالا';
+        return appL10n().permInfoProductAttributes;
       case 'bank_accounts':
-        return 'حساب‌های بانکی';
+        return appL10n().bankAccounts;
       case 'cash':
-        return 'صندوق';
+        return appL10n().cashBox;
       case 'petty_cash':
-        return 'تنخواه گردان';
+        return appL10n().pettyCash;
       case 'wallet':
-        return 'کیف پول';
+        return appL10n().wallet;
       case 'checks':
-        return 'چک‌ها';
+        return appL10n().reportsChecksTitle;
       case 'transfers':
-        return 'انتقال‌ها';
+        return appL10n().permInfoTransfers;
       case 'invoices':
-        return 'فاکتورها';
+        return appL10n().invoices;
       case 'expenses_income':
-        return 'هزینه و درآمد';
+        return appL10n().expenseAndIncome;
       case 'accounting_documents':
-        return 'اسناد حسابداری';
+        return appL10n().accountingDocuments;
       case 'chart_of_accounts':
-        return 'جدول حساب‌ها';
+        return appL10n().chartOfAccounts;
       case 'opening_balance':
-        return 'تراز افتتاحیه';
+        return appL10n().openingBalance;
       case 'reports':
-        return 'گزارش‌ها';
+        return appL10n().reports;
       case 'warehouses':
-        return 'انبارها';
+        return appL10n().permInfoWarehouses;
       case 'warehouse_transfers':
-        return 'حواله‌ها';
+        return appL10n().permInfoDeliveryNotes;
       case 'goods_expense_income':
-        return 'کالای هزینه/درآمد شده';
+        return appL10n().goodsExpenseIncomeMenu;
       case 'storage':
-        return 'فضای ذخیره‌سازی';
+        return appL10n().storageSpace;
       case 'settings':
-        return 'تنظیمات';
+        return appL10n().settings;
       case 'marketplace':
-        return 'بازار افزونه‌ها';
+        return appL10n().pluginMarketplace;
       default:
-        return 'نامشخص';
+        return appL10n().taxVatUnknown;
     }
   }
 
   String _getActionTitle(String action) {
     switch (action) {
       case 'add':
-        return 'افزودن';
+        return appL10n().add;
       case 'view':
-        return 'مشاهده';
+        return appL10n().view;
       case 'edit':
-        return 'ویرایش';
+        return appL10n().reportTemplateEdit;
       case 'delete':
-        return 'حذف';
+        return appL10n().reportTemplateDelete;
       case 'draft':
-        return 'پیش‌نویس';
+        return appL10n().reportTemplateStatusDraft;
       case 'collect':
-        return 'وصول';
+        return appL10n().collect;
       case 'transfer':
-        return 'انتقال';
+        return appL10n().transfers;
       case 'return':
-        return 'برگشت';
+        return appL10n().procReturn;
       case 'charge':
-        return 'شارژ';
+        return appL10n().charge;
       case 'submit':
-        return 'ارسال به حسابداری';
+        return appL10n().geiFmSendToAccounting;
       case 'allocate':
-        return 'تخصیص حساب';
+        return appL10n().geiFmAssignAccount;
       case 'post':
-        return 'قطعی‌سازی';
+        return appL10n().payrollFinalizeRun;
       case 'cancel':
-        return 'ابطال';
+        return appL10n().procRevoke;
       case 'change_unit_cost':
-        return 'تغییر بهای واحد';
+        return appL10n().permInfoUnitCostChange;
       default:
         return action;
     }

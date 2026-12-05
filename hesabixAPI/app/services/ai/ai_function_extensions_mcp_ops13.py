@@ -122,7 +122,7 @@ def list_report_template_studio_blocks_handler(args, context):
 
     key = str(args.get("module_key") or "")
     if not key:
-        raise ValueError("module_key الزامی است")
+        raise ValueError("AI_VE_1c971e629dab")
     return {"items": mcp_run(studio_block_catalog, key, args.get("subtype"))}
 
 
@@ -131,7 +131,7 @@ def get_report_template_studio_contract_handler(args, context):
 
     key = str(args.get("module_key") or "")
     if not key:
-        raise ValueError("module_key الزامی است")
+        raise ValueError("AI_VE_1c971e629dab")
     return mcp_jsonable(mcp_run(studio_v4_contract, key, args.get("subtype")))
 
 
@@ -176,7 +176,7 @@ def migrate_report_template_builder_to_v2_handler(args, context):
     subtype = args.get("subtype")
     builder = args.get("builder_design") or args.get("design") or {}
     if not isinstance(builder, dict):
-        raise ValueError("builder_design باید شیء باشد")
+        raise ValueError("AI_VE_5637a6cf3a4c")
     design = mcp_run(migrate_builder_design_to_v2, module_key, subtype, builder)
     validation = mcp_run(ReportTemplateService.validate_template_v2_design_scope, module_key, subtype, design)
     return mcp_jsonable({"design": design, **validation})
@@ -201,9 +201,9 @@ def transition_report_template_status_handler(args, context):
     ctx = context.get("user_context")
     if to_status in ("approved", "published", "deprecated"):
         if ctx is None or not ctx.can_approve_section("report_templates"):
-            raise ValueError("مجوز تأیید قالب گزارش لازم است")
+            raise ValueError("AI_VE_fa1becd17b58")
     elif ctx is None or not ctx.can_write_section("report_templates"):
-        raise ValueError("مجوز ویرایش قالب گزارش لازم است")
+        raise ValueError("AI_VE_3c1c927a60e8")
     entity = mcp_run(
         ReportTemplateService.transition_status,
         db=mcp_db(context),
@@ -223,7 +223,7 @@ def list_report_template_status_events_handler(args, context):
     db, bid = mcp_db(context), mcp_bid(context)
     tid = int(args["template_id"])
     if not mcp_run(ReportTemplateService.get_template, db=db, template_id=tid, business_id=bid):
-        raise ValueError("قالب یافت نشد")
+        raise ValueError("AI_VE_896c346d0fd7")
     events = mcp_run(
         ReportTemplateService.list_status_events,
         db=db,
@@ -253,7 +253,7 @@ def list_report_template_status_audit_handler(args, context):
 
     ctx = context.get("user_context")
     if ctx is None or not (ctx.can_approve_section("report_templates") or ctx.can_export_section("report_templates")):
-        raise ValueError("مجوز تأیید یا خروجی قالب گزارش لازم است")
+        raise ValueError("AI_VE_cb2551afc396")
     lim = max(1, min(int(args.get("limit") or 50), 100))
     off = max(0, int(args.get("offset") or 0))
     q = mcp_db(context).query(ReportTemplateStatusEvent).filter(ReportTemplateStatusEvent.business_id == mcp_bid(context))
@@ -287,7 +287,7 @@ def backfill_invoice_profit_ledger_handler(args, context):
     db, bid = mcp_db(context), mcp_bid(context)
     business = db.query(Business).filter(Business.id == bid).first()
     if not business:
-        raise ValueError("کسب‌وکار یافت نشد")
+        raise ValueError("AI_VE_5a7532a17e71")
     if business.invoice_profit_calculation_method == "disabled":
         return {"processed": 0, "skipped": 0, "message": "محاسبه سود غیرفعال است"}
     ids = [int(x) for x in (args.get("invoice_ids") or [])][:50] or None

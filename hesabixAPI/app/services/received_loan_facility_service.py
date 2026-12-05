@@ -138,7 +138,7 @@ def _current_fiscal_year(db: Session, business_id: int) -> FiscalYear:
 		.first()
 	)
 	if not fy:
-		raise ApiError("FISCAL_YEAR_NOT_FOUND", "Active fiscal year not found", http_status=404)
+		raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 	return fy
 
 
@@ -223,9 +223,7 @@ def _assert_loan_document_deletable(
 			http_status=409,
 		)
 	if int(doc.fiscal_year_id) != int(current_fiscal_year.id):
-		raise ApiError(
-			"FISCAL_YEAR_LOCKED",
-			"Loan facility has linked accounting documents outside the active fiscal year",
+		raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED",
 			http_status=409,
 		)
 	if doc.document_type not in (DOCUMENT_TYPE_RECEIVED_LOAN_FACILITY, "manual"):
@@ -237,7 +235,7 @@ def _assert_loan_document_deletable(
 	extra = doc.extra_info if isinstance(doc.extra_info, dict) else {}
 	dev = doc.developer_settings if isinstance(doc.developer_settings, dict) else {}
 	if any(bool(x.get("locked")) or bool(x.get("is_locked")) for x in (extra, dev)):
-		raise ApiError("DOCUMENT_LOCKED", "Linked loan document is locked", http_status=409)
+		raise ApiError("DOCUMENT_LOCKED", "DOCUMENT_LOCKED", http_status=409)
 	has_related_checks = (
 		db.query(DocumentLine.id)
 		.filter(DocumentLine.document_id == int(doc.id), DocumentLine.check_id.isnot(None))
@@ -245,9 +243,7 @@ def _assert_loan_document_deletable(
 		is not None
 	)
 	if has_related_checks:
-		raise ApiError(
-			"DOCUMENT_REFERENCED",
-			"Linked loan document has check-related lines and cannot be deleted automatically",
+		raise ApiError("DOCUMENT_REFERENCED", "DOCUMENT_REFERENCED",
 			http_status=409,
 		)
 	try:
@@ -276,9 +272,7 @@ def _assert_loan_payments_deletable(
 	for inst in facility.installments or []:
 		for pay in inst.payments or []:
 			if not _date_in_fiscal_year(pay.payment_date, current_fiscal_year):
-				raise ApiError(
-					"FISCAL_YEAR_LOCKED",
-					"Loan facility has installment payments outside the active fiscal year",
+				raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED",
 					http_status=409,
 				)
 
@@ -305,7 +299,7 @@ def _allocate_payment(amount: Decimal, inst: ReceivedLoanInstallment) -> Tuple[D
 	if amt <= Decimal("0"):
 		from app.core.responses import ApiError
 
-		raise ApiError("INVALID_AMOUNT", "Payment amount must be positive", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	if amt > max_total + Decimal("0.000001"):
 		from app.core.responses import ApiError
 
@@ -540,7 +534,7 @@ def create_facility(
 
 	title = (data.get("title") or "").strip()
 	if title == "":
-		raise ApiError("TITLE_REQUIRED", "Title is required", http_status=400)
+		raise ApiError("TITLE_REQUIRED", "TITLE_REQUIRED", http_status=400)
 
 	lender_bank_account_id = data.get("lender_bank_account_id")
 	if lender_bank_account_id is not None:
@@ -554,7 +548,7 @@ def create_facility(
 	try:
 		currency_id = int(data["currency_id"])
 	except Exception:
-		raise ApiError("INVALID_CURRENCY", "currency_id is required", http_status=400)
+		raise ApiError("INVALID_CURRENCY", "INVALID_CURRENCY", http_status=400)
 	_validate_bank_currency(db, currency_id, lender_bank_account_id)
 
 	try:
@@ -676,7 +670,7 @@ def update_facility(db: Session, facility_id: int, data: Dict[str, Any]) -> Opti
 	if "title" in data:
 		title = (data.get("title") or "").strip()
 		if title == "":
-			raise ApiError("TITLE_REQUIRED", "Title is required", http_status=400)
+			raise ApiError("TITLE_REQUIRED", "TITLE_REQUIRED", http_status=400)
 		obj.title = title
 	if "notes" in data:
 		obj.notes = data.get("notes")
@@ -918,7 +912,7 @@ def record_payment(
 	try:
 		amount_total = _money(payload["amount"])
 	except Exception:
-		raise ApiError("INVALID_AMOUNT", "amount required", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 	pd_raw = payload.get("payment_date")
 	try:
@@ -1051,9 +1045,7 @@ def delete_loan_payment(
 	fac = inst.facility
 	current_fy = _current_fiscal_year(db, business_id)
 	if not _date_in_fiscal_year(pay_row.payment_date, current_fy):
-		raise ApiError(
-			"FISCAL_YEAR_LOCKED",
-			"Loan installment payment is outside the active fiscal year",
+		raise ApiError("FISCAL_YEAR_LOCKED", "FISCAL_YEAR_LOCKED",
 			http_status=409,
 		)
 

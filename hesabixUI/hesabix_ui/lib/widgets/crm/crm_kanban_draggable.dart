@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// روی عرض دسکتاپ کشیدن مستقیم است و روی عرض باریک فشار طولانی، تا لمس تصادفی کارت را جابه‌جا نکند.
 class CrmKanbanDraggable extends StatelessWidget {
@@ -25,7 +27,7 @@ class CrmKanbanDraggable extends StatelessWidget {
           child: ListTile(
             dense: true,
             title: Text(feedbackTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: const Text('رها کنید روی مرحله مقصد'),
+            subtitle: Text(appL10n().crmKanDropOnTheDestinationStage),
           ),
         ),
       ),

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.core.i18n import get_translator
+from app.core.i18n import DEFAULT_LOCALE, get_translator
 from app.core.plugin_license import is_plugin_active
 from app.core.responses import ApiError
 
@@ -15,7 +15,7 @@ def check_digipay_plugin_active(db: Session, business_id: int) -> bool:
 	return is_plugin_active(db, business_id, PLUGIN_CODE)
 
 
-def ensure_digipay_plugin_active(db: Session, business_id: int, locale: str = "fa") -> None:
+def ensure_digipay_plugin_active(db: Session, business_id: int, locale: str = DEFAULT_LOCALE) -> None:
 	if check_digipay_plugin_active(db, business_id):
 		return
 	tr = get_translator(locale)
@@ -23,9 +23,7 @@ def ensure_digipay_plugin_active(db: Session, business_id: int, locale: str = "f
 		"DIGIPAY_PLUGIN_NOT_ACTIVE",
 		tr.t(
 			"DIGIPAY_PLUGIN_NOT_ACTIVE",
-			"افزونه پرداخت اعتباری دیجی‌پی برای این کسب‌وکار فعال نیست."
-			if locale == "fa"
-			else "The DigiPay credit payment plugin is not active for this business.",
+			default="The DigiPay credit payment plugin is not active for this business.",
 		),
 		http_status=403,
 		details={

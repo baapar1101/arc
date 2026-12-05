@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/utils/password_validator.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
@@ -103,7 +104,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   }
 
   String? _validateCurrentPassword(String? value) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (value == null || value.isEmpty) {
       return '${t.currentPassword} ${t.requiredField}';
     }
@@ -117,7 +118,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   }
 
   String? _validateNewPassword(String? value) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (value == null || value.isEmpty) {
       return '${t.newPassword} ${t.requiredField}';
     }
@@ -134,7 +135,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   }
 
   String? _validateConfirmPassword(String? value) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (value == null || value.isEmpty) {
       return '${t.confirmPassword} ${t.requiredField}';
     }
@@ -146,7 +147,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     
     return LayoutBuilder(
       builder: (context, constraints) {

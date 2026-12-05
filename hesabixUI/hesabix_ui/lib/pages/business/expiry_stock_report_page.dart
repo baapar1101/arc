@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/list_filter_preferences_service.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
@@ -84,13 +85,13 @@ class _ExpiryStockReportPageState extends State<ExpiryStockReportPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد کالا',
+          appL10n().barcodeBindingProductCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام کالا',
+          appL10n().productName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
@@ -125,12 +126,12 @@ class _ExpiryStockReportPageState extends State<ExpiryStockReportPage> {
         ),
         NumberColumn(
           'quantity_main',
-          'مقدار اصلی',
+          appL10n().expStkPrimaryQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['quantity_main']),
         ),
         NumberColumn(
           'quantity_secondary',
-          'مقدار فرعی',
+          appL10n().expStkSecondaryQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['quantity_secondary']),
         ),
         NumberColumn(
@@ -158,7 +159,7 @@ class _ExpiryStockReportPageState extends State<ExpiryStockReportPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(

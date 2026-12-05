@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../models/product_form_data.dart';
 import '../../../services/tax_product_code_service.dart';
@@ -121,20 +122,20 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
 
   String? _buildTaxCodeHelperText() {
     if (_isFetchingTaxCode) {
-      return 'در حال دریافت شرح کد...';
+      return appL10n().productTaxLoadingCodeDetails;
     }
     if (_taxCodeDescription != null && _taxCodeDescription!.isNotEmpty) {
       return _taxCodeDescription;
     }
     if (widget.formData.taxCode?.isNotEmpty == true) {
-      return 'کد وارد شده ثبت می‌شود. برای مشاهده جزئیات دقیق جستجو کنید.';
+      return appL10n().productTaxTheEnteredCodeWillBeSaved;
     }
-    return 'برای انتخاب دقیق‌تر از دکمه جستجو استفاده کنید.';
+    return appL10n().productTaxUseSearchForAMorePrecise;
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -175,11 +176,11 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
   }
 
   Widget _buildTaxCodeField(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final hasSelection = widget.formData.taxCode?.isNotEmpty == true;
     final displayText = hasSelection
         ? '${widget.formData.taxCode}'
-        : 'برای انتخاب از جست‌وجو استفاده کنید';
+        : appL10n().productTaxUseSearchToSelect;
 
     return GestureDetector(
       onTap: () => _openTaxCodeSearch(),
@@ -193,12 +194,12 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
               if (hasSelection)
                 IconButton(
                   icon: const Icon(Icons.clear),
-                  tooltip: 'حذف انتخاب',
+                  tooltip: appL10n().productTaxClearSelection,
                   onPressed: () => _openTaxCodeSearch(clearSelection: true),
                 ),
               IconButton(
                 icon: const Icon(Icons.search),
-                tooltip: 'جستجوی کد مالیاتی',
+                tooltip: appL10n().productTaxSearchTaxCode,
                 onPressed: () => _openTaxCodeSearch(),
               ),
             ],
@@ -223,7 +224,7 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
   }
 
   Widget _buildSalesTaxSection(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -242,7 +243,7 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
               const EnglishDigitsFormatter(),
               FilteringTextInputFormatter.digitsOnly,
             ],
-            validator: (value) => ProductFormValidator.validateTaxRate(value, fieldName: t.salesTaxRate),
+            validator: (value) => ProductFormValidator.validateTaxRate(value, t, fieldName: t.salesTaxRate),
             onChanged: (value) => widget.onChanged(widget.formData.copyWith(salesTaxRate: num.tryParse(value))),
           ),
         ],
@@ -251,7 +252,7 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
   }
 
   Widget _buildPurchaseTaxSection(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -270,7 +271,7 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
               const EnglishDigitsFormatter(),
               FilteringTextInputFormatter.digitsOnly,
             ],
-            validator: (value) => ProductFormValidator.validateTaxRate(value, fieldName: t.purchaseTaxRate),
+            validator: (value) => ProductFormValidator.validateTaxRate(value, t, fieldName: t.purchaseTaxRate),
             onChanged: (value) => widget.onChanged(widget.formData.copyWith(purchaseTaxRate: num.tryParse(value))),
           ),
         ],
@@ -279,19 +280,19 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
   }
 
   Widget _buildTaxTypeDropdown(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final List<Map<String, dynamic>> effectiveTaxTypes = widget.taxTypes.isNotEmpty ? widget.taxTypes : _fallbackTaxTypes();
     return DropdownButtonFormField<int?>(
       value: widget.formData.taxTypeId,
       items: [
         DropdownMenuItem<int?>(
           value: null,
-          child: Text('انتخاب ${t.taxType}'),
+          child: Text(appL10n().productTaxSelectP0('${t.taxType}')),
         ),
         ...effectiveTaxTypes
             .map((taxType) => DropdownMenuItem<int?>(
                   value: (taxType['id'] as num).toInt(),
-                  child: Text((taxType['title'] ?? taxType['name'] ?? 'نوع ${taxType['id']}').toString()),
+                  child: Text((taxType['title'] ?? taxType['name'] ?? appL10n().productTaxTypeP0('${taxType['id']}')).toString()),
                 )),
       ],
       onChanged: (value) => widget.onChanged(widget.formData.copyWith(taxTypeId: value)),
@@ -300,7 +301,7 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
         suffixIcon: widget.formData.taxTypeId != null
             ? IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'حذف انتخاب',
+                tooltip: appL10n().productTaxClearSelection,
                 onPressed: () => widget.onChanged(widget.formData.copyWith(taxTypeId: null)),
               )
             : null,
@@ -311,18 +312,18 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
   Widget _buildTaxUnitDropdown(BuildContext context) {
     final List<Map<String, dynamic>> effectiveTaxUnits = widget.taxUnits.isNotEmpty ? widget.taxUnits : _fallbackTaxUnits();
     if (effectiveTaxUnits.isNotEmpty) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       return DropdownButtonFormField<int?>(
         value: widget.formData.taxUnitId,
         items: [
           DropdownMenuItem<int?>(
             value: null,
-            child: Text('انتخاب ${t.taxUnit}'),
+            child: Text(appL10n().productTaxSelectP0('${t.taxUnit}')),
           ),
           ...effectiveTaxUnits
               .map((taxUnit) => DropdownMenuItem<int?>(
                     value: (taxUnit['id'] as num).toInt(),
-                    child: Text((taxUnit['title'] ?? taxUnit['name'] ?? 'واحد ${taxUnit['id']}').toString()),
+                    child: Text((taxUnit['title'] ?? taxUnit['name'] ?? appL10n().productTaxUnitP0('${taxUnit['id']}')).toString()),
                   )),
         ],
         onChanged: (value) => widget.onChanged(widget.formData.copyWith(taxUnitId: value)),
@@ -331,14 +332,14 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
           suffixIcon: widget.formData.taxUnitId != null
               ? IconButton(
                   icon: const Icon(Icons.close),
-                  tooltip: 'حذف انتخاب',
+                  tooltip: appL10n().productTaxClearSelection,
                   onPressed: () => widget.onChanged(widget.formData.copyWith(taxUnitId: null)),
                 )
               : null,
         ),
       );
     } else {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       return TextFormField(
         initialValue: widget.formData.taxUnitId?.toString(),
         decoration: InputDecoration(labelText: t.taxUnitId),
@@ -350,18 +351,18 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
 
   List<Map<String, dynamic>> _fallbackTaxTypes() {
     final titles = [
-      '۱- دارو',
-      '۲- دخانیات',
-      '۳- موبایل',
-      '۴- لوازم خانگی برقی',
-      '۵- قطعات مصرفی و یدکی وسایل نقلیه',
-      '۶- فراورده ها و مشتقات نفتی و گازی و پتروشیمیایی',
-      '۷- طلا اعم از شمش ،مسکوکات و مصنوعات زینتی',
-      '۸- منسوجات و پوشاک',
-      '۹- اسباب بازی',
-      '۱۰- دام زنده، گوشت سفید و قرمز',
-      '۱۱- محصولات اساسی کشاورزی',
-      '۱۲- سایر کالا ها',
+      appL10n().productTax1Medicine,
+      appL10n().productTax2Tobacco,
+      appL10n().productTax3MobilePhones,
+      appL10n().productTax4ElectricalHomeAppliances,
+      appL10n().productTax5VehicleSpareParts,
+      appL10n().productTax6PetroleumGasAndPetrochemicalProducts,
+      appL10n().productTax7GoldIncludingBullionCoinsAnd,
+      appL10n().productTax8TextilesAndClothing,
+      appL10n().productTax9Toys,
+      appL10n().productTax10LivestockPoultryAndRedMeat,
+      appL10n().productTax11BasicAgriculturalProducts,
+      appL10n().productTax12OtherGoods,
     ];
     return List.generate(titles.length, (i) => {
           'id': i + 1,
@@ -371,18 +372,18 @@ class _ProductTaxSectionState extends State<ProductTaxSection> {
 
   List<Map<String, dynamic>> _fallbackTaxUnits() {
     final titles = [
-      'بانكه', 'برگ', 'بسته', 'بشكه', 'بطری', 'بندیل', 'پاکت', 'پالت',
-      'تانكر', 'تخته', 'تن', 'تن کیلومتر', 'توپ', 'تیوب', 'ثانیه', 'ثوب',
-      'جام', 'جعبه', 'جفت', 'جلد', 'چلیك', 'حلب', 'حلقه (رول)', 'حلقه (دیسک)',
-      'حلقه (رینگ)', 'دبه', 'دست', 'دستگاه', 'دقیقه', 'دوجین', 'روز', 'رول',
-      'ساشه', 'ساعت', 'سال', 'سانتی متر', 'سانتی متر مربع', 'سبد', 'ست', 'سطل',
-      'سیلندر', 'شاخه', 'شانه', 'شعله', 'شیت', 'صفحه', 'طاقه', 'طغرا', 'عدد',
-      'عدل', 'فاقد بسته بندی', 'فروند', 'فوت مربع', 'قالب', 'قراص', 'قراصه (bundle)',
-      'قرقره', 'قطعه', 'قوطي', 'قیراط', 'کارتن', 'کارتن (master case)', 'کلاف', 'کپسول',
-      'کیسه', 'کیلوگرم', 'کیلومتر', 'کیلووات ساعت', 'گالن', 'گرم', 'گیگابایت بر ثانیه',
-      'لنگه', 'لیتر', 'لیوان', 'ماه', 'متر', 'متر مربع', 'متر مكعب', 'مخزن',
-      'مگاوات ساعت', 'ميلي گرم', 'ميلي لیتر', 'ميلي متر', 'نخ', 'نسخه (جلد)',
-      'نفر', 'نفر- ساعت', 'نوبت', 'نیم دوجین', 'واحد', 'ورق', 'ویال'
+      appL10n().productTaxBankeh, appL10n().productTaxSheet, appL10n().productTaxPack, appL10n().productTaxBarrel, appL10n().productTaxBottle, appL10n().productTaxBundle, appL10n().productTaxEnvelope, appL10n().productTaxPallet,
+      appL10n().productTaxTanker, appL10n().productTaxBoard, appL10n().productTaxTon, appL10n().productTaxTonKilometer, appL10n().productTaxBolt, appL10n().productTaxTube, appL10n().productTaxSecond, appL10n().productTaxThawb,
+      appL10n().productTaxPane, appL10n().productTaxBox, appL10n().productTaxPair, appL10n().productTaxVolume, appL10n().productTaxKeg, appL10n().productTaxTin, appL10n().productTaxRingRoll, appL10n().productTaxRingDisc,
+      appL10n().productTaxRingRim, appL10n().productTaxJerrycan, appL10n().productTaxSetDast, appL10n().productTaxDevice, appL10n().productTaxMinute, appL10n().productTaxDozen, appL10n().productTaxDay, appL10n().productTaxRoll,
+      appL10n().productTaxSachet, appL10n().productTaxHour, appL10n().productTaxYear, appL10n().productTaxCentimeter, appL10n().productTaxSquareCentimeter, appL10n().productTaxBasket, appL10n().productTaxSet, appL10n().productTaxBucket,
+      appL10n().productTaxCylinder, appL10n().productTaxBranch, appL10n().productTaxTray, appL10n().productTaxBurner, appL10n().productTaxSheet2, appL10n().productTaxPage, appL10n().productTaxBoltOfCloth, appL10n().productTaxTughra, appL10n().productTaxPiece,
+      appL10n().productTaxBale, appL10n().productTaxUnpackaged, appL10n().productTaxVessel, appL10n().productTaxSquareFoot, appL10n().productTaxMold, appL10n().productTaxGross, appL10n().productTaxBundle2,
+      appL10n().productTaxSpool, appL10n().productTaxPart, appL10n().productTaxCan, appL10n().productTaxCarat, appL10n().productTaxCarton, appL10n().productTaxMasterCarton, appL10n().productTaxCoil, appL10n().productTaxCapsule,
+      appL10n().productTaxBag, appL10n().productTaxKilogram, appL10n().productTaxKilometer, appL10n().productTaxKilowattHour, appL10n().productTaxGallon, appL10n().productTaxGram, appL10n().productTaxGigabytePerSecond,
+      appL10n().productTaxHalfPair, appL10n().productTaxLiter, appL10n().productTaxCup, appL10n().productTaxMonth, appL10n().productTaxMeter, appL10n().productTaxSquareMeter, appL10n().productTaxCubicMeter, appL10n().productTaxTank,
+      appL10n().productTaxMegawattHour, appL10n().productTaxMilligram, appL10n().productTaxMilliliter, appL10n().productTaxMillimeter, appL10n().productTaxThread, appL10n().productTaxCopyVolume,
+      appL10n().productTaxPerson, appL10n().productTaxPersonHour, appL10n().productTaxTurn, appL10n().productTaxHalfDozen, appL10n().productTaxUnit, appL10n().productTaxSheet3, appL10n().productTaxVial
     ];
     // Generate predictable ids starting from 1
     return List.generate(titles.length, (i) => {

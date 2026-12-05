@@ -47,7 +47,7 @@ def register_memory_functions(registry: "AIFunctionRegistry") -> None:
         user_id = context["user_context"].get_user_id()
         content = str(args.get("content") or "").strip()
         if not content:
-            raise ValueError("پارامتر content الزامی است")
+            raise ValueError("AI_VE_1f8d850dcdc6")
         kind = canonical_kind(args.get("kind") or args.get("category"), default="context")
         if kind == "instruction":
             mode = str(args.get("mode") or "replace").strip().lower()
@@ -94,7 +94,7 @@ def register_memory_functions(registry: "AIFunctionRegistry") -> None:
             item_key=item_key,
         )
         if not ok:
-            raise ValueError("آیتم حافظه یافت نشد")
+            raise ValueError("AI_VE_8b48892fb781")
         return {"success": True, "deleted": True}
 
     registry.register(

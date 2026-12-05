@@ -3,11 +3,20 @@ import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:web/web.dart' as web;
 
 import '../../config/app_config.dart';
 import 'voice_ws_client_stub.dart';
 export 'voice_ws_client_stub.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class VoiceWsClientWeb implements VoiceWsClient {
   web.WebSocket? _ws;
@@ -121,7 +130,7 @@ class VoiceWsClientWeb implements VoiceWsClient {
       try {
         await openCompleter.future.timeout(const Duration(seconds: 5));
       } catch (e) {
-        _onError?.call('خطا در اتصال صوت: $e');
+        _onError?.call(_svcL10n().voiceConnectErrorP0('$e'));
         disconnect();
         rethrow;
       }

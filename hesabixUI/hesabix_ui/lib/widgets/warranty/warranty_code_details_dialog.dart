@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/warranty_models.dart';
 import '../../core/date_utils.dart';
 import '../../core/calendar_controller.dart';
@@ -19,7 +20,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -44,7 +45,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'جزئیات کد گارانتی',
+                      appL10n().warDetWarrantyCodeDetails,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: colorScheme.onPrimaryContainer,
@@ -96,7 +97,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
                       context,
                       theme,
                       t.warrantyDurationDays,
-                      '${warrantyCode.warrantyDurationDays} روز',
+                      appL10n().aSupportBillingStatsAdminP0Days('${warrantyCode.warrantyDurationDays}'),
                     ),
                     if (warrantyCode.trackingLinkCode != null)
                       _buildInfoRow(
@@ -125,7 +126,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('بستن'),
+                    child: Text(appL10n().close),
                   ),
                 ],
               ),
@@ -190,7 +191,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
             Icon(Icons.link, size: 20, color: colorScheme.primary),
             const SizedBox(width: 8),
             Text(
-              'لینک فعال‌سازی',
+              appL10n().warDetActivationLink,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -221,10 +222,10 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: activationLink));
-                  SnackBarHelper.showSuccess(context, message: 'لینک کپی شد');
+                  SnackBarHelper.showSuccess(context, message: appL10n().docDlgLinkCopied);
                 },
                 icon: const Icon(Icons.copy, size: 18),
-                label: const Text('کپی لینک'),
+                label: Text(appL10n().copyLink),
               ),
             ),
             const SizedBox(width: 8),
@@ -235,7 +236,7 @@ class WarrantyCodeDetailsDialog extends StatelessWidget {
                   Navigator.of(context).pop();
                 },
                 icon: const Icon(Icons.open_in_new, size: 18),
-                label: const Text('باز کردن'),
+                label: Text(appL10n().crmDashOpen),
               ),
             ),
           ],

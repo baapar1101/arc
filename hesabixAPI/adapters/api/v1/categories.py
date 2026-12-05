@@ -151,7 +151,7 @@ def update_category(
         raise ApiError("INVALID_REQUEST", str(e), http_status=400)
     
     if not obj:
-        raise ApiError("NOT_FOUND", "Category not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     item = {
         "id": obj.id,
         "parent_id": obj.parent_id,
@@ -184,7 +184,7 @@ def move_category(
     repo = CategoryRepository(db)
     obj = repo.move_category(category_id=category_id, new_parent_id=new_parent_id)
     if not obj:
-        raise ApiError("NOT_FOUND", "Category not found", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     item = {
         "id": obj.id,
         "parent_id": obj.parent_id,

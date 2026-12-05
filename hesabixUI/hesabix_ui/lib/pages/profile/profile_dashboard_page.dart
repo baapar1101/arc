@@ -13,6 +13,7 @@ import '../../services/support_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../core/auth_store.dart';
 import '../../core/mobile_launcher_prefs.dart';
@@ -167,7 +168,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
   }
 
   Future<void> _openBusinessFromDashboard(int businessId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_isMobile(context)) {
       await MobileLauncherPrefs.clearResumeLauncher(
         widget.authStore.currentUserId,
@@ -428,7 +429,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final padding = _getPadding(context);
     final dashBg = context.shellColors.dashboardBackground;
 
@@ -615,7 +616,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
 
   Widget _buildGridTile(DashboardLayoutItem item, int totalColumns) {
     final data = _data[item.key];
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     if (data == null) {
       return _buildCard(
         title: _titleForKey(item.key, l10n),
@@ -796,7 +797,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
       });
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(
         context,
         message: t.profileDashboardLayoutSaveFailed(
@@ -874,7 +875,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
     VoidCallback? onRefresh,
   }) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final items = (data is Map && data['items'] is List)
         ? List<Map<String, dynamic>>.from(data['items'] as List)
         : const <Map<String, dynamic>>[];
@@ -967,7 +968,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
     VoidCallback? onRefresh,
   }) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final items = (data is Map && data['items'] is List)
         ? List<Map<String, dynamic>>.from(data['items'] as List)
         : const <Map<String, dynamic>>[];
@@ -1236,7 +1237,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
     final items = (data is Map && data['items'] is List)
         ? List<Map<String, dynamic>>.from(data['items'] as List)
         : const <Map<String, dynamic>>[];
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_supportPublic.enabledForUsers) {
       final msg = _supportPublic.disabledMessage.trim().isEmpty
           ? t.supportTicketsUnavailableBody
@@ -1295,7 +1296,7 @@ class _ProfileDashboardPageState extends State<ProfileDashboardPage>
                 dense: true,
                 leading: const Icon(Icons.support_agent),
                 title: Text(subject),
-                subtitle: Text('شناسه: $id • وضعیت: $status'),
+                subtitle: Text(appL10n().prfDashIdP0StatusP1('${id}', '${status}')),
                 trailing: Text(
                   updatedAt.isNotEmpty
                       ? DateFormatters.formatServerDateTime(updatedAt)

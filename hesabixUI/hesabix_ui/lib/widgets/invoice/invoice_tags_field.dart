@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../models/invoice_tag_ref.dart';
 import '../../utils/error_extractor.dart';
@@ -10,18 +12,18 @@ class InvoiceTagsField extends StatefulWidget {
   final ApiClient apiClient;
   final List<int> selectedTagIds;
   final ValueChanged<List<int>> onChanged;
-  final String label;
+  final String? label;
   final bool allowCreate;
   /// نمایش داخل بخش فرم فاکتور بدون عنوان جداگانه.
   final bool embedded;
 
-  const InvoiceTagsField({
+  InvoiceTagsField({
     super.key,
     required this.businessId,
     required this.apiClient,
     required this.selectedTagIds,
     required this.onChanged,
-    this.label = 'برچسب‌ها',
+    this.label,
     this.allowCreate = true,
     this.embedded = false,
   });
@@ -81,18 +83,18 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
         title: Text(title),
         content: TextField(
           controller: ctrl,
-          decoration: const InputDecoration(
-            labelText: 'نام برچسب',
+          decoration: InputDecoration(
+            labelText: appL10n().invTagTagName,
             border: OutlineInputBorder(),
           ),
           autofocus: true,
           onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('ثبت'),
+            child: Text(appL10n().submit),
           ),
         ],
       ),
@@ -109,7 +111,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
   }
 
   Future<void> _createTag() async {
-    final name = await _promptTagName(title: 'برچسب جدید');
+    final name = await _promptTagName(title: appL10n().crmSetNewTag);
     if (name == null || name.isEmpty) return;
     try {
       final res = await widget.apiClient.post<Map<String, dynamic>>(
@@ -137,7 +139,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
 
   Future<void> _editTag(InvoiceTagRef tag) async {
     if (tag.isSystem) return;
-    final name = await _promptTagName(title: 'ویرایش برچسب', initial: tag.name);
+    final name = await _promptTagName(title: appL10n().invTagEditTag, initial: tag.name);
     if (name == null || name.isEmpty || name == tag.name) return;
     try {
       await _patchTag(tag.id, {'name': name});
@@ -156,14 +158,14 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف برچسب'),
-        content: Text('برچسب «${tag.name}» حذف شود؟'),
+        title: Text(appL10n().invTagDeleteTag),
+        content: Text(appL10n().invTagDeleteTagP0('${tag.name}')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
-            child: const Text('حذف'),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -200,7 +202,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
               dense: true,
               visualDensity: VisualDensity.compact,
               leading: const Icon(Icons.edit_outlined, size: 20),
-              title: const Text('ویرایش نام'),
+              title: Text(appL10n().invTagEditName),
               onTap: () {
                 Navigator.pop(ctx);
                 _editTag(tag);
@@ -210,7 +212,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
               dense: true,
               visualDensity: VisualDensity.compact,
               leading: Icon(Icons.delete_outline, size: 20, color: theme.colorScheme.error),
-              title: Text('حذف', style: TextStyle(color: theme.colorScheme.error)),
+              title: Text(appL10n().reportTemplateDelete, style: TextStyle(color: theme.colorScheme.error)),
               onTap: () {
                 Navigator.pop(ctx);
                 _deleteTag(tag);
@@ -242,7 +244,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
     );
     if (t.isSystem) return chip;
     return Tooltip(
-      message: 'نگه دارید برای ویرایش یا حذف',
+      message: appL10n().invTagHoldToEditOrDelete,
       child: GestureDetector(
         onLongPress: () => _showTagMenu(t),
         child: chip,
@@ -257,7 +259,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
       return Row(
         children: [
           if (!widget.embedded)
-            Text(widget.label, style: theme.textTheme.titleSmall),
+            Text((widget.label ?? appL10n().pubShareTags), style: theme.textTheme.titleSmall),
           if (!widget.embedded) const SizedBox(width: 8),
           const SizedBox(
             width: 20,
@@ -271,7 +273,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
       return Row(
         children: [
           Expanded(child: Text(_error!, style: TextStyle(color: theme.colorScheme.error))),
-          TextButton(onPressed: _load, child: const Text('تلاش مجدد')),
+          TextButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
         ],
       );
     }
@@ -281,13 +283,13 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
         if (!widget.embedded)
           Row(
             children: [
-              Text(widget.label, style: theme.textTheme.titleSmall),
+              Text((widget.label ?? appL10n().pubShareTags), style: theme.textTheme.titleSmall),
               if (widget.allowCreate) ...[
                 const Spacer(),
                 TextButton.icon(
                   onPressed: _createTag,
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('برچسب جدید'),
+                  label: Text(appL10n().crmSetNewTag),
                 ),
               ],
             ],
@@ -297,7 +299,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
             children: [
               Expanded(
                 child: Text(
-                  widget.label,
+                  (widget.label ?? appL10n().pubShareTags),
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -307,7 +309,7 @@ class _InvoiceTagsFieldState extends State<InvoiceTagsField> {
                 TextButton.icon(
                   onPressed: _createTag,
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('برچسب جدید'),
+                  label: Text(appL10n().crmSetNewTag),
                 ),
             ],
           ),

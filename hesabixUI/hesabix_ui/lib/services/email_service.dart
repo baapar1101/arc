@@ -1,7 +1,16 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import '../config/brand_config.dart';
 import '../core/api_client.dart';
 import '../models/email_models.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class EmailService {
   static final EmailService _instance = EmailService._internal();
@@ -42,15 +51,15 @@ class EmailService {
     _ensureApiClientInitialized();
     return sendEmail(SendEmailRequest(
       to: userEmail,
-      subject: BrandConfig.rebrand('خوش آمدید به حسابیکس'),
+      subject: BrandConfig.rebrand(_svcL10n().emailSvcWelcomeToHesabix),
       body: BrandConfig.rebrand(
-        'سلام $userName،\n\nبه حسابیکس خوش آمدید! امیدواریم تجربه خوبی داشته باشید.\n\nبا احترام\nتیم حسابیکس',
+        _svcL10n().emailSvcHelloP0WelcomeToHesabixWe('${userName}'),
       ),
       htmlBody: BrandConfig.rebrand('''
-        <h2>خوش آمدید به حسابیکس</h2>
-        <p>سلام $userName،</p>
-        <p>به حسابیکس خوش آمدید! امیدواریم تجربه خوبی داشته باشید.</p>
-        <p>با احترام<br>تیم حسابیکس</p>
+        <h2>${_svcL10n().emailWelcomeHtmlTitle}</h2>
+        <p>${_svcL10n().emailWelcomeHtmlHelloP0(userName)}</p>
+        <p>${_svcL10n().emailWelcomeHtmlBody}</p>
+        <p>${_svcL10n().emailWelcomeHtmlSignoff}<br>${_svcL10n().emailWelcomeHtmlTeam}</p>
       '''),
     ));
   }
@@ -60,13 +69,13 @@ class EmailService {
     _ensureApiClientInitialized();
     return sendEmail(SendEmailRequest(
       to: userEmail,
-      subject: 'بازیابی رمز عبور',
-      body: 'برای بازیابی رمز عبور روی لینک زیر کلیک کنید:\n\n$resetLink\n\nاین لینک تا 1 ساعت معتبر است.',
+      subject: _svcL10n().emailSvcPasswordRecovery,
+      body: _svcL10n().emailSvcClickTheLinkBelowToReset('${resetLink}'),
       htmlBody: '''
-        <h2>بازیابی رمز عبور</h2>
-        <p>برای بازیابی رمز عبور روی لینک زیر کلیک کنید:</p>
-        <p><a href="$resetLink" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">بازیابی رمز عبور</a></p>
-        <p>این لینک تا 1 ساعت معتبر است.</p>
+        <h2>${_svcL10n().emailResetHtmlTitle}</h2>
+        <p>${_svcL10n().emailResetHtmlBody}</p>
+        <p><a href="$resetLink" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">${_svcL10n().emailResetHtmlButton}</a></p>
+        <p>${_svcL10n().emailResetHtmlExpiry}</p>
       ''',
     ));
   }
@@ -252,13 +261,13 @@ class EmailService {
           return data['message'].toString();
         }
       }
-      return 'خطا در ارتباط با سرور: ${e.response!.statusCode}';
+      return _svcL10n().emailSvcServerCommunicationErrorP0('${e.response!.statusCode}');
     } else if (e.type == DioExceptionType.connectionTimeout) {
-      return 'خطا در اتصال به سرور - لطفاً اتصال اینترنت خود را بررسی کنید';
+      return _svcL10n().emailSvcCouldNotConnectToTheServer;
     } else if (e.type == DioExceptionType.receiveTimeout) {
-      return 'زمان دریافت پاسخ از سرور به پایان رسید';
+      return _svcL10n().emailSvcTheServerResponseTimedOut;
     } else {
-      return 'خطای نامشخص: ${e.message}';
+      return _svcL10n().emailSvcUnknownErrorP0('${e.message}');
     }
   }
 
@@ -305,27 +314,27 @@ class EmailService {
   String _mapFieldLabel(String key) {
     switch (key) {
       case 'body':
-        return 'بدنه درخواست';
+        return _svcL10n().emailSvcRequestBody;
       case 'name':
-        return 'نام کانفیگ';
+        return _svcL10n().emailSvcConfigName;
       case 'smtp_host':
-        return 'میزبان SMTP';
+        return _svcL10n().emailSvcSmtpHost;
       case 'smtp_port':
-        return 'پورت SMTP';
+        return _svcL10n().emailSvcSmtpPort;
       case 'smtp_username':
-        return 'نام کاربری SMTP';
+        return _svcL10n().emailSvcSmtpUsername;
       case 'smtp_password':
-        return 'رمز عبور SMTP';
+        return _svcL10n().emailSvcSmtpPassword;
       case 'use_tls':
         return 'TLS';
       case 'use_ssl':
         return 'SSL';
       case 'from_email':
-        return 'ایمیل فرستنده';
+        return _svcL10n().emailSvcSenderEmail;
       case 'from_name':
-        return 'نام فرستنده';
+        return _svcL10n().emailSvcSenderName;
       case 'is_active':
-        return 'وضعیت فعال';
+        return _svcL10n().emailSvcEnabled;
       default:
         return key;
     }

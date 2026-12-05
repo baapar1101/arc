@@ -744,7 +744,7 @@ async def create_process_definition(
         .first()
     )
     if existing:
-        raise ApiError("CRM_PROCESS_CODE_EXISTS", f"فرایند با کد {body.code} از قبل وجود دارد.", http_status=400)
+        raise ApiError("CRM_PROCESS_CODE_EXISTS", "CRM_PROCESS_CODE_EXISTS", http_status=400)
     proc = CrmProcessDefinition(
         business_id=business_id,
         process_type=body.process_type,
@@ -799,7 +799,7 @@ async def get_process_definition(
         .first()
     )
     if not proc:
-        raise ApiError("NOT_FOUND", "فرایند یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data=_process_to_dict(proc, request), request=request)
 
 
@@ -829,7 +829,7 @@ async def update_process_definition(
         .first()
     )
     if not proc:
-        raise ApiError("NOT_FOUND", "فرایند یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if body.name is not None:
         proc.name = body.name
     if body.description is not None:
@@ -868,12 +868,12 @@ async def delete_process_definition(
         .first()
     )
     if not proc:
-        raise ApiError("NOT_FOUND", "فرایند یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     # بررسی استفاده در Lead/Deal
     if db.query(Lead).filter(Lead.process_definition_id == definition_id).first():
-        raise ApiError("CRM_PROCESS_IN_USE", "این فرایند در سرنخ‌ها استفاده شده و قابل حذف نیست.", http_status=400)
+        raise ApiError("CRM_PROCESS_IN_USE", "CRM_PROCESS_IN_USE", http_status=400)
     if db.query(Deal).filter(Deal.process_definition_id == definition_id).first():
-        raise ApiError("CRM_PROCESS_IN_USE", "این فرایند در فرصت‌های فروش استفاده شده و قابل حذف نیست.", http_status=400)
+        raise ApiError("CRM_PROCESS_IN_USE", "CRM_PROCESS_IN_USE", http_status=400)
     db.delete(proc)
     db.commit()
     return success_response(message="CRM_PROCESS_DELETED", request=request)
@@ -907,7 +907,7 @@ async def list_stages(
         .first()
     )
     if not proc:
-        raise ApiError("NOT_FOUND", "فرایند یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     stages = db.query(CrmProcessStage).filter(CrmProcessStage.process_definition_id == definition_id).order_by(CrmProcessStage.order_index).all()
     data = [_stage_to_dict(s, request) for s in stages]
     return success_response(data=data, request=request)
@@ -939,7 +939,7 @@ async def create_stage(
         .first()
     )
     if not proc:
-        raise ApiError("NOT_FOUND", "فرایند یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     existing = (
         db.query(CrmProcessStage)
         .filter(
@@ -951,7 +951,7 @@ async def create_stage(
         .first()
     )
     if existing:
-        raise ApiError("CRM_STAGE_CODE_EXISTS", f"مرحله با کد {body.stage_code} از قبل وجود دارد.", http_status=400)
+        raise ApiError("CRM_STAGE_CODE_EXISTS", "CRM_STAGE_CODE_EXISTS", http_status=400)
     stage = CrmProcessStage(
         process_definition_id=definition_id,
         stage_code=body.stage_code,
@@ -995,7 +995,7 @@ async def update_stage(
         .first()
     )
     if not proc:
-        raise ApiError("NOT_FOUND", "فرایند یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     stage = (
         db.query(CrmProcessStage)
         .filter(
@@ -1007,7 +1007,7 @@ async def update_stage(
         .first()
     )
     if not stage:
-        raise ApiError("NOT_FOUND", "مرحله یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if body.stage_code is not None:
         stage.stage_code = body.stage_code
     if body.name is not None:
@@ -1053,7 +1053,7 @@ async def delete_stage(
         .first()
     )
     if not proc:
-        raise ApiError("NOT_FOUND", "فرایند یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     stage = (
         db.query(CrmProcessStage)
         .filter(
@@ -1065,11 +1065,11 @@ async def delete_stage(
         .first()
     )
     if not stage:
-        raise ApiError("NOT_FOUND", "مرحله یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if db.query(Lead.id).filter(Lead.business_id == business_id, Lead.stage_id == stage_id).first():
-        raise ApiError("CRM_STAGE_IN_USE", "این مرحله در سرنخ‌ها استفاده شده است.", http_status=400)
+        raise ApiError("CRM_STAGE_IN_USE", "CRM_STAGE_IN_USE", http_status=400)
     if db.query(Deal.id).filter(Deal.business_id == business_id, Deal.stage_id == stage_id).first():
-        raise ApiError("CRM_STAGE_IN_USE", "این مرحله در فرصت‌های فروش استفاده شده است.", http_status=400)
+        raise ApiError("CRM_STAGE_IN_USE", "CRM_STAGE_IN_USE", http_status=400)
     sequence_steps = (
         db.query(CrmSequenceStep)
         .join(CrmSequence, CrmSequence.id == CrmSequenceStep.sequence_id)
@@ -1083,7 +1083,7 @@ async def delete_stage(
         except (TypeError, ValueError):
             referenced = None
         if referenced == int(stage_id):
-            raise ApiError("CRM_STAGE_IN_USE", "این مرحله در توالی خودکار استفاده شده است.", http_status=400)
+            raise ApiError("CRM_STAGE_IN_USE", "CRM_STAGE_IN_USE", http_status=400)
     db.delete(stage)
     db.commit()
     return success_response(message="CRM_STAGE_DELETED", request=request)
@@ -1247,7 +1247,7 @@ async def create_lead(
         .first()
     )
     if not proc:
-        raise ApiError("NOT_FOUND", "فرایند یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     stage = (
         db.query(CrmProcessStage)
         .filter(
@@ -1259,7 +1259,7 @@ async def create_lead(
         .first()
     )
     if not stage:
-        raise ApiError("NOT_FOUND", "مرحله یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
     from app.services.crm_duplicate_service import assert_lead_identity_available
 
@@ -1279,7 +1279,7 @@ async def create_lead(
         code_val = str(body.code).strip()
         existing = db.query(Lead).filter(Lead.business_id == business_id, Lead.code == code_val).first()
         if existing:
-            raise ApiError("CRM_LEAD_CODE_EXISTS", f"سرنخ با کد {code_val} از قبل وجود دارد.", http_status=400)
+            raise ApiError("CRM_LEAD_CODE_EXISTS", "CRM_LEAD_CODE_EXISTS", http_status=400)
     else:
         code_val = generate_document_code(db, business_id, "crm_lead", date.today())
 
@@ -1362,7 +1362,7 @@ async def get_lead(
         .first()
     )
     if not lead:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "lead", lead)
     tags = crm_tag_service.get_lead_tags(db, business_id, lead_id)
     data = _lead_to_dict(lead, request, tags=tags)
@@ -1389,7 +1389,7 @@ async def get_lead_history(
 ) -> Dict[str, Any]:
     lead = db.query(Lead).filter(and_(Lead.id == lead_id, Lead.business_id == business_id)).first()
     if not lead:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "lead", lead)
     rows = (
         db.query(CrmChangeHistory)
@@ -1448,7 +1448,7 @@ async def update_lead(
         .first()
     )
     if not lead:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "lead", lead, write=True)
     old_assigned_to_user_id = lead.assigned_to_user_id
     if body.stage_id is not None:
@@ -1459,7 +1459,7 @@ async def update_lead(
             )
         ).first()
         if not stage:
-            raise ApiError("NOT_FOUND", "مرحله یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         old_stage_name = (lead.stage.name if lead.stage else None) or str(lead.stage_id)
         old_stage_id = lead.stage_id
         lead.stage_id = body.stage_id
@@ -1475,7 +1475,7 @@ async def update_lead(
         code_val = str(body.code).strip()
         existing = db.query(Lead).filter(Lead.business_id == business_id, Lead.code == code_val, Lead.id != lead_id).first()
         if existing:
-            raise ApiError("CRM_LEAD_CODE_EXISTS", f"سرنخ با کد {code_val} از قبل وجود دارد.", http_status=400)
+            raise ApiError("CRM_LEAD_CODE_EXISTS", "CRM_LEAD_CODE_EXISTS", http_status=400)
         lead.code = code_val
     if body.name is not None:
         lead.name = body.name
@@ -1502,7 +1502,7 @@ async def update_lead(
     if body.description is not None:
         lead.description = str(body.description).strip() or None
     if body.clear_assigned_to and body.assigned_to_user_id is not None:
-        raise ApiError("CRM_ASSIGNEE_CONFLICT", "هم‌زمان نمی‌توان مسئول را تنظیم و پاک کرد.", http_status=422)
+        raise ApiError("CRM_ASSIGNEE_CONFLICT", "CRM_ASSIGNEE_CONFLICT", http_status=422)
     if body.clear_assigned_to or body.assigned_to_user_id is not None:
         new_assign = None if body.clear_assigned_to else body.assigned_to_user_id
         if new_assign != old_assigned_to_user_id:
@@ -1521,7 +1521,7 @@ async def update_lead(
             except Exception:
                 logger.exception("crm.lead.assigned trigger failed lead_id=%s", lead_id)
     if body.clear_next_follow_up and body.next_follow_up_at is not None:
-        raise ApiError("CRM_FOLLOW_UP_CONFLICT", "هم‌زمان نمی‌توان پیگیری را تنظیم و پاک کرد.", http_status=422)
+        raise ApiError("CRM_FOLLOW_UP_CONFLICT", "CRM_FOLLOW_UP_CONFLICT", http_status=422)
     if body.clear_next_follow_up:
         lead.next_follow_up_at = None
     elif body.next_follow_up_at is not None:
@@ -1558,10 +1558,10 @@ async def convert_lead_to_customer(
     from datetime import datetime, date
     lead = db.query(Lead).filter(and_(Lead.id == lead_id, Lead.business_id == business_id)).first()
     if not lead:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "lead", lead, write=True)
     if lead.person_id is not None:
-        raise ApiError("CRM_LEAD_ALREADY_CONVERTED", "این سرنخ قبلاً به مشتری تبدیل شده است.", http_status=400)
+        raise ApiError("CRM_LEAD_ALREADY_CONVERTED", "CRM_LEAD_ALREADY_CONVERTED", http_status=400)
     alias = (lead.name or lead.company_name or "مشتری بدون نام").strip()
     if not alias:
         alias = "مشتری بدون نام"
@@ -1576,7 +1576,7 @@ async def convert_lead_to_customer(
     result = create_person(db, business_id, person_data)
     person = result.get("data")
     if not person or "id" not in person:
-        raise ApiError("CRM_CONVERT_FAILED", "ایجاد مشتری از سرنخ ناموفق بود.", http_status=500)
+        raise ApiError("CRM_CONVERT_FAILED", "CRM_CONVERT_FAILED", http_status=500)
     person_id = person["id"]
     lead.person_id = person_id
     lead.converted_at = datetime.utcnow()
@@ -1595,7 +1595,7 @@ async def convert_lead_to_customer(
             .first()
         )
         if not proc:
-            raise ApiError("NOT_FOUND", "فرایند پایپلاین فروش یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         stage = (
             db.query(CrmProcessStage)
             .filter(
@@ -1607,7 +1607,7 @@ async def convert_lead_to_customer(
             .first()
         )
         if not stage:
-            raise ApiError("NOT_FOUND", "مرحله پایپلاین یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         from app.services.document_numbering_service import generate_document_code
         code_val = generate_document_code(db, business_id, "crm_deal", date.today())
         if opt.currency_id is not None:
@@ -1669,7 +1669,7 @@ async def delete_lead(
 ) -> Dict[str, Any]:
     lead = db.query(Lead).filter(and_(Lead.id == lead_id, Lead.business_id == business_id)).first()
     if not lead:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "lead", lead, write=True)
     db.delete(lead)
     db.commit()
@@ -1825,7 +1825,7 @@ async def create_deal(
     from adapters.db.models.person import Person
     person = db.query(Person).filter(and_(Person.id == body.person_id, Person.business_id == business_id)).first()
     if not person:
-        raise ApiError("NOT_FOUND", "شخص (مشتری) یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     proc = (
         db.query(CrmProcessDefinition)
         .filter(
@@ -1837,7 +1837,7 @@ async def create_deal(
         .first()
     )
     if not proc:
-        raise ApiError("NOT_FOUND", "فرایند یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     stage = (
         db.query(CrmProcessStage)
         .filter(
@@ -1849,7 +1849,7 @@ async def create_deal(
         .first()
     )
     if not stage:
-        raise ApiError("NOT_FOUND", "مرحله یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
     from datetime import date
     from app.services.document_numbering_service import generate_document_code
@@ -1859,7 +1859,7 @@ async def create_deal(
         code_val = str(body.code).strip()
         existing = db.query(Deal).filter(Deal.business_id == business_id, Deal.code == code_val).first()
         if existing:
-            raise ApiError("CRM_DEAL_CODE_EXISTS", f"فرصت فروش با کد {code_val} از قبل وجود دارد.", http_status=400)
+            raise ApiError("CRM_DEAL_CODE_EXISTS", "CRM_DEAL_CODE_EXISTS", http_status=400)
     else:
         code_val = generate_document_code(db, business_id, "crm_deal", date.today())
 
@@ -1936,7 +1936,7 @@ async def get_deal(
         .first()
     )
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal)
     tags = crm_tag_service.get_deal_tags(db, business_id, deal_id)
     data = _deal_to_dict(deal, request, tags=tags)
@@ -1977,7 +1977,7 @@ async def link_crm_deal_document(
 
     deal = db.query(Deal).filter(and_(Deal.id == deal_id, Deal.business_id == business_id)).first()
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     _row, created = link_deal_document(
         db,
         business_id,
@@ -2022,7 +2022,7 @@ async def get_deal_history(
 ) -> Dict[str, Any]:
     deal = db.query(Deal).filter(and_(Deal.id == deal_id, Deal.business_id == business_id)).first()
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal)
     rows = (
         db.query(CrmChangeHistory)
@@ -2081,7 +2081,7 @@ async def update_deal(
         .first()
     )
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal, write=True)
     from datetime import datetime as _dt_now
     old_assigned_to_user_id = deal.assigned_to_user_id
@@ -2093,22 +2093,22 @@ async def update_deal(
             )
         ).first()
         if not stage:
-            raise ApiError("NOT_FOUND", "مرحله یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         # هنگام رفتن به مرحله برد/باخت، دلیل مربوطه الزامی و باید معتبر باشد
         if body.stage_id != deal.stage_id:
             if stage.is_win:
                 won_code = body.won_reason_code or deal.won_reason_code
                 if not won_code:
-                    raise ApiError("CRM_DEAL_WON_REASON_REQUIRED", "برای بردن معامله، دلیل برد الزامی است.", http_status=400)
+                    raise ApiError("CRM_DEAL_WON_REASON_REQUIRED", "CRM_DEAL_WON_REASON_REQUIRED", http_status=400)
                 if not crm_close_reason_service.is_valid_reason_code(db, business_id, "won", won_code):
-                    raise ApiError("CRM_DEAL_WON_REASON_INVALID", "کد دلیل برد نامعتبر است.", http_status=400)
+                    raise ApiError("CRM_DEAL_WON_REASON_INVALID", "CRM_DEAL_WON_REASON_INVALID", http_status=400)
                 deal.won_reason_code = won_code
             if stage.is_lost:
                 lost_code = body.lost_reason_code or deal.lost_reason_code
                 if not lost_code:
-                    raise ApiError("CRM_DEAL_LOST_REASON_REQUIRED", "برای باختن معامله، دلیل باخت الزامی است.", http_status=400)
+                    raise ApiError("CRM_DEAL_LOST_REASON_REQUIRED", "CRM_DEAL_LOST_REASON_REQUIRED", http_status=400)
                 if not crm_close_reason_service.is_valid_reason_code(db, business_id, "lost", lost_code):
-                    raise ApiError("CRM_DEAL_LOST_REASON_INVALID", "کد دلیل باخت نامعتبر است.", http_status=400)
+                    raise ApiError("CRM_DEAL_LOST_REASON_INVALID", "CRM_DEAL_LOST_REASON_INVALID", http_status=400)
                 deal.lost_reason_code = lost_code
         old_stage_name = (deal.stage.name if deal.stage else None) or str(deal.stage_id)
         old_stage_id = deal.stage_id
@@ -2125,7 +2125,7 @@ async def update_deal(
         code_val = str(body.code).strip()
         existing = db.query(Deal).filter(Deal.business_id == business_id, Deal.code == code_val, Deal.id != deal_id).first()
         if existing:
-            raise ApiError("CRM_DEAL_CODE_EXISTS", f"فرصت فروش با کد {code_val} از قبل وجود دارد.", http_status=400)
+            raise ApiError("CRM_DEAL_CODE_EXISTS", "CRM_DEAL_CODE_EXISTS", http_status=400)
         deal.code = code_val
     if body.person_id is not None and int(body.person_id) != int(deal.person_id):
         from app.services.crm_enterprise_service import change_deal_person
@@ -2144,13 +2144,13 @@ async def update_deal(
     if body.probability_percent is not None:
         deal.probability_percent = body.probability_percent
     if body.clear_expected_close_date and body.expected_close_date is not None:
-        raise ApiError("CRM_CLOSE_DATE_CONFLICT", "هم‌زمان نمی‌توان تاریخ پیش‌بینی را تنظیم و پاک کرد.", http_status=422)
+        raise ApiError("CRM_CLOSE_DATE_CONFLICT", "CRM_CLOSE_DATE_CONFLICT", http_status=422)
     if body.clear_expected_close_date:
         deal.expected_close_date = None
     elif body.expected_close_date is not None:
         deal.expected_close_date = body.expected_close_date
     if body.clear_next_follow_up and body.next_follow_up_at is not None:
-        raise ApiError("CRM_FOLLOW_UP_CONFLICT", "هم‌زمان نمی‌توان پیگیری را تنظیم و پاک کرد.", http_status=422)
+        raise ApiError("CRM_FOLLOW_UP_CONFLICT", "CRM_FOLLOW_UP_CONFLICT", http_status=422)
     if body.clear_next_follow_up:
         deal.next_follow_up_at = None
     elif body.next_follow_up_at is not None:
@@ -2259,7 +2259,7 @@ async def delete_deal(
 ) -> Dict[str, Any]:
     deal = db.query(Deal).filter(and_(Deal.id == deal_id, Deal.business_id == business_id)).first()
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal, write=True)
     db.delete(deal)
     db.commit()
@@ -2384,22 +2384,22 @@ async def create_activity(
     person_id_val: Optional[int] = body.person_id
     lead_id_val: Optional[int] = body.lead_id
     if not person_id_val and not lead_id_val:
-        raise ApiError("CRM_ACTIVITY_PERSON_OR_LEAD", "یکی از person_id یا lead_id الزامی است.", http_status=400)
+        raise ApiError("CRM_ACTIVITY_PERSON_OR_LEAD", "CRM_ACTIVITY_PERSON_OR_LEAD", http_status=400)
     if lead_id_val is not None:
         lead = db.query(Lead).filter(and_(Lead.id == lead_id_val, Lead.business_id == business_id)).first()
         if not lead:
-            raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         assert_can_view_record(db, business_id, ctx, "lead", lead, write=True)
         if lead.person_id and not person_id_val:
             person_id_val = int(lead.person_id)
     if person_id_val is not None:
         person = db.query(Person).filter(and_(Person.id == person_id_val, Person.business_id == business_id)).first()
         if not person:
-            raise ApiError("NOT_FOUND", "شخص یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if body.deal_id is not None:
         linked_deal = db.query(Deal).filter(and_(Deal.id == body.deal_id, Deal.business_id == business_id)).first()
         if not linked_deal:
-            raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         assert_can_view_record(db, business_id, ctx, "deal", linked_deal, write=True)
 
     from datetime import date
@@ -2410,7 +2410,7 @@ async def create_activity(
         code_val = str(body.code).strip()
         existing = db.query(CrmActivity).filter(CrmActivity.business_id == business_id, CrmActivity.code == code_val).first()
         if existing:
-            raise ApiError("CRM_ACTIVITY_CODE_EXISTS", f"فعالیت با کد {code_val} از قبل وجود دارد.", http_status=400)
+            raise ApiError("CRM_ACTIVITY_CODE_EXISTS", "CRM_ACTIVITY_CODE_EXISTS", http_status=400)
     else:
         code_val = generate_document_code(db, business_id, "crm_activity", body.activity_date.date())
 
@@ -2499,7 +2499,7 @@ async def get_activity(
         .first()
     )
     if not activity:
-        raise ApiError("NOT_FOUND", "فعالیت یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_activity_access(db, business_id, ctx, activity)
     return success_response(data=_activity_to_dict(activity, request), request=request)
 
@@ -2523,12 +2523,12 @@ async def update_activity(
         and_(CrmActivity.id == activity_id, CrmActivity.business_id == business_id)
     ).first()
     if not activity:
-        raise ApiError("NOT_FOUND", "فعالیت یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_activity_access(db, business_id, ctx, activity, write=True)
     if body.deal_id is not None and body.deal_id != activity.deal_id:
         linked_deal = db.query(Deal).filter(and_(Deal.id == body.deal_id, Deal.business_id == business_id)).first()
         if not linked_deal:
-            raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         assert_can_view_record(db, business_id, ctx, "deal", linked_deal, write=True)
     if body.code is not None and str(body.code).strip():
         code_val = str(body.code).strip()
@@ -2538,7 +2538,7 @@ async def update_activity(
             CrmActivity.id != activity_id,
         ).first()
         if existing:
-            raise ApiError("CRM_ACTIVITY_CODE_EXISTS", f"فعالیت با کد {code_val} از قبل وجود دارد.", http_status=400)
+            raise ApiError("CRM_ACTIVITY_CODE_EXISTS", "CRM_ACTIVITY_CODE_EXISTS", http_status=400)
         activity.code = code_val
     if body.activity_type is not None:
         activity.activity_type = body.activity_type
@@ -2567,7 +2567,7 @@ async def update_activity(
     if body.status is not None:
         from datetime import datetime as _dt_now
         if body.status not in ("open", "done", "cancelled"):
-            raise ApiError("CRM_ACTIVITY_INVALID_STATUS", "وضعیت نامعتبر است.", http_status=400)
+            raise ApiError("CRM_ACTIVITY_INVALID_STATUS", "CRM_ACTIVITY_INVALID_STATUS", http_status=400)
         activity.status = body.status
         activity.completed_at = _dt_now.utcnow() if body.status == "done" else None
     if getattr(body, "custom_fields", None) is not None:
@@ -2608,7 +2608,7 @@ async def delete_activity(
         and_(CrmActivity.id == activity_id, CrmActivity.business_id == business_id)
     ).first()
     if not activity:
-        raise ApiError("NOT_FOUND", "فعالیت یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_activity_access(db, business_id, ctx, activity, write=True)
     db.delete(activity)
     db.commit()
@@ -3073,7 +3073,7 @@ async def set_lead_tags_endpoint(
 ) -> Dict[str, Any]:
     lead = db.query(Lead).filter(and_(Lead.id == lead_id, Lead.business_id == business_id)).first()
     if not lead:
-        raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "lead", lead, write=True)
     tags = crm_tag_service.set_lead_tags(db, business_id, lead_id, body.tag_ids)
     db.commit()
@@ -3093,7 +3093,7 @@ async def set_deal_tags_endpoint(
 ) -> Dict[str, Any]:
     deal = db.query(Deal).filter(and_(Deal.id == deal_id, Deal.business_id == business_id)).first()
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal, write=True)
     tags = crm_tag_service.set_deal_tags(db, business_id, deal_id, body.tag_ids)
     db.commit()
@@ -3267,7 +3267,7 @@ async def list_deal_lines(
 ) -> Dict[str, Any]:
     deal = db.query(Deal).filter(and_(Deal.id == deal_id, Deal.business_id == business_id)).first()
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal)
     lines = crm_deal_line_service.list_lines(db, business_id, deal_id)
     return success_response(data={"items": lines}, request=request)
@@ -3290,7 +3290,7 @@ async def replace_deal_lines(
 ) -> Dict[str, Any]:
     deal = db.query(Deal).filter(and_(Deal.id == deal_id, Deal.business_id == business_id)).first()
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal, write=True)
     lines_input = [l.model_dump() for l in body.lines]
     result = crm_deal_line_service.replace_lines(db, business_id, deal_id, lines_input)
@@ -3329,7 +3329,7 @@ async def get_customer_360(
 def _crm_user_id(ctx: AuthContext) -> int:
     user_id = ctx.get_user_id()
     if user_id is None:
-        raise ApiError("UNAUTHORIZED", "کاربر شناسایی نشد.", http_status=401)
+        raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
     return int(user_id)
 
 
@@ -3632,9 +3632,7 @@ async def convert_deal_to_invoice(
     from app.core.business_calendar import business_today
 
     if not has_invoice_type_permission_for_business(ctx, db, business_id, "invoice_sales", "add"):
-        raise ApiError(
-            "CRM_INVOICE_PERMISSION_REQUIRED",
-            "برای صدور فاکتور از فرصت فروش، مجوز افزودن فاکتور فروش لازم است.",
+        raise ApiError("CRM_INVOICE_PERMISSION_REQUIRED", "CRM_INVOICE_PERMISSION_REQUIRED",
             http_status=403,
         )
 
@@ -3645,26 +3643,26 @@ async def convert_deal_to_invoice(
         .first()
     )
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     assert_can_view_record(db, business_id, ctx, "deal", deal, write=True)
     if deal.document_id:
-        raise ApiError("CRM_DEAL_ALREADY_INVOICED", "برای این فرصت فروش قبلاً فاکتور صادر شده است.", http_status=400)
+        raise ApiError("CRM_DEAL_ALREADY_INVOICED", "CRM_DEAL_ALREADY_INVOICED", http_status=400)
     if body.close_as_won:
         won_code = body.won_reason_code or deal.won_reason_code
         if not won_code or not crm_close_reason_service.is_valid_reason_code(db, business_id, "won", won_code):
-            raise ApiError("CRM_WON_REASON_REQUIRED", "برای بستن به‌عنوان برد، دلیل برد معتبر لازم است.", http_status=400)
+            raise ApiError("CRM_WON_REASON_REQUIRED", "CRM_WON_REASON_REQUIRED", http_status=400)
     if body.warehouse_id is not None:
         from adapters.db.models.warehouse import Warehouse
 
         if db.query(Warehouse.id).filter(Warehouse.id == int(body.warehouse_id), Warehouse.business_id == business_id).first() is None:
-            raise ApiError("CRM_WAREHOUSE_NOT_IN_BUSINESS", "انبار انتخاب‌شده در این کسب‌وکار نیست.", http_status=400)
+            raise ApiError("CRM_WAREHOUSE_NOT_IN_BUSINESS", "CRM_WAREHOUSE_NOT_IN_BUSINESS", http_status=400)
 
     # تعیین ارز: ارز معامله یا ارز پیش‌فرض کسب‌وکار
     from adapters.db.models.business import Business as _Biz
     biz = db.query(_Biz).filter(_Biz.id == business_id).first()
     currency_id = deal.currency_id or (biz.default_currency_id if biz else None)
     if not currency_id:
-        raise ApiError("CRM_DEAL_NO_CURRENCY", "ارز فرصت فروش مشخص نیست و ارز پیش‌فرض کسب‌وکار نیز تنظیم نشده است.", http_status=400)
+        raise ApiError("CRM_DEAL_NO_CURRENCY", "CRM_DEAL_NO_CURRENCY", http_status=400)
     from app.services.crm_guards import assert_currency_enabled_for_business
 
     assert_currency_enabled_for_business(db, business_id, int(currency_id))
@@ -3698,9 +3696,7 @@ async def convert_deal_to_invoice(
         )
 
     if not invoice_lines:
-        raise ApiError(
-            "CRM_DEAL_NO_INVOICEABLE_LINES",
-            "برای صدور فاکتور، حداقل یک خط دارای کالا لازم است. لطفاً ابتدا خطوط فرصت فروش را با کالا تکمیل کنید.",
+        raise ApiError("CRM_DEAL_NO_INVOICEABLE_LINES", "CRM_DEAL_NO_INVOICEABLE_LINES",
             http_status=400,
         )
 
@@ -3721,7 +3717,7 @@ async def convert_deal_to_invoice(
     except ApiError:
         raise
     except Exception as e:
-        raise ApiError("CRM_DEAL_INVOICE_FAILED", f"ایجاد فاکتور ناموفق بود: {e}", http_status=500)
+        raise ApiError("CRM_DEAL_INVOICE_FAILED", "CRM_DEAL_INVOICE_FAILED", http_status=500)
 
     document_id = result.get("id") if isinstance(result, dict) else None
     if document_id:
@@ -3918,7 +3914,7 @@ async def get_sequence(
         .first()
     )
     if not seq:
-        raise ApiError("NOT_FOUND", "توالی یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(data=_sequence_to_dict(seq), request=request)
 
 
@@ -3940,7 +3936,7 @@ async def update_sequence(
         .first()
     )
     if not seq:
-        raise ApiError("NOT_FOUND", "توالی یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if body.name is not None:
         seq.name = body.name
     if body.description is not None:
@@ -3988,7 +3984,7 @@ async def delete_sequence(
         .first()
     )
     if not seq:
-        raise ApiError("NOT_FOUND", "توالی یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     db.delete(seq)
     db.commit()
     return success_response(message="CRM_SEQUENCE_DELETED", request=request)
@@ -4009,7 +4005,7 @@ async def enroll_sequence(
     if target_model is not None:
         target = db.query(target_model).filter(target_model.id == body.entity_id, target_model.business_id == business_id).first()
         if target is None:
-            raise ApiError("NOT_FOUND", "رکورد یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         assert_can_view_record(db, business_id, ctx, body.entity_type, target, write=True)
     enrollment = crm_automation_service.enroll_in_sequence(
         db, business_id, sequence_id, body.entity_type, body.entity_id
@@ -4045,18 +4041,18 @@ def _sequence_preview_values(
     if not entity_type and not entity_id:
         return values
     if entity_type not in ("lead", "deal") or not entity_id:
-        raise ApiError("CRM_SEQ_INVALID_ENTITY", "برای پیش‌نمایش واقعی، نوع و شناسه رکورد را با هم بفرستید.", http_status=400)
+        raise ApiError("CRM_SEQ_INVALID_ENTITY", "CRM_SEQ_INVALID_ENTITY", http_status=400)
     if entity_type == "lead":
         lead = db.query(Lead).filter(Lead.id == entity_id, Lead.business_id == business_id).first()
         if not lead:
-            raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         if ctx is not None:
             assert_can_view_record(db, business_id, ctx, "lead", lead)
         values.update({"name": lead.name, "company": lead.company_name, "mobile": lead.mobile, "code": lead.code})
         return values
     deal = db.query(Deal).filter(Deal.id == entity_id, Deal.business_id == business_id).first()
     if not deal:
-        raise ApiError("NOT_FOUND", "فرصت فروش یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     if ctx is not None:
         assert_can_view_record(db, business_id, ctx, "deal", deal)
     person = db.get(Person, deal.person_id) if deal.person_id else None
@@ -4095,7 +4091,7 @@ async def dry_run_sequence(
         .first()
     )
     if not seq:
-        raise ApiError("NOT_FOUND", "توالی یافت نشد.", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     values = _sequence_preview_values(db, business_id, body.entity_type, body.entity_id, ctx)
     steps = []
     for step in sorted(seq.steps, key=lambda item: item.step_order):
@@ -4155,7 +4151,7 @@ async def install_discount_approval_template(
     workflow_data = discount_approval_workflow_data(business_id, body.threshold)
     errors = validate_workflow_data(workflow_data)
     if errors:
-        raise ApiError("WORKFLOW_DATA_INVALID", "; ".join(errors), http_status=400)
+        raise ApiError("WORKFLOW_DATA_INVALID", "WORKFLOW_DATA_INVALID".join(errors), http_status=400)
     workflow = Workflow(
         business_id=business_id,
         name=DISCOUNT_APPROVAL_WORKFLOW_NAME,

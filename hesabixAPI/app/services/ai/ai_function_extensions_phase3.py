@@ -408,7 +408,7 @@ def _price_list_items(db, business_id, user_id, **kwargs):
                 row["price_list_name"] = pl.get("name")
                 items.append(row)
         return {"items": items}
-    raise ValueError("price_list_id یا product_id الزامی است")
+    raise ValueError("AI_VE_b16e76ac81b9")
 
 
 def _activity_logs(db, business_id, user_id, **kwargs):

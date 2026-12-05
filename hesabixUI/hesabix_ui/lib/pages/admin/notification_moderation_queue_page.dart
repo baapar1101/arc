@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart' show HesabixDateUtils;
@@ -84,7 +86,7 @@ class _NotificationModerationQueuePageState
       } else {
         if (mounted) {
           setState(() {
-            _error = adminTx(context, 'خطا در بارگذاری صف (${response.statusCode})', 'Could not load the queue (${response.statusCode})');
+            _error = appL10n().aNotificationModerationQueuePageCouldNotLoadTheQueueP0('${response.statusCode}');
             _cachedFilteredItems = [];
             _isLoading = false;
           });
@@ -93,7 +95,7 @@ class _NotificationModerationQueuePageState
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = adminTx(context, 'خطا: ${ErrorExtractor.userMessage(e)}', '${ErrorExtractor.userMessage(e)}');
+          _error = appL10n().docDlgErrorP0('${ErrorExtractor.userMessage(e)}');
           _cachedFilteredItems = [];
           _isLoading = false;
         });
@@ -131,12 +133,12 @@ class _NotificationModerationQueuePageState
 
   String _statusLabel(String? status) {
     return switch (status) {
-      'pending' => adminTx(context, 'در انتظار', 'Pending'),
-      'ai_reviewing' => adminTx(context, 'در حال بررسی AI', 'AI reviewing'),
-      'ai_reviewed' => adminTx(context, 'بررسی شده AI', 'AI reviewed'),
-      'admin_reviewing' => adminTx(context, 'در بررسی مدیر', 'In admin review'),
-      'completed' => adminTx(context, 'بررسی شده', 'Reviewed'),
-      _ => status ?? adminTx(context, 'نامعلوم', 'Unknown'),
+      'pending' => appL10n().pending,
+      'ai_reviewing' => appL10n().aNotificationModerationQueuePageAiReviewing,
+      'ai_reviewed' => appL10n().aNotificationModerationQueuePageAiReviewed,
+      'admin_reviewing' => appL10n().aNotificationModerationQueuePageInAdminReview,
+      'completed' => appL10n().aNotificationModerationQueuePageReviewed,
+      _ => status ?? appL10n().aNotificationModerationQueuePageUnknown,
     };
   }
 
@@ -146,8 +148,8 @@ class _NotificationModerationQueuePageState
     final d = ai['decision'] as String?;
     final c = ai['confidence'] as num?;
     if (d == null) return '-';
-    final label = d == 'approve' ? adminTx(context, 'تایید', 'Approve') : (d == 'reject' ? adminTx(context, 'رد', 'Reject') : adminTx(context, 'نیاز به بررسی', 'Needs review'));
-    if (c != null) return adminTx(context, '$label (${c.toStringAsFixed(0)}٪)', '$label (${c.toStringAsFixed(0)}%)');
+    final label = d == 'approve' ? appL10n().reportTemplateSetDefaultTitle : (d == 'reject' ? appL10n().firewallActionDeny : appL10n().aNotificationModerationQueuePageNeedsReview);
+    if (c != null) return appL10n().aNotificationModerationQueuePageP0P1('${label}', '${c.toStringAsFixed(0)}');
     return label;
   }
 
@@ -166,18 +168,18 @@ class _NotificationModerationQueuePageState
       );
       if (response.statusCode == 200 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, '✅ قالب تایید شد', 'Template approved'))),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageTemplateApproved)),
         );
         await _loadQueue();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'خطا: کد ${response.statusCode}', 'Error ${response.statusCode}'))),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageErrorP0('${response.statusCode}'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'خطا: ${ErrorExtractor.forContext(e, context)}', '${ErrorExtractor.forContext(e, context)}'))),
+          SnackBar(content: Text(appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
         );
       }
     } finally {
@@ -198,18 +200,18 @@ class _NotificationModerationQueuePageState
       );
       if (response.statusCode == 200 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, '❌ قالب رد شد', 'Template rejected'))),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageTemplateRejected)),
         );
         await _loadQueue();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'خطا: کد ${response.statusCode}', 'Error ${response.statusCode}'))),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageErrorP0('${response.statusCode}'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'خطا: ${ErrorExtractor.forContext(e, context)}', '${ErrorExtractor.forContext(e, context)}'))),
+          SnackBar(content: Text(appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
         );
       }
     } finally {
@@ -229,18 +231,18 @@ class _NotificationModerationQueuePageState
       );
       if (response.statusCode == 200 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'قالب به‌روزرسانی شد', 'Template updated'))),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageTemplateUpdated)),
         );
         await _loadQueue();
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'خطا: کد ${response.statusCode}', 'Error ${response.statusCode}'))),
+          SnackBar(content: Text(appL10n().aNotificationModerationQueuePageErrorP0('${response.statusCode}'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'خطا: ${ErrorExtractor.forContext(e, context)}', '${ErrorExtractor.forContext(e, context)}'))),
+          SnackBar(content: Text(appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'))),
         );
       }
     } finally {
@@ -255,14 +257,14 @@ class _NotificationModerationQueuePageState
     showGlassDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(adminTx(context, 'تایید قالب', 'Approve template')),
+        title: Text(appL10n().aNotificationModerationQueuePageApproveTemplate),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (aiReview != null) ...[
-                Text(adminTx(context, 'نظر هوش مصنوعی:', 'AI note:'), style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().aNotificationModerationQueuePageAiNote, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -280,8 +282,8 @@ class _NotificationModerationQueuePageState
               TextField(
                 controller: notesController,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'یادداشت برای مالک کسب‌وکار (اختیاری)', 'Note for the business owner (optional)'),
-                  hintText: adminTx(context, 'دلیل تایید یا توضیح برای مالک', 'Approval note for the owner'),
+                  labelText: appL10n().aNotificationModerationQueuePageNoteForTheBusinessOwnerOptional,
+                  hintText: appL10n().aNotificationModerationQueuePageApprovalNoteForTheOwner,
                 ),
                 maxLines: 3,
               ),
@@ -291,14 +293,14 @@ class _NotificationModerationQueuePageState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(adminTx(context, 'انصراف', 'Cancel')),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               _approveWithNotes(queueId, {'_approve_notes': notesController.text});
             },
-            child: Text(adminTx(context, 'تایید قالب', 'Approve template')),
+            child: Text(appL10n().aNotificationModerationQueuePageApproveTemplate),
           ),
         ],
       ),
@@ -313,14 +315,14 @@ class _NotificationModerationQueuePageState
     showGlassDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(adminTx(context, 'رد قالب', 'Reject template')),
+        title: Text(appL10n().aNotificationModerationQueuePageRejectTemplate),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (aiReview != null) ...[
-                Text(adminTx(context, 'نظر هوش مصنوعی:', 'AI note:'), style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().aNotificationModerationQueuePageAiNote, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -338,8 +340,8 @@ class _NotificationModerationQueuePageState
               TextField(
                 controller: reasonController,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'دلیل رد (الزامی)', 'Rejection reason (required)'),
-                  hintText: adminTx(context, 'مثلاً: محتوای تبلیغاتی', 'Example: promotional content'),
+                  labelText: appL10n().aNotificationModerationQueuePageRejectionReasonRequired,
+                  hintText: appL10n().aNotificationModerationQueuePageExamplePromotionalContent,
                 ),
                 maxLines: 2,
               ),
@@ -347,7 +349,7 @@ class _NotificationModerationQueuePageState
               TextField(
                 controller: notesController,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'یادداشت برای مالک کسب‌وکار (اختیاری)', 'Note for the business owner (optional)'),
+                  labelText: appL10n().aNotificationModerationQueuePageNoteForTheBusinessOwnerOptional,
                 ),
                 maxLines: 2,
               ),
@@ -357,7 +359,7 @@ class _NotificationModerationQueuePageState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(adminTx(context, 'انصراف', 'Cancel')),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -367,14 +369,14 @@ class _NotificationModerationQueuePageState
               final reason = reasonController.text.trim();
               if (reason.isEmpty) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  SnackBar(content: Text(adminTx(context, 'دلیل رد را وارد کنید', 'Enter a rejection reason'))),
+                  SnackBar(content: Text(appL10n().aNotificationModerationQueuePageEnterARejectionReason)),
                 );
                 return;
               }
               Navigator.pop(ctx);
               _rejectWithReasonAndNotes(queueId, reason, notesController.text.trim().isEmpty ? null : notesController.text.trim());
             },
-            child: Text(adminTx(context, 'رد قالب', 'Reject template')),
+            child: Text(appL10n().aNotificationModerationQueuePageRejectTemplate),
           ),
         ],
       ),
@@ -385,15 +387,15 @@ class _NotificationModerationQueuePageState
     final parts = <String>[];
     final d = aiReview['decision'] as String?;
     if (d != null) {
-      final label = d == 'approve' ? adminTx(context, 'تایید', 'Approve') : (d == 'reject' ? adminTx(context, 'رد', 'Reject') : adminTx(context, 'نیاز به بررسی مدیر', 'Needs an admin review'));
-      parts.add(adminTx(context, 'تصمیم: $label', 'Decision: $label'));
+      final label = d == 'approve' ? appL10n().reportTemplateSetDefaultTitle : (d == 'reject' ? appL10n().firewallActionDeny : appL10n().aNotificationModerationQueuePageNeedsAnAdminReview);
+      parts.add(appL10n().aNotificationModerationQueuePageDecisionP0('${label}'));
     }
     final c = aiReview['confidence'] as num?;
-    if (c != null) parts.add(adminTx(context, 'اطمینان: ${c.toStringAsFixed(0)}٪', 'Confidence: ${c.toStringAsFixed(0)}%'));
+    if (c != null) parts.add(appL10n().aNotificationModerationQueuePageConfidenceP0('${c.toStringAsFixed(0)}'));
     final s = aiReview['suggestions'] as String?;
-    if (s != null && s.trim().isNotEmpty) parts.add(adminTx(context, 'پیشنهادات: $s', 'Suggestions: $s'));
+    if (s != null && s.trim().isNotEmpty) parts.add(appL10n().aNotificationModerationQueuePageSuggestionsP0('${s}'));
     final f = aiReview['flags'];
-    if (f is List && f.isNotEmpty) parts.add(adminTx(context, 'موارد: ${f.join('؛ ')}', 'Flags: ${f.join('; ')}'));
+    if (f is List && f.isNotEmpty) parts.add(appL10n().aNotificationModerationQueuePageFlagsP0('${f.join('؛ ')}'));
     return parts.isEmpty ? '-' : parts.join('\n');
   }
 
@@ -405,20 +407,20 @@ class _NotificationModerationQueuePageState
     showGlassDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(adminTx(context, 'ویرایش قالب توسط مدیر', 'Edit template')),
+        title: Text(appL10n().aNotificationModerationQueuePageEditTemplate),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: subjectController,
-                decoration: InputDecoration(labelText: adminTx(context, 'موضوع', 'Subject')),
+                decoration: InputDecoration(labelText: appL10n().workflowConfigFieldSubject),
                 maxLines: 1,
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: bodyController,
-                decoration: InputDecoration(labelText: adminTx(context, 'متن قالب', 'Template body')),
+                decoration: InputDecoration(labelText: appL10n().aNotificationModerationQueuePageTemplateBody),
                 maxLines: 8,
               ),
             ],
@@ -427,7 +429,7 @@ class _NotificationModerationQueuePageState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(adminTx(context, 'انصراف', 'Cancel')),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () {
@@ -438,7 +440,7 @@ class _NotificationModerationQueuePageState
                 body: bodyController.text,
               );
             },
-            child: Text(adminTx(context, 'ذخیره', 'Save')),
+            child: Text(appL10n().save),
           ),
         ],
       ),
@@ -455,22 +457,22 @@ class _NotificationModerationQueuePageState
     showGlassDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(adminTx(context, 'جزئیات قالب', 'Template details')),
+        title: Text(appL10n().aNotificationModerationQueuePageTemplateDetails),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (template != null) ...[
-                Text(adminTx(context, 'نام: ${template['name'] ?? '-'}', 'Name: ${template['name'] ?? '-'}'), style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text(adminTx(context, 'کد: ${template['code'] ?? '-'}', 'Code: ${template['code'] ?? '-'}')),
-                Text(adminTx(context, 'وضعیت: ${_statusLabel(status)}', 'Status: ${_statusLabel(status)}')),
+                Text(appL10n().aNotificationModerationQueuePageNameP0('${template['name'] ?? '-'}'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().rpCodeP0('${template['code'] ?? '-'}')),
+                Text(appL10n().personDlgStatusP0('${_statusLabel(status)}')),
                 if (aiReview != null) ...[
                   const SizedBox(height: 8),
-                  Text(adminTx(context, 'نظر AI: ${_buildAiSummaryText(aiReview)}', 'AI note: ${_buildAiSummaryText(aiReview)}'), style: Theme.of(ctx).textTheme.bodySmall),
+                  Text(appL10n().aNotificationModerationQueuePageAiNoteP0('${_buildAiSummaryText(aiReview)}'), style: Theme.of(ctx).textTheme.bodySmall),
                 ],
                 const SizedBox(height: 12),
-                Text(adminTx(context, 'محتوا:', 'Content:'), style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(appL10n().aNotificationModerationQueuePageContent, style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 SelectableText(fullBody, style: Theme.of(ctx).textTheme.bodyMedium),
               ],
@@ -480,7 +482,7 @@ class _NotificationModerationQueuePageState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(adminTx(context, 'بستن', 'Close')),
+            child: Text(appL10n().close),
           ),
         ],
       ),
@@ -490,7 +492,7 @@ class _NotificationModerationQueuePageState
   DataTableConfig<Map<String, dynamic>> _buildTableConfig(ThemeData theme, ColorScheme cs) {
     return DataTableConfig<Map<String, dynamic>>(
       endpoint: '/api/v1/admin/notification-moderation/queue',
-      title: adminTx(context, 'صف بررسی قالب‌های نوتیفیکیشن', 'Notification template review'),
+      title: appL10n().aNotificationModerationQueuePageNotificationTemplateReview,
       tableId: 'admin_notification_moderation_queue',
       showSearch: true,
       showPagination: true,
@@ -500,20 +502,20 @@ class _NotificationModerationQueuePageState
       expandBodyHeightToFitRows: true,
       pageSizeOptions: const [10, 20, 50, 100],
       searchFields: const ['business.name', 'template.name', 'template.code', 'template.event_type'],
-      emptyStateMessage: adminTx(context, 'هیچ قالبی در صف نیست', 'The queue is empty'),
+      emptyStateMessage: appL10n().aNotificationModerationQueuePageTheQueueIsEmpty,
       enableColumnSettings: false,
       showTableIcon: false,
       columns: [
         TextColumn(
           'id',
-          adminTx(context, 'شناسه', 'Id'),
+          appL10n().workflowFieldPersonId,
           width: ColumnWidth.small,
           sortable: true,
           formatter: (item) => '${item['queue_id'] ?? item['id']}',
         ),
         TextColumn(
           'business_name',
-          adminTx(context, 'کسب‌وکار', 'Business'),
+          appL10n().mobileLauncherBusinessFallback,
           width: ColumnWidth.medium,
           formatter: (item) {
             final b = item['business'] as Map<String, dynamic>?;
@@ -522,7 +524,7 @@ class _NotificationModerationQueuePageState
         ),
         TextColumn(
           'template_name',
-          adminTx(context, 'قالب', 'Template'),
+          appL10n().workflowTemplateDefault,
           width: ColumnWidth.medium,
           formatter: (item) {
             final t = item['template'] as Map<String, dynamic>?;
@@ -531,7 +533,7 @@ class _NotificationModerationQueuePageState
         ),
         CustomColumn(
           'channel',
-          adminTx(context, 'کانال', 'Channel'),
+          appL10n().aNotificationModerationQueuePageChannel,
           width: ColumnWidth.small,
           builder: (item, _) {
             final t = item['template'] as Map<String, dynamic>?;
@@ -541,32 +543,32 @@ class _NotificationModerationQueuePageState
               children: [
                 Icon(ch == 'sms' ? Icons.sms : Icons.email, size: 18, color: cs.primary),
                 const SizedBox(width: 4),
-                Text(ch == 'sms' ? adminTx(context, 'پیامک', 'SMS') : adminTx(context, 'ایمیل', 'Email'), style: theme.textTheme.bodySmall),
+                Text(ch == 'sms' ? appL10n().notificationsChannelSms : appL10n().email, style: theme.textTheme.bodySmall),
               ],
             );
           },
         ),
         TextColumn(
           'status',
-          adminTx(context, 'وضعیت', 'Status'),
+          appL10n().loanFacilitySummaryStatus,
           width: ColumnWidth.medium,
           formatter: (item) => _statusLabel(item['status'] as String?),
         ),
         TextColumn(
           'created_at',
-          adminTx(context, 'تاریخ', 'Date'),
+          appL10n().dateLabel,
           width: ColumnWidth.medium,
           formatter: _formatCreatedAt,
         ),
         TextColumn(
           'ai_decision',
-          adminTx(context, 'نظر AI', 'AI note'),
+          appL10n().aNotificationModerationQueuePageAiNote2,
           width: ColumnWidth.medium,
           formatter: _aiDecisionLabel,
         ),
         CustomColumn(
           'actions',
-          adminTx(context, 'عملیات', 'Actions'),
+          appL10n().reportTemplateRowActions,
           width: ColumnWidth.large,
           sortable: false,
           searchable: false,
@@ -579,27 +581,27 @@ class _NotificationModerationQueuePageState
                 IconButton(
                   icon: Icon(Icons.visibility_outlined),
                   onPressed: () => _showDetailsDialog(item),
-                  tooltip: adminTx(context, 'جزئیات', 'Details'),
+                  tooltip: appL10n().crmNoteTabDetails,
                   iconSize: 20,
                 ),
                 if (canAct) ...[
                   IconButton(
                     icon: Icon(Icons.edit_outlined),
                     onPressed: _isProcessing ? null : () => _showEditDialog(item),
-                    tooltip: adminTx(context, 'ویرایش', 'Edit'),
+                    tooltip: appL10n().reportTemplateEdit,
                     iconSize: 20,
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: _isProcessing ? null : () => _showRejectDialog(item),
-                    tooltip: adminTx(context, 'رد', 'Reject'),
+                    tooltip: appL10n().firewallActionDeny,
                     color: cs.error,
                     iconSize: 20,
                   ),
                   IconButton(
                     icon: const Icon(Icons.check),
                     onPressed: _isProcessing ? null : () => _showApproveDialog(item),
-                    tooltip: adminTx(context, 'تایید', 'Approve'),
+                    tooltip: appL10n().reportTemplateSetDefaultTitle,
                     color: SemanticColorResolver.positive(context),
                     iconSize: 20,
                   ),
@@ -618,13 +620,13 @@ class _NotificationModerationQueuePageState
     final cs = theme.colorScheme;
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'صف بررسی قالب‌ها', 'Template review queue'),
-      subtitle: adminTx(context, 'قالب‌های اعلان در انتظار بررسی', 'Notification templates waiting for review'),
+      title: appL10n().aNotificationModerationQueuePageTemplateReviewQueue,
+      subtitle: appL10n().aNotificationModerationQueuePageNotificationTemplatesWaitingForReview,
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
           onPressed: _isLoading ? null : _loadQueue,
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: appL10n().workflowRefresh,
         ),
       ],
       body: Column(
@@ -637,13 +639,13 @@ class _NotificationModerationQueuePageState
             ),
             child: Row(
               children: [
-                _buildFilterChip(adminTx(context, 'همه', 'All'), 'all'),
+                _buildFilterChip(appL10n().expiryReportAllStatuses, 'all'),
                 const SizedBox(width: 8),
-                _buildFilterChip(adminTx(context, 'در انتظار', 'Pending'), 'pending'),
+                _buildFilterChip(appL10n().pending, 'pending'),
                 const SizedBox(width: 8),
-                _buildFilterChip(adminTx(context, 'بررسی‌شده توسط AI', 'Reviewed by AI'), 'ai_reviewed'),
+                _buildFilterChip(appL10n().aNotificationModerationQueuePageReviewedByAi, 'ai_reviewed'),
                 const SizedBox(width: 8),
-                _buildFilterChip(adminTx(context, 'در بررسی مدیر', 'Admin review'), 'admin_reviewing'),
+                _buildFilterChip(appL10n().aNotificationModerationQueuePageInAdminReview, 'admin_reviewing'),
               ],
             ),
           ),
@@ -662,7 +664,7 @@ class _NotificationModerationQueuePageState
                             ElevatedButton.icon(
                               onPressed: _loadQueue,
                               icon: const Icon(Icons.refresh),
-                              label: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                              label: Text(appL10n().loanFacilityRetry),
                             ),
                           ],
                         ),
@@ -675,7 +677,7 @@ class _NotificationModerationQueuePageState
                                 Icon(Icons.inbox_outlined, size: 64, color: cs.outline),
                                 const SizedBox(height: 16),
                                 Text(
-                                  adminTx(context, 'هیچ قالبی در صف نیست', 'The queue is empty'),
+                                  appL10n().aNotificationModerationQueuePageTheQueueIsEmpty,
                                   style: theme.textTheme.titleMedium?.copyWith(color: cs.outline),
                                 ),
                               ],

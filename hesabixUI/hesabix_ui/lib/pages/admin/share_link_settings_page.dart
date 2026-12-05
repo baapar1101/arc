@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/system_settings_service.dart';
@@ -67,7 +69,7 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
       } else {
         feeVal = double.tryParse(feeText.replaceAll(',', '.'));
         if (feeVal == null) {
-          throw Exception(adminTx(context, 'درصد کارمزد نامعتبر است', 'Invalid fee percent'));
+          throw Exception(appL10n().aShareLinkSettingsPageInvalidFeePercent);
         }
       }
       await _service.updateShareLinkSettings(
@@ -76,7 +78,7 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(adminTx(context, 'ذخیره شد', 'Saved')), backgroundColor: SemanticColorResolver.positive(context)),
+          SnackBar(content: Text(appL10n().saved), backgroundColor: SemanticColorResolver.positive(context)),
         );
       }
     } catch (e) {
@@ -84,7 +86,7 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${adminTx(context, 'ذخیره نشد', 'Could not save')}: ${ErrorExtractor.forContext(e, context)}',
+              '${appL10n().aShareLinkSettingsPageCouldNotSave}: ${ErrorExtractor.forContext(e, context)}',
             ),
             backgroundColor: SemanticColorResolver.negative(context),
           ),
@@ -108,11 +110,11 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AdminCompactScaffold(
-      title: adminTx(context, 'پیوندهای اشتراک', 'Share links'),
-      subtitle: adminTx(context, 'محدودیت و عمر لینک‌های اشتراک فایل', 'Limits and lifetime of file share links'),
+      title: appL10n().aShareLinkSettingsPageShareLinks,
+      subtitle: appL10n().aShareLinkSettingsPageLimitsAndLifetimeOfFileShare,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'ذخیره', 'Save'),
+          tooltip: appL10n().save,
           onPressed: _saving ? null : _save,
           icon: _saving
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -128,7 +130,7 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
                     children: [
                       Text(_error!, style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.error)),
                       const SizedBox(height: 12),
-                      FilledButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(adminTx(context, 'تلاش مجدد', 'Retry'))),
+                      FilledButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -140,23 +142,19 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          adminTx(context, 'آدرس پایه اپ عمومی', 'Public app base URL'),
+                          appL10n().aShareLinkSettingsPagePublicAppBaseUrl,
                           style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          adminTx(
-                            context,
-                            'دامنه را وارد کنید. /public خودکار اضافه می‌شود و برای کارت حساب، اشتراک فایل و بازگشت از درگاه استفاده می‌شود.',
-                            'Enter the domain. /public is added automatically and used for account cards, file shares, and gateway returns.',
-                          ),
+                          appL10n().aShareLinkSettingsPageEnterTheDomainPublicIsAdded,
                           style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _urlController,
                           decoration: InputDecoration(
-                            labelText: adminTx(context, 'آدرس پایه', 'Base URL'),
+                            labelText: appL10n().aShareLinkSettingsPageBaseUrl,
                             prefixIcon: const Icon(Icons.link),
                             border: const OutlineInputBorder(),
                             isDense: true,
@@ -164,26 +162,26 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
                           validator: (value) {
                             final text = (value ?? '').trim();
                             if (text.isEmpty) {
-                              return adminTx(context, 'آدرس الزامی است', 'URL is required');
+                              return appL10n().aShareLinkSettingsPageUrlIsRequired;
                             }
                             final lower = text.toLowerCase();
                             if (!lower.startsWith('http://') && !lower.startsWith('https://')) {
-                              return adminTx(context, 'آدرس باید با http:// یا https:// شروع شود', 'The URL must start with http:// or https://');
+                              return appL10n().payPageDomainUrlInvalid;
                             }
                             if (lower.endsWith('/public')) {
-                              return adminTx(context, '/public لازم نیست', '/public is added automatically');
+                              return appL10n().aShareLinkSettingsPagePublicIsAddedAutomatically;
                             }
                             return null;
                           },
                         ),
                         const SizedBox(height: 20),
                         Text(
-                          adminTx(context, 'پرداخت از لینک فاکتور', 'Invoice-link payment'),
+                          appL10n().aShareLinkSettingsPageInvoiceLinkPayment,
                           style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          adminTx(context, 'درصد کارمزد درگاه هنگام پرداخت از لینک عمومی. صفر یعنی بدون خط کارمزد جدا.', 'Gateway fee percent when a customer pays from the public invoice link. Zero means no separate fee line.'),
+                          appL10n().aShareLinkSettingsPageGatewayFeePercentWhenACustomer,
                           style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                         ),
                         const SizedBox(height: 12),
@@ -191,7 +189,7 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
                           controller: _feePercentController,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           decoration: InputDecoration(
-                            labelText: adminTx(context, 'درصد کارمزد (۰ تا ۱۰۰)', 'Fee percent (0–100)'),
+                            labelText: appL10n().aShareLinkSettingsPageFeePercent0100,
                             prefixIcon: const Icon(Icons.percent),
                             border: const OutlineInputBorder(),
                             isDense: true,
@@ -200,8 +198,8 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
                             final text = (value ?? '').trim();
                             if (text.isEmpty) return null;
                             final v = double.tryParse(text.replaceAll(',', '.'));
-                            if (v == null) return adminTx(context, 'عدد معتبر وارد کنید', 'Enter a valid number');
-                            if (v < 0 || v > 100) return adminTx(context, 'مقدار باید بین ۰ و ۱۰۰ باشد', 'Value must be between 0 and 100');
+                            if (v == null) return appL10n().repairShopEnterValidNumber;
+                            if (v < 0 || v > 100) return appL10n().aAiMarketplaceSettingsPageValueMustBeBetween0And;
                             return null;
                           },
                         ),
@@ -209,7 +207,7 @@ class _ShareLinkSettingsPageState extends State<ShareLinkSettingsPage> {
                         FilledButton.icon(
                           onPressed: _saving ? null : _save,
                           icon: const Icon(Icons.save, size: 18),
-                          label: Text(_saving ? adminTx(context, 'در حال ذخیره', 'Saving') : adminTx(context, 'ذخیره', 'Save')),
+                          label: Text(_saving ? appL10n().aShareLinkSettingsPageSaving : appL10n().save),
                         ),
                       ],
                     ),

@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/system_services_service.dart';
@@ -77,7 +78,7 @@ class _ServiceLogsPageState extends State<ServiceLogsPage> with WidgetsBindingOb
       final names = await _service.getAllowedServices();
       if (!mounted) return;
       if (names.isEmpty) {
-        final loc = AppLocalizations.of(context);
+        final loc = appL10n();
         setState(() {
           _allowedServicesWarning = loc.serviceLogsAllowedServicesFetchFailed(loc.serviceLogsEmptyAllowedList);
         });
@@ -92,7 +93,7 @@ class _ServiceLogsPageState extends State<ServiceLogsPage> with WidgetsBindingOb
       });
     } catch (e) {
       if (!mounted) return;
-      final loc = AppLocalizations.of(context);
+      final loc = appL10n();
       setState(() {
         _allowedServicesWarning = loc.serviceLogsAllowedServicesFetchFailed(
           ErrorExtractor.forContext(e, context),
@@ -186,7 +187,7 @@ class _ServiceLogsPageState extends State<ServiceLogsPage> with WidgetsBindingOb
         _isLoading = false;
       });
       if (!silent) {
-        final loc = AppLocalizations.of(context);
+        final loc = appL10n();
         SnackBarHelper.showError(
           context,
           message: loc.serviceLogsFetchError(err),
@@ -220,7 +221,7 @@ class _ServiceLogsPageState extends State<ServiceLogsPage> with WidgetsBindingOb
       final msg = ErrorExtractor.forContext(e, context);
       setState(() {
         _serviceStatus = null;
-        _statusLoadError = AppLocalizations.of(context).serviceLogsStatusLoadFailed(msg);
+        _statusLoadError = appL10n().serviceLogsStatusLoadFailed(msg);
       });
       debugPrint('getServiceStatus: $e');
     }
@@ -250,7 +251,7 @@ class _ServiceLogsPageState extends State<ServiceLogsPage> with WidgetsBindingOb
   }
 
   Future<void> _restartService() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     _restartConfirmController.clear();
     final confirmed = await showGlassDialog<bool>(
       context: context,
@@ -299,13 +300,13 @@ class _ServiceLogsPageState extends State<ServiceLogsPage> with WidgetsBindingOb
       setState(() => _isLoading = true);
       final result = await _service.restartService(serviceName: _selectedService);
       if (!mounted) return;
-      final loc = AppLocalizations.of(context);
+      final loc = appL10n();
       final msg = result['message'] as String? ?? loc.serviceLogsRestartSuccessDefault;
       SnackBarHelper.showSuccess(context, message: msg);
       await _loadData();
     } catch (e) {
       if (!mounted) return;
-      final loc = AppLocalizations.of(context);
+      final loc = appL10n();
       SnackBarHelper.showError(
         context,
         message: loc.serviceLogsRestartError(
@@ -433,14 +434,14 @@ class _ServiceLogsPageState extends State<ServiceLogsPage> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final visible = _visibleLogs();
     final dropdownValue =
         _availableServices.contains(_selectedService) ? _selectedService : _availableServices.first;
 
     return AdminCompactScaffold(
       title: t.settingsServiceLogs,
-      subtitle: adminTx(context, 'خروجی زنده‌ی سرویس‌های سیستم', 'Live output of system services'),
+      subtitle: appL10n().aServiceLogsPageLiveOutputOfSystemServices,
       actions: [
         IconButton(
           icon: Icon(_autoRefresh ? Icons.pause : Icons.play_arrow, size: 20),

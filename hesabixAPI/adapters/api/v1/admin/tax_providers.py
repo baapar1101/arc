@@ -26,7 +26,7 @@ router = APIRouter(prefix="/admin/tax-providers", tags=["مدیریت ارائه
 
 def _require_admin(ctx: AuthContext) -> None:
     if not (ctx.is_superadmin() or ctx.has_app_permission("system_settings")):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند ارائه‌دهندگان مالیاتی را مدیریت کند.", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get("/fanava")
@@ -61,7 +61,7 @@ def test_fanava_settings(
 ) -> Dict[str, Any]:
     _require_admin(ctx)
     data = test_provider_connection(db)
-    return success_response(data, request, "اتصال خواندنی فن‌آوا موفق بود.")
+    return success_response(data, request, "FANAVA_READ_CONNECTION_OK")
 
 
 @router.get("/motamed-asa")
@@ -96,4 +96,4 @@ def test_motamed_asa_settings(
 ) -> Dict[str, Any]:
     _require_admin(ctx)
     data = test_motamed_asa_connection(db)
-    return success_response(data, request, "اتصال حسابیکس به معتمد آسا برقرار است.")
+    return success_response(data, request, "MOTAMED_ASA_CONNECTION_OK")

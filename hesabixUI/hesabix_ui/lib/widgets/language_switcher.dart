@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../core/locale_controller.dart';
+import '../core/locale_support.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class LanguageSwitcher extends StatelessWidget {
   final LocaleController controller;
@@ -10,22 +13,19 @@ class LanguageSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isFa = controller.locale.languageCode == 'fa';
-    final String label = isFa ? 'فا' : 'EN';
+    final t = appL10n();
+    final String label = AppLocale.shortBadge(controller.locale);
     final double r = toolbarCompact ? 12 : 14;
     final double fz = toolbarCompact ? 11 : 12;
 
     return PopupMenuButton<Locale>(
-      tooltip: 'Language',
+      tooltip: t.language,
       itemBuilder: (context) => <PopupMenuEntry<Locale>>[
-        PopupMenuItem(
-          value: const Locale('fa','IR'),
-          child: const Text('فارسی'),
-        ),
-        PopupMenuItem(
-          value: const Locale('en','US'),
-          child: const Text('English'),
-        ),
+        for (final locale in AppLocale.supportedLocales)
+          PopupMenuItem(
+            value: locale,
+            child: Text(AppLocale.displayName(t, locale)),
+          ),
       ],
       onSelected: (loc) => controller.setLocale(loc),
       child: CircleAvatar(
@@ -37,5 +37,3 @@ class LanguageSwitcher extends StatelessWidget {
     );
   }
 }
-
-

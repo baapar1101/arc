@@ -1,6 +1,8 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../services/person_service.dart';
 import '../../models/person_model.dart';
@@ -51,8 +53,8 @@ class PersonComboboxWidget extends StatefulWidget {
   final int businessId;
   final Person? selectedPerson;
   final ValueChanged<Person?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final bool isRequired;
   final List<String>? personTypes; // فیلتر بر اساس نوع شخص (مثل ['فروشنده', 'بازاریاب'])
   final String? searchHint;
@@ -60,13 +62,13 @@ class PersonComboboxWidget extends StatefulWidget {
   final bool showFinancialBalance;
   final bool dense;
 
-  const PersonComboboxWidget({
+  PersonComboboxWidget({
     super.key,
     required this.businessId,
     required this.onChanged,
     this.selectedPerson,
-    this.label = 'شخص',
-    this.hintText = 'جست‌وجو و انتخاب شخص',
+    this.label,
+    this.hintText,
     this.isRequired = false,
     this.personTypes,
     this.searchHint,
@@ -251,7 +253,7 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
       return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
     }
     if (!state.isLoading && state.persons.isEmpty) {
-      return const SizedBox(height: 90, child: Center(child: Text('شخصی یافت نشد')));
+      return SizedBox(height: 90, child: Center(child: Text(appL10n().perCmbNoPersonFound)));
     }
     return Column(
       children: [
@@ -280,7 +282,9 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
                   child: ListTile(
                     dense: true,
                     title: Text(person.displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: person.personTypes.isNotEmpty ? Text(person.personTypes.first.persianName) : null,
+                    subtitle: person.personTypes.isNotEmpty
+                        ? Text(person.personTypes.first.localizedName(appL10n()))
+                        : null,
                   ),
                 ),
               );
@@ -483,7 +487,7 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
         _highlightedIndex = -1;
         _desktopOverlayEntry?.markNeedsBuild();
         _showErrorSnackBar(
-          'خطا در جست‌وجو: ${ErrorExtractor.forContext(e, context)}',
+          appL10n().perCmbSearchErrorP0('${ErrorExtractor.forContext(e, context)}'),
         );
       } else {
         print('[PersonCombobox] ERROR: Widget is not mounted when handling error!');
@@ -622,8 +626,8 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
                 print('[PersonCombobox] onSearchChanged callback called with: "$query"');
                 _onSearchChanged(query);
               },
-              label: widget.label,
-              searchHint: widget.searchHint ?? 'جست‌وجو در اشخاص...',
+              label: (widget.label ?? appL10n().person),
+              searchHint: widget.searchHint ?? appL10n().documentSearchPersons,
               personTypes: widget.personTypes,
               onLoadMore: _loadMorePersons,
               onAddNew: () => _addNewPerson(context),
@@ -638,7 +642,7 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
     final colorScheme = theme.colorScheme;
     final isMobile = _isMobile;
     
-    final displayText = widget.selectedPerson?.displayName ?? widget.hintText;
+    final displayText = widget.selectedPerson?.displayName ?? (widget.hintText ?? appL10n().repairShopPersonHint);
     final isSelected = widget.selectedPerson != null;
     final bool inlineBalance =
         widget.showFinancialBalance && widget.selectedPerson?.id != null;
@@ -703,7 +707,7 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
                 )
               else ...[
                 Tooltip(
-                  message: 'افزودن شخص جدید',
+                  message: appL10n().perCmbAddPerson,
                   child: IconButton(
                     visualDensity: VisualDensity.compact,
                     icon: Icon(Icons.add, color: colorScheme.primary, size: 22),
@@ -743,8 +747,8 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
                   ? InvoiceFormFieldMetrics.mergeDecoration(
                       context,
                       InputDecoration(
-                        labelText: widget.label,
-                        hintText: widget.hintText,
+                        labelText: (widget.label ?? appL10n().person),
+                        hintText: (widget.hintText ?? appL10n().repairShopPersonHint),
                         suffixIconConstraints: const BoxConstraints(
                           minHeight: 36,
                           maxHeight: 36,
@@ -757,7 +761,7 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                tooltip: 'افزودن شخص جدید',
+                                tooltip: appL10n().perCmbAddPerson,
                                 icon: Icon(Icons.add, color: colorScheme.primary, size: 20),
                                 onPressed: _addNewPersonFromField,
                                 visualDensity: VisualDensity.compact,
@@ -774,7 +778,7 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
                                   ),
                                 ),
                               IconButton(
-                                tooltip: 'انتخاب پیشرفته',
+                                tooltip: appL10n().perCmbAdvancedSelection,
                                 icon: Icon(Icons.manage_search_rounded, color: colorScheme.primary, size: 20),
                                 onPressed: _showPersonPicker,
                                 visualDensity: VisualDensity.compact,
@@ -787,8 +791,8 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
                       ),
                     )
                   : InputDecoration(
-                      labelText: widget.label,
-                      hintText: widget.hintText,
+                      labelText: (widget.label ?? appL10n().person),
+                      hintText: (widget.hintText ?? appL10n().repairShopPersonHint),
                       border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.person_search),
                       suffixIconConstraints: const BoxConstraints(
@@ -803,7 +807,7 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              tooltip: 'افزودن شخص جدید',
+                              tooltip: appL10n().perCmbAddPerson,
                               icon: Icon(Icons.add, color: colorScheme.primary),
                               onPressed: _addNewPersonFromField,
                               visualDensity: VisualDensity.compact,
@@ -820,7 +824,7 @@ class _PersonComboboxWidgetState extends State<PersonComboboxWidget> {
                                 ),
                               ),
                             IconButton(
-                              tooltip: 'انتخاب پیشرفته',
+                              tooltip: appL10n().perCmbAdvancedSelection,
                               icon: Icon(Icons.manage_search_rounded, color: colorScheme.primary),
                               onPressed: _showPersonPicker,
                               visualDensity: VisualDensity.compact,
@@ -864,7 +868,7 @@ class _PersonPickerBottomSheet extends StatefulWidget {
   final Function(Person?) onPersonSelected;
   final TextEditingController searchController;
   final Function(String) onSearchChanged;
-  final String label;
+  final String? label;
   final String searchHint;
   final List<String>? personTypes;
   final VoidCallback onLoadMore;
@@ -926,7 +930,7 @@ class _PersonPickerBottomSheetState extends State<_PersonPickerBottomSheet> {
           Row(
             children: [
               Text(
-                widget.label,
+                (widget.label ?? appL10n().person),
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -936,7 +940,7 @@ class _PersonPickerBottomSheetState extends State<_PersonPickerBottomSheet> {
                 IconButton(
                   onPressed: widget.onAddNew,
                   icon: const Icon(Icons.add),
-                  tooltip: 'افزودن شخص جدید',
+                  tooltip: appL10n().perCmbAddPerson,
                   color: theme.colorScheme.primary,
                 ),
               IconButton(
@@ -1026,8 +1030,8 @@ class _PersonPickerBottomSheetState extends State<_PersonPickerBottomSheet> {
             const SizedBox(height: 16),
             Text(
               pickerState.hasSearched 
-                  ? 'شخصی با این مشخصات یافت نشد'
-                  : 'هیچ شخصی ثبت نشده است',
+                  ? appL10n().perCmbNoPersonMatchedTheseDetails
+                  : appL10n().perCmbNoPeopleAreRecorded,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: colorScheme.onSurface.withValues(alpha: 0.7),
               ),
@@ -1035,7 +1039,7 @@ class _PersonPickerBottomSheetState extends State<_PersonPickerBottomSheet> {
             if (widget.personTypes != null && widget.personTypes!.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'فیلتر: ${widget.personTypes!.join(', ')}',
+                appL10n().perCmbFilterP0('${widget.personTypes!.join(', ')}'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.5),
                 ),
@@ -1078,19 +1082,19 @@ class _PersonPickerBottomSheetState extends State<_PersonPickerBottomSheet> {
             children: [
               if (person.personTypes.isNotEmpty)
                 Text(
-                  person.personTypes.first.persianName,
+                  person.personTypes.first.localizedName(appL10n()),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.primary,
                   ),
                 ),
               if (person.phone != null)
                 Text(
-                  'تلفن: ${person.phone}',
+                  appL10n().perCmbPhoneP0('${person.phone}'),
                   style: theme.textTheme.bodySmall,
                 ),
               if (person.email != null)
                 Text(
-                  'ایمیل: ${person.email}',
+                  appL10n().perCmbEmailP0('${person.email}'),
                   style: theme.textTheme.bodySmall,
                 ),
             ],

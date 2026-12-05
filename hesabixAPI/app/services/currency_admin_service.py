@@ -110,18 +110,14 @@ def create_currency(
 	if dup_code:
 		from app.core.responses import ApiError
 
-		raise ApiError(
-			"CURRENCY_DUPLICATE",
-			"ارزی با این کد وجود دارد.",
+		raise ApiError("CURRENCY_DUPLICATE", "CURRENCY_DUPLICATE",
 			http_status=400,
 		)
 	dup_name = db.query(Currency).filter(func.lower(Currency.name) == name_clean.lower()).first()
 	if dup_name:
 		from app.core.responses import ApiError
 
-		raise ApiError(
-			"CURRENCY_DUPLICATE",
-			"ارزی با این نام انگلیسی وجود دارد.",
+		raise ApiError("CURRENCY_DUPLICATE", "CURRENCY_DUPLICATE",
 			http_status=400,
 		)
 
@@ -155,7 +151,7 @@ def update_currency(
 	if not c:
 		from app.core.responses import ApiError
 
-		raise ApiError("NOT_FOUND", "ارز یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
 	if code is not None:
 		code_clean = code.strip().upper()
@@ -167,7 +163,7 @@ def update_currency(
 		if other:
 			from app.core.responses import ApiError
 
-			raise ApiError("CURRENCY_DUPLICATE", "کد ارز تکراری است.", http_status=400)
+			raise ApiError("CURRENCY_DUPLICATE", "CURRENCY_DUPLICATE", http_status=400)
 		c.code = code_clean
 	if name is not None:
 		nm = name.strip()
@@ -179,7 +175,7 @@ def update_currency(
 		if other:
 			from app.core.responses import ApiError
 
-			raise ApiError("CURRENCY_DUPLICATE", "نام انگلیسی ارز تکراری است.", http_status=400)
+			raise ApiError("CURRENCY_DUPLICATE", "CURRENCY_DUPLICATE", http_status=400)
 		c.name = nm
 	if title is not None:
 		c.title = title.strip()
@@ -201,16 +197,12 @@ def delete_currency_if_allowed(db: Session, currency_id: int) -> None:
 	if blockers:
 		from app.core.responses import ApiError
 
-		raise ApiError(
-			"CURRENCY_IN_USE",
-			"حذف ارز به‌دلیل استفاده در سیستم ممکن نیست: " + "؛ ".join(blockers),
-			http_status=400,
-		)
+		raise ApiError("CURRENCY_IN_USE", "CURRENCY_IN_USE", http_status=400)
 	c = db.query(Currency).filter(Currency.id == int(currency_id)).first()
 	if not c:
 		from app.core.responses import ApiError
 
-		raise ApiError("NOT_FOUND", "ارز یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.delete(c)
 	db.commit()
 	invalidate_currency_caches()

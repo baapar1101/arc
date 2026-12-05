@@ -1254,36 +1254,36 @@ async def patch_conversation_agent(
 ) -> Dict[str, Any]:
 	c = _get_conversation_business(db, business_id, conversation_id)
 	if clear_lead and lead_id is not None:
-		raise ApiError("CRM_CHAT_LINK_CONFLICT", "هم‌زمان نمی‌توان سرنخ را وصل و قطع کرد.", http_status=422)
+		raise ApiError("CRM_CHAT_LINK_CONFLICT", "CRM_CHAT_LINK_CONFLICT", http_status=422)
 	if clear_person and person_id is not None:
-		raise ApiError("CRM_CHAT_LINK_CONFLICT", "هم‌زمان نمی‌توان شخص را وصل و قطع کرد.", http_status=422)
+		raise ApiError("CRM_CHAT_LINK_CONFLICT", "CRM_CHAT_LINK_CONFLICT", http_status=422)
 	if clear_assignee and assigned_to_user_id is not None:
-		raise ApiError("CRM_CHAT_LINK_CONFLICT", "هم‌زمان نمی‌توان مسئول را تعیین و حذف کرد.", http_status=422)
+		raise ApiError("CRM_CHAT_LINK_CONFLICT", "CRM_CHAT_LINK_CONFLICT", http_status=422)
 	if lead_id is not None and ctx is not None:
 		from adapters.db.models.crm import Lead
 		from app.services.crm_enterprise_service import assert_can_view_record
 
 		linked = db.query(Lead).filter(Lead.id == int(lead_id), Lead.business_id == business_id).first()
 		if linked is None:
-			raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 		assert_can_view_record(db, business_id, ctx, "lead", linked, write=True)
 	elif lead_id is not None:
 		from adapters.db.models.crm import Lead
 
 		linked = db.query(Lead.id).filter(Lead.id == int(lead_id), Lead.business_id == business_id).first()
 		if linked is None:
-			raise ApiError("NOT_FOUND", "سرنخ یافت نشد.", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if person_id is not None:
 		from adapters.db.models.person import Person
 
 		linked_person = db.query(Person.id).filter(Person.id == int(person_id), Person.business_id == business_id).first()
 		if linked_person is None:
-			raise ApiError("NOT_FOUND", "شخص یافت نشد.", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if assigned_to_user_id is not None:
 		from app.services.crm_calendar_note_service import user_has_business_join
 
 		if not user_has_business_join(db, int(assigned_to_user_id), business_id):
-			raise ApiError("CRM_CHAT_ASSIGNEE_INVALID", "کاربر مسئول عضو این کسب‌وکار نیست.", http_status=400)
+			raise ApiError("CRM_CHAT_ASSIGNEE_INVALID", "CRM_CHAT_ASSIGNEE_INVALID", http_status=400)
 	old_assignee = c.assigned_to_user_id
 	old_status = c.status
 
@@ -1429,7 +1429,7 @@ async def mark_messages_read_by_visitor(
 	c = _get_conversation_by_visitor(db, visitor_token, conversation_id)
 	_assert_widget_origin(db, c, origin_header)
 	if up_to_message_id < 1:
-		raise ApiError("VALIDATION_ERROR", "Invalid message id", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	msg_ids = list(
 		db.scalars(
 			select(CrmChatMessage.id)
@@ -1464,7 +1464,7 @@ async def mark_messages_read_by_agent(
 	"""عامل CRM پیام‌های بازدیدکننده را تا شناسه داده‌شده «خوانده» علامت می‌زند."""
 	c = _get_conversation_business(db, business_id, conversation_id)
 	if up_to_message_id < 1:
-		raise ApiError("VALIDATION_ERROR", "Invalid message id", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	msg_ids = list(
 		db.scalars(
 			select(CrmChatMessage.id)

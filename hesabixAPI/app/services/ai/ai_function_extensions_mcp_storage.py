@@ -62,7 +62,7 @@ def _file_row(db, business_id: int, file_id: str):
         .first()
     )
     if not row:
-        raise ValueError("فایل در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_fc5f8bf49360")
     return row
 
 

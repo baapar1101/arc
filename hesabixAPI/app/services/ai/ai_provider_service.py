@@ -97,9 +97,7 @@ def resolve_provider_connection(
                 bool(getattr(legacy_config, "function_calling_enabled", True)),
             )
 
-    raise ApiError(
-        "PROVIDER_CREDENTIAL_NOT_FOUND",
-        f"اعتبارنامه provider «{provider_display_name(provider_type)}» تنظیم نشده است",
+    raise ApiError("PROVIDER_CREDENTIAL_NOT_FOUND", "PROVIDER_CREDENTIAL_NOT_FOUND",
         http_status=400,
     )
 

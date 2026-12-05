@@ -37,13 +37,13 @@ def _allow(ctx: AuthContext, db: Session, business_id: int, action: str) -> None
 		for item in ("operate", "approve", "manage")
 	):
 		return
-	raise ApiError("FORBIDDEN", "مجوز تدارکات کافی نیست.", http_status=403)
+	raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 def _require_purchase_invoice(ctx: AuthContext, db: Session, business_id: int) -> None:
 	if has_invoice_type_permission_for_business(ctx, db, business_id, "invoice_purchase", "add"):
 		return
-	raise ApiError("FORBIDDEN", "مجوز ثبت فاکتور خرید لازم است.", http_status=403)
+	raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 def _ok(data: Any, request: Request) -> dict:
@@ -431,7 +431,7 @@ def revoke_share_link(request: Request, business_id: int, link_id: int, ctx: Aut
 
 def _public_plugin(db: Session, business_id: int) -> None:
 	if not is_plugin_active(db, business_id, PLUGIN_CODE):
-		raise ApiError("PROCUREMENT_PLUGIN_NOT_ACTIVE", "افزونه تدارکات فعال نیست.", http_status=403)
+		raise ApiError("PROCUREMENT_PLUGIN_NOT_ACTIVE", "PROCUREMENT_PLUGIN_NOT_ACTIVE", http_status=403)
 
 
 @public_router.get("/{token}")

@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -57,13 +57,20 @@ SUPPORT_READ_TOOLS = (
     "list_support_priorities",
     "list_support_statuses",
     "list_support_response_templates",
+    "list_support_ticket_attachments",
+    "get_support_ticket_attachment",
+    "suggest_support_ticket_reply",
 )
 SUPPORT_WRITE_TOOLS = (
+    "upload_support_ticket_attachment",
     "reply_support_ticket",
     "add_support_internal_note",
     "assign_support_ticket",
     "update_support_ticket_status",
     "update_support_ticket_priority",
+    "update_support_ticket_category",
+    "close_support_ticket",
+    "reopen_support_ticket",
     "mark_support_ticket_read",
     "bulk_assign_support_tickets",
     "bulk_update_support_ticket_status",
@@ -121,8 +128,15 @@ def test_support_tools_are_registered_with_strict_isolation_metadata():
     assert "user_id" not in SEARCH["properties"]
     assert HISTORY["required"] == ["ticket_user_id"]
     assert "user_id" not in HISTORY["properties"]
+    assert REPLY["required"] == ["ticket_id"]
+    assert "template_id" in REPLY["properties"]
+    assert "attachment_ids" in REPLY["properties"]
+    assert "files" in REPLY["properties"]
+    assert REPLY["properties"]["files"]["maxItems"] == 5
+    assert "minLength" not in REPLY["properties"]["content"]
     assert REPLY["properties"]["content"]["maxLength"] == 8000
     assert SEARCH["properties"]["take"]["maximum"] == 50
+    assert "assigned_to_me" in SEARCH["properties"]
 
 
 def test_support_manifest_capability_and_write_classification():
@@ -284,6 +298,9 @@ def test_search_support_tickets_defaults_to_open_only():
         "business_id": None,
     }
     with patch(
+        "app.services.ai.ai_function_extensions_mcp_support._last_message_previews",
+        return_value={},
+    ), patch(
         "adapters.db.repositories.support.ticket_repository.TicketRepository.get_operator_tickets",
         return_value=([ticket], 1),
     ) as search:
@@ -314,8 +331,11 @@ def test_history_handler_uses_ticket_user_id_not_operator_identity():
 def test_reply_handler_sends_public_operator_reply():
     actor = _ctx(operator=True, user_id=9)
     ctx = {"db": MagicMock(), "user_context": actor, "business_id": None}
-    with patch(
-        "app.services.support.operator_ticket_actions.reply_as_operator",
+    import app.services.support.operator_ticket_actions as ticket_actions
+
+    with patch.object(
+        ticket_actions,
+        "reply_as_operator",
         return_value={"id": 21, "is_internal": False},
     ) as reply:
         payload = reply_support_ticket_handler({"ticket_id": 12, "content": "پاسخ اپراتور"}, ctx)
@@ -376,6 +396,9 @@ def test_operator_cannot_revoke_another_operators_support_connection():
         last_used_at=None,
         revoked_at=None,
         key_type=SUPPORT_MCP_KEY_TYPE,
+        oauth_grant_id=None,
+        oauth_client_id=None,
+        mcp_tool_permissions=None,
     )
     query = MagicMock()
     query.filter.return_value = query
@@ -399,6 +422,9 @@ def test_superadmin_lists_all_support_connections():
             expires_at=now + timedelta(days=10),
             last_used_at=None,
             revoked_at=None,
+            oauth_grant_id=None,
+            oauth_client_id=None,
+            mcp_tool_permissions=None,
         ),
         SimpleNamespace(
             id=2,
@@ -409,6 +435,9 @@ def test_superadmin_lists_all_support_connections():
             expires_at=now + timedelta(days=10),
             last_used_at=None,
             revoked_at=None,
+            oauth_grant_id=None,
+            oauth_client_id=None,
+            mcp_tool_permissions=None,
         ),
     ]
     db = MagicMock()
@@ -424,3 +453,282 @@ def test_superadmin_lists_all_support_connections():
     items = list_support_connections(db, _ctx(superadmin=True, user_id=1))
     assert {item["id"] for item in items} == {1, 2}
     assert all(item["channel"] == "support" for item in items)
+    assert all(item["client_kind"] == "manual" for item in items)
+
+
+def test_search_assigned_to_me_filters_current_operator():
+    db = MagicMock()
+    db.query.return_value.filter.return_value.all.return_value = []
+    ctx = {
+        "db": db,
+        "user_context": _ctx(operator=True, user_id=9),
+        "business_id": None,
+    }
+    with patch(
+        "app.services.ai.ai_function_extensions_mcp_support._last_message_previews",
+        return_value={},
+    ), patch(
+        "adapters.db.repositories.support.ticket_repository.TicketRepository.get_operator_tickets",
+        return_value=([], 0),
+    ) as search:
+        search_support_tickets_handler({"assigned_to_me": True}, ctx)
+    query = search.call_args.args[0]
+    assert any(
+        item.property == "assigned_operator_id" and item.value == 9
+        for item in query.filters
+    )
+
+
+def test_update_status_does_not_reassign_when_operator_omitted():
+    from app.services.ai.ai_function_extensions_mcp_support import update_support_ticket_status_handler
+    import app.services.support.operator_ticket_actions as ticket_actions
+
+    actor = _ctx(operator=True, user_id=9)
+    ctx = {"db": MagicMock(), "user_context": actor, "business_id": None}
+    with patch.object(
+        ticket_actions,
+        "update_status",
+        return_value={"id": 12, "status_id": 3},
+    ) as update:
+        update_support_ticket_status_handler({"ticket_id": 12, "status_id": 3}, ctx)
+    assert update.call_args.kwargs["assigned_operator_id"] is None
+
+
+def test_support_oauth_resource_is_not_business_mcp():
+    from adapters.api.v1.ai.mcp_oauth import mcp_resource_channel
+
+    request = MagicMock()
+    request.url_for.side_effect = lambda name: SimpleNamespace(
+        path="/api/v1/ai/mcp" if name == "mcp_jsonrpc_endpoint" else "/api/v1/ai/mcp/support"
+    )
+    with patch("adapters.api.v1.ai.mcp_oauth._base_url", return_value="https://api.hesabix.ir"):
+        assert mcp_resource_channel("https://api.hesabix.ir/api/v1/ai/mcp/support", request) == "support"
+        assert mcp_resource_channel("https://api.hesabix.ir/api/v1/ai/mcp", request) == "business"
+        assert mcp_resource_channel("https://api.hesabix.ir/other", request) is None
+
+
+def test_operator_oauth_on_chatgpt_business_resource_is_support():
+    from adapters.api.v1.ai.mcp_oauth import _oauth_channel_for_user
+
+    request = MagicMock()
+    request.url_for.side_effect = lambda name: SimpleNamespace(
+        path="/api/v1/ai/mcp" if name == "mcp_jsonrpc_endpoint" else "/api/v1/ai/mcp/support"
+    )
+    resource = "https://hsxn.hesabix.ir/api/v1/ai/mcp"
+    with patch("adapters.api.v1.ai.mcp_oauth._base_url", return_value="https://hsxn.hesabix.ir"):
+        assert _oauth_channel_for_user(resource, request, _ctx(operator=True)) == "support"
+        assert _oauth_channel_for_user(resource, request, _ctx(superadmin=True, operator=False)) == "support"
+        assert _oauth_channel_for_user(
+            resource, request, _ctx(operator=False, superadmin=False)
+        ) == "business"
+        assert _oauth_channel_for_user(
+            "https://hsxn.hesabix.ir/api/v1/ai/mcp/support",
+            request,
+            _ctx(operator=True),
+        ) == "support"
+
+
+def test_business_mcp_endpoint_accepts_support_oauth_bearer():
+    from adapters.api.v1.ai.mcp import get_mcp_context
+
+    request = MagicMock()
+    request.headers = {
+        "authorization": "Bearer mcp_sup_abc",
+        "accept-language": "en",
+    }
+    request.state.diagnostic_request_id = "d1"
+    request.url.path = "/api/v1/ai/mcp"
+    support_ctx = _ctx(operator=True)
+    with patch(
+        "adapters.api.v1.ai.mcp.authenticate_support_mcp_bearer",
+        return_value=support_ctx,
+    ) as auth, patch(
+        "adapters.api.v1.ai.mcp._resource",
+        return_value="https://hsxn.hesabix.ir/api/v1/ai/mcp",
+    ), patch(
+        "adapters.api.v1.ai.mcp._base_url",
+        return_value="https://hsxn.hesabix.ir",
+    ):
+        result = get_mcp_context(request, MagicMock())
+    assert result is support_ctx
+    auth.assert_called_once()
+    assert auth.call_args.args[2] == "https://hsxn.hesabix.ir/api/v1/ai/mcp"
+
+
+def test_support_protected_resource_metadata_advertises_support_url():
+    from adapters.api.v1.ai.mcp_oauth import protected_resource_metadata
+
+    request = MagicMock()
+    request.url_for.side_effect = lambda name: SimpleNamespace(
+        path="/api/v1/ai/mcp" if name == "mcp_jsonrpc_endpoint" else "/api/v1/ai/mcp/support"
+    )
+    with patch("adapters.api.v1.ai.mcp_oauth._base_url", return_value="https://api.hesabix.ir"), patch(
+        "adapters.api.v1.ai.mcp_oauth._issuer", return_value="https://api.hesabix.ir"
+    ):
+        payload = protected_resource_metadata(request, resource_path="api/v1/ai/mcp/support")
+    assert payload["resource"] == "https://api.hesabix.ir/api/v1/ai/mcp/support"
+
+
+def test_support_mcp_filters_oauth_tool_permissions():
+    ctx = _ctx(operator=True)
+    ctx.mcp_tool_permissions = {"search_support_tickets", "get_support_ticket"}
+    _registry, definitions = mcp_support_visible_definitions(MagicMock(), ctx)
+    assert _tool_names(definitions) == {"search_support_tickets", "get_support_ticket"}
+
+
+def test_list_operators_omits_email():
+    from app.services.ai.ai_function_extensions_mcp_support import list_support_operators_handler
+
+    op = SimpleNamespace(id=4, first_name="علی", last_name="رضایی", email="hidden@x.ir")
+    with patch(
+        "adapters.db.repositories.user_repo.UserRepository.get_support_operators",
+        return_value=[op],
+    ):
+        payload = list_support_operators_handler({}, {"db": MagicMock(), "user_context": _ctx()})
+    assert payload["items"][0]["id"] == 4
+    assert "email" not in payload["items"][0]
+
+
+def test_support_authorization_html_keeps_client_markup_and_skips_business():
+    from adapters.api.v1.ai.mcp_oauth import _authorization_html
+
+    html_body = _authorization_html(
+        "rid",
+        "ChatGPT",
+        False,
+        locale="en",
+        channel="support",
+    )
+    assert '<span class="client">ChatGPT</span>' in html_body
+    assert "&lt;span class=\"client\"" not in html_body
+    assert 'mcpChannel="support"' in html_body
+    assert "grantChannel=mcpChannel" in html_body
+    assert "grantChannel=consent.channel||mcpChannel" in html_body
+    assert 'id="grantAll"' in html_body
+    assert 'id="grantNone"' in html_body
+    assert "Support desk connection" in html_body
+    assert "not bound to a customer business" in html_body
+
+
+def test_support_oauth_rejects_non_operator_with_explicit_code():
+    from adapters.api.v1.ai.mcp_oauth import _require_support_operator
+
+    ctx = _ctx(operator=False, superadmin=False)
+    with pytest.raises(ApiError) as raised:
+        _require_support_operator(ctx)
+    assert raised.value.code == "MCP_OAUTH_NOT_OPERATOR"
+    assert raised.value.status_code == 403
+
+
+_PNG_1PX = __import__("base64").b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+)
+
+
+def _attachment_row(**overrides):
+    data = dict(
+        id=3,
+        ticket_id=12,
+        message_id=8,
+        original_name="shot.png",
+        mime_type="image/png",
+        size_bytes=len(_PNG_1PX),
+        created_at=None,
+        file_storage_id="11111111-1111-1111-1111-111111111111",
+    )
+    data.update(overrides)
+    return SimpleNamespace(**data)
+
+
+def test_get_support_ticket_attachment_returns_image_content():
+    from app.services.ai.ai_function_extensions_mcp_support import (
+        MCP_CONTENT_KEY,
+        get_support_ticket_attachment_handler,
+    )
+
+    attachment = _attachment_row()
+    storage = MagicMock()
+    storage.download_file = AsyncMock(
+        return_value={"content": _PNG_1PX, "filename": "shot.png", "mime_type": "image/png"}
+    )
+    service = MagicMock()
+    service.get_download_for_operator.return_value = (attachment, storage)
+    with patch(
+        "app.services.support.support_attachment_service.SupportAttachmentService",
+        return_value=service,
+    ):
+        result = get_support_ticket_attachment_handler(
+            {"attachment_id": 3},
+            {"db": MagicMock(), "user_context": _ctx()},
+        )
+    assert result["preview_kind"] == "image"
+    assert result[MCP_CONTENT_KEY][0]["type"] == "image"
+    assert result[MCP_CONTENT_KEY][0]["mimeType"].startswith("image/")
+
+
+def test_get_support_ticket_attachment_extracts_plain_text():
+    from app.services.ai.ai_function_extensions_mcp_support import (
+        MCP_CONTENT_KEY,
+        get_support_ticket_attachment_handler,
+    )
+
+    attachment = _attachment_row(original_name="note.txt", mime_type="text/plain", size_bytes=5)
+    storage = MagicMock()
+    storage.download_file = AsyncMock(
+        return_value={"content": b"hello", "filename": "note.txt", "mime_type": "text/plain"}
+    )
+    service = MagicMock()
+    service.get_download_for_operator.return_value = (attachment, storage)
+    with patch(
+        "app.services.support.support_attachment_service.SupportAttachmentService",
+        return_value=service,
+    ):
+        result = get_support_ticket_attachment_handler(
+            {"attachment_id": 3},
+            {"db": MagicMock(), "user_context": _ctx()},
+        )
+    assert result["preview_kind"] == "text"
+    assert "hello" in result[MCP_CONTENT_KEY][0]["text"]
+
+
+def test_support_mcp_tool_result_passes_image_blocks():
+    from app.services.ai.ai_function_extensions_mcp_support import MCP_CONTENT_KEY
+    from app.services.ai.ai_mcp_support_service import _tool_result_payload
+
+    payload = _tool_result_payload(
+        {
+            "id": 3,
+            "preview_kind": "image",
+            MCP_CONTENT_KEY: [{"type": "image", "data": "abc", "mimeType": "image/png"}],
+        },
+        modern=False,
+    )
+    types = [block["type"] for block in payload["content"]]
+    assert types == ["text", "image"]
+    assert payload["content"][1]["data"] == "abc"
+
+
+def test_upload_support_ticket_attachment_uses_operator_bytes_api():
+    from app.services.ai.ai_function_extensions_mcp_support import (
+        upload_support_ticket_attachment_handler,
+    )
+
+    saved = _attachment_row(original_name="error.log", mime_type="text/plain")
+    service = MagicMock()
+    service.upload_bytes_for_operator = AsyncMock(return_value=saved)
+    with patch(
+        "app.services.support.support_attachment_service.SupportAttachmentService",
+        return_value=service,
+    ):
+        result = upload_support_ticket_attachment_handler(
+            {
+                "ticket_id": 12,
+                "filename": "error.log",
+                "mime_type": "text/plain",
+                "content_base64": "aGVsbG8=",
+            },
+            {"db": MagicMock(), "user_context": _ctx()},
+        )
+    assert result["id"] == 3
+    assert result["attached"] is False
+    service.upload_bytes_for_operator.assert_awaited_once()

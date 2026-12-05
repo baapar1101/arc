@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../models/person_model.dart';
 import '../../../models/person_social_platforms.dart';
@@ -161,7 +162,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final spacing = ResponsiveHelper.getGridSpacing(context);
     final theme = Theme.of(context);
 
@@ -174,10 +175,10 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('تأمین‌کنندگان کالا', style: theme.textTheme.titleMedium),
+                  Text(appL10n().productSuppliersTitle, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 4),
                   Text(
-                    'منابع تأمین این کالا با اطلاعات تماس و پیام‌رسان‌ها',
+                    appL10n().prodSupSupplySourcesForThisProductWith,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -188,7 +189,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
             FilledButton.tonalIcon(
               onPressed: _addSupplier,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('افزودن تأمین‌کننده'),
+              label: Text(appL10n().prodSupAddSupplier),
             ),
           ],
         ),
@@ -201,7 +202,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              'هنوز تأمین‌کننده‌ای ثبت نشده. با دکمهٔ بالا می‌توانید منبع تأمین اضافه کنید.',
+              appL10n().prodSupNoSuppliersYetUseTheButton,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -236,12 +237,12 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
               children: [
                 Expanded(
                   child: Text(
-                    row.displayLabel(),
+                    row.displayLabel(appL10n()),
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
                 FilterChip(
-                  label: const Text('ترجیحی'),
+                  label: Text(appL10n().productSupplierPreferred),
                   selected: row.isPreferred,
                   onSelected: (_) => _setPreferred(index),
                   avatar: Icon(
@@ -250,7 +251,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'حذف',
+                  tooltip: appL10n().reportTemplateDelete,
                   onPressed: () => _removeSupplier(index),
                   icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
                 ),
@@ -259,9 +260,9 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
             SizedBox(height: spacing),
             PersonComboboxWidget(
               businessId: widget.businessId,
-              label: 'انتخاب از اشخاص (اختیاری)',
-              hintText: 'جست‌وجوی تأمین‌کنندهٔ ثبت‌شده',
-              personTypes: const ['تامین‌کننده'],
+              label: appL10n().prodSupSelectFromPeopleOptional,
+              hintText: appL10n().prodSupSearchARegisteredSupplier,
+              personTypes: [appL10n().personTypeSupplier],
               selectedPerson: _personForRow(row, index),
               onChanged: (p) => _onPersonSelected(index, p),
               dense: true,
@@ -269,17 +270,17 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
             SizedBox(height: spacing),
             TextFormField(
               initialValue: row.name,
-              decoration: const InputDecoration(
-                labelText: 'نام / شرکت *',
-                helperText: 'در صورت انتخاب شخص، به‌صورت خودکار پر می‌شود',
+              decoration: InputDecoration(
+                labelText: appL10n().prodSupNameCompany,
+                helperText: appL10n().prodSupFilledAutomaticallyWhenAPersonIs,
               ),
               onChanged: (v) => _updateSupplier(index, row.copyWith(name: v)),
             ),
             SizedBox(height: spacing),
             TextFormField(
               initialValue: row.website ?? '',
-              decoration: const InputDecoration(
-                labelText: 'وب‌سایت',
+              decoration: InputDecoration(
+                labelText: appL10n().personWebsite,
                 prefixIcon: Icon(Icons.language_outlined),
               ),
               keyboardType: TextInputType.url,
@@ -294,8 +295,8 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
                 Expanded(
                   child: TextFormField(
                     initialValue: row.phone ?? '',
-                    decoration: const InputDecoration(
-                      labelText: 'تلفن',
+                    decoration: InputDecoration(
+                      labelText: appL10n().userPhone,
                       prefixIcon: Icon(Icons.phone_outlined),
                     ),
                     keyboardType: TextInputType.phone,
@@ -309,8 +310,8 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
                 Expanded(
                   child: TextFormField(
                     initialValue: row.email ?? '',
-                    decoration: const InputDecoration(
-                      labelText: 'ایمیل',
+                    decoration: InputDecoration(
+                      labelText: appL10n().email,
                       prefixIcon: Icon(Icons.email_outlined),
                     ),
                     keyboardType: TextInputType.emailAddress,
@@ -325,9 +326,9 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
             SizedBox(height: spacing),
             TextFormField(
               initialValue: row.notes ?? '',
-              decoration: const InputDecoration(
-                labelText: 'توضیحات',
-                helperText: 'شرایط سفارش، آدرس انبار، یادداشت و …',
+              decoration: InputDecoration(
+                labelText: appL10n().reportTemplateFieldDescription,
+                helperText: appL10n().prodSupOrderTermsWarehouseAddressNotesAnd,
               ),
               maxLines: 3,
               onChanged: (v) => _updateSupplier(
@@ -382,7 +383,7 @@ class _ProductSuppliersSectionState extends State<ProductSuppliersSection> {
                                       (k) => DropdownMenuItem(
                                         value: k,
                                         child: Text(
-                                          kPersonSocialPlatformLabelsFa[k] ?? k,
+                                          personSocialPlatformLabel(t, k),
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),

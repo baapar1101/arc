@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/zohal_service.dart';
 import '../../utils/error_extractor.dart';
@@ -62,13 +64,13 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'آمار زحل', 'Zohal statistics'),
-      subtitle: adminTx(context, 'مصرف سرویس‌های استعلام', 'Inquiry service usage'),
+      title: appL10n().settingsZohalStatistics,
+      subtitle: appL10n().aZohalStatisticsPageInquiryServiceUsage,
       actions: [
         IconButton(
           icon: const Icon(Icons.refresh, size: 20),
           onPressed: _load,
-          tooltip: adminTx(context, 'بارگذاری مجدد', 'Reload'),
+          tooltip: appL10n().reload,
         ),
       ],
       body: _loading
@@ -85,13 +87,13 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                       ElevatedButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
                 )
               : _statistics == null
-                  ? Center(child: Text(adminTx(context, 'داده‌ای نیست', 'No data'), style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant)))
+                  ? Center(child: Text(appL10n().productCommercialInsightsNoData, style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant)))
                   : SingleChildScrollView(
                       padding: context.settingsHub.pagePadding,
                       child: Column(
@@ -105,7 +107,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    adminTx(context, 'خلاصه', 'Summary'),
+                                    appL10n().aZohalStatisticsPageSummary,
                                     style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                   ),
                                   const SizedBox(height: 16),
@@ -114,7 +116,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                       Expanded(
                                         child: _buildStatCard(
                                           theme,
-                                          adminTx(context, 'کل درخواست‌ها', 'All requests'),
+                                          appL10n().aWalletPayoutsAdminPageAllRequests,
                                           (_statistics!['total_requests'] ?? 0).toString(),
                                           Icons.request_quote,
                                           theme.colorScheme.primary,
@@ -124,7 +126,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                       Expanded(
                                         child: _buildStatCard(
                                           theme,
-                                          adminTx(context, 'موفق', 'Succeeded'),
+                                          appL10n().statusSucceeded,
                                           (_statistics!['successful_requests'] ?? 0).toString(),
                                           Icons.check_circle,
                                           SemanticColorResolver.positive(context),
@@ -134,7 +136,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                       Expanded(
                                         child: _buildStatCard(
                                           theme,
-                                          adminTx(context, 'ناموفق', 'Failed'),
+                                          appL10n().statusFailed,
                                           (_statistics!['failed_requests'] ?? 0).toString(),
                                           Icons.cancel,
                                           SemanticColorResolver.negative(context),
@@ -145,7 +147,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                   const SizedBox(height: 16),
                                   _buildStatCard(
                                     theme,
-                                    adminTx(context, 'کل درآمد', 'Total revenue'),
+                                    appL10n().aZohalStatisticsPageTotalRevenue,
                                     '${formatWithThousands((_statistics!['total_revenue'] ?? 0).toDouble())}',
                                     Icons.attach_money,
                                     theme.colorScheme.primary,
@@ -164,7 +166,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    adminTx(context, 'به تفکیک سرویس', 'By service'),
+                                    appL10n().aZohalStatisticsPageByService,
                                     style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                   ),
                                   const SizedBox(height: 16),
@@ -172,7 +174,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                     return ListTile(
                                       leading: const Icon(Icons.search),
                                       title: Text(service['service_name'] ?? ''),
-                                      subtitle: Text('${service['request_count'] ?? 0} ${adminTx(context, 'درخواست', 'requests')}'),
+                                      subtitle: Text('${service['request_count'] ?? 0} ${appL10n().aZohalStatisticsPageRequests}'),
                                       trailing: Text(
                                         '${formatWithThousands((service['revenue'] ?? 0).toDouble())}',
                                         style: theme.textTheme.bodyLarge?.copyWith(
@@ -195,7 +197,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    adminTx(context, 'به تفکیک کسب‌وکار', 'By business'),
+                                    appL10n().aZohalStatisticsPageByBusiness,
                                     style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                   ),
                                   const SizedBox(height: 16),
@@ -203,7 +205,7 @@ class _ZohalStatisticsPageState extends State<ZohalStatisticsPage> {
                                     return ListTile(
                                       leading: const Icon(Icons.business),
                                       title: Text(business['business_name'] ?? ''),
-                                      subtitle: Text('${business['request_count'] ?? 0} ${adminTx(context, 'درخواست', 'requests')}'),
+                                      subtitle: Text('${business['request_count'] ?? 0} ${appL10n().aZohalStatisticsPageRequests}'),
                                       trailing: Text(
                                         '${formatWithThousands((business['revenue'] ?? 0).toDouble())}',
                                         style: theme.textTheme.bodyLarge?.copyWith(

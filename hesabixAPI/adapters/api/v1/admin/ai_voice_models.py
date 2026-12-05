@@ -34,7 +34,7 @@ router = APIRouter(prefix="/admin/ai/voice-models", tags=["admin-ai-voice"])
 
 def _require_admin(ctx: AuthContext) -> None:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند مدل‌های صوت را مدیریت کند", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get("", summary="لیست مدل‌های صوت")
@@ -85,7 +85,7 @@ async def update_voice_policy(
 	policy.updated_at = datetime.utcnow()
 	db.commit()
 	db.refresh(policy)
-	return success_response(serialize_policy(policy), request, "سیاست صوت ذخیره شد")
+	return success_response(serialize_policy(policy), request, "VOICE_POLICY_SAVED")
 
 
 @router.post("/seed-from-env", summary="ایجاد خودکار مدل‌های صوت از تنظیمات سرور")
@@ -97,7 +97,7 @@ async def seed_voice_models(
 ) -> Dict[str, Any]:
 	_require_admin(ctx)
 	result = seed_voice_models_from_env(db, force=force)
-	return success_response(result, request, "عملیات seed انجام شد")
+	return success_response(result, request, "SEED_DONE")
 
 
 @router.get("/{model_id}", summary="جزئیات مدل صوت")
@@ -110,7 +110,7 @@ async def get_voice_model(
 	_require_admin(ctx)
 	model = AIVoiceModelRepository(db).get_by_id(model_id)
 	if not model:
-		raise ApiError("MODEL_NOT_FOUND", "مدل صوت یافت نشد", http_status=404)
+		raise ApiError("MODEL_NOT_FOUND", "MODEL_NOT_FOUND", http_status=404)
 	return success_response(serialize_voice_model(model), request)
 
 
@@ -125,7 +125,7 @@ async def create_voice_model(
 	repo = AIVoiceModelRepository(db)
 	code = str(payload.get("code") or "").strip()
 	if repo.get_by_code(code):
-		raise ApiError("DUPLICATE_MODEL_CODE", "کد مدل تکراری است", http_status=400)
+		raise ApiError("DUPLICATE_MODEL_CODE", "DUPLICATE_MODEL_CODE", http_status=400)
 	model = AIVoiceModel(
 		code="tmp",
 		kind="stt",
@@ -156,7 +156,7 @@ async def update_voice_model(
 	repo = AIVoiceModelRepository(db)
 	model = repo.get_by_id(model_id)
 	if not model:
-		raise ApiError("MODEL_NOT_FOUND", "مدل صوت یافت نشد", http_status=404)
+		raise ApiError("MODEL_NOT_FOUND", "MODEL_NOT_FOUND", http_status=404)
 	apply_voice_model_payload(model, payload, creating=False)
 	if model.is_default:
 		clear_other_defaults(db, model.kind, model.id)
@@ -177,10 +177,10 @@ async def deactivate_voice_model(
 	repo = AIVoiceModelRepository(db)
 	model = repo.get_by_id(model_id)
 	if not model:
-		raise ApiError("MODEL_NOT_FOUND", "مدل صوت یافت نشد", http_status=404)
+		raise ApiError("MODEL_NOT_FOUND", "MODEL_NOT_FOUND", http_status=404)
 	model.is_active = False
 	db.commit()
-	return success_response({"id": model.id}, request, "مدل صوت غیرفعال شد")
+	return success_response({"id": model.id}, request, "VOICE_MODEL_DISABLED")
 
 
 @router.post("/{model_id}/test", summary="آزمایش کوتاه STT/TTS")
@@ -194,7 +194,7 @@ async def test_voice_model(
 	_require_admin(ctx)
 	model = AIVoiceModelRepository(db).get_by_id(model_id)
 	if not model:
-		raise ApiError("MODEL_NOT_FOUND", "مدل صوت یافت نشد", http_status=404)
+		raise ApiError("MODEL_NOT_FOUND", "MODEL_NOT_FOUND", http_status=404)
 	settings = get_settings()
 	stack = resolve_voice_stack(
 		db,

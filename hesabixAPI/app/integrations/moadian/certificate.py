@@ -15,9 +15,7 @@ from app.core.responses import ApiError
 def normalize_certificate_pem(raw: str) -> str:
     pem = (raw or "").strip().replace("\r\n", "\n").replace("\r", "\n")
     if not pem:
-        raise ApiError(
-            "TAX_CERTIFICATE_REQUIRED",
-            "گواهی امضای الکترونیک برای اتصال به سامانه مودیان (API v2) الزامی است.",
+        raise ApiError("TAX_CERTIFICATE_REQUIRED", "TAX_CERTIFICATE_REQUIRED",
             http_status=400,
         )
     if "-----BEGIN CERTIFICATE-----" not in pem:

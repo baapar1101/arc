@@ -1,9 +1,17 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../core/api_client.dart';
 import '../models/business_dashboard_models.dart';
 import 'business_dashboard_service.dart';
 import 'support_service.dart';
 import 'announcements_service.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// سرویس داشبورد پروفایل کاربر
 ///
@@ -128,7 +136,7 @@ class ProfileDashboardService {
     final items = <DashboardWidgetDefinition>[
       DashboardWidgetDefinition(
         key: 'profile_recent_businesses',
-        title: 'کسب‌وکارهای شما',
+        title: _svcL10n().profileDashboardYourBusinesses,
         icon: 'business',
         version: 1,
         permissionsRequired: const <String>[],
@@ -142,7 +150,7 @@ class ProfileDashboardService {
       ),
       DashboardWidgetDefinition(
         key: 'profile_announcements',
-        title: 'اعلان‌ها',
+        title: _svcL10n().profileDashboardAnnouncements,
         icon: 'notifications',
         version: 1,
         permissionsRequired: const <String>[],
@@ -156,7 +164,7 @@ class ProfileDashboardService {
       ),
       DashboardWidgetDefinition(
         key: 'profile_support_tickets',
-        title: 'تیکت‌های پشتیبانی',
+        title: _svcL10n().supportTickets,
         icon: 'support_agent',
         version: 1,
         permissionsRequired: const <String>[],

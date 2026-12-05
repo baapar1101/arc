@@ -7,6 +7,7 @@ import io
 from typing import Any, Dict, Tuple
 
 from sqlalchemy.orm import Session
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 _MAX_ROWS = 10_000
 
@@ -77,13 +78,13 @@ def export_business_file(
 
     if et == "persons":
         if f == "pdf":
-            raise ValueError("خروجی PDF اشخاص از AI فعلاً پشتیبانی نمی‌شود؛ format=excel بزنید")
+            raise ValueError("AI_VE_662ae820a7bc")
         data = export_persons_sync(db, business_id, filters)
         return data, f"persons_{business_id}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
     if et == "products":
         if f == "pdf":
-            raise ValueError("خروجی PDF محصولات از AI فعلاً پشتیبانی نمی‌شود")
+            raise ValueError("AI_VE_1c1b8df69f4b")
         data = export_products_sync(db, business_id, filters)
         return data, f"products_{business_id}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -137,4 +138,4 @@ def export_business_file(
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
 
-    raise ValueError(f"export_type نامعتبر: {export_type}")
+    raise ValueError(mcp_fmt("AI_VF_06dc492ac88c", export_type=export_type))

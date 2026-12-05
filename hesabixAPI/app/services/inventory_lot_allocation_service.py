@@ -58,7 +58,7 @@ def parse_payload_lot_allocations(payload: Dict[str, Any] | None) -> List[Dict[s
             }]
         return []
     if not isinstance(raw, list):
-        raise ApiError("INVALID_LOT_ALLOCATION", "ساختار تخصیص لات نامعتبر است", http_status=422)
+        raise ApiError("INVALID_LOT_ALLOCATION", "INVALID_LOT_ALLOCATION", http_status=422)
     return [item for item in raw if isinstance(item, dict)]
 
 
@@ -127,9 +127,7 @@ def scale_allocations_to_qty(
 def validate_allocation_sum(line_quantity: Decimal, allocated: Sequence[Tuple[Any, Decimal]]) -> None:
     total = sum((qty for _, qty in allocated), ZERO)
     if total != _d(line_quantity):
-        raise ApiError(
-            "LOT_ALLOCATION_MISMATCH",
-            "جمع تخصیص لات‌ها با مقدار ردیف برابر نیست",
+        raise ApiError("LOT_ALLOCATION_MISMATCH", "LOT_ALLOCATION_MISMATCH",
             http_status=422,
             details={"line_quantity": str(_d(line_quantity)), "allocated": str(total)},
         )
@@ -150,7 +148,7 @@ def _resolve_lot_from_item(
         try:
             lid = int(lot_id)
         except (TypeError, ValueError) as exc:
-            raise ApiError("INVALID_LOT_ALLOCATION", "شناسه لات نامعتبر است", http_status=422) from exc
+            raise ApiError("INVALID_LOT_ALLOCATION", "INVALID_LOT_ALLOCATION", http_status=422) from exc
         lot = (
             db.query(InventoryLot)
             .filter(
@@ -161,7 +159,7 @@ def _resolve_lot_from_item(
             .first()
         )
         if lot is None:
-            raise ApiError("LOT_NOT_FOUND", "لات انتخاب‌شده یافت نشد", http_status=422)
+            raise ApiError("LOT_NOT_FOUND", "LOT_NOT_FOUND", http_status=422)
         return lot
     from app.services.inventory_lot_service import _as_date
 
@@ -240,9 +238,7 @@ def slice_lots_across_quantities(
                 remaining.pop(0)
             need_left -= take
         if need_left > ZERO:
-            raise ApiError(
-                "INSUFFICIENT_LOT",
-                "موجودی لات برای تفکیک واریانت کافی نیست",
+            raise ApiError("INSUFFICIENT_LOT", "INSUFFICIENT_LOT",
                 http_status=409,
                 details={"shortage_main": str(need_left), "variant_id": variant_id},
             )
@@ -415,14 +411,12 @@ def persist_invoice_lot_allocations(
     ).delete(synchronize_session=False)
     if not is_expiry_tracked_product(product):
         if parse_payload_lot_allocations(payload):
-            raise ApiError("EXPIRY_NOT_ENABLED", "برای کالای بدون ردیابی تاریخ نمی‌توان لات ثبت کرد", http_status=422)
+            raise ApiError("EXPIRY_NOT_ENABLED", "EXPIRY_NOT_ENABLED", http_status=422)
         db.flush()
         return []
     if str(product.inventory_mode or "bulk") == "unique":
         if parse_payload_lot_allocations(payload):
-            raise ApiError(
-                "LOT_UNIQUE_NOT_SUPPORTED",
-                "کالای یونیک تاریخ را روی هر واحد نگه می‌دارد، نه روی لات جمعی",
+            raise ApiError("LOT_UNIQUE_NOT_SUPPORTED", "LOT_UNIQUE_NOT_SUPPORTED",
                 http_status=422,
             )
         db.flush()
@@ -474,9 +468,7 @@ def persist_invoice_lot_allocations(
                     exclude_invoice_line_id=int(invoice_line.id),
                 )
             if not items:
-                raise ApiError(
-                    "LOT_REQUIRED",
-                    "برای ورود کالای تاریخ‌دار باید لات و تاریخ تولید/انقضا ثبت شود",
+                raise ApiError("LOT_REQUIRED", "LOT_REQUIRED",
                     http_status=422,
                 )
         else:
@@ -527,7 +519,7 @@ def persist_invoice_lot_allocations(
         if qty <= 0:
             qty = qty_line
         if qty <= 0:
-            raise ApiError("INVALID_LOT_ALLOCATION", "مقدار تخصیص لات باید بزرگ‌تر از صفر باشد", http_status=422)
+            raise ApiError("INVALID_LOT_ALLOCATION", "INVALID_LOT_ALLOCATION", http_status=422)
         lot = _resolve_lot_from_item(
             db,
             business_id,
@@ -543,9 +535,7 @@ def persist_invoice_lot_allocations(
                 allow_expired_confirm=allow_expired_confirm,
                 allow_unsellable=allow_unsellable,
             ):
-                raise ApiError(
-                    "EXPIRED_LOT_BLOCKED",
-                    "فروش/خروج لات منقضی یا مسدود برای این کالا مجاز نیست",
+                raise ApiError("EXPIRED_LOT_BLOCKED", "EXPIRED_LOT_BLOCKED",
                     http_status=409,
                     details={"lot_id": int(lot.id)},
                 )
@@ -679,9 +669,7 @@ def attach_warehouse_line_lots_from_payload(
                 return persist_warehouse_lot_allocations(
                     db, business_id, warehouse_line, product, [(int(lot.id), _d(warehouse_line.quantity))]
                 )
-            raise ApiError(
-                "LOT_REQUIRED",
-                "برای ورود کالای تاریخ‌دار باید لات و تاریخ تولید/انقضا ثبت شود",
+            raise ApiError("LOT_REQUIRED", "LOT_REQUIRED",
                 http_status=422,
             )
         converted: List[Tuple[int, Decimal]] = []
@@ -706,7 +694,7 @@ def attach_warehouse_line_lots_from_payload(
         if qty <= 0:
             qty = qty_source
         if qty <= 0:
-            raise ApiError("INVALID_LOT_ALLOCATION", "مقدار تخصیص لات باید بزرگ‌تر از صفر باشد", http_status=422)
+            raise ApiError("INVALID_LOT_ALLOCATION", "INVALID_LOT_ALLOCATION", http_status=422)
         lot = _resolve_lot_from_item(
             db,
             business_id,
@@ -722,9 +710,7 @@ def attach_warehouse_line_lots_from_payload(
             from app.services.inventory_lot_service import is_lot_sellable
 
             if not is_lot_sellable(lot, product, doc_date) and not allow_expired_confirm:
-                raise ApiError(
-                    "EXPIRED_LOT_BLOCKED",
-                    "فروش/خروج لات منقضی یا مسدود برای این کالا مجاز نیست",
+                raise ApiError("EXPIRED_LOT_BLOCKED", "EXPIRED_LOT_BLOCKED",
                     http_status=409,
                     details={"lot_id": int(lot.id)},
                 )
@@ -737,9 +723,7 @@ def attach_warehouse_line_lots_from_payload(
                 doc_date,
             )
             if avail < qty_main:
-                raise ApiError(
-                    "INSUFFICIENT_LOT",
-                    f"موجودی لات «{lot.lot_code}» کافی نیست",
+                raise ApiError("INSUFFICIENT_LOT", "INSUFFICIENT_LOT",
                     http_status=409,
                     details={
                         "lot_id": int(lot.id),
@@ -774,7 +758,7 @@ def copy_invoice_lot_allocations_to_warehouse_line(
         converted.append((int(row.lot_id), qty_main))
         source_map[int(row.lot_id)] = int(row.id)
     if is_expiry_tracked_product(product) and str(product.inventory_mode or "bulk") != "unique" and not converted:
-        raise ApiError("LOT_REQUIRED", "برای این کالا تخصیص لات الزامی است", http_status=422)
+        raise ApiError("LOT_REQUIRED", "LOT_REQUIRED", http_status=422)
     converted = scale_allocations_to_qty(converted, _d(warehouse_line.quantity))
     if converted:
         validate_allocation_sum(_d(warehouse_line.quantity), converted)
@@ -827,8 +811,6 @@ def assert_transfer_lot_allocations_match(
         }
 
     if _map(int(out_line.id)) != _map(int(in_line.id)):
-        raise ApiError(
-            "TRANSFER_LOT_MISMATCH",
-            "تخصیص لات دو سمت حواله انتقال یکسان نیست",
+        raise ApiError("TRANSFER_LOT_MISMATCH", "TRANSFER_LOT_MISMATCH",
             http_status=422,
         )

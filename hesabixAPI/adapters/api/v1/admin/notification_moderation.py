@@ -208,16 +208,16 @@ def approve_template(
     queue_item = queue_repo.get_by_id(queue_id)
     
     if not queue_item:
-        raise ApiError("QUEUE_ITEM_NOT_FOUND", "آیتم صف یافت نشد", http_status=404)
+        raise ApiError("QUEUE_ITEM_NOT_FOUND", "QUEUE_ITEM_NOT_FOUND", http_status=404)
     
     if queue_item.status == 'completed':
-        raise ApiError("ALREADY_COMPLETED", "این آیتم قبلاً بررسی شده است", http_status=400)
+        raise ApiError("ALREADY_COMPLETED", "ALREADY_COMPLETED", http_status=400)
     
     template_repo = BusinessNotificationTemplateRepository(db)
     template = template_repo.get_by_id(queue_item.template_id, business_id=queue_item.business_id)
     
     if not template:
-        raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+        raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
     
     # ادغام دلیل AI با یادداشت مدیر برای مالک
     ai_summary = _build_ai_summary_for_owner(queue_item)
@@ -269,16 +269,16 @@ def reject_template(
     queue_item = queue_repo.get_by_id(queue_id)
     
     if not queue_item:
-        raise ApiError("QUEUE_ITEM_NOT_FOUND", "آیتم صف یافت نشد", http_status=404)
+        raise ApiError("QUEUE_ITEM_NOT_FOUND", "QUEUE_ITEM_NOT_FOUND", http_status=404)
     
     if queue_item.status == 'completed':
-        raise ApiError("ALREADY_COMPLETED", "این آیتم قبلاً بررسی شده است", http_status=400)
+        raise ApiError("ALREADY_COMPLETED", "ALREADY_COMPLETED", http_status=400)
     
     template_repo = BusinessNotificationTemplateRepository(db)
     template = template_repo.get_by_id(queue_item.template_id, business_id=queue_item.business_id)
     
     if not template:
-        raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+        raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
     
     # ادغام دلیل AI با دلیل رد و یادداشت برای مالک
     ai_summary = _build_ai_summary_for_owner(queue_item)
@@ -330,24 +330,22 @@ def admin_edit_queue_template(
     queue_repo = NotificationModerationQueueRepository(db)
     queue_item = queue_repo.get_by_id(queue_id)
     if not queue_item:
-        raise ApiError("QUEUE_ITEM_NOT_FOUND", "آیتم صف یافت نشد", http_status=404)
+        raise ApiError("QUEUE_ITEM_NOT_FOUND", "QUEUE_ITEM_NOT_FOUND", http_status=404)
     if queue_item.status not in ("admin_reviewing", "ai_reviewed"):
-        raise ApiError(
-            "INVALID_STATUS",
-            "فقط برای آیتم‌های در وضعیت «بررسی شده AI» یا «در بررسی مدیر» امکان ویرایش وجود دارد",
+        raise ApiError("INVALID_STATUS", "INVALID_STATUS",
             http_status=400
         )
     template_repo = BusinessNotificationTemplateRepository(db)
     template = template_repo.get_by_id(queue_item.template_id, business_id=queue_item.business_id)
     if not template:
-        raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+        raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
     update_data = {}
     if data.subject is not None:
         update_data["subject"] = data.subject
     if data.body is not None:
         update_data["body"] = data.body
     if not update_data:
-        return success_response({"message": "چیزی برای به‌روزرسانی ارسال نشده", "template_id": template.id}, request)
+        return success_response({"message": "NOTHING_TO_UPDATE", "template_id": template.id}, request)
     template_repo.update(template, update_data)
     db.commit()
     return success_response({
@@ -408,7 +406,7 @@ def get_template_for_review(
     template = template_repo.get_by_id(template_id, business_id=None)
     
     if not template:
-        raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+        raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
     
     # دریافت اطلاعات کسب‌وکار
     business = db.query(Business).filter(Business.id == template.business_id).first()

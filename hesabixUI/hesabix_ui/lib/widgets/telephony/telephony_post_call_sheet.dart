@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/telephony/telephony_session_controller.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'telephony_party.dart';
 
 Future<void> showTelephonyPostCallSheet(
@@ -20,7 +21,7 @@ Future<void> showTelephonyPostCallSheet(
   String category = '${call['category'] ?? 'support'}';
   String outcome = '${call['outcome'] ?? 'completed'}';
 
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   final categories = {
     'sales': t.telephonyCategorySales,
     'support': t.telephonyCategorySupport,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -119,12 +121,12 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
     return Scaffold(
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('صورت جریان وجوه نقد'),
+            Text(appL10n().reportsCashFlowTitle),
             Text(
-              'روش مستقیم + غیرمستقیم (IAS 7)',
+              appL10n().cashFlDirectIndirectMethodIas7,
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
             ),
           ],
@@ -182,8 +184,8 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
                 width: 250,
                 child: DropdownButtonFormField<int>(
                   value: _fiscalYearId,
-                  decoration: const InputDecoration(
-                    labelText: 'سال مالی',
+                  decoration: InputDecoration(
+                    labelText: appL10n().installmentsFiltersFiscalYear,
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -209,7 +211,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
               SizedBox(
                 width: 200,
                 child: DateInputField(
-                  labelText: 'از تاریخ',
+                  labelText: appL10n().dateFrom,
                   value: _fromDate,
                   calendarController: widget.calendarController,
                   onChanged: (v) => setState(() => _fromDate = v),
@@ -218,21 +220,21 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
               SizedBox(
                 width: 200,
                 child: DateInputField(
-                  labelText: 'تا تاریخ',
+                  labelText: appL10n().dateTo,
                   value: _toDate,
                   calendarController: widget.calendarController,
                   onChanged: (v) => setState(() => _toDate = v),
                 ),
               ),
               FilterChip(
-                label: const Text('روش غیرمستقیم'),
+                label: Text(appL10n().cashFlIndirectMethod),
                 selected: _showIndirect,
                 onSelected: (v) => setState(() => _showIndirect = v),
               ),
               FilledButton.icon(
                 onPressed: _loading ? null : _fetch,
                 icon: const Icon(Icons.assessment_outlined),
-                label: const Text('نمایش گزارش'),
+                label: Text(appL10n().cashFlShowReport),
               ),
             ],
           ),
@@ -246,9 +248,9 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
             spacing: 24,
             runSpacing: 10,
             children: [
-              _metric('مانده ابتدای دوره', _data!['opening_cash']),
-              _metric('تغییر خالص نقد', _data!['net_change']),
-              _metric('مانده پایان دوره', _data!['closing_cash']),
+              _metric(appL10n().glRepOpeningBalance, _data!['opening_cash']),
+              _metric(appL10n().cashFlNetCashChange, _data!['net_change']),
+              _metric(appL10n().cashFlClosingBalance, _data!['closing_cash']),
             ],
           ),
         ),
@@ -258,20 +260,20 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
     final sections = _data!['sections'] is Map
         ? Map<String, dynamic>.from(_data!['sections'] as Map)
         : <String, dynamic>{};
-    const labels = {
-      'operating': 'فعالیت‌های عملیاتی (روش مستقیم)',
-      'investing': 'فعالیت‌های سرمایه‌گذاری (IAS 7)',
-      'financing': 'فعالیت‌های تأمین مالی (IAS 7)',
-      'transfers': 'انتقالات',
-      'fx_and_other': 'تسعیر و سایر',
+    final labels = {
+      'operating': appL10n().cashFlOperatingActivitiesDirectMethod,
+      'investing': appL10n().cashFlInvestingActivitiesIas7,
+      'financing': appL10n().cashFlFinancingActivitiesIas7,
+      'transfers': appL10n().cashFlTransfers,
+      'fx_and_other': appL10n().cashFlRevaluationAndOther,
     };
     return Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ListTile(
+          ListTile(
             title: Text(
-              'روش مستقیم — گردش نقد بر اساس طرف مقابل',
+              appL10n().cashFlDirectMethodCashFlowByCounterparty,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -282,7 +284,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
             return ListTile(
               title: Text(entry.value),
               subtitle: Text(
-                'ورودی: ${_number(item['inflows'])}  •  خروجی: ${_number(item['outflows'])}',
+                appL10n().cashFlInP0OutP1('${_number(item['inflows'])}', '${_number(item['outflows'])}'),
               ),
               trailing: Text(
                 _number(item['net']),
@@ -306,12 +308,12 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ListTile(
+          ListTile(
             title: Text(
-              'روش غیرمستقیم — از سود خالص به جریان عملیاتی',
+              appL10n().cashFlIndirectMethodFromNetIncomeTo,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
-            subtitle: Text('IAS 7 · تعدیل سرمایه در گردش و استهلاک'),
+            subtitle: Text(appL10n().cashFlIas7WorkingCapitalAndDepreciation),
           ),
           ...lines.map((raw) {
             final row = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
@@ -326,8 +328,8 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
           }),
           const Divider(height: 1),
           ListTile(
-            title: const Text(
-              'جریان نقد عملیاتی (غیرمستقیم)',
+            title: Text(
+              appL10n().cashFlOperatingCashFlowIndirect,
               style: TextStyle(fontWeight: FontWeight.w800),
             ),
             trailing: Text(
@@ -337,7 +339,7 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
           ),
           ListTile(
             dense: true,
-            title: const Text('اختلاف با روش مستقیم (bridge)'),
+            title: Text(appL10n().cashFlDifferenceVsDirectMethodBridge),
             subtitle: note.isEmpty ? null : Text(note, style: const TextStyle(fontSize: 11)),
             trailing: Text(
               _number(bridge),
@@ -361,9 +363,9 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
       margin: const EdgeInsets.only(top: 12),
       child: Column(
         children: [
-          const ListTile(
+          ListTile(
             title: Text(
-              'گردش بر اساس نوع سند',
+              appL10n().cashFlFlowByDocumentType,
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -403,8 +405,8 @@ class _CashFlowReportPageState extends State<CashFlowReportPage> {
             children: [
               const Icon(Icons.error_outline),
               const SizedBox(height: 8),
-              Text(_error ?? 'خطا در دریافت گزارش'),
-              TextButton(onPressed: _fetch, child: const Text('تلاش مجدد')),
+              Text(_error ?? appL10n().pnlPerErrorLoadingReport),
+              TextButton(onPressed: _fetch, child: Text(appL10n().loanFacilityRetry)),
             ],
           ),
         ),

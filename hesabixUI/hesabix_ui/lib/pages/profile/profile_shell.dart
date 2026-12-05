@@ -16,6 +16,7 @@ import '../../widgets/logout_button.dart';
 import '../../widgets/notification/notification_bell_button.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../theme/brand_logo.dart';
 import '../../theme/tokens/extensions.dart';
 import '../../utils/responsive_helper.dart';
@@ -93,7 +94,7 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
     } catch (e) {
       // اگر GoRouterState در دسترس نیست، از default استفاده کن
     }
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final destinations = <_Dest>[
       _Dest(t.dashboard, Icons.dashboard_outlined, Icons.dashboard, '/user/profile/dashboard'),
       _Dest(t.newBusiness, Icons.add_business, Icons.add_business, '/user/profile/new-business'),
@@ -105,9 +106,9 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
 
     // اضافه کردن منوی اپراتور پشتیبانی
     final operatorDestinations = <_Dest>[
-      _Dest('داشبورد پشتیبانی', Icons.dashboard_outlined, Icons.dashboard, '/user/profile/operator/dashboard'),
-      _Dest('MCP پشتیبانی', Icons.smart_toy_outlined, Icons.smart_toy, '/user/profile/operator/mcp-connections'),
-      _Dest('صندوق ورودی', Icons.inbox_outlined, Icons.inbox, '/user/profile/operator'),
+      _Dest(appL10n().opDashSupportDashboard, Icons.dashboard_outlined, Icons.dashboard, '/user/profile/operator/dashboard'),
+      _Dest(appL10n().aSupportMcpConnectionsPageSupportMcp, Icons.smart_toy_outlined, Icons.smart_toy, '/user/profile/operator/mcp-connections'),
+      _Dest(appL10n().opDashInbox, Icons.inbox_outlined, Icons.inbox, '/user/profile/operator'),
     ];
 
     // اضافه کردن منوی تنظیمات سیستم برای ادمین‌ها

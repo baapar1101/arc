@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../services/currency_service.dart';
@@ -9,14 +11,14 @@ import '../multi_currency_gate.dart';
 ///
 /// فقط وقتی [isMultiCurrency] و بیش از یک ارز فعال باشد نمایش داده می‌شود.
 class ReportCurrencyFilterDropdown extends StatefulWidget {
-  const ReportCurrencyFilterDropdown({
+  ReportCurrencyFilterDropdown({
     super.key,
     required this.businessId,
     required this.isMultiCurrency,
     required this.selectedCurrencyId,
     required this.onChanged,
-    this.label = 'ارز',
-    this.allCurrenciesLabel = 'همه ارزها (معادل پایه)',
+    this.label,
+    this.allCurrenciesLabel,
     this.width = 220,
     this.dense = true,
     this.autoSelectDefault = false,
@@ -26,8 +28,8 @@ class ReportCurrencyFilterDropdown extends StatefulWidget {
   final bool isMultiCurrency;
   final int? selectedCurrencyId;
   final ValueChanged<int?> onChanged;
-  final String label;
-  final String allCurrenciesLabel;
+  final String? label;
+  final String? allCurrenciesLabel;
   final double width;
   final bool dense;
 
@@ -109,7 +111,7 @@ class _ReportCurrencyFilterDropdownState
     final code = (c['code'] ?? '').toString();
     final isDefault = c['is_default'] == true;
     final base = code.isNotEmpty && title != code ? '$title ($code)' : title;
-    return isDefault ? '$base — پایه' : base;
+    return isDefault ? appL10n().fxFiltP0Base('${base}') : base;
   }
 
   @override
@@ -124,7 +126,7 @@ class _ReportCurrencyFilterDropdownState
                 value: widget.selectedCurrencyId,
                 isDense: widget.dense,
                 decoration: InputDecoration(
-                  labelText: widget.label,
+                  labelText: (widget.label ?? appL10n().loanFacilitySummaryCurrency),
                   border: const OutlineInputBorder(),
                   isDense: widget.dense,
                   errorText: _error,
@@ -135,7 +137,7 @@ class _ReportCurrencyFilterDropdownState
                 items: [
                   DropdownMenuItem<int?>(
                     value: null,
-                    child: Text(widget.allCurrenciesLabel),
+                    child: Text((widget.allCurrenciesLabel ?? appL10n().pplTxAllCurrenciesBaseEquivalent)),
                   ),
                   ..._currencies.map((c) {
                     final id = (c['id'] as num?)?.toInt();

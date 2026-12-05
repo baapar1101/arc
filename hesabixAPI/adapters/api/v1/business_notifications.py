@@ -123,7 +123,7 @@ def list_templates(
 ):
     """لیست قالب‌های یک کسب‌وکار"""
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     filters = {
         "status": status,
@@ -179,13 +179,13 @@ def get_template(
 ):
     """دریافت جزئیات یک قالب"""
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     repo = BusinessNotificationTemplateRepository(db)
     template = repo.get_by_id(template_id, business_id)
     
     if not template:
-        raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+        raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
     
     data = {
         "id": template.id,
@@ -231,7 +231,7 @@ def sms_cost_estimate(
     برآورد هزینه پیامک برای ورک‌فلو / UI (بر اساس متن خام قالب و قیمت‌گذاری سیستم).
     """
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     svc = BusinessNotificationService(db)
     data = svc.estimate_sms_template_cost(business_id, template_id)
@@ -256,23 +256,23 @@ def create_template(
     قالب با وضعیت 'draft' ایجاد می‌شود و باید برای تایید ارسال شود
     """
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     if not ctx.has_business_permission("notifications", "write"):
-        raise ApiError("FORBIDDEN", "دسترسی ایجاد قالب ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     repo = BusinessNotificationTemplateRepository(db)
     
     # بررسی تکراری بودن code
     existing = repo.get_by_code(business_id, data.code)
     if existing:
-        raise ApiError("CODE_EXISTS", "کد قالب تکراری است", http_status=409)
+        raise ApiError("CODE_EXISTS", "CODE_EXISTS", http_status=409)
     
     # بررسی event_type معتبر باشد
     event_repo = NotificationEventTypeRepository(db)
     event_type = event_repo.get_by_code(data.event_type)
     if not event_type:
-        raise ApiError("INVALID_EVENT_TYPE", "نوع رویداد نامعتبر است", http_status=400)
+        raise ApiError("INVALID_EVENT_TYPE", "INVALID_EVENT_TYPE", http_status=400)
     
     # اعتبارسنجی قالب
     renderer = TemplateRenderService()
@@ -282,9 +282,7 @@ def create_template(
     )
     
     if not validation['is_valid']:
-        raise ApiError(
-            "INVALID_TEMPLATE",
-            f"قالب نامعتبر است: {', '.join(validation['errors'])}",
+        raise ApiError("INVALID_TEMPLATE", "INVALID_TEMPLATE",
             http_status=400
         )
     
@@ -325,22 +323,20 @@ def update_template(
 ):
     """به‌روزرسانی قالب"""
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     if not ctx.has_business_permission("notifications", "write"):
-        raise ApiError("FORBIDDEN", "دسترسی ویرایش قالب ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     repo = BusinessNotificationTemplateRepository(db)
     template = repo.get_by_id(template_id, business_id)
     
     if not template:
-        raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+        raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
     
     # قالب‌های تایید شده را نمی‌توان ویرایش کرد
     if template.status == "approved":
-        raise ApiError(
-            "CANNOT_EDIT_APPROVED",
-            "قالب تایید شده قابل ویرایش نیست. باید قالب جدید ایجاد کنید.",
+        raise ApiError("CANNOT_EDIT_APPROVED", "CANNOT_EDIT_APPROVED",
             http_status=400
         )
     
@@ -356,9 +352,7 @@ def update_template(
         )
         
         if not validation['is_valid']:
-            raise ApiError(
-                "INVALID_TEMPLATE",
-                f"قالب نامعتبر است: {', '.join(validation['errors'])}",
+            raise ApiError("INVALID_TEMPLATE", "INVALID_TEMPLATE",
                 http_status=400
             )
     
@@ -391,18 +385,16 @@ def submit_for_approval(
     قالب وارد صف بررسی می‌شود و ابتدا توسط AI بررسی می‌شود
     """
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     template_repo = BusinessNotificationTemplateRepository(db)
     template = template_repo.get_by_id(template_id, business_id)
     
     if not template:
-        raise ApiError("TEMPLATE_NOT_FOUND", "قالب یافت نشد", http_status=404)
+        raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
     
     if template.status not in ["draft", "rejected"]:
-        raise ApiError(
-            "INVALID_STATUS",
-            f"قالب در وضعیت {template.status} قابل ارسال برای تایید نیست",
+        raise ApiError("INVALID_STATUS", "INVALID_STATUS",
             http_status=400
         )
     
@@ -411,9 +403,7 @@ def submit_for_approval(
     existing = queue_repo.get_by_template(template_id)
     
     if existing:
-        raise ApiError(
-            "ALREADY_IN_QUEUE",
-            "این قالب در حال حاضر در صف بررسی است",
+        raise ApiError("ALREADY_IN_QUEUE", "ALREADY_IN_QUEUE",
             http_status=409
         )
     
@@ -454,7 +444,7 @@ def preview_template(
 ):
     """پیش‌نمایش قالب با context نمونه"""
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     service = BusinessNotificationService(db)
     result = service.preview_template(business_id, template_id, data.sample_context)
@@ -480,10 +470,10 @@ def send_notification(
     از قالب فعال مرتبط با event_type استفاده می‌کند
     """
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     if not ctx.has_business_permission("notifications", "send"):
-        raise ApiError("FORBIDDEN", "دسترسی ارسال نوتیفیکیشن ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     service = BusinessNotificationService(db)
     result = service.send_to_person(
@@ -517,7 +507,7 @@ def list_send_logs(
 ):
     """لیست لاگ‌های ارسال"""
     if not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     filters = {
         "channel": channel,

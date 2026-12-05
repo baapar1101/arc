@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/glass.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'calendar_switcher.dart';
 import 'language_switcher.dart';
 import 'theme_mode_switcher.dart';
@@ -22,7 +23,7 @@ class SettingsMenuButton extends StatelessWidget {
   });
 
   void _showSettingsDialog(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     showGlassDialog(
       context: context,
@@ -86,7 +87,7 @@ class SettingsMenuButton extends StatelessWidget {
         child: const Icon(Icons.settings, size: 18),
       ),
       onPressed: () => _showSettingsDialog(context),
-      tooltip: AppLocalizations.of(context).settings,
+      tooltip: appL10n().settings,
     );
   }
 }

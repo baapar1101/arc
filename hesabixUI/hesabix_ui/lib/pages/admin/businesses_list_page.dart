@@ -2,6 +2,8 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -46,8 +48,8 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: adminTx(context, 'کسب‌وکارها', 'Businesses'),
-      subtitle: adminTx(context, 'فهرست و مدیریت کسب‌وکارهای سیستم', 'List and manage system businesses'),
+      title: appL10n().bizListBusinesses,
+      subtitle: appL10n().bizListListAndManageSystemBusinesses,
       body: DataTableWidget<Map<String, dynamic>>(
         config: DataTableConfig<Map<String, dynamic>>(
           endpoint: '/api/v1/admin/businesses/list',
@@ -55,32 +57,32 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
           columns: [
             TextColumn(
               'id',
-              adminTx(context, 'شناسه', 'ID'),
+              appL10n().workflowFieldPersonId,
               width: ColumnWidth.small,
               sortable: true,
             ),
             TextColumn(
               'name',
-              adminTx(context, 'نام کسب‌وکار', 'Business name'),
+              appL10n().barcodeBindingBusinessName,
               width: ColumnWidth.large,
               sortable: true,
               searchable: true,
             ),
             TextColumn(
               'business_type',
-              adminTx(context, 'نوع کسب‌وکار', 'Business type'),
+              appL10n().aBusinessesListPageBusinessType,
               width: ColumnWidth.medium,
               sortable: true,
             ),
             TextColumn(
               'business_field',
-              adminTx(context, 'زمینه فعالیت', 'Field'),
+              appL10n().businessField,
               width: ColumnWidth.medium,
               sortable: true,
             ),
             CustomColumn(
               'owner',
-              adminTx(context, 'مالک', 'Owner'),
+              appL10n().owner,
               width: ColumnWidth.large,
               builder: (item, index) {
                 final owner = item['owner'] as Map<String, dynamic>?;
@@ -88,7 +90,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8.0),
                     child: Text(
-                      adminTx(context, 'نامشخص', 'Unknown'),
+                      appL10n().bizListUnknown,
                       style: const TextStyle(color: Colors.grey),
                     ),
                   );
@@ -156,28 +158,28 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
             ),
             TextColumn(
               'phone',
-              adminTx(context, 'تلفن', 'Phone'),
+              appL10n().userPhone,
               width: ColumnWidth.medium,
               searchable: true,
               formatter: (item) => item['phone'] as String? ?? '-',
             ),
             TextColumn(
               'mobile',
-              adminTx(context, 'موبایل', 'Mobile'),
+              appL10n().mobile,
               width: ColumnWidth.medium,
               searchable: true,
               formatter: (item) => item['mobile'] as String? ?? '-',
             ),
             TextColumn(
               'national_id',
-              adminTx(context, 'شناسه ملی', 'National ID'),
+              appL10n().personNationalId,
               width: ColumnWidth.medium,
               searchable: true,
               formatter: (item) => item['national_id'] as String? ?? '-',
             ),
             TextColumn(
               'province',
-              adminTx(context, 'استان', 'Province'),
+              appL10n().province,
               width: ColumnWidth.medium,
               sortable: true,
               formatter: (item) {
@@ -190,7 +192,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
             ),
             CustomColumn(
               'status',
-              adminTx(context, 'وضعیت', 'Status'),
+              appL10n().loanFacilitySummaryStatus,
               width: ColumnWidth.medium,
               builder: (item, index) {
                 final isDeleted = item['is_deleted'] as bool? ?? false;
@@ -206,7 +208,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        adminTx(context, 'در حال حذف', 'Deleting'),
+                        appL10n().bizListDeleting,
                         style: TextStyle(
                           color: SemanticColorResolver.warning(context),
                           fontSize: 12,
@@ -226,7 +228,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      adminTx(context, 'فعال', 'Active'),
+                      appL10n().bizListActive,
                       style: TextStyle(
                         color: SemanticColorResolver.positive(context),
                         fontSize: 12,
@@ -239,7 +241,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
             ),
             DateColumn(
               'created_at',
-              adminTx(context, 'تاریخ ایجاد', 'Created'),
+              appL10n().ticketCreatedAt,
               width: ColumnWidth.medium,
               sortable: true,
               showTime: false,
@@ -257,7 +259,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
           enableGlobalSearch: true,
           showRefreshButton: true,
           showBackButton: false,
-          emptyStateMessage: adminTx(context, 'کسب‌وکاری یافت نشد', 'No businesses found'),
+          emptyStateMessage: appL10n().profileDashboardNoBusinesses,
           tableId: 'admin_businesses',
           onRowTap: (item) {
             // جلوگیری از ورود به کسب و کار حذف شده
@@ -266,11 +268,7 @@ class _BusinessesListPageState extends State<BusinessesListPage> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    adminTx(
-                      context,
-                      'این کسب‌وکار حذف شده است. از جزئیات می‌توانید آن را بازیابی کنید.',
-                      'This business is deleted. Open its details to restore it.',
-                    ),
+                    appL10n().bizListThisBusinessIsDeletedYouCan,
                   ),
                   backgroundColor: SemanticColorResolver.warning(context),
                 ),
@@ -310,7 +308,7 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final businessName = widget.business['name'] as String? ?? adminTx(context, 'نامشخص', 'Unknown');
+    final businessName = widget.business['name'] as String? ?? appL10n().taxVatUnknown;
     final isDeleted = widget.business['is_deleted'] as bool? ?? false;
     final isDeletionPending = widget.business['is_deletion_pending'] as bool? ?? false;
     final businessId = widget.business['id'] as int?;
@@ -348,7 +346,7 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                adminTx(context, 'در حال حذف', 'Deleting'),
+                                appL10n().bizListDeleting,
                                 style: TextStyle(
                                   color: SemanticColorResolver.warning(context),
                                   fontSize: 11,
@@ -374,7 +372,7 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
                               ),
                             )
                           : Icon(Icons.restore, size: 18),
-                      label: Text(_isRestoring ? adminTx(context, 'در حال بازیابی…', 'Restoring…') : adminTx(context, 'بازیابی', 'Restore')),
+                      label: Text(_isRestoring ? appL10n().bizListRestoring : appL10n().bizListRestore),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: SemanticColorResolver.positive(context),
                         foregroundColor: Colors.white,
@@ -399,9 +397,9 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
                       labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                       unselectedLabelStyle: const TextStyle(fontSize: 12),
                       tabs: [
-                        Tab(text: adminTx(context, 'اطلاعات کسب‌وکار', 'Business')),
-                        Tab(text: adminTx(context, 'کیف پول', 'Wallet')),
-                        Tab(text: adminTx(context, 'سیاست‌ها و پکیج‌ها', 'Policies')),
+                        Tab(text: appL10n().bizListBusinessInfo),
+                        Tab(text: appL10n().bizListWallet),
+                        Tab(text: appL10n().bizListPoliciesAndPackages),
                       ],
                     ),
                     Expanded(
@@ -430,23 +428,19 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
     final confirmed = await showGlassDialog<bool>(
       context: pageContext,
       builder: (dialogContext) => AlertDialog(
-        title: Text(adminTx(pageContext, 'بازیابی کسب‌وکار', 'Restore business')),
+        title: Text(appL10n().bizListRestoreBusiness),
         content: Text(
-          adminTx(
-            pageContext,
-            'کسب‌وکار «${widget.business['name']}» بازیابی شود؟',
-            'Restore “${widget.business['name']}”?',
-          ),
+          appL10n().bizListRestoreBusinessP0('${widget.business['name']}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(adminTx(pageContext, 'انصراف', 'Cancel')),
+            child: Text(appL10n().bizListCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.positive(dialogContext)),
-            child: Text(adminTx(pageContext, 'بازیابی', 'Restore')),
+            child: Text(appL10n().bizListRestore),
           ),
         ],
       ),
@@ -464,7 +458,7 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
       if (!pageContext.mounted) return;
       ScaffoldMessenger.of(pageContext).showSnackBar(
         SnackBar(
-          content: Text(adminTx(pageContext, 'کسب‌وکار بازیابی شد', 'Business restored')),
+          content: Text(appL10n().bizListBusinessRestored),
           backgroundColor: SemanticColorResolver.positive(context),
         ),
       );
@@ -474,7 +468,7 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
       ScaffoldMessenger.of(pageContext).showSnackBar(
         SnackBar(
           content: Text(
-            '${adminTx(pageContext, 'خطا در بازیابی کسب‌وکار', 'Could not restore the business')}: ${ErrorExtractor.forContext(e, pageContext)}',
+            '${AppLocalizations.of(pageContext).aBusinessesListPageCouldNotRestoreTheBusiness}: ${ErrorExtractor.forContext(e, pageContext)}',
           ),
           backgroundColor: SemanticColorResolver.negative(context),
         ),
@@ -498,64 +492,64 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildSectionTitle(theme, adminTx(context, 'اطلاعات اصلی', 'Basics')),
+          _buildSectionTitle(theme, appL10n().aBusinessesListPageBasics),
           _buildInfoCard(
             theme,
             [
-              _buildInfoRow(theme, adminTx(context, 'شناسه', 'ID'), widget.business['id']?.toString() ?? '-'),
-              _buildInfoRow(theme, adminTx(context, 'نام کسب‌وکار', 'Business name'), widget.business['name'] ?? '-'),
-              _buildInfoRow(theme, adminTx(context, 'نوع کسب‌وکار', 'Business type'), widget.business['business_type'] ?? '-'),
-              _buildInfoRow(theme, adminTx(context, 'زمینه فعالیت', 'Field'), widget.business['business_field'] ?? '-'),
+              _buildInfoRow(theme, appL10n().workflowFieldPersonId, widget.business['id']?.toString() ?? '-'),
+              _buildInfoRow(theme, appL10n().barcodeBindingBusinessName, widget.business['name'] ?? '-'),
+              _buildInfoRow(theme, appL10n().aBusinessesListPageBusinessType, widget.business['business_type'] ?? '-'),
+              _buildInfoRow(theme, appL10n().businessField, widget.business['business_field'] ?? '-'),
             ],
           ),
           const SizedBox(height: 16),
           
           if (owner != null) ...[
-            _buildSectionTitle(theme, adminTx(context, 'اطلاعات مالک', 'Owner')),
+            _buildSectionTitle(theme, appL10n().aBusinessesListPageOwner),
             _buildInfoCard(
               theme,
               [
-                _buildInfoRow(theme, adminTx(context, 'نام کامل', 'Full name'), owner['full_name'] ?? '-'),
-                _buildInfoRow(theme, adminTx(context, 'ایمیل', 'Email'), owner['email'] ?? '-'),
-                _buildInfoRow(theme, adminTx(context, 'موبایل', 'Mobile'), _cleanMobileNumber(owner['mobile'])),
+                _buildInfoRow(theme, appL10n().aBusinessesListPageFullName, owner['full_name'] ?? '-'),
+                _buildInfoRow(theme, appL10n().email, owner['email'] ?? '-'),
+                _buildInfoRow(theme, appL10n().mobile, _cleanMobileNumber(owner['mobile'])),
               ],
             ),
             const SizedBox(height: 16),
           ],
           
-          _buildSectionTitle(theme, adminTx(context, 'اطلاعات تماس', 'Contact')),
+          _buildSectionTitle(theme, appL10n().businessContactInfo),
           _buildInfoCard(
             theme,
             [
-              _buildInfoRow(theme, adminTx(context, 'تلفن', 'Phone'), widget.business['phone'] ?? '-'),
-              _buildInfoRow(theme, adminTx(context, 'موبایل', 'Mobile'), widget.business['mobile'] ?? '-'),
-              _buildInfoRow(theme, adminTx(context, 'آدرس', 'Address'), widget.business['address'] ?? '-'),
+              _buildInfoRow(theme, appL10n().userPhone, widget.business['phone'] ?? '-'),
+              _buildInfoRow(theme, appL10n().mobile, widget.business['mobile'] ?? '-'),
+              _buildInfoRow(theme, appL10n().address, widget.business['address'] ?? '-'),
               if (widget.business['province'] != null || widget.business['city'] != null)
                 _buildInfoRow(
                   theme,
-                  adminTx(context, 'موقعیت', 'Location'),
+                  appL10n().aBusinessesListPageLocation,
                   '${widget.business['province'] ?? ''}${widget.business['province'] != null && widget.business['city'] != null ? '، ' : ''}${widget.business['city'] ?? ''}',
                 ),
-              _buildInfoRow(theme, adminTx(context, 'کد پستی', 'Postal code'), widget.business['postal_code'] ?? '-'),
+              _buildInfoRow(theme, appL10n().postalCode, widget.business['postal_code'] ?? '-'),
             ],
           ),
           const SizedBox(height: 16),
           
-          _buildSectionTitle(theme, adminTx(context, 'اطلاعات ثبت', 'Registration')),
+          _buildSectionTitle(theme, appL10n().aBusinessesListPageRegistration),
           _buildInfoCard(
             theme,
             [
-              _buildInfoRow(theme, adminTx(context, 'شناسه ملی', 'National ID'), widget.business['national_id'] ?? '-'),
-              _buildInfoRow(theme, adminTx(context, 'شماره ثبت', 'Registration number'), widget.business['registration_number'] ?? '-'),
-              _buildInfoRow(theme, adminTx(context, 'شناسه اقتصادی', 'Economic ID'), widget.business['economic_id'] ?? '-'),
+              _buildInfoRow(theme, appL10n().personNationalId, widget.business['national_id'] ?? '-'),
+              _buildInfoRow(theme, appL10n().registrationNumber, widget.business['registration_number'] ?? '-'),
+              _buildInfoRow(theme, appL10n().economicId, widget.business['economic_id'] ?? '-'),
               _buildInfoRow(
                 theme,
-                adminTx(context, 'تاریخ ایجاد', 'Created'),
+                appL10n().ticketCreatedAt,
                 date_formatters.DateFormatters.formatServerDateTime(widget.business['created_at']),
               ),
               _buildInfoRow(
                 theme,
-                adminTx(context, 'آخرین بروزرسانی', 'Updated'),
+                appL10n().ticketUpdatedAt,
                 date_formatters.DateFormatters.formatServerDateTime(widget.business['updated_at']),
               ),
             ],
@@ -563,20 +557,20 @@ class _BusinessDetailsDialogState extends State<_BusinessDetailsDialog> {
           const SizedBox(height: 16),
           
           if (defaultCurrency != null || currencies.isNotEmpty) ...[
-            _buildSectionTitle(theme, adminTx(context, 'اطلاعات ارز', 'Currencies')),
+            _buildSectionTitle(theme, appL10n().aBusinessesListPageCurrencies),
             _buildInfoCard(
               theme,
               [
                 if (defaultCurrency != null)
                   _buildInfoRow(
                     theme,
-                    adminTx(context, 'ارز پیش‌فرض', 'Default currency'),
+                    appL10n().defaultCurrency,
                     '${defaultCurrency['title']} (${defaultCurrency['symbol']})',
                   ),
                 if (currencies.isNotEmpty)
                   _buildInfoRow(
                     theme,
-                    adminTx(context, 'ارزهای فعال', 'Active currencies'),
+                    appL10n().aBusinessesListPageActiveCurrencies,
                     currencies
                         .map((c) => '${c['title']} (${c['symbol']})')
                         .join('، '),
@@ -726,7 +720,7 @@ class _WalletTabState extends State<_WalletTab> {
       // استفاده از parseFormattedDouble برای تبدیل مقدار فرمت‌شده به عدد
       final amount = parseFormattedDouble(_amountController.text);
       if (amount == null || amount <= 0) {
-        throw Exception(adminTx(context, 'مبلغ نامعتبر است', 'Amount is invalid'));
+        throw Exception(appL10n().aBusinessesListPageAmountIsInvalid);
       }
 
       await BusinessApiService.addGiftBalanceAdmin(
@@ -749,7 +743,7 @@ class _WalletTabState extends State<_WalletTab> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(adminTx(context, 'موجودی هدیه اضافه شد', 'Gift balance added')),
+            content: Text(appL10n().bizListGiftBalanceAdded),
             backgroundColor: SemanticColorResolver.positive(context),
           ),
         );
@@ -785,7 +779,7 @@ class _WalletTabState extends State<_WalletTab> {
             Icon(Icons.error_outline, size: 48, color: SemanticColorResolver.negative(context)),
             const SizedBox(height: 16),
             Text(
-              adminTx(context, 'خطا در دریافت اطلاعات کیف‌پول', 'Could not load the wallet'),
+              appL10n().bizListErrorLoadingWalletInfo,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -798,7 +792,7 @@ class _WalletTabState extends State<_WalletTab> {
             ElevatedButton.icon(
               onPressed: _loadWalletData,
               icon: const Icon(Icons.refresh),
-              label: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+              label: Text(appL10n().bizListRetry),
             ),
           ],
         ),
@@ -812,13 +806,13 @@ class _WalletTabState extends State<_WalletTab> {
         children: [
           // نمایش اطلاعات کیف‌پول
           if (_walletData != null) ...[
-            _buildSectionTitle(theme, adminTx(context, 'وضعیت کیف‌پول', 'Wallet')),
+            _buildSectionTitle(theme, appL10n().aBusinessesListPageWallet),
             _buildWalletInfoCard(theme, _walletData!),
             const SizedBox(height: 24),
           ],
 
           // فرم افزودن موجودی هدیه
-          _buildSectionTitle(theme, adminTx(context, 'افزودن موجودی هدیه', 'Add gift balance')),
+          _buildSectionTitle(theme, appL10n().bizListAddGiftBalance),
           _buildGiftForm(theme),
         ],
       ),
@@ -850,7 +844,7 @@ class _WalletTabState extends State<_WalletTab> {
           children: [
             _buildInfoRow(
               theme,
-              adminTx(context, 'موجودی قابل استفاده', 'Available'),
+              appL10n().aBusinessesListPageAvailable,
               _formatCurrency(availableBalance, currencyCode),
               SemanticColorResolver.positive(context),
               FontWeight.bold,
@@ -858,19 +852,19 @@ class _WalletTabState extends State<_WalletTab> {
             const Divider(height: 24),
             _buildInfoRow(
               theme,
-              adminTx(context, 'موجودی در انتظار', 'Pending'),
+              appL10n().aBusinessesListPagePending,
               _formatCurrency(pendingBalance, currencyCode),
               SemanticColorResolver.warning(context),
             ),
             const Divider(height: 24),
             _buildInfoRow(
               theme,
-              adminTx(context, 'وضعیت', 'Status'),
-              status == 'active' ? adminTx(context, 'فعال', 'Active') : adminTx(context, 'معلق', 'Suspended'),
+              appL10n().loanFacilitySummaryStatus,
+              status == 'active' ? appL10n().isActive : appL10n().woocommerceOrderStatusOnHold,
               status == 'active' ? SemanticColorResolver.positive(context) : SemanticColorResolver.negative(context),
             ),
             const Divider(height: 24),
-            _buildInfoRow(theme, adminTx(context, 'ارز پایه', 'Currency'), currencyCode),
+            _buildInfoRow(theme, appL10n().kardexBaseCurrency, currencyCode),
           ],
         ),
       ),
@@ -926,8 +920,8 @@ class _WalletTabState extends State<_WalletTab> {
               TextFormField(
                 controller: _amountController,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'مبلغ *', 'Amount *'),
-                  hintText: adminTx(context, 'مثلاً 1,000,000', 'For example 1,000,000'),
+                  labelText: appL10n().bizListAmount,
+                  hintText: appL10n().bizListForExample1000000,
                   prefixIcon: const Icon(Icons.attach_money),
                   border: const OutlineInputBorder(),
                 ),
@@ -939,11 +933,11 @@ class _WalletTabState extends State<_WalletTab> {
                 ],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return adminTx(context, 'مبلغ الزامی است', 'Amount is required');
+                    return appL10n().invTxAmountIsRequired;
                   }
                   final amount = parseFormattedDouble(value);
                   if (amount == null || amount <= 0) {
-                    return adminTx(context, 'مبلغ باید بزرگ‌تر از صفر باشد', 'Amount must be greater than zero');
+                    return appL10n().aBusinessesListPageAmountMustBeGreaterThanZero;
                   }
                   return null;
                 },
@@ -952,8 +946,8 @@ class _WalletTabState extends State<_WalletTab> {
               TextFormField(
                 controller: _descriptionController,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'توضیحات', 'Description'),
-                  hintText: adminTx(context, 'اختیاری', 'Optional'),
+                  labelText: appL10n().bizListDescription,
+                  hintText: appL10n().bizListOptional,
                   prefixIcon: const Icon(Icons.description),
                   border: const OutlineInputBorder(),
                 ),
@@ -963,8 +957,8 @@ class _WalletTabState extends State<_WalletTab> {
               TextFormField(
                 controller: _reasonController,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'دلیل', 'Reason'),
-                  hintText: adminTx(context, 'اختیاری', 'Optional'),
+                  labelText: appL10n().bizListReason,
+                  hintText: appL10n().bizListOptional,
                   prefixIcon: const Icon(Icons.info_outline),
                   border: const OutlineInputBorder(),
                 ),
@@ -974,15 +968,15 @@ class _WalletTabState extends State<_WalletTab> {
               TextFormField(
                 controller: _giftConfirmController,
                 decoration: InputDecoration(
-                  labelText: adminTx(context, 'عبارت تأیید', 'Confirmation phrase'),
-                  hintText: adminTx(context, 'برای شارژ، هدیه یا GIFT را بنویسید', 'Type هدیه or GIFT'),
+                  labelText: appL10n().bizListConfirmationPhrase,
+                  hintText: appL10n().bizListToCreditTypeGiftOrGift,
                   prefixIcon: const Icon(Icons.verified_user_outlined),
                   border: const OutlineInputBorder(),
                 ),
                 validator: (value) {
                   final text = (value ?? '').trim();
                   if (text != 'هدیه' && text != 'GIFT') {
-                    return adminTx(context, 'عبارت تأیید باید هدیه یا GIFT باشد', 'Type هدیه or GIFT');
+                    return appL10n().aBusinessesListPageTypeOrGift;
                   }
                   return null;
                 },
@@ -1021,8 +1015,8 @@ class _WalletTabState extends State<_WalletTab> {
                       )
                     : const Icon(Icons.card_giftcard),
                 label: Text(_isLoading
-                    ? adminTx(context, 'در حال افزودن…', 'Adding…')
-                    : adminTx(context, 'افزودن موجودی هدیه', 'Add gift balance')),
+                    ? appL10n().bizListAdding
+                    : appL10n().bizListAddGiftBalance),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   backgroundColor: theme.colorScheme.primary,
@@ -1087,7 +1081,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
 
   Future<void> _assignPlan() async {
     if (_selectedPlanId == null) {
-      _showSnack(adminTx(context, 'پلن را انتخاب کنید', 'Choose a plan'));
+      _showSnack(appL10n().aBusinessesListPageChooseAPlan);
       return;
     }
     setState(() => _assigningPlan = true);
@@ -1096,11 +1090,11 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
         widget.businessId,
         {'plan_id': _selectedPlanId, 'auto_renew': false},
       );
-      _showSnack(adminTx(context, 'پلن اعمال شد', 'Plan applied'));
+      _showSnack(appL10n().aBusinessesListPagePlanApplied);
     } catch (e) {
       if (!mounted) return;
       _showSnack(
-        '${adminTx(context, 'خطا در اعمال پلن', 'Could not apply the plan')}: ${ErrorExtractor.forContext(e, context)}',
+        '${appL10n().aBusinessesListPageCouldNotApplyThePlan}: ${ErrorExtractor.forContext(e, context)}',
       );
     } finally {
       if (mounted) {
@@ -1114,11 +1108,11 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
     try {
       await _service.deleteBusinessPolicyAdmin(widget.businessId, policyId);
       await _loadData();
-      _showSnack(adminTx(context, 'سیاست حذف شد', 'Policy deleted'));
+      _showSnack(appL10n().aBusinessesListPagePolicyDeleted);
     } catch (e) {
       if (mounted) {
         _showSnack(
-          '${adminTx(context, 'خطا در حذف سیاست', 'Could not delete the policy')}: ${ErrorExtractor.forContext(e, context)}',
+          '${appL10n().aBusinessesListPageCouldNotDeleteThePolicy}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     } finally {
@@ -1145,8 +1139,8 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
         return StatefulBuilder(
           builder: (context, setInnerState) => AlertDialog(
             title: Text(initial == null
-                ? adminTx(pageContext, 'سیاست جدید', 'New policy')
-                : adminTx(pageContext, 'ویرایش سیاست', 'Edit policy')),
+                ? appL10n().bizListNewPolicy
+                : appL10n().bizListEditPolicy),
             content: SizedBox(
               width: 480,
               child: Form(
@@ -1157,34 +1151,34 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                     children: [
                       TextFormField(
                         controller: titleCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: adminTx(pageContext, 'عنوان', 'Title')),
-                        validator: (v) => (v == null || v.isEmpty) ? adminTx(pageContext, 'عنوان الزامی است', 'Title is required') : null,
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().bizListTitle),
+                        validator: (v) => (v == null || v.isEmpty) ? appL10n().bizListTitleIsRequired : null,
                       ),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<String>(
                         initialValue: policyType,
-                        decoration: InputDecoration(isDense: true, labelText: adminTx(pageContext, 'نوع سیاست', 'Policy type')),
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().bizListPolicyType),
                         items: [
-                          DropdownMenuItem(value: 'free', child: Text(adminTx(pageContext, 'رایگان', 'Free'))),
-                          DropdownMenuItem(value: 'subscription', child: Text(adminTx(pageContext, 'اشتراک', 'Subscription'))),
-                          DropdownMenuItem(value: 'per_document', child: Text(adminTx(pageContext, 'به‌ازای هر سند', 'Per document'))),
-                          DropdownMenuItem(value: 'volume', child: Text(adminTx(pageContext, 'حجمی', 'Volume'))),
-                          DropdownMenuItem(value: 'hybrid', child: Text(adminTx(pageContext, 'ترکیبی', 'Hybrid'))),
+                          DropdownMenuItem(value: 'free', child: Text(appL10n().bizListFree)),
+                          DropdownMenuItem(value: 'subscription', child: Text(appL10n().bizListSubscription)),
+                          DropdownMenuItem(value: 'per_document', child: Text(appL10n().bizListPerDocument)),
+                          DropdownMenuItem(value: 'volume', child: Text(appL10n().bizListVolume)),
+                          DropdownMenuItem(value: 'hybrid', child: Text(appL10n().bizListCombined)),
                         ],
                         onChanged: (v) => setInnerState(() => policyType = v ?? policyType),
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: priorityCtrl,
-                        decoration: InputDecoration(isDense: true, labelText: adminTx(pageContext, 'اولویت', 'Priority')),
+                        decoration: InputDecoration(isDense: true, labelText: appL10n().bizListPriority),
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        validator: (v) => (v == null || v.isEmpty) ? adminTx(pageContext, 'اولویت الزامی است', 'Priority is required') : null,
+                        validator: (v) => (v == null || v.isEmpty) ? AppLocalizations.of(pageContext).aBusinessesListPagePriorityIsRequired : null,
                       ),
                       SwitchListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: Text(adminTx(pageContext, 'فعال', 'Active')),
+                        title: Text(appL10n().bizListActive),
                         value: isActive,
                         onChanged: (v) => setInnerState(() => isActive = v),
                       ),
@@ -1192,17 +1186,17 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                         controller: configCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(pageContext, 'پیکربندی (JSON)', 'Configuration (JSON)'),
+                          labelText: appL10n().bizListConfigurationJson,
                           alignLabelWithHint: true,
                         ),
                         maxLines: 8,
                         validator: (v) {
-                          if (v == null || v.isEmpty) return adminTx(pageContext, 'پیکربندی الزامی است', 'Configuration is required');
+                          if (v == null || v.isEmpty) return AppLocalizations.of(pageContext).aBusinessesListPageConfigurationIsRequired;
                           try {
                             jsonDecode(v);
                             return null;
                           } catch (_) {
-                            return adminTx(pageContext, 'فرمت JSON نامعتبر است', 'Invalid JSON');
+                            return AppLocalizations.of(pageContext).aBusinessesListPageInvalidJson;
                           }
                         },
                       ),
@@ -1214,7 +1208,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(adminTx(pageContext, 'انصراف', 'Cancel')),
+                child: Text(appL10n().bizListCancel),
               ),
               FilledButton(
                 onPressed: () async {
@@ -1240,12 +1234,12 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                   } catch (e) {
                     if (pageContext.mounted) {
                       _showSnack(
-                        '${adminTx(pageContext, 'خطا در ذخیره سیاست', 'Could not save the policy')}: ${ErrorExtractor.forContext(e, pageContext)}',
+                        '${AppLocalizations.of(pageContext).aBusinessesListPageCouldNotSaveThePolicy}: ${ErrorExtractor.forContext(e, pageContext)}',
                       );
                     }
                   }
                 },
-                child: Text(adminTx(pageContext, 'ذخیره', 'Save')),
+                child: Text(appL10n().bizListSave),
               ),
             ],
           ),
@@ -1271,7 +1265,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
             ElevatedButton.icon(
               onPressed: _loadData,
               icon: const Icon(Icons.refresh),
-              label: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+              label: Text(appL10n().bizListRetry),
             ),
           ],
         ),
@@ -1293,7 +1287,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                     children: [
                       Expanded(
                         child: Text(
-                          adminTx(context, 'پکیج اشتراک کسب‌وکار', 'Business subscription package'),
+                          appL10n().bizListBusinessSubscriptionPackage,
                           style: context.settingsHub.cardTitleStyle(
                             Theme.of(context).textTheme,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -1302,7 +1296,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.refresh, size: 20),
-                        tooltip: adminTx(context, 'بازخوانی پلن‌ها', 'Refresh plans'),
+                        tooltip: appL10n().bizListRefreshPlans,
                         onPressed: _loadData,
                       ),
                     ],
@@ -1313,14 +1307,14 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                         .map(
                           (plan) => DropdownMenuItem<int>(
                             value: plan['id'] as int?,
-                            child: Text('${plan['name']} (${plan['period_months']} ${adminTx(context, 'ماه', 'mo')})'),
+                            child: Text('${plan['name']} (${plan['period_months']} ${appL10n().productCommercialInsightsBucketMonth})'),
                           ),
                         )
                         .toList(),
                     onChanged: (v) => setState(() => _selectedPlanId = v),
                     decoration: InputDecoration(
                       isDense: true,
-                      labelText: adminTx(context, 'انتخاب پکیج', 'Choose a package'),
+                      labelText: appL10n().bizListSelectPackage,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -1329,8 +1323,8 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                     onPressed: _assigningPlan ? null : _assignPlan,
                     icon: const Icon(Icons.check_circle_outline, size: 18),
                     label: Text(_assigningPlan
-                        ? adminTx(context, 'در حال اعمال…', 'Applying…')
-                        : adminTx(context, 'اعمال پکیج', 'Apply package')),
+                        ? appL10n().bizListApplying
+                        : appL10n().bizListApplyPackage),
                   ),
                 ],
               ),
@@ -1347,7 +1341,7 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                     children: [
                       Expanded(
                         child: Text(
-                          adminTx(context, 'سیاست‌های فعال', 'Active policies'),
+                          appL10n().bizListActivePolicies,
                           style: context.settingsHub.cardTitleStyle(
                             Theme.of(context).textTheme,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -1357,14 +1351,14 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                       FilledButton.icon(
                         onPressed: () => _openPolicyDialog(),
                         icon: const Icon(Icons.add, size: 18),
-                        label: Text(adminTx(context, 'سیاست جدید', 'New policy')),
+                        label: Text(appL10n().bizListNewPolicy),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   if (_policies.isEmpty)
                     Text(
-                      adminTx(context, 'سیاستی ثبت نشده است', 'No policies yet'),
+                      appL10n().bizListNoPolicyIsRecorded,
                       textAlign: TextAlign.center,
                       style: context.settingsHub.cardSubtitleStyle(
                         Theme.of(context).textTheme,
@@ -1374,29 +1368,29 @@ class _BusinessPoliciesTabState extends State<_BusinessPoliciesTab> {
                   else
                     ..._policies.map((policy) {
                       final status = policy['is_active'] == true
-                          ? adminTx(context, 'فعال', 'Active')
-                          : adminTx(context, 'غیرفعال', 'Inactive');
+                          ? appL10n().isActive
+                          : appL10n().authChannelUnavailable;
                       return Card(
                         margin: const EdgeInsets.only(bottom: 6),
                         child: ListTile(
                           dense: true,
                           title: Text(policy['title'] as String? ?? '-'),
                           subtitle: Text(
-                            '${adminTx(context, 'نوع', 'Type')}: ${policy['policy_type']} · ${adminTx(context, 'اولویت', 'Priority')}: ${policy['priority']} · ${adminTx(context, 'وضعیت', 'Status')}: $status',
+                            '${appL10n().categoryType}: ${policy['policy_type']} · ${appL10n().priority}: ${policy['priority']} · ${appL10n().loanFacilitySummaryStatus}: $status',
                           ),
                           trailing: Wrap(
                             spacing: 4,
                             children: [
                               IconButton(
                                 icon: const Icon(Icons.edit, size: 18),
-                                tooltip: adminTx(context, 'ویرایش', 'Edit'),
+                                tooltip: appL10n().bizListEdit,
                                 onPressed: () => _openPolicyDialog(initial: policy),
                               ),
                               IconButton(
                                 icon: const Icon(Icons.delete_outline, size: 18),
                                 tooltip: _deleting
-                                    ? adminTx(context, 'در حال حذف…', 'Deleting…')
-                                    : adminTx(context, 'حذف', 'Delete'),
+                                    ? appL10n().bizListDeleting2
+                                    : appL10n().bizListDelete,
                                 onPressed: _deleting ? null : () => _deletePolicy(policy['id'] as int),
                               ),
                             ],

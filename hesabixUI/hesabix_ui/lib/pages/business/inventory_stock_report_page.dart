@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -276,7 +277,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
       final formattedDate = HesabixDateUtils.formatForDisplay(_asOfDate, isJalali);
       filters.add({
         'key': 'as_of_date',
-        'label': 'تاریخ گزارش',
+        'label': appL10n().expiryReportAsOf,
         'value': formattedDate,
       });
     }
@@ -287,7 +288,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
       );
       filters.add({
         'key': 'fiscal_year_id',
-        'label': 'سال مالی',
+        'label': appL10n().installmentsFiltersFiscalYear,
         'value': fy['title']?.toString() ?? '',
       });
     }
@@ -295,58 +296,58 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
       // باید از widget استفاده شود، فعلا فقط label
       filters.add({
         'key': 'warehouse_id',
-        'label': 'انبار',
-        'value': 'انبار انتخاب شده',
+        'label': appL10n().advancedProductionColWarehouse,
+        'value': appL10n().invStockSelectedWarehouse,
       });
     }
     if (_selectedCategoryId != null) {
       final categoryName = _getCategoryNameById(_selectedCategoryId);
       filters.add({
         'key': 'category_id',
-        'label': 'دسته‌بندی',
+        'label': appL10n().category,
         'value': categoryName ?? '',
       });
     }
     if (_selectedProduct != null) {
       filters.add({
         'key': 'product_id',
-        'label': 'محصول',
+        'label': appL10n().workflowConfigProduct,
         'value': _selectedProduct!['name']?.toString() ?? '',
       });
     }
     if (_searchQuery.isNotEmpty) {
       filters.add({
         'key': 'search',
-        'label': 'جستجو',
+        'label': appL10n().searchInNameEmail,
         'value': _searchQuery,
       });
     }
     if (_includeZero) {
       filters.add({
         'key': 'include_zero',
-        'label': 'نمایش موجودی صفر',
+        'label': appL10n().showZeroStock,
         'value': '',
       });
     }
     if (_onlyNegativeStock) {
       filters.add({
         'key': 'only_negative_stock',
-        'label': 'فقط موجودی منفی',
+        'label': appL10n().invStockNegativeStockOnly,
         'value': '',
       });
     }
     if (_onlyWithoutMovements) {
       filters.add({
         'key': 'only_without_movements',
-        'label': 'فاقد حواله',
+        'label': appL10n().invStockNoWarehouseDocs,
         'value': '',
       });
     }
     if (_trackInventory != null) {
       filters.add({
         'key': 'track_inventory',
-        'label': 'کنترل موجودی',
-        'value': _trackInventory == true ? 'با کنترل' : 'بدون کنترل',
+        'label': appL10n().inventoryControl,
+        'value': _trackInventory == true ? appL10n().invStockWithControl : appL10n().invStockNoControl,
       });
     }
     
@@ -418,37 +419,37 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
       columns: [
         TextColumn(
           'product_code',
-          'کد محصول',
+          appL10n().workflowFieldProductCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['product_code']?.toString() ?? '',
         ),
         TextColumn(
           'product_name',
-          'نام محصول',
+          appL10n().workflowFieldProductName,
           width: ColumnWidth.large,
           formatter: (row) => (row as Map<String, dynamic>)['product_name']?.toString() ?? '',
         ),
         TextColumn(
           'category_name',
-          'دسته‌بندی',
+          appL10n().category,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['category_name']?.toString() ?? '-',
         ),
         TextColumn(
           'warehouse_code',
-          'کد انبار',
+          appL10n().warehouseCode,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_code']?.toString() ?? '-',
         ),
         TextColumn(
           'warehouse_name',
-          'نام انبار',
+          appL10n().warehouseName,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_name']?.toString() ?? '-',
         ),
         CustomColumn(
           'quantity',
-          'موجودی',
+          appL10n().inventory,
           width: ColumnWidth.medium,
           sortable: true,
           searchable: false,
@@ -493,13 +494,13 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
         ),
         TextColumn(
           'unit',
-          'واحد',
+          appL10n().productCommercialInsightsUnitShortLabel,
           width: ColumnWidth.small,
           formatter: (row) => (row as Map<String, dynamic>)['unit']?.toString() ?? '',
         ),
         CustomColumn(
           'track_inventory',
-          'کنترل موجودی',
+          appL10n().inventoryControl,
           width: ColumnWidth.small,
           sortable: false,
           searchable: false,
@@ -629,7 +630,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                 child: Column(
                   children: [
                     AppBar(
-                      title: const Text('انتخاب محصول'),
+                      title: Text(appL10n().invStockSelectProduct),
                       leading: IconButton(
                         icon: const Icon(Icons.close),
                         onPressed: () {
@@ -643,7 +644,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                             debounce?.cancel();
                             Navigator.of(ctx).pop(null);
                           },
-                          child: const Text('پاک کردن'),
+                          child: Text(appL10n().clear),
                         ),
                       ],
                     ),
@@ -652,7 +653,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                       child: TextField(
                         controller: searchController,
                         decoration: InputDecoration(
-                          hintText: 'جستجو: کد یا نام محصول',
+                          hintText: appL10n().invStockSearchProductCodeOrName,
                           prefixIcon: const Icon(Icons.search),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
@@ -683,7 +684,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                                         : OutlinedButton.icon(
                                             onPressed: () => loadAndUpdate(reset: false),
                                             icon: const Icon(Icons.expand_more),
-                                            label: const Text('نمایش بیشتر'),
+                                            label: Text(appL10n().importDlgShowMore),
                                           ),
                                   );
                                 }
@@ -691,7 +692,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                                 final p = items[index];
                                 final title = (p['name'] ?? '').toString();
                                 final code = (p['code'] ?? '').toString();
-                                final subtitle = code.isNotEmpty ? 'کد: $code' : null;
+                                final subtitle = code.isNotEmpty ? appL10n().rpCodeP0('${code}') : null;
                                 return ListTile(
                                   dense: true,
                                   title: Text(
@@ -751,8 +752,8 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
             },
             child: InputDecorator(
               decoration: InputDecoration(
-                labelText: 'محصول',
-                hintText: 'همه محصولات',
+                labelText: appL10n().workflowConfigProduct,
+                hintText: appL10n().invStockAllProducts,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -763,7 +764,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                   children: [
                     if (_selectedProduct != null)
                       IconButton(
-                        tooltip: 'پاک کردن',
+                        tooltip: appL10n().clear,
                         icon: const Icon(Icons.clear, size: 18),
                         onPressed: () {
                           setState(() {
@@ -779,7 +780,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                 ),
               ),
               child: Text(
-                hasValue ? displayText : 'همه محصولات',
+                hasValue ? displayText : appL10n().invStockAllProducts,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -801,7 +802,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                   children: [
         // تاریخ گزارش
         DateInputField(
-                            labelText: 'تاریخ گزارش',
+                            labelText: appL10n().expiryReportAsOf,
                             value: _asOfDate,
                             calendarController: widget.calendarController,
                             onChanged: (date) {
@@ -817,15 +818,15 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
         DropdownButtonFormField<int>(
                             value: _selectedFiscalYearId,
                             decoration: InputDecoration(
-                              labelText: 'سال مالی',
+                              labelText: appL10n().installmentsFiltersFiscalYear,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                             items: [
-                              const DropdownMenuItem<int>(
+                              DropdownMenuItem<int>(
                                 value: null,
-              child: Text('همه'),
+              child: Text(appL10n().expiryReportAllStatuses),
                               ),
                               ..._fiscalYears.map((fy) {
                                 final id = fy['id'] as int?;
@@ -855,8 +856,8 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                               });
                               _refreshData();
                             },
-                            label: 'محصول',
-                            hintText: 'همه محصولات',
+                            label: appL10n().workflowConfigProduct,
+                            hintText: appL10n().invStockAllProducts,
                           ),
         const SizedBox(height: 16),
         
@@ -870,8 +871,8 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                               });
                               _refreshData();
                             },
-                            label: 'انبار',
-                            hintText: 'همه انبارها',
+                            label: appL10n().advancedProductionColWarehouse,
+                            hintText: appL10n().invStockAllWarehouses,
                           ),
         const SizedBox(height: 16),
         
@@ -886,7 +887,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                               });
                               _refreshData();
                             },
-                            label: 'دسته‌بندی',
+                            label: appL10n().category,
                           ),
         const SizedBox(height: 16),
         
@@ -898,8 +899,8 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  labelText: 'جستجو',
-                  hintText: 'کد/نام محصول',
+                  labelText: appL10n().searchInNameEmail,
+                  hintText: appL10n().invStockProductCodeName,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -937,23 +938,23 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
         DropdownButtonFormField<bool?>(
           value: _trackInventory,
           decoration: InputDecoration(
-            labelText: 'کنترل موجودی',
+            labelText: appL10n().inventoryControl,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          items: const [
+          items: [
             DropdownMenuItem<bool?>(
               value: null,
-              child: Text('همه'),
+              child: Text(appL10n().expiryReportAllStatuses),
             ),
             DropdownMenuItem<bool?>(
               value: true,
-              child: Text('با کنترل'),
+              child: Text(appL10n().invStockWithControl),
             ),
             DropdownMenuItem<bool?>(
               value: false,
-              child: Text('بدون کنترل'),
+              child: Text(appL10n().invStockNoControl),
             ),
           ],
           onChanged: (value) {
@@ -973,7 +974,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
           children: [
                 Text(
-                  'فیلترهای موجودی',
+                  appL10n().invStockStockFilters,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -985,7 +986,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                   children: [
                     FilterChip(
                       selected: _includeZero,
-                      label: const Text('نمایش موجودی صفر'),
+                      label: Text(appL10n().showZeroStock),
                       onSelected: (selected) {
                         setState(() {
                           _includeZero = selected;
@@ -995,7 +996,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                     ),
                     FilterChip(
                       selected: _onlyNegativeStock,
-                      label: const Text('فقط موجودی منفی'),
+                      label: Text(appL10n().invStockNegativeStockOnly),
                       onSelected: (selected) {
                         setState(() {
                           _onlyNegativeStock = selected;
@@ -1005,7 +1006,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                     ),
                     FilterChip(
                       selected: _onlyWithoutMovements,
-                      label: const Text('فاقد حواله'),
+                      label: Text(appL10n().invStockNoWarehouseDocs),
                       onSelected: (selected) {
                         setState(() {
                           _onlyWithoutMovements = selected;
@@ -1027,7 +1028,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
             Expanded(
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.clear_all),
-                label: const Text('پاک کردن همه'),
+                label: Text(appL10n().aiMemoryClearAll),
                 onPressed: _clearFilters,
               ),
             ),
@@ -1035,7 +1036,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
             Expanded(
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.check),
-                label: const Text('اعمال فیلتر'),
+                label: Text(appL10n().applyFilter),
                 onPressed: () {
                   Navigator.of(context).pop(); // بستن Drawer
                 },
@@ -1071,7 +1072,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                   childAspectRatio: 3.5,
                       children: [
                     DateInputField(
-                            labelText: 'تاریخ گزارش',
+                            labelText: appL10n().expiryReportAsOf,
                             value: _asOfDate,
                             calendarController: widget.calendarController,
                             isDense: true,
@@ -1085,7 +1086,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                     DropdownButtonFormField<int>(
                             value: _selectedFiscalYearId,
                             decoration: InputDecoration(
-                              labelText: 'سال مالی',
+                              labelText: appL10n().installmentsFiltersFiscalYear,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -1093,9 +1094,9 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                             ),
                             items: [
-                              const DropdownMenuItem<int>(
+                              DropdownMenuItem<int>(
                                 value: null,
-                                child: Text('همه', style: TextStyle(fontSize: 13)),
+                                child: Text(appL10n().expiryReportAllStatuses, style: TextStyle(fontSize: 13)),
                               ),
                               ..._fiscalYears.map((fy) {
                                 final id = fy['id'] as int?;
@@ -1128,14 +1129,14 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                               });
                               _refreshData();
                             },
-                            label: 'انبار',
-                            hintText: 'همه انبارها',
+                            label: appL10n().advancedProductionColWarehouse,
+                            hintText: appL10n().invStockAllWarehouses,
                             height: 56,
                           ),
                     DropdownButtonFormField<int>(
                       value: _selectedCategoryId,
                       decoration: InputDecoration(
-                        labelText: 'دسته‌بندی',
+                        labelText: appL10n().category,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -1143,9 +1144,9 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                       ),
                       items: [
-                        const DropdownMenuItem<int>(
+                        DropdownMenuItem<int>(
                           value: null,
-                          child: Text('همه', style: TextStyle(fontSize: 13)),
+                          child: Text(appL10n().expiryReportAllStatuses, style: TextStyle(fontSize: 13)),
                         ),
                         ..._flattenCategoriesTree(_categories).map((cat) {
                           final id = cat['id'] as int;
@@ -1175,8 +1176,8 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                           child: TextField(
                             controller: _searchController,
                             decoration: InputDecoration(
-                              labelText: 'جستجو',
-                              hintText: 'کد/نام محصول',
+                              labelText: appL10n().searchInNameEmail,
+                              hintText: appL10n().invStockProductCodeName,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -1214,24 +1215,24 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                     DropdownButtonFormField<bool?>(
                             value: _trackInventory,
                             decoration: InputDecoration(
-                              labelText: 'کنترل موجودی',
+                              labelText: appL10n().inventoryControl,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               isDense: true,
                             ),
-                            items: const [
+                            items: [
                               DropdownMenuItem<bool?>(
                                 value: null,
-                                child: Text('همه', style: TextStyle(fontSize: 13)),
+                                child: Text(appL10n().expiryReportAllStatuses, style: TextStyle(fontSize: 13)),
                               ),
                               DropdownMenuItem<bool?>(
                                 value: true,
-                                child: Text('با کنترل', style: TextStyle(fontSize: 13)),
+                                child: Text(appL10n().invStockWithControl, style: TextStyle(fontSize: 13)),
                               ),
                               DropdownMenuItem<bool?>(
                                 value: false,
-                                child: Text('بدون کنترل', style: TextStyle(fontSize: 13)),
+                                child: Text(appL10n().invStockNoControl, style: TextStyle(fontSize: 13)),
                               ),
                             ],
                             onChanged: (value) {
@@ -1255,7 +1256,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                       children: [
                 FilterChip(
                   selected: _includeZero,
-                  label: const Text('نمایش موجودی صفر'),
+                  label: Text(appL10n().showZeroStock),
                   onSelected: (selected) {
                                 setState(() {
                       _includeZero = selected;
@@ -1265,7 +1266,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                 ),
                 FilterChip(
                   selected: _onlyNegativeStock,
-                  label: const Text('فقط موجودی منفی'),
+                  label: Text(appL10n().invStockNegativeStockOnly),
                   onSelected: (selected) {
                                 setState(() {
                       _onlyNegativeStock = selected;
@@ -1275,7 +1276,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                 ),
                 FilterChip(
                   selected: _onlyWithoutMovements,
-                  label: const Text('فاقد حواله'),
+                  label: Text(appL10n().invStockNoWarehouseDocs),
                   onSelected: (selected) {
                                 setState(() {
                       _onlyWithoutMovements = selected;
@@ -1286,7 +1287,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                         const SizedBox(width: 8),
                         OutlinedButton.icon(
                           icon: const Icon(Icons.clear_all, size: 16),
-                          label: const Text('پاک کردن', style: TextStyle(fontSize: 13)),
+                          label: Text(appL10n().clear, style: TextStyle(fontSize: 13)),
                           onPressed: _clearFilters,
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1385,25 +1386,25 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
             childAspectRatio: isMobile ? 1.5 : 2.5,
             children: [
               _buildSummaryCard(
-                title: 'کل محصولات',
+                title: appL10n().invStockAllProducts2,
                 value: _formatNumber(totalProducts),
                 icon: Icons.inventory_2,
                 color: SemanticColorResolver.info(context),
               ),
               _buildSummaryCard(
-                title: 'با موجودی',
+                title: appL10n().invStockInStock,
                 value: _formatNumber(totalWithStock),
                 icon: Icons.check_circle,
                 color: SemanticColorResolver.positive(context),
               ),
               _buildSummaryCard(
-                title: 'موجودی منفی',
+                title: appL10n().invStockNegativeStock,
                 value: _formatNumber(totalNegativeStock),
                 icon: Icons.warning,
                 color: SemanticColorResolver.negative(context),
               ),
               _buildSummaryCard(
-                title: 'موجودی صفر',
+                title: appL10n().invStockZeroStock,
                 value: _formatNumber(totalZeroStock),
                 icon: Icons.remove_circle,
                 color: SemanticColorResolver.warning(context),
@@ -1461,7 +1462,7 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final isMobile = ResponsiveHelper.isMobile(context);
     final activeFiltersCount = _getActiveFiltersCount();
@@ -1529,14 +1530,14 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                'فیلترها',
+                                appL10n().filters,
                                 style: theme.textTheme.titleLarge?.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               if (activeFiltersCount > 0)
                                 Text(
-                                  '$activeFiltersCount فیلتر فعال',
+                                  appL10n().invStockP0FiltersOn('${activeFiltersCount}'),
                                   style: theme.textTheme.bodySmall,
                                 ),
                             ],
@@ -1566,14 +1567,14 @@ class _InventoryStockReportPageState extends State<InventoryStockReportPage> {
                   });
                 },
                 leading: const Icon(Icons.filter_list),
-                title: Text('فیلترها'),
+                title: Text(appL10n().filters),
                 subtitle: activeFiltersCount > 0
-                    ? Text('$activeFiltersCount فیلتر فعال')
+                    ? Text(appL10n().invStockP0FiltersOn('${activeFiltersCount}'))
                     : null,
                 trailing: activeFiltersCount > 0
                     ? IconButton(
                         icon: const Icon(Icons.clear_all, size: 20),
-                        tooltip: 'پاک کردن همه',
+                        tooltip: appL10n().aiMemoryClearAll,
                         onPressed: _clearFilters,
                       )
                     : null,

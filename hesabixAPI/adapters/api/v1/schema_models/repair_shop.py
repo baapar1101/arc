@@ -58,7 +58,7 @@ class RepairTechnicianCreate(BaseModel):
     def validate_commission_type(cls, v):
         valid_types = ['fixed', 'percentage', 'case_by_case']
         if v not in valid_types:
-            raise ValueError(f'نوع حق‌الزحمه باید یکی از {valid_types} باشد')
+            raise ValueError("INVALID_COMMISSION_TYPE")
         return v
 
 
@@ -75,7 +75,7 @@ class RepairTechnicianUpdate(BaseModel):
         if v is not None:
             valid_types = ['fixed', 'percentage', 'case_by_case']
             if v not in valid_types:
-                raise ValueError(f'نوع حق‌الزحمه باید یکی از {valid_types} باشد')
+                raise ValueError("INVALID_COMMISSION_TYPE")
         return v
 
 
@@ -215,7 +215,7 @@ class UpdateStatusRequest(BaseModel):
             "completed_fixed", "completed_unfixable", "ready_for_pickup", "delivered", "cancelled"
         ]
         if v not in valid_statuses:
-            raise ValueError(f'وضعیت باید یکی از {valid_statuses} باشد')
+            raise ValueError("INVALID_REPAIR_STATUS")
         return v
 
 

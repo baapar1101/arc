@@ -187,7 +187,7 @@ def enqueue_quick_sale_handler(args, context):
 
     request_id = str(args["request_id"]).strip()
     if not re.fullmatch(r"[A-Za-z0-9._:-]{16,160}", request_id):
-        raise ValueError("شناسه یکتای درخواست فروش سریع نامعتبر است")
+        raise ValueError("AI_VE_b008d244f15f")
     extra: Dict[str, Any] = {"quick_sale": True, "quick_sale_request_id": request_id}
     lines: list = []
     for raw_line in args.get("lines") or []:
@@ -261,7 +261,7 @@ def get_quick_sale_job_handler(args, context):
         request_id=str(args["request_id"]),
     )
     if not job:
-        raise ValueError("درخواست فروش سریع یافت نشد")
+        raise ValueError("AI_VE_c2d9140a4005")
     return mcp_jsonable(serialize_quick_sale_job(job))
 
 
@@ -362,7 +362,7 @@ def create_quick_sales_stock_correction_handler(args, context):
     from app.services.inventory_discrepancy_service import create_goods_income_correction
 
     if args.get("confirm_unexplained_physical_surplus") is not True:
-        raise ValueError("باید تأیید کنید که کالا واقعاً موجود است و منشأ ثبت‌نشده دیگری ندارد")
+        raise ValueError("AI_VE_ebb4fb355bf2")
     raw = args.get("document_date")
     if raw:
         document_date = date.fromisoformat(str(raw)[:10])

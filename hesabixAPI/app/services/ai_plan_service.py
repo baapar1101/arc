@@ -86,7 +86,7 @@ def create_plan(
 
     existing = repo.get_by_code(code)
     if existing:
-        raise ApiError("DUPLICATE_PLAN_CODE", "کد پلن تکراری است", http_status=400)
+        raise ApiError("DUPLICATE_PLAN_CODE", "DUPLICATE_PLAN_CODE", http_status=400)
 
     merged_limits = _merge_usage_limits_for_save(usage_limits, tokens_limit, monthly_tokens_limit)
 
@@ -116,7 +116,7 @@ def update_plan(db: Session, plan_id: int, **kwargs: Any) -> AIPlan:
     plan = repo.get_by_id(plan_id)
 
     if not plan:
-        raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+        raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
     if "name" in kwargs:
         plan.name = str(kwargs["name"] or "")
@@ -173,7 +173,7 @@ def subscribe_to_plan(
     plan = plan_repo.get_by_id(plan_id)
 
     if not plan or not plan.is_active:
-        raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد یا غیرفعال است", http_status=404)
+        raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
     sub_repo = AISubscriptionRepository(db)
     existing = sub_repo.get_active_subscription(user_id, business_id)
@@ -225,7 +225,7 @@ def subscribe_to_plan(
             period_end = None
         tokens_limit_val = None
     else:
-        raise ApiError("INVALID_PLAN_TYPE", "نوع پلن نامعتبر است", http_status=400)
+        raise ApiError("INVALID_PLAN_TYPE", "INVALID_PLAN_TYPE", http_status=400)
 
     subscription = UserAISubscription(
         user_id=user_id,
@@ -265,15 +265,13 @@ def subscribe_to_plan(
 
         if amount > 0:
             if not business_id:
-                raise ApiError(
-                    "BUSINESS_ID_REQUIRED",
-                    "برای پلن اشتراکی پولی، شناسه کسب‌وکار الزامی است",
+                raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED",
                     http_status=400,
                 )
             wallet_settings = get_wallet_settings(db)
             currency_id = wallet_settings.get("wallet_base_currency_id")
             if not currency_id:
-                raise ApiError("CURRENCY_NOT_SET", "ارز پایه کیف پول تنظیم نشده است", http_status=400)
+                raise ApiError("CURRENCY_NOT_SET", "CURRENCY_NOT_SET", http_status=400)
 
             invoice = create_subscription_invoice(
                 db=db,

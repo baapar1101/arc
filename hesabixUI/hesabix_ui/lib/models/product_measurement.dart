@@ -1,3 +1,5 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 import '../utils/number_normalizer.dart';
 
 enum ProductMeasurementUnit {
@@ -36,6 +38,45 @@ enum ProductMeasurementUnit {
   final String? _code;
 
   String get code => _code ?? name;
+
+  String localizedLabel(AppLocalizations l10n) {
+    switch (this) {
+      case ProductMeasurementUnit.um:
+        return l10n.measUm;
+      case ProductMeasurementUnit.mm:
+        return l10n.measMm;
+      case ProductMeasurementUnit.cm:
+        return l10n.measCm;
+      case ProductMeasurementUnit.dm:
+        return l10n.measDm;
+      case ProductMeasurementUnit.m:
+        return l10n.measM;
+      case ProductMeasurementUnit.km:
+        return l10n.measKm;
+      case ProductMeasurementUnit.inch:
+        return l10n.measInch;
+      case ProductMeasurementUnit.ft:
+        return l10n.measFt;
+      case ProductMeasurementUnit.yd:
+        return l10n.measYd;
+      case ProductMeasurementUnit.mi:
+        return l10n.measMi;
+      case ProductMeasurementUnit.ug:
+        return l10n.measUg;
+      case ProductMeasurementUnit.mg:
+        return l10n.measMg;
+      case ProductMeasurementUnit.g:
+        return l10n.measG;
+      case ProductMeasurementUnit.kg:
+        return l10n.measKg;
+      case ProductMeasurementUnit.t:
+        return l10n.measT;
+      case ProductMeasurementUnit.oz:
+        return l10n.measOz;
+      case ProductMeasurementUnit.lb:
+        return l10n.measLb;
+    }
+  }
 
   String display(String? baseValue) => format(baseValue).value;
 
@@ -101,6 +142,19 @@ enum ProductMeasurement {
 
   final String apiKey;
   final String label;
+
+  String localizedLabel(AppLocalizations l10n) {
+    switch (this) {
+      case ProductMeasurement.length:
+        return l10n.measLength;
+      case ProductMeasurement.width:
+        return l10n.measWidth;
+      case ProductMeasurement.height:
+        return l10n.measHeight;
+      case ProductMeasurement.weight:
+        return l10n.measWeight;
+    }
+  }
 }
 
 final _decimalPattern = RegExp(r'^(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$');

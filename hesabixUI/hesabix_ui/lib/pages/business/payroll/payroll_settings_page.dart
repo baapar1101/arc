@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../core/business_nav.dart';
@@ -164,7 +165,7 @@ class _PayrollSettingsPageState extends State<PayrollSettingsPage> {
         _settings = updated;
         _saving = false;
       });
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).saved);
+      SnackBarHelper.show(context, message: appL10n().saved);
     } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -223,7 +224,7 @@ class _PayrollSettingsPageState extends State<PayrollSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canManage && widget.authStore.currentBusiness?.isOwner != true) {
       return PermissionGuard.buildAccessDeniedPage();
     }

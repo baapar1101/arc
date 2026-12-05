@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class DistributionScorecardCard extends StatelessWidget {
   const DistributionScorecardCard({super.key, required this.kpi});
@@ -8,7 +9,7 @@ class DistributionScorecardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final score = kpi['scorecard_score'];
     String fmt(dynamic v) => v == null ? '—' : '$v';

@@ -79,7 +79,6 @@ from app.services.ai.ai_constants import (
     EXPLORATION_COMPLEXITY_ITERATIONS,
     EXPLORATION_LLM_THOUGHT_MIN_TOOLS,
     FORCED_SYNTHESIS_TIMEOUT_SEC,
-    KNOWLEDGE_LOAD_TIMEOUT_SEC,
     MAX_AGENT_ITERATIONS,
     PLANNING_STEP_MIN_CHARS,
     PROMPT_LOADER_TIMEOUT_SEC,
@@ -154,7 +153,7 @@ from app.services.ai.ai_tool_intent import (
     estimate_query_complexity,
     iterations_for_query,
     query_expects_tool_use,
-    query_needs_knowledge,
+    query_prefers_knowledge_tool,
 )
 
 logger = logging.getLogger(__name__)
@@ -229,9 +228,13 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         self._last_discovery_offer = None
         self._offered_tool_names: Optional[Set[str]] = None
         self._tool_context_fingerprint = ""
+        self._tool_cache_breakpoint_index = None
+        self._tool_prefix_names: List[str] = []
         self._adaptive_assignment = None
         self._indexed_assignment = None
         self._first_pass_open = False
+        self._skill_first_applied = False
+        self._active_agent_budget = None
         from app.services.ai.ai_tool_rollout import RediscoveryState
 
         self._rediscovery = RediscoveryState()
@@ -382,10 +385,18 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                         return text
             return build_rule_based_history_summary(middle_msgs)
 
+        from app.services.ai.ai_context_window import resolve_input_token_budget
+
+        budget_tokens = resolve_input_token_budget(
+            model_id=self.get_effective_model_api_id(),
+            model_code=self.get_effective_model_code(),
+            max_output_tokens=self._effective_max_tokens(),
+        )
         return prepare_messages_for_context(
             structured,
             messages,
             provider,
+            budget_tokens=budget_tokens,
             summarize_fn=summarize_fn,
             force_summarize=force_summarize,
             structured_role=structured.role,
@@ -876,8 +887,13 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         )
         mode_block = execution_mode_prompt_block(execution_mode)
         from app.services.ai.ai_memory_compiler import IDENTITY_TOOL_POLICY
+        from app.services.ai.ai_subagent import subagent_policy_prompt_block
 
-        parts = [p for p in (language_block, mode_block, IDENTITY_TOOL_POLICY) if p]
+        sub_block = subagent_policy_prompt_block(
+            user_query,
+            is_subagent=getattr(self, "_subagent_depth", 0) > 0,
+        )
+        parts = [p for p in (language_block, mode_block, sub_block, IDENTITY_TOOL_POLICY) if p]
         return "\n\n".join(parts)
 
     def get_system_prompt(
@@ -956,16 +972,6 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     safe_db_rollback(self.db)
                     return ""
 
-            def _load_knowledge() -> str:
-                try:
-                    from app.services.ai.ai_knowledge_service import format_knowledge_for_prompt
-
-                    return format_knowledge_for_prompt(self.db, bid, user_query or "")
-                except Exception as exc:
-                    logger.warning("Failed to load AI knowledge for prompt: %s", exc)
-                    safe_db_rollback(self.db)
-                    return ""
-
             def _load_connectors() -> str:
                 try:
                     from app.services.ai.ai_connector_service import format_connectors_for_prompt
@@ -999,8 +1005,6 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             ]
             if session_id:
                 loaders.append(("attachments", _load_attachments))
-            if user_query and query_needs_knowledge(user_query):
-                loaders.append(("knowledge", _load_knowledge))
 
             todos_text, plan_block = self._session_todo_prompt_extras(session_id, user_query)
 
@@ -1203,19 +1207,6 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     safe_db_rollback(loader_db)
                     return ""
 
-        def _load_knowledge() -> str:
-            from adapters.db.session import get_db_session
-
-            with get_db_session() as loader_db:
-                try:
-                    from app.services.ai.ai_knowledge_service import format_knowledge_for_prompt
-
-                    return format_knowledge_for_prompt(loader_db, bid, user_query or "")
-                except Exception as exc:
-                    logger.warning("Failed to load AI knowledge for prompt: %s", exc)
-                    safe_db_rollback(loader_db)
-                    return ""
-
         def _load_connectors() -> str:
             from adapters.db.session import get_db_session
 
@@ -1273,16 +1264,10 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         if session_id:
             parallel_loaders.append(("loading_attachments", _load_attachments))
             parallel_loaders.append(("loading_session_todos", _load_session_todos))
-        if user_query and query_needs_knowledge(user_query):
-            parallel_loaders.append(("loading_knowledge", _load_knowledge))
 
         async def _run_loader(step_key: str, loader_fn) -> tuple[str, str]:
             try:
-                timeout = (
-                    KNOWLEDGE_LOAD_TIMEOUT_SEC
-                    if step_key == "loading_knowledge"
-                    else PROMPT_LOADER_TIMEOUT_SEC
-                )
+                timeout = PROMPT_LOADER_TIMEOUT_SEC
                 text = await asyncio.wait_for(
                     loop.run_in_executor(_executor, loader_fn),
                     timeout=timeout,
@@ -1343,7 +1328,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 "datetime": datetime_block,
                 "memory": parts.get("loading_memory", ""),
                 "insights": parts.get("loading_insights", ""),
-                "knowledge": parts.get("loading_knowledge", ""),
+                "knowledge": "",
                 "skills": parts.get("loading_skills", ""),
                 "connectors": parts.get("loading_connectors", ""),
                 "attachments": parts.get("loading_attachments", ""),
@@ -1568,13 +1553,23 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             write_names |= {
                 name for name in all_names if is_write_function(name, registry)
             }
+        from app.services.ai.ai_function_extensions_knowledge import KNOWLEDGE_TOOL_NAME
+
+        knowledge_names: Set[str] = set()
+        if (
+            user_query
+            and query_prefers_knowledge_tool(user_query)
+            and KNOWLEDGE_TOOL_NAME in all_names
+        ):
+            knowledge_names.add(KNOWLEDGE_TOOL_NAME)
+        forced |= knowledge_names
         offer = discover_tools(
             user_query,
             permissioned_names=all_names,
             execution_mode=mode,
             history_messages=hist_list,
             forced_names=forced | plan_prefer | subagent_prefer,
-            prefer_names=skill_tools | plan_prefer | subagent_prefer,
+            prefer_names=skill_tools | plan_prefer | subagent_prefer | knowledge_names,
             protected_names=write_names,
             channel=channel or "chat",
             rank=bool(user_query and effective_business_id),
@@ -1597,14 +1592,68 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             ]
         state = getattr(self, "_tool_schema_state", None) or ToolContextState()
         from app.services.ai.ai_constants import (
+            MAX_TOOLS_AUTONOMOUS,
+            MAX_TOOLS_PER_REQUEST,
             PROGRESSIVE_SCHEMA_INITIAL_K,
+        )
+        from app.services.ai.ai_session_tool_prefix import (
+            compose_session_tool_order,
+            load_session_tool_prefix,
+            store_session_tool_prefix,
         )
         from app.services.ai.ai_tool_rollout import progressive_rollout_allows
 
+        prefix_session_id = None if getattr(self, "_subagent_depth", 0) > 0 else session_id
+        prev_prefix = load_session_tool_prefix(prefix_session_id) if prefix_session_id else []
         effective_max = schema_max_total
-        use_progressive = progressive_rollout_allows(effective_business_id)
-        if effective_max is None and use_progressive and not state.order:
+        use_progressive = progressive_rollout_allows(effective_business_id, user_id)
+        if (
+            effective_max is None
+            and use_progressive
+            and not state.order
+            and not prev_prefix
+        ):
             effective_max = PROGRESSIVE_SCHEMA_INITIAL_K
+        order_cap = effective_max
+        if order_cap is None:
+            order_cap = (
+                MAX_TOOLS_AUTONOMOUS
+                if exposes_write_tools(mode)
+                else MAX_TOOLS_PER_REQUEST
+            )
+        from app.services.ai.ai_skill_first import (
+            compose_skill_first_names,
+            skill_first_allows,
+        )
+
+        self._skill_first_applied = False
+        if skill_first_allows(effective_business_id, user_id):
+            ranked_names = compose_skill_first_names(
+                ranked_names=ranked_names,
+                authorized=all_names,
+                skill_tools=skill_tools,
+                user_query=user_query,
+                history_messages=hist_list,
+                forced_names=(
+                    forced
+                    | plan_prefer
+                    | subagent_prefer
+                    | knowledge_names
+                    | set(force_tool_names or ())
+                )
+                & all_names,
+                max_tools=int(order_cap),
+            )
+            self._skill_first_applied = True
+        ranked_names = compose_session_tool_order(
+            ranked_names,
+            prev_prefix,
+            authorized=all_names,
+            max_tools=int(order_cap),
+        )
+        if prefix_session_id and not prev_prefix:
+            store_session_tool_prefix(prefix_session_id, ranked_names)
+        stable_prefix = [n for n in (prev_prefix or ranked_names) if n in all_names]
         load = load_tool_schemas(
             ranked_names,
             authorized_names=all_names,
@@ -1616,7 +1665,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         self._tool_schema_state = load.state
         self._last_schema_load = load
         self._offered_tool_names = set(load.names())
-        from app.services.ai.ai_provider_context import fingerprint_from_state
+        from app.services.ai.ai_provider_context import fingerprint_from_prefix
         from app.services.ai.ai_tool_discovery_telemetry import observe_discovery_request
 
         wire_tokens = 0
@@ -1656,7 +1705,16 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             expects_tools=bool(getattr(offer, "expects_tools", False)),
         )
 
-        self._tool_context_fingerprint = fingerprint_from_state(load.state)
+        loaded = set(load.names())
+        stable_loaded = [n for n in stable_prefix if n in loaded]
+        self._tool_prefix_names = stable_loaded
+        self._tool_cache_breakpoint_index = (
+            len(stable_loaded) - 1 if stable_loaded else None
+        )
+        self._tool_context_fingerprint = fingerprint_from_prefix(
+            stable_loaded,
+            load.state.loaded_versions,
+        )
         return list(load.definitions)
 
     def _progressive_schema_round(
@@ -1686,7 +1744,14 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         state = getattr(self, "_tool_schema_state", None)
         rd = getattr(self, "_rediscovery", None)
         reload_schemas = bool(rd and rd.pending and rd.force_names)
-        if (progressive_rollout_allows(session_business_id) and iteration > 1) or (
+        round_user_id = None
+        getter = getattr(self.ctx, "get_user_id", None)
+        if callable(getter):
+            try:
+                round_user_id = int(getter())
+            except Exception:
+                round_user_id = None
+        if (progressive_rollout_allows(session_business_id, round_user_id) and iteration > 1) or (
             reload_schemas and iteration > 1
         ):
             cap = (
@@ -1843,38 +1908,30 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
     def _validate_messages(messages: List[Dict[str, Any]]) -> None:
         """اعتبارسنجی پیام‌ها — پشتیبانی از tool و assistant با tool_calls."""
         if not messages:
-            raise ApiError("MESSAGES_REQUIRED", "حداقل یک پیام الزامی است", http_status=400)
+            raise ApiError("MESSAGES_REQUIRED", "MESSAGES_REQUIRED", http_status=400)
         if not isinstance(messages, list):
-            raise ApiError("INVALID_MESSAGES", "messages باید یک لیست باشد", http_status=400)
+            raise ApiError("INVALID_MESSAGES", "INVALID_MESSAGES", http_status=400)
 
         for idx, msg in enumerate(messages):
             if not isinstance(msg, dict):
-                raise ApiError(
-                    "INVALID_MESSAGE_FORMAT",
-                    f"پیام {idx} باید یک dictionary باشد",
+                raise ApiError("INVALID_MESSAGE_FORMAT", "INVALID_MESSAGE_FORMAT",
                     http_status=400,
                 )
             if "role" not in msg:
-                raise ApiError(
-                    "INVALID_MESSAGE_FORMAT",
-                    f"پیام {idx} باید role داشته باشد",
+                raise ApiError("INVALID_MESSAGE_FORMAT", "INVALID_MESSAGE_FORMAT",
                     http_status=400,
                 )
             role = msg.get("role")
             if role == "tool":
                 if not msg.get("tool_call_id"):
-                    raise ApiError(
-                        "INVALID_MESSAGE_FORMAT",
-                        f"پیام tool {idx} باید tool_call_id داشته باشد",
+                    raise ApiError("INVALID_MESSAGE_FORMAT", "INVALID_MESSAGE_FORMAT",
                         http_status=400,
                     )
                 continue
             if role == "assistant" and msg.get("tool_calls"):
                 continue
             if "content" not in msg:
-                raise ApiError(
-                    "INVALID_MESSAGE_FORMAT",
-                    f"پیام {idx} باید content داشته باشد",
+                raise ApiError("INVALID_MESSAGE_FORMAT", "INVALID_MESSAGE_FORMAT",
                     http_status=400,
                 )
     
@@ -2064,6 +2121,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         budget: AgentBudget = build_agent_budget(
             complexity, max_iterations=max_iterations
         )
+        self._active_agent_budget = budget
 
         # سطح تلاش استدلال درون‌مدلی (در صورت پشتیبانی مدل)
         reasoning_effort = self._effective_reasoning_effort(
@@ -2088,7 +2146,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         accumulated_function_results: Dict[str, Any] = {}
 
         if not self.config or not self.config.is_active:
-            raise ApiError("AI_NOT_CONFIGURED", "تنظیمات AI فعال نیست", http_status=400)
+            raise ApiError("AI_NOT_CONFIGURED", "AI_NOT_CONFIGURED", http_status=400)
 
         effective_temperature = (
             float(temperature_override)
@@ -3735,15 +3793,47 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             # usage خلاصهٔ تاریخچه (در صورت وجود) را به صورتحساب اضافه کن
             if getattr(self, "_turn_usage", None):
                 billed_usage = merge_usage(billed_usage, self._turn_usage)
-            yield {
-                "delta": {"content": ""},
-                "usage": billed_usage
+            usage_out = (
+                billed_usage
                 if (
                     billed_usage.get("input_tokens")
                     or billed_usage.get("output_tokens")
                     or billed_usage.get("total_tokens")
                 )
-                else final_usage,
+                else final_usage
+            )
+            if isinstance(usage_out, dict):
+                usage_out = dict(usage_out)
+                from app.services.ai.ai_cache_billing import (
+                    billed_input_tokens,
+                    cache_tokens_from_usage,
+                    cached_included_in_input,
+                )
+
+                cache_read, cache_created = cache_tokens_from_usage(usage_out)
+                try:
+                    provider_type = self.get_effective_provider_type()
+                except Exception:
+                    provider_type = None
+                usage_out["billed_input_tokens"] = billed_input_tokens(
+                    int(usage_out.get("input_tokens") or 0),
+                    cache_read_tokens=cache_read,
+                    cache_creation_tokens=cache_created,
+                    cached_included_in_input=cached_included_in_input(provider_type),
+                )
+                input_tokens = int(usage_out.get("input_tokens") or 0)
+                usage_out["cache_hit_ratio"] = (
+                    round(min(1.0, cache_read / input_tokens), 4) if input_tokens else 0.0
+                )
+                load = getattr(self, "_last_schema_load", None)
+                if load is not None:
+                    try:
+                        usage_out["schema_k"] = len(load.names())
+                    except Exception:
+                        pass
+            yield {
+                "delta": {"content": ""},
+                "usage": usage_out,
                 "done": True,
                 "final_content": accumulated_content or "",
                 "awaiting_approval": awaiting_approval,
@@ -3772,14 +3862,13 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         except Exception as e:
             agent_run.set_phase(AGENT_RUN_PHASE_ERROR)
             logger.error(f"Unexpected error in AI streaming service: {e}", exc_info=True)
-            raise ApiError(
-                "AI_SERVICE_ERROR",
-                f"خطا در سرویس AI: {str(e)}",
+            raise ApiError("AI_SERVICE_ERROR", "AI_SERVICE_ERROR",
                 http_status=500,
             )
         finally:
             self.clear_routing_context()
             self._turn_usage = None
+            self._active_agent_budget = None
     def handle_function_calls(
         self,
         function_calls: List[Dict[str, Any]],
@@ -3956,6 +4045,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 SUBAGENT_TOOL_NAMES,
                 await_subagent_async,
                 cancel_subagent_async,
+                merge_child_usage_into_parent,
                 spawn_subagent_async,
             )
 
@@ -3985,6 +4075,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     elapsed_ms = int((time.monotonic() - start_time) * 1000)
                     if isinstance(result, dict):
                         result["_elapsed_ms"] = elapsed_ms
+                    merge_child_usage_into_parent(self, result)
                     return tc_id, function_name, result
                 except asyncio.CancelledError:
                     from app.services.ai.ai_subagent import cancel_session_subagents

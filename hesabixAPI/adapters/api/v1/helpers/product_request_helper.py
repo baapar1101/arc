@@ -51,7 +51,7 @@ async def process_product_request(
 			else:
 				payload = ProductCreateRequest(**product_data)
 		except Exception as e:
-			raise ApiError("INVALID_PAYLOAD", f"خطا در پردازش داده‌ها: {str(e)}", http_status=400)
+			raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 
 		if "file" in form_data:
 			file = form_data["file"]
@@ -72,7 +72,7 @@ async def process_product_request(
 		try:
 			body_data = await request.json()
 			if not isinstance(body_data, dict):
-				raise ApiError("INVALID_PAYLOAD", "داده‌های ارسالی باید یک object JSON باشد", http_status=400)
+				raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 
 			decimal_fields = [key for key in MEASUREMENT_FIELDS if isinstance(body_data.get(key), float)]
 			if decimal_fields:
@@ -95,9 +95,9 @@ async def process_product_request(
 			else:
 				payload = ProductCreateRequest(**body_data)
 		except ValueError as e:
-			raise ApiError("INVALID_PAYLOAD", f"خطا در parse کردن JSON: {str(e)}", http_status=400)
+			raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 		except Exception as e:
-			raise ApiError("INVALID_PAYLOAD", f"خطا در پردازش داده‌های JSON: {str(e)}", http_status=400)
+			raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 
 	if image_file_id and payload:
 		payload.image_file_id = image_file_id
@@ -112,9 +112,7 @@ async def process_product_request(
 def _validate_image_extension(filename: str) -> None:
 	file_ext = os.path.splitext(filename)[1].lower()
 	if file_ext not in _ALLOWED_IMAGE_EXTENSIONS:
-		raise ApiError(
-			"INVALID_FILE_FORMAT",
-			"فرمت فایل معتبر نیست. فقط فرمت‌های JPG, PNG, GIF, WebP و BMP پشتیبانی می‌شوند",
+		raise ApiError("INVALID_FILE_FORMAT", "INVALID_FILE_FORMAT",
 			http_status=400,
 		)
 
@@ -144,13 +142,13 @@ async def _upload_product_image(
 		)
 		image_file_id = upload_result.get("file_id")
 		if not image_file_id:
-			raise ApiError("FILE_UPLOAD_ERROR", "خطا در آپلود فایل: شناسه فایل دریافت نشد", http_status=400)
+			raise ApiError("FILE_UPLOAD_ERROR", "FILE_UPLOAD_ERROR", http_status=400)
 		return image_file_id
 	except HTTPException as e:
 		raise_if_storage_upload_error(e)
-		raise ApiError("FILE_UPLOAD_ERROR", f"خطا در آپلود فایل: {str(e.detail)}", http_status=400)
+		raise ApiError("FILE_UPLOAD_ERROR", "FILE_UPLOAD_ERROR", http_status=400)
 	except Exception as e:
-		raise ApiError("FILE_UPLOAD_ERROR", f"خطا در آپلود فایل: {str(e)}", http_status=400)
+		raise ApiError("FILE_UPLOAD_ERROR", "FILE_UPLOAD_ERROR", http_status=400)
 
 
 def _parse_form_data(form_data) -> Dict[str, Any]:

@@ -163,10 +163,10 @@ def get_sales_analytics(
 ):
     """تحلیل فروش - نیاز به دسترسی خواندن فروش و صادرات گزارش"""
     if not ctx.has_any_permission("sales", "read"):
-        raise ApiError("FORBIDDEN", "No permission to read sales data")
+        raise ApiError("FORBIDDEN", "FORBIDDEN")
     
     if not ctx.has_any_permission("reports", "export"):
-        raise ApiError("FORBIDDEN", "No permission to export analytics")
+        raise ApiError("FORBIDDEN", "FORBIDDEN")
     
     return {"message": f"Sales analytics for business {business_id}"}
 

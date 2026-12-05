@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
@@ -124,7 +125,7 @@ class _InvoiceLineLotPickerDialogState extends State<InvoiceLineLotPickerDialog>
       final qty = parseFormattedNumber(row.quantity.text) ?? 0;
       if (qty <= 0) continue;
       if (widget.inbound && row.manufacturingDate == null && row.expiryDate == null) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(context, message: t.lotPickerDatesRequired);
         return;
       }
@@ -138,12 +139,12 @@ class _InvoiceLineLotPickerDialogState extends State<InvoiceLineLotPickerDialog>
       });
     }
     if (allocations.isEmpty) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(context, message: t.lotPickerMinOne);
       return;
     }
     if ((total - widget.lineQuantity).abs() > 0.000001) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.showError(context, message: t.lotPickerQtyMismatch);
       return;
     }
@@ -152,7 +153,7 @@ class _InvoiceLineLotPickerDialogState extends State<InvoiceLineLotPickerDialog>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final calendar = _calendar;
     return AlertDialog(
       title: Text('${t.lotPickerTitlePrefix} ${widget.productName}'),

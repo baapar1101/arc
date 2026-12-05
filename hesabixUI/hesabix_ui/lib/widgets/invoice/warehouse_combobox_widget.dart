@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/warehouse_service.dart';
 import '../../models/warehouse_model.dart';
 import '../../utils/responsive_helper.dart';
@@ -8,8 +10,8 @@ class WarehouseComboboxWidget extends StatefulWidget {
   final Future<List<Warehouse>>? warehousesFuture;
   final int? selectedWarehouseId;
   final ValueChanged<int?> onChanged;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
   final bool isRequired;
   final double? height; // ارتفاع اختیاری برای هماهنگی با سایر فیلدها
 
@@ -18,14 +20,14 @@ class WarehouseComboboxWidget extends StatefulWidget {
   /// برای فیلتر گزارش‌ها که null یعنی «همه انبارها» است، باید false بماند.
   final bool selectDefaultWhenUnset;
 
-  const WarehouseComboboxWidget({
+  WarehouseComboboxWidget({
     super.key,
     required this.businessId,
     this.warehousesFuture,
     required this.onChanged,
     this.selectedWarehouseId,
-    this.label = 'انبار',
-    this.hintText = 'انتخاب انبار',
+    this.label,
+    this.hintText,
     this.isRequired = false,
     this.height,
     this.selectDefaultWhenUnset = false,
@@ -144,16 +146,16 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
         child: OutlinedButton.icon(
           onPressed: () => _load(retry: true),
           icon: const Icon(Icons.refresh, size: 18),
-          label: const Text('بارگذاری انبار ناموفق بود؛ تلاش مجدد'),
+          label: Text(appL10n().whCmbWarehouseLoadFailedRetry),
         ),
       );
     }
     // ساخت لیست آیتم‌ها
-    final List<DropdownMenuItem<int?>> menuItems = [
+    final menuItems = <DropdownMenuItem<int?>>[
       if (!widget.isRequired)
-        const DropdownMenuItem<int?>(
+        DropdownMenuItem<int?>(
           value: null,
-          child: Text('بدون انبار', maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: Text(appL10n().whCmbNoWarehouse, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ..._items.map((w) {
         final title = (w.code.isNotEmpty) ? '${w.code} - ${w.name}' : w.name;
@@ -180,8 +182,8 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
           decoration: InputDecoration(
             isDense: useDense,
             contentPadding: contentPadding,
-            labelText: widget.label,
-            hintText: widget.hintText,
+            labelText: (widget.label ?? appL10n().advancedProductionColWarehouse),
+            hintText: (widget.hintText ?? appL10n().workflowConfigSelectWarehouse),
             border: const OutlineInputBorder(),
         suffixIcon: _selectedValue != null && !widget.isRequired
             ? IconButton(
@@ -193,7 +195,7 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
                   });
                   widget.onChanged(null);
                 },
-                tooltip: 'پاک کردن',
+                tooltip: appL10n().clear,
               )
             : null,
       ),
@@ -205,7 +207,7 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: Text(
-                'بدون انبار',
+                appL10n().whCmbNoWarehouse,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.right,
@@ -237,7 +239,7 @@ class _WarehouseComboboxWidgetState extends State<WarehouseComboboxWidget> {
         widget.onChanged(value);
       },
       validator: widget.isRequired
-          ? (value) => value == null ? '${widget.label} الزامی است' : null
+          ? (value) => value == null ? appL10n().detSelP0IsRequired('${(widget.label ?? appL10n().advancedProductionColWarehouse)}') : null
           : null,
         ),
       ),

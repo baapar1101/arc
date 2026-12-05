@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/models/person_social_platforms.dart';
 
 class ProductSupplierSocialContact {
@@ -161,14 +162,21 @@ class ProductSupplierItem {
     );
   }
 
-  String displayLabel() {
+  String displayLabel([AppLocalizations? l10n]) {
     final n = name.trim();
     if (n.isNotEmpty) return n;
     if (personName != null && personName!.trim().isNotEmpty) return personName!.trim();
-    return 'تأمین‌کننده';
+    return l10n?.personTypeSupplier ?? 'تأمین‌کننده';
   }
 }
 
-String productSupplierPlatformLabel(String platformKey, {String? customLabel}) {
+String productSupplierPlatformLabel(
+  String platformKey, {
+  String? customLabel,
+  AppLocalizations? l10n,
+}) {
+  if (l10n != null) {
+    return personSocialPlatformLabel(l10n, platformKey, customLabel: customLabel);
+  }
   return personSocialPlatformLabelFa(platformKey, customLabel: customLabel);
 }

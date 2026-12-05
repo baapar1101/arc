@@ -27,7 +27,7 @@ async def list_available_models(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if effective_business_id and not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     plan = None
     preferred_model_code = None

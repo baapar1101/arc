@@ -40,7 +40,7 @@ class QuickLinkStoredItem {
         'id': id,
         'kind': 'external',
         'url': url,
-        'title': title ?? 'لینک',
+        'title': title ?? 'Link',
       };
     }
     return {

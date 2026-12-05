@@ -25,7 +25,7 @@ _ALLOWED_EXTENSIONS = (".sql", ".sql.gz", ".gz", ".hs60", ".zip")
 
 def _require_superadmin(ctx: AuthContext) -> None:
 	if not ctx.is_superadmin():
-		raise ApiError("FORBIDDEN", "فقط superadmin مجاز است.", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 def _is_allowed_legacy_filename(filename: str) -> bool:
@@ -36,17 +36,15 @@ def _is_allowed_legacy_filename(filename: str) -> bool:
 async def _read_upload_to_temp(file: UploadFile) -> Tuple[str, List[str]]:
 	filename = (file.filename or "").strip().lower()
 	if not _is_allowed_legacy_filename(filename):
-		raise ApiError(
-			"INVALID_FILE_TYPE",
-			"فرمت فایل باید .sql، .sql.gz، .zip یا .hs60 باشد.",
+		raise ApiError("INVALID_FILE_TYPE", "INVALID_FILE_TYPE",
 			http_status=400,
 		)
 	try:
 		content = await file.read()
 	except Exception as exc:
-		raise ApiError("FILE_READ_ERROR", f"خواندن فایل ناموفق بود: {exc}", http_status=400) from exc
+		raise ApiError("FILE_READ_ERROR", "FILE_READ_ERROR", http_status=400) from exc
 	if len(content) < 50:
-		raise ApiError("INVALID_FILE", "فایل خیلی کوچک یا نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_FILE", "INVALID_FILE", http_status=400)
 
 	if filename.endswith(".gz"):
 		suffix = ".sql.gz"
@@ -134,26 +132,20 @@ async def run_legacy_sql_import(
 ):
 	_require_superadmin(ctx)
 	if not dry_run and (run_confirmation or "").strip() not in ("ایمپورت", "IMPORT"):
-		raise ApiError(
-			"CONFIRMATION_REQUIRED",
-			"برای ایمپورت واقعی عبارت 'ایمپورت' یا 'IMPORT' را وارد کنید.",
+		raise ApiError("CONFIRMATION_REQUIRED", "CONFIRMATION_REQUIRED",
 			http_status=400,
 		)
 	valid_modes = ("new_business", "merge_into_business", "rewrite_business")
 	if import_mode not in valid_modes:
-		raise ApiError("INVALID_IMPORT_MODE", "import_mode نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_IMPORT_MODE", "INVALID_IMPORT_MODE", http_status=400)
 	if import_mode in ("merge_into_business", "rewrite_business") and not target_business_id:
-		raise ApiError(
-			"TARGET_BUSINESS_REQUIRED",
-			"برای merge/rewrite باید target_business_id مشخص شود.",
+		raise ApiError("TARGET_BUSINESS_REQUIRED", "TARGET_BUSINESS_REQUIRED",
 			http_status=400,
 		)
 	if import_mode == "rewrite_business":
 		conf = (rewrite_confirmation or "").strip()
 		if conf not in (LEGACY_REWRITE_CONFIRMATION_FA, LEGACY_REWRITE_CONFIRMATION_EN):
-			raise ApiError(
-				"CONFIRMATION_REQUIRED",
-				f"برای بازنویسی عبارت '{LEGACY_REWRITE_CONFIRMATION_FA}' یا '{LEGACY_REWRITE_CONFIRMATION_EN}' را وارد کنید.",
+			raise ApiError("CONFIRMATION_REQUIRED", "CONFIRMATION_REQUIRED",
 				http_status=400,
 			)
 

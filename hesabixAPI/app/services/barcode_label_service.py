@@ -85,7 +85,7 @@ def get_template(db: Session, business_id: int, template_id: int) -> Dict[str, A
 		.first()
 	)
 	if not row:
-		raise ApiError("TEMPLATE_NOT_FOUND", "Label template not found", http_status=404)
+		raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
 	return _detail(row)
 
 
@@ -138,7 +138,7 @@ def update_template(
 		.first()
 	)
 	if not row:
-		raise ApiError("TEMPLATE_NOT_FOUND", "Label template not found", http_status=404)
+		raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
 	if row.status == "archived":
 		raise ApiError("TEMPLATE_ARCHIVED", "Cannot edit archived template", http_status=409)
 
@@ -168,7 +168,7 @@ def publish_template(
 		.first()
 	)
 	if not row:
-		raise ApiError("TEMPLATE_NOT_FOUND", "Label template not found", http_status=404)
+		raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
 	if row.status == "archived":
 		raise ApiError("TEMPLATE_ARCHIVED", "Cannot publish archived template", http_status=409)
 	# re-validate strictly
@@ -193,7 +193,7 @@ def archive_template(
 		.first()
 	)
 	if not row:
-		raise ApiError("TEMPLATE_NOT_FOUND", "Label template not found", http_status=404)
+		raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
 	row.status = "archived"
 	row.is_default = False
 	row.updated_at = datetime.utcnow()
@@ -213,7 +213,7 @@ def duplicate_template(
 		.first()
 	)
 	if not src:
-		raise ApiError("TEMPLATE_NOT_FOUND", "Label template not found", http_status=404)
+		raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
 	name = f"کپی {src.name}"[:160]
 	return create_template(
 		db,
@@ -233,7 +233,7 @@ def set_default_template(db: Session, business_id: int, template_id: int) -> Dic
 		.first()
 	)
 	if not row:
-		raise ApiError("TEMPLATE_NOT_FOUND", "Label template not found", http_status=404)
+		raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
 	if row.status != "published":
 		raise ApiError(
 			"DEFAULT_REQUIRES_PUBLISHED",
@@ -295,7 +295,7 @@ def list_template_revisions(db: Session, business_id: int, template_id: int) -> 
 		.first()
 	)
 	if not row:
-		raise ApiError("TEMPLATE_NOT_FOUND", "Label template not found", http_status=404)
+		raise ApiError("TEMPLATE_NOT_FOUND", "TEMPLATE_NOT_FOUND", http_status=404)
 	revs = (
 		db.query(LabelTemplateRevision)
 		.filter(LabelTemplateRevision.template_id == template_id)

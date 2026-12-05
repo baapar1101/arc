@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="{{ html_lang | default('fa') }}" dir="{{ html_dir | default('rtl') }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f766e">
     <meta name="robots" content="noindex,nofollow">
-    <title>رسید پرداخت — {{ display_title }}</title>
+    <title>{{ tr.t("PAY_RECEIPT_TITLE", default="Payment receipt") }} — {{ display_title }}</title>
     {% include "public/_persian_fonts.html" %}
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -62,40 +62,40 @@
                 {% if show_logo and logo_url %}
                 <img class="logo" src="{{ logo_url }}" alt="{{ display_title }}">
                 {% endif %}
-                <div style="font-size:18px;font-weight:800;">رسید پرداخت</div>
+                <div style="font-size:18px;font-weight:800;">{{ tr.t("PAY_RECEIPT_TITLE", default="Payment receipt") }}</div>
                 <div style="opacity:.9;margin-top:4px;font-size:14px;">{{ display_title }}</div>
                 {% if success %}
-                <div class="badge ok">پرداخت موفق</div>
+                <div class="badge ok">{{ tr.t("PAY_PAYMENT_OK", default="Payment successful") }}</div>
                 {% elif failed %}
-                <div class="badge bad">پرداخت ناموفق</div>
+                <div class="badge bad">{{ tr.t("PAY_PAYMENT_FAIL", default="Payment failed") }}</div>
                 {% else %}
                 <div class="badge wait">{{ status_label }}</div>
                 {% endif %}
             </div>
             <div class="body">
                 <div class="meta">
-                    <div class="row"><span>وضعیت</span><span>{{ status_label }}</span></div>
-                    <div class="row"><span>مبلغ</span><span>{{ amount_formatted }} {% if currency_title %}{{ currency_title }}{% endif %}</span></div>
-                    {% if paid_at %}<div class="row"><span>تاریخ</span><span>{{ paid_at }}</span></div>{% endif %}
-                    {% if external_ref %}<div class="row"><span>شماره پیگیری بانک</span><span>{{ external_ref }}</span></div>{% endif %}
-                    <div class="row"><span>شماره تراکنش</span><span>{{ transaction_id }}</span></div>
-                    {% if payer_name %}<div class="row"><span>پرداخت‌کننده</span><span>{{ payer_name }}</span></div>{% endif %}
-                    {% if payer_mobile %}<div class="row"><span>موبایل پرداخت‌کننده</span><span>{{ payer_mobile }}</span></div>{% endif %}
-                    {% if payer_note %}<div class="row"><span>توضیح</span><span>{{ payer_note }}</span></div>{% endif %}
+                    <div class="row"><span>{{ tr.t("PAY_STATUS", default="Status") }}</span><span>{{ status_label }}</span></div>
+                    <div class="row"><span>{{ tr.t("PAY_AMOUNT", default="Amount") }}</span><span>{{ amount_formatted }} {% if currency_title %}{{ currency_title }}{% endif %}</span></div>
+                    {% if paid_at %}<div class="row"><span>{{ tr.t("PAY_DATE", default="Date") }}</span><span>{{ paid_at }}</span></div>{% endif %}
+                    {% if external_ref %}<div class="row"><span>{{ tr.t("PAY_BANK_TRACKING", default="Bank tracking number") }}</span><span>{{ external_ref }}</span></div>{% endif %}
+                    <div class="row"><span>{{ tr.t("PAY_TRANSACTION_NO", default="Transaction no:") }}</span><span>{{ transaction_id }}</span></div>
+                    {% if payer_name %}<div class="row"><span>{{ tr.t("PAY_PAYER", default="Payer") }}</span><span>{{ payer_name }}</span></div>{% endif %}
+                    {% if payer_mobile %}<div class="row"><span>{{ tr.t("PAY_PAYER_MOBILE", default="Payer mobile") }}</span><span>{{ payer_mobile }}</span></div>{% endif %}
+                    {% if payer_note %}<div class="row"><span>{{ tr.t("PAY_NOTE", default="Note") }}</span><span>{{ payer_note }}</span></div>{% endif %}
                     {% for row in business_rows %}
                     <div class="row"><span>{{ row.label }}</span><span>{{ row.value }}</span></div>
                     {% endfor %}
                 </div>
-                <p class="hint">این لینک را برای فروشنده بفرستید تا بتواند نتیجه واریز را ببیند. رسید را می‌توانید به‌صورت PDF هم دریافت کنید.</p>
+                <p class="hint">{{ tr.t("PAY_RECEIPT_HINT", default="Send this link to the seller so they can see the payment result. You can also download the receipt as PDF.") }}</p>
                 {% if qr_data_uri %}
                 <div class="qr">
-                    <img src="{{ qr_data_uri }}" alt="QR رسید">
+                    <img src="{{ qr_data_uri }}" alt="{{ tr.t('PAY_RECEIPT_QR_ALT', default='Receipt QR') }}">
                 </div>
                 {% endif %}
                 <div class="linkbox" id="receipt-url">{{ receipt_url }}</div>
-                <button class="btn btn-ghost" type="button" id="copy-btn">کپی لینک پیگیری</button>
-                <a class="btn btn-main" href="{{ pdf_url }}">دریافت PDF رسید</a>
-                <a class="btn btn-ghost" href="{{ pay_page_href or ('/u/' ~ username) }}">بازگشت به صفحه پرداخت</a>
+                <button class="btn btn-ghost" type="button" id="copy-btn">{{ tr.t("PAY_COPY_LINK", default="Copy tracking link") }}</button>
+                <a class="btn btn-main" href="{{ pdf_url }}">{{ tr.t("PAY_DOWNLOAD_PDF", default="Download receipt PDF") }}</a>
+                <a class="btn btn-ghost" href="{{ pay_page_href or ('/u/' ~ username) }}">{{ tr.t("PAY_BACK_TO_PAY_PAGE", default="Back to payment page") }}</a>
             </div>
         </div>
         <p class="footer">{{ app_name }}</p>
@@ -108,7 +108,7 @@
             btn.addEventListener('click', function () {
                 var text = url.textContent || '';
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(function () { btn.textContent = 'لینک کپی شد'; });
+                    navigator.clipboard.writeText(text).then(function () { btn.textContent = {{ js_link_copied | default('"Copied"') | safe }}; });
                 } else {
                     btn.textContent = text;
                 }

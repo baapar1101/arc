@@ -59,7 +59,7 @@ def _get_report(db: Session, business_id: int, report_id: int) -> HScriptReport:
 		.first()
 	)
 	if not row:
-		raise ApiError("HSCRIPT_REPORT_NOT_FOUND", "گزارش یافت نشد", http_status=404)
+		raise ApiError("HSCRIPT_REPORT_NOT_FOUND", "HSCRIPT_REPORT_NOT_FOUND", http_status=404)
 	return row
 
 
@@ -148,25 +148,23 @@ def create_report(
 ) -> dict[str, Any]:
 	title_s = (title or "").strip()
 	if not title_s:
-		raise ApiError("INVALID_TITLE", "عنوان الزامی است", http_status=400)
+		raise ApiError("INVALID_TITLE", "INVALID_TITLE", http_status=400)
 	code = source_code or ""
 	validation = validate_script(code)
 	if not validation.get("ok"):
-		raise ApiError("HSCRIPT_SYNTAX_ERROR", "خطای نحوی در اسکریپت", http_status=400, details=validation.get("error"))
+		raise ApiError("HSCRIPT_SYNTAX_ERROR", "HSCRIPT_SYNTAX_ERROR", http_status=400, details=validation.get("error"))
 
 	ent = resolve_hscript_entitlement(db, business_id)
 	current_count = count_saved_reports(db, business_id)
 	if current_count >= ent.max_saved_reports:
-		raise ApiError(
-			"HSCRIPT_REPORT_LIMIT",
-			f"سقف تعداد گزارش ذخیره‌شده ({ent.max_saved_reports}) برای پلن فعلی پر شده است.",
+		raise ApiError("HSCRIPT_REPORT_LIMIT", "HSCRIPT_REPORT_LIMIT",
 			http_status=403,
 			details=ent.to_public_dict(),
 		)
 
 	slug_s = (slug or _slugify(title_s)).lower()
 	if not _SLUG_RE.match(slug_s):
-		raise ApiError("INVALID_SLUG", "slug نامعتبر است", http_status=400)
+		raise ApiError("INVALID_SLUG", "INVALID_SLUG", http_status=400)
 
 	exists = (
 		db.query(HScriptReport.id)
@@ -174,7 +172,7 @@ def create_report(
 		.first()
 	)
 	if exists:
-		raise ApiError("SLUG_EXISTS", "این slug قبلاً استفاده شده", http_status=409)
+		raise ApiError("SLUG_EXISTS", "SLUG_EXISTS", http_status=409)
 
 	now = utc_now_aware()
 	row = HScriptReport(
@@ -228,7 +226,7 @@ def update_report(
 	if title is not None:
 		title_s = title.strip()
 		if not title_s:
-			raise ApiError("INVALID_TITLE", "عنوان الزامی است", http_status=400)
+			raise ApiError("INVALID_TITLE", "INVALID_TITLE", http_status=400)
 		row.title = title_s
 	if description is not None:
 		row.description = description
@@ -238,7 +236,7 @@ def update_report(
 	if source_code is not None:
 		validation = validate_script(source_code)
 		if not validation.get("ok"):
-			raise ApiError("HSCRIPT_SYNTAX_ERROR", "خطای نحوی در اسکریپت", http_status=400, details=validation.get("error"))
+			raise ApiError("HSCRIPT_SYNTAX_ERROR", "HSCRIPT_SYNTAX_ERROR", http_status=400, details=validation.get("error"))
 		row.source_code = source_code
 		row.source_hash = source_hash(source_code)
 		row.language_version = HSCRIPT_LANGUAGE_VERSION
@@ -277,7 +275,7 @@ def publish_report(db: Session, business_id: int, report_id: int, *, user_id: in
 	row = _get_report(db, business_id, report_id)
 	validation = validate_script(row.source_code or "")
 	if not validation.get("ok"):
-		raise ApiError("HSCRIPT_SYNTAX_ERROR", "اسکریپت نامعتبر است", http_status=400, details=validation.get("error"))
+		raise ApiError("HSCRIPT_SYNTAX_ERROR", "HSCRIPT_SYNTAX_ERROR", http_status=400, details=validation.get("error"))
 	row.status = "published"
 	row.published_at = utc_now_aware()
 	row.updated_by_user_id = user_id
@@ -344,7 +342,7 @@ def get_version(db: Session, business_id: int, report_id: int, version_id: int) 
 		.first()
 	)
 	if not v:
-		raise ApiError("HSCRIPT_VERSION_NOT_FOUND", "نسخه یافت نشد", http_status=404)
+		raise ApiError("HSCRIPT_VERSION_NOT_FOUND", "HSCRIPT_VERSION_NOT_FOUND", http_status=404)
 	return {
 		"id": v.id,
 		"report_id": v.report_id,
@@ -379,7 +377,7 @@ def restore_version(
 		.first()
 	)
 	if not ver:
-		raise ApiError("HSCRIPT_VERSION_NOT_FOUND", "نسخه یافت نشد", http_status=404)
+		raise ApiError("HSCRIPT_VERSION_NOT_FOUND", "HSCRIPT_VERSION_NOT_FOUND", http_status=404)
 
 	code = ver.source_code or ""
 	sh = source_hash(code)
@@ -497,7 +495,7 @@ def run_report(
 	if source_code is not None and report_id is None:
 		code = source_code
 	if not code:
-		raise ApiError("EMPTY_SCRIPT", "اسکریپت خالی است", http_status=400)
+		raise ApiError("EMPTY_SCRIPT", "EMPTY_SCRIPT", http_status=400)
 
 	merged_params.update(params or {})
 	# حذف کلیدهای ممنوع حتی اگر در default_params باشند
@@ -677,9 +675,7 @@ def export_pdf(
 	"""اجرا (در صورت نیاز) و تولید PDF. برمی‌گرداند (pdf_bytes, filename)."""
 	ent = resolve_hscript_entitlement(db, business_id)
 	if not ent.pdf_allowed:
-		raise ApiError(
-			"HSCRIPT_PDF_NOT_ALLOWED",
-			"خروجی PDF در پلن فعلی مجاز نیست.",
+		raise ApiError("HSCRIPT_PDF_NOT_ALLOWED", "HSCRIPT_PDF_NOT_ALLOWED",
 			http_status=403,
 			details=ent.to_public_dict(),
 		)
@@ -701,11 +697,11 @@ def export_pdf(
 			persist=True,
 		)
 		if not run.get("ok"):
-			raise ApiError("HSCRIPT_RUN_FAILED", "اجرای اسکریپت برای PDF ناموفق بود", http_status=400, details=run.get("error"))
+			raise ApiError("HSCRIPT_RUN_FAILED", "HSCRIPT_RUN_FAILED", http_status=400, details=run.get("error"))
 		resolved_spec = run.get("spec") or {}
 		title = (resolved_spec.get("title") if isinstance(resolved_spec, dict) else None) or title
 	elif not isinstance(resolved_spec, dict):
-		raise ApiError("INVALID_SPEC", "spec نامعتبر است", http_status=400)
+		raise ApiError("INVALID_SPEC", "INVALID_SPEC", http_status=400)
 
 	if report_id is not None:
 		row = _get_report(db, business_id, report_id)
@@ -733,9 +729,7 @@ def export_excel(
 	"""اجرا (در صورت نیاز) و تولید Excel از Spec."""
 	ent = resolve_hscript_entitlement(db, business_id)
 	if not ent.excel_allowed:
-		raise ApiError(
-			"HSCRIPT_EXCEL_NOT_ALLOWED",
-			"خروجی Excel در پلن فعلی مجاز نیست.",
+		raise ApiError("HSCRIPT_EXCEL_NOT_ALLOWED", "HSCRIPT_EXCEL_NOT_ALLOWED",
 			http_status=403,
 			details=ent.to_public_dict(),
 		)
@@ -757,16 +751,14 @@ def export_excel(
 			persist=True,
 		)
 		if not run.get("ok"):
-			raise ApiError(
-				"HSCRIPT_RUN_FAILED",
-				"اجرای اسکریپت برای Excel ناموفق بود",
+			raise ApiError("HSCRIPT_RUN_FAILED", "HSCRIPT_RUN_FAILED",
 				http_status=400,
 				details=run.get("error"),
 			)
 		resolved_spec = run.get("spec") or {}
 		title = (resolved_spec.get("title") if isinstance(resolved_spec, dict) else None) or title
 	elif not isinstance(resolved_spec, dict):
-		raise ApiError("INVALID_SPEC", "spec نامعتبر است", http_status=400)
+		raise ApiError("INVALID_SPEC", "INVALID_SPEC", http_status=400)
 
 	if report_id is not None:
 		row = _get_report(db, business_id, report_id)

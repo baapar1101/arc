@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 class StorageConfigCard extends StatelessWidget {
@@ -20,7 +21,7 @@ class StorageConfigCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final theme = Theme.of(context);
     final isDefault = config['is_default'] == true;
     final isActive = config['is_active'] == true;
@@ -104,7 +105,7 @@ class StorageConfigCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                                      'پیش‌فرض',
+                                      appL10n().reportTemplateDefaultBadge,
                   style: theme.textTheme.bodySmall?.copyWith(
                                         color: theme.colorScheme.onPrimary,
                                         fontWeight: FontWeight.bold,
@@ -147,7 +148,7 @@ class StorageConfigCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                     child: Text(
-                                isActive ? 'فعال' : 'غیرفعال',
+                                isActive ? appL10n().isActive : appL10n().authChannelUnavailable,
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -260,7 +261,7 @@ class StorageConfigCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
-          'نوع ذخیره‌سازی نامشخص',
+          appL10n().storCardUnknownStorageType,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
           ),
@@ -270,7 +271,7 @@ class StorageConfigCard extends StatelessWidget {
   }
 
   Widget _buildLocalConfigDetails(BuildContext context, Map<String, dynamic> configData) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final theme = Theme.of(context);
     final basePath = configData['base_path'] ?? '';
 
@@ -295,7 +296,7 @@ class StorageConfigCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
                   Text(
-                'پیکربندی ذخیره‌سازی محلی',
+                appL10n().storCardLocalStorageConfiguration,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
@@ -345,7 +346,7 @@ class StorageConfigCard extends StatelessWidget {
   }
 
   Widget _buildFtpConfigDetails(BuildContext context, Map<String, dynamic> configData) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final theme = Theme.of(context);
     final host = configData['host'] ?? '';
     final port = configData['port'] ?? 21;
@@ -375,7 +376,7 @@ class StorageConfigCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'پیکربندی FTP',
+                appL10n().storCardFtpConfiguration,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
@@ -387,14 +388,14 @@ class StorageConfigCard extends StatelessWidget {
           _buildConfigRow(
             context,
             Icons.dns,
-            'میزبان',
+            appL10n().ftpHost,
             host,
           ),
           const SizedBox(height: 8),
           _buildConfigRow(
             context,
             Icons.settings_ethernet,
-            'پورت',
+            appL10n().ftpPort,
             port.toString(),
           ),
           const SizedBox(height: 8),
@@ -408,15 +409,15 @@ class StorageConfigCard extends StatelessWidget {
           _buildConfigRow(
             context,
             Icons.folder,
-            'دایرکتوری',
+            appL10n().storCardDirectory,
             directory,
           ),
           const SizedBox(height: 8),
           _buildConfigRow(
             context,
             Icons.security,
-            'امنیت',
-            useTls ? 'TLS فعال' : 'TLS غیرفعال',
+            appL10n().authStepSecurity,
+            useTls ? appL10n().storCardTlsEnabled : appL10n().storCardTlsDisabled,
           ),
           const SizedBox(height: 8),
           _buildConfigRow(

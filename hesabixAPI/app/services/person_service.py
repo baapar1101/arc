@@ -101,7 +101,7 @@ def create_person(
             and_(Person.business_id == business_id, Person.code == code)
         ).first()
         if exists:
-            raise ApiError("DUPLICATE_PERSON_CODE", "کد شخص تکراری است", http_status=400)
+            raise ApiError("DUPLICATE_PERSON_CODE", "DUPLICATE_PERSON_CODE", http_status=400)
     else:
         # تولید خودکار کد: بیشینه فعلی + 1 (نسبت به همان کسب و کار)
         max_code = db.query(func.max(Person.code)).filter(Person.business_id == business_id).scalar()
@@ -117,9 +117,7 @@ def create_person(
 
     # حداقل یک نوع شخص الزامی است
     if not types_list:
-        raise ApiError(
-            "PERSON_TYPE_REQUIRED",
-            "نوع شخص الزامی است",
+        raise ApiError("PERSON_TYPE_REQUIRED", "PERSON_TYPE_REQUIRED",
             http_status=400,
         )
 
@@ -138,7 +136,7 @@ def create_person(
     if is_shareholder:
         sc_val = getattr(person_data, 'share_count', None)
         if sc_val is None or not isinstance(sc_val, int) or sc_val <= 0:
-            raise ApiError("INVALID_SHARE_COUNT", "برای سهامدار، تعداد سهام الزامی و باید بزرگتر از صفر باشد", http_status=400)
+            raise ApiError("INVALID_SHARE_COUNT", "INVALID_SHARE_COUNT", http_status=400)
 
     # ایجاد شخص
     # نگاشت person_type دریافتی از اسکیما به Enum مدل
@@ -229,7 +227,7 @@ def create_person(
             db.commit()
         except IntegrityError:
             db.rollback()
-            raise ApiError("DUPLICATE_PERSON_CODE", "کد شخص تکراری است", http_status=400)
+            raise ApiError("DUPLICATE_PERSON_CODE", "DUPLICATE_PERSON_CODE", http_status=400)
     db.refresh(person)
 
     # Invalidate کش لیست اشخاص (در bulk با defer از بیرون یک‌بار invalidate می‌شود)
@@ -255,7 +253,7 @@ def create_person(
             logger.warning(f"Failed to trigger workflows for person {person.id}: {e}")
     
     return success_response(
-        message="شخص با موفقیت ایجاد شد",
+        message="PERSON_CREATED",
         data=_person_to_dict(person)
     )
 
@@ -687,7 +685,7 @@ def update_person(
                 and_(Person.business_id == business_id, Person.code == desired_code, Person.id != person_id)
             ).first()
             if exists:
-                raise ValueError("کد شخص تکراری است")
+                raise ApiError("DUPLICATE_PERSON_CODE", "DUPLICATE_PERSON_CODE", http_status=400)
             person.code = desired_code
         else:
             person.code = None
@@ -721,7 +719,7 @@ def update_person(
     if 'سهامدار' in resulting_types:
         sc_val2 = update_data.get('share_count', person.share_count)
         if sc_val2 is None or (isinstance(sc_val2, int) and sc_val2 <= 0):
-            raise ApiError("INVALID_SHARE_COUNT", "برای سهامدار، تعداد سهام الزامی و باید بزرگتر از صفر باشد", http_status=400)
+            raise ApiError("INVALID_SHARE_COUNT", "INVALID_SHARE_COUNT", http_status=400)
 
     # سایر فیلدها
     for field in list(update_data.keys()):
@@ -805,7 +803,7 @@ def update_person(
         logger.warning("person.updated workflow trigger failed: %s", e, exc_info=True)
     
     return success_response(
-        message="شخص با موفقیت ویرایش شد",
+        message="PERSON_UPDATED",
         data=_person_to_dict(person)
     )
 

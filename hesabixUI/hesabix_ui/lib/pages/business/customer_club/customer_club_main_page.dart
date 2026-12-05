@@ -1,6 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/api_client.dart';
 import '../../../core/auth_store.dart';
@@ -120,17 +121,17 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
       case 'invoice_delete_reversal_redeem':
         return t.customerClubTxnInvoiceDeleteReversalRedeem;
       case 'point_expiry':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'انقضای امتیاز' : 'Point expiry';
+        return t.customerClubEventPointExpiry;
       case 'referral_reward':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'پاداش معرفی' : 'Referral reward';
+        return t.customerClubEventReferralReward;
       case 'survey_reward':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'پاداش نظرسنجی' : 'Survey reward';
+        return t.customerClubEventSurveyReward;
       case 'campaign_reward':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'پاداش کمپین' : 'Campaign reward';
+        return t.customerClubEventCampaignReward;
       case 'reward_redeem':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'خرید پاداش با امتیاز' : 'Reward redemption';
+        return t.customerClubEventRewardRedemption;
       case 'invoice_sync_reassignment':
-        return Localizations.localeOf(context).languageCode == 'fa' ? 'اصلاح مالکیت امتیاز فاکتور' : 'Invoice customer correction';
+        return t.customerClubEventInvoiceCustomerCorrection;
       default:
         return raw ?? '—';
     }
@@ -224,7 +225,7 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
   }
 
   Future<void> _submitAdjustment() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final pid = _adjustPerson?.id;
     final delta = double.tryParse(_adjustDeltaCtl.text.trim().replaceAll(',', ''));
     final desc = _adjustDescCtl.text.trim();
@@ -271,7 +272,7 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     final ledgerView = _buildLedgerTab(Theme.of(context), t);
     final theme = Theme.of(context);
@@ -285,7 +286,7 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
           tabs: [
             Tab(icon: const Icon(Icons.receipt_long_outlined), text: t.customerClubTabLedger),
             Tab(icon: const Icon(Icons.insights_outlined), text: t.customerClubTabAnalytics),
-            Tab(icon: const Icon(Icons.card_giftcard_outlined), text: _isPersian ? 'پاداش و کمپین' : 'Rewards & campaigns'),
+            Tab(icon: const Icon(Icons.card_giftcard_outlined), text: t.customerClubTabRewards),
             if (_showAdjustTab) Tab(icon: const Icon(Icons.edit_note_outlined), text: t.customerClubTabAdjust),
           ],
         ),
@@ -304,8 +305,6 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
       ),
     );
   }
-
-  bool get _isPersian => Localizations.localeOf(context).languageCode == 'fa';
 
   Widget _buildLedgerTab(ThemeData theme, AppLocalizations t) {
     if (_loadingLedger && _ledgerRows.isEmpty) {
@@ -436,9 +435,9 @@ class _CustomerClubMainPageState extends State<CustomerClubMainPage> with Single
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                          '${t.customerClubBalanceAfter}: ${r['balance_after']} · '
-                          '${t.customerClubPerson}: ${r['person_id'] ?? '-'}'
-                          '${docId != null ? ' · ${t.customerClubReferenceDocument}: $docId' : ''}'
+                          '${t.customerClubBalanceAfter}: ${r['balance_after']} · ' +
+                          '${t.customerClubPerson}: ${r['person_id'] ?? '-'}' +
+                          '${docId != null ? ' · ${t.customerClubReferenceDocument}: $docId' : ''}' +
                           '${dt.isEmpty ? '' : '\n$dt'}',
                           style: theme.textTheme.bodySmall,
                         ),

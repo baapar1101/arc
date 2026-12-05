@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/auth_store.dart';
@@ -228,7 +229,7 @@ class _OaCartablePageState extends State<OaCartablePage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final wide = ResponsiveHelper.widthOf(context) >= 980;
     return Scaffold(
       appBar: AppBar(
@@ -481,7 +482,7 @@ class _OaCartablePageState extends State<OaCartablePage> {
         'referral_id': _selectedReferralId,
         'referral_status': _selectedReferralStatus,
       });
-      if (mounted) SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).oaAttach);
+      if (mounted) SnackBarHelper.showSuccess(context, message: appL10n().oaAttach);
     } catch (e) {
       if (mounted) SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
     }
@@ -580,7 +581,7 @@ class _OaCartablePageState extends State<OaCartablePage> {
   }
 
   Future<void> _saveFilter() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final nameCtrl = TextEditingController(text: _search.text.trim());
     final name = await showDialog<String>(
       context: context,

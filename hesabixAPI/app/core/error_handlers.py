@@ -7,6 +7,8 @@ from fastapi import FastAPI, Request, HTTPException
 from fastapi.exceptions import RequestValidationError
 from starlette.responses import JSONResponse
 
+from .i18n import apply_format
+
 
 def _translate_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
 	translator = getattr(request.state, "translator", None)
@@ -37,15 +39,23 @@ def _translate_validation_error(request: Request, exc: RequestValidationError) -
 			if field_name and "password" in field_name.lower():
 				msg = translator.t("PASSWORD_MIN_LENGTH")
 			else:
-				msg = translator.t("STRING_TOO_SHORT")
 				min_len = ctx.get("min_length")
 				if min_len is not None:
-					msg = f"{msg} (حداقل {min_len})"
+					msg = apply_format(
+						translator.t("STRING_TOO_SHORT_MIN", default="Minimum {min} characters"),
+						min=min_len,
+					)
+				else:
+					msg = translator.t("STRING_TOO_SHORT")
 		elif type_ == "string_too_long":
-			msg = translator.t("STRING_TOO_LONG")
 			max_len = ctx.get("max_length")
 			if max_len is not None:
-				msg = f"{msg} (حداکثر {max_len})"
+				msg = apply_format(
+					translator.t("STRING_TOO_LONG_MAX", default="Maximum {max} characters"),
+					max=max_len,
+				)
+			else:
+				msg = translator.t("STRING_TOO_LONG")
 		elif type_ in {"missing", "value_error.missing"}:
 			msg = translator.t("FIELD_REQUIRED")
 		# broader email detection
@@ -55,6 +65,15 @@ def _translate_validation_error(request: Request, exc: RequestValidationError) -
 			or (isinstance(msg, str) and "email address" in msg.lower())
 		):
 			msg = translator.t("INVALID_EMAIL")
+		else:
+			raw = msg
+			ctx_err = ctx.get("error")
+			if ctx_err is not None:
+				raw = str(ctx_err)
+			elif isinstance(raw, str) and raw.lower().startswith("value error,"):
+				raw = raw.split(",", 1)[1].strip()
+			if isinstance(raw, str) and raw.strip():
+				msg = translator.t(raw, default=raw)
 
 		details.append({"loc": loc, "msg": msg, "type": type_})
 
@@ -82,11 +101,18 @@ def _translate_http_exception(request: Request, exc: HTTPException) -> JSONRespo
 		message = error.get("message")
 		if translator is not None and isinstance(code, str):
 			specific = message if isinstance(message, str) else ""
-			# ترجمهٔ کلید کد فقط وقتی پیام خالی یا خودِ کد است؛ پیام اختصاصی را با ترجمهٔ عمومی عوض نکن.
-			if specific.strip() and specific != code:
+			from_code = translator.t(code, default=code)
+			if from_code and from_code != code:
+				error["message"] = from_code
+			elif specific.strip() and specific != code:
 				error["message"] = translator.t(specific, default=specific)
 			else:
-				error["message"] = translator.t(code, default=specific or code)
+				error["message"] = from_code or specific or code
+			details = error.get("details")
+			if isinstance(details, dict) and isinstance(error.get("message"), str):
+				fmt = {str(k): v for k, v in details.items() if k is not None}
+				if fmt:
+					error["message"] = apply_format(error["message"], **fmt)
 		if status_code in (400, 409, 422) or status_code >= 500:
 			logger = logging.getLogger(__name__)
 			logger.warning(
@@ -104,9 +130,13 @@ def _translate_http_exception(request: Request, exc: HTTPException) -> JSONRespo
 		raw_message = detail.get("message")
 		message = raw_message if isinstance(raw_message, str) else ""
 		if translator is not None and isinstance(code, str):
-			localized = translator.t(code, default=message if message else None)
-			if isinstance(localized, str) and localized.strip():
-				message = localized
+			from_code = translator.t(code, default=code)
+			if from_code and from_code != code:
+				message = from_code
+			elif message:
+				localized = translator.t(code, default=message)
+				if isinstance(localized, str) and localized.strip():
+					message = localized
 		error_obj: dict[str, Any] = {"code": code, "message": message}
 		for k, v in detail.items():
 			if k in ("error", "message"):
@@ -123,8 +153,9 @@ def _translate_http_exception(request: Request, exc: HTTPException) -> JSONRespo
 		message = detail
 	elif isinstance(detail, dict) and "detail" in detail:
 		message = str(detail["detail"])
-	# اگر پیام مشخص از اپلیکیشن داریم، همان را نگه می‌داریم؛ وگرنه از ترجمهٔ عمومی HTTP_ERROR استفاده می‌کنیم
-	if not (message and message.strip()) and translator is not None:
+	if translator is not None and message and message.strip():
+		message = translator.t(message, default=message)
+	elif not (message and message.strip()) and translator is not None:
 		message = translator.t("HTTP_ERROR", default=message)
 	return JSONResponse(
 		status_code=status_code,
@@ -145,9 +176,9 @@ def _handle_pydantic_serialization_error(request: Request, exc: BaseException) -
 		extra={"path": request.url.path, "method": request.method},
 	)
 	translator = getattr(request.state, "translator", None)
-	message = "خطا در آماده‌سازی پاسخ. جزئیات در لاگ سرور ثبت شده است."
+	message = "Failed to serialize the response. Details are recorded in the server log."
 	if translator is not None:
-		message = translator.t("INTERNAL_SERVER_ERROR", default=message)
+		message = translator.t("SERIALIZATION_ERROR", default=message)
 	return JSONResponse(
 		status_code=500,
 		content={
@@ -176,7 +207,7 @@ def _handle_generic_exception(request: Request, exc: Exception) -> JSONResponse:
 	)
 	
 	translator = getattr(request.state, "translator", None)
-	message = "خطای داخلی سرور رخ داد. لطفاً با پشتیبانی تماس بگیرید."
+	message = "An internal server error occurred. Please contact support."
 	if translator is not None:
 		message = translator.t("INTERNAL_SERVER_ERROR", default=message)
 	

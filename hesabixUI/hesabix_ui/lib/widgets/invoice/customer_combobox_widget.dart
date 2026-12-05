@@ -1,6 +1,8 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../models/customer_model.dart';
 import '../../services/customer_service.dart';
@@ -63,15 +65,15 @@ class CustomerComboboxWidget extends StatefulWidget {
   final String? quickCreateHint;
   final CustomerService? service;
 
-  const CustomerComboboxWidget({
+  CustomerComboboxWidget({
     super.key,
     this.selectedCustomer,
     required this.onCustomerChanged,
     required this.businessId,
     required this.authStore,
     this.isRequired = false,
-    this.label = 'طرف حساب',
-    this.hintText = 'انتخاب طرف حساب',
+    this.label,
+    this.hintText,
     this.showFinancialBalance = false,
     this.dense = false,
     this.enableQuickCreateOnSubmit = false,
@@ -292,9 +294,9 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
       );
     }
     if (!state.isLoading && state.customers.isEmpty) {
-      return const SizedBox(
+      return SizedBox(
         height: 90,
-        child: Center(child: Text('طرف حسابی یافت نشد')),
+        child: Center(child: Text(appL10n().custNoCounterpartyFound)),
       );
     }
     return Column(
@@ -341,7 +343,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     subtitle: customer.code != null
-                        ? Text('کد: ${customer.code}')
+                        ? Text('${appL10n().code}: ${customer.code}')
                         : null,
                   ),
                 ),
@@ -648,7 +650,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
         if (mounted && !searched) {
           SnackBarHelper.showError(
             context,
-            message: 'جست‌وجوی مشتری انجام نشد؛ دوباره تلاش کنید.',
+            message: appL10n().custSearchFailedRetry,
           );
         }
         return;
@@ -683,7 +685,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
     if (entry == null) {
       SnackBarHelper.showError(
         context,
-        message: 'ورودی مشتری مبهم است؛ یک نام یا یک شماره موبایل وارد کنید.',
+        message: appL10n().custAmbiguousInput,
       );
       return;
     }
@@ -710,7 +712,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
         if (created) {
           SnackBarHelper.show(
             context,
-            message: '${customer.name} ثبت و انتخاب شد',
+            message: appL10n().custRegisteredAndSelectedP0(customer.name),
           );
         }
         return;
@@ -740,14 +742,14 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
         _desktopOverlayEntry?.markNeedsBuild();
         SnackBarHelper.show(
           context,
-          message: 'چند مشتری مشابه پیدا شد؛ مشتری موردنظر را انتخاب کنید.',
+          message: appL10n().custMultipleMatches,
         );
         return;
       }
 
       SnackBarHelper.showError(
         context,
-        message: 'مشتری ثبت نشد؛ دوباره تلاش کنید.',
+        message: appL10n().custCreateFailedRetry,
       );
     } catch (e) {
       if (mounted) {
@@ -950,7 +952,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                               maxLines: 1,
                             ))
                     : Text(
-                        widget.hintText!,
+                        (widget.hintText ?? appL10n().invInfoSelectCounterparty)!,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.6),
                         ),
@@ -959,7 +961,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                       ),
               ),
               Tooltip(
-                message: 'افزودن طرف حساب جدید',
+                message: appL10n().custAddNewCounterparty,
                 child: IconButton(
                   visualDensity: VisualDensity.compact,
                   icon: Icon(Icons.add, color: colorScheme.primary, size: 22),
@@ -1005,8 +1007,8 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                   ? InvoiceFormFieldMetrics.mergeDecoration(
                       context,
                       InputDecoration(
-                        labelText: widget.label,
-                        hintText: widget.hintText,
+                        labelText: (widget.label ?? appL10n().fixedAssetsCounterparty),
+                        hintText: (widget.hintText ?? appL10n().invInfoSelectCounterparty),
                         suffixIconConstraints: const BoxConstraints(
                           minHeight: 36,
                           maxHeight: 36,
@@ -1030,7 +1032,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                                   ),
                                 ),
                               IconButton(
-                                tooltip: 'افزودن طرف حساب جدید',
+                                tooltip: appL10n().custAddNewCounterparty,
                                 icon: Icon(
                                   Icons.add,
                                   color: colorScheme.primary,
@@ -1043,7 +1045,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                                     .compactSuffixIconConstraints,
                               ),
                               IconButton(
-                                tooltip: 'انتخاب پیشرفته',
+                                tooltip: appL10n().custAdvancedSelect,
                                 icon: Icon(
                                   Icons.manage_search_rounded,
                                   color: colorScheme.primary,
@@ -1061,8 +1063,8 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                       ),
                     )
                   : InputDecoration(
-                      labelText: widget.label,
-                      hintText: widget.hintText,
+                      labelText: (widget.label ?? appL10n().fixedAssetsCounterparty),
+                      hintText: (widget.hintText ?? appL10n().invInfoSelectCounterparty),
                       border: const OutlineInputBorder(),
                       prefixIcon: const Icon(Icons.person_search),
                       suffixIconConstraints: const BoxConstraints(
@@ -1088,7 +1090,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                                 ),
                               ),
                             IconButton(
-                              tooltip: 'افزودن طرف حساب جدید',
+                              tooltip: appL10n().custAddNewCounterparty,
                               icon: Icon(Icons.add, color: colorScheme.primary),
                               onPressed: _addNewCustomerFromField,
                               visualDensity: VisualDensity.compact,
@@ -1099,7 +1101,7 @@ class _CustomerComboboxWidgetState extends State<CustomerComboboxWidget> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'انتخاب پیشرفته',
+                              tooltip: appL10n().custAdvancedSelect,
                               icon: Icon(
                                 Icons.manage_search_rounded,
                                 color: colorScheme.primary,
@@ -1237,7 +1239,7 @@ class _CustomerPickerBottomSheetState
                           children: [
                             Expanded(
                               child: Text(
-                                'انتخاب طرف حساب',
+                                appL10n().custSelectCounterparty,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -1247,7 +1249,7 @@ class _CustomerPickerBottomSheetState
                               IconButton(
                                 onPressed: resolving ? null : widget.onAddNew,
                                 icon: const Icon(Icons.add),
-                                tooltip: 'افزودن شخص جدید',
+                                tooltip: appL10n().custAddNewPerson,
                                 color: theme.colorScheme.primary,
                               ),
                             IconButton(
@@ -1269,8 +1271,8 @@ class _CustomerPickerBottomSheetState
                                 onEditingComplete: () {},
                                 decoration: InputDecoration(
                                   hintText: widget.quickCreateEnabled
-                                      ? 'نام، موبایل یا هر دو'
-                                      : 'جست‌وجو در طرف حساب‌ها...',
+                                      ? appL10n().custHintNameMobile
+                                      : appL10n().custSearchCounterparties,
                                   prefixIcon: const Icon(Icons.search),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(8),
@@ -1331,8 +1333,8 @@ class _CustomerPickerBottomSheetState
                                 : const Icon(Icons.person_add_alt_1),
                             label: Text(
                               resolving
-                                  ? 'در حال یافتن / ثبت مشتری…'
-                                  : 'یافتن / ثبت و انتخاب',
+                                  ? appL10n().custResolvingCustomer
+                                  : appL10n().custFindRegisterSelect,
                             ),
                           ),
                         ],
@@ -1384,8 +1386,8 @@ class _CustomerPickerBottomSheetState
               const SizedBox(height: 16),
               Text(
                 pickerState.hasSearched
-                    ? 'طرف حسابی یافت نشد'
-                    : 'هیچ طرف حسابی ثبت نشده است',
+                    ? appL10n().custNoCounterpartyFound
+                    : appL10n().custNoCounterpartiesRegistered,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
@@ -1443,8 +1445,8 @@ class _CustomerPickerBottomSheetState
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (customer.code != null) Text('کد: ${customer.code}'),
-                    if (customer.phone != null) Text('تلفن: ${customer.phone}'),
+                    if (customer.code != null) Text('${appL10n().code}: ${customer.code}'),
+                    if (customer.phone != null) Text('${appL10n().phone}: ${customer.phone}'),
                   ],
                 ),
                 trailing: isSelected

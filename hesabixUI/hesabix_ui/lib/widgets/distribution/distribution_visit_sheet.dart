@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/invoice/product_combobox_widget.dart';
 
 import '../../core/api_client.dart';
@@ -38,7 +39,7 @@ Future<void> showDistributionVisitCompleteSheet({
   String navProvider = 'neshan',
   Future<void> Function(Map<String, dynamic> payload)? onOfflineEnqueue,
 }) async {
-  final t = AppLocalizations.of(context);
+  final t = appL10n();
   var step = 0;
   String outcome = 'order';
   /// van | presell | invoice
@@ -250,7 +251,7 @@ Future<void> showDistributionVisitCompleteSheet({
           };
         } catch (e) {
           final msg = ErrorExtractor.forContext(e, rootCtx);
-          if (onOfflineEnqueue != null && !msg.contains('CREDIT') && !msg.contains('اعتبار')) {
+          if (onOfflineEnqueue != null && !msg.contains('CREDIT') && !msg.contains(appL10n().creditTabTitle)) {
             // C3: سفارش + تکمیل ویزیت به‌صورت یک عمل آفلاین ترکیبی
             await onOfflineEnqueue({
               'op_hint': 'complete_visit_with_presell',
@@ -351,7 +352,7 @@ Future<void> showDistributionVisitCompleteSheet({
       final friendly = msg.contains('CREDIT_LIMIT') || msg.contains('CREDIT_AUTO')
           ? t.distributionCustomerCreditBlocked
           : msg;
-      if (onOfflineEnqueue != null && !msg.contains('CREDIT') && !msg.contains('اعتبار')) {
+      if (onOfflineEnqueue != null && !msg.contains('CREDIT') && !msg.contains(appL10n().creditTabTitle)) {
         await onOfflineEnqueue({
           'visit_id': visitId,
           ...payload,
@@ -415,11 +416,11 @@ Future<void> showDistributionVisitCompleteSheet({
                                   items: vanStock,
                                   selectedLabel: selected == null
                                       ? null
-                                      : '${selected!['product_name']} · ${t.distributionVanStock}: ${selected!['quantity']}'
+                                      : '${selected!['product_name']} · ${t.distributionVanStock}: ${selected!['quantity']}' +
                                           '${selected!['unit_price'] != null ? ' · ${selected!['unit_price']}' : ''}',
                                   labelOf: (s) =>
-                                      '${s['product_name']} · ${t.distributionVanStock}: ${s['quantity']}'
-                                      '${s['unit_price'] != null ? ' · ${s['unit_price']}' : ''}'
+                                      '${s['product_name']} · ${t.distributionVanStock}: ${s['quantity']}' +
+                                      '${s['unit_price'] != null ? ' · ${s['unit_price']}' : ''}' +
                                       '${s['near_expiry'] == true ? ' · ${t.distributionNearExpiry}' : ''}',
                                   selectedOf: (s) =>
                                       selected != null &&
@@ -775,7 +776,7 @@ Future<void> showDistributionVisitCompleteSheet({
                               subtitle: Text(
                                 blocked
                                     ? t.distributionCustomerCreditBlocked
-                                    : '${t.distributionAvailableCredit}: ${creditSummary!['available_credit'] ?? '—'}'
+                                    : '${t.distributionAvailableCredit}: ${creditSummary!['available_credit'] ?? '—'}' +
                                       ' · ${t.distributionCreditLimit}: ${creditSummary!['credit_limit'] ?? '—'}',
                               ),
                             ),
@@ -847,7 +848,7 @@ Future<void> showDistributionVisitCompleteSheet({
                                 return DropdownMenuItem<int?>(
                                   value: id,
                                   child: Text(
-                                    '${inv['code'] ?? id} · ${inv['net'] ?? '—'}'
+                                    '${inv['code'] ?? id} · ${inv['net'] ?? '—'}' +
                                     '${inv['remaining'] != null ? ' (${t.distributionRemaining}: ${inv['remaining']})' : ''}',
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -980,8 +981,8 @@ Future<void> showDistributionVisitCompleteSheet({
                               dense: true,
                               title: Text(name),
                               subtitle: Text(
-                                '× ${ln['quantity']}'
-                                '${price != null ? ' · $price' : ''}'
+                                '× ${ln['quantity']}' +
+                                '${price != null ? ' · $price' : ''}' +
                                 '${ln['tax_rate'] != null && (ln['tax_rate'] as num) > 0 ? ' · tax ${ln['tax_rate']}%' : ''}',
                               ),
                               trailing: IconButton(
@@ -1069,7 +1070,7 @@ Future<void> showDistributionVisitCompleteSheet({
                               dense: true,
                               title: Text(name),
                               subtitle: Text(
-                                '× ${ln['quantity']}'
+                                '× ${ln['quantity']}' +
                                 '${disc != null && (disc as num) > 0 ? ' · ${t.distributionLineDiscount}: $disc' : ''}',
                               ),
                               trailing: IconButton(

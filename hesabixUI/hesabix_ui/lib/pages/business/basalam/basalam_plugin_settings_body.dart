@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
 import '../../../l10n/app_localizations.dart';
@@ -112,7 +114,7 @@ class _BasalamPluginSettingsBodyState extends State<BasalamPluginSettingsBody> {
             (d['product_variant_strategy'] ?? 'manual_review').toString();
         final bm = (d['basalam_monetary_unit'] ?? 'rial').toString();
         _basalamMonetaryUnit =
-            bm == 'toman' || bm == 'tomman' || bm == 'تومان' ? 'toman' : 'rial';
+            bm == 'toman' || bm == 'tomman' || bm == appL10n().currencyToman ? 'toman' : 'rial';
         _apiKeyCtl.text = (d['api_key'] ?? '').toString();
         _apiRefreshTokenCtl.text = (d['api_refresh_token'] ?? '').toString();
         _baseUrlCtl.text = (d['api_base_url'] ?? 'https://api.basalam.com')
@@ -176,7 +178,7 @@ class _BasalamPluginSettingsBodyState extends State<BasalamPluginSettingsBody> {
   }
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _saving = true);
     try {
       await _svc.updateSettings(
@@ -234,7 +236,7 @@ class _BasalamPluginSettingsBodyState extends State<BasalamPluginSettingsBody> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final canManage =
         widget.authStore.hasBusinessPermission('basalam', 'manage') ||

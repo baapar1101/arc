@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any, Dict
 
 from app.services.ai.ai_mcp_tool_util import (
+    mcp_fmt,
     mcp_bid,
     mcp_db,
     mcp_jsonable,
@@ -85,7 +86,7 @@ def _load_instance(db, business_id: int, instance_id: int):
         .first()
     )
     if not inst:
-        raise ValueError("کالای یونیک یافت نشد")
+        raise ValueError("AI_VE_052d5c7e24fd")
     return inst
 
 
@@ -102,7 +103,7 @@ def get_available_product_instances_handler(args, context):
     product_id = int(args["product_id"])
     product = db.query(Product).filter(and_(Product.id == product_id, Product.business_id == bid)).first()
     if not product:
-        raise ValueError("کالا یافت نشد")
+        raise ValueError("AI_VE_f49ed5ce3a89")
     q = db.query(ProductInstance).filter(
         and_(
             ProductInstance.business_id == bid,
@@ -142,20 +143,20 @@ def create_product_instance_handler(args, context):
     custom_attributes = args.get("custom_attributes") or {}
     product = db.query(Product).filter(and_(Product.id == product_id, Product.business_id == bid)).first()
     if not product:
-        raise ValueError("کالا یافت نشد")
+        raise ValueError("AI_VE_f49ed5ce3a89")
     if db.query(ProductInstance).filter(and_(ProductInstance.business_id == bid, ProductInstance.serial_number == serial_number)).first():
-        raise ValueError(f"شماره سریال {serial_number} تکراری است")
+        raise ValueError(mcp_fmt("AI_VF_debe5171045d", serial_number=serial_number))
     if barcode:
         if db.query(ProductInstance).filter(and_(ProductInstance.business_id == bid, ProductInstance.barcode == barcode)).first():
-            raise ValueError(f"بارکد {barcode} تکراری است")
+            raise ValueError(mcp_fmt("AI_VF_17b668840e15", barcode=barcode))
     if warehouse_id:
         warehouse = db.query(Warehouse).filter(and_(Warehouse.id == int(warehouse_id), Warehouse.business_id == bid)).first()
         if not warehouse:
-            raise ValueError("انبار یافت نشد")
+            raise ValueError("AI_VE_e5499477850d")
     if custom_attributes:
         ok, err = validate_custom_attributes(db=db, business_id=bid, product_id=product_id, custom_attributes=custom_attributes)
         if not ok:
-            raise ValueError(err or "مقادیر ویژگی‌های کالا معتبر نیست")
+            raise ValueError(err or mcp_fmt("AI_PRODUCT_ATTR_VALUES_INVALID"))
     from app.core.business_calendar import business_today
 
     entry_raw = args.get("entry_date")
@@ -208,14 +209,14 @@ def update_product_instance_handler(args, context):
                 .first()
             )
             if existing:
-                raise ValueError(f"بارکد {barcode} تکراری است")
+                raise ValueError(mcp_fmt("AI_VF_17b668840e15", barcode=barcode))
         inst.barcode = barcode
     if "warehouse_id" in args:
         warehouse_id = args.get("warehouse_id")
         if warehouse_id:
             warehouse = db.query(Warehouse).filter(and_(Warehouse.id == int(warehouse_id), Warehouse.business_id == bid)).first()
             if not warehouse:
-                raise ValueError("انبار یافت نشد")
+                raise ValueError("AI_VE_e5499477850d")
         inst.warehouse_id = int(warehouse_id) if warehouse_id else None
     if "status" in args and args.get("status"):
         inst.status = args["status"]
@@ -226,7 +227,7 @@ def update_product_instance_handler(args, context):
                 db=db, business_id=bid, product_id=inst.product_id, custom_attributes=custom_attributes
             )
             if not ok:
-                raise ValueError(err or "مقادیر ویژگی‌های کالا معتبر نیست")
+                raise ValueError(err or mcp_fmt("AI_PRODUCT_ATTR_VALUES_INVALID"))
         inst.custom_attributes = custom_attributes
     if args.get("last_movement_date"):
         inst.last_movement_date = date.fromisoformat(str(args["last_movement_date"])[:10])
@@ -254,7 +255,7 @@ def delete_product_instance_handler(args, context):
     bid = mcp_bid(context)
     inst = _load_instance(db, bid, int(args["instance_id"]))
     if inst.status == "sold":
-        raise ValueError("کالای یونیک فروخته‌شده قابل حذف نیست")
+        raise ValueError("AI_VE_25c534d2e69e")
     db.delete(inst)
     db.flush()
     return {"deleted": True, "id": int(args["instance_id"])}

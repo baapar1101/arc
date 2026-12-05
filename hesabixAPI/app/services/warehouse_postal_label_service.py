@@ -11,6 +11,8 @@ from adapters.db.models.document import Document
 from adapters.db.models.person import Person
 from adapters.db.models.warehouse_document import WarehouseDocument
 from app.core.calendar import CalendarConverter
+from app.core.export_i18n import export_translator
+from app.core.i18n import ARABIC_SCRIPT_LOCALES
 from app.services.invoice_service import (
 	INVOICE_PURCHASE,
 	INVOICE_PURCHASE_RETURN,
@@ -190,6 +192,7 @@ def build_warehouse_postal_label_context(
 	wh: WarehouseDocument,
 	calendar_type: Optional[str],
 	is_fa: bool,
+	locale: str | None = None,
 	field_flags: Dict[str, bool],
 	paper_size: str,
 	orientation: str,
@@ -200,21 +203,22 @@ def build_warehouse_postal_label_context(
 
 	doc_data = dict(warehouse_document_to_dict(db, wh))
 	direction = postal_label_direction(wh.doc_type)
+	locale, tr = export_translator(locale=locale, is_fa=is_fa)
 
 	_delivery_method_labels = {
-		"warehouse_door": ("تحویل درب انبار", "Warehouse door"),
-		"post_regular": ("پست عادی", "Regular post"),
-		"post_express": ("پست پیشتاز", "Express post"),
-		"freight": ("باربری", "Freight"),
-		"bus": ("اتوبوس", "Bus"),
-		"tipax": ("تیپاکس", "Tipax"),
-		"courier": ("پیک", "Courier"),
+		"warehouse_door": ("POSTAL_WAREHOUSE_DOOR", "Warehouse door"),
+		"post_regular": ("POSTAL_POST_REGULAR", "Regular post"),
+		"post_express": ("POSTAL_POST_EXPRESS", "Express post"),
+		"freight": ("POSTAL_FREIGHT", "Freight"),
+		"bus": ("POSTAL_BUS", "Bus"),
+		"tipax": ("POSTAL_TIPAX", "Tipax"),
+		"courier": ("POSTAL_COURIER", "Courier"),
 	}
 	try:
 		dm = doc_data.get("delivery_method")
 		if dm:
-			pair = _delivery_method_labels.get(str(dm), (str(dm), str(dm)))
-			doc_data["delivery_method_display"] = pair[0] if is_fa else pair[1]
+			item = _delivery_method_labels.get(str(dm))
+			doc_data["delivery_method_display"] = tr.t(item[0], default=item[1]) if item else str(dm)
 	except Exception:
 		doc_data["delivery_method_display"] = doc_data.get("delivery_method")
 	src_person, inv_doc_type = _load_invoice_person(db, business_id, wh)
@@ -259,7 +263,7 @@ def build_warehouse_postal_label_context(
 		else:
 			cname = (doc_data.get("carrier_name") or "").strip()
 			sender = {
-				"name": cname or ("—" if is_fa else "—"),
+				"name": cname or "—",
 				"phone": "",
 				"address": "",
 				"postal_code": "",
@@ -267,14 +271,14 @@ def build_warehouse_postal_label_context(
 			}
 	else:
 		sender = {
-			"name": (doc_data.get("warehouse_name_from") or "") or ("—" if is_fa else "—"),
+			"name": (doc_data.get("warehouse_name_from") or "") or "—",
 			"phone": "",
 			"address": "",
 			"postal_code": "",
 			"city": "",
 		}
 		receiver = {
-			"name": (doc_data.get("warehouse_name_to") or "") or ("—" if is_fa else "—"),
+			"name": (doc_data.get("warehouse_name_to") or "") or "—",
 			"phone": "",
 			"address": "",
 			"postal_code": "",
@@ -284,16 +288,14 @@ def build_warehouse_postal_label_context(
 	document_date_display = _document_date_display(doc_data, calendar_type)
 	lines_summary = _lines_summary(doc_data)
 
-	if is_fa:
-		direction_label = {"in": "ورود به انبار", "out": "خروج از انبار", "other": "سایر حواله‌ها"}.get(direction, direction)
-		label_title = "برگه مرسوله پستی"
-		sender_caption = "فرستنده"
-		receiver_caption = "گیرنده"
-	else:
-		direction_label = {"in": "Inbound", "out": "Outbound", "other": "Other"}.get(direction, direction)
-		label_title = "Postal consignment label"
-		sender_caption = "Sender"
-		receiver_caption = "Recipient"
+	direction_label = {
+		"in": tr.t("POSTAL_DIR_IN", default="Inbound"),
+		"out": tr.t("POSTAL_DIR_OUT", default="Outbound"),
+		"other": tr.t("POSTAL_DIR_OTHER", default="Other"),
+	}.get(direction, direction)
+	label_title = tr.t("POSTAL_LABEL_TITLE", default="Postal consignment label")
+	sender_caption = tr.t("POSTAL_SENDER", default="Sender")
+	receiver_caption = tr.t("POSTAL_RECIPIENT", default="Recipient")
 
 	fa_font_url_regular, fa_font_url_bold = load_farsi_font_data_uris()
 
@@ -315,6 +317,9 @@ def build_warehouse_postal_label_context(
 		"lines_summary": lines_summary,
 		"generated_at": datetime.datetime.now(),
 		"is_fa": is_fa,
+		"locale": locale,
+		"is_rtl": (locale in ARABIC_SCRIPT_LOCALES) if locale else bool(is_fa),
+		"tr": tr,
 		"paper_size": ps,
 		"orientation": ori if ori in ("portrait", "landscape") else "portrait",
 		"page_size_css": _page_size_css(ps, ori),
@@ -375,6 +380,8 @@ def sample_postal_label_context() -> Dict[str, Any]:
 		"lines_summary": "کالای نمونه × 2",
 		"generated_at": datetime.datetime.now(),
 		"is_fa": True,
+		"locale": "fa",
+		"is_rtl": True,
 		"paper_size": "A6",
 		"orientation": "portrait",
 		"page_size_css": "A6 portrait",

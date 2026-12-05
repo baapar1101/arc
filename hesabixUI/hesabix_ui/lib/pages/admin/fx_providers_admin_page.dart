@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/admin_fx_providers_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -90,7 +92,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
         return StatefulBuilder(
           builder: (context, setLocal) {
             return AlertDialog(
-              title: Text('${adminTx(context, 'ویرایش', 'Edit')} $code'),
+              title: Text('${appL10n().reportTemplateEdit} $code'),
               content: SizedBox(
                 width: 480,
                 child: SingleChildScrollView(
@@ -101,7 +103,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         controller: nameCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'نام نمایشی', 'Display name'),
+                          labelText: appL10n().displayName,
                           border: const OutlineInputBorder(),
                         ),
                       ),
@@ -110,7 +112,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         controller: urlCtrl,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'آدرس پایه API', 'API base address'),
+                          labelText: appL10n().aiVoiceAdminApiBaseUrl,
                           border: const OutlineInputBorder(),
                         ),
                       ),
@@ -120,13 +122,13 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                           value: quoteUnit == 'IRR' ? 'IRR' : 'IRT',
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: adminTx(context, 'واحد قیمت‌های نوسان', 'Navasan quote unit'),
-                            helperText: adminTx(context, 'پیش‌فرض تومان است؛ فقط اگر قیمت‌ها ریال باشند تغییر دهید.', 'Default is toman. Change this only if prices are in rial.'),
+                            labelText: appL10n().aFxProvidersAdminPageNavasanQuoteUnit,
+                            helperText: appL10n().aFxProvidersAdminPageDefaultIsTomanChangeThisOnly,
                             border: const OutlineInputBorder(),
                           ),
                           items: [
-                            DropdownMenuItem(value: 'IRT', child: Text(adminTx(context, 'تومان (IRT)', 'Toman (IRT)'))),
-                            DropdownMenuItem(value: 'IRR', child: Text(adminTx(context, 'ریال (IRR)', 'Rial (IRR)'))),
+                            DropdownMenuItem(value: 'IRT', child: Text(appL10n().aFxProvidersAdminPageTomanIrt)),
+                            DropdownMenuItem(value: 'IRR', child: Text(appL10n().aFxProvidersAdminPageRialIrr)),
                           ],
                           onChanged: (value) {
                             if (value != null) setLocal(() => quoteUnit = value);
@@ -140,10 +142,10 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         decoration: InputDecoration(
                           isDense: true,
                           labelText: hasKey
-                              ? adminTx(context, 'کلید API (خالی = بدون تغییر)', 'API key (empty keeps the current key)')
-                              : adminTx(context, 'کلید API', 'API key'),
+                              ? appL10n().aFxProvidersAdminPageApiKeyEmptyKeepsTheCurrent
+                              : appL10n().notificationsFieldSmsApiKey,
                           border: const OutlineInputBorder(),
-                          helperText: hasKey ? adminTx(context, 'کلید فعلی ذخیره شده است', 'A key is already saved') : null,
+                          helperText: hasKey ? appL10n().aFxProvidersAdminPageAKeyIsAlreadySaved : null,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -152,15 +154,15 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           isDense: true,
-                          labelText: adminTx(context, 'بازه واکشی (ثانیه)', 'Fetch interval (seconds)'),
-                          helperText: adminTx(context, 'پیش‌فرض ۹۰۰، یعنی هر ۱۵ دقیقه. حداقل ۶۰.', 'Default is 900, every 15 minutes. Minimum is 60.'),
+                          labelText: appL10n().aFxProvidersAdminPageFetchIntervalSeconds,
+                          helperText: appL10n().aFxProvidersAdminPageDefaultIs900Every15Minutes,
                           border: const OutlineInputBorder(),
                         ),
                       ),
                       SwitchListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        title: Text(adminTx(context, 'فعال برای واکشی خودکار', 'Enabled for automatic fetch')),
+                        title: Text(appL10n().aFxProvidersAdminPageEnabledForAutomaticFetch),
                         value: isActive,
                         onChanged: (v) => setLocal(() => isActive = v),
                       ),
@@ -169,8 +171,8 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(adminTx(context, 'انصراف', 'Cancel'))),
-                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(adminTx(context, 'ذخیره', 'Save'))),
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().save)),
               ],
             );
           },
@@ -194,7 +196,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
         },
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: adminTx(context, 'ذخیره شد', 'Saved'));
+      SnackBarHelper.show(context, message: appL10n().saved);
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -210,7 +212,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
       final n = r['rates_upserted'];
       SnackBarHelper.show(
         context,
-        message: n != null ? adminTx(context, '$okMsg ($n نرخ)', '$okMsg ($n rates)') : okMsg,
+        message: n != null ? appL10n().aFxProvidersAdminPageP0P1Rates('${okMsg}', '${n}') : okMsg,
       );
       await _load();
     } catch (e) {
@@ -225,11 +227,11 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AdminCompactScaffold(
-      title: adminTx(context, 'ارائه‌دهندگان نرخ ارز', 'Exchange-rate providers'),
-      subtitle: adminTx(context, 'منبع نرخ و تصویر لحظه‌ای مرکزی', 'Rate source and the central snapshot'),
+      title: appL10n().settingsFxProvidersAdmin,
+      subtitle: appL10n().aFxProvidersAdminPageRateSourceAndTheCentralSnapshot,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'بازخوانی', 'Refresh'),
+          tooltip: appL10n().workflowRefresh,
           onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh, size: 20),
         ),
@@ -244,11 +246,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                     padding: context.settingsHub.pagePadding,
                     children: [
                       Text(
-                        adminTx(
-                          context,
-                          'واکشی نرخ متمرکز است تا محدودیت API رعایت شود. کسب‌وکارها فقط از تصویر ذخیره‌شده تسعیر می‌کنند.',
-                          'Rates are fetched centrally so API limits are respected. Businesses revalue only from the stored snapshot.',
-                        ),
+                        appL10n().aFxProvidersAdminPageRatesAreFetchedCentrallySoApi,
                         style: theme.textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 16),
@@ -272,16 +270,16 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                                       ),
                                     ),
                                     if (p['is_active'] == true)
-                                      Chip(label: Text(adminTx(context, 'فعال', 'Active')), visualDensity: VisualDensity.compact)
+                                      Chip(label: Text(appL10n().isActive), visualDensity: VisualDensity.compact)
                                     else
-                                      Chip(label: Text(adminTx(context, 'غیرفعال', 'Inactive')), visualDensity: VisualDensity.compact),
+                                      Chip(label: Text(appL10n().authChannelUnavailable), visualDensity: VisualDensity.compact),
                                   ],
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '${adminTx(context, 'بازه', 'Interval')}: ${p['fetch_interval_seconds'] ?? 900} ${adminTx(context, 'ثانیه', 'sec')} · '
-                                  '${adminTx(context, 'کلید', 'Key')}: ${p['has_db_api_key'] == true ? adminTx(context, 'دیتابیس', 'Database') : (p['api_key_source'] == 'env' ? 'env' : adminTx(context, 'ندارد', 'None'))} · '
-                                  '${adminTx(context, 'وضعیت', 'Status')}: ${status ?? '—'}'
+                                  '${appL10n().firewallReportsPeriod}: ${p['fetch_interval_seconds'] ?? 900} ${appL10n().aFxProvidersAdminPageSec} · ' +
+                                  '${appL10n().columnKey}: ${p['has_db_api_key'] == true ? appL10n().aAiPromptsAdminPageDatabase : (p['api_key_source'] == 'env' ? 'env' : appL10n().advancedProductionNoFigure)} · ' +
+                                  '${appL10n().loanFacilitySummaryStatus}: ${status ?? '—'}' +
                                   '${p['last_fetch_at'] != null ? ' · ${p['last_fetch_at']}' : ''}',
                                   style: theme.textTheme.bodySmall,
                                 ),
@@ -302,25 +300,25 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                                   children: [
                                     OutlinedButton(
                                       onPressed: busy ? null : () => _edit(p),
-                                      child: Text(adminTx(context, 'ویرایش', 'Edit')),
+                                      child: Text(appL10n().reportTemplateEdit),
                                     ),
                                     FilledButton.tonal(
                                       onPressed: busy
                                           ? null
-                                          : () => _run(code, () => _service.testProvider(code), adminTx(context, 'تست موفق', 'Test succeeded')),
+                                          : () => _run(code, () => _service.testProvider(code), appL10n().aFxProvidersAdminPageTestSucceeded),
                                       child: busy
                                           ? const SizedBox(
                                               width: 16,
                                               height: 16,
                                               child: CircularProgressIndicator(strokeWidth: 2),
                                             )
-                                          : Text(adminTx(context, 'تست و ذخیره', 'Test and save')),
+                                          : Text(appL10n().aFxProvidersAdminPageTestAndSave),
                                     ),
                                     FilledButton(
                                       onPressed: busy
                                           ? null
-                                          : () => _run(code, () => _service.fetchNow(code), adminTx(context, 'واکشی انجام شد', 'Fetch completed')),
-                                      child: Text(adminTx(context, 'واکشی اکنون', 'Fetch now')),
+                                          : () => _run(code, () => _service.fetchNow(code), appL10n().aFxProvidersAdminPageFetchCompleted),
+                                      child: Text(appL10n().aFxProvidersAdminPageFetchNow),
                                     ),
                                   ],
                                 ),
@@ -330,7 +328,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                         );
                       }),
                       const SizedBox(height: 8),
-                      Text(adminTx(context, 'نرخ‌های ذخیره‌شده', 'Stored rates'), style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface)),
+                      Text(appL10n().aFxProvidersAdminPageStoredRates, style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface)),
                       const SizedBox(height: 8),
                       if (_loadingRates)
                         const Padding(
@@ -338,7 +336,7 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                           child: Center(child: CircularProgressIndicator()),
                         )
                       else if (_rates.isEmpty)
-                        Text(adminTx(context, 'هنوز نرخی واکشی نشده است.', 'No rates have been fetched yet.'))
+                        Text(appL10n().aFxProvidersAdminPageNoRatesHaveBeenFetchedYet)
                       else
                         ..._rates.take(40).map((r) {
                           return ListTile(
@@ -347,15 +345,15 @@ class _FxProvidersAdminPageState extends State<FxProvidersAdminPage> {
                               '${r['currency_code']} (${r['symbol']}) — ${r['name_fa'] ?? ''}',
                             ),
                             subtitle: Text(
-                              '${adminTx(context, 'نقل', 'Quote')}: ${formatFxRateForDisplay(r['price_quote'])} ${r['quote_unit']} · '
-                              '${adminTx(context, 'ریال', 'IRR')}: ${formatFxRateForDisplay(r['price_irr'])}',
+                              '${appL10n().aFxProvidersAdminPageQuote}: ${formatFxRateForDisplay(r['price_quote'])} ${r['quote_unit']} · ' +
+                              '${appL10n().taxCurrencyRial}: ${formatFxRateForDisplay(r['price_irr'])}',
                             ),
                           );
                         }),
                       if (_rates.length > 40)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
-                          child: Text(adminTx(context, '… و ${_rates.length - 40} مورد دیگر', '… and ${_rates.length - 40} more')),
+                          child: Text(appL10n().aFxProvidersAdminPageAndP0More('${_rates.length - 40}')),
                         ),
                     ],
                   ),

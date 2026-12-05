@@ -38,9 +38,7 @@ def enforce_woocommerce_bridge_rate_limit(business_id: int, bucket: str = "defau
 		while q and q[0] < cutoff:
 			q.popleft()
 		if len(q) >= max_n:
-			raise ApiError(
-				"WOOCOMMERCE_BRIDGE_RATE_LIMIT",
-				"تعداد درخواست‌های پل ووکامرس بیش از حد مجاز است؛ لطفاً کمی بعد دوباره تلاش کنید.",
+			raise ApiError("WOOCOMMERCE_BRIDGE_RATE_LIMIT", "WOOCOMMERCE_BRIDGE_RATE_LIMIT",
 				http_status=429,
 			)
 		q.append(now)

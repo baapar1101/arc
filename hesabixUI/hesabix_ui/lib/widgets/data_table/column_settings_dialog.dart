@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'data_table_config.dart';
 import 'helpers/column_settings_service.dart';
 
@@ -184,7 +185,7 @@ class _ColumnSettingsDialogState extends State<ColumnSettingsDialog> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'پین',
+                  appL10n().colSetPin,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -291,7 +292,7 @@ class _ColumnSettingsDialogState extends State<ColumnSettingsDialog> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Tooltip(
-                              message: 'پین چپ',
+                              message: appL10n().colSetPinLeft,
                               child: IconButton(
                                 icon: Icon(Icons.push_pin,
                                     size: 16,
@@ -311,7 +312,7 @@ class _ColumnSettingsDialogState extends State<ColumnSettingsDialog> {
                               ),
                             ),
                             Tooltip(
-                              message: 'پین راست',
+                              message: appL10n().colSetPinRight,
                               child: IconButton(
                                 icon: Icon(Icons.push_pin_outlined,
                                     size: 16,

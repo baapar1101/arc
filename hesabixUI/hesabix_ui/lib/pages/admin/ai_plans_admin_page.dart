@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
@@ -40,15 +42,15 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
   String _planTypeLabel(AIPlanType type) {
     switch (type) {
       case AIPlanType.free:
-        return adminTx(context, 'رایگان', 'Free');
+        return appL10n().free;
       case AIPlanType.subscription:
-        return adminTx(context, 'اشتراک', 'Subscription');
+        return appL10n().labelPdfShare;
       case AIPlanType.payAsGo:
-        return adminTx(context, 'پرداخت به ازای استفاده', 'Pay as you go');
+        return appL10n().aAiPlansAdminPagePayAsYouGo;
       case AIPlanType.hybrid:
-        return adminTx(context, 'ترکیبی', 'Hybrid');
+        return appL10n().policyTypeHybrid;
       case AIPlanType.byok:
-        return adminTx(context, 'ارائه‌دهنده اختصاصی', 'Bring your own key');
+        return appL10n().aAiPlansAdminPageBringYourOwnKey;
     }
   }
 
@@ -252,16 +254,8 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
         builder: (context, setDialogState) {
           final currencySuffix = _walletCurrencyLabel.isNotEmpty ? ' ($_walletCurrencyLabel)' : '';
           final pricingHint = _walletCurrencyLabel.isEmpty
-              ? adminTx(
-                  context,
-                  'قیمت اشتراک و نرخ توکن با ارز پایه کیف پول سیستم ثبت می‌شود.',
-                  'Subscription prices and token rates use the system wallet currency.',
-                )
-              : adminTx(
-                  context,
-                  'مبالغ زیر با ارز پایه کیف پول است: $_walletCurrencyLabel',
-                  'Amounts below use the wallet currency: $_walletCurrencyLabel',
-                );
+              ? appL10n().aAiPlansAdminPageSubscriptionPricesAndTokenRatesUse
+              : appL10n().aAiPlansAdminPageAmountsBelowUseTheWalletCurrency('${_walletCurrencyLabel}');
 
           return Dialog(
             child: Container(
@@ -277,7 +271,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            isEdit ? adminTx(context, 'ویرایش پلن', 'Edit plan') : adminTx(context, 'پلن جدید', 'New plan'),
+                            isEdit ? appL10n().monEditPlan : appL10n().newInstallmentPlan,
                             style: context.settingsHub.cardTitleStyle(
                               Theme.of(context).textTheme,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -322,21 +316,21 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: nameController,
-                              decoration: InputDecoration(isDense: true, labelText: adminTx(context, 'نام پلن', 'Plan name')),
-                              validator: (v) => (v?.isEmpty ?? true) ? adminTx(context, 'الزامی است', 'Required') : null,
+                              decoration: InputDecoration(isDense: true, labelText: appL10n().planName),
+                              validator: (v) => (v?.isEmpty ?? true) ? appL10n().aAiPlansAdminPageRequired : null,
                             ),
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: codeController,
-                              decoration: InputDecoration(isDense: true, labelText: adminTx(context, 'کد پلن', 'Plan code')),
+                              decoration: InputDecoration(isDense: true, labelText: appL10n().monPlanCode),
                               enabled: !isEdit,
-                              validator: (v) => (v?.isEmpty ?? true) ? adminTx(context, 'الزامی است', 'Required') : null,
+                              validator: (v) => (v?.isEmpty ?? true) ? appL10n().aAiPlansAdminPageRequired : null,
                             ),
                             const SizedBox(height: 16),
                             DropdownButtonFormField<AIPlanType>(
                               key: ValueKey<AIPlanType>(selectedPlanType),
                               initialValue: selectedPlanType,
-                              decoration: InputDecoration(isDense: true, labelText: adminTx(context, 'نوع پلن', 'Plan type')),
+                              decoration: InputDecoration(isDense: true, labelText: appL10n().aAiPlansAdminPagePlanType),
                               items: AIPlanType.values.map((type) {
                                 return DropdownMenuItem(value: type, child: Text(_planTypeLabel(type)));
                               }).toList(),
@@ -345,23 +339,19 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             if (selectedPlanType == AIPlanType.byok) ...[
                               const SizedBox(height: 12),
                               Text(
-                                adminTx(
-                                  context,
-                                  'مالک کسب‌وکار آدرس و کلید خودش را تنظیم می‌کند و هزینه مدل را مستقیم به ارائه‌دهنده می‌پردازد.',
-                                  'The business owner sets their own address and key, and pays the provider directly.',
-                                ),
+                                appL10n().aAiPlansAdminPageTheBusinessOwnerSetsTheirOwn,
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                adminTx(context, 'کارمزد پلتفرم (اختیاری)$currencySuffix', 'Platform fee (optional)$currencySuffix'),
+                                appL10n().aAiPlansAdminPagePlatformFeeOptionalP0('${currencySuffix}'),
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 8),
                               TextFormField(
                                 controller: monthlyPriceController,
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'کارمزد ماهانه$currencySuffix', 'Monthly fee$currencySuffix'),
+                                  labelText: appL10n().aAiPlansAdminPageMonthlyFeeP0('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -372,7 +362,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               TextFormField(
                                 controller: yearlyPriceController,
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'کارمزد سالانه$currencySuffix', 'Yearly fee$currencySuffix'),
+                                  labelText: appL10n().aAiPlansAdminPageYearlyFeeP0('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -380,7 +370,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              Text(adminTx(context, 'ارائه‌دهندگان مجاز', 'Allowed providers'), style: Theme.of(context).textTheme.titleSmall),
+                              Text(appL10n().aAiPlansAdminPageAllowedProviders, style: Theme.of(context).textTheme.titleSmall),
                               const SizedBox(height: 8),
                               Wrap(
                                 spacing: 8,
@@ -403,7 +393,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               ),
                               SwitchListTile(
                                 contentPadding: EdgeInsets.zero,
-                                title: Text(adminTx(context, 'الزام تست اتصال موفق قبل از استفاده', 'Require a successful connection test before use')),
+                                title: Text(appL10n().aAiPlansAdminPageRequireASuccessfulConnectionTestBefore),
                                 value: requireConnectionTest,
                                 onChanged: (v) => setDialogState(() => requireConnectionTest = v),
                               ),
@@ -412,14 +402,14 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 selectedPlanType == AIPlanType.hybrid) ...[
                               const SizedBox(height: 16),
                               Text(
-                                adminTx(context, 'قیمت اشتراک$currencySuffix', 'Subscription price$currencySuffix'),
+                                appL10n().aAiPlansAdminPageSubscriptionPriceP0('${currencySuffix}'),
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 8),
                               TextFormField(
                                 controller: monthlyPriceController,
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'قیمت ماهانه$currencySuffix', 'Monthly price$currencySuffix'),
+                                  labelText: appL10n().aAiPlansAdminPageMonthlyPriceP0('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -430,7 +420,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               TextFormField(
                                 controller: yearlyPriceController,
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'قیمت سالانه$currencySuffix', 'Yearly price$currencySuffix'),
+                                  labelText: appL10n().aAiPlansAdminPageYearlyPriceP0('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -442,19 +432,19 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 selectedPlanType == AIPlanType.hybrid) ...[
                               const SizedBox(height: 16),
                               Text(
-                                adminTx(context, 'نرخ پرداخت به‌ازای استفاده (هر ۱۰۰۰ توکن)$currencySuffix', 'Pay-as-you-go rate (per 1,000 tokens)$currencySuffix'),
+                                appL10n().aAiPlansAdminPagePayAsYouGoRatePer('${currencySuffix}'),
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                adminTx(context, 'نرخ پیش‌فرض، اگر برای مدلی نرخ جدا نباشد', 'Default rate when a model has no separate rate'),
+                                appL10n().aAiPlansAdminPageDefaultRateWhenAModelHas,
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
                               const SizedBox(height: 8),
                               TextFormField(
                                 controller: payInput1kController,
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'قیمت هر ۱۰۰۰ توکن ورودی$currencySuffix', 'Price per 1,000 input tokens$currencySuffix'),
+                                  labelText: appL10n().aAiPlansAdminPagePricePer1000InputTokens('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -465,7 +455,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               TextFormField(
                                 controller: payOutput1kController,
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'قیمت هر ۱۰۰۰ توکن خروجی$currencySuffix', 'Price per 1,000 output tokens$currencySuffix'),
+                                  labelText: appL10n().aAiPlansAdminPagePricePer1000OutputTokens('${currencySuffix}'),
                                 ),
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 inputFormatters: [
@@ -475,7 +465,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               if (modelRates.isNotEmpty) ...[
                                 const SizedBox(height: 16),
                                 Text(
-                                  adminTx(context, 'نرخ اختصاصی هر مدل', 'Rate for each model'),
+                                  appL10n().aAiPlansAdminPageRateForEachModel,
                                   style: Theme.of(context).textTheme.titleSmall,
                                 ),
                                 const SizedBox(height: 8),
@@ -494,7 +484,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                               child: TextFormField(
                                                 controller: entry.value['input'],
                                                 decoration: InputDecoration(
-                                                  labelText: adminTx(context, 'ورودی / ۱k$currencySuffix', 'Input / 1k$currencySuffix'),
+                                                  labelText: appL10n().aAiPlansAdminPageInput1kP0('${currencySuffix}'),
                                                 ),
                                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                               ),
@@ -504,7 +494,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                               child: TextFormField(
                                                 controller: entry.value['output'],
                                                 decoration: InputDecoration(
-                                                  labelText: adminTx(context, 'خروجی / ۱k$currencySuffix', 'Output / 1k$currencySuffix'),
+                                                  labelText: appL10n().aAiPlansAdminPageOutput1kP0('${currencySuffix}'),
                                                 ),
                                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                               ),
@@ -520,13 +510,13 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             if (selectedPlanType != AIPlanType.byok) ...[
                             const SizedBox(height: 16),
                             Text(
-                              adminTx(context, 'مدل‌های مجاز در این پلن', 'Models allowed on this plan'),
+                              appL10n().aAiPlansAdminPageModelsAllowedOnThisPlan,
                               style: Theme.of(context).textTheme.titleSmall,
                             ),
                             const SizedBox(height: 8),
                             if (_catalogModels.isEmpty)
                               Text(
-                                adminTx(context, 'ابتدا در زبانهٔ مدل‌ها حداقل یک مدل تعریف کنید.', 'Define at least one model on the Models tab first.'),
+                                appL10n().aAiPlansAdminPageDefineAtLeastOneModelOn,
                                 style: Theme.of(context).textTheme.bodySmall,
                               )
                             else
@@ -569,7 +559,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 value: selectedDefault,
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  labelText: adminTx(context, 'مدل پیش‌فرض پلن', 'Default plan model'),
+                                  labelText: appL10n().aAiPlansAdminPageDefaultPlanModel,
                                 ),
                                 items: selectedAllowed
                                     .map(
@@ -587,12 +577,8 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               controller: tokensLimitController,
                               decoration: InputDecoration(
                                 isDense: true,
-                                labelText: adminTx(context, 'محدودیت توکن', 'Token limit'),
-                                helperText: adminTx(
-                                  context,
-                                  'اختیاری؛ اگر سقف ماهانه خالی باشد برای سهمیه ماهانه استفاده می‌شود',
-                                  'Optional. Used as the monthly quota when the monthly cap is empty',
-                                ),
+                                labelText: appL10n().aAiPlansAdminPageTokenLimit,
+                                helperText: appL10n().aAiPlansAdminPageOptionalUsedAsTheMonthlyQuota,
                               ),
                               keyboardType: TextInputType.number,
                             ),
@@ -601,8 +587,8 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               controller: monthlyTokensLimitController,
                               decoration: InputDecoration(
                                 isDense: true,
-                                labelText: adminTx(context, 'محدودیت ماهانه توکن', 'Monthly token limit'),
-                                helperText: adminTx(context, 'برای پلن رایگان، اشتراک و ترکیبی؛ این مقدار اولویت دارد', 'For free, subscription, and hybrid plans; this value takes priority'),
+                                labelText: appL10n().aAiPlansAdminPageMonthlyTokenLimit,
+                                helperText: appL10n().aAiPlansAdminPageForFreeSubscriptionAndHybridPlans,
                               ),
                               keyboardType: TextInputType.number,
                             ),
@@ -610,17 +596,17 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             const SizedBox(height: 16),
                             TextFormField(
                               controller: descriptionController,
-                              decoration: InputDecoration(isDense: true, labelText: adminTx(context, 'توضیحات', 'Description')),
+                              decoration: InputDecoration(isDense: true, labelText: appL10n().reportTemplateFieldDescription),
                               maxLines: 3,
                             ),
                             const SizedBox(height: 16),
                             SwitchListTile(
-                              title: Text(adminTx(context, 'فعال', 'Active')),
+                              title: Text(appL10n().isActive),
                               value: isActive,
                               onChanged: (v) => setDialogState(() => isActive = v),
                             ),
                             SwitchListTile(
-                              title: Text(adminTx(context, 'تمدید خودکار', 'Auto renew')),
+                              title: Text(appL10n().aAiPlansAdminPageAutoRenew),
                               value: autoRenew,
                               onChanged: (v) => setDialogState(() => autoRenew = v),
                             ),
@@ -636,7 +622,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                       children: [
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: Text(adminTx(context, 'لغو', 'Cancel')),
+                          child: Text(appL10n().aiVoiceAdminCancel),
                         ),
                         const SizedBox(width: 12),
                         FilledButton(
@@ -690,11 +676,11 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                             } catch (e) {
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('${adminTx(context, 'خطا', 'Error')}: ${ErrorExtractor.forContext(e, context)}')),
+                                SnackBar(content: Text('${appL10n().error}: ${ErrorExtractor.forContext(e, context)}')),
                               );
                             }
                           },
-                          child: Text(isEdit ? adminTx(context, 'ذخیره', 'Save') : adminTx(context, 'ایجاد', 'Create')),
+                          child: Text(isEdit ? appL10n().save : appL10n().create),
                         ),
                       ],
                     ),
@@ -724,7 +710,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
       return Scaffold(
         appBar: aiHubAppBar(
           embedded: widget.embedded,
-          title: Text(adminTx(context, 'پلن‌های AI', 'AI plans')),
+          title: Text(appL10n().settingsAIPlans),
         ),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -734,17 +720,17 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
       return Scaffold(
         appBar: aiHubAppBar(
           embedded: widget.embedded,
-          title: Text(adminTx(context, 'پلن‌های AI', 'AI plans')),
+          title: Text(appL10n().settingsAIPlans),
         ),
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('${adminTx(context, 'خطا', 'Error')}: $_error'),
+              Text('${appL10n().error}: $_error'),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: _load,
-                child: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                child: Text(appL10n().loanFacilityRetry),
               ),
             ],
           ),
@@ -755,19 +741,19 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(adminTx(context, 'پلن‌های AI', 'AI plans')),
+        title: Text(appL10n().settingsAIPlans),
         actions: [
           IconButton(
             icon: const Icon(Icons.add, size: 20),
             onPressed: () => _showPlanFormDialog(),
-            tooltip: adminTx(context, 'پلن جدید', 'New plan'),
+            tooltip: appL10n().newInstallmentPlan,
           ),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: _load,
         child: _plans.isEmpty
-            ? Center(child: Text(adminTx(context, 'پلنی وجود ندارد', 'No plans yet')))
+            ? Center(child: Text(appL10n().aAiPlansAdminPageNoPlansYet))
             : ListView.builder(
                 padding: context.settingsHub.pagePadding,
                 itemCount: _plans.length,
@@ -804,16 +790,16 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                               if (await showGlassDialog<bool>(
                                     context: context,
                                     builder: (dialogContext) => AlertDialog(
-                                      title: Text(adminTx(context, 'حذف پلن', 'Delete plan')),
-                                      content: Text(adminTx(context, 'این پلن حذف شود؟', 'Delete this plan?')),
+                                      title: Text(appL10n().monDeletePlan),
+                                      content: Text(appL10n().aAiPlansAdminPageDeleteThisPlan),
                                       actions: [
                                         TextButton(
                                           onPressed: () => Navigator.pop(dialogContext, false),
-                                          child: Text(adminTx(context, 'لغو', 'Cancel')),
+                                          child: Text(appL10n().aiVoiceAdminCancel),
                                         ),
                                         FilledButton(
                                           onPressed: () => Navigator.pop(dialogContext, true),
-                                          child: Text(adminTx(context, 'حذف', 'Delete')),
+                                          child: Text(appL10n().reportTemplateDelete),
                                         ),
                                       ],
                                     ),
@@ -827,7 +813,7 @@ class _AIPlansAdminPageState extends State<AIPlansAdminPage> {
                                 } catch (e) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('${adminTx(context, 'خطا', 'Error')}: ${ErrorExtractor.forContext(e, context)}')),
+                                      SnackBar(content: Text('${appL10n().error}: ${ErrorExtractor.forContext(e, context)}')),
                                     );
                                   }
                                 }

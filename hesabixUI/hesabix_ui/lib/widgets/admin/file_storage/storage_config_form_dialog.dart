@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../core/api_client.dart';
 import '../../../services/errors/api_error.dart';
 import '../../../utils/number_normalizer.dart';
@@ -186,7 +187,7 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
       _isLoading = true;
     });
 
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final api = ApiClient();
       Map<String, dynamic> configData = {};
@@ -255,7 +256,7 @@ class _StorageConfigFormDialogState extends State<StorageConfigFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final theme = Theme.of(context);
     final isEditing = widget.config != null;
     final busy = _isLoading || _testingFtp;

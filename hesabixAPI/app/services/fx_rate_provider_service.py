@@ -78,9 +78,7 @@ def business_is_multi_currency(db: Session, business_id: int) -> bool:
 
 def assert_multi_currency(db: Session, business_id: int) -> None:
 	if not business_is_multi_currency(db, business_id):
-		raise ApiError(
-			"MULTI_CURRENCY_REQUIRED",
-			"این قابلیت فقط برای کسب‌وکارهای چندارزی فعال است. ابتدا ارز فرعی اضافه کنید.",
+		raise ApiError("MULTI_CURRENCY_REQUIRED", "MULTI_CURRENCY_REQUIRED",
 			http_status=400,
 		)
 
@@ -166,7 +164,7 @@ def get_provider_by_code(db: Session, code: str) -> FxRateProvider:
 		select(FxRateProvider).where(FxRateProvider.code == code.strip().lower())
 	).scalar_one_or_none()
 	if not row:
-		raise ApiError("FX_PROVIDER_NOT_FOUND", "ارائه‌دهنده یافت نشد", http_status=404)
+		raise ApiError("FX_PROVIDER_NOT_FOUND", "FX_PROVIDER_NOT_FOUND", http_status=404)
 	return row
 
 
@@ -196,13 +194,13 @@ def upsert_provider(db: Session, code: str, data: Dict[str, Any]) -> Dict[str, A
 	if "fetch_interval_seconds" in data and data["fetch_interval_seconds"] is not None:
 		iv = int(data["fetch_interval_seconds"])
 		if iv < 60:
-			raise ApiError("FX_INTERVAL_INVALID", "بازه واکشی نباید کمتر از ۶۰ ثانیه باشد", http_status=400)
+			raise ApiError("FX_INTERVAL_INVALID", "FX_INTERVAL_INVALID", http_status=400)
 		if iv > 86400:
-			raise ApiError("FX_INTERVAL_INVALID", "بازه واکشی بیش از حد بزرگ است", http_status=400)
+			raise ApiError("FX_INTERVAL_INVALID", "FX_INTERVAL_INVALID", http_status=400)
 		row.fetch_interval_seconds = iv
 	if "config" in data and data["config"] is not None:
 		if not isinstance(data["config"], dict):
-			raise ApiError("FX_CONFIG_INVALID", "config باید شیء JSON باشد", http_status=400)
+			raise ApiError("FX_CONFIG_INVALID", "FX_CONFIG_INVALID", http_status=400)
 		row.config_json = json.dumps(data["config"], ensure_ascii=False)
 	# api_key خالی = حفظ قبلی
 	raw_key = data.get("api_key")
@@ -254,7 +252,7 @@ def _to_decimal(v: Any) -> Decimal:
 	try:
 		return Decimal(str(v).replace(",", "").strip())
 	except (InvalidOperation, ValueError, TypeError) as exc:
-		raise ApiError("FX_PRICE_INVALID", f"قیمت نامعتبر: {v}", http_status=400) from exc
+		raise ApiError("FX_PRICE_INVALID", "FX_PRICE_INVALID", http_status=400) from exc
 
 
 def _quote_to_irr(price_quote: Decimal, quote_unit: str, divisor: Decimal) -> Decimal:
@@ -331,9 +329,7 @@ def fetch_brsapi_currency_payload(api_key: str, base_url: str, path: str) -> Tup
 				try:
 					payload = resp.json()
 				except Exception as exc:
-					raise ApiError(
-						"FX_PROVIDER_BAD_RESPONSE",
-						f"پاسخ JSON نامعتبر از ارائه‌دهنده (HTTP {http_status})",
+					raise ApiError("FX_PROVIDER_BAD_RESPONSE", "FX_PROVIDER_BAD_RESPONSE",
 						http_status=502,
 					) from exc
 				if http_status >= 400:
@@ -350,7 +346,7 @@ def fetch_brsapi_currency_payload(api_key: str, base_url: str, path: str) -> Tup
 						http_status=502,
 					)
 				if not isinstance(payload, dict):
-					raise ApiError("FX_PROVIDER_BAD_RESPONSE", "ساختار پاسخ نامعتبر است", http_status=502)
+					raise ApiError("FX_PROVIDER_BAD_RESPONSE", "FX_PROVIDER_BAD_RESPONSE", http_status=502)
 				return payload, http_status
 			except ApiError:
 				raise
@@ -358,9 +354,7 @@ def fetch_brsapi_currency_payload(api_key: str, base_url: str, path: str) -> Tup
 				last_exc = exc
 				if attempt < 2:
 					continue
-	raise ApiError(
-		"FX_PROVIDER_NETWORK",
-		f"خطای شبکه هنگام تماس با ارائه‌دهنده: {last_exc}",
+	raise ApiError("FX_PROVIDER_NETWORK", "FX_PROVIDER_NETWORK",
 		http_status=502,
 	) from last_exc
 
@@ -429,9 +423,7 @@ def extract_currency_items_from_provider_payload(
 	if raw is None and isinstance(payload.get("data"), list):
 		raw = payload["data"]
 	if not isinstance(raw, list):
-		raise ApiError(
-			"FX_PROVIDER_BAD_RESPONSE",
-			"لیست نرخ ارز در پاسخ ارائه‌دهنده یافت نشد (items_path را در config بررسی کنید)",
+		raise ApiError("FX_PROVIDER_BAD_RESPONSE", "FX_PROVIDER_BAD_RESPONSE",
 			http_status=502,
 		)
 	return _map_raw_items_to_currency_shape(raw, cfg)
@@ -474,9 +466,7 @@ def fetch_mesghal_currency_payload(
 				try:
 					payload = resp.json()
 				except Exception as exc:
-					raise ApiError(
-						"FX_PROVIDER_BAD_RESPONSE",
-						f"پاسخ JSON نامعتبر از مثقال/ارائه‌دهنده دوم (HTTP {http_status})",
+					raise ApiError("FX_PROVIDER_BAD_RESPONSE", "FX_PROVIDER_BAD_RESPONSE",
 						http_status=502,
 					) from exc
 				if http_status >= 400:
@@ -489,7 +479,7 @@ def fetch_mesghal_currency_payload(
 						http_status=502,
 					)
 				if not isinstance(payload, dict):
-					raise ApiError("FX_PROVIDER_BAD_RESPONSE", "ساختار پاسخ نامعتبر است", http_status=502)
+					raise ApiError("FX_PROVIDER_BAD_RESPONSE", "FX_PROVIDER_BAD_RESPONSE", http_status=502)
 				return payload, http_status
 			except ApiError:
 				raise
@@ -497,9 +487,7 @@ def fetch_mesghal_currency_payload(
 				last_exc = exc
 				if attempt < 2:
 					continue
-	raise ApiError(
-		"FX_PROVIDER_NETWORK",
-		f"خطای شبکه هنگام تماس با ارائه‌دهنده دوم: {last_exc}",
+	raise ApiError("FX_PROVIDER_NETWORK", "FX_PROVIDER_NETWORK",
 		http_status=502,
 	) from last_exc
 
@@ -522,12 +510,12 @@ def fetch_navasan_latest_payload(api_key: str, base_url: str, path: str) -> Tupl
 				try:
 					payload = resp.json()
 				except Exception as exc:
-					raise ApiError("FX_PROVIDER_BAD_RESPONSE", f"پاسخ JSON نوسان نامعتبر است (HTTP {status})", http_status=502) from exc
+					raise ApiError("FX_PROVIDER_BAD_RESPONSE", "FX_PROVIDER_BAD_RESPONSE", http_status=502) from exc
 				if status >= 400:
 					msg = payload.get("message") or payload.get("error") if isinstance(payload, dict) else None
-					raise ApiError("FX_PROVIDER_HTTP_ERROR", str(msg or f"خطای HTTP {status} از نوسان"), http_status=502)
+					raise ApiError("FX_PROVIDER_HTTP_ERROR", "FX_PROVIDER_HTTP_ERROR", http_status=502)
 				if not isinstance(payload, dict):
-					raise ApiError("FX_PROVIDER_BAD_RESPONSE", "ساختار پاسخ نوسان نامعتبر است", http_status=502)
+					raise ApiError("FX_PROVIDER_BAD_RESPONSE", "FX_PROVIDER_BAD_RESPONSE", http_status=502)
 				return payload, status
 			except ApiError:
 				raise
@@ -535,7 +523,7 @@ def fetch_navasan_latest_payload(api_key: str, base_url: str, path: str) -> Tupl
 				last_exc = exc
 				if attempt < 2:
 					continue
-	raise ApiError("FX_PROVIDER_NETWORK", f"خطای شبکه هنگام تماس با نوسان: {last_exc}", http_status=502) from last_exc
+	raise ApiError("FX_PROVIDER_NETWORK", "FX_PROVIDER_NETWORK", http_status=502) from last_exc
 
 
 def _navasan_effective_config(provider: FxRateProvider) -> Dict[str, Any]:
@@ -581,7 +569,7 @@ def _normalize_navasan_payload(payload: Dict[str, Any], config: Dict[str, Any]) 
 	if not items:
 		provider_error = payload.get("message") or payload.get("error")
 		detail = f": {provider_error}" if provider_error else ""
-		raise ApiError("FX_PROVIDER_BAD_RESPONSE", f"هیچ‌کدام از نمادهای ارزی پیکربندی‌شده در پاسخ نوسان موجود نیستند{detail}", http_status=502)
+		raise ApiError("FX_PROVIDER_BAD_RESPONSE", "FX_PROVIDER_BAD_RESPONSE", http_status=502)
 	return items
 
 
@@ -664,9 +652,7 @@ def fetch_and_store_provider(db: Session, provider: FxRateProvider) -> Dict[str,
 		if code == "brsapi":
 			api_key = resolve_provider_api_key(provider)
 			if not api_key:
-				raise ApiError(
-					"FX_API_KEY_MISSING",
-					"کلید API برای BRS تنظیم نشده است (ادمین یا متغیر محیطی HESABIX_FX_BRSAPI_API_KEY)",
+				raise ApiError("FX_API_KEY_MISSING", "FX_API_KEY_MISSING",
 					http_status=400,
 				)
 			cfg = _parse_config(provider.config_json)
@@ -695,9 +681,7 @@ def fetch_and_store_provider(db: Session, provider: FxRateProvider) -> Dict[str,
 		if code == "mesghal":
 			api_key = resolve_provider_api_key(provider)
 			if not api_key:
-				raise ApiError(
-					"FX_API_KEY_MISSING",
-					"کلید API برای مثقال/ارائه‌دهنده دوم تنظیم نشده است (ادمین یا HESABIX_FX_MESGHAL_API_KEY)",
+				raise ApiError("FX_API_KEY_MISSING", "FX_API_KEY_MISSING",
 					http_status=400,
 				)
 			cfg = _mesghal_effective_config(provider)
@@ -739,9 +723,7 @@ def fetch_and_store_provider(db: Session, provider: FxRateProvider) -> Dict[str,
 		if code == "navasan":
 			api_key = resolve_provider_api_key(provider)
 			if not api_key:
-				raise ApiError(
-					"FX_API_KEY_MISSING",
-					f"کلید API نوسان تنظیم نشده است (ادمین یا متغیر محیطی {ENV_NAVASAN_KEY})",
+				raise ApiError("FX_API_KEY_MISSING", "FX_API_KEY_MISSING",
 					http_status=400,
 				)
 			cfg = _navasan_effective_config(provider)
@@ -767,9 +749,7 @@ def fetch_and_store_provider(db: Session, provider: FxRateProvider) -> Dict[str,
 				"rates_upserted": n,
 				"fetched_at": now,
 			}
-		raise ApiError(
-			"FX_PROVIDER_NOT_IMPLEMENTED",
-			f"واکشی برای ارائه‌دهنده «{code}» پیاده‌سازی نشده است",
+		raise ApiError("FX_PROVIDER_NOT_IMPLEMENTED", "FX_PROVIDER_NOT_IMPLEMENTED",
 			http_status=501,
 		)
 	except ApiError as e:
@@ -829,9 +809,7 @@ def rate_to_business_base(
 	if code in ("IRT", "TMN", "TOMAN"):
 		return price_irr / Decimal(10)
 	# ارز پایه غیرریالی: فعلاً فقط IRR/IRT پشتیبانی شفاف دارند
-	raise ApiError(
-		"FX_BASE_UNSUPPORTED",
-		f"تبدیل اسنپ‌شات برای ارز پایه «{code}» پشتیبانی نمی‌شود؛ ارز پایه باید ریال یا تومان باشد.",
+	raise ApiError("FX_BASE_UNSUPPORTED", "FX_BASE_UNSUPPORTED",
 		http_status=400,
 	)
 
@@ -922,15 +900,15 @@ def apply_global_rates_to_business(
 	assert_multi_currency(db, business_id)
 	b = db.get(Business, int(business_id))
 	if not b or not b.default_currency_id:
-		raise ApiError("BUSINESS_CURRENCY", "ارز اصلی کسب‌وکار تعریف نشده است", http_status=400)
+		raise ApiError("BUSINESS_CURRENCY", "BUSINESS_CURRENCY", http_status=400)
 	base = db.get(Currency, int(b.default_currency_id))
 	if not base:
-		raise ApiError("BUSINESS_CURRENCY", "ارز اصلی یافت نشد", http_status=400)
+		raise ApiError("BUSINESS_CURRENCY", "BUSINESS_CURRENCY", http_status=400)
 	base_code = base.code
 
 	items = payload.get("items") or []
 	if not isinstance(items, list) or not items:
-		raise ApiError("FX_APPLY_ITEMS_REQUIRED", "لیست items الزامی است", http_status=400)
+		raise ApiError("FX_APPLY_ITEMS_REQUIRED", "FX_APPLY_ITEMS_REQUIRED", http_status=400)
 
 	note_prefix = (str(payload.get("note")).strip() if payload.get("note") else "") or "از نرخ روز (اسنپ‌شات مرکزی)"
 	now = datetime.now(timezone.utc)
@@ -949,15 +927,15 @@ def apply_global_rates_to_business(
 			try:
 				cur = db.get(Currency, int(currency_id))
 			except (TypeError, ValueError) as exc:
-				raise ApiError("CURRENCY_ID_INVALID", "شناسه ارز نامعتبر است", http_status=400) from exc
+				raise ApiError("CURRENCY_ID_INVALID", "CURRENCY_ID_INVALID", http_status=400) from exc
 		elif currency_code:
 			cur = db.execute(select(Currency).where(Currency.code == currency_code)).scalar_one_or_none()
 		if not cur:
-			raise ApiError("CURRENCY_NOT_FOUND", "ارز کسب‌وکار یافت نشد", http_status=404)
+			raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 		if int(cur.id) in seen_currency_ids:
 			continue
 		if int(cur.id) == int(b.default_currency_id):
-			raise ApiError("CURRENCY_IS_BASE", "برای ارز اصلی نرخ ثبت نمی‌شود", http_status=400)
+			raise ApiError("CURRENCY_IS_BASE", "CURRENCY_IS_BASE", http_status=400)
 		bc = db.execute(
 			select(BusinessCurrency.id).where(
 				BusinessCurrency.business_id == int(business_id),
@@ -965,7 +943,7 @@ def apply_global_rates_to_business(
 			).limit(1)
 		).scalar_one_or_none()
 		if bc is None:
-			raise ApiError("CURRENCY_NOT_ALLOWED", "این ارز برای کسب‌وکار فعال نیست", http_status=400)
+			raise ApiError("CURRENCY_NOT_ALLOWED", "CURRENCY_NOT_ALLOWED", http_status=400)
 
 		gq = (
 			select(FxGlobalRate)
@@ -977,15 +955,13 @@ def apply_global_rates_to_business(
 		gq = gq.order_by(FxRateProvider.is_active.desc(), FxGlobalRate.fetched_at.desc(), FxGlobalRate.id.desc())
 		g_row = db.execute(gq).scalars().first()
 		if not g_row:
-			raise ApiError(
-				"FX_GLOBAL_RATE_NOT_FOUND",
-				f"نرخ اسنپ‌شات برای {cur.code} یافت نشد. ابتدا ادمین واکشی را انجام دهد.",
+			raise ApiError("FX_GLOBAL_RATE_NOT_FOUND", "FX_GLOBAL_RATE_NOT_FOUND",
 				http_status=404,
 			)
 
 		rate = rate_to_business_base(price_irr=Decimal(str(g_row.price_irr)), base_currency_code=base_code)
 		if rate <= 0:
-			raise ApiError("RATE_INVALID", "نرخ نامعتبر است", http_status=400)
+			raise ApiError("RATE_INVALID", "RATE_INVALID", http_status=400)
 
 		note = f"{note_prefix} | {g_row.symbol} @ {g_row.fetched_at.isoformat() if g_row.fetched_at else ''}"
 		row = BusinessCurrencyRate(

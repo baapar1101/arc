@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -310,10 +311,10 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
     final pnl = _pnlSummary;
 
     final cards = [
-      ('تراز آزمایشی', tb?['balance_valid'] == true ? 'متوازن' : 'نامتوازن', Icons.check_circle_outline),
-      ('جمع دارایی‌ها', _fmt(bs?['total_assets']), Icons.account_balance_wallet_outlined),
-      ('جمع بدهی‌ها', _fmt(bs?['total_liabilities']), Icons.credit_card_outlined),
-      ('سود خالص دوره', _fmt(pnl?['net_profit_after_tax'] ?? pnl?['net_profit_loss']), Icons.trending_up),
+      (appL10n().reportsTrialBalanceTitle, tb?['balance_valid'] == true ? appL10n().finPkgBalanced : appL10n().finPkgUnbalanced, Icons.check_circle_outline),
+      (appL10n().finPkgTotalAssets, _fmt(bs?['total_assets']), Icons.account_balance_wallet_outlined),
+      (appL10n().finPkgTotalLiabilities, _fmt(bs?['total_liabilities']), Icons.credit_card_outlined),
+      (appL10n().finPkgPeriodNetProfit, _fmt(pnl?['net_profit_after_tax'] ?? pnl?['net_profit_loss']), Icons.trending_up),
     ];
 
     return Wrap(
@@ -350,7 +351,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final isMobile = ResponsiveHelper.isMobile(context);
     final pagePadding = ResponsiveHelper.getPadding(context);
@@ -416,7 +417,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             child: DropdownButtonFormField<int>(
                               value: _selectedFiscalYearId,
                               isExpanded: true,
-                              decoration: _decoration('سال مالی'),
+                              decoration: _decoration(appL10n().installmentsFiltersFiscalYear),
                               items: _fiscalYears
                                   .map((fy) => DropdownMenuItem<int>(value: fy['id'] as int?, child: Text(fy['title']?.toString() ?? '')))
                                   .toList(),
@@ -431,7 +432,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             child: DateInputField(
                               value: _fromDate,
                               calendarController: widget.calendarController,
-                              labelText: 'از تاریخ',
+                              labelText: appL10n().dateFrom,
                               onChanged: (v) {
                                 setState(() => _fromDate = v);
                                 _fetchAll();
@@ -443,7 +444,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             child: DateInputField(
                               value: _toDate,
                               calendarController: widget.calendarController,
-                              labelText: 'تا تاریخ',
+                              labelText: appL10n().dateTo,
                               onChanged: (v) {
                                 setState(() => _toDate = v);
                                 _fetchAll();
@@ -466,7 +467,7 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             ),
                           if (_selectedCurrencyId != null)
                             FilterChip(
-                              label: const Text('نمایش معادل پایه'),
+                              label: Text(appL10n().tbRepShowBaseEquivalent),
                               selected: _includeBaseEquivalent,
                               onSelected: (value) {
                                 setState(() => _includeBaseEquivalent = value);
@@ -489,12 +490,12 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             width: fieldWidth,
                             child: DropdownButtonFormField<int>(
                               value: _accountLevel,
-                              decoration: _decoration('سطح حساب'),
-                              items: const [
-                                DropdownMenuItem(value: 1, child: Text('گروه')),
-                                DropdownMenuItem(value: 2, child: Text('کل')),
-                                DropdownMenuItem(value: 3, child: Text('معین')),
-                                DropdownMenuItem(value: 4, child: Text('تفصیل')),
+                              decoration: _decoration(appL10n().tbRepAccountLevel),
+                              items: [
+                                DropdownMenuItem(value: 1, child: Text(appL10n().personGroupColumn)),
+                                DropdownMenuItem(value: 2, child: Text(appL10n().total)),
+                                DropdownMenuItem(value: 3, child: Text(appL10n().rptLeftSubsidiary)),
+                                DropdownMenuItem(value: 4, child: Text(appL10n().docDlgDetail)),
                               ],
                               onChanged: (v) {
                                 if (v == null) return;
@@ -507,11 +508,11 @@ class _FinancialReportsPackagePageState extends State<FinancialReportsPackagePag
                             width: fieldWidth,
                             child: DropdownButtonFormField<String?>(
                               value: _compareMode,
-                              decoration: _decoration('مقایسه'),
-                              items: const [
-                                DropdownMenuItem(value: null, child: Text('بدون مقایسه')),
-                                DropdownMenuItem(value: 'prior_period', child: Text('دوره قبل')),
-                                DropdownMenuItem(value: 'prior_year', child: Text('سال قبل')),
+                              decoration: _decoration(appL10n().finPkgCompare),
+                              items: [
+                                DropdownMenuItem(value: null, child: Text(appL10n().finPkgNoComparison)),
+                                DropdownMenuItem(value: 'prior_period', child: Text(appL10n().finPkgPreviousPeriod)),
+                                DropdownMenuItem(value: 'prior_year', child: Text(appL10n().finPkgPreviousYear)),
                               ],
                               onChanged: (v) {
                                 setState(() => _compareMode = v);

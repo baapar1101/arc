@@ -1,4 +1,13 @@
-import '../core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class YearEndClosingService {
   final ApiClient _apiClient;
@@ -26,7 +35,7 @@ class YearEndClosingService {
     if (resp.statusCode == 200) {
       return (resp.data?['data'] as Map<String, dynamic>?) ?? {};
     }
-    throw Exception('خطا در دریافت پیش‌نمایش بستن سال مالی: ${resp.statusMessage}');
+    throw Exception(_svcL10n().yrEndErrorLoadingTheYearEndClosing('${resp.statusMessage}'));
   }
 
   /// بستن سال مالی
@@ -120,7 +129,7 @@ class YearEndClosingService {
     if (resp.statusCode == 200) {
       return (resp.data?['data'] as Map<String, dynamic>?) ?? {};
     }
-    throw Exception('خطا در بستن سال مالی: ${resp.statusMessage}');
+    throw Exception(_svcL10n().yrEndErrorClosingTheFiscalYearP0('${resp.statusMessage}'));
   }
 }
 

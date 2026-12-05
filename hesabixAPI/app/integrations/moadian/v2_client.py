@@ -112,7 +112,7 @@ class MoadianV2Client:
 
     def inquire_status(self, tracking_codes: List[str]) -> Dict[str, Any]:
         if not tracking_codes:
-            raise ApiError("INVALID_REQUEST", "شناسه رهگیری لازم است.", http_status=400)
+            raise ApiError("INVALID_REQUEST", "INVALID_REQUEST", http_status=400)
 
         if self.config.simulate:
             return self._simulate_inquiry(tracking_codes)
@@ -252,9 +252,7 @@ class MoadianV2Client:
         nonce_data = self._request_json("GET", "nonce", authorized=False)
         nonce = nonce_data.get("nonce")
         if not nonce:
-            raise ApiError(
-                "TAX_LOGIN_FAILED",
-                "nonce از سامانه مودیان دریافت نشد.",
+            raise ApiError("TAX_LOGIN_FAILED", "TAX_LOGIN_FAILED",
                 http_status=502,
                 details={"raw_response": nonce_data},
             )
@@ -330,9 +328,7 @@ class MoadianV2Client:
     def _get_server_public_key_pem(self) -> str:
         self._ensure_server_information()
         if not self._server_public_key:
-            raise ApiError(
-                "TAX_SERVER_PUBLIC_KEY_MISSING",
-                "کلید عمومی سازمان مالیاتی دریافت نشد.",
+            raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                 http_status=502,
             )
         raw = self._server_public_key.replace("\r\n", "\n").replace("\r", "\n")
@@ -347,17 +343,13 @@ class MoadianV2Client:
             if isinstance(result, dict):
                 public_keys = result.get("publicKeys")
         if not isinstance(public_keys, list) or not public_keys:
-            raise ApiError(
-                "TAX_SERVER_PUBLIC_KEY_MISSING",
-                "کلید عمومی سازمان در پاسخ server-information یافت نشد.",
+            raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                 http_status=502,
                 details={"raw_response": data},
             )
         first = public_keys[0]
         if not isinstance(first, dict) or not first.get("key"):
-            raise ApiError(
-                "TAX_SERVER_PUBLIC_KEY_MISSING",
-                "فرمت کلید عمومی سازمان نامعتبر است.",
+            raise ApiError("TAX_SERVER_PUBLIC_KEY_MISSING", "TAX_SERVER_PUBLIC_KEY_MISSING",
                 http_status=502,
                 details={"raw_response": data},
             )
@@ -453,7 +445,7 @@ class MoadianV2Client:
 
     def _require_key_material(self) -> None:
         if not self.private_key:
-            raise ApiError("TAX_SETTINGS_INCOMPLETE", "کلید خصوصی برای ارسال الزامی است.", http_status=400)
+            raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE", http_status=400)
         if not self._signing_cert_pem or not self._private_key_obj:
             resolve_signing_certificate_pem(certificate=self.certificate)
 

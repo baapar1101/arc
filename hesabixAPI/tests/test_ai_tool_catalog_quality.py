@@ -127,6 +127,7 @@ def test_handler_and_self_scoped_policies():
     assert permission_policy_for_name("upsert_memory_entry") == "self_scoped"
     assert permission_policy_for_name("spawn_subagent") == "agent_internal"
     assert permission_policy_for_name("get_business_info") == "user_context"
+    assert permission_policy_for_name("search_business_knowledge") == "user_context"
 
 
 def test_catalog_completeness_gates():

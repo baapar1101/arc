@@ -49,9 +49,7 @@ def normalize_general_barcodes_storage(raw: Optional[str]) -> Tuple[Optional[str
     display_tokens: List[str] = []
     for p in parts:
         if len(p) > MAX_GENERAL_BARCODE_TOKEN_LEN:
-            raise ApiError(
-                "GENERAL_BARCODE_TOKEN_TOO_LONG",
-                f"هر بارکد عمومی حداکثر {MAX_GENERAL_BARCODE_TOKEN_LEN} نویسه می‌تواند داشته باشد",
+            raise ApiError("GENERAL_BARCODE_TOKEN_TOO_LONG", "GENERAL_BARCODE_TOKEN_TOO_LONG",
                 http_status=400,
             )
         key = p.lower()
@@ -61,17 +59,13 @@ def normalize_general_barcodes_storage(raw: Optional[str]) -> Tuple[Optional[str
         display_tokens.append(p)
 
     if len(display_tokens) > MAX_GENERAL_BARCODE_TOKENS:
-        raise ApiError(
-            "GENERAL_BARCODE_TOO_MANY",
-            f"حداکثر {MAX_GENERAL_BARCODE_TOKENS} بارکد عمومی برای هر کالا مجاز است",
+        raise ApiError("GENERAL_BARCODE_TOO_MANY", "GENERAL_BARCODE_TOO_MANY",
             http_status=400,
         )
 
     joined = ",".join(display_tokens)
     if len(joined) > MAX_GENERAL_BARCODE_TOTAL_CHARS:
-        raise ApiError(
-            "GENERAL_BARCODE_TOTAL_TOO_LONG",
-            "طول مجموع بارکدهای عمومی بیش از حد مجاز است",
+        raise ApiError("GENERAL_BARCODE_TOTAL_TOO_LONG", "GENERAL_BARCODE_TOTAL_TOO_LONG",
             http_status=400,
         )
     return joined, display_tokens
@@ -99,9 +93,7 @@ def assert_tokens_unique_among_products(
         q = q.filter(ProductGeneralBarcodeAlias.product_id != exclude_product_id)
     conflict = q.first()
     if conflict is not None:
-        raise ApiError(
-            "DUPLICATE_GENERAL_BARCODE",
-            "یکی از بارکدهای عمومی قبلاً برای کالای دیگری ثبت شده است",
+        raise ApiError("DUPLICATE_GENERAL_BARCODE", "DUPLICATE_GENERAL_BARCODE",
             http_status=409,
         )
 
@@ -128,9 +120,7 @@ def assert_tokens_not_used_by_unique_instances(
         q = q.filter(ProductInstance.product_id != exclude_product_id)
     hit = q.first()
     if hit is not None:
-        raise ApiError(
-            "GENERAL_BARCODE_CONFLICTS_WITH_UNIQUE_INSTANCE",
-            "این بارکد برای واحد یک کالای یونیک ثبت شده است؛ ابتدا آن را اصلاح کنید",
+        raise ApiError("GENERAL_BARCODE_CONFLICTS_WITH_UNIQUE_INSTANCE", "GENERAL_BARCODE_CONFLICTS_WITH_UNIQUE_INSTANCE",
             http_status=409,
         )
     from adapters.db.models.product_variant import ProductVariant
@@ -141,9 +131,7 @@ def assert_tokens_not_used_by_unique_instances(
         func.lower(ProductVariant.barcode).in_(norms),
     )
     if vq.first() is not None:
-        raise ApiError(
-            "GENERAL_BARCODE_CONFLICTS_WITH_VARIANT",
-            "این بارکد برای ترکیب ویژگی کالا ثبت شده است",
+        raise ApiError("GENERAL_BARCODE_CONFLICTS_WITH_VARIANT", "GENERAL_BARCODE_CONFLICTS_WITH_VARIANT",
             http_status=409,
         )
 

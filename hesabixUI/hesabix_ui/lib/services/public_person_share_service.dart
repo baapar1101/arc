@@ -1,8 +1,17 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 
-import '../core/api_client.dart';
 import '../models/public_person_share_payload.dart';
 import '../models/public_invoice_details.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class PublicPersonShareService {
   final ApiClient _apiClient;
@@ -21,7 +30,7 @@ class PublicPersonShareService {
           final error = body['error'];
           throw DioException(
             requestOptions: response.requestOptions,
-            error: error ?? {'message': 'خطا در دریافت اطلاعات'},
+            error: error ?? {'message': _svcL10n().pubPsnErrorLoadingInformation},
             response: response,
           );
         }
@@ -32,7 +41,7 @@ class PublicPersonShareService {
       }
       throw DioException(
         requestOptions: response.requestOptions,
-        error: {'message': 'پاسخ نامعتبر از سرور دریافت شد'},
+        error: {'message': _svcL10n().pubPsnAnInvalidResponseWasReceivedFrom},
         response: response,
       );
     } on DioException {
@@ -57,7 +66,7 @@ class PublicPersonShareService {
           final error = body['error'];
           throw DioException(
             requestOptions: response.requestOptions,
-            error: error ?? {'message': 'خطا در دریافت جزئیات فاکتور'},
+            error: error ?? {'message': _svcL10n().pubPsnErrorLoadingInvoiceDetails},
             response: response,
           );
         }
@@ -68,7 +77,7 @@ class PublicPersonShareService {
       }
       throw DioException(
         requestOptions: response.requestOptions,
-        error: {'message': 'پاسخ نامعتبر از سرور دریافت شد'},
+        error: {'message': _svcL10n().pubPsnAnInvalidResponseWasReceivedFrom},
         response: response,
       );
     } on DioException {

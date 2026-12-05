@@ -32,7 +32,7 @@ router = APIRouter(prefix="/admin/document-monetization", tags=["admin-document-
 
 def _require_admin(ctx: AuthContext) -> None:
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "دسترسی به این بخش ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get(
@@ -62,7 +62,7 @@ def create_subscription_plan_endpoint(
 ) -> dict:
 	_require_admin(ctx)
 	data = create_document_subscription_plan(db, payload)
-	return success_response(data, request, "پلن ایجاد شد")
+	return success_response(data, request, "PLAN_CREATED_OK")
 
 
 @router.put(
@@ -78,7 +78,7 @@ def update_subscription_plan_endpoint(
 ) -> dict:
 	_require_admin(ctx)
 	data = update_document_subscription_plan(db, plan_id, payload)
-	return success_response(data, request, "پلن به‌روزرسانی شد")
+	return success_response(data, request, "PLAN_UPDATED_OK")
 
 
 @router.delete(
@@ -125,7 +125,7 @@ def create_business_policy_endpoint(
 ) -> dict:
 	_require_admin(ctx)
 	data = upsert_business_policy(db, business_id, payload, ctx.get_user_id())
-	return success_response(data, request, "سیاست ذخیره شد")
+	return success_response(data, request, "POLICY_SAVED")
 
 
 @router.put(
@@ -143,7 +143,7 @@ def update_business_policy_endpoint(
 	_require_admin(ctx)
 	payload = {**payload, "id": policy_id}
 	data = upsert_business_policy(db, business_id, payload, ctx.get_user_id())
-	return success_response(data, request, "سیاست به‌روزرسانی شد")
+	return success_response(data, request, "POLICY_UPDATED")
 
 
 @router.delete(
@@ -159,7 +159,7 @@ def delete_business_policy_endpoint(
 ) -> dict:
 	_require_admin(ctx)
 	data = delete_business_policy(db, business_id, policy_id)
-	return success_response(data, request, "سیاست حذف شد")
+	return success_response(data, request, "POLICY_DELETED")
 
 
 @router.post(
@@ -176,7 +176,7 @@ def assign_subscription_endpoint(
 	_require_admin(ctx)
 	plan_id = payload.get("plan_id")
 	if not plan_id:
-		raise ApiError("VALIDATION_ERROR", "plan_id الزامی است", http_status=422)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=422)
 	data = assign_subscription_to_business(
 		db,
 		business_id,
@@ -184,7 +184,7 @@ def assign_subscription_endpoint(
 		ctx.get_user_id(),
 		auto_renew=bool(payload.get("auto_renew", False)),
 	)
-	return success_response(data, request, "پلن برای کسب‌وکار فعال شد")
+	return success_response(data, request, "PLAN_ACTIVATED_FOR_BUSINESS")
 
 
 @router.get(
@@ -263,7 +263,7 @@ def set_default_policies_endpoint(
 	_require_admin(ctx)
 	policies = payload.get("policies", [])
 	if not isinstance(policies, list):
-		raise ApiError("INVALID_PAYLOAD", "فیلد 'policies' باید یک آرایه باشد", http_status=400)
+		raise ApiError("INVALID_PAYLOAD", "INVALID_PAYLOAD", http_status=400)
 	updated = set_default_document_policies(db, policies)
-	return success_response({"policies": updated}, request, "سیاست‌های پیش‌فرض به‌روزرسانی شد")
+	return success_response({"policies": updated}, request, "DEFAULT_POLICIES_UPDATED")
 

@@ -115,6 +115,36 @@ def _usage_log_context(
             cache_read_tokens=int(usage.get("cache_read_input_tokens", 0) or 0),
         )
         ctx.update(usage_context_fields(details))
+        from app.services.ai.ai_cache_billing import (
+            billed_input_tokens,
+            cache_tokens_from_usage,
+            cached_included_in_input,
+        )
+
+        cache_read, cache_created = cache_tokens_from_usage(usage)
+        try:
+            provider_type = ai_service.get_effective_provider_type()
+        except Exception:
+            provider_type = None
+        ctx["billed_input_tokens"] = billed_input_tokens(
+            details.input_tokens,
+            cache_read_tokens=cache_read,
+            cache_creation_tokens=cache_created,
+            cached_included_in_input=cached_included_in_input(provider_type),
+        )
+        ctx["raw_input_tokens"] = details.input_tokens
+        if usage.get("schema_k") is not None:
+            ctx["schema_k"] = usage.get("schema_k")
+        if usage.get("cache_hit_ratio") is not None:
+            ctx["cache_hit"] = usage.get("cache_hit_ratio")
+    load = getattr(ai_service, "_last_schema_load", None)
+    if load is not None and "schema_k" not in ctx:
+        try:
+            ctx["schema_k"] = len(load.names())
+        except Exception:
+            pass
+    if getattr(ai_service, "_skill_first_applied", False):
+        ctx["skill_first"] = True
     return ctx or None
 
 
@@ -433,9 +463,9 @@ async def check_ai_availability(
     """
     business_id = params.business_id or ctx.business_id
     if not business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     ai_service = AIService(db, ctx, business_id)
     
     availability = ai_service.check_availability(
@@ -456,9 +486,9 @@ async def get_business_insights(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_insight_service import get_business_insights as load_insights
 
@@ -475,9 +505,9 @@ async def get_chat_suggestions(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_insight_service import get_dynamic_suggestions
     from app.services.ai.ai_memory_proactive_service import get_memory_proactive_suggestions
@@ -504,9 +534,9 @@ async def get_proactive_alerts(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_insight_service import get_proactive_alerts as load_alerts
     from app.services.ai.ai_memory_proactive_service import get_memory_enriched_alerts
@@ -527,9 +557,9 @@ async def get_feedback_analytics(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_feedback_analytics_service import get_feedback_analytics as load_analytics
 
@@ -546,9 +576,9 @@ async def get_ai_memory(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_memory_service import get_memory_payload
 
@@ -567,9 +597,9 @@ async def delete_ai_memory(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_memory_service import clear_memory, get_memory_payload
 
@@ -590,9 +620,9 @@ async def update_ai_memory(
 ) -> Dict[str, Any]:
     effective_business_id = params.business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_memory_service import get_memory_payload, upsert_memory
 
@@ -619,9 +649,9 @@ async def get_ai_memory_digest(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_memory_service import get_memory_digest
 
@@ -639,9 +669,9 @@ async def update_ai_memory_item(
 ) -> Dict[str, Any]:
     effective_business_id = params.business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_memory_item_service import (
         memory_item_to_dict,
@@ -656,7 +686,7 @@ async def update_ai_memory_item(
         params.content,
     )
     if not row:
-        raise ApiError("NOT_FOUND", "آیتم حافظه یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     return success_response(memory_item_to_dict(row), request, "آیتم به‌روز شد")
 
 
@@ -670,9 +700,9 @@ async def delete_ai_memory_item(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_memory_item_service import soft_delete_memory_item
 
@@ -683,8 +713,8 @@ async def delete_ai_memory_item(
         item_id=item_id,
     )
     if not ok:
-        raise ApiError("NOT_FOUND", "آیتم حافظه یافت نشد", http_status=404)
-    return success_response({"deleted": True, "id": item_id}, request, "آیتم حذف شد")
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
+    return success_response({"deleted": True, "id": item_id}, request, "ITEM_DELETED")
 
 
 @router.post("/memory/entries", summary="افزودن صریح یک مورد به حافظه", description="محصول چت است و ابزار جداگانه MCP نیست.")
@@ -696,9 +726,9 @@ async def pin_ai_memory_entry(
 ) -> Dict[str, Any]:
     effective_business_id = params.business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     from app.services.ai.ai_memory_service import pin_user_memory_text
 
     try:
@@ -711,7 +741,7 @@ async def pin_ai_memory_entry(
         )
     except ValueError as exc:
         raise ApiError("INVALID_MEMORY", str(exc), http_status=400) from exc
-    return success_response(item, request, "به حافظه اضافه شد")
+    return success_response(item, request, "ADDED_TO_MEMORY")
 
 
 @router.get("/knowledge", summary="لیست اسناد دانشنامه کسب‌وکار", description="محصول چت است و ابزار جداگانه MCP نیست.")
@@ -723,9 +753,9 @@ async def list_knowledge_documents(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_knowledge_service import document_to_dict, index_status_map, list_documents
 
@@ -746,9 +776,9 @@ async def create_knowledge_document(
 ) -> Dict[str, Any]:
     effective_business_id = params.business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_knowledge_service import create_document, document_to_dict
 
@@ -780,9 +810,9 @@ async def upload_knowledge_document(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_attachment_service import extract_text_from_bytes
     from app.services.ai.ai_knowledge_service import create_document, document_to_dict
@@ -816,15 +846,15 @@ async def delete_knowledge_document(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_knowledge_service import delete_document
 
     if not delete_document(db, document_id, int(effective_business_id)):
-        raise ApiError("NOT_FOUND", "سند یافت نشد", http_status=404)
-    return success_response({"id": document_id}, request, "سند حذف شد")
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
+    return success_response({"id": document_id}, request, "DOCUMENT_DELETED")
 
 
 @router.post("/knowledge/reindex", summary="بازسازی embedding دانشنامه", description="محصول چت است و ابزار جداگانه MCP نیست.")
@@ -836,14 +866,14 @@ async def reindex_knowledge(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_embedding_service import reindex_business
 
     stats = reindex_business(db, int(effective_business_id))
-    return success_response(stats, request, "دانشنامه بازنمایه‌سازی شد")
+    return success_response(stats, request, "KB_REINDEXED")
 
 
 @router.get("/connectors", summary="لیست کانکتورهای HTTP کسب‌وکار", description="محصول چت است و ابزار جداگانه MCP نیست.")
@@ -855,9 +885,9 @@ async def list_connectors(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_connector_service import connector_to_dict, list_connectors as list_conn
 
@@ -874,9 +904,9 @@ async def create_connector(
 ) -> Dict[str, Any]:
     effective_business_id = params.business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_connector_service import connector_to_dict, create_connector as create_conn
 
@@ -899,15 +929,15 @@ async def delete_connector_endpoint(
 ) -> Dict[str, Any]:
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     from app.services.ai.ai_connector_service import delete_connector
 
     if not delete_connector(db, connector_id, int(effective_business_id)):
-        raise ApiError("NOT_FOUND", "کانکتور یافت نشد", http_status=404)
-    return success_response({"id": connector_id}, request, "کانکتور حذف شد")
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
+    return success_response({"id": connector_id}, request, "CONNECTOR_DELETED")
 
 
 @router.post(
@@ -926,7 +956,7 @@ async def post_message_feedback(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     from app.services.ai.ai_feedback_service import feedback_to_dict, upsert_feedback
     from app.services.ai.ai_memory_feedback_service import apply_feedback_to_memory
@@ -947,7 +977,7 @@ async def post_message_feedback(
     )
     payload = feedback_to_dict(row)
     payload["memory_updated"] = memory_updated
-    return success_response(payload, request, "بازخورد ثبت شد")
+    return success_response(payload, request, "FEEDBACK_SAVED")
 
 
 @router.get("/sessions/{session_id}/attachments", summary="لیست پیوست‌های گفت‌وگو", description="محصول چت است و ابزار جداگانه MCP نیست.")
@@ -960,7 +990,7 @@ async def list_session_attachments(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     from app.services.ai.ai_attachment_service import (
         list_session_attachments as list_att,
@@ -982,7 +1012,7 @@ async def upload_session_attachment(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     from app.services.ai.ai_attachment_service import create_attachment, attachment_to_dict
 
@@ -1009,13 +1039,13 @@ async def delete_session_attachment(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     from app.services.ai.ai_attachment_service import delete_attachment
 
     if not delete_attachment(db, attachment_id, ctx.get_user_id()):
-        raise ApiError("ATTACHMENT_NOT_FOUND", "پیوست یافت نشد", http_status=404)
-    return success_response({"id": attachment_id}, request, "پیوست حذف شد")
+        raise ApiError("ATTACHMENT_NOT_FOUND", "ATTACHMENT_NOT_FOUND", http_status=404)
+    return success_response({"id": attachment_id}, request, "ATTACHMENT_DELETED")
 
 
 @router.get("/sessions/{session_id}/messages/search", summary="جستجو در پیام‌های گفت‌وگو", description="محصول چت است و ابزار جداگانه MCP نیست.")
@@ -1030,7 +1060,7 @@ async def search_session_messages(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     message_repo = AIChatMessageRepository(db)
     messages = message_repo.get_session_messages(session_id, limit=500)
@@ -1062,9 +1092,9 @@ async def get_chat_sessions(
     """دریافت لیست گفت‌وگوهای کاربر"""
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     repo = AIChatSessionRepository(db)
     sessions = repo.get_user_sessions(
         user_id=ctx.get_user_id(),
@@ -1093,9 +1123,9 @@ async def create_chat_session(
     """ایجاد گفت‌وگوی جدید"""
     effective_business_id = business_id or ctx.business_id
     if not effective_business_id:
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب و کار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     if not ctx.can_access_business(int(effective_business_id)):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     session = AIChatSession(
         user_id=ctx.get_user_id(),
         business_id=effective_business_id,
@@ -1119,7 +1149,7 @@ async def get_chat_session(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
     return success_response(_session_response_dict(session), request)
 
 
@@ -1137,7 +1167,7 @@ async def get_active_agent_run(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     row = get_latest_active_run(
         db, session_id=session_id, user_id=ctx.get_user_id()
@@ -1185,7 +1215,7 @@ async def update_chat_session(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
     if params.title is not None and params.title.strip():
         session.title = params.title.strip()[:255]
     if params.execution_mode is not None:
@@ -1213,7 +1243,7 @@ async def update_session_todo_item(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
     from app.services.ai.ai_session_todo_service import (
         apply_user_todo_status,
         build_todo_snapshot_payload,
@@ -1246,7 +1276,7 @@ async def get_session_messages(
     session = session_repo.get_by_id(session_id)
     
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
     
     message_repo = AIChatMessageRepository(db)
     messages = message_repo.get_session_messages(session_id, limit, skip)
@@ -1301,7 +1331,7 @@ async def send_message(
     session = session_repo.get_by_id(session_id)
     
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     execution_mode = _resolve_request_execution_mode(
         session, message_data.execution_mode
@@ -1324,7 +1354,7 @@ async def send_message(
         content=message_data.content,
     )
     if not silent_approval and not (message_data.content or "").strip():
-        raise ApiError("EMPTY_MESSAGE", "متن پیام خالی است", http_status=400)
+        raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
 
     # دریافت پیام‌های قبلی
     message_repo = AIChatMessageRepository(db)
@@ -1336,9 +1366,7 @@ async def send_message(
         else []
     )
     if approve_writes and not approved_write_calls:
-        raise ApiError(
-            "APPROVAL_NOT_FOUND",
-            "عملیات در انتظار تأیید یافت نشد. همان گفت‌وگو را باز کنید و دوباره تأیید کنید.",
+        raise ApiError("APPROVAL_NOT_FOUND", "APPROVAL_NOT_FOUND",
             http_status=400,
         )
 
@@ -1461,7 +1489,7 @@ async def send_message(
         commit_session = commit_session_repo.get_by_id(session_id)
         
         if not commit_session:
-            raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+            raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
         
         commit_ai_service = AIService(commit_db, ctx, business_id)
         _prepare_ai_service_model(commit_ai_service, message_data.model)
@@ -1471,7 +1499,10 @@ async def send_message(
             messages=messages,
         )
         charge_result = commit_ai_service.check_quota_and_charge(
-            input_tokens, output_tokens, model_code=commit_ai_service.get_effective_model_code()
+            input_tokens,
+            output_tokens,
+            model_code=commit_ai_service.get_effective_model_code(),
+            usage=usage,
         )
         
         fc_meta = response.get("_function_calls")
@@ -1801,6 +1832,7 @@ async def _persist_stream_assistant_message(
                 input_tokens,
                 output_tokens,
                 model_code=new_ai_service.get_effective_model_code(),
+                usage=usage,
             )
             provider_name, model_code = _usage_provider_and_model(new_ai_service)
             new_ai_service.log_usage(
@@ -2550,7 +2582,7 @@ async def continue_agent_run(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     row = get_owned_agent_run(
         db,
@@ -2559,7 +2591,7 @@ async def continue_agent_run(
         user_id=ctx.get_user_id(),
     )
     if row is None:
-        raise ApiError("RUN_NOT_FOUND", "اجرای قابل ادامه یافت نشد", http_status=404)
+        raise ApiError("RUN_NOT_FOUND", "RUN_NOT_FOUND", http_status=404)
 
     header_last_id = None
     if request is not None:
@@ -2594,9 +2626,7 @@ async def continue_agent_run(
         db.refresh(row)
 
     if row.status not in AIAgentRunStatus.RESUMABLE:
-        raise ApiError(
-            "RUN_NOT_RESUMABLE",
-            "این اجرا کامل شده یا قابل ادامه نیست",
+        raise ApiError("RUN_NOT_RESUMABLE", "RUN_NOT_RESUMABLE",
             http_status=409,
         )
 
@@ -2637,9 +2667,7 @@ async def continue_agent_run(
     db.close()
 
     if not stream:
-        raise ApiError(
-            "STREAM_REQUIRED",
-            "ادامهٔ اجرا فقط به‌صورت استریم پشتیبانی می‌شود",
+        raise ApiError("STREAM_REQUIRED", "STREAM_REQUIRED",
             http_status=400,
         )
 
@@ -2683,7 +2711,7 @@ async def subscribe_agent_run_events(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
     row = get_owned_agent_run(
         db,
         run_id=run_id,
@@ -2691,7 +2719,7 @@ async def subscribe_agent_run_events(
         user_id=ctx.get_user_id(),
     )
     if row is None:
-        raise ApiError("RUN_NOT_FOUND", "اجرا یافت نشد", http_status=404)
+        raise ApiError("RUN_NOT_FOUND", "RUN_NOT_FOUND", http_status=404)
 
     header_last_id = None
     if request is not None:
@@ -2736,7 +2764,7 @@ async def cancel_agent_run(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
     row = get_owned_agent_run(
         db,
         run_id=run_id,
@@ -2744,7 +2772,7 @@ async def cancel_agent_run(
         user_id=ctx.get_user_id(),
     )
     if row is None:
-        raise ApiError("RUN_NOT_FOUND", "اجرا یافت نشد", http_status=404)
+        raise ApiError("RUN_NOT_FOUND", "RUN_NOT_FOUND", http_status=404)
 
     cancelled = agent_run_hub.request_cancel(run_id)
     if row.status == AIAgentRunStatus.RUNNING:
@@ -2778,7 +2806,7 @@ async def regenerate_last_response(
     session = session_repo.get_by_id(session_id)
 
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     message_repo = AIChatMessageRepository(db)
     all_messages = message_repo.get_session_messages(session_id, limit=200)
@@ -2790,7 +2818,7 @@ async def regenerate_last_response(
             last_user_idx = i
 
     if last_user_idx < 0:
-        raise ApiError("NO_USER_MESSAGE", "پیام کاربری برای تولید مجدد یافت نشد", http_status=400)
+        raise ApiError("NO_USER_MESSAGE", "NO_USER_MESSAGE", http_status=400)
 
     to_delete = all_messages[last_user_idx + 1 :]
     for msg in to_delete:
@@ -2864,7 +2892,7 @@ async def regenerate_last_response(
     with get_db_session() as commit_db:
         commit_session = AIChatSessionRepository(commit_db).get_by_id(session_id)
         if not commit_session:
-            raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+            raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
         commit_ai_service = AIService(commit_db, ctx, business_id)
         _prepare_ai_service_model(commit_ai_service, model)
         _apply_chat_routing_context(
@@ -2873,7 +2901,10 @@ async def regenerate_last_response(
             messages=messages,
         )
         charge_result = commit_ai_service.check_quota_and_charge(
-            input_tokens, output_tokens, model_code=commit_ai_service.get_effective_model_code()
+            input_tokens,
+            output_tokens,
+            model_code=commit_ai_service.get_effective_model_code(),
+            usage=usage,
         )
         persist_content, persist_calls, persist_results = _prepare_assistant_persist_fields(
             response["message"]["content"] or "",
@@ -2936,7 +2967,7 @@ def _prepare_edit_or_regenerate_context(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     message_repo = AIChatMessageRepository(db)
     all_messages = message_repo.get_session_messages(session_id, limit=500)
@@ -2948,17 +2979,17 @@ def _prepare_edit_or_regenerate_context(
                 target_idx = i
                 break
         if target_idx < 0:
-            raise ApiError("MESSAGE_NOT_FOUND", "پیام یافت نشد", http_status=404)
+            raise ApiError("MESSAGE_NOT_FOUND", "MESSAGE_NOT_FOUND", http_status=404)
         target = all_messages[target_idx]
         role = target.role if isinstance(target.role, str) else getattr(target.role, "value", target.role)
         is_user = role in (MessageRole.USER.value, "user")
         is_assistant = role in (MessageRole.ASSISTANT.value, "assistant")
         if not is_user and not is_assistant:
-            raise ApiError("INVALID_MESSAGE", "نقش پیام پشتیبانی نمی‌شود", http_status=400)
+            raise ApiError("INVALID_MESSAGE", "INVALID_MESSAGE", http_status=400)
         if new_content is not None:
             target.content = new_content.strip()
             if not target.content:
-                raise ApiError("EMPTY_MESSAGE", "متن پیام نمی‌تواند خالی باشد", http_status=400)
+                raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
 
         if is_assistant and not regenerate_after:
             db.commit()
@@ -2983,7 +3014,7 @@ def _prepare_edit_or_regenerate_context(
                 user_text = msg.content or ""
                 break
         if not user_text:
-            raise ApiError("NO_USER_MESSAGE", "پیام کاربری برای ادامه یافت نشد", http_status=400)
+            raise ApiError("NO_USER_MESSAGE", "NO_USER_MESSAGE", http_status=400)
     else:
         last_user_idx = -1
         for i, msg in enumerate(all_messages):
@@ -2991,7 +3022,7 @@ def _prepare_edit_or_regenerate_context(
             if role == MessageRole.USER.value or role == "user":
                 last_user_idx = i
         if last_user_idx < 0:
-            raise ApiError("NO_USER_MESSAGE", "پیام کاربری یافت نشد", http_status=400)
+            raise ApiError("NO_USER_MESSAGE", "NO_USER_MESSAGE", http_status=400)
         for msg in all_messages[last_user_idx + 1 :]:
             db.delete(msg)
         db.commit()
@@ -3102,7 +3133,7 @@ async def edit_user_message(
     with get_db_session() as commit_db:
         commit_session = AIChatSessionRepository(commit_db).get_by_id(session_id)
         if not commit_session:
-            raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+            raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
         commit_ai_service = AIService(commit_db, ctx, business_id)
         _prepare_ai_service_model(commit_ai_service, params.model)
         _apply_chat_routing_context(
@@ -3111,7 +3142,10 @@ async def edit_user_message(
             messages=messages,
         )
         charge_result = commit_ai_service.check_quota_and_charge(
-            input_tokens, output_tokens, model_code=commit_ai_service.get_effective_model_code()
+            input_tokens,
+            output_tokens,
+            model_code=commit_ai_service.get_effective_model_code(),
+            usage=usage,
         )
         persist_content, persist_calls, persist_results = _prepare_assistant_persist_fields(
             response["message"]["content"] or "",
@@ -3172,7 +3206,7 @@ async def list_chat_subagents(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
     from app.services.ai.ai_subagent import list_session_subagents
 
     return success_response({"items": list_session_subagents(session_id)}, request)
@@ -3193,15 +3227,15 @@ async def cancel_chat_subagent(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
     from app.services.ai.ai_subagent import cancel_subagent_async
 
     result = await cancel_subagent_async(subagent_id, session_id=session_id)
     error = result.get("error")
     if error == "SUBAGENT_NOT_FOUND":
-        raise ApiError("SUBAGENT_NOT_FOUND", "زیر-ایجنت یافت نشد", http_status=404)
+        raise ApiError("SUBAGENT_NOT_FOUND", "SUBAGENT_NOT_FOUND", http_status=404)
     if error == "SUBAGENT_SESSION_MISMATCH":
-        raise ApiError("SUBAGENT_SESSION_MISMATCH", "زیر-ایجنت متعلق به این گفت‌وگو نیست", http_status=403)
+        raise ApiError("SUBAGENT_SESSION_MISMATCH", "SUBAGENT_SESSION_MISMATCH", http_status=403)
     return success_response(result, request)
 
 
@@ -3216,7 +3250,7 @@ async def fork_chat_session(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     message_repo = AIChatMessageRepository(db)
     all_messages = message_repo.get_session_messages(session_id, limit=500)
@@ -3228,7 +3262,7 @@ async def fork_chat_session(
                 cut = i
                 break
         if cut < 0:
-            raise ApiError("MESSAGE_NOT_FOUND", "پیام یافت نشد", http_status=404)
+            raise ApiError("MESSAGE_NOT_FOUND", "MESSAGE_NOT_FOUND", http_status=404)
         to_copy = all_messages[: cut + 1]
 
     from datetime import datetime
@@ -3287,7 +3321,7 @@ async def export_chat_session(
     session_repo = AIChatSessionRepository(db)
     session = session_repo.get_by_id(session_id)
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     message_repo = AIChatMessageRepository(db)
     messages = message_repo.get_session_messages(session_id, limit=500)
@@ -3321,7 +3355,7 @@ async def delete_chat_session(
     session = session_repo.get_by_id(session_id)
     
     if not session or session.user_id != ctx.get_user_id():
-        raise ApiError("SESSION_NOT_FOUND", "گفت‌وگو یافت نشد", http_status=404)
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
     from app.services.ai.ai_memory_hooks import schedule_memory_update_on_session_delete
 
@@ -3330,7 +3364,7 @@ async def delete_chat_session(
     db.delete(session)
     db.commit()
     
-    return success_response({"id": session_id}, request, "گفت‌وگو با موفقیت حذف شد")
+    return success_response({"id": session_id}, request, "CHAT_DELETED")
 
 
 # ---- Scheduled Tasks ----
@@ -3359,11 +3393,11 @@ async def run_scheduled_task_now(
 
     task = get_task_by_id(task_id, db)
     if not task:
-        raise ApiError("TASK_NOT_FOUND", f"task '{task_id}' یافت نشد", http_status=404)
+        raise ApiError("TASK_NOT_FOUND", "TASK_NOT_FOUND", http_status=404)
 
     business_id = ctx.business_id
     if not business_id:
-        raise ApiError("BUSINESS_REQUIRED", "کسب‌وکار مشخص نشده", http_status=400)
+        raise ApiError("BUSINESS_REQUIRED", "BUSINESS_REQUIRED", http_status=400)
 
     ai_service = AIService(db, ctx, business_id)
     ai_service.ensure_availability_or_raise(
@@ -3382,7 +3416,7 @@ async def get_tool_cache_stats(
 ) -> Dict[str, Any]:
     """آمار کش نتایج tool — فقط برای ادمین."""
     if not (ctx.is_superadmin() or ctx.can_access_support_operator()):
-        raise ApiError("FORBIDDEN", "دسترسی محدود", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     from app.services.ai.ai_tool_cache import cache_stats
     return success_response(cache_stats(), request)
 

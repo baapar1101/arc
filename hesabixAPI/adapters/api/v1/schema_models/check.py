@@ -25,7 +25,7 @@ class CheckCreateRequest(BaseModel):
         if v is None:
             return v
         if not v.isdigit():
-            raise ValueError('شناسه صیاد باید فقط عددی باشد')
+            raise ValueError("SAYAD_CODE_DIGITS_ONLY")
         return v
 
 
@@ -47,7 +47,7 @@ class CheckUpdateRequest(BaseModel):
         if v is None:
             return v
         if not v.isdigit():
-            raise ValueError('شناسه صیاد باید فقط عددی باشد')
+            raise ValueError("SAYAD_CODE_DIGITS_ONLY")
         return v
 
 

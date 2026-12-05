@@ -18,6 +18,7 @@ from app.services.ai.ai_memory_keys import (
     normalize_memory_key,
     slugify_legacy_key,
 )
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 ALLOWED_CATEGORIES = MEMORY_KINDS | frozenset({"fact", "term", "hint"})
 
@@ -115,8 +116,7 @@ def upsert_memory_item(
         active = count_active_items(db, business_id, user_id)
         if active >= MAX_MEMORY_ITEMS_PER_USER:
             raise ValueError(
-                f"حداکثر {MAX_MEMORY_ITEMS_PER_USER} آیتم حافظه مجاز است. "
-                "ابتدا آیتم‌های قدیمی را حذف کنید."
+                mcp_fmt("AI_VF_MAX_MEMORY_ITEMS", max=MAX_MEMORY_ITEMS_PER_USER)
             )
         row = AIMemoryItem(
             business_id=business_id,
@@ -154,7 +154,7 @@ def update_memory_item_content(
 ) -> Optional[AIMemoryItem]:
     text = (content or "").strip()[:MAX_MEMORY_ITEM_CONTENT_CHARS]
     if not text:
-        raise ValueError("متن حافظه خالی است")
+        raise ValueError("AI_VE_d5d828a6714d")
     row = (
         db.query(AIMemoryItem)
         .filter(

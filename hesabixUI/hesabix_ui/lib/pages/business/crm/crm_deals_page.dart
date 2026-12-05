@@ -10,6 +10,7 @@ import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
 import 'package:hesabix_ui/services/person_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
 import 'package:hesabix_ui/widgets/crm/crm_deal_quick_create_dialog.dart';
 import 'package:hesabix_ui/widgets/crm/crm_global_search_dialog.dart';
@@ -183,7 +184,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
       });
       SnackBarHelper.show(
         context,
-        message: 'خطا در بارگذاری: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -247,27 +248,27 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('ذخیره نما'),
+          title: Text(appL10n().crmDlSaveView),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'نام نما'),
+                decoration: InputDecoration(labelText: appL10n().crmDlViewName),
               ),
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('مشترک با تیم'),
+                title: Text(appL10n().crmDlSharedWithTeam),
                 value: shared,
                 onChanged: (v) => setLocal(() => shared = v),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('انصراف')),
-            FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('ذخیره')),
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(appL10n().cancel)),
+            FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(appL10n().save)),
           ],
         ),
       ),
@@ -284,7 +285,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
         isShared: shared,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'نما ذخیره شد');
+      SnackBarHelper.show(context, message: appL10n().crmDlViewSaved);
       await _loadSavedViews();
     } catch (e) {
       if (!mounted) return;
@@ -345,7 +346,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
       );
       final data = result is Map<String, dynamic> ? result : <String, dynamic>{};
       final items = data['items'] is List ? (data['items'] as List).cast<Map<String, dynamic>>() : <Map<String, dynamic>>[];
-      final headers = ['عنوان', 'مشتری', 'مرحله', 'مبلغ (ریال)', 'احتمال %', 'تاریخ بستن پیش‌بینیشده', 'تخصیص به', 'تاریخ ایجاد'];
+      final headers = [appL10n().title, appL10n().personTypeCustomer, appL10n().step, appL10n().crmConvertAmountLabel, appL10n().crmDlProbability, appL10n().crmDlExpectedCloseDate, appL10n().crmWebChatAssignTo, appL10n().ticketCreatedAt];
       final sb = StringBuffer();
       sb.writeln('\uFEFF${headers.map(_csvEscape).join(',')}');
       for (final e in items) {
@@ -373,13 +374,13 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
       BytesExportService.showFeedback(
         context,
         exportResult,
-        successOverride: 'فایل deals.csv ذخیره شد',
+        successOverride: appL10n().crmDlDealsCsvWasSaved,
       );
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.show(
         context,
-        message: 'خطا در صادرات: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().crmDlExportErrorP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -388,18 +389,18 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
     return _withWorkspaceShortcuts(Scaffold(
       appBar: AppBar(
-        title: const Text('فرصت‌های فروش'),
+        title: Text(appL10n().crmMenuDeals),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
         actions: [
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, icon: Icon(Icons.list), label: Text('لیست')),
-              ButtonSegment(value: true, icon: Icon(Icons.view_kanban), label: Text('کانبان')),
+            segments: [
+              ButtonSegment(value: false, icon: Icon(Icons.list), label: Text(appL10n().dashList)),
+              ButtonSegment(value: true, icon: Icon(Icons.view_kanban), label: Text(appL10n().crmDlKanban)),
             ],
             selected: {_kanbanView},
             onSelectionChanged: (v) {
@@ -412,19 +413,19 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
           const SizedBox(width: 8),
           IconButton(
             icon: const Icon(Icons.manage_search),
-            tooltip: 'جست‌وجوی CRM (Ctrl+K)',
+            tooltip: appL10n().crmDlCrmSearchCtrlK,
             onPressed: _openGlobalSearch,
           ),
           IconButton(
             icon: const Icon(Icons.download),
             onPressed: _exportCsv,
-            tooltip: 'صادرات CSV',
+            tooltip: appL10n().crmDlExportCsv,
           ),
           if (widget.authStore.hasBusinessPermission('crm', 'write'))
             IconButton(
               icon: const Icon(Icons.add),
               onPressed: _processDefs.isEmpty ? null : _onAdd,
-              tooltip: 'فرصت فروش جدید',
+              tooltip: appL10n().crmDlNewSalesOpportunity,
             ),
         ],
       ),
@@ -441,9 +442,9 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                     Expanded(
                       child: TextField(
                         controller: _searchController,
-                        decoration: const InputDecoration(
-                          labelText: 'جستجو',
-                          hintText: 'عنوان، نام مشتری',
+                        decoration: InputDecoration(
+                          labelText: appL10n().searchInNameEmail,
+                          hintText: appL10n().crmDlTitleCustomerName,
                           prefixIcon: Icon(Icons.search),
                           border: OutlineInputBorder(),
                           isDense: true,
@@ -464,7 +465,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                           _load(resetPage: true);
                         });
                       },
-                      child: const Text('جستجو'),
+                      child: Text(appL10n().searchInNameEmail),
                     ),
                     if (_searchQuery.isNotEmpty)
                       IconButton(
@@ -476,7 +477,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                             _load(resetPage: true);
                           });
                         },
-                        tooltip: 'پاک کردن',
+                        tooltip: appL10n().clear,
                       ),
                   ],
                 ),
@@ -501,9 +502,9 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                     width: 200,
                     child: DropdownButtonFormField<int?>(
                       value: _filterProcessDefinitionId,
-                      decoration: const InputDecoration(labelText: 'پایپلاین فروش', isDense: true),
+                      decoration: InputDecoration(labelText: appL10n().crmConvertPipelineLabel, isDense: true),
                       items: [
-                        const DropdownMenuItem(value: null, child: Text('همه')),
+                        DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
                         ..._processDefs.map((p) => DropdownMenuItem<int?>(
                               value: p['id'] as int?,
                               child: Text(p['name']?.toString() ?? '', overflow: TextOverflow.ellipsis),
@@ -535,9 +536,9 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                       width: 180,
                       child: DropdownButtonFormField<int?>(
                         value: _filterStageId,
-                        decoration: const InputDecoration(labelText: 'مرحله', isDense: true),
+                        decoration: InputDecoration(labelText: appL10n().step, isDense: true),
                         items: [
-                          const DropdownMenuItem(value: null, child: Text('همه')),
+                          DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
                           ..._stages.map((s) => DropdownMenuItem<int?>(
                                 value: s['id'] as int?,
                                 child: Text(s['name']?.toString() ?? '', overflow: TextOverflow.ellipsis),
@@ -554,9 +555,9 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                     width: 220,
                     child: DropdownButtonFormField<int?>(
                       value: _filterPersonId,
-                      decoration: const InputDecoration(labelText: 'مشتری', isDense: true),
+                      decoration: InputDecoration(labelText: appL10n().personTypeCustomer, isDense: true),
                       items: [
-                        const DropdownMenuItem(value: null, child: Text('همه')),
+                        DropdownMenuItem(value: null, child: Text(appL10n().expiryReportAllStatuses)),
                         ..._filterPersons.map((p) => DropdownMenuItem<int?>(
                               value: p['id'] as int?,
                               child: Text(
@@ -594,7 +595,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                             if (mounted) setState(() => _filtersInSheet = false);
                           },
                           icon: const Icon(Icons.tune),
-                          label: const Text('فیلتر پایپلاین'),
+                          label: Text(appL10n().crmDlPipelineFilter),
                         ),
                       );
                     },
@@ -615,7 +616,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                             TextButton.icon(
                               onPressed: () => _load(resetPage: true),
                               icon: const Icon(Icons.refresh),
-                              label: const Text('تلاش مجدد'),
+                              label: Text(appL10n().loanFacilityRetry),
                             ),
                           ],
                         ),
@@ -629,14 +630,14 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                 const SizedBox(height: 16),
                                 Text(
                                   _kanbanView && _filterProcessDefinitionId == null
-                                      ? 'برای مشاهده نمای کانبان، ابتدا یک پایپلاین فروش انتخاب کنید.'
-                                      : 'هنوز فرصت فروشی ثبت نشده است.',
+                                      ? appL10n().crmDlSelectASalesPipelineFirstTo
+                                      : appL10n().crmDlNoSalesOpportunityHasBeenRecorded,
                                 ),
                                 if (_processDefs.isEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 8),
                                     child: Text(
-                                      'ابتدا از منوی «فرایندها و مراحل قیف» یک فرایند از نوع پایپلاین فروش تعریف کنید.',
+                                      appL10n().crmDlFirstDefineASalesPipelineProcess,
                                       textAlign: TextAlign.center,
                                       style: Theme.of(context).textTheme.bodySmall,
                                     ),
@@ -646,7 +647,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                   FilledButton.icon(
                                     onPressed: _onAdd,
                                     icon: const Icon(Icons.add),
-                                    label: const Text('افزودن فرصت فروش'),
+                                    label: Text(appL10n().crmDlAddSalesOpportunity),
                                   ),
                                 ],
                               ],
@@ -673,9 +674,9 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                 final tags = item['tags'] is List ? (item['tags'] as List) : const [];
                                 String? reasonLine;
                                 if (wonReason != null && wonReason.isNotEmpty) {
-                                  reasonLine = 'برد: $wonReason';
+                                  reasonLine = appL10n().crmDlWonP0('${wonReason}');
                                 } else if (lostReason != null && lostReason.isNotEmpty) {
-                                  reasonLine = 'باخت: $lostReason';
+                                  reasonLine = appL10n().crmDlLostP0('${lostReason}');
                                 }
                                 return Card(
                                   margin: const EdgeInsets.only(bottom: 8),
@@ -689,7 +690,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                     subtitle: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text([if (code.isNotEmpty) code, personName, stageName, '${formatter.format(amount)} ریال'].join(' · ')),
+                                        Text([if (code.isNotEmpty) code, personName, stageName, appL10n().aSupportBillingStatsAdminP0Irr('${formatter.format(amount)}')].join(' · ')),
                                         if (reasonLine != null)
                                           Text(reasonLine, style: Theme.of(context).textTheme.bodySmall),
                                         if (tags.isNotEmpty)
@@ -713,8 +714,8 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                               if (v == 'delete' && id != null) _onDelete(id, title);
                                             },
                                             itemBuilder: (_) => [
-                                              const PopupMenuItem(value: 'edit', child: Text('مشاهده / ویرایش')),
-                                              const PopupMenuItem(value: 'delete', child: Text('حذف')),
+                                              PopupMenuItem(value: 'edit', child: Text(appL10n().crmDlViewEdit)),
+                                              PopupMenuItem(value: 'delete', child: Text(appL10n().reportTemplateDelete)),
                                             ],
                                           )
                                         : null,
@@ -731,7 +732,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
           ? FloatingActionButton(
               onPressed: _onAdd,
               child: const Icon(Icons.add),
-              tooltip: 'فرصت فروش جدید',
+              tooltip: appL10n().crmDlNewSalesOpportunity,
             )
           : null,
     ));
@@ -745,7 +746,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
           children: [
             Icon(Icons.view_kanban, size: 64, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 16),
-            const Text('برای مشاهده نمای کانبان، یک پایپلاین فروش انتخاب کنید.'),
+            Text(appL10n().crmDlSelectASalesPipelineToSee),
           ],
         ),
       );
@@ -858,7 +859,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
                                   TextButton.icon(
                                     onPressed: () => _onAdd(stageId: sid),
                                     icon: const Icon(Icons.add, size: 18),
-                                    label: const Text('افزودن'),
+                                    label: Text(appL10n().add),
                                   ),
                               ],
                             ),
@@ -904,12 +905,12 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
     try {
       await _crmService.updateDeal(businessId: widget.businessId, dealId: id, stageId: stageId);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'مرحله فرصت به‌روز شد');
+      SnackBarHelper.show(context, message: appL10n().crmDlOpportunityStageUpdated);
       await _load(resetPage: true);
     } catch (e) {
       if (!mounted) return;
       setState(() => deal['stage_id'] = prev);
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -941,7 +942,7 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
   }
 
   Future<void> _onDelete(int id, String title) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showCrmDeleteConfirmDialog(
       context,
       title: t.crmDeleteDealTitle,
@@ -951,11 +952,11 @@ class _CrmDealsPageState extends State<CrmDealsPage> {
     try {
       await _crmService.deleteDeal(businessId: widget.businessId, dealId: id);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'فرصت فروش حذف شد');
+      SnackBarHelper.show(context, message: appL10n().crmDlSalesOpportunityDeleted);
       _load(resetPage: true);
     } catch (e) {
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 }

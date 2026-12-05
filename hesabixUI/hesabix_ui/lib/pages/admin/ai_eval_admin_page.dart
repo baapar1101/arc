@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -81,7 +83,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
         'min_pass_rate': minPass,
       });
       await _load();
-      if (mounted) SnackBarHelper.show(context, message: adminTx(context, 'زمان‌بندی ذخیره شد', 'Schedule saved'));
+      if (mounted) SnackBarHelper.show(context, message: appL10n().aAiEvalAdminPageScheduleSaved);
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
@@ -99,7 +101,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
     try {
       await _ai.seedDefaultEvalCases();
       await _load();
-      if (mounted) SnackBarHelper.show(context, message: adminTx(context, 'سناریوهای پیش‌فرض اضافه شدند', 'Default scenarios added'));
+      if (mounted) SnackBarHelper.show(context, message: appL10n().aAiEvalAdminPageDefaultScenariosAdded);
     } catch (e) {
       if (mounted) {
         SnackBarHelper.show(
@@ -124,7 +126,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
       final run = result['run'] as Map<String, dynamic>?;
       SnackBarHelper.show(
         context,
-        message: '${adminTx(context, 'نتیجه', 'Result')}: ${run?['passed_cases']}/${run?['total_cases']} ${adminTx(context, 'موفق', 'passed')}',
+        message: '${appL10n().results}: ${run?['passed_cases']}/${run?['total_cases']} ${appL10n().statusSucceeded}',
       );
     } catch (e) {
       if (mounted) {
@@ -144,14 +146,14 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
     return Scaffold(
       appBar: aiHubAppBar(
         embedded: widget.embedded,
-        title: Text(adminTx(context, 'ارزیابی کیفیت', 'Quality evaluation')),
+        title: Text(appL10n().aAiEvalAdminPageQualityEvaluation),
         actions: [
-          TextButton(onPressed: _seed, child: Text(adminTx(context, 'سناریوهای پیش‌فرض', 'Default cases'))),
+          TextButton(onPressed: _seed, child: Text(appL10n().aAiEvalAdminPageDefaultCases)),
           FilledButton(
             onPressed: _running ? null : _run,
             child: _running
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(adminTx(context, 'اجرای دستی', 'Run now')),
+                : Text(appL10n().clubManualRun),
           ),
           const SizedBox(width: 8),
         ],
@@ -168,7 +170,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          adminTx(context, 'زمان‌بندی خودکار', 'Automatic schedule'),
+                          appL10n().aAiEvalAdminPageAutomaticSchedule,
                           style: context.settingsHub.cardTitleStyle(
                             Theme.of(context).textTheme,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -177,11 +179,11 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                         SwitchListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          title: Text(adminTx(context, 'فعال', 'Enabled')),
+                          title: Text(appL10n().isActive),
                           subtitle: Text(
                             _schedule?['last_run_at'] != null
-                                ? '${adminTx(context, 'آخرین اجرا', 'Last run')}: ${_schedule!['last_run_at']} — ${adminTx(context, 'نرخ', 'Rate')}: ${_schedule!['last_pass_rate']}%'
-                                : adminTx(context, 'پیش‌فرض: هر روز ۳:۰۰ به وقت تهران', 'Default: every day at 03:00 Asia/Tehran'),
+                                ? '${appL10n().fxAutoSyncLastRun}: ${_schedule!['last_run_at']} — ${appL10n().aAiEvalAdminPageRate}: ${_schedule!['last_pass_rate']}%'
+                                : appL10n().aAiEvalAdminPageDefaultEveryDayAt0300,
                           ),
                           value: _scheduleEnabled,
                           onChanged: (v) => setState(() => _scheduleEnabled = v),
@@ -190,7 +192,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                           controller: _cronCtrl,
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: adminTx(context, 'عبارت cron', 'Cron expression'),
+                            labelText: appL10n().aAiEvalAdminPageCronExpression,
                             hintText: '0 3 * * *',
                           ),
                         ),
@@ -200,7 +202,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
                             isDense: true,
-                            labelText: adminTx(context, 'حداقل نرخ قبولی (٪)', 'Minimum pass rate (%)'),
+                            labelText: appL10n().aAiEvalAdminPageMinimumPassRate,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -208,7 +210,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                           onPressed: _savingSchedule ? null : _saveSchedule,
                           child: _savingSchedule
                               ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                              : Text(adminTx(context, 'ذخیره زمان‌بندی', 'Save schedule')),
+                              : Text(appL10n().aAiEvalAdminPageSaveSchedule),
                         ),
                       ],
                     ),
@@ -216,7 +218,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '${adminTx(context, 'سناریوها', 'Cases')} (${_cases.length})',
+                  '${appL10n().aAiEvalAdminPageCases} (${_cases.length})',
                   style: context.settingsHub.cardTitleStyle(
                     Theme.of(context).textTheme,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -242,7 +244,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                 const SizedBox(height: 24),
                 if (_lastResult != null) ...[
                   Text(
-                    adminTx(context, 'آخرین اجرا', 'Latest run'),
+                    appL10n().fxAutoSyncLastRun,
                     style: context.settingsHub.cardTitleStyle(
                       Theme.of(context).textTheme,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -264,7 +266,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                 ],
                 const SizedBox(height: 16),
                 Text(
-                  adminTx(context, 'اجراهای اخیر', 'Recent runs'),
+                  appL10n().aAiEvalAdminPageRecentRuns,
                   style: context.settingsHub.cardTitleStyle(
                     Theme.of(context).textTheme,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -273,7 +275,7 @@ class _AIEvalAdminPageState extends State<AIEvalAdminPage> {
                 ..._runs.take(10).map(
                       (r) => ListTile(
                         dense: true,
-                        title: Text('${adminTx(context, 'اجرا', 'Run')} #${r['id']} — ${r['status']}'),
+                        title: Text('${appL10n().execute} #${r['id']} — ${r['status']}'),
                         trailing: Text('${r['passed_cases']}/${r['total_cases']}'),
                       ),
                     ),

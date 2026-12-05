@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -9,14 +11,14 @@ class CrmFollowUpField extends StatelessWidget {
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
   final CalendarController? calendarController;
-  final String label;
+  final String? label;
 
-  const CrmFollowUpField({
+  CrmFollowUpField({
     super.key,
     required this.value,
     required this.onChanged,
     this.calendarController,
-    this.label = 'یادآور پیگیری',
+    this.label,
   });
 
   bool get _isJalali =>
@@ -49,13 +51,13 @@ class CrmFollowUpField extends StatelessWidget {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final display = value == null
-        ? 'تعیین نشده'
+        ? appL10n().crmFuNotSet
         : HesabixDateUtils.formatDateTime(value, _isJalali);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: theme.textTheme.labelLarge),
+        Text(label ?? '', style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -68,9 +70,9 @@ class CrmFollowUpField extends StatelessWidget {
               Icon(Icons.notifications_active_outlined, size: 18, color: cs.onSurfaceVariant),
               const SizedBox(width: 8),
               Expanded(child: Text(display, style: theme.textTheme.bodyMedium)),
-              TextButton(onPressed: () => _pickCustom(context), child: const Text('انتخاب')),
+              TextButton(onPressed: () => _pickCustom(context), child: Text(appL10n().loanFacilityFieldContractDateHint)),
               if (value != null)
-                TextButton(onPressed: () => onChanged(null), child: const Text('پاک کردن')),
+                TextButton(onPressed: () => onChanged(null), child: Text(appL10n().clear)),
             ],
           ),
         ),
@@ -80,15 +82,15 @@ class CrmFollowUpField extends StatelessWidget {
           runSpacing: 8,
           children: [
             ActionChip(
-              label: const Text('امروز ۱۰:۰۰'),
+              label: Text(appL10n().crmFuToday1000),
               onPressed: () => onChanged(_atHour(today)),
             ),
             ActionChip(
-              label: const Text('فردا ۱۰:۰۰'),
+              label: Text(appL10n().crmFuTomorrow1000),
               onPressed: () => onChanged(_atHour(today.add(const Duration(days: 1)))),
             ),
             ActionChip(
-              label: const Text('+۳ روز'),
+              label: Text(appL10n().crmFu3Days),
               onPressed: () => onChanged(_atHour(today.add(const Duration(days: 3)))),
             ),
           ],

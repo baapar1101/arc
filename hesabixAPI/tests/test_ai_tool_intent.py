@@ -5,7 +5,9 @@ from app.services.ai.ai_tool_intent import (
     merge_tool_allowlists,
     query_expects_tool_use,
     query_needs_knowledge,
+    query_prefers_knowledge_tool,
     query_targets_tool_domain,
+    ranking_intent_domains_ranked,
     select_catalog_tool_names,
     select_tool_names,
 )
@@ -14,6 +16,14 @@ from app.services.ai.ai_tool_intent import (
 def test_detect_financial_keywords():
     cats = detect_categories("گزارش فاکتور فروش ماه گذشته")
     assert "financial" in cats
+
+
+def test_ranking_intent_domains_ranked_top_domains():
+    ranked = ranking_intent_domains_ranked(
+        "گزارش فروش این ماه، موجودی کالاهای کم، و سرنخ‌های CRM"
+    )
+    assert "financial" in ranked[:3]
+    assert "warehouse" in ranked[:3]
 
 
 def test_select_tools_includes_core():
@@ -41,6 +51,13 @@ def test_query_needs_knowledge_long_question():
     assert query_needs_knowledge(
         "لطفاً وضعیت موجودی انبار مرکزی و کالاهای کم‌موجود را با جزئیات بررسی کن"
     ) is True
+
+
+def test_query_prefers_knowledge_tool_only_on_hints():
+    assert query_prefers_knowledge_tool("سیاست مرجوعی فاکتور فروش چیست؟") is True
+    assert query_prefers_knowledge_tool(
+        "لطفاً وضعیت موجودی انبار مرکزی و کالاهای کم‌موجود را با جزئیات بررسی کن"
+    ) is False
 
 
 def test_select_tools_includes_write_on_add_keyword():

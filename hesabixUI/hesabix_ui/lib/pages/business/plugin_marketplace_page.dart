@@ -2,6 +2,7 @@ import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/auth_store.dart';
 import '../../core/api_client.dart';
@@ -110,7 +111,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = '${AppLocalizations.of(context).pluginMarketplaceError}: ${ErrorExtractor.forContext(e, context)}';
+        _error = '${appL10n().pluginMarketplaceError}: ${ErrorExtractor.forContext(e, context)}';
       });
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -144,7 +145,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
       orElse: () => code == quickSalesPluginCode
           ? {
               'code': code,
-              'name': AppLocalizations.of(context).quickSalesMenu,
+              'name': appL10n().quickSalesMenu,
               'purchasable': false,
             }
           : const {},
@@ -227,7 +228,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
   }
 
   Future<void> _startTrial(int pluginId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canBuy) {
       SnackBarHelper.show(context, message: t.pluginMarketplaceNoPermissionBuy);
       return;
@@ -249,7 +250,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
   }
 
   String _trialErrorMessage(Object e) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final raw = e.toString();
     if (raw.contains('TRIAL_ALREADY_USED')) return t.pluginMarketplaceStatusTrialExpired;
     if (raw.contains('TRIAL_NOT_ALLOWED')) return t.pluginMarketplaceStatusTrialExpired;
@@ -259,7 +260,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
   }
 
   Future<void> _purchase(int pluginId, int planId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_canBuy) {
       SnackBarHelper.show(context, message: t.pluginMarketplaceNoPermissionBuy);
       return;
@@ -291,7 +292,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
   }
 
   String _purchaseErrorMessage(Object e) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final raw = e.toString();
     if (raw.contains('PLUGIN_NOT_FOUND')) return t.pluginMarketplaceError;
     if (raw.contains('PLUGIN_NOT_FOR_SALE')) return t.pluginMarketplaceNotForSale;
@@ -300,7 +301,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
   }
 
   Future<void> _showInsufficientFunds(Map<String, dynamic> res) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final required = (res['required_amount'] ?? 0).toDouble();
     final available = (res['available_amount'] ?? 0).toDouble();
     final shortfall = (res['shortfall'] ?? 0).toDouble();
@@ -337,7 +338,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
   }
 
   Future<void> _showPurchaseSuccess({required int pluginId}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     Map<String, dynamic>? plugin;
     for (final p in _visiblePlugins) {
       if ((p['id'] as num?)?.toInt() == pluginId) {
@@ -394,7 +395,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
     required Map<String, dynamic> plugin,
     required Map<String, dynamic> plan,
   }) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final pluginId = plugin['id'] as int;
     final planId = plan['id'] as int;
     final pluginName = (plugin['name'] ?? '-') as String;
@@ -445,7 +446,7 @@ class _PluginMarketplacePageState extends State<PluginMarketplacePage> with Sing
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     if (!widget.authStore.hasBusinessPermission('marketplace', 'view')) {
@@ -697,7 +698,7 @@ class _ErrorBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
 

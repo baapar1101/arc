@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../../utils/password_validator.dart';
@@ -120,7 +121,7 @@ class SignUpWizardState extends State<SignUpWizard> {
   }
 
   void _next() {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_step == 0 && !_validateStep0(t)) return;
     if (_step == 1 && !_validateStep1(t)) return;
     setState(() => _step++);
@@ -136,7 +137,7 @@ class SignUpWizardState extends State<SignUpWizard> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
 
     return Form(

@@ -27,6 +27,8 @@ from app.services.ai.ai_mcp_connections import (
 )
 from app.services.ai.ai_mcp_service import handle_mcp_request
 from adapters.api.v1.ai.mcp_oauth import _base_url, _has_explicit_business_access, _resource
+from adapters.api.v1.ai.mcp_support import authenticate_support_mcp_bearer
+from app.services.ai.ai_mcp_support_connections import SUPPORT_MCP_BEARER_PREFIX
 
 router = APIRouter(prefix="/ai/mcp", tags=["هوش مصنوعی-MCP"])
 logger = logging.getLogger(__name__)
@@ -45,7 +47,7 @@ def _scopes(row: ApiKey) -> set[str]:
 
 def _require_business_access(ctx: AuthContext, business_id: int) -> None:
     if not ctx.db or not _has_explicit_business_access(ctx.db, ctx.get_user_id(), business_id):
-        raise ApiError("FORBIDDEN", "دسترسی به این کسب‌وکار مجاز نیست", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.post(
@@ -63,16 +65,21 @@ def create_mcp_connection(
     try:
         business_id = int(body.get("business_id"))
     except (TypeError, ValueError):
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب‌وکار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     _require_business_access(ctx, business_id)
     from app.core.ai_mcp_plugin_dependency import require_ai_mcp_plugin_active
 
-    require_ai_mcp_plugin_active(db, business_id)
+    require_ai_mcp_plugin_active(db, business_id, locale=ctx.language)
     enable_writes = body.get("enable_writes") is True
     if enable_writes and not ctx.is_business_owner(business_id):
-        raise ApiError("FORBIDDEN", "فعال‌سازی ابزارهای نوشتنی فقط برای مالک کسب‌وکار مجاز است", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
-    name = str(body.get("name") or "اتصال MCP").strip()[:100]
+    from app.core.i18n import get_translator
+
+    name = str(
+        body.get("name")
+        or get_translator(ctx.language).t("MCP_CONNECTION_DEFAULT_NAME", default="MCP connection")
+    ).strip()[:100]
     scopes = [MCP_READ_SCOPE] + ([MCP_WRITE_SCOPE] if enable_writes else [])
     active_connections = (
         db.query(ApiKey)
@@ -85,7 +92,7 @@ def create_mcp_connection(
         .count()
     )
     if active_connections >= 20:
-        raise ApiError("MCP_CONNECTION_LIMIT", "حداکثر ۲۰ اتصال فعال MCP برای این کسب‌وکار مجاز است", http_status=409)
+        raise ApiError("MCP_CONNECTION_LIMIT", "MCP_CONNECTION_LIMIT", http_status=409)
     secret, key_hash = generate_api_key(prefix=MCP_BEARER_PREFIX)
     row = ApiKey(
         user_id=ctx.get_user_id(),
@@ -129,7 +136,7 @@ def list_mcp_connections(
     return success_response(
         {
             "items": list_managed_connections(db, ctx, business_id),
-            "plugin": public_ai_mcp_plugin_access(get_ai_mcp_plugin_access(db, business_id)),
+            "plugin": public_ai_mcp_plugin_access(get_ai_mcp_plugin_access(db, business_id, locale=ctx.language)),
             "server_url": _base_url(request) + request.url_for("mcp_jsonrpc_endpoint").path,
             "viewer_is_owner": ctx.is_business_owner(business_id),
         },
@@ -151,7 +158,7 @@ def revoke_all_mcp_connections(
     try:
         business_id = int(body.get("business_id"))
     except (TypeError, ValueError):
-        raise ApiError("BUSINESS_ID_REQUIRED", "شناسه کسب‌وکار الزامی است", http_status=400)
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
     _require_business_access(ctx, business_id)
     return success_response(revoke_all_connections(db, ctx, business_id), request)
 
@@ -210,11 +217,17 @@ def revoke_mcp_connection(
 
 
 def get_mcp_context(request: Request, db: Session = Depends(get_db)) -> AuthContext:
-    """Authenticate a dedicated MCP bearer and pin its principal to one business."""
+    """Authenticate a dedicated MCP bearer.
+
+    Business credentials are tenant-bound. Support-operator OAuth grants issued
+    against this same URL (ChatGPT custom connector) are not.
+    """
     diagnostic_id = getattr(request.state, "diagnostic_request_id", None)
     authorization = request.headers.get("authorization", "")
     scheme, _, token = authorization.partition(" ")
     resource_metadata = _base_url(request) + "/.well-known/oauth-protected-resource" + request.url.path
+    if scheme.lower() == "bearer" and token.startswith(SUPPORT_MCP_BEARER_PREFIX):
+        return authenticate_support_mcp_bearer(request, db, _resource(request))
     if scheme.lower() != "bearer" or not token.startswith(MCP_BEARER_PREFIX):
         logger.warning("mcp_auth_rejected diagnostic_id=%s reason=missing_or_invalid_scheme", diagnostic_id)
         raise HTTPException(
@@ -246,7 +259,7 @@ def get_mcp_context(request: Request, db: Session = Depends(get_db)) -> AuthCont
         )
     if MCP_READ_SCOPE not in scopes:
         logger.warning("mcp_auth_rejected diagnostic_id=%s connection_id=%s reason=missing_read_scope", diagnostic_id, row.id)
-        raise ApiError("FORBIDDEN", "مجوز خواندن ابزارهای MCP وجود ندارد", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     user = db.get(User, row.user_id)
     if not user or not user.is_active:
         logger.warning("mcp_auth_rejected diagnostic_id=%s connection_id=%s reason=inactive_user", diagnostic_id, row.id)
@@ -371,13 +384,23 @@ async def mcp_jsonrpc_endpoint(
             {"jsonrpc": "2.0", "id": body.get("id"), "error": {"code": -32022, "message": "Unsupported protocol version", "data": {"supported": sorted(legacy_versions | modern_versions), "requested": protocol_version}}},
             status_code=400,
         )
-    response = await handle_mcp_request(
-        db,
-        ctx,
-        body,
-        business_id=ctx.business_id,
-        diagnostic_id=diagnostic_id,
-    )
+    if getattr(ctx, "mcp_channel", None) == "support":
+        from app.services.ai.ai_mcp_support_service import handle_support_mcp_request
+
+        response = await handle_support_mcp_request(
+            db,
+            ctx,
+            body,
+            diagnostic_id=diagnostic_id,
+        )
+    else:
+        response = await handle_mcp_request(
+            db,
+            ctx,
+            body,
+            business_id=ctx.business_id,
+            diagnostic_id=diagnostic_id,
+        )
     if body["method"].startswith("notifications/") or body["method"] in {"notifications/initialized", "notifications/cancelled"}:
         return Response(status_code=202)
     negotiated = protocol_version or "2025-11-25"

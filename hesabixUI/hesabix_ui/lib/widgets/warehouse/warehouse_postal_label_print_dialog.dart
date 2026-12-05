@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../constants/report_template_constants.dart';
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/report_template_service.dart';
 import '../../services/warehouse_service.dart';
 import '../../utils/error_extractor.dart';
@@ -108,7 +109,7 @@ class _WarehousePostalLabelPrintDialogState extends State<_WarehousePostalLabelP
   }
 
   Future<void> _download() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     setState(() => _downloading = true);
     try {
       final query = <String, dynamic>{
@@ -156,7 +157,7 @@ class _WarehousePostalLabelPrintDialogState extends State<_WarehousePostalLabelP
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return AlertDialog(

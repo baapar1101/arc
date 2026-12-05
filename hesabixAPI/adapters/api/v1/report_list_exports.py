@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from adapters.db.session import get_db
 from app.core.auth_dependency import AuthContext, get_current_user
 from app.core.datetime_utils import export_filename_timestamp, format_generated_at_for_pdf, resolve_calendar_type_for_request
+from app.core.export_i18n import statement_line_label
 from app.core.i18n import negotiate_locale
 from app.core.permissions import require_business_access, require_business_permission_dep
 from app.core.responses import ApiError, format_datetime_fields
@@ -202,7 +203,7 @@ def export_list_report_handler(
     fmt: str,
 ):
     if not ctx.can_read_section("reports"):
-        raise ApiError("FORBIDDEN", "Missing business permission: reports.read", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     filters = _parse_common_filters(body, request)
     result = fetch_fn(db, business_id, filters)
@@ -212,7 +213,7 @@ def export_list_report_handler(
 
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == "fa"
-    title = title_fa if is_fa else title_en
+    title = statement_line_label({"label_fa": title_fa, "label_en": title_en}, locale)
 
     if fmt == "excel":
         return list_excel_response(
@@ -220,6 +221,7 @@ def export_list_report_handler(
             db=db, business_id=business_id, filename_prefix=filename_prefix,
             is_fa=is_fa, title=title, summary=summary or None,
             export_filename_timestamp=export_filename_timestamp,
+            locale=locale,
         )
 
     generated_at = format_generated_at_for_pdf(business_id, resolve_calendar_type_for_request(request))
@@ -229,6 +231,7 @@ def export_list_report_handler(
         is_fa=is_fa, title=title, generated_at=generated_at, summary=summary or None,
         export_filename_timestamp=export_filename_timestamp,
         load_farsi_font_data_uris=load_farsi_font_data_uris,
+        locale=locale,
     )
 
 

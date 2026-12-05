@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/zohal_service.dart';
 import '../../services/system_settings_service.dart';
@@ -62,7 +64,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
       final walletCurrencyCode = (walletSettings['wallet_base_currency_code'] ?? 'IRR').toString();
       final walletCurrency = currencies.firstWhere(
         (c) => (c['code'] ?? '').toString() == walletCurrencyCode,
-        orElse: () => {'code': 'IRR', 'title': 'تومان'},
+        orElse: () => {'code': 'IRR', 'title': appL10n().currencyToman},
       );
       
       setState(() {
@@ -70,7 +72,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
         _baseUrlController.text = (settings['base_url'] ?? 'https://service.zohal.io/api/v0').toString();
         _lowBalanceThresholdController.text = (settings['low_balance_threshold'] ?? 10000).toString();
         _walletCurrencyCode = walletCurrencyCode;
-        _walletCurrencyTitle = (walletCurrency['title'] ?? 'تومان').toString();
+        _walletCurrencyTitle = (walletCurrency['title'] ?? appL10n().currencyToman).toString();
       });
     } catch (e) {
       setState(() => _error = ErrorExtractor.forContext(e, context));
@@ -90,14 +92,14 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
         lowBalanceThreshold: double.tryParse(_lowBalanceThresholdController.text.trim()),
       );
       if (mounted) {
-        SnackBarHelper.show(context, message: adminTx(context, 'ذخیره شد', 'Saved'));
+        SnackBarHelper.show(context, message: appL10n().saved);
         _load(); // Reload to get updated values
       }
     } catch (e) {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: '${adminTx(context, 'ذخیره نشد', 'Could not save')}: ${ErrorExtractor.forContext(e, context)}',
+          message: '${appL10n().aShareLinkSettingsPageCouldNotSave}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     } finally {
@@ -112,12 +114,12 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'تنظیمات زحل', 'Zohal settings'),
-      subtitle: adminTx(context, 'اتصال و کلید سرویس زحل', 'Zohal connection and key'),
+      title: appL10n().settingsZohalSettings,
+      subtitle: appL10n().aZohalSettingsPageZohalConnectionAndKey,
       actions: [
         if (!_loading)
           IconButton(
-            tooltip: adminTx(context, 'ذخیره', 'Save'),
+            tooltip: appL10n().save,
             onPressed: _saving ? null : _save,
             icon: _saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -127,7 +129,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
           IconButton(
             icon: const Icon(Icons.refresh, size: 20),
             onPressed: _load,
-            tooltip: adminTx(context, 'بارگذاری مجدد', 'Reload'),
+            tooltip: appL10n().reload,
           ),
       ],
       body: _loading
@@ -144,7 +146,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                       ElevatedButton.icon(
                         onPressed: _load,
                         icon: const Icon(Icons.refresh),
-                        label: Text(adminTx(context, 'تلاش مجدد', 'Retry')),
+                        label: Text(appL10n().loanFacilityRetry),
                       ),
                     ],
                   ),
@@ -167,7 +169,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                     Icon(Icons.key, color: theme.colorScheme.primary),
                                     const SizedBox(width: 8),
                                     Text(
-                                      adminTx(context, 'کلید API', 'API key'),
+                                      appL10n().notificationsFieldSmsApiKey,
                                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                     ),
                                   ],
@@ -176,7 +178,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                 TextFormField(
                                   controller: _apiKeyController,
                                   decoration: InputDecoration(
-                                    labelText: adminTx(context, 'کلید API زحل', 'Zohal API key'),
+                                    labelText: appL10n().aZohalSettingsPageZohalApiKey,
                                     border: const OutlineInputBorder(),
                                     isDense: true,
                                     prefixIcon: const Icon(Icons.vpn_key),
@@ -184,14 +186,14 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                   obscureText: true,
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
-                                      return adminTx(context, 'کلید API الزامی است', 'API key is required');
+                                      return appL10n().aZohalSettingsPageApiKeyIsRequired;
                                     }
                                     return null;
                                   },
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  adminTx(context, 'کلید را از پنل زحل بگیرید', 'Copy the key from the Zohal panel'),
+                                  appL10n().aZohalSettingsPageCopyTheKeyFromTheZohal,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                                   ),
@@ -212,7 +214,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                     Icon(Icons.link, color: theme.colorScheme.primary),
                                     const SizedBox(width: 8),
                                     Text(
-                                      adminTx(context, 'آدرس پایه', 'Base URL'),
+                                      appL10n().aShareLinkSettingsPageBaseUrl,
                                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                     ),
                                   ],
@@ -221,7 +223,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                 TextFormField(
                                   controller: _baseUrlController,
                                   decoration: InputDecoration(
-                                    labelText: adminTx(context, 'آدرس پایه API', 'API base URL'),
+                                    labelText: appL10n().aiVoiceAdminApiBaseUrl,
                                     hintText: 'https://service.zohal.io/api/v0',
                                     border: const OutlineInputBorder(),
                                     isDense: true,
@@ -229,11 +231,11 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                   ),
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
-                                      return adminTx(context, 'آدرس پایه الزامی است', 'Base URL is required');
+                                      return appL10n().aZohalSettingsPageBaseUrlIsRequired;
                                     }
                                     final uri = Uri.tryParse(value.trim());
                                     if (uri == null || !uri.hasAbsolutePath) {
-                                      return adminTx(context, 'آدرس معتبر نیست', 'Invalid URL');
+                                      return appL10n().aZohalSettingsPageInvalidUrl;
                                     }
                                     return null;
                                   },
@@ -254,7 +256,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                     Icon(Icons.warning_amber, color: theme.colorScheme.primary),
                                     const SizedBox(width: 8),
                                     Text(
-                                      adminTx(context, 'آستانه موجودی کم', 'Low balance threshold'),
+                                      appL10n().aZohalSettingsPageLowBalanceThreshold,
                                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                                     ),
                                   ],
@@ -263,7 +265,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                 TextFormField(
                                   controller: _lowBalanceThresholdController,
                                   decoration: InputDecoration(
-                                    labelText: adminTx(context, 'آستانه', 'Threshold') + ' (${_walletCurrencyTitle ?? adminTx(context, 'تومان', 'IRR')})',
+                                    labelText: appL10n().aZohalSettingsPageThreshold + ' (${_walletCurrencyTitle ?? appL10n().currencyToman})',
                                     hintText: '10000',
                                     border: const OutlineInputBorder(),
                                     prefixIcon: const Icon(Icons.account_balance_wallet),
@@ -271,18 +273,18 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                   keyboardType: TextInputType.number,
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
-                                      return adminTx(context, 'آستانه الزامی است', 'Threshold is required');
+                                      return appL10n().aZohalSettingsPageThresholdIsRequired;
                                     }
                                     final num = double.tryParse(value.trim());
                                     if (num == null || num < 0) {
-                                      return adminTx(context, 'مقدار معتبر نیست', 'Invalid value');
+                                      return appL10n().aZohalSettingsPageInvalidValue;
                                     }
                                     return null;
                                   },
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  adminTx(context, 'کمتر از این مبلغ به کاربر هشدار داده می‌شود', 'Users are warned when the wallet is below this amount'),
+                                  appL10n().aZohalSettingsPageUsersAreWarnedWhenTheWallet,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                                   ),
@@ -301,7 +303,7 @@ class _ZohalSettingsPageState extends State<ZohalSettingsPage> {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.save),
-                          label: Text(_saving ? adminTx(context, 'در حال ذخیره', 'Saving') : adminTx(context, 'ذخیره', 'Save')),
+                          label: Text(_saving ? appL10n().aShareLinkSettingsPageSaving : appL10n().save),
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                           ),

@@ -102,7 +102,7 @@ def get_price_list_handler(args, context):
 
     result = get_price_list(_db(context), _bid(context), int(args["price_list_id"]))
     if result is None:
-        raise ValueError("لیست قیمت در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_952438a4405b")
     return _jsonable(result)
 
 
@@ -121,7 +121,7 @@ def update_price_list_handler(args, context):
     payload = PriceListUpdateRequest(**_picked(args, _LIST_KEYS))
     result = _run(update_price_list, _db(context), _bid(context), int(args["price_list_id"]), payload)
     if result is None:
-        raise ValueError("لیست قیمت در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_952438a4405b")
     return _unwrap(result)
 
 
@@ -131,7 +131,7 @@ def delete_price_list_handler(args, context):
     price_list_id = int(args["price_list_id"])
     ok = _run(delete_price_list, _db(context), _bid(context), price_list_id)
     if not ok:
-        raise ValueError("لیست قیمت در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_952438a4405b")
     return {"deleted": True, "price_list_id": price_list_id}
 
 
@@ -151,7 +151,7 @@ def delete_price_list_item_handler(args, context):
     item_id = int(args["item_id"])
     ok = _run(delete_price_item, _db(context), _bid(context), item_id)
     if not ok:
-        raise ValueError("قلم لیست قیمت در کسب‌وکار متصل یافت نشد.")
+        raise ValueError("AI_VE_86594d635e67")
     return {"deleted": True, "item_id": item_id}
 
 

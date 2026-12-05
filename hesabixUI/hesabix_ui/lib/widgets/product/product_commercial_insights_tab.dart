@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/product_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/date_formatters.dart';
@@ -168,7 +169,7 @@ class _ProductCommercialInsightsTabState extends State<ProductCommercialInsights
     required Color color,
   }) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -223,7 +224,7 @@ class _ProductCommercialInsightsTabState extends State<ProductCommercialInsights
 
   Widget _chart() {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final chartRaw = _data['chart'];
     if (chartRaw is! List) {
       return SizedBox(height: 200, child: Center(child: Text(t.productCommercialInsightsChartDataMissing)));
@@ -401,7 +402,7 @@ class _ProductCommercialInsightsTabState extends State<ProductCommercialInsights
 
   Widget _partyBlock(String title, List<dynamic> raw) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -430,7 +431,7 @@ class _ProductCommercialInsightsTabState extends State<ProductCommercialInsights
 
   Widget _notEligibleCard({required String note}) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -523,7 +524,7 @@ class _ProductCommercialInsightsTabState extends State<ProductCommercialInsights
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -714,7 +715,7 @@ class _ProductCommercialInsightsTabState extends State<ProductCommercialInsights
     if (raw is! List<dynamic> || raw.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final rows = raw.whereType<Map<String, dynamic>>().take(15).toList();
     return Card(
       child: ExpansionTile(
@@ -733,12 +734,12 @@ class _ProductCommercialInsightsTabState extends State<ProductCommercialInsights
                       e['lane']?.toString() == 'purchase' ? theme.colorScheme.tertiary : theme.colorScheme.primary,
                 ),
                 title: Text(
-                  '${(e['lane']?.toString() == 'purchase') ? t.productCommercialInsightsLanePurchase : t.productCommercialInsightsLaneSale} '
+                  '${(e['lane']?.toString() == 'purchase') ? t.productCommercialInsightsLanePurchase : t.productCommercialInsightsLaneSale} ' +
                   '• ${DateFormatters.formatServerDate(e['document_date'])} • ${e['person_name'] ?? '—'}',
                   style: theme.textTheme.bodySmall,
                 ),
                 subtitle: Text(
-                  '${e['document_code']} — ${_fmtQty(_parseNum(e['quantity']))} ${t.productCommercialInsightsUnitShortLabel}; '
+                  '${e['document_code']} — ${_fmtQty(_parseNum(e['quantity']))} ${t.productCommercialInsightsUnitShortLabel}; ' +
                   '${t.productCommercialInsightsUnitPriceBase} ${_fmtMoney(_parseNum(e['unit_price_base_currency']))}',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),

@@ -38,9 +38,7 @@ def _validate_items(
 ) -> dict[int, Product]:
     product_ids = [int(item.product_id) for item in items]
     if len(product_ids) != len(set(product_ids)):
-        raise ApiError(
-            "DUPLICATE_BUNDLE_PRODUCT",
-            "هر کالا فقط یک بار می‌تواند در یک باندل قرار بگیرد.",
+        raise ApiError("DUPLICATE_BUNDLE_PRODUCT", "DUPLICATE_BUNDLE_PRODUCT",
             http_status=400,
         )
 
@@ -48,9 +46,7 @@ def _validate_items(
     by_id = {int(product.id): product for product in products}
     missing = [product_id for product_id in product_ids if product_id not in by_id]
     if missing:
-        raise ApiError(
-            "BUNDLE_PRODUCT_NOT_FOUND",
-            "یک یا چند کالای انتخاب‌شده یافت نشد.",
+        raise ApiError("BUNDLE_PRODUCT_NOT_FOUND", "BUNDLE_PRODUCT_NOT_FOUND",
             http_status=400,
             details={"product_ids": missing},
         )
@@ -59,9 +55,7 @@ def _validate_items(
         product.id for product in products if int(product.business_id) != int(business_id)
     ]
     if wrong_business:
-        raise ApiError(
-            "BUNDLE_PRODUCT_NOT_FOUND",
-            "یک یا چند کالای انتخاب‌شده متعلق به این کسب‌وکار نیست.",
+        raise ApiError("BUNDLE_PRODUCT_NOT_FOUND", "BUNDLE_PRODUCT_NOT_FOUND",
             http_status=400,
         )
 
@@ -69,9 +63,7 @@ def _validate_items(
 
     variant_products = [product.name for product in products if is_variant_inventory_product(product)]
     if variant_products:
-        raise ApiError(
-            "VARIANT_NOT_SUPPORTED_HERE",
-            "باندل نمی‌تواند شامل کالای با تفکیک موجودی ویژگی باشد.",
+        raise ApiError("VARIANT_NOT_SUPPORTED_HERE", "VARIANT_NOT_SUPPORTED_HERE",
             http_status=422,
             details={"products": variant_products},
         )
@@ -82,9 +74,7 @@ def _validate_items(
         if _item_type_value(product) != ProductItemType.PRODUCT.value
     ]
     if services:
-        raise ApiError(
-            "BUNDLE_PRODUCTS_ONLY",
-            "باندل فقط می‌تواند شامل کالا باشد؛ خدمت مجاز نیست.",
+        raise ApiError("BUNDLE_PRODUCTS_ONLY", "BUNDLE_PRODUCTS_ONLY",
             http_status=400,
             details={"products": services},
         )
@@ -92,9 +82,7 @@ def _validate_items(
     if require_active:
         inactive = [product.name for product in products if not bool(product.is_active)]
         if inactive:
-            raise ApiError(
-                "BUNDLE_PRODUCT_INACTIVE",
-                "باندل شامل کالای غیرفعال است و قابل افزودن به فاکتور نیست.",
+            raise ApiError("BUNDLE_PRODUCT_INACTIVE", "BUNDLE_PRODUCT_INACTIVE",
                 http_status=409,
                 details={"products": inactive},
             )
@@ -116,7 +104,7 @@ def _ensure_name_available(
     if exclude_bundle_id is not None:
         query = query.filter(ProductBundle.id != exclude_bundle_id)
     if query.first() is not None:
-        raise ApiError("DUPLICATE_BUNDLE_NAME", "نام باندل تکراری است.", http_status=400)
+        raise ApiError("DUPLICATE_BUNDLE_NAME", "DUPLICATE_BUNDLE_NAME", http_status=400)
 
 
 def _product_dict(product: Product) -> dict[str, Any]:
@@ -270,7 +258,7 @@ def create_bundle(
     db.commit()
     created = _get_bundle(db, business_id, bundle.id)
     if created is None:
-        raise ApiError("BUNDLE_NOT_FOUND", "باندل پس از ایجاد یافت نشد.", http_status=500)
+        raise ApiError("BUNDLE_NOT_FOUND", "BUNDLE_NOT_FOUND", http_status=500)
     return to_dict(created)
 
 
@@ -308,7 +296,7 @@ def update_bundle(
     db.commit()
     updated = _get_bundle(db, business_id, bundle_id)
     if updated is None:
-        raise ApiError("BUNDLE_NOT_FOUND", "باندل پس از ویرایش یافت نشد.", http_status=500)
+        raise ApiError("BUNDLE_NOT_FOUND", "BUNDLE_NOT_FOUND", http_status=500)
     return to_dict(updated)
 
 
@@ -329,9 +317,9 @@ def expand_bundle(
 ) -> dict[str, Any]:
     bundle = _get_bundle(db, business_id, bundle_id)
     if bundle is None:
-        raise ApiError("BUNDLE_NOT_FOUND", "باندل یافت نشد.", http_status=404)
+        raise ApiError("BUNDLE_NOT_FOUND", "BUNDLE_NOT_FOUND", http_status=404)
     if not bundle.is_active:
-        raise ApiError("BUNDLE_INACTIVE", "باندل غیرفعال است.", http_status=409)
+        raise ApiError("BUNDLE_INACTIVE", "BUNDLE_INACTIVE", http_status=409)
     item_requests = [
         ProductBundleItemRequest(product_id=item.product_id, quantity=item.quantity)
         for item in bundle.items

@@ -110,7 +110,7 @@ def ensure_wallet_currency_in_business(db: Session, business_id: int) -> bool:
     # دریافت کسب و کار
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     
     # دریافت ارز کیف پول
     wallet_settings = get_wallet_settings(db)
@@ -253,9 +253,7 @@ def create_business(
     # بررسی دسترسی ایجاد کسب و کار
     can_create, error_message = check_business_creation_permission(db, owner_id)
     if not can_create:
-        raise ApiError(
-            "BUSINESS_CREATION_NOT_ALLOWED",
-            error_message or "شما اجازه ایجاد کسب و کار را ندارید",
+        raise ApiError("BUSINESS_CREATION_NOT_ALLOWED", "BUSINESS_CREATION_NOT_ALLOWED",
             http_status=403
         )
 
@@ -597,9 +595,7 @@ def update_business(db: Session, business_id: int, business_data, owner_id: int)
         
         # بررسی اینکه آیا کسب‌وکار قبلاً ارز پیش‌فرض تنظیم کرده است
         if business.default_currency_id is not None:
-            raise ApiError(
-                "CANNOT_CHANGE_DEFAULT_CURRENCY",
-                "کسب‌وکار شما قبلاً ارز پیش‌فرض تنظیم کرده است و امکان تغییر آن وجود ندارد",
+            raise ApiError("CANNOT_CHANGE_DEFAULT_CURRENCY", "CANNOT_CHANGE_DEFAULT_CURRENCY",
                 http_status=400
             )
 
@@ -611,9 +607,7 @@ def update_business(db: Session, business_id: int, business_data, owner_id: int)
             .first()
         )
         if has_docs is not None:
-            raise ApiError(
-                "CANNOT_SET_DEFAULT_CURRENCY_AFTER_DOCUMENTS",
-                "پس از ثبت سند حسابداری امکان تنظیم ارز پایه وجود ندارد",
+            raise ApiError("CANNOT_SET_DEFAULT_CURRENCY_AFTER_DOCUMENTS", "CANNOT_SET_DEFAULT_CURRENCY_AFTER_DOCUMENTS",
                 http_status=400,
             )
         
@@ -621,7 +615,7 @@ def update_business(db: Session, business_id: int, business_data, owner_id: int)
         if new_default_currency_id is not None:
             currency = db.query(Currency).filter(Currency.id == int(new_default_currency_id)).first()
             if not currency:
-                raise ApiError("CURRENCY_NOT_FOUND", "ارز یافت نشد", http_status=404)
+                raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
             
             # تنظیم ارز پیش‌فرض
             business.default_currency_id = int(new_default_currency_id)
@@ -889,21 +883,19 @@ def add_business_currency(db: Session, business_id: int, currency_id: int, owner
     # بررسی وجود کسب‌وکار و مالکیت
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise ApiError("NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     if business.owner_id != owner_id:
-        raise ApiError("FORBIDDEN", "شما دسترسی به این کسب‌وکار را ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # بررسی وجود ارز
     currency = db.query(Currency).filter(Currency.id == currency_id).first()
     if not currency:
-        raise ApiError("NOT_FOUND", "ارز یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     # بررسی اینکه ارز پیش‌فرض نیست
     if business.default_currency_id == currency_id:
-        raise ApiError(
-            "CANNOT_ADD_DEFAULT_AS_SECONDARY",
-            "ارز پیش‌فرض به صورت خودکار در لیست ارزها قرار دارد",
+        raise ApiError("CANNOT_ADD_DEFAULT_AS_SECONDARY", "CANNOT_ADD_DEFAULT_AS_SECONDARY",
             http_status=400
         )
     
@@ -920,9 +912,7 @@ def add_business_currency(db: Session, business_id: int, currency_id: int, owner
     )
     
     if existing:
-        raise ApiError(
-            "CURRENCY_ALREADY_ADDED",
-            "این ارز قبلاً به کسب‌وکار اضافه شده است",
+        raise ApiError("CURRENCY_ALREADY_ADDED", "CURRENCY_ALREADY_ADDED",
             http_status=400
         )
     
@@ -969,16 +959,14 @@ def remove_business_currency(db: Session, business_id: int, currency_id: int, ow
     # بررسی وجود کسب‌وکار و مالکیت
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise ApiError("NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     if business.owner_id != owner_id:
-        raise ApiError("FORBIDDEN", "شما دسترسی به این کسب‌وکار را ندارید", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # بررسی اینکه ارز پیش‌فرض نیست
     if business.default_currency_id == currency_id:
-        raise ApiError(
-            "CANNOT_DELETE_DEFAULT_CURRENCY",
-            "ارز پیش‌فرض قابل حذف نیست",
+        raise ApiError("CANNOT_DELETE_DEFAULT_CURRENCY", "CANNOT_DELETE_DEFAULT_CURRENCY",
             http_status=400
         )
     
@@ -987,9 +975,7 @@ def remove_business_currency(db: Session, business_id: int, currency_id: int, ow
     if usage.get("is_used"):
         blockers = usage.get("blockers") or []
         detail = "؛ ".join(blockers) if blockers else f"{usage.get('total')} مورد"
-        raise ApiError(
-            "CURRENCY_IN_USE",
-            f"این ارز قابل حذف نیست: {detail}",
+        raise ApiError("CURRENCY_IN_USE", "CURRENCY_IN_USE",
             http_status=400,
         )
     
@@ -1006,7 +992,7 @@ def remove_business_currency(db: Session, business_id: int, currency_id: int, ow
     )
     
     if not business_currency:
-        raise ApiError("NOT_FOUND", "این ارز در لیست ارزهای کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     
     db.delete(business_currency)
     db.commit()
@@ -1107,11 +1093,11 @@ def get_business_delete_info(db: Session, business_id: int, owner_id: int) -> Di
     """دریافت اطلاعات مرتبط با حذف کسب و کار"""
     business = db.query(Business).filter(Business.id == business_id).first()
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب و کار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     
     # بررسی مالکیت
     if business.owner_id != owner_id:
-        raise ApiError("FORBIDDEN", "فقط مالک کسب و کار می‌تواند آن را حذف کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # بررسی محدودیت‌ها
     restrictions = _check_deletion_restrictions(db, business_id)
@@ -1153,11 +1139,11 @@ def delete_business_soft(
     business = business_repo.get_by_id(business_id)
     
     if not business or business.owner_id != owner_id:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب و کار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     
     # بررسی اینکه قبلاً حذف نشده باشد
     if business.deleted_at is not None:
-        raise ApiError("ALREADY_DELETED", "کسب و کار قبلاً حذف شده است", http_status=400)
+        raise ApiError("ALREADY_DELETED", "ALREADY_DELETED", http_status=400)
     
     # بررسی محدودیت‌ها
     restrictions = _check_deletion_restrictions(db, business_id)
@@ -1256,21 +1242,19 @@ def restore_business(db: Session, business_id: int, owner_id: int) -> Dict[str, 
     business = db.query(Business).filter(Business.id == business_id).first()
     
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب و کار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     
     # بررسی مالکیت
     if business.owner_id != owner_id:
-        raise ApiError("FORBIDDEN", "فقط مالک می‌تواند کسب و کار را بازیابی کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # بررسی اینکه حذف شده باشد
     if business.deleted_at is None:
-        raise ApiError("NOT_DELETED", "کسب و کار حذف نشده است", http_status=400)
+        raise ApiError("NOT_DELETED", "NOT_DELETED", http_status=400)
     
     # بررسی مهلت بازیابی
     if business.auto_delete_at and datetime.utcnow() > business.auto_delete_at:
-        raise ApiError(
-            "RESTORE_EXPIRED",
-            "مهلت بازیابی کسب و کار به پایان رسیده است. امکان بازیابی وجود ندارد.",
+        raise ApiError("RESTORE_EXPIRED", "RESTORE_EXPIRED",
             http_status=410
         )
     
@@ -1810,7 +1794,7 @@ def _business_to_dict(business: Business) -> Dict[str, Any]:
 def get_business_invoice_share_settings(db: Session, business_id: int) -> Dict[str, Any]:
     business = db.query(Business).filter(Business.id == int(business_id)).first()
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     raw = (
         business.invoice_share_settings
         if isinstance(getattr(business, "invoice_share_settings", None), dict)
@@ -1836,7 +1820,7 @@ def update_business_invoice_share_settings(
 
     business = db.query(Business).filter(Business.id == int(business_id)).first()
     if not business:
-        raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+        raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
     body = payload or {}
     raw: Dict[str, Any] = {}
     if isinstance(getattr(business, "invoice_share_settings", None), dict):
@@ -1853,9 +1837,7 @@ def update_business_invoice_share_settings(
             try:
                 raw["default_online_payment_gateway_id"] = int(gw_val)
             except Exception as exc:
-                raise ApiError(
-                    "INVALID_GATEWAY_ID",
-                    "شناسه درگاه نامعتبر است",
+                raise ApiError("INVALID_GATEWAY_ID", "INVALID_GATEWAY_ID",
                     http_status=400,
                 ) from exc
 
@@ -1868,9 +1850,7 @@ def update_business_invoice_share_settings(
 
     if eff_en:
         if not eff_gw_int:
-            raise ApiError(
-                "GATEWAY_NOT_CONFIGURED",
-                "برای فعال بودن پرداخت آنلاین، انتخاب درگاه الزامی است",
+            raise ApiError("GATEWAY_NOT_CONFIGURED", "GATEWAY_NOT_CONFIGURED",
                 http_status=400,
             )
         _assert_gateway_allowed_for_business(db, int(business_id), int(eff_gw_int))

@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import '../../services/warehouse_service.dart';
 import '../../services/product_service.dart';
@@ -216,8 +218,8 @@ class _WarehouseDocumentFormDialogState
   InputDecoration _quantityDecoration(Map<String, dynamic> line) {
     final unit = _lineSelectedUnit(line);
     return InputDecoration(
-      labelText: _isFromInvoice ? 'تعداد' : 'تعداد *',
-      helperText: _isFromInvoice ? 'صفر = ارسال نمی‌شود' : null,
+      labelText: _isFromInvoice ? appL10n().whDocQuantity : appL10n().whDocQuantity2,
+      helperText: _isFromInvoice ? appL10n().whDocZeroNotShipped : null,
       suffixText: unit,
       border: const OutlineInputBorder(),
       isDense: true,
@@ -256,8 +258,8 @@ class _WarehouseDocumentFormDialogState
         Expanded(
           child: DropdownButtonFormField<String>(
             value: units.contains(selected) ? selected : units.first,
-            decoration: const InputDecoration(
-              labelText: 'واحد',
+            decoration: InputDecoration(
+              labelText: appL10n().whDocUnit,
               border: OutlineInputBorder(),
               isDense: true,
             ),
@@ -279,10 +281,10 @@ class _WarehouseDocumentFormDialogState
   String? _quantityFieldValidator(String? value) {
     final qty = parseFormattedNumber(value) ?? 0.0;
     if (_isFromInvoice) {
-      if (qty < 0) return 'تعداد نمی‌تواند منفی باشد';
+      if (qty < 0) return appL10n().whDocFmQuantityCannotBeNegative;
       return null;
     }
-    return qty <= 0 ? 'تعداد باید مثبت باشد' : null;
+    return qty <= 0 ? appL10n().whDocFmQuantityMustBePositive : null;
   }
 
   // بررسی نیاز به نمایش فیلد نام باربری
@@ -369,13 +371,13 @@ class _WarehouseDocumentFormDialogState
       final whTo = resolved['warehouse_id_to'] as int?;
 
       if (whFrom == null) {
-        return 'خط ${index + 1}: انبار مبدا الزامی است (در سطح سند یا ردیف)';
+        return appL10n().whDocFmLineP0SourceWarehouseIsRequired('${index + 1}');
       }
       if (whTo == null) {
-        return 'خط ${index + 1}: انبار مقصد الزامی است (در سطح سند یا ردیف)';
+        return appL10n().whDocFmLineP0DestinationWarehouseIsRequired('${index + 1}');
       }
       if (whFrom == whTo) {
-        return 'خط ${index + 1}: انبار مبدا و مقصد نمی‌توانند یکسان باشند';
+        return appL10n().whDocFmLineP0SourceAndDestinationWarehouses('${index + 1}');
       }
       return null;
     }
@@ -383,7 +385,7 @@ class _WarehouseDocumentFormDialogState
     if (_docType == 'adjustment') {
       // برای adjustment، انبار باید حتماً در سطح ردیف مشخص شود
       if (line['warehouse_id'] == null) {
-        return 'خط ${index + 1}: لطفاً انبار را انتخاب کنید';
+        return appL10n().whDocFmLineP0PleaseSelectAWarehouse('${index + 1}');
       }
       return null;
     }
@@ -393,7 +395,7 @@ class _WarehouseDocumentFormDialogState
     final warehouseId = resolved['warehouse_id'] as int?;
 
     if (warehouseId == null) {
-      return 'خط ${index + 1}: انبار الزامی است (در سطح سند یا ردیف)';
+      return appL10n().whDocFmLineP0WarehouseIsRequiredDocument('${index + 1}');
     }
 
     return null;
@@ -466,7 +468,7 @@ class _WarehouseDocumentFormDialogState
         'quantity': line['quantity'],
         'warehouse_location_id': line['warehouse_location_id'],
         'instance_data':
-            instanceData, // برای حواله ورود (receipt/production_in)
+            instanceData, // برای حواله ورود (receipt/production_in) +
         'instance_ids': instanceIds, // برای حواله خروج (issue/production_out)
         if (allocations is List && allocations.isNotEmpty) 'allocations': allocations,
         'extra_info': extra,
@@ -487,12 +489,12 @@ class _WarehouseDocumentFormDialogState
         final mov = line['movement'] as String?;
         final split = mov != null && mov.isNotEmpty;
         if (!split && (lf != null || lt != null)) {
-          text = 'محل مبدا: ${lf ?? '—'} ، محل مقصد: ${lt ?? '—'}';
+          text = appL10n().whDocFmSourceLocationP0DestinationLocationP1('${lf ?? '—'}', '${lt ?? '—'}');
         } else if (split && loc != null) {
-          text = 'محل (${mov == 'out' ? 'مبدا' : 'مقصد'}): #$loc';
+          text = appL10n().whDocFmLocationP0P1('${mov == 'out' ? appL10n().whOrigin : appL10n().whDestination}', '${loc}');
         }
       } else if (loc != null) {
-        text = 'محل انبار: #$loc';
+        text = appL10n().whDocFmWarehouseLocationP0('${loc}');
       }
       if (text == null) return const SizedBox.shrink();
       return Padding(
@@ -526,7 +528,7 @@ class _WarehouseDocumentFormDialogState
                   warehouseId: wf,
                   selectedLocationId:
                       line['warehouse_location_id_from'] as int?,
-                  label: 'محل مبدا',
+                  label: appL10n().whDocSourceLocation,
                   onChanged: (v) =>
                       _updateLine(index, {'warehouse_location_id_from': v}),
                 ),
@@ -536,7 +538,7 @@ class _WarehouseDocumentFormDialogState
                   businessId: widget.businessId,
                   warehouseId: wt,
                   selectedLocationId: line['warehouse_location_id_to'] as int?,
-                  label: 'محل مقصد',
+                  label: appL10n().whDocDestinationLocation,
                   onChanged: (v) =>
                       _updateLine(index, {'warehouse_location_id_to': v}),
                 ),
@@ -553,7 +555,7 @@ class _WarehouseDocumentFormDialogState
           businessId: widget.businessId,
           warehouseId: widForLoc,
           selectedLocationId: line['warehouse_location_id'] as int?,
-          label: movement == 'out' ? 'محل مبدا' : 'محل مقصد',
+          label: movement == 'out' ? appL10n().whDocSourceLocation : appL10n().whDocDestinationLocation,
           onChanged: (v) => _updateLine(index, {'warehouse_location_id': v}),
         ),
       );
@@ -571,7 +573,7 @@ class _WarehouseDocumentFormDialogState
         businessId: widget.businessId,
         warehouseId: wid,
         selectedLocationId: line['warehouse_location_id'] as int?,
-        label: 'محل انبار',
+        label: appL10n().whDocWarehouseLocation,
         onChanged: (v) => _updateLine(index, {'warehouse_location_id': v}),
       ),
     );
@@ -621,11 +623,11 @@ class _WarehouseDocumentFormDialogState
       elevation: 0,
       child: ListTile(
         leading: Icon(Icons.receipt_long, color: theme.colorScheme.primary),
-        title: Text('ایجاد حواله برای فاکتور $invoiceLabel'),
+        title: Text(appL10n().whDocCreateTransferForInvoiceP0('${invoiceLabel}')),
         subtitle: Text(
           typeLabel.isNotEmpty
-              ? 'نوع فاکتور: $typeLabel'
-              : 'شناسه: ${widget.sourceInvoiceId}',
+              ? appL10n().whDocInvoiceTypeP0('${typeLabel}')
+              : appL10n().whDocIdP0('${widget.sourceInvoiceId}'),
         ),
       ),
     );
@@ -837,7 +839,7 @@ class _WarehouseDocumentFormDialogState
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: 'فقط حواله‌های پیش‌نویس و قطعی شده قابل ویرایش هستند',
+            message: appL10n().whDocOnlyDraftAndPostedTransfersCan,
           );
           Navigator.of(context).pop();
         }
@@ -850,7 +852,7 @@ class _WarehouseDocumentFormDialogState
           SnackBarHelper.show(
             context,
             message:
-                'برای حواله‌های قطعی شده، فقط اطلاعات کالاهای یونیک قابل ویرایش است',
+                appL10n().whDocForPostedTransfersOnlyUniqueItem,
           );
         }
       }
@@ -928,7 +930,7 @@ class _WarehouseDocumentFormDialogState
         setState(() => _loadingDocument = false);
         SnackBarHelper.showError(
           context,
-          message: 'خطا در بارگذاری حواله: ${ErrorExtractor.forContext(e, context)}',
+          message: appL10n().whDocErrorLoadingTransferP0('${ErrorExtractor.forContext(e, context)}'),
         );
         Navigator.of(context).pop();
       }
@@ -971,7 +973,7 @@ class _WarehouseDocumentFormDialogState
             onChanged: _isPosted
                 ? (_) {}
                 : (id) => setState(() => _warehouseIdFrom = id),
-            label: 'انبار مبدا *',
+            label: appL10n().whDocSourceWarehouse,
             selectDefaultWhenUnset: true,
           ),
           const SizedBox(height: 12),
@@ -981,7 +983,7 @@ class _WarehouseDocumentFormDialogState
             onChanged: _isPosted
                 ? (_) {}
                 : (id) => setState(() => _warehouseIdTo = id),
-            label: 'انبار مقصد *',
+            label: appL10n().whDocDestinationWarehouse,
             selectDefaultWhenUnset: false,
           ),
         ];
@@ -996,7 +998,7 @@ class _WarehouseDocumentFormDialogState
                 onChanged: _isPosted
                     ? (_) {}
                     : (id) => setState(() => _warehouseIdFrom = id),
-                label: 'انبار مبدا *',
+                label: appL10n().whDocSourceWarehouse,
                 selectDefaultWhenUnset: true,
               ),
             ),
@@ -1008,7 +1010,7 @@ class _WarehouseDocumentFormDialogState
                 onChanged: _isPosted
                     ? (_) {}
                     : (id) => setState(() => _warehouseIdTo = id),
-                label: 'انبار مقصد *',
+                label: appL10n().whDocDestinationWarehouse,
                 selectDefaultWhenUnset: false,
               ),
             ),
@@ -1023,7 +1025,7 @@ class _WarehouseDocumentFormDialogState
           onChanged: _isPosted
               ? (_) {}
               : (id) => setState(() => _warehouseIdFrom = id),
-          label: 'انبار *',
+          label: appL10n().whDocWarehouse,
           selectDefaultWhenUnset: true,
         ),
       ];
@@ -1035,7 +1037,7 @@ class _WarehouseDocumentFormDialogState
           onChanged: _isPosted
               ? (_) {}
               : (id) => setState(() => _warehouseIdTo = id),
-          label: 'انبار *',
+          label: appL10n().whDocWarehouse,
           selectDefaultWhenUnset: true,
         ),
       ];
@@ -1053,8 +1055,8 @@ class _WarehouseDocumentFormDialogState
           children: [
             DropdownButtonFormField<String>(
               value: _deliveryMethod,
-              decoration: const InputDecoration(
-                labelText: 'روش ارسال',
+              decoration: InputDecoration(
+                labelText: appL10n().whDocShippingMethod,
                 border: OutlineInputBorder(),
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(
@@ -1062,23 +1064,23 @@ class _WarehouseDocumentFormDialogState
                   vertical: 12,
                 ),
               ),
-              items: const [
+              items: [
                 DropdownMenuItem(
                   value: 'warehouse_door',
-                  child: Text('تحویل درب انبار'),
+                  child: Text(appL10n().whDocWarehousePickup),
                 ),
                 DropdownMenuItem(
                   value: 'post_regular',
-                  child: Text('پست عادی'),
+                  child: Text(appL10n().whDocRegularPost),
                 ),
                 DropdownMenuItem(
                   value: 'post_express',
-                  child: Text('پست پیشتاز'),
+                  child: Text(appL10n().whDocExpressPost),
                 ),
-                DropdownMenuItem(value: 'freight', child: Text('باربری')),
-                DropdownMenuItem(value: 'bus', child: Text('اتوبوس')),
-                DropdownMenuItem(value: 'tipax', child: Text('تیپاکس')),
-                DropdownMenuItem(value: 'courier', child: Text('پیک')),
+                DropdownMenuItem(value: 'freight', child: Text(appL10n().whDocFreight)),
+                DropdownMenuItem(value: 'bus', child: Text(appL10n().whDocBus)),
+                DropdownMenuItem(value: 'tipax', child: Text(appL10n().whDocTipax)),
+                DropdownMenuItem(value: 'courier', child: Text(appL10n().whDocCourier)),
               ],
               onChanged: (value) => setState(() => _deliveryMethod = value),
             ),
@@ -1086,10 +1088,10 @@ class _WarehouseDocumentFormDialogState
               const SizedBox(height: 12),
               TextFormField(
                 initialValue: _carrierName,
-                decoration: const InputDecoration(
-                  labelText: 'نام باربری',
+                decoration: InputDecoration(
+                  labelText: appL10n().whDocFreightCompanyName,
                   border: OutlineInputBorder(),
-                  hintText: 'مثال: باربری تهران',
+                  hintText: appL10n().whDocExampleTehranFreight,
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12,
@@ -1109,8 +1111,8 @@ class _WarehouseDocumentFormDialogState
             flex: 2,
             child: DropdownButtonFormField<String>(
               value: _deliveryMethod,
-              decoration: const InputDecoration(
-                labelText: 'روش ارسال',
+              decoration: InputDecoration(
+                labelText: appL10n().whDocShippingMethod,
                 border: OutlineInputBorder(),
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(
@@ -1118,23 +1120,23 @@ class _WarehouseDocumentFormDialogState
                   vertical: 12,
                 ),
               ),
-              items: const [
+              items: [
                 DropdownMenuItem(
                   value: 'warehouse_door',
-                  child: Text('تحویل درب انبار'),
+                  child: Text(appL10n().whDocWarehousePickup),
                 ),
                 DropdownMenuItem(
                   value: 'post_regular',
-                  child: Text('پست عادی'),
+                  child: Text(appL10n().whDocRegularPost),
                 ),
                 DropdownMenuItem(
                   value: 'post_express',
-                  child: Text('پست پیشتاز'),
+                  child: Text(appL10n().whDocExpressPost),
                 ),
-                DropdownMenuItem(value: 'freight', child: Text('باربری')),
-                DropdownMenuItem(value: 'bus', child: Text('اتوبوس')),
-                DropdownMenuItem(value: 'tipax', child: Text('تیپاکس')),
-                DropdownMenuItem(value: 'courier', child: Text('پیک')),
+                DropdownMenuItem(value: 'freight', child: Text(appL10n().whDocFreight)),
+                DropdownMenuItem(value: 'bus', child: Text(appL10n().whDocBus)),
+                DropdownMenuItem(value: 'tipax', child: Text(appL10n().whDocTipax)),
+                DropdownMenuItem(value: 'courier', child: Text(appL10n().whDocCourier)),
               ],
               onChanged: (value) => setState(() => _deliveryMethod = value),
             ),
@@ -1145,10 +1147,10 @@ class _WarehouseDocumentFormDialogState
               flex: 2,
               child: TextFormField(
                 initialValue: _carrierName,
-                decoration: const InputDecoration(
-                  labelText: 'نام باربری',
+                decoration: InputDecoration(
+                  labelText: appL10n().whDocFreightCompanyName,
                   border: OutlineInputBorder(),
-                  hintText: 'مثال: باربری تهران',
+                  hintText: appL10n().whDocExampleTehranFreight,
                   isDense: true,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 12,
@@ -1172,8 +1174,8 @@ class _WarehouseDocumentFormDialogState
           children: [
             TextFormField(
               initialValue: _recipientName,
-              decoration: const InputDecoration(
-                labelText: 'تحویل گیرنده',
+              decoration: InputDecoration(
+                labelText: appL10n().whDocRecipient,
                 border: OutlineInputBorder(),
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(
@@ -1187,8 +1189,8 @@ class _WarehouseDocumentFormDialogState
             const SizedBox(height: 12),
             TextFormField(
               initialValue: _recipientPhone,
-              decoration: const InputDecoration(
-                labelText: 'تلفن',
+              decoration: InputDecoration(
+                labelText: appL10n().whDocPhone,
                 border: OutlineInputBorder(),
                 hintText: '09123456789',
                 isDense: true,
@@ -1210,8 +1212,8 @@ class _WarehouseDocumentFormDialogState
           Expanded(
             child: TextFormField(
               initialValue: _recipientName,
-              decoration: const InputDecoration(
-                labelText: 'تحویل گیرنده',
+              decoration: InputDecoration(
+                labelText: appL10n().whDocRecipient,
                 border: OutlineInputBorder(),
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(
@@ -1227,8 +1229,8 @@ class _WarehouseDocumentFormDialogState
           Expanded(
             child: TextFormField(
               initialValue: _recipientPhone,
-              decoration: const InputDecoration(
-                labelText: 'تلفن',
+              decoration: InputDecoration(
+                labelText: appL10n().whDocPhone,
                 border: OutlineInputBorder(),
                 hintText: '09123456789',
                 isDense: true,
@@ -1254,10 +1256,10 @@ class _WarehouseDocumentFormDialogState
           businessId: widget.businessId,
           scope: FrequentDescriptionScope.warehouse,
           controller: _descriptionCtrl,
-          decoration: const InputDecoration(
-            labelText: 'شرح/توضیحات',
+          decoration: InputDecoration(
+            labelText: appL10n().whDocNotes,
             border: OutlineInputBorder(),
-            hintText: 'توضیحات اختیاری',
+            hintText: appL10n().whDocOptionalNotes,
             isDense: true,
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
@@ -1286,10 +1288,10 @@ class _WarehouseDocumentFormDialogState
         const SizedBox(height: 12),
         TextFormField(
           initialValue: _trackingNumber,
-          decoration: const InputDecoration(
-            labelText: 'شماره پیگیری/بارنامه',
+          decoration: InputDecoration(
+            labelText: appL10n().whDocTrackingBillOfLadingNumber,
             border: OutlineInputBorder(),
-            hintText: 'شماره پیگیری ارسال',
+            hintText: appL10n().whDocShippingTrackingNumber,
             isDense: true,
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
@@ -1311,7 +1313,7 @@ class _WarehouseDocumentFormDialogState
         color: Theme.of(context).colorScheme.primary,
       ),
       title: Text(
-        'اطلاعات ارسال (اختیاری)',
+        appL10n().whDocShippingInfoOptional,
         style: Theme.of(
           context,
         ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
@@ -1333,8 +1335,8 @@ class _WarehouseDocumentFormDialogState
                 children: [
                   DropdownButtonFormField<String>(
                     value: _docType,
-                    decoration: const InputDecoration(
-                      labelText: 'نوع حواله *',
+                    decoration: InputDecoration(
+                      labelText: appL10n().whDocTransferType,
                       border: OutlineInputBorder(),
                       isDense: true,
                       contentPadding: EdgeInsets.symmetric(
@@ -1342,30 +1344,30 @@ class _WarehouseDocumentFormDialogState
                         vertical: 12,
                       ),
                     ),
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: 'receipt',
-                        child: Text('حواله ورود'),
+                        child: Text(appL10n().whDocInboundTransfer),
                       ),
                       DropdownMenuItem(
                         value: 'issue',
-                        child: Text('حواله خروج'),
+                        child: Text(appL10n().whDocOutboundTransfer),
                       ),
                       DropdownMenuItem(
                         value: 'transfer',
-                        child: Text('انتقال بین انبارها'),
+                        child: Text(appL10n().whDocWarehouseTransfer),
                       ),
                       DropdownMenuItem(
                         value: 'adjustment',
-                        child: Text('تعدیل موجودی'),
+                        child: Text(appL10n().whDocInventoryAdjustment),
                       ),
                       DropdownMenuItem(
                         value: 'production_in',
-                        child: Text('ورود تولید'),
+                        child: Text(appL10n().whDocProductionInbound),
                       ),
                       DropdownMenuItem(
                         value: 'production_out',
-                        child: Text('خروج تولید'),
+                        child: Text(appL10n().whDocProductionOutbound),
                       ),
                     ],
                     onChanged: (_isDocTypeLocked || _isPosted)
@@ -1377,7 +1379,7 @@ class _WarehouseDocumentFormDialogState
                             });
                           },
                     validator: (value) =>
-                        value == null ? 'لطفاً نوع حواله را انتخاب کنید' : null,
+                        value == null ? appL10n().whDocPleaseSelectATransferType : null,
                   ),
                   const SizedBox(height: 12),
                   if (_calendarController != null)
@@ -1387,7 +1389,7 @@ class _WarehouseDocumentFormDialogState
                       onChanged: _isPosted
                           ? null
                           : (date) => setState(() => _documentDate = date),
-                      labelText: 'تاریخ *',
+                      labelText: appL10n().whDocDate,
                       firstDate: DateTime(2000),
                       lastDate: DateTime(2100),
                       enabled: !_isPosted,
@@ -1407,8 +1409,8 @@ class _WarehouseDocumentFormDialogState
                       flex: 2,
                       child: DropdownButtonFormField<String>(
                         value: _docType,
-                        decoration: const InputDecoration(
-                          labelText: 'نوع حواله *',
+                        decoration: InputDecoration(
+                          labelText: appL10n().whDocTransferType,
                           border: OutlineInputBorder(),
                           isDense: true,
                           contentPadding: EdgeInsets.symmetric(
@@ -1416,30 +1418,30 @@ class _WarehouseDocumentFormDialogState
                             vertical: 12,
                           ),
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'receipt',
-                            child: Text('حواله ورود'),
+                            child: Text(appL10n().whDocInboundTransfer),
                           ),
                           DropdownMenuItem(
                             value: 'issue',
-                            child: Text('حواله خروج'),
+                            child: Text(appL10n().whDocOutboundTransfer),
                           ),
                           DropdownMenuItem(
                             value: 'transfer',
-                            child: Text('انتقال بین انبارها'),
+                            child: Text(appL10n().whDocWarehouseTransfer),
                           ),
                           DropdownMenuItem(
                             value: 'adjustment',
-                            child: Text('تعدیل موجودی'),
+                            child: Text(appL10n().whDocInventoryAdjustment),
                           ),
                           DropdownMenuItem(
                             value: 'production_in',
-                            child: Text('ورود تولید'),
+                            child: Text(appL10n().whDocProductionInbound),
                           ),
                           DropdownMenuItem(
                             value: 'production_out',
-                            child: Text('خروج تولید'),
+                            child: Text(appL10n().whDocProductionOutbound),
                           ),
                         ],
                         onChanged: (_isDocTypeLocked || _isPosted)
@@ -1451,7 +1453,7 @@ class _WarehouseDocumentFormDialogState
                                 });
                               },
                         validator: (value) => value == null
-                            ? 'لطفاً نوع حواله را انتخاب کنید'
+                            ? appL10n().whDocPleaseSelectATransferType
                             : null,
                       ),
                     ),
@@ -1464,7 +1466,7 @@ class _WarehouseDocumentFormDialogState
                               calendarController: _calendarController!,
                               onChanged: (date) =>
                                   setState(() => _documentDate = date),
-                              labelText: 'تاریخ *',
+                              labelText: appL10n().whDocDate,
                               firstDate: DateTime(2000),
                               lastDate: DateTime(2100),
                             )
@@ -1487,7 +1489,7 @@ class _WarehouseDocumentFormDialogState
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('خطوط حواله', style: Theme.of(context).textTheme.titleMedium),
+          Text(appL10n().whDocTransferLines, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -1503,12 +1505,12 @@ class _WarehouseDocumentFormDialogState
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.auto_fix_high, size: 18),
-                  label: const Text('تکمیل خودکار همه'),
+                  label: Text(appL10n().whDocAutoCompleteAll),
                 ),
               TextButton.icon(
                 onPressed: _addLine,
                 icon: const Icon(Icons.add, size: 20),
-                label: const Text('افزودن خط'),
+                label: Text(appL10n().whDocAddLine),
               ),
             ],
           ),
@@ -1518,7 +1520,7 @@ class _WarehouseDocumentFormDialogState
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('خطوط حواله', style: Theme.of(context).textTheme.titleMedium),
+        Text(appL10n().whDocTransferLines, style: Theme.of(context).textTheme.titleMedium),
         Row(
           children: [
             if (_isFromInvoice)
@@ -1531,7 +1533,7 @@ class _WarehouseDocumentFormDialogState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.auto_fix_high, size: 18),
-                label: const Text('تکمیل خودکار همه'),
+                label: Text(appL10n().whDocAutoCompleteAll),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -1543,7 +1545,7 @@ class _WarehouseDocumentFormDialogState
             IconButton(
               icon: const Icon(Icons.add),
               onPressed: _addLine,
-              tooltip: 'افزودن خط',
+              tooltip: appL10n().whDocAddLine,
             ),
           ],
         ),
@@ -1634,13 +1636,13 @@ class _WarehouseDocumentFormDialogState
         IconButton(
           icon: Icon(Icons.qr_code_scanner, size: 20),
           onPressed: () => _registerUniqueProductInstances(index),
-          tooltip: 'ثبت اطلاعات کالاهای یونیک',
+          tooltip: appL10n().whDocRecordUniqueItemDetails,
           color: Theme.of(context).colorScheme.primary,
         ),
         IconButton(
           icon: const Icon(Icons.undo, size: 20),
           onPressed: () => _selectUniqueProductInstances(index),
-          tooltip: 'برگشت واحدهای فروخته‌شده',
+          tooltip: appL10n().whDocReturnSoldUnits,
           color: Theme.of(context).colorScheme.primary,
         ),
       ],
@@ -1653,29 +1655,29 @@ class _WarehouseDocumentFormDialogState
           icon: Icon(Icons.checklist, size: 20),
           onPressed: () => _selectUniqueProductInstances(index),
           tooltip: _docType == 'transfer'
-              ? 'انتخاب کالاهای یونیک از انبار مبدا'
-              : 'انتخاب کالاهای یونیک',
+              ? appL10n().whDocSelectUniqueItemsFromTheSource
+              : appL10n().whDocSelectUniqueItems,
           color: Theme.of(context).colorScheme.primary,
         ),
       if (line['product_id'] != null && _isProductInventoryVariant(line['product_id'] as int))
         IconButton(
           icon: const Icon(Icons.tune, size: 20),
           onPressed: () => _selectVariantAllocations(index),
-          tooltip: AppLocalizations.of(context).productVariantSelectCombination,
+          tooltip: appL10n().productVariantSelectCombination,
           color: Theme.of(context).colorScheme.primary,
         ),
       if (line['product_id'] != null && _isProductExpiryTracked(line['product_id'] as int))
         IconButton(
           icon: const Icon(Icons.event, size: 20),
           onPressed: () => _selectLotAllocations(index),
-          tooltip: AppLocalizations.of(context).lotAndDates,
+          tooltip: appL10n().lotAndDates,
           color: Theme.of(context).colorScheme.primary,
         ),
       if (_isFromInvoice && line['product_id'] != null)
         IconButton(
           icon: const Icon(Icons.auto_fix_high, size: 20),
           onPressed: () => _autoCompleteLine(index),
-          tooltip: 'تکمیل خودکار این خط',
+          tooltip: appL10n().whDocAutoCompleteThisLine,
           color: Theme.of(context).colorScheme.primary,
         ),
       if (!_isPosted)
@@ -1700,12 +1702,12 @@ class _WarehouseDocumentFormDialogState
         line['product_id'] != null &&
         _isProductUnique(line['product_id'] as int)) {
       entries.add(
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'unique_in',
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.qr_code_scanner),
-            title: Text('ثبت کالاهای یونیک'),
+            title: Text(appL10n().whDocRecordUniqueItems),
           ),
         ),
       );
@@ -1723,8 +1725,8 @@ class _WarehouseDocumentFormDialogState
             leading: const Icon(Icons.checklist),
             title: Text(
               _docType == 'transfer'
-                  ? 'انتخاب یونیک از مبدا'
-                  : 'انتخاب کالاهای یونیک',
+                  ? appL10n().whDocSelectUniqueItemsFromSource
+                  : appL10n().whDocSelectUniqueItems,
             ),
           ),
         ),
@@ -1737,7 +1739,7 @@ class _WarehouseDocumentFormDialogState
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.tune),
-            title: Text(AppLocalizations.of(context).productVariantSelectCombination),
+            title: Text(appL10n().productVariantSelectCombination),
           ),
         ),
       );
@@ -1749,19 +1751,19 @@ class _WarehouseDocumentFormDialogState
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.event),
-            title: Text(AppLocalizations.of(context).lotAndDates),
+            title: Text(appL10n().lotAndDates),
           ),
         ),
       );
     }
     if (_isFromInvoice && line['product_id'] != null) {
       entries.add(
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'auto_line',
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.auto_fix_high),
-            title: Text('تکمیل خودکار این خط'),
+            title: Text(appL10n().whDocAutoCompleteThisLine),
           ),
         ),
       );
@@ -1773,7 +1775,7 @@ class _WarehouseDocumentFormDialogState
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.delete_outline, color: SemanticColorResolver.negative(context)),
-            title: Text('حذف خط'),
+            title: Text(appL10n().whDocDeleteLine),
           ),
         ),
       );
@@ -1801,7 +1803,7 @@ class _WarehouseDocumentFormDialogState
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'اقدامات خط',
+                      appL10n().whDocLineActions,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -1991,14 +1993,14 @@ class _WarehouseDocumentFormDialogState
     if (!_isProductUnique(productId)) return;
 
     final product = _productCache[productId]!;
-    final productName = product['name']?.toString() ?? 'کالا';
+    final productName = product['name']?.toString() ?? appL10n().product;
     final trackSerial = product['track_serial'] == true;
     final trackBarcode = product['track_barcode'] == true;
     final attributes = _productAttributesCache[productId] ?? [];
 
     final quantity = (line['quantity'] as num?)?.toInt() ?? 0;
     if (quantity <= 0) {
-      SnackBarHelper.show(context, message: 'لطفاً ابتدا تعداد را وارد کنید');
+      SnackBarHelper.show(context, message: appL10n().whDocPleaseEnterTheQuantityFirst);
       return;
     }
 
@@ -2032,7 +2034,7 @@ class _WarehouseDocumentFormDialogState
         SnackBarHelper.showError(
           context,
           message:
-              'تعداد کالاهای یونیک ثبت شده (${result.length}) نمی‌تواند از تعداد (${quantity}) بیشتر باشد',
+              appL10n().whDocRecordedUniqueItemsP0CannotExceed('${result.length}', '${quantity}'),
         );
         return;
       }
@@ -2056,12 +2058,12 @@ class _WarehouseDocumentFormDialogState
     await _loadProductInfo(productId);
 
     if (!_isProductUnique(productId)) {
-      SnackBarHelper.show(context, message: 'این کالا در حالت یونیک نیست');
+      SnackBarHelper.show(context, message: appL10n().whDocThisProductIsNotInUnique);
       return;
     }
 
     final product = _productCache[productId]!;
-    final productName = product['name']?.toString() ?? 'کالا';
+    final productName = product['name']?.toString() ?? appL10n().whDocProduct;
     final quantity = (line['quantity'] as num?)?.toInt();
     // برای transfer، از انبار مبدا استفاده می‌کنیم (از خط یا سطح سند)
     // برای issue/production_out، از انبار خروج استفاده می‌کنیم
@@ -2095,7 +2097,7 @@ class _WarehouseDocumentFormDialogState
           SnackBarHelper.showError(
             context,
             message:
-                'تعداد کالاهای یونیک انتخاب شده (${selectedIds.length}) نمی‌تواند از تعداد (${currentQuantity}) بیشتر باشد',
+                appL10n().whDocSelectedUniqueItemsP0CannotExceed('${selectedIds.length}', '${currentQuantity}'),
           );
           return;
         }
@@ -2138,11 +2140,11 @@ class _WarehouseDocumentFormDialogState
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_docType == null) {
-      SnackBarHelper.show(context, message: 'لطفاً نوع حواله را انتخاب کنید');
+      SnackBarHelper.show(context, message: appL10n().whDocPleaseSelectATransferType);
       return;
     }
     if (_lines.isEmpty) {
-      SnackBarHelper.show(context, message: 'لطفاً حداقل یک خط اضافه کنید');
+      SnackBarHelper.show(context, message: appL10n().whDocPleaseAddAtLeastOneLine);
       return;
     }
 
@@ -2151,25 +2153,25 @@ class _WarehouseDocumentFormDialogState
       if (_warehouseIdFrom == null) {
         SnackBarHelper.show(
           context,
-          message: 'لطفاً انبار مبدا را انتخاب کنید',
+          message: appL10n().whDocPleaseSelectASourceWarehouse,
         );
         return;
       }
       if (_warehouseIdTo == null) {
         SnackBarHelper.show(
           context,
-          message: 'لطفاً انبار مقصد را انتخاب کنید',
+          message: appL10n().whDocPleaseSelectADestinationWarehouse,
         );
         return;
       }
     } else if (_docType == 'issue' || _docType == 'production_out') {
       if (_warehouseIdFrom == null) {
-        SnackBarHelper.show(context, message: 'لطفاً انبار را انتخاب کنید');
+        SnackBarHelper.show(context, message: appL10n().whDocPleaseSelectAWarehouse);
         return;
       }
     } else if (_docType == 'receipt' || _docType == 'production_in') {
       if (_warehouseIdTo == null) {
-        SnackBarHelper.show(context, message: 'لطفاً انبار را انتخاب کنید');
+        SnackBarHelper.show(context, message: appL10n().whDocPleaseSelectAWarehouse);
         return;
       }
     }
@@ -2185,14 +2187,14 @@ class _WarehouseDocumentFormDialogState
       if (line['product_id'] == null) {
         SnackBarHelper.show(
           context,
-          message: 'خط ${i + 1}: لطفاً محصول را انتخاب کنید',
+          message: appL10n().whDocLineP0PleaseSelectAProduct('${i + 1}'),
         );
         return;
       }
       if (qty <= 0) {
         SnackBarHelper.show(
           context,
-          message: 'خط ${i + 1}: تعداد باید مثبت باشد',
+          message: appL10n().whDocLineP0QuantityMustBePositive('${i + 1}'),
         );
         return;
       }
@@ -2205,7 +2207,7 @@ class _WarehouseDocumentFormDialogState
           SnackBarHelper.show(
             context,
             message:
-                'خط ${i + 1}: تعداد ($qty) از باقی‌مانده ($remaining) بیشتر است',
+                appL10n().whDocLineP0QuantityP1ExceedsRemaining('${i + 1}', '${qty}', '${remaining}'),
           );
           return;
         }
@@ -2225,7 +2227,7 @@ class _WarehouseDocumentFormDialogState
               SnackBarHelper.showError(
                 context,
                 message:
-                    'خط ${i + 1}: تعداد کالاهای یونیک انتخاب شده (${instanceIds.length}) نمی‌تواند از تعداد (${quantity}) بیشتر باشد',
+                    appL10n().whDocLineP0SelectedUniqueItemsP1('${i + 1}', '${instanceIds.length}', '${quantity}'),
               );
               return;
             }
@@ -2236,7 +2238,7 @@ class _WarehouseDocumentFormDialogState
               SnackBarHelper.showError(
                 context,
                 message:
-                    'خط ${i + 1}: تعداد کالاهای یونیک ثبت شده (${instanceData.length}) نمی‌تواند از تعداد (${quantity}) بیشتر باشد',
+                    appL10n().whDocLineP0RecordedUniqueItemsP1('${i + 1}', '${instanceData.length}', '${quantity}'),
               );
               return;
             }
@@ -2255,7 +2257,7 @@ class _WarehouseDocumentFormDialogState
     if (_isFromInvoice && activeLineCount == 0) {
       SnackBarHelper.show(
         context,
-        message: 'حداقل یک خط با تعداد مثبت برای ثبت حواله لازم است',
+        message: appL10n().whDocAtLeastOneLineWithA,
       );
       return;
     }
@@ -2269,7 +2271,7 @@ class _WarehouseDocumentFormDialogState
       }
     } catch (e) {
       if (!mounted) return;
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       final extracted = ErrorExtractor.extractErrorMessage(e, t);
       final cc =
           _calendarController ??
@@ -2318,12 +2320,12 @@ class _WarehouseDocumentFormDialogState
         payload: payload,
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'حواله ویرایش شد');
+      SnackBarHelper.show(context, message: appL10n().whDocTransferUpdated);
     } else {
       // حالت ایجاد جدید
       await _svc.createManual(businessId: widget.businessId, payload: payload);
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'حواله ایجاد شد');
+      SnackBarHelper.show(context, message: appL10n().whDocTransferCreated);
     }
 
     Navigator.of(context).pop(true);
@@ -2356,7 +2358,7 @@ class _WarehouseDocumentFormDialogState
       body: payload,
     );
     if (!mounted) return;
-    SnackBarHelper.show(context, message: 'حواله از فاکتور ثبت شد');
+    SnackBarHelper.show(context, message: appL10n().whDocTransferCreatedFromInvoice);
     Navigator.of(context).pop();
     widget.onSuccess?.call();
   }
@@ -2410,21 +2412,21 @@ class _WarehouseDocumentFormDialogState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildQuantityRow(
-                                'مورد نیاز',
+                                appL10n().whDocFmRequired,
                                 required,
                                 context,
                                 unit: unit,
                               ),
                               const SizedBox(height: 4),
                               _buildQuantityRow(
-                                'از قبل',
+                                appL10n().whDocFmAlready,
                                 processed,
                                 context,
                                 unit: unit,
                               ),
                               const SizedBox(height: 4),
                               _buildQuantityRow(
-                                'باقی مانده',
+                                appL10n().whDocFmRemaining,
                                 remaining,
                                 context,
                                 isRemaining: true,
@@ -2437,19 +2439,19 @@ class _WarehouseDocumentFormDialogState
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             _buildQuantityRow(
-                              'مورد نیاز',
+                              appL10n().whDocFmRequired,
                               required,
                               context,
                               unit: unit,
                             ),
                             _buildQuantityRow(
-                              'از قبل',
+                              appL10n().whDocFmAlready,
                               processed,
                               context,
                               unit: unit,
                             ),
                             _buildQuantityRow(
-                              'باقی مانده',
+                              appL10n().whDocFmRemaining,
                               remaining,
                               context,
                               isRemaining: true,
@@ -2491,7 +2493,7 @@ class _WarehouseDocumentFormDialogState
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'اطلاعات ${line['instance_data'].length} کالای یونیک ثبت شده',
+                            appL10n().whDocDetailsRecordedForP0UniqueItems('${line['instance_data'].length}'),
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -2503,7 +2505,7 @@ class _WarehouseDocumentFormDialogState
                           onPressed: () =>
                               _registerUniqueProductInstances(index),
                           icon: const Icon(Icons.edit, size: 16),
-                          label: const Text('ویرایش'),
+                          label: Text(appL10n().whDocEdit),
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -2533,10 +2535,10 @@ class _WarehouseDocumentFormDialogState
 
                           final parts = <String>[];
                           if (serial != null && serial.isNotEmpty) {
-                            parts.add('سریال: $serial');
+                            parts.add(appL10n().qsSerialP0('${serial}'));
                           }
                           if (barcode != null && barcode.isNotEmpty) {
-                            parts.add('بارکد: $barcode');
+                            parts.add(appL10n().qsBarcodeP0('${barcode}'));
                           }
                           if (attrs != null && attrs.isNotEmpty) {
                             // دریافت productAttributes برای فرمت صحیح
@@ -2565,14 +2567,14 @@ class _WarehouseDocumentFormDialogState
                                     isJalali,
                                   );
                               if (formattedAttrs.isNotEmpty) {
-                                parts.add('ویژگی‌ها: $formattedAttrs');
+                                parts.add(appL10n().whDocFmAttributesP0('${formattedAttrs}'));
                               }
                             } else {
                               // اگر productAttributes در دسترس نیست، نمایش خام
                               final attrParts = attrs.entries
                                   .map((e) => '${e.key}: ${e.value}')
                                   .join(', ');
-                              parts.add('ویژگی‌ها: $attrParts');
+                              parts.add(appL10n().whDocFmAttributesP0('${attrParts}'));
                             }
                           }
 
@@ -2607,7 +2609,7 @@ class _WarehouseDocumentFormDialogState
                                 Expanded(
                                   child: Text(
                                     parts.isEmpty
-                                        ? 'بدون اطلاعات'
+                                        ? appL10n().whDocNoInformation
                                         : parts.join(' | '),
                                     style: Theme.of(
                                       context,
@@ -2664,8 +2666,8 @@ class _WarehouseDocumentFormDialogState
                           Expanded(
                             child: Text(
                               hasInstanceData
-                                  ? 'اطلاعات ${instanceData?.length ?? 0} کالای یونیک ثبت شده'
-                                  : '${instanceIds?.length ?? 0} کالای یونیک انتخاب شده',
+                                  ? appL10n().whDocDetailsRecordedForP0UniqueItems('${instanceData?.length ?? 0}')
+                                  : appL10n().lineItmP0UniqueItemsSelected('${instanceIds?.length ?? 0}'),
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
@@ -2683,7 +2685,7 @@ class _WarehouseDocumentFormDialogState
                               onPressed: () =>
                                   _selectUniqueProductInstances(index),
                               icon: const Icon(Icons.edit, size: 16),
-                              label: const Text('ویرایش'),
+                              label: Text(appL10n().whDocEdit),
                               style: TextButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
@@ -2737,7 +2739,7 @@ class _WarehouseDocumentFormDialogState
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'انبار مشخص نشده (در سطح سند یا ردیف)',
+                              appL10n().whDocWarehouseIsNotSetDocumentOr,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     color: Theme.of(context).colorScheme.error,
@@ -2785,14 +2787,14 @@ class _WarehouseDocumentFormDialogState
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'انبار: #$warehouseId',
+                            appL10n().whDocWarehouseP0('${warehouseId}'),
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(fontWeight: FontWeight.w500),
                           ),
                         ),
                         Chip(
                           label: Text(
-                            isFromDocumentLevel ? 'سطح سند' : 'سطح ردیف',
+                            isFromDocumentLevel ? appL10n().whDocDocumentLevel : appL10n().whDocLineLevel,
                             style: TextStyle(
                               fontSize: 10,
                               color: isFromDocumentLevel
@@ -2874,14 +2876,14 @@ class _WarehouseDocumentFormDialogState
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'انبار مبدا: #$whFrom',
+                                  appL10n().whDocSourceWarehouseP0('${whFrom}'),
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(fontWeight: FontWeight.w500),
                                 ),
                               ),
                               Chip(
                                 label: Text(
-                                  isFromDocLevelFrom ? 'سطح سند' : 'سطح ردیف',
+                                  isFromDocLevelFrom ? appL10n().whDocDocumentLevel : appL10n().whDocLineLevel,
                                   style: TextStyle(
                                     fontSize: 10,
                                     color: isFromDocLevelFrom
@@ -2948,14 +2950,14 @@ class _WarehouseDocumentFormDialogState
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'انبار مقصد: #$whTo',
+                                  appL10n().whDocDestinationWarehouseP0('${whTo}'),
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(fontWeight: FontWeight.w500),
                                 ),
                               ),
                               Chip(
                                 label: Text(
-                                  isFromDocLevelTo ? 'سطح سند' : 'سطح ردیف',
+                                  isFromDocLevelTo ? appL10n().whDocDocumentLevel : appL10n().whDocLineLevel,
                                   style: TextStyle(
                                     fontSize: 10,
                                     color: isFromDocLevelTo
@@ -3009,10 +3011,10 @@ class _WarehouseDocumentFormDialogState
                               Expanded(
                                 child: Text(
                                   whFrom == null && whTo == null
-                                      ? 'انبار مبدا و مقصد مشخص نشده'
+                                      ? appL10n().whDocSourceAndDestinationWarehousesAreNot
                                       : whFrom == null
-                                      ? 'انبار مبدا مشخص نشده'
-                                      : 'انبار مقصد مشخص نشده',
+                                      ? appL10n().whDocFmSourceWarehouseIsNotSet
+                                      : appL10n().whDocFmDestinationWarehouseIsNotSet,
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
                                         color: Theme.of(
@@ -3039,14 +3041,14 @@ class _WarehouseDocumentFormDialogState
                       if (_docType == 'adjustment') ...[
                         DropdownButtonFormField<String>(
                           value: line['movement'] as String?,
-                          decoration: const InputDecoration(
-                            labelText: 'نوع حرکت',
+                          decoration: InputDecoration(
+                            labelText: appL10n().whDocMovementType,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
-                          items: const [
-                            DropdownMenuItem(value: 'in', child: Text('ورود')),
-                            DropdownMenuItem(value: 'out', child: Text('خروج')),
+                          items: [
+                            DropdownMenuItem(value: 'in', child: Text(appL10n().whDocInbound)),
+                            DropdownMenuItem(value: 'out', child: Text(appL10n().whDocOutbound)),
                           ],
                           onChanged: (value) {
                             if (value != null) {
@@ -3065,7 +3067,7 @@ class _WarehouseDocumentFormDialogState
                               ? (_) {}
                               : (id) =>
                                     _updateLine(index, {'warehouse_id': id}),
-                          label: 'انبار',
+                          label: appL10n().whDocWarehouse2,
                           isRequired: true,
                           selectDefaultWhenUnset: true,
                         ),
@@ -3081,14 +3083,14 @@ class _WarehouseDocumentFormDialogState
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           value: line['movement'] as String?,
-                          decoration: const InputDecoration(
-                            labelText: 'نوع حرکت',
+                          decoration: InputDecoration(
+                            labelText: appL10n().whDocMovementType,
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),
-                          items: const [
-                            DropdownMenuItem(value: 'in', child: Text('ورود')),
-                            DropdownMenuItem(value: 'out', child: Text('خروج')),
+                          items: [
+                            DropdownMenuItem(value: 'in', child: Text(appL10n().whDocInbound)),
+                            DropdownMenuItem(value: 'out', child: Text(appL10n().whDocOutbound)),
                           ],
                           onChanged: _isPosted
                               ? null
@@ -3110,7 +3112,7 @@ class _WarehouseDocumentFormDialogState
                               ? (_) {}
                               : (id) =>
                                     _updateLine(index, {'warehouse_id': id}),
-                          label: 'انبار',
+                          label: appL10n().whDocWarehouse2,
                           isRequired: true,
                           selectDefaultWhenUnset: true,
                         ),
@@ -3168,25 +3170,25 @@ class _WarehouseDocumentFormDialogState
                             onPressed: _saving
                                 ? null
                                 : () => Navigator.of(context).pop(),
-                            tooltip: 'بستن',
+                            tooltip: appL10n().whDocClose,
                           ),
                           title: Text(
                             _isEditMode
-                                ? 'ویرایش حواله'
+                                ? appL10n().whDocEditTransfer
                                 : (_isFromInvoice
-                                      ? 'ایجاد حواله از فاکتور'
-                                      : 'ایجاد حواله دستی'),
+                                      ? appL10n().whDocCreateTransferFromInvoice
+                                      : appL10n().createWarehouseDocument),
                           ),
                           bottom: TabBar(
                             isScrollable: true,
-                            tabs: const [
+                            tabs: [
                               Tab(
-                                text: 'سند',
+                                text: appL10n().whDocDocument,
                                 icon: Icon(Icons.article_outlined),
                               ),
-                              Tab(text: 'خطوط', icon: Icon(Icons.list_alt)),
+                              Tab(text: appL10n().whDocLines, icon: Icon(Icons.list_alt)),
                               Tab(
-                                text: 'ارسال',
+                                text: appL10n().whDocShipping,
                                 icon: Icon(Icons.local_shipping_outlined),
                               ),
                             ],
@@ -3223,7 +3225,7 @@ class _WarehouseDocumentFormDialogState
                                               CrossAxisAlignment.stretch,
                                           children: [
                                             Text(
-                                              'هنوز خطی اضافه نشده است.',
+                                              appL10n().whDocNoLinesHaveBeenAddedYet,
                                               style: Theme.of(
                                                 context,
                                               ).textTheme.bodyLarge,
@@ -3232,8 +3234,8 @@ class _WarehouseDocumentFormDialogState
                                             FilledButton.tonalIcon(
                                               onPressed: _addLine,
                                               icon: const Icon(Icons.add),
-                                              label: const Text(
-                                                'افزودن اولین خط',
+                                              label: Text(
+                                                appL10n().whDocAddFirstLine,
                                               ),
                                             ),
                                           ],
@@ -3257,7 +3259,7 @@ class _WarehouseDocumentFormDialogState
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Text(
-                                    'اطلاعات ارسال (اختیاری)',
+                                    appL10n().whDocShippingInfoOptional,
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleSmall
@@ -3291,14 +3293,14 @@ class _WarehouseDocumentFormDialogState
                                                 strokeWidth: 2,
                                               ),
                                             )
-                                          : const Text('ذخیره'),
+                                          : Text(appL10n().whDocSave),
                                     ),
                                   ),
                                   TextButton(
                                     onPressed: _saving
                                         ? null
                                         : () => Navigator.of(context).pop(),
-                                    child: const Text('انصراف'),
+                                    child: Text(appL10n().whDocCancel),
                                   ),
                                 ],
                               ),
@@ -3347,10 +3349,10 @@ class _WarehouseDocumentFormDialogState
                     Expanded(
                       child: Text(
                         _isEditMode
-                            ? 'ویرایش حواله'
+                            ? appL10n().whDocEditTransfer
                             : (_isFromInvoice
-                                  ? 'ایجاد حواله از فاکتور'
-                                  : 'ایجاد حواله دستی'),
+                                  ? appL10n().whDocCreateTransferFromInvoice
+                                  : appL10n().createWarehouseDocument),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -3361,7 +3363,7 @@ class _WarehouseDocumentFormDialogState
                       onPressed: _saving
                           ? null
                           : () => Navigator.of(context).pop(),
-                      tooltip: 'بستن',
+                      tooltip: appL10n().whDocClose,
                     ),
                   ],
                 ),
@@ -3394,10 +3396,10 @@ class _WarehouseDocumentFormDialogState
                                 const SizedBox(height: 12),
                                 _buildLinesToolbar(mobileLayout: false),
                                 if (_lines.isEmpty)
-                                  const Padding(
+                                  Padding(
                                     padding: EdgeInsets.all(16),
                                     child: Center(
-                                      child: Text('هیچ خطی وجود ندارد'),
+                                      child: Text(appL10n().whDocThereAreNoLines),
                                     ),
                                   )
                                 else
@@ -3440,7 +3442,7 @@ class _WarehouseDocumentFormDialogState
                                         strokeWidth: 2,
                                       ),
                                     )
-                                  : const Text('ذخیره'),
+                                  : Text(appL10n().whDocSave),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -3450,7 +3452,7 @@ class _WarehouseDocumentFormDialogState
                               onPressed: _saving
                                   ? null
                                   : () => Navigator.of(context).pop(),
-                              child: const Text('انصراف'),
+                              child: Text(appL10n().whDocCancel),
                             ),
                           ),
                         ],
@@ -3463,7 +3465,7 @@ class _WarehouseDocumentFormDialogState
                           onPressed: _saving
                               ? null
                               : () => Navigator.of(context).pop(),
-                          child: const Text('انصراف'),
+                          child: Text(appL10n().whDocCancel),
                         ),
                         const SizedBox(width: 8),
                         FilledButton(
@@ -3476,7 +3478,7 @@ class _WarehouseDocumentFormDialogState
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : const Text('ذخیره'),
+                              : Text(appL10n().whDocSave),
                         ),
                       ],
                     );
@@ -3591,18 +3593,18 @@ class _ProductInstancesManagerDialogState
     final attrs = instance['custom_attributes'] as Map<String, dynamic>?;
 
     if (serial != null && serial.isNotEmpty) {
-      parts.add('سریال: $serial');
+      parts.add(appL10n().qsSerialP0('${serial}'));
     }
     if (barcode != null && barcode.isNotEmpty) {
-      parts.add('بارکد: $barcode');
+      parts.add(appL10n().qsBarcodeP0('${barcode}'));
     }
     final mfg = instance['manufacturing_date']?.toString();
     final exp = instance['expiry_date']?.toString();
     if (mfg != null && mfg.isNotEmpty) {
-      parts.add('${AppLocalizations.of(context).expiryColManufacturing}: $mfg');
+      parts.add('${appL10n().expiryColManufacturing}: $mfg');
     }
     if (exp != null && exp.isNotEmpty) {
-      parts.add('${AppLocalizations.of(context).expiryColExpiry}: $exp');
+      parts.add('${appL10n().expiryColExpiry}: $exp');
     }
     if (attrs != null && attrs.isNotEmpty) {
       // ساخت attributesMap از productAttributes
@@ -3621,11 +3623,11 @@ class _ProductInstancesManagerDialogState
         isJalali,
       );
       if (formattedAttrs.isNotEmpty) {
-        parts.add('ویژگی‌ها: $formattedAttrs');
+        parts.add(appL10n().whDocFmAttributesP0('${formattedAttrs}'));
       }
     }
 
-    return parts.isEmpty ? 'بدون اطلاعات' : parts.join(' | ');
+    return parts.isEmpty ? appL10n().whDocNoInformation : parts.join(' | ');
   }
 
   @override
@@ -3664,7 +3666,7 @@ class _ProductInstancesManagerDialogState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'مدیریت کالاهای یونیک',
+                          appL10n().whDocManageUniqueItems,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -3678,7 +3680,7 @@ class _ProductInstancesManagerDialogState
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: () => Navigator.of(context).pop(),
-                    tooltip: 'بستن',
+                    tooltip: appL10n().whDocClose,
                   ),
                 ],
               ),
@@ -3709,8 +3711,8 @@ class _ProductInstancesManagerDialogState
                       children: [
                         Text(
                           isComplete
-                              ? 'تکمیل شده: ${_instances.length} از ${widget.requiredQuantity}'
-                              : 'ثبت شده: ${_instances.length} از ${widget.requiredQuantity}',
+                              ? appL10n().whDocCompletedP0OfP1('${_instances.length}', '${widget.requiredQuantity}')
+                              : appL10n().whDocRecordedP0OfP1('${_instances.length}', '${widget.requiredQuantity}'),
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.w500,
@@ -3721,7 +3723,7 @@ class _ProductInstancesManagerDialogState
                         ),
                         if (!isComplete)
                           Text(
-                            'نکته: می‌توانید کمتر از ${widget.requiredQuantity} مورد ثبت کنید. موجودی از تعداد حواله محاسبه می‌شود.',
+                            appL10n().whDocTipYouCanRecordFewerThan('${widget.requiredQuantity}'),
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
                                   color: Theme.of(
@@ -3752,7 +3754,7 @@ class _ProductInstancesManagerDialogState
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'هیچ کالایی ثبت نشده است',
+                              appL10n().whDocNoItemsHaveBeenRecorded,
                               style: Theme.of(context).textTheme.bodyLarge
                                   ?.copyWith(color: Colors.grey[600]),
                             ),
@@ -3790,7 +3792,7 @@ class _ProductInstancesManagerDialogState
                                   IconButton(
                                     icon: const Icon(Icons.edit, size: 20),
                                     onPressed: () => _editInstance(index),
-                                    tooltip: 'ویرایش',
+                                    tooltip: appL10n().whDocEdit,
                                     color: Theme.of(
                                       context,
                                     ).colorScheme.primary,
@@ -3801,7 +3803,7 @@ class _ProductInstancesManagerDialogState
                                       size: 20,
                                     ),
                                     onPressed: () => _deleteInstance(index),
-                                    tooltip: 'حذف',
+                                    tooltip: appL10n().whDocDelete,
                                     color: Theme.of(context).colorScheme.error,
                                   ),
                                 ],
@@ -3824,20 +3826,20 @@ class _ProductInstancesManagerDialogState
                   TextButton.icon(
                     onPressed: _addInstance,
                     icon: const Icon(Icons.add),
-                    label: const Text('افزودن کالا'),
+                    label: Text(appL10n().whDocAddItem),
                   ),
                   Row(
                     children: [
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('انصراف'),
+                        child: Text(appL10n().whDocCancel),
                       ),
                       const SizedBox(width: 8),
                       FilledButton(
                         onPressed: _instances.isNotEmpty
                             ? () => Navigator.of(context).pop(_instances)
                             : null,
-                        child: const Text('ذخیره'),
+                        child: Text(appL10n().whDocSave),
                       ),
                     ],
                   ),

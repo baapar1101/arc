@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/business_panel_ui_store.dart';
 import '../../core/api_client.dart';
@@ -399,7 +400,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     if (_loading) {
@@ -453,7 +454,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'تغییرات ذخیره نشده دارید.',
+                          appL10n().appearSetYouHaveUnsavedChanges,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSecondaryContainer,
                             fontWeight: FontWeight.w600,
@@ -462,7 +463,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                       ),
                       TextButton(
                         onPressed: _saving ? null : _discardChanges,
-                        child: const Text('لغو تغییرات'),
+                        child: Text(appL10n().appearSetDiscardChanges),
                       ),
                     ],
                   ),
@@ -551,12 +552,12 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('چیدمان منوی پنل کسب‌وکار', style: theme.textTheme.titleMedium),
+                    Text(appL10n().appearSetBusinessPanelMenuLayout, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<int>(
                       value: _selectedBusinessId,
-                      decoration: const InputDecoration(
-                        labelText: 'کسب‌وکار',
+                      decoration: InputDecoration(
+                        labelText: appL10n().mobileLauncherBusinessFallback,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -583,23 +584,21 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                     else ...[
                       _dashboardRow(theme),
                       const SizedBox(height: 16),
-                      _menuSection(theme, title: 'ابزارهای کاربردی', order: _orderPractical,
+                      _menuSection(theme, title: appL10n().practicalTools, order: _orderPractical,
                           setOrder: (v) => setState(() => _orderPractical = v), onResetSection: () => _resetSectionToDefault('practical')),
                       const Divider(height: 24),
-                      _menuSection(theme, title: 'حسابداری', order: _orderAccounting,
+                      _menuSection(theme, title: appL10n().accounting, order: _orderAccounting,
                           setOrder: (v) => setState(() => _orderAccounting = v), onResetSection: () => _resetSectionToDefault('accounting')),
                       const Divider(height: 24),
-                      _menuSection(theme, title: 'برنامه‌های جانبی', order: _orderPrograms,
+                      _menuSection(theme, title: appL10n().appearSetAddOnApps, order: _orderPrograms,
                           setOrder: (v) => setState(() => _orderPrograms = v), onResetSection: () => _resetSectionToDefault('programs')),
                       const Divider(height: 24),
-                      _menuSection(theme, title: 'سایر', order: _orderOther,
+                      _menuSection(theme, title: appL10n().other, order: _orderOther,
                           setOrder: (v) => setState(() => _orderOther = _pinFooterMenuKeys(v)), onResetSection: () => _resetSectionToDefault('other')),
                     ],
                     const SizedBox(height: 8),
                     Text(
-                      'در هر بخش می‌توانید ترتیب را با کشیدن عوض کنید. '
-                      'آیتم‌های بازشونده را برای مرتب‌سازی زیرمنوها باز کنید. '
-                      'جداکننده‌های بصری در منو به‌صورت خودکار حفظ می‌شوند.',
+                      '${appL10n().appearSetInEachSectionYouCanDrag}${appL10n().appearSetExpandItemsToReorderSubmenus}${appL10n().appearSetVisualSeparatorsInTheMenuAre}',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -613,15 +612,15 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('پیش‌نمایش و وضعیت', style: theme.textTheme.titleSmall),
+                    Text(appL10n().appearSetPreviewAndStatus, style: theme.textTheme.titleSmall),
                     const SizedBox(height: 8),
                     Text(
-                      'مجموع آیتم‌های مخفی: ${_hiddenKeys.length}',
+                      appL10n().appearSetHiddenItemsP0('${_hiddenKeys.length}'),
                       style: theme.textTheme.bodySmall,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'ترتیب نهایی ریشه: ${_canonicalFlatRoot().join('  |  ')}',
+                      appL10n().appearSetFinalRootOrderP0('${_canonicalFlatRoot().join('  |  ')}'),
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontFamily: 'monospace',
                       ),
@@ -644,16 +643,16 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                           final confirm = await showGlassDialog<bool>(
                             context: context,
                             builder: (ctx) => AlertDialog(
-                              title: const Text('بازگشت به چیدمان پیش‌فرض'),
-                              content: const Text('همه بخش‌های منو به حالت پیش‌فرض برگردند؟'),
+                              title: Text(appL10n().appearSetResetToDefaultLayout),
+                              content: Text(appL10n().appearSetResetAllMenuSectionsToThe),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.of(ctx).pop(false),
-                                  child: const Text('انصراف'),
+                                  child: Text(appL10n().cancel),
                                 ),
                                 FilledButton(
                                   onPressed: () => Navigator.of(ctx).pop(true),
-                                  child: const Text('تایید'),
+                                  child: Text(appL10n().reportTemplateSetDefaultTitle),
                                 ),
                               ],
                             ),
@@ -661,7 +660,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                           if (confirm == true) _resetAllMenuToDefaults();
                         },
                   icon: const Icon(Icons.restore_outlined),
-                  label: const Text('بازگشت به پیش‌فرض'),
+                  label: Text(appL10n().aAiPromptsAdminPageRestoreDefault),
                 ),
                 FilledButton.icon(
                   onPressed: _saving || !_hasUnsavedChanges ? null : _save,
@@ -684,14 +683,14 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
 
   Widget _dashboardRow(ThemeData theme) {
     const key = 'dashboard';
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final hidden = _hiddenKeys.contains(key);
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(Icons.dashboard_outlined, color: theme.colorScheme.primary),
       title: Text(businessMenuItemLabel(t, key), style: theme.textTheme.titleSmall),
       subtitle: Text(
-        hidden ? 'مخفی' : 'بعد از ذخیره، در اول منو نمایش داده می‌شود',
+        hidden ? appL10n().hidden : appL10n().appearSetAfterSavingItAppearsAtThe,
         style: theme.textTheme.bodySmall?.copyWith(
           color: hidden ? theme.colorScheme.error : theme.colorScheme.outline,
         ),
@@ -731,7 +730,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
             TextButton.icon(
               onPressed: _saving ? null : onResetSection,
               icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('ریست بخش'),
+              label: Text(appL10n().appearSetResetSection),
             ),
           ],
         ),
@@ -757,7 +756,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
 
   Widget _menuKeyTile(ThemeData theme, List<String> orderList, int index, String sectionTitle) {
     final key = orderList[index];
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final label = businessMenuItemLabel(t, key);
     final hidden = _hiddenKeys.contains(key);
     final childKeys = _defaultChildrenOrder[key];
@@ -789,7 +788,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
         title: titleRow,
         subtitle: Text(
-          hidden ? 'مخفی' : 'نمایش',
+          hidden ? appL10n().hidden : appL10n().visibility,
           style: TextStyle(color: hidden ? theme.colorScheme.error : theme.colorScheme.primary, fontSize: 11),
         ),
         trailing: Switch(
@@ -840,7 +839,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
         ],
       ),
       subtitle: Text(
-        hidden ? 'کل گروه مخفی است' : 'زیرمنوها را اینجا مرتب کنید',
+        hidden ? appL10n().appearSetTheWholeGroupIsHidden : appL10n().appearSetReorderSubmenusHere,
         style: theme.textTheme.bodySmall?.copyWith(
           color: hidden ? theme.colorScheme.error : theme.colorScheme.outline,
         ),
@@ -873,7 +872,7 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
                       leading: ReorderableDragStartListener(index: ci, child: Icon(Icons.drag_handle, size: 18, color: theme.colorScheme.outline)),
                       title: Text(businessMenuItemLabel(t, ck)),
                       subtitle: Text(
-                        cHidden ? 'مخفی' : 'نمایش',
+                        cHidden ? appL10n().hidden : appL10n().visibility,
                         style: TextStyle(fontSize: 11, color: cHidden ? theme.colorScheme.error : theme.colorScheme.primary),
                       ),
                       trailing: Switch(
@@ -972,12 +971,12 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
       if (!mounted) return;
       _captureBaseline();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).appearanceSaved)),
+        SnackBar(content: Text(appL10n().appearanceSaved)),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).appearanceSaveError)),
+        SnackBar(content: Text(appL10n().appearanceSaveError)),
       );
     } finally {
       if (mounted) setState(() => _saving = false);

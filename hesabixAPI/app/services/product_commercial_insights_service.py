@@ -191,15 +191,15 @@ def get_product_commercial_insights(
 ) -> Dict[str, Any]:
 	bucket = str(bucket or "month").strip().lower()
 	if bucket not in ALLOWED_BUCKETS:
-		raise ApiError("BAD_BUCKET", "bucket باید یکی از day|week|month باشد", http_status=422)
+		raise ApiError("BAD_BUCKET", "BAD_BUCKET", http_status=422)
 
 	proc = db.query(Product).filter(and_(Product.id == int(product_id), Product.business_id == int(business_id))).first()
 	if not proc:
-		raise ApiError("NOT_FOUND", "محصول یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 
 	b = db.query(Business).filter(Business.id == int(business_id)).first()
 	if not b:
-		raise ApiError("BUSINESS_NOT_FOUND", "کسب‌وکار یافت نشد", http_status=404)
+		raise ApiError("BUSINESS_NOT_FOUND", "BUSINESS_NOT_FOUND", http_status=404)
 
 	base_currency_payload = _build_base_currency_payload(db, b)
 
@@ -225,7 +225,7 @@ def get_product_commercial_insights(
 	if date_from is None:
 		date_from = date_to - timedelta(days=365)
 	if date_from > date_to:
-		raise ApiError("BAD_RANGE", "date_from نمی‌تواند بعد از date_to باشد", http_status=422)
+		raise ApiError("BAD_RANGE", "BAD_RANGE", http_status=422)
 
 	wh_exists = exists().where(
 		and_(

@@ -46,9 +46,7 @@ def require_allowed_origins(raw: Any) -> list[str]:
     """
     hosts = normalize_allowed_origins(raw)
     if not hosts:
-        raise ApiError(
-            "CRM_CHAT_ORIGINS_REQUIRED",
-            "حداقل یک مبدأ مجاز برای ویجت چت لازم است.",
+        raise ApiError("CRM_CHAT_ORIGINS_REQUIRED", "CRM_CHAT_ORIGINS_REQUIRED",
             http_status=400,
         )
     return hosts
@@ -60,9 +58,7 @@ def assert_bulk_delete_confirmed(*, status: Optional[str], confirm_all: bool) ->
         return
     if confirm_all:
         return
-    raise ApiError(
-        "CRM_CHAT_BULK_DELETE_CONFIRMATION_REQUIRED",
-        "حذف همه مکالمات فقط با تأیید صریح ممکن است.",
+    raise ApiError("CRM_CHAT_BULK_DELETE_CONFIRMATION_REQUIRED", "CRM_CHAT_BULK_DELETE_CONFIRMATION_REQUIRED",
         http_status=400,
     )
 
@@ -76,9 +72,7 @@ def assert_document_in_business(db: Session, business_id: int, document_id: Opti
         .first()
     )
     if row is None:
-        raise ApiError(
-            "CRM_DOCUMENT_NOT_IN_BUSINESS",
-            "سند انتخاب‌شده متعلق به این کسب‌وکار نیست.",
+        raise ApiError("CRM_DOCUMENT_NOT_IN_BUSINESS", "CRM_DOCUMENT_NOT_IN_BUSINESS",
             http_status=400,
         )
 
@@ -95,8 +89,6 @@ def assert_currency_enabled_for_business(db: Session, business_id: int, currency
         .first()
     )
     if row is None:
-        raise ApiError(
-            "CRM_CURRENCY_NOT_IN_BUSINESS",
-            "ارز انتخاب‌شده برای این کسب‌وکار فعال نیست.",
+        raise ApiError("CRM_CURRENCY_NOT_IN_BUSINESS", "CRM_CURRENCY_NOT_IN_BUSINESS",
             http_status=400,
         )

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/ai_voice_models.dart';
 
 /// انتخاب فشردهٔ موتور STT یا صدای TTS داخل composer.
@@ -26,7 +27,7 @@ class AIChatVoicePickChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tooltip = _isStt ? l10n.aiVoicePickStt : l10n.aiVoicePickTts;

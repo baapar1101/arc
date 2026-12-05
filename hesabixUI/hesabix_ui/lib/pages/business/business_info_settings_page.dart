@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart' as dio;
 import 'package:file_picker/file_picker.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/models/account_model.dart';
 import 'package:hesabix_ui/models/business_models.dart';
@@ -20,6 +21,7 @@ import '../../utils/responsive_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
 import '../../widgets/invoice/account_tree_combobox_widget.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
+import '../../widgets/profile/new_business/new_business_labels.dart';
 
 class BusinessInfoSettingsPage extends StatefulWidget {
   final int businessId;
@@ -308,7 +310,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در بارگذاری ارزها: ${ErrorExtractor.forContext(e, context)}',
+          message: appL10n().bizInfoErrorLoadingCurrenciesP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     }
@@ -503,7 +505,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
     final payload = _buildUpdatePayload();
     if (payload.isEmpty) {
       if (mounted) {
-        SnackBarHelper.show(context, message: 'بدون تغییر');
+        SnackBarHelper.show(context, message: appL10n().bizInfoNoChange);
       }
       return;
     }
@@ -515,11 +517,11 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       final resp = await _apiClient.put('/api/v1/businesses/${widget.businessId}', data: payload);
       if (resp.data['success'] == true) {
         if (mounted) {
-          SnackBarHelper.show(context, message: 'با موفقیت ذخیره شد');
+          SnackBarHelper.show(context, message: appL10n().bizInfoSavedSuccessfully);
           context.go('/business/${widget.businessId}/settings');
         }
       } else {
-        throw Exception(resp.data['message'] ?? 'خطا در ذخیره تغییرات');
+        throw Exception(resp.data['message'] ?? appL10n().bizInfoErrorSavingChanges);
       }
     } catch (e) {
       final msg = ErrorExtractor.forContext(e, context);
@@ -591,7 +593,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       );
       _logoBytes = Uint8List.fromList(bytes);
       if (mounted) {
-        SnackBarHelper.show(context, message: 'لوگو با موفقیت ذخیره شد');
+        SnackBarHelper.show(context, message: appL10n().bizInfoLogoSavedSuccessfully);
       }
     } on dio.DioException catch (e) {
       if (mounted) {
@@ -627,7 +629,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       );
       _stampBytes = Uint8List.fromList(bytes);
       if (mounted) {
-        SnackBarHelper.show(context, message: 'مهر/امضا با موفقیت ذخیره شد');
+        SnackBarHelper.show(context, message: appL10n().bizInfoStampSignatureSavedSuccessfully);
       }
     } on dio.DioException catch (e) {
       if (mounted) {
@@ -680,7 +682,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       }
       if (code == 'FILE_SIZE_EXCEEDED') {
         if (mounted) {
-          final msg = err['message'] as String? ?? 'حجم فایل بیش از حد مجاز است';
+          final msg = err['message'] as String? ?? appL10n().bizInfoTheFileIsTooLarge;
           SnackBarHelper.showError(context, message: msg);
         }
         return;
@@ -714,7 +716,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
 
   Future<void> _showNoStoragePlanDialog(Map<String, dynamic> error) async {
     final msg = error['message'] as String? ??
-        'هیچ بستهٔ فعال فضای ذخیره‌سازی برای این کسب‌وکار وجود ندارد.';
+        appL10n().bizInfoThisBusinessHasNoActiveStorage;
     final theme = Theme.of(context);
     final stateContext = context;
     await showGlassDialog<void>(
@@ -736,9 +738,9 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               ),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'بسته فضای ذخیره‌سازی',
+                appL10n().bizInfoStoragePlan,
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
               ),
             ),
@@ -756,7 +758,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('بستن'),
+            child: Text(appL10n().bizInfoClose),
           ),
           FilledButton.icon(
             onPressed: () {
@@ -766,7 +768,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               }
             },
             icon: const Icon(Icons.storage_outlined),
-            label: const Text('مدیریت فضا و بسته‌ها'),
+            label: Text(appL10n().bizInfoManageStorageAndPlans),
           ),
         ],
       ),
@@ -814,9 +816,9 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 ),
               ),
               const SizedBox(width: 16),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'محدودیت ذخیره‌سازی',
+                  appL10n().bizInfoStorageLimit,
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 20,
@@ -832,7 +834,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                error['message'] as String? ?? 'حجم فایل از محدودیت ذخیره‌سازی تجاوز می‌کند',
+                error['message'] as String? ?? appL10n().bizInfoTheFileExceedsTheStorageLimit,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   height: 1.6,
                   color: theme.colorScheme.onSurface,
@@ -858,18 +860,18 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoRow('محدودیت کل:', '${totalLimit.toStringAsFixed(3)} GB', theme),
+                    _buildInfoRow(appL10n().storageFilesTotalLimit, '${totalLimit.toStringAsFixed(3)} GB', theme),
                     const SizedBox(height: 12),
-                    _buildInfoRow('استفاده شده:', '${currentUsage.toStringAsFixed(3)} GB', theme),
+                    _buildInfoRow(appL10n().storageFilesUsed, '${currentUsage.toStringAsFixed(3)} GB', theme),
                     const SizedBox(height: 12),
-                    _buildInfoRow('موجود:', '${available.toStringAsFixed(3)} GB', theme),
+                    _buildInfoRow(appL10n().storageFilesAvailable, '${available.toStringAsFixed(3)} GB', theme),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
                       child: Divider(),
                     ),
-                    _buildInfoRow('حجم مورد نیاز:', '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
+                    _buildInfoRow(appL10n().storageFilesRequiredSize, '${required.toStringAsFixed(3)} GB', theme, isHighlight: true),
                     const SizedBox(height: 12),
-                    _buildInfoRow('حجم اضافی:', '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
+                    _buildInfoRow(appL10n().storageFilesExtraSize, '${overUsage.toStringAsFixed(3)} GB', theme, isHighlight: true, isError: true),
                   ],
                 ),
               ),
@@ -890,7 +892,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'برای آپلود این فایل، لطفاً پلن ذخیره‌سازی خود را ارتقا دهید.',
+                        appL10n().bizInfoUpgradeYourStoragePlanToUpload,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
                           height: 1.5,
@@ -909,7 +911,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
-            child: const Text('متوجه شدم'),
+            child: Text(appL10n().bizInfoGotIt),
           ),
         ],
       ),
@@ -961,7 +963,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
 
     if (_loading) {
@@ -1111,7 +1113,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               _buildTextField(controller: _economicIdController, label: t.economicId),
 
               const SizedBox(height: 24),
-              _buildSectionTitle('لوگو و مهر کسب‌وکار', cs),
+              _buildSectionTitle(appL10n().bizInfoBusinessLogoAndStamp, cs),
               const SizedBox(height: 8),
               LayoutBuilder(
                 builder: (context, constraints) {
@@ -1167,16 +1169,16 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 controller: _defaultPhoneRegionController,
                 textCapitalization: TextCapitalization.characters,
                 maxLength: 2,
-                decoration: const InputDecoration(
-                  labelText: 'منطقه پیش‌فرض شماره‌های محلی',
+                decoration: InputDecoration(
+                  labelText: appL10n().bizInfoDefaultRegionForLocalNumbers,
                   hintText: 'IR',
-                  helperText: 'کد دوحرفی کشور مانند IR، AE، TR یا US؛ شماره‌های دارای + مستقل از این تنظیم هستند.',
+                  helperText: appL10n().bizInfoTwoLetterCountryCodeSuchAs,
                   counterText: '',
                 ),
                 validator: (value) {
                   final region = (value ?? '').trim();
                   if (!RegExp(r'^[A-Za-z]{2}$').hasMatch(region)) {
-                    return 'کد دوحرفی معتبر کشور را وارد کنید';
+                    return appL10n().bizInfEnterAValidTwoLetterCountry;
                   }
                   return null;
                 },
@@ -1186,15 +1188,15 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               const SizedBox(height: 12),
               _buildTextField(
                 controller: _displayTimezoneController,
-                label: 'منطقهٔ زمانی نمایش',
+                label: appL10n().bizInfoDisplayTimeZone,
                 hint: 'Asia/Tehran',
-                helperText: 'خالی = پیش‌فرض سیستم. فرمت IANA (مثل Asia/Tehran، Europe/Berlin)',
+                helperText: appL10n().bizInfoEmptySystemDefaultIanaFormatFor,
               ),
               
               // بخش ارز پیش‌فرض (فقط برای کسب‌وکارهایی که ارز پیش‌فرض ندارند)
               if (_original?.defaultCurrency == null) ...[
                 const SizedBox(height: 24),
-                _buildSectionTitle('ارز پیش‌فرض', cs),
+                _buildSectionTitle(appL10n().defaultCurrency, cs),
                 const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -1215,7 +1217,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'کسب‌وکار شما ارز پیش‌فرض تنظیم نکرده است. لطفاً یک ارز پیش‌فرض انتخاب کنید تا بتوانید سند حسابداری ثبت کنید.',
+                              appL10n().bizInfoThisBusinessHasNoDefaultCurrency,
                               style: TextStyle(
                                 color: cs.onSurface,
                                 fontSize: 13,
@@ -1230,10 +1232,10 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                       else
                         DropdownButtonFormField<int>(
                           value: _selectedDefaultCurrencyId,
-                          decoration: const InputDecoration(
-                            labelText: 'ارز پیش‌فرض *',
+                          decoration: InputDecoration(
+                            labelText: appL10n().bizInfoDefaultCurrency,
                             border: OutlineInputBorder(),
-                            helperText: 'این ارز به صورت پیش‌فرض در تمام اسناد حسابداری استفاده می‌شود',
+                            helperText: appL10n().bizInfoThisCurrencyIsUsedByDefault,
                           ),
                           items: _currencies.map((currency) {
                             return DropdownMenuItem<int>(
@@ -1248,7 +1250,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                           },
                           validator: (value) {
                             if (value == null) {
-                              return 'لطفاً ارز پیش‌فرض را انتخاب کنید';
+                              return appL10n().bizInfPleaseSelectTheDefaultCurrency;
                             }
                             return null;
                           },
@@ -1259,78 +1261,78 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               ],
               
               const SizedBox(height: 24),
-              _buildSectionTitle('تنظیمات اعتبار مشتریان', cs),
+              _buildSectionTitle(appL10n().bizInfCustomerCreditSettings, cs),
               const SizedBox(height: 8),
               SwitchListTile(
-                title: const Text('بررسی اعتبار مشتریان (پیش‌فرض)'),
-                subtitle: const Text('در صورت روشن بودن، به‌صورت پیش‌فرض اعتبار مشتریان بررسی می‌شود'),
+                title: Text(appL10n().bizInfoCustomerCreditCheckDefault),
+                subtitle: Text(appL10n().bizInfoWhenEnabledCustomerCreditIsChecked),
                 value: _checkCreditEnabledByDefault,
                 onChanged: (v) => setState(() => _checkCreditEnabledByDefault = v),
               ),
               const SizedBox(height: 8),
               TextFormField(
                 controller: _defaultCreditLimitController,
-                decoration: const InputDecoration(
-                  labelText: 'سقف اعتبار پیش‌فرض (ریال)',
+                decoration: InputDecoration(
+                  labelText: appL10n().bizInfoDefaultCreditLimitRial,
                   border: OutlineInputBorder(),
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
               ),
 
               const SizedBox(height: 24),
-              _buildSectionTitle('تنظیمات محاسبه سود فاکتور', cs),
+              _buildSectionTitle(appL10n().bizInfInvoiceProfitCalculationSettings, cs),
               const SizedBox(height: 8),
               _buildProfitCalculationSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle('به‌روزرسانی قیمت کالا از فاکتور', cs),
+              _buildSectionTitle(appL10n().bizInfUpdateProductPriceFromInvoice, cs),
               const SizedBox(height: 8),
               _buildInvoicePriceSyncSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).businessSettingsInvoiceGlobalDiscountTitle, cs),
+              _buildSectionTitle(appL10n().businessSettingsInvoiceGlobalDiscountTitle, cs),
               const SizedBox(height: 8),
               _buildInvoiceGlobalDiscountBusinessSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).invoiceWarehouseReleaseBusinessTitle, cs),
+              _buildSectionTitle(appL10n().invoiceWarehouseReleaseBusinessTitle, cs),
               const SizedBox(height: 8),
               _buildInvoiceWarehouseReleaseSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).invoicePurchaseAccountingBusinessTitle, cs),
+              _buildSectionTitle(appL10n().invoicePurchaseAccountingBusinessTitle, cs),
               const SizedBox(height: 8),
               _buildInvoicePurchaseAccountingSettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).invoiceMissingLineWarehousePolicySectionTitle, cs),
+              _buildSectionTitle(appL10n().invoiceMissingLineWarehousePolicySectionTitle, cs),
               const SizedBox(height: 8),
               _buildInvoiceMissingLineWarehousePolicySettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle(AppLocalizations.of(context).inventoryNegativePolicySectionTitle, cs),
+              _buildSectionTitle(appL10n().inventoryNegativePolicySectionTitle, cs),
               const SizedBox(height: 8),
               _buildInventoryNegativePolicySettings(cs),
 
               const SizedBox(height: 24),
-              _buildSectionTitle('واحدهای مشخصات فیزیکی کالا', cs),
+              _buildSectionTitle(appL10n().bizInfProductPhysicalSpecificationUnits, cs),
               const SizedBox(height: 8),
               _measurementUnitDropdown(
-                'واحد ابعاد کالا',
+                appL10n().bizInfProductDimensionUnit,
                 _productDimensionUnit,
                 ProductMeasurementUnit.dimensionUnits,
                 (unit) => setState(() => _productDimensionUnit = unit),
               ),
               const SizedBox(height: 12),
               _measurementUnitDropdown(
-                'واحد وزن کالا',
+                appL10n().bizInfProductWeightUnit,
                 _productWeightUnit,
                 ProductMeasurementUnit.weightUnits,
                 (unit) => setState(() => _productWeightUnit = unit),
               ),
 
               const SizedBox(height: 24),
-              _buildSectionTitle('کالای هزینه‌شده / کالای درآمدشده', cs),
+              _buildSectionTitle(appL10n().geiListExpensedIncomeGoods, cs),
               const SizedBox(height: 8),
               _buildGoodsExpenseIncomeSettings(cs),
 
@@ -1351,15 +1353,15 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             // روش محاسبه
             DropdownButtonFormField<String>(
               value: _invoiceProfitCalculationMethod,
-              decoration: const InputDecoration(
-                labelText: 'روش محاسبه سود',
-                helperText: 'نحوه محاسبه سود فاکتورها را انتخاب کنید',
+              decoration: InputDecoration(
+                labelText: appL10n().bizInfoProfitCalculationMethod,
+                helperText: appL10n().bizInfoChooseHowInvoiceProfitIsCalculated,
                 border: OutlineInputBorder(),
               ),
-              items: const [
-                DropdownMenuItem(value: 'automatic', child: Text('خودکار')),
-                DropdownMenuItem(value: 'manual', child: Text('دستی')),
-                DropdownMenuItem(value: 'disabled', child: Text('غیرفعال')),
+              items: [
+                DropdownMenuItem(value: 'automatic', child: Text(appL10n().bizInfoAutomatic)),
+                DropdownMenuItem(value: 'manual', child: Text(appL10n().bizInfoManual)),
+                DropdownMenuItem(value: 'disabled', child: Text(appL10n().bizInfoDisabled)),
               ],
               onChanged: (value) {
                 setState(() {
@@ -1372,51 +1374,51 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             if (_invoiceProfitCalculationMethod == 'automatic') ...[
               DropdownButtonFormField<String>(
                 value: _invoiceProfitCalculationBasis,
-                decoration: const InputDecoration(
-                  labelText: 'مبنای محاسبه هزینه',
-                  helperText: 'مبنای محاسبه هزینه برای سود را انتخاب کنید',
+                decoration: InputDecoration(
+                  labelText: appL10n().bizInfoCostBasis,
+                  helperText: appL10n().bizInfoChooseTheCostBasisUsedFor,
                   border: OutlineInputBorder(),
                 ),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'purchase_price',
-                    child: Text('قیمت خرید محصول'),
+                    child: Text(appL10n().bizInfoProductPurchasePrice),
                   ),
                   DropdownMenuItem(
                     value: 'cost_price',
-                    child: Text('قیمت تمام شده (از انبار)'),
+                    child: Text(appL10n().bizInfoCostFromWarehouse),
                   ),
                   DropdownMenuItem(
                     value: 'actual_cost',
-                    child: Text('هزینه واقعی'),
+                    child: Text(appL10n().bizInfoActualCost),
                   ),
                   DropdownMenuItem(
                     value: 'average_cost',
-                    child: Text('میانگین قیمت خرید'),
+                    child: Text(appL10n().bizInfoAveragePurchasePrice),
                   ),
                   DropdownMenuItem(
                     value: 'fifo',
-                    child: Text('FIFO (اول ورود، اول خروج)'),
+                    child: Text(appL10n().bizInfoFifoFirstInFirstOut),
                   ),
                   DropdownMenuItem(
                     value: 'fifo_jbfn',
-                    child: Text('FIFO JBFN (کسری از خریدهای بعدی تا تاریخ سند)'),
+                    child: Text(appL10n().bizInfoFifoJbfnShortageFromLaterPurchases),
                   ),
                   DropdownMenuItem(
                     value: 'lifo',
-                    child: Text('LIFO (آخر ورود، اول خروج)'),
+                    child: Text(appL10n().bizInfoLifoLastInFirstOut),
                   ),
                   DropdownMenuItem(
                     value: 'weighted_average',
-                    child: Text('میانگین وزنی خریدها (تا تاریخ سند)'),
+                    child: Text(appL10n().bizInfoWeightedAverageOfPurchasesUntilDocument),
                   ),
                   DropdownMenuItem(
                     value: 'moving_weighted_average',
-                    child: Text('میانگین موزون متحرک (WMA دائمی)'),
+                    child: Text(appL10n().bizInfoMovingWeightedAveragePerpetualWma),
                   ),
                   DropdownMenuItem(
                     value: 'standard_cost',
-                    child: Text('هزینه استاندارد'),
+                    child: Text(appL10n().bizInfoStandardCost),
                   ),
                 ],
                 onChanged: (value) {
@@ -1432,20 +1434,20 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
                   value: _invoiceProfitFifoShortageMode,
-                  decoration: const InputDecoration(
-                    labelText: 'سیاست کسری (FIFO / LIFO / WMA / FIFO JBFN)',
+                  decoration: InputDecoration(
+                    labelText: appL10n().bizInfoShortagePolicyFifoLifoWmaFifo,
                     helperText:
-                        'در کمبود موجودی: آخرین بهای موزون / لایه، یا میانگین خرید تا تاریخ سند (برای FIFO، LIFO، WMA، FIFO JBFN)',
+                        appL10n().bizInfoOnShortageLastWeightedLayerCost,
                     border: OutlineInputBorder(),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                       value: 'perpetual_mixed',
-                      child: Text('لایه‌ها + آخرین قیمت لایه (پیش‌فرض قبلی)'),
+                      child: Text(appL10n().bizInfoLayersLastLayerPricePreviousDefault),
                     ),
                     DropdownMenuItem(
                       value: 'average_purchase_on_shortage',
-                      child: Text('میانگین خرید برای بخش بدون لایه'),
+                      child: Text(appL10n().bizInfoAveragePurchaseForTheUnlayeredPortion),
                     ),
                   ],
                   onChanged: (value) {
@@ -1460,23 +1462,23 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
                   initialValue: _invoiceProfitMissingPurchasePricePolicy,
-                  decoration: const InputDecoration(
-                    labelText: 'رفتار قیمت خرید نامشخص',
-                    helperText: 'اگر هنگام ثبت فروش، قیمت خرید محصول تعریف نشده باشد چه رفتاری انجام شود؟',
+                  decoration: InputDecoration(
+                    labelText: appL10n().bizInfoMissingPurchasePriceBehavior,
+                    helperText: appL10n().bizInfoWhatShouldHappenIfTheProduct,
                     border: OutlineInputBorder(),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                       value: 'block_calculation',
-                      child: Text('جلوگیری از ثبت/محاسبه تا تعیین قیمت خرید'),
+                      child: Text(appL10n().bizInfoBlockPostingCalculationUntilAPurchase),
                     ),
                     DropdownMenuItem(
                       value: 'use_line_cost_price',
-                      child: Text('استفاده از بهای پایه ثبت‌شده روی ردیف؛ در نبود آن توقف'),
+                      child: Text(appL10n().bizInfoUseTheBaseCostOnThe),
                     ),
                     DropdownMenuItem(
                       value: 'zero_cost',
-                      child: Text('محاسبه با هزینه صفر (رفتار سازگار قبلی)'),
+                      child: Text(appL10n().bizInfoCalculateWithZeroCostPreviousCompatible),
                     ),
                   ],
                   onChanged: (value) {
@@ -1489,23 +1491,23 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               // نوع محاسبه سود
               DropdownButtonFormField<String>(
                 value: _invoiceProfitCalculationType,
-                decoration: const InputDecoration(
-                  labelText: 'نوع محاسبه سود',
-                  helperText: 'نوع سود مورد نظر را انتخاب کنید',
+                decoration: InputDecoration(
+                  labelText: appL10n().bizInfoProfitCalculationType,
+                  helperText: appL10n().bizInfoChooseTheProfitType,
                   border: OutlineInputBorder(),
                 ),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'gross',
-                    child: Text('سود ناخالص (بدون هزینه‌ها)'),
+                    child: Text(appL10n().bizInfoGrossProfitWithoutExpenses),
                   ),
                   DropdownMenuItem(
                     value: 'net',
-                    child: Text('سود خالص (با هزینه‌ها)'),
+                    child: Text(appL10n().bizInfoNetProfitWithExpenses),
                   ),
                   DropdownMenuItem(
                     value: 'both',
-                    child: Text('هر دو (ناخالص و خالص)'),
+                    child: Text(appL10n().bizInfoBothGrossAndNet),
                   ),
                 ],
                 onChanged: (value) {
@@ -1517,20 +1519,20 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 value: _invoiceProfitLedgerRecognitionBasis,
-                decoration: const InputDecoration(
-                  labelText: 'شناسایی بهای تمام‌شده قطعی (دفتر)',
+                decoration: InputDecoration(
+                  labelText: appL10n().bizInfoRecognizePostedCostLedger,
                   helperText:
-                      '«تحلیلی» در gross_profit همیشه با تنظیمات جاری محاسبه می‌شود؛ این گزینه تعیین می‌کند ثبت قطعی روی خط فاکتور چه زمانی انجام شود.',
+                      appL10n().bizInfoTheAnalyticalGrossProfitIsAlways,
                   border: OutlineInputBorder(),
                 ),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'warehouse_document_posting',
-                    child: Text('هنگام قطعی شدن حواله انبار مرتبط با فاکتور'),
+                    child: Text(appL10n().bizInfoWhenTheRelatedWarehouseTransferIs),
                   ),
                   DropdownMenuItem(
                     value: 'sales_invoice_document',
-                    child: Text('هنگام ثبت فاکتور قطعی (بدون انتظار برای حواله)'),
+                    child: Text(appL10n().bizInfoWhenTheInvoiceIsPostedWithout),
                   ),
                 ],
                 onChanged: (value) {
@@ -1543,8 +1545,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               if (_invoiceProfitCalculationType != null && _invoiceProfitCalculationType != 'gross') ...[
                 const SizedBox(height: 16),
                 SwitchListTile(
-                  title: const Text('شامل کردن هزینه‌های سربار'),
-                  subtitle: const Text('آیا هزینه‌های سربار در محاسبه سود خالص لحاظ شود؟'),
+                  title: Text(appL10n().bizInfoIncludeOverheadCosts),
+                  subtitle: Text(appL10n().bizInfoShouldOverheadCostsBeIncludedIn),
                   value: _invoiceProfitIncludeOverhead,
                   onChanged: (value) {
                     setState(() {
@@ -1560,27 +1562,27 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   value: _invoiceProfitOverheadType,
-                  decoration: const InputDecoration(
-                    labelText: 'نوع هزینه‌های سربار',
-                    helperText: 'نوع هزینه‌های سربار را انتخاب کنید',
+                  decoration: InputDecoration(
+                    labelText: appL10n().bizInfoOverheadCostType,
+                    helperText: appL10n().bizInfoChooseTheOverheadCostType,
                     border: OutlineInputBorder(),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                       value: 'none',
-                      child: Text('بدون سربار'),
+                      child: Text(appL10n().bizInfoNoOverhead),
                     ),
                     DropdownMenuItem(
                       value: 'production_overhead',
-                      child: Text('فقط سربار تولید'),
+                      child: Text(appL10n().bizInfoProductionOverheadOnly),
                     ),
                     DropdownMenuItem(
                       value: 'all_overhead',
-                      child: Text('تمام هزینه‌های سربار'),
+                      child: Text(appL10n().bizInfoAllOverheadCosts),
                     ),
                     DropdownMenuItem(
                       value: 'custom_percent',
-                      child: Text('درصد سفارشی'),
+                      child: Text(appL10n().bizInfoCustomPercent),
                     ),
                   ],
                   onChanged: (value) {
@@ -1594,9 +1596,9 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _invoiceProfitOverheadPercentController,
-                    decoration: const InputDecoration(
-                      labelText: 'درصد هزینه سربار',
-                      helperText: 'درصد هزینه سربار از هزینه کل (0-100)',
+                    decoration: InputDecoration(
+                      labelText: appL10n().bizInfoOverheadCostPercent,
+                      helperText: appL10n().bizInfoOverheadPercentOfTotalCost0,
                       suffixText: '%',
                       border: OutlineInputBorder(),
                     ),
@@ -1604,11 +1606,11 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                     validator: (value) {
                       if (_invoiceProfitOverheadType == 'custom_percent' && 
                           (value == null || value.isEmpty)) {
-                        return 'لطفاً درصد را وارد کنید';
+                        return appL10n().bizInfPleaseEnterThePercentage;
                       }
                       final percent = double.tryParse(value ?? '');
                       if (percent != null && (percent < 0 || percent > 100)) {
-                        return 'درصد باید بین 0 تا 100 باشد';
+                        return appL10n().bizInfPercentageMustBeBetween0And;
                       }
                       return null;
                     },
@@ -1639,7 +1641,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'به‌روزرسانی سود فاکتورها',
+                              appL10n().bizInfoUpdateInvoiceProfit,
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
@@ -1651,7 +1653,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'بعد از تغییر تنظیمات محاسبه سود، می‌توانید سود تمام فاکتورهای موجود را با تنظیمات جدید به‌روزرسانی کنید.',
+                        appL10n().bizInfoAfterChangingProfitSettingsYouCan,
                         style: TextStyle(
                           color: cs.onSurfaceVariant,
                           fontSize: 12,
@@ -1667,7 +1669,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : const Icon(Icons.refresh),
-                        label: Text(_recalculatingProfits ? 'در حال به‌روزرسانی...' : 'به‌روزرسانی سود تمام فاکتورها'),
+                        label: Text(_recalculatingProfits ? appL10n().bizInfoUpdating : appL10n().bizInfoUpdateProfitOnAllInvoices),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(double.infinity, 48),
                         ),
@@ -1684,8 +1686,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                             : const Icon(Icons.savings_outlined),
                         label: Text(
                           _backfillingProfitLedger
-                              ? 'در حال ثبت مقادیر قطعی...'
-                              : 'ثبت بهای تمام‌شده قطعی برای اسناد قبلی',
+                              ? appL10n().bizInfoPostingLedgerValues
+                              : appL10n().bizInfoPostLedgerCostForPreviousDocuments,
                         ),
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 48),
@@ -1693,8 +1695,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'دکمه بالا مقادیر ledger_* را برای فاکتورهای قطعی قبلی ذخیره می‌کند '
-                        '(بر اساس مبنای انتخاب‌شده و وجود حواله قطعی در صورت نیاز).',
+                        '${appL10n().bizInfoTheButtonAboveStoresLedgerValues}${appL10n().bizInfoBasedOnTheSelectedCostBasis}',
                         style: TextStyle(
                           color: cs.onSurfaceVariant,
                           fontSize: 11,
@@ -1711,24 +1712,27 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
     );
   }
 
-  static const _invoiceSyncBasisItems = <DropdownMenuItem<String>>[
-    DropdownMenuItem(
-      value: 'unit_price',
-      child: Text('قیمت واحد فاکتور (قبل از تخفیف خط)'),
-    ),
-    DropdownMenuItem(
-      value: 'net_after_line_discount',
-      child: Text('میانگین پس از تخفیف خط (بدون مالیات)'),
-    ),
-    DropdownMenuItem(
-      value: 'net_with_tax',
-      child: Text('میانگین با مالیات (جمع ردیف ÷ تعداد)'),
-    ),
-    DropdownMenuItem(
-      value: 'cost_price',
-      child: Text('قیمت تمام‌شده ردیف (خرید) / در فروش همان قیمت واحد'),
-    ),
-  ];
+  List<DropdownMenuItem<String>> _invoiceSyncBasisItems(BuildContext context) {
+    final t = appL10n();
+    return [
+      DropdownMenuItem(
+        value: 'unit_price',
+        child: Text(t.bizInfoInvoiceUnitPriceBeforeLineDiscount),
+      ),
+      DropdownMenuItem(
+        value: 'net_after_line_discount',
+        child: Text(t.bizInfoAverageAfterLineDiscountExcludingTax),
+      ),
+      DropdownMenuItem(
+        value: 'net_with_tax',
+        child: Text(t.bizInfoAverageIncludingTaxLineTotalQuantity),
+      ),
+      DropdownMenuItem(
+        value: 'cost_price',
+        child: Text(t.bizInfoLineCostPurchaseOnSalesThe),
+      ),
+    ];
+  }
 
   Widget _measurementUnitDropdown(
     String label,
@@ -1741,7 +1745,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       decoration: InputDecoration(labelText: label),
       items: [
         for (final unit in units)
-          DropdownMenuItem(value: unit, child: Text(unit.label)),
+          DropdownMenuItem(value: unit, child: Text(unit.localizedLabel(appL10n()))),
       ],
       onChanged: _saving ? null : (unit) {
         if (unit != null) onChanged(unit);
@@ -1750,7 +1754,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInventoryNegativePolicySettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -1794,24 +1798,24 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'برای سازمان‌های کوچک حالت «ساده» و برای تفکیک انباردار/حسابدار حالت «دو مرحله‌ای» را انتخاب کنید.',
+              appL10n().bizInfoChooseSimpleForSmallOrganizationsOr,
               style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: 14),
-            Text('گردش‌کار', style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w600)),
+            Text(appL10n().bizInfoWorkflow, style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'simple', label: Text('ساده')),
-                ButtonSegment(value: 'two_step', label: Text('دو مرحله‌ای')),
+              segments: [
+                ButtonSegment(value: 'simple', label: Text(appL10n().bizInfoSimple)),
+                ButtonSegment(value: 'two_step', label: Text(appL10n().bizInfoTwoStep)),
               ],
               selected: {_geiWorkflowMode},
               onSelectionChanged: (s) => setState(() => _geiWorkflowMode = s.first),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('قطعی خودکار در حالت ساده'),
-              subtitle: const Text('اگر کاربر مجوز قطعی‌سازی داشته باشد، سند هنگام ثبت قطعی می‌شود'),
+              title: Text(appL10n().bizInfoAutoPostInSimpleMode),
+              subtitle: Text(appL10n().bizInfoIfTheUserCanPostThe),
               value: _geiAutoPostInSimpleMode,
               onChanged: _geiWorkflowMode == 'simple'
                   ? (v) => setState(() => _geiAutoPostInSimpleMode = v)
@@ -1821,8 +1825,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             AccountTreeComboboxWidget(
               businessId: widget.businessId,
               selectedAccount: _geiDefaultExpenseAccount,
-              label: 'حساب پیش‌فرض کالای هزینه‌شده',
-              hintText: 'انتخاب از درخت حساب‌ها',
+              label: appL10n().bizInfoDefaultAccountForGoodsIssuedAs,
+              hintText: appL10n().bizInfoSelectFromTheAccountTree,
               isRequired: true,
               dense: true,
               onChanged: (account) => setState(() => _geiDefaultExpenseAccount = account),
@@ -1831,8 +1835,8 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             AccountTreeComboboxWidget(
               businessId: widget.businessId,
               selectedAccount: _geiDefaultIncomeAccount,
-              label: 'حساب پیش‌فرض کالای درآمدشده',
-              hintText: 'انتخاب از درخت حساب‌ها',
+              label: appL10n().bizInfoDefaultAccountForGoodsReceivedAs,
+              hintText: appL10n().bizInfoSelectFromTheAccountTree,
               isRequired: true,
               dense: true,
               documentTypeFilter: 'income',
@@ -1841,22 +1845,22 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: _geiStockCountMode,
-              decoration: const InputDecoration(
-                labelText: 'خروجی انبارگردانی',
+              decoration: InputDecoration(
+                labelText: appL10n().bizInfoStockCountOutput,
                 border: OutlineInputBorder(),
               ),
-              items: const [
+              items: [
                 DropdownMenuItem(
                   value: 'goods_docs',
-                  child: Text('اسناد کالای هزینه/درآمد (با اثر مالی)'),
+                  child: Text(appL10n().bizInfoGoodsExpenseIncomeDocumentsWithFinancial),
                 ),
                 DropdownMenuItem(
                   value: 'physical_adjustment',
-                  child: Text('فقط حواله تعدیل فیزیکی'),
+                  child: Text(appL10n().bizInfoPhysicalAdjustmentTransferOnly),
                 ),
                 DropdownMenuItem(
                   value: 'ask',
-                  child: Text('پرسش از کاربر هنگام ثبت'),
+                  child: Text(appL10n().bizInfoAskTheUserWhenSaving),
                 ),
               ],
               onChanged: (v) {
@@ -1866,14 +1870,14 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('اجازه تغییر دستی بهای واحد'),
-              subtitle: const Text('نیاز به مجوز جداگانه change_unit_cost دارد'),
+              title: Text(appL10n().bizInfoAllowManualUnitCostChanges),
+              subtitle: Text(appL10n().bizInfoRequiresTheSeparateChangeUnitCost),
               value: _geiAllowManualUnitCost,
               onChanged: (v) => setState(() => _geiAllowManualUnitCost = v),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('الزام انتخاب شخص'),
+              title: Text(appL10n().bizInfoRequireSelectingAPerson),
               value: _geiRequirePerson,
               onChanged: (v) => setState(() => _geiRequirePerson = v),
             ),
@@ -1884,7 +1888,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInvoiceGlobalDiscountBusinessSettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -1963,7 +1967,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInvoiceWarehouseReleaseSettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -2009,7 +2013,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInvoicePurchaseAccountingSettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -2046,7 +2050,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildInvoiceMissingLineWarehousePolicySettings(ColorScheme cs) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -2112,15 +2116,13 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'با ثبت فاکتور قطعی (غیر پیش‌فاکتور)، قیمت فروش یا خرید پایه کالا در کارت کالا به‌روز می‌شود. '
-              'این مقادیر همیشه به ارز پیش‌فرض کسب‌وکار ذخیره می‌شوند؛ اگر ارز فاکتور غیر از ارز پیش‌فرض باشد، '
-              'همگام‌سازی برای آن فاکتور انجام نمی‌شود.',
+              '${appL10n().bizInfoWhenAPostedInvoiceNotA}${appL10n().bizInfoTheseValuesAreAlwaysStoredIn}${appL10n().bizInfoSyncIsNotPerformedForThatInvoice}',
               style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
             ),
             const SizedBox(height: 16),
             SwitchListTile(
-              title: const Text('به‌روزرسانی قیمت فروش از فاکتور فروش'),
-              subtitle: const Text('فقط فاکتور فروش قطعی'),
+              title: Text(appL10n().bizInfoUpdateSalePriceFromSalesInvoices),
+              subtitle: Text(appL10n().bizInfoPostedSalesInvoicesOnly),
               value: _invoiceSyncUpdateSalesPriceEnabled,
               onChanged: (v) => setState(() => _invoiceSyncUpdateSalesPriceEnabled = v),
             ),
@@ -2128,18 +2130,18 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: _invoiceSyncSalesPriceBasis,
-                decoration: const InputDecoration(
-                  labelText: 'مبنای محاسبه قیمت فروش',
+                decoration: InputDecoration(
+                  labelText: appL10n().bizInfoSalePriceBasis,
                   border: OutlineInputBorder(),
                 ),
-                items: _invoiceSyncBasisItems,
+                items: _invoiceSyncBasisItems(context),
                 onChanged: (value) => setState(() => _invoiceSyncSalesPriceBasis = value),
               ),
             ],
             const SizedBox(height: 8),
             SwitchListTile(
-              title: const Text('به‌روزرسانی قیمت خرید از فاکتور خرید'),
-              subtitle: const Text('فقط فاکتور خرید قطعی'),
+              title: Text(appL10n().bizInfoUpdatePurchasePriceFromPurchaseInvoices),
+              subtitle: Text(appL10n().bizInfoPostedPurchaseInvoicesOnly),
               value: _invoiceSyncUpdatePurchasePriceEnabled,
               onChanged: (v) => setState(() => _invoiceSyncUpdatePurchasePriceEnabled = v),
             ),
@@ -2147,37 +2149,37 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: _invoiceSyncPurchasePriceBasis,
-                decoration: const InputDecoration(
-                  labelText: 'مبنای محاسبه قیمت خرید',
+                decoration: InputDecoration(
+                  labelText: appL10n().bizInfoPurchasePriceBasis,
                   border: OutlineInputBorder(),
                 ),
-                items: _invoiceSyncBasisItems,
+                items: _invoiceSyncBasisItems(context),
                 onChanged: (value) => setState(() => _invoiceSyncPurchasePriceBasis = value),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _invoiceSyncPurchasePriceMultiLinePolicy,
-                decoration: const InputDecoration(
-                  labelText: 'سیاست چند ردیف یک محصول در فاکتور خرید',
-                  helperText: 'اگر یک محصول با چند قیمت در یک فاکتور باشد، قیمت پایه چگونه تعیین شود؟',
+                decoration: InputDecoration(
+                  labelText: appL10n().bizInfoPolicyForMultiplePurchaseLinesOf,
+                  helperText: appL10n().bizInfoIfAProductHasSeveralPrices,
                   border: OutlineInputBorder(),
                 ),
-                items: const [
+                items: [
                   DropdownMenuItem(
                     value: 'weighted_average',
-                    child: Text('میانگین وزنی بر اساس مقدار'),
+                    child: Text(appL10n().bizInfoQuantityWeightedAverage),
                   ),
                   DropdownMenuItem(
                     value: 'last_line',
-                    child: Text('آخرین ردیف واردشده'),
+                    child: Text(appL10n().bizInfoLastEnteredLine),
                   ),
                   DropdownMenuItem(
                     value: 'highest_price',
-                    child: Text('بیشترین قیمت'),
+                    child: Text(appL10n().bizInfoHighestPrice),
                   ),
                   DropdownMenuItem(
                     value: 'lowest_price',
-                    child: Text('کمترین قیمت'),
+                    child: Text(appL10n().bizInfoLowestPrice),
                   ),
                 ],
                 onChanged: (value) {
@@ -2214,7 +2216,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       if (data != null && data['job_id'] != null) {
         SnackBarHelper.show(
           context,
-          message: 'ثبت مقادیر قطعی در پس‌زمینه آغاز شد.',
+          message: appL10n().bizInfoPostingLedgerValuesStartedInThe,
           duration: const Duration(seconds: 5),
         );
       } else {
@@ -2222,7 +2224,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
         final skipped = data?['skipped'] as int? ?? 0;
         SnackBarHelper.show(
           context,
-          message: 'ثبت قطعی انجام شد: $processed فاکتور پردازش شد، $skipped رد شد.',
+          message: appL10n().bizInfoPostingFinishedP0InvoicesProcessedP1('${processed}', '${skipped}'),
           duration: const Duration(seconds: 5),
         );
       }
@@ -2230,7 +2232,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در ثبت بهای قطعی: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().bizInfoErrorPostingLedgerCostP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -2261,7 +2263,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
         // Background job شروع شده
         SnackBarHelper.show(
           context,
-          message: 'به‌روزرسانی سود فاکتورها در پس‌زمینه شروع شد. این فرآیند ممکن است چند دقیقه طول بکشد.',
+          message: appL10n().bizInfoUpdatingInvoiceProfitStartedInThe,
           duration: const Duration(seconds: 5),
         );
       } else {
@@ -2272,7 +2274,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
         
         SnackBarHelper.show(
           context,
-          message: 'به‌روزرسانی سود انجام شد. $processed از $total فاکتور به‌روزرسانی شد${skipped > 0 ? ' ($skipped فاکتور رد شد)' : ''}.',
+          message: appL10n().bizInfoProfitUpdateFinishedP0OfP1('${processed}', '${total}', '${skipped > 0 ? appL10n().bizInfoSkippedInvoicesP0('$skipped') : ''}'),
           duration: const Duration(seconds: 4),
         );
       }
@@ -2280,7 +2282,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در به‌روزرسانی سود فاکتورها: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().bizInfoErrorUpdatingInvoiceProfitP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) {
@@ -2306,7 +2308,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               children: [
                 Icon(Icons.image_outlined, color: cs.primary),
                 const SizedBox(width: 8),
-                const Text('لوگو', style: TextStyle(fontWeight: FontWeight.w600)),
+                Text(appL10n().bizInfoLogo, style: TextStyle(fontWeight: FontWeight.w600)),
               ],
             ),
             const SizedBox(height: 8),
@@ -2325,7 +2327,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                       fit: BoxFit.contain,
                     )
                   : Text(
-                      'لوگویی ثبت نشده است',
+                      appL10n().bizInfoNoLogoIsRecorded,
                       style: TextStyle(color: cs.onSurfaceVariant),
                     ),
             ),
@@ -2341,7 +2343,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.upload_file),
-                label: const Text('انتخاب و آپلود لوگو'),
+                label: Text(appL10n().bizInfoChooseAndUploadLogo),
               ),
             ),
           ],
@@ -2361,7 +2363,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
               children: [
                 Icon(Icons.verified_outlined, color: cs.primary),
                 const SizedBox(width: 8),
-                const Text('مهر / امضای شرکت', style: TextStyle(fontWeight: FontWeight.w600)),
+                Text(appL10n().bizInfoCompanyStampSignature, style: TextStyle(fontWeight: FontWeight.w600)),
               ],
             ),
             const SizedBox(height: 8),
@@ -2380,7 +2382,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                       fit: BoxFit.contain,
                     )
                   : Text(
-                      'مهر/امضایی ثبت نشده است',
+                      appL10n().bizInfoNoStampSignatureIsRecorded,
                       style: TextStyle(color: cs.onSurfaceVariant),
                     ),
             ),
@@ -2396,7 +2398,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.upload_file),
-                label: const Text('انتخاب و آپلود مهر / امضا'),
+                label: Text(appL10n().bizInfoChooseAndUploadStampSignature),
               ),
             ),
           ],
@@ -2435,7 +2437,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       initialValue: _businessType,
       decoration: InputDecoration(labelText: t.businessType),
       items: BusinessType.values
-          .map((e) => DropdownMenuItem(value: e, child: Text(e.displayName)))
+          .map((e) => DropdownMenuItem(value: e, child: Text(localizedBusinessType(t, e))))
           .toList(),
       onChanged: (val) => setState(() => _businessType = val),
       validator: (val) => val == null ? t.businessType : null,
@@ -2447,7 +2449,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
       initialValue: _businessField,
       decoration: InputDecoration(labelText: t.businessField),
       items: BusinessField.values
-          .map((e) => DropdownMenuItem(value: e, child: Text(e.displayName)))
+          .map((e) => DropdownMenuItem(value: e, child: Text(localizedBusinessField(t, e))))
           .toList(),
       onChanged: (val) => setState(() => _businessField = val),
       validator: (val) => val == null ? t.businessField : null,

@@ -17,7 +17,7 @@ def create_price_list(db: Session, business_id: int, payload: PriceListCreateReq
     # یکتایی نام در هر کسب‌وکار
     dup = db.query(PriceList).filter(and_(PriceList.business_id == business_id, PriceList.name == payload.name.strip())).first()
     if dup:
-        raise ApiError("DUPLICATE_PRICE_LIST_NAME", "نام لیست قیمت تکراری است", http_status=400)
+        raise ApiError("DUPLICATE_PRICE_LIST_NAME", "DUPLICATE_PRICE_LIST_NAME", http_status=400)
     obj = repo.create(
         business_id=business_id,
         name=payload.name.strip(),
@@ -61,7 +61,7 @@ def update_price_list(db: Session, business_id: int, id: int, payload: PriceList
     if payload.name is not None and payload.name.strip() and payload.name.strip() != obj.name:
         dup = db.query(PriceList).filter(and_(PriceList.business_id == business_id, PriceList.name == payload.name.strip(), PriceList.id != id)).first()
         if dup:
-            raise ApiError("DUPLICATE_PRICE_LIST_NAME", "نام لیست قیمت تکراری است", http_status=400)
+            raise ApiError("DUPLICATE_PRICE_LIST_NAME", "DUPLICATE_PRICE_LIST_NAME", http_status=400)
     updated = repo.update(id, name=payload.name.strip() if isinstance(payload.name, str) else None, is_active=payload.is_active)
     if not updated:
         return None
@@ -81,7 +81,7 @@ def list_price_items(db: Session, business_id: int, price_list_id: int, take: in
     # مالکیت را از روی price_list بررسی می‌کنیم
     pl = db.get(PriceList, price_list_id)
     if not pl or pl.business_id != business_id:
-        raise ApiError("NOT_FOUND", "لیست قیمت یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     repo = PriceItemRepository(db)
     return repo.list_for_price_list(price_list_id=price_list_id, take=take, skip=skip, product_id=product_id, currency_id=currency_id)
 
@@ -90,14 +90,14 @@ def upsert_price_item(db: Session, business_id: int, price_list_id: int, payload
     assert_plugin_entity_editable(db,business_id,'price_lists',price_list_id)
     pl = db.get(PriceList, price_list_id)
     if not pl or pl.business_id != business_id:
-        raise ApiError("NOT_FOUND", "لیست قیمت یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     # صحت وجود محصول
     pr = db.get(Product, payload.product_id)
     if not pr or pr.business_id != business_id:
-        raise ApiError("NOT_FOUND", "کالا/خدمت یافت نشد", http_status=404)
+        raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
     # اگر unit_id داده شده و با واحدهای محصول سازگار نباشد، خطا بده
     if payload.unit_id is not None and payload.unit_id not in [pr.main_unit, pr.secondary_unit]:
-        raise ApiError("INVALID_UNIT", "واحد انتخابی با واحدهای محصول همخوانی ندارد", http_status=400)
+        raise ApiError("INVALID_UNIT", "INVALID_UNIT", http_status=400)
 
     repo = PriceItemRepository(db)
     obj = repo.upsert(
@@ -130,13 +130,11 @@ def _resolve_price_list_id(db: Session, business_id: int, item: Dict[str, Any]) 
         pl_id = int(item["price_list_id"])
         pl = db.get(PriceList, pl_id)
         if not pl or pl.business_id != business_id:
-            raise ApiError("NOT_FOUND", "لیست قیمت یافت نشد", http_status=404)
+            raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
         return pl_id
     name = str(item.get("price_list_name") or "").strip()
     if not name:
-        raise ApiError(
-            "PRICE_LIST_REQUIRED",
-            "برای ردیف لیست قیمت باید price_list_id یا price_list_name بفرستی",
+        raise ApiError("PRICE_LIST_REQUIRED", "PRICE_LIST_REQUIRED",
             http_status=400,
         )
     exact = (
@@ -154,14 +152,10 @@ def _resolve_price_list_id(db: Session, business_id: int, item: Dict[str, Any]) 
     if len(fuzzy) == 1:
         return int(fuzzy[0].id)
     if not fuzzy:
-        raise ApiError(
-            "NOT_FOUND",
-            f"لیست قیمت «{name}» یافت نشد. ابتدا list_price_lists را صدا بزن.",
+        raise ApiError("NOT_FOUND", "NOT_FOUND",
             http_status=404,
         )
-    raise ApiError(
-        "AMBIGUOUS_PRICE_LIST",
-        f"چند لیست قیمت با نام شبیه «{name}» پیدا شد؛ price_list_id بفرست.",
+    raise ApiError("AMBIGUOUS_PRICE_LIST", "AMBIGUOUS_PRICE_LIST",
         http_status=400,
     )
 
@@ -203,22 +197,16 @@ def _resolve_currency_id(db: Session, business_id: int, item: Dict[str, Any]) ->
         if len(global_rows) == 1:
             return int(global_rows[0].id)
         if not linked and not global_rows:
-            raise ApiError(
-                "NOT_FOUND",
-                f"ارز «{code}» یافت نشد. ابتدا list_currencies را صدا بزن.",
+            raise ApiError("NOT_FOUND", "NOT_FOUND",
                 http_status=404,
             )
-        raise ApiError(
-            "AMBIGUOUS_CURRENCY",
-            f"چند ارز با کد/نام «{code}» پیدا شد؛ currency_id بفرست.",
+        raise ApiError("AMBIGUOUS_CURRENCY", "AMBIGUOUS_CURRENCY",
             http_status=400,
         )
     biz = db.get(Business, business_id)
     if biz and biz.default_currency_id:
         return int(biz.default_currency_id)
-    raise ApiError(
-        "CURRENCY_REQUIRED",
-        "currency_id یا currency_code الزامی است مگر ارز پیش‌فرض کسب‌وکار تنظیم باشد",
+    raise ApiError("CURRENCY_REQUIRED", "CURRENCY_REQUIRED",
         http_status=400,
     )
 

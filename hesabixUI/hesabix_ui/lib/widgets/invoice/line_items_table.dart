@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/invoice_line_item.dart';
 import '../../utils/number_formatters.dart';
 import './product_combobox_widget.dart';
@@ -45,7 +46,7 @@ class InvoiceLineItemsTable extends StatefulWidget {
   /// تعداد اعشار نمایش/ورود مبلغ (از تنظیمات ارز؛ ۰ = مثل ریال).
   final int currencyDecimalPlaces;
   /// واحد پول برای tooltip «مبلغ به حروف» (قیمت واحد، تخفیف مبلغی، مبلغ مالیات).
-  final String currencyUnitLabel;
+  final String? currencyUnitLabel;
   final ValueChanged<List<InvoiceLineItem>>? onChanged;
   final String invoiceType; // sales | purchase | sales_return | purchase_return | ...
   final bool postInventory;
@@ -55,13 +56,13 @@ class InvoiceLineItemsTable extends StatefulWidget {
   /// وقتی کاربر واقعاً در تب «کالاها» فاکتور است true کنید (مثلاً `tabController.index == 1`).
   final bool lineAddRowShortcutsLayerActive;
 
-  const InvoiceLineItemsTable({
+  InvoiceLineItemsTable({
     super.key,
     required this.businessId,
     this.selectedCurrencyId,
     this.defaultCurrencyId,
     this.currencyDecimalPlaces = 2,
-    this.currencyUnitLabel = 'ریال',
+    this.currencyUnitLabel,
     this.onChanged,
     this.invoiceType = 'sales',
     this.postInventory = true,
@@ -400,7 +401,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
       if (!_invoiceLineAttrsNoCacheLogged.contains(pid)) {
         _invoiceLineAttrsNoCacheLogged.add(pid);
         _invoiceLineAttrsLog(
-          'showLineAttrs=false row=${rowIndex ?? "?"} productId=$pid reason=not_in_cache '
+          'showLineAttrs=false row=${rowIndex ?? "?"} productId=$pid reason=not_in_cache ' +
           'cacheKeys=${_productCache.keys.toList()}',
         );
       }
@@ -420,7 +421,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
       if (!_invoiceLineAttrsLoggedNoAttrPid.contains(pid)) {
         _invoiceLineAttrsLoggedNoAttrPid.add(pid);
         _invoiceLineAttrsLog(
-          'showLineAttrs=false row=${rowIndex ?? "?"} productId=$pid reason=attribute_ids '
+          'showLineAttrs=false row=${rowIndex ?? "?"} productId=$pid reason=attribute_ids ' +
           'raw=$ids (${ids.runtimeType})',
         );
       }
@@ -452,7 +453,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
       _invoiceLineAttrsLog(
         '_editLineAttributes aborted row=$index productNull=${product == null} canShow=$canShow',
       );
-      SnackBarHelper.show(context, message: 'این کالا ویژگی قابل ویرایش در سطح ردیف ندارد');
+      SnackBarHelper.show(context, message: appL10n().lineItmThisProductHasNoRowLevel);
       return;
     }
     final result = await showInvoiceLineAttributesEditor(
@@ -490,7 +491,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
           Expanded(
             child: summary.isEmpty
                 ? Text(
-                    'ویژگی‌های کالا (اختیاری)',
+                    appL10n().lineItmProductAttributesOptional,
                     style: TextStyle(fontSize: 13, color: Colors.teal[900], fontStyle: FontStyle.italic),
                   )
                 : Text(
@@ -501,7 +502,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
           TextButton.icon(
             onPressed: () => _editLineAttributes(index, item),
             icon: const Icon(Icons.edit_outlined, size: 18),
-            label: Text(summary.isEmpty ? 'تعیین' : 'ویرایش'),
+            label: Text(summary.isEmpty ? appL10n().lineItmSet : appL10n().reportTemplateEdit),
             style: TextButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               minimumSize: Size.zero,
@@ -563,7 +564,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
   }
 
   String _lotAllocationsSummary(InvoiceLineItem item) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final allocs = lotAllocationsFromExtra(item.extraInfo);
     if (allocs.isEmpty) {
       return _lotPickerInbound ? t.lotPickerInboundPrompt : t.quickSalesFefoSummary;
@@ -622,7 +623,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
   }
 
   String _variantAllocationsSummary(InvoiceLineItem item) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final allocs = allocationsFromExtra(item.extraInfo);
     if (allocs.isEmpty) return t.productVariantRequired;
     return allocs
@@ -674,7 +675,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
           _invoiceLineAttrsLoggedNoAttrPid.remove(productId);
         });
         _invoiceLineAttrsLog(
-          'loadProduct ok productId=$productId inventory_mode=${product['inventory_mode']} '
+          'loadProduct ok productId=$productId inventory_mode=${product['inventory_mode']} ' +
           'attribute_ids=${product['attribute_ids']}',
         );
       }
@@ -691,19 +692,19 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
     await _loadProductInfo(item.productId!);
     
     if (!_shouldShowInstanceSelector(item)) {
-      SnackBarHelper.show(context, message: 'این کالا در حالت یونیک نیست');
+      SnackBarHelper.show(context, message: appL10n().whDocThisProductIsNotInUnique);
       return;
     }
     
     if (widget.calendarController == null) {
-      SnackBarHelper.show(context, message: 'خطا: CalendarController در دسترس نیست');
+      SnackBarHelper.show(context, message: appL10n().lineItmErrorCalendarcontrollerIsNotAvailable);
       return;
     }
     
     final quantity = item.quantity.toInt();
     
     if (quantity <= 0) {
-      SnackBarHelper.show(context, message: 'لطفاً ابتدا تعداد را وارد کنید');
+      SnackBarHelper.show(context, message: appL10n().whDocPleaseEnterTheQuantityFirst);
       return;
     }
     
@@ -712,7 +713,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
       builder: (context) => UniqueProductInstanceSelectorDialog(
         businessId: widget.businessId,
         productId: item.productId!,
-        productName: item.productName ?? 'کالا',
+        productName: item.productName ?? appL10n().product,
         warehouseId: item.warehouseId,
         selectedInstanceIds: item.selectedInstanceIds,
         requiredQuantity: quantity,
@@ -802,7 +803,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
   }
 
   Widget _buildAddRowsButton(BuildContext context, {required bool compact}) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final colorScheme = Theme.of(context).colorScheme;
     final options = <int>[1, 2, 5, 10];
     final addCount = _currentAddRowCount(context);
@@ -834,7 +835,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
           children: [
             Text(addLabel),
             PopupMenuButton<int>(
-              tooltip: 'انتخاب تعداد ردیف',
+              tooltip: appL10n().lineItmSelectRowCount,
               icon: const Icon(Icons.arrow_drop_down),
               onSelected: (value) {
                 setState(() {
@@ -846,7 +847,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                   .map(
                     (value) => PopupMenuItem<int>(
                       value: value,
-                      child: Text('افزودن $value ردیف'),
+                      child: Text(appL10n().lineItmAddP0Rows('${value}')),
                     ),
                   )
                   .toList(),
@@ -996,7 +997,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
     if (classId == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).fixedAssetsNoClasses)),
+        SnackBar(content: Text(appL10n().fixedAssetsNoClasses)),
       );
       return;
     }
@@ -1036,7 +1037,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
   }
 
   Widget _buildFixedAssetCapitalControls(int index, InvoiceLineItem item) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_isPurchaseInvoice || !_fixedAssetsPluginActive) {
       return const SizedBox.shrink();
     }
@@ -1509,7 +1510,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isMobile = ResponsiveHelper.isMobile(context);
@@ -1628,7 +1629,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
 
   Widget _buildHeader(BuildContext context) {
     final style = Theme.of(context).textTheme.labelLarge;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
@@ -1719,7 +1720,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
   /// ساخت ردیف برای موبایل (با Card)
   Widget _buildMobileRow(BuildContext context, int index, InvoiceLineItem item) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final fieldHeight = _getFieldHeight(context);
     _ensureFocusNodesForLine(item.lineKey);
     
@@ -1744,7 +1745,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                 SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'ردیف ${index + 1}',
+                    appL10n().bomRowP0('${index + 1}'),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -1762,7 +1763,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                         IconButton(
                           icon: Icon(Icons.keyboard_arrow_up),
                           onPressed: () => _reorderRows(index, index - 1),
-                          tooltip: 'جابجایی به بالا',
+                          tooltip: appL10n().lineItmMoveUp,
                           iconSize: 20,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(
@@ -1778,7 +1779,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                         IconButton(
                           icon: const Icon(Icons.keyboard_arrow_down),
                           onPressed: () => _reorderRows(index, index + 1),
-                          tooltip: 'جابجایی به پایین',
+                          tooltip: appL10n().lineItmMoveDown,
                           iconSize: 20,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(
@@ -1793,7 +1794,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                       IconButton(
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () => _removeRow(index),
-                        tooltip: 'حذف',
+                        tooltip: appL10n().reportTemplateDelete,
                         iconSize: 20,
                         color: SemanticColorResolver.negative(context),
                         padding: EdgeInsets.zero,
@@ -1903,8 +1904,8 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                           onChanged: (wid) {
                             _updateRow(index, item.copyWith(warehouseId: wid));
                           },
-                          label: 'انبار',
-                          hintText: 'انتخاب انبار',
+                          label: appL10n().advancedProductionColWarehouse,
+                          hintText: appL10n().workflowConfigSelectWarehouse,
                           isRequired: item.trackInventory && !item.isFixedAssetCapital,
                           height: fieldHeight,
                           selectDefaultWhenUnset: item.trackInventory && !item.isFixedAssetCapital,
@@ -1931,7 +1932,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                 invoiceType: widget.invoiceType,
                 currencyId: widget.selectedCurrencyId,
                 currencyDecimalPlaces: widget.currencyDecimalPlaces,
-                currencyUnitLabel: widget.currencyUnitLabel,
+                currencyUnitLabel: (widget.currencyUnitLabel ?? appL10n().taxCurrencyRial),
                 item: item,
                 allowManualUnitPriceEdit: _allowManualInvoiceUnitPrice,
                 onChanged: (src, price) {
@@ -2006,7 +2007,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                   height: fieldHeight,
                   child: _DiscountCell(
                     currencyDecimalPlaces: widget.currencyDecimalPlaces,
-                    currencyUnitLabel: widget.currencyUnitLabel,
+                    currencyUnitLabel: (widget.currencyUnitLabel ?? appL10n().taxCurrencyRial),
                     value: item.discountValue,
                     type: item.discountType,
                     onChanged: (type, value) {
@@ -2019,7 +2020,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                 const SizedBox(height: 12),
                 _TaxCell(
                   currencyDecimalPlaces: widget.currencyDecimalPlaces,
-                  currencyUnitLabel: widget.currencyUnitLabel,
+                  currencyUnitLabel: (widget.currencyUnitLabel ?? appL10n().taxCurrencyRial),
                   rate: item.taxRate,
                   taxAmount: item.taxAmount,
                   onRateChanged: (r) {
@@ -2048,7 +2049,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                     TextButton.icon(
                       onPressed: () => _selectVariantAllocations(index, item),
                       icon: const Icon(Icons.arrow_forward, size: 18),
-                      label: Text(AppLocalizations.of(context).productVariantSelectCombination),
+                      label: Text(appL10n().productVariantSelectCombination),
                     ),
                   ],
                 ),
@@ -2071,7 +2072,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                     TextButton.icon(
                       onPressed: () => _selectLotAllocations(index, item),
                       icon: const Icon(Icons.arrow_forward, size: 18),
-                      label: Text(AppLocalizations.of(context).lotAndDates),
+                      label: Text(appL10n().lotAndDates),
                     ),
                   ],
                 ),
@@ -2093,7 +2094,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                     Expanded(
                       child: item.selectedInstanceIds != null && item.selectedInstanceIds!.isNotEmpty
                           ? Text(
-                              '${item.selectedInstanceIds!.length} کالای یونیک انتخاب شده',
+                              appL10n().lineItmP0UniqueItemsSelected('${item.selectedInstanceIds!.length}'),
                               style: TextStyle(
                                 fontSize: 14,
                                 color: SemanticColorResolver.info(context),
@@ -2101,7 +2102,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                               ),
                             )
                           : Text(
-                              'برای انتخاب کالاهای یونیک کلیک کنید',
+                              appL10n().lineItmClickToSelectUniqueItems,
                               style: TextStyle(
                                 fontSize: 14,
                                 color: SemanticColorResolver.info(context),
@@ -2114,8 +2115,8 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                       icon: const Icon(Icons.arrow_forward, size: 18),
                       label: Text(
                         item.selectedInstanceIds != null && item.selectedInstanceIds!.isNotEmpty
-                            ? 'ویرایش'
-                            : 'انتخاب',
+                            ? appL10n().reportTemplateEdit
+                            : appL10n().loanFacilityFieldContractDateHint,
                       ),
                     ),
                   ],
@@ -2139,7 +2140,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
   /// ساخت ردیف برای دسکتاپ
   Widget _buildDesktopRow(BuildContext context, int index, InvoiceLineItem item) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final fieldHeight = _getFieldHeight(context);
     _ensureFocusNodesForLine(item.lineKey);
     
@@ -2233,8 +2234,8 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                     onChanged: (wid) {
                       _updateRow(index, item.copyWith(warehouseId: wid));
                     },
-                    label: 'انبار',
-                    hintText: 'انتخاب انبار',
+                    label: appL10n().advancedProductionColWarehouse,
+                    hintText: appL10n().workflowConfigSelectWarehouse,
                     isRequired: item.trackInventory && !item.isFixedAssetCapital,
                     height: fieldHeight,
                     selectDefaultWhenUnset: item.trackInventory && !item.isFixedAssetCapital,
@@ -2253,7 +2254,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                     invoiceType: widget.invoiceType,
                     currencyId: widget.selectedCurrencyId,
                     currencyDecimalPlaces: widget.currencyDecimalPlaces,
-                    currencyUnitLabel: widget.currencyUnitLabel,
+                    currencyUnitLabel: (widget.currencyUnitLabel ?? appL10n().taxCurrencyRial),
                     item: item,
                     allowManualUnitPriceEdit: _allowManualInvoiceUnitPrice,
                     onChanged: (src, price) {
@@ -2311,7 +2312,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                 onPressed: () => _removeRow(index),
                 icon: Icon(Icons.delete_outline),
                 color: SemanticColorResolver.negative(context),
-                tooltip: 'حذف',
+                tooltip: appL10n().reportTemplateDelete,
                 iconSize: 24,
               ),
             ],
@@ -2365,7 +2366,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                   height: fieldHeight,
                   child: _DiscountCell(
                     currencyDecimalPlaces: widget.currencyDecimalPlaces,
-                    currencyUnitLabel: widget.currencyUnitLabel,
+                    currencyUnitLabel: (widget.currencyUnitLabel ?? appL10n().taxCurrencyRial),
                     value: item.discountValue,
                     type: item.discountType,
                     onChanged: (type, value) {
@@ -2384,7 +2385,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                   height: fieldHeight,
                   child: _TaxCell(
                     currencyDecimalPlaces: widget.currencyDecimalPlaces,
-                    currencyUnitLabel: widget.currencyUnitLabel,
+                    currencyUnitLabel: (widget.currencyUnitLabel ?? appL10n().taxCurrencyRial),
                     rate: item.taxRate,
                     taxAmount: item.taxAmount,
                     onRateChanged: (r) {
@@ -2420,7 +2421,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                         TextButton.icon(
                           onPressed: () => _selectVariantAllocations(index, item),
                           icon: const Icon(Icons.arrow_forward, size: 18),
-                          label: Text(AppLocalizations.of(context).productVariantSelectCombination),
+                          label: Text(appL10n().productVariantSelectCombination),
                         ),
                       ],
                     ),
@@ -2451,7 +2452,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                         TextButton.icon(
                           onPressed: () => _selectLotAllocations(index, item),
                           icon: const Icon(Icons.arrow_forward, size: 18),
-                          label: Text(AppLocalizations.of(context).lotAndDates),
+                          label: Text(appL10n().lotAndDates),
                         ),
                       ],
                     ),
@@ -2481,7 +2482,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                         Expanded(
                           child: item.selectedInstanceIds != null && item.selectedInstanceIds!.isNotEmpty
                               ? Text(
-                                  '${item.selectedInstanceIds!.length} کالای یونیک انتخاب شده',
+                                  appL10n().lineItmP0UniqueItemsSelected('${item.selectedInstanceIds!.length}'),
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: SemanticColorResolver.info(context),
@@ -2489,7 +2490,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                                   ),
                                 )
                               : Text(
-                                  'برای انتخاب کالاهای یونیک کلیک کنید',
+                                  appL10n().lineItmClickToSelectUniqueItems,
                                   style: TextStyle(
                                     fontSize: 13,
                                     color: SemanticColorResolver.info(context),
@@ -2502,8 +2503,8 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
                           icon: const Icon(Icons.arrow_forward, size: 18),
                           label: Text(
                             item.selectedInstanceIds != null && item.selectedInstanceIds!.isNotEmpty
-                                ? 'ویرایش'
-                                : 'انتخاب',
+                                ? appL10n().reportTemplateEdit
+                                : appL10n().loanFacilityFieldContractDateHint,
                           ),
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -2632,7 +2633,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
     if (productId != null) {
       final cached = _productCache[productId];
       _invoiceLineAttrsLog(
-        '_handleProductChange row=$index productId=$productId '
+        '_handleProductChange row=$index productId=$productId ' +
         'cache_attribute_ids=${cached?['attribute_ids']} inventory_mode=${cached?['inventory_mode']}',
       );
     }
@@ -2662,7 +2663,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
     showGlassDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).selectUnitTitle),
+        title: Text(appL10n().selectUnitTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2670,7 +2671,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
               ListTile(
                 leading: Icon(Icons.straighten),
                 title: Text(item.mainUnit!),
-                subtitle: Text(AppLocalizations.of(context).mainUnitLabel),
+                subtitle: Text(appL10n().mainUnitLabel),
                 trailing: (item.selectedUnit == item.mainUnit) ? Icon(Icons.check, color: SemanticColorResolver.positive(context)) : null,
                 onTap: () {
                   onChanged(item.mainUnit);
@@ -2681,7 +2682,7 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
               ListTile(
                 leading: Icon(Icons.inventory_2),
                 title: Text(item.secondaryUnit!),
-                subtitle: Text(AppLocalizations.of(context).secondaryUnitLabel),
+                subtitle: Text(appL10n().secondaryUnitLabel),
                 trailing: (item.selectedUnit == item.secondaryUnit) ? Icon(Icons.check, color: SemanticColorResolver.positive(context)) : null,
                 onTap: () {
                   onChanged(item.secondaryUnit);
@@ -2691,14 +2692,14 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
             if (item.mainUnit?.isEmpty != false && item.secondaryUnit?.isEmpty != false)
               Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Text(AppLocalizations.of(context).noUnitsDefined),
+                child: Text(appL10n().noUnitsDefined),
               ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(AppLocalizations.of(context).cancel),
+            child: Text(appL10n().cancel),
           ),
         ],
       ),
@@ -2710,16 +2711,16 @@ class _InvoiceLineItemsTableState extends State<InvoiceLineItemsTable> {
 
 class _DiscountCell extends StatefulWidget {
   final int currencyDecimalPlaces;
-  final String currencyUnitLabel;
+  final String? currencyUnitLabel;
   final String type; // percent | amount
   final num value;
   final void Function(String type, num value) onChanged;
   final FocusNode? focusNode;
   final VoidCallback? onFieldSubmitted;
 
-  const _DiscountCell({
+  _DiscountCell({
     required this.currencyDecimalPlaces,
-    this.currencyUnitLabel = 'ریال',
+    this.currencyUnitLabel,
     required this.type,
     required this.value,
     required this.onChanged,
@@ -2792,7 +2793,7 @@ class _DiscountCellState extends State<_DiscountCell> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final isMobile = ResponsiveHelper.isMobile(context);
     final fieldHeight = ResponsiveHelper.responsiveValue(
       context,
@@ -2868,7 +2869,7 @@ class _DiscountCellState extends State<_DiscountCell> {
     final fieldOrWords = useWordsTooltip
         ? AmountFieldWordsTooltip(
             controller: _ctrl,
-            currencyUnit: widget.currencyUnitLabel,
+            currencyUnit: (widget.currencyUnitLabel ?? appL10n().taxCurrencyRial),
             child: field,
           )
         : field;
@@ -2887,16 +2888,16 @@ class _DiscountCellState extends State<_DiscountCell> {
 
 class _TaxCell extends StatefulWidget {
   final int currencyDecimalPlaces;
-  final String currencyUnitLabel;
+  final String? currencyUnitLabel;
   final num rate; // editable percent
   final num taxAmount; // readonly
   final ValueChanged<num> onRateChanged;
   final FocusNode? focusNode;
   final VoidCallback? onFieldSubmitted;
 
-  const _TaxCell({
+  _TaxCell({
     required this.currencyDecimalPlaces,
-    this.currencyUnitLabel = 'ریال',
+    this.currencyUnitLabel,
     required this.rate,
     required this.taxAmount,
     required this.onRateChanged,
@@ -2944,7 +2945,7 @@ class _TaxCellState extends State<_TaxCell> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final fieldHeight = ResponsiveHelper.responsiveValue(
       context,
@@ -2985,7 +2986,7 @@ class _TaxCellState extends State<_TaxCell> {
 
     final amountField = AmountFieldWordsTooltip(
       controller: _amountCtrl,
-      currencyUnit: widget.currencyUnitLabel,
+      currencyUnit: (widget.currencyUnitLabel ?? appL10n().taxCurrencyRial),
       child: TextFormField(
         controller: _amountCtrl,
         readOnly: true,
@@ -3075,7 +3076,7 @@ class _UnitPriceCell extends StatefulWidget {
   final String invoiceType;
   final int? currencyId;
   final int currencyDecimalPlaces;
-  final String currencyUnitLabel;
+  final String? currencyUnitLabel;
   final InvoiceLineItem item;
   final bool allowManualUnitPriceEdit;
   final void Function(String source, num price) onChanged;
@@ -3084,12 +3085,12 @@ class _UnitPriceCell extends StatefulWidget {
   final FocusNode? focusNode;
   final VoidCallback? onFieldSubmitted;
 
-  const _UnitPriceCell({
+  _UnitPriceCell({
     required this.businessId,
     required this.invoiceType,
     required this.currencyId,
     required this.currencyDecimalPlaces,
-    this.currencyUnitLabel = 'ریال',
+    this.currencyUnitLabel,
     required this.item,
     this.allowManualUnitPriceEdit = true,
     required this.onChanged,
@@ -3171,7 +3172,7 @@ class _UnitPriceCellState extends State<_UnitPriceCell> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final locked = !widget.allowManualUnitPriceEdit;
@@ -3191,7 +3192,7 @@ class _UnitPriceCellState extends State<_UnitPriceCell> {
       height: fieldHeight,
       child: AmountFieldWordsTooltip(
         controller: _ctrl,
-        currencyUnit: widget.currencyUnitLabel,
+        currencyUnit: (widget.currencyUnitLabel ?? appL10n().taxCurrencyRial),
         child: Semantics(
           hint: fieldHint,
           child: TextFormField(
@@ -3493,7 +3494,7 @@ class _QuantityWithUnitFieldState extends State<_QuantityWithUnitField> {
               IconButton(
                 icon: const Icon(Icons.arrow_drop_down, size: 20),
                 onPressed: widget.onShowUnitSelector,
-                tooltip: 'انتخاب واحد',
+                tooltip: appL10n().selectUnitTitle,
               ),
             ],
           ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../config/brand_config.dart';
@@ -94,7 +96,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
     if (value && !running && mounted) {
       SnackBarHelper.show(
         context,
-        message: 'سرویس پس‌زمینه فعال نشد. مجوز ناتیفیکیشن و محدودیت باتری دستگاه را بررسی کنید.',
+        message: appL10n().andNotifTheBackgroundServiceDidNotStart,
       );
     }
   }
@@ -130,26 +132,26 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         const Divider(),
         const SizedBox(height: 8),
         Text(
-          'اعلان سیستم اندروید',
+          appL10n().andNotifAndroidSystemNotification,
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
           BrandConfig.rebrand(
-            'شخصی‌سازی ظاهر اعلان‌های دریافتی و اعلان دائمی پس‌زمینه (ساعت، تاریخ، برند و آیکون حسابیکس).',
+            appL10n().andNotifCustomizeIncomingNotificationsAndThePersistent,
           ),
           style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('دریافت اعلان در پس‌زمینه'),
+          title: Text(appL10n().andNotifReceiveNotificationsInTheBackground),
           subtitle: Text(
             _keepAlive
                 ? (_keepAliveRunning
-                    ? 'سرویس فعال است (یک اعلان دائمی کم‌اهمیت در سینی نمایش داده می‌شود).'
-                    : 'فعال شده؛ در حال راه‌اندازی سرویس…')
-                : 'با روشن کردن این گزینه، اتصال اعلان‌ها در پس‌زمینه حفظ می‌شود.',
+                    ? appL10n().andNotifTheServiceIsActiveALow
+                    : appL10n().andNotifEnabledStartingTheService)
+                : appL10n().andNotifTurningThisOnKeepsTheNotification,
           ),
           value: _keepAlive,
           onChanged: _busy ? null : _setKeepAlive,
@@ -160,12 +162,12 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
             child: TextButton.icon(
               onPressed: _openBatterySettings,
               icon: const Icon(Icons.battery_saver_outlined, size: 18),
-              label: const Text('مجوز بدون محدودیت باتری'),
+              label: Text(appL10n().andNotifUnrestrictedBatteryPermission),
             ),
           ),
         ],
         const SizedBox(height: 8),
-        Text('رنگ تاکید اعلان', style: theme.textTheme.labelLarge),
+        Text(appL10n().andNotifNotificationAccentColor, style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
         Wrap(
           spacing: 10,
@@ -197,22 +199,22 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         const SizedBox(height: 16),
         Text(
-          'محتوای اعلان (دریافتی و دائمی)',
+          appL10n().andNotifNotificationContentIncomingAndPersistent,
           style: theme.textTheme.labelLarge,
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           value: _dateStyle,
-          decoration: const InputDecoration(
-            labelText: 'نمایش تاریخ',
+          decoration: InputDecoration(
+            labelText: appL10n().andNotifShowDate,
             border: OutlineInputBorder(),
           ),
-          items: const [
-            DropdownMenuItem(value: 'both', child: Text('شمسی و میلادی')),
-            DropdownMenuItem(value: 'jalali', child: Text('فقط شمسی')),
-            DropdownMenuItem(value: 'gregorian', child: Text('فقط میلادی')),
-            DropdownMenuItem(value: 'app', child: Text('مطابق تقویم برنامه')),
-            DropdownMenuItem(value: 'none', child: Text('بدون تاریخ')),
+          items: [
+            DropdownMenuItem(value: 'both', child: Text(appL10n().andNotifJalaliAndGregorian)),
+            DropdownMenuItem(value: 'jalali', child: Text(appL10n().andNotifJalaliOnly)),
+            DropdownMenuItem(value: 'gregorian', child: Text(appL10n().andNotifGregorianOnly)),
+            DropdownMenuItem(value: 'app', child: Text(appL10n().andNotifMatchTheAppCalendar)),
+            DropdownMenuItem(value: 'none', child: Text(appL10n().andNotifNoDate)),
           ],
           onChanged: (v) async {
             if (v == null) return;
@@ -223,8 +225,8 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('نمایش ساعت'),
-          subtitle: const Text('روی اعلان‌های دریافتی و اعلان دائمی پس‌زمینه'),
+          title: Text(appL10n().andNotifShowTime),
+          subtitle: Text(appL10n().andNotifOnIncomingNotificationsAndThePersistent),
           value: _showTime,
           onChanged: (v) async {
             setState(() => _showTime = v);
@@ -234,8 +236,8 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('برچسب نوع رویداد (مثلاً تیکت)'),
-          subtitle: const Text('فقط برای اعلان‌های دریافتی'),
+          title: Text(appL10n().andNotifEventTypeLabelForExampleTicket),
+          subtitle: Text(appL10n().andNotifIncomingNotificationsOnly),
           value: _showEventLabel,
           onChanged: (v) async {
             setState(() => _showEventLabel = v);
@@ -244,7 +246,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: Text('نام برند «${BrandConfig.displayName()}» در عنوان'),
+          title: Text(appL10n().andNotifBrandNameP0InTheTitle('${BrandConfig.displayName()}')),
           value: _showAppBrand,
           onChanged: (v) async {
             setState(() => _showAppBrand = v);
@@ -254,7 +256,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('چراغ LED اعلان'),
+          title: Text(appL10n().andNotifNotificationLed),
           value: _led,
           onChanged: (v) async {
             setState(() => _led = v);
@@ -263,7 +265,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: const Text('لرزش اعلان سیستم'),
+          title: Text(appL10n().andNotifSystemNotificationVibration),
           value: _vibrate,
           onChanged: (v) async {
             setState(() => _vibrate = v);
@@ -273,7 +275,7 @@ class _AndroidSystemNotificationSettingsSectionState extends State<AndroidSystem
         const SizedBox(height: 4),
         Text(
           BrandConfig.rebrand(
-            'آیکون اعلان: سیلوئت سفید حسابیکس در نوار وضعیت؛ لوگوی رنگی مطابق تم روشن/تاریک گوشی در پنل اعلان. Force Stop یا قاتل‌باتری برخی گوشی‌ها سرویس را متوقف می‌کند.',
+            appL10n().andNotifNotificationIconWhiteHesabixSilhouetteIn,
           ),
           style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
         ),

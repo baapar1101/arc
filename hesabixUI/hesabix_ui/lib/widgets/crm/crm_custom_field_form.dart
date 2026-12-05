@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
@@ -77,7 +79,7 @@ class _CrmCustomFieldInputsState extends State<CrmCustomFieldInputs> {
   Widget build(BuildContext context) {
     if (_loading || _defs.isEmpty) return const SizedBox.shrink();
     return CrmSectionCard(
-      title: 'فیلدهای سفارشی',
+      title: appL10n().crmCfCustomFields,
       child: Column(
         children: [
           for (final def in _defs) ...[
@@ -219,33 +221,33 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('فیلد سفارشی'),
+          title: Text(appL10n().crmCfCustomField),
           content: SingleChildScrollView(
             child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 value: entity,
-                decoration: const InputDecoration(labelText: 'موجودیت'),
-                items: const [
-                  DropdownMenuItem(value: 'lead', child: Text('سرنخ')),
-                  DropdownMenuItem(value: 'deal', child: Text('فرصت')),
-                  DropdownMenuItem(value: 'activity', child: Text('فعالیت')),
+                decoration: InputDecoration(labelText: appL10n().aBusinessActivityLogsAdminEntity),
+                items: [
+                  DropdownMenuItem(value: 'lead', child: Text(appL10n().crmEntLeftLead)),
+                  DropdownMenuItem(value: 'deal', child: Text(appL10n().crmEntLeftOpportunity)),
+                  DropdownMenuItem(value: 'activity', child: Text(appL10n().rptLeftActivity)),
                 ],
                 onChanged: (v) => setLocal(() => entity = v ?? 'lead'),
               ),
               const SizedBox(height: 8),
-              TextField(controller: keyCtrl, decoration: const InputDecoration(labelText: 'کلید لاتین')),
-              TextField(controller: labelCtrl, decoration: const InputDecoration(labelText: 'برچسب')),
+              TextField(controller: keyCtrl, decoration: InputDecoration(labelText: appL10n().crmCfLatinKey)),
+              TextField(controller: labelCtrl, decoration: InputDecoration(labelText: appL10n().crmCfLabel)),
               DropdownButtonFormField<String>(
                 value: type,
-                decoration: const InputDecoration(labelText: 'نوع'),
-                items: const [
-                  DropdownMenuItem(value: 'text', child: Text('متن')),
-                  DropdownMenuItem(value: 'number', child: Text('عدد')),
-                  DropdownMenuItem(value: 'date', child: Text('تاریخ')),
-                  DropdownMenuItem(value: 'boolean', child: Text('بله/خیر')),
-                  DropdownMenuItem(value: 'select', child: Text('انتخابی')),
+                decoration: InputDecoration(labelText: appL10n().categoryType),
+                items: [
+                  DropdownMenuItem(value: 'text', child: Text(appL10n().workflowConfigFieldBody)),
+                  DropdownMenuItem(value: 'number', child: Text(appL10n().productTaxPiece)),
+                  DropdownMenuItem(value: 'date', child: Text(appL10n().dateLabel)),
+                  DropdownMenuItem(value: 'boolean', child: Text(appL10n().catSpecYesNo)),
+                  DropdownMenuItem(value: 'select', child: Text(appL10n().crmNotesVisibilityShortShared)),
                 ],
                 onChanged: (v) => setLocal(() => type = v ?? 'text'),
               ),
@@ -255,15 +257,15 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
                   controller: choicesCtrl,
                   minLines: 2,
                   maxLines: 4,
-                  decoration: const InputDecoration(
-                    labelText: 'گزینه‌ها',
-                    helperText: 'هر گزینه در یک خط',
+                  decoration: InputDecoration(
+                    labelText: appL10n().adminStorageFormSectionOptions,
+                    helperText: appL10n().crmCfOneOptionPerLine,
                   ),
                 ),
               ],
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('الزامی'),
+                title: Text(appL10n().aiVoiceAdminRequired),
                 value: requiredField,
                 onChanged: (v) => setLocal(() => requiredField = v),
               ),
@@ -271,8 +273,8 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ذخیره')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().save)),
           ],
         ),
       ),
@@ -294,11 +296,11 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
     labelCtrl.dispose();
     choicesCtrl.dispose();
     if (fieldKey.isEmpty || label.isEmpty) {
-      SnackBarHelper.show(context, message: 'کلید و برچسب الزامی است', isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmCfKeyAndLabelAreRequired, isError: true);
       return;
     }
     if (type == 'select' && choices.isEmpty) {
-      SnackBarHelper.show(context, message: 'برای فیلد انتخابی حداقل یک گزینه بنویسید', isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmCfWriteAtLeastOneOptionFor, isError: true);
       return;
     }
     try {
@@ -331,14 +333,14 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
   @override
   Widget build(BuildContext context) {
     return CrmSectionCard(
-      title: 'فیلدهای سفارشی',
+      title: appL10n().crmCfCustomFields,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_loading)
             const LinearProgressIndicator()
           else if (_items.isEmpty)
-            const Text('فیلدی تعریف نشده است. فیلدهای متن، عدد، تاریخ و بله/خیر روی سرنخ و فرصت دیده می‌شوند.')
+            Text(appL10n().crmCfNoFieldsYetTextNumberDate)
           else
             ..._items.map((item) {
               final id = (item['id'] as num?)?.toInt();
@@ -358,7 +360,7 @@ class _CrmCustomFieldAdminState extends State<CrmCustomFieldAdmin> {
             child: OutlinedButton.icon(
               onPressed: widget.canWrite ? _add : null,
               icon: const Icon(Icons.add),
-              label: const Text('افزودن فیلد'),
+              label: Text(appL10n().crmCfAddField),
             ),
           ),
         ],

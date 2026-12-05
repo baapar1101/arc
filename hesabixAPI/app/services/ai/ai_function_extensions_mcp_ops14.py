@@ -21,7 +21,7 @@ TIMELINE = mcp_schema(
     {"workflow_id": {"type": "integer", "minimum": 1}, "execution_id": {"type": "integer", "minimum": 1}},
     ["workflow_id", "execution_id"],
 )
-LANG = mcp_schema({"lang": {"type": "string", "enum": ["fa", "en"]}})
+LANG = mcp_schema({"lang": {"type": "string", "enum": ["fa", "fa-AF", "ps", "ar", "tr", "ckb", "en"]}})
 IDS = {"type": "array", "maxItems": 40, "items": {"type": "integer", "minimum": 1}}
 KARDEX = mcp_schema(
     {
@@ -62,7 +62,7 @@ def preview_report_template_html_handler(args, context):
     html = str(args.get("content_html") or "")
     css = str(args.get("content_css") or "")
     if len(html) > 200000 or len(css) > 100000:
-        raise ValueError("HTML/CSS برای پیش‌نمایش بزرگ است")
+        raise ValueError("AI_VE_4aca5ea99582")
     body = dict(args)
     temp = type(
         "T",
@@ -92,10 +92,10 @@ def get_workflow_execution_timeline_handler(args, context):
     db, bid = mcp_db(context), mcp_bid(context)
     wf = db.get(Workflow, int(args["workflow_id"]))
     if not wf or wf.business_id != bid:
-        raise ValueError("ورک‌فلو در این کسب‌وکار یافت نشد")
+        raise ValueError("AI_VE_572dc62e5209")
     execution = db.get(WorkflowExecution, int(args["execution_id"]))
     if not execution or execution.workflow_id != wf.id:
-        raise ValueError("اجرای ورک‌فلو یافت نشد")
+        raise ValueError("AI_VE_1f713c812101")
     logs = list(
         db.execute(
             select(WorkflowLog).where(WorkflowLog.execution_id == execution.id).order_by(WorkflowLog.timestamp.asc())

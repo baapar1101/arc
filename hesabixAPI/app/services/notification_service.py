@@ -227,7 +227,7 @@ class NotificationService:
 				if not self.telegram.is_configured():
 					outbox.status = "failed"
 					outbox.error_message = "telegram_not_configured"
-					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="ربات تلگرام پیکربندی نشده است")
+					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="telegram_not_configured")
 					self.db.add(outbox)
 					self.db.commit()
 					continue
@@ -237,7 +237,7 @@ class NotificationService:
 					# No chat connected
 					outbox.status = "failed"
 					outbox.error_message = "no_telegram_chat_id"
-					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="کاربر به ربات تلگرام متصل نیست")
+					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="no_telegram_chat_id")
 					self.db.add(outbox)
 					self.db.commit()
 					continue
@@ -249,7 +249,7 @@ class NotificationService:
 					if not body_tg or not body_tg.strip():
 						outbox.status = "failed"
 						outbox.error_message = "empty_telegram_body"
-						self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="متن پیام تلگرام خالی است")
+						self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="empty_telegram_body")
 						self.db.add(outbox)
 						self.db.commit()
 						continue
@@ -273,7 +273,7 @@ class NotificationService:
 				if not self.bale.is_configured():
 					outbox.status = "failed"
 					outbox.error_message = "bale_not_configured"
-					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="ربات بله پیکربندی نشده است")
+					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="bale_not_configured")
 					self.db.add(outbox)
 					self.db.commit()
 					continue
@@ -281,7 +281,7 @@ class NotificationService:
 				if not chat_id:
 					outbox.status = "failed"
 					outbox.error_message = "no_bale_chat_id"
-					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="کاربر به ربات بله متصل نیست")
+					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="no_bale_chat_id")
 					self.db.add(outbox)
 					self.db.commit()
 					continue
@@ -290,7 +290,7 @@ class NotificationService:
 					if not body_bale or not body_bale.strip():
 						outbox.status = "failed"
 						outbox.error_message = "empty_bale_body"
-						self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="متن پیام بله خالی است")
+						self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="empty_bale_body")
 						self.db.add(outbox)
 						self.db.commit()
 						continue
@@ -314,7 +314,7 @@ class NotificationService:
 				if not body_email or not body_email.strip():
 					outbox.status = "failed"
 					outbox.error_message = "empty_email_body"
-					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="متن ایمیل خالی است")
+					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="empty_email_body")
 					self.db.add(outbox)
 					self.db.commit()
 					continue
@@ -338,7 +338,7 @@ class NotificationService:
 				if not self.sms.is_configured():
 					outbox.status = "failed"
 					outbox.error_message = "sms_provider_not_configured"
-					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="SMS Provider پیکربندی نشده است")
+					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="sms_provider_not_configured")
 					self.db.add(outbox)
 					self.db.commit()
 					continue
@@ -347,7 +347,7 @@ class NotificationService:
 				if not mobile:
 					outbox.status = "failed"
 					outbox.error_message = "no_mobile_number"
-					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="کاربر شماره موبایل ثبت نکرده است")
+					self._log_attempt(outbox_id=outbox.id, channel=channel, success=False, error_message="no_mobile_number")
 					self.db.add(outbox)
 					self.db.commit()
 					continue

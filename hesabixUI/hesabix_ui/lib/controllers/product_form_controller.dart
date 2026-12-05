@@ -1,4 +1,7 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../models/product_form_data.dart';
 import '../models/product_measurement.dart';
 import '../services/product_service.dart';
@@ -20,6 +23,9 @@ import '../utils/catalog_business_contact_validator.dart';
 import '../services/business_api_service.dart';
 
 class ProductFormController extends ChangeNotifier {
+  AppLocalizations get _l10n =>
+      lookupAppLocalizations(PlatformDispatcher.instance.locale);
+
   final int businessId;
   final ApiClient _apiClient;
   
@@ -283,7 +289,7 @@ class ProductFormController extends ChangeNotifier {
       if (rawQty.isEmpty) {
         if (warehouseId == null) {
           throw FormatException(
-            'برای حذف تعداد اولیه، انبار پیش‌فرض کالا یا انبار ثبت‌شده در تراز افتتاحیه لازم است',
+            _l10n.prodCtrlToRemoveOpeningQuantityTheProduct,
           );
         }
         return ProductOpeningBalanceInput(
@@ -295,7 +301,7 @@ class ProductFormController extends ChangeNotifier {
       final qty = parseFormattedDouble(rawQty) ??
           double.tryParse(rawQty.replaceAll(',', ''));
       if (qty == null || qty <= 0) {
-        throw FormatException('تعداد اولیه باید بزرگتر از صفر باشد');
+        throw FormatException(_l10n.prodCtrlOpeningQuantityMustBeGreaterThan);
       }
       final rawCost = _openingBalanceCostPrice.trim();
       final cost = rawCost.isEmpty
@@ -304,10 +310,10 @@ class ProductFormController extends ChangeNotifier {
               double.tryParse(rawCost.replaceAll(',', '')) ??
               0.0);
       if (cost < 0) {
-        throw FormatException('بهای تمام‌شده نمی‌تواند منفی باشد');
+        throw FormatException(_l10n.prodCtrlCostCannotBeNegative);
       }
       if (warehouseId == null) {
-        throw FormatException('برای ثبت تعداد اولیه، انتخاب انبار الزامی است');
+        throw FormatException(_l10n.prodCtrlAWarehouseIsRequiredToRecord);
       }
       return ProductOpeningBalanceInput(
         quantity: qty,
@@ -326,7 +332,7 @@ class ProductFormController extends ChangeNotifier {
     final qty = parseFormattedDouble(rawQty) ??
         double.tryParse(rawQty.replaceAll(',', ''));
     if (qty == null || qty <= 0) {
-      throw FormatException('تعداد اولیه باید بزرگتر از صفر باشد');
+      throw FormatException(_l10n.prodCtrlOpeningQuantityMustBeGreaterThan);
     }
     final rawCost = _openingBalanceCostPrice.trim();
     final cost = rawCost.isEmpty
@@ -335,10 +341,10 @@ class ProductFormController extends ChangeNotifier {
             double.tryParse(rawCost.replaceAll(',', '')) ??
             0.0);
     if (cost < 0) {
-      throw FormatException('بهای تمام‌شده نمی‌تواند منفی باشد');
+      throw FormatException(_l10n.prodCtrlCostCannotBeNegative);
     }
     if (warehouseId == null) {
-      throw FormatException('برای ثبت تعداد اولیه، انتخاب انبار الزامی است');
+      throw FormatException(_l10n.prodCtrlAWarehouseIsRequiredToRecord);
     }
     return ProductOpeningBalanceInput(
       quantity: qty,
@@ -394,10 +400,10 @@ class ProductFormController extends ChangeNotifier {
   }
 
   /// عنوان پیشنهادی برای کپی کالا (بدون تکرار پسوند «کپی»).
-  static String cloneSuggestedDisplayName(String rawName) {
+  static String cloneSuggestedDisplayName(String rawName, {AppLocalizations? l10n}) {
     final t = rawName.trim();
     if (t.isEmpty) return '';
-    const suffix = ' (کپی)';
+    final suffix = (l10n ?? lookupAppLocalizations(PlatformDispatcher.instance.locale)).prodCtrlCopy;
     if (t.endsWith(suffix)) return t;
     return '$t$suffix';
   }
@@ -424,13 +430,13 @@ class ProductFormController extends ChangeNotifier {
           productId: cloneSourceProductId,
         );
         if (full.isEmpty || full['id'] == null) {
-          throw Exception('کالای مبدأ یافت نشد یا حذف شده است');
+          throw Exception(_l10n.prodCtrlTheSourceProductWasNotFound);
         }
         final parsed = ProductFormData.fromProduct(full);
         _formData = parsed.copyWith(
           autoGenerateCode: true,
           code: null,
-          name: cloneSuggestedDisplayName(parsed.name),
+          name: cloneSuggestedDisplayName(parsed.name, l10n: _l10n),
           generalBarcodes: null,
           isPublicCatalog: false,
         );
@@ -583,7 +589,7 @@ class ProductFormController extends ChangeNotifier {
       _taxTypes = results[3] as List<Map<String, dynamic>>;
       _taxUnits = results[4] as List<Map<String, dynamic>>;
     } catch (e) {
-      throw Exception('خطا در بارگذاری اطلاعات مرجع: $e');
+      throw Exception(_l10n.prodCtrlErrorLoadingReferenceDataP0('${e}'));
     }
   }
 
@@ -689,7 +695,11 @@ class ProductFormController extends ChangeNotifier {
     final isValid = formState.validate();
     
     // اعتبارسنجی اضافی با ProductFormValidator
-    final validationErrors = ProductFormValidator.validateFormData(_formData);
+    final ctx = formKey.currentContext;
+    final l10n = ctx == null ? null : AppLocalizations.of(ctx);
+    final validationErrors = l10n == null
+        ? <String, String>{}
+        : ProductFormValidator.validateFormData(_formData, l10n);
     if (validationErrors.isNotEmpty) {
       // نمایش اولین خطا
       final firstError = validationErrors.values.first;
@@ -712,7 +722,7 @@ class ProductFormController extends ChangeNotifier {
     if (!_formData.isPublicCatalog) return true;
     try {
       final business = await BusinessApiService.getBusiness(businessId);
-      final message = CatalogBusinessContactValidator.blockingMessage(business);
+      final message = CatalogBusinessContactValidator.blockingMessage(business, _l10n);
       if (message.isNotEmpty) {
         _setError(message);
         return false;
@@ -720,7 +730,7 @@ class ProductFormController extends ChangeNotifier {
       return true;
     } catch (e) {
       _setError(
-        'بارگذاری اطلاعات تماس کسب‌وکار ناموفق بود. قبل از انتشار در شبکهٔ تأمین، تنظیمات کسب‌وکار را بررسی کنید.',
+        _l10n.prodCtrlBusinessContactDataCouldNotBe,
       );
       return false;
     }
@@ -729,7 +739,7 @@ class ProductFormController extends ChangeNotifier {
   // Submit form (create new product only). For editing, call updateProduct.
   Future<bool> submitForm() async {
     if (!_formData.name.trim().isNotEmpty) {
-      _setError('نام کالا الزامی است');
+      _setError(_l10n.repairShopProductNameRequired);
       return false;
     }
 
@@ -762,7 +772,7 @@ class ProductFormController extends ChangeNotifier {
             excludeProductId: _editingProductId,
           );
           if (exists) {
-            _setError('کد کالا/خدمت تکراری است. لطفاً کد دیگری انتخاب کنید.');
+            _setError(_l10n.prodCtrlThisProductServiceCodeIsAlready);
             return false;
           }
         }
@@ -802,7 +812,7 @@ class ProductFormController extends ChangeNotifier {
   // Update existing product
   Future<bool> updateProduct(int productId) async {
     if (!_formData.name.trim().isNotEmpty) {
-      _setError('نام کالا الزامی است');
+      _setError(_l10n.repairShopProductNameRequired);
       return false;
     }
 
@@ -867,7 +877,7 @@ class ProductFormController extends ChangeNotifier {
             excludeProductId: productId,
           );
           if (exists) {
-            _setError('کد کالا/خدمت تکراری است. لطفاً کد دیگری انتخاب کنید.');
+            _setError(_l10n.prodCtrlThisProductServiceCodeIsAlready);
             return false;
           }
         }

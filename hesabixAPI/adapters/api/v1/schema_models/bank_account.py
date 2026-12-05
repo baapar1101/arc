@@ -30,9 +30,9 @@ class BankAccountCreateRequest(BaseModel):
 			code_val = str(getattr(obj, 'code'))
 		if code_val.strip() != '':
 			if not code_val.isdigit():
-				raise ValueError("کد حساب باید فقط عددی باشد")
+				raise ValueError("ACCOUNT_CODE_DIGITS_ONLY")
 			if len(code_val) < 3:
-				raise ValueError("کد حساب باید حداقل ۳ رقم باشد")
+				raise ValueError("ACCOUNT_CODE_MIN_3_DIGITS")
 		return obj
 
 
@@ -62,9 +62,9 @@ class BankAccountUpdateRequest(BaseModel):
 			code_val = str(getattr(obj, 'code'))
 		if code_val.strip() != '':
 			if not code_val.isdigit():
-				raise ValueError("کد حساب باید فقط عددی باشد")
+				raise ValueError("ACCOUNT_CODE_DIGITS_ONLY")
 			if len(code_val) < 3:
-				raise ValueError("کد حساب باید حداقل ۳ رقم باشد")
+				raise ValueError("ACCOUNT_CODE_MIN_3_DIGITS")
 		return obj
 
 

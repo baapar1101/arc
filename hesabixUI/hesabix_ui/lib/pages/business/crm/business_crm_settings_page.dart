@@ -9,6 +9,7 @@ import 'package:hesabix_ui/config/app_config.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_user_service.dart';
 import 'package:hesabix_ui/services/crm_chat_service.dart';
 import 'package:hesabix_ui/services/crm_service.dart';
@@ -121,7 +122,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
     required bool voice,
   }) async {
     if (!widget.authStore.canWriteSection('crm')) {
-      SnackBarHelper.show(context, message: 'مجوز نوشتن CRM ندارید', isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
     setState(() => _saving = true);
@@ -137,13 +138,13 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
         _allowVoice = voice;
         _saving = false;
       });
-      SnackBarHelper.show(context, message: 'ذخیره شد');
+      SnackBarHelper.show(context, message: appL10n().saved);
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
         SnackBarHelper.show(
           context,
-          message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+          message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
           isError: true,
         );
       }
@@ -172,7 +173,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       setState(() => _loading = false);
       SnackBarHelper.show(
         context,
-        message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
         isError: true,
       );
     }
@@ -215,7 +216,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
 
   Future<void> _saveAutomation() async {
     if (!widget.authStore.canWriteSection('crm')) {
-      SnackBarHelper.show(context, message: 'مجوز نوشتن CRM ندارید', isError: true);
+      SnackBarHelper.show(context, message: appL10n().crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
     setState(() => _savingAutomation = true);
@@ -229,9 +230,9 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
         staleDealDays: int.tryParse(_staleDealCtrl.text.trim()),
       );
       if (!mounted) return;
-      SnackBarHelper.show(context, message: 'تنظیمات اتوماسیون ذخیره شد');
+      SnackBarHelper.show(context, message: appL10n().crmSetAutomationSettingsSaved);
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     } finally {
       if (mounted) setState(() => _savingAutomation = false);
     }
@@ -243,18 +244,18 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('برچسب جدید'),
+        title: Text(appL10n().crmSetNewTag),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'نام *', border: OutlineInputBorder())),
+            TextField(controller: nameCtrl, decoration: InputDecoration(labelText: appL10n().crmSeqName, border: OutlineInputBorder())),
             const SizedBox(height: 12),
-            TextField(controller: colorCtrl, decoration: const InputDecoration(labelText: 'رنگ (مثلاً #4CAF50)', border: OutlineInputBorder())),
+            TextField(controller: colorCtrl, decoration: InputDecoration(labelText: appL10n().crmSetColorForExample4caf50, border: OutlineInputBorder())),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('افزودن')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().add)),
         ],
       ),
     );
@@ -268,9 +269,9 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       final tags = await _crm.listTags(businessId: widget.businessId);
       if (!mounted) return;
       setState(() => _tags = tags);
-      SnackBarHelper.show(context, message: 'برچسب اضافه شد');
+      SnackBarHelper.show(context, message: appL10n().crmSetTagAdded);
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -280,7 +281,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       if (!mounted) return;
       setState(() => _tags = _tags.where((t) => (t['id'] as num?)?.toInt() != id).toList());
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -290,18 +291,18 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(reasonType == 'won' ? 'دلیل برد جدید' : 'دلیل باخت جدید'),
+        title: Text(reasonType == 'won' ? appL10n().crmSetNewWinReason : appL10n().crmSetNewLossReason),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: codeCtrl, decoration: const InputDecoration(labelText: 'کد * (لاتین)', border: OutlineInputBorder())),
+            TextField(controller: codeCtrl, decoration: InputDecoration(labelText: appL10n().crmSetCodeLatin, border: OutlineInputBorder())),
             const SizedBox(height: 12),
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'نام *', border: OutlineInputBorder())),
+            TextField(controller: nameCtrl, decoration: InputDecoration(labelText: appL10n().crmSeqName, border: OutlineInputBorder())),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('افزودن')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(appL10n().cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(appL10n().add)),
         ],
       ),
     );
@@ -321,9 +322,9 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
           _lostReasons = reasons;
         }
       });
-      SnackBarHelper.show(context, message: 'دلیل اضافه شد');
+      SnackBarHelper.show(context, message: appL10n().crmSetReasonAdded);
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
@@ -339,13 +340,13 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
         }
       });
     } catch (e) {
-      if (mounted) SnackBarHelper.show(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}', isError: true);
+      if (mounted) SnackBarHelper.show(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'), isError: true);
     }
   }
 
   Future<void> _createWidgetDialog() async {
     if (!widget.authStore.canManageCrmWebChatWidgets()) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
@@ -387,19 +388,19 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       final raw = originsCtrl.text.trim();
       if (raw.isEmpty) {
         if (mounted) {
-          SnackBarHelper.show(context, message: 'حداقل یک مبدأ مجاز، مثل shop.example.com، لازم است', isError: true);
+          SnackBarHelper.show(context, message: appL10n().crmSetAtLeastOneAllowedOriginSuch, isError: true);
         }
         return;
       }
       final origins = raw.split(RegExp(r'[،,]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
       if (origins.isEmpty) {
         if (mounted) {
-          SnackBarHelper.show(context, message: 'حداقل یک مبدأ مجاز، مثل shop.example.com، لازم است', isError: true);
+          SnackBarHelper.show(context, message: appL10n().crmSetAtLeastOneAllowedOriginSuch, isError: true);
         }
         return;
       }
 
-      final t0 = AppLocalizations.of(context);
+      final t0 = appL10n();
       await _svc.createWidget(
         businessId: widget.businessId,
         name: nameCtrl.text.trim().isEmpty ? t0.crmWebChatDefaultWidgetName : nameCtrl.text.trim(),
@@ -408,12 +409,12 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       );
       await _load();
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.crmWebChatWidgetCreated);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: t.crmWebChatError(ErrorExtractor.forContext(e, context)),
@@ -428,7 +429,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
 
   Future<void> _editWidgetDialog(Map<String, dynamic> w) async {
     if (!widget.authStore.canManageCrmWebChatWidgets()) {
-      final t = AppLocalizations.of(context);
+      final t = appL10n();
       SnackBarHelper.show(context, message: t.crmWebChatNoCrmWritePermission, isError: true);
       return;
     }
@@ -459,14 +460,14 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       final raw = originsCtrl.text.trim();
       if (raw.isEmpty) {
         if (mounted) {
-          SnackBarHelper.show(context, message: 'مبدأ مجاز را خالی نگذارید. ویجت بدون مبدأ از هر سایتی قابل جاسازی است.', isError: true);
+          SnackBarHelper.show(context, message: appL10n().crmSetDoNotLeaveAllowedOriginEmpty, isError: true);
         }
         return;
       }
       final origins = raw.split(RegExp(r'[،,]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
       if (origins.isEmpty) {
         if (mounted) {
-          SnackBarHelper.show(context, message: 'مبدأ مجاز را خالی نگذارید. ویجت بدون مبدأ از هر سایتی قابل جاسازی است.', isError: true);
+          SnackBarHelper.show(context, message: appL10n().crmSetDoNotLeaveAllowedOriginEmpty, isError: true);
         }
         return;
       }
@@ -482,12 +483,12 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       );
       await _load();
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.crmWebChatWidgetUpdated);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: t.crmWebChatError(ErrorExtractor.forContext(e, context)),
@@ -505,7 +506,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (reasons.isEmpty)
-          const Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Text('دلیلی تعریف نشده است.'))
+          Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Text(appL10n().crmSetNoReasonIsDefined))
         else
           ...reasons.map((r) {
             final id = (r['id'] as num?)?.toInt();
@@ -525,7 +526,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
           child: OutlinedButton.icon(
             onPressed: canWrite ? () => _addCloseReasonDialog(reasonType) : null,
             icon: const Icon(Icons.add),
-            label: const Text('افزودن دلیل'),
+            label: Text(appL10n().crmSetAddReason),
           ),
         ),
       ],
@@ -535,18 +536,18 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
   @override
   Widget build(BuildContext context) {
     if (!widget.authStore.canReadSection('crm')) {
-      return const AccessDeniedPage(message: 'شما دسترسی لازم برای مشاهده CRM را ندارید');
+      return AccessDeniedPage(message: appL10n().crmWebChatAccessDenied);
     }
 
     final canWrite = widget.authStore.canWriteSection('crm');
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final apiBase = AppConfig.apiBaseUrl;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تنظیمات CRM'),
+        title: Text(appL10n().businessSettingsCrm),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: _loading
@@ -561,10 +562,9 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         SwitchListTile(
-                          title: const Text('ارسال فایل در چت وب'),
-                          subtitle: const Text(
-                            'اگر فعال باشد، بازدیدکنندگان ویجت چت می‌توانند تصویر و فایل بفرستند. '
-                            'نیاز به پلن فضای ذخیره‌سازی فعال و ظرفیت کافی دارد.',
+                          title: Text(appL10n().crmSetFileUploadInWebChat),
+                          subtitle: Text(
+                            '${appL10n().crmSetWhenEnabledChatWidgetVisitorsCan}${appL10n().crmSetRequiresAnActiveStoragePlanAnd}',
                           ),
                           value: _allowFiles,
                           onChanged: (!canWrite || _saving) ? null : (v) => unawaited(_setAllowFiles(v)),
@@ -582,8 +582,8 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                 ),
                 const SizedBox(height: 16),
                 CrmSectionCard(
-                  title: 'اتوماسیون فروش',
-                  subtitle: 'قوانین SLA، تخصیص خودکار و پیگیری‌ها.',
+                  title: appL10n().crmSetSalesAutomation,
+                  subtitle: appL10n().crmSetSlaRulesAutomaticAssignmentAndFollow,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -594,7 +594,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                               controller: _leadSlaCtrl,
                               enabled: canWrite,
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(labelText: 'مهلت SLA سرنخ (ساعت)', isDense: true, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().crmSetLeadSlaDeadlineHours, isDense: true, border: OutlineInputBorder()),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -603,7 +603,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                               controller: _staleDealCtrl,
                               enabled: canWrite,
                               keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(labelText: 'روزهای رکود معامله', isDense: true, border: OutlineInputBorder()),
+                              decoration: InputDecoration(labelText: appL10n().crmSetDealIdleDays, isDense: true, border: OutlineInputBorder()),
                             ),
                           ),
                         ],
@@ -611,14 +611,14 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                       const SizedBox(height: 4),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('تخصیص خودکار سرنخ‌ها'),
+                        title: Text(appL10n().crmSetAutomaticLeadAssignment),
                         value: _autoAssignEnabled,
                         onChanged: canWrite ? (v) => setState(() => _autoAssignEnabled = v) : null,
                       ),
                       if (_autoAssignEnabled && _businessUsers.isNotEmpty) ...[
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(top: 4, bottom: 8),
-                          child: Align(alignment: Alignment.centerRight, child: Text('کاربران مجاز برای تخصیص:')),
+                          child: Align(alignment: Alignment.centerRight, child: Text(appL10n().crmSetUsersAllowedForAssignment)),
                         ),
                         Wrap(
                           spacing: 8,
@@ -646,7 +646,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                       ],
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('اعلان پیگیری‌ها'),
+                        title: Text(appL10n().crmSetFollowUpNotifications),
                         value: _followUpNotifyEnabled,
                         onChanged: canWrite ? (v) => setState(() => _followUpNotifyEnabled = v) : null,
                       ),
@@ -658,7 +658,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                           icon: _savingAutomation
                               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.save_outlined),
-                          label: const Text('ذخیره تنظیمات اتوماسیون'),
+                          label: Text(appL10n().crmSetSaveAutomationSettings),
                         ),
                       ),
                     ],
@@ -666,12 +666,12 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                 ),
                 const SizedBox(height: 16),
                 CrmSectionCard(
-                  title: 'برچسب‌ها',
+                  title: appL10n().pubShareTags,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_tags.isEmpty)
-                        const Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Text('برچسبی تعریف نشده است.'))
+                        Padding(padding: EdgeInsets.symmetric(vertical: 4), child: Text(appL10n().crmSetNoTagIsDefined))
                       else
                         Wrap(
                           spacing: 8,
@@ -690,7 +690,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                         child: OutlinedButton.icon(
                           onPressed: canWrite ? _addTagDialog : null,
                           icon: const Icon(Icons.add),
-                          label: const Text('افزودن برچسب'),
+                          label: Text(appL10n().crmSetAddTag),
                         ),
                       ),
                     ],
@@ -704,12 +704,12 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                 ),
                 const SizedBox(height: 16),
                 CrmSectionCard(
-                  title: 'دلایل برد',
+                  title: appL10n().crmSetWinReasons,
                   child: _buildReasonList('won', _wonReasons, canWrite),
                 ),
                 const SizedBox(height: 16),
                 CrmSectionCard(
-                  title: 'دلایل باخت',
+                  title: appL10n().crmSetLossReasons,
                   child: _buildReasonList('lost', _lostReasons, canWrite),
                 ),
                 if (widget.authStore.canViewCrmWebChat()) ...[
@@ -804,7 +804,7 @@ class _BusinessCrmSettingsPageState extends State<BusinessCrmSettingsPage> {
                                       if (w['origins_unrestricted'] == true ||
                                           (w['allowed_origins'] is List && (w['allowed_origins'] as List).isEmpty))
                                         Text(
-                                          'مبدأ محدود نشده است. ویرایش کنید و دامنه سایت را وارد کنید.',
+                                          appL10n().crmSetOriginIsUnrestrictedEditItAnd,
                                           style: TextStyle(color: cs.error, fontSize: 12),
                                         ),
                                       const SizedBox(height: 4),

@@ -1,5 +1,14 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 import '../core/api_client.dart';
 import '../utils/job_status_utils.dart';
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class JobPollResult {
   const JobPollResult({
@@ -71,7 +80,7 @@ class JobService {
           message: message,
           errorMessage: JobStatusUtils.stringifyError(
             status['error'],
-            'خطا در اجرای کار پس‌زمینه',
+            _svcL10n().jobBackgroundFailed,
           ),
         );
       }
@@ -81,7 +90,7 @@ class JobService {
       state: 'timeout',
       progress: lastProgress,
       message: lastMessage,
-      errorMessage: 'زمان انتظار به پایان رسید. شناسه کار: $jobId',
+      errorMessage: _svcL10n().jobTimedOutP0(jobId),
     );
   }
 

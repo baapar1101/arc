@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/fiscal_year_controller.dart';
@@ -230,7 +231,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final isMobile = ResponsiveHelper.isMobile(context);
     final pagePadding = ResponsiveHelper.getPadding(context);
@@ -393,23 +394,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           const SizedBox(height: 16),
                           if (_salesItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'فروش و درآمد عملیاتی',
+                              title: appL10n().pnlPerSalesAndOperatingIncome,
                               count: _salesItems.length,
                               icon: Icons.storefront_outlined,
                               accent: const Color(0xFF15803D),
-                              emptyText: 'موردی یافت نشد',
-                              headers: _detailHeaders(const [
-                                'کد حساب',
-                                'نام حساب',
-                                'بستانکار',
-                                'بدهکار',
-                                'درآمد خالص',
+                              emptyText: appL10n().pnlPerNoItemsFound,
+                              headers: _detailHeaders([
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().credit,
+                                appL10n().debit,
+                                appL10n().pnlPerNetIncome,
                               ]),
                               rows: PnlTableRows.revenueRows(
                                 _salesItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: 'جمع فروش',
+                              totalLabel: appL10n().pnlPerTotalSales,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_sales'],
                               ),
@@ -418,23 +419,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_otherIncomeItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'درآمدهای عملیاتی (۶۰۱)',
+                              title: appL10n().pnlPerOperatingIncome601,
                               count: _otherIncomeItems.length,
                               icon: Icons.trending_up_rounded,
                               accent: const Color(0xFF059669),
-                              emptyText: 'موردی یافت نشد',
-                              headers: _detailHeaders(const [
-                                'کد حساب',
-                                'نام حساب',
-                                'بستانکار',
-                                'بدهکار',
-                                'درآمد خالص',
+                              emptyText: appL10n().pnlPerNoItemsFound,
+                              headers: _detailHeaders([
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().credit,
+                                appL10n().debit,
+                                appL10n().pnlPerNetIncome,
                               ]),
                               rows: PnlTableRows.revenueRows(
                                 _otherIncomeItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: 'جمع درآمد عملیاتی',
+                              totalLabel: appL10n().pnlPerTotalOperatingIncome,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_other_income'],
                               ),
@@ -443,23 +444,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_cogsItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'بهای تمام‌شده کالای فروش‌رفته',
+                              title: appL10n().pnlPerCostOfGoodsSold,
                               count: _cogsItems.length,
                               icon: Icons.inventory_2_outlined,
                               accent: const Color(0xFFB45309),
-                              emptyText: 'موردی یافت نشد',
-                              headers: _detailHeaders(const [
-                                'کد حساب',
-                                'نام حساب',
-                                'بدهکار',
-                                'بستانکار',
-                                'هزینه خالص',
+                              emptyText: appL10n().pnlPerNoItemsFound,
+                              headers: _detailHeaders([
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().debit,
+                                appL10n().credit,
+                                appL10n().pnlPerNetExpense,
                               ]),
                               rows: PnlTableRows.expenseRows(
                                 _cogsItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: 'جمع بهای تمام‌شده',
+                              totalLabel: appL10n().pnlPerTotalCostOfGoodsSold,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_cogs'],
                               ),
@@ -468,23 +469,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_operatingItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'هزینه‌های عملیاتی',
+                              title: appL10n().pnlPerOperatingExpenses,
                               count: _operatingItems.length,
                               icon: Icons.trending_down_rounded,
                               accent: const Color(0xFFB91C1C),
-                              emptyText: 'موردی یافت نشد',
-                              headers: _detailHeaders(const [
-                                'کد حساب',
-                                'نام حساب',
-                                'بدهکار',
-                                'بستانکار',
-                                'هزینه خالص',
+                              emptyText: appL10n().pnlPerNoItemsFound,
+                              headers: _detailHeaders([
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().debit,
+                                appL10n().credit,
+                                appL10n().pnlPerNetExpense,
                               ]),
                               rows: PnlTableRows.expenseRows(
                                 _operatingItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: 'جمع هزینه عملیاتی',
+                              totalLabel: appL10n().pnlPerTotalOperatingExpenses,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_operating_expense'],
                               ),
@@ -493,23 +494,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_nonOperatingIncomeItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'درآمدهای غیرعملیاتی',
+                              title: appL10n().pnlPerNonOperatingIncome,
                               count: _nonOperatingIncomeItems.length,
                               icon: Icons.savings_outlined,
                               accent: const Color(0xFF047857),
-                              emptyText: 'موردی یافت نشد',
-                              headers: _detailHeaders(const [
-                                'کد حساب',
-                                'نام حساب',
-                                'بستانکار',
-                                'بدهکار',
-                                'درآمد خالص',
+                              emptyText: appL10n().pnlPerNoItemsFound,
+                              headers: _detailHeaders([
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().credit,
+                                appL10n().debit,
+                                appL10n().pnlPerNetIncome,
                               ]),
                               rows: PnlTableRows.revenueRows(
                                 _nonOperatingIncomeItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: 'جمع درآمد غیرعملیاتی',
+                              totalLabel: appL10n().pnlPerTotalNonOperatingIncome,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_non_operating_income'],
                               ),
@@ -518,23 +519,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_nonOperatingExpenseItems.isNotEmpty) ...[
                             PnlDetailSection(
-                              title: 'هزینه‌های غیرعملیاتی',
+                              title: appL10n().pnlPerNonOperatingExpenses,
                               count: _nonOperatingExpenseItems.length,
                               icon: Icons.money_off_csred_outlined,
                               accent: const Color(0xFF9F1239),
-                              emptyText: 'موردی یافت نشد',
-                              headers: _detailHeaders(const [
-                                'کد حساب',
-                                'نام حساب',
-                                'بدهکار',
-                                'بستانکار',
-                                'هزینه خالص',
+                              emptyText: appL10n().pnlPerNoItemsFound,
+                              headers: _detailHeaders([
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().debit,
+                                appL10n().credit,
+                                appL10n().pnlPerNetExpense,
                               ]),
                               rows: PnlTableRows.expenseRows(
                                 _nonOperatingExpenseItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: 'جمع هزینه غیرعملیاتی',
+                              totalLabel: appL10n().pnlPerTotalNonOperatingExpenses,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_non_operating_expense'],
                               ),
@@ -543,23 +544,23 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           ],
                           if (_taxItems.isNotEmpty)
                             PnlDetailSection(
-                              title: 'مالیات بر درآمد',
+                              title: appL10n().pnlPerIncomeTax,
                               count: _taxItems.length,
                               icon: Icons.receipt_long_outlined,
                               accent: const Color(0xFF9A3412),
-                              emptyText: 'موردی یافت نشد',
-                              headers: _detailHeaders(const [
-                                'کد حساب',
-                                'نام حساب',
-                                'بدهکار',
-                                'بستانکار',
-                                'هزینه خالص',
+                              emptyText: appL10n().pnlPerNoItemsFound,
+                              headers: _detailHeaders([
+                                appL10n().pnlPerAccountCode,
+                                appL10n().pnlPerAccountName,
+                                appL10n().debit,
+                                appL10n().credit,
+                                appL10n().pnlPerNetExpense,
                               ]),
                               rows: PnlTableRows.expenseRows(
                                 _taxItems,
                                 includeBaseEquivalent: _includeBaseEquivalent,
                               ),
-                              totalLabel: 'جمع مالیات',
+                              totalLabel: appL10n().payrollTaxTotal,
                               totalValue: PnlTableRows.fmt(
                                 _summary?['total_tax_expense'],
                               ),
@@ -576,7 +577,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
 
   List<String> _detailHeaders(List<String> nativeHeaders) => [
     ...nativeHeaders,
-    if (_includeBaseEquivalent) 'معادل پایه',
+    if (_includeBaseEquivalent) appL10n().pnlPerBaseEquivalent,
   ];
 
   Widget _buildErrorState(ColorScheme cs) {
@@ -593,7 +594,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
           Icon(Icons.error_outline, color: cs.error, size: 36),
           const SizedBox(height: 12),
           Text(
-            'خطا در دریافت گزارش',
+            appL10n().pnlPerErrorLoadingReport,
             style: TextStyle(fontWeight: FontWeight.w700, color: cs.error),
           ),
           const SizedBox(height: 8),
@@ -601,7 +602,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
           const SizedBox(height: 16),
           FilledButton.tonal(
             onPressed: _fetchData,
-            child: const Text('تلاش مجدد'),
+            child: Text(appL10n().loanFacilityRetry),
           ),
         ],
       ),

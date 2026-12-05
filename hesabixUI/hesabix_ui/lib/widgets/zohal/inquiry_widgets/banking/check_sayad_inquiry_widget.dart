@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
@@ -24,7 +26,7 @@ class CheckSayadInquiryWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'شناسه صیادی چک را وارد کنید:',
+        appL10n().inqSayEnterTheSayadChequeId,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -33,15 +35,15 @@ class CheckSayadInquiryWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: sayadIdController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.sayadId,
-          hintText: ZohalFieldLabels.sayadIdHint,
-          helperText: ZohalFieldLabels.sayadIdHelper,
+          labelText: ZohalFieldLabels.of(context).sayadId,
+          hintText: ZohalFieldLabels.of(context).sayadIdHint,
+          helperText: ZohalFieldLabels.of(context).sayadIdHelper,
           prefixIcon: const Icon(Icons.receipt_long),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.number,
         inputFormatters: ZohalInputFormatters.sayadId(),
-        validator: ZohalValidators.validateSayadId,
+        validator: (v) => ZohalValidators.validateSayadId(v, appL10n()),
       ),
     ];
   }

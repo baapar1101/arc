@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
@@ -96,16 +98,16 @@ class _ProjectSelectorWidgetState extends State<ProjectSelectorWidget> {
           ? InvoiceFormFieldMetrics.mergeDecoration(
               context,
               InputDecoration(
-                labelText: widget.labelText ?? 'پروژه',
-                errorText: _error != null ? 'خطا در بارگذاری پروژه‌ها' : null,
+                labelText: widget.labelText ?? appL10n().documentProject,
+                errorText: _error != null ? appL10n().projSelErrorLoadingProjects : null,
                 suffixIcon: _buildSuffixIcon(),
                 suffixIconConstraints: InvoiceFormFieldMetrics.suffixIconConstraints,
               ),
             )
           : InputDecoration(
-              labelText: widget.labelText ?? 'پروژه',
+              labelText: widget.labelText ?? appL10n().documentProject,
               border: const OutlineInputBorder(),
-              errorText: _error != null ? 'خطا در بارگذاری پروژه‌ها' : null,
+              errorText: _error != null ? appL10n().projSelErrorLoadingProjects : null,
               suffixIcon: _buildSuffixIcon(),
               suffixIconConstraints: BoxConstraints(
                 minWidth: 40,
@@ -117,9 +119,9 @@ class _ProjectSelectorWidgetState extends State<ProjectSelectorWidget> {
       isExpanded: true,
       items: [
         if (widget.allowNull)
-          const DropdownMenuItem<int?>(
+          DropdownMenuItem<int?>(
             value: null,
-            child: Text('بدون پروژه'),
+            child: Text(appL10n().projSelNoProject),
           ),
         ..._projects.map((project) {
           return DropdownMenuItem<int?>(
@@ -264,14 +266,14 @@ class _ProjectSelectorWidgetState extends State<ProjectSelectorWidget> {
               style: _suffixIconButtonStyle(),
               icon: Icon(Icons.add_circle, color: SemanticColorResolver.info(context)),
               onPressed: widget.enabled ? _showQuickCreateDialog : null,
-              tooltip: 'ایجاد پروژه جدید',
+              tooltip: appL10n().projSelCreateProject,
               iconSize: 20,
             ),
           IconButton(
             style: _suffixIconButtonStyle(),
             icon: const Icon(Icons.refresh),
             onPressed: _loadProjects,
-            tooltip: 'تلاش مجدد',
+            tooltip: appL10n().loanFacilityRetry,
             iconSize: 20,
           ),
         ],
@@ -288,7 +290,7 @@ class _ProjectSelectorWidgetState extends State<ProjectSelectorWidget> {
               style: _suffixIconButtonStyle(),
               icon: Icon(Icons.add_circle, color: SemanticColorResolver.info(context)),
               onPressed: widget.enabled ? _showQuickCreateDialog : null,
-              tooltip: 'ایجاد پروژه جدید',
+              tooltip: appL10n().projSelCreateProject,
               iconSize: 20,
             ),
           Icon(Icons.warning_amber, color: SemanticColorResolver.warning(context), size: 20),
@@ -302,7 +304,7 @@ class _ProjectSelectorWidgetState extends State<ProjectSelectorWidget> {
         style: _suffixIconButtonStyle(),
         icon: Icon(Icons.add_circle, color: SemanticColorResolver.info(context)),
         onPressed: widget.enabled ? _showQuickCreateDialog : null,
-        tooltip: 'ایجاد پروژه جدید',
+        tooltip: appL10n().projSelCreateProject,
         iconSize: 20,
       );
     }

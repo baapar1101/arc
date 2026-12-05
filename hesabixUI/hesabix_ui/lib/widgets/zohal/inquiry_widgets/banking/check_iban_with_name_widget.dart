@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
@@ -25,7 +27,7 @@ class CheckIbanWithNameWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'شماره شبا و نام صاحب حساب را وارد کنید:',
+        appL10n().inqInmEnterTheIbanAndAccountHolder,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -34,30 +36,30 @@ class CheckIbanWithNameWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: ibanController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.iban,
-          hintText: ZohalFieldLabels.ibanHint,
-          helperText: ZohalFieldLabels.ibanHelper,
+          labelText: ZohalFieldLabels.of(context).iban,
+          hintText: ZohalFieldLabels.of(context).ibanHint,
+          helperText: ZohalFieldLabels.of(context).ibanHelper,
           prefixIcon: const Icon(Icons.account_balance),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.text,
         textCapitalization: TextCapitalization.characters,
         inputFormatters: ZohalInputFormatters.iban(),
-        validator: ZohalValidators.validateIban,
+        validator: (v) => ZohalValidators.validateIban(v, appL10n()),
       ),
       const SizedBox(height: 16),
       TextFormField(
         controller: nameController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.name,
-          hintText: ZohalFieldLabels.nameHint,
-          helperText: ZohalFieldLabels.nameHelper,
+          labelText: ZohalFieldLabels.of(context).name,
+          hintText: ZohalFieldLabels.of(context).nameHint,
+          helperText: ZohalFieldLabels.of(context).nameHelper,
           prefixIcon: const Icon(Icons.person),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.text,
         textDirection: TextDirection.rtl,
-        validator: ZohalValidators.validatePersianName,
+        validator: (v) => ZohalValidators.validatePersianName(v, appL10n()),
       ),
     ];
   }

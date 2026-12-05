@@ -12,6 +12,7 @@ import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
 import '../../../widgets/business_subpage_back_leading.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 class RepairOrderFormPage extends StatefulWidget {
   final int businessId;
@@ -114,7 +115,7 @@ class _RepairOrderFormPageState extends State<RepairOrderFormPage> {
       setState(() => _isLoading = false);
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).repairShopLoadOrderError(
+        message: appL10n().repairShopLoadOrderError(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -129,7 +130,7 @@ class _RepairOrderFormPageState extends State<RepairOrderFormPage> {
     if (!_isEdit && _selectedCustomer == null) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).repairShopSelectCustomer,
+        message: appL10n().repairShopSelectCustomer,
       );
       return;
     }
@@ -178,7 +179,7 @@ class _RepairOrderFormPageState extends State<RepairOrderFormPage> {
       }
 
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(
           context,
           message: _isEdit ? t.repairShopOrderUpdated : t.repairShopOrderCreated,
@@ -189,7 +190,7 @@ class _RepairOrderFormPageState extends State<RepairOrderFormPage> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).repairShopSaveOrderError(
+          message: appL10n().repairShopSaveOrderError(
             ErrorExtractor.forContext(e, context),
           ),
         );
@@ -206,7 +207,7 @@ class _RepairOrderFormPageState extends State<RepairOrderFormPage> {
     return ListenableBuilder(
       listenable: widget.calendarController,
       builder: (context, _) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         return Scaffold(
           appBar: AppBar(
             title: Text(_isEdit ? t.repairShopEditOrderTitle : t.repairShopNewOrderTitle),

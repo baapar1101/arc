@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../utils/number_normalizer.dart';
@@ -9,16 +11,16 @@ class CommissionPercentageField extends StatefulWidget {
   final double? initialValue;
   final Function(double?) onChanged;
   final bool isRequired;
-  final String label;
-  final String hintText;
+  final String? label;
+  final String? hintText;
 
-  const CommissionPercentageField({
+  CommissionPercentageField({
     super.key,
     this.initialValue,
     required this.onChanged,
     this.isRequired = false,
-    this.label = 'درصد کارمزد',
-    this.hintText = 'مثال: 5.5',
+    this.label,
+    this.hintText,
   });
 
   @override
@@ -56,7 +58,7 @@ class _CommissionPercentageFieldState extends State<CommissionPercentageField> {
     final doubleValue = double.tryParse(value);
     if (doubleValue == null) {
       setState(() {
-        _errorText = 'لطفا عدد معتبر وارد کنید';
+        _errorText = appL10n().commPctPleaseEnterAValidNumber;
       });
       widget.onChanged(null);
       return;
@@ -64,7 +66,7 @@ class _CommissionPercentageFieldState extends State<CommissionPercentageField> {
 
     if (doubleValue < 0 || doubleValue > 100) {
       setState(() {
-        _errorText = 'درصد کارمزد باید بین 0 تا 100 باشد';
+        _errorText = appL10n().invLeftFeePercentMustBeBetween0;
       });
       widget.onChanged(null);
       return;
@@ -85,8 +87,8 @@ class _CommissionPercentageFieldState extends State<CommissionPercentageField> {
       decoration: InvoiceFormFieldMetrics.mergeDecoration(
         context,
         InputDecoration(
-          labelText: widget.label,
-          hintText: widget.hintText,
+          labelText: (widget.label ?? appL10n().digipayCommissionPercentLabel),
+          hintText: (widget.hintText ?? appL10n().invInfoExample55),
           suffixText: '%',
           suffixStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.primary,
@@ -102,7 +104,7 @@ class _CommissionPercentageFieldState extends State<CommissionPercentageField> {
       onChanged: _validateAndUpdate,
       validator: (value) {
         if (widget.isRequired && (value == null || value.isEmpty)) {
-          return 'این فیلد الزامی است';
+          return appL10n().walletPayoutsAdminFormRequired;
         }
         return _errorText;
       },

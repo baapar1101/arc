@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../services/office_automation_service.dart';
 import '../../../utils/error_extractor.dart';
@@ -198,7 +199,7 @@ class _OaProcessDesignerPageState extends State<OaProcessDesignerPage> {
   }
 
   Future<void> _save({bool publish = false}) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final code = _code.text.trim();
     final name = _name.text.trim();
     if (code.isEmpty || name.isEmpty) {
@@ -237,7 +238,7 @@ class _OaProcessDesignerPageState extends State<OaProcessDesignerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(

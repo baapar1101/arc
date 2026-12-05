@@ -230,19 +230,66 @@ def support_return_urls(db: Session) -> Dict[str, str]:
     }
 
 
+def _payment_i18n(
+    request: Optional[Request] = None,
+    locale: Optional[str] = None,
+    default_locale: Optional[str] = None,
+) -> Dict[str, Any]:
+    from app.core.i18n import ARABIC_SCRIPT_LOCALES, DEFAULT_LOCALE, get_translator, negotiate_locale
+
+    fallback = default_locale or DEFAULT_LOCALE
+    accept = request.headers.get("accept-language") if request is not None else None
+    if locale:
+        loc = locale
+    elif accept:
+        loc = negotiate_locale(accept)
+    else:
+        loc = fallback
+    loc = loc or fallback
+    tr = get_translator(loc)
+    rtl = loc in ARABIC_SCRIPT_LOCALES
+    return {
+        "tr": tr,
+        "locale": loc,
+        "html_lang": loc.replace("_", "-"),
+        "html_dir": "rtl" if rtl else "ltr",
+        "details_align": "right" if rtl else "left",
+        "font_stack": "YekanBakhFaNum, Tahoma, 'Segoe UI', sans-serif" if rtl else "Roboto, Tahoma, 'Segoe UI', sans-serif",
+    }
+
+
 def _payment_template_context(
     *,
     source: str,
     app_name: Optional[str],
     deep_link_scheme: str,
     extra: Dict[str, Any],
+    request: Optional[Request] = None,
 ) -> Dict[str, Any]:
+    i18n = _payment_i18n(request=request)
+    tr = i18n["tr"]
     ctx = {
         "timestamp": datetime.now().strftime("%Y/%m/%d - %H:%M"),
         "source": source,
-        "app_name": app_name or "حسابیکس",
+        "app_name": app_name or tr.t("UI_BRAND_HESABIX", default="Hesabix"),
         "deep_link_scheme": deep_link_scheme or "hesabix",
+        "js_hint_success": json.dumps(
+            tr.t("PAY_APP_HINT_SUCCESS", default="Please tap “Return to the app”."),
+            ensure_ascii=False,
+        ),
+        "js_hint_failed": json.dumps(
+            tr.t(
+                "PAY_APP_HINT_FAILED",
+                default="Tap “Return to the app”, or “Try again” to pay again.",
+            ),
+            ensure_ascii=False,
+        ),
+        "js_redirecting": json.dumps(
+            tr.t("PAY_REDIRECTING_GATEWAY", default="Redirecting to the payment gateway…"),
+            ensure_ascii=False,
+        ),
     }
+    ctx.update(i18n)
     ctx.update(extra)
     return ctx
 
@@ -286,6 +333,7 @@ def render_payment_success(
         source=source,
         app_name=app_name,
         deep_link_scheme=deep_link_scheme,
+        request=request,
         extra={
             'transaction_id': transaction_id,
             'amount': amount,
@@ -344,10 +392,15 @@ def render_payment_failed(
         source=source,
         app_name=app_name,
         deep_link_scheme=deep_link_scheme,
+        request=request,
         extra={
             'transaction_id': transaction_id,
             'external_ref': external_ref,
-            'error_message': error_message or 'خطایی در پردازش تراکنش رخ داده است.',
+            'error_message': error_message
+            or _payment_i18n(request=request)["tr"].t(
+                "PAY_GENERIC_ERROR",
+                default="An error occurred while processing the transaction.",
+            ),
             'error_code': error_code,
             'retry_url': retry_url,
             'dashboard_url': dashboard_url,
@@ -364,10 +417,22 @@ def render_public_business_pay_page(
     *,
     status_code: int = 200,
     template_name: str = "public/pay_page.html",
+    request: Optional[Request] = None,
 ) -> HTMLResponse:
     """صفحهٔ HTML عمومی لینک واریز کسب‌وکار (/u/{username}) بدون بارگذاری Flutter."""
+    ctx = dict(context or {})
+    i18n = _payment_i18n(request=request, locale=ctx.get("locale"), default_locale="fa")
+    if ctx.get("tr") is None:
+        ctx["tr"] = i18n["tr"]
+    ctx.setdefault("locale", i18n["locale"])
+    ctx.setdefault("html_lang", i18n["html_lang"])
+    ctx.setdefault("html_dir", i18n["html_dir"])
+    ctx.setdefault("js_redirecting", i18n.get("js_redirecting") or json.dumps(
+        ctx["tr"].t("PAY_REDIRECTING_GATEWAY", default="Redirecting to the payment gateway…"),
+        ensure_ascii=False,
+    ))
     template = jinja_env.get_template(template_name)
-    html_content = template.render(**context)
+    html_content = template.render(**ctx)
     return HTMLResponse(
         content=html_content,
         status_code=status_code,

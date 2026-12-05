@@ -35,7 +35,9 @@ def _charge_stream_usage(ai_service: Any, usage: Optional[Dict[str, Any]], extra
     charge_result: Dict[str, Any] = {}
     if input_tokens or output_tokens:
         try:
-            charge_result = ai_service.check_quota_and_charge(input_tokens, output_tokens)
+            charge_result = ai_service.check_quota_and_charge(
+                input_tokens, output_tokens, usage=usage
+            )
             ai_service.log_usage(
                 provider=ai_service.config.provider if ai_service.config else "openai",
                 model=ai_service.config.model_name if ai_service.config else "gpt-4",

@@ -1,15 +1,34 @@
 """کمک‌کننده‌های متن تلگرام بدون وابستگی به AIService."""
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
+from app.core.i18n import Translator, apply_format, get_translator, negotiate_locale
 
 TELEGRAM_MESSAGE_LIMIT = 3500
 TELEGRAM_CALLBACK_DATA_LIMIT = 64
-TELEGRAM_APPROVAL_HINT_FA = (
-    "\n\nبرای تأیید یا رد این عملیات، دکمه‌های زیر را بزنید."
-)
+TELEGRAM_NEW_CHAT_TITLE_TOKEN = "گفت‌وگوی جدید"
+TELEGRAM_LEGACY_CHAT_TITLE_TOKEN = "جلسه چت جدید"
 TELEGRAM_APPROVE_PREFIX = "ai:approve:"
 TELEGRAM_REJECT_PREFIX = "ai:reject:"
+
+
+def telegram_locale_from(obj: dict | None) -> str:
+    from_user = (obj or {}).get("from") or {}
+    return negotiate_locale(from_user.get("language_code"))
+
+
+def tg_t(tr: Translator, key: str, default: str, **kwargs: Any) -> str:
+    msg = tr.t(key, default=default)
+    return apply_format(msg, **kwargs) if kwargs else msg
+
+
+def telegram_approval_hint(tr: Optional[Translator] = None) -> str:
+    tr = tr or get_translator("en")
+    return tr.t(
+        "TG_APPROVAL_HINT",
+        default="\n\nUse the buttons below to approve or reject this operation.",
+    )
 
 
 def split_telegram_text(text: str, limit: int = TELEGRAM_MESSAGE_LIMIT) -> List[str]:
@@ -39,8 +58,10 @@ def telegram_approval_inline_rows(
     ops: List[Dict[str, Any]],
     *,
     max_ops: int = 3,
+    tr: Optional[Translator] = None,
 ) -> List[List[Dict[str, str]]]:
     """دکمه‌های تأیید/رد با callback_data زیر سقف ۶۴ بایت تلگرام."""
+    tr = tr or get_translator("en")
     rows: List[List[Dict[str, str]]] = []
     for op in ops[: max(0, max_ops)]:
         aid = str(op.get("approval_id") or "").strip()
@@ -53,13 +74,17 @@ def telegram_approval_inline_rows(
             or len(reject_data.encode("utf-8")) > TELEGRAM_CALLBACK_DATA_LIMIT
         ):
             continue
-        label = str(op.get("label") or op.get("function") or "عملیات").strip()
+        fallback = tr.t("TG_OPERATION", default="Operation")
+        label = str(op.get("label") or op.get("function") or fallback).strip()
         if len(label) > 18:
             label = label[:17] + "…"
         rows.append(
             [
-                {"text": f"✅ تأیید {label}", "callback_data": approve_data},
-                {"text": "❌ رد", "callback_data": reject_data},
+                {
+                    "text": tg_t(tr, "TG_APPROVE_LABEL", "✅ Approve {label}", label=label),
+                    "callback_data": approve_data,
+                },
+                {"text": tr.t("TG_REJECT", default="❌ Reject"), "callback_data": reject_data},
             ]
         )
     return rows

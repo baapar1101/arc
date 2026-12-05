@@ -19,6 +19,7 @@ import '../../../widgets/invoice/invoice_line_lot_picker_dialog.dart';
 import 'repair_shop_calendar_utils.dart';
 import 'repair_shop_status.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 class RepairOrderDetailPage extends StatefulWidget {
@@ -75,7 +76,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
       if (!mounted) return;
       setState(() {
         _errorMessage =
-            AppLocalizations.of(context).repairShopLoadOrderError(
+            appL10n().repairShopLoadOrderError(
           ErrorExtractor.forContext(e, context),
         );
         _isLoading = false;
@@ -97,7 +98,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     final newStatus = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: Text(AppLocalizations.of(context).repairShopSelectNewStatus),
+        title: Text(appL10n().repairShopSelectNewStatus),
         children: RepairShopStatus.codes.map((code) {
           return SimpleDialogOption(
             onPressed: () => Navigator.pop(context, code),
@@ -112,7 +113,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(RepairShopStatus.label(code, AppLocalizations.of(context))),
+                Text(RepairShopStatus.label(code, appL10n())),
               ],
             ),
           );
@@ -129,19 +130,19 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     final confirm = await showGlassDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).repairShopCancelOrder),
-        content: Text(AppLocalizations.of(context).repairShopCancelOrderConfirm),
+        title: Text(appL10n().repairShopCancelOrder),
+        content: Text(appL10n().repairShopCancelOrderConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).no),
+            child: Text(appL10n().no),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: SemanticColorResolver.negative(context),
             ),
-            child: Text(AppLocalizations.of(context).repairShopCancelYes),
+            child: Text(appL10n().repairShopCancelYes),
           ),
         ],
       ),
@@ -157,12 +158,12 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
         );
         if (!mounted) return;
         Navigator.of(context).pop();
-        SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopOrderCancelled);
+        SnackBarHelper.show(context, message: appL10n().repairShopOrderCancelled);
       } catch (e) {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -182,7 +183,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
         );
@@ -192,7 +193,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
 
     if (!mounted) return;
     if (technicians.isEmpty) {
-      SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopNeedActiveTechnician);
+      SnackBarHelper.show(context, message: appL10n().repairShopNeedActiveTechnician);
       return;
     }
 
@@ -211,14 +212,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           technicianId: selected.id,
         );
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopTechnicianAssigned);
+          SnackBarHelper.show(context, message: appL10n().repairShopTechnicianAssigned);
           await _loadOrder();
         }
       } catch (e) {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -231,7 +232,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     final notes = await showGlassDialog<String>(
       context: context,
       builder: (context) => _NotesDialog(
-        title: AppLocalizations.of(context).repairShopChangeStatusTo(RepairShopStatus.label(newStatus, AppLocalizations.of(context))),
+        title: appL10n().repairShopChangeStatusTo(RepairShopStatus.label(newStatus, appL10n())),
       ),
     );
 
@@ -246,14 +247,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           notes: notes.isNotEmpty ? notes : null,
         );
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopStatusChanged);
+          SnackBarHelper.show(context, message: appL10n().repairShopStatusChanged);
           await _loadOrder();
         }
       } catch (e) {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -266,8 +267,8 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     final notes = await showGlassDialog<String>(
       context: context,
       builder: (context) => _NotesDialog(
-        title: isFixed ? AppLocalizations.of(context).repairShopCompleteFixedTitle : AppLocalizations.of(context).repairShopCompleteUnfixableTitle,
-        hint: AppLocalizations.of(context).repairShopNotesHint,
+        title: isFixed ? appL10n().repairShopCompleteFixedTitle : appL10n().repairShopCompleteUnfixableTitle,
+        hint: appL10n().repairShopNotesHint,
       ),
     );
 
@@ -282,14 +283,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           notes: notes.isNotEmpty ? notes : null,
         );
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopRepairCompleted);
+          SnackBarHelper.show(context, message: appL10n().repairShopRepairCompleted);
           await _loadOrder();
         }
       } catch (e) {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -302,8 +303,8 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     final notes = await showDialog<String>(
       context: context,
       builder: (context) => _NotesDialog(
-        title: AppLocalizations.of(context).repairShopDeliverToCustomer,
-        hint: AppLocalizations.of(context).repairShopDeliveryNotesHint,
+        title: appL10n().repairShopDeliverToCustomer,
+        hint: appL10n().repairShopDeliveryNotesHint,
       ),
     );
     if (notes == null) return;
@@ -316,14 +317,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           notes: notes.isNotEmpty ? notes : null,
         );
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopItemDelivered);
+          SnackBarHelper.show(context, message: appL10n().repairShopItemDelivered);
           await _loadOrder();
         }
       } catch (e) {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -338,7 +339,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     if (order.laborCost <= 0 && order.parts.isEmpty) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).repairShopInvoiceRequiresCost,
+        message: appL10n().repairShopInvoiceRequiresCost,
       );
       return;
     }
@@ -346,18 +347,18 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).repairShopIssueInvoice),
+        title: Text(appL10n().repairShopIssueInvoice),
         content: Text(
-          AppLocalizations.of(context).repairShopIssueInvoiceConfirm(order.formattedFinalCost),
+          appL10n().repairShopIssueInvoiceConfirm(order.formattedFinalCost),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).no),
+            child: Text(appL10n().no),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).repairShopIssueInvoiceYes),
+            child: Text(appL10n().repairShopIssueInvoiceYes),
           ),
         ],
       ),
@@ -377,8 +378,8 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           SnackBarHelper.show(
             context,
             message: code != null
-                ? AppLocalizations.of(context).repairShopInvoiceIssuedWithCode(code)
-                : AppLocalizations.of(context).repairShopInvoiceIssued,
+                ? appL10n().repairShopInvoiceIssuedWithCode(code)
+                : appL10n().repairShopInvoiceIssued,
           );
           await _loadOrder();
         }
@@ -386,7 +387,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -413,14 +414,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           parts: [payload],
         );
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopPartAdded);
+          SnackBarHelper.show(context, message: appL10n().repairShopPartAdded);
           await _loadOrder();
         }
       } catch (e) {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -433,16 +434,16 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).repairShopDeletePart),
-        content: Text(AppLocalizations.of(context).repairShopDeletePartConfirm(part.productName)),
+        title: Text(appL10n().repairShopDeletePart),
+        content: Text(appL10n().repairShopDeletePartConfirm(part.productName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).no),
+            child: Text(appL10n().no),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).delete),
+            child: Text(appL10n().delete),
           ),
         ],
       ),
@@ -457,14 +458,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           partId: part.id,
         );
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopPartDeleted);
+          SnackBarHelper.show(context, message: appL10n().repairShopPartDeleted);
           await _loadOrder();
         }
       } catch (e) {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -490,14 +491,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           laborCost: result,
         );
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopLaborSaved);
+          SnackBarHelper.show(context, message: appL10n().repairShopLaborSaved);
           await _loadOrder();
         }
       } catch (e) {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -510,19 +511,19 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     final attachmentType = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: Text(AppLocalizations.of(context).repairShopAttachmentType),
+        title: Text(appL10n().repairShopAttachmentType),
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, 'before_repair'),
-            child: Text(AppLocalizations.of(context).repairShopAttachmentBefore),
+            child: Text(appL10n().repairShopAttachmentBefore),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, 'during_repair'),
-            child: Text(AppLocalizations.of(context).repairShopAttachmentDuring),
+            child: Text(appL10n().repairShopAttachmentDuring),
           ),
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, 'after_repair'),
-            child: Text(AppLocalizations.of(context).repairShopAttachmentAfter),
+            child: Text(appL10n().repairShopAttachmentAfter),
           ),
         ],
       ),
@@ -546,7 +547,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
         final fileId = uploaded['id']?.toString() ??
             uploaded['file_id']?.toString();
         if (fileId == null) {
-          throw Exception(AppLocalizations.of(context).repairShopFileIdMissing);
+          throw Exception(appL10n().repairShopFileIdMissing);
         }
         final name = file.name.toLowerCase();
         final fileType = name.endsWith('.mp4') || name.endsWith('.mov')
@@ -566,14 +567,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
           description: file.name,
         );
         if (mounted) {
-          SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopAttachmentAdded);
+          SnackBarHelper.show(context, message: appL10n().repairShopAttachmentAdded);
           await _loadOrder();
         }
       } catch (e) {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -586,16 +587,16 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).repairShopDeleteAttachment),
-        content: Text(AppLocalizations.of(context).repairShopDeleteAttachmentConfirm(attachment.description ?? attachment.fileStorageId)),
+        title: Text(appL10n().repairShopDeleteAttachment),
+        content: Text(appL10n().repairShopDeleteAttachmentConfirm(attachment.description ?? attachment.fileStorageId)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context).no),
+            child: Text(appL10n().no),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context).delete),
+            child: Text(appL10n().delete),
           ),
         ],
       ),
@@ -615,7 +616,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
         if (mounted) {
           SnackBarHelper.show(
             context,
-            message: AppLocalizations.of(context).repairShopErrorWithDetails(
+            message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
           );
@@ -643,14 +644,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(_order?.code ?? AppLocalizations.of(context).repairShopOrderDetails),
+            title: Text(_order?.code ?? appL10n().repairShopOrderDetails),
             leading:
                 hesabixBackAppBarLeading(context, businessId: widget.businessId),
             actions: [
               if (_order != null && RepairShopStatus.isEditable(_order!.status))
                 IconButton(
                   icon: const Icon(Icons.edit_outlined),
-                  tooltip: AppLocalizations.of(context).repairShopEditOrder,
+                  tooltip: appL10n().repairShopEditOrder,
                   onPressed: _editOrder,
                 ),
               if (_order != null)
@@ -673,7 +674,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                           children: [
                             const Icon(Icons.edit),
                             const SizedBox(width: 8),
-                            Text(AppLocalizations.of(context).repairShopEditOrder),
+                            Text(appL10n().repairShopEditOrder),
                           ],
                         ),
                       ),
@@ -683,7 +684,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                         children: [
                           const Icon(Icons.swap_horiz),
                           const SizedBox(width: 8),
-                          Text(AppLocalizations.of(context).repairShopChangeStatus),
+                          Text(appL10n().repairShopChangeStatus),
                         ],
                       ),
                     ),
@@ -696,7 +697,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                                 color: SemanticColorResolver.negative(context)),
                             const SizedBox(width: 8),
                             Text(
-                              AppLocalizations.of(context).repairShopCancelOrder,
+                              appL10n().repairShopCancelOrder,
                               style: TextStyle(
                                 color: SemanticColorResolver.negative(context),
                               ),
@@ -725,13 +726,13 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                           const SizedBox(height: 16),
                           ElevatedButton(
                             onPressed: _loadOrder,
-                            child: Text(AppLocalizations.of(context).retry),
+                            child: Text(appL10n().retry),
                           ),
                         ],
                       ),
                     )
                   : _order == null
-                      ? Center(child: Text(AppLocalizations.of(context).repairShopOrderNotFound))
+                      ? Center(child: Text(appL10n().repairShopOrderNotFound))
                       : _buildContent(theme, colorScheme),
           bottomNavigationBar:
               _order == null || _isLoading ? null : _buildActionBar(colorScheme),
@@ -776,7 +777,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        RepairShopStatus.label(order.status, AppLocalizations.of(context)),
+                        RepairShopStatus.label(order.status, appL10n()),
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -789,8 +790,8 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                         avatar: const Icon(Icons.receipt_long, size: 16),
                         label: Text(
                           order.invoiceCode != null
-                              ? AppLocalizations.of(context).repairShopInvoiceWithCode(order.invoiceCode!)
-                              : AppLocalizations.of(context).repairShopInvoiceIssuedLabel,
+                              ? appL10n().repairShopInvoiceWithCode(order.invoiceCode!)
+                              : appL10n().repairShopInvoiceIssuedLabel,
                         ),
                       ),
                     ],
@@ -798,32 +799,32 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                 ),
               ),
               _buildSection(
-                AppLocalizations.of(context).repairShopCustomerInfo,
+                appL10n().repairShopCustomerInfo,
                 Icons.person,
                 colorScheme,
                 [
-                  _buildInfoRow(AppLocalizations.of(context).repairShopName, order.customerName),
+                  _buildInfoRow(appL10n().repairShopName, order.customerName),
                   if (order.customerPhone != null)
-                    _buildInfoRow(AppLocalizations.of(context).phone, order.customerPhone!),
+                    _buildInfoRow(appL10n().phone, order.customerPhone!),
                   if (order.customerEmail != null)
-                    _buildInfoRow(AppLocalizations.of(context).email, order.customerEmail!),
+                    _buildInfoRow(appL10n().email, order.customerEmail!),
                 ],
               ),
               _buildSection(
-                AppLocalizations.of(context).repairShopProductInfo,
+                appL10n().repairShopProductInfo,
                 Icons.devices,
                 colorScheme,
                 [
-                  _buildInfoRow(AppLocalizations.of(context).repairShopProductNameLabel, order.productName),
+                  _buildInfoRow(appL10n().repairShopProductNameLabel, order.productName),
                   if (order.productSerial != null)
-                    _buildInfoRow(AppLocalizations.of(context).repairShopSerial, order.productSerial!),
+                    _buildInfoRow(appL10n().repairShopSerial, order.productSerial!),
                   if (order.warrantyCodeId != null)
                     _buildInfoRow(
-                        AppLocalizations.of(context).repairShopWarrantyCode, order.warrantyCodeId.toString()),
+                        appL10n().repairShopWarrantyCode, order.warrantyCodeId.toString()),
                 ],
               ),
               _buildSection(
-                AppLocalizations.of(context).repairShopProblemSection,
+                appL10n().repairShopProblemSection,
                 Icons.report_problem,
                 colorScheme,
                 [
@@ -835,7 +836,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                     const Divider(),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text(AppLocalizations.of(context).repairShopCustomerNotesLabel,
+                      child: Text(appL10n().repairShopCustomerNotesLabel,
                           style: const TextStyle(fontWeight: FontWeight.bold)),
                     ),
                     Padding(
@@ -847,7 +848,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                     const Divider(),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text(AppLocalizations.of(context).repairShopTechnicianNotesLabel,
+                      child: Text(appL10n().repairShopTechnicianNotesLabel,
                           style: const TextStyle(fontWeight: FontWeight.bold)),
                     ),
                     Padding(
@@ -858,41 +859,41 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                 ],
               ),
               _buildSection(
-                AppLocalizations.of(context).repairShopTechnician,
+                appL10n().repairShopTechnician,
                 Icons.engineering,
                 colorScheme,
                 [
                   if (order.technicianName != null)
-                    _buildInfoRow(AppLocalizations.of(context).repairShopTechnician, order.technicianName!)
+                    _buildInfoRow(appL10n().repairShopTechnician, order.technicianName!)
                   else
                     Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: Text(AppLocalizations.of(context).repairShopNoTechnicianAssigned),
+                      child: Text(appL10n().repairShopNoTechnicianAssigned),
                     ),
                 ],
               ),
               _buildSection(
-                AppLocalizations.of(context).repairShopCosts,
+                appL10n().repairShopCosts,
                 Icons.attach_money,
                 colorScheme,
                 [
-                  _buildInfoRow(AppLocalizations.of(context).repairShopLabor, order.formattedLaborCost),
-                  _buildInfoRow(AppLocalizations.of(context).repairShopParts, order.formattedPartsCost),
+                  _buildInfoRow(appL10n().repairShopLabor, order.formattedLaborCost),
+                  _buildInfoRow(appL10n().repairShopParts, order.formattedPartsCost),
                   _buildInfoRow(
-                      AppLocalizations.of(context).repairShopTechnicianCommission, order.formattedCommission),
+                      appL10n().repairShopTechnicianCommission, order.formattedCommission),
                   const Divider(),
-                  _buildInfoRow(AppLocalizations.of(context).repairShopGrandTotal, order.formattedFinalCost, bold: true),
+                  _buildInfoRow(appL10n().repairShopGrandTotal, order.formattedFinalCost, bold: true),
                 ],
               ),
               _buildSection(
-                AppLocalizations.of(context).repairShopAttachments,
+                appL10n().repairShopAttachments,
                 Icons.attach_file,
                 colorScheme,
                 [
                   if (order.attachments.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(12),
-                      child: Text(AppLocalizations.of(context).repairShopNoAttachments),
+                      child: Text(appL10n().repairShopNoAttachments),
                     )
                   else
                     ...order.attachments.map((att) {
@@ -905,7 +906,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                                   : Icons.insert_drive_file,
                         ),
                         title: Text(att.description ?? att.fileStorageId),
-                        subtitle: Text(att.typeLabel(AppLocalizations.of(context))),
+                        subtitle: Text(att.typeLabel(appL10n())),
                         trailing: RepairShopStatus.isEditable(order.status)
                             ? IconButton(
                                 icon: const Icon(Icons.delete_outline),
@@ -920,27 +921,27 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                       child: OutlinedButton.icon(
                         onPressed: _addAttachment,
                         icon: const Icon(Icons.upload_file),
-                        label: Text(AppLocalizations.of(context).repairShopAddPhotoOrFile),
+                        label: Text(appL10n().repairShopAddPhotoOrFile),
                       ),
                     ),
                 ],
               ),
               _buildSection(
-                AppLocalizations.of(context).repairShopUsedParts,
+                appL10n().repairShopUsedParts,
                 Icons.inventory,
                 colorScheme,
                 [
                   if (order.parts.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(12),
-                      child: Text(AppLocalizations.of(context).repairShopNoParts),
+                      child: Text(appL10n().repairShopNoParts),
                     )
                   else
                     ...order.parts.map((part) {
                       return ListTile(
                         title: Text(part.productName),
                         subtitle: Text(
-                          AppLocalizations.of(context).repairShopPartQtyPrice(part.quantity.toString(), formatter.format(part.unitPrice)),
+                          appL10n().repairShopPartQtyPrice(part.quantity.toString(), formatter.format(part.unitPrice)),
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -963,7 +964,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
               ),
               if (order.statusHistory.isNotEmpty)
                 _buildSection(
-                  AppLocalizations.of(context).repairShopStatusHistory,
+                  appL10n().repairShopStatusHistory,
                   Icons.timeline,
                   colorScheme,
                   order.statusHistory.map((status) {
@@ -977,7 +978,7 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                           shape: BoxShape.circle,
                         ),
                       ),
-                      title: Text(RepairShopStatus.label(status.status, AppLocalizations.of(context))),
+                      title: Text(RepairShopStatus.label(status.status, appL10n())),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -989,19 +990,19 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
                   }).toList(),
                 ),
               _buildSection(
-                AppLocalizations.of(context).repairShopDates,
+                appL10n().repairShopDates,
                 Icons.calendar_today,
                 colorScheme,
                 [
-                  _buildInfoRow(AppLocalizations.of(context).repairShopReceived, fmt(order.receivedAt)),
+                  _buildInfoRow(appL10n().repairShopReceived, fmt(order.receivedAt)),
                   if (order.estimatedDeliveryAt != null)
                     _buildInfoRow(
-                        AppLocalizations.of(context).repairShopEstimatedDelivery, fmtOptional(order.estimatedDeliveryAt)),
+                        appL10n().repairShopEstimatedDelivery, fmtOptional(order.estimatedDeliveryAt)),
                   if (order.completedAt != null)
                     _buildInfoRow(
-                        AppLocalizations.of(context).repairShopCompletedAt, fmtOptional(order.completedAt)),
+                        appL10n().repairShopCompletedAt, fmtOptional(order.completedAt)),
                   if (order.deliveredAt != null)
-                    _buildInfoRow(AppLocalizations.of(context).repairShopDeliveredAt, fmtOptional(order.deliveredAt)),
+                    _buildInfoRow(appL10n().repairShopDeliveredAt, fmtOptional(order.deliveredAt)),
                 ],
               ),
               const SizedBox(height: 24),
@@ -1028,68 +1029,68 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
       actions.add(_ActionChip(
         icon: Icons.engineering,
         label: order.assignedTechnicianId == null
-            ? AppLocalizations.of(context).repairShopAssignTechnician
-            : AppLocalizations.of(context).repairShopChangeTechnician,
+            ? appL10n().repairShopAssignTechnician
+            : appL10n().repairShopChangeTechnician,
         onPressed: _assignTechnician,
       ));
     }
     if (status == 'assigned') {
       actions.add(_ActionChip(
         icon: Icons.play_arrow,
-        label: AppLocalizations.of(context).repairShopStartRepair,
+        label: appL10n().repairShopStartRepair,
         onPressed: () => _updateStatus('in_progress'),
       ));
     }
     if (RepairShopStatus.canAddParts(status)) {
       actions.add(_ActionChip(
         icon: Icons.add_box_outlined,
-        label: AppLocalizations.of(context).repairShopAddPart,
+        label: appL10n().repairShopAddPart,
         onPressed: _openAddPartDialog,
       ));
     }
     if (RepairShopStatus.canSetLabor(status)) {
       actions.add(_ActionChip(
         icon: Icons.handyman_outlined,
-        label: AppLocalizations.of(context).repairShopSetLabor,
+        label: appL10n().repairShopSetLabor,
         onPressed: _setLaborCost,
       ));
     }
     if (status == 'in_progress') {
       actions.add(_ActionChip(
         icon: Icons.hourglass_empty,
-        label: AppLocalizations.of(context).repairShopWaitingPart,
+        label: appL10n().repairShopWaitingPart,
         onPressed: () => _updateStatus('waiting_parts'),
       ));
       actions.add(_ActionChip(
         icon: Icons.science_outlined,
-        label: AppLocalizations.of(context).repairShopTest,
+        label: appL10n().repairShopTest,
         onPressed: () => _updateStatus('testing'),
       ));
     }
     if (status == 'waiting_parts') {
       actions.add(_ActionChip(
         icon: Icons.play_arrow,
-        label: AppLocalizations.of(context).repairShopContinueRepair,
+        label: appL10n().repairShopContinueRepair,
         onPressed: () => _updateStatus('in_progress'),
       ));
     }
     if (RepairShopStatus.canComplete(status)) {
       actions.add(_ActionChip(
         icon: Icons.check_circle,
-        label: AppLocalizations.of(context).repairShopStatusCompletedFixed,
+        label: appL10n().repairShopStatusCompletedFixed,
         filled: true,
         onPressed: () => _completeRepair(true),
       ));
       actions.add(_ActionChip(
         icon: Icons.cancel_outlined,
-        label: AppLocalizations.of(context).repairShopStatusCompletedUnfixable,
+        label: appL10n().repairShopStatusCompletedUnfixable,
         onPressed: () => _completeRepair(false),
       ));
     }
     if (RepairShopStatus.canInvoice(status) && !order.hasInvoice) {
       actions.add(_ActionChip(
         icon: Icons.receipt_long,
-        label: AppLocalizations.of(context).repairShopIssueInvoice,
+        label: appL10n().repairShopIssueInvoice,
         filled: true,
         onPressed: _createInvoice,
       ));
@@ -1097,14 +1098,14 @@ class _RepairOrderDetailPageState extends State<RepairOrderDetailPage> {
     if (status == 'completed_fixed') {
       actions.add(_ActionChip(
         icon: Icons.storefront_outlined,
-        label: AppLocalizations.of(context).repairShopReadyForPickupAction,
+        label: appL10n().repairShopReadyForPickupAction,
         onPressed: () => _updateStatus('ready_for_pickup'),
       ));
     }
     if (RepairShopStatus.canDeliver(status)) {
       actions.add(_ActionChip(
         icon: Icons.handshake_outlined,
-        label: AppLocalizations.of(context).repairShopDeliverToCustomerAction,
+        label: appL10n().repairShopDeliverToCustomerAction,
         filled: status != 'completed_fixed' || order.hasInvoice,
         onPressed: _deliverRepair,
       ));
@@ -1251,7 +1252,7 @@ class _NotesDialogState extends State<_NotesDialog> {
       content: TextField(
         controller: _controller,
         decoration: InputDecoration(
-          hintText: widget.hint ?? AppLocalizations.of(context).repairShopOptionalNoteHint,
+          hintText: widget.hint ?? appL10n().repairShopOptionalNoteHint,
           border: const OutlineInputBorder(),
         ),
         maxLines: 3,
@@ -1259,11 +1260,11 @@ class _NotesDialogState extends State<_NotesDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         ElevatedButton(
           onPressed: () => Navigator.pop(context, _controller.text),
-          child: Text(AppLocalizations.of(context).confirm),
+          child: Text(appL10n().confirm),
         ),
       ],
     );
@@ -1291,7 +1292,7 @@ class _TechnicianPickDialogState extends State<_TechnicianPickDialog> {
     }).toList();
 
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).repairShopSelectTechnician),
+      title: Text(appL10n().repairShopSelectTechnician),
       content: SizedBox(
         width: 420,
         child: Column(
@@ -1299,7 +1300,7 @@ class _TechnicianPickDialogState extends State<_TechnicianPickDialog> {
           children: [
             TextField(
               decoration: InputDecoration(
-                hintText: AppLocalizations.of(context).repairShopSearchNameOrCode,
+                hintText: appL10n().repairShopSearchNameOrCode,
                 prefixIcon: const Icon(Icons.search),
                 border: const OutlineInputBorder(),
               ),
@@ -1311,7 +1312,7 @@ class _TechnicianPickDialogState extends State<_TechnicianPickDialog> {
               child: filtered.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Text(AppLocalizations.of(context).repairShopNoTechnicianFound),
+                      child: Text(appL10n().repairShopNoTechnicianFound),
                     )
                   : ListView.builder(
                       shrinkWrap: true,
@@ -1321,7 +1322,7 @@ class _TechnicianPickDialogState extends State<_TechnicianPickDialog> {
                         return ListTile(
                           title: Text(tech.personName),
                           subtitle: Text(
-                            '${tech.code} · ${tech.formattedCommission(AppLocalizations.of(context))}',
+                            '${tech.code} · ${tech.formattedCommission(appL10n())}',
                           ),
                           onTap: () => Navigator.pop(context, tech),
                         );
@@ -1334,7 +1335,7 @@ class _TechnicianPickDialogState extends State<_TechnicianPickDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
       ],
     );
@@ -1369,12 +1370,12 @@ class _LaborCostDialogState extends State<_LaborCostDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).repairShopLaborTitle),
+      title: Text(appL10n().repairShopLaborTitle),
       content: TextField(
         controller: _controller,
         keyboardType: TextInputType.number,
         decoration: InputDecoration(
-          labelText: AppLocalizations.of(context).repairShopLaborAmount,
+          labelText: appL10n().repairShopLaborAmount,
           border: const OutlineInputBorder(),
         ),
         autofocus: true,
@@ -1382,7 +1383,7 @@ class _LaborCostDialogState extends State<_LaborCostDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         ElevatedButton(
           onPressed: () {
@@ -1390,12 +1391,12 @@ class _LaborCostDialogState extends State<_LaborCostDialog> {
               _controller.text.replaceAll(',', '').trim(),
             );
             if (value == null || value < 0) {
-              SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopEnterValidAmount);
+              SnackBarHelper.show(context, message: appL10n().repairShopEnterValidAmount);
               return;
             }
             Navigator.pop(context, value);
           },
-          child: Text(AppLocalizations.of(context).repairShopRegister),
+          child: Text(appL10n().repairShopRegister),
         ),
       ],
     );
@@ -1436,7 +1437,7 @@ class _AddPartDialogState extends State<_AddPartDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(AppLocalizations.of(context).repairShopAddPartTitle),
+      title: Text(appL10n().repairShopAddPartTitle),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
@@ -1447,8 +1448,8 @@ class _AddPartDialogState extends State<_AddPartDialog> {
                 businessId: widget.businessId,
                 productsOnly: true,
                 selectedProduct: _product,
-                label: AppLocalizations.of(context).repairShopPart,
-                hintText: AppLocalizations.of(context).repairShopSearchSelectPart,
+                label: appL10n().repairShopPart,
+                hintText: appL10n().repairShopSearchSelectPart,
                 onChanged: (product) {
                   setState(() {
                     _product = product;
@@ -1474,7 +1475,7 @@ class _AddPartDialogState extends State<_AddPartDialog> {
                 controller: _qtyController,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).quantity,
+                  labelText: appL10n().quantity,
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -1483,7 +1484,7 @@ class _AddPartDialogState extends State<_AddPartDialog> {
                 controller: _priceController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context).repairShopUnitPrice,
+                  labelText: appL10n().repairShopUnitPrice,
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -1499,7 +1500,7 @@ class _AddPartDialogState extends State<_AddPartDialog> {
                       if (qty <= 0) {
                         SnackBarHelper.show(
                           context,
-                          message: AppLocalizations.of(context).repairShopEnterValidQty,
+                          message: appL10n().repairShopEnterValidQty,
                         );
                         return;
                       }
@@ -1529,8 +1530,8 @@ class _AddPartDialogState extends State<_AddPartDialog> {
                     icon: const Icon(Icons.qr_code_2),
                     label: Text(
                       _selectedInstanceIds.isEmpty
-                          ? AppLocalizations.of(context).selectUnitTitle
-                          : AppLocalizations.of(context).uniqueUnitsSelected(_selectedInstanceIds.length),
+                          ? appL10n().selectUnitTitle
+                          : appL10n().uniqueUnitsSelected(_selectedInstanceIds.length),
                     ),
                   ),
                 ),
@@ -1546,7 +1547,7 @@ class _AddPartDialogState extends State<_AddPartDialog> {
                       if (qty <= 0) {
                         SnackBarHelper.show(
                           context,
-                          message: AppLocalizations.of(context).repairShopEnterValidQty,
+                          message: appL10n().repairShopEnterValidQty,
                         );
                         return;
                       }
@@ -1570,8 +1571,8 @@ class _AddPartDialogState extends State<_AddPartDialog> {
                     icon: const Icon(Icons.event),
                     label: Text(
                       _lotAllocations.isEmpty
-                          ? AppLocalizations.of(context).lotAndDates
-                          : '${_lotAllocations.length} ${AppLocalizations.of(context).lotAndDates}',
+                          ? appL10n().lotAndDates
+                          : '${_lotAllocations.length} ${appL10n().lotAndDates}',
                     ),
                   ),
                 ),
@@ -1583,7 +1584,7 @@ class _AddPartDialogState extends State<_AddPartDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(AppLocalizations.of(context).cancel),
+          child: Text(appL10n().cancel),
         ),
         ElevatedButton(
           onPressed: () {
@@ -1593,11 +1594,11 @@ class _AddPartDialogState extends State<_AddPartDialog> {
               _priceController.text.replaceAll(',', '').trim(),
             );
             if (productId == null) {
-              SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopSelectPart);
+              SnackBarHelper.show(context, message: appL10n().repairShopSelectPart);
               return;
             }
             if (qty == null || qty <= 0) {
-              SnackBarHelper.show(context, message: AppLocalizations.of(context).repairShopEnterValidQty);
+              SnackBarHelper.show(context, message: appL10n().repairShopEnterValidQty);
               return;
             }
             Navigator.pop(context, {
@@ -1610,7 +1611,7 @@ class _AddPartDialogState extends State<_AddPartDialog> {
               if (_lotAllocations.isNotEmpty) 'lot_allocations': _lotAllocations,
             });
           },
-          child: Text(AppLocalizations.of(context).add),
+          child: Text(appL10n().add),
         ),
       ],
     );

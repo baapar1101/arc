@@ -1,5 +1,7 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/auth_store.dart';
@@ -50,7 +52,7 @@ class _ProductBundlesPageState extends State<ProductBundlesPage> {
     return DataTableConfig<ProductBundle>(
       endpoint: '/api/v1/product-bundles/business/${widget.businessId}/search',
       businessId: widget.businessId,
-      title: 'باندل‌های کالا',
+      title: appL10n().productBundlesMenu,
       showBackButton: true,
       onBack: () {
         if (context.canPop()) context.pop();
@@ -59,13 +61,13 @@ class _ProductBundlesPageState extends State<ProductBundlesPage> {
       columns: [
         TextColumn(
           'name',
-          'نام باندل',
+          appL10n().bunPageBundleName,
           width: ColumnWidth.large,
           formatter: (item) => item.name,
         ),
         TextColumn(
           'description',
-          'توضیحات',
+          appL10n().reportTemplateFieldDescription,
           width: ColumnWidth.extraLarge,
           formatter: (item) => item.description?.trim().isNotEmpty == true
               ? item.description
@@ -73,35 +75,35 @@ class _ProductBundlesPageState extends State<ProductBundlesPage> {
         ),
         NumberColumn(
           'items_count',
-          'تعداد اقلام',
+          appL10n().qsPageItemCount,
           formatter: (item) => item.itemsCount.toString(),
         ),
         TextColumn(
           'is_active',
-          'وضعیت',
+          appL10n().loanFacilitySummaryStatus,
           sortable: true,
           searchable: false,
-          formatter: (item) => item.isActive ? 'فعال' : 'غیرفعال',
+          formatter: (item) => item.isActive ? appL10n().isActive : appL10n().authChannelUnavailable,
         ),
         DateColumn(
           'updated_at',
-          'آخرین تغییر',
+          appL10n().bunPageLastChange,
           formatter: (item) => item.updatedAtDisplay ?? '—',
         ),
         ActionColumn(
           'actions',
-          'عملیات',
+          appL10n().reportTemplateRowActions,
           actions: [
             DataTableAction(
               icon: Icons.edit_outlined,
-              label: 'ویرایش',
+              label: appL10n().reportTemplateEdit,
               enabled: (_) =>
                   widget.authStore.hasBusinessPermission('products', 'edit'),
               onTap: (item) => _edit(item as ProductBundle),
             ),
             DataTableAction(
               icon: Icons.delete_outline,
-              label: 'حذف',
+              label: appL10n().reportTemplateDelete,
               isDestructive: true,
               enabled: (_) =>
                   widget.authStore.hasBusinessPermission('products', 'delete'),
@@ -120,7 +122,7 @@ class _ProductBundlesPageState extends State<ProductBundlesPage> {
           action: 'add',
           authStore: widget.authStore,
           child: Tooltip(
-            message: 'باندل جدید',
+            message: appL10n().bunPageNewBundle,
             child: IconButton(onPressed: _create, icon: const Icon(Icons.add)),
           ),
         ),
@@ -136,7 +138,7 @@ class _ProductBundlesPageState extends State<ProductBundlesPage> {
     );
     if (changed == true) {
       _refresh();
-      if (mounted) SnackBarHelper.show(context, message: 'باندل ساخته شد.');
+      if (mounted) SnackBarHelper.show(context, message: appL10n().bunPageBundleCreated);
     }
   }
 
@@ -155,7 +157,7 @@ class _ProductBundlesPageState extends State<ProductBundlesPage> {
       );
       if (changed == true) {
         _refresh();
-        if (mounted) SnackBarHelper.show(context, message: 'باندل ویرایش شد.');
+        if (mounted) SnackBarHelper.show(context, message: appL10n().bunPageBundleUpdated);
       }
     } catch (error) {
       if (mounted) {
@@ -172,18 +174,18 @@ class _ProductBundlesPageState extends State<ProductBundlesPage> {
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('حذف باندل'),
+        title: Text(appL10n().bunPageDeleteBundle),
         content: Text(
-          'باندل «${row.name}» حذف شود؟ این کار روی فاکتورهای قبلی اثری ندارد.',
+          appL10n().bunPageDeleteBundleP0PreviousInvoicesAre('${row.name}'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('انصراف'),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('حذف'),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -192,7 +194,7 @@ class _ProductBundlesPageState extends State<ProductBundlesPage> {
     try {
       await _service.delete(businessId: widget.businessId, bundleId: row.id);
       _refresh();
-      if (mounted) SnackBarHelper.show(context, message: 'باندل حذف شد.');
+      if (mounted) SnackBarHelper.show(context, message: appL10n().bunPageBundleDeleted);
     } catch (error) {
       if (mounted) {
         SnackBarHelper.show(

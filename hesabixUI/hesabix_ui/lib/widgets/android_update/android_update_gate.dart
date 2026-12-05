@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/config/brand_config.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/android_update_platform.dart';
 import '../../core/android_update_prefs.dart';
@@ -195,7 +196,7 @@ class AndroidUpdateFlow {
     if (autoDownload) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).androidUpdateAvailableTitle,
+        message: appL10n().androidUpdateAvailableTitle,
       );
     }
 
@@ -226,7 +227,7 @@ class AndroidUpdateFlow {
     required bool emphasizeAuto,
   }) async {
     final remote = result.remote!;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     final action = await showGlassDialog<bool>(
       context: context,
@@ -324,7 +325,7 @@ class AndroidUpdateFlow {
     BuildContext context,
     AndroidRemoteRelease remote,
   ) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final coordinator = AndroidApkDownloadCoordinator.instance;
     await ensureAndroidApkDownloadPermissions();
     if (!context.mounted) return;
@@ -402,7 +403,7 @@ class AndroidUpdateFlow {
     BuildContext context,
     String path,
   ) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final allowed = await _service.canRequestPackageInstalls();
       if (!allowed) {

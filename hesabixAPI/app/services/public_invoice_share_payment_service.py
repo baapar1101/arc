@@ -43,7 +43,7 @@ def _assert_business_gateway(db: Session, business_id: int, gateway_id: int) -> 
 		.first()
 	)
 	if not gw:
-		raise ApiError("GATEWAY_NOT_FOUND", "درگاه پرداخت یافت نشد یا غیرفعال است", http_status=404)
+		raise ApiError("GATEWAY_NOT_FOUND", "GATEWAY_NOT_FOUND", http_status=404)
 	links = (
 		db.query(BusinessPaymentGateway)
 		.filter(
@@ -55,9 +55,7 @@ def _assert_business_gateway(db: Session, business_id: int, gateway_id: int) -> 
 	if links:
 		allowed = {int(lg.gateway_id) for lg in links}
 		if int(gateway_id) not in allowed:
-			raise ApiError(
-				"GATEWAY_NOT_LINKED",
-				"این درگاه برای این کسب‌وکار فعال نیست",
+			raise ApiError("GATEWAY_NOT_LINKED", "GATEWAY_NOT_LINKED",
 				http_status=400,
 			)
 	return gw
@@ -100,21 +98,21 @@ def start_public_invoice_share_payment(
 	"""
 	code = (share_code or "").strip()
 	if not code:
-		raise ApiError("INVALID_CODE", "کد لینک نامعتبر است", http_status=400)
+		raise ApiError("INVALID_CODE", "INVALID_CODE", http_status=400)
 
 	link = get_share_link_by_code(db, code)
 	if not link or not link.is_active:
-		raise ApiError("LINK_INACTIVE", "لینک معتبر نیست یا منقضی شده است", http_status=404)
+		raise ApiError("LINK_INACTIVE", "LINK_INACTIVE", http_status=404)
 
 	opts = _link_options(link)
 	if not opts.get("online_payment_enabled"):
-		raise ApiError("ONLINE_PAYMENT_DISABLED", "پرداخت آنلاین برای این لینک فعال نیست", http_status=403)
+		raise ApiError("ONLINE_PAYMENT_DISABLED", "ONLINE_PAYMENT_DISABLED", http_status=403)
 
 	gateway_id = opts.get("online_payment_gateway_id")
 	try:
 		gateway_id = int(gateway_id)
 	except Exception:
-		raise ApiError("GATEWAY_NOT_CONFIGURED", "درگاه پرداخت برای این لینک تنظیم نشده است", http_status=400)
+		raise ApiError("GATEWAY_NOT_CONFIGURED", "GATEWAY_NOT_CONFIGURED", http_status=400)
 
 	_assert_business_gateway(db, link.business_id, gateway_id)
 
@@ -127,49 +125,45 @@ def start_public_invoice_share_payment(
 		.first()
 	)
 	if not document:
-		raise ApiError("INVOICE_NOT_FOUND", "فاکتور یافت نشد", http_status=404)
+		raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
 
 	if document.document_type != "invoice_sales":
-		raise ApiError(
-			"ONLINE_PAYMENT_NOT_SUPPORTED",
-			"پرداخت آنلاین فقط برای فاکتور فروش پشتیبانی می‌شود",
+		raise ApiError("ONLINE_PAYMENT_NOT_SUPPORTED", "ONLINE_PAYMENT_NOT_SUPPORTED",
 			http_status=400,
 		)
 	if getattr(document, "is_proforma", False):
-		raise ApiError("PROFORMA_NOT_PAYABLE", "فاکتور پیش‌فاکتور قابل پرداخت آنلاین نیست", http_status=400)
+		raise ApiError("PROFORMA_NOT_PAYABLE", "PROFORMA_NOT_PAYABLE", http_status=400)
 
 	try:
 		amt = Decimal(str(amount))
 	except Exception:
-		raise ApiError("INVALID_AMOUNT", "مبلغ نامعتبر است", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 	if amt <= 0:
-		raise ApiError("INVALID_AMOUNT", "مبلغ باید بزرگتر از صفر باشد", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 	# حداقل عملی برای درگاه‌های رایج ایران (بیت‌پی: ۵٬۰۰۰ تومان = ۵۰٬۰۰۰ ریال)
 	if amt < Decimal("50000"):
-		raise ApiError("AMOUNT_TOO_SMALL", "حداقل مبلغ پرداخت ۵۰٬۰۰۰ ریال (۵٬۰۰۰ تومان) است", http_status=400)
+		raise ApiError("AMOUNT_TOO_SMALL", "AMOUNT_TOO_SMALL", http_status=400)
 
 	remaining_info = calculate_invoice_remaining(db, int(link.business_id), int(document.id))
 	remaining = Decimal(str(remaining_info.get("remaining") or 0))
 	if remaining <= Decimal("0.01"):
-		raise ApiError("INVOICE_ALREADY_SETTLED", "مانده‌ای برای پرداخت وجود ندارد", http_status=400)
+		raise ApiError("INVOICE_ALREADY_SETTLED", "INVOICE_ALREADY_SETTLED", http_status=400)
 	if amt - remaining > Decimal("0.01"):
-		raise ApiError("AMOUNT_EXCEEDS_REMAINING", "مبلغ از مانده فاکتور بیشتر است", http_status=400)
+		raise ApiError("AMOUNT_EXCEEDS_REMAINING", "AMOUNT_EXCEEDS_REMAINING", http_status=400)
 
 	if int(document.currency_id or 0) <= 0:
-		raise ApiError("CURRENCY_INVALID", "ارز فاکتور نامعتبر است", http_status=400)
+		raise ApiError("CURRENCY_INVALID", "CURRENCY_INVALID", http_status=400)
 
 	extra_inv = document.extra_info if isinstance(document.extra_info, dict) else {}
 	person_id = extra_inv.get("person_id")
 	try:
 		person_id = int(person_id)
 	except Exception:
-		raise ApiError("PERSON_REQUIRED", "فاکتور فاقد طرف حساب است", http_status=400)
+		raise ApiError("PERSON_REQUIRED", "PERSON_REQUIRED", http_status=400)
 
 	if _has_pending_public_payment(db, int(link.business_id), int(document.id)):
-		raise ApiError(
-			"PAYMENT_PENDING",
-			"یک پرداخت در انتظار تأیید برای این فاکتور وجود دارد؛ لطفاً بعداً تلاش کنید",
+		raise ApiError("PAYMENT_PENDING", "PAYMENT_PENDING",
 			http_status=409,
 		)
 
@@ -228,7 +222,7 @@ def start_public_invoice_share_payment(
 		logger.exception("public_invoice_share_gateway_init_failed", exc_info=ex)
 		tx.status = "failed"
 		db.flush()
-		raise ApiError("GATEWAY_INIT_FAILED", "خطا در ایجاد لینک پرداخت", http_status=502) from ex
+		raise ApiError("GATEWAY_INIT_FAILED", "GATEWAY_INIT_FAILED", http_status=502) from ex
 
 	db.flush()
 	return {
@@ -269,7 +263,7 @@ def confirm_public_invoice_share_payment(
 ) -> Dict[str, Any]:
 	"""تأیید بازگشت درگاه: ثبت سند دریافت و اتصال به فاکتور (بدون تغییر کیف‌پول کسب‌وکار SaaS)."""
 	if (tx.type or "") != WALLET_TX_TYPE_PUBLIC_INVOICE_SHARE:
-		raise ApiError("INVALID_TX", "نوع تراکنش نامعتبر است", http_status=400)
+		raise ApiError("INVALID_TX", "INVALID_TX", http_status=400)
 
 	if (tx.status or "").lower() in ("succeeded", "failed"):
 		tx.external_ref = external_ref or tx.external_ref
@@ -384,7 +378,7 @@ def confirm_public_invoice_share_payment(
 	receipt_id = int(rp_doc.get("id") or 0)
 	if not receipt_id:
 		db.rollback()
-		raise ApiError("RECEIPT_CREATE_FAILED", "ثبت سند دریافت ناموفق بود", http_status=500)
+		raise ApiError("RECEIPT_CREATE_FAILED", "RECEIPT_CREATE_FAILED", http_status=500)
 
 	_append_receipt_to_invoice(db, invoice, receipt_id)
 

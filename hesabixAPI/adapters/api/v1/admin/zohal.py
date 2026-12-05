@@ -30,7 +30,7 @@ router = APIRouter(prefix="/admin/zohal", tags=["admin-zohal"])
 def _require_admin(ctx: AuthContext) -> None:
 	"""بررسی دسترسی مدیر سیستم"""
 	if not ctx.has_app_permission("system_settings"):
-		raise ApiError("FORBIDDEN", "دسترسی به این بخش ندارید", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 # ==================== تنظیمات ====================

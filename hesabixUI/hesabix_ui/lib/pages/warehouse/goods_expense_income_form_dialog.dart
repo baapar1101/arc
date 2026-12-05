@@ -19,6 +19,7 @@ import '../../widgets/invoice/invoice_line_lot_picker_dialog.dart';
 import '../../widgets/invoice/unique_product_instance_selector_dialog.dart';
 import 'goods_expense_income_list_page.dart' show docKindLabel, geiStatusLabel;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 const String _kSection = 'goods_expense_income';
@@ -177,7 +178,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
       if (mounted) {
         SnackBarHelper.showError(
           context,
-          message: 'خطا در بارگذاری: ${ErrorExtractor.forContext(e, context)}',
+          message: appL10n().personDlgErrorLoadingP0('${ErrorExtractor.forContext(e, context)}'),
         );
       }
     } finally {
@@ -329,25 +330,25 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
   }
 
   String? _validate() {
-    if (_requirePerson && _person == null) return 'انتخاب شخص الزامی است';
+    if (_requirePerson && _person == null) return appL10n().invTxSelectingAPersonIsRequired;
     if (_lines.every((l) => l.product == null || l.warehouseId == null || l.quantity <= 0)) {
-      return 'حداقل یک سطر معتبر (کالا، انبار، مقدار) لازم است';
+      return appL10n().geiFmAtLeastOneValidRowItem;
     }
     for (var i = 0; i < _lines.length; i++) {
       final ln = _lines[i];
       if (ln.product == null && ln.warehouseId == null && ln.quantity <= 0) continue;
-      if (ln.product == null) return 'سطر ${i + 1}: کالا الزامی است';
-      if (ln.warehouseId == null) return 'سطر ${i + 1}: انبار الزامی است';
-      if (ln.quantity <= 0) return 'سطر ${i + 1}: مقدار باید مثبت باشد';
+      if (ln.product == null) return appL10n().geiFmRowP0ItemIsRequired('${i + 1}');
+      if (ln.warehouseId == null) return appL10n().geiFmRowP0WarehouseIsRequired('${i + 1}');
+      if (ln.quantity <= 0) return appL10n().geiFmRowP0QuantityMustBePositive('${i + 1}');
       final tracked = ln.product?['track_inventory'];
-      if (tracked == false) return 'سطر ${i + 1}: کالا کنترل موجودی ندارد';
+      if (tracked == false) return appL10n().geiFmRowP0TheItemIsNot('${i + 1}');
     }
     if ((_can('allocate') || !_isTwoStep) &&
         _effectAccount == null &&
         (_status == 'draft_accounting' || !_isTwoStep)) {
       // در simple حساب پیش‌فرض از کد می‌آید؛ اگر خالی بود خطا بده
       if (_effectAccount?.code == null || _effectAccount!.code.isEmpty) {
-        return 'حساب هزینه/درآمد الزامی است';
+        return appL10n().geiFmExpenseIncomeAccountIsRequired;
       }
     }
     return null;
@@ -378,7 +379,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,
-        message: result['status'] == 'posted' ? 'سند ایجاد و قطعی شد' : 'سند ذخیره شد',
+        message: result['status'] == 'posted' ? appL10n().geiFmTheDocumentWasCreatedAndPosted : appL10n().geiFmTheDocumentWasSaved,
       );
       if (closeAfter) {
         Navigator.of(context).pop(true);
@@ -390,7 +391,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا در ذخیره: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().docDlgErrorSavingP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -409,7 +410,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
       if (!mounted) return;
       SnackBarHelper.showError(
         context,
-        message: 'خطا: ${ErrorExtractor.forContext(e, context)}',
+        message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -432,8 +433,8 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final title = _isEdit
-        ? '${docKindLabel(_docKind)} — ${_code ?? ''}'
-        : 'ثبت ${docKindLabel(_docKind)}';
+        ? '${docKindLabel(context, _docKind)} — ${_code ?? ''}'
+        : appL10n().crmLdRRecordP0('${docKindLabel(context, _docKind)}');
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -452,7 +453,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                         Text(title, style: theme.textTheme.titleLarge),
                         if (_isEdit)
                           Text(
-                            'وضعیت: ${geiStatusLabel(_status)}',
+                            appL10n().personDlgStatusP0('${geiStatusLabel(context, _status)}'),
                             style: theme.textTheme.bodySmall,
                           ),
                       ],
@@ -476,9 +477,9 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                         children: [
                           if (!_isEdit)
                             SegmentedButton<String>(
-                              segments: const [
-                                ButtonSegment(value: 'goods_expense', label: Text('کالای هزینه‌شده')),
-                                ButtonSegment(value: 'goods_income', label: Text('کالای درآمدشده')),
+                              segments: [
+                                ButtonSegment(value: 'goods_expense', label: Text(appL10n().geiFmGoodsIssued)),
+                                ButtonSegment(value: 'goods_income', label: Text(appL10n().geiFmGoodsReceived)),
                               ],
                               selected: {_docKind},
                               onSelectionChanged: (s) {
@@ -494,7 +495,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                             children: [
                               Expanded(
                                 child: DateInputField(
-                                  labelText: 'تاریخ سند',
+                                  labelText: appL10n().yearEndSplitBasisDocumentDate,
                                   value: _documentDate,
                                   calendarController: _calendar,
                                   enabled: _opsEditable,
@@ -525,7 +526,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                                 child: AccountComboboxWidget(
                                   businessId: widget.businessId,
                                   selectedAccount: _effectAccount,
-                                  label: _docKind == 'goods_income' ? 'حساب درآمد' : 'حساب هزینه',
+                                  label: _docKind == 'goods_income' ? appL10n().geiFmIncomeAccount : appL10n().geiFmExpenseAccount,
                                   isRequired: true,
                                   onChanged: (a) => setState(() => _effectAccount = a),
                                 ),
@@ -535,8 +536,8 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                           TextField(
                             controller: _descCtrl,
                             enabled: _opsEditable || _can('allocate'),
-                            decoration: const InputDecoration(
-                              labelText: 'توضیحات',
+                            decoration: InputDecoration(
+                              labelText: appL10n().reportTemplateFieldDescription,
                               border: OutlineInputBorder(),
                             ),
                             maxLines: 2,
@@ -544,13 +545,13 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                           const SizedBox(height: 16),
                           Row(
                             children: [
-                              Text('اقلام کالا', style: theme.textTheme.titleMedium),
+                              Text(appL10n().geiFmItemLines, style: theme.textTheme.titleMedium),
                               const Spacer(),
                               if (_opsEditable)
                                 TextButton.icon(
                                   onPressed: () => setState(() => _lines.add(_LineVm())),
                                   icon: Icon(Icons.add),
-                                  label: const Text('افزودن سطر'),
+                                  label: Text(appL10n().geiFmAddRow),
                                 ),
                             ],
                           ),
@@ -560,7 +561,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              'جمع مبلغ: ${formatWithThousands(_totalAmount, decimalPlaces: 2)}',
+                              appL10n().geiFmTotalAmountP0('${formatWithThousands(_totalAmount, decimalPlaces: 2)}'),
                               style: theme.textTheme.titleMedium,
                             ),
                           ),
@@ -568,7 +569,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                               _loadedDoc?['accounting_document_id'] != null) ...[
                             const SizedBox(height: 12),
                             Text(
-                              'حواله انبار: ${_loadedDoc?['warehouse_document_id'] ?? '-'} | سند حسابداری: ${_loadedDoc?['accounting_document_id'] ?? '-'}',
+                              appL10n().geiFmWarehouseTransferP0AccountingDocumentP1('${_loadedDoc?['warehouse_document_id'] ?? '-'}', '${_loadedDoc?['accounting_document_id'] ?? '-'}'),
                               style: theme.textTheme.bodySmall,
                             ),
                           ],
@@ -586,12 +587,12 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                 children: [
                   TextButton(
                     onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-                    child: const Text('بستن'),
+                    child: Text(appL10n().close),
                   ),
                   if (_opsEditable && (_status != 'posted'))
                     FilledButton.tonal(
                       onPressed: _saving ? null : () => _save(closeAfter: true),
-                      child: Text(_isEdit ? 'ذخیره' : 'ثبت'),
+                      child: Text(_isEdit ? appL10n().save : appL10n().submit),
                     ),
                   if (_isEdit &&
                       _isTwoStep &&
@@ -605,9 +606,9 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                                   businessId: widget.businessId,
                                   documentId: widget.documentId!,
                                 ),
-                                'به حسابداری ارسال شد',
+                                appL10n().geiFmSentToAccounting,
                               ),
-                      child: const Text('ارسال به حسابداری'),
+                      child: Text(appL10n().geiFmSendToAccounting),
                     ),
                   if (_isEdit &&
                       _can('allocate') &&
@@ -630,9 +631,9 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                                     'description': _descCtrl.text.trim(),
                                   },
                                 ),
-                                'حساب تخصیص یافت',
+                                appL10n().geiFmAccountAssigned,
                               ),
-                      child: const Text('تخصیص حساب'),
+                      child: Text(appL10n().geiFmAssignAccount),
                     ),
                   if (_isEdit &&
                       _can('post') &&
@@ -647,9 +648,9 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                                   businessId: widget.businessId,
                                   documentId: widget.documentId!,
                                 ),
-                                'سند قطعی شد',
+                                appL10n().geiFmTheDocumentWasPosted,
                               ),
-                      child: const Text('قطعی‌سازی'),
+                      child: Text(appL10n().payrollFinalizeRun),
                     ),
                   if (_isEdit && _status == 'posted' && _can('cancel'))
                     FilledButton(
@@ -661,9 +662,9 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                                   businessId: widget.businessId,
                                   documentId: widget.documentId!,
                                 ),
-                                'سند ابطال شد',
+                                appL10n().geiFmTheDocumentWasVoided,
                               ),
-                      child: const Text('ابطال'),
+                      child: Text(appL10n().procRevoke),
                     ),
                 ],
               ),
@@ -683,11 +684,11 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
           children: [
             Row(
               children: [
-                Text('سطر ${index + 1}', style: Theme.of(context).textTheme.labelLarge),
+                Text(appL10n().geiFmRowP0('${index + 1}'), style: Theme.of(context).textTheme.labelLarge),
                 const Spacer(),
                 if (_opsEditable && _lines.length > 1)
                   IconButton(
-                    tooltip: 'حذف سطر',
+                    tooltip: appL10n().bomDeleteLine,
                     onPressed: () {
                       setState(() {
                         line.dispose();
@@ -702,7 +703,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
               businessId: widget.businessId,
               selectedProduct: line.product,
               authStore: _auth,
-              label: 'کالا',
+              label: appL10n().product,
               onChanged: _opsEditable ? (p) => _onProductSelected(line, p) : (_) {},
             ),
             const SizedBox(height: 8),
@@ -725,8 +726,8 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,٬]')),
                     ],
-                    decoration: const InputDecoration(
-                      labelText: 'مقدار',
+                    decoration: InputDecoration(
+                      labelText: appL10n().productCommercialInsightsQuantity,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (_) => setState(() {}),
@@ -741,8 +742,8 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.,٬]')),
                     ],
-                    decoration: const InputDecoration(
-                      labelText: 'بهای واحد',
+                    decoration: InputDecoration(
+                      labelText: appL10n().advancedProductionUnitCost,
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (_) => setState(() {}),
@@ -751,8 +752,8 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                 const SizedBox(width: 8),
                 Expanded(
                   child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'مبلغ',
+                    decoration: InputDecoration(
+                      labelText: appL10n().loanFacilityAmount,
                       border: OutlineInputBorder(),
                     ),
                     child: Text(formatWithThousands(line.amount, decimalPlaces: 2)),
@@ -764,8 +765,8 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
             TextField(
               controller: line.descCtrl,
               enabled: _opsEditable,
-              decoration: const InputDecoration(
-                labelText: 'توضیح سطر',
+              decoration: InputDecoration(
+                labelText: appL10n().geiFmLineNote,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -805,8 +806,8 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                   icon: const Icon(Icons.event),
                   label: Text(
                     line.lotAllocations.isEmpty
-                        ? AppLocalizations.of(context).lotAndDates
-                        : '${line.lotAllocations.length} ${AppLocalizations.of(context).lotAndDates}',
+                        ? appL10n().lotAndDates
+                        : '${line.lotAllocations.length} ${appL10n().lotAndDates}',
                   ),
                 ),
               ),
@@ -818,14 +819,14 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
               DateInputField(
                 calendarController: _calendar,
                 value: line.manufacturingDate,
-                labelText: AppLocalizations.of(context).expiryColManufacturing,
+                labelText: appL10n().expiryColManufacturing,
                 enabled: _opsEditable,
                 onChanged: (v) => setState(() => line.manufacturingDate = v),
               ),
               DateInputField(
                 calendarController: _calendar,
                 value: line.expiryDate,
-                labelText: AppLocalizations.of(context).expiryDate,
+                labelText: appL10n().expiryDate,
                 enabled: _opsEditable,
                 onChanged: (v) => setState(() => line.expiryDate = v),
               ),
@@ -845,7 +846,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                           if (qty <= 0) {
                             SnackBarHelper.show(
                               context,
-                              message: AppLocalizations.of(context).lotPickerMinOne,
+                              message: appL10n().lotPickerMinOne,
                             );
                             return;
                           }
@@ -879,8 +880,8 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                   icon: const Icon(Icons.qr_code_2),
                   label: Text(
                     line.selectedInstanceIds.isEmpty
-                        ? AppLocalizations.of(context).selectUnitTitle
-                        : '${line.selectedInstanceIds.length} ${AppLocalizations.of(context).selectUnitTitle}',
+                        ? appL10n().selectUnitTitle
+                        : '${line.selectedInstanceIds.length} ${appL10n().selectUnitTitle}',
                   ),
                 ),
               ),

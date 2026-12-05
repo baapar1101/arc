@@ -175,17 +175,13 @@ def plugin_is_purchasable(plugin: Any) -> bool:
 def assert_plugin_purchasable(plugin: Any) -> None:
 	"""خرید/trial فقط برای افزونه‌های لیست‌شدهٔ غیرسراسری مجاز است."""
 	if plugin is None or not column_flag(plugin, "is_active"):
-		raise ApiError("PLUGIN_NOT_FOUND", "افزونه یافت نشد یا غیرفعال است", http_status=404)
+		raise ApiError("PLUGIN_NOT_FOUND", "PLUGIN_NOT_FOUND", http_status=404)
 	if plugin_is_globally_enabled(plugin):
-		raise ApiError(
-			"PLUGIN_NOT_FOR_SALE",
-			"این افزونه به‌صورت پیش‌فرض برای همه کسب‌وکارها فعال است و نیازی به خرید ندارد.",
+		raise ApiError("PLUGIN_NOT_FOR_SALE", "PLUGIN_NOT_FOR_SALE",
 			http_status=400,
 		)
 	if not column_flag(plugin, "listed_in_marketplace", default=True):
-		raise ApiError(
-			"PLUGIN_NOT_FOR_SALE",
-			"این افزونه در بازار افزونه‌ها برای خرید در دسترس نیست.",
+		raise ApiError("PLUGIN_NOT_FOR_SALE", "PLUGIN_NOT_FOR_SALE",
 			http_status=400,
 		)
 

@@ -51,9 +51,7 @@ def require_fixed_assets_plugin_active(business_id_param: str = "business_id"):
 				http_status=400,
 			)
 		if not check_fixed_assets_plugin_active(db, business_id):
-			raise ApiError(
-				"FIXED_ASSETS_PLUGIN_NOT_ACTIVE",
-				"افزونه کنترل اموال و دارایی ثابت برای این کسب‌وکار فعال نیست.",
+			raise ApiError("FIXED_ASSETS_PLUGIN_NOT_ACTIVE", "FIXED_ASSETS_PLUGIN_NOT_ACTIVE",
 				http_status=403,
 				details={
 					"plugin_code": PLUGIN_CODE,

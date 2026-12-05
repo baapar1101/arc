@@ -97,7 +97,7 @@ def _apply_inquiry_result_to_document(doc: Document, item: Dict[str, Any], *, no
     if error_message:
         extra["tax_error_message"] = error_message
     elif status_norm in ("failed", "error"):
-        extra["tax_error_message"] = extra.get("tax_error_message") or "رد شده توسط سامانه مودیان"
+        extra["tax_error_message"] = extra.get("tax_error_message") or "TAX_REJECTED_BY_MOADIAN"
     elif mapped_status not in ("failed",) and status_norm not in ("not_found", "unknown"):
         extra.pop("tax_error_message", None)
     extra["tax_last_inquiry_at"] = now
@@ -184,9 +184,7 @@ def send_document_to_tax_system(
 
     validation = validate_document_for_tax(db, document)
     if not validation["valid"]:
-        raise ApiError(
-            "TAX_VALIDATION_FAILED",
-            "فاکتور حداقل الزامات سامانه مودیان را ندارد.",
+        raise ApiError("TAX_VALIDATION_FAILED", "TAX_VALIDATION_FAILED",
             http_status=400,
             details={"issues": validation["issues"]},
         )
@@ -197,9 +195,7 @@ def send_document_to_tax_system(
         .first()
     )
     if not tax_setting:
-        raise ApiError(
-            "TAX_SETTINGS_NOT_CONFIGURED",
-            "تنظیمات سامانه مودیان برای این کسب‌وکار ثبت نشده است.",
+        raise ApiError("TAX_SETTINGS_NOT_CONFIGURED", "TAX_SETTINGS_NOT_CONFIGURED",
             http_status=400,
         )
 
@@ -207,9 +203,7 @@ def send_document_to_tax_system(
     if provider_code == MOTAMED_ASA_PROVIDER:
         # The trusted company signs with its own key and memory; only the seller's economic code is needed.
         if not tax_setting.economic_code:
-            raise ApiError(
-                "TAX_SETTINGS_INCOMPLETE",
-                "کد اقتصادی کسب‌وکار در تنظیمات سامانه مودیان ثبت نشده است.",
+            raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE",
                 http_status=400,
             )
     elif not (
@@ -217,17 +211,13 @@ def send_document_to_tax_system(
         and tax_setting.private_key
         and tax_setting.economic_code
     ):
-        raise ApiError(
-            "TAX_SETTINGS_INCOMPLETE",
-            "تنظیمات سامانه مودیان ناقص است. شناسه حافظه، کد اقتصادی و کلید خصوصی الزامی است.",
+        raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE",
             http_status=400,
         )
 
     scenario = validate_tax_submission_scenario(db, document, tax_setting, mode)
     if not scenario["valid"]:
-        raise ApiError(
-            "TAX_VALIDATION_FAILED",
-            "اعتبارسنجی سناریوی ارسال به مودیان ناموفق بود.",
+        raise ApiError("TAX_VALIDATION_FAILED", "TAX_VALIDATION_FAILED",
             http_status=400,
             details={"issues": scenario["issues"], "submission_mode": mode},
         )
@@ -271,19 +261,15 @@ def send_document_to_tax_system(
         window_seconds=settings.tax_system_rate_limit_window_seconds,
     )
     if not allowed:
-        raise ApiError(
-            "RATE_LIMIT_EXCEEDED",
-            "تعداد درخواست‌های ارسال به سامانه مالیاتی از حد مجاز تجاوز کرده است.",
+        raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED",
             http_status=429,
             details=rate_info,
         )
 
     if provider_code not in {"moadian_direct", "fanava", MOTAMED_ASA_PROVIDER}:
-        raise ApiError("TAX_PROVIDER_UNSUPPORTED", "روش ارسال مالیاتی این کسب‌وکار پشتیبانی نمی‌شود.", http_status=400)
+        raise ApiError("TAX_PROVIDER_UNSUPPORTED", "TAX_PROVIDER_UNSUPPORTED", http_status=400)
     if provider_code == "fanava" and bool(getattr(tax_setting, "sandbox_mode", False)):
-        raise ApiError(
-            "FANAVA_SANDBOX_UNAVAILABLE",
-            "فن‌آوا محیط آزمایشی ندارد؛ حالت آزمایشی را خاموش کنید یا روش ارسال مستقیم را انتخاب کنید.",
+        raise ApiError("FANAVA_SANDBOX_UNAVAILABLE", "FANAVA_SANDBOX_UNAVAILABLE",
             http_status=400,
         )
     if provider_code == MOTAMED_ASA_PROVIDER:
@@ -528,7 +514,7 @@ def send_document_to_tax_system(
                     raise
         
         # این خط نباید اجرا شود
-        raise ApiError("TAX_SUBMISSION_FAILED", "خطا در ارسال فاکتور پس از چندین تلاش", http_status=500)
+        raise ApiError("TAX_SUBMISSION_FAILED", "TAX_SUBMISSION_FAILED", http_status=500)
         
     finally:
         if client:
@@ -550,7 +536,7 @@ def inquire_tax_status(
     tracking_codes = tracking_codes or []
 
     if not invoice_ids and not tracking_codes:
-        raise ApiError("INVALID_REQUEST", "لیست فاکتورها یا کد رهگیری لازم است.", http_status=400)
+        raise ApiError("INVALID_REQUEST", "INVALID_REQUEST", http_status=400)
 
     doc_by_tracking: Dict[str, Document] = {}
     documents_by_id: Dict[int, Document] = {}
@@ -583,7 +569,7 @@ def inquire_tax_status(
     }
 
     if not merged_codes and not asa_documents:
-        raise ApiError("TAX_TRACKING_CODE_MISSING", "هیچ کد رهگیری معتبری یافت نشد.", http_status=400)
+        raise ApiError("TAX_TRACKING_CODE_MISSING", "TAX_TRACKING_CODE_MISSING", http_status=400)
 
     tax_setting = (
         db.query(TaxSetting)
@@ -591,9 +577,7 @@ def inquire_tax_status(
         .first()
     )
     if not tax_setting:
-        raise ApiError(
-            "TAX_SETTINGS_NOT_CONFIGURED",
-            "تنظیمات سامانه مودیان برای این کسب‌وکار ثبت نشده است.",
+        raise ApiError("TAX_SETTINGS_NOT_CONFIGURED", "TAX_SETTINGS_NOT_CONFIGURED",
             http_status=400,
         )
 

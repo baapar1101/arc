@@ -219,9 +219,7 @@ def apply_global_discount_to_invoice_payload(
     sums_map = {"G": Gsum, "N0": N0, "T0": T0}
     basis = _basis_amount(basis_code, sums_map)
     if basis <= 0:
-        raise ApiError(
-            "GLOBAL_DISCOUNT_BASIS_ZERO",
-            "مبنای تخفیف کلی صفر است؛ ابتدا اقلام یا مبلغ معتبر وارد کنید.",
+        raise ApiError("GLOBAL_DISCOUNT_BASIS_ZERO", "GLOBAL_DISCOUNT_BASIS_ZERO",
             http_status=400,
         )
 

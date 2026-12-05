@@ -18,7 +18,7 @@ def register_tax_extra_functions(registry: Any) -> None:
         try:
             invoice_id = int(invoice_id)
         except (TypeError, ValueError) as exc:
-            raise ValueError("invoice_id باید شناسهٔ عددی باشد") from exc
+            raise ValueError("AI_VE_916f53cba2df") from exc
         query = context["db"].query(Document).filter(
             Document.id == invoice_id, Document.business_id == business_id,
             Document.document_type.in_(["invoice_sales", "invoice_sales_return"]),
@@ -27,7 +27,7 @@ def register_tax_extra_functions(registry: Any) -> None:
             query = query.with_for_update()
         doc = query.first()
         if not doc:
-            raise ValueError("فاکتور فروش در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_a6e5b4c4b6db")
         return doc
 
     def tax_reference_candidates(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
@@ -128,7 +128,7 @@ def register_tax_extra_functions(registry: Any) -> None:
         business_id = int(context["business_id"])
         raw_ids = args["invoice_ids"]
         if not 1 <= len(raw_ids) <= 50:
-            raise ValueError("در هر پیش‌بررسی بین ۱ تا ۵۰ فاکتور بفرست")
+            raise ValueError("AI_VE_65035ee370d9")
         validated, invalid = [], []
         for raw in raw_ids:
             try:
@@ -163,7 +163,7 @@ def register_tax_extra_functions(registry: Any) -> None:
         offset = max(int(args.get("offset", 0)), 0)
         status = args.get("status")
         if status and status not in {"pending", "retrying", "resolved", "failed"}:
-            raise ValueError("status نامعتبر است")
+            raise ValueError("AI_VE_21c70b4b10e8")
         rows = get_failed_invoices(db, business_id, status=status, limit=limit, offset=offset)
         return {"items": [{
             "id": row.id, "invoice_id": row.invoice_id, "tracking_code": row.tracking_code,
@@ -208,7 +208,7 @@ def register_tax_extra_functions(registry: Any) -> None:
         db = context["db"]
         raw_ids = args["invoice_ids"]
         if not 1 <= len(raw_ids) <= 20:
-            raise ValueError("در هر نوبت حداکثر ۲۰ فاکتور ارسال کن")
+            raise ValueError("AI_VE_00332136f443")
         ids = list(dict.fromkeys(int(value) for value in raw_ids))
         results = []
         for invoice_id in ids:
@@ -216,12 +216,12 @@ def register_tax_extra_functions(registry: Any) -> None:
                 doc = _invoice(context, invoice_id, lock=True)
                 info = dict(doc.extra_info or {})
                 if not info.get("tax_workspace"):
-                    raise ValueError("فاکتور در کارپوشهٔ مالیاتی نیست")
+                    raise ValueError("AI_VE_7ff4fe5cef41")
                 if info.get("tax_cancelled_in_modian") or (
                     normalize_stored_tax_status(info) in {"sent", "finalized", "pending"}
                     and info.get("tax_tracking_code")
                 ):
-                    raise ValueError("وضعیت فعلی ارسال مجدد را مجاز نمی‌کند")
+                    raise ValueError("AI_VE_5e2c77e115e6")
                 submission = send_document_to_tax_system(db, doc)
                 db.flush()
                 after = dict(doc.extra_info or {})
@@ -265,16 +265,16 @@ def register_tax_extra_functions(registry: Any) -> None:
             TaxFailedInvoice.business_id == business_id,
         ).first()
         if not row:
-            raise ValueError("رکورد خطا در کسب‌وکار متصل پیدا نشد")
+            raise ValueError("AI_VE_c95c2b63f81e")
         if row.status not in {"pending", "retrying"}:
-            raise ValueError("وضعیت رکورد خطا اجازهٔ تلاش مجدد نمی‌دهد")
+            raise ValueError("AI_VE_d0101c6d8af5")
         doc = _invoice(context, row.invoice_id, lock=True)
         row = db.query(TaxFailedInvoice).filter(
             TaxFailedInvoice.id == failed_id,
             TaxFailedInvoice.business_id == business_id,
         ).with_for_update().first()
         if not row or row.status not in {"pending", "retrying"}:
-            raise ValueError("رکورد خطا تغییر کرده یا دیگر اجازهٔ تلاش مجدد نمی‌دهد")
+            raise ValueError("AI_VE_b00136f00b7e")
         row.status = "retrying"
         db.flush()
         try:
@@ -328,7 +328,7 @@ def register_tax_extra_functions(registry: Any) -> None:
         db = context["db"]
         ids = list(dict.fromkeys(int(value) for value in args["invoice_ids"]))
         if not 1 <= len(ids) <= 50:
-            raise ValueError("در هر نوبت حداکثر ۵۰ فاکتور از کارپوشه حذف کن")
+            raise ValueError("AI_VE_456631701c19")
         removed, failed = [], []
         for invoice_id in ids:
             try:
@@ -337,7 +337,7 @@ def register_tax_extra_functions(registry: Any) -> None:
                     info = dict(doc.extra_info or {})
                     status = info.get("tax_status")
                     if status in {"sent", "finalized"}:
-                        raise ValueError("فاکتور ارسال‌شده یا نهایی‌شده قابل حذف از کارپوشه نیست")
+                        raise ValueError("AI_VE_34433bc4a36f")
                     info["tax_workspace"] = False
                     info["tax_status"] = status or "not_in_workspace"
                     doc.extra_info = info

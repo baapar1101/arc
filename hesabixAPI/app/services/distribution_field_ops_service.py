@@ -171,7 +171,7 @@ def upsert_customer_profile(
 	dist_svc._ensure_plugin(db, business_id)
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
-		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	row = get_profile(db, business_id, person_id)
 	if not row:
 		row = DistributionCustomerProfile(business_id=business_id, person_id=person_id)
@@ -179,7 +179,7 @@ def upsert_customer_profile(
 	if "customer_class" in payload:
 		cls = str(payload.get("customer_class") or "").strip().upper() or None
 		if cls and cls not in CUSTOMER_CLASSES:
-			raise ApiError("VALIDATION_ERROR", "customer_class must be A|B|C", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		row.customer_class = cls
 		if cls and not payload.get("visit_frequency"):
 			row.visit_frequency = CLASS_DEFAULT_FREQUENCY.get(cls, row.visit_frequency or "weekly")
@@ -193,11 +193,11 @@ def upsert_customer_profile(
 		if row.price_list_id:
 			pl = db.query(PriceList).filter(PriceList.id == row.price_list_id, PriceList.business_id == business_id).first()
 			if not pl:
-				raise ApiError("NOT_FOUND", "Price list not found", http_status=404)
+				raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	if "outlet_type" in payload:
 		ot = str(payload.get("outlet_type") or "").strip().lower() or None
 		if ot and ot not in OUTLET_TYPES:
-			raise ApiError("VALIDATION_ERROR", "invalid outlet_type", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		row.outlet_type = ot
 	if "assortment_id" in payload:
 		raw = payload.get("assortment_id")
@@ -276,17 +276,17 @@ def upsert_assortment(db: Session, business_id: int, payload: Dict[str, Any], as
 			.first()
 		)
 		if not row:
-			raise ApiError("NOT_FOUND", "Assortment not found", http_status=404)
+			raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	else:
 		if not code or not name:
-			raise ApiError("VALIDATION_ERROR", "code and name required", http_status=400)
+			raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 		exists = (
 			db.query(DistributionAssortment)
 			.filter(DistributionAssortment.business_id == business_id, DistributionAssortment.code == code)
 			.first()
 		)
 		if exists:
-			raise ApiError("DUPLICATE", "Assortment code exists", http_status=400)
+			raise ApiError("DUPLICATE", "DUPLICATE", http_status=400)
 		row = DistributionAssortment(business_id=business_id, code=code, name=name)
 		db.add(row)
 	if code:
@@ -316,7 +316,7 @@ def delete_assortment(db: Session, business_id: int, assortment_id: int) -> None
 		.first()
 	)
 	if not row:
-		raise ApiError("NOT_FOUND", "Assortment not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	db.delete(row)
 	db.commit()
 
@@ -375,7 +375,7 @@ def lookup_product_by_barcode(db: Session, business_id: int, barcode: str, *, pe
 	dist_svc._ensure_plugin(db, business_id)
 	token = str(barcode or "").strip().lower()
 	if not token:
-		raise ApiError("VALIDATION_ERROR", "barcode required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	alias = (
 		db.query(ProductGeneralBarcodeAlias)
 		.filter(
@@ -397,7 +397,7 @@ def lookup_product_by_barcode(db: Session, business_id: int, barcode: str, *, pe
 			.first()
 		)
 	if product is None:
-		raise ApiError("NOT_FOUND", "کالا با این بارکد یافت نشد", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	unit = resolve_person_unit_price(db, business_id, product, None, person_id)
 	tax_rate = float(product.sales_tax_rate or 0) if bool(getattr(product, "is_sales_taxable", False)) else 0.0
 	return {
@@ -589,7 +589,7 @@ def customer_360(
 		dist_svc.assert_person_visible_for_ctx(db, business_id, ctx, person_id)
 	person = db.query(Person).filter(Person.id == person_id, Person.business_id == business_id).first()
 	if not person:
-		raise ApiError("NOT_FOUND", "Person not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	credit = dist_svc.get_person_credit_summary(db, business_id, person_id)
 	try:
 		from app.services.distribution_documents import list_person_open_invoices
@@ -822,9 +822,7 @@ def plan_van_lots_fefo(
 		planned.append(_van_lot_payload(row, take))
 		need -= take
 	if need > 1e-6:
-		raise ApiError(
-			"INSUFFICIENT_VAN_LOT",
-			f"لات کافی برای کالای {product_id} نیست (کمبود {round(need, 3)})",
+		raise ApiError("INSUFFICIENT_VAN_LOT", "INSUFFICIENT_VAN_LOT",
 			http_status=400,
 		)
 	return planned
@@ -847,9 +845,7 @@ def consume_van_lots_fefo(
 	rows = _van_lots_query(db, van_id, product_id).all()
 	if not rows:
 		if allocations:
-			raise ApiError(
-				"INSUFFICIENT_VAN_LOT",
-				f"لات کافی برای کالای {product_id} نیست",
+			raise ApiError("INSUFFICIENT_VAN_LOT", "INSUFFICIENT_VAN_LOT",
 				http_status=400,
 			)
 		return []
@@ -900,15 +896,11 @@ def consume_van_lots_fefo(
 				if take_need <= 1e-9:
 					break
 			if take_need > 1e-6:
-				raise ApiError(
-					"INSUFFICIENT_VAN_LOT",
-					f"لات کافی برای کالای {product_id} نیست (کمبود {round(take_need, 3)})",
+				raise ApiError("INSUFFICIENT_VAN_LOT", "INSUFFICIENT_VAN_LOT",
 					http_status=400,
 				)
 			if not matched and float(alloc.get("quantity") or 0) > 0:
-				raise ApiError(
-					"INSUFFICIENT_VAN_LOT",
-					f"لات کافی برای کالای {product_id} نیست",
+				raise ApiError("INSUFFICIENT_VAN_LOT", "INSUFFICIENT_VAN_LOT",
 					http_status=400,
 				)
 		return consumed
@@ -921,9 +913,7 @@ def consume_van_lots_fefo(
 		taken = _take_from_row(row, need)
 		need = round(need - taken, 6)
 	if need > 1e-6:
-		raise ApiError(
-			"INSUFFICIENT_VAN_LOT",
-			f"لات کافی برای کالای {product_id} نیست (کمبود {round(need, 3)})",
+		raise ApiError("INSUFFICIENT_VAN_LOT", "INSUFFICIENT_VAN_LOT",
 			http_status=400,
 		)
 	return consumed
@@ -981,9 +971,7 @@ def van_capacity_snapshot(db: Session, business_id: int, van: DistributionVan) -
 def assert_van_capacity(db: Session, business_id: int, van: DistributionVan) -> None:
 	snap = van_capacity_snapshot(db, business_id, van)
 	if snap["over_capacity"]:
-		raise ApiError(
-			"VAN_OVER_CAPACITY",
-			"ظرفیت وزن یا حجم ون پر شده است.",
+		raise ApiError("VAN_OVER_CAPACITY", "VAN_OVER_CAPACITY",
 			http_status=400,
 			details=snap,
 		)
@@ -993,7 +981,7 @@ def build_offline_pack(db: Session, business_id: int, ctx: AuthContext) -> Dict[
 	dist_svc._ensure_plugin(db, business_id)
 	uid = ctx.get_user_id()
 	if uid is None:
-		raise ApiError("FORBIDDEN", "user required", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	today = business_today(business_id)
 	plan = dist_svc.get_daily_plan(db, business_id, uid, today)
 	settings = dist_svc.settings_to_dict(dist_svc.get_or_create_distribution_settings(db, business_id))
@@ -1168,7 +1156,7 @@ def onboard_new_outlet(
 	dist_svc._ensure_plugin(db, business_id)
 	name = str(payload.get("name") or payload.get("alias_name") or "").strip()
 	if not name:
-		raise ApiError("VALIDATION_ERROR", "name required", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	from adapters.api.v1.schema_models.person import PersonCreateRequest, PersonType
 	from app.services.person_service import create_person
 
@@ -1183,7 +1171,7 @@ def onboard_new_outlet(
 	created = create_person(db, business_id, req)
 	person_id = int(created.get("id") or created.get("person_id") or 0)
 	if person_id <= 0:
-		raise ApiError("VALIDATION_ERROR", "person create failed", http_status=400)
+		raise ApiError("VALIDATION_ERROR", "VALIDATION_ERROR", http_status=400)
 	lat = payload.get("latitude")
 	lng = payload.get("longitude")
 	if lat is not None and lng is not None:

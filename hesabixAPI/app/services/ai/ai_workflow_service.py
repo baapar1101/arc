@@ -22,6 +22,7 @@ from adapters.api.v1.workflows import (
 )
 from app.services.workflow.workflow_engine import WorkflowEngine
 from app.services.workflow.dry_run import DRY_RUN_TRIGGER_KEY
+from app.services.ai.ai_mcp_tool_util import mcp_fmt
 
 AI_SANDBOX_WORKFLOW_NAME = "[AI] پیش‌نمایش آزمایشی"
 _EXECUTION_POLL_INTERVAL_SEC = 0.35
@@ -55,7 +56,7 @@ def _workflow_status(value: Optional[str]) -> WorkflowStatus:
     for s in WorkflowStatus:
         if s.value == value or s.name.lower() == str(value).lower():
             return s
-    raise ValueError(f"وضعیت نامعتبر: {value}. مقادیر مجاز: پیش‌نویس، فعال، غیرفعال")
+    raise ValueError(mcp_fmt("AI_VF_6505ca1219f2", value=value))
 
 
 def _serialize_workflow(w: Workflow, *, include_graph: bool) -> Dict[str, Any]:
@@ -89,7 +90,7 @@ def _serialize_workflow(w: Workflow, *, include_graph: bool) -> Dict[str, Any]:
 def _get_workflow_or_raise(db: Session, business_id: int, workflow_id: int) -> Workflow:
     w = db.get(Workflow, workflow_id)
     if not w or w.business_id != business_id:
-        raise ValueError(f"Workflow {workflow_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_383b0450d9d7", workflow_id=workflow_id))
     return w
 
 
@@ -110,10 +111,10 @@ def create_workflow_for_ai(
     settings: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     if not name or not str(name).strip():
-        raise ValueError("نام workflow الزامی است")
+        raise ValueError("AI_VE_11400f030a97")
     validation = validate_workflow_draft(workflow_data)
     if not validation["valid"]:
-        raise ValueError("workflow_data نامعتبر: " + "; ".join(validation["errors"]))
+        raise ValueError("AI_VE_441449b2840d")
 
     merged_settings = ensure_workflow_webhook_settings(
         workflow_data, dict(settings or {})
@@ -189,7 +190,7 @@ def update_workflow_for_ai(
     if workflow_data is not None:
         validation = validate_workflow_draft(workflow_data)
         if not validation["valid"]:
-            raise ValueError("workflow_data نامعتبر: " + "; ".join(validation["errors"]))
+            raise ValueError("AI_VE_441449b2840d")
         workflow.workflow_data = workflow_data
         workflow.settings = ensure_workflow_webhook_settings(
             workflow_data, dict(workflow.settings or {})
@@ -246,13 +247,13 @@ def _wait_for_execution(
         db.expire_all()
         execution = db.get(WorkflowExecution, execution_id)
         if execution is None:
-            raise ValueError(f"execution {execution_id} یافت نشد")
+            raise ValueError(mcp_fmt("AI_VF_99d044491e13", execution_id=execution_id))
         if execution.status in terminal:
             return execution
         time.sleep(poll_interval_sec)
     execution = db.get(WorkflowExecution, execution_id)
     if execution is None:
-        raise ValueError(f"execution {execution_id} یافت نشد")
+        raise ValueError(mcp_fmt("AI_VF_99d044491e13", execution_id=execution_id))
     return execution
 
 
@@ -278,7 +279,7 @@ def test_workflow_for_ai(
     if workflow_data is not None:
         validation = validate_workflow_draft(workflow_data)
         if not validation["valid"]:
-            raise ValueError("workflow_data نامعتبر: " + "; ".join(validation["errors"]))
+            raise ValueError("AI_VE_441449b2840d")
 
         reference_workflow_id = int(workflow_id) if workflow_id is not None else None
         workflow = get_or_create_sandbox_workflow(db, business_id, user_id)
@@ -291,7 +292,7 @@ def test_workflow_for_ai(
         db.refresh(workflow)
         workflow_id = workflow.id
     elif workflow_id is None:
-        raise ValueError("workflow_id یا workflow_data الزامی است")
+        raise ValueError("AI_VE_b29a4ee532a6")
     else:
         workflow = _get_workflow_or_raise(db, business_id, int(workflow_id))
 
@@ -343,7 +344,7 @@ def get_execution_debug_for_ai(
     workflow = _get_workflow_or_raise(db, business_id, workflow_id)
     execution = db.get(WorkflowExecution, execution_id)
     if not execution or execution.workflow_id != workflow.id:
-        raise ValueError("اجرای workflow یافت نشد")
+        raise ValueError("AI_VE_5bf3f4fa03b2")
 
     stmt = (
         select(WorkflowLog)

@@ -36,7 +36,7 @@ router = APIRouter(prefix="/production/orders", tags=["production-orders"])
 
 def _write_permission(ctx: AuthContext) -> None:
 	if not ctx.has_business_permission("inventory", "write"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.write", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get(
@@ -58,15 +58,15 @@ def list_production_orders_endpoint(
 	db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	from datetime import date
 	try:
 		start = date.fromisoformat(due_from) if due_from else None
 		end = date.fromisoformat(due_to) if due_to else None
 	except ValueError as exc:
-		raise ApiError("INVALID_DATE", "فرمت تاریخ باید YYYY-MM-DD باشد", http_status=400) from exc
+		raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400) from exc
 	if start and end and start > end:
-		raise ApiError("INVALID_DATE_RANGE", "تاریخ شروع فیلتر نمی‌تواند بعد از تاریخ پایان باشد", http_status=400)
+		raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
 	data = list_production_orders(db, business_id, status=status, product_id=product_id, due_from=start, due_to=end, skip=skip, take=take)
 	return success_response(data=format_datetime_fields(data, request), request=request)
 
@@ -86,15 +86,15 @@ def get_production_material_plan_endpoint(
 	db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	from datetime import date
 	try:
 		start = date.fromisoformat(due_from) if due_from else None
 		end = date.fromisoformat(due_to) if due_to else None
 	except ValueError as exc:
-		raise ApiError("INVALID_DATE", "فرمت تاریخ باید YYYY-MM-DD باشد", http_status=400) from exc
+		raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400) from exc
 	if start and end and start > end:
-		raise ApiError("INVALID_DATE_RANGE", "تاریخ شروع فیلتر نمی‌تواند بعد از تاریخ پایان باشد", http_status=400)
+		raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
 	data = get_production_material_plan(db, business_id, due_from=start, due_to=end)
 	return success_response(data=format_datetime_fields(data, request), request=request)
 
@@ -113,7 +113,7 @@ def trace_production_orders_by_lot_endpoint(
 	db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = list_production_orders_by_lot(db, business_id, lot_code)
 	return success_response(data=format_datetime_fields(data, request), request=request)
 
@@ -151,7 +151,7 @@ def get_production_order_endpoint(
 	db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_production_order(db, business_id, order_id)
 	return success_response(data=format_datetime_fields(data, request), request=request)
 
@@ -249,7 +249,7 @@ def get_production_order_costing_endpoint(
 	db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
 	if not ctx.can_read_section("inventory"):
-		raise ApiError("FORBIDDEN", "Missing business permission: inventory.read", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 	data = get_production_order_costing(db, business_id, order_id)
 	return success_response(data=format_datetime_fields(data, request), request=request)
 

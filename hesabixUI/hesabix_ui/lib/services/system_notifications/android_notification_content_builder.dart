@@ -1,10 +1,20 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'dart:ui' show Brightness, PlatformDispatcher;
 
 import 'package:shamsi_date/shamsi_date.dart';
 
 import '../../config/brand_config.dart';
 import '../../core/android_notification_prefs.dart';
+import '../../core/api_client.dart';
 import '../../utils/announcement_navigation.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// Builds richer Android tray title/body from preferences + payload.
 class AndroidNotificationContentBuilder {
@@ -25,7 +35,8 @@ class AndroidNotificationContentBuilder {
     bool appIsJalali = true,
   }) async {
     final prefs = await AndroidNotificationPrefs.snapshot();
-    final rawTitle = '${item['title'] ?? 'اعلان'}'.trim();
+    final fallbackTitle = _svcL10n().notifAndNotification;
+    final rawTitle = '${item['title'] ?? fallbackTitle}'.trim();
     final rawBody = '${item['body'] ?? ''}'.trim();
     final eventKey = item['event_key']?.toString();
     final ticketId = AnnouncementNavigation.parseTicketId(item['ticket_id']);
@@ -35,7 +46,7 @@ class AndroidNotificationContentBuilder {
     if (prefs['showAppBrand'] == true) {
       titleParts.add(BrandConfig.displayName());
     }
-    titleParts.add(rawTitle.isEmpty ? 'اعلان' : rawTitle);
+    titleParts.add(rawTitle.isEmpty ? _svcL10n().notifAndNotification : rawTitle);
 
     final bodyLines = <String>[];
     if (rawBody.isNotEmpty) bodyLines.add(rawBody);
@@ -66,12 +77,12 @@ class AndroidNotificationContentBuilder {
     final prefs = await AndroidNotificationPrefs.snapshot();
     final ts = now ?? DateTime.now();
     final title = prefs['showAppBrand'] == true
-        ? '${BrandConfig.displayName()} · دریافت اعلان‌ها'
-        : 'دریافت اعلان‌ها';
+        ? _svcL10n().notifAndP0ReceivingNotifications('${BrandConfig.displayName()}')
+        : _svcL10n().notifAndReceivingNotifications;
 
-    final parts = <String>['اتصال پس‌زمینه فعال است'];
+    final parts = <String>[_svcL10n().notifAndBackgroundConnectionIsActive];
     parts.addAll(statusMetaLineParts(prefs: prefs, now: ts, appIsJalali: appIsJalali));
-    parts.add('توقف از تنظیمات ناتیفیکیشن');
+    parts.add(_svcL10n().notifAndStopFromNotificationSettings);
 
     return (title: title, body: parts.join(' · '));
   }
@@ -99,32 +110,32 @@ class AndroidNotificationContentBuilder {
     String base;
     switch (key) {
       case 'support.ticket_created':
-        base = 'تیکت جدید';
+        base = _svcL10n().notifAndNewTicket;
         break;
       case 'support.user_reply':
-        base = 'پاسخ کاربر';
+        base = _svcL10n().notifAndUserReply;
         break;
       case 'support.operator_reply':
-        base = 'پاسخ پشتیبانی';
+        base = _svcL10n().notifAndSupportReply;
         break;
       case 'support.ticket_assigned':
       case 'support.tickets_bulk_assigned':
-        base = 'اختصاص تیکت';
+        base = _svcL10n().notifAndTicketAssigned;
         break;
       case 'support.ticket_status_changed':
       case 'support.tickets_bulk_status_changed':
-        base = 'تغییر وضعیت تیکت';
+        base = _svcL10n().notifAndTicketStatusChanged;
         break;
       case 'system.test':
-        base = 'تست سیستم';
+        base = _svcL10n().notifAndSystemTest;
         break;
       default:
         if (key.startsWith('support.')) {
-          base = 'پشتیبانی';
+          base = _svcL10n().notifAndSupport;
         } else if (key.isNotEmpty) {
           base = key;
         } else {
-          base = 'اعلان';
+          base = _svcL10n().notifAndNotification;
         }
     }
     if (ticketId != null) return '$base #$ticketId';
@@ -139,14 +150,14 @@ class AndroidNotificationContentBuilder {
       case 'none':
         return '';
       case 'jalali':
-        return 'شمسی $jalali';
+        return _svcL10n().notifAndJalaliP0('${jalali}');
       case 'gregorian':
-        return 'میلادی $g';
+        return _svcL10n().notifAndGregorianP0('${g}');
       case 'app':
-        return appIsJalali ? 'شمسی $jalali' : 'میلادی $g';
+        return appIsJalali ? _svcL10n().notifAndJalaliP0('${jalali}') : _svcL10n().notifAndGregorianP0('${g}');
       case 'both':
       default:
-        return 'شمسی $jalali | میلادی $g';
+        return _svcL10n().notifAndJalaliP0GregorianP1('${jalali}', '${g}');
     }
   }
 

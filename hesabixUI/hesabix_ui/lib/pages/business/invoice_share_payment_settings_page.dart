@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/payment_gateway_service.dart';
 import 'package:hesabix_ui/services/business_api_service.dart';
@@ -88,12 +90,12 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
       if (_gateways.isEmpty) {
         SnackBarHelper.showError(
           context,
-          message: 'برای این کسب‌وکار درگاه پرداخت فعالی وجود ندارد.',
+          message: appL10n().invShareThisBusinessHasNoActivePayment,
         );
         return;
       }
       if (_gatewayId == null) {
-        SnackBarHelper.showError(context, message: 'انتخاب درگاه الزامی است.');
+        SnackBarHelper.showError(context, message: appL10n().invShareSelectingAGatewayIsRequired);
         return;
       }
     }
@@ -108,7 +110,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
         },
       );
       if (!mounted) return;
-      SnackBarHelper.showSuccess(context, message: 'تنظیمات ذخیره شد');
+      SnackBarHelper.showSuccess(context, message: appL10n().advancedProductionSaved);
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -126,7 +128,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('پرداخت آنلاین لینک فاکتور'),
+        title: Text(appL10n().businessSettingsInvoiceSharePayment),
         leading: businessSubpageBackLeading(context, widget.businessId),
       ),
       body: _loading
@@ -143,7 +145,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
                         FilledButton.icon(
                           onPressed: _loadAll,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('تلاش مجدد'),
+                          label: Text(appL10n().loanFacilityRetry),
                         ),
                       ],
                     ),
@@ -153,16 +155,16 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text(
-                      'این مقادیر هنگام ایجاد لینک اشتراک جدید برای فاکتور فروش قطعی به‌صورت پیش‌فرض اعمال می‌شوند. '
-                      'پس از بازگشت مشتری از درگاه، در صورت تنظیم آدرس اپ عمومی در سامانه، به همین صفحهٔ عمومی هدایت می‌شود.',
+                      appL10n().invShareTheseValuesAreAppliedAsThe +
+                      appL10n().invShareAfterTheCustomerReturnsFromThe,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 20),
                     SwitchListTile(
-                      title: const Text('پیش‌فرض: پرداخت آنلاین فعال'),
-                      subtitle: const Text('برای هر لینک جدید می‌توانید در جزئیات سند تغییر دهید.'),
+                      title: Text(appL10n().invShareDefaultOnlinePaymentEnabled),
+                      subtitle: Text(appL10n().invShareYouCanChangeThisForEach),
                       value: _enabled,
                       onChanged: _saving
                           ? null
@@ -180,15 +182,15 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
                       )
                     else if (_gateways.isEmpty)
                       Text(
-                        'درگاه پرداختی برای این کسب‌وکار تعریف نشده است.',
+                        appL10n().docDlgNoPaymentGatewayIsDefinedFor,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                       )
                     else ...[
                       const SizedBox(height: 8),
                       DropdownButtonFormField<int?>(
                         value: dropdownValue,
-                        decoration: const InputDecoration(
-                          labelText: 'درگاه پیش‌فرض',
+                        decoration: InputDecoration(
+                          labelText: appL10n().invShareDefaultGateway,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -217,7 +219,7 @@ class _InvoiceSharePaymentSettingsPageState extends State<InvoiceSharePaymentSet
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.save_outlined),
-                      label: Text(_saving ? 'در حال ذخیره…' : 'ذخیره'),
+                      label: Text(_saving ? appL10n().adminStorageSaveInProgress : appL10n().save),
                     ),
                   ],
                 ),

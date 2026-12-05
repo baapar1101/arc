@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart' as Hd;
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/business_user_model.dart';
 import '../../services/business_user_service.dart';
 import '../../services/distribution_service.dart';
@@ -107,7 +108,7 @@ class _SetupPlanSheetState extends State<_SetupPlanSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
     final jalali = widget.calendarController.isJalali;
     final activeRoutes = widget.routes

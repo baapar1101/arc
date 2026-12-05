@@ -61,13 +61,13 @@ def save_score(
 ) -> Dict[str, Any]:
     """ذخیره امتیاز جدید"""
     if payload.score < 0 or payload.survival_time < 0:
-        raise HTTPException(status_code=400, detail="امتیاز و زمان نمی‌توانند منفی باشند")
+        raise HTTPException(status_code=400, detail="SCORE_AND_TIME_CANNOT_BE_NEGATIVE")
     
     if payload.hero_mode_uses < 0 or payload.hero_mode_uses > 3:
-        raise HTTPException(status_code=400, detail="تعداد استفاده از حالت قهرمان باید بین 0 تا 3 باشد")
+        raise HTTPException(status_code=400, detail="HERO_MODE_USES_OUT_OF_RANGE")
     
     if payload.difficulty_level < 1.0:
-        raise HTTPException(status_code=400, detail="سطح سختی نمی‌تواند کمتر از 1 باشد")
+        raise HTTPException(status_code=400, detail="DIFFICULTY_MUST_BE_AT_LEAST_1")
     
     repo = PingPongRepository(db)
     result = repo.create_score(
@@ -92,7 +92,7 @@ def save_score(
     return success_response(
         data=format_datetime_fields(data, request),
         request=request,
-        message="امتیاز با موفقیت ذخیره شد"
+        message="SCORE_SAVED"
     )
 
 
@@ -140,7 +140,7 @@ def get_best_score(
     best_score = repo.get_best_score(ctx.get_user_id())
     
     if not best_score:
-        raise HTTPException(status_code=404, detail="هیچ امتیازی یافت نشد")
+        raise HTTPException(status_code=404, detail="NO_SCORE_FOUND")
     
     data = {
         "id": best_score.id,

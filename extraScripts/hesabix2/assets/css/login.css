@@ -1,0 +1,317 @@
+/**
+ * استایل صفحه پیش‌فرض ورود وردپرس (wp-login.php) — قالب Hesabix2
+ * مسیرها: /wp-login.php ، ?action=register ، ?action=lostpassword ، ?action=rp
+ */
+
+/* متغیرهای رنگ قالب */
+:root {
+    --h2-login-bg: #f0f9ff;
+    --h2-login-brand: #0ea5e9;
+    --h2-login-brand-dark: #0284c7;
+    --h2-login-accent: #fb923c;
+    --h2-login-text: #1e293b;
+    --h2-login-text-muted: #64748b;
+    --h2-login-border: #e2e8f0;
+    --h2-login-input-bg: #fff;
+    --h2-login-error-bg: #fef2f2;
+    --h2-login-error-border: #dc2626;
+    --h2-login-success-border: #10b981;
+    --h2-login-radius: 0.75rem;
+    --h2-login-radius-lg: 1rem;
+    --h2-login-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 10px 25px -5px rgba(2, 132, 199, 0.12);
+}
+
+/* پایه — پس‌زمینه و فونت */
+body.login {
+    background: linear-gradient(165deg, #bae6fd 0%, #e0f2fe 35%, #f0f9ff 60%, #fafafa 100%) !important;
+    min-height: 100vh;
+    color: var(--h2-login-text) !important;
+    font-family: 'Yekan Bakh FaNum', Tahoma, Geneva, Verdana, sans-serif !important;
+    font-size: 15px;
+    line-height: 1.6;
+    direction: rtl;
+}
+
+body.login a {
+    color: var(--h2-login-brand) !important;
+}
+
+body.login a:hover,
+body.login a:active,
+body.login a:focus {
+    color: var(--h2-login-brand-dark) !important;
+}
+
+/* جعبه مرکزی */
+#login {
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem 1rem 1rem !important;
+    margin: 0 auto !important;
+}
+
+/* لوگو / عنوان بالای فرم */
+.login h1 {
+    margin: 0 0 1.5rem !important;
+    text-align: center;
+}
+
+.login h1 a {
+    background-image: none !important;
+    text-indent: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    font-size: 1.5rem !important;
+    font-weight: 800 !important;
+    color: var(--h2-login-text) !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    line-height: 1.3;
+}
+
+.login h1 a:hover {
+    color: var(--h2-login-brand-dark) !important;
+}
+
+/* فرم */
+.login form {
+    margin: 0 0 1.5rem !important;
+    padding: 2rem 1.75rem !important;
+    background: #fff !important;
+    border: 1px solid var(--h2-login-border) !important;
+    border-radius: var(--h2-login-radius-lg) !important;
+    box-shadow: var(--h2-login-shadow) !important;
+    overflow: hidden;
+}
+
+/* نوار رنگی بالای فرم (تزئین) */
+.login form::before {
+    content: '';
+    display: block;
+    height: 4px;
+    width: 100%;
+    margin: -2rem -1.75rem 1.5rem -1.75rem !important;
+    padding: 0;
+    background: linear-gradient(to left, var(--h2-login-brand), #38bdf8, var(--h2-login-accent));
+    border-radius: var(--h2-login-radius-lg) var(--h2-login-radius-lg) 0 0;
+}
+
+#loginform p,
+.login-action-lostpassword form p,
+.login-action-register form p,
+.login-action-rp form p {
+    margin-bottom: 1rem !important;
+}
+
+#loginform p.submit,
+.login-action-lostpassword p.submit,
+.login-action-register p.submit,
+.login-action-rp p.submit {
+    margin: 1rem 0 0 !important;
+    padding: 0 !important;
+    border: none !important;
+}
+
+/* برچسب‌ها */
+.login label {
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+    color: var(--h2-login-text) !important;
+    margin-bottom: 0.35rem !important;
+    display: block !important;
+}
+
+/* فیلدهای ورودی */
+.login form .input,
+.login input[type="text"],
+.login input[type="password"],
+.login input[type="email"] {
+    width: 100% !important;
+    padding: 0.75rem 1rem !important;
+    font-size: 1rem !important;
+    font-family: inherit !important;
+    color: var(--h2-login-text) !important;
+    background: var(--h2-login-input-bg) !important;
+    border: 1px solid var(--h2-login-border) !important;
+    border-radius: var(--h2-login-radius) !important;
+    margin: 0 0 0.5rem 0 !important;
+    min-height: 48px;
+    line-height: 1.5;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login form .input:focus,
+.login input[type="text"]:focus,
+.login input[type="password"]:focus,
+.login input[type="email"]:focus {
+    outline: none !important;
+    border-color: var(--h2-login-brand) !important;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15) !important;
+}
+
+.login .pw-weak {
+    margin-bottom: 0.75rem !important;
+}
+
+.login .wp-pwd {
+    position: relative;
+}
+
+/* دکمه ورود / ارسال */
+.login .button-primary,
+.login .button.button-primary {
+    width: 100% !important;
+    padding: 0.875rem 1.25rem !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    font-family: inherit !important;
+    color: #fff !important;
+    background: linear-gradient(135deg, var(--h2-login-brand) 0%, var(--h2-login-brand-dark) 100%) !important;
+    border: none !important;
+    border-radius: var(--h2-login-radius) !important;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35) !important;
+    transition: background 0.2s, box-shadow 0.2s;
+    float: none !important;
+    display: block !important;
+    text-align: center;
+}
+
+.login .button-primary:hover,
+.login .button.button-primary:hover {
+    background: linear-gradient(135deg, var(--h2-login-brand-dark) 0%, #0369a1 100%) !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4) !important;
+}
+
+.login .reset-pass-submit .button,
+.login-action-rp .button-primary {
+    width: 100% !important;
+    float: none !important;
+}
+
+/* مرا به خاطر بسپار */
+.login form .forgetmenot {
+    float: right !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.login form .forgetmenot label {
+    font-weight: 500 !important;
+    vertical-align: middle;
+}
+
+/* پیام و خطا */
+.login .message,
+.login .notice,
+.login .success {
+    padding: 0.875rem 1rem !important;
+    margin: 0 0 1.25rem !important;
+    border-radius: var(--h2-login-radius) !important;
+    border: 1px solid transparent !important;
+    border-right: 4px solid var(--h2-login-brand) !important;
+    background: #fff !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+    font-size: 0.9375rem;
+}
+
+.login .success {
+    border-right-color: var(--h2-login-success-border) !important;
+}
+
+.login .notice-error,
+#login_error {
+    border-right-color: var(--h2-login-error-border) !important;
+    background: var(--h2-login-error-bg) !important;
+    color: #b91c1c !important;
+}
+
+.login .login-error-list {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.login .login-error-list li + li {
+    margin-top: 0.35rem !important;
+}
+
+/* لینک‌های پایین فرم */
+.login #nav,
+.login #backtoblog {
+    padding: 0 !important;
+    margin: 1rem 0 !important;
+    font-size: 0.9375rem !important;
+    text-align: center;
+}
+
+.login #nav a,
+.login #backtoblog a {
+    color: var(--h2-login-brand) !important;
+    text-decoration: none !important;
+    font-weight: 500;
+}
+
+.login #nav a:hover,
+.login #backtoblog a:hover {
+    color: var(--h2-login-brand-dark) !important;
+    text-decoration: underline !important;
+}
+
+#backtoblog {
+    margin-top: 1.25rem !important;
+}
+
+.login .privacy-policy-page-link {
+    margin: 2rem 0 1rem !important;
+    font-size: 0.875rem !important;
+}
+
+/* زبان‌ها */
+.language-switcher {
+    padding: 1rem 0 !important;
+    text-align: center !important;
+}
+
+/* ریست پسورد و ثبت‌نام — همان استایل فرم */
+.login-action-lostpassword form::before,
+.login-action-register form::before {
+    content: '';
+    display: block;
+    height: 4px;
+    width: 100%;
+    margin: -2rem -1.75rem 1.5rem -1.75rem !important;
+    background: linear-gradient(to left, var(--h2-login-accent), #38bdf8);
+    border-radius: var(--h2-login-radius-lg) var(--h2-login-radius-lg) 0 0;
+}
+
+.login-action-register form::before {
+    background: linear-gradient(to left, #10b981, var(--h2-login-brand));
+}
+
+/* چک‌باکس */
+.login input[type="checkbox"] {
+    width: 1.125rem !important;
+    height: 1.125rem !important;
+    margin-left: 0.35rem !important;
+    border-radius: 0.25rem !important;
+    border: 2px solid var(--h2-login-border) !important;
+}
+
+/* دکمه نمایش رمز */
+.login .button.wp-hide-pw {
+    left: 0.5rem !important;
+    right: auto !important;
+}
+
+@media screen and (max-width: 782px) {
+    #login {
+        padding: 1.5rem 1rem !important;
+    }
+
+    .login form {
+        padding: 1.5rem 1.25rem !important;
+    }
+}

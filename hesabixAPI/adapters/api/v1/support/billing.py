@@ -110,7 +110,7 @@ def checkout_endpoint(
 		client_return_path=client_return_path,
 		source=source,
 	)
-	return success_response(data, request, "درخواست خرید ثبت شد")
+	return success_response(data, request, "PURCHASE_REQUESTED")
 
 
 @router.post("/billing/invoices/{invoice_id}/retry-payment")
@@ -132,4 +132,4 @@ def retry_payment_endpoint(
 		gateway_id=gateway_id_int,
 		source=str(payload.get("source") or "app"),
 	)
-	return success_response(data, request, "درخواست پرداخت مجدد ایجاد شد")
+	return success_response(data, request, "RETRY_PAYMENT_CREATED")

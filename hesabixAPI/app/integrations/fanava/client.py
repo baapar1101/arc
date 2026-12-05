@@ -48,12 +48,12 @@ class FanavaClient:
     def _authorization(self, mode: str | None, token: str | None = None) -> str | None:
         if mode == "basic":
             if not self.username or not self.password:
-                raise FanavaApiError("اعتبارنامه بروکر فن‌آوا تنظیم نشده است.", code="CONFIG_MISSING")
+                raise FanavaApiError("FANAVA_BROKER_CREDENTIALS_MISSING", code="CONFIG_MISSING")
             pair = f"{self.username}:{self.password}".encode("utf-8")
             return "Basic " + base64.b64encode(pair).decode("ascii")
         if mode == "bearer":
             if not token:
-                raise FanavaApiError("توکن کاربر فن‌آوا موجود نیست.", code="TOKEN_MISSING")
+                raise FanavaApiError("FANAVA_USER_TOKEN_MISSING", code="TOKEN_MISSING")
             return f"Bearer {token}"
         return None
 
@@ -80,9 +80,9 @@ class FanavaClient:
                 headers=headers,
             )
         except httpx.TimeoutException as exc:
-            raise FanavaApiError("پاسخی از فن‌آوا دریافت نشد؛ وضعیت عملیات باید استعلام شود.", code="TIMEOUT") from exc
+            raise FanavaApiError("FANAVA_TIMEOUT", code="TIMEOUT") from exc
         except httpx.HTTPError as exc:
-            raise FanavaApiError("ارتباط با فن‌آوا برقرار نشد.", code="NETWORK_ERROR") from exc
+            raise FanavaApiError("FANAVA_NETWORK_ERROR", code="NETWORK_ERROR") from exc
 
         try:
             payload = response.json() if response.content else None
@@ -91,7 +91,7 @@ class FanavaClient:
         if response.is_error:
             message = payload.get("message") if isinstance(payload, dict) else None
             if not message:
-                message = f"پاسخ ناموفق فن‌آوا ({response.status_code})."
+                message = f"FANAVA_HTTP_ERROR"
             raise FanavaApiError(
                 str(message)[:500],
                 status_code=response.status_code,
@@ -110,14 +110,14 @@ class FanavaClient:
         data = self.unwrap_data(payload)
         token = data.get("token") if isinstance(data, dict) else None
         if not token:
-            raise FanavaApiError("فن‌آوا توکن ورود برنگرداند.", code="TOKEN_MISSING")
+            raise FanavaApiError("FANAVA_LOGIN_TOKEN_MISSING", code="TOKEN_MISSING")
         return str(token)
 
     def register_user(self, body: dict[str, Any]) -> dict[str, Any]:
         payload = self.request("POST", "/api/v1/register-user", body=body, auth="basic")
         data = self.unwrap_data(payload)
         if not isinstance(data, dict):
-            raise FanavaApiError("پاسخ ثبت‌نام فن‌آوا ساختار معتبری ندارد.", code="INVALID_RESPONSE")
+            raise FanavaApiError("FANAVA_REGISTER_INVALID_RESPONSE", code="INVALID_RESPONSE")
         return data
 
     def broker_list(self, token: str, *, page: int = 0, size: int = 50) -> dict[str, Any]:
@@ -156,7 +156,7 @@ class FanavaClient:
         try:
             return int(data)
         except (TypeError, ValueError) as exc:
-            raise FanavaApiError("شناسه صورتحساب در پاسخ ثبت فن‌آوا موجود نیست.", code="INVOICE_ID_MISSING") from exc
+            raise FanavaApiError("FANAVA_SAVE_INVOICE_ID_MISSING", code="INVOICE_ID_MISSING") from exc
 
     def send_invoice(self, token: str, cartable_id: int, invoice_id: int) -> Any:
         payload = self.request(

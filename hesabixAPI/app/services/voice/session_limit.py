@@ -23,9 +23,7 @@ class VoiceSessionGuard:
 		async with _lock:
 			current = _active[self.user_id]
 			if current >= limit:
-				raise ApiError(
-					"VOICE_SESSION_LIMIT",
-					"تعداد جلسات صوتی همزمان شما به سقف رسیده است",
+				raise ApiError("VOICE_SESSION_LIMIT", "VOICE_SESSION_LIMIT",
 					http_status=429,
 				)
 			_active[self.user_id] = current + 1

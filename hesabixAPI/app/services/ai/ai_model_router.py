@@ -233,9 +233,7 @@ class AIModelRouterMixin:
 
         if self._is_byok_subscription():
             if not self.business_id:
-                raise ApiError(
-                    "BUSINESS_REQUIRED",
-                    "برای پلن ارائه‌دهنده اختصاصی، انتخاب کسب‌وکار الزامی است",
+                raise ApiError("BUSINESS_REQUIRED", "BUSINESS_REQUIRED",
                     http_status=400,
                 )
             from app.services.ai.business_ai_provider_service import resolve_byok_connection
@@ -259,7 +257,7 @@ class AIModelRouterMixin:
             legacy_config=self.config,
         )
         if not api_key:
-            raise ApiError("API_KEY_NOT_SET", "API Key تنظیم نشده است", http_status=400)
+            raise ApiError("API_KEY_NOT_SET", "API_KEY_NOT_SET", http_status=400)
         return create_provider(
             provider_type=ptype,
             api_key=api_key,
@@ -317,12 +315,14 @@ class AIModelRouterMixin:
         )
 
         fingerprint = getattr(self, "_tool_context_fingerprint", "") or ""
+        breakpoint_index = getattr(self, "_tool_cache_breakpoint_index", None)
         ctx_policy = resolve_provider_context_policy(
             self.get_effective_provider_type(),
             fingerprint=fingerprint,
             openai_official=openai_supports_prompt_cache(
                 getattr(provider, "api_base_url", None)
             ),
+            cache_breakpoint_index=breakpoint_index,
         )
         merged = dict(merged or {})
         merged["tool_context"] = ctx_policy.to_dict()

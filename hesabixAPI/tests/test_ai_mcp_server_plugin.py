@@ -126,13 +126,13 @@ def test_plugin_access_reason_missing_expired_active():
 
 def test_require_blocks_new_connection_when_inactive():
 	with pytest.raises(ApiError) as exc:
-		require_ai_mcp_plugin_active(_mock_db(expired=True), 1)
+		require_ai_mcp_plugin_active(_mock_db(expired=True), 1, locale="fa")
 	assert exc.value.code == ERROR_CODE_EXPIRED
 	assert exc.value.status_code == 403
 	assert "تمام شده" in exc.value.message
 	assert exc.value.details["required_action"] == "renew_plugin"
 	with pytest.raises(ApiError) as missing:
-		require_ai_mcp_plugin_active(_mock_db(business_active=False), 1)
+		require_ai_mcp_plugin_active(_mock_db(business_active=False), 1, locale="fa")
 	assert missing.value.code == ERROR_CODE
 	assert check_ai_mcp_plugin_active(_mock_db(), 1) is True
 
@@ -257,10 +257,10 @@ def test_plugin_error_codes_are_translated():
 
 
 def test_get_ai_mcp_plugin_access_messages():
-	expired = get_ai_mcp_plugin_access(_mock_db(expired=True), 1)
+	expired = get_ai_mcp_plugin_access(_mock_db(expired=True), 1, locale="fa")
 	assert expired["is_active"] is False
 	assert expired["reason"] == PLUGIN_ACCESS_EXPIRED
 	assert "تمام شده" in expired["message"]
-	missing = get_ai_mcp_plugin_access(_mock_db(business_active=False), 1)
+	missing = get_ai_mcp_plugin_access(_mock_db(business_active=False), 1, locale="fa")
 	assert missing["reason"] == PLUGIN_ACCESS_MISSING
 	assert "فعال نیست" in missing["message"]

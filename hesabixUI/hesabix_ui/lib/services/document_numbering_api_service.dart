@@ -1,5 +1,15 @@
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../core/api_client.dart';
 import '../models/document_numbering_models.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class DocumentNumberingApiService {
   static final ApiClient _api = ApiClient();
@@ -16,7 +26,7 @@ class DocumentNumberingApiService {
         Map<String, dynamic>.from(e),
       )).toList();
     }
-    throw Exception(resp.data['message'] ?? 'خطا در دریافت تنظیمات شماره‌گذاری');
+    throw Exception(resp.data['message'] ?? _svcL10n().docNumErrorLoadingNumberingSettings);
   }
 
   /// دریافت تنظیمات شماره‌گذاری برای یک نوع سند خاص
@@ -51,7 +61,7 @@ class DocumentNumberingApiService {
         );
       }
     }
-    throw Exception(resp.data['message'] ?? 'خطا در دریافت تنظیمات شماره‌گذاری');
+    throw Exception(resp.data['message'] ?? _svcL10n().docNumErrorLoadingNumberingSettings);
   }
 
   /// ذخیره تنظیمات شماره‌گذاری (ایجاد یا به‌روزرسانی)
@@ -65,14 +75,14 @@ class DocumentNumberingApiService {
         Map<String, dynamic>.from(resp.data['data']),
       );
     }
-    throw Exception(resp.data['message'] ?? 'خطا در ذخیره تنظیمات شماره‌گذاری');
+    throw Exception(resp.data['message'] ?? _svcL10n().docNumErrorSavingNumberingSettings);
   }
 
   /// حذف تنظیمات شماره‌گذاری (بازگشت به پیش‌فرض)
   static Future<void> deleteSetting(int businessId, String documentType) async {
     final resp = await _api.delete('${_basePath(businessId)}/$documentType');
     if (resp.data['success'] != true) {
-      throw Exception(resp.data['message'] ?? 'خطا در حذف تنظیمات شماره‌گذاری');
+      throw Exception(resp.data['message'] ?? _svcL10n().docNumErrorDeletingNumberingSettings);
     }
   }
 
@@ -95,7 +105,7 @@ class DocumentNumberingApiService {
     if (resp.data['success'] == true) {
       return Map<String, dynamic>.from(resp.data['data'] ?? {});
     }
-    throw Exception(resp.data['message'] ?? 'خطا در رزرو شماره فاکتور');
+    throw Exception(resp.data['message'] ?? _svcL10n().docNumErrorReservingTheInvoiceNumber);
   }
 
   /// لغو رزرو شماره سند.
@@ -105,7 +115,7 @@ class DocumentNumberingApiService {
   }) async {
     final resp = await _api.delete('${_reservationsPath(businessId)}/$reservationId');
     if (resp.data['success'] != true) {
-      throw Exception(resp.data['message'] ?? 'خطا در لغو رزرو شماره');
+      throw Exception(resp.data['message'] ?? _svcL10n().docNumErrorCancellingTheNumberReservation);
     }
   }
 }

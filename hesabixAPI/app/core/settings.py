@@ -58,9 +58,23 @@ class Settings(BaseSettings):
 	# Public origin of the MCP API. Required in production so OAuth issuer/audience
 	# never depend on an untrusted Host header.
 	mcp_public_base_url: str = ""
-	mcp_allowed_origins: list[str] = ["https://chatgpt.com", "https://chat.openai.com", "https://claude.ai"]
-	mcp_cimd_allowed_hosts: list[str] = ["chatgpt.com"]
-	mcp_oauth_trusted_redirect_hosts: list[str] = ["chatgpt.com", "chat.openai.com", "claude.ai"]
+	mcp_allowed_origins: list[str] = [
+		"https://chatgpt.com",
+		"https://chat.openai.com",
+		"https://claude.ai",
+		"https://cursor.com",
+		"https://www.cursor.com",
+		"https://cursor.sh",
+	]
+	mcp_cimd_allowed_hosts: list[str] = ["chatgpt.com", "claude.ai", "cursor.com", "cursor.sh"]
+	mcp_oauth_trusted_redirect_hosts: list[str] = [
+		"chatgpt.com",
+		"chat.openai.com",
+		"claude.ai",
+		"cursor.com",
+		"www.cursor.com",
+		"cursor.sh",
+	]
 
 	# CORS — پذیرش هر Origin (API باز برای کلاینت‌های وب/موبایل/ابزارها)
 	# نکته: با allow_origins=["*"] در Starlette باید allow_credentials=False بماند (در app/main.py).

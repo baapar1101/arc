@@ -10,6 +10,7 @@ import '../../../utils/error_extractor.dart';
 import '../../../widgets/business_subpage_back_leading.dart';
 import '../../../widgets/invoice/person_combobox_widget.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
 
@@ -62,7 +63,7 @@ class _RepairTechniciansPageState extends State<RepairTechniciansPage> {
     } catch (e) {
       setState(() {
         _errorMessage =
-            AppLocalizations.of(context).repairShopLoadTechniciansError(
+            appL10n().repairShopLoadTechniciansError(
           ErrorExtractor.forContext(e, context),
         );
         _isLoading = false;
@@ -105,7 +106,7 @@ class _RepairTechniciansPageState extends State<RepairTechniciansPage> {
     final confirm = await showGlassDialog<bool>(
       context: context,
       builder: (context) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         return AlertDialog(
         title: Text(t.repairShopDeactivateTechnician),
         content: Text(
@@ -138,7 +139,7 @@ class _RepairTechniciansPageState extends State<RepairTechniciansPage> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).repairShopTechnicianDeactivated,
+          message: appL10n().repairShopTechnicianDeactivated,
         );
         _loadTechnicians();
       }
@@ -146,7 +147,7 @@ class _RepairTechniciansPageState extends State<RepairTechniciansPage> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).repairShopErrorWithDetails(
+          message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
         );
@@ -158,7 +159,7 @@ class _RepairTechniciansPageState extends State<RepairTechniciansPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Scaffold(
       appBar: AppBar(
@@ -244,7 +245,7 @@ class _RepairTechniciansPageState extends State<RepairTechniciansPage> {
     ThemeData theme,
     ColorScheme colorScheme,
   ) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
@@ -383,7 +384,7 @@ class _TechnicianFormDialogState extends State<_TechnicianFormDialog> {
     if (_selectedPerson == null && widget.technician == null) {
       SnackBarHelper.show(
         context,
-        message: AppLocalizations.of(context).repairShopSelectPerson,
+        message: appL10n().repairShopSelectPerson,
       );
       return;
     }
@@ -424,7 +425,7 @@ class _TechnicianFormDialogState extends State<_TechnicianFormDialog> {
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message: AppLocalizations.of(context).repairShopErrorWithDetails(
+          message: appL10n().repairShopErrorWithDetails(
             ErrorExtractor.forContext(e, context),
           ),
         );
@@ -438,7 +439,7 @@ class _TechnicianFormDialogState extends State<_TechnicianFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(

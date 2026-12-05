@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../../theme/tokens/extensions.dart';
 import '../../../system_settings/models/settings_item.dart';
@@ -20,7 +21,7 @@ class BusinessSettingsSetupChecklist extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final hub = context.settingsHub;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     return Container(
       margin: hub.setupMargin,

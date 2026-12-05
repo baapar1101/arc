@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
+from app.core.i18n import apply_format, get_translator, negotiate_locale
 from app.core.payment_response import (
 	pay_page_font_path,
 	rebrand_product_text,
@@ -47,7 +48,7 @@ _FONT_MEDIA_TYPES = {
 def public_pay_page_font(font_name: str):
 	path = pay_page_font_path(font_name)
 	if path is None:
-		raise HTTPException(status_code=404, detail="فونت یافت نشد")
+		raise HTTPException(status_code=404, detail="FONT_NOT_FOUND")
 	return FileResponse(
 		path,
 		media_type=_FONT_MEDIA_TYPES.get(path.suffix.lower(), "application/octet-stream"),
@@ -63,8 +64,24 @@ class PublicPayStartBody(BaseModel):
 	request_token: Optional[str] = Field(default=None, max_length=48)
 
 
+def _pay_page_translator(request: Request | None):
+	accept = request.headers.get("accept-language") if request is not None else None
+	loc = negotiate_locale(accept) if accept else "fa"
+	return get_translator(loc)
+
+
+def _localized_pay_text(tr, text: str | None) -> str:
+	raw = (text or "").strip()
+	if not raw:
+		return ""
+	got = tr.t(raw, default="")
+	return got or raw
+
+
 def _api_error_text(exc: ApiError) -> str:
-	return (getattr(exc, "message", None) or "خطا در پرداخت").strip() or "خطا در پرداخت"
+	code = getattr(exc, "code", None) or getattr(exc, "error_code", None)
+	msg = getattr(exc, "message", None)
+	return (str(code or msg or "PAY_ERROR_FALLBACK")).strip() or "PAY_ERROR_FALLBACK"
 
 
 def _canonical_username(payload: dict[str, Any], fallback: str) -> str:
@@ -140,8 +157,12 @@ def _pay_page_html_context(
 	request_token: str = "",
 	amount_locked: bool = False,
 ) -> dict[str, Any]:
+	tr = _pay_page_translator(request)
 	app_name = resolve_payment_display_name(db)
-	footer_credit = rebrand_product_text("نرم افزار مدیریت کسب و کار حسابیکس", app_name)
+	footer_credit = rebrand_product_text(
+		tr.t("PAY_FOOTER_CREDIT", default="Hesabix business management software"),
+		app_name,
+	)
 	data = payload or {}
 	page_proto, page_host, page_origin = _public_origin(request)
 	page_path = _pay_page_request_path(request, username, token=request_token or None)
@@ -152,13 +173,14 @@ def _pay_page_html_context(
 	).strip()
 	min_amount = data.get("min_amount")
 	try:
-		min_fmt = f"{int(Decimal(str(min_amount))):,}" if min_amount is not None else "۵۰,۰۰۰"
+		min_fmt = f"{int(Decimal(str(min_amount))):,}" if min_amount is not None else "50,000"
 	except Exception:
-		min_fmt = "۵۰,۰۰۰"
+		min_fmt = "50,000"
 	payment_status = (request.query_params.get("payment_status") or "").strip().lower()
 	if payment_status not in ("success", "failed"):
 		payment_status = ""
 	show_logo = bool(data.get("show_logo")) and not not_found
+	pay_page_title = tr.t("PAY_PAGE_TITLE", default="Payment page")
 	identity = {
 		"business_name": data.get("business_name") or title if not not_found else None,
 		"business_type": data.get("business_type"),
@@ -171,42 +193,59 @@ def _pay_page_html_context(
 		"registration_number": data.get("registration_number"),
 	}
 	return {
+		"tr": tr,
+		"locale": tr.locale,
 		"app_name": app_name,
 		"footer_credit": footer_credit,
 		"username": username,
-		"page_title": title if not not_found else "صفحه پرداخت",
-		"heading": f"پرداخت به {title}" if not not_found else "صفحه پرداخت",
+		"page_title": title if not not_found else pay_page_title,
+		"heading": (
+			apply_format(tr.t("PAY_HEADING_TO", default="Pay {title}"), title=title)
+			if not not_found
+			else pay_page_title
+		),
 		"display_title": title,
 		"intro_text": (data.get("intro_text") or "") if not not_found else "",
 		"show_logo": show_logo,
 		"logo_url": f"/api/v1/public/pay/{quote(username, safe='')}/logo" if show_logo else "",
 		"is_enabled": bool(data.get("is_enabled")),
 		"not_found": not_found,
-		"not_found_message": "این صفحه پرداخت یافت نشد",
-		"disabled_message": "دریافت آنلاین فعلاً غیرفعال است",
-		"error_message": error_message or "",
+		"not_found_message": tr.t("PAY_NOT_FOUND", default="This payment page was not found"),
+		"disabled_message": tr.t("PAY_DISABLED", default="Online payments are currently disabled"),
+		"error_message": _localized_pay_text(tr, error_message),
 		"payment_status": payment_status,
-		"receipt_title": "رسید پرداخت",
-		"receipt_success": "پرداخت با موفقیت انجام شد",
-		"receipt_failed": "پرداخت ناموفق بود یا توسط بانک تأیید نشد",
-		"tracking_label": "شماره پیگیری",
+		"receipt_title": tr.t("PAY_RECEIPT_TITLE", default="Payment receipt"),
+		"receipt_success": tr.t("PAY_RECEIPT_SUCCESS", default="Payment completed successfully"),
+		"receipt_failed": tr.t(
+			"PAY_RECEIPT_FAILED",
+			default="Payment failed or was not confirmed by the bank",
+		),
+		"tracking_label": tr.t("PAY_TRACKING_LABEL", default="Tracking number"),
 		"receipt_ref": (request.query_params.get("ref") or "").strip(),
 		"receipt_tx": (request.query_params.get("tx_id") or "").strip(),
-		"amount_label": "مبلغ",
-		"name_label": "نام (اختیاری)",
-		"mobile_label": "موبایل (اختیاری)",
-		"note_label": "توضیح کوتاه (اختیاری)",
-		"pay_button": "پرداخت",
-		"currency_hint": f"مبلغ به {currency} است" if currency else "",
-		"min_amount_hint": f"حداقل {min_fmt}",
+		"amount_label": tr.t("PAY_AMOUNT", default="Amount"),
+		"name_label": tr.t("PAY_NAME_OPTIONAL", default="Name (optional)"),
+		"mobile_label": tr.t("PAY_MOBILE_OPTIONAL", default="Mobile (optional)"),
+		"note_label": tr.t("PAY_NOTE_OPTIONAL", default="Short note (optional)"),
+		"pay_button": tr.t("PAY_BUTTON", default="Pay"),
+		"currency_hint": (
+			apply_format(tr.t("PAY_AMOUNT_IN", default="Amount is in {currency}"), currency=currency)
+			if currency
+			else ""
+		),
+		"min_amount_hint": apply_format(tr.t("PAY_MIN", default="Minimum {min}"), min=min_fmt),
 		"form_amount": form_amount,
 		"form_name": form_name,
 		"form_mobile": form_mobile,
 		"form_note": form_note,
 		"request_token": request_token or "",
 		"amount_locked": bool(amount_locked),
-		"amount_locked_hint": "مبلغ توسط فروشنده تعیین شده و قابل تغییر نیست" if amount_locked else "",
-		"business_rows": public_business_contact_rows(identity) if not not_found else [],
+		"amount_locked_hint": (
+			tr.t("PAY_AMOUNT_LOCKED", default="The seller set this amount; it cannot be changed")
+			if amount_locked
+			else ""
+		),
+		"business_rows": public_business_contact_rows(identity, tr=tr) if not not_found else [],
 		"expected_host": page_host,
 		"expected_page_url": expected_page_url,
 		"form_action": page_path,
@@ -215,7 +254,7 @@ def _pay_page_html_context(
 		"page_is_https": page_proto == "https",
 		"report_submitted": report_submitted,
 		"report_open": report_open,
-		"report_error": report_error,
+		"report_error": _localized_pay_text(tr, report_error),
 		"report_details": report_details,
 		"report_name": report_name,
 		"report_mobile": report_mobile,
@@ -391,7 +430,7 @@ def _handle_html_submit(
 			request=request,
 			username=canonical,
 			payload=payload,
-			error_message="برای ادامه، تأیید کنید که کسب‌وکار را بررسی کرده‌اید.",
+			error_message="CONFIRM_BUSINESS_REVIEWED",
 			form_amount=amount,
 			form_name=name,
 			form_mobile=mobile,
@@ -404,7 +443,7 @@ def _handle_html_submit(
 			request=request,
 			username=canonical,
 			payload=payload,
-			error_message="دریافت آنلاین فعلاً غیرفعال است",
+			error_message="ONLINE_RECEIPT_DISABLED",
 			form_amount=amount,
 			form_name=name,
 			form_mobile=mobile,
@@ -442,7 +481,7 @@ def _handle_html_submit(
 			request=request,
 			username=canonical,
 			payload=payload,
-			error_message="خطا در ایجاد لینک پرداخت",
+			error_message="PAY_LINK_CREATE_FAILED",
 			form_amount=amount,
 			form_name=name,
 			form_mobile=mobile,
@@ -607,13 +646,22 @@ def public_pay_page_report(
 
 
 def _receipt_html_context(db, request: Request, username: str, data: dict[str, Any]) -> dict[str, Any]:
+	import json as _json
+
+	tr = _pay_page_translator(request)
 	return {
+		"tr": tr,
+		"locale": tr.locale,
 		"app_name": resolve_payment_display_name(db),
 		"username": username,
 		"display_title": data.get("display_title") or data.get("business_name") or username,
 		"show_logo": bool(data.get("show_logo")),
 		"logo_url": f"/api/v1/public/pay/{quote(username, safe='')}/logo" if data.get("show_logo") else "",
 		"pay_page_href": _pay_page_request_path(request, username),
+		"js_link_copied": _json.dumps(
+			tr.t("PAY_LINK_COPIED", default="Link copied"),
+			ensure_ascii=False,
+		),
 		**data,
 	}
 
@@ -623,14 +671,16 @@ def _receipt_html_context(db, request: Request, username: str, data: dict[str, A
 def public_pay_receipt_pdf(username: str, token: str, request: Request, db: Session = Depends(get_db)):
 	_ensure_pay_page_route_allowed(db, request, username)
 	try:
-		data = get_public_pay_receipt(db, username, token, request_base=_request_base(request))
+		data = get_public_pay_receipt(
+			db, username, token, request_base=_request_base(request), tr=_pay_page_translator(request)
+		)
 	except ApiError as exc:
 		raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
 	ctx = _receipt_html_context(db, request, data.get("username") or username, data)
 	try:
 		pdf = render_public_pay_receipt_pdf(ctx)
 	except Exception as exc:
-		raise HTTPException(status_code=502, detail="ساخت PDF رسید انجام نشد") from exc
+		raise HTTPException(status_code=502, detail="RECEIPT_PDF_FAILED") from exc
 	return Response(
 		content=pdf,
 		media_type="application/pdf",
@@ -643,7 +693,9 @@ def public_pay_receipt_pdf(username: str, token: str, request: Request, db: Sess
 def public_pay_receipt_html(username: str, token: str, request: Request, db: Session = Depends(get_db)):
 	_ensure_pay_page_route_allowed(db, request, username)
 	try:
-		data = get_public_pay_receipt(db, username, token, request_base=_request_base(request))
+		data = get_public_pay_receipt(
+			db, username, token, request_base=_request_base(request), tr=_pay_page_translator(request)
+		)
 	except ApiError as exc:
 		if getattr(exc, "status_code", 404) == 404:
 			return render_public_business_pay_page(
@@ -683,15 +735,15 @@ def public_pay_page_get(
 async def public_pay_page_logo(username: str, db: Session = Depends(get_db)):
 	file_uuid = business_logo_file_id_for_pay_page(db, username)
 	if not file_uuid:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	storage = FileStorageService(db)
 	try:
 		file_data = await storage.download_file(file_uuid)
 	except Exception:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	content = file_data.get("content") or b""
 	if not content:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	filename = file_data.get("filename") or "logo"
 	return StreamingResponse(
 		io.BytesIO(content),

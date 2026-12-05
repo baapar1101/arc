@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import '../../core/api_client.dart';
 import '../../services/admin_system_settings_service.dart';
@@ -120,7 +122,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
       if (mounted) {
         setState(
           () => _error =
-              '${adminTx(context, 'بارگذاری ناموفق', 'Could not load settings')}: ${ErrorExtractor.forContext(e, context)}',
+              '${appL10n().aNotificationSmsPricingPageCouldNotLoadSettings}: ${ErrorExtractor.forContext(e, context)}',
         );
       }
     } finally {
@@ -135,7 +137,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
     try {
       final pricePerSms = double.tryParse(_pricePerSmsController.text.trim());
       if (pricePerSms == null || pricePerSms <= 0) {
-        throw Exception(adminTx(context, 'قیمت پیش‌فرض باید بیشتر از صفر باشد', 'Default price must be greater than zero'));
+        throw Exception(appL10n().aNotificationSmsPricingPageDefaultPriceMustBeGreaterThan);
       }
 
       final eventTypePrices = <String, double>{};
@@ -157,7 +159,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
       );
 
       if (mounted) {
-        SnackBarHelper.show(context, message: adminTx(context, 'قیمت‌گذاری ذخیره شد', 'Pricing saved'));
+        SnackBarHelper.show(context, message: appL10n().aNotificationSmsPricingPagePricingSaved);
         _load(); // Reload to get updated values
       }
     } catch (e) {
@@ -165,7 +167,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
         SnackBarHelper.showError(
         context,
         message:
-            '${adminTx(context, 'خطا در ذخیره تنظیمات', 'Could not save settings')}: ${ErrorExtractor.forContext(e, context)}',
+            '${appL10n().errorSavingSettings}: ${ErrorExtractor.forContext(e, context)}',
       );
       }
     } finally {
@@ -180,11 +182,11 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
     final theme = Theme.of(context);
 
     return AdminCompactScaffold(
-      title: adminTx(context, 'قیمت پیامک اعلان', 'Notification SMS pricing'),
-      subtitle: adminTx(context, 'نرخ ارسال پیامک اعلان‌های سیستم', 'Rate for system notification SMS'),
+      title: appL10n().aNotificationSmsPricingPageNotificationSmsPricing,
+      subtitle: appL10n().aNotificationSmsPricingPageRateForSystemNotificationSms,
       actions: [
         IconButton(
-          tooltip: adminTx(context, 'ذخیره', 'Save'),
+          tooltip: appL10n().save,
           onPressed: (_loading || _saving || _error != null) ? null : _save,
           icon: _saving
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -200,7 +202,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                     children: [
                       Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: _load, child: Text(adminTx(context, 'تلاش مجدد', 'Retry'))),
+                      FilledButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )
@@ -216,19 +218,19 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      adminTx(context, 'قیمت پیش‌فرض', 'Default price'),
+                      appL10n().aNotificationSmsPricingPageDefaultPrice,
                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      adminTx(context, 'برای همهٔ پیامک‌ها، مگر اینکه رویداد قیمت جدا داشته باشد.', 'Used for every SMS unless an event has its own price.'),
+                      appL10n().aNotificationSmsPricingPageUsedForEverySmsUnlessAn,
                       style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _pricePerSmsController,
                       decoration: InputDecoration(
-                        labelText: adminTx(context, 'قیمت هر پیامک', 'Price per SMS') + ' (${_walletCurrencyTitle ?? adminTx(context, 'تومان', 'IRR')})',
+                        labelText: appL10n().aNotificationSmsPricingPagePricePerSms + ' (${_walletCurrencyTitle ?? appL10n().currencyToman})',
                         hintText: '500',
                         isDense: true,
                         prefixIcon: const Icon(Icons.attach_money, size: 18),
@@ -239,11 +241,11 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                       ],
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return adminTx(context, 'قیمت پیش‌فرض الزامی است', 'Default price is required');
+                          return appL10n().aNotificationSmsPricingPageDefaultPriceIsRequired;
                         }
                         final price = double.tryParse(value.trim());
                         if (price == null || price <= 0) {
-                          return adminTx(context, 'قیمت باید بیشتر از صفر باشد', 'Price must be greater than zero');
+                          return appL10n().aNotificationSmsPricingPagePriceMustBeGreaterThanZero;
                         }
                         return null;
                       },
@@ -260,12 +262,12 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      adminTx(context, 'قیمت رویدادها', 'Event prices'),
+                      appL10n().aNotificationSmsPricingPageEventPrices,
                       style: context.settingsHub.cardTitleStyle(theme.textTheme, color: theme.colorScheme.onSurface),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      adminTx(context, 'خالی یعنی همان قیمت پیش‌فرض.', 'Empty uses the default price.'),
+                      appL10n().aNotificationSmsPricingPageEmptyUsesTheDefaultPrice,
                       style: context.settingsHub.cardSubtitleStyle(theme.textTheme, color: theme.colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 16),
@@ -273,7 +275,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          adminTx(context, 'در حال بارگذاری رویدادها...', 'Loading events...'),
+                          appL10n().aNotificationSmsPricingPageLoadingEvents,
                           style: theme.textTheme.bodySmall,
                         ),
                       )
@@ -289,7 +291,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                             controller: controller,
                             decoration: InputDecoration(
                               labelText: name,
-                              hintText: adminTx(context, 'خالی = قیمت پیش‌فرض', 'Empty = default price'),
+                              hintText: appL10n().aNotificationSmsPricingPageEmptyDefaultPrice,
                               prefixIcon: const Icon(Icons.event, size: 18),
                               isDense: true,
                               helperText: code,
@@ -302,7 +304,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                               if (value != null && value.trim().isNotEmpty) {
                                 final price = double.tryParse(value.trim());
                                 if (price == null || price <= 0) {
-                                  return adminTx(context, 'قیمت باید بیشتر از صفر باشد', 'Price must be greater than zero');
+                                  return appL10n().aNotificationSmsPricingPagePriceMustBeGreaterThanZero;
                                 }
                               }
                               return null;
@@ -328,7 +330,7 @@ class _NotificationSmsPricingPageState extends State<NotificationSmsPricingPage>
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(adminTx(context, 'ذخیره تنظیمات', 'Save settings')),
+                    : Text(appL10n().repairShopSaveSettings),
               ),
             ),
           ],

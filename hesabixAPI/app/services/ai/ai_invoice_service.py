@@ -125,10 +125,10 @@ def pay_ai_invoice_from_wallet(
     ).first()
     
     if not invoice:
-        raise ApiError("INVOICE_NOT_FOUND", "صورتحساب یافت نشد", http_status=404)
+        raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
     
     if invoice.status != AIInvoiceStatus.ISSUED.value:
-        raise ApiError("INVALID_INVOICE_STATUS", f"صورتحساب در وضعیت {invoice.status} است", http_status=400)
+        raise ApiError("INVALID_INVOICE_STATUS", "INVALID_INVOICE_STATUS", http_status=400)
     
     # دریافت حساب کیف پول
     account = db.query(WalletAccount).filter(
@@ -143,7 +143,7 @@ def pay_ai_invoice_from_wallet(
     total_price = D(str(invoice.total))
     
     if available < total_price:
-        raise ApiError("INSUFFICIENT_FUNDS", "موجودی کیف پول کافی نیست", http_status=400)
+        raise ApiError("INSUFFICIENT_FUNDS", "INSUFFICIENT_FUNDS", http_status=400)
     
     # کسر از کیف پول
     from app.services.wallet_service import assert_wallet_spend_allowed

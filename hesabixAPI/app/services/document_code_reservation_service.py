@@ -81,9 +81,7 @@ def reserve_document_code(
 ) -> Dict[str, Any]:
     doc_type = str(document_type or "").strip()
     if doc_type not in RESERVABLE_INVOICE_DOCUMENT_TYPES:
-        raise ApiError(
-            "INVALID_DOCUMENT_TYPE",
-            "نوع سند برای رزرو شماره معتبر نیست",
+        raise ApiError("INVALID_DOCUMENT_TYPE", "INVALID_DOCUMENT_TYPE",
             http_status=400,
         )
 
@@ -142,9 +140,7 @@ def cancel_document_code_reservation(
         for_update=True,
     )
     if not reservation:
-        raise ApiError(
-            "CODE_RESERVATION_NOT_FOUND",
-            "رزرو شماره یافت نشد",
+        raise ApiError("CODE_RESERVATION_NOT_FOUND", "CODE_RESERVATION_NOT_FOUND",
             http_status=404,
         )
     if reservation.status != _STATUS_ACTIVE:
@@ -180,44 +176,32 @@ def validate_reservation_for_invoice_create(
         for_update=True,
     )
     if not reservation:
-        raise ApiError(
-            "CODE_RESERVATION_NOT_FOUND",
-            "رزرو شماره یافت نشد. لطفاً صفحه را بازخوانی کنید.",
+        raise ApiError("CODE_RESERVATION_NOT_FOUND", "CODE_RESERVATION_NOT_FOUND",
             http_status=404,
         )
 
     now = utc_now_aware()
     if reservation.status == _STATUS_USED:
-        raise ApiError(
-            "CODE_RESERVATION_ALREADY_USED",
-            "این رزرو شماره قبلاً استفاده شده است",
+        raise ApiError("CODE_RESERVATION_ALREADY_USED", "CODE_RESERVATION_ALREADY_USED",
             http_status=409,
         )
     if reservation.status != _STATUS_ACTIVE:
-        raise ApiError(
-            "CODE_RESERVATION_EXPIRED",
-            "رزرو شماره منقضی شده است. لطفاً شماره جدید دریافت کنید.",
+        raise ApiError("CODE_RESERVATION_EXPIRED", "CODE_RESERVATION_EXPIRED",
             http_status=409,
         )
     if reservation.expires_at < now:
         reservation.status = _STATUS_EXPIRED
         reservation.cancelled_at = now
         db.flush()
-        raise ApiError(
-            "CODE_RESERVATION_EXPIRED",
-            "رزرو شماره منقضی شده است. لطفاً شماره جدید دریافت کنید.",
+        raise ApiError("CODE_RESERVATION_EXPIRED", "CODE_RESERVATION_EXPIRED",
             http_status=409,
         )
     if reservation.document_type != invoice_type:
-        raise ApiError(
-            "CODE_RESERVATION_MISMATCH",
-            "نوع فاکتور با شماره رزروشده هم‌خوان نیست",
+        raise ApiError("CODE_RESERVATION_MISMATCH", "CODE_RESERVATION_MISMATCH",
             http_status=400,
         )
     if reservation.document_date != document_date:
-        raise ApiError(
-            "CODE_RESERVATION_MISMATCH",
-            "تاریخ فاکتور با شماره رزروشده هم‌خوان نیست",
+        raise ApiError("CODE_RESERVATION_MISMATCH", "CODE_RESERVATION_MISMATCH",
             http_status=400,
         )
     return reservation

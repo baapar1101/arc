@@ -168,7 +168,7 @@ def validate_invoice_lines_unit_price_policy(
             continue
         product = db.get(Product, int(pid))
         if not product or int(product.business_id) != int(business_id):
-            raise ApiError("INVALID_LINE", f"ردیف {idx}: کالا معتبر نیست", http_status=400)
+            raise ApiError("INVALID_LINE", "INVALID_LINE", http_status=400)
         if product.item_type == ProductItemType.SERVICE:
             continue
 
@@ -193,8 +193,6 @@ def validate_invoice_lines_unit_price_policy(
             allowed = [Decimal("0")]
         if not _price_matches_any(submitted, allowed, quant):
             pname = product.name or str(product.id)
-            raise ApiError(
-                "INVOICE_UNIT_PRICE_LOCKED",
-                f"ردیف {idx} ({pname}): بدون مجوز «تغییر فی دستی در فاکتور» فقط قیمت تعریف‌شده در کالا یا لیست قیمت مجاز است.",
+            raise ApiError("INVOICE_UNIT_PRICE_LOCKED", "INVOICE_UNIT_PRICE_LOCKED",
                 http_status=403,
             )

@@ -84,9 +84,7 @@ def list_person_groups(
 
 def create_person_group(db: Session, business_id: int, body: PersonGroupCreateRequest) -> Dict[str, Any]:
     if body.parent_id is not None:
-        raise ApiError(
-            "PERSON_GROUP_PARENT_NOT_SUPPORTED",
-            "در این نسخه فقط گروه بدون والد مجاز است",
+        raise ApiError("PERSON_GROUP_PARENT_NOT_SUPPORTED", "PERSON_GROUP_PARENT_NOT_SUPPORTED",
             http_status=400,
         )
     if body.code is not None:
@@ -96,7 +94,7 @@ def create_person_group(db: Session, business_id: int, body: PersonGroupCreateRe
             .first()
         )
         if exists:
-            raise ApiError("DUPLICATE_PERSON_GROUP_CODE", "کد گروه تکراری است", http_status=400)
+            raise ApiError("DUPLICATE_PERSON_GROUP_CODE", "DUPLICATE_PERSON_GROUP_CODE", http_status=400)
 
     pd = sanitize_profile_defaults(body.profile_defaults)
     g = PersonGroup(
@@ -122,9 +120,7 @@ def update_person_group(
     if not g:
         return None
     if body.parent_id is not None:
-        raise ApiError(
-            "PERSON_GROUP_PARENT_NOT_SUPPORTED",
-            "در این نسخه فقط گروه بدون والد مجاز است",
+        raise ApiError("PERSON_GROUP_PARENT_NOT_SUPPORTED", "PERSON_GROUP_PARENT_NOT_SUPPORTED",
             http_status=400,
         )
     data = body.model_dump(exclude_unset=True)
@@ -141,7 +137,7 @@ def update_person_group(
             .first()
         )
         if exists:
-            raise ApiError("DUPLICATE_PERSON_GROUP_CODE", "کد گروه تکراری است", http_status=400)
+            raise ApiError("DUPLICATE_PERSON_GROUP_CODE", "DUPLICATE_PERSON_GROUP_CODE", http_status=400)
     if "name" in data and data["name"] is not None:
         g.name = str(data["name"]).strip()
     if "code" in data:
@@ -166,12 +162,10 @@ def update_person_group(
 def delete_person_group(db: Session, business_id: int, group_id: int) -> None:
     g = get_person_group(db, business_id, group_id)
     if not g:
-        raise ApiError("PERSON_GROUP_NOT_FOUND", "گروه یافت نشد", http_status=404)
+        raise ApiError("PERSON_GROUP_NOT_FOUND", "PERSON_GROUP_NOT_FOUND", http_status=404)
     n = count_persons_in_group(db, business_id, group_id)
     if n > 0:
-        raise ApiError(
-            "PERSON_GROUP_NOT_EMPTY",
-            f"این گروه دارای {n} شخص است؛ ابتدا انتساب را تغییر دهید",
+        raise ApiError("PERSON_GROUP_NOT_EMPTY", "PERSON_GROUP_NOT_EMPTY",
             http_status=400,
         )
     db.delete(g)
@@ -181,13 +175,11 @@ def delete_person_group(db: Session, business_id: int, group_id: int) -> None:
 def assert_assignable_person_group(db: Session, business_id: int, group_id: int) -> PersonGroup:
     g = get_person_group(db, business_id, group_id)
     if not g:
-        raise ApiError("PERSON_GROUP_NOT_FOUND", "گروه اشخاص یافت نشد", http_status=404)
+        raise ApiError("PERSON_GROUP_NOT_FOUND", "PERSON_GROUP_NOT_FOUND", http_status=404)
     if not g.is_active:
-        raise ApiError("PERSON_GROUP_INACTIVE", "گروه اشخاص غیرفعال است", http_status=400)
+        raise ApiError("PERSON_GROUP_INACTIVE", "PERSON_GROUP_INACTIVE", http_status=400)
     if g.parent_id is not None:
-        raise ApiError(
-            "PERSON_GROUP_NOT_ASSIGNABLE",
-            "فعلاً فقط گروه سطح اول قابل انتساب است",
+        raise ApiError("PERSON_GROUP_NOT_ASSIGNABLE", "PERSON_GROUP_NOT_ASSIGNABLE",
             http_status=400,
         )
     return g

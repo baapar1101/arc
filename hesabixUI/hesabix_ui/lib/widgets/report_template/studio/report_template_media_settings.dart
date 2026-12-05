@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../utils/number_normalizer.dart';
 
@@ -220,16 +222,16 @@ class ReportTemplateMediaSettings extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SegmentedButton<String>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: 'sheet',
               icon: Icon(Icons.description_outlined),
-              label: Text('کاغذ صفحه‌ای'),
+              label: Text(appL10n().rptMedPagedPaper),
             ),
             ButtonSegment(
               value: 'roll',
               icon: Icon(Icons.receipt_long_outlined),
-              label: Text('رول'),
+              label: Text(appL10n().productTaxRoll),
             ),
           ],
           selected: {isRoll ? 'roll' : 'sheet'},
@@ -241,8 +243,8 @@ class ReportTemplateMediaSettings extends StatelessWidget {
         DropdownButtonFormField<String>(
           key: ValueKey('media-preset-$isRoll-$selectedPreset'),
           initialValue: selectedPreset,
-          decoration: const InputDecoration(
-            labelText: 'اندازه کاغذ',
+          decoration: InputDecoration(
+            labelText: appL10n().oaPaperSize,
             border: OutlineInputBorder(),
             isDense: true,
           ),
@@ -250,7 +252,7 @@ class ReportTemplateMediaSettings extends StatelessWidget {
               .map(
                 (value) => DropdownMenuItem(
                   value: value,
-                  child: Text(value == 'custom' ? 'اندازه سفارشی' : value),
+                  child: Text(value == 'custom' ? appL10n().rptMedCustomSize : value),
                 ),
               )
               .toList(),
@@ -265,7 +267,7 @@ class ReportTemplateMediaSettings extends StatelessWidget {
               Expanded(
                 child: _numberField(
                   keyName: 'media-width',
-                  label: 'عرض (mm)',
+                  label: appL10n().rptMedWidthMm,
                   value: media['width_mm'],
                   onSubmitted: (value) => _setDimension('width_mm', value),
                 ),
@@ -275,7 +277,7 @@ class ReportTemplateMediaSettings extends StatelessWidget {
                 Expanded(
                   child: _numberField(
                     keyName: 'media-height',
-                    label: 'ارتفاع (mm)',
+                    label: appL10n().rptMedHeightMm,
                     value: media['height_mm'],
                     onSubmitted: (value) => _setDimension('height_mm', value),
                   ),
@@ -287,9 +289,9 @@ class ReportTemplateMediaSettings extends StatelessWidget {
         if (!isRoll) ...[
           const SizedBox(height: 12),
           SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'portrait', label: Text('عمودی')),
-              ButtonSegment(value: 'landscape', label: Text('افقی')),
+            segments: [
+              ButtonSegment(value: 'portrait', label: Text(appL10n().labelPdfOrientationPortrait)),
+              ButtonSegment(value: 'landscape', label: Text(appL10n().labelPdfOrientationLandscape)),
             ],
             selected: {
               media['orientation'] == 'landscape' ? 'landscape' : 'portrait',
@@ -300,17 +302,17 @@ class ReportTemplateMediaSettings extends StatelessWidget {
         ],
         const SizedBox(height: 14),
         Text(
-          'حاشیه چاپ (میلی‌متر)',
+          appL10n().rptMedPrintMarginMm,
           style: Theme.of(context).textTheme.labelLarge,
         ),
         const SizedBox(height: 8),
         Row(
           children: [
-            for (final entry in const [
-              ('top', 'بالا'),
-              ('right', 'راست'),
-              ('bottom', 'پایین'),
-              ('left', 'چپ'),
+            for (final entry in [
+              ('top', appL10n().high),
+              ('right', appL10n().right),
+              ('bottom', appL10n().down),
+              ('left', appL10n().left),
             ]) ...[
               Expanded(
                 child: _numberField(
@@ -327,7 +329,7 @@ class ReportTemplateMediaSettings extends StatelessWidget {
         if (isRoll) ...[
           const SizedBox(height: 8),
           Text(
-            'ارتفاع رول با محتوای فاکتور افزایش می‌یابد؛ PDFهای بسیار بلند در چند برش تولید می‌شوند.',
+            appL10n().rptMedRollHeightGrowsWithInvoiceContent,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],

@@ -166,7 +166,7 @@ def checkout_support_plan(
 ) -> Dict[str, Any]:
 	plan = db.query(SupportPlan).filter(SupportPlan.id == int(plan_id)).first()
 	if not plan or not plan.is_active:
-		raise ApiError("PLAN_NOT_FOUND", "پلن فعال یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	_cancel_open_sessions(db, user_id)
 
@@ -274,11 +274,11 @@ def retry_invoice_payment(
 		.first()
 	)
 	if not invoice:
-		raise ApiError("INVOICE_NOT_FOUND", "صورت‌حساب یافت نشد", http_status=404)
+		raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
 	if invoice.status == "paid":
-		raise ApiError("ALREADY_PAID", "این صورت‌حساب قبلاً پرداخت شده است", http_status=400)
+		raise ApiError("ALREADY_PAID", "ALREADY_PAID", http_status=400)
 	if float(invoice.amount or 0) <= 0:
-		raise ApiError("INVALID_AMOUNT", "این صورت‌حساب نیاز به پرداخت ندارد", http_status=400)
+		raise ApiError("INVALID_AMOUNT", "INVALID_AMOUNT", http_status=400)
 
 	# فقط از روی پلن فعلی checkout جدید بساز (ساده‌تر و امن‌تر)
 	return checkout_support_plan(
@@ -321,7 +321,7 @@ def confirm_support_payment(
 	if not invoice:
 		session.status = "failed"
 		db.commit()
-		raise ApiError("INVOICE_NOT_FOUND", "صورت‌حساب یافت نشد", http_status=404)
+		raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
 
 	if not success:
 		session.status = "failed"
@@ -338,7 +338,7 @@ def confirm_support_payment(
 		session.status = "failed"
 		invoice.status = "failed"
 		db.commit()
-		raise ApiError("PLAN_NOT_FOUND", "پلن یافت نشد", http_status=404)
+		raise ApiError("PLAN_NOT_FOUND", "PLAN_NOT_FOUND", http_status=404)
 
 	session.status = "paid"
 	session.paid_at = now
@@ -383,7 +383,7 @@ def get_user_invoice(db: Session, user_id: int, invoice_id: int) -> Dict[str, An
 		.first()
 	)
 	if not inv:
-		raise ApiError("INVOICE_NOT_FOUND", "صورت‌حساب یافت نشد", http_status=404)
+		raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
 	return _serialize_invoice(inv)
 
 
@@ -426,9 +426,9 @@ def admin_list_invoices(
 def admin_void_invoice(db: Session, invoice_id: int) -> Dict[str, Any]:
 	inv = db.query(SupportInvoice).filter(SupportInvoice.id == int(invoice_id)).first()
 	if not inv:
-		raise ApiError("INVOICE_NOT_FOUND", "صورت‌حساب یافت نشد", http_status=404)
+		raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
 	if inv.status == "paid":
-		raise ApiError("CANNOT_VOID_PAID", "صورت‌حساب پرداخت‌شده قابل ابطال نیست", http_status=400)
+		raise ApiError("CANNOT_VOID_PAID", "CANNOT_VOID_PAID", http_status=400)
 	inv.status = "void"
 	inv.updated_at = datetime.utcnow()
 	db.commit()

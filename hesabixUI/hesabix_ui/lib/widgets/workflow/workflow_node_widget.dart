@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../utils/error_extractor.dart';
@@ -346,7 +348,7 @@ class WorkflowNodeWidget extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 4),
                       child: Tooltip(
-                        message: AppLocalizations.of(context).workflowBasalamPluginInactiveHint,
+                        message: appL10n().workflowBasalamPluginInactiveHint,
                         child: Icon(
                           Icons.extension_off,
                           size: 16,
@@ -478,7 +480,7 @@ class WorkflowNodeWidget extends StatelessWidget {
         color: SemanticColorResolver.negative(context).withValues(alpha: 0.2),
         child: Center(
           child: Text(
-            'خطا: ${ErrorExtractor.forContext(e, context)}',
+            appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'),
             style: TextStyle(color: SemanticColorResolver.negative(context), fontSize: 10),
             maxLines: 3,
             overflow: TextOverflow.ellipsis,

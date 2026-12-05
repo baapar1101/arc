@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/date_input_field.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
@@ -80,7 +81,7 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
       persistTableFiltersPageId: ListFilterPageIds.productMovementHistoryReportTable,
       reportModuleKey: 'product_movement_history',
       reportSubtype: 'list',
-      title: 'گزارش تاریخچه حرکات یک کالا',
+      title: appL10n().reportsProductMovementHistoryTitle,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -92,13 +93,13 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
       columns: [
         TextColumn(
           'document_code',
-          'کد حواله',
+          appL10n().warehouseDocumentCode,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['document_code']?.toString() ?? '',
         ),
         TextColumn(
           'document_date',
-          'تاریخ',
+          appL10n().dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) {
             final date = (row as Map<String, dynamic>)['document_date'];
@@ -108,39 +109,39 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
         ),
         TextColumn(
           'doc_type',
-          'نوع حواله',
+          appL10n().warehouseDocumentType,
           width: ColumnWidth.medium,
           formatter: (row) {
             final type = (row as Map<String, dynamic>)['doc_type']?.toString() ?? '';
             final typeNames = {
-              'receipt': 'ورود',
-              'issue': 'خروج',
-              'transfer': 'انتقال',
-              'adjustment': 'تعدیل',
-              'production_in': 'ورود تولید',
-              'production_out': 'خروج تولید',
+              'receipt': appL10n().login,
+              'issue': appL10n().logout,
+              'transfer': appL10n().transfers,
+              'adjustment': appL10n().docTypeAdjustment,
+              'production_in': appL10n().docTypeProductionIn,
+              'production_out': appL10n().docTypeProductionOut,
             };
             return typeNames[type] ?? type;
           },
         ),
         TextColumn(
           'warehouse_name',
-          'انبار',
+          appL10n().advancedProductionColWarehouse,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['warehouse_name']?.toString() ?? '-',
         ),
         TextColumn(
           'movement',
-          'نوع حرکت',
+          appL10n().whDocMovementType,
           width: ColumnWidth.small,
           formatter: (row) {
             final movement = (row as Map<String, dynamic>)['movement']?.toString() ?? '';
-            return movement == 'in' ? 'ورود' : 'خروج';
+            return movement == 'in' ? appL10n().login : appL10n().logout;
           },
         ),
         NumberColumn(
           'quantity',
-          'مقدار',
+          appL10n().productCommercialInsightsQuantity,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['quantity']),
         ),
       ],
@@ -153,13 +154,13 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش تاریخچه حرکات یک کالا'),
+        title: Text(appL10n().reportsProductMovementHistoryTitle),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -196,14 +197,14 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
                         _refreshData();
                       },
                       onProductsLoaded: _onProductsLoaded,
-                      label: 'محصول',
-                      hintText: 'انتخاب محصول',
+                      label: appL10n().workflowConfigProduct,
+                      hintText: appL10n().invStockSelectProduct,
                     ),
                   ),
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'از تاریخ',
+                      labelText: appL10n().dateFrom,
                       value: _fromDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -217,7 +218,7 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
                   SizedBox(
                     width: 160,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: appL10n().dateTo,
                       value: _toDate,
                       calendarController: widget.calendarController,
                       onChanged: (date) {
@@ -239,8 +240,8 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: appL10n().advancedProductionColWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                 ],
@@ -263,14 +264,14 @@ class _ProductMovementHistoryReportPageState extends State<ProductMovementHistor
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'هیچ کالایی موجود نیست',
+                              appL10n().prodMoveNoProductsAvailable,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                               ),
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'لطفاً ابتدا کالایی به سیستم اضافه کنید',
+                              appL10n().prodMovePleaseAddAProductFirst,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                               ),

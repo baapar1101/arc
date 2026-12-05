@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/zohal/zohal_inquiry_form_widget.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_validators.dart';
 import 'package:hesabix_ui/widgets/zohal/common/zohal_input_formatters.dart';
@@ -25,7 +27,7 @@ class AccountToIbanWidget extends ZohalInquiryFormWidget {
 
     return [
       Text(
-        'شماره حساب و کد بانک را وارد کنید:',
+        appL10n().inqA2iEnterTheAccountNumberAndBank,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -34,29 +36,29 @@ class AccountToIbanWidget extends ZohalInquiryFormWidget {
       TextFormField(
         controller: accountController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.bankAccount,
-          hintText: ZohalFieldLabels.bankAccountHint,
-          helperText: ZohalFieldLabels.bankAccountHelper,
+          labelText: ZohalFieldLabels.of(context).bankAccount,
+          hintText: ZohalFieldLabels.of(context).bankAccountHint,
+          helperText: ZohalFieldLabels.of(context).bankAccountHelper,
           prefixIcon: const Icon(Icons.account_balance_wallet),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.number,
         inputFormatters: ZohalInputFormatters.bankAccount(),
-        validator: ZohalValidators.validateBankAccount,
+        validator: (v) => ZohalValidators.validateBankAccount(v, appL10n()),
       ),
       const SizedBox(height: 16),
       TextFormField(
         controller: bankCodeController,
         decoration: InputDecoration(
-          labelText: ZohalFieldLabels.bankCode,
+          labelText: ZohalFieldLabels.of(context).bankCode,
           hintText: '062',
-          helperText: ZohalFieldLabels.bankCodeHelper,
+          helperText: ZohalFieldLabels.of(context).bankCodeHelper,
           prefixIcon: const Icon(Icons.business),
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.number,
         inputFormatters: ZohalInputFormatters.bankCode(),
-        validator: ZohalValidators.validateBankCode,
+        validator: (v) => ZohalValidators.validateBankCode(v, appL10n()),
       ),
     ];
   }

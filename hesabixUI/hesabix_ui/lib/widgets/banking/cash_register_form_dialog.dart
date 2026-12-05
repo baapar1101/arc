@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../models/cash_register.dart';
 import '../../services/cash_register_service.dart';
@@ -82,7 +83,7 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 		if (!_formKey.currentState!.validate()) return;
 
 		if (_currencyId == null) {
-			final t = AppLocalizations.of(context);
+			final t = appL10n();
    SnackBarHelper.showError(context, message: t.currency);
 			return;
 		}
@@ -110,17 +111,17 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 			if (mounted) {
 				Navigator.of(context).pop(true); // Return true to indicate success
 				widget.onSuccess?.call();
-				final t = AppLocalizations.of(context);
+				final t = appL10n();
 				SnackBarHelper.showSuccess(
 					context,
 					message: widget.register == null
-						? (t.localeName == 'fa' ? 'صندوق با موفقیت ایجاد شد' : 'Cash register created successfully')
-						: (t.localeName == 'fa' ? 'صندوق با موفقیت به‌روزرسانی شد' : 'Cash register updated successfully'),
+						? (appL10n().cash_registeCashRegisterCreatedSuccessfully)
+						: (appL10n().cash_registeCashRegisterUpdatedSuccessfully),
 				);
 			}
 		} catch (e) {
 			if (mounted) {
-				final t = AppLocalizations.of(context);
+				final t = appL10n();
     SnackBarHelper.showError(
 		context,
 		message: '${t.error}: ${ErrorExtractor.forContext(e, context)}',
@@ -135,7 +136,7 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 
 	@override
 	Widget build(BuildContext context) {
-		final t = AppLocalizations.of(context);
+		final t = appL10n();
 		final isEditing = widget.register != null;
 
 		return Dialog(
@@ -150,7 +151,7 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 								Icon(isEditing ? Icons.edit : Icons.add, color: Theme.of(context).primaryColor),
 								const SizedBox(width: 8),
 								Text(
-									isEditing ? (t.localeName == 'fa' ? 'ویرایش صندوق' : 'Edit Cash Register') : (t.localeName == 'fa' ? 'افزودن صندوق' : 'Add Cash Register'),
+									isEditing ? (appL10n().cash_registeEditCashRegister) : (appL10n().addCash),
 									style: Theme.of(context).textTheme.headlineSmall,
 								),
 								const Spacer(),
@@ -311,8 +312,8 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 							child: TextFormField(
 								controller: _paymentSwitchController,
 								decoration: InputDecoration(
-									labelText: (t.localeName == 'fa') ? 'شماره سویچ پرداخت' : 'Payment Switch Number',
-									hintText: (t.localeName == 'fa') ? 'شماره سویچ پرداخت' : 'Payment Switch Number',
+									labelText: appL10n().cash_registePaymentSwitchNumber,
+									hintText: appL10n().cash_registePaymentSwitchNumber,
 								),
 								keyboardType: TextInputType.number,
 								inputFormatters: [
@@ -326,8 +327,8 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 							child: TextFormField(
 								controller: _paymentTerminalController,
 								decoration: InputDecoration(
-									labelText: (t.localeName == 'fa') ? 'شماره ترمینال' : 'Terminal Number',
-									hintText: (t.localeName == 'fa') ? 'شماره ترمینال' : 'Terminal Number',
+									labelText: appL10n().cash_registeTerminalNumber,
+									hintText: appL10n().cash_registeTerminalNumber,
 								),
 								keyboardType: TextInputType.number,
 								inputFormatters: [
@@ -342,8 +343,8 @@ class _CashRegisterFormDialogState extends State<CashRegisterFormDialog> {
 				TextFormField(
 					controller: _merchantIdController,
 					decoration: InputDecoration(
-						labelText: (t.localeName == 'fa') ? 'شماره پذیرنده' : 'Merchant ID',
-						hintText: (t.localeName == 'fa') ? 'شماره پذیرنده' : 'Merchant ID',
+						labelText: appL10n().cash_registeMerchantId,
+						hintText: appL10n().cash_registeMerchantId,
 					),
 				),
 			],

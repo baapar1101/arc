@@ -22,7 +22,7 @@ router = APIRouter(prefix="/admin/ai/skills", tags=["admin-ai-skills"])
 
 def _require_superadmin(ctx: AuthContext) -> None:
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get("/pending", summary="مهارت‌های در انتظار تأیید")
@@ -58,7 +58,7 @@ async def approve_package(
     try:
         pkg = approve_package_publish(db, package_id)
     except ValueError:
-        raise ApiError("SKILL_PACKAGE_NOT_FOUND", "بسته یافت نشد", http_status=404)
+        raise ApiError("SKILL_PACKAGE_NOT_FOUND", "SKILL_PACKAGE_NOT_FOUND", http_status=404)
     return success_response(
         data=package_to_dict(pkg),
         request=request,
@@ -79,7 +79,7 @@ async def reject_package(
     try:
         pkg = reject_package_publish(db, package_id, reason=reason)
     except ValueError:
-        raise ApiError("SKILL_PACKAGE_NOT_FOUND", "بسته یافت نشد", http_status=404)
+        raise ApiError("SKILL_PACKAGE_NOT_FOUND", "SKILL_PACKAGE_NOT_FOUND", http_status=404)
     return success_response(
         data=package_to_dict(pkg),
         request=request,

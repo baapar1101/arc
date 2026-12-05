@@ -31,13 +31,13 @@ router = APIRouter(
 def _parse_document_date(value: str) -> date:
     raw = str(value or "").strip()
     if not raw:
-        raise ApiError("DOCUMENT_DATE_REQUIRED", "تاریخ سند الزامی است", http_status=400)
+        raise ApiError("DOCUMENT_DATE_REQUIRED", "DOCUMENT_DATE_REQUIRED", http_status=400)
     try:
         if "T" in raw:
             raw = raw.split("T", 1)[0]
         return date.fromisoformat(raw)
     except ValueError as exc:
-        raise ApiError("INVALID_DOCUMENT_DATE", "تاریخ سند نامعتبر است", http_status=400) from exc
+        raise ApiError("INVALID_DOCUMENT_DATE", "INVALID_DOCUMENT_DATE", http_status=400) from exc
 
 
 @router.post(

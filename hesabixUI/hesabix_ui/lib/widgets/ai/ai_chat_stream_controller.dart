@@ -1,4 +1,6 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
 import 'package:hesabix_ui/models/ai_stream_event.dart';
@@ -23,6 +25,8 @@ class AIChatStreamController extends ChangeNotifier {
   double? contextUsageRatio;
   double? contextUsagePercent;
   bool contextHistorySummarized = false;
+  int? billedInputTokens;
+  double? cacheHitRatio;
   AIStreamAgentBudget? agentBudget;
   String? runId;
   DateTime? startedAt;
@@ -143,6 +147,12 @@ class AIChatStreamController extends ChangeNotifier {
       contextUsageRatio = chunk.contextUsage!.usageRatio;
       contextUsagePercent = chunk.contextUsage!.usagePercent;
       contextHistorySummarized = chunk.contextUsage!.historySummarized;
+      if (chunk.contextUsage!.billedInputTokens != null) {
+        billedInputTokens = chunk.contextUsage!.billedInputTokens;
+      }
+      if (chunk.contextUsage!.cacheHitRatio != null) {
+        cacheHitRatio = chunk.contextUsage!.cacheHitRatio;
+      }
       notifyListeners();
       return;
     }
@@ -247,6 +257,19 @@ class AIChatStreamController extends ChangeNotifier {
 
   void applyDoneMetadata(AIStreamChunk chunk) {
     var changed = false;
+    final usage = chunk.usage;
+    if (usage != null) {
+      final billed = usage['billed_input_tokens'];
+      if (billed is num) {
+        billedInputTokens = billed.toInt();
+        changed = true;
+      }
+      final hit = usage['cache_hit_ratio'];
+      if (hit is num) {
+        cacheHitRatio = hit.toDouble();
+        changed = true;
+      }
+    }
     if (chunk.agentBudget != null) {
       agentBudget = chunk.agentBudget;
       changed = true;
@@ -529,7 +552,7 @@ class AIChatStreamController extends ChangeNotifier {
     } on TimeoutException {
       return completeErrorTurn(
         AIStreamChunk(
-          error: 'ارتباط لحظه‌ای قطع شد. پاسخ تا اینجا ذخیره شده است.',
+          error: lookupAppLocalizations(PlatformDispatcher.instance.locale).aiStreamStallError,
           errorCode: 'STREAM_STALL',
           recoverable: true,
           suggestedAction: 'reconnect',
@@ -543,7 +566,7 @@ class AIChatStreamController extends ChangeNotifier {
     if (!completed) {
       return completeErrorTurn(
         AIStreamChunk(
-          error: 'پاسخ کامل نرسید؛ اتصال قبل از اتمام بسته شد.',
+          error: lookupAppLocalizations(PlatformDispatcher.instance.locale).aiStreamEmptyError,
           errorCode: 'EMPTY_STREAM',
           recoverable: true,
           suggestedAction: 'reconnect',

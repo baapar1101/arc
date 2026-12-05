@@ -1,6 +1,8 @@
 import 'package:hesabix_ui/theme/glass.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/admin_notification_templates_service.dart';
 import '../../utils/snackbar_helper.dart';
@@ -27,8 +29,8 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
   @override
   Widget build(BuildContext context) {
     return AdminCompactScaffold(
-      title: adminTx(context, 'قالب‌های اعلان', 'Notification templates'),
-      subtitle: adminTx(context, 'قالب رویدادها برای کانال‌های ارسال', 'Event templates for delivery channels'),
+      title: appL10n().aNotificationTemplatesAdminPageNotificationTemplates,
+      subtitle: appL10n().aNotificationTemplatesAdminPageEventTemplatesForDeliveryChannels,
       body: DataTableWidget<NotificationTemplate>(
         key: _tableKey,
         config: _buildDataTableConfig(),
@@ -56,7 +58,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
       columns: [
         NumberColumn(
           'id',
-          adminTx(context, 'شناسه', 'ID'),
+          appL10n().workflowFieldPersonId,
           width: ColumnWidth.small,
           textAlign: TextAlign.center,
           formatter: (item) {
@@ -66,7 +68,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
         ),
         TextColumn(
           'event_key',
-          adminTx(context, 'کلید رویداد', 'Event key'),
+          appL10n().aNotificationTemplatesAdminPageEventKey,
           width: ColumnWidth.medium,
           filterType: ColumnFilterType.text,
           formatter: (item) {
@@ -76,14 +78,14 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
         ),
         TextColumn(
           'channel',
-          adminTx(context, 'کانال', 'Channel'),
+          appL10n().aNotificationModerationQueuePageChannel,
           width: ColumnWidth.small,
           filterType: ColumnFilterType.multiSelect,
           filterOptions: [
-            FilterOption(value: 'telegram', label: adminTx(context, 'تلگرام', 'Telegram'), icon: Icons.send),
-            FilterOption(value: 'email', label: adminTx(context, 'ایمیل', 'Email'), icon: Icons.email),
-            FilterOption(value: 'sms', label: adminTx(context, 'پیامک', 'SMS'), icon: Icons.sms),
-            FilterOption(value: 'inapp', label: adminTx(context, 'درون‌برنامه', 'In-app'), icon: Icons.notifications),
+            FilterOption(value: 'telegram', label: appL10n().notificationsChannelTelegram, icon: Icons.send),
+            FilterOption(value: 'email', label: appL10n().email, icon: Icons.email),
+            FilterOption(value: 'sms', label: appL10n().notificationsChannelSms, icon: Icons.sms),
+            FilterOption(value: 'inapp', label: appL10n().aNotificationTemplatesAdminPageInApp, icon: Icons.notifications),
           ],
           formatter: (item) {
             final template = item as NotificationTemplate;
@@ -92,26 +94,26 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
         ),
         TextColumn(
           'locale',
-          adminTx(context, 'زبان', 'Language'),
+          appL10n().language,
           width: ColumnWidth.small,
           filterType: ColumnFilterType.multiSelect,
           filterOptions: [
-            FilterOption(value: 'fa', label: adminTx(context, 'فارسی', 'Persian')),
-            FilterOption(value: 'en', label: adminTx(context, 'انگلیسی', 'English')),
-            FilterOption(value: 'ar', label: adminTx(context, 'عربی', 'Arabic')),
-            FilterOption(value: 'tr', label: adminTx(context, 'ترکی', 'Turkish')),
+            FilterOption(value: 'fa', label: appL10n().persian),
+            FilterOption(value: 'en', label: appL10n().aNotificationTemplatesAdminPageEnglish),
+            FilterOption(value: 'ar', label: appL10n().languageArabic),
+            FilterOption(value: 'tr', label: appL10n().languageTurkish),
           ],
           formatter: (item) => item.locale ?? '-',
         ),
         TextColumn(
           'subject',
-          adminTx(context, 'موضوع', 'Subject'),
+          appL10n().workflowConfigFieldSubject,
           width: ColumnWidth.medium,
           formatter: (item) => item.subject ?? '-',
         ),
         CustomColumn(
           'body',
-          adminTx(context, 'محتوا', 'Body'),
+          appL10n().aNotificationTemplatesAdminPageBody,
           width: ColumnWidth.large,
           formatter: (item) {
             final body = item.body;
@@ -123,7 +125,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
             return InkWell(
               onTap: () => _showBodyDialog(item),
               child: Tooltip(
-                message: adminTx(context, 'برای دیدن متن کامل بزنید', 'Tap to read the full text'),
+                message: appL10n().aNotificationTemplatesAdminPageTapToReadTheFullText,
                 child: Text(
                   preview,
                   style: TextStyle(
@@ -137,9 +139,9 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
         ),
         CustomColumn(
           'is_active',
-          adminTx(context, 'وضعیت', 'Status'),
+          appL10n().loanFacilitySummaryStatus,
           width: ColumnWidth.small,
-          formatter: (item) => item.isActive ? adminTx(context, 'فعال', 'Active') : adminTx(context, 'غیرفعال', 'Inactive'),
+          formatter: (item) => item.isActive ? appL10n().isActive : appL10n().authChannelUnavailable,
           builder: (item, index) {
             return Row(
               mainAxisSize: MainAxisSize.min,
@@ -151,7 +153,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                 ),
                 SizedBox(width: 4),
                 Text(
-                  item.isActive ? adminTx(context, 'فعال', 'Active') : adminTx(context, 'غیرفعال', 'Inactive'),
+                  item.isActive ? appL10n().isActive : appL10n().authChannelUnavailable,
                   style: TextStyle(
                     color: item.isActive ? SemanticColorResolver.positive(context) : SemanticColorResolver.negative(context),
                     fontWeight: FontWeight.w500,
@@ -163,7 +165,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
         ),
         DateColumn(
           'created_at',
-          'تاریخ ایجاد',
+          appL10n().ticketCreatedAt,
           width: ColumnWidth.medium,
           showTime: true,
           formatter: (item) {
@@ -176,7 +178,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
         ),
         DateColumn(
           'updated_at',
-          'تاریخ به‌روزرسانی',
+          appL10n().updatedAt,
           width: ColumnWidth.medium,
           showTime: true,
           formatter: (item) {
@@ -189,17 +191,17 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
         ),
         ActionColumn(
           'actions',
-          adminTx(context, 'عملیات', 'Actions'),
+          appL10n().reportTemplateRowActions,
           width: ColumnWidth.small,
           actions: [
             DataTableAction(
               icon: Icons.edit,
-              label: adminTx(context, 'ویرایش', 'Edit'),
+              label: appL10n().reportTemplateEdit,
               onTap: (item) => _openEditDialog(item: item as NotificationTemplate),
             ),
             DataTableAction(
               icon: Icons.delete_outline,
-              label: adminTx(context, 'حذف', 'Delete'),
+              label: appL10n().reportTemplateDelete,
               onTap: (item) => _deleteTemplate(item as NotificationTemplate),
               isDestructive: true,
             ),
@@ -210,7 +212,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
         FilledButton.icon(
           onPressed: () => _openEditDialog(),
           icon: const Icon(Icons.add, size: 18),
-          label: const Text('ایجاد قالب جدید'),
+          label: Text(appL10n().ntfAdmCreateTemplate),
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
@@ -224,12 +226,13 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
 
   Future<void> _openEditDialog({NotificationTemplate? item}) async {
     final formKey = GlobalKey<FormState>();
+    final eventKeys = eventKeysFor(appL10n());
     
     // تعیین حالت اولیه بر اساس اینکه آیا کلید در لیست است یا نه
     EventKeyInfo? existingInfo;
     if (item?.eventKey != null) {
       try {
-        existingInfo = eventKeysList.firstWhere(
+        existingInfo = eventKeys.firstWhere(
           (e) => e.key == item!.eventKey,
         );
       } catch (e) {
@@ -255,10 +258,10 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
     
     // گزینه‌های کانال
     final channelOptions = [
-      {'value': 'telegram', 'label': adminTx(context, 'تلگرام', 'Telegram'), 'icon': Icons.send},
-      {'value': 'email', 'label': adminTx(context, 'ایمیل', 'Email'), 'icon': Icons.email},
-      {'value': 'sms', 'label': adminTx(context, 'پیامک', 'SMS'), 'icon': Icons.sms},
-      {'value': 'inapp', 'label': adminTx(context, 'درون‌برنامه', 'In-app'), 'icon': Icons.notifications},
+      {'value': 'telegram', 'label': appL10n().notificationsChannelTelegram, 'icon': Icons.send},
+      {'value': 'email', 'label': appL10n().email, 'icon': Icons.email},
+      {'value': 'sms', 'label': appL10n().notificationsChannelSms, 'icon': Icons.sms},
+      {'value': 'inapp', 'label': appL10n().aNotificationTemplatesAdminPageInApp, 'icon': Icons.notifications},
     ];
     
     // تابع برای دریافت کلید رویداد نهایی
@@ -293,7 +296,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          item == null ? adminTx(context, 'قالب جدید', 'New template') : adminTx(context, 'ویرایش قالب', 'Edit template'),
+                          item == null ? appL10n().oaNewTemplate : appL10n().aNotificationTemplatesAdminPageEditTemplate,
                           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.bold,
                               ),
@@ -319,13 +322,13 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                     ? selectedEventKey
                                     : 'custom',
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'کلید رویداد *', 'Event key *'),
+                                  labelText: appL10n().aNotificationTemplatesAdminPageEventKey2,
                                   prefixIcon: Icon(Icons.key),
                                   border: OutlineInputBorder(),
                                 ),
                                 items: [
                                   // کلیدهای از پیش تعریف‌شده
-                                  ...eventKeysList.map((info) {
+                                  ...eventKeys.map((info) {
                                     return DropdownMenuItem<String>(
                                       value: info.key,
                                       child: Row(
@@ -353,19 +356,19 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                     );
                                   }),
                                   // جداکننده
-                                  const DropdownMenuItem<String>(
+                                  DropdownMenuItem<String>(
                                     value: 'separator',
                                     enabled: false,
                                     child: Divider(),
                                   ),
                                   // گزینه کاستوم
-                                  const DropdownMenuItem<String>(
+                                  DropdownMenuItem<String>(
                                     value: 'custom',
                                     child: Row(
                                       children: [
-                                        Icon(Icons.edit, size: 20),
-                                        SizedBox(width: 8),
-                                        Text('سفارشی (Custom)'),
+                                        const Icon(Icons.edit, size: 20),
+                                        const SizedBox(width: 8),
+                                        Text(appL10n().ntfAdmCustom),
                                       ],
                                     ),
                                   ),
@@ -379,7 +382,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                     } else if (value != null && value != 'separator') {
                                       eventKeyMode = EventKeyInputMode.selection;
                                       selectedEventKey = value;
-                                      selectedEventKeyInfo = eventKeysList.firstWhere(
+                                      selectedEventKeyInfo = eventKeys.firstWhere(
                                         (e) => e.key == value,
                                       );
                                       customEventKeyCtrl.clear();
@@ -389,11 +392,11 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                 validator: (v) {
                                   if (eventKeyMode == EventKeyInputMode.selection) {
                                     return selectedEventKey == null || selectedEventKey!.isEmpty
-                                        ? 'لطفاً یک کلید رویداد انتخاب کنید'
+                                        ? appL10n().ntfAdmPleaseSelectAnEventKey
                                         : null;
                                   } else {
                                     return customEventKeyCtrl.text.trim().isEmpty
-                                        ? 'لطفاً کلید رویداد را وارد کنید'
+                                        ? appL10n().ntfAdmPleaseEnterTheEventKey
                                         : null;
                                   }
                                 },
@@ -404,27 +407,27 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                 TextFormField(
                                   controller: customEventKeyCtrl,
                                   decoration: InputDecoration(
-                                    labelText: adminTx(context, 'کلید رویداد سفارشی *', 'Custom event key *'),
-                                    hintText: 'مثال: invoice.payment_received',
+                                    labelText: appL10n().aNotificationTemplatesAdminPageCustomEventKey,
+                                    hintText: appL10n().ntfAdmExampleInvoicePaymentReceived,
                                     prefixIcon: Icon(Icons.edit),
                                     border: OutlineInputBorder(),
-                                    helperText: adminTx(context, 'فرمت category.event_name', 'Format: category.event_name'),
+                                    helperText: appL10n().aNotificationTemplatesAdminPageFormatCategoryEventName,
                                   ),
                                   textDirection: TextDirection.ltr,
                                   textAlign: TextAlign.left,
                                   validator: (v) {
                                     if (v == null || v.trim().isEmpty) {
-                                      return adminTx(context, 'الزامی', 'Required');
+                                      return appL10n().aiVoiceAdminRequired;
                                     }
                                     final trimmed = v.trim();
                                     if (trimmed.length > 100) {
-                                      return adminTx(context, 'حداکثر ۱۰۰ نویسه', 'At most 100 characters');
+                                      return appL10n().aNotificationTemplatesAdminPageAtMost100Characters;
                                     }
                                     if (!trimmed.contains('.')) {
-                                      return adminTx(context, 'باید به شکل category.event_name باشد', 'Must look like category.event_name');
+                                      return appL10n().aNotificationTemplatesAdminPageMustLookLikeCategoryEventName;
                                     }
                                     if (!RegExp(r'^[a-z0-9_]+\.[a-z0-9_]+$').hasMatch(trimmed)) {
-                                      return adminTx(context, 'فقط حروف کوچک، عدد و زیرخط', 'Only lowercase letters, numbers, and underscore');
+                                      return appL10n().aNotificationTemplatesAdminPageOnlyLowercaseLettersNumbersAndUnderscore;
                                     }
                                     return null;
                                   },
@@ -443,9 +446,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                         const SizedBox(width: 8),
                                         Expanded(
                                           child: Text(
-                                            'توجه: برای کلیدهای سفارشی راهنمایی موجود نیست. '
-                                            'مطمئن شوید که کلید را به درستی وارد کرده‌اید و '
-                                            'پارامترهای مورد نیاز را می‌شناسید.',
+                                            '${appL10n().ntfAdmNoteCustomKeysHaveNoBuilt}${appL10n().ntfAdmMakeSureYouEnteredTheKey}${appL10n().ntfAdmYouKnowTheRequiredParameters}',
                                             style: TextStyle(
                                               color: Theme.of(context).colorScheme.onErrorContainer,
                                             ),
@@ -493,27 +494,27 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                                   ],
                                                 ),
                                                 const SizedBox(height: 12),
-                                                const Text(
-                                                  'توضیحات:',
+                                                Text(
+                                                  appL10n().invTxNotes,
                                                   style: TextStyle(fontWeight: FontWeight.bold),
                                                 ),
                                                 Text(info.description),
                                                 const SizedBox(height: 12),
-                                                const Text(
-                                                  '⏰ زمان ارسال:',
+                                                Text(
+                                                  appL10n().ntfAdmSendTime,
                                                   style: TextStyle(fontWeight: FontWeight.bold),
                                                 ),
                                                 Text(info.when),
                                                 const SizedBox(height: 12),
-                                                const Text(
-                                                  '👤 گیرنده:',
+                                                Text(
+                                                  appL10n().ntfAdmRecipient,
                                                   style: TextStyle(fontWeight: FontWeight.bold),
                                                 ),
                                                 Text(info.recipient),
                                                 if (info.availableParams.isNotEmpty) ...[
                                                   const SizedBox(height: 12),
-                                                  const Text(
-                                                    '📝 پارامترهای موجود:',
+                                                  Text(
+                                                    appL10n().ntfAdmAvailableParameters,
                                                     style: TextStyle(fontWeight: FontWeight.bold),
                                                   ),
                                                   ...info.availableParams.map((param) {
@@ -536,7 +537,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                                                   ),
                                                                   TextSpan(
                                                                     text: info.paramExamples[param] ??
-                                                                        '(بدون مثال)',
+                                                                        appL10n().ntfAdmNoExample,
                                                                     style: TextStyle(
                                                                       fontFamily: 'monospace',
                                                                       color: Theme.of(context)
@@ -553,8 +554,8 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                                     );
                                                   }),
                                                   const SizedBox(height: 12),
-                                                  const Text(
-                                                    '💡 مثال استفاده در قالب:',
+                                                  Text(
+                                                    appL10n().ntfAdmExampleInATemplate,
                                                     style: TextStyle(fontWeight: FontWeight.bold),
                                                   ),
                                                   const SizedBox(height: 8),
@@ -571,7 +572,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                                       ),
                                                     ),
                                                     child: SelectableText(
-                                                      buildExampleTemplate(info),
+                                                      buildExampleTemplate(info, appL10n()),
                                                       style: const TextStyle(fontFamily: 'monospace'),
                                                     ),
                                                   ),
@@ -592,8 +593,8 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                     child: DropdownButtonFormField<String>(
                                       value: selectedChannel,
                                       decoration: InputDecoration(
-                                        labelText: adminTx(context, 'کانال *', 'Channel *'),
-                                        hintText: adminTx(context, 'انتخاب کانال', 'Choose a channel'),
+                                        labelText: appL10n().aNotificationTemplatesAdminPageChannel,
+                                        hintText: appL10n().aNotificationTemplatesAdminPageChooseAChannel,
                                         prefixIcon: Icon(Icons.send),
                                         border: OutlineInputBorder(),
                                       ),
@@ -618,7 +619,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                         });
                                       },
                                       validator: (v) {
-                                        if (v == null || v.isEmpty) return adminTx(context, 'الزامی', 'Required');
+                                        if (v == null || v.isEmpty) return appL10n().aiVoiceAdminRequired;
                                         return null;
                                       },
                                     ),
@@ -632,7 +633,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                     child: TextFormField(
                                       controller: localeCtrl,
                                       decoration: InputDecoration(
-                                        labelText: adminTx(context, 'زبان (اختیاری)', 'Language (optional)'),
+                                        labelText: appL10n().aNotificationTemplatesAdminPageLanguageOptional,
                                         hintText: 'fa|en|ar|tr',
                                         prefixIcon: Icon(Icons.language),
                                         border: OutlineInputBorder(),
@@ -644,8 +645,8 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                     child: TextFormField(
                                       controller: subjectCtrl,
                                       decoration: InputDecoration(
-                                        labelText: adminTx(context, 'موضوع (اختیاری)', 'Subject (optional)'),
-                                        hintText: 'موضوع ناتیفیکیشن',
+                                        labelText: appL10n().aNotificationTemplatesAdminPageSubjectOptional,
+                                        hintText: appL10n().ntfAdmNotificationSubject,
                                         prefixIcon: Icon(Icons.subject),
                                         border: OutlineInputBorder(),
                                       ),
@@ -657,22 +658,22 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                               TextFormField(
                                 controller: bodyCtrl,
                                 decoration: InputDecoration(
-                                  labelText: adminTx(context, 'محتوا *', 'Body *'),
-                                  hintText: adminTx(context, 'متن با الگوی Jinja2', 'Text using a Jinja2 template'),
+                                  labelText: appL10n().aNotificationTemplatesAdminPageBody2,
+                                  hintText: appL10n().aNotificationTemplatesAdminPageTextUsingAJinja2Template,
                                   prefixIcon: Icon(Icons.text_fields),
                                   border: OutlineInputBorder(),
                                   alignLabelWithHint: true,
                                 ),
                                 minLines: 6,
                                 maxLines: 12,
-                                validator: (v) => (v == null || v.isEmpty) ? adminTx(context, 'الزامی', 'Required') : null,
+                                validator: (v) => (v == null || v.isEmpty) ? appL10n().aiVoiceAdminRequired : null,
                               ),
                               const SizedBox(height: 16),
                               Card(
                                 color: Theme.of(context).colorScheme.surfaceVariant,
                                 child: SwitchListTile(
-                                  title: Text(adminTx(context, 'فعال', 'Active')),
-                                  subtitle: Text(adminTx(context, 'این قالب برای ارسال استفاده می‌شود', 'This template is used for sending')),
+                                  title: Text(appL10n().isActive),
+                                  subtitle: Text(appL10n().aNotificationTemplatesAdminPageThisTemplateIsUsedForSending),
                                   value: isActive,
                                   onChanged: (v) {
                                     setState(() {
@@ -687,8 +688,8 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                               ),
                               const SizedBox(height: 16),
                               ExpansionTile(
-                                title: Text(adminTx(context, 'پارامترهای پیش‌نمایش', 'Preview parameters')),
-                                subtitle: Text(adminTx(context, 'برای آزمودن قالب با مقدارهای نمونه', 'Try the template with sample values')),
+                                title: Text(appL10n().aNotificationTemplatesAdminPagePreviewParameters),
+                                subtitle: Text(appL10n().aNotificationTemplatesAdminPageTryTheTemplateWithSampleValues),
                                 leading: const Icon(Icons.settings_input_component, size: 20),
                                 initiallyExpanded: false,
                                 children: [
@@ -697,18 +698,18 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const Text(
-                                          'پارامترها (JSON):',
+                                        Text(
+                                          appL10n().ntfAdmParametersJson,
                                           style: TextStyle(fontWeight: FontWeight.bold),
                                         ),
                                         const SizedBox(height: 8),
                                         TextFormField(
                                           controller: contextCtrl,
                                           decoration: InputDecoration(
-                                            hintText: '{"code": "31524", "user_name": "علی"}',
+                                            hintText: appL10n().ntfAdmCode31524UserNameAli,
                                             prefixIcon: const Icon(Icons.code),
                                             border: const OutlineInputBorder(),
-                                            helperText: 'برای مثال: {"code": "31524", "user_name": "علی"}',
+                                            helperText: appL10n().ntfAdmExampleCode31524UserNameAli,
                                           ),
                                           minLines: 4,
                                           maxLines: 8,
@@ -738,7 +739,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                       SnackBarHelper.showError(
                                         context,
                                         message:
-                                            'خطا در فرمت JSON: ${ErrorExtractor.forContext(e, context)}',
+                                            appL10n().ntfAdmJsonFormatErrorP0('${ErrorExtractor.forContext(e, context)}'),
                                       );
                                       return;
                                     }
@@ -758,12 +759,12 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                                     SnackBarHelper.showError(
                                       context,
                                       message:
-                                          'خطا در پیش‌نمایش: ${ErrorExtractor.forContext(e, context)}',
+                                          appL10n().ntfLeftPreviewErrorP0('${ErrorExtractor.forContext(e, context)}'),
                                     );
                                   }
                                 },
                                 icon: const Icon(Icons.visibility, size: 18),
-                                label: const Text('پیش‌نمایش قالب'),
+                                label: Text(appL10n().reportTemplatePreviewTitle),
                               ),
                             ],
                           ),
@@ -776,7 +777,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                       children: [
                         TextButton(
                           onPressed: () => Navigator.of(context).pop(false),
-                          child: Text(adminTx(context, 'انصراف', 'Cancel')),
+                          child: Text(appL10n().cancel),
                         ),
                         const SizedBox(width: 8),
                         FilledButton.icon(
@@ -817,7 +818,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                               if (mounted) {
                                 SnackBarHelper.showSuccess(
                                   context,
-                                  message: item == null ? 'قالب با موفقیت ایجاد شد' : 'قالب با موفقیت به‌روزرسانی شد',
+                                  message: item == null ? appL10n().ntfAdmTemplateCreated : appL10n().ntfAdmTemplateUpdated,
                                 );
                                 // Refresh table by calling refresh method
                                 final state = _tableKey.currentState;
@@ -827,11 +828,11 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                               }
                             } catch (e) {
                               if (!context.mounted) return;
-                              SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+                              SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
                             }
                           },
                           icon: const Icon(Icons.save, size: 18),
-                          label: Text(adminTx(context, 'ذخیره', 'Save')),
+                          label: Text(appL10n().save),
                         ),
                       ],
                     ),
@@ -850,21 +851,17 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
       context: context,
       builder: (dialogContext) => AlertDialog(
         icon: Icon(Icons.warning_amber_rounded, color: SemanticColorResolver.warning(dialogContext), size: 40),
-        title: Text(adminTx(context, 'حذف قالب', 'Delete template')),
-        content: Text(adminTx(
-          context,
-          'قالب «${item.eventKey}» (${item.channel}) حذف شود؟ این کار برگشت‌پذیر نیست.',
-          'Delete the “${item.eventKey}” (${item.channel}) template? This cannot be undone.',
-        )),
+        title: Text(appL10n().reportTemplateDeleteConfirmTitle),
+        content: Text(appL10n().aNotificationTemplatesAdminPageDeleteTheP0P1TemplateThis('${item.eventKey}', '${item.channel}')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(adminTx(context, 'انصراف', 'Cancel')),
+            child: Text(appL10n().cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: FilledButton.styleFrom(backgroundColor: SemanticColorResolver.negative(dialogContext)),
-            child: Text(adminTx(context, 'حذف', 'Delete')),
+            child: Text(appL10n().reportTemplateDelete),
           ),
         ],
       ),
@@ -875,7 +872,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
     try {
       await _svc.delete(item.id);
       if (mounted) {
-        SnackBarHelper.showSuccess(context, message: adminTx(context, 'قالب حذف شد', 'Template deleted'));
+        SnackBarHelper.showSuccess(context, message: appL10n().aNotificationTemplatesAdminPageTemplateDeleted);
         // Refresh table by calling refresh method
         final state = _tableKey.currentState;
         if (state != null) {
@@ -884,7 +881,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
       }
     } catch (e) {
       if (mounted) {
-        SnackBarHelper.showError(context, message: 'خطا: ${ErrorExtractor.forContext(e, context)}');
+        SnackBarHelper.showError(context, message: appL10n().docDlgErrorP0('${ErrorExtractor.forContext(e, context)}'));
       }
     }
   }
@@ -906,7 +903,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                   const Icon(Icons.description, size: 28),
                   const SizedBox(width: 12),
                   Text(
-                    'محتوا',
+                    appL10n().aNotificationTemplatesAdminPageBody,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -921,7 +918,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
               const Divider(height: 32),
               if (item.subject != null && item.subject!.isNotEmpty) ...[
                 Text(
-                  'موضوع:',
+                  appL10n().ntfLeftSubject2,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -938,7 +935,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                 const SizedBox(height: 16),
               ],
               Text(
-                'محتوا:',
+                appL10n().aNotificationModerationQueuePageContent,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -965,7 +962,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('بستن'),
+                    child: Text(appL10n().close),
                   ),
                 ],
               ),
@@ -993,7 +990,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                   Icon(Icons.preview, size: 28, color: SemanticColorResolver.info(context)),
                   const SizedBox(width: 12),
                   Text(
-                    'پیش‌نمایش قالب',
+                    appL10n().reportTemplatePreviewTitle,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -1007,13 +1004,13 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
               ),
               const Divider(height: 32),
               Text(
-                'کانال: ${preview['channel'] ?? ''}',
+                appL10n().ntfAdmChannelP0('${preview['channel'] ?? ''}'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 16),
               if ((preview['subject'] ?? '').toString().isNotEmpty) ...[
                 Text(
-                  'موضوع:',
+                  appL10n().ntfLeftSubject2,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -1030,7 +1027,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                 const SizedBox(height: 16),
               ],
               Text(
-                'محتوا:',
+                appL10n().aNotificationModerationQueuePageContent,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -1057,7 +1054,7 @@ class _NotificationTemplatesAdminPageState extends State<NotificationTemplatesAd
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('بستن'),
+                    child: Text(appL10n().close),
                   ),
                 ],
               ),

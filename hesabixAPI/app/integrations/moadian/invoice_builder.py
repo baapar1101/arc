@@ -362,9 +362,7 @@ class InvoiceBuilder:
                 product_name = line.get("product_name", "محصول")
                 from app.core.responses import ApiError
 
-                raise ApiError(
-                    "PRODUCT_TAX_CODE_MISSING",
-                    f"کالای '{product_name}' (ردیف {idx}) فاقد کد مالیاتی است. لطفاً کد مالیاتی را در اطلاعات کالا وارد کنید.",
+                raise ApiError("PRODUCT_TAX_CODE_MISSING", "PRODUCT_TAX_CODE_MISSING",
                     http_status=400,
                     details={
                         "product_id": line.get("product_id"),

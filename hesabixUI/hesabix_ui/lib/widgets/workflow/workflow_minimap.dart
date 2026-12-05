@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../models/workflow_editor_models.dart';
 import '../../models/workflow_editor_state.dart';
 import 'package:hesabix_ui/theme/tokens/semantic_colors.dart';
@@ -100,7 +102,7 @@ class MinimapPainter extends CustomPainter {
       // نمایش پیام خالی
       final textPainter = TextPainter(
         text: TextSpan(
-          text: 'خالی',
+          text: appL10n().quickSalesParkedSaleEmpty,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

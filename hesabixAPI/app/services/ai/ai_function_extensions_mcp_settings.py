@@ -98,7 +98,7 @@ def update_business_info_handler(args: Dict[str, Any], context: Dict[str, Any]) 
     except Exception as exc:
         _raise_service(exc)
     if result is None:
-        raise ValueError("ویرایش مشخصات کسب‌وکار فقط برای مالک کسب‌وکار متصل مجاز است.")
+        raise ValueError("AI_VE_950cbbb7a3b3")
     return result
 
 

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/core/api_client.dart';
@@ -43,7 +45,7 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
   Map<String, dynamic>? _summary;
 
   bool get _isAr => widget.mode == AgingReportMode.ar;
-  String get _title => _isAr ? 'سن بدهی مشتریان' : 'سن بستانکاری تامین‌کنندگان';
+  String get _title => _isAr ? appL10n().reportsArAgingTitle : appL10n().reportsApAgingTitle;
   String get _endpoint =>
       '/api/v1/persons/businesses/${widget.businessId}/reports/${_isAr ? 'ar-aging' : 'ap-aging'}';
 
@@ -122,47 +124,47 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
     columns: [
       TextColumn(
         'person_code',
-        'کد',
+        appL10n().code,
         formatter: (i) => (i as Map)['person_code']?.toString() ?? '',
       ),
       TextColumn(
         'person_name',
-        'نام طرف حساب',
+        appL10n().workflowFieldDescCustomerName,
         formatter: (i) => (i as Map)['person_name']?.toString() ?? '',
       ),
       NumberColumn(
         'outstanding',
-        'مانده',
+        appL10n().installmentsTableRemaining,
         formatter: (i) => _amount((i as Map)['outstanding']),
       ),
       NumberColumn(
         '0_30',
-        '۰ تا ۳۰ روز',
+        appL10n().agingSh0To30Days,
         formatter: (i) => _amount((i as Map)['0_30']),
       ),
       NumberColumn(
         '31_60',
-        '۳۱ تا ۶۰ روز',
+        appL10n().agingSh31To60Days,
         formatter: (i) => _amount((i as Map)['31_60']),
       ),
       NumberColumn(
         '61_90',
-        '۶۱ تا ۹۰ روز',
+        appL10n().agingSh61To90Days,
         formatter: (i) => _amount((i as Map)['61_90']),
       ),
       NumberColumn(
         '91_120',
-        '۹۱ تا ۱۲۰ روز',
+        appL10n().agingSh91To120Days,
         formatter: (i) => _amount((i as Map)['91_120']),
       ),
       NumberColumn(
         '120_plus',
-        'بیش از ۱۲۰ روز',
+        appL10n().agingShOver120Days,
         formatter: (i) => _amount((i as Map)['120_plus']),
       ),
       DateColumn(
         'last_transaction_date',
-        'آخرین تراکنش',
+        appL10n().agingShLastTransaction,
         formatter: (i) => _date((i as Map)['last_transaction_date']),
       ),
     ],
@@ -196,7 +198,7 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
                   SizedBox(
                     width: 200,
                     child: DateInputField(
-                      labelText: 'تا تاریخ',
+                      labelText: appL10n().dateTo,
                       value: _asOf,
                       calendarController: widget.calendarController,
                       onChanged: (value) => setState(() => _asOf = value),
@@ -206,8 +208,8 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
                     width: 200,
                     child: TextFormField(
                       controller: _minBalanceController,
-                      decoration: const InputDecoration(
-                        labelText: 'حداقل مانده',
+                      decoration: InputDecoration(
+                        labelText: appL10n().agingShMinimumBalance,
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
@@ -235,7 +237,7 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
                       _minBalanceController.clear();
                     }),
                     icon: const Icon(Icons.clear),
-                    label: const Text('پاک کردن'),
+                    label: Text(appL10n().clear),
                   ),
                 ],
               ),
@@ -262,8 +264,8 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
     width: 260,
     child: DropdownButtonFormField<int>(
       value: _fiscalYearId,
-      decoration: const InputDecoration(
-        labelText: 'سال مالی',
+      decoration: InputDecoration(
+        labelText: appL10n().installmentsFiltersFiscalYear,
         border: OutlineInputBorder(),
         isDense: true,
       ),
@@ -283,15 +285,15 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
     width: 250,
     child: DropdownButtonFormField<int?>(
       value: _currencyId,
-      decoration: const InputDecoration(
-        labelText: 'ارز',
+      decoration: InputDecoration(
+        labelText: appL10n().loanFacilitySummaryCurrency,
         border: OutlineInputBorder(),
         isDense: true,
       ),
       items: [
-        const DropdownMenuItem(
+        DropdownMenuItem(
           value: null,
-          child: Text('همه ارزها (معادل پایه)'),
+          child: Text(appL10n().pplTxAllCurrenciesBaseEquivalent),
         ),
         ..._currencies.map(
           (item) => DropdownMenuItem<int?>(
@@ -315,12 +317,12 @@ class _ArApAgingReportPageState extends State<ArApAgingReportPage> {
           runSpacing: 8,
           children: [
             _summaryValue(
-              'جمع مانده',
+              appL10n().installmentsSummaryRemaining,
               values['outstanding'] ?? values['total_outstanding'],
             ),
-            _summaryValue('۰ تا ۳۰ روز', values['0_30']),
-            _summaryValue('۳۱ تا ۶۰ روز', values['31_60']),
-            _summaryValue('بیش از ۱۲۰ روز', values['120_plus']),
+            _summaryValue(appL10n().agingSh0To30Days, values['0_30']),
+            _summaryValue(appL10n().agingSh31To60Days, values['31_60']),
+            _summaryValue(appL10n().agingShOver120Days, values['120_plus']),
           ],
         ),
       ),

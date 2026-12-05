@@ -81,7 +81,7 @@ async def get_user_app_permissions(
 	"""دریافت App Permissions کاربر"""
 	user = db.get(User, user_id)
 	if not user:
-		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+		raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
 	
 	return success_response(
 		data={
@@ -111,13 +111,13 @@ async def update_user_app_permissions(
 	# بررسی وجود کاربر
 	user = db.get(User, user_id)
 	if not user:
-		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+		raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
 	
 	# جلوگیری از تغییر permissions خودش
 	if user.id == ctx.get_user_id():
 		raise HTTPException(
 			status_code=403, 
-			detail="شما نمی‌توانید دسترسی‌های خود را تغییر دهید"
+			detail="CANNOT_CHANGE_OWN_PERMISSIONS"
 		)
 	
 	# فیلتر کردن فقط permissions معتبر
@@ -207,7 +207,7 @@ async def add_support_operator(
 	"""اضافه کردن اپراتور پشتیبانی"""
 	user = db.get(User, user_id)
 	if not user:
-		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+		raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
 	
 	# اضافه کردن permission
 	permissions = user.app_permissions or {}
@@ -239,7 +239,7 @@ async def remove_support_operator(
 	"""حذف اپراتور پشتیبانی"""
 	user = db.get(User, user_id)
 	if not user:
-		raise HTTPException(status_code=404, detail="کاربر یافت نشد")
+		raise HTTPException(status_code=404, detail="USER_NOT_FOUND")
 	
 	# حذف permission
 	if user.app_permissions and 'support_operator' in user.app_permissions:

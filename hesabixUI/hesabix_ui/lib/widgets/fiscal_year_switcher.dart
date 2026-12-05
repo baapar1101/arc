@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../core/fiscal_year_controller.dart';
 
 class FiscalYearSwitcher extends StatelessWidget {
@@ -29,7 +31,7 @@ class FiscalYearSwitcher extends StatelessWidget {
           await controller.setFiscalYearId(id, userInitiated: true);
           onChanged?.call();
         },
-        hint: const Text('سال مالی'),
+        hint: Text(appL10n().fiscalYear),
       ),
     );
   }

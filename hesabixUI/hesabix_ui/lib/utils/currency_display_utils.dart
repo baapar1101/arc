@@ -1,10 +1,11 @@
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/utils/number_formatters.dart';
 import 'package:hesabix_ui/utils/number_normalizer.dart';
 
 /// برچسب کوتاه برای tooltip و suffix مبلغ از نقشهٔ ارز کسب‌کار (API): نماد، یا کد، یا عنوان.
 String currencyUnitLabelFromBusinessCurrencyMap(
   Map<String, dynamic> currency, {
-  String fallback = 'ریال',
+  String fallback = '',
 }) {
   for (final key in ['symbol', 'code', 'title']) {
     final v = currency[key]?.toString().trim();
@@ -84,6 +85,7 @@ String formatDualCurrencyAmount({
 /// قالب پرداخت بین‌ارزی مطابق درخواست کاربر:
 /// `100$ (۱۶۰,۰۰۰,۰۰۰ ریال با نرخ ۱,۶۰۰,۰۰۰)`
 String formatCrossCurrencyPaymentDisplay({
+  required AppLocalizations l10n,
   required dynamic settlesAmount,
   required String invoiceCurrencyUnit,
   required dynamic paymentAmount,
@@ -115,32 +117,47 @@ String formatCrossCurrencyPaymentDisplay({
     rateDisplayUnit: rateDisplayUnit,
     baseCurrencyCode: baseCurrencyCode,
   );
-  return '$settles ($paid با نرخ $rateStr)';
+  return l10n.fxPaySettlesWithRate(settles, paid, rateStr);
 }
 
-/// برچسب وضعیت بدهکار/بستانکار/تسویه برای مانده.
-String personBalanceStatusLabel(String? status) {
+/// کد پایدار وضعیت مانده (مستقل از زبان نمایش).
+String personBalanceStatusCode(String? status) {
   final s = (status ?? '').trim();
   if (s.isEmpty) return '';
-  // API ممکن است فارسی یا انگلیسی بدهد
   switch (s.toLowerCase()) {
     case 'debtor':
     case 'بدهکار':
-      return 'بدهکار';
+      return 'debtor';
     case 'creditor':
     case 'بستانکار':
-      return 'بستانکار';
+      return 'creditor';
     case 'settled':
     case 'balanced':
     case 'صفر':
     case 'تسویه':
     case 'بالانس':
-      return 'تسویه';
+      return 'settled';
     case 'no_transaction':
     case 'بدون تراکنش':
-      return 'بدون تراکنش';
+      return 'no_transaction';
     default:
       return s;
+  }
+}
+
+/// برچسب وضعیت بدهکار/بستانکار/تسویه برای مانده.
+String personBalanceStatusLabel(String? status, AppLocalizations l10n) {
+  switch (personBalanceStatusCode(status)) {
+    case 'debtor':
+      return l10n.debit;
+    case 'creditor':
+      return l10n.credit;
+    case 'settled':
+      return l10n.personStatusSettled;
+    case 'no_transaction':
+      return l10n.personStatusNoTransaction;
+    default:
+      return (status ?? '').trim();
   }
 }
 
@@ -154,39 +171,44 @@ num absAmount(dynamic value) => (tryParseAmount(value) ?? 0).abs();
 
 String personBalanceStatusFromSignedAmount(dynamic balance) {
   final n = tryParseAmount(balance) ?? 0;
-  if (n > 0) return 'بستانکار';
-  if (n < 0) return 'بدهکار';
-  return 'تسویه';
+  if (n > 0) return 'creditor';
+  if (n < 0) return 'debtor';
+  return 'settled';
 }
 
 /// مانده شخص برای هدر/کارت: قدر مطلق + واحد + وضعیت.
 /// نمونه: `۱۲,۰۰۰,۰۰۰ ریال — بدهکار`
 String formatPersonNetBalanceDisplay({
   required dynamic balance,
+  required AppLocalizations l10n,
   String? status,
   String unit = '',
   int decimalPlaces = 0,
 }) {
-  final st = personBalanceStatusLabel(status);
-  if (st == 'بدون تراکنش') return st;
+  final code = personBalanceStatusCode(status);
+  if (code == 'no_transaction') return l10n.personStatusNoTransaction;
   final amount = formatAmountWithCurrencyUnit(
     absAmount(balance),
     unit: unit,
     decimalPlaces: decimalPlaces,
   );
-  final label = st.isNotEmpty ? st : personBalanceStatusFromSignedAmount(balance);
-  if (label.isEmpty || label == 'بدون تراکنش') return amount;
+  final label = code.isNotEmpty
+      ? personBalanceStatusLabel(status, l10n)
+      : personBalanceStatusLabel(personBalanceStatusFromSignedAmount(balance), l10n);
+  if (label.isEmpty || personBalanceStatusCode(status) == 'no_transaction') return amount;
   return '$amount — $label';
 }
 
 /// تراز متحرک کارت حساب: قدر مطلق + بدهکار/بستانکار/تسویه.
 String formatPersonRunningBalanceDisplay({
   required dynamic runningBalance,
+  required AppLocalizations l10n,
   String unit = '',
   int decimalPlaces = 0,
 }) {
   return formatPersonNetBalanceDisplay(
     balance: runningBalance,
+    l10n: l10n,
     status: personBalanceStatusFromSignedAmount(runningBalance),
     unit: unit,
     decimalPlaces: decimalPlaces,
@@ -200,7 +222,7 @@ String formatReportLedgerAmount({
   required bool amountsInBase,
   dynamic nativeAmount,
   String? documentCurrencyUnit,
-  String baseUnit = 'ریال',
+  String baseUnit = '',
   int baseDecimalPlaces = 0,
   int nativeDecimalPlaces = 2,
 }) {
@@ -260,13 +282,14 @@ String formatPersonCurrencyBalanceLine({
   required dynamic balance,
   required String currencyUnit,
   required String status,
+  required AppLocalizations l10n,
   dynamic baseEquivalent,
   String? baseUnit,
   bool isBaseCurrency = false,
   int balanceDecimalPlaces = 2,
   int baseDecimalPlaces = 0,
 }) {
-  final st = personBalanceStatusLabel(status);
+  final st = personBalanceStatusLabel(status, l10n);
   final nativeAbs = absAmount(balance);
   final native = formatAmountWithCurrencyUnit(
     nativeAbs,

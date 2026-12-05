@@ -49,12 +49,10 @@ def bulk_upsert_products_integration(
 ) -> Dict[str, Any]:
     items = body.get("items")
     if not isinstance(items, list):
-        raise ApiError("INVALID_REQUEST", "items باید آرایه باشد", http_status=400)
+        raise ApiError("INVALID_REQUEST", "INVALID_REQUEST", http_status=400)
 
     if len(items) > MAX_BULK_PRODUCT_ITEMS:
-        raise ApiError(
-            "BULK_TOO_LARGE",
-            f"حداکثر {MAX_BULK_PRODUCT_ITEMS} آیتم در هر درخواست مجاز است",
+        raise ApiError("BULK_TOO_LARGE", "BULK_TOO_LARGE",
             http_status=400,
         )
 

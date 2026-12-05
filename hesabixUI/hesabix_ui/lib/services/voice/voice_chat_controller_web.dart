@@ -1,11 +1,20 @@
 import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:web/web.dart' as web;
 
-import '../../core/api_client.dart';
 import 'voice_web_capture.dart';
 import 'voice_ws_client.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// VoiceChatController برای وب — پردازش صوت کاملاً محلی در مرورگر/سرور خودتان.
 class VoiceChatController {
@@ -53,7 +62,7 @@ class VoiceChatController {
     final authStore = ApiClient.getAuthStore();
     final apiKey = authStore?.apiKey;
     if (apiKey == null || apiKey.isEmpty) {
-      onError('کلید API موجود نیست.');
+      onError(_svcL10n().voiceWebTheApiKeyIsMissing);
       return;
     }
 
@@ -82,7 +91,7 @@ class VoiceChatController {
       onEvent: (event) => onEvent(event),
       onAudioFrame: _enqueuePcmForPlayback,
       onError: (e) => onError(e.toString()),
-      onDone: () => onError('اتصال صوت قطع شد.'),
+      onDone: () => onError(_svcL10n().voiceWebTheVoiceConnectionWasDropped),
       onReconnected: () => onEvent({'type': 'reconnected'}),
       preferBinaryDownlink: true,
     );
@@ -96,7 +105,7 @@ class VoiceChatController {
   Future<void> startRecording() async {
     if (!_started || _recording) return;
     if (_ctx == null) {
-      onError('AudioContext آماده نیست.');
+      onError(_svcL10n().voiceWebAudiocontextIsNotReady);
       return;
     }
 
@@ -118,7 +127,7 @@ class VoiceChatController {
       }
       _recording = true;
     } catch (e) {
-      onError('خطا در دسترسی به میکروفون: $e');
+      onError(_svcL10n().voiceWebMicrophoneAccessErrorP0('${e}'));
     }
   }
 

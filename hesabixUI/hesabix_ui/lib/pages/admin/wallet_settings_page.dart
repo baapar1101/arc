@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/services/currency_service.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../services/system_settings_service.dart';
 import '../../utils/error_extractor.dart';
@@ -58,12 +59,12 @@ class _WalletSettingsPageState extends State<WalletSettingsPage> {
     try {
       await _settingsService.setWalletBaseCurrencyCode(_selectedCurrencyCode ?? 'IRR');
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.show(context, message: t.saved);
       }
     } catch (e) {
       if (mounted) {
-        final t = AppLocalizations.of(context);
+        final t = appL10n();
         SnackBarHelper.showError(
           context,
           message: '${t.error}: ${ErrorExtractor.forContext(e, context)}',
@@ -74,10 +75,10 @@ class _WalletSettingsPageState extends State<WalletSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AdminCompactScaffold(
       title: t.walletSettingsTitle,
-      subtitle: adminTx(context, 'ارز پایه کیف پول سیستم', 'Base currency of the system wallet'),
+      subtitle: appL10n().aWalletSettingsPageBaseCurrencyOfTheSystemWallet,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -87,7 +88,7 @@ class _WalletSettingsPageState extends State<WalletSettingsPage> {
                     children: [
                       Text(_error!),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: _load, child: Text(adminTx(context, 'تلاش مجدد', 'Retry'))),
+                      FilledButton(onPressed: _load, child: Text(appL10n().loanFacilityRetry)),
                     ],
                   ),
                 )

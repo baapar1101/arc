@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/services/business_ftp_backup_service.dart';
 import 'package:hesabix_ui/services/errors/api_error.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
@@ -188,7 +189,7 @@ class _BusinessFtpBackupSettingsPageState extends State<BusinessFtpBackupSetting
   }
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final port = int.tryParse(_port.text.trim()) ?? 21;
     if (_host.text.trim().isEmpty || _username.text.trim().isEmpty) {
       SnackBarHelper.showError(context, message: t.error);
@@ -232,7 +233,7 @@ class _BusinessFtpBackupSettingsPageState extends State<BusinessFtpBackupSetting
   }
 
   Future<void> _delete() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final ok = await showGlassDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -258,7 +259,7 @@ class _BusinessFtpBackupSettingsPageState extends State<BusinessFtpBackupSetting
   }
 
   Future<void> _runTestJob() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final useSaved = _configured && _password.text.trim().isEmpty;
     if (!useSaved) {
       if (_host.text.trim().isEmpty || _username.text.trim().isEmpty || _password.text.trim().isEmpty) {
@@ -326,7 +327,7 @@ class _BusinessFtpBackupSettingsPageState extends State<BusinessFtpBackupSetting
   }
 
   Future<void> _runUsageScan() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (!_configured) {
       SnackBarHelper.showError(context, message: t.ftpNotConfigured);
       return;
@@ -384,7 +385,7 @@ class _BusinessFtpBackupSettingsPageState extends State<BusinessFtpBackupSetting
   }
 
   void _showResultDialog(String title, String body) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     showGlassDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -399,7 +400,7 @@ class _BusinessFtpBackupSettingsPageState extends State<BusinessFtpBackupSetting
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return Scaffold(
       appBar: AppBar(
         title: Text(t.ftpBackupSettingsTitle),

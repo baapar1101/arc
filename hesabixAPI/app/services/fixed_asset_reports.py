@@ -46,9 +46,7 @@ _LIVE = ("capitalized", "idle")
 
 def _ensure_plugin(db: Session, business_id: int) -> None:
 	if not check_fixed_assets_plugin_active(db, business_id):
-		raise ApiError(
-			"FIXED_ASSETS_PLUGIN_NOT_ACTIVE",
-			"افزونه کنترل اموال و دارایی ثابت برای این کسب‌وکار فعال نیست.",
+		raise ApiError("FIXED_ASSETS_PLUGIN_NOT_ACTIVE", "FIXED_ASSETS_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 			details={"plugin_code": "fixed_assets"},
 		)
@@ -76,14 +74,14 @@ def _optional_date(value: Any, field: str) -> Optional[date]:
 	try:
 		return date.fromisoformat(str(value).strip().split("T")[0])
 	except ValueError as exc:
-		raise ApiError("INVALID_DATE", f"تاریخ {field} نامعتبر است.", http_status=400) from exc
+		raise ApiError("INVALID_DATE", "INVALID_DATE", http_status=400) from exc
 
 
 def _period(from_date: Optional[date], to_date: Optional[date]) -> Tuple[date, date]:
 	start = from_date or date(date.today().year, 1, 1)
 	end = to_date or date.today()
 	if end < start:
-		raise ApiError("INVALID_DATE_RANGE", "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.", http_status=400)
+		raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
 	return start, end
 
 
@@ -131,7 +129,7 @@ def get_fixed_asset_report(
 	_ensure_plugin(db, business_id)
 	report = str(kind or "").strip()
 	if report not in REPORT_KINDS:
-		raise ApiError("INVALID_REPORT", "نوع گزارش اموال نامعتبر است.", http_status=400)
+		raise ApiError("INVALID_REPORT", "INVALID_REPORT", http_status=400)
 	start = _optional_date(from_date, "from_date")
 	end = _optional_date(to_date, "to_date")
 	cid = int(class_id) if class_id else None

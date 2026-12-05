@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
@@ -364,7 +365,7 @@ class _LabelPrintJobDialogState extends State<LabelPrintJobDialog> {
   }
 
   Future<void> _savePdf() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     try {
       final bytes = await _buildPdf();
       if (!mounted) return;
@@ -383,7 +384,7 @@ class _LabelPrintJobDialogState extends State<LabelPrintJobDialog> {
 
   Future<void> _systemPrint() async {
     if (kIsWeb) {
-      SnackBarHelper.showInfo(context, message: AppLocalizations.of(context).barcodeLabelPrintWebHint);
+      SnackBarHelper.showInfo(context, message: appL10n().barcodeLabelPrintWebHint);
       await _savePdf();
       return;
     }
@@ -397,7 +398,7 @@ class _LabelPrintJobDialogState extends State<LabelPrintJobDialog> {
   }
 
   Future<void> _printToProfile() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final profile = _selectedProfile;
     final detail = _detail;
     if (profile == null || detail == null) {
@@ -522,7 +523,7 @@ class _LabelPrintJobDialogState extends State<LabelPrintJobDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final cs = Theme.of(context).colorScheme;
     final wide = MediaQuery.sizeOf(context).width >= 900;
 
@@ -681,7 +682,7 @@ class _LabelPrintJobDialogState extends State<LabelPrintJobDialog> {
               DropdownMenuItem(
                 value: tpl.id,
                 child: Text(
-                  '${tpl.isDefault ? '★ ' : ''}${tpl.name}'
+                  '${tpl.isDefault ? '★ ' : ''}${tpl.name}' +
                   '${tpl.canvasWidthMm != null ? ' (${tpl.canvasWidthMm!.toStringAsFixed(0)}×${tpl.canvasHeightMm!.toStringAsFixed(0)})' : ''}',
                 ),
               ),
@@ -807,9 +808,9 @@ class _LabelPrintJobDialogState extends State<LabelPrintJobDialog> {
               isDense: true,
             ),
             items: [
-              const DropdownMenuItem(value: 'A4', child: Text('A4')),
-              const DropdownMenuItem(value: 'A5', child: Text('A5')),
-              const DropdownMenuItem(value: 'Letter', child: Text('Letter')),
+              DropdownMenuItem(value: 'A4', child: Text('A4')),
+              DropdownMenuItem(value: 'A5', child: Text('A5')),
+              DropdownMenuItem(value: 'Letter', child: Text('Letter')),
               DropdownMenuItem(value: 'custom', child: Text(t.barcodeLabelPaperCustom)),
             ],
             onChanged: (v) {
@@ -1074,7 +1075,7 @@ class _LabelPrintJobDialogState extends State<LabelPrintJobDialog> {
                     ? Center(child: Text(t.barcodeLabelPreviewEmpty))
                     : LabelPdfPreviewEmbed(
                         key: ValueKey(
-                          'preview-$_previewNonce-$_templateId-${_printSheet?.printMode}-'
+                          'preview-$_previewNonce-$_templateId-${_printSheet?.printMode}-' +
                           '${_designForPrint?.canvas.widthMm}x${_designForPrint?.canvas.heightMm}',
                         ),
                         pageFormat: _previewFormat(),

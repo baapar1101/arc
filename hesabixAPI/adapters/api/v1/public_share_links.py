@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.models.person import Person
 from adapters.db.session import get_db
+from app.core.i18n import ARABIC_SCRIPT_LOCALES, get_translator, negotiate_locale
 from app.core.responses import ApiError, success_response, format_datetime_fields
 from app.core.settings import get_settings
 from app.core.calendar import CalendarConverter
@@ -79,7 +80,7 @@ async def get_public_person_link(
 	return success_response(
 		data=payload,
 		request=request,
-		message="اطلاعات کارت حساب دریافت شد",
+		message="ACCOUNT_CARD_OK",
 	)
 
 
@@ -93,15 +94,15 @@ async def get_public_person_share_business_logo(
 ):
 	file_uuid = business_logo_file_id_for_person_share(db, code)
 	if not file_uuid:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	storage = FileStorageService(db)
 	try:
 		file_data = await storage.download_file(file_uuid)
 	except Exception:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	content = file_data.get("content") or b""
 	if not content:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	filename = file_data.get("filename") or "logo"
 	return StreamingResponse(
 		io.BytesIO(content),
@@ -127,7 +128,7 @@ async def get_public_invoice_details_endpoint(
 	return success_response(
 		data=details,
 		request=request,
-		message="جزئیات فاکتور دریافت شد",
+		message="INVOICE_DETAILS_OK",
 	)
 
 
@@ -169,7 +170,7 @@ async def get_public_invoice_document_link(
 	return success_response(
 		data=formatted_payload,
 		request=request,
-		message="اطلاعات فاکتور دریافت شد",
+		message="INVOICE_INFO_OK",
 	)
 
 
@@ -212,15 +213,15 @@ async def get_public_invoice_share_business_logo(
 ):
 	file_uuid = business_logo_file_id_for_invoice_share(db, code)
 	if not file_uuid:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	storage = FileStorageService(db)
 	try:
 		file_data = await storage.download_file(file_uuid)
 	except Exception:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	content = file_data.get("content") or b""
 	if not content:
-		raise HTTPException(status_code=404, detail="لوگو یافت نشد")
+		raise HTTPException(status_code=404, detail="LOGO_NOT_FOUND")
 	filename = file_data.get("filename") or "logo"
 	return StreamingResponse(
 		io.BytesIO(content),
@@ -263,9 +264,10 @@ async def get_public_invoice_document_pdf(
 			return unit
 		return "-"
 
-	is_fa = str(request.headers.get("Accept-Language") or "").lower().startswith("fa")
+	locale = negotiate_locale(request.headers.get("Accept-Language"))
+	tr = get_translator(locale)
 	calendar_header = (request.headers.get("X-Calendar-Type") or "").strip().lower()
-	calendar_type = calendar_header if calendar_header in {"jalali", "gregorian"} else ("jalali" if is_fa else "gregorian")
+	calendar_type = calendar_header if calendar_header in {"jalali", "gregorian"} else "gregorian"
 
 	def _fmt_date(raw_value):
 		if raw_value is None:
@@ -279,41 +281,38 @@ async def get_public_invoice_document_pdf(
 
 	def _status_label(v: str) -> str:
 		status = str(v or "").strip().lower()
-		if is_fa:
-			return {
-				"paid": "پرداخت‌شده",
-				"partial": "پرداخت ناقص",
-				"overdue": "سررسید گذشته",
-				"pending": "در انتظار",
-			}.get(status, status or "در انتظار")
-		return {
-			"paid": "Paid",
-			"partial": "Partial",
-			"overdue": "Overdue",
-			"pending": "Pending",
-		}.get(status, status or "Pending")
+		codes = {
+			"paid": "SHARE_STATUS_PAID",
+			"partial": "SHARE_STATUS_PARTIAL",
+			"overdue": "SHARE_STATUS_OVERDUE",
+			"pending": "SHARE_STATUS_PENDING",
+		}
+		defaults = {
+			"SHARE_STATUS_PAID": "Paid",
+			"SHARE_STATUS_PARTIAL": "Partial",
+			"SHARE_STATUS_OVERDUE": "Overdue",
+			"SHARE_STATUS_PENDING": "Pending",
+		}
+		code = codes.get(status, "SHARE_STATUS_PENDING")
+		if status and status not in codes:
+			return status
+		return tr.t(code, default=defaults[code])
 
 	def _invoice_type_label(doc_type: str) -> str:
 		key = str(doc_type or "").strip().lower()
-		if is_fa:
-			return {
-				"invoice_sales": "فروش",
-				"invoice_sales_return": "برگشت از فروش",
-				"invoice_purchase": "خرید",
-				"invoice_purchase_return": "برگشت از خرید",
-				"invoice_direct_consumption": "مصرف مستقیم",
-				"invoice_production": "تولید",
-				"invoice_waste": "ضایعات",
-			}.get(key, doc_type or "-")
-		return {
-			"invoice_sales": "Sales",
-			"invoice_sales_return": "Sales Return",
-			"invoice_purchase": "Purchase",
-			"invoice_purchase_return": "Purchase Return",
-			"invoice_direct_consumption": "Direct Consumption",
-			"invoice_production": "Production",
-			"invoice_waste": "Waste",
-		}.get(key, doc_type or "-")
+		codes = {
+			"invoice_sales": ("SHARE_TYPE_SALES", "Sales"),
+			"invoice_sales_return": ("SHARE_TYPE_SALES_RETURN", "Sales Return"),
+			"invoice_purchase": ("SHARE_TYPE_PURCHASE", "Purchase"),
+			"invoice_purchase_return": ("SHARE_TYPE_PURCHASE_RETURN", "Purchase Return"),
+			"invoice_direct_consumption": ("SHARE_TYPE_DIRECT_CONSUMPTION", "Direct Consumption"),
+			"invoice_production": ("SHARE_TYPE_PRODUCTION", "Production"),
+			"invoice_waste": ("SHARE_TYPE_WASTE", "Waste"),
+		}
+		item = codes.get(key)
+		if not item:
+			return doc_type or "-"
+		return tr.t(item[0], default=item[1])
 
 	def _normalize_line(row: dict) -> dict:
 		q = _num(row.get("quantity"))
@@ -366,7 +365,7 @@ async def get_public_invoice_document_pdf(
 				"line_total": line_total,
 				"attributes_display": "",
 			},
-			is_fa=is_fa,
+			locale=locale,
 		)
 
 	normalized_lines = [_normalize_line(row) for row in lines if isinstance(row, dict)]
@@ -441,7 +440,7 @@ async def get_public_invoice_document_pdf(
 		buyer_info = person_info
 
 	invoice_view = dict(invoice)
-	invoice_view["title"] = "فاکتور" if is_fa else "Invoice"
+	invoice_view["title"] = tr.t("SHARE_INVOICE_TITLE", default="Invoice")
 	invoice_view["issue_date"] = _fmt_date(invoice.get("document_date"))
 	invoice_view["invoice_type_name"] = _invoice_type_label(str(invoice.get("document_type") or ""))
 	invoice_view["subtotal"] = _num(totals.get("gross"))
@@ -477,7 +476,7 @@ async def get_public_invoice_document_pdf(
 	global_discount_print = build_global_discount_print_info(
 		extra if isinstance(extra, dict) else {},
 		line_discount_total=line_discount_total,
-		is_fa=is_fa,
+		locale=locale,
 	)
 	invoice_view["line_discount_total"] = global_discount_print["line_discount_total"]
 	invoice_view["global_discount_amount"] = global_discount_print["global_discount_amount"]
@@ -526,7 +525,7 @@ async def get_public_invoice_document_pdf(
 				if kind not in ("addition", "deduction"):
 					continue
 				amt = _num(row.get("amount"))
-				tr = _num(row.get("tax_rate"))
+				tax_rate_val = _num(row.get("tax_rate"))
 				tax_amt = _num(row.get("tax_amount"))
 				total = _num(row.get("total")) if row.get("total") is not None else (amt + tax_amt)
 				acc_id_int = None
@@ -545,9 +544,9 @@ async def get_public_invoice_document_pdf(
 					or (acc_code_map.get(acc_id_int) if acc_id_int is not None else None)
 				)
 				kind_label = (
-					("اضافه" if is_fa else "Addition")
+					tr.t("SHARE_KIND_ADDITION", default="Addition")
 					if kind == "addition"
-					else ("کسر" if is_fa else "Deduction")
+					else tr.t("SHARE_KIND_DEDUCTION", default="Deduction")
 				)
 				sign = 1 if kind == "addition" else -1
 				adjustments_net_signed += amt * sign
@@ -562,7 +561,7 @@ async def get_public_invoice_document_pdf(
 					"kind": kind,
 					"kind_label": kind_label,
 					"amount": amt,
-					"tax_rate": tr,
+					"tax_rate": tax_rate_val,
 					"tax_amount": tax_amt,
 					"total": total,
 					"signed_amount": amt * sign,
@@ -636,8 +635,9 @@ async def get_public_invoice_document_pdf(
 		}
 
 	template_context = {
-		"title_text": "فاکتور" if is_fa else "Invoice",
-		"is_fa": is_fa,
+		"title_text": tr.t("SHARE_INVOICE_TITLE", default="Invoice"),
+		"is_fa": locale in ARABIC_SCRIPT_LOCALES,
+		"tr": tr,
 		"generated_at": datetime.utcnow(),
 		"business_name": business.get("name") or "",
 		"business": {

@@ -1,5 +1,14 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/models/receipt_payment_document.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// پاسخ API برای لیست اسناد
 class ReceiptPaymentListResponse {
@@ -86,10 +95,10 @@ class ReceiptPaymentListService {
         final data = response.data['data'] as Map<String, dynamic>? ?? {};
         return ReceiptPaymentListResponse.fromJson(data);
       } else {
-        throw Exception('خطا در دریافت لیست اسناد: ${response.statusMessage}');
+        throw Exception(_svcL10n().rpListErrorLoadingTheDocumentListP0('${response.statusMessage}'));
       }
     } catch (e) {
-      throw Exception('خطا در دریافت لیست اسناد: $e');
+      throw Exception(_svcL10n().rpListErrorLoadingTheDocumentListP0('${e}'));
     }
   }
 
@@ -105,7 +114,7 @@ class ReceiptPaymentListService {
         return null;
       }
     } catch (e) {
-      throw Exception('خطا در دریافت جزئیات سند: $e');
+      throw Exception(_svcL10n().rpListErrorLoadingDocumentDetailsP0('${e}'));
     }
   }
 
@@ -116,7 +125,7 @@ class ReceiptPaymentListService {
 
       return response.statusCode == 200;
     } catch (e) {
-      throw Exception('خطا در حذف سند: $e');
+      throw Exception(_svcL10n().rpListErrorDeletingTheDocumentP0('${e}'));
     }
   }
 
@@ -129,7 +138,7 @@ class ReceiptPaymentListService {
       }
       return true;
     } catch (e) {
-      throw Exception('خطا در حذف اسناد: $e');
+      throw Exception(_svcL10n().rpListErrorDeletingTheDocumentsP0('${e}'));
     }
   }
 
@@ -207,7 +216,7 @@ class ReceiptPaymentListService {
         'net_amount': receiptsTotal - paymentsTotal,
       };
     } catch (e) {
-      throw Exception('خطا در دریافت آمار: $e');
+      throw Exception(_svcL10n().rpListErrorLoadingStatisticsP0('${e}'));
     }
   }
 }

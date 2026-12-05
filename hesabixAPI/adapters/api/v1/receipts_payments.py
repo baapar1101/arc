@@ -250,16 +250,14 @@ async def get_receipt_payment_endpoint(
     result = get_receipt_payment(db, document_id)
     
     if not result:
-        raise ApiError(
-            "DOCUMENT_NOT_FOUND",
-            "Receipt/Payment document not found",
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND",
             http_status=404
         )
     
     # بررسی دسترسی
     business_id = result.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     return success_response(
         data=format_datetime_fields(result, request),
@@ -292,14 +290,12 @@ async def delete_receipt_payment_endpoint(
     if result:
         business_id = result.get("business_id")
         if business_id and not ctx.can_access_business(business_id):
-            raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+            raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     ok = delete_receipt_payment(db, document_id)
     
     if not ok:
-        raise ApiError(
-            "DOCUMENT_NOT_FOUND",
-            "Receipt/Payment document not found",
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND",
             http_status=404
         )
     
@@ -327,11 +323,11 @@ async def update_receipt_payment_endpoint(
     # دریافت سند برای بررسی دسترسی
     result = get_receipt_payment(db, document_id)
     if not result:
-        raise ApiError("DOCUMENT_NOT_FOUND", "Receipt/Payment document not found", http_status=404)
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND", http_status=404)
 
     business_id = result.get("business_id")
     if business_id and not ctx.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
     updated = update_receipt_payment(db, document_id, ctx.get_user_id(), body)
     return success_response(
@@ -357,7 +353,7 @@ async def export_receipts_payments_excel(
     """خروجی Excel لیست اسناد دریافت و پرداخت"""
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-    from app.core.i18n import negotiate_locale
+    from app.core.i18n import negotiate_locale, get_translator, apply_format, ARABIC_SCRIPT_LOCALES
     
     # Build query dict from flat body
     # For export, we limit to reasonable number to prevent memory issues
@@ -450,7 +446,7 @@ async def export_receipts_payments_excel(
 
     # Locale and RTL/LTR handling
     locale = negotiate_locale(request.headers.get("Accept-Language"))
-    if locale == 'fa':
+    if locale in ARABIC_SCRIPT_LOCALES:
         try:
             ws.sheet_view.rightToLeft = True
         except Exception:
@@ -481,7 +477,7 @@ async def export_receipts_payments_excel(
             cell.border = border
             
             # RTL alignment for Persian text
-            if locale == 'fa' and isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in value):
+            if isinstance(value, str) and any('\u0600' <= c <= '\u06FF' for c in value):
                 cell.alignment = Alignment(horizontal="right")
 
     # Auto-width columns
@@ -553,16 +549,14 @@ async def export_single_receipt_payment_pdf(
     # دریافت سند
     result = get_receipt_payment(db, document_id)
     if not result:
-        raise ApiError(
-            "DOCUMENT_NOT_FOUND",
-            "Receipt/Payment document not found",
+        raise ApiError("DOCUMENT_NOT_FOUND", "DOCUMENT_NOT_FOUND",
             http_status=404
         )
     
     # بررسی دسترسی
     business_id = result.get("business_id")
     if business_id and not auth_context.can_access_business(business_id):
-        raise ApiError("FORBIDDEN", "Access denied", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
     
     # دریافت اطلاعات کسب‌وکار + فایل‌های گرافیکی (لوگو/مهر/امضا)
     business_name = ""
@@ -664,6 +658,7 @@ async def export_single_receipt_payment_pdf(
     # Locale handling
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
     
     # آماده‌سازی داده‌ها
     doc_type_name = result.get("document_type_name", "")
@@ -676,9 +671,9 @@ async def export_single_receipt_payment_pdf(
     
     # تاریخ تولید
     now = datetime.datetime.now().strftime('%Y/%m/%d %H:%M')
-    title_text = f"سند {doc_type_name}" if is_fa else f"{doc_type_name} Document"
-    label_biz = "کسب و کار" if is_fa else "Business"
-    label_date = "تاریخ تولید" if is_fa else "Generated Date"
+    title_text = apply_format(tr.t("UI_DOC_TYPE_NAME_DOCUMENT", default="{doc_type_name} Document"), doc_type_name=doc_type_name)
+    label_biz = tr.t("UI_BUSINESS", default="Business")
+    label_date = tr.t("UI_GENERATED_DATE", default="Generated Date")
     try:
         from app.services.print_footer_settings import build_generated_at_pdf_footer
 
@@ -693,9 +688,10 @@ async def export_single_receipt_payment_pdf(
             formatted_generated_at=now,
             preparer_name=(result.get("created_by_name") or pn or None),
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
-        footer_text = f"تولید شده در {now}" if is_fa else f"Generated at {now}"
+        footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)
 
     # تلاش برای رندر با قالب سفارشی (receipts_payments/detail)
     resolved_html = None
@@ -720,6 +716,7 @@ async def export_single_receipt_payment_pdf(
             "title_text": title_text,
             "generated_at": now,
             "is_fa": is_fa,
+            "tr": tr,
             "business_logo_data_uri": business_logo_data_uri,
             "business_stamp_data_uri": business_stamp_data_uri,
             "owner_signature_data_uri": owner_signature_data_uri,
@@ -774,6 +771,7 @@ async def export_single_receipt_payment_pdf(
             "title_text": title_text,
             "generated_at": now,
             "is_fa": is_fa,
+            "tr": tr,
             "paper_size": paper_size,
             "orientation": orientation,
             "footer_text": footer_text,
@@ -904,12 +902,13 @@ async def export_receipts_payments_pdf(
     # Locale handling
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     is_fa = locale == 'fa'
+    tr = get_translator(locale)
     
     # Prepare data for HTML
     now = datetime.datetime.now().strftime('%Y/%m/%d %H:%M')
-    title_text = "لیست اسناد دریافت و پرداخت" if is_fa else "Receipts & Payments List"
-    label_biz = "کسب و کار" if is_fa else "Business"
-    label_date = "تاریخ تولید" if is_fa else "Generated Date"
+    title_text = tr.t("UI_RECEIPTS_PAYMENTS_LIST", default="Receipts & Payments List")
+    label_biz = tr.t("UI_BUSINESS", default="Business")
+    label_date = tr.t("UI_GENERATED_DATE", default="Generated Date")
     try:
         from app.services.print_footer_settings import build_generated_at_pdf_footer
 
@@ -924,9 +923,10 @@ async def export_receipts_payments_pdf(
             formatted_generated_at=now,
             preparer_name=pn or None,
             is_fa=is_fa,
+            locale=locale,
         )
     except Exception:
-        footer_text = f"تولید شده در {now}" if is_fa else f"Generated at {now}"
+        footer_text = apply_format(tr.t("UI_GENERATED_AT_NOW", default="Generated at {now}"), now=now)
 
     # Create headers HTML
     headers_html = ''.join(f'<th>{escape(header)}</th>' for header in headers)
@@ -950,6 +950,7 @@ async def export_receipts_payments_pdf(
         "business_name": business_name,
         "generated_at": now,
         "is_fa": is_fa,
+        "tr": tr,
         "headers": headers,
         "keys": keys,
         "items": items,

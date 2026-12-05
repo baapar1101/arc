@@ -29,7 +29,7 @@ class ScriptRunCreatePayload(BaseModel):
 
 def _require_system_admin(ctx: AuthContext) -> None:
 	if not ctx.is_superadmin():
-		raise ApiError("FORBIDDEN", "Superadmin access required", http_status=403)
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get(
@@ -59,9 +59,7 @@ def create_script_run_endpoint(
 ):
 	_require_system_admin(ctx)
 	if not payload.dry_run and (payload.confirmation or "").strip() not in ("RUN", "اجرا"):
-		raise ApiError(
-			"CONFIRMATION_REQUIRED",
-			"برای اجرای واقعی عبارت RUN یا اجرا را وارد کنید.",
+		raise ApiError("CONFIRMATION_REQUIRED", "CONFIRMATION_REQUIRED",
 			http_status=400,
 		)
 	created = create_script_run(

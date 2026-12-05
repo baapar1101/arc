@@ -289,9 +289,7 @@ class LegacyBusinessImporter:
         if not row:
             row = self.db.query(Currency).filter(Currency.code == "IRR").first()
         if not row:
-            raise ApiError(
-                "CURRENCY_NOT_FOUND",
-                "ارز پیش‌فرض در سیستم یافت نشد",
+            raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND",
                 http_status=500,
             )
         return int(row.id)

@@ -25,17 +25,17 @@ class TemplatePayload(BaseModel):
 	def validate_channel(ch: str) -> str:
 		allowed = {"telegram", "bale", "email", "sms", "inapp"}
 		if ch not in allowed:
-			raise HTTPException(status_code=400, detail=f"کانال نامعتبر است. مقادیر مجاز: {', '.join(sorted(allowed))}")
+			raise HTTPException(status_code=400, detail="INVALID_NOTIFICATION_CHANNEL")
 		return ch
 
 	@staticmethod
 	def validate_locale(loc: str | None) -> str | None:
 		if loc is None:
 			return None
-		allowed = {"fa", "en", "ar", "tr"}
+		allowed = {"fa", "fa-AF", "ps", "en", "ar", "tr", "ckb"}
 		loc_lower = loc.lower().strip()
 		if loc_lower not in allowed:
-			raise HTTPException(status_code=400, detail=f"زبان نامعتبر است. مقادیر مجاز: {', '.join(sorted(allowed))}")
+			raise HTTPException(status_code=400, detail="INVALID_NOTIFICATION_LOCALE")
 		return loc_lower
 
 	def model_post_init(self, __context: Any) -> None:  # type: ignore[override]
@@ -179,10 +179,7 @@ def create_template(
 	repo = NotificationTemplateRepository(db)
 	# بررسی duplicate
 	if repo.exists(event_key=payload.event_key, channel=payload.channel, locale=payload.locale):
-		raise HTTPException(
-			status_code=400,
-			detail=f"قالب با event_key='{payload.event_key}', channel='{payload.channel}', locale='{payload.locale or 'None'}' قبلاً وجود دارد"
-		)
+		raise HTTPException(status_code=400, detail="TEMPLATE_ALREADY_EXISTS")
 	obj = repo.create(
 		event_key=payload.event_key,
 		channel=payload.channel,
@@ -206,13 +203,10 @@ def update_template(
 	repo = NotificationTemplateRepository(db)
 	obj = repo.get_by_id(template_id)
 	if not obj:
-		raise HTTPException(status_code=404, detail="قالب یافت نشد")
+		raise HTTPException(status_code=404, detail="TEMPLATE_NOT_FOUND")
 	# بررسی duplicate (به جز خود قالب فعلی)
 	if repo.exists(event_key=payload.event_key, channel=payload.channel, locale=payload.locale, exclude_id=template_id):
-		raise HTTPException(
-			status_code=400,
-			detail=f"قالب با event_key='{payload.event_key}', channel='{payload.channel}', locale='{payload.locale or 'None'}' قبلاً وجود دارد"
-		)
+		raise HTTPException(status_code=400, detail="TEMPLATE_ALREADY_EXISTS")
 	obj = repo.update(
 		obj,
 		event_key=payload.event_key,
@@ -236,7 +230,7 @@ def delete_template(
 	repo = NotificationTemplateRepository(db)
 	obj = repo.get_by_id(template_id)
 	if not obj:
-		raise HTTPException(status_code=404, detail="قالب یافت نشد")
+		raise HTTPException(status_code=404, detail="TEMPLATE_NOT_FOUND")
 	repo.delete(obj)
 	return success_response({"ok": True}, request)
 
@@ -275,7 +269,19 @@ def preview_template(
 		out = env.from_string(str(text)).render(**context)
 		return success_response({"channel": channel, "subject": subj, "body": out}, request)
 	except (TemplateSyntaxError, UndefinedError) as e:
-		raise HTTPException(status_code=400, detail=f"خطا در قالب: {e}")
+		from app.core.i18n import apply_format, get_request_translator
+
+		tr = get_request_translator(request)
+		raise HTTPException(
+			status_code=400,
+			detail=apply_format(tr.t("TEMPLATE_SYNTAX_ERROR", default="Template error: {error}"), error=e),
+		)
 	except Exception as e:
-		raise HTTPException(status_code=400, detail=f"خطا در رندر: {e}")
+		from app.core.i18n import apply_format, get_request_translator
+
+		tr = get_request_translator(request)
+		raise HTTPException(
+			status_code=400,
+			detail=apply_format(tr.t("TEMPLATE_RENDER_ERROR", default="Render error: {error}"), error=e),
+		)
 

@@ -19,9 +19,7 @@ router = APIRouter(prefix="/admin/hscript", tags=["admin-hscript"])
 
 def _require_admin(ctx: AuthContext) -> None:
 	if not (ctx.is_superadmin() or ctx.has_app_permission("system_settings")):
-		raise ApiError(
-			"FORBIDDEN",
-			"system_settings permission required",
+		raise ApiError("FORBIDDEN", "FORBIDDEN",
 			http_status=403,
 		)
 

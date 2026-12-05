@@ -49,6 +49,7 @@ import 'package:hesabix_ui/widgets/ai/ai_chat_execution_mode_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_last_session_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_location.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_l10n.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -158,7 +159,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   set _voiceCollectData(bool value) => _voiceSession.collectData = value;
   CancelToken? _streamCancelToken;
   bool _autoScrollEnabled = true;
-  List<AIChatSuggestion> _suggestions = kDefaultAIChatSuggestions;
+  List<AIChatSuggestion> _suggestions = defaultAIChatSuggestions();
   List<Map<String, dynamic>> _proactiveAlerts = [];
   final Map<int, int> _messageFeedbackRatings = {};
   String _sessionSearch = '';
@@ -259,13 +260,13 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final reason = _availabilityInfo?['reason'] as String?;
     switch (reason) {
       case 'NO_ACTIVE_SUBSCRIPTION':
-        return 'برای استفاده از هوش مصنوعی، ابتدا یک پلن فعال کنید.';
+        return appL10n().aiChatActivateAPlanBeforeUsingAi;
       case 'QUOTA_EXCEEDED':
-        return 'سهمیه توکن شما تمام شده است.';
+        return appL10n().aiChatYourTokenQuotaIsUsedUp;
       case 'INSUFFICIENT_FUNDS':
-        return 'موجودی کیف پول برای این درخواست کافی نیست.';
+        return appL10n().aiChatWalletBalanceIsNotEnoughFor;
       default:
-        return 'در حال حاضر امکان استفاده از دستیار وجود ندارد.';
+        return appL10n().aiChatTheAssistantIsNotAvailableRight;
     }
   }
 
@@ -326,7 +327,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     if (next == _executionMode) return;
     if (_showWriteApprovalBanner) {
       _showSnackbar(
-        'ابتدا عملیات در انتظار تأیید را تأیید یا لغو کنید، سپس حالت را تغییر دهید.',
+        appL10n().aiChatConfirmOrCancelPendingOperationsBefore,
       );
       return;
     }
@@ -334,20 +335,18 @@ class _AIChatDialogState extends State<AIChatDialog> {
       final confirmed = await showGlassDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('فعال‌سازی حالت خودکار'),
-          content: const Text(
-            'در این حالت دستیار می‌تواند تغییرات معمولی را بدون پرسیدن از شما '
-            'در سیستم اعمال کند. عملیات پرریسک (حذف، workflow و …) همچنان '
-            'نیاز به تأیید دارند.\n\nادامه می‌دهید؟',
+          title: Text(appL10n().aiChatEnableAutomaticMode),
+          content: Text(
+            '${appL10n().aiChatInThisModeTheAssistantCan}${appL10n().aiChatInTheSystemHighRiskOperations}${appL10n().aiChatRequireConfirmationContinue}',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('انصراف'),
+              child: Text(appL10n().cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('فعال‌سازی'),
+              child: Text(appL10n().activate),
             ),
           ],
         ),
@@ -488,7 +487,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final bid = widget.businessId;
     if (bid == null || _savingVoiceSettings) return;
     if (value && !_policyAllowCloudAudio) {
-      _showError(AppLocalizations.of(context).aiVoiceCloudDisabled);
+      _showError(appL10n().aiVoiceCloudDisabled);
       return;
     }
     setState(() => _savingVoiceSettings = true);
@@ -552,7 +551,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
   Future<void> _toggleDictate() async {
     if (widget.businessId == null || _voice != null || _voiceStarting) return;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     if (_dictateBusy) return;
     if (_dictating) {
       setState(() {
@@ -621,7 +620,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   Future<void> _speakMessage(AIChatMessage message) async {
     final text = message.content.trim();
     if (text.isEmpty || widget.businessId == null) return;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final key = aiChatSpeakKey(message);
     if (_speakingMessageKey == key) {
       await _ttsPlayer.stop();
@@ -684,7 +683,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final pricing = _selectedModelPricingHint();
     final resolved = _lastResolvedModelLabel;
     if (resolved != null && resolved.isNotEmpty) {
-      final tail = 'آخرین پاسخ با $resolved';
+      final tail = appL10n().aiChatLastReplyWithP0('${resolved}');
       return pricing != null && pricing.isNotEmpty ? '$pricing · $tail' : tail;
     }
     return pricing;
@@ -695,7 +694,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   }
 
   String _resolveToolLabel(String tool, String? toolKey) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     return aiToolLabel(l10n, tool, toolKey: toolKey);
   }
 
@@ -786,11 +785,11 @@ class _AIChatDialogState extends State<AIChatDialog> {
         businessId: widget.businessId,
       );
       if (!mounted) return;
-      _showSnackbar(AppLocalizations.of(context).aiMemoryPinned);
+      _showSnackbar(appL10n().aiMemoryPinned);
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).aiMemoryError(
+        appL10n().aiMemoryError(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -799,7 +798,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
   void _copyToClipboard(String text) {
     Clipboard.setData(ClipboardData(text: text));
-    _showSnackbar(AppLocalizations.of(context).aiChatCopied);
+    _showSnackbar(appL10n().aiChatCopied);
   }
 
   void _stopGenerating({
@@ -839,7 +838,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       _stream.clear();
     });
     if (showNotice) {
-      _showSnackbar(AppLocalizations.of(context).aiChatGenerationStopped);
+      _showSnackbar(appL10n().aiChatGenerationStopped);
     }
   }
 
@@ -858,7 +857,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
     int rating = 4;
     final ctrl = TextEditingController();
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final ok =
         await showGlassDialog<bool>(
           context: context,
@@ -924,11 +923,11 @@ class _AIChatDialogState extends State<AIChatDialog> {
         feedbackText: ctrl.text,
       );
       if (!mounted) return;
-      _showSnackbar(AppLocalizations.of(context).aiChatFeedbackSaved);
+      _showSnackbar(appL10n().aiChatFeedbackSaved);
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).aiChatFeedbackFailed(
+        appL10n().aiChatFeedbackFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -987,7 +986,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       if (!mounted) return;
       setState(_thread.failSessionsLoad);
       _showError(
-        AppLocalizations.of(context).aiChatSessionsLoadFailed(
+        appL10n().aiChatSessionsLoadFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1050,7 +1049,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
     var active = await _aiService.getActiveAgentRun(sessionId: sessionId);
     if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
 
     if (active != null && active.isGenerating) {
       final runId = active.runId;
@@ -1138,7 +1137,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     } catch (e) {
       if (!mounted) return false;
       _showError(
-        AppLocalizations.of(context).aiChatStartConversationFailed(
+        appL10n().aiChatStartConversationFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1188,7 +1187,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       if (!mounted) return;
       setState(_thread.failSelectSession);
       _showError(
-        AppLocalizations.of(context).aiChatMessagesLoadFailed(
+        appL10n().aiChatMessagesLoadFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1254,7 +1253,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final file = result.files.first;
     final bytes = file.bytes;
     if (bytes == null || bytes.isEmpty) {
-      _showError(AppLocalizations.of(context).aiChatEmptyFile);
+      _showError(appL10n().aiChatEmptyFile);
       return;
     }
     if (!await _ensureSession()) return;
@@ -1265,12 +1264,12 @@ class _AIChatDialogState extends State<AIChatDialog> {
         bytes: bytes,
       );
       if (!mounted) return;
-      _showSnackbar(AppLocalizations.of(context).aiChatAttachmentAdded);
+      _showSnackbar(appL10n().aiChatAttachmentAdded);
       await _loadAttachments();
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).aiChatAttachmentUploadFailed(
+        appL10n().aiChatAttachmentUploadFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1335,15 +1334,15 @@ class _AIChatDialogState extends State<AIChatDialog> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'جستجو در گفت‌وگو',
+                    appL10n().aiChatSearchConversation,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: searchCtrl,
                     autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: 'عبارت جستجو…',
+                    decoration: InputDecoration(
+                      hintText: appL10n().aiChatSearch,
                       prefixIcon: Icon(Icons.search_rounded),
                       border: OutlineInputBorder(),
                     ),
@@ -1356,7 +1355,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                     )
                   else if (hits.isEmpty)
                     Text(
-                      'نتیجه‌ای نیست',
+                      appL10n().aiChatNoResults,
                       style: Theme.of(context).textTheme.bodyMedium,
                     )
                   else
@@ -1374,7 +1373,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                   ? '${content.substring(0, 120)}…'
                                   : content,
                             ),
-                            subtitle: Text(role == 'user' ? 'شما' : 'دستیار'),
+                            subtitle: Text(role == 'user' ? appL10n().aiChatYou : appL10n().aiChatAssistant),
                             onTap: () => Navigator.pop(ctx),
                           );
                         },
@@ -1444,7 +1443,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       debugPrint('[AIChatDialog] Error checking availability before send: $e');
       if (!mounted) return false;
       _showError(
-        AppLocalizations.of(context).aiStreamAvailabilityCheckFailed(
+        appL10n().aiStreamAvailabilityCheckFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1507,16 +1506,16 @@ class _AIChatDialogState extends State<AIChatDialog> {
         await showGlassDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('حذف گفت‌وگو'),
-            content: const Text('آیا از حذف این گفت‌وگو مطمئن هستید؟'),
+            title: Text(appL10n().aiChatDeleteConversation),
+            content: Text(appL10n().aiChatDeleteThisConversation),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('لغو'),
+                child: Text(appL10n().aiVoiceAdminCancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('حذف'),
+                child: Text(appL10n().reportTemplateDelete),
               ),
             ],
           ),
@@ -1527,7 +1526,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     try {
       await _aiService.deleteChatSession(session.id!);
       if (!mounted) return;
-      _showSnackbar(AppLocalizations.of(context).aiChatConversationDeleted);
+      _showSnackbar(appL10n().aiChatConversationDeleted);
       final wasCurrent = _currentSession?.id == session.id;
       await _loadSessions();
       if (!mounted) return;
@@ -1537,7 +1536,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).aiChatDeleteConversationFailed(
+        appL10n().aiChatDeleteConversationFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1583,11 +1582,11 @@ class _AIChatDialogState extends State<AIChatDialog> {
             functionResults: msg.functionResults,
           );
         });
-        _showSnackbar(AppLocalizations.of(context).aiChatMessageUpdated);
+        _showSnackbar(appL10n().aiChatMessageUpdated);
       } catch (e) {
         if (!mounted) return;
         _showError(
-          AppLocalizations.of(context).aiChatEditFailed(
+          appL10n().aiChatEditFailed(
             ErrorExtractor.forContext(e, context),
           ),
         );
@@ -1622,7 +1621,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         cancelToken: token,
         onComplete: (_, __) {},
       ),
-      errorLabel: AppLocalizations.of(context).aiChatErrorLabelEdit,
+      errorLabel: appL10n().aiChatErrorLabelEdit,
     );
   }
 
@@ -1641,12 +1640,12 @@ class _AIChatDialogState extends State<AIChatDialog> {
       final matches = _sessions.where((s) => s.id == newId);
       if (matches.isNotEmpty) {
         await _selectSession(matches.first);
-        _showSnackbar(AppLocalizations.of(context).aiChatForkOpened);
+        _showSnackbar(appL10n().aiChatForkOpened);
       }
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).aiChatForkFailed(
+        appL10n().aiChatForkFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1659,14 +1658,14 @@ class _AIChatDialogState extends State<AIChatDialog> {
       final data = await _aiService.exportChatSession(_currentSession!.id!);
       final md = data['markdown'] as String? ?? '';
       if (md.isEmpty) {
-        _showSnackbar(AppLocalizations.of(context).aiChatExportEmpty);
+        _showSnackbar(appL10n().aiChatExportEmpty);
         return;
       }
       await Share.share(md, subject: data['title'] as String?);
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).aiChatExportFailed(
+        appL10n().aiChatExportFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1724,13 +1723,13 @@ class _AIChatDialogState extends State<AIChatDialog> {
       setState(() => _messageFeedbackRatings[msg.id!] = rating);
       _showSnackbar(
         rating > 0
-            ? AppLocalizations.of(context).aiChatFeedbackThanks
-            : AppLocalizations.of(context).aiChatFeedbackSaved,
+            ? appL10n().aiChatFeedbackThanks
+            : appL10n().aiChatFeedbackSaved,
       );
     } catch (e) {
       if (!mounted) return;
       _showError(
-        AppLocalizations.of(context).aiChatFeedbackFailed(
+        appL10n().aiChatFeedbackFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1738,7 +1737,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   }
 
   String _friendlyStreamError(AIChatStreamTurnOutcome outcome) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     switch (outcome.errorCode) {
       case 'STREAM_STALL':
         return l10n.aiStreamStallError;
@@ -1817,7 +1816,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         _continueStopMessage = outcome.continueStopMessage;
       } else {
         _streamErrorMessage =
-            AppLocalizations.of(context).aiChatEmptyAssistantReply;
+            appL10n().aiChatEmptyAssistantReply;
         _streamErrorRecoverable = true;
       }
       _syncPendingWriteApprovalFromMessages();
@@ -1897,8 +1896,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
         _stream.clear();
       });
       _showError(
-        AppLocalizations.of(context).aiChatActionFailed(
-          errorLabel ?? AppLocalizations.of(context).aiChatErrorLabelReply,
+        appL10n().aiChatActionFailed(
+          errorLabel ?? appL10n().aiChatErrorLabelReply,
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -1966,7 +1965,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         sseCursor: _sseCursor,
         cancelToken: cancelToken,
       ),
-      errorLabel: AppLocalizations.of(context).aiContinueAnalysis,
+      errorLabel: appL10n().aiContinueAnalysis,
     );
   }
 
@@ -1975,7 +1974,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     if (_messages.isEmpty) return;
     final last = _messages.last;
     if (last.role != MessageRole.assistant) {
-      _showSnackbar(AppLocalizations.of(context).aiChatRegenerateNeedsAssistant);
+      _showSnackbar(appL10n().aiChatRegenerateNeedsAssistant);
       return;
     }
 
@@ -1992,7 +1991,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         cancelToken: token,
         onComplete: (_, __) {},
       ),
-      errorLabel: AppLocalizations.of(context).aiChatErrorLabelRegenerate,
+      errorLabel: appL10n().aiChatErrorLabelRegenerate,
     );
   }
 
@@ -2070,7 +2069,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   Future<void> _confirmWriteApproval() async {
     if (_sending) return;
     if (!_canConfirmWriteApproval) {
-      _showSnackbar(AppLocalizations.of(context).aiChatWriteApprovalNotFound);
+      _showSnackbar(appL10n().aiChatWriteApprovalNotFound);
       _clearWriteApprovalState();
       return;
     }
@@ -2090,7 +2089,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     bool requireExistingSession = false,
     bool silent = false,
   }) async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final plan = planChatSend(
       voiceActive: _voice != null,
       sending: _sending,
@@ -2189,7 +2188,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   }
 
   String _voiceErrorText(AIChatVoiceEventEffect effect) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final server = effect.errorServerMessage ?? l10n.aiChatUnknownError;
     switch (effect.errorKind) {
       case AIChatVoiceErrorMessageKind.timeout:
@@ -2215,7 +2214,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       _setVoicePhase(effect.phase!, statusEvent: effect.statusEventForPhase);
     }
     if (effect.showDummyTtsWarning) {
-      _showSnackbar(AppLocalizations.of(context).aiVoiceDummyTtsWarning);
+      _showSnackbar(appL10n().aiVoiceDummyTtsWarning);
     }
     if (effect.approvalDetail != null) {
       _stream.ingestVoiceApproval(effect.approvalDetail!);
@@ -2269,7 +2268,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                 sessionId: sessionId,
                 role: MessageRole.assistant,
                 content: commit.text.trim().isEmpty
-                    ? 'در انتظار تأیید شما'
+                    ? appL10n().aiChatWaitingForYourConfirmation
                     : commit.text,
                 tokensUsed: commit.tokensUsed,
                 functionResults: results.isEmpty ? null : results,
@@ -2360,7 +2359,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       if (!mounted) return;
       setState(_voiceSession.failStart);
       _showError(
-        AppLocalizations.of(context).aiChatVoiceStartFailed(
+        appL10n().aiChatVoiceStartFailed(
           ErrorExtractor.forContext(e, context),
         ),
       );
@@ -2420,22 +2419,22 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
     switch (reason) {
       case 'NO_ACTIVE_SUBSCRIPTION':
-        title = 'نیاز به اشتراک';
-        message = 'برای استفاده از هوش مصنوعی، ابتدا یک پلن را انتخاب کنید.';
+        title = appL10n().aiChatSubscriptionRequired;
+        message = appL10n().aiChatChooseAPlanBeforeUsingAi;
         final suggestions =
             (details?['suggestions'] as List?)?.cast<String>() ?? [];
         if (suggestions.isNotEmpty) message += '\n\n${suggestions.join('\n')}';
         actions = [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('بستن'),
+            child: Text(appL10n().close),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(context);
               _navigateToSubscription();
             },
-            child: const Text('مشاهده پلن‌ها'),
+            child: Text(appL10n().storageFilesViewPlans),
           ),
         ];
         break;
@@ -2449,25 +2448,25 @@ class _AIChatDialogState extends State<AIChatDialog> {
         final tokensLimit = subscription?['tokens_limit'] as int? ??
             extra?['tokens_limit'] as int? ??
             0;
-        title = 'سهمیه تمام شده';
+        title = appL10n().aiChatQuotaUsedUp;
         message = details?['message'] as String? ??
             errorData['message'] as String? ??
-            'سهمیه توکن شما تمام شده است.';
+            appL10n().aiChatYourTokenQuotaIsUsedUp;
         if (tokensLimit > 0) {
           message =
-              '$message\n\nشما ${formatWithThousands(tokensUsed)} از ${formatWithThousands(tokensLimit)} توکن خود را استفاده کرده‌اید.';
+              appL10n().aiChatP0YouHaveUsedP1Of('${message}', '${formatWithThousands(tokensUsed)}', '${formatWithThousands(tokensLimit)}');
         }
         actions = [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('بستن'),
+            child: Text(appL10n().close),
           ),
           FilledButton(
             onPressed: () {
               Navigator.pop(context);
               _navigateToSubscription();
             },
-            child: const Text('ارتقا پلن'),
+            child: Text(appL10n().aiChatUpgradePlan),
           ),
         ];
         break;
@@ -2475,24 +2474,23 @@ class _AIChatDialogState extends State<AIChatDialog> {
         final wallet = details?['wallet'] as Map<String, dynamic>?;
         final balance = wallet?['balance'] as num? ?? 0;
         final estimatedCost = wallet?['estimated_cost'] as num? ?? 0;
-        title = 'موجودی کیف پول ناکافی';
+        title = appL10n().aiChatInsufficientWalletBalance;
         message =
-            'موجودی: ${balance.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} ریال\n'
-            'هزینه تخمینی: ${estimatedCost.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} ریال';
+            '${appL10n().aiChatBalanceP0Rial('${balance.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}')}${appL10n().aiChatEstimatedCostP0Rial('${estimatedCost.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}')}';
         actions = [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('بستن'),
+            child: Text(appL10n().close),
           ),
         ];
         break;
       default:
-        title = 'خطا';
-        message = details?['message'] as String? ?? 'خطای نامشخص';
+        title = appL10n().error;
+        message = details?['message'] as String? ?? appL10n().errorUnknown;
         actions = [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('بستن'),
+            child: Text(appL10n().close),
           ),
         ];
     }
@@ -2529,17 +2527,17 @@ class _AIChatDialogState extends State<AIChatDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  AppLocalizations.of(context).aiVoiceSettingsTitle,
+                  appL10n().aiVoiceSettingsTitle,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    AppLocalizations.of(context).aiVoiceImproveQualityTitle,
+                    appL10n().aiVoiceImproveQualityTitle,
                   ),
                   subtitle: Text(
-                    AppLocalizations.of(context).aiVoiceImproveQualitySubtitle,
+                    appL10n().aiVoiceImproveQualitySubtitle,
                   ),
                   value: _voiceCollectData,
                   onChanged: (v) => setState(() => _voiceCollectData = v),
@@ -2549,13 +2547,13 @@ class _AIChatDialogState extends State<AIChatDialog> {
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(
-                      AppLocalizations.of(context).aiVoiceBusinessAllowCloud,
+                      appL10n().aiVoiceBusinessAllowCloud,
                     ),
                     subtitle: Text(
                       _policyAllowCloudAudio
-                          ? AppLocalizations.of(context)
+                          ? appL10n()
                               .aiVoiceBusinessAllowCloudHint
-                          : AppLocalizations.of(context).aiVoiceCloudDisabled,
+                          : appL10n().aiVoiceCloudDisabled,
                     ),
                     value: _businessAllowCloudAudio,
                     onChanged: _savingVoiceSettings
@@ -2739,6 +2737,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                     _stream.contextUsagePercent,
                                 contextHistorySummarized:
                                     _stream.contextHistorySummarized,
+                                billedInputTokens: _stream.billedInputTokens,
+                                cacheHitRatio: _stream.cacheHitRatio,
                                 messagesLoading: _messagesLoading,
                                 sending: _sending,
                                 disabled: !_canUseAi,
@@ -2805,7 +2805,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 writeApprovalBlockedReason:
                                     (_canConfirmWriteApproval || _sending)
                                     ? null
-                                    : 'برای تأیید، همان گفت‌وگویی را از تاریخچه باز کنید که دستیار در آن درخواست تأیید کرده است.',
+                                    : appL10n().aiChatToConfirmOpenTheConversationFrom,
                                 onConfirmWriteApproval: _confirmWriteApproval,
                                 onDismissWriteApproval: () =>
                                     setState(_clearWriteApprovalState),
@@ -2847,7 +2847,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final scheme = theme.colorScheme;
     final compact = AIChatDesign.isCompactWidth(context);
     final embedded = widget.embeddedInShell;
-    final l10n = AppLocalizations.of(context);
+    final l10n = appL10n();
     final showHistoryBtn =
         !AIChatDesign.showPersistentSidebar(context) || _focusChatMode;
     final showSubtitle = _isGenerating;
@@ -2999,7 +2999,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
                 padding: const EdgeInsets.only(left: 6),
                 child: InputChip(
                   label: Text(
-                    att['filename'] as String? ?? 'فایل',
+                    att['filename'] as String? ?? appL10n().aiKnowledgeFile,
                     style: theme.textTheme.labelSmall,
                   ),
                   avatar: const Icon(
@@ -3041,7 +3041,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       return null;
     }
     final tokensRemaining = subscription?['tokens_remaining'] as int? ?? 0;
-    return 'اعتبار رو به اتمام — ${tokensRemaining.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')} توکن باقی‌مانده';
+    return appL10n().aiChatQuotaRunningLowP0TokensLeft('${tokensRemaining.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')}');
   }
 }
 
@@ -3079,7 +3079,7 @@ class _AiMoreMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<_AiMenuAction>(
-      tooltip: 'ابزارهای دستیار',
+      tooltip: appL10n().aiChatAssistantTools,
       icon: const Icon(Icons.more_horiz_rounded),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       position: PopupMenuPosition.under,
@@ -3119,55 +3119,55 @@ class _AiMoreMenu extends StatelessWidget {
               icon: focusMode
                   ? Icons.view_sidebar_rounded
                   : Icons.crop_landscape_rounded,
-              label: focusMode ? 'نمای کامل' : 'حالت تمرکز',
+              label: focusMode ? appL10n().aiChatFullView : appL10n().aiChatFocusMode,
             ),
           ),
         if (!isHomeMode && hasSession) ...[
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.search,
             child: _AiMenuItem(
               icon: Icons.search_rounded,
-              label: 'جستجو در پیام‌ها',
+              label: appL10n().aiChatSearchMessages,
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.memory,
             child: _AiMenuItem(
               icon: Icons.psychology_outlined,
-              label: 'حافظه دستیار',
+              label: appL10n().aiMemoryTitle,
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.export,
             child: _AiMenuItem(
               icon: Icons.ios_share_outlined,
-              label: 'خروجی گفت‌وگو',
+              label: appL10n().aiChatExportConversation,
             ),
           ),
         ],
         if (hasBusiness) ...[
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.connectors,
-            child: _AiMenuItem(icon: Icons.link_rounded, label: 'کانکتورها'),
+            child: _AiMenuItem(icon: Icons.link_rounded, label: appL10n().aiChatConnectors),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.knowledge,
             child: _AiMenuItem(
               icon: Icons.menu_book_outlined,
-              label: 'دانشنامه',
+              label: appL10n().aiChatKnowledgeBase,
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _AiMenuAction.skills,
             child: _AiMenuItem(
               icon: Icons.extension_outlined,
-              label: 'مهارت‌های AI',
+              label: appL10n().settingsAISkills,
             ),
           ),
         ],
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _AiMenuAction.voice,
-          child: _AiMenuItem(icon: Icons.tune_rounded, label: 'تنظیمات صدا'),
+          child: _AiMenuItem(icon: Icons.tune_rounded, label: appL10n().aiChatVoiceSettings),
         ),
       ],
     );
@@ -3242,7 +3242,7 @@ class _AIChatEditMessageDialogState extends State<_AIChatEditMessageDialog> {
   Widget build(BuildContext context) {
     final compact = AIChatDesign.isCompactWidth(context);
     return AlertDialog(
-      title: const Text('ویرایش پیام'),
+      title: Text(appL10n().crmWebChatEditMessageTitle),
       content: AIChatEnterToSend(
         focusNode: _focus,
         onSend: _submit,
@@ -3254,8 +3254,8 @@ class _AIChatEditMessageDialogState extends State<_AIChatEditMessageDialog> {
           textInputAction: TextInputAction.newline,
           decoration: InputDecoration(
             hintText: compact
-                ? 'متن جدید…'
-                : 'متن جدید… (Enter ارسال، Shift+Enter خط جدید)',
+                ? appL10n().crmWebChatEditMessageHint
+                : appL10n().aiChatNewMessageEnterSendShiftEnter,
             border: const OutlineInputBorder(),
           ),
         ),
@@ -3263,11 +3263,11 @@ class _AIChatEditMessageDialogState extends State<_AIChatEditMessageDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('انصراف'),
+          child: Text(appL10n().cancel),
         ),
         FilledButton(
           onPressed: _submit,
-          child: const Text('ارسال'),
+          child: Text(appL10n().taxStickySend),
         ),
       ],
     );

@@ -2829,6 +2829,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiMcpClientClaude => 'Claude';
 
   @override
+  String get aiMcpClientCursor => 'Cursor';
+
+  @override
   String get aiMcpClientOauth => 'OAuth assistant';
 
   @override
@@ -2914,6 +2917,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiMcpSearchTools => 'Search tools';
+
+  @override
+  String get aiMcpEnableAllTools => 'Enable all';
+
+  @override
+  String get aiMcpDisableAllTools => 'Disable all';
 
   @override
   String get aiMcpEnableWrites => 'Allow write tools';
@@ -9418,6 +9427,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get english => 'English';
+
+  @override
+  String get languagePersianIran => 'Persian (Iran)';
+
+  @override
+  String get languageDariAfghanistan => 'Dari (Afghanistan)';
+
+  @override
+  String get languagePashto => 'Pashto';
+
+  @override
+  String get languageArabic => 'Arabic';
+
+  @override
+  String get languageTurkish => 'Turkish';
+
+  @override
+  String get languageKurdishSorani => 'Kurdish (Sorani)';
+
+  @override
+  String get languageEnglish => 'English';
 
   @override
   String get zeroMeansUnlimited => '0 = Unlimited';
@@ -26323,4 +26353,28679 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsZohalStatisticsDescription =>
       'Usage and inquiry statistics for Zohal';
+
+  @override
+  String get procurementMenu => 'Procurement';
+
+  @override
+  String get pluginMarketplaceCategoryHrPayroll => 'HR & Payroll';
+
+  @override
+  String get pluginMarketplaceCategoryReporting => 'Reporting';
+
+  @override
+  String get systemReportStorageUsageTitle => 'Storage usage';
+
+  @override
+  String get systemReportStorageUsageDescription => 'File volume by business';
+
+  @override
+  String get systemReportInactiveBusinessesTitle => 'Inactive businesses';
+
+  @override
+  String get systemReportInactiveBusinessesDescription =>
+      'Businesses with no update for 90 days';
+
+  @override
+  String get systemReportFailedLoginsTitle => 'Failed logins';
+
+  @override
+  String get systemReportFailedLoginsDescription =>
+      'Failed sign-in and captcha events';
+
+  @override
+  String get systemReportSupportRevenueTitle => 'Support revenue';
+
+  @override
+  String get systemReportSupportRevenueDescription =>
+      'Support subscriptions and invoices';
+
+  @override
+  String get systemAdminOpsHomeTitle => 'Operations home';
+
+  @override
+  String get systemAdminOpsHomeDescription =>
+      'Notification queue, failed logins, storage, and schedules';
+
+  @override
+  String get systemAdminAuditTitle => 'Admin audit log';
+
+  @override
+  String get systemAdminAuditDescription =>
+      'Who changed configuration, backups, gifts, or the queue';
+
+  @override
+  String get systemAdminSchedulesTitle => 'Scheduled jobs';
+
+  @override
+  String get systemAdminSchedulesDescription =>
+      'Workflow cron and AI evaluation';
+
+  @override
+  String get systemAdminWalletsTitle => 'Wallet directory';
+
+  @override
+  String get systemAdminWalletsDescription =>
+      'Business balances and admin refunds';
+
+  @override
+  String get systemAdminHscriptTitle => 'HScript runs';
+
+  @override
+  String get systemAdminHscriptDescription =>
+      'Custom report runs across businesses';
+
+  @override
+  String get systemAdminLicensesTitle => 'License expiry';
+
+  @override
+  String get systemAdminLicensesDescription =>
+      'Next 30 days, recently expired, or overdue but still active';
+
+  @override
+  String get systemAdminOutboxTitle => 'Notification queue';
+
+  @override
+  String get systemAdminOutboxDescription =>
+      'Abandon failed rows; super admin only';
+
+  @override
+  String get systemAdminAiHubTitle => 'Artificial intelligence';
+
+  @override
+  String get systemAdminAiHubDescription =>
+      'Settings, keys, models, plans, and evaluation';
+
+  @override
+  String get systemAdminNotificationChannelsTitle =>
+      'System notification channels';
+
+  @override
+  String get systemAdminNotificationChannelsDescription =>
+      'Bot tokens, webhooks, and system SMS';
+
+  @override
+  String get settingsCategoryOperationsHome => 'Operations';
+
+  @override
+  String get settingsCategoryOperationsHomeDescription =>
+      'Live status, admin audit, and schedules';
+
+  @override
+  String get permissionScriptReportView => 'View script report builder';
+
+  @override
+  String get permissionScriptReportWrite => 'Edit & create scripts';
+
+  @override
+  String get permissionScriptReportPublish => 'Publish script reports';
+
+  @override
+  String get permissionScriptReportExport => 'Export script PDF/Excel';
+
+  @override
+  String get permissionScriptReportSchedule => 'Schedule script reports';
+
+  @override
+  String get permissionProcurementView => 'View procurement';
+
+  @override
+  String get permissionProcurementOperate => 'Operate procurement';
+
+  @override
+  String get permissionProcurementApprove => 'Approve procurement';
+
+  @override
+  String get permissionProcurementManage => 'Manage procurement';
+
+  @override
+  String get permissionProcurementAdmin => 'Administer procurement';
+
+  @override
+  String get permissionBasalamView => 'View Basalam integration';
+
+  @override
+  String get permissionBasalamManage => 'Manage Basalam settings';
+
+  @override
+  String get permissionBasalamSync => 'Basalam sync & publish';
+
+  @override
+  String get permissionSectionProcurement => 'Procurement';
+
+  @override
+  String get permissionSectionStoreIntegrations => 'Store integrations';
+
+  @override
+  String get permissionSectionScriptReportBuilder => 'Script report builder';
+
+  @override
+  String get permissionSectionBasalam => 'Basalam';
+
+  @override
+  String get permissionActionSchedule => 'Schedule';
+
+  @override
+  String get permissionActionPublish => 'Publish';
+
+  @override
+  String get permissionActionBasalamSync => 'Basalam sync';
+
+  @override
+  String get aiSessionPlanDefaultTitle => 'Work plan';
+
+  @override
+  String get aiSessionPlanReasoningTitle => 'Analysis & work plan';
+
+  @override
+  String aiSessionPlanProgressLabel(int completed, int total) {
+    return '$completed of $total steps done';
+  }
+
+  @override
+  String get aiSessionPlanSkipLabel => 'Skip';
+
+  @override
+  String get aiSessionPlanConfirmLabel => 'Done';
+
+  @override
+  String aiSessionPlanLinkedToolLabel(String tool) {
+    return 'Tool: $tool';
+  }
+
+  @override
+  String get aiStatusLoadingSessionPlan => 'Loading work plan…';
+
+  @override
+  String get aiCitationSourcesLabel => 'Sources';
+
+  @override
+  String get aiCitationUngroundedWarning =>
+      'Numbers in this answer are not linked to a source record.';
+
+  @override
+  String get aiActivatedSkillsLabel => 'Active skill';
+
+  @override
+  String get customerClubTabRewards => 'Rewards & campaigns';
+
+  @override
+  String get customerClubEventPointExpiry => 'Point expiry';
+
+  @override
+  String get customerClubEventReferralReward => 'Referral reward';
+
+  @override
+  String get customerClubEventSurveyReward => 'Survey reward';
+
+  @override
+  String get customerClubEventCampaignReward => 'Campaign reward';
+
+  @override
+  String get customerClubEventRewardRedemption => 'Reward redemption';
+
+  @override
+  String get customerClubEventInvoiceCustomerCorrection =>
+      'Invoice customer correction';
+
+  @override
+  String get customerClubReferralPointsLabel =>
+      'Referral points (inviter and new member)';
+
+  @override
+  String get customerClubSurveyPointsLabel => 'Points for survey responses';
+
+  @override
+  String get pdfDocumentSentToPrinter => 'Document sent to the print queue';
+
+  @override
+  String get pdfPrintDocument => 'Print document';
+
+  @override
+  String get pdfSavePdf => 'Save PDF';
+
+  @override
+  String get pdfSavedPrinterUnavailable =>
+      'The saved printer is unavailable. Select a printer in the print dialog.';
+
+  @override
+  String get printOutputAndPrinters => 'Output and printers on this device';
+
+  @override
+  String get printDefaultPrintAction => 'Default action for Print';
+
+  @override
+  String get printOpenPrinter => 'Open printer';
+
+  @override
+  String get printSaveOrDownloadPdf => 'Save or download PDF';
+
+  @override
+  String get printAskEveryTime => 'Ask every time';
+
+  @override
+  String get printDefaultPrinterByPaper => 'Default printer by paper size';
+
+  @override
+  String get printFindPrinters => 'Find printers';
+
+  @override
+  String get printChooseInDialog => 'Choose in print dialog';
+
+  @override
+  String get printSaveDeviceSettings => 'Save device settings';
+
+  @override
+  String get printDeviceSettingsSaved =>
+      'This device’s output settings were saved';
+
+  @override
+  String get printDeviceSettingsHint =>
+      'These settings are stored on this device for this business.';
+
+  @override
+  String get printFindPrintersHint =>
+      'Select “Find printers” to load printers installed in Windows.';
+
+  @override
+  String get printAndroidPrinterHint =>
+      'On Android, select the printer in the system print screen. Choose another printer there when needed.';
+
+  @override
+  String get printSystemDialogPrinterHint =>
+      'Select the printer in the system print dialog.';
+
+  @override
+  String get permissionSectionGoodsExpenseIncome => 'Expensed / incomed goods';
+
+  @override
+  String get publicProcurementSupplierResponse => 'Supplier response';
+
+  @override
+  String get publicProcurementDiscount => 'Discount';
+
+  @override
+  String get unsavedChangesLeaveTitle => 'Leave';
+
+  @override
+  String get unsavedChangesLeaveMessage => 'You have unsaved changes. Leave?';
+
+  @override
+  String get unsavedChangesStay => 'Stay';
+
+  @override
+  String get unsavedChangesLeave => 'Leave';
+
+  @override
+  String get workflowExecutionCompleted => 'Completed';
+
+  @override
+  String get workflowExecutionFailed => 'Failed';
+
+  @override
+  String get workflowExecutionRunning => 'Running';
+
+  @override
+  String get workflowExecutionPending => 'Pending';
+
+  @override
+  String get workflowExecutionCancelled => 'Cancelled';
+
+  @override
+  String get distributionWeekdayMon => 'Mon';
+
+  @override
+  String get distributionWeekdayTue => 'Tue';
+
+  @override
+  String get distributionWeekdayWed => 'Wed';
+
+  @override
+  String get distributionWeekdayThu => 'Thu';
+
+  @override
+  String get distributionWeekdayFri => 'Fri';
+
+  @override
+  String get distributionWeekdaySat => 'Sat';
+
+  @override
+  String get distributionWeekdaySun => 'Sun';
+
+  @override
+  String publicProcurementDeadline(String value) {
+    return 'Deadline: $value';
+  }
+
+  @override
+  String get publicProcurementFreight => 'Freight';
+
+  @override
+  String get publicProcurementDeliveryDays => 'Delivery days';
+
+  @override
+  String get publicProcurementPaymentDays => 'Payment days';
+
+  @override
+  String get publicProcurementSubmitBid => 'Submit bid';
+
+  @override
+  String get publicProcurementPriceRequired => 'Each line needs a price.';
+
+  @override
+  String get publicProcurementBidSaved => 'Bid saved.';
+
+  @override
+  String publicProcurementDelivery(String value) {
+    return 'Delivery: $value';
+  }
+
+  @override
+  String publicProcurementAlreadyAcknowledged(String value) {
+    return 'Already acknowledged at $value.';
+  }
+
+  @override
+  String publicProcurementLineQtyPrice(String qty, String price) {
+    return 'Qty $qty — price $price';
+  }
+
+  @override
+  String get publicProcurementAcknowledgeOrder => 'Acknowledge this order';
+
+  @override
+  String get publicProcurementNoticeNoAccounting =>
+      'This notice does not create an accounting document. Send the file to the buyer separately; this page has no public file upload.';
+
+  @override
+  String get publicProcurementYourInvoiceNumber => 'Your invoice number';
+
+  @override
+  String get publicProcurementAmount => 'Amount';
+
+  @override
+  String get publicProcurementNote => 'Note';
+
+  @override
+  String get publicProcurementReferenceAmountRequired =>
+      'A reference and a positive amount are required.';
+
+  @override
+  String get publicProcurementInvoiceNoticeSent =>
+      'Sent. This does not create an accounting document.';
+
+  @override
+  String get publicProcurementSendInvoiceNotice => 'Send invoice notice';
+
+  @override
+  String get procProductIdForReceiptAndInvoice =>
+      'Product id, for receipt and invoice';
+
+  @override
+  String get procGoodsOrService => 'goods or service';
+
+  @override
+  String get procDashboard => 'Dashboard';
+
+  @override
+  String get procNeeds => 'Needs';
+
+  @override
+  String get procOrders => 'Orders';
+
+  @override
+  String get procSourcing => 'Sourcing';
+
+  @override
+  String get procSuppliers => 'Suppliers';
+
+  @override
+  String get procBudgets => 'Budgets';
+
+  @override
+  String get procContracts => 'Contracts';
+
+  @override
+  String get procReorder => 'Reorder';
+
+  @override
+  String get procSearchTheLoadedLists => 'Search the loaded lists';
+
+  @override
+  String get procRequisitionsAwaitingApproval =>
+      'Requisitions awaiting approval';
+
+  @override
+  String get procOpenOrders => 'Open orders';
+
+  @override
+  String get procInvoiceExceptions => 'Invoice exceptions';
+
+  @override
+  String get procReorderSuggestions => 'Reorder suggestions';
+
+  @override
+  String get procContractsEndingWithin30Days =>
+      'Contracts ending within 30 days';
+
+  @override
+  String get procNoContractsAreEndingSoon => 'No contracts are ending soon.';
+
+  @override
+  String get procBudgetWarnings => 'Budget warnings';
+
+  @override
+  String get procNoBudgetHasReachedItsWarningThreshold =>
+      'No budget has reached its warning threshold.';
+
+  @override
+  String procAvailableP0(String p0) {
+    return 'Available $p0';
+  }
+
+  @override
+  String get procNoPurchaseNeedsYet => 'No purchase needs yet.';
+
+  @override
+  String get procCreateOrder => 'Create order';
+
+  @override
+  String get procRequestQuotes => 'Request quotes';
+
+  @override
+  String procQtyP0EstimateP1P2P3(String p0, String p1, String p2, String p3) {
+    return 'Qty $p0 — estimate $p1$p2$p3';
+  }
+
+  @override
+  String get procNoPurchaseOrdersYet => 'No purchase orders yet.';
+
+  @override
+  String procPersonP0TotalP1P2P3P4P5(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+  ) {
+    return 'Person $p0 — total $p1$p2$p3$p4$p5';
+  }
+
+  @override
+  String get procApproveAndCommit => 'Approve and commit';
+
+  @override
+  String get procSendToSupplier => 'Send to supplier';
+
+  @override
+  String get procCancelOpenQuantity => 'Cancel open quantity';
+
+  @override
+  String procRevokeP0Link(String p0) {
+    return 'Revoke $p0 link';
+  }
+
+  @override
+  String get procAttachments => 'Attachments';
+
+  @override
+  String procStepP0(String p0) {
+    return 'Step $p0';
+  }
+
+  @override
+  String procUserP0P1(String p0, String p1) {
+    return 'User $p0 — $p1';
+  }
+
+  @override
+  String procReturnP0(String p0) {
+    return 'Return $p0';
+  }
+
+  @override
+  String procReceiptP0(String p0) {
+    return 'Receipt $p0';
+  }
+
+  @override
+  String procWarehouseDocumentP0(String p0) {
+    return 'Warehouse document $p0';
+  }
+
+  @override
+  String procLineP0(String p0) {
+    return 'Line $p0';
+  }
+
+  @override
+  String procAcceptedP0RejectedP1QCP2(String p0, String p1, String p2) {
+    return 'Accepted $p0, rejected $p1, QC $p2';
+  }
+
+  @override
+  String procInvoiceDocumentP0(String p0) {
+    return 'Invoice document $p0';
+  }
+
+  @override
+  String procMatchP0P1(String p0, String p1) {
+    return 'Match $p0$p1';
+  }
+
+  @override
+  String procInvoiceNoticeP0(String p0) {
+    return 'Invoice notice $p0';
+  }
+
+  @override
+  String procAmountP0ThisNoticeIsNotAnAccountingDocument(String p0) {
+    return 'Amount $p0. This notice is not an accounting document.';
+  }
+
+  @override
+  String get procPrepayment => 'Prepayment';
+
+  @override
+  String procDocumentP0AmountP1(String p0, String p1) {
+    return 'Document $p0 — amount $p1';
+  }
+
+  @override
+  String procOrderedP0PriceP1DiscountP2TaxP3AcceptedP4InvoicedP5P6P7(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+    String p6,
+    String p7,
+  ) {
+    return 'Ordered $p0, price $p1, discount $p2, tax $p3, accepted $p4, invoiced $p5$p6$p7';
+  }
+
+  @override
+  String get procReceive => 'Receive';
+
+  @override
+  String get procNewRFQOrTender => 'New RFQ or tender';
+
+  @override
+  String get procNoSourcingEventYet => 'No sourcing event yet.';
+
+  @override
+  String get procBackToTheList => 'Back to the list';
+
+  @override
+  String get procInviteSuppliers => 'Invite suppliers';
+
+  @override
+  String get procRecordABid => 'Record a bid';
+
+  @override
+  String get procAddLine => 'Add line';
+
+  @override
+  String procQtyP0P1P2P3P4(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+  ) {
+    return 'Qty $p0$p1$p2$p3$p4';
+  }
+
+  @override
+  String get procOpenTechnical => 'Open technical';
+
+  @override
+  String get procOpenFinancial => 'Open financial';
+
+  @override
+  String get procRecordMinutes => 'Record minutes';
+
+  @override
+  String get procWeightedComparison => 'Weighted comparison';
+
+  @override
+  String procPersonP0(String p0) {
+    return 'Person $p0';
+  }
+
+  @override
+  String get procPriceSealed => 'price sealed';
+
+  @override
+  String get procQuoteLink => 'Quote link';
+
+  @override
+  String get procRevokeLink => 'Revoke link';
+
+  @override
+  String
+  get procNoSupplierProfileYetThePersonRecordStaysInPeopleThisListOnlyStoresApprovalSt =>
+      'No supplier profile yet. The person record stays in People; this list only stores approval status.';
+
+  @override
+  String get procScore => 'Score';
+
+  @override
+  String get procBudgetLine => 'Budget line';
+
+  @override
+  String get procNoProcurementBudgetYet => 'No procurement budget yet.';
+
+  @override
+  String get procAwaitingApproval => 'Awaiting approval';
+
+  @override
+  String get procReturn => 'Return';
+
+  @override
+  String get procReject => 'Reject';
+
+  @override
+  String get procReturned => 'Returned';
+
+  @override
+  String procIncreaseP0(String p0) {
+    return 'Increase $p0';
+  }
+
+  @override
+  String procTransferFromP0ToP1(String p0, String p1) {
+    return 'Transfer from $p0 to $p1';
+  }
+
+  @override
+  String procAmountP0P1(String p0, String p1) {
+    return 'Amount $p0 — $p1';
+  }
+
+  @override
+  String get procTransferBetweenLines => 'Transfer between lines';
+
+  @override
+  String
+  procOriginalP0AvailableP1TransferHoldP2CommittedP3UnitP4ProjectP5CostCenterP6(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+    String p6,
+  ) {
+    return 'Original $p0 — available $p1 — transfer hold $p2 — committed $p3 — unit $p4 — project $p5 — cost center $p6';
+  }
+
+  @override
+  String get procWarning => 'Warning';
+
+  @override
+  String get procIncrease => 'Increase';
+
+  @override
+  String get procNoContractsYet => 'No contracts yet.';
+
+  @override
+  String procEndsP0CeilingP1ReleasedP2P3P4P5P6P7(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+    String p6,
+    String p7,
+  ) {
+    return 'Ends $p0 — ceiling $p1 — released $p2$p3$p4$p5$p6$p7';
+  }
+
+  @override
+  String get procActivate => 'Activate';
+
+  @override
+  String get procReleaseOrder => 'Release order';
+
+  @override
+  String get procGuarantee => 'Guarantee';
+
+  @override
+  String get procRefreshFromReorderPoint => 'Refresh from reorder point';
+
+  @override
+  String
+  get procNoOpenSuggestionRefreshCreatesADraftNeedOnlyAfterYouConvertItNeverAnOrder =>
+      'No open suggestion. Refresh creates a draft need only after you convert it, never an order.';
+
+  @override
+  String get procInternalProductSources => 'Internal product sources';
+
+  @override
+  String procProductP0(String p0) {
+    return 'Product $p0';
+  }
+
+  @override
+  String
+  procSuggestedP0OnHandP1OpenPOP2LeadTimeP3DaysSourceP4LastPriceP5TheReorderPointI(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+  ) {
+    return 'Suggested $p0 — on hand $p1 — open PO $p2 — lead time $p3 days — source $p4 — last price $p5. The reorder point is for the whole product, not each warehouse.';
+  }
+
+  @override
+  String get procCreateNeed => 'Create need';
+
+  @override
+  String get procNew => 'New';
+
+  @override
+  String get procMode => 'Mode';
+
+  @override
+  String get procQuantityPriceTolerance => 'Quantity / price tolerance';
+
+  @override
+  String get procBudgetRequired => 'Budget required';
+
+  @override
+  String get procDirectPurchaseOrder => 'Direct purchase order';
+
+  @override
+  String get procEditSettings => 'Edit settings';
+
+  @override
+  String get procCostCenters => 'Cost centers';
+
+  @override
+  String get procNoCostCenterYet => 'No cost center yet.';
+
+  @override
+  String get procNewCostCenter => 'New cost center';
+
+  @override
+  String get procApprovalDelegate => 'Approval delegate';
+
+  @override
+  String get procPurchaseNeed => 'Purchase need';
+
+  @override
+  String get procOrgUnitNameWhenOfficeAutomationIsOff =>
+      'Org unit name when office automation is off';
+
+  @override
+  String get procDemandIsAlreadyCovered => 'Demand is already covered';
+
+  @override
+  String get procStockAndOpenOrdersAlreadyCoverThisQuantitySaveItAnyway =>
+      'Stock and open orders already cover this quantity. Save it anyway?';
+
+  @override
+  String get procSaveAnyway => 'Save anyway';
+
+  @override
+  String get procDone => 'Done';
+
+  @override
+  String get procEditPurchaseNeed => 'Edit purchase need';
+
+  @override
+  String get procEstimatedPrice => 'Estimated price';
+
+  @override
+  String get procDirectOrder => 'Direct order';
+
+  @override
+  String get procRequiredBeforeInvoicing => 'Required before invoicing.';
+
+  @override
+  String get procBudgetIdIfRequired => 'Budget id if required';
+
+  @override
+  String get procEditOrder => 'Edit order';
+
+  @override
+  String get procHeaderDiscount => 'Header discount';
+
+  @override
+  String get procFileIdsCommaSeparated => 'File ids, comma separated';
+
+  @override
+  String get procLineDiscount => 'Line discount';
+
+  @override
+  String get procLineTax => 'Line tax';
+
+  @override
+  String get procSupplierInvoice => 'Supplier invoice';
+
+  @override
+  String procQuantityP0(String p0) {
+    return 'Quantity $p0';
+  }
+
+  @override
+  String procPriceAfterDiscountP0(String p0) {
+    return 'Price after discount $p0';
+  }
+
+  @override
+  String get procN1ToAcceptAPriceDifference => '1 to accept a price difference';
+
+  @override
+  String get procTokenShownOnce => 'Token shown once';
+
+  @override
+  String get procRevoke => 'Revoke';
+
+  @override
+  String get procSupplierLink => 'Supplier link';
+
+  @override
+  String get procOrderOrInvoice => 'order or invoice';
+
+  @override
+  String get procReceipt => 'Receipt';
+
+  @override
+  String get procAcceptedQuantity => 'Accepted quantity';
+
+  @override
+  String get procRejectedQuantity => 'Rejected quantity';
+
+  @override
+  String get procWarehouseForAStockedProduct =>
+      'Warehouse for a stocked product';
+
+  @override
+  String get procAcceptConditionalOrReject => 'accept, conditional, or reject';
+
+  @override
+  String get procReturnReason => 'Return reason';
+
+  @override
+  String get procRejectionReason => 'Rejection reason';
+
+  @override
+  String get procApprovalPath => 'Approval path';
+
+  @override
+  String
+  get procApproverUserIdsInOrderCommaSeparatedEmptyUsesTheDefaultApproverOrAnyoneWithP =>
+      'Approver user ids in order, comma separated. Empty uses the default approver, or anyone with permission';
+
+  @override
+  String get procOrderFromNeed => 'Order from need';
+
+  @override
+  String get procSupplierPersonId => 'Supplier person id';
+
+  @override
+  String get procCurrencyId => 'Currency id';
+
+  @override
+  String get procBudgetId => 'Budget id';
+
+  @override
+  String get procQuotesFromThisNeed => 'Quotes from this need';
+
+  @override
+  String get procReturnToSupplier => 'Return to supplier';
+
+  @override
+  String get procIssueWarehouse => 'Issue warehouse';
+
+  @override
+  String get procLinkPrepayment => 'Link prepayment';
+
+  @override
+  String get procCorePaymentDocumentId => 'Core payment document id';
+
+  @override
+  String get procResubmit => 'Resubmit';
+
+  @override
+  String get procBudgetIncrease => 'Budget increase';
+
+  @override
+  String get procRequestSaved => 'Request saved';
+
+  @override
+  String get procIfYouDoNotApproveItNowTheRequestStaysUnderAwaitingApproval =>
+      'If you do not approve it now, the request stays under Awaiting approval.';
+
+  @override
+  String get procApproveNow => 'Approve now';
+
+  @override
+  String get procBudgetTransfer => 'Budget transfer';
+
+  @override
+  String get procSourceBudgetId => 'Source budget id';
+
+  @override
+  String get procTargetBudgetId => 'Target budget id';
+
+  @override
+  String get procApproverUserIdsCommaSeparated =>
+      'Approver user ids, comma separated';
+
+  @override
+  String get procTransferAwaitsApproval => 'Transfer awaits approval';
+
+  @override
+  String get procChoosingLaterKeepsTheOutgoingTransferUnderAwaitingApproval =>
+      'Choosing later keeps the outgoing transfer under Awaiting approval.';
+
+  @override
+  String get procLater => 'Later';
+
+  @override
+  String get procApprove => 'Approve';
+
+  @override
+  String get procReleaseContract => 'Release contract';
+
+  @override
+  String get procContractLineId => 'Contract line id';
+
+  @override
+  String get procCurrencyIdIfTheContractHasNone =>
+      'Currency id if the contract has none';
+
+  @override
+  String get procContractGuarantee => 'Contract guarantee';
+
+  @override
+  String get procKind => 'Kind';
+
+  @override
+  String get procProcurementSettings => 'Procurement settings';
+
+  @override
+  String get procSmallStandardOrEnterprise => 'small, standard, or enterprise';
+
+  @override
+  String get procQuantityTolerancePercent => 'Quantity tolerance percent';
+
+  @override
+  String get procPriceTolerance => 'Price tolerance';
+
+  @override
+  String get procN1IfABudgetIsRequired => '1 if a budget is required';
+
+  @override
+  String get procN1IfADirectOrderIsAllowed => '1 if a direct order is allowed';
+
+  @override
+  String get procN1IfTheSupplierMustBeApproved =>
+      '1 if the supplier must be approved';
+
+  @override
+  String get procDefaultApproverUserId => 'Default approver user id';
+
+  @override
+  String get procCostCenter => 'Cost center';
+
+  @override
+  String get procCode => 'Code';
+
+  @override
+  String get procDelegation => 'Delegation';
+
+  @override
+  String get procOriginalApproverUserId => 'Original approver user id';
+
+  @override
+  String get procDelegateUserId => 'Delegate user id';
+
+  @override
+  String get procSupplierDocuments => 'Supplier documents';
+
+  @override
+  String get procNoDocumentsYet => 'No documents yet.';
+
+  @override
+  String procExpiresP0P1FileP2(String p0, String p1, String p2) {
+    return 'Expires $p0$p1 — file $p2';
+  }
+
+  @override
+  String get procAddDocument => 'Add document';
+
+  @override
+  String get procSupplierDocument => 'Supplier document';
+
+  @override
+  String get procFileId => 'File id';
+
+  @override
+  String get procExpiryDate => 'Expiry date';
+
+  @override
+  String get procPeriodScore => 'Period score';
+
+  @override
+  String procScoreP0(String p0) {
+    return 'Score $p0';
+  }
+
+  @override
+  String procP0P1NQualityP2DeliveryP3PriceP4(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+  ) {
+    return '$p0 — $p1\\nQuality $p2, delivery $p3, price $p4';
+  }
+
+  @override
+  String get procBid => 'Bid';
+
+  @override
+  String procPriceP0P1(String p0, String p1) {
+    return 'Price $p0 × $p1';
+  }
+
+  @override
+  String get procFreight => 'Freight';
+
+  @override
+  String get procDiscount => 'Discount';
+
+  @override
+  String get procDeliveryDays => 'Delivery days';
+
+  @override
+  String get procPaymentDays => 'Payment days';
+
+  @override
+  String get procTechnicalScore => 'Technical score';
+
+  @override
+  String get procInviteId => 'Invite id';
+
+  @override
+  String get procScoreFrom0To100 => 'Score from 0 to 100';
+
+  @override
+  String get procProductSources => 'Product sources';
+
+  @override
+  String get procProductId => 'Product id';
+
+  @override
+  String get procSuppliersAlreadyInThisBusiness =>
+      'Suppliers already in this business';
+
+  @override
+  String get procThereIsNoPreferredSourceOrPreviousOrderPrice =>
+      'There is no preferred source or previous order price.';
+
+  @override
+  String procLastPriceP0(String p0) {
+    return 'Last price $p0';
+  }
+
+  @override
+  String get procSourcingEvent => 'Sourcing event';
+
+  @override
+  String get procRfqOrTender => 'rfq or tender';
+
+  @override
+  String get procLineDescription => 'Line description';
+
+  @override
+  String get procNewLine => 'New line';
+
+  @override
+  String get procQuantity => 'Quantity';
+
+  @override
+  String get procCancelEvent => 'Cancel event';
+
+  @override
+  String get procReason => 'Reason';
+
+  @override
+  String get procInvite => 'Invite';
+
+  @override
+  String get procPersonIdsCommaSeparated => 'Person ids, comma separated';
+
+  @override
+  String get procPrice => 'Price';
+
+  @override
+  String get procDelivery => 'Delivery';
+
+  @override
+  String get procPayment => 'Payment';
+
+  @override
+  String get procQuality => 'Quality';
+
+  @override
+  String get procRisk => 'Risk';
+
+  @override
+  String get procWeightedRanking => 'Weighted ranking';
+
+  @override
+  String procQualityUsesTheScoreForP0(String p0) {
+    return 'Quality uses the score for $p0';
+  }
+
+  @override
+  String get procAppliedWeight => 'Applied weight';
+
+  @override
+  String procRankP0PersonP1(String p0, String p1) {
+    return 'Rank $p0 · person $p1';
+  }
+
+  @override
+  String get procThereIsNoBidToCompare => 'There is no bid to compare.';
+
+  @override
+  String get procMinutes => 'Minutes';
+
+  @override
+  String get procCommitteeNotes => 'Committee notes';
+
+  @override
+  String get procAward => 'Award';
+
+  @override
+  String get procAwardReason => 'Award reason';
+
+  @override
+  String get procOrderCurrencyId => 'Order currency id';
+
+  @override
+  String get procSupplierProfile => 'Supplier profile';
+
+  @override
+  String get procProspectiveReviewApprovedSuspendedOrEnded =>
+      'prospective, review, approved, suspended, or ended';
+
+  @override
+  String get procCategory => 'Category';
+
+  @override
+  String get procPurchaseBudget => 'Purchase budget';
+
+  @override
+  String get procName => 'Name';
+
+  @override
+  String get procPeriodSuchAs202611 => 'Period, such as 2026-11';
+
+  @override
+  String get procOrgUnit => 'Org unit';
+
+  @override
+  String get procProjectId => 'Project id';
+
+  @override
+  String get procCostCenterId => 'Cost center id';
+
+  @override
+  String get procContract => 'Contract';
+
+  @override
+  String get procTitle => 'Title';
+
+  @override
+  String get procPersonId => 'Person id';
+
+  @override
+  String get procQuantityCeiling => 'Quantity ceiling';
+
+  @override
+  String get procUnitPrice => 'Unit price';
+
+  @override
+  String get procLineDiscountPercent => 'Line discount percent';
+
+  @override
+  String get procProductIdForAStockedRelease =>
+      'Product id, for a stocked release';
+
+  @override
+  String get procWarehouseId => 'Warehouse id';
+
+  @override
+  String get procMoneyCeilingIfAny => 'Money ceiling, if any';
+
+  @override
+  String get procEndDateYYYYMMDD => 'End date, YYYY-MM-DD';
+
+  @override
+  String get clubCommunicationPreferencesSaved =>
+      'Communication preferences saved';
+
+  @override
+  String get clubReferralCode => 'Referral code';
+
+  @override
+  String get clubChooseAReward => 'Choose a reward';
+
+  @override
+  String get clubRewardIssued => 'Reward issued';
+
+  @override
+  String get clubNewReward => 'New reward';
+
+  @override
+  String get clubRewardName => 'Reward name';
+
+  @override
+  String get clubRewardType => 'Reward type';
+
+  @override
+  String get clubFixedDiscount => 'Fixed discount';
+
+  @override
+  String get clubPercentageDiscount => 'Percentage discount';
+
+  @override
+  String get clubGiftCredit => 'Gift credit';
+
+  @override
+  String get clubFreeProduct => 'Free product';
+
+  @override
+  String get clubEligibleProduct => 'Eligible product';
+
+  @override
+  String get clubPointsCost => 'Points cost';
+
+  @override
+  String get clubRewardValuePercent => 'Reward value / percent';
+
+  @override
+  String get clubVoucherValidityDays => 'Voucher validity (days)';
+
+  @override
+  String get clubSelectAProductFirst => 'Select a product first.';
+
+  @override
+  String clubHiNameYourLoyaltyRewardIsReadyVoucherCode(
+    Object name,
+    Object voucher_code,
+  ) {
+    return 'Hi $name, your loyalty reward is ready: $voucher_code';
+  }
+
+  @override
+  String get clubLoyaltyCampaign => 'Loyalty campaign';
+
+  @override
+  String get clubCampaignName => 'Campaign name';
+
+  @override
+  String get clubCampaignTrigger => 'Campaign trigger';
+
+  @override
+  String get clubManualRun => 'Manual run';
+
+  @override
+  String get clubQualifyingPurchase => 'Qualifying purchase';
+
+  @override
+  String get clubAutomatedWinBack => 'Automated win-back';
+
+  @override
+  String get clubRfmSegmentOptional => 'RFM segment (optional)';
+
+  @override
+  String get clubMinimumPointsBalance => 'Minimum points balance';
+
+  @override
+  String get clubMinimumDaysSinceLastPurchase =>
+      'Minimum days since last purchase';
+
+  @override
+  String get clubMaximumDaysSincePurchase => 'Maximum days since purchase';
+
+  @override
+  String get clubMinimumPurchaseAmount => 'Minimum purchase amount';
+
+  @override
+  String get clubCampaignReward => 'Campaign reward';
+
+  @override
+  String get clubPoints2 => 'Points';
+
+  @override
+  String get clubFixedDiscountVoucher => 'Fixed-discount voucher';
+
+  @override
+  String get clubPercentageVoucher => 'Percentage voucher';
+
+  @override
+  String get clubRewardAmount => 'Reward amount';
+
+  @override
+  String get clubMessageChannel => 'Message channel';
+
+  @override
+  String get clubRewardOnly => 'Reward only';
+
+  @override
+  String get clubMessageTemplate => 'Message template';
+
+  @override
+  String get clubMessagesAreSentOnlyToCustomersWithRecordedSMSConsent =>
+      'Messages are sent only to customers with recorded SMS consent.';
+
+  @override
+  String
+  get clubMessagesAreSentOnlyToCustomersWithEmailConsentAndASavedEmailAddress =>
+      'Messages are sent only to customers with email consent and a saved email address.';
+
+  @override
+  String clubVariablesNamePointsVoucherCode(
+    Object name,
+    Object points,
+    Object voucher_code,
+  ) {
+    return 'Variables: $name, $points, $voucher_code';
+  }
+
+  @override
+  String get clubAudiencePreview => 'Audience preview';
+
+  @override
+  String get clubEligibleMembers => 'Eligible members';
+
+  @override
+  String get clubPreviewAudience => 'Preview audience';
+
+  @override
+  String get clubCopyCSVExport => 'Copy CSV export';
+
+  @override
+  String get clubSaveActive => 'Save active';
+
+  @override
+  String get clubExportIsTruncated => ' (export is truncated)';
+
+  @override
+  String get clubRunCampaign => 'Run campaign';
+
+  @override
+  String
+  get clubRewardsWillBeIssuedToEligibleMembersSMSWillBeSentOnlyToMembersWhoConsented =>
+      'Rewards will be issued to eligible members. SMS will be sent only to members who consented.';
+
+  @override
+  String get clubRunResults => 'Run results';
+
+  @override
+  String get clubAudience => 'Audience';
+
+  @override
+  String get clubRewards => 'Rewards';
+
+  @override
+  String get clubErrors => 'Errors';
+
+  @override
+  String get clubRewardCatalogue => 'Reward catalogue';
+
+  @override
+  String get clubNoRewardsHaveBeenDefinedYet =>
+      'No rewards have been defined yet.';
+
+  @override
+  String get clubPoints => 'points';
+
+  @override
+  String get clubInactive => 'Inactive';
+
+  @override
+  String get clubCampaigns => 'Campaigns';
+
+  @override
+  String get clubNoCampaignsYet => 'No campaigns yet.';
+
+  @override
+  String get clubRun => 'Run';
+
+  @override
+  String get clubCustomerClubProfile => 'Customer club profile';
+
+  @override
+  String get clubCustomer => 'Customer';
+
+  @override
+  String get clubSelectCustomer => 'Select customer';
+
+  @override
+  String get clubCustomerReferralCode => 'Customer referral code';
+
+  @override
+  String get clubReferrerCodeForThisCustomer =>
+      'Referrer code for this customer';
+
+  @override
+  String get clubBothInviterAndReferredCustomerEarnPointsAfterTheFirstSale =>
+      'Both inviter and referred customer earn points after the first sale.';
+
+  @override
+  String get clubSmsConsent => 'SMS consent';
+
+  @override
+  String get clubEmailConsent => 'Email consent';
+
+  @override
+  String get clubSaveConsent => 'Save consent';
+
+  @override
+  String get clubIssueReward => 'Issue reward';
+
+  @override
+  String get clubRewardVouchers => 'Reward vouchers';
+
+  @override
+  String get clubNoVouchersIssued => 'No vouchers issued.';
+
+  @override
+  String get procurementPluginInactive =>
+      'The procurement plugin is not active for this business.';
+
+  @override
+  String get productSuppliersTitle => 'Product suppliers';
+
+  @override
+  String get productSuppliersLoading => 'Loading suppliers…';
+
+  @override
+  String get productSupplierFallback => 'Supplier';
+
+  @override
+  String get productSupplierPreferred => 'Preferred';
+
+  @override
+  String get productSuppliersEmpty => 'No supplier is linked to this product.';
+
+  @override
+  String get basalamConflictQueueCleared => 'Conflict queue cleared';
+
+  @override
+  String basalamConflictResolutionDoneP0(String p0) {
+    return 'Conflict resolution done: $p0';
+  }
+
+  @override
+  String get basalamConflictDetails => 'Conflict details';
+
+  @override
+  String get basalamLocalProduct => 'Local product';
+
+  @override
+  String get basalamBasalamProduct => 'Basalam product';
+
+  @override
+  String get basalamFieldComparison => 'Field comparison';
+
+  @override
+  String get basalamRawJSON => 'Raw JSON';
+
+  @override
+  String get basalamLocalWins => 'local_wins';
+
+  @override
+  String get basalamRemoteWins => 'remote_wins';
+
+  @override
+  String get basalamDiscard => 'discard';
+
+  @override
+  String basalamManualSyncDoneP0(String p0) {
+    return 'Manual sync done: $p0';
+  }
+
+  @override
+  String basalamPaymentSyncDoneP0OfP1(String p0, String p1) {
+    return 'Payment sync done: $p0 of $p1';
+  }
+
+  @override
+  String basalamProductSyncDoneP0(String p0) {
+    return 'Product sync done: $p0';
+  }
+
+  @override
+  String basalamProductPublishDoneP0(String p0) {
+    return 'Product publish done: $p0';
+  }
+
+  @override
+  String basalamPullSyncProductsDoneP0(String p0) {
+    return 'Pull+sync products done: $p0';
+  }
+
+  @override
+  String basalamIncrementalPushDoneP0(String p0) {
+    return 'Incremental push done: $p0';
+  }
+
+  @override
+  String basalamRetryQueueDoneP0(String p0) {
+    return 'Retry queue done: $p0';
+  }
+
+  @override
+  String basalamInboundChatSyncedP0(String p0) {
+    return 'Inbound chat synced: $p0';
+  }
+
+  @override
+  String basalamReplySentChatP0(String p0) {
+    return 'Reply sent (Chat: $p0)';
+  }
+
+  @override
+  String get basalamOrderPaymentSyncDeadLetter =>
+      'Order/payment sync dead-letter';
+
+  @override
+  String get basalamBasalamSyncPermissionIsRequiredToViewThisQueue =>
+      'Basalam sync permission is required to view this queue.';
+
+  @override
+  String get basalamQueueType => 'Queue type';
+
+  @override
+  String get basalamTotalRows => 'Total rows';
+
+  @override
+  String basalamReferenceP0(String p0) {
+    return 'Reference: $p0';
+  }
+
+  @override
+  String get basalamQueueIsEmpty => 'Queue is empty.';
+
+  @override
+  String get basalamPrev => 'Prev';
+
+  @override
+  String get basalamClearDeadLetterQueue => 'Clear dead-letter queue';
+
+  @override
+  String get basalamProductConflicts => 'Product conflicts';
+
+  @override
+  String get basalamConflictType => 'Conflict type';
+
+  @override
+  String get basalamDirection => 'Direction';
+
+  @override
+  String get basalamSortBy => 'Sort by';
+
+  @override
+  String get basalamSortDir => 'Sort dir';
+
+  @override
+  String get basalamSearchConflicts => 'Search conflicts';
+
+  @override
+  String get basalamSelectAllConflicts => 'Select all conflicts';
+
+  @override
+  String get basalamDetails => 'Details';
+
+  @override
+  String get basalamResolveLimit => 'Resolve limit';
+
+  @override
+  String get basalamResolveLocalWins => 'Resolve local_wins';
+
+  @override
+  String get basalamResolveRemoteWins => 'Resolve remote_wins';
+
+  @override
+  String get basalamDiscardConflicts => 'Discard conflicts';
+
+  @override
+  String get basalamClearConflictQueue => 'Clear conflict queue';
+
+  @override
+  String get basalamManualOrderSyncTestRecovery =>
+      'Manual order sync (test/recovery)';
+
+  @override
+  String get basalamOrdersPayloadJSON => 'Orders payload (JSON)';
+
+  @override
+  String get basalamRunManualSync => 'Run manual sync';
+
+  @override
+  String get basalamProductsPayloadJSON => 'Products payload (JSON)';
+
+  @override
+  String get basalamRunManualProductSync => 'Run manual product sync';
+
+  @override
+  String get basalamBasalamPublishPayloadJSON =>
+      'Basalam publish payload (JSON)';
+
+  @override
+  String get basalamPublishUpdateProductsToBasalam =>
+      'Publish/update products to Basalam';
+
+  @override
+  String get basalamPullPage => 'Pull page';
+
+  @override
+  String get basalamPerPage => 'Per page';
+
+  @override
+  String get basalamPullProductsFromBasalam => 'Pull products from Basalam';
+
+  @override
+  String get basalamSinceMinutes => 'Since minutes';
+
+  @override
+  String get basalamPushLimit => 'Push limit';
+
+  @override
+  String get basalamPushIncrementalProductsToBasalam =>
+      'Push incremental products to Basalam';
+
+  @override
+  String get basalamRetryLimit => 'Retry limit';
+
+  @override
+  String get basalamRetryPublishQueue => 'Retry publish queue';
+
+  @override
+  String get basalamSyncUnverifiedPayments => 'Sync unverified payments';
+
+  @override
+  String get basalamBasalamCRMChatBridgeOperationalTest =>
+      'Basalam ↔ CRM chat bridge (operational test)';
+
+  @override
+  String get basalamInboundChatPayloadJSON => 'Inbound chat payload (JSON)';
+
+  @override
+  String get basalamSyncInboundChatMessage => 'Sync inbound chat message';
+
+  @override
+  String get basalamCrmConversationID => 'CRM conversation ID';
+
+  @override
+  String get basalamBasalamChatIDOptional => 'Basalam chat ID (optional)';
+
+  @override
+  String get basalamOperatorReplyText => 'Operator reply text';
+
+  @override
+  String get basalamSendReplyToBasalam => 'Send reply to Basalam';
+
+  @override
+  String
+  importDlgImportCompletedP0ReceiptSAndP1IssueSWithP2WarehouseLineSWerePosted(
+    String p0,
+    String p1,
+    String p2,
+  ) {
+    return 'Import completed; $p0 receipt(s) and $p1 issue(s) with $p2 warehouse line(s) were posted.';
+  }
+
+  @override
+  String get importDlgAutoCreateCategory => 'Auto-create category';
+
+  @override
+  String get importDlgErrorSkipTheRow => 'Error (skip the row)';
+
+  @override
+  String get importDlgAutoCreateAttribute => 'Auto-create attribute';
+
+  @override
+  String get importDlgResolvedCategory => 'Resolved category';
+
+  @override
+  String get importDlgResolvedWarehouse => 'Resolved warehouse';
+
+  @override
+  String get importDlgResolvedTaxType => 'Resolved tax type';
+
+  @override
+  String get importDlgResolvedTaxUnit => 'Resolved tax unit';
+
+  @override
+  String get importDlgResolvedAttributes => 'Resolved attributes';
+
+  @override
+  String get importDlgResolvedCurrency => 'Resolved currency';
+
+  @override
+  String get importDlgWouldCreateCategories => 'Would create categories';
+
+  @override
+  String get importDlgWouldCreateAttributes => 'Would create attributes';
+
+  @override
+  String get importDlgRowsWithOpeningBalance => 'Rows with opening balance';
+
+  @override
+  String get importDlgCandidateWarehouses => 'Candidate warehouses';
+
+  @override
+  String get importDlgCandidateWarehouseLines => 'Candidate warehouse lines';
+
+  @override
+  String get importDlgWarehouseReceipts => 'Warehouse receipts';
+
+  @override
+  String get importDlgWarehouseIssues => 'Warehouse issues';
+
+  @override
+  String get importDlgWarehouseLinesCreated => 'Warehouse lines created';
+
+  @override
+  String get importDlgUnchangedWarehouseLines => 'Unchanged warehouse lines';
+
+  @override
+  String get importDlgDryRunDetails => 'Dry-run details';
+
+  @override
+  String importDlgShowingP0RowsOfP1(String p0, String p1) {
+    return 'Showing $p0 rows (of $p1)';
+  }
+
+  @override
+  String get importDlgWarnings2 => 'Warnings';
+
+  @override
+  String get importDlgWouldCreate2 => 'Would create';
+
+  @override
+  String get importDlgResolved2 => 'Resolved';
+
+  @override
+  String get importDlgResolved => 'Resolved: ';
+
+  @override
+  String get importDlgWouldCreate => 'Would create: ';
+
+  @override
+  String get importDlgOpeningBalance => 'Opening balance: ';
+
+  @override
+  String get importDlgWarnings => 'Warnings: ';
+
+  @override
+  String get importDlgShowMore => 'Show more';
+
+  @override
+  String get importDlgShowLess => 'Show less';
+
+  @override
+  String get wfNodeBusinessContextIsRequiredToLoadSMSTemplates =>
+      'Business context is required to load SMS templates.';
+
+  @override
+  String get wfNodeNoApprovedActiveSMSTemplatesUsePreviousNodeToSetTemplateId =>
+      'No approved active SMS templates. Use «previous node» to set template_id.';
+
+  @override
+  String get wfNodeSelectSMSTemplate => 'Select SMS template';
+
+  @override
+  String
+  get wfNodeCostDependsOnSMSSegmentsAndAdminPricingInsufficientWalletStopsTheWorkflow =>
+      'Cost depends on SMS segments and admin pricing; insufficient wallet stops the workflow.';
+
+  @override
+  String get wfNodeCostEstimateRawTemplate => 'Cost estimate (raw template)';
+
+  @override
+  String get wfNodeAfterVariablesAreFilledLengthAndCostMayChange =>
+      'After variables are filled, length and cost may change.';
+
+  @override
+  String get wfNodeRawBodyCharacters => 'Raw body characters';
+
+  @override
+  String get wfNodeSmsSegmentsApprox => 'SMS segments (approx.)';
+
+  @override
+  String get wfNodePricePerSegment => 'Price per segment';
+
+  @override
+  String get wfNodeEstimatedTotalWalletCurrency =>
+      'Estimated total (wallet currency)';
+
+  @override
+  String get wfNodeTemplateVariablesFillTemplateContextJSON =>
+      'Template variables (fill template_context JSON)';
+
+  @override
+  String get wfNodeLoadingEventTypes => 'Loading event types…';
+
+  @override
+  String get wfNodeSelectEvent => 'Select event';
+
+  @override
+  String get wfNodeCustomTypeOrReferenceFromNode =>
+      'Custom (type or reference from node)';
+
+  @override
+  String get wfNodeEventValue => 'Event value';
+
+  @override
+  String get wfNodeTypeAnEventKeyOrInsertAReferenceFromAPreviousNode =>
+      'Type an event key or insert a reference from a previous node';
+
+  @override
+  String get wfNodeNoVariableListOnThisTemplate =>
+      'No variable list on this template.';
+
+  @override
+  String get kardexBaseCurrency => 'base currency';
+
+  @override
+  String get loanRemainingPayable => 'Remaining payable';
+
+  @override
+  String get loanInstallmentPreview => 'Installment preview';
+
+  @override
+  String get loanFirstInstallment => 'First installment';
+
+  @override
+  String get loanLastInstallment => 'Last installment';
+
+  @override
+  String get loanTotalInterest => 'Total interest';
+
+  @override
+  String get loanTotalRepayment => 'Total repayment';
+
+  @override
+  String get wfNodeExampleEmail =>
+      'Example: user@example.com or \$node_id.email';
+
+  @override
+  String get wfNodeExampleAmount => 'Example: 100000 or \$node_id.total_amount';
+
+  @override
+  String get wfNodeExampleSubject =>
+      'Example: Invoice #\$node_id.invoice_number';
+
+  @override
+  String get wfNodeExampleMessage =>
+      'Example: Invoice \$node_id.invoice_code for \$node_id.customer_name';
+
+  @override
+  String get wfNodeExampleUrl => 'Example: https://example.com/api';
+
+  @override
+  String get wfNodeExampleGenericField => 'Example: \$node_id.field_name';
+
+  @override
+  String get barcodeBindingProductName => 'Product name';
+
+  @override
+  String get barcodeBindingProductCode => 'Product code';
+
+  @override
+  String get barcodeBindingGeneralBarcode => 'General barcode';
+
+  @override
+  String get barcodeBindingPrice => 'Price';
+
+  @override
+  String get barcodeBindingSalePrice => 'Sale price';
+
+  @override
+  String get barcodeBindingSerial => 'Serial';
+
+  @override
+  String get barcodeBindingInstanceBarcode => 'Instance barcode';
+
+  @override
+  String get barcodeBindingWarehouse => 'Warehouse';
+
+  @override
+  String get barcodeBindingBusinessName => 'Business name';
+
+  @override
+  String get barcodeBindingPrintCounter => 'Print counter';
+
+  @override
+  String get docDlgFileAttachedSuccessfully => 'File attached successfully';
+
+  @override
+  String docDlgErrorUploadingFileP0(String p0) {
+    return 'Error uploading file: $p0';
+  }
+
+  @override
+  String docDlgErrorP0(String p0) {
+    return 'Error: $p0';
+  }
+
+  @override
+  String get docDlgErrorUploadingFile => 'Error uploading file';
+
+  @override
+  String get docDlgStorageLimit => 'Storage limit';
+
+  @override
+  String get docDlgTheFileExceedsTheStorageLimit =>
+      'The file exceeds the storage limit';
+
+  @override
+  String get docDlgToUploadThisFileUpgradeYour =>
+      'To upload this file, upgrade your storage plan or choose a smaller file.';
+
+  @override
+  String get docDlgGotIt => 'Got it';
+
+  @override
+  String get docDlgManageStorage => 'Manage storage';
+
+  @override
+  String get docDlgThisBusinessHasNoActivePayment =>
+      'This business has no active payment gateway. Add one from wallet or system admin.';
+
+  @override
+  String get docDlgSelectingAPaymentGatewayIsRequired =>
+      'Selecting a payment gateway is required.';
+
+  @override
+  String get docDlgOnlinePaymentSettingsSaved =>
+      'Online payment settings saved';
+
+  @override
+  String docDlgErrorSavingP0(String p0) {
+    return 'Error saving: $p0';
+  }
+
+  @override
+  String get docDlgLinkCopied => 'Link copied';
+
+  @override
+  String get docDlgPublicInvoiceViewLinkCreated =>
+      'Public invoice view link created';
+
+  @override
+  String docDlgErrorCreatingLinkP0(String p0) {
+    return 'Error creating link: $p0';
+  }
+
+  @override
+  String get docDlgLinkCancelled => 'Link cancelled';
+
+  @override
+  String docDlgErrorCancellingLinkP0(String p0) {
+    return 'Error cancelling link: $p0';
+  }
+
+  @override
+  String get docDlgLinkCopiedAndReadyToShare =>
+      'Link copied and ready to share';
+
+  @override
+  String docDlgErrorGeneratingPdfP0(String p0) {
+    return 'Error generating PDF: $p0';
+  }
+
+  @override
+  String get docDlgDocumentInfo => 'Document info';
+
+  @override
+  String get docDlgItems => 'Items';
+
+  @override
+  String get docDlgAccounts => 'Accounts';
+
+  @override
+  String get docDlgTransactions => 'Transactions';
+
+  @override
+  String get docDlgShare => 'Share';
+
+  @override
+  String get docDlgFiles => 'Files';
+
+  @override
+  String get docDlgUpdating => 'Updating...';
+
+  @override
+  String get docDlgLoading => 'Loading...';
+
+  @override
+  String get docDlgErrorLoadingDocument => 'Error loading document';
+
+  @override
+  String get docDlgUnknownError => 'Unknown error';
+
+  @override
+  String get docDlgRetry => 'Retry';
+
+  @override
+  String get docDlgOnlinePaymentFromTheLinkIs =>
+      'Online payment from the link is enabled after the invoice is finalized.';
+
+  @override
+  String get docDlgOnlinePaymentPublicInvoicePage =>
+      'Online payment (public invoice page)';
+
+  @override
+  String get docDlgAllowOnlinePaymentForTheCustomer =>
+      'Allow online payment for the customer';
+
+  @override
+  String get docDlgTheCustomerIsRedirectedFromThe =>
+      'The customer is redirected from the public page to the business payment gateway.';
+
+  @override
+  String get docDlgNoPaymentGatewayIsDefinedFor =>
+      'No payment gateway is defined for this business.';
+
+  @override
+  String get docDlgPaymentGateway => 'Payment gateway';
+
+  @override
+  String get docDlgSaving => 'Saving…';
+
+  @override
+  String get docDlgSavePaymentSettings => 'Save payment settings';
+
+  @override
+  String get docDlgActiveLink => 'Active link';
+
+  @override
+  String get docDlgCopy => 'Copy';
+
+  @override
+  String get docDlgCopyAndShare => 'Copy and share';
+
+  @override
+  String get docDlgCancelling => 'Cancelling…';
+
+  @override
+  String get docDlgCancelLink => 'Cancel link';
+
+  @override
+  String get docDlgRefreshStatus => 'Refresh status';
+
+  @override
+  String get docDlgThePreviousLinkIsExpiredOr =>
+      'The previous link is expired or inactive. You can create a new link.';
+
+  @override
+  String get docDlgCreateNewLink => 'Create new link';
+
+  @override
+  String get docDlgThisLinkShowsThePostedInvoice =>
+      'This link shows the posted invoice without signing in. If an active link exists, it is cancelled first and a new one is created.';
+
+  @override
+  String get docDlgValidityPeriod => 'Validity period';
+
+  @override
+  String get docDlgMaxViewsOptional => 'Max views (optional)';
+
+  @override
+  String get docDlgEmptyUnlimited => 'Empty = unlimited';
+
+  @override
+  String get docDlgCreateLink => 'Create link';
+
+  @override
+  String get docDlgTheShortUrlIsLikeThe =>
+      'The short URL is like the person account card: your domain /i/code — opening it redirects to the public invoice page.';
+
+  @override
+  String get docDlgNothingToDisplay => 'Nothing to display.';
+
+  @override
+  String get docDlgCreatedBy => 'Created by';
+
+  @override
+  String docDlgP0Info(String p0) {
+    return '$p0 info';
+  }
+
+  @override
+  String get docDlgAccountCard => 'Account card';
+
+  @override
+  String get docDlgInvoiceProfit => 'Invoice profit';
+
+  @override
+  String docDlgP0Profit(String p0) {
+    return '$p0 profit:';
+  }
+
+  @override
+  String get docDlgOverheadCost => 'Overhead cost:';
+
+  @override
+  String get docDlgGrossProfit => 'Gross profit';
+
+  @override
+  String get docDlgNetProfit => 'Net profit';
+
+  @override
+  String get docDlgInvoiceFinancialSummary => 'Invoice financial summary';
+
+  @override
+  String get docDlgGrandTotal => 'Grand total';
+
+  @override
+  String get docDlgDiscount => 'Discount';
+
+  @override
+  String get docDlgTax => 'Tax';
+
+  @override
+  String get docDlgNetOfLines => 'Net of lines';
+
+  @override
+  String get docDlgAdditionsDeductions => 'Additions/deductions';
+
+  @override
+  String get docDlgPayable => 'Payable';
+
+  @override
+  String get docDlgNoItemsAreRecordedOnThis =>
+      'No items are recorded on this invoice';
+
+  @override
+  String get docDlgReceiptPaymentTransactions => 'Receipt/payment transactions';
+
+  @override
+  String get docDlgAddTransaction => 'Add transaction';
+
+  @override
+  String get docDlgNoPaymentTransactionsAreRecorded =>
+      'No payment transactions are recorded';
+
+  @override
+  String get docDlgAddFirstTransaction => 'Add first transaction';
+
+  @override
+  String get docDlgAValidDocumentIdIsRequired =>
+      'A valid document id is required to attach a file.';
+
+  @override
+  String get docDlgAttachedFiles => 'Attached files';
+
+  @override
+  String get docDlgUploading => 'Uploading...';
+
+  @override
+  String get docDlgAddFile => 'Add file';
+
+  @override
+  String get docDlgItemList => 'Item list';
+
+  @override
+  String get docDlgNoLinesAreRecordedForThis =>
+      'No lines are recorded for this document';
+
+  @override
+  String get docDlgDocumentLines => 'Document lines';
+
+  @override
+  String get docDlgRow => 'Row';
+
+  @override
+  String get docDlgAccount => 'Account';
+
+  @override
+  String get docDlgCounterparty => 'Counterparty';
+
+  @override
+  String get docDlgDebit => 'Debit';
+
+  @override
+  String get docDlgCredit => 'Credit';
+
+  @override
+  String get docDlgDescription => 'Description';
+
+  @override
+  String get docDlgLoadingPaymentTransactions =>
+      'Loading payment transactions...';
+
+  @override
+  String get docDlgPaymentTransactions => 'Payment transactions';
+
+  @override
+  String docDlgP0Transactions(String p0) {
+    return '$p0 transactions';
+  }
+
+  @override
+  String get docDlgReceipt => 'Receipt';
+
+  @override
+  String get docDlgPayment => 'Payment';
+
+  @override
+  String get docDlgEdit => 'Edit';
+
+  @override
+  String get docDlgDelete => 'Delete';
+
+  @override
+  String get docDlgFinancialSummary => 'Financial summary';
+
+  @override
+  String docDlgTheInvoiceIsNotFullySettled(String p0, String p1) {
+    return 'The invoice is not fully settled. Remaining: $p0 $p1';
+  }
+
+  @override
+  String get docDlgTransactionAddedSuccessfully =>
+      'Transaction added successfully';
+
+  @override
+  String get docDlgTheInvoiceMustHaveAPerson =>
+      'The invoice must have a person';
+
+  @override
+  String docDlgErrorAddingTransactionP0(String p0) {
+    return 'Error adding transaction: $p0';
+  }
+
+  @override
+  String docDlgInstallmentP0OfInvoiceP1(String p0, String p1) {
+    return 'Installment $p0 of invoice $p1';
+  }
+
+  @override
+  String get docDlgTransactionUpdatedSuccessfully =>
+      'Transaction updated successfully';
+
+  @override
+  String docDlgErrorUpdatingTransactionP0(String p0) {
+    return 'Error updating transaction: $p0';
+  }
+
+  @override
+  String get docDlgDeleteTransaction => 'Delete transaction';
+
+  @override
+  String docDlgDeleteTransactionP0(String p0) {
+    return 'Delete transaction $p0?';
+  }
+
+  @override
+  String get docDlgCancel => 'Cancel';
+
+  @override
+  String get docDlgTransactionDeletedSuccessfully =>
+      'Transaction deleted successfully';
+
+  @override
+  String docDlgErrorDeletingTransactionP0(String p0) {
+    return 'Error deleting transaction: $p0';
+  }
+
+  @override
+  String docDlgErrorUpdatingInvoiceLinksP0(String p0) {
+    return 'Error updating invoice links: $p0';
+  }
+
+  @override
+  String get docDlgClose => 'Close';
+
+  @override
+  String get docDlgEditTransaction => 'Edit transaction';
+
+  @override
+  String docDlgTransactionTypeP0(String p0) {
+    return 'Transaction type: $p0';
+  }
+
+  @override
+  String docDlgPersonP0(String p0) {
+    return 'Person: $p0';
+  }
+
+  @override
+  String get docDlgTransactionDate => 'Transaction date *';
+
+  @override
+  String get docDlgAmount => 'Amount *';
+
+  @override
+  String get docDlgPaymentMethod => 'Payment method *';
+
+  @override
+  String get docDlgBank => 'Bank';
+
+  @override
+  String get docDlgCashRegister => 'Cash register';
+
+  @override
+  String get docDlgPettyCash => 'Petty cash';
+
+  @override
+  String get docDlgCheque => 'Cheque';
+
+  @override
+  String get docDlgPerson => 'Person';
+
+  @override
+  String get docDlgBank2 => 'Bank *';
+
+  @override
+  String get docDlgSearchAndSelectBank => 'Search and select bank';
+
+  @override
+  String get docDlgCashRegister2 => 'Cash register *';
+
+  @override
+  String get docDlgSearchAndSelectCashRegister =>
+      'Search and select cash register';
+
+  @override
+  String get docDlgPettyCash2 => 'Petty cash *';
+
+  @override
+  String get docDlgSearchAndSelectPettyCash => 'Search and select petty cash';
+
+  @override
+  String get docDlgCheque2 => 'Cheque *';
+
+  @override
+  String get docDlgSearchAndSelectCheque => 'Search and select cheque';
+
+  @override
+  String get docDlgFee => 'Fee';
+
+  @override
+  String get docDlgSave => 'Save';
+
+  @override
+  String get docDlgAdd => 'Add';
+
+  @override
+  String get docDlgAllocateToInstallments => 'Allocate to installments';
+
+  @override
+  String docDlgInstallmentP0(String p0) {
+    return 'Installment $p0';
+  }
+
+  @override
+  String docDlgRemainingP0(String p0) {
+    return 'Remaining: $p0';
+  }
+
+  @override
+  String get docDlgAllocationAmount => 'Allocation amount';
+
+  @override
+  String get docDlgAccount2 => 'Account *';
+
+  @override
+  String get docDlgSelectAccount => 'Select account';
+
+  @override
+  String get docDlgDetail => 'Detail';
+
+  @override
+  String get docDlgSelectingAPaymentMethodIsRequired =>
+      'Selecting a payment method is required';
+
+  @override
+  String get docDlgSelectingABankIsRequired => 'Selecting a bank is required';
+
+  @override
+  String get docDlgSelectingACashRegisterIsRequired =>
+      'Selecting a cash register is required';
+
+  @override
+  String get docDlgSelectingPettyCashIsRequired =>
+      'Selecting petty cash is required';
+
+  @override
+  String get docDlgSelectingAChequeIsRequired =>
+      'Selecting a cheque is required';
+
+  @override
+  String get docDlgSelectingAnAccountIsRequired =>
+      'Selecting an account is required';
+
+  @override
+  String get docDlgSelectingAnAccountDetailIsRequired =>
+      'Selecting an account detail is required';
+
+  @override
+  String get docDlgInstallmentAllocationsExceedTheTransactionAmount =>
+      'Installment allocations exceed the transaction amount';
+
+  @override
+  String get docDlgProfitKindTotal => 'total';
+
+  @override
+  String get docDlgProfitKindGross => 'gross';
+
+  @override
+  String get docDlgProfitKindNet => 'net';
+
+  @override
+  String get rpDocumentNotFound => 'Document not found';
+
+  @override
+  String rpErrorLoadingDetailsP0(String p0) {
+    return 'Error loading details: $p0';
+  }
+
+  @override
+  String rpProjectP0(String p0) {
+    return 'Project $p0';
+  }
+
+  @override
+  String get rpManageReceiptsAndPayments => 'Manage receipts and payments';
+
+  @override
+  String get rpFilters => 'Filters';
+
+  @override
+  String get rpCloseFilters => 'Close filters';
+
+  @override
+  String rpProjectP02(String p0) {
+    return 'Project: $p0';
+  }
+
+  @override
+  String get rpProject => 'Project';
+
+  @override
+  String get rpPerson => 'Person';
+
+  @override
+  String get rpAllPersons => 'All persons';
+
+  @override
+  String get rpSearchPersons => 'Search persons...';
+
+  @override
+  String get rpDeleteSelected => 'Delete selected';
+
+  @override
+  String rpDeleteP0(String p0) {
+    return 'Delete ($p0)';
+  }
+
+  @override
+  String get rpView => 'View';
+
+  @override
+  String get rpEdit => 'Edit';
+
+  @override
+  String get rpDelete => 'Delete';
+
+  @override
+  String rpErrorPreparingEditP0(String p0) {
+    return 'Error preparing edit: $p0';
+  }
+
+  @override
+  String get rpConfirmDelete => 'Confirm delete';
+
+  @override
+  String rpDeletingDocumentP0CannotBeUndone(String p0) {
+    return 'Deleting document $p0 cannot be undone. Continue?';
+  }
+
+  @override
+  String get rpCancel => 'Cancel';
+
+  @override
+  String rpDocumentP0DeletedSuccessfully(String p0) {
+    return 'Document $p0 deleted successfully';
+  }
+
+  @override
+  String get rpErrorDeletingDocument => 'Error deleting document';
+
+  @override
+  String get rpConfirmBulkDelete => 'Confirm bulk delete';
+
+  @override
+  String rpSelectedDocumentsP0(String p0) {
+    return 'Selected documents: $p0';
+  }
+
+  @override
+  String get rpThisActionCannotBeUndoneContinue =>
+      'This action cannot be undone. Continue?';
+
+  @override
+  String rpSampleCodesP0P1(String p0, String p1) {
+    return 'Sample codes: $p0$p1';
+  }
+
+  @override
+  String rpP0DocumentsDeletedSuccessfully(String p0) {
+    return '$p0 documents deleted successfully';
+  }
+
+  @override
+  String get rpErrorDeletingDocuments => 'Error deleting documents';
+
+  @override
+  String get rpAtLeastOneAccountLineIs =>
+      'At least one account line is required to adjust to persons';
+
+  @override
+  String get rpTheLastSettlementLineWouldBecome =>
+      'The last settlement line would become negative after adjustment. Split the difference across multiple lines.';
+
+  @override
+  String get rpTheLastAccountLineWouldBecome =>
+      'The last account line would become negative after adjustment. Split the difference across multiple lines.';
+
+  @override
+  String get rpAtLeastOnePersonLineIs =>
+      'At least one person line is required to adjust to accounts';
+
+  @override
+  String get rpNoPersonLineCanBeAuto =>
+      'No person line can be auto-adjusted (for example installment bases cannot be reduced).';
+
+  @override
+  String get rpMatchPersons => 'Match persons';
+
+  @override
+  String get rpMatchAccounts => 'Match accounts';
+
+  @override
+  String get rpDocumentDate => 'Document date';
+
+  @override
+  String get rpSelectDate => 'Select date';
+
+  @override
+  String get rpCurrency => 'Currency';
+
+  @override
+  String get rpSelectCurrency => 'Select currency';
+
+  @override
+  String get rpDocumentDescription => 'Document description';
+
+  @override
+  String get rpOptionalDescription => 'Optional description...';
+
+  @override
+  String get rpDifference => 'Difference';
+
+  @override
+  String rpInstallmentsAreOnForP0But(String p0) {
+    return 'Installments are on for $p0 but no invoice is selected. Select an invoice or turn installments off.';
+  }
+
+  @override
+  String rpInstallmentAllocationsForP0ExceedThat(String p0) {
+    return 'Installment allocations for $p0 exceed that person\'s line amount';
+  }
+
+  @override
+  String get rpDocumentUpdatedSuccessfully => 'Document updated successfully';
+
+  @override
+  String get rpReceiptDocumentSavedSuccessfully =>
+      'Receipt document saved successfully';
+
+  @override
+  String get rpPaymentDocumentSavedSuccessfully =>
+      'Payment document saved successfully';
+
+  @override
+  String rpErrorP0(String p0) {
+    return 'Error: $p0';
+  }
+
+  @override
+  String get rpTheInstallmentInvoiceCurrencyDiffersFrom =>
+      'The installment invoice currency differs from the receipt currency. Choose a matching currency.';
+
+  @override
+  String rpCustomerP0(String p0) {
+    return 'Customer: $p0';
+  }
+
+  @override
+  String rpDateP0(String p0) {
+    return 'Date: $p0';
+  }
+
+  @override
+  String rpTotalAmountP0(String p0) {
+    return 'Total amount: $p0';
+  }
+
+  @override
+  String get rpLinkToInvoice => 'Link to invoice';
+
+  @override
+  String get rpLinkThisReceiptToASales =>
+      'Link this receipt to a sales invoice (not available when installments are on)';
+
+  @override
+  String get rpLinkThisPaymentToAPurchase =>
+      'Link this payment to a purchase invoice';
+
+  @override
+  String get rpInvoiceLinkAndInstallmentsCannotBe =>
+      'Invoice link and installments cannot be on together. Turn installments off first.';
+
+  @override
+  String get rpInvoice => 'Invoice';
+
+  @override
+  String get rpLoading => 'Loading...';
+
+  @override
+  String get rpSelectInvoice => 'Select invoice';
+
+  @override
+  String rpRemainingP0(String p0) {
+    return 'Remaining: $p0';
+  }
+
+  @override
+  String get rpInstallmentsAndInvoiceLinkCannotBe =>
+      'Installments and invoice link cannot be on together. Turn the invoice link off first.';
+
+  @override
+  String get rpInstallments => 'Installments';
+
+  @override
+  String get rpChangeInvoice => 'Change invoice';
+
+  @override
+  String rpInvoiceP0(String p0) {
+    return 'Invoice: $p0';
+  }
+
+  @override
+  String get rpCurrentInstallmentSelectionMethod =>
+      'Current installment selection method';
+
+  @override
+  String get rpFirstInstallmentWithRemainingBalance =>
+      'First installment with remaining balance';
+
+  @override
+  String get rpNearestDueDateWithRemainingBalance =>
+      'Nearest due date with remaining balance';
+
+  @override
+  String get rpPartiallyPaidInstallmentsFirst =>
+      'Partially paid installments first';
+
+  @override
+  String get rpSetTheDefaultInstallmentStrategyFor =>
+      'Set the default installment strategy for this business';
+
+  @override
+  String get rpSetDefaultInstallmentStrategy =>
+      'Set default installment strategy';
+
+  @override
+  String get rpDefaultStrategy => 'Default strategy';
+
+  @override
+  String get rpSave => 'Save';
+
+  @override
+  String get rpApplyStrategy => 'Apply strategy';
+
+  @override
+  String get rpHideInstallmentList => 'Hide installment list';
+
+  @override
+  String get rpShowInstallmentList => 'Show installment list';
+
+  @override
+  String rpCurrentInstallmentP0(String p0) {
+    return 'Current installment: $p0';
+  }
+
+  @override
+  String get rpInstallment => 'Installment';
+
+  @override
+  String get rpDueDate => 'Due date';
+
+  @override
+  String get rpRemaining => 'Remaining';
+
+  @override
+  String get rpAllocationAmount => 'Allocation amount';
+
+  @override
+  String get rpSetAsCurrent => 'Set as current';
+
+  @override
+  String rpDocumentDetailsP0(String p0) {
+    return 'Document details $p0';
+  }
+
+  @override
+  String rpDocumentCodeP0(String p0) {
+    return 'Document code: $p0';
+  }
+
+  @override
+  String get rpClose => 'Close';
+
+  @override
+  String get rpDocumentOverview => 'Document overview';
+
+  @override
+  String rpPersonLinesP0(String p0) {
+    return 'Person lines ($p0)';
+  }
+
+  @override
+  String get rpNoPersonLinesFound => 'No person lines found';
+
+  @override
+  String get rpUnknown => 'Unknown';
+
+  @override
+  String rpAccountLinesP0(String p0) {
+    return 'Account lines ($p0)';
+  }
+
+  @override
+  String get rpNoAccountLinesFound => 'No account lines found';
+
+  @override
+  String rpCodeP0(String p0) {
+    return 'Code: $p0';
+  }
+
+  @override
+  String rpTypeP0(String p0) {
+    return 'Type: $p0';
+  }
+
+  @override
+  String get rpFee => 'Fee';
+
+  @override
+  String get whDocQuantity => 'Quantity';
+
+  @override
+  String get whDocQuantity2 => 'Quantity *';
+
+  @override
+  String get whDocZeroNotShipped => 'Zero = not shipped';
+
+  @override
+  String get whDocUnit => 'Unit';
+
+  @override
+  String get whDocSourceLocation => 'Source location';
+
+  @override
+  String get whDocDestinationLocation => 'Destination location';
+
+  @override
+  String get whDocWarehouseLocation => 'Warehouse location';
+
+  @override
+  String whDocCreateTransferForInvoiceP0(String p0) {
+    return 'Create transfer for invoice $p0';
+  }
+
+  @override
+  String whDocInvoiceTypeP0(String p0) {
+    return 'Invoice type: $p0';
+  }
+
+  @override
+  String whDocIdP0(String p0) {
+    return 'Id: $p0';
+  }
+
+  @override
+  String get whDocOnlyDraftAndPostedTransfersCan =>
+      'Only draft and posted transfers can be edited';
+
+  @override
+  String get whDocForPostedTransfersOnlyUniqueItem =>
+      'For posted transfers, only unique item details can be edited';
+
+  @override
+  String whDocErrorLoadingTransferP0(String p0) {
+    return 'Error loading transfer: $p0';
+  }
+
+  @override
+  String get whDocSourceWarehouse => 'Source warehouse *';
+
+  @override
+  String get whDocDestinationWarehouse => 'Destination warehouse *';
+
+  @override
+  String get whDocWarehouse => 'Warehouse *';
+
+  @override
+  String get whDocShippingMethod => 'Shipping method';
+
+  @override
+  String get whDocWarehousePickup => 'Warehouse pickup';
+
+  @override
+  String get whDocRegularPost => 'Regular post';
+
+  @override
+  String get whDocExpressPost => 'Express post';
+
+  @override
+  String get whDocFreight => 'Freight';
+
+  @override
+  String get whDocBus => 'Bus';
+
+  @override
+  String get whDocTipax => 'Tipax';
+
+  @override
+  String get whDocCourier => 'Courier';
+
+  @override
+  String get whDocFreightCompanyName => 'Freight company name';
+
+  @override
+  String get whDocExampleTehranFreight => 'Example: Tehran freight';
+
+  @override
+  String get whDocRecipient => 'Recipient';
+
+  @override
+  String get whDocPhone => 'Phone';
+
+  @override
+  String get whDocNotes => 'Notes';
+
+  @override
+  String get whDocOptionalNotes => 'Optional notes';
+
+  @override
+  String get whDocTrackingBillOfLadingNumber =>
+      'Tracking / bill of lading number';
+
+  @override
+  String get whDocShippingTrackingNumber => 'Shipping tracking number';
+
+  @override
+  String get whDocShippingInfoOptional => 'Shipping info (optional)';
+
+  @override
+  String get whDocTransferType => 'Transfer type *';
+
+  @override
+  String get whDocInboundTransfer => 'Inbound transfer';
+
+  @override
+  String get whDocOutboundTransfer => 'Outbound transfer';
+
+  @override
+  String get whDocWarehouseTransfer => 'Warehouse transfer';
+
+  @override
+  String get whDocInventoryAdjustment => 'Inventory adjustment';
+
+  @override
+  String get whDocProductionInbound => 'Production inbound';
+
+  @override
+  String get whDocProductionOutbound => 'Production outbound';
+
+  @override
+  String get whDocDate => 'Date *';
+
+  @override
+  String get whDocTransferLines => 'Transfer lines';
+
+  @override
+  String get whDocAutoCompleteAll => 'Auto-complete all';
+
+  @override
+  String get whDocAddLine => 'Add line';
+
+  @override
+  String get whDocRecordUniqueItemDetails => 'Record unique item details';
+
+  @override
+  String get whDocReturnSoldUnits => 'Return sold units';
+
+  @override
+  String get whDocSelectUniqueItemsFromTheSource =>
+      'Select unique items from the source warehouse';
+
+  @override
+  String get whDocSelectUniqueItems => 'Select unique items';
+
+  @override
+  String get whDocAutoCompleteThisLine => 'Auto-complete this line';
+
+  @override
+  String get whDocRecordUniqueItems => 'Record unique items';
+
+  @override
+  String get whDocSelectUniqueItemsFromSource =>
+      'Select unique items from source';
+
+  @override
+  String get whDocDeleteLine => 'Delete line';
+
+  @override
+  String get whDocLineActions => 'Line actions';
+
+  @override
+  String get whDocPleaseEnterTheQuantityFirst =>
+      'Please enter the quantity first';
+
+  @override
+  String whDocRecordedUniqueItemsP0CannotExceed(String p0, String p1) {
+    return 'Recorded unique items ($p0) cannot exceed quantity ($p1)';
+  }
+
+  @override
+  String get whDocThisProductIsNotInUnique =>
+      'This product is not in unique mode';
+
+  @override
+  String get whDocProduct => 'Product';
+
+  @override
+  String whDocSelectedUniqueItemsP0CannotExceed(String p0, String p1) {
+    return 'Selected unique items ($p0) cannot exceed quantity ($p1)';
+  }
+
+  @override
+  String get whDocPleaseSelectATransferType => 'Please select a transfer type';
+
+  @override
+  String get whDocPleaseAddAtLeastOneLine => 'Please add at least one line';
+
+  @override
+  String get whDocPleaseSelectASourceWarehouse =>
+      'Please select a source warehouse';
+
+  @override
+  String get whDocPleaseSelectADestinationWarehouse =>
+      'Please select a destination warehouse';
+
+  @override
+  String get whDocPleaseSelectAWarehouse => 'Please select a warehouse';
+
+  @override
+  String whDocLineP0PleaseSelectAProduct(String p0) {
+    return 'Line $p0: please select a product';
+  }
+
+  @override
+  String whDocLineP0QuantityMustBePositive(String p0) {
+    return 'Line $p0: quantity must be positive';
+  }
+
+  @override
+  String whDocLineP0QuantityP1ExceedsRemaining(
+    String p0,
+    String p1,
+    String p2,
+  ) {
+    return 'Line $p0: quantity ($p1) exceeds remaining ($p2)';
+  }
+
+  @override
+  String whDocLineP0SelectedUniqueItemsP1(String p0, String p1, String p2) {
+    return 'Line $p0: selected unique items ($p1) cannot exceed quantity ($p2)';
+  }
+
+  @override
+  String whDocLineP0RecordedUniqueItemsP1(String p0, String p1, String p2) {
+    return 'Line $p0: recorded unique items ($p1) cannot exceed quantity ($p2)';
+  }
+
+  @override
+  String get whDocAtLeastOneLineWithA =>
+      'At least one line with a positive quantity is required';
+
+  @override
+  String get whDocTransferUpdated => 'Transfer updated';
+
+  @override
+  String get whDocTransferCreated => 'Transfer created';
+
+  @override
+  String get whDocTransferCreatedFromInvoice => 'Transfer created from invoice';
+
+  @override
+  String whDocDetailsRecordedForP0UniqueItems(String p0) {
+    return 'Details recorded for $p0 unique items';
+  }
+
+  @override
+  String get whDocEdit => 'Edit';
+
+  @override
+  String get whDocNoInformation => 'No information';
+
+  @override
+  String get whDocWarehouseIsNotSetDocumentOr =>
+      'Warehouse is not set (document or line level)';
+
+  @override
+  String whDocWarehouseP0(String p0) {
+    return 'Warehouse: #$p0';
+  }
+
+  @override
+  String get whDocDocumentLevel => 'Document level';
+
+  @override
+  String get whDocLineLevel => 'Line level';
+
+  @override
+  String whDocSourceWarehouseP0(String p0) {
+    return 'Source warehouse: #$p0';
+  }
+
+  @override
+  String whDocDestinationWarehouseP0(String p0) {
+    return 'Destination warehouse: #$p0';
+  }
+
+  @override
+  String get whDocSourceAndDestinationWarehousesAreNot =>
+      'Source and destination warehouses are not set';
+
+  @override
+  String get whDocMovementType => 'Movement type';
+
+  @override
+  String get whDocInbound => 'Inbound';
+
+  @override
+  String get whDocOutbound => 'Outbound';
+
+  @override
+  String get whDocWarehouse2 => 'Warehouse';
+
+  @override
+  String get whDocClose => 'Close';
+
+  @override
+  String get whDocEditTransfer => 'Edit transfer';
+
+  @override
+  String get whDocDocument => 'Document';
+
+  @override
+  String get whDocLines => 'Lines';
+
+  @override
+  String get whDocShipping => 'Shipping';
+
+  @override
+  String get whDocNoLinesHaveBeenAddedYet => 'No lines have been added yet.';
+
+  @override
+  String get whDocAddFirstLine => 'Add first line';
+
+  @override
+  String get whDocSave => 'Save';
+
+  @override
+  String get whDocCancel => 'Cancel';
+
+  @override
+  String get whDocCreateTransferFromInvoice => 'Create transfer from invoice';
+
+  @override
+  String get whDocThereAreNoLines => 'There are no lines';
+
+  @override
+  String get whDocManageUniqueItems => 'Manage unique items';
+
+  @override
+  String whDocCompletedP0OfP1(String p0, String p1) {
+    return 'Completed: $p0 of $p1';
+  }
+
+  @override
+  String whDocRecordedP0OfP1(String p0, String p1) {
+    return 'Recorded: $p0 of $p1';
+  }
+
+  @override
+  String whDocTipYouCanRecordFewerThan(String p0) {
+    return 'Tip: you can record fewer than $p0 items. Inventory is calculated from the transfer quantity.';
+  }
+
+  @override
+  String get whDocNoItemsHaveBeenRecorded => 'No items have been recorded';
+
+  @override
+  String get whDocDelete => 'Delete';
+
+  @override
+  String get whDocAddItem => 'Add item';
+
+  @override
+  String qsP0PreviousSalesAreStillBeing(String p0) {
+    return '$p0 previous sales are still being saved; their status is being tracked.';
+  }
+
+  @override
+  String get qsAPreviousSaleWasNotSaved =>
+      'A previous sale was not saved; review the cart and submit again.';
+
+  @override
+  String qsAPreviousSaleWasNotSaved2(String p0) {
+    return 'A previous sale was not saved: $p0';
+  }
+
+  @override
+  String get qsThePreviousSaleWasSaved => 'The previous sale was saved.';
+
+  @override
+  String qsThePreviousSaleWasSavedP0(String p0) {
+    return 'The previous sale was saved ($p0).';
+  }
+
+  @override
+  String qsErrorLoadingSettingsP0(String p0) {
+    return 'Error loading settings: $p0';
+  }
+
+  @override
+  String get qsParkedSalesCouldNotBeSaved =>
+      'Parked sales could not be saved locally.';
+
+  @override
+  String get qsTheSaleCartWasKeptYou =>
+      'The sale cart was kept; you can submit again after fixing it.';
+
+  @override
+  String get qsThisCartIsStillBeingSaved =>
+      'This cart is still being saved; it can be selected after processing finishes.';
+
+  @override
+  String get qsCancel => 'Cancel';
+
+  @override
+  String qsP0SalesWithStockShortageAre(String p0) {
+    return '$p0 sales with stock shortage are waiting for review; the carts are kept.';
+  }
+
+  @override
+  String get qsReviewShortage => 'Review shortage';
+
+  @override
+  String qsErrorAddingProductP0(String p0) {
+    return 'Error adding product: $p0';
+  }
+
+  @override
+  String get qsNoProductFound => 'No product found';
+
+  @override
+  String qsSearchErrorP0(String p0) {
+    return 'Search error: $p0';
+  }
+
+  @override
+  String get qsYouDoNotHavePermissionTo =>
+      'You do not have permission to add products and services.';
+
+  @override
+  String qsTheProductWasSavedButAdding(String p0) {
+    return 'The product was saved but adding it to the cart failed: $p0';
+  }
+
+  @override
+  String qsErrorOpeningTheAddProductDialog(String p0) {
+    return 'Error opening the add-product dialog: $p0';
+  }
+
+  @override
+  String get qsTheCartHasUniqueItemsFrom =>
+      'The cart has unique items from another warehouse. Remove them first or choose the same warehouse.';
+
+  @override
+  String get qsThisUnitIsExpiredAndCannot =>
+      'This unit is expired and cannot be sold';
+
+  @override
+  String get qsClearCart => 'Clear cart';
+
+  @override
+  String qsRemoveAllP0ProductsFromThe(String p0) {
+    return 'Remove all $p0 products from the cart?';
+  }
+
+  @override
+  String get qsClear => 'Clear';
+
+  @override
+  String get qsCartCleared => 'Cart cleared';
+
+  @override
+  String qsP0P1Items(String p0, String p1) {
+    return '$p0 — $p1 items';
+  }
+
+  @override
+  String get qsSubmitOnceWithNegativeStock => 'Submit once with negative stock';
+
+  @override
+  String get qsReason => 'Reason';
+
+  @override
+  String get qsTheItemIsPhysicallyInStock => 'The item is physically in stock';
+
+  @override
+  String get qsUrgentSaleAdjustmentWillBeDone =>
+      'Urgent sale; adjustment will be done later';
+
+  @override
+  String get qsOther => 'Other';
+
+  @override
+  String get qsNoteRequired => 'Note (required)';
+
+  @override
+  String get qsNoteOptional => 'Note (optional)';
+
+  @override
+  String get qsConfirmAndSubmit => 'Confirm and submit';
+
+  @override
+  String get qsAdjustInventory => 'Adjust inventory';
+
+  @override
+  String get qsThisOptionRecordsGoodsReceivedOn =>
+      'This option records goods received on the same invoice date. Continue only if the item is actually in the warehouse and no purchase, transfer, or opening balance was missed.';
+
+  @override
+  String get qsConfirmPhysicalStock => 'Confirm physical stock';
+
+  @override
+  String get qsAdjustTheShortageFoundDuringQuick =>
+      'Adjust the shortage found during quick sales';
+
+  @override
+  String get qsTheCartIsEmpty => 'The cart is empty';
+
+  @override
+  String get qsDefaultCurrencyIsNotSetSet =>
+      'Default currency is not set. Set it in quick invoice settings.';
+
+  @override
+  String get qsSelectingAWarehouseIsRequiredTo =>
+      'Selecting a warehouse is required to issue a warehouse transfer';
+
+  @override
+  String get qsSubmitWithoutReceipt => 'Submit without receipt';
+
+  @override
+  String qsNoPaymentIsRecordedAndP0(String p0, String p1) {
+    return 'No payment is recorded and $p0 $p1 will remain unsettled on the customer account. Continue?';
+  }
+
+  @override
+  String get qsSubmitOnCredit => 'Submit on credit';
+
+  @override
+  String get qsErrorAnonymousCustomerIsNotSet =>
+      'Error: anonymous customer is not set. Choose a default customer in quick sales settings.';
+
+  @override
+  String get qsThePreviousSubmitForThisSale =>
+      'The previous submit for this sale failed; the cart was kept and you can try again.';
+
+  @override
+  String qsThePreviousSubmitForThisSale2(String p0) {
+    return 'The previous submit for this sale failed: $p0';
+  }
+
+  @override
+  String get qsTheSaleWasSentForSaving =>
+      'The sale was sent for saving; you can start the next sale.';
+
+  @override
+  String get qsTheInvoiceWasSavedButThe =>
+      'The invoice was saved but the invoice id is not available for printing';
+
+  @override
+  String get qsInventoryWasAdjustedButTheInvoice =>
+      'Inventory was adjusted, but the invoice was not saved because of remaining shortage. Check the invoice date and warehouse movement; submitting again will not create a new adjustment document.';
+
+  @override
+  String qsInventoryAdjustmentFailedP0(String p0) {
+    return 'Inventory adjustment failed: $p0';
+  }
+
+  @override
+  String get qsAPreviousInventoryAdjustmentExistsBut =>
+      'A previous inventory adjustment exists, but the invoice still has a shortage; check stock and movement dates.';
+
+  @override
+  String get qsTheSaleWasSavedButNo =>
+      'The sale was saved but no invoice id was returned.';
+
+  @override
+  String get qsTheSaleIsStillBeingSaved =>
+      'The sale is still being saved; its status is stored on the server.';
+
+  @override
+  String qsErrorPrintingInvoiceP0(String p0) {
+    return 'Error printing invoice: $p0';
+  }
+
+  @override
+  String qsStockShortageWarningYouWillChoose(String p0) {
+    return 'Stock shortage warning; you will choose how to continue at submit. Stock: $p0';
+  }
+
+  @override
+  String qsNotEnoughStockAvailableP0(String p0) {
+    return 'Not enough stock. Available: $p0';
+  }
+
+  @override
+  String get qsNoItemFound => 'No item found';
+
+  @override
+  String qsCodeP0(String p0) {
+    return 'Code: $p0';
+  }
+
+  @override
+  String qsBarcodeP0(String p0) {
+    return 'Barcode: $p0';
+  }
+
+  @override
+  String get qsTheNewCustomerWillBeSaved =>
+      'The new customer will be saved without a group; enter name, mobile, or both.';
+
+  @override
+  String get qsTheNewCustomerWillBeSaved2 =>
+      'The new customer will be saved in the quick sales default group; enter name, mobile, or both.';
+
+  @override
+  String get qsCustomer => 'Customer';
+
+  @override
+  String get qsAnonymousCustomer => 'Anonymous customer';
+
+  @override
+  String get qsLoadingAccountBalance => 'Loading account balance…';
+
+  @override
+  String get qsAccountBalanceCouldNotBeLoaded =>
+      'Account balance could not be loaded';
+
+  @override
+  String get qsTryAgain => 'Try again';
+
+  @override
+  String get qsAccountBalance => 'Account balance: ';
+
+  @override
+  String get qsSettle => 'Settle';
+
+  @override
+  String qsPayableP0P1RemainingCreditP2(String p0, String p1, String p2) {
+    return 'Payable: $p0 $p1 • remaining credit: $p2';
+  }
+
+  @override
+  String get qsInvoiceDate => 'Invoice date';
+
+  @override
+  String get qsSelectDate => 'Select date';
+
+  @override
+  String get qsDescription => 'Description';
+
+  @override
+  String get qsOptional => 'Optional';
+
+  @override
+  String get qsDocumentDescriptionOptional => 'Document description (optional)';
+
+  @override
+  String qsDiscountP0(String p0) {
+    return 'Discount: $p0';
+  }
+
+  @override
+  String qsTaxP0(String p0) {
+    return 'Tax: $p0%';
+  }
+
+  @override
+  String get qsQuickSales => 'Quick sales';
+
+  @override
+  String get qsLoadingQuickSalesSettings => 'Loading quick sales settings...';
+
+  @override
+  String get qsYourAccessToQuickSalesIs =>
+      'Your access to quick sales is limited';
+
+  @override
+  String qsP0ItemsP1(String p0, String p1) {
+    return '$p0 items • $p1';
+  }
+
+  @override
+  String qsP0Items(String p0) {
+    return '$p0 items';
+  }
+
+  @override
+  String get qsClearCartCtrlK => 'Clear cart (Ctrl+K)';
+
+  @override
+  String get qsSettings => 'Settings';
+
+  @override
+  String get qsUpdateInventory => 'Update inventory';
+
+  @override
+  String qsNotEnoughStockAvailableP0Requested(String p0, String p1) {
+    return 'Not enough stock. Available: $p0, requested: $p1';
+  }
+
+  @override
+  String get qsUnknown => 'Unknown';
+
+  @override
+  String qsPurchasePriceP0(String p0) {
+    return 'Purchase price: $p0';
+  }
+
+  @override
+  String qsStockP0(String p0) {
+    return 'Stock: $p0';
+  }
+
+  @override
+  String get qsEdit => 'Edit';
+
+  @override
+  String get qsDelete => 'Delete';
+
+  @override
+  String get qsItems => 'Items';
+
+  @override
+  String get qsDocumentInfo => 'Document info';
+
+  @override
+  String get qsPayAndSubmit => 'Pay and submit';
+
+  @override
+  String get qsChangeCustomer => 'Change customer';
+
+  @override
+  String get qsCategoryFilter => 'Category filter';
+
+  @override
+  String get qsSearchProducts => 'Search products';
+
+  @override
+  String get qsBarcodeCodeProductName => 'Barcode / code / product name';
+
+  @override
+  String get qsCodeNameOrBarcode => 'Code, name, or barcode';
+
+  @override
+  String get qsScanOrEnterBarcodeCodeOr =>
+      'Scan or enter barcode, code, or name';
+
+  @override
+  String get qsAddNewProduct => 'Add new product';
+
+  @override
+  String get qsScanBarcodeOrQrWithCamera => 'Scan barcode or QR with camera';
+
+  @override
+  String qsAddNewProductP0(String p0) {
+    return 'Add new product: $p0';
+  }
+
+  @override
+  String get qsSearch => 'Search';
+
+  @override
+  String get qsSelectCategory => 'Select category';
+
+  @override
+  String get qsItemWarehouse => 'Item warehouse';
+
+  @override
+  String get qsSelectWarehouseForInvoiceItems =>
+      'Select warehouse for invoice items';
+
+  @override
+  String get qsPayment => 'Payment';
+
+  @override
+  String get qsHandleOverpayment => 'Handle overpayment';
+
+  @override
+  String qsRefundP0CreditP1(String p0, String p1) {
+    return 'Refund $p0 • credit $p1';
+  }
+
+  @override
+  String get qsSubmit => 'Submit';
+
+  @override
+  String get qsSubmitAndPrint => 'Submit and print';
+
+  @override
+  String get qsEditProduct => 'Edit product';
+
+  @override
+  String get qsQuantity => 'Quantity';
+
+  @override
+  String get qsExample5 => 'Example: 5';
+
+  @override
+  String get qsUnitPrice => 'Unit price';
+
+  @override
+  String get qsExample100000 => 'Example: 100,000';
+
+  @override
+  String get qsRial => 'Rial';
+
+  @override
+  String get qsDiscountType => 'Discount type';
+
+  @override
+  String get qsAmount => 'Amount';
+
+  @override
+  String get qsPercent => 'Percent';
+
+  @override
+  String get qsDiscountPercent => 'Discount percent';
+
+  @override
+  String get qsDiscountAmount => 'Discount amount';
+
+  @override
+  String get qsExample10 => 'Example: 10';
+
+  @override
+  String get qsExample5000 => 'Example: 5,000';
+
+  @override
+  String get qsTaxRate => 'Tax rate';
+
+  @override
+  String get qsExample9 => 'Example: 9';
+
+  @override
+  String get qsCalculationSummary => 'Calculation summary';
+
+  @override
+  String get qsSaveChanges => 'Save changes';
+
+  @override
+  String get qsMultipleResultsFound => 'Multiple results found';
+
+  @override
+  String qsForP0(String p0) {
+    return 'For \"$p0\"';
+  }
+
+  @override
+  String qsSerialP0(String p0) {
+    return 'Serial: $p0';
+  }
+
+  @override
+  String qsWarehouseP0(String p0) {
+    return 'Warehouse: $p0';
+  }
+
+  @override
+  String qsPriceP0Rial(String p0) {
+    return 'Price: $p0 Rial';
+  }
+
+  @override
+  String get monNewPlan => 'New plan';
+
+  @override
+  String get monEditPlan => 'Edit plan';
+
+  @override
+  String get monPlanName => 'Plan name';
+
+  @override
+  String get monNameIsRequired => 'Name is required';
+
+  @override
+  String get monPlanCode => 'Plan code';
+
+  @override
+  String get monDurationMonths => 'Duration (months)';
+
+  @override
+  String monPriceP0(String p0) {
+    return 'Price ($p0)';
+  }
+
+  @override
+  String get monBaseCurrency => 'Base currency';
+
+  @override
+  String get monActive => 'Active';
+
+  @override
+  String get monCancel => 'Cancel';
+
+  @override
+  String get monSave => 'Save';
+
+  @override
+  String get monNewPolicy => 'New policy';
+
+  @override
+  String get monEditPolicy => 'Edit policy';
+
+  @override
+  String get monTitle => 'Title';
+
+  @override
+  String get monTitleIsRequired => 'Title is required';
+
+  @override
+  String get monPolicyType => 'Policy type';
+
+  @override
+  String get monFree => 'Free';
+
+  @override
+  String get monSubscription => 'Subscription';
+
+  @override
+  String get monPerDocument => 'Per document';
+
+  @override
+  String get monVolumePeriodic => 'Volume / periodic';
+
+  @override
+  String get monCombined => 'Combined';
+
+  @override
+  String get monPriority => 'Priority';
+
+  @override
+  String get monConfigurationJson => 'Configuration (JSON)';
+
+  @override
+  String get monSelectABusinessFirst => 'Select a business first';
+
+  @override
+  String get monDocumentMonetization => 'Document monetization';
+
+  @override
+  String get monDocumentCostScenarioAndPolicy =>
+      'Document cost scenario and policy';
+
+  @override
+  String get monDefaultPoliciesForNewBusinesses =>
+      'Default policies for new businesses';
+
+  @override
+  String get monThesePoliciesAreAppliedAutomaticallyTo =>
+      'These policies are applied automatically to each new business. Priorities are checked from low to high.';
+
+  @override
+  String get monPoliciesAreCheckedInPriorityOrder =>
+      'Policies are checked in priority order. Lower number = higher priority';
+
+  @override
+  String get monNoDefaultPolicyIsDefined => 'No default policy is defined';
+
+  @override
+  String get monSaveChanges => 'Save changes';
+
+  @override
+  String monTypeP0PriorityP1(String p0, String p1) {
+    return 'Type: $p0 | priority: $p1';
+  }
+
+  @override
+  String get monLowerNumberHigherPriority => 'Lower number = higher priority';
+
+  @override
+  String get monSettings => 'Settings:';
+
+  @override
+  String monEditSettingsP0(String p0) {
+    return 'Edit settings: $p0';
+  }
+
+  @override
+  String get monClose => 'Close';
+
+  @override
+  String get monCostPerDocument => 'Cost per document';
+
+  @override
+  String get monAutoDeductFromWallet => 'Auto-deduct from wallet';
+
+  @override
+  String get monAllowLaterPoliciesToContinueCascade =>
+      'Allow later policies to continue (cascade)';
+
+  @override
+  String get monNoteOptional => 'Note (optional)';
+
+  @override
+  String get monPeriod => 'Period';
+
+  @override
+  String get monWeekly => 'Weekly';
+
+  @override
+  String get monMonthly => 'Monthly';
+
+  @override
+  String get monYearly => 'Yearly';
+
+  @override
+  String get monAmountPerStep => 'Amount per step';
+
+  @override
+  String get monPricePerStep => 'Price per step';
+
+  @override
+  String get monFreeThreshold => 'Free threshold';
+
+  @override
+  String get monThisPolicyTypeHasNoExtra =>
+      'This policy type has no extra settings';
+
+  @override
+  String get monDefaultPoliciesSavedSuccessfully =>
+      'Default policies saved successfully';
+
+  @override
+  String get monApplyPolicyToExistingBusinesses =>
+      'Apply policy to existing businesses';
+
+  @override
+  String get monBulkApplyDifferentPoliciesToExisting =>
+      'Bulk-apply different policies to existing businesses';
+
+  @override
+  String get monYouCanBulkApplyDifferentPolicies =>
+      'You can bulk-apply different policies to existing businesses';
+
+  @override
+  String get monUnlimitedPackage => 'Unlimited package';
+
+  @override
+  String get monVolume => 'Volume';
+
+  @override
+  String get monSingleDocument => 'Single document';
+
+  @override
+  String get monPolicyTitle => 'Policy title';
+
+  @override
+  String get monAllBusinesses => 'All businesses';
+
+  @override
+  String get monIdList => 'Id list';
+
+  @override
+  String get monBusinessIdsSeparateWithCommasOr =>
+      'Business ids (separate with commas or new lines)';
+
+  @override
+  String get monApplyPolicy => 'Apply policy';
+
+  @override
+  String monCostPerDocumentP0(String p0) {
+    return 'Cost per document ($p0)';
+  }
+
+  @override
+  String monAmountPerStepP0(String p0) {
+    return 'Amount per step ($p0)';
+  }
+
+  @override
+  String monPricePerStepP0(String p0) {
+    return 'Price per step ($p0)';
+  }
+
+  @override
+  String monFreeThresholdP0(String p0) {
+    return 'Free threshold ($p0)';
+  }
+
+  @override
+  String get monPerDocumentPostingCost => 'Per-document posting cost';
+
+  @override
+  String get monSetABaseRateForPosting =>
+      'Set a base rate for posting each accounting document and apply it to all or some businesses';
+
+  @override
+  String get monUseThisToBulkCreateThe =>
+      'Use this to bulk-create the per_document policy for businesses.';
+
+  @override
+  String get monPolicyNoteOptional => 'Policy note (optional)';
+
+  @override
+  String get monAllowLaterPoliciesToContinueCascade2 =>
+      'Allow later policies to continue (cascade)';
+
+  @override
+  String get monAllBusinesses2 => 'All businesses';
+
+  @override
+  String get monCustomIds => 'Custom ids';
+
+  @override
+  String get monUnlimitedDocumentSubscriptionPlans =>
+      'Unlimited document subscription plans';
+
+  @override
+  String get monNoPlanIsRecorded => 'No plan is recorded';
+
+  @override
+  String monDurationP0MonthsPriceP1P2(String p0, String p1, String p2) {
+    return 'Duration: $p0 months | price: $p1 $p2';
+  }
+
+  @override
+  String get monEdit => 'Edit';
+
+  @override
+  String get monDeletePlan => 'Delete plan';
+
+  @override
+  String get monDeleteThisPlan => 'Delete this plan?';
+
+  @override
+  String get monDelete => 'Delete';
+
+  @override
+  String get monActivePoliciesForTheBusiness =>
+      'Active policies for the business';
+
+  @override
+  String get monBusinessId => 'Business id';
+
+  @override
+  String get monLoad => 'Load';
+
+  @override
+  String get monEnterABusinessIdToView =>
+      'Enter a business id to view policies';
+
+  @override
+  String get monNoPolicyIsDefinedForThis =>
+      'No policy is defined for this business';
+
+  @override
+  String get monConfigurationCopiedToClipboard =>
+      'Configuration copied to clipboard';
+
+  @override
+  String get monDeletePolicy => 'Delete policy';
+
+  @override
+  String monDeleteP0(String p0) {
+    return 'Delete \"$p0\"?';
+  }
+
+  @override
+  String get personDlgThePersonIdIsNotValid => 'The person id is not valid.';
+
+  @override
+  String get personDlgYouDoNotHavePermissionTo =>
+      'You do not have permission to send notifications.';
+
+  @override
+  String get personDlgSendFailed => 'Send failed';
+
+  @override
+  String get personDlgTemplate => 'Template';
+
+  @override
+  String get personDlgActive => 'Active';
+
+  @override
+  String personDlgErrorSendingSmsP0(String p0) {
+    return 'Error sending SMS: $p0';
+  }
+
+  @override
+  String get personDlgPersonInfo => 'Person info';
+
+  @override
+  String get personDlgAccountCard => 'Account card';
+
+  @override
+  String get personDlgWarranty => 'Warranty';
+
+  @override
+  String get personDlgFiles => 'Files';
+
+  @override
+  String get personDlgInteractionHistory => 'Interaction history';
+
+  @override
+  String get personDlgSalesOpportunities => 'Sales opportunities';
+
+  @override
+  String get personDlgShare => 'Share';
+
+  @override
+  String get personDlgUnnamed => 'Unnamed';
+
+  @override
+  String get personDlgUpdating => 'Updating...';
+
+  @override
+  String get personDlgRetry => 'Retry';
+
+  @override
+  String get personDlgNothingToDisplay => 'Nothing to display.';
+
+  @override
+  String get personDlgThisPersonDoesNotHaveA =>
+      'This person does not have a valid id.';
+
+  @override
+  String get personDlgFullCounterpartyLedgerSalesPurchaseLines =>
+      'Full counterparty ledger (sales/purchase lines + receipts/payments)';
+
+  @override
+  String get personDlgSelectedFiscalYear => 'Selected fiscal year';
+
+  @override
+  String get personDlgRefreshAccountCard => 'Refresh account card';
+
+  @override
+  String personDlgBalanceThisYearP0(String p0) {
+    return 'Balance this year: $p0';
+  }
+
+  @override
+  String get personDlgTheRunningBalanceStartsAtThe =>
+      'The running balance starts at the beginning of the year; the final balance is the number above.';
+
+  @override
+  String personDlgDebitCreditColumnsAndRunningBalance(String p0) {
+    return 'Debit/credit columns and running balance are in $p0 (base currency). Price and quantity use the document currency.';
+  }
+
+  @override
+  String personDlgErrorLoadingWarrantiesP0(String p0) {
+    return 'Error loading warranties: $p0';
+  }
+
+  @override
+  String get personDlgNoWarrantyIsRecordedForThis =>
+      'No warranty is recorded for this person';
+
+  @override
+  String get personDlgWarrantyCodes => 'Warranty codes';
+
+  @override
+  String personDlgSerialP0(String p0) {
+    return 'Serial: $p0';
+  }
+
+  @override
+  String personDlgStatusP0(String p0) {
+    return 'Status: $p0';
+  }
+
+  @override
+  String personDlgActivatedP0(String p0) {
+    return 'Activated: $p0';
+  }
+
+  @override
+  String get personDlgAValidPersonIdIsRequired =>
+      'A valid person id is required to attach a file.';
+
+  @override
+  String get personDlgAttachedFiles => 'Attached files';
+
+  @override
+  String get personDlgUploading => 'Uploading...';
+
+  @override
+  String get personDlgAddFile => 'Add file';
+
+  @override
+  String get personDlgAValidPersonIdIsRequired2 =>
+      'A valid person id is required to view interaction history.';
+
+  @override
+  String personDlgErrorLoadingP0(String p0) {
+    return 'Error loading: $p0';
+  }
+
+  @override
+  String get personDlgLogActivity => 'Log activity';
+
+  @override
+  String get personDlgNoActivityHasBeenRecordedYet =>
+      'No activity has been recorded yet.';
+
+  @override
+  String get personDlgEdit => 'Edit';
+
+  @override
+  String get personDlgDelete => 'Delete';
+
+  @override
+  String get personDlgAValidPersonIdIsRequired3 =>
+      'A valid person id is required to view sales opportunities.';
+
+  @override
+  String get personDlgNoSalesOpportunityIsRecordedFor =>
+      'No sales opportunity is recorded for this customer.';
+
+  @override
+  String personDlgP0P1Rial(String p0, String p1) {
+    return '$p0 · $p1 Rial';
+  }
+
+  @override
+  String get personDlgActivityType => 'Activity type';
+
+  @override
+  String get personDlgSubject => 'Subject';
+
+  @override
+  String get personDlgDescription => 'Description';
+
+  @override
+  String personDlgDateP0(String p0) {
+    return 'Date: $p0';
+  }
+
+  @override
+  String get personDlgChange => 'Change';
+
+  @override
+  String get personDlgCancel => 'Cancel';
+
+  @override
+  String get personDlgActivityRecorded => 'Activity recorded';
+
+  @override
+  String personDlgErrorP0(String p0) {
+    return 'Error: $p0';
+  }
+
+  @override
+  String get personDlgSave => 'Save';
+
+  @override
+  String get personDlgEditActivity => 'Edit activity';
+
+  @override
+  String get personDlgCall => 'Call';
+
+  @override
+  String get personDlgEmail => 'Email';
+
+  @override
+  String get personDlgMeeting => 'Meeting';
+
+  @override
+  String get personDlgNote => 'Note';
+
+  @override
+  String get personDlgActivityUpdated => 'Activity updated';
+
+  @override
+  String get personDlgDeleteActivity => 'Delete activity';
+
+  @override
+  String get personDlgDeleteThisActivity => 'Delete this activity?';
+
+  @override
+  String get personDlgNo => 'No';
+
+  @override
+  String get personDlgYesDelete => 'Yes, delete';
+
+  @override
+  String get personDlgActivityDeleted => 'Activity deleted';
+
+  @override
+  String personDlgP0Rows(String p0) {
+    return '$p0 rows';
+  }
+
+  @override
+  String get personDlgSalesPurchaseLineDetailsOnThe =>
+      'Sales/purchase line details on the account card';
+
+  @override
+  String get personDlgShowProductQuantityAndPriceWith =>
+      'Show product, quantity, and price with receipts and payments';
+
+  @override
+  String get personDlgFinancialStatusSummary => 'Financial status summary';
+
+  @override
+  String get personDlgRefreshFinancialSummary => 'Refresh financial summary';
+
+  @override
+  String personDlgAmountsAreInP0BaseCurrency(String p0) {
+    return 'Amounts are in $p0 (base currency) for this fiscal year.';
+  }
+
+  @override
+  String get personDlgTotalDebit => 'Total debit';
+
+  @override
+  String get personDlgTotalCredit => 'Total credit';
+
+  @override
+  String get personDlgBalance => 'Balance';
+
+  @override
+  String get personDlgStatus => 'Status';
+
+  @override
+  String get personDlgUnknown => 'Unknown';
+
+  @override
+  String get personDlgFileAttachedSuccessfully => 'File attached successfully';
+
+  @override
+  String personDlgErrorUploadingFileP0(String p0) {
+    return 'Error uploading file: $p0';
+  }
+
+  @override
+  String get personDlgErrorUploadingFile => 'Error uploading file';
+
+  @override
+  String get personDlgStorageSpaceLimit => 'Storage space limit';
+
+  @override
+  String get personDlgTheFileExceedsTheStorageSpace =>
+      'The file exceeds the storage space limit.';
+
+  @override
+  String get personDlgTotalSpace => 'Total space';
+
+  @override
+  String get personDlgOk => 'OK';
+
+  @override
+  String get personDlgManageStorage => 'Manage storage';
+
+  @override
+  String get bomEditBillOfMaterials => 'Edit bill of materials';
+
+  @override
+  String get bomDefault => 'Default';
+
+  @override
+  String get bomTitle => 'Title';
+
+  @override
+  String get bomVersion => 'Version';
+
+  @override
+  String get bomOverallBomYieldPercent0100 =>
+      'Overall BOM yield percent (0-100). Used when calculating required materials.';
+
+  @override
+  String get bomOverallYield => 'Overall yield (%)';
+
+  @override
+  String get bomOverallBomScrapPercent0100 =>
+      'Overall BOM scrap percent (0-100). Used when calculating required materials.';
+
+  @override
+  String get bomOverallScrap => 'Overall scrap (%)';
+
+  @override
+  String get bomMaterials => 'Materials';
+
+  @override
+  String get bomOutputs => 'Outputs';
+
+  @override
+  String get bomOperations => 'Operations';
+
+  @override
+  String get bomAddMaterialLine => 'Add material line';
+
+  @override
+  String get bomNoMaterialsAreDefined => 'No materials are defined';
+
+  @override
+  String get bomTapAtTheBottomToAdd => 'Tap + at the bottom to add materials.';
+
+  @override
+  String get bomTapAddMaterialLineToAdd =>
+      'Tap Add material line to add materials needed for production.';
+
+  @override
+  String get bomConfirmDelete => 'Confirm delete';
+
+  @override
+  String get bomDeleteThisLine => 'Delete this line?';
+
+  @override
+  String get bomCancel => 'Cancel';
+
+  @override
+  String get bomDelete => 'Delete';
+
+  @override
+  String get bomAdd => 'Add';
+
+  @override
+  String bomRowP0(String p0) {
+    return 'Row $p0';
+  }
+
+  @override
+  String get bomProduct => 'Product';
+
+  @override
+  String get bomSearchProduct => 'Search product';
+
+  @override
+  String get bomAProductCannotBeUsedAs =>
+      'A product cannot be used as its own material';
+
+  @override
+  String get bomQuantity => 'Quantity';
+
+  @override
+  String get bomScrap => 'Scrap (%)';
+
+  @override
+  String get bomSubstituteGroup => 'Substitute group';
+
+  @override
+  String get bomSuggestedWarehouse => 'Suggested warehouse';
+
+  @override
+  String get bomSelectWarehouse => 'Select warehouse';
+
+  @override
+  String get bomOptional => 'Optional';
+
+  @override
+  String get bomThisLineIsInvalidSelectA =>
+      'This line is invalid: select a product and enter a quantity greater than zero';
+
+  @override
+  String get bomRowNumberIsSetAutomatically =>
+      'Row number is set automatically';
+
+  @override
+  String get bomQuantityOfThisItemNeededTo =>
+      'Quantity of this item needed to produce 1 finished unit';
+
+  @override
+  String get bomScrapPercentOfThisItemIn =>
+      'Scrap percent of this item in production (0-100)';
+
+  @override
+  String get bomSubstituteGroupItemsWithTheSame =>
+      'Substitute group: items with the same group can replace each other';
+
+  @override
+  String get bomSuggestedWarehouseForIssuingThisMaterial =>
+      'Suggested warehouse for issuing this material on the production document';
+
+  @override
+  String get bomIfEnabledThisMaterialIsOptional =>
+      'If enabled, this material is optional and can be skipped in production';
+
+  @override
+  String get bomDeleteLine => 'Delete line';
+
+  @override
+  String get bomAddOutputLine => 'Add output line';
+
+  @override
+  String get bomNoOutputProductsAreDefined => 'No output products are defined';
+
+  @override
+  String get bomTapAtTheBottomToAdd2 =>
+      'Tap + at the bottom to add an output product.';
+
+  @override
+  String get bomTapAddOutputLineToAdd =>
+      'Tap Add output line to add production outputs.';
+
+  @override
+  String get bomOutputProduct => 'Output product';
+
+  @override
+  String get bomSearchOutputProduct => 'Search output product';
+
+  @override
+  String get bomRatio => 'Ratio';
+
+  @override
+  String get bomThisLineIsInvalidSelectAn =>
+      'This line is invalid: select an output product and enter a ratio greater than zero';
+
+  @override
+  String get bomOutputRatioOfThisProductPer =>
+      'Output ratio of this product per production unit';
+
+  @override
+  String get bomAddOperation => 'Add operation';
+
+  @override
+  String get bomNoOperationsAreDefined => 'No operations are defined';
+
+  @override
+  String get bomTapAtTheBottomToAdd3 =>
+      'Tap + at the bottom to add an operation.';
+
+  @override
+  String get bomTapAddOperationToAddProduction =>
+      'Tap Add operation to add production steps such as cutting or welding.';
+
+  @override
+  String get bomOperationName => 'Operation name';
+
+  @override
+  String get bomFixedCost => 'Fixed cost';
+
+  @override
+  String get bomUnitCost => 'Unit cost';
+
+  @override
+  String get bomCostUnit => 'Cost unit';
+
+  @override
+  String get bomWorkCenter => 'Work center';
+
+  @override
+  String get bomProductionOperationNameExampleCuttingWelding =>
+      'Production operation name (example: cutting, welding, painting)';
+
+  @override
+  String get bomFixedOperationCostNotUsedIn =>
+      'Fixed operation cost (not used in the accounting document yet)';
+
+  @override
+  String get bomCostPerUnitNotUsedIn =>
+      'Cost per unit (not used in the accounting document yet)';
+
+  @override
+  String get bomCostUnitNotUsedInThe =>
+      'Cost unit (not used in the accounting document yet)';
+
+  @override
+  String get bomWorkCenterOrDepartmentInformationalOnly =>
+      'Work center or department (informational only)';
+
+  @override
+  String get bomSave => 'Save';
+
+  @override
+  String get bomUnit => 'Unit';
+
+  @override
+  String get bomProductUnitOfMeasureBaseAnd =>
+      'Product unit of measure (base and secondary)';
+
+  @override
+  String get bomNoUnit => 'No unit';
+
+  @override
+  String get bomVersionCannotBeEmpty => 'Version cannot be empty';
+
+  @override
+  String get bomTitleCannotBeEmpty => 'Title cannot be empty';
+
+  @override
+  String get bomYieldPercentMustBeBetween0 =>
+      'Yield percent must be between 0 and 100';
+
+  @override
+  String get bomScrapPercentMustBeBetween0 =>
+      'Scrap percent must be between 0 and 100';
+
+  @override
+  String bomProductionQuantityOnRowP0Must(String p0) {
+    return 'Production quantity on row $p0 must be greater than zero';
+  }
+
+  @override
+  String bomScrapPercentOnRowP0Must(String p0) {
+    return 'Scrap percent on row $p0 must be between 0 and 100';
+  }
+
+  @override
+  String bomOutputRatioOnRowP0Must(String p0) {
+    return 'Output ratio on row $p0 must be greater than zero';
+  }
+
+  @override
+  String bomOperationNameOnRowP0Cannot(String p0) {
+    return 'Operation name on row $p0 cannot be empty';
+  }
+
+  @override
+  String bomFixedCostOnRowP0Cannot(String p0) {
+    return 'Fixed cost on row $p0 cannot be negative';
+  }
+
+  @override
+  String bomUnitCostOnRowP0Cannot(String p0) {
+    return 'Unit cost on row $p0 cannot be negative';
+  }
+
+  @override
+  String bomOperationRowNumberP0IsDuplicated(String p0) {
+    return 'Operation row number $p0 is duplicated';
+  }
+
+  @override
+  String get bomWarningTheBomProductIsNot =>
+      'Warning: the BOM product is not in the outputs';
+
+  @override
+  String bomBomProductP0IsNotDefined(String p0) {
+    return 'BOM product \"$p0\" is not defined in the formula outputs.';
+  }
+
+  @override
+  String get bomRecommendation => 'Recommendation:';
+
+  @override
+  String get bomTheBomProductShouldBeDefined =>
+      '• The BOM product should be defined in the formula outputs';
+
+  @override
+  String get bomThisLetsTheBillOfMaterials =>
+      '• This lets the bill of materials work correctly';
+
+  @override
+  String get bomOnTheProductionInvoiceThisProduct =>
+      '• On the production invoice, this product is identified as an output';
+
+  @override
+  String get bomAddTheBomProductToThe =>
+      'Add the BOM product to the outputs automatically?';
+
+  @override
+  String get bomNoContinueWithoutAdding => 'No, continue without adding';
+
+  @override
+  String get bomYesAddIt => 'Yes, add it';
+
+  @override
+  String bomBomProductP0WasAddedTo(String p0) {
+    return 'BOM product \"$p0\" was added to the outputs';
+  }
+
+  @override
+  String bomErrorSavingP0(String p0) {
+    return 'Error saving: $p0';
+  }
+
+  @override
+  String get dashTheDashboardLayoutCouldNotBe =>
+      'The dashboard layout could not be saved. Check the connection or try again.';
+
+  @override
+  String dashErrorLoadingDashboardP0(String p0) {
+    return 'Error loading dashboard:\n$p0';
+  }
+
+  @override
+  String get dashRefresh => 'Refresh';
+
+  @override
+  String get dashEdit => 'Edit';
+
+  @override
+  String get dashIncreaseWidth => 'Increase width';
+
+  @override
+  String get dashDecreaseWidth => 'Decrease width';
+
+  @override
+  String get dashUp => 'Up';
+
+  @override
+  String get dashDown => 'Down';
+
+  @override
+  String get dashHide => 'Hide';
+
+  @override
+  String get dashAddWidget => 'Add widget';
+
+  @override
+  String get dashResetLayout => 'Reset layout';
+
+  @override
+  String get dashPublishBusinessDefaultLayout =>
+      'Publish business default layout';
+
+  @override
+  String get dashExitEdit => 'Exit edit';
+
+  @override
+  String get dashEditLayout => 'Edit layout';
+
+  @override
+  String get dashNoChequesFound => 'No cheques found';
+
+  @override
+  String dashTotalP0P1Cheques(String p0, String p1) {
+    return 'Total: $p0 ($p1 cheques)';
+  }
+
+  @override
+  String get dashNoDataFound => 'No data found';
+
+  @override
+  String get dashNoDebtorsFound => 'No debtors found';
+
+  @override
+  String get dashTotalDebtors0 => 'Total debtors: 0';
+
+  @override
+  String dashTotalOfP0DebtorsP1(String p0, String p1) {
+    return 'Total of $p0 debtors: $p1';
+  }
+
+  @override
+  String get dashUnknown => 'Unknown';
+
+  @override
+  String get dashNoCreditorsFound => 'No creditors found';
+
+  @override
+  String get dashTotalCreditors0 => 'Total creditors: 0';
+
+  @override
+  String dashTotalOfP0CreditorsP1(String p0, String p1) {
+    return 'Total of $p0 creditors: $p1';
+  }
+
+  @override
+  String dashP0Invoices(String p0) {
+    return '$p0 invoices';
+  }
+
+  @override
+  String get dashThisWeek => 'This week';
+
+  @override
+  String get dashThisMonth => 'This month';
+
+  @override
+  String get dashFiscalYear => 'Fiscal year';
+
+  @override
+  String get dashCustomRange => 'Custom range';
+
+  @override
+  String get dashBar => 'Bar';
+
+  @override
+  String get dashLine => 'Line';
+
+  @override
+  String get dashDaily => 'Daily';
+
+  @override
+  String get dashWeekly => 'Weekly';
+
+  @override
+  String get dashMonthly => 'Monthly';
+
+  @override
+  String get dashNothingToDisplay => 'Nothing to display';
+
+  @override
+  String get dashOnHand => 'On hand';
+
+  @override
+  String get dashDeposited => 'Deposited';
+
+  @override
+  String get dashHiddenWidgets => 'Hidden widgets';
+
+  @override
+  String get dashSearchWidgets => 'Search widgets...';
+
+  @override
+  String get dashNoMoreWidgetsAreAvailableTo =>
+      'No more widgets are available to add.';
+
+  @override
+  String get dashShow => 'Show';
+
+  @override
+  String get dashAdd => 'Add';
+
+  @override
+  String get dashClose => 'Close';
+
+  @override
+  String get dashBusinessDefaultLayoutPublished =>
+      'Business default layout published';
+
+  @override
+  String dashErrorPublishingP0(String p0) {
+    return 'Error publishing: $p0';
+  }
+
+  @override
+  String get dashThisWidgetIsShownInA =>
+      'This widget is shown in a simple view in this app version. After updating, the dedicated view will be enabled.';
+
+  @override
+  String dashCountP0(String p0) {
+    return 'Count: $p0';
+  }
+
+  @override
+  String dashKeyP0(String p0) {
+    return 'Key: $p0';
+  }
+
+  @override
+  String get dashAmount => 'Amount';
+
+  @override
+  String get dashQuantity => 'Quantity';
+
+  @override
+  String get dashPie => 'Pie';
+
+  @override
+  String get dashList => 'List';
+
+  @override
+  String get dashItemCount => 'Item count: ';
+
+  @override
+  String get dashCurrency => 'Currency: ';
+
+  @override
+  String dashP0Default(String p0) {
+    return '$p0 (default)';
+  }
+
+  @override
+  String get dashSelectCurrency => 'Select currency';
+
+  @override
+  String bizInfoErrorLoadingCurrenciesP0(String p0) {
+    return 'Error loading currencies: $p0';
+  }
+
+  @override
+  String get bizInfoNoChange => 'No change';
+
+  @override
+  String get bizInfoSavedSuccessfully => 'Saved successfully';
+
+  @override
+  String get bizInfoErrorSavingChanges => 'Error saving changes';
+
+  @override
+  String get bizInfoLogoSavedSuccessfully => 'Logo saved successfully';
+
+  @override
+  String get bizInfoStampSignatureSavedSuccessfully =>
+      'Stamp/signature saved successfully';
+
+  @override
+  String get bizInfoTheFileIsTooLarge => 'The file is too large';
+
+  @override
+  String get bizInfoThisBusinessHasNoActiveStorage =>
+      'This business has no active storage plan.';
+
+  @override
+  String get bizInfoStoragePlan => 'Storage plan';
+
+  @override
+  String get bizInfoClose => 'Close';
+
+  @override
+  String get bizInfoManageStorageAndPlans => 'Manage storage and plans';
+
+  @override
+  String get bizInfoStorageLimit => 'Storage limit';
+
+  @override
+  String get bizInfoTheFileExceedsTheStorageLimit =>
+      'The file exceeds the storage limit';
+
+  @override
+  String get bizInfoUpgradeYourStoragePlanToUpload =>
+      'Upgrade your storage plan to upload this file.';
+
+  @override
+  String get bizInfoGotIt => 'Got it';
+
+  @override
+  String get bizInfoBusinessLogoAndStamp => 'Business logo and stamp';
+
+  @override
+  String get bizInfoDefaultRegionForLocalNumbers =>
+      'Default region for local numbers';
+
+  @override
+  String get bizInfoTwoLetterCountryCodeSuchAs =>
+      'Two-letter country code such as IR, AE, TR, or US; numbers with + are independent of this setting.';
+
+  @override
+  String get bizInfoDisplayTimeZone => 'Display time zone';
+
+  @override
+  String get bizInfoEmptySystemDefaultIanaFormatFor =>
+      'Empty = system default. IANA format (for example Asia/Tehran, Europe/Berlin)';
+
+  @override
+  String get bizInfoThisBusinessHasNoDefaultCurrency =>
+      'This business has no default currency. Choose a default currency to post accounting documents.';
+
+  @override
+  String get bizInfoDefaultCurrency => 'Default currency *';
+
+  @override
+  String get bizInfoThisCurrencyIsUsedByDefault =>
+      'This currency is used by default on all accounting documents';
+
+  @override
+  String get bizInfoCustomerCreditCheckDefault =>
+      'Customer credit check (default)';
+
+  @override
+  String get bizInfoWhenEnabledCustomerCreditIsChecked =>
+      'When enabled, customer credit is checked by default';
+
+  @override
+  String get bizInfoDefaultCreditLimitRial => 'Default credit limit (Rial)';
+
+  @override
+  String get bizInfoProfitCalculationMethod => 'Profit calculation method';
+
+  @override
+  String get bizInfoChooseHowInvoiceProfitIsCalculated =>
+      'Choose how invoice profit is calculated';
+
+  @override
+  String get bizInfoAutomatic => 'Automatic';
+
+  @override
+  String get bizInfoManual => 'Manual';
+
+  @override
+  String get bizInfoDisabled => 'Disabled';
+
+  @override
+  String get bizInfoCostBasis => 'Cost basis';
+
+  @override
+  String get bizInfoChooseTheCostBasisUsedFor =>
+      'Choose the cost basis used for profit';
+
+  @override
+  String get bizInfoProductPurchasePrice => 'Product purchase price';
+
+  @override
+  String get bizInfoCostFromWarehouse => 'Cost from warehouse';
+
+  @override
+  String get bizInfoActualCost => 'Actual cost';
+
+  @override
+  String get bizInfoAveragePurchasePrice => 'Average purchase price';
+
+  @override
+  String get bizInfoFifoFirstInFirstOut => 'FIFO (first in, first out)';
+
+  @override
+  String get bizInfoFifoJbfnShortageFromLaterPurchases =>
+      'FIFO JBFN (shortage from later purchases until document date)';
+
+  @override
+  String get bizInfoLifoLastInFirstOut => 'LIFO (last in, first out)';
+
+  @override
+  String get bizInfoWeightedAverageOfPurchasesUntilDocument =>
+      'Weighted average of purchases (until document date)';
+
+  @override
+  String get bizInfoMovingWeightedAveragePerpetualWma =>
+      'Moving weighted average (perpetual WMA)';
+
+  @override
+  String get bizInfoStandardCost => 'Standard cost';
+
+  @override
+  String get bizInfoShortagePolicyFifoLifoWmaFifo =>
+      'Shortage policy (FIFO / LIFO / WMA / FIFO JBFN)';
+
+  @override
+  String get bizInfoOnShortageLastWeightedLayerCost =>
+      'On shortage: last weighted/layer cost, or average purchase until document date (FIFO, LIFO, WMA, FIFO JBFN)';
+
+  @override
+  String get bizInfoLayersLastLayerPricePreviousDefault =>
+      'Layers + last layer price (previous default)';
+
+  @override
+  String get bizInfoAveragePurchaseForTheUnlayeredPortion =>
+      'Average purchase for the unlayered portion';
+
+  @override
+  String get bizInfoMissingPurchasePriceBehavior =>
+      'Missing purchase-price behavior';
+
+  @override
+  String get bizInfoWhatShouldHappenIfTheProduct =>
+      'What should happen if the product purchase price is missing when posting a sale?';
+
+  @override
+  String get bizInfoBlockPostingCalculationUntilAPurchase =>
+      'Block posting/calculation until a purchase price is set';
+
+  @override
+  String get bizInfoUseTheBaseCostOnThe =>
+      'Use the base cost on the line; stop if it is missing';
+
+  @override
+  String get bizInfoCalculateWithZeroCostPreviousCompatible =>
+      'Calculate with zero cost (previous compatible behavior)';
+
+  @override
+  String get bizInfoProfitCalculationType => 'Profit calculation type';
+
+  @override
+  String get bizInfoChooseTheProfitType => 'Choose the profit type';
+
+  @override
+  String get bizInfoGrossProfitWithoutExpenses =>
+      'Gross profit (without expenses)';
+
+  @override
+  String get bizInfoNetProfitWithExpenses => 'Net profit (with expenses)';
+
+  @override
+  String get bizInfoBothGrossAndNet => 'Both (gross and net)';
+
+  @override
+  String get bizInfoRecognizePostedCostLedger =>
+      'Recognize posted cost (ledger)';
+
+  @override
+  String get bizInfoTheAnalyticalGrossProfitIsAlways =>
+      'The analytical gross_profit is always calculated with current settings; this option controls when posted values are written on the invoice line.';
+
+  @override
+  String get bizInfoWhenTheRelatedWarehouseTransferIs =>
+      'When the related warehouse transfer is posted';
+
+  @override
+  String get bizInfoWhenTheInvoiceIsPostedWithout =>
+      'When the invoice is posted (without waiting for a transfer)';
+
+  @override
+  String get bizInfoIncludeOverheadCosts => 'Include overhead costs';
+
+  @override
+  String get bizInfoShouldOverheadCostsBeIncludedIn =>
+      'Should overhead costs be included in net profit?';
+
+  @override
+  String get bizInfoOverheadCostType => 'Overhead cost type';
+
+  @override
+  String get bizInfoChooseTheOverheadCostType =>
+      'Choose the overhead cost type';
+
+  @override
+  String get bizInfoNoOverhead => 'No overhead';
+
+  @override
+  String get bizInfoProductionOverheadOnly => 'Production overhead only';
+
+  @override
+  String get bizInfoAllOverheadCosts => 'All overhead costs';
+
+  @override
+  String get bizInfoCustomPercent => 'Custom percent';
+
+  @override
+  String get bizInfoOverheadCostPercent => 'Overhead cost percent';
+
+  @override
+  String get bizInfoOverheadPercentOfTotalCost0 =>
+      'Overhead percent of total cost (0-100)';
+
+  @override
+  String get bizInfoUpdateInvoiceProfit => 'Update invoice profit';
+
+  @override
+  String get bizInfoAfterChangingProfitSettingsYouCan =>
+      'After changing profit settings, you can update profit on all existing invoices with the new settings.';
+
+  @override
+  String get bizInfoUpdating => 'Updating...';
+
+  @override
+  String get bizInfoUpdateProfitOnAllInvoices =>
+      'Update profit on all invoices';
+
+  @override
+  String get bizInfoPostingLedgerValues => 'Posting ledger values...';
+
+  @override
+  String get bizInfoPostLedgerCostForPreviousDocuments =>
+      'Post ledger cost for previous documents';
+
+  @override
+  String get bizInfoTheButtonAboveStoresLedgerValues =>
+      'The button above stores ledger_* values for previously posted invoices ';
+
+  @override
+  String get bizInfoBasedOnTheSelectedCostBasis =>
+      '(based on the selected cost basis and a posted transfer when required).';
+
+  @override
+  String get bizInfoInvoiceUnitPriceBeforeLineDiscount =>
+      'Invoice unit price (before line discount)';
+
+  @override
+  String get bizInfoAverageAfterLineDiscountExcludingTax =>
+      'Average after line discount (excluding tax)';
+
+  @override
+  String get bizInfoAverageIncludingTaxLineTotalQuantity =>
+      'Average including tax (line total / quantity)';
+
+  @override
+  String get bizInfoLineCostPurchaseOnSalesThe =>
+      'Line cost (purchase) / on sales the same unit price';
+
+  @override
+  String get bizInfoChooseSimpleForSmallOrganizationsOr =>
+      'Choose Simple for small organizations, or Two-step to separate warehouse and accounting roles.';
+
+  @override
+  String get bizInfoWorkflow => 'Workflow';
+
+  @override
+  String get bizInfoSimple => 'Simple';
+
+  @override
+  String get bizInfoTwoStep => 'Two-step';
+
+  @override
+  String get bizInfoAutoPostInSimpleMode => 'Auto-post in simple mode';
+
+  @override
+  String get bizInfoIfTheUserCanPostThe =>
+      'If the user can post, the document is posted on save';
+
+  @override
+  String get bizInfoDefaultAccountForGoodsIssuedAs =>
+      'Default account for goods issued as expense';
+
+  @override
+  String get bizInfoSelectFromTheAccountTree => 'Select from the account tree';
+
+  @override
+  String get bizInfoDefaultAccountForGoodsReceivedAs =>
+      'Default account for goods received as income';
+
+  @override
+  String get bizInfoStockCountOutput => 'Stock-count output';
+
+  @override
+  String get bizInfoGoodsExpenseIncomeDocumentsWithFinancial =>
+      'Goods expense/income documents (with financial effect)';
+
+  @override
+  String get bizInfoPhysicalAdjustmentTransferOnly =>
+      'Physical adjustment transfer only';
+
+  @override
+  String get bizInfoAskTheUserWhenSaving => 'Ask the user when saving';
+
+  @override
+  String get bizInfoAllowManualUnitCostChanges =>
+      'Allow manual unit-cost changes';
+
+  @override
+  String get bizInfoRequiresTheSeparateChangeUnitCost =>
+      'Requires the separate change_unit_cost permission';
+
+  @override
+  String get bizInfoRequireSelectingAPerson => 'Require selecting a person';
+
+  @override
+  String get bizInfoWhenAPostedInvoiceNotA =>
+      'When a posted invoice (not a quote) is saved, the product base sale or purchase price is updated. ';
+
+  @override
+  String get bizInfoTheseValuesAreAlwaysStoredIn =>
+      'These values are always stored in the business default currency; if the invoice currency differs, ';
+
+  @override
+  String get bizInfoUpdateSalePriceFromSalesInvoices =>
+      'Update sale price from sales invoices';
+
+  @override
+  String get bizInfoPostedSalesInvoicesOnly => 'Posted sales invoices only';
+
+  @override
+  String get bizInfoSalePriceBasis => 'Sale price basis';
+
+  @override
+  String get bizInfoUpdatePurchasePriceFromPurchaseInvoices =>
+      'Update purchase price from purchase invoices';
+
+  @override
+  String get bizInfoPostedPurchaseInvoicesOnly =>
+      'Posted purchase invoices only';
+
+  @override
+  String get bizInfoPurchasePriceBasis => 'Purchase price basis';
+
+  @override
+  String get bizInfoPolicyForMultiplePurchaseLinesOf =>
+      'Policy for multiple purchase lines of the same product';
+
+  @override
+  String get bizInfoIfAProductHasSeveralPrices =>
+      'If a product has several prices on one invoice, how should the base price be set?';
+
+  @override
+  String get bizInfoQuantityWeightedAverage => 'Quantity-weighted average';
+
+  @override
+  String get bizInfoLastEnteredLine => 'Last entered line';
+
+  @override
+  String get bizInfoHighestPrice => 'Highest price';
+
+  @override
+  String get bizInfoLowestPrice => 'Lowest price';
+
+  @override
+  String get bizInfoPostingLedgerValuesStartedInThe =>
+      'Posting ledger values started in the background.';
+
+  @override
+  String bizInfoPostingFinishedP0InvoicesProcessedP1(String p0, String p1) {
+    return 'Posting finished: $p0 invoices processed, $p1 skipped.';
+  }
+
+  @override
+  String bizInfoErrorPostingLedgerCostP0(String p0) {
+    return 'Error posting ledger cost: $p0';
+  }
+
+  @override
+  String get bizInfoUpdatingInvoiceProfitStartedInThe =>
+      'Updating invoice profit started in the background. This may take a few minutes.';
+
+  @override
+  String bizInfoProfitUpdateFinishedP0OfP1(String p0, String p1, String p2) {
+    return 'Profit update finished. $p0 of $p1 invoices were updated$p2.';
+  }
+
+  @override
+  String bizInfoErrorUpdatingInvoiceProfitP0(String p0) {
+    return 'Error updating invoice profit: $p0';
+  }
+
+  @override
+  String get bizInfoLogo => 'Logo';
+
+  @override
+  String get bizInfoNoLogoIsRecorded => 'No logo is recorded';
+
+  @override
+  String get bizInfoChooseAndUploadLogo => 'Choose and upload logo';
+
+  @override
+  String get bizInfoCompanyStampSignature => 'Company stamp / signature';
+
+  @override
+  String get bizInfoNoStampSignatureIsRecorded =>
+      'No stamp/signature is recorded';
+
+  @override
+  String get bizInfoChooseAndUploadStampSignature =>
+      'Choose and upload stamp / signature';
+
+  @override
+  String get bizInfoSyncIsNotPerformedForThatInvoice =>
+      'Sync is not performed for that invoice.';
+
+  @override
+  String get invTxTransactionsExceedTheInvoiceAmountAdjust =>
+      'Transactions exceed the invoice amount; adjust the amounts first.';
+
+  @override
+  String get invTxThereIsNoRemainingAmountTo =>
+      'There is no remaining amount to fill.';
+
+  @override
+  String get invTxFillTheRemainingAmountOnA =>
+      'Fill the remaining amount on a transaction (a zero-amount row or a new transaction)';
+
+  @override
+  String get invTxThereIsNoPositiveRemainingAmount =>
+      'There is no positive remaining amount to fill';
+
+  @override
+  String get invTxTransactions => 'Transactions';
+
+  @override
+  String get invTxAddTransaction => 'Add transaction';
+
+  @override
+  String get invTxAddItemLinesFirst => 'Add item lines first';
+
+  @override
+  String get invTxTransactionList => 'Transaction list';
+
+  @override
+  String invTxP0Transactions(String p0) {
+    return '$p0 transactions';
+  }
+
+  @override
+  String get invTxFinancialSummary => 'Financial summary';
+
+  @override
+  String get invTxNoTransactionsHaveBeenAdded =>
+      'No transactions have been added';
+
+  @override
+  String get invTxTapAddTransactionToAddA =>
+      'Tap Add transaction to add a transaction';
+
+  @override
+  String get invTxEdit => 'Edit';
+
+  @override
+  String get invTxDelete => 'Delete';
+
+  @override
+  String get invTxCrossCurrencySettlement => 'Cross-currency settlement';
+
+  @override
+  String get invTxDeleteTransaction => 'Delete transaction';
+
+  @override
+  String get invTxDeleteThisTransaction => 'Delete this transaction?';
+
+  @override
+  String get invTxCancel => 'Cancel';
+
+  @override
+  String get invTxInvoiceRemaining => 'Invoice remaining';
+
+  @override
+  String invTxTheInvoiceIsNotFullySettled(String p0, String p1) {
+    return 'The invoice is not fully settled. Remaining: $p0 $p1';
+  }
+
+  @override
+  String invTxPaidAmountExceedsTheInvoiceOverpayment(String p0, String p1) {
+    return 'Paid amount exceeds the invoice. Overpayment: $p0 $p1';
+  }
+
+  @override
+  String get invTxTheInvoiceIsFullySettled => 'The invoice is fully settled.';
+
+  @override
+  String get invTxInvoiceHasNoItemLines => 'Invoice has no item lines';
+
+  @override
+  String get invTxToAddATransactionFirstAdd =>
+      'To add a transaction, first add product and service lines on the Items and services tab.';
+
+  @override
+  String get invTxTheInvoiceTotalMustBeGreater =>
+      'The invoice total must be greater than zero before you can add a transaction.';
+
+  @override
+  String get invTxYouDoNotHavePermissionTo =>
+      'You do not have permission to post an FX rate';
+
+  @override
+  String get invTxTheCentralSnapshotIsEmptyFetch =>
+      'The central snapshot is empty. Fetch rates from system admin first.';
+
+  @override
+  String get invTxStaleSnapshot => 'Stale snapshot';
+
+  @override
+  String invTxTheLastCentralFetchWasAbout(String p0) {
+    return 'The last central fetch was about $p0 hours ago. Continue?';
+  }
+
+  @override
+  String get invTxContinue => 'Continue';
+
+  @override
+  String get invTxTheCentralSnapshotHasNoRate =>
+      'The central snapshot has no rate for the currency of this transaction';
+
+  @override
+  String get invTxTheRateFromTheCentralSnapshot =>
+      'The rate from the central snapshot was posted and applied';
+
+  @override
+  String get invTxEditTransaction => 'Edit transaction';
+
+  @override
+  String get invTxTransactionType => 'Transaction type *';
+
+  @override
+  String get invTxTransactionDate => 'Transaction date *';
+
+  @override
+  String get invTxSelectTransactionDate => 'Select transaction date';
+
+  @override
+  String get invTxAmount => 'Amount *';
+
+  @override
+  String get invTxFee => 'Fee';
+
+  @override
+  String get invTxCrossCurrencyPayment => 'Cross-currency payment';
+
+  @override
+  String get invTxEnterOnlyTheSettlementAmountThe =>
+      'Enter only the settlement amount; the payment amount is calculated from the rate ';
+
+  @override
+  String get invTxAutomaticallyTheRateIsFilledFrom =>
+      'automatically. The rate is filled from the latest revaluation ';
+
+  @override
+  String get invTxSettlementAmountInvoiceCurrency =>
+      'Settlement amount (invoice currency) *';
+
+  @override
+  String get invTxConversionRate => 'Conversion rate *';
+
+  @override
+  String get invTxLatestRevaluation => 'Latest revaluation';
+
+  @override
+  String get invTxCentralSnapshot => 'Central snapshot';
+
+  @override
+  String get invTxPaymentAmountManual => 'Payment amount (manual) *';
+
+  @override
+  String get invTxPaymentAmountCalculated => 'Payment amount (calculated) *';
+
+  @override
+  String get invTxResetPaymentAmountFromSettlementX =>
+      'Reset payment amount from settlement x rate';
+
+  @override
+  String get invTxManual => 'Manual';
+
+  @override
+  String get invTxRatedEquivalent => 'Rated equivalent: ';
+
+  @override
+  String get invTxDescription => 'Description';
+
+  @override
+  String get invTxSave => 'Save';
+
+  @override
+  String get invTxAdd => 'Add';
+
+  @override
+  String get invTxBank => 'Bank *';
+
+  @override
+  String get invTxSearchAndSelectBank => 'Search and select bank';
+
+  @override
+  String get invTxCashRegister => 'Cash register *';
+
+  @override
+  String get invTxSearchAndSelectCashRegister =>
+      'Search and select cash register';
+
+  @override
+  String get invTxPettyCash => 'Petty cash *';
+
+  @override
+  String get invTxSearchAndSelectPettyCash => 'Search and select petty cash';
+
+  @override
+  String get invTxCheque => 'Cheque *';
+
+  @override
+  String get invTxChequePayout => 'Cheque payout *';
+
+  @override
+  String get invTxSelectPaidOutCheque => 'Select paid-out cheque';
+
+  @override
+  String get invTxPerson => 'Person *';
+
+  @override
+  String get invTxSelectPerson => 'Select person';
+
+  @override
+  String get invTxAccount => 'Account *';
+
+  @override
+  String get invTxSelectAccount => 'Select account';
+
+  @override
+  String get invTxDetail => 'Detail';
+
+  @override
+  String get invTxSelectingAPersonIsRequired =>
+      'Selecting a person is required';
+
+  @override
+  String get invTxSelectingABankIsRequired => 'Selecting a bank is required';
+
+  @override
+  String get invTxSelectingACashRegisterIsRequired =>
+      'Selecting a cash register is required';
+
+  @override
+  String get invTxSelectingPettyCashIsRequired =>
+      'Selecting petty cash is required';
+
+  @override
+  String get invTxSelectingAChequeIsRequired =>
+      'Selecting a cheque is required';
+
+  @override
+  String get invTxSelectingAnAccountIsRequired =>
+      'Selecting an account is required';
+
+  @override
+  String get invTxSelectingAnAccountDetailIsRequired =>
+      'Selecting an account detail is required';
+
+  @override
+  String get invTxAmountIsRequired => 'Amount is required';
+
+  @override
+  String get invTxCurrencyMismatch => 'Currency mismatch';
+
+  @override
+  String get invTxSettlementAmountInTheInvoiceCurrency =>
+      'Settlement amount in the invoice currency is required';
+
+  @override
+  String get invTxSettlementAmountIsInvalid => 'Settlement amount is invalid';
+
+  @override
+  String get invTxUnusualFxDifference => 'Unusual FX difference';
+
+  @override
+  String invTxPaymentAmountP0(String p0) {
+    return 'Payment amount ($p0) ';
+  }
+
+  @override
+  String invTxVsRatedSettlementEquivalentP0(String p0) {
+    return 'vs rated settlement equivalent ($p0) ';
+  }
+
+  @override
+  String get invTxPostWithThisAmount => 'Post with this amount';
+
+  @override
+  String get invTxPaymentAmountIsInvalid => 'Payment amount is invalid';
+
+  @override
+  String storageFilesErrorLoadingMoreP0(String p0) {
+    return 'Error loading more: $p0';
+  }
+
+  @override
+  String storageFilesErrorLoadingPlansP0(String p0) {
+    return 'Error loading plans: $p0';
+  }
+
+  @override
+  String storageFilesErrorLoadingInvoicesP0(String p0) {
+    return 'Error loading invoices: $p0';
+  }
+
+  @override
+  String storageFilesErrorSubscribingP0(String p0) {
+    return 'Error subscribing: $p0';
+  }
+
+  @override
+  String get storageFilesInvoicePaidSuccessfully => 'Invoice paid successfully';
+
+  @override
+  String get storageFilesPaymentFailed => 'Payment failed';
+
+  @override
+  String get storageFilesFileUploadedSuccessfully =>
+      'File uploaded successfully';
+
+  @override
+  String storageFilesErrorUploadingFileP0(String p0) {
+    return 'Error uploading file: $p0';
+  }
+
+  @override
+  String storageFilesErrorP0(String p0) {
+    return 'Error: $p0';
+  }
+
+  @override
+  String get storageFilesErrorUploadingFile => 'Error uploading file';
+
+  @override
+  String get storageFilesStorageLimit => 'Storage limit';
+
+  @override
+  String get storageFilesTheFileExceedsTheStorageLimit =>
+      'The file exceeds the storage limit';
+
+  @override
+  String get storageFilesUpgradeYourStoragePlanToUpload =>
+      'Upgrade your storage plan to upload this file.';
+
+  @override
+  String get storageFilesGotIt => 'Got it';
+
+  @override
+  String get storageFilesViewPlans => 'View plans';
+
+  @override
+  String get storageFilesPreparingZipFile => 'Preparing ZIP file...';
+
+  @override
+  String storageFilesErrorDownloadingP0(String p0) {
+    return 'Error downloading: $p0';
+  }
+
+  @override
+  String get storageFilesStorage => 'Storage';
+
+  @override
+  String get storageFilesUploadFile => 'Upload file';
+
+  @override
+  String get storageFilesRefresh => 'Refresh';
+
+  @override
+  String get storageFilesRetry => 'Retry';
+
+  @override
+  String get storageFilesUploading => 'Uploading...';
+
+  @override
+  String storageFilesP0Used(String p0) {
+    return '$p0% used';
+  }
+
+  @override
+  String get storageFilesFiles => 'Files';
+
+  @override
+  String get storageFilesPlans => 'Plans';
+
+  @override
+  String get storageFilesInvoices => 'Invoices';
+
+  @override
+  String storageFilesP0FilesSelected(String p0) {
+    return '$p0 files selected';
+  }
+
+  @override
+  String get storageFilesDownload => 'Download';
+
+  @override
+  String get storageFilesDelete => 'Delete';
+
+  @override
+  String get storageFilesClearSelection => 'Clear selection';
+
+  @override
+  String get storageFilesSearchFiles => 'Search files...';
+
+  @override
+  String get storageFilesSection => 'Section';
+
+  @override
+  String get storageFilesAllSections => 'All sections';
+
+  @override
+  String get storageFilesAccounting => 'Accounting';
+
+  @override
+  String get storageFilesTickets => 'Tickets';
+
+  @override
+  String get storageFilesBusinessLogo => 'Business logo';
+
+  @override
+  String get storageFilesSort => 'Sort';
+
+  @override
+  String get storageFilesCreatedDate => 'Created date';
+
+  @override
+  String get storageFilesFileName => 'File name';
+
+  @override
+  String get storageFilesFileSize => 'File size';
+
+  @override
+  String get storageFilesAscending => 'Ascending';
+
+  @override
+  String get storageFilesDescending => 'Descending';
+
+  @override
+  String get storageFilesSelectAll => 'Select all';
+
+  @override
+  String get storageFilesDownloadZip => 'Download ZIP';
+
+  @override
+  String get storageFilesFileManager => 'File manager';
+
+  @override
+  String get storageFilesNoFilesFound => 'No files found';
+
+  @override
+  String get storageFilesUploadYourFirstFileToGet =>
+      'Upload your first file to get started';
+
+  @override
+  String get storageFilesPreview => 'Preview';
+
+  @override
+  String get storageFilesNoPlansAreAvailable => 'No plans are available';
+
+  @override
+  String get storageFilesNoNewStoragePlanIsAvailable =>
+      'No new storage plan is available right now';
+
+  @override
+  String get storageFilesYourActivePlan => 'Your active plan';
+
+  @override
+  String get storageFilesGetFree => 'Get free';
+
+  @override
+  String get storageFilesBuyPlan => 'Buy plan';
+
+  @override
+  String get storageFilesPopular => 'Popular';
+
+  @override
+  String get storageFilesFree => 'Free';
+
+  @override
+  String get storageFilesThereAreNoInvoices => 'There are no invoices';
+
+  @override
+  String get storageFilesAllYourInvoicesArePaid => 'All your invoices are paid';
+
+  @override
+  String get storageFilesAmount => 'Amount:';
+
+  @override
+  String get storageFilesPayFromWallet => 'Pay from wallet';
+
+  @override
+  String get storageFilesFileDeletedSuccessfully => 'File deleted successfully';
+
+  @override
+  String get storageFilesDeleteFile => 'Delete file';
+
+  @override
+  String storageFilesDeleteP0(String p0) {
+    return 'Delete \"$p0\"?';
+  }
+
+  @override
+  String storageFilesErrorLoadingDependenciesP0(String p0) {
+    return 'Error loading dependencies: $p0';
+  }
+
+  @override
+  String get storageFilesThisFileIsNotUsedIn =>
+      'This file is not used in any section.';
+
+  @override
+  String get storageFilesThisFileIsUsedInThe =>
+      'This file is used in the following sections:';
+
+  @override
+  String get storageFilesDeletingTheFileWillRemoveThe =>
+      'Deleting the file will remove the links above automatically.';
+
+  @override
+  String get storageFilesCancel => 'Cancel';
+
+  @override
+  String get storageFilesDownloadingFile => 'Downloading file...';
+
+  @override
+  String storageFilesErrorDownloadingFileP0(String p0) {
+    return 'Error downloading file: $p0';
+  }
+
+  @override
+  String get storageFilesPreviewIsNotAvailableForThis =>
+      'Preview is not available for this file type';
+
+  @override
+  String get storageFilesFileNotFound => 'File not found';
+
+  @override
+  String get storageFilesPdfPreviewIsNotAvailableYet =>
+      'PDF preview is not available yet';
+
+  @override
+  String get storageFilesDeleteSelectedFiles => 'Delete selected files';
+
+  @override
+  String storageFilesDeleteP0Files(String p0) {
+    return 'Delete $p0 files?';
+  }
+
+  @override
+  String storageFilesP0FilesDeletedSuccessfully(String p0) {
+    return '$p0 files deleted successfully';
+  }
+
+  @override
+  String storageFilesP0FilesDeletedP1FilesFailed(String p0, String p1) {
+    return '$p0 files deleted, $p1 files failed';
+  }
+
+  @override
+  String storageFilesDownloadingP0Files(String p0) {
+    return 'Downloading $p0 files...';
+  }
+
+  @override
+  String storageFilesP0FilesDownloadedSuccessfully(String p0) {
+    return '$p0 files downloaded successfully';
+  }
+
+  @override
+  String storageFilesP0FilesDownloadedP1FilesFailed(String p0, String p1) {
+    return '$p0 files downloaded, $p1 files failed';
+  }
+
+  @override
+  String get bizListBusinesses => 'Businesses';
+
+  @override
+  String get bizListListAndManageSystemBusinesses =>
+      'List and manage system businesses';
+
+  @override
+  String get bizListUnknown => 'Unknown';
+
+  @override
+  String get bizListDeleting => 'Deleting';
+
+  @override
+  String get bizListActive => 'Active';
+
+  @override
+  String get bizListThisBusinessIsDeletedYouCan =>
+      'This business is deleted. You can restore it from details.';
+
+  @override
+  String get bizListRestoring => 'Restoring…';
+
+  @override
+  String get bizListRestore => 'Restore';
+
+  @override
+  String get bizListBusinessInfo => 'Business info';
+
+  @override
+  String get bizListWallet => 'Wallet';
+
+  @override
+  String get bizListPoliciesAndPackages => 'Policies and packages';
+
+  @override
+  String get bizListRestoreBusiness => 'Restore business';
+
+  @override
+  String bizListRestoreBusinessP0(String p0) {
+    return 'Restore business $p0?';
+  }
+
+  @override
+  String get bizListCancel => 'Cancel';
+
+  @override
+  String get bizListBusinessRestored => 'Business restored';
+
+  @override
+  String get bizListGiftBalanceAdded => 'Gift balance added';
+
+  @override
+  String get bizListErrorLoadingWalletInfo => 'Error loading wallet info';
+
+  @override
+  String get bizListRetry => 'Retry';
+
+  @override
+  String get bizListAmount => 'Amount *';
+
+  @override
+  String get bizListForExample1000000 => 'For example 1,000,000';
+
+  @override
+  String get bizListDescription => 'Description';
+
+  @override
+  String get bizListOptional => 'Optional';
+
+  @override
+  String get bizListReason => 'Reason';
+
+  @override
+  String get bizListConfirmationPhrase => 'Confirmation phrase';
+
+  @override
+  String get bizListToCreditTypeGiftOrGift => 'To credit, type gift or GIFT';
+
+  @override
+  String get bizListTypeGiftOrGift => 'Type gift or GIFT';
+
+  @override
+  String get bizListAdding => 'Adding…';
+
+  @override
+  String get bizListAddGiftBalance => 'Add gift balance';
+
+  @override
+  String get bizListNewPolicy => 'New policy';
+
+  @override
+  String get bizListEditPolicy => 'Edit policy';
+
+  @override
+  String get bizListTitle => 'Title';
+
+  @override
+  String get bizListTitleIsRequired => 'Title is required';
+
+  @override
+  String get bizListPolicyType => 'Policy type';
+
+  @override
+  String get bizListFree => 'Free';
+
+  @override
+  String get bizListSubscription => 'Subscription';
+
+  @override
+  String get bizListPerDocument => 'Per document';
+
+  @override
+  String get bizListVolume => 'Volume';
+
+  @override
+  String get bizListCombined => 'Combined';
+
+  @override
+  String get bizListPriority => 'Priority';
+
+  @override
+  String get bizListConfigurationJson => 'Configuration (JSON)';
+
+  @override
+  String get bizListSave => 'Save';
+
+  @override
+  String get bizListBusinessSubscriptionPackage =>
+      'Business subscription package';
+
+  @override
+  String get bizListRefreshPlans => 'Refresh plans';
+
+  @override
+  String get bizListSelectPackage => 'Select package';
+
+  @override
+  String get bizListApplying => 'Applying…';
+
+  @override
+  String get bizListApplyPackage => 'Apply package';
+
+  @override
+  String get bizListActivePolicies => 'Active policies';
+
+  @override
+  String get bizListNoPolicyIsRecorded => 'No policy is recorded';
+
+  @override
+  String get bizListEdit => 'Edit';
+
+  @override
+  String get bizListDeleting2 => 'Deleting…';
+
+  @override
+  String get bizListDelete => 'Delete';
+
+  @override
+  String get aAdminOperationsPagesReadyToSend => 'Ready to send';
+
+  @override
+  String get aAdminOperationsPagesPendingNotifications =>
+      'Pending notifications';
+
+  @override
+  String get aAdminOperationsPagesFailedSignIns24h => 'Failed sign-ins, 24h';
+
+  @override
+  String get aAdminOperationsPagesStoredFiles => 'Stored files';
+
+  @override
+  String get aAdminOperationsPagesSupportRevenue30Days =>
+      'Support revenue, 30 days';
+
+  @override
+  String get aAdminOperationsPagesQuietBusinesses90Days =>
+      'Quiet businesses, 90 days';
+
+  @override
+  String get aAdminOperationsPagesActiveWorkflowCronJobs =>
+      'Active workflow cron jobs';
+
+  @override
+  String get aAdminOperationsPagesScheduledAiEvaluation =>
+      'Scheduled AI evaluation';
+
+  @override
+  String get aAdminOperationsPagesQueueSignInStorageAndSchedules =>
+      'Queue, sign-in, storage, and schedules';
+
+  @override
+  String get aAdminOperationsPagesConfigurationBackupGiftsRefundsAndThe =>
+      'Configuration, backup, gifts, refunds, and the queue';
+
+  @override
+  String get aAdminOperationsPagesWallets => 'Wallets';
+
+  @override
+  String get aAdminOperationsPagesBalancesAndRefunds => 'Balances and refunds';
+
+  @override
+  String get aAdminOperationsPagesCustomReportAudit => 'Custom report audit';
+
+  @override
+  String get aAdminOperationsPagesNext30DaysAndOverdueActive =>
+      'Next 30 days and overdue active licenses';
+
+  @override
+  String get aAdminOperationsPagesConfigurationBackupGiftsRefundsScriptsAnd =>
+      'Configuration, backup, gifts, refunds, scripts, and the queue';
+
+  @override
+  String get aAdminOperationsPagesAiEvaluation => 'AI evaluation';
+
+  @override
+  String get aAdminOperationsPagesScheduledWorkflows => 'Scheduled workflows';
+
+  @override
+  String aAdminOperationsPagesP0BusinessP1(String p0, String p1) {
+    return '$p0 · business $p1';
+  }
+
+  @override
+  String aAdminOperationsPagesRefundBusinessP0(String p0) {
+    return 'Refund business $p0';
+  }
+
+  @override
+  String get aAdminOperationsPagesTransactionId => 'Transaction id';
+
+  @override
+  String get aAdminOperationsPagesTypeOrRefund => 'Type استرداد or REFUND';
+
+  @override
+  String get aAdminOperationsPagesInvalidTransactionId =>
+      'Invalid transaction id';
+
+  @override
+  String get aAdminOperationsPagesConfirmationMustBeOrRefund =>
+      'Confirmation must be استرداد or REFUND';
+
+  @override
+  String get aAdminOperationsPagesRefundRecorded => 'Refund recorded';
+
+  @override
+  String aAdminOperationsPagesAvailableP0PendingP1P2(
+    String p0,
+    String p1,
+    String p2,
+  ) {
+    return 'Available $p0 · Pending $p1 · $p2';
+  }
+
+  @override
+  String aAdminOperationsPagesBusinessP0ReportP1P2(
+    String p0,
+    String p1,
+    String p2,
+  ) {
+    return 'Business $p0 · report $p1 · $p2';
+  }
+
+  @override
+  String get aAdminOperationsPagesPluginLicenseExpiry =>
+      'Plugin license expiry';
+
+  @override
+  String get aAdminOperationsPagesNext30DaysRecentlyExpiredAnd =>
+      'Next 30 days, recently expired, and overdue licenses still marked active';
+
+  @override
+  String get aAdminOperationsPagesExpired => ' · expired';
+
+  @override
+  String aAdminOperationsPagesP0OfP1(String p0, String p1) {
+    return '$p0 of $p1';
+  }
+
+  @override
+  String get aAdminOperationsPagesTypeTheServerConfirmationPhraseExactly =>
+      'Type the server confirmation phrase exactly.';
+
+  @override
+  String get aAdminOperationsPagesAbandoned => 'Abandoned';
+
+  @override
+  String get aAdminOperationsPagesSuperAdminOnlyAbandonRequiresThe =>
+      'Super admin only; abandon requires the confirmation phrase';
+
+  @override
+  String get aAdminOperationsPagesReadyToRetry => 'Ready to retry';
+
+  @override
+  String aAdminOperationsPagesServerConfirmationPhraseP0(String p0) {
+    return 'Server confirmation phrase: $p0';
+  }
+
+  @override
+  String get aAdminOperationsPagesEventKeyOptional => 'Event key (optional)';
+
+  @override
+  String get aAdminOperationsPagesAbandonMatchingRows =>
+      'Abandon matching rows';
+
+  @override
+  String aAdminOperationsPagesReasoningLanguageMismatchP0ToolErrors(
+    String p0,
+    String p1,
+  ) {
+    return 'Reasoning language mismatch: $p0 · Tool errors: $p1';
+  }
+
+  @override
+  String get aAdminOperationsPagesLoading => 'Loading…';
+
+  @override
+  String get aAdminOperationsPagesThisProcess => 'This process';
+
+  @override
+  String get aAdminOperationsPagesNothingToShow => 'Nothing to show';
+
+  @override
+  String get aAdminOperationsPagesKeyChanged => 'key changed';
+
+  @override
+  String get aAdminUserPasswordDialogPasswordResetLink => 'Password reset link';
+
+  @override
+  String get aAdminUserPasswordDialogCopyThisLinkAndSendIt =>
+      'Copy this link and send it to the user. Opening it shows the page for choosing a new password.';
+
+  @override
+  String get aAdminUserPasswordDialogTheTokenWasSavedIfNotifications =>
+      'The token was saved. If notifications are on, it is sent to the user. A link could not be built from this response.';
+
+  @override
+  String get aAdminUserPasswordDialogTheResetTokenWasSavedConfigure =>
+      'The reset token was saved. Configure the public app address to show a link.';
+
+  @override
+  String get aAdminUserPasswordDialogPasswordSaved => 'Password saved.';
+
+  @override
+  String get aAdminUserPasswordDialogGenerateARandomPassword =>
+      'Generate a random password';
+
+  @override
+  String get aAdminUserPasswordDialogAStrongPasswordIsCreatedAnd =>
+      'A strong password is created and saved on the account. It is shown only once.';
+
+  @override
+  String get aAdminUserPasswordDialogOneTimePassword => 'One-time password';
+
+  @override
+  String get aAdminUserPasswordDialogAPasswordWasGeneratedButIt =>
+      'A password was generated, but it was not included in the response.';
+
+  @override
+  String get aAdminUserPasswordDialogPassword => 'Password';
+
+  @override
+  String get aAdminUserPasswordDialogTheTokenIsSavedOnThe =>
+      'The token is saved on the server. The copyable link is shown in the response, and a notification is sent if that option is on.';
+
+  @override
+  String get aAdminUserPasswordDialogNotifyTheUser => 'Notify the user';
+
+  @override
+  String get aAdminUserPasswordDialogCreateResetToken => 'Create reset token';
+
+  @override
+  String get aAdminUserPasswordDialogNewPassword => 'New password';
+
+  @override
+  String get aAdminUserPasswordDialogAtLeast8Characters =>
+      'At least 8 characters';
+
+  @override
+  String get aAdminUserPasswordDialogRepeatPassword => 'Repeat password';
+
+  @override
+  String get aAdminUserPasswordDialogThePasswordsDoNotMatch =>
+      'The passwords do not match';
+
+  @override
+  String get aAdminUserPasswordDialogSavePassword => 'Save password';
+
+  @override
+  String get aAdminUserPasswordDialogASecurePasswordIsCreatedAnd =>
+      'A secure password is created and saved immediately. It is shown only once; send it to the user.';
+
+  @override
+  String get aAdminUserPasswordDialogGenerateAndSaveARandomPassword =>
+      'Generate and save a random password';
+
+  @override
+  String get aAdminUserPasswordDialogCopied => 'Copied';
+
+  @override
+  String get aAiAdminHubPageKeys => 'Keys';
+
+  @override
+  String get aAiAdminHubPageModels => 'Models';
+
+  @override
+  String get aAiAdminHubPagePrompts => 'Prompts';
+
+  @override
+  String get aAiAdminHubPageSkills => 'Skills';
+
+  @override
+  String get aAiAdminHubPageMarketplace => 'Marketplace';
+
+  @override
+  String get aAiAdminHubPageEvaluation => 'Evaluation';
+
+  @override
+  String get aAiAdminHubPageApiKeysLiveOnlyOnThe =>
+      'API keys live only on the credentials tab';
+
+  @override
+  String get aAiEvalAdminPageScheduleSaved => 'Schedule saved';
+
+  @override
+  String get aAiEvalAdminPageDefaultScenariosAdded => 'Default scenarios added';
+
+  @override
+  String get aAiEvalAdminPageQualityEvaluation => 'Quality evaluation';
+
+  @override
+  String get aAiEvalAdminPageDefaultCases => 'Default cases';
+
+  @override
+  String get aAiEvalAdminPageAutomaticSchedule => 'Automatic schedule';
+
+  @override
+  String get aAiEvalAdminPageRate => 'Rate';
+
+  @override
+  String get aAiEvalAdminPageDefaultEveryDayAt0300 =>
+      'Default: every day at 03:00 Asia/Tehran';
+
+  @override
+  String get aAiEvalAdminPageCronExpression => 'Cron expression';
+
+  @override
+  String get aAiEvalAdminPageMinimumPassRate => 'Minimum pass rate (%)';
+
+  @override
+  String get aAiEvalAdminPageSaveSchedule => 'Save schedule';
+
+  @override
+  String get aAiEvalAdminPageCases => 'Cases';
+
+  @override
+  String get aAiEvalAdminPageRecentRuns => 'Recent runs';
+
+  @override
+  String get aAiMarketplaceSettingsPageSkillsMarketplace =>
+      'Skills marketplace';
+
+  @override
+  String get aAiMarketplaceSettingsPageSkillPublisherRevenueShare =>
+      'Skill publisher revenue share';
+
+  @override
+  String aAiMarketplaceSettingsPageOnAPaidSkillPurchaseThis(String p0) {
+    return 'On a paid skill purchase, this percent goes to the publisher wallet. The rest is the platform share. Default: $p0%.';
+  }
+
+  @override
+  String get aAiMarketplaceSettingsPagePublisherSharePercent0To100 =>
+      'Publisher share percent (0 to 100)';
+
+  @override
+  String get aAiMarketplaceSettingsPageValueMustBeBetween0And =>
+      'Value must be between 0 and 100';
+
+  @override
+  String get aAiMarketplaceSettingsPageSplitPreviewForA100000 =>
+      'Split preview for a 100,000 sale';
+
+  @override
+  String get aAiMarketplaceSettingsPagePublisher => 'Publisher';
+
+  @override
+  String get aAiModelsAdminPageCreateModelsAutomatically =>
+      'Create models automatically';
+
+  @override
+  String get aAiModelsAdminPageTheActiveSettingsModelAndThat =>
+      'The active settings model and that provider’s presets are added. Nothing happens if the catalog is not empty.';
+
+  @override
+  String aAiModelsAdminPageP0ModelsCreated(String p0) {
+    return '$p0 models created';
+  }
+
+  @override
+  String get aAiModelsAdminPageEditModel => 'Edit model';
+
+  @override
+  String get aAiModelsAdminPageNewModel => 'New model';
+
+  @override
+  String get aAiModelsAdminPageModelCode => 'Model code';
+
+  @override
+  String get displayName => 'Display name';
+
+  @override
+  String get provider => 'Provider';
+
+  @override
+  String get aAiModelsAdminPageModelApiId => 'Model API id';
+
+  @override
+  String get aAiModelsAdminPageNameSentToTheProviderFor =>
+      'Name sent to the provider, for example gpt-4o-mini';
+
+  @override
+  String get aAiModelsAdminPageDefaultMaxTokens => 'Default max tokens';
+
+  @override
+  String get aAiModelsAdminPageTierOptional => 'Tier (optional)';
+
+  @override
+  String get aAiModelsAdminPageReferenceInputCost1kTokens =>
+      'Reference input cost / 1k tokens';
+
+  @override
+  String get aAiModelsAdminPageReferenceOutputCost1kTokens =>
+      'Reference output cost / 1k tokens';
+
+  @override
+  String get aAiModelsAdminPageToolSupport => 'Tool support';
+
+  @override
+  String get aAiModelsAdminPageReasoningModel => 'Reasoning model';
+
+  @override
+  String get aAiModelsAdminPageForOSeriesGpt5And =>
+      'For o-series, gpt-5, and Claude extended thinking';
+
+  @override
+  String get aAiModelsAdminPageReasoningEffort => 'Reasoning effort';
+
+  @override
+  String get aAiModelsAdminPageEmptyMeansAutomatic => 'Empty means automatic';
+
+  @override
+  String get aAiModelsAdminPageAiModels => 'AI models';
+
+  @override
+  String get aAiModelsAdminPageCreateFromSettings => 'Create from settings';
+
+  @override
+  String get aAiModelsAdminPageNoModelsYet => 'No models yet';
+
+  @override
+  String get aAiModelsAdminPageDeactivateModel => 'Deactivate model';
+
+  @override
+  String aAiModelsAdminPageDeactivateP0(String p0) {
+    return 'Deactivate “$p0”?';
+  }
+
+  @override
+  String get aAiPlansAdminPagePayAsYouGo => 'Pay as you go';
+
+  @override
+  String get aAiPlansAdminPageBringYourOwnKey => 'Bring your own key';
+
+  @override
+  String get aAiPlansAdminPageSubscriptionPricesAndTokenRatesUse =>
+      'Subscription prices and token rates use the system wallet currency.';
+
+  @override
+  String aAiPlansAdminPageAmountsBelowUseTheWalletCurrency(String p0) {
+    return 'Amounts below use the wallet currency: $p0';
+  }
+
+  @override
+  String get aAiPlansAdminPageRequired => 'Required';
+
+  @override
+  String get aAiPlansAdminPagePlanType => 'Plan type';
+
+  @override
+  String get aAiPlansAdminPageTheBusinessOwnerSetsTheirOwn =>
+      'The business owner sets their own address and key, and pays the provider directly.';
+
+  @override
+  String aAiPlansAdminPagePlatformFeeOptionalP0(String p0) {
+    return 'Platform fee (optional)$p0';
+  }
+
+  @override
+  String aAiPlansAdminPageMonthlyFeeP0(String p0) {
+    return 'Monthly fee$p0';
+  }
+
+  @override
+  String aAiPlansAdminPageYearlyFeeP0(String p0) {
+    return 'Yearly fee$p0';
+  }
+
+  @override
+  String get aAiPlansAdminPageAllowedProviders => 'Allowed providers';
+
+  @override
+  String get aAiPlansAdminPageRequireASuccessfulConnectionTestBefore =>
+      'Require a successful connection test before use';
+
+  @override
+  String aAiPlansAdminPageSubscriptionPriceP0(String p0) {
+    return 'Subscription price$p0';
+  }
+
+  @override
+  String aAiPlansAdminPageMonthlyPriceP0(String p0) {
+    return 'Monthly price$p0';
+  }
+
+  @override
+  String aAiPlansAdminPageYearlyPriceP0(String p0) {
+    return 'Yearly price$p0';
+  }
+
+  @override
+  String aAiPlansAdminPagePayAsYouGoRatePer(String p0) {
+    return 'Pay-as-you-go rate (per 1,000 tokens)$p0';
+  }
+
+  @override
+  String get aAiPlansAdminPageDefaultRateWhenAModelHas =>
+      'Default rate when a model has no separate rate';
+
+  @override
+  String aAiPlansAdminPagePricePer1000InputTokens(String p0) {
+    return 'Price per 1,000 input tokens$p0';
+  }
+
+  @override
+  String aAiPlansAdminPagePricePer1000OutputTokens(String p0) {
+    return 'Price per 1,000 output tokens$p0';
+  }
+
+  @override
+  String get aAiPlansAdminPageRateForEachModel => 'Rate for each model';
+
+  @override
+  String aAiPlansAdminPageInput1kP0(String p0) {
+    return 'Input / 1k$p0';
+  }
+
+  @override
+  String aAiPlansAdminPageOutput1kP0(String p0) {
+    return 'Output / 1k$p0';
+  }
+
+  @override
+  String get aAiPlansAdminPageModelsAllowedOnThisPlan =>
+      'Models allowed on this plan';
+
+  @override
+  String get aAiPlansAdminPageDefineAtLeastOneModelOn =>
+      'Define at least one model on the Models tab first.';
+
+  @override
+  String get aAiPlansAdminPageDefaultPlanModel => 'Default plan model';
+
+  @override
+  String get aAiPlansAdminPageTokenLimit => 'Token limit';
+
+  @override
+  String get aAiPlansAdminPageOptionalUsedAsTheMonthlyQuota =>
+      'Optional. Used as the monthly quota when the monthly cap is empty';
+
+  @override
+  String get aAiPlansAdminPageMonthlyTokenLimit => 'Monthly token limit';
+
+  @override
+  String get aAiPlansAdminPageForFreeSubscriptionAndHybridPlans =>
+      'For free, subscription, and hybrid plans; this value takes priority';
+
+  @override
+  String get aAiPlansAdminPageAutoRenew => 'Auto renew';
+
+  @override
+  String get aAiPlansAdminPageNoPlansYet => 'No plans yet';
+
+  @override
+  String get aAiPlansAdminPageDeleteThisPlan => 'Delete this plan?';
+
+  @override
+  String get aAiPromptsAdminPageMainChat => 'Main chat';
+
+  @override
+  String get aAiPromptsAdminPageAuxiliary => 'Auxiliary';
+
+  @override
+  String get aAiPromptsAdminPageModeration => 'Moderation';
+
+  @override
+  String get aAiPromptsAdminPageScheduled => 'Scheduled';
+
+  @override
+  String get aAiPromptsAdminPageInsight => 'Insight';
+
+  @override
+  String get aAiPromptsAdminPageMemory => 'Memory';
+
+  @override
+  String get columnKey => 'Key';
+
+  @override
+  String get aAiPromptsAdminPageSource => 'Source';
+
+  @override
+  String get aAiPromptsAdminPageDatabase => 'Database';
+
+  @override
+  String get aAiPromptsAdminPageCodeDefault => 'Code default';
+
+  @override
+  String get aAiPromptsAdminPagePromptText => 'Prompt text';
+
+  @override
+  String get aAiPromptsAdminPageRestoredToTheCodeDefault =>
+      'Restored to the code default';
+
+  @override
+  String get aAiPromptsAdminPageRestoreDefault => 'Restore default';
+
+  @override
+  String get aAiPromptsAdminPageDefaultPrompts => 'Default prompts';
+
+  @override
+  String aAiProviderCredentialsAdminP0Credential(String p0) {
+    return '$p0 credential';
+  }
+
+  @override
+  String get aAiProviderCredentialsAdminOptionalForACustomGateway =>
+      'Optional, for a custom gateway';
+
+  @override
+  String get aAiProviderCredentialsAdminLeaveEmptyToKeepTheCurrent =>
+      'Leave empty to keep the current key';
+
+  @override
+  String get aAiProviderCredentialsAdminTestModelOptional =>
+      'Test model (optional)';
+
+  @override
+  String get aAiProviderCredentialsAdminConnected => 'Connected';
+
+  @override
+  String get aAiProviderCredentialsAdminSyncedFromAiSettings =>
+      'Synced from AI settings';
+
+  @override
+  String get aAiProviderCredentialsAdminProviderCredentials =>
+      'Provider credentials';
+
+  @override
+  String get aAiProviderCredentialsAdminFillsACredentialOnlyWhenIt =>
+      'Fills a credential only when it has no key yet';
+
+  @override
+  String get aAiProviderCredentialsAdminEachProviderKeepsItsOwnKey =>
+      'Each provider keeps its own key. Choosing a model uses that provider’s credential.';
+
+  @override
+  String get aAiProviderCredentialsAdminConfigured => 'Configured';
+
+  @override
+  String get aAiSettingsPageConnectionTestFailed => 'Connection test failed';
+
+  @override
+  String get aAiSettingsPageTestConnectionWithCredentials =>
+      'Test connection with credentials';
+
+  @override
+  String get aAiSettingsPageProviderIsRequired => 'Provider is required';
+
+  @override
+  String get aAiSettingsPageModelName => 'Model name';
+
+  @override
+  String get aAiSettingsPageModelNameIsRequired => 'Model name is required';
+
+  @override
+  String get aAiSettingsPageApiAddressOptional => 'API address (optional)';
+
+  @override
+  String get aAiSettingsPageRequiredForALocalProvider =>
+      'Required for a local provider';
+
+  @override
+  String get aAiSettingsPageApiKeysAreStoredOnlyOn =>
+      'API keys are stored only on the credentials tab.';
+
+  @override
+  String get aAiSettingsPageDefaults => 'Defaults';
+
+  @override
+  String get aAiSettingsPageMaxTokens => 'Max tokens';
+
+  @override
+  String get aAiSettingsPageBetween0And2 => 'Between 0 and 2';
+
+  @override
+  String get aAiSettingsPageMustBeBetween0And2 => 'Must be between 0 and 2';
+
+  @override
+  String get aAiSettingsPageMakeAiAvailableToUsers =>
+      'Make AI available to users';
+
+  @override
+  String get aAiSettingsPageToolCalling => 'Tool calling';
+
+  @override
+  String get aAiSettingsPageLeaveOnForOpenaiOrVllm =>
+      'Leave on for OpenAI or vLLM with a tool parser. Turn off if the gateway rejects tool choice.';
+
+  @override
+  String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
+    return '$p0 official skills added';
+  }
+
+  @override
+  String get aAiSkillsAdminPageSkillApprovedAndPublished =>
+      'Skill approved and published';
+
+  @override
+  String get aAiSkillsAdminPageRejectSkill => 'Reject skill';
+
+  @override
+  String get aAiSkillsAdminPageReasonOptional => 'Reason (optional)';
+
+  @override
+  String get aAiSkillsAdminPageSkillRejected => 'Skill rejected';
+
+  @override
+  String get aAiSkillsAdminPageSkillReview => 'Skill review';
+
+  @override
+  String get aAiSkillsAdminPageAddOfficialSkills => 'Add official skills';
+
+  @override
+  String get aAiSkillsAdminPageNoSkillsWaitingForReview =>
+      'No skills waiting for review';
+
+  @override
+  String get aAiSkillsAdminPageReview => 'Review';
+
+  @override
+  String get aAiSkillsAdminPageSpam => 'Spam';
+
+  @override
+  String get aAiVoiceModelsAdminNewVoiceModel => 'New voice model';
+
+  @override
+  String get aAnnouncementsAdminPageAnnouncements => 'New announcement';
+
+  @override
+  String get aAnnouncementsAdminPageSystemWideAnnouncements =>
+      'Edit announcement';
+
+  @override
+  String get aAnnouncementsAdminPageNewAnnouncement => 'Title is required';
+
+  @override
+  String get aAnnouncementsAdminPageNothingHereYet => 'Level';
+
+  @override
+  String get aAnnouncementsAdminPageDeleteAnnouncement => 'Active';
+
+  @override
+  String get aAnnouncementsAdminPageDeleteThisAnnouncement => 'Start';
+
+  @override
+  String get aBusinessActivityLogsAdminChooseABusiness => 'Choose a business';
+
+  @override
+  String get aBusinessActivityLogsAdminSearchBusinessName =>
+      'Search business name...';
+
+  @override
+  String aBusinessActivityLogsAdminP0IdP1(String p0, String p1) {
+    return '$p0 • Id: $p1';
+  }
+
+  @override
+  String get aBusinessActivityLogsAdminChooseAUserAllUsers =>
+      'Choose a user (all users)';
+
+  @override
+  String get aBusinessActivityLogsAdminChooseABusinessMember =>
+      'Choose a business member';
+
+  @override
+  String get aBusinessActivityLogsAdminNameEmailOrMobile =>
+      'Name, email, or mobile...';
+
+  @override
+  String aBusinessActivityLogsAdminCouldNotLoadDetailsP0(String p0) {
+    return 'Could not load details: $p0';
+  }
+
+  @override
+  String get aBusinessActivityLogsAdminMarketplace => 'Marketplace';
+
+  @override
+  String get aBusinessActivityLogsAdminStorage => 'Storage';
+
+  @override
+  String get aBusinessActivityLogsAdminSignOutEverywhere =>
+      'Sign out everywhere';
+
+  @override
+  String get aBusinessActivityLogsAdminFailedSignIn => 'Failed sign-in';
+
+  @override
+  String get aBusinessActivityLogsAdminPasswordChange => 'Password change';
+
+  @override
+  String get aBusinessActivityLogsAdminRunFailed => 'Run failed';
+
+  @override
+  String get aBusinessActivityLogsAdminUserActivityAcrossBusinesses =>
+      'User activity across businesses';
+
+  @override
+  String get aBusinessActivityLogsAdminCategory => 'Category';
+
+  @override
+  String get aBusinessActivityLogsAdminAction => 'Action';
+
+  @override
+  String get aBusinessActivityLogsAdminEntity => 'Entity';
+
+  @override
+  String get aBusinessActivityLogsAdminBusinessActivityLogs =>
+      'Business activity logs';
+
+  @override
+  String get aBusinessActivityLogsAdminEventsRecordedInBusinesses =>
+      'Events recorded in businesses';
+
+  @override
+  String get aBusinessActivityLogsAdminSearchDescriptions =>
+      'Search descriptions';
+
+  @override
+  String aBusinessActivityLogsAdminLogP0(String p0) {
+    return 'Log #$p0';
+  }
+
+  @override
+  String get aBusinessActivityLogsAdminBefore => 'Before';
+
+  @override
+  String get aBusinessActivityLogsAdminAfter => 'After';
+
+  @override
+  String get aBusinessesListPageBusinessType => 'Business type';
+
+  @override
+  String get aBusinessesListPageCouldNotRestoreTheBusiness =>
+      'Could not restore the business';
+
+  @override
+  String get aBusinessesListPageBasics => 'Basics';
+
+  @override
+  String get aBusinessesListPageOwner => 'Owner';
+
+  @override
+  String get aBusinessesListPageFullName => 'Full name';
+
+  @override
+  String get aBusinessesListPageLocation => 'Location';
+
+  @override
+  String get aBusinessesListPageRegistration => 'Registration';
+
+  @override
+  String get aBusinessesListPageCurrencies => 'Currencies';
+
+  @override
+  String get aBusinessesListPageActiveCurrencies => 'Active currencies';
+
+  @override
+  String get aBusinessesListPageAmountIsInvalid => 'Amount is invalid';
+
+  @override
+  String get aBusinessesListPageWallet => 'Wallet';
+
+  @override
+  String get aBusinessesListPageAvailable => 'Available';
+
+  @override
+  String get aBusinessesListPagePending => 'Pending';
+
+  @override
+  String get aBusinessesListPageAmountMustBeGreaterThanZero =>
+      'Amount must be greater than zero';
+
+  @override
+  String get aBusinessesListPageTypeOrGift => 'Type هدیه or GIFT';
+
+  @override
+  String get aBusinessesListPageChooseAPlan => 'Choose a plan';
+
+  @override
+  String get aBusinessesListPagePlanApplied => 'Plan applied';
+
+  @override
+  String get aBusinessesListPageCouldNotApplyThePlan =>
+      'Could not apply the plan';
+
+  @override
+  String get aBusinessesListPagePolicyDeleted => 'Policy deleted';
+
+  @override
+  String get aBusinessesListPageCouldNotDeleteThePolicy =>
+      'Could not delete the policy';
+
+  @override
+  String get aBusinessesListPagePriorityIsRequired => 'Priority is required';
+
+  @override
+  String get aBusinessesListPageConfigurationIsRequired =>
+      'Configuration is required';
+
+  @override
+  String get aBusinessesListPageInvalidJson => 'Invalid JSON';
+
+  @override
+  String get aBusinessesListPageCouldNotSaveThePolicy =>
+      'Could not save the policy';
+
+  @override
+  String get aCurrenciesAdminPageNewCurrency => 'New currency';
+
+  @override
+  String get aCurrenciesAdminPageEditCurrency => 'Edit currency';
+
+  @override
+  String get aCurrenciesAdminPageUniqueEnglishName => 'Unique English name';
+
+  @override
+  String get aCurrenciesAdminPageSymbol => 'Symbol';
+
+  @override
+  String get aCurrenciesAdminPageCodeForExampleIrrOrUsd =>
+      'Code, for example IRR or USD';
+
+  @override
+  String aCurrenciesAdminPageDecimalPlacesP0(String p0) {
+    return 'Decimal places: $p0';
+  }
+
+  @override
+  String get aCurrenciesAdminPageRoundAmountsInCalculations =>
+      'Round amounts in calculations';
+
+  @override
+  String get aCurrenciesAdminPageDeleteCurrency => 'Delete currency';
+
+  @override
+  String get aCurrenciesAdminPageThisCurrencyCannotBeDeletedBecause =>
+      'This currency cannot be deleted because:';
+
+  @override
+  String get aCurrenciesAdminPageDeleteThisCurrency => 'Delete this currency?';
+
+  @override
+  String get aCurrenciesAdminPageDecimals => 'Decimals';
+
+  @override
+  String get aCurrenciesAdminPageRound => 'Round';
+
+  @override
+  String get aDatabaseBackupPageBackupDownloaded => 'Backup downloaded';
+
+  @override
+  String get aDatabaseBackupPageEnterAnEmailAddress => 'Enter an email address';
+
+  @override
+  String aDatabaseBackupPageBackupSentToP0(String p0) {
+    return 'Backup sent to $p0';
+  }
+
+  @override
+  String get aDatabaseBackupPageFileMustBeSqlOrSql =>
+      'File must be .sql or .sql.gz';
+
+  @override
+  String get aDatabaseBackupPageCouldNotReadTheFile =>
+      'Could not read the file';
+
+  @override
+  String get aDatabaseBackupPageRestoreCompleted => 'Restore completed';
+
+  @override
+  String get aDatabaseBackupPageRestoreFailed => 'Restore failed';
+
+  @override
+  String get aDatabaseBackupPageChooseABackupFileFirst =>
+      'Choose a backup file first';
+
+  @override
+  String get aDatabaseBackupPageTypeOrRestoreToConfirm =>
+      'Type بازیابی or RESTORE to confirm';
+
+  @override
+  String get aDatabaseBackupPageQueued => 'Queued…';
+
+  @override
+  String get aDatabaseBackupPageRestoreStartedInTheBackground =>
+      'Restore started in the background';
+
+  @override
+  String get aDatabaseBackupPageCouldNotStartRestore =>
+      'Could not start restore';
+
+  @override
+  String get aDatabaseBackupPageChooseAnFtpServer => 'Choose an FTP server';
+
+  @override
+  String get aDatabaseBackupPageBackupUploadedToFtp => 'Backup uploaded to FTP';
+
+  @override
+  String get aDatabaseBackupPageFtpUploadFailed => 'FTP upload failed';
+
+  @override
+  String get aDatabaseBackupPageFullDatabaseBackup => 'Full database backup';
+
+  @override
+  String get aDatabaseBackupPageBackUpThePostgresqlDatabaseThen =>
+      'Back up the PostgreSQL database, then download it, email it, or upload it to FTP.';
+
+  @override
+  String get aDatabaseBackupPageCompressGzip => 'Compress (gzip)';
+
+  @override
+  String get aDatabaseBackupPageSmallerBackupFile => 'Smaller backup file';
+
+  @override
+  String get aDatabaseBackupPageDirectDownload => 'Direct download';
+
+  @override
+  String get aDatabaseBackupPageTheBackupFileIsSavedOn =>
+      'The backup file is saved on this device.';
+
+  @override
+  String get aDatabaseBackupPageCreating => 'Creating…';
+
+  @override
+  String get aDatabaseBackupPageDownloadBackup => 'Download backup';
+
+  @override
+  String get aDatabaseBackupPageEmailTheBackup => 'Email the backup';
+
+  @override
+  String get aDatabaseBackupPageTheBackupIsEmailedToYou =>
+      'The backup is emailed to you. Mailboxes usually accept 25–50 MB.';
+
+  @override
+  String get aDatabaseBackupPageUploadToFtp => 'Upload to FTP';
+
+  @override
+  String get aDatabaseBackupPageTheBackupIsUploadedToFtp =>
+      'The backup is uploaded to FTP. Create an FTP configuration in storage management first.';
+
+  @override
+  String get aDatabaseBackupPageNoFtpConfigurationCreateOneIn =>
+      'No FTP configuration. Create one in storage management.';
+
+  @override
+  String get aDatabaseBackupPageUploading => 'Uploading…';
+
+  @override
+  String get aDatabaseBackupPageRestoreDatabase => 'Restore database';
+
+  @override
+  String get aDatabaseBackupPageRestoreDeletesCurrentDataAndReplaces =>
+      'Restore deletes current data and replaces it with the backup. This cannot be undone.';
+
+  @override
+  String get aDatabaseBackupPageChooseABackupFileSqlOr =>
+      'Choose a backup file (.sql or .sql.gz)';
+
+  @override
+  String get aDatabaseBackupPageTypeOrRestoreToConfirm2 =>
+      'Type بازیابی or RESTORE to confirm';
+
+  @override
+  String get aDatabaseBackupPageRestoreSucceeded => 'Restore succeeded';
+
+  @override
+  String get aDatabaseBackupPageRestoreFailed2 => 'Restore failed';
+
+  @override
+  String get aDocumentMonetizationPageEnterABusinessId => 'Enter a business id';
+
+  @override
+  String get aDocumentMonetizationPageInvalidBusinessId =>
+      'Invalid business id';
+
+  @override
+  String get aDocumentMonetizationPageTermIsRequired => 'Term is required';
+
+  @override
+  String get aDocumentMonetizationPageInvalidTerm => 'Invalid term';
+
+  @override
+  String get aDocumentMonetizationPagePriceIsRequired => 'Price is required';
+
+  @override
+  String get aDocumentMonetizationPageSelectAPolicyType =>
+      'Select a policy type';
+
+  @override
+  String get aDocumentMonetizationPageEnterAPolicyTitle =>
+      'Enter a policy title';
+
+  @override
+  String get aDocumentMonetizationPageEnterAValidPriority =>
+      'Enter a valid priority';
+
+  @override
+  String get aDocumentMonetizationPageEnterValidValues => 'Enter valid values';
+
+  @override
+  String get aDocumentMonetizationPagePreparingTheBusinessList =>
+      'Preparing the business list...';
+
+  @override
+  String aDocumentMonetizationPageCouldNotLoadBusinessesP0(String p0) {
+    return 'Could not load businesses: $p0';
+  }
+
+  @override
+  String get aDocumentMonetizationPageNoBusinessWasSelected =>
+      'No business was selected';
+
+  @override
+  String aDocumentMonetizationPageApplyingToP0Businesses(String p0) {
+    return 'Applying to $p0 businesses';
+  }
+
+  @override
+  String aDocumentMonetizationPageApplyingP0OfP1OkP2(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+  ) {
+    return 'Applying $p0 of $p1 (ok: $p2 | failed: $p3)';
+  }
+
+  @override
+  String aDocumentMonetizationPageOkP0FailedP1(String p0, String p1) {
+    return 'Ok: $p0 | Failed: $p1';
+  }
+
+  @override
+  String aDocumentMonetizationPagePolicyAppliedOkP0FailedP1(
+    String p0,
+    String p1,
+  ) {
+    return 'Policy applied (ok: $p0 | failed: $p1)';
+  }
+
+  @override
+  String aDocumentMonetizationPageApplyingP0OfP1(String p0, String p1) {
+    return 'Applying $p0 of $p1';
+  }
+
+  @override
+  String get aEmailSettingsPageTechnicalDetails => 'Technical details';
+
+  @override
+  String get aEmailSettingsPageErrorType => 'Error type';
+
+  @override
+  String get aEmailSettingsPageRawError => 'Raw error';
+
+  @override
+  String get aEmailSettingsPageErrorDetails => 'Error details';
+
+  @override
+  String get aEmailSettingsPageTechnicalDetails2 => 'Technical details';
+
+  @override
+  String get aEmailSettingsPageSuggestions => 'Suggestions';
+
+  @override
+  String get aEmailSettingsPageCheckTheSmtpHost => 'Check the SMTP host';
+
+  @override
+  String get aEmailSettingsPageCheckThePortUsually25587 =>
+      'Check the port (usually 25, 587, or 465)';
+
+  @override
+  String get aEmailSettingsPageCheckTheUsernameAndPassword =>
+      'Check the username and password';
+
+  @override
+  String get aEmailSettingsPageCheckTlsSsl => 'Check TLS/SSL';
+
+  @override
+  String get aEmailSettingsPageCheckTheFirewallAndNetwork =>
+      'Check the firewall and network';
+
+  @override
+  String get aEmailSettingsPageDetailsCopied => 'Details copied';
+
+  @override
+  String get aEmailSettingsPageCopyError => 'Copy error';
+
+  @override
+  String get aEmailSettingsPageSystemEmailDelivery => 'System email delivery';
+
+  @override
+  String get aFirewallAdminPageRulesRateLimitsAndBlockReports =>
+      'Rules, rate limits, and block reports';
+
+  @override
+  String get aFxProvidersAdminPageNavasanQuoteUnit => 'Navasan quote unit';
+
+  @override
+  String get aFxProvidersAdminPageDefaultIsTomanChangeThisOnly =>
+      'Default is toman. Change this only if prices are in rial.';
+
+  @override
+  String get aFxProvidersAdminPageTomanIrt => 'Toman (IRT)';
+
+  @override
+  String get aFxProvidersAdminPageRialIrr => 'Rial (IRR)';
+
+  @override
+  String get aFxProvidersAdminPageApiKeyEmptyKeepsTheCurrent =>
+      'API key (empty keeps the current key)';
+
+  @override
+  String get aFxProvidersAdminPageAKeyIsAlreadySaved =>
+      'A key is already saved';
+
+  @override
+  String get aFxProvidersAdminPageFetchIntervalSeconds =>
+      'Fetch interval (seconds)';
+
+  @override
+  String get aFxProvidersAdminPageDefaultIs900Every15Minutes =>
+      'Default is 900, every 15 minutes. Minimum is 60.';
+
+  @override
+  String get aFxProvidersAdminPageEnabledForAutomaticFetch =>
+      'Enabled for automatic fetch';
+
+  @override
+  String aFxProvidersAdminPageP0P1Rates(String p0, String p1) {
+    return '$p0 ($p1 rates)';
+  }
+
+  @override
+  String get aFxProvidersAdminPageRateSourceAndTheCentralSnapshot =>
+      'Rate source and the central snapshot';
+
+  @override
+  String get aFxProvidersAdminPageRatesAreFetchedCentrallySoApi =>
+      'Rates are fetched centrally so API limits are respected. Businesses revalue only from the stored snapshot.';
+
+  @override
+  String get aFxProvidersAdminPageSec => 'sec';
+
+  @override
+  String get aFxProvidersAdminPageTestSucceeded => 'Test succeeded';
+
+  @override
+  String get aFxProvidersAdminPageTestAndSave => 'Test and save';
+
+  @override
+  String get aFxProvidersAdminPageFetchCompleted => 'Fetch completed';
+
+  @override
+  String get aFxProvidersAdminPageFetchNow => 'Fetch now';
+
+  @override
+  String get aFxProvidersAdminPageStoredRates => 'Stored rates';
+
+  @override
+  String get aFxProvidersAdminPageNoRatesHaveBeenFetchedYet =>
+      'No rates have been fetched yet.';
+
+  @override
+  String get aFxProvidersAdminPageQuote => 'Quote';
+
+  @override
+  String aFxProvidersAdminPageAndP0More(String p0) {
+    return '… and $p0 more';
+  }
+
+  @override
+  String get aLegacyDatabaseImportPageFileMustBeSqlSqlGz =>
+      'File must be .sql, .sql.gz, .zip, or .hs60';
+
+  @override
+  String get aLegacyDatabaseImportPageChooseAnSqlFileFirst =>
+      'Choose an SQL file first';
+
+  @override
+  String get aLegacyDatabaseImportPageImportCompleted => 'Import completed';
+
+  @override
+  String get aLegacyDatabaseImportPageImportFailed => 'Import failed';
+
+  @override
+  String get aLegacyDatabaseImportPageConfirmARealImport =>
+      'Confirm a real import';
+
+  @override
+  String get aLegacyDatabaseImportPageTypeImportOr => 'Type IMPORT or ایمپورت';
+
+  @override
+  String get aLegacyDatabaseImportPageTypeImportOr2 => 'Type IMPORT or ایمپورت';
+
+  @override
+  String get aLegacyDatabaseImportPageEnterTheTargetBusinessId =>
+      'Enter the target business ID';
+
+  @override
+  String get aLegacyDatabaseImportPageTypeOrRewriteToRewrite =>
+      'Type بازنویسی or REWRITE to rewrite';
+
+  @override
+  String get aLegacyDatabaseImportPageDryRunQueued => 'Dry run queued';
+
+  @override
+  String get aLegacyDatabaseImportPageImportStartedInTheBackground =>
+      'Import started in the background';
+
+  @override
+  String get aLegacyDatabaseImportPageAnalyzeFile => 'Analyze file';
+
+  @override
+  String get aLegacyDatabaseImportPageStartImport => 'Start import';
+
+  @override
+  String get aLegacyDatabaseImportPageUploadAnOldHesabixMysqlDump =>
+      'Upload an old Hesabix MySQL dump or an .hs60 / .zip file that contains SQL. Data is written through the standard services.';
+
+  @override
+  String get aLegacyDatabaseImportPageSqlFile => 'SQL file';
+
+  @override
+  String get aLegacyDatabaseImportPageChooseSqlHs60Zip =>
+      'Choose .sql / .hs60 / .zip';
+
+  @override
+  String get aLegacyDatabaseImportPageImportOptions => 'Import options';
+
+  @override
+  String get aLegacyDatabaseImportPageImportMode => 'Import mode';
+
+  @override
+  String get aLegacyDatabaseImportPageMergeIntoAnExistingBusiness =>
+      'Merge into an existing business';
+
+  @override
+  String get aLegacyDatabaseImportPageRewriteAnExistingBusiness =>
+      'Rewrite an existing business';
+
+  @override
+  String get aLegacyDatabaseImportPageTargetBusinessId => 'Target business ID';
+
+  @override
+  String get aLegacyDatabaseImportPageOwnerUserIdOptional =>
+      'Owner user ID (optional)';
+
+  @override
+  String get aLegacyDatabaseImportPageTypeOrRewrite =>
+      'Type بازنویسی or REWRITE';
+
+  @override
+  String get aLegacyDatabaseImportPageDryRunNothingIsSaved =>
+      'Dry run (nothing is saved)';
+
+  @override
+  String get aLegacyDatabaseImportPageMasterData => 'Master data';
+
+  @override
+  String get aLegacyDatabaseImportPageWarehousesAndTransfers =>
+      'Warehouses and transfers';
+
+  @override
+  String get aLegacyDatabaseImportPageMoneyTransfers => 'Money transfers';
+
+  @override
+  String get aLegacyDatabaseImportPageAnalysis => 'Analysis';
+
+  @override
+  String get aLegacyDatabaseImportPageDocumentTypes => 'Document types';
+
+  @override
+  String get aLegacyDatabaseImportPageJob => 'Job';
+
+  @override
+  String aMarketplacePluginsAdminPageSyncFinishedNewPluginsP0Updated(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+  ) {
+    return 'Sync finished. New plugins: $p0, updated: $p1, new plans: $p2, reactivated: $p3';
+  }
+
+  @override
+  String aMarketplacePluginsAdminPageSyncFailedP0(String p0) {
+    return 'Sync failed: $p0';
+  }
+
+  @override
+  String get aMarketplacePluginsAdminPageRefreshTheDefaultPluginList =>
+      'Refresh the default plugin list';
+
+  @override
+  String get aMarketplacePluginsAdminPageEditPlugin => 'Edit plugin';
+
+  @override
+  String get aMarketplacePluginsAdminPageNewPlugin => 'New plugin';
+
+  @override
+  String get aMarketplacePluginsAdminPagePluginCode => 'Plugin code *';
+
+  @override
+  String get aMarketplacePluginsAdminPagePluginName => 'Plugin name *';
+
+  @override
+  String get aMarketplacePluginsAdminPageIconUrl => 'Icon URL';
+
+  @override
+  String get aMarketplacePluginsAdminPageTrialDaysForExample7 =>
+      'Trial days (for example 7)';
+
+  @override
+  String get aMarketplacePluginsAdminPageLeaveEmptyToDisableTheTrial =>
+      'Leave empty to disable the trial';
+
+  @override
+  String get aMarketplacePluginsAdminPageEnabledInTheSystem =>
+      'Enabled in the system';
+
+  @override
+  String get aMarketplacePluginsAdminPageWhenOffThePluginWorksFor =>
+      'When off, the plugin works for no business';
+
+  @override
+  String get aMarketplacePluginsAdminPageShowInTheMarketplace =>
+      'Show in the marketplace';
+
+  @override
+  String get aMarketplacePluginsAdminPageVisibleInTheCatalogBusinessesCan =>
+      'Visible in the catalog businesses can buy';
+
+  @override
+  String get aMarketplacePluginsAdminPageEnabledForEveryBusiness =>
+      'Enabled for every business';
+
+  @override
+  String get aMarketplacePluginsAdminPageStaysOnForCurrentAndFuture =>
+      'Stays on for current and future businesses without a purchase';
+
+  @override
+  String get aMarketplacePluginsAdminPageTrialAllowed => 'Trial allowed';
+
+  @override
+  String get aMarketplacePluginsAdminPageAllowTheFreeTrial =>
+      'Allow the free trial';
+
+  @override
+  String get aMarketplacePluginsAdminPagePluginSaved => 'Plugin saved';
+
+  @override
+  String get aMarketplacePluginsAdminPagePluginCreated => 'Plugin created';
+
+  @override
+  String get aMarketplacePluginsAdminPageNewPlan => 'New plan';
+
+  @override
+  String get aMarketplacePluginsAdminPagePeriod => 'Period *';
+
+  @override
+  String get aMarketplacePluginsAdminPagePrice => 'Price *';
+
+  @override
+  String get aMarketplacePluginsAdminPageInvalidPrice => 'Invalid price';
+
+  @override
+  String get aMarketplacePluginsAdminPageCurrencyIsRequired =>
+      'Currency is required';
+
+  @override
+  String get aMarketplacePluginsAdminPageSelectACurrency => 'Select a currency';
+
+  @override
+  String get aMarketplacePluginsAdminPagePlanSaved => 'Plan saved';
+
+  @override
+  String get aMarketplacePluginsAdminPagePlanCreated => 'Plan created';
+
+  @override
+  String get aMarketplacePluginsAdminPageConfirmDelete => 'Confirm delete';
+
+  @override
+  String get aMarketplacePluginsAdminPageDeleteThisPlugin =>
+      'Delete this plugin?';
+
+  @override
+  String get aMarketplacePluginsAdminPagePluginDeleted => 'Plugin deleted';
+
+  @override
+  String get aMarketplacePluginsAdminPageDeleteThisPlan => 'Delete this plan?';
+
+  @override
+  String get aMarketplacePluginsAdminPagePlanDeleted => 'Plan deleted';
+
+  @override
+  String get aMarketplacePluginsAdminPageMarketplacePlugins =>
+      'Marketplace plugins';
+
+  @override
+  String get aMarketplacePluginsAdminPagePluginCatalogAndPlans =>
+      'Plugin catalog and plans';
+
+  @override
+  String get aMarketplacePluginsAdminPageDisabled => 'Disabled';
+
+  @override
+  String get aMarketplacePluginsAdminPageHiddenFromMarketplace =>
+      'Hidden from marketplace';
+
+  @override
+  String get aMarketplacePluginsAdminPageGlobal => 'Global';
+
+  @override
+  String get aMarketplacePluginsAdminPageNewPlugin2 => 'New plugin';
+
+  @override
+  String aNotificationModerationQueuePageCouldNotLoadTheQueueP0(String p0) {
+    return 'Could not load the queue ($p0)';
+  }
+
+  @override
+  String get aNotificationModerationQueuePageAiReviewing => 'AI reviewing';
+
+  @override
+  String get aNotificationModerationQueuePageAiReviewed => 'AI reviewed';
+
+  @override
+  String get aNotificationModerationQueuePageInAdminReview => 'In admin review';
+
+  @override
+  String get aNotificationModerationQueuePageReviewed => 'Reviewed';
+
+  @override
+  String get aNotificationModerationQueuePageUnknown => 'Unknown';
+
+  @override
+  String get aNotificationModerationQueuePageNeedsReview => 'Needs review';
+
+  @override
+  String aNotificationModerationQueuePageP0P1(String p0, String p1) {
+    return '$p0 ($p1%)';
+  }
+
+  @override
+  String get aNotificationModerationQueuePageTemplateApproved =>
+      'Template approved';
+
+  @override
+  String aNotificationModerationQueuePageErrorP0(String p0) {
+    return 'Error $p0';
+  }
+
+  @override
+  String get aNotificationModerationQueuePageTemplateRejected =>
+      'Template rejected';
+
+  @override
+  String get aNotificationModerationQueuePageTemplateUpdated =>
+      'Template updated';
+
+  @override
+  String get aNotificationModerationQueuePageApproveTemplate =>
+      'Approve template';
+
+  @override
+  String get aNotificationModerationQueuePageAiNote => 'AI note:';
+
+  @override
+  String get aNotificationModerationQueuePageNoteForTheBusinessOwnerOptional =>
+      'Note for the business owner (optional)';
+
+  @override
+  String get aNotificationModerationQueuePageApprovalNoteForTheOwner =>
+      'Approval note for the owner';
+
+  @override
+  String get aNotificationModerationQueuePageRejectTemplate =>
+      'Reject template';
+
+  @override
+  String get aNotificationModerationQueuePageRejectionReasonRequired =>
+      'Rejection reason (required)';
+
+  @override
+  String get aNotificationModerationQueuePageExamplePromotionalContent =>
+      'Example: promotional content';
+
+  @override
+  String get aNotificationModerationQueuePageEnterARejectionReason =>
+      'Enter a rejection reason';
+
+  @override
+  String get aNotificationModerationQueuePageNeedsAnAdminReview =>
+      'Needs an admin review';
+
+  @override
+  String aNotificationModerationQueuePageDecisionP0(String p0) {
+    return 'Decision: $p0';
+  }
+
+  @override
+  String aNotificationModerationQueuePageConfidenceP0(String p0) {
+    return 'Confidence: $p0%';
+  }
+
+  @override
+  String aNotificationModerationQueuePageSuggestionsP0(String p0) {
+    return 'Suggestions: $p0';
+  }
+
+  @override
+  String aNotificationModerationQueuePageFlagsP0(String p0) {
+    return 'Flags: $p0';
+  }
+
+  @override
+  String get aNotificationModerationQueuePageEditTemplate => 'Edit template';
+
+  @override
+  String get aNotificationModerationQueuePageTemplateBody => 'Template body';
+
+  @override
+  String get aNotificationModerationQueuePageTemplateDetails =>
+      'Template details';
+
+  @override
+  String aNotificationModerationQueuePageNameP0(String p0) {
+    return 'Name: $p0';
+  }
+
+  @override
+  String aNotificationModerationQueuePageAiNoteP0(String p0) {
+    return 'AI note: $p0';
+  }
+
+  @override
+  String get aNotificationModerationQueuePageContent => 'Content:';
+
+  @override
+  String get aNotificationModerationQueuePageNotificationTemplateReview =>
+      'Notification template review';
+
+  @override
+  String get aNotificationModerationQueuePageTheQueueIsEmpty =>
+      'The queue is empty';
+
+  @override
+  String get aNotificationModerationQueuePageChannel => 'Channel';
+
+  @override
+  String get aNotificationModerationQueuePageAiNote2 => 'AI note';
+
+  @override
+  String get aNotificationModerationQueuePageTemplateReviewQueue =>
+      'Template review queue';
+
+  @override
+  String
+  get aNotificationModerationQueuePageNotificationTemplatesWaitingForReview =>
+      'Notification templates waiting for review';
+
+  @override
+  String get aNotificationModerationQueuePageReviewedByAi => 'Reviewed by AI';
+
+  @override
+  String get aNotificationSmsPricingPageCouldNotLoadSettings =>
+      'Could not load settings';
+
+  @override
+  String get aNotificationSmsPricingPageDefaultPriceMustBeGreaterThan =>
+      'Default price must be greater than zero';
+
+  @override
+  String get aNotificationSmsPricingPagePricingSaved => 'Pricing saved';
+
+  @override
+  String get aNotificationSmsPricingPageNotificationSmsPricing =>
+      'Notification SMS pricing';
+
+  @override
+  String get aNotificationSmsPricingPageRateForSystemNotificationSms =>
+      'Rate for system notification SMS';
+
+  @override
+  String get aNotificationSmsPricingPageDefaultPrice => 'Default price';
+
+  @override
+  String get aNotificationSmsPricingPageUsedForEverySmsUnlessAn =>
+      'Used for every SMS unless an event has its own price.';
+
+  @override
+  String get aNotificationSmsPricingPagePricePerSms => 'Price per SMS';
+
+  @override
+  String get aNotificationSmsPricingPageDefaultPriceIsRequired =>
+      'Default price is required';
+
+  @override
+  String get aNotificationSmsPricingPagePriceMustBeGreaterThanZero =>
+      'Price must be greater than zero';
+
+  @override
+  String get aNotificationSmsPricingPageEventPrices => 'Event prices';
+
+  @override
+  String get aNotificationSmsPricingPageEmptyUsesTheDefaultPrice =>
+      'Empty uses the default price.';
+
+  @override
+  String get aNotificationSmsPricingPageLoadingEvents => 'Loading events...';
+
+  @override
+  String get aNotificationSmsPricingPageEmptyDefaultPrice =>
+      'Empty = default price';
+
+  @override
+  String get aPayPageAbuseReportsPaymentPageAbuseReports =>
+      'Payment page abuse reports';
+
+  @override
+  String get aPayPageSystemSettingsPublicDomainOfThePaymentPage =>
+      'Public domain of the payment page';
+
+  @override
+  String get addPaymentGateway => 'New payment gateway';
+
+  @override
+  String get aPaymentGatewaysPageChooseAGateway => 'Choose a gateway';
+
+  @override
+  String get aPaymentGatewaysPageZarinpal => 'Zarinpal';
+
+  @override
+  String get aPaymentGatewaysPageParsian => 'Parsian';
+
+  @override
+  String get aPaymentGatewaysPageBitpay => 'BitPay';
+
+  @override
+  String get aPaymentGatewaysPageExampleMainPaymentGateway =>
+      'Example: main payment gateway';
+
+  @override
+  String get aPaymentGatewaysPageTheGatewayIsAvailableForPayments =>
+      'The gateway is available for payments';
+
+  @override
+  String get aPaymentGatewaysPageSandbox => 'Sandbox';
+
+  @override
+  String get aPaymentGatewaysPageNoRealPaymentIsTaken =>
+      'No real payment is taken';
+
+  @override
+  String get aPaymentGatewaysPageZarinpalSettings => 'Zarinpal settings';
+
+  @override
+  String get aPaymentGatewaysPageParsianSettings => 'Parsian settings';
+
+  @override
+  String get aPaymentGatewaysPageBitpaySettings => 'BitPay settings';
+
+  @override
+  String get aPaymentGatewaysPageMerchantCodeFromTheZarinpalPanel =>
+      'Merchant code from the Zarinpal panel';
+
+  @override
+  String get aPaymentGatewaysPageUseAValidUuidInSandbox =>
+      'Use a valid UUID in sandbox';
+
+  @override
+  String get aPaymentGatewaysPageThe36CharacterMerchantCodeFrom =>
+      'The 36-character merchant code from the Zarinpal panel';
+
+  @override
+  String get aPaymentGatewaysPageSandboxModeRequiresAValidUuid =>
+      'Sandbox mode requires a valid UUID';
+
+  @override
+  String get aPaymentGatewaysPageMerchantPin => 'Merchant PIN';
+
+  @override
+  String get aPaymentGatewaysPageMerchantPasswordFromParsian =>
+      'Merchant password from Parsian';
+
+  @override
+  String get aPaymentGatewaysPageThisIsTheParsianWebService =>
+      'This is the Parsian web service LoginAccount';
+
+  @override
+  String get aPaymentGatewaysPageMerchantCodeFromTheBitpayPanel =>
+      'Merchant code from the BitPay panel';
+
+  @override
+  String get aPaymentGatewaysPageMerchantIdFromTheBitpayPanel =>
+      'Merchant ID from the BitPay panel';
+
+  @override
+  String get aPaymentGatewaysPageApiKeyFromTheBitpayPanel =>
+      'API key from the BitPay panel, 52 characters';
+
+  @override
+  String get aPaymentGatewaysPage52CharacterKeyForTestingYou =>
+      '52-character key. For testing you can use the sample key from the panel.';
+
+  @override
+  String get aPaymentGatewaysPageTheApiKeyMustBeExactly =>
+      'The API key must be exactly 52 characters';
+
+  @override
+  String get aPaymentGatewaysPageReturnAddresses => 'Return addresses';
+
+  @override
+  String get aPaymentGatewaysPageSuggestedCallbackAddress =>
+      'Suggested callback address';
+
+  @override
+  String get aPaymentGatewaysPageFilledFromSystemSettings =>
+      'Filled from system settings';
+
+  @override
+  String get aPaymentGatewaysPageReturnAddressAfterPayment =>
+      'Return address after payment';
+
+  @override
+  String get aPaymentGatewaysPageTxIdIsAddedToThe =>
+      'tx_id is added to the callback. If a return address is set, the user is sent there after payment.';
+
+  @override
+  String get aPaymentGatewaysPageAddressAfterASuccessfulPayment =>
+      'Address after a successful payment';
+
+  @override
+  String get aPaymentGatewaysPageExampleHttpsAppComSuccess =>
+      'Example: https://app.com/success';
+
+  @override
+  String get aPaymentGatewaysPageAddressAfterAFailedPayment =>
+      'Address after a failed payment';
+
+  @override
+  String get aPaymentGatewaysPageExampleHttpsAppComFailed =>
+      'Example: https://app.com/failed';
+
+  @override
+  String get editPaymentGateway => 'Edit payment gateway';
+
+  @override
+  String get aPaymentGatewaysPageGatewayType => 'Gateway type';
+
+  @override
+  String get aPaymentGatewaysPage52CharacterKeyFromTheBitpay =>
+      '52-character key from the BitPay panel';
+
+  @override
+  String get paymentGateways => 'Payment gateways';
+
+  @override
+  String get aRedisSettingsPageSettingsSavedAndTheConnectionWorks =>
+      'Settings saved and the connection works';
+
+  @override
+  String get aRedisSettingsPageSettingsWereSavedButTheConnection =>
+      'Settings were saved, but the connection failed';
+
+  @override
+  String get aRedisSettingsPageConnectionFailed => 'Connection failed';
+
+  @override
+  String get aRedisSettingsPageRedis => 'Redis';
+
+  @override
+  String get aRedisSettingsPageCacheAndBackgroundQueue =>
+      'Cache and background queue';
+
+  @override
+  String get aRedisSettingsPageUseRedisForCache => 'Use Redis for cache';
+
+  @override
+  String get aRedisSettingsPageHost => 'Host';
+
+  @override
+  String get aRedisSettingsPageHostIsRequired => 'Host is required';
+
+  @override
+  String get aRedisSettingsPagePortMustBeBetween1And =>
+      'Port must be between 1 and 65535';
+
+  @override
+  String get aRedisSettingsPageDatabaseNumber => 'Database number';
+
+  @override
+  String get aRedisSettingsPageDatabaseNumberMustBeBetween0 =>
+      'Database number must be between 0 and 15';
+
+  @override
+  String get aRedisSettingsPageAPasswordIsSavedEnterA =>
+      'A password is saved. Enter a new one to replace it.';
+
+  @override
+  String get aRedisSettingsPageRedisPasswordOptional =>
+      'Redis password, optional';
+
+  @override
+  String get aRedisSettingsPageRedisCache => 'Redis cache';
+
+  @override
+  String get aRedisSettingsPageHoldsCacheSoTheDatabaseDoes =>
+      'Holds cache so the database does less work.';
+
+  @override
+  String get aRedisSettingsPageAPasswordIsAlreadySaved =>
+      'A password is already saved';
+
+  @override
+  String get aRedisSettingsPagePasswordOptional => 'Password, optional';
+
+  @override
+  String get aRedisSettingsPageRedisVersion => 'Redis version';
+
+  @override
+  String get aRedisSettingsPageMemoryUsed => 'Memory used';
+
+  @override
+  String get aRedisSettingsPageReadAndWriteTestPassed =>
+      'Read and write test passed';
+
+  @override
+  String get aRedisSettingsPageReadAndWriteTestFailed =>
+      'Read and write test failed';
+
+  @override
+  String get aServiceLogsPageLiveOutputOfSystemServices =>
+      'Live output of system services';
+
+  @override
+  String get aShareLinkSettingsPageInvalidFeePercent => 'Invalid fee percent';
+
+  @override
+  String get aShareLinkSettingsPageCouldNotSave => 'Could not save';
+
+  @override
+  String get aShareLinkSettingsPageShareLinks => 'Share links';
+
+  @override
+  String get aShareLinkSettingsPageLimitsAndLifetimeOfFileShare =>
+      'Limits and lifetime of file share links';
+
+  @override
+  String get aShareLinkSettingsPagePublicAppBaseUrl => 'Public app base URL';
+
+  @override
+  String get aShareLinkSettingsPageEnterTheDomainPublicIsAdded =>
+      'Enter the domain. /public is added automatically and used for account cards, file shares, and gateway returns.';
+
+  @override
+  String get aShareLinkSettingsPageBaseUrl => 'Base URL';
+
+  @override
+  String get aShareLinkSettingsPageUrlIsRequired => 'URL is required';
+
+  @override
+  String get aShareLinkSettingsPagePublicIsAddedAutomatically =>
+      '/public is added automatically';
+
+  @override
+  String get aShareLinkSettingsPageInvoiceLinkPayment => 'Invoice-link payment';
+
+  @override
+  String get aShareLinkSettingsPageGatewayFeePercentWhenACustomer =>
+      'Gateway fee percent when a customer pays from the public invoice link. Zero means no separate fee line.';
+
+  @override
+  String get aShareLinkSettingsPageFeePercent0100 => 'Fee percent (0–100)';
+
+  @override
+  String get aShareLinkSettingsPageSaving => 'Saving';
+
+  @override
+  String get aStorageManagementPageFileLocationsAndShareLinks =>
+      'File locations and share links';
+
+  @override
+  String get aStoragePlansAdminPageUniqueCode => 'Unique code';
+
+  @override
+  String get aStoragePlansAdminPageStorageLimitGb => 'Storage limit (GB)';
+
+  @override
+  String get aStoragePlansAdminPageStorageLimitIsRequired =>
+      'Storage limit is required';
+
+  @override
+  String get aStoragePlansAdminPageValueMustBeGreaterThanZero =>
+      'Value must be greater than zero';
+
+  @override
+  String get aStoragePlansAdminPageMonths => 'Months';
+
+  @override
+  String get aStoragePlansAdminPageMonthCountIsRequired =>
+      'Month count is required';
+
+  @override
+  String get aStoragePlansAdminPageTotalPrice => 'Total price';
+
+  @override
+  String get aStoragePlansAdminPagePricePerExtraGb => 'Price per extra GB';
+
+  @override
+  String get aStoragePlansAdminPageFileDeletionGraceDays =>
+      'File deletion grace (days)';
+
+  @override
+  String get aStoragePlansAdminPageGracePeriodIsRequired =>
+      'Grace period is required';
+
+  @override
+  String get aStoragePlansAdminPageInvalidValue => 'Invalid value';
+
+  @override
+  String get aStoragePlansAdminPagePlanSaved => 'Plan saved';
+
+  @override
+  String get aStoragePlansAdminPagePlanCreated => 'Plan created';
+
+  @override
+  String get aStoragePlansAdminPageFileStoragePackages =>
+      'File storage packages';
+
+  @override
+  String get aStoragePlansAdminPageExtraGb => 'Extra GB';
+
+  @override
+  String get aStoragePlansAdminPageGrace => 'Grace';
+
+  @override
+  String get aStoragePlansAdminPagePaid => 'Paid';
+
+  @override
+  String get aSupportBillingStatsAdminReportRange => 'Report range';
+
+  @override
+  String get aSupportBillingStatsAdminInvoiceVoided => 'Invoice voided';
+
+  @override
+  String get aSupportBillingStatsAdminNoData => 'No data';
+
+  @override
+  String get aSupportBillingStatsAdminSubscriptionsAboutToExpire =>
+      'Subscriptions about to expire';
+
+  @override
+  String get aSupportBillingStatsAdminNothingExpiresInTheNext7 =>
+      'Nothing expires in the next 7 days';
+
+  @override
+  String aSupportBillingStatsAdminUserP0P1(String p0, String p1) {
+    return 'User #$p0 · $p1';
+  }
+
+  @override
+  String aSupportBillingStatsAdminLastP0Days(String p0) {
+    return 'Last $p0 days';
+  }
+
+  @override
+  String aSupportBillingStatsAdminRangeP0(String p0) {
+    return 'Range: $p0';
+  }
+
+  @override
+  String aSupportBillingStatsAdminP0Days(String p0) {
+    return '$p0 days';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminPeriodRevenue => 'Period revenue';
+
+  @override
+  String aSupportBillingStatsAdminP0Irr(String p0) {
+    return '$p0 IRR';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminApproximateMrr => 'Approximate MRR';
+
+  @override
+  String get aSupportBillingStatsAdminSuccessfulPayments =>
+      'Successful payments';
+
+  @override
+  String get aSupportBillingStatsAdminFailedPayments => 'Failed payments';
+
+  @override
+  String get aSupportBillingStatsAdminPaymentSuccessRate =>
+      'Payment success rate';
+
+  @override
+  String get aSupportBillingStatsAdminActiveSubscriptions =>
+      'Active subscriptions';
+
+  @override
+  String aSupportBillingStatsAdminP0ActiveP1GraceP2(
+    String p0,
+    String p1,
+    String p2,
+  ) {
+    return '$p0 (active $p1 · grace $p2)';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminExpiringIn7Days => 'Expiring in 7 days';
+
+  @override
+  String get aSupportBillingStatsAdminExpiredInPeriod => 'Expired in period';
+
+  @override
+  String get aSupportBillingStatsAdminTicketsPerSubscriber =>
+      'Tickets per subscriber';
+
+  @override
+  String get aSupportBillingStatsAdminDailyRevenue => 'Daily revenue';
+
+  @override
+  String get aSupportBillingStatsAdminSubscriptionsAndRevenue =>
+      'Subscriptions and revenue';
+
+  @override
+  String aSupportBillingStatsAdminP0P1Mo(String p0, String p1) {
+    return '$p0 ($p1 mo)';
+  }
+
+  @override
+  String aSupportBillingStatsAdminP0Subscriptions(String p0) {
+    return '$p0 subscriptions';
+  }
+
+  @override
+  String aSupportBillingStatsAdminRevenueP0(String p0) {
+    return 'Revenue $p0';
+  }
+
+  @override
+  String aSupportBillingStatsAdminP0P1Payments(String p0, String p1) {
+    return '$p0 ($p1 payments)';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminByPlan => 'By plan';
+
+  @override
+  String get aSupportBillingStatsAdminNoActiveSubscriptions =>
+      'No active subscriptions';
+
+  @override
+  String aSupportBillingStatsAdminP0P1Mo2(String p0, String p1) {
+    return '$p0 · $p1 mo';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminRevenueByGateway => 'Revenue by gateway';
+
+  @override
+  String get aSupportBillingStatsAdminInvoiceStatusInRange =>
+      'Invoice status in range';
+
+  @override
+  String get aSupportBillingStatsAdminQualityAndQuota => 'Quality and quota';
+
+  @override
+  String get aSupportBillingStatsAdminSubscriberCsat => 'Subscriber CSAT';
+
+  @override
+  String get aSupportBillingStatsAdminNoRatingsInThisRange =>
+      'No ratings in this range';
+
+  @override
+  String aSupportBillingStatsAdminP0Of5P1Ratings(String p0, String p1) {
+    return '$p0 of 5 · $p1 ratings';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminNonSubscriberCsat =>
+      'Non-subscriber CSAT';
+
+  @override
+  String aSupportBillingStatsAdminHybridQuotaP0(String p0) {
+    return 'Hybrid quota ($p0)';
+  }
+
+  @override
+  String aSupportBillingStatsAdminPeriodP0AvgUsageP1P2(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+    String p5,
+    String p6,
+  ) {
+    return 'Period $p0 · avg usage $p1$p2$p3$p4$p5$p6';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminHybridQuotaDetails =>
+      'Hybrid quota details';
+
+  @override
+  String get aSupportBillingStatsAdminBillingMode => 'Billing mode';
+
+  @override
+  String get aSupportBillingStatsAdminPeriodKey => 'Period key';
+
+  @override
+  String get aSupportBillingStatsAdminFreeMonthlyQuota => 'Free monthly quota';
+
+  @override
+  String get aSupportBillingStatsAdminUsersWithUsage => 'Users with usage';
+
+  @override
+  String get aSupportBillingStatsAdminAverageTicketsCreated =>
+      'Average tickets created';
+
+  @override
+  String get aSupportBillingStatsAdminPeakUsage => 'Peak usage';
+
+  @override
+  String get aSupportBillingStatsAdminAverageUsagePercent =>
+      'Average usage percent';
+
+  @override
+  String get aSupportBillingStatsAdminSubscriberTicketsInRange =>
+      'Subscriber tickets in range';
+
+  @override
+  String get aSupportBillingStatsAdminSubscriberCount => 'Subscriber count';
+
+  @override
+  String aSupportBillingStatsAdminInvoicesP0(String p0) {
+    return 'Invoices ($p0)';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminSearchByInvoiceCode =>
+      'Search by invoice code';
+
+  @override
+  String get aSupportBillingStatsAdminNoInvoices => 'No invoices';
+
+  @override
+  String aSupportBillingStatsAdminUserP0(String p0) {
+    return 'User #$p0';
+  }
+
+  @override
+  String aSupportBillingStatsAdminP0IrrP1(String p0, String p1) {
+    return '$p0 IRR · $p1';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminNoRevenueInThisRange =>
+      'No revenue in this range';
+
+  @override
+  String aSupportBillingStatsAdminP0P1Irr(String p0, String p1) {
+    return '$p0\n$p1 IRR';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminVoidInvoice => 'Void invoice';
+
+  @override
+  String aSupportBillingStatsAdminVoidInvoiceP0PaidInvoicesCannot(String p0) {
+    return 'Void invoice $p0?\nPaid invoices cannot be voided.';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminInvoice => 'Invoice';
+
+  @override
+  String aSupportBillingStatsAdminP0Mo(String p0) {
+    return '$p0 mo';
+  }
+
+  @override
+  String get aSupportBillingStatsAdminIssued => 'Issued';
+
+  @override
+  String get aSupportBillingStatsAdminCoverageStart => 'Coverage start';
+
+  @override
+  String get aSupportBillingStatsAdminCoverageEnd => 'Coverage end';
+
+  @override
+  String get aSupportBillingStatsAdminGateway => 'Gateway';
+
+  @override
+  String get aSupportBillingStatsAdminGatewayReference => 'Gateway reference';
+
+  @override
+  String get aSupportBillingStatsAdminPaymentSession => 'Payment session';
+
+  @override
+  String get aSupportOperatorsPageOperatorsWhoAnswerSupport =>
+      'Operators who answer support';
+
+  @override
+  String get aSupportPlansAdminPagePaidSupportPackages => 'Required';
+
+  @override
+  String get aSystemConfigurationPageEachSectionSavesOnItsOwn =>
+      'Each section saves on its own';
+
+  @override
+  String get aSystemConfigurationPageSaveThisSection => 'Save this section';
+
+  @override
+  String get aSystemConfigurationPageGeneral => 'General';
+
+  @override
+  String get aSystemConfigurationPageRegistration => 'Registration';
+
+  @override
+  String get aSystemConfigurationPageDisplayTimezoneIana =>
+      'Display timezone (IANA)';
+
+  @override
+  String get aSystemConfigurationPageExampleAsiaTehranUtcEuropeBerlin =>
+      'Example: Asia/Tehran, UTC, Europe/Berlin. API dates are shown in this timezone.';
+
+  @override
+  String get aSystemConfigurationPageChatgptAndAiToolSessionDays =>
+      'ChatGPT and AI tool session (days)';
+
+  @override
+  String get aSystemConfigurationPageAfterThisTheUserMustApprove =>
+      'After this, the user must approve the connection again. Default is 30 days.';
+
+  @override
+  String get aSystemConfigurationPageWhoCanCreateABusiness =>
+      'Who can create a business';
+
+  @override
+  String get aSystemConfigurationPageNoRestriction => 'No restriction';
+
+  @override
+  String get aSystemConfigurationPageVerifiedEmailOnly => 'Verified email only';
+
+  @override
+  String get aSystemConfigurationPageVerifiedMobileOnly =>
+      'Verified mobile only';
+
+  @override
+  String get aSystemConfigurationPageBothEmailAndMobile =>
+      'Both email and mobile';
+
+  @override
+  String get aSystemConfigurationPageEitherEmailOrMobile =>
+      'Either email or mobile';
+
+  @override
+  String get aSystemConfigurationPageThisControlsWhichUsersCanCreate =>
+      'This controls which users can create a new business.';
+
+  @override
+  String get aSystemConfigurationPageSupportBillingMode =>
+      'Support billing mode';
+
+  @override
+  String get aSystemConfigurationPageFreeForEveryone => 'Free for everyone';
+
+  @override
+  String get aSystemConfigurationPagePaidSupport => 'Paid support';
+
+  @override
+  String get aSystemConfigurationPageHybridQuotaSubscription =>
+      'Hybrid (quota + subscription)';
+
+  @override
+  String get aSystemConfigurationPageFreeMonthlyTicketQuota =>
+      'Free monthly ticket quota';
+
+  @override
+  String get aSystemConfigurationPageGracePeriodAfterExpiryDays =>
+      'Grace period after expiry (days)';
+
+  @override
+  String get aSystemConfigurationPageInvoiceCodePrefix => 'Invoice code prefix';
+
+  @override
+  String get aSystemConfigurationPageReadOldTicketsWithoutASubscription =>
+      'Read old tickets without a subscription';
+
+  @override
+  String get aSystemConfigurationPageRequireASubscriptionToReply =>
+      'Require a subscription to reply';
+
+  @override
+  String get aSystemConfigurationPagePrioritizeSubscriberTicketsInTheOperator =>
+      'Prioritize subscriber tickets in the operator queue';
+
+  @override
+  String get aSystemConfigurationPageCaptchaAndSignInRateLimits =>
+      'Captcha and sign-in rate limits';
+
+  @override
+  String get aSystemConfigurationPageWrongAttemptsPerCaptcha =>
+      'Wrong attempts per captcha';
+
+  @override
+  String get aSystemConfigurationPageCaptchaLength48 => 'Captcha length (4–8)';
+
+  @override
+  String get aSystemConfigurationPageCaptchaExpirySeconds60600 =>
+      'Captcha expiry (seconds, 60–600)';
+
+  @override
+  String get aSystemConfigurationPageCaptchaCharacterSet =>
+      'Captcha character set';
+
+  @override
+  String get aSystemConfigurationPageDigitsOnly => 'Digits only';
+
+  @override
+  String get aSystemConfigurationPageLettersAndDigits => 'Letters and digits';
+
+  @override
+  String get aSystemConfigurationPageBindCaptchaToClientIp =>
+      'Bind captcha to client IP';
+
+  @override
+  String get aSystemConfigurationPageStrongerCaptchaImage =>
+      'Stronger captcha image';
+
+  @override
+  String get aSystemConfigurationPageCaptchaRequestsPerIpInThe =>
+      'Captcha requests per IP in the window';
+
+  @override
+  String get aSystemConfigurationPageCaptchaRateWindowSeconds =>
+      'Captcha rate window (seconds)';
+
+  @override
+  String get aSystemConfigurationPagePasswordSignInLimitPerIp =>
+      'Password sign-in limit per IP';
+
+  @override
+  String get aSystemConfigurationPageShortWindowMaxRequests =>
+      'Short window: max requests';
+
+  @override
+  String get aSystemConfigurationPageShortWindowSeconds =>
+      'Short window (seconds)';
+
+  @override
+  String get aSystemConfigurationPageLongWindowMaxRequests =>
+      'Long window: max requests';
+
+  @override
+  String get aSystemConfigurationPageLongWindowSeconds =>
+      'Long window (seconds)';
+
+  @override
+  String get aSystemConfigurationPageBackoffAfterFailedSignInIp =>
+      'Backoff after failed sign-in (IP + identifier)';
+
+  @override
+  String get aSystemConfigurationPageSetTheFailureLimitTo0 =>
+      'Set the failure limit to 0 to turn this off.';
+
+  @override
+  String get aSystemConfigurationPagePasswordFailuresInTheWindow0 =>
+      'Password failures in the window (0 = off)';
+
+  @override
+  String get aSystemConfigurationPageFailureCountingWindowMinutes =>
+      'Failure counting window (minutes)';
+
+  @override
+  String get aSystemConfigurationPageLockoutAfterTheLimitSeconds =>
+      'Lockout after the limit (seconds)';
+
+  @override
+  String get aSystemConfigurationPageNoForcedWait => 'No forced wait';
+
+  @override
+  String get aSystemConfigurationPageFirewallAutoBanIpAfterThat =>
+      'Firewall: auto-ban IP after that failure limit';
+
+  @override
+  String get aSystemConfigurationPageRequiresBackoffFailureLimit0Ban =>
+      'Requires backoff (failure limit > 0). Ban length is separate from the backoff wait.';
+
+  @override
+  String get aSystemConfigurationPageAutoBanDurationSeconds6086400 =>
+      'Auto-ban duration (seconds, 60–86400)';
+
+  @override
+  String get aSystemConfigurationPageOtherLimitsPerIp => 'Other limits per IP';
+
+  @override
+  String get aSystemConfigurationPageSignUpMaxRequestsWindowIs =>
+      'Sign-up: max requests (window is the next field)';
+
+  @override
+  String get aSystemConfigurationPageSignUpWindowSeconds =>
+      'Sign-up window (seconds)';
+
+  @override
+  String get aSystemConfigurationPageForgotPasswordMaxRequests =>
+      'Forgot password: max requests';
+
+  @override
+  String get aSystemConfigurationPageForgotPasswordWindowSeconds =>
+      'Forgot password window (seconds)';
+
+  @override
+  String get aSystemConfigurationPageTokenResetMaxRequests =>
+      'Token reset: max requests';
+
+  @override
+  String get aSystemConfigurationPageTokenResetWindowSeconds =>
+      'Token reset window (seconds)';
+
+  @override
+  String get aSystemConfigurationPagePasswordOtpMaxRequests =>
+      'Password OTP: max requests';
+
+  @override
+  String get aSystemConfigurationPagePasswordOtpWindowSeconds =>
+      'Password OTP window (seconds)';
+
+  @override
+  String get aSystemConfigurationPageSignInSecurityReportLast24 =>
+      'Sign-in security report (last 24 hours)';
+
+  @override
+  String get aSystemConfigurationPageRefreshReport => 'Refresh report';
+
+  @override
+  String get aSystemConfigurationPageNothingToShowYet => 'Nothing to show yet.';
+
+  @override
+  String aSystemConfigurationPageTotalEventsP0(String p0) {
+    return 'Total events: $p0';
+  }
+
+  @override
+  String get aSystemConfigurationPageByType => 'By type';
+
+  @override
+  String get aSystemConfigurationPageLatestEvents => 'Latest events';
+
+  @override
+  String get aSystemMonitoringPageOverview => 'Overview';
+
+  @override
+  String get aSystemMonitoringPageHardware => 'Hardware';
+
+  @override
+  String get aSystemMonitoringPageServices => 'Services';
+
+  @override
+  String get aSystemMonitoringPageWebsocketOn => 'WebSocket on';
+
+  @override
+  String get aSystemMonitoringPageWebsocketOff => 'WebSocket off';
+
+  @override
+  String get aSystemMonitoringPageResourceSummary => 'Resource summary';
+
+  @override
+  String get aSystemMonitoringPageCpuUsage => 'CPU usage';
+
+  @override
+  String get aSystemMonitoringPageMemoryUsage => 'Memory usage';
+
+  @override
+  String get aSystemMonitoringPageServiceStatus => 'Service status';
+
+  @override
+  String get aSystemMonitoringPageDisk => 'Disk';
+
+  @override
+  String get aSystemMonitoringPageCpuHistory => 'CPU history';
+
+  @override
+  String get aSystemMonitoringPageMemoryHistory => 'Memory history';
+
+  @override
+  String get aSystemMonitoringPageNoActiveAlerts => 'No active alerts';
+
+  @override
+  String aSystemMonitoringPageP0MAgo(String p0) {
+    return '${p0}m ago';
+  }
+
+  @override
+  String aSystemMonitoringPageP0HAgo(String p0) {
+    return '${p0}h ago';
+  }
+
+  @override
+  String aSystemMonitoringPageP0DAgo(String p0) {
+    return '${p0}d ago';
+  }
+
+  @override
+  String get aSystemMonitoringPageRestartWorker => 'Restart worker';
+
+  @override
+  String get aSystemMonitoringPageRestartTheNotificationModerationWorker =>
+      'Restart the notification moderation worker?';
+
+  @override
+  String get aSystemMonitoringPageRestartingWorker => 'Restarting worker…';
+
+  @override
+  String get aSystemMonitoringPageWorkerRestarted => 'Worker restarted';
+
+  @override
+  String get aSystemMonitoringPageRestartFailed => 'Restart failed';
+
+  @override
+  String get aSystemMonitoringPageDegraded => 'Degraded';
+
+  @override
+  String get aSystemScriptsPageCouldNotLoadScripts => 'Could not load scripts';
+
+  @override
+  String get aSystemScriptsPageConfirmARealRun => 'Confirm a real run';
+
+  @override
+  String get aSystemScriptsPageTypeRunToExecute => 'Type RUN to execute';
+
+  @override
+  String get aSystemScriptsPageThePhraseMustBeExactlyRun =>
+      'The phrase must be exactly RUN';
+
+  @override
+  String get aSystemScriptsPageScriptRunQueued => 'Script run queued';
+
+  @override
+  String get aSystemScriptsPageCouldNotStartTheRun => 'Could not start the run';
+
+  @override
+  String get aSystemScriptsPageCouldNotLoadRunDetails =>
+      'Could not load run details';
+
+  @override
+  String get aSystemScriptsPageRunAScript => 'Run a script';
+
+  @override
+  String get aSystemScriptsPageDryRunNoChanges => 'Dry run (no changes)';
+
+  @override
+  String get aSystemScriptsPageBusinessIdOptional => 'Business ID (optional)';
+
+  @override
+  String get aSystemScriptsPageLimitOptional => 'Limit (optional)';
+
+  @override
+  String get aSystemScriptsPageRunHistory => 'Run history';
+
+  @override
+  String get aSystemScriptsPageScanned => 'Scanned';
+
+  @override
+  String get aSystemScriptsPageSelectARunToSeeDetails =>
+      'Select a run to see details';
+
+  @override
+  String get aSystemScriptsPageRun => 'Run';
+
+  @override
+  String get aSystemScriptsPageDryRun => 'Dry run';
+
+  @override
+  String get aTaxProductCodesPageWaitingForTheBackgroundJob =>
+      'Waiting for the background job';
+
+  @override
+  String get aTaxProductCodesPageImportStartedStatusIsShownIn =>
+      'Import started. Status is shown in the banner.';
+
+  @override
+  String get aTaxProductCodesPageCouldNotUploadTheFile =>
+      'Could not upload the file';
+
+  @override
+  String get aTaxProductCodesPageImportFinished => 'Import finished';
+
+  @override
+  String get aTaxProductCodesPageImportFailed => 'Import failed';
+
+  @override
+  String get aTaxProductCodesPageCouldNotReadTheJobStatus =>
+      'Could not read the job status';
+
+  @override
+  String get aTaxProductCodesPageTaxAuthorityProductCodes =>
+      'Tax authority product codes';
+
+  @override
+  String get aTaxProductCodesPageImportXmlOrZip => 'Import XML or ZIP';
+
+  @override
+  String get aTaxProductCodesPageImportStatus => 'Import status';
+
+  @override
+  String get aTaxProductCodesPageEffectiveDate => 'Effective date';
+
+  @override
+  String get aTaxProductCodesPageLastEdit => 'Last edit';
+
+  @override
+  String get aTaxProductCodesPageUploadingFile => 'Uploading file';
+
+  @override
+  String get aTaxProviderAdminPageTaxInvoiceProvider => 'Tax invoice provider';
+
+  @override
+  String get aUserAppPermissionsPageSupportOperator => 'Support operator';
+
+  @override
+  String get aUserAppPermissionsPageBusinessManagement => 'Business management';
+
+  @override
+  String get aUserAppPermissionsPageSupportDeskAndTickets =>
+      'Support desk and tickets';
+
+  @override
+  String get aUserAppPermissionsPageApplicationWideSettings =>
+      'Application-wide settings';
+
+  @override
+  String get aUserAppPermissionsPageApplicationUsers => 'Application users';
+
+  @override
+  String get aUserAppPermissionsPageSystemBusinesses => 'System businesses';
+
+  @override
+  String get aUserAppPermissionsPageAppPermissions => 'App permissions';
+
+  @override
+  String get aUserAppPermissionsPageApplicationPermissions =>
+      'Application permissions';
+
+  @override
+  String get aUserManagementPageViewFilterAndManageSystemUsers =>
+      'View, filter, and manage system users';
+
+  @override
+  String get aUserManagementPageUsersActiveInTheAppDuring =>
+      'Users active in the app during the last 5 minutes. This is an estimate.';
+
+  @override
+  String get aUserManagementPageRecentActivity => 'Recent activity: …';
+
+  @override
+  String aUserManagementPage5MinP0(String p0) {
+    return '5 min: $p0';
+  }
+
+  @override
+  String get aUserManagementPageRefreshRecentActivity =>
+      'Refresh recent activity';
+
+  @override
+  String get aUserManagementPageNoUsersFound => 'No users found';
+
+  @override
+  String get aUserManagementPageActivateSelectedUsers =>
+      'Activate selected users';
+
+  @override
+  String get aUserManagementPageSuspendSelectedUsers =>
+      'Suspend selected users';
+
+  @override
+  String get aUserManagementPageSuspend => 'Suspend';
+
+  @override
+  String get aUserManagementPageResetPasswordsForSelectedUsers =>
+      'Reset passwords for selected users';
+
+  @override
+  String get aUserManagementPageResetPassword => 'Reset password';
+
+  @override
+  String get aUserManagementPageNoName => 'No name';
+
+  @override
+  String get aUserManagementPageSystemAdmin => 'System admin';
+
+  @override
+  String get aUserManagementPageSupervisor => 'Supervisor';
+
+  @override
+  String get aUserManagementPageLastLogin => 'Last login';
+
+  @override
+  String get aUserManagementPageSignedUp => 'Signed up';
+
+  @override
+  String get aUserManagementPageTheSelectionHasNoValidId =>
+      'The selection has no valid id. Refresh the page.';
+
+  @override
+  String aUserManagementPageResetPasswordForP0Users(String p0) {
+    return 'Reset password for $p0 users';
+  }
+
+  @override
+  String get aUserManagementPageAResetTokenIsCreatedFor =>
+      'A reset token is created for each user who has an email or mobile number.';
+
+  @override
+  String get aUserManagementPageSendTheResetNotification =>
+      'Send the reset notification';
+
+  @override
+  String get aUserManagementPageTokensCreated => 'Tokens created';
+
+  @override
+  String aUserManagementPageActivateP0Users(String p0) {
+    return 'Activate $p0 users?';
+  }
+
+  @override
+  String aUserManagementPageSuspendP0Users(String p0) {
+    return 'Suspend $p0 users?';
+  }
+
+  @override
+  String get aUserManagementPageThisAppliesToEveryUserSelected =>
+      'This applies to every user selected on this page.';
+
+  @override
+  String get aUserManagementPageUpdated => 'Updated';
+
+  @override
+  String get aUserManagementPageSuspendUser => 'Suspend user';
+
+  @override
+  String aUserManagementPageSuspendP0(String p0) {
+    return 'Suspend $p0?';
+  }
+
+  @override
+  String get aUserManagementPageUserSuspended => 'User suspended';
+
+  @override
+  String get aUserManagementPageCouldNotSuspendTheUser =>
+      'Could not suspend the user';
+
+  @override
+  String get aUserManagementPageUnnamedUser => 'Unnamed user';
+
+  @override
+  String get aUserManagementPageProfile => 'Profile';
+
+  @override
+  String get aUserManagementPageSessions => 'Sessions';
+
+  @override
+  String get aUserManagementPageIdentity => 'Identity';
+
+  @override
+  String get aUserManagementPageCurrentRole => 'Current role';
+
+  @override
+  String get aUserManagementPageThisUserHasNoBusinesses =>
+      'This user has no businesses.';
+
+  @override
+  String get aUserManagementPageField => 'Field';
+
+  @override
+  String get aUserManagementPageActiveSessions => 'Active sessions';
+
+  @override
+  String get aUserManagementPageNoSessionsRecorded => 'No sessions recorded.';
+
+  @override
+  String get aUserManagementPageRecentActivity2 => 'Recent activity';
+
+  @override
+  String get aUserManagementPageNoEventsToShow => 'No events to show.';
+
+  @override
+  String get aUserManagementPageUnknownDevice => 'Unknown device';
+
+  @override
+  String get aUserManagementPageSignOutSession => 'Sign out session';
+
+  @override
+  String get aUserManagementPageSessionSignOutWasRequested =>
+      'Session sign-out was requested';
+
+  @override
+  String get aUserManagementPageUnknownAction => 'Unknown action';
+
+  @override
+  String get aWalletPayoutsAdminPageAwaitingApproval => 'Awaiting approval';
+
+  @override
+  String get aWalletPayoutsAdminPageRequestSummary => 'Request summary';
+
+  @override
+  String get aWalletPayoutsAdminPageBusiness => 'Business:';
+
+  @override
+  String get aWalletPayoutsAdminPageGross => 'Gross:';
+
+  @override
+  String get aWalletPayoutsAdminPageExample1234567890 => 'Example: 1234567890';
+
+  @override
+  String get aWalletPayoutsAdminPageNet => 'Net:';
+
+  @override
+  String get aWalletPayoutsAdminPageWalletWithdrawalRequests =>
+      'Wallet withdrawal requests';
+
+  @override
+  String get aWalletPayoutsAdminPageOverview => 'Overview';
+
+  @override
+  String get aWalletPayoutsAdminPageAllRequests => 'All requests';
+
+  @override
+  String get aWalletPayoutsAdminPageAwaitingSettlement => 'Awaiting settlement';
+
+  @override
+  String aWalletPayoutsAdminPageP0Requests(String p0) {
+    return '$p0 requests';
+  }
+
+  @override
+  String get aWalletPayoutsAdminPageSettledThisMonth => 'Settled (this month)';
+
+  @override
+  String get aWalletPayoutsAdminPageFeesThisMonth => 'Fees (this month)';
+
+  @override
+  String aWalletPayoutsAdminPageP0RequestsOlderThan7Days(String p0) {
+    return '$p0 requests older than 7 days need review';
+  }
+
+  @override
+  String get aWalletPayoutsAdminPageNetAmount => 'Net amount';
+
+  @override
+  String get aWalletPayoutsAdminPageDaysWaiting => 'Days waiting';
+
+  @override
+  String get aWalletPayoutsAdminPageCreated => 'Created';
+
+  @override
+  String get aWalletPayoutsAdminPageTrackingCodeCopied =>
+      'Tracking code copied';
+
+  @override
+  String get aWalletPayoutsAdminPageAccountHolder => 'Account holder';
+
+  @override
+  String get aWalletPayoutsAdminPageIbanCopied => 'IBAN copied';
+
+  @override
+  String get aWalletSettingsPageBaseCurrencyOfTheSystemWallet =>
+      'Base currency of the system wallet';
+
+  @override
+  String get aZohalServicesAdminPageServiceStatusUpdated =>
+      'Service status updated';
+
+  @override
+  String aZohalServicesAdminPagePriceForP0(String p0) {
+    return 'Price for $p0';
+  }
+
+  @override
+  String get aZohalServicesAdminPagePriceSaved => 'Price saved';
+
+  @override
+  String get aZohalServicesAdminPageBanking => 'Banking';
+
+  @override
+  String get aZohalServicesAdminPageIdentity => 'Identity';
+
+  @override
+  String get aZohalServicesAdminPageVideoIdentity => 'Video identity';
+
+  @override
+  String get aZohalServicesAdminPageCreditInquiry => 'Credit inquiry';
+
+  @override
+  String get aZohalServicesAdminPageZohalInquiryCatalog =>
+      'Zohal inquiry catalog';
+
+  @override
+  String get aZohalServicesAdminPageStatistics => 'Statistics';
+
+  @override
+  String get aZohalServicesAdminPageNoServices => 'No services';
+
+  @override
+  String get aZohalSettingsPageZohalConnectionAndKey =>
+      'Zohal connection and key';
+
+  @override
+  String get aZohalSettingsPageZohalApiKey => 'Zohal API key';
+
+  @override
+  String get aZohalSettingsPageApiKeyIsRequired => 'API key is required';
+
+  @override
+  String get aZohalSettingsPageCopyTheKeyFromTheZohal =>
+      'Copy the key from the Zohal panel';
+
+  @override
+  String get aZohalSettingsPageBaseUrlIsRequired => 'Base URL is required';
+
+  @override
+  String get aZohalSettingsPageInvalidUrl => 'Invalid URL';
+
+  @override
+  String get aZohalSettingsPageLowBalanceThreshold => 'Low balance threshold';
+
+  @override
+  String get aZohalSettingsPageThreshold => 'Threshold';
+
+  @override
+  String get aZohalSettingsPageThresholdIsRequired => 'Threshold is required';
+
+  @override
+  String get aZohalSettingsPageInvalidValue => 'Invalid value';
+
+  @override
+  String get aZohalSettingsPageUsersAreWarnedWhenTheWallet =>
+      'Users are warned when the wallet is below this amount';
+
+  @override
+  String get aZohalStatisticsPageInquiryServiceUsage => 'Inquiry service usage';
+
+  @override
+  String get aZohalStatisticsPageSummary => 'Summary';
+
+  @override
+  String get aZohalStatisticsPageTotalRevenue => 'Total revenue';
+
+  @override
+  String get aZohalStatisticsPageByService => 'By service';
+
+  @override
+  String get aZohalStatisticsPageRequests => 'requests';
+
+  @override
+  String get aZohalStatisticsPageByBusiness => 'By business';
+
+  @override
+  String get aNotificationEventTypesAdminDistribution => 'Distribution';
+
+  @override
+  String get aNotificationEventTypesAdminDefaultTemplate => 'Default template';
+
+  @override
+  String get aNotificationEventTypesAdminEventCode => 'Event code';
+
+  @override
+  String get aNotificationEventTypesAdminDefaultSmsTemplate =>
+      'Default SMS template';
+
+  @override
+  String get aNotificationEventTypesAdminDefaultEmailSubject =>
+      'Default email subject';
+
+  @override
+  String get aNotificationEventTypesAdminDefaultEmailBody =>
+      'Default email body';
+
+  @override
+  String get aNotificationEventTypesAdminDefaultTemplatesSaved =>
+      'Default templates saved';
+
+  @override
+  String get aNotificationEventTypesAdminDefaultTemplates =>
+      'Default templates';
+
+  @override
+  String get aNotificationEventTypesAdminSmsAndEmailUseTheseTexts =>
+      'SMS and email use these texts when a business has no template of its own';
+
+  @override
+  String get aNotificationEventTypesAdminSearchByEventNameOrCode =>
+      'Search by event name or code';
+
+  @override
+  String get aNotificationEventTypesAdminNoEventsFound => 'No events found';
+
+  @override
+  String get aNotificationTemplatesAdminPageNotificationTemplates =>
+      'Notification templates';
+
+  @override
+  String get aNotificationTemplatesAdminPageEventTemplatesForDeliveryChannels =>
+      'Event templates for delivery channels';
+
+  @override
+  String get aNotificationTemplatesAdminPageEventKey => 'Event key';
+
+  @override
+  String get aNotificationTemplatesAdminPageInApp => 'In-app';
+
+  @override
+  String get aNotificationTemplatesAdminPageEnglish => 'English';
+
+  @override
+  String get aNotificationTemplatesAdminPageBody => 'Body';
+
+  @override
+  String get aNotificationTemplatesAdminPageTapToReadTheFullText =>
+      'Tap to read the full text';
+
+  @override
+  String get aNotificationTemplatesAdminPageEditTemplate => 'Edit template';
+
+  @override
+  String get aNotificationTemplatesAdminPageEventKey2 => 'Event key *';
+
+  @override
+  String get aNotificationTemplatesAdminPageCustomEventKey =>
+      'Custom event key *';
+
+  @override
+  String get aNotificationTemplatesAdminPageFormatCategoryEventName =>
+      'Format: category.event_name';
+
+  @override
+  String get aNotificationTemplatesAdminPageAtMost100Characters =>
+      'At most 100 characters';
+
+  @override
+  String get aNotificationTemplatesAdminPageMustLookLikeCategoryEventName =>
+      'Must look like category.event_name';
+
+  @override
+  String
+  get aNotificationTemplatesAdminPageOnlyLowercaseLettersNumbersAndUnderscore =>
+      'Only lowercase letters, numbers, and underscore';
+
+  @override
+  String get aNotificationTemplatesAdminPageChannel => 'Channel *';
+
+  @override
+  String get aNotificationTemplatesAdminPageChooseAChannel =>
+      'Choose a channel';
+
+  @override
+  String get aNotificationTemplatesAdminPageLanguageOptional =>
+      'Language (optional)';
+
+  @override
+  String get aNotificationTemplatesAdminPageSubjectOptional =>
+      'Subject (optional)';
+
+  @override
+  String get aNotificationTemplatesAdminPageBody2 => 'Body *';
+
+  @override
+  String get aNotificationTemplatesAdminPageTextUsingAJinja2Template =>
+      'Text using a Jinja2 template';
+
+  @override
+  String get aNotificationTemplatesAdminPageThisTemplateIsUsedForSending =>
+      'This template is used for sending';
+
+  @override
+  String get aNotificationTemplatesAdminPagePreviewParameters =>
+      'Preview parameters';
+
+  @override
+  String get aNotificationTemplatesAdminPageTryTheTemplateWithSampleValues =>
+      'Try the template with sample values';
+
+  @override
+  String aNotificationTemplatesAdminPageDeleteTheP0P1TemplateThis(
+    String p0,
+    String p1,
+  ) {
+    return 'Delete the “$p0” ($p1) template? This cannot be undone.';
+  }
+
+  @override
+  String get aNotificationTemplatesAdminPageTemplateDeleted =>
+      'Template deleted';
+
+  @override
+  String get aNotificationsSettingsPageBotTokensWebhooksAndSmsPersonal =>
+      'Bot tokens, webhooks, and SMS. Personal preferences stay in account settings.';
+
+  @override
+  String get aNotificationsSettingsPageAdvancedTelegram => 'Advanced Telegram';
+
+  @override
+  String get aNotificationsSettingsPageBotTokenUsernameAndWebhook =>
+      'Bot token, username, and webhook';
+
+  @override
+  String get aNotificationsSettingsPageAdvancedSms => 'Advanced SMS';
+
+  @override
+  String get aNotificationsSettingsPageProviderKeyAndSender =>
+      'Provider, key, and sender';
+
+  @override
+  String get aNotificationsSettingsPagePickFromTheListOrType =>
+      'Pick from the list or type a custom name';
+
+  @override
+  String get aNotificationsSettingsPageEnterACustomName =>
+      'Enter a custom name';
+
+  @override
+  String get aNotificationsSettingsPageSmsUsername => 'SMS username';
+
+  @override
+  String get aNotificationsSettingsPageSmsPassword => 'SMS password';
+
+  @override
+  String get aNotificationsSettingsPagePasswordForTheSmsPanelWeb =>
+      'Password for the SMS panel web service. Clear and save to remove it. Leave the mask unchanged to keep it.';
+
+  @override
+  String get aNotificationsSettingsPageFlashMessage => 'Flash message';
+
+  @override
+  String get aNotificationsSettingsPageShownOnScreenAndNotStored =>
+      'Shown on screen and not stored on the phone';
+
+  @override
+  String get aNotificationsSettingsPageClearAndSaveToRemoveThe =>
+      'Clear and save to remove the secret. Leave the mask unchanged to keep it.';
+
+  @override
+  String get aSupportMcpConnectionsPageMcpConnectionToken =>
+      'MCP connection token';
+
+  @override
+  String get aSupportMcpConnectionsPageThisTokenIsShownOnlyOnce =>
+      'This token is shown only once. Use it only as a Bearer credential for manual or local MCP clients. ChatGPT, Claude, and Cursor Custom MCP use OAuth and do not need this token.';
+
+  @override
+  String get aSupportMcpConnectionsPageTokenCopied => 'Token copied';
+
+  @override
+  String get aSupportMcpConnectionsPageSupportMcp => 'Support MCP';
+
+  @override
+  String get aSupportMcpConnectionsPageConnectAnAiAssistantToThe =>
+      'Connect an AI assistant to the support desk';
+
+  @override
+  String get aSupportMcpConnectionsPageNewConnection => 'New connection';
+
+  @override
+  String get aSupportMcpConnectionsPageAddThisServerUrlAsA =>
+      'For ChatGPT, Claude, and Cursor Custom MCP, add only this server URL. Those clients sign in with OAuth and will not ask for a customer business. Create a manual token only for local MCP clients that accept a Bearer credential.';
+
+  @override
+  String get aSupportMcpConnectionsPageServerUrl => 'Server URL';
+
+  @override
+  String get aSupportMcpConnectionsPageToken => 'Bearer token';
+
+  @override
+  String get aSupportMcpConnectionsPageConnectionName => 'Connection name';
+
+  @override
+  String get aSupportMcpConnectionsPageRevokeAllBody =>
+      'All support-desk MCP connections for this operator will be revoked immediately. ChatGPT, Claude, Cursor, and manual tokens are included.';
+
+  @override
+  String get invTxRial => 'Rial';
+
+  @override
+  String get invTxBank2 => 'Bank:';
+
+  @override
+  String get invTxCashRegister2 => 'Cash register:';
+
+  @override
+  String get invTxPettyCash2 => 'Petty cash:';
+
+  @override
+  String get invTxCheckNumber => 'Check number:';
+
+  @override
+  String get invTxPerson2 => 'Person:';
+
+  @override
+  String get invTxAccount2 => 'Account:';
+
+  @override
+  String get invTxDate => 'Date:';
+
+  @override
+  String get invTxPaymentAmount => 'Payment amount:';
+
+  @override
+  String get invTxAmount2 => 'Amount:';
+
+  @override
+  String get invTxBankFee => 'Bank fee:';
+
+  @override
+  String get invTxInvoiceCurrency => 'Invoice currency';
+
+  @override
+  String get invTxPaymentCurrency => 'Payment currency';
+
+  @override
+  String get invTxNotes => 'Notes:';
+
+  @override
+  String get invTxInvoiceTotal => 'Invoice total:';
+
+  @override
+  String get invTxTransactionsTotal => 'Transactions total:';
+
+  @override
+  String get invTxInvoiceBalance => 'Invoice balance:';
+
+  @override
+  String get invTxBalancePercent => 'Balance percent:';
+
+  @override
+  String get invTxPaidPercent => 'Paid percent:';
+
+  @override
+  String get invTxRateStoredOnTheTransaction =>
+      'Rate stored on the transaction';
+
+  @override
+  String get invTxDocumentExchangeRate => 'Document exchange rate';
+
+  @override
+  String get invTxManualRate => 'Manual rate';
+
+  @override
+  String get invTx1InvoiceCurrencyUnitRateBase =>
+      '1 invoice-currency unit = rate × base currency (payment account)';
+
+  @override
+  String get invTx1PaymentAccountCurrencyUnitRate =>
+      '1 payment-account currency unit = rate × base currency';
+
+  @override
+  String get invTxCrossRate1InvoiceCurrencyUnit =>
+      'Cross rate: 1 invoice-currency unit ≈ rate × payment-account currency';
+
+  @override
+  String get invTxFromTheLatestInvoiceCurrencyExchange =>
+      'From the latest invoice-currency exchange rate';
+
+  @override
+  String get invTxFromTheLatestPaymentAccountExchange =>
+      'From the latest payment-account exchange rate';
+
+  @override
+  String get invTxCrossRateFromTheLatestExchange =>
+      'Cross rate from the latest exchange of both currencies';
+
+  @override
+  String get invTxDocumentExchangeRateNoLedgerRate =>
+      'Document exchange rate (no ledger rate for this currency)';
+
+  @override
+  String get invTxNoRateInTheExchangeLedger =>
+      'No rate in the exchange ledger — enter one manually or take a snapshot';
+
+  @override
+  String get invTxFromTheReceiptPaymentTransactionDialog =>
+      'From the receipt/payment transaction dialog';
+
+  @override
+  String get invTxTransactionDateIsRequired => 'Transaction date is required';
+
+  @override
+  String get invTxAndCanBeEditedIfNeeded => 'and can be edited if needed.';
+
+  @override
+  String get invTxConversionRateIsRequired => 'Conversion rate is required';
+
+  @override
+  String get invTxRateIsInvalid => 'Rate is invalid';
+
+  @override
+  String get invTxSearchAndSelectACheck => 'Search and select a check';
+
+  @override
+  String get invTxSelectedBankCurrencyDoesNotMatch =>
+      'Selected bank currency does not match the invoice currency';
+
+  @override
+  String get invTxSelectedCashRegisterCurrencyDoesNot =>
+      'Selected cash-register currency does not match the invoice currency';
+
+  @override
+  String get invTxSelectedPettyCashCurrencyDoesNot =>
+      'Selected petty-cash currency does not match the invoice currency';
+
+  @override
+  String get invTxSelectedCheckCurrencyDoesNotMatch =>
+      'Selected check currency does not match the invoice currency';
+
+  @override
+  String get invTxDiffersByMoreThan25 => 'differs by more than 25%.\n';
+
+  @override
+  String get invTxDoYouWantToSaveThis =>
+      'Do you want to save this amount on purpose?';
+
+  @override
+  String get invTxAmountIsRequired2 => 'Amount is required';
+
+  @override
+  String get invTxAmountMustBeANumber => 'Amount must be a number';
+
+  @override
+  String get storageFilesThePlanWasPurchasedAndPaid =>
+      'The plan was purchased and paid.';
+
+  @override
+  String get storageFilesTheSubscriptionWasCreatedPleasePay =>
+      'The subscription was created. Please pay the invoice.';
+
+  @override
+  String get storageFilesSubscriptionError => 'Subscription error';
+
+  @override
+  String get storageFilesThisFreePlanIsAlreadyActive =>
+      'This free plan is already active';
+
+  @override
+  String get storageFilesWalletBalanceIsNotEnough =>
+      'Wallet balance is not enough';
+
+  @override
+  String get storageFilesTotalLimit => 'Total limit:';
+
+  @override
+  String get storageFilesUsed => 'Used:';
+
+  @override
+  String get storageFilesAvailable => 'Available:';
+
+  @override
+  String get storageFilesRequiredSize => 'Required size:';
+
+  @override
+  String get storageFilesExtraSize => 'Extra size:';
+
+  @override
+  String get storageFilesZipFileDownloaded => 'ZIP file downloaded';
+
+  @override
+  String get storageFilesAvailable2 => 'Available';
+
+  @override
+  String get storageFilesSubscription => 'Subscription';
+
+  @override
+  String get storageFilesUnknown => 'Unknown';
+
+  @override
+  String get storageFilesLifetime => 'Lifetime';
+
+  @override
+  String storageFilesP0Month(String p0) {
+    return '$p0-month';
+  }
+
+  @override
+  String get storageFilesMonthly => 'Monthly';
+
+  @override
+  String storageFilesP0Year(String p0) {
+    return '$p0-year';
+  }
+
+  @override
+  String get storageFilesYearly => 'Yearly';
+
+  @override
+  String get storageFilesOverage => 'Overage';
+
+  @override
+  String get storageFilesRenewal => 'Renewal';
+
+  @override
+  String get storageFilesAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String get storageFilesPaid => 'Paid';
+
+  @override
+  String get storageFilesCancelled => 'Cancelled';
+
+  @override
+  String get storageFilesFileDownloaded => 'File downloaded';
+
+  @override
+  String get aAnnouncementsAdminPageAtLeast10Characters =>
+      'At least 10 characters';
+
+  @override
+  String get aAnnouncementsAdminPageCritical => 'Critical';
+
+  @override
+  String get aAnnouncementsAdminPageEditAnnouncement => 'Edit announcement';
+
+  @override
+  String get aAnnouncementsAdminPageInfo => 'Info';
+
+  @override
+  String get aAnnouncementsAdminPageLevel => 'Level';
+
+  @override
+  String get aAnnouncementsAdminPagePin => 'Pin';
+
+  @override
+  String get aAnnouncementsAdminPageTheEndCannotBeBeforeThe =>
+      'The end cannot be before the start';
+
+  @override
+  String get aSupportPlansAdminPageDeleteOrDisable => 'Delete or disable';
+
+  @override
+  String aSupportPlansAdminPageDeleteOrDisableP0(String p0) {
+    return 'Delete or disable “$p0”?';
+  }
+
+  @override
+  String get aSupportPlansAdminPagePrioritySupport => 'Priority support';
+
+  @override
+  String get aAdminOperationsPagesBusiness => 'Business';
+
+  @override
+  String get aUserManagementPageThisUser => 'This user';
+
+  @override
+  String get aSupportBillingStatusDraft => 'Draft';
+
+  @override
+  String get aSupportBillingStatusAwaitingPayment => 'Awaiting payment';
+
+  @override
+  String get aSupportBillingStatusPaid => 'Paid';
+
+  @override
+  String get aSupportBillingStatusFailed => 'Failed';
+
+  @override
+  String get aSupportBillingStatusExpired => 'Expired';
+
+  @override
+  String get aSupportBillingStatusVoid => 'Voided';
+
+  @override
+  String get aSupportBillingStatusRefunded => 'Refunded';
+
+  @override
+  String get aSupportBillingTypePurchase => 'Purchase';
+
+  @override
+  String get aSupportBillingTypeRenewal => 'Renewal';
+
+  @override
+  String get aSupportBillingTypeUpgrade => 'Upgrade';
+
+  @override
+  String get aSupportBillingTypeTrial => 'Trial';
+
+  @override
+  String get productTaxLoadingCodeDetails => 'Loading code details...';
+
+  @override
+  String get productTaxTheEnteredCodeWillBeSaved =>
+      'The entered code will be saved. Search to see full details.';
+
+  @override
+  String get productTaxUseSearchForAMorePrecise =>
+      'Use search for a more precise selection.';
+
+  @override
+  String get productTaxUseSearchToSelect => 'Use search to select';
+
+  @override
+  String get productTaxClearSelection => 'Clear selection';
+
+  @override
+  String get productTaxSearchTaxCode => 'Search tax code';
+
+  @override
+  String productTaxSelectP0(String p0) {
+    return 'Select $p0';
+  }
+
+  @override
+  String productTaxTypeP0(String p0) {
+    return 'Type $p0';
+  }
+
+  @override
+  String productTaxUnitP0(String p0) {
+    return 'Unit $p0';
+  }
+
+  @override
+  String get productTax1Medicine => '1 - Medicine';
+
+  @override
+  String get productTax2Tobacco => '2 - Tobacco';
+
+  @override
+  String get productTax3MobilePhones => '3 - Mobile phones';
+
+  @override
+  String get productTax4ElectricalHomeAppliances =>
+      '4 - Electrical home appliances';
+
+  @override
+  String get productTax5VehicleSpareParts => '5 - Vehicle spare parts';
+
+  @override
+  String get productTax6PetroleumGasAndPetrochemicalProducts =>
+      '6 - Petroleum, gas, and petrochemical products';
+
+  @override
+  String get productTax7GoldIncludingBullionCoinsAnd =>
+      '7 - Gold, including bullion, coins, and jewelry';
+
+  @override
+  String get productTax8TextilesAndClothing => '8 - Textiles and clothing';
+
+  @override
+  String get productTax9Toys => '9 - Toys';
+
+  @override
+  String get productTax10LivestockPoultryAndRedMeat =>
+      '10 - Livestock, poultry, and red meat';
+
+  @override
+  String get productTax11BasicAgriculturalProducts =>
+      '11 - Basic agricultural products';
+
+  @override
+  String get productTax12OtherGoods => '12 - Other goods';
+
+  @override
+  String get productTaxBankeh => 'Bankeh';
+
+  @override
+  String get productTaxSheet => 'Sheet';
+
+  @override
+  String get productTaxPack => 'Pack';
+
+  @override
+  String get productTaxBarrel => 'Barrel';
+
+  @override
+  String get productTaxBottle => 'Bottle';
+
+  @override
+  String get productTaxBundle => 'Bundle';
+
+  @override
+  String get productTaxEnvelope => 'Envelope';
+
+  @override
+  String get productTaxPallet => 'Pallet';
+
+  @override
+  String get productTaxTanker => 'Tanker';
+
+  @override
+  String get productTaxBoard => 'Board';
+
+  @override
+  String get productTaxTon => 'Ton';
+
+  @override
+  String get productTaxTonKilometer => 'Ton-kilometer';
+
+  @override
+  String get productTaxBolt => 'Bolt';
+
+  @override
+  String get productTaxTube => 'Tube';
+
+  @override
+  String get productTaxSecond => 'Second';
+
+  @override
+  String get productTaxThawb => 'Thawb';
+
+  @override
+  String get productTaxPane => 'Pane';
+
+  @override
+  String get productTaxBox => 'Box';
+
+  @override
+  String get productTaxPair => 'Pair';
+
+  @override
+  String get productTaxVolume => 'Volume';
+
+  @override
+  String get productTaxKeg => 'Keg';
+
+  @override
+  String get productTaxTin => 'Tin';
+
+  @override
+  String get productTaxRingRoll => 'Ring (roll)';
+
+  @override
+  String get productTaxRingDisc => 'Ring (disc)';
+
+  @override
+  String get productTaxRingRim => 'Ring (rim)';
+
+  @override
+  String get productTaxJerrycan => 'Jerrycan';
+
+  @override
+  String get productTaxSetDast => 'Set (dast)';
+
+  @override
+  String get productTaxDevice => 'Device';
+
+  @override
+  String get productTaxMinute => 'Minute';
+
+  @override
+  String get productTaxDozen => 'Dozen';
+
+  @override
+  String get productTaxDay => 'Day';
+
+  @override
+  String get productTaxRoll => 'Roll';
+
+  @override
+  String get productTaxSachet => 'Sachet';
+
+  @override
+  String get productTaxHour => 'Hour';
+
+  @override
+  String get productTaxYear => 'Year';
+
+  @override
+  String get productTaxCentimeter => 'Centimeter';
+
+  @override
+  String get productTaxSquareCentimeter => 'Square centimeter';
+
+  @override
+  String get productTaxBasket => 'Basket';
+
+  @override
+  String get productTaxSet => 'Set';
+
+  @override
+  String get productTaxBucket => 'Bucket';
+
+  @override
+  String get productTaxCylinder => 'Cylinder';
+
+  @override
+  String get productTaxBranch => 'Branch';
+
+  @override
+  String get productTaxTray => 'Tray';
+
+  @override
+  String get productTaxBurner => 'Burner';
+
+  @override
+  String get productTaxSheet2 => 'Sheet';
+
+  @override
+  String get productTaxPage => 'Page';
+
+  @override
+  String get productTaxBoltOfCloth => 'Bolt of cloth';
+
+  @override
+  String get productTaxTughra => 'Tughra';
+
+  @override
+  String get productTaxPiece => 'Piece';
+
+  @override
+  String get productTaxBale => 'Bale';
+
+  @override
+  String get productTaxUnpackaged => 'Unpackaged';
+
+  @override
+  String get productTaxVessel => 'Vessel';
+
+  @override
+  String get productTaxSquareFoot => 'Square foot';
+
+  @override
+  String get productTaxMold => 'Mold';
+
+  @override
+  String get productTaxGross => 'Gross';
+
+  @override
+  String get productTaxBundle2 => 'Bundle';
+
+  @override
+  String get productTaxSpool => 'Spool';
+
+  @override
+  String get productTaxPart => 'Part';
+
+  @override
+  String get productTaxCan => 'Can';
+
+  @override
+  String get productTaxCarat => 'Carat';
+
+  @override
+  String get productTaxCarton => 'Carton';
+
+  @override
+  String get productTaxMasterCarton => 'Master carton';
+
+  @override
+  String get productTaxCoil => 'Coil';
+
+  @override
+  String get productTaxCapsule => 'Capsule';
+
+  @override
+  String get productTaxBag => 'Bag';
+
+  @override
+  String get productTaxKilogram => 'Kilogram';
+
+  @override
+  String get productTaxKilometer => 'Kilometer';
+
+  @override
+  String get productTaxKilowattHour => 'Kilowatt-hour';
+
+  @override
+  String get productTaxGallon => 'Gallon';
+
+  @override
+  String get productTaxGram => 'Gram';
+
+  @override
+  String get productTaxGigabytePerSecond => 'Gigabyte per second';
+
+  @override
+  String get productTaxHalfPair => 'Half-pair';
+
+  @override
+  String get productTaxLiter => 'Liter';
+
+  @override
+  String get productTaxCup => 'Cup';
+
+  @override
+  String get productTaxMonth => 'Month';
+
+  @override
+  String get productTaxMeter => 'Meter';
+
+  @override
+  String get productTaxSquareMeter => 'Square meter';
+
+  @override
+  String get productTaxCubicMeter => 'Cubic meter';
+
+  @override
+  String get productTaxTank => 'Tank';
+
+  @override
+  String get productTaxMegawattHour => 'Megawatt-hour';
+
+  @override
+  String get productTaxMilligram => 'Milligram';
+
+  @override
+  String get productTaxMilliliter => 'Milliliter';
+
+  @override
+  String get productTaxMillimeter => 'Millimeter';
+
+  @override
+  String get productTaxThread => 'Thread';
+
+  @override
+  String get productTaxCopyVolume => 'Copy (volume)';
+
+  @override
+  String get productTaxPerson => 'Person';
+
+  @override
+  String get productTaxPersonHour => 'Person-hour';
+
+  @override
+  String get productTaxTurn => 'Turn';
+
+  @override
+  String get productTaxHalfDozen => 'Half dozen';
+
+  @override
+  String get productTaxUnit => 'Unit';
+
+  @override
+  String get productTaxSheet3 => 'Sheet';
+
+  @override
+  String get productTaxVial => 'Vial';
+
+  @override
+  String get openingBalUnsavedDraftRestored => 'Unsaved draft restored';
+
+  @override
+  String openingBalCouldNotLoadTheOpeningBalance(String p0) {
+    return 'Could not load the opening balance: $p0';
+  }
+
+  @override
+  String get openingBalUnknown => 'Unknown';
+
+  @override
+  String get openingBalOpeningInventory => 'Opening inventory';
+
+  @override
+  String get openingBalCloseTheOpeningBalanceDifference =>
+      'Close the opening-balance difference';
+
+  @override
+  String openingBalAccountWithCodeP0FoundP1(String p0, String p1, String p2) {
+    return 'Account with code $p0 found: $p1 (ID: $p2)';
+  }
+
+  @override
+  String openingBalAccountWithCodeP0WasNot(String p0) {
+    return 'Account with code $p0 was not found';
+  }
+
+  @override
+  String openingBalCouldNotSearchForAccountCode(String p0, String p1) {
+    return 'Could not search for account code $p0: $p1';
+  }
+
+  @override
+  String get openingBalDefaultAccountsFound => 'Default accounts found:';
+
+  @override
+  String openingBalInventoryP0P1(String p0, String p1) {
+    return '  Inventory: $p0 - $p1';
+  }
+
+  @override
+  String openingBalBankP0P1(String p0, String p1) {
+    return '  Bank: $p0 - $p1';
+  }
+
+  @override
+  String openingBalCashRegisterP0P1(String p0, String p1) {
+    return '  Cash register: $p0 - $p1';
+  }
+
+  @override
+  String openingBalPettyCashP0P1(String p0, String p1) {
+    return '  Petty cash: $p0 - $p1';
+  }
+
+  @override
+  String openingBalReceivableP0P1(String p0, String p1) {
+    return '  Receivable: $p0 - $p1';
+  }
+
+  @override
+  String openingBalPayableP0P1(String p0, String p1) {
+    return '  Payable: $p0 - $p1';
+  }
+
+  @override
+  String openingBalEquityP0P1(String p0, String p1) {
+    return '  Equity: $p0 - $p1';
+  }
+
+  @override
+  String openingBalCouldNotLoadDefaultAccountsP0(String p0) {
+    return 'Could not load default accounts: $p0';
+  }
+
+  @override
+  String openingBalCouldNotLoadSavedAccountsP0(String p0) {
+    return 'Could not load saved accounts: $p0';
+  }
+
+  @override
+  String get openingBalActions => 'Actions';
+
+  @override
+  String get openingBalUndoFinalize => 'Undo finalize';
+
+  @override
+  String get openingBalFinalize => 'Finalize';
+
+  @override
+  String get openingBalFinalized => 'Finalized';
+
+  @override
+  String openingBalFiscalYearP0(String p0) {
+    return 'Fiscal year: $p0';
+  }
+
+  @override
+  String openingBalDocumentDateP0(String p0) {
+    return 'Document date: $p0';
+  }
+
+  @override
+  String openingBalTotalDebitP0(String p0) {
+    return 'Total debit: $p0';
+  }
+
+  @override
+  String openingBalTotalCreditP0(String p0) {
+    return 'Total credit: $p0';
+  }
+
+  @override
+  String openingBalDifferenceP0(String p0) {
+    return 'Difference: $p0';
+  }
+
+  @override
+  String get openingBalAutomaticallyCloseTheDifferenceToEquity =>
+      'Automatically close the difference to equity';
+
+  @override
+  String get openingBalBankCashPettyCash => 'Bank / cash / petty cash';
+
+  @override
+  String get openingBalPeople => 'People';
+
+  @override
+  String get openingBalProduct => 'Product';
+
+  @override
+  String get openingBalOtherAccounts => 'Other accounts';
+
+  @override
+  String get openingBalAddBank => 'Add bank';
+
+  @override
+  String get openingBalSelectAndAddABank => 'Select and add a bank';
+
+  @override
+  String get openingBalAddCashRegister => 'Add cash register';
+
+  @override
+  String get openingBalSelectAndAddACashRegister =>
+      'Select and add a cash register';
+
+  @override
+  String get openingBalAddPettyCash => 'Add petty cash';
+
+  @override
+  String get openingBalSelectAndAddPettyCash => 'Select and add petty cash';
+
+  @override
+  String get openingBalRepeatLastRow => 'Repeat last row';
+
+  @override
+  String get openingBalNothingHasBeenAdded => 'Nothing has been added';
+
+  @override
+  String get openingBalBank => 'Bank';
+
+  @override
+  String get openingBalCashRegister => 'Cash register';
+
+  @override
+  String get openingBalPettyCash => 'Petty cash';
+
+  @override
+  String get openingBalDebit => 'Debit';
+
+  @override
+  String get openingBalCredit => 'Credit';
+
+  @override
+  String get openingBalAddPerson => 'Add person';
+
+  @override
+  String get openingBalNameCodePhone => 'Name / code / phone...';
+
+  @override
+  String openingBalPersonP0(String p0) {
+    return 'Person #$p0';
+  }
+
+  @override
+  String get openingBalAddProduct => 'Add product';
+
+  @override
+  String get openingBalInventoryAccount => 'Inventory account';
+
+  @override
+  String get openingBalSelectInventoryAccount => 'Select inventory account';
+
+  @override
+  String get openingBalAddAccount => 'Add account';
+
+  @override
+  String get openingBalSearchAndSelectAnAccount =>
+      'Search and select an account';
+
+  @override
+  String get openingBalEquityAccount => 'Equity account';
+
+  @override
+  String get openingBalSelectCapitalRetainedEarningsAccount =>
+      'Select capital / retained-earnings account';
+
+  @override
+  String get openingBalAccount => 'Account';
+
+  @override
+  String get openingBalSelectAnInventoryAccountToRecord =>
+      'Select an inventory account to record opening inventory.';
+
+  @override
+  String openingBalTheDocumentIsNotBalancedDifference(String p0) {
+    return 'The document is not balanced. Difference $p0. Equalize the balance or turn on auto-balance to finalize.';
+  }
+
+  @override
+  String get openingBalAutoBalanceIsOnButNo =>
+      'Auto-balance is on but no equity account is selected.';
+
+  @override
+  String get openingBalKeyAccountsFilledAutomatically =>
+      'Key accounts (filled automatically):';
+
+  @override
+  String get openingBalDefaultAccountsWereSelectedAutomaticallyYou =>
+      'Default accounts were selected automatically. You can change them if needed.';
+
+  @override
+  String get openingBalSelectTheKeyAccountsToRecord =>
+      'Select the key accounts to record the opening balance.';
+
+  @override
+  String get openingBalSelectInventoryAccountEG10101 =>
+      'Select inventory account (e.g. 10101)';
+
+  @override
+  String get openingBalSelectCapitalRetainedEarningsEG =>
+      'Select capital / retained earnings (e.g. 30201/30101)';
+
+  @override
+  String get openingBalBankControlAccount => 'Bank control account';
+
+  @override
+  String get openingBalExample10203 => 'Example: 10203';
+
+  @override
+  String get openingBalCashRegisterControlAccount =>
+      'Cash-register control account';
+
+  @override
+  String get openingBalExample10202 => 'Example: 10202';
+
+  @override
+  String get openingBalPettyCashControlAccount => 'Petty-cash control account';
+
+  @override
+  String get openingBalExample10201 => 'Example: 10201';
+
+  @override
+  String get openingBalPeopleReceivableAccount => 'People receivable account';
+
+  @override
+  String get openingBalExample10401 => 'Example: 10401';
+
+  @override
+  String get openingBalPeoplePayableAccount => 'People payable account';
+
+  @override
+  String get openingBalExample20201 => 'Example: 20201';
+
+  @override
+  String openingBalAControlAccountIsRequiredTo(String p0) {
+    return 'A control account is required to record $p0';
+  }
+
+  @override
+  String get openingBalAReceivableOrPayableAccountIs =>
+      'A receivable or payable account is required to record people';
+
+  @override
+  String get openingBalProductIdIsInvalid => 'Product id is invalid';
+
+  @override
+  String get openingBalAWarehouseIsRequiredToRecord =>
+      'A warehouse is required to record inventory';
+
+  @override
+  String get openingBalSaved => 'Saved';
+
+  @override
+  String openingBalCouldNotSaveP0(String p0) {
+    return 'Could not save: $p0';
+  }
+
+  @override
+  String get openingBalOpeningBalanceFinalized => 'Opening balance finalized';
+
+  @override
+  String openingBalCouldNotFinalizeP0(String p0) {
+    return 'Could not finalize: $p0';
+  }
+
+  @override
+  String get openingBalUndoOpeningBalanceFinalize =>
+      'Undo opening-balance finalize';
+
+  @override
+  String get openingBalAllowedOnlyIfNoOtherAccounting =>
+      'Allowed only if no other accounting document was posted in this fiscal year besides the opening document. ';
+
+  @override
+  String get openingBalOtherwiseTheSystemShowsAnError =>
+      'Otherwise the system shows an error.\nContinue?';
+
+  @override
+  String get openingBalNo => 'No';
+
+  @override
+  String get openingBalYes => 'Yes';
+
+  @override
+  String get openingBalOpeningBalanceFinalizeWasUndoneYou =>
+      'Opening-balance finalize was undone; you can edit now.';
+
+  @override
+  String openingBalCouldNotUndoFinalizeP0(String p0) {
+    return 'Could not undo finalize: $p0';
+  }
+
+  @override
+  String get openingBalQuantity => 'Quantity';
+
+  @override
+  String get openingBalUnitCost => 'Unit cost';
+
+  @override
+  String get pubSharePaymentWasRecorded => 'Payment was recorded.';
+
+  @override
+  String get pubSharePaymentFailedOrWasNotConfirmed =>
+      'Payment failed or was not confirmed by the bank.';
+
+  @override
+  String get pubShareCopied => 'Copied';
+
+  @override
+  String get pubSharePdfIsReady => 'PDF is ready';
+
+  @override
+  String get pubShareViewInvoice => 'View invoice';
+
+  @override
+  String get pubShareReload => 'Reload';
+
+  @override
+  String get pubShareLoading => 'Loading...';
+
+  @override
+  String get pubShareTryAgain => 'Try again';
+
+  @override
+  String get pubShareNoData => 'No data';
+
+  @override
+  String get pubShareInvoiceNotFound => 'Invoice not found';
+
+  @override
+  String get pubShareThisPageOnlyShowsTheInvoice =>
+      'This page only shows the invoice issued by the business. Match the details above with the copy you received from the seller.';
+
+  @override
+  String get pubShareJalali => 'Jalali';
+
+  @override
+  String get pubShareGregorian => 'Gregorian';
+
+  @override
+  String get pubShareGetInvoice => 'Get invoice';
+
+  @override
+  String get pubShareThisInvoiceIsRecordedInHesabix =>
+      'This invoice is recorded in Hesabix.';
+
+  @override
+  String pubShareLinkExpiresP0AboutP1Hours(String p0, String p1) {
+    return 'Link expires: $p0 (about $p1 hours left)';
+  }
+
+  @override
+  String pubShareLinkExpiresP0(String p0) {
+    return 'Link expires: $p0';
+  }
+
+  @override
+  String get pubShareLinkExpiryUnlimited => 'Link expiry: unlimited';
+
+  @override
+  String get pubShareShareLink => 'Share link';
+
+  @override
+  String pubShareStatusP0(String p0) {
+    return 'Status: $p0';
+  }
+
+  @override
+  String pubShareViewsP0OfP1(String p0, String p1) {
+    return 'Views: $p0 of $p1';
+  }
+
+  @override
+  String pubShareViewsP0(String p0) {
+    return 'Views: $p0';
+  }
+
+  @override
+  String pubShareLastViewP0(String p0) {
+    return 'Last view: $p0';
+  }
+
+  @override
+  String get pubShareBusiness => 'Business';
+
+  @override
+  String get pubShareCopy => 'Copy';
+
+  @override
+  String pubShareInvoiceP0(String p0) {
+    return 'Invoice $p0';
+  }
+
+  @override
+  String pubShareCurrencyP0(String p0) {
+    return 'Currency: $p0';
+  }
+
+  @override
+  String get pubShareProforma => 'Proforma';
+
+  @override
+  String get pubShareDocumentDate => 'Document date';
+
+  @override
+  String get pubShareRecordedAt => 'Recorded at';
+
+  @override
+  String get pubShareDueDate => 'Due date';
+
+  @override
+  String get pubShareDescription => 'Description';
+
+  @override
+  String get pubShareProject => 'Project';
+
+  @override
+  String get pubShareCreatedBy => 'Created by';
+
+  @override
+  String get pubShareTags => 'Tags';
+
+  @override
+  String get pubShareInvoiceItems => 'Invoice items';
+
+  @override
+  String get pubShareNoItemsRecorded => 'No items recorded.';
+
+  @override
+  String get pubShareRow => 'Row';
+
+  @override
+  String get pubShareCode => 'Code';
+
+  @override
+  String get pubShareDescriptionProduct => 'Description / product';
+
+  @override
+  String get pubShareQtyUnit => 'Qty / unit';
+
+  @override
+  String get pubShareUnitPrice => 'Unit price';
+
+  @override
+  String get pubShareDiscount => 'Discount';
+
+  @override
+  String get pubShareTax => 'Tax';
+
+  @override
+  String get pubShareLineAmount => 'Line amount';
+
+  @override
+  String get pubShareInvoiceAdditionsAndDeductions =>
+      'Invoice additions and deductions';
+
+  @override
+  String get pubShareAddition => 'Addition';
+
+  @override
+  String get pubShareDeduction => 'Deduction';
+
+  @override
+  String get pubShareAccount => 'Account';
+
+  @override
+  String get pubShareNetAmount => 'Net amount';
+
+  @override
+  String get pubShareTaxRate => 'Tax rate';
+
+  @override
+  String pubShareDescriptionP0(String p0) {
+    return 'Description: $p0';
+  }
+
+  @override
+  String get pubShareAmountSummary => 'Amount summary';
+
+  @override
+  String pubShareCurrencyP02(String p0) {
+    return 'Currency: $p0';
+  }
+
+  @override
+  String pubShareSubtotalP0(String p0) {
+    return 'Subtotal$p0';
+  }
+
+  @override
+  String pubShareDiscountP0(String p0) {
+    return 'Discount$p0';
+  }
+
+  @override
+  String pubShareTaxP0(String p0) {
+    return 'Tax$p0';
+  }
+
+  @override
+  String pubShareAdditionsInclTaxP0(String p0) {
+    return 'Additions (incl. tax)$p0';
+  }
+
+  @override
+  String pubShareDeductionsInclTaxP0(String p0) {
+    return 'Deductions (incl. tax)$p0';
+  }
+
+  @override
+  String pubShareAmountDueP0(String p0) {
+    return 'Amount due$p0';
+  }
+
+  @override
+  String get pubShareNoTotalsRecorded => 'No totals recorded.';
+
+  @override
+  String get pubSharePaid => 'Paid';
+
+  @override
+  String get pubSharePartial => 'Partial';
+
+  @override
+  String get pubShareOverdue => 'Overdue';
+
+  @override
+  String get pubSharePending => 'Pending';
+
+  @override
+  String get pubSharePayOnline => 'Pay online';
+
+  @override
+  String pubShareAmountDueP0P1(String p0, String p1) {
+    return 'Amount due: $p0 $p1';
+  }
+
+  @override
+  String pubShareGatewayFeePostedOnTheReceipt(String p0) {
+    return 'Gateway fee (posted on the receipt): $p0%';
+  }
+
+  @override
+  String get pubShareConnecting => 'Connecting...';
+
+  @override
+  String pubSharePaymentAmountP0(String p0) {
+    return 'Payment amount$p0';
+  }
+
+  @override
+  String pubShareAmountDueP02(String p0) {
+    return 'Amount due: $p0';
+  }
+
+  @override
+  String get pubShareAmount => 'Amount';
+
+  @override
+  String pubShareMaximumP0(String p0) {
+    return 'Maximum $p0';
+  }
+
+  @override
+  String get pubShareCancel => 'Cancel';
+
+  @override
+  String get pubShareEnterAValidAmount => 'Enter a valid amount';
+
+  @override
+  String pubShareAmountCannotExceedTheBalanceP0(String p0) {
+    return 'Amount cannot exceed the balance ($p0)';
+  }
+
+  @override
+  String get pubShareContinueToGateway => 'Continue to gateway';
+
+  @override
+  String get pubShareGatewayLinkWasNotReceived =>
+      'Gateway link was not received';
+
+  @override
+  String get pubShareTheGatewayLinkCouldNotBe =>
+      'The gateway link could not be opened';
+
+  @override
+  String get pubShareInstallmentDetails => 'Installment details';
+
+  @override
+  String get pubShareInstallments => 'Installments';
+
+  @override
+  String get pubSharePaidCount => 'Paid count';
+
+  @override
+  String get pubShareOverdueCount => 'Overdue count';
+
+  @override
+  String pubShareDownPaymentP0(String p0) {
+    return 'Down payment$p0';
+  }
+
+  @override
+  String pubSharePrincipalTotalP0(String p0) {
+    return 'Principal total$p0';
+  }
+
+  @override
+  String pubShareInterestTotalP0(String p0) {
+    return 'Interest total$p0';
+  }
+
+  @override
+  String pubShareGrandTotalP0(String p0) {
+    return 'Grand total$p0';
+  }
+
+  @override
+  String pubSharePaidP0(String p0) {
+    return 'Paid$p0';
+  }
+
+  @override
+  String pubShareBalanceP0(String p0) {
+    return 'Balance$p0';
+  }
+
+  @override
+  String get pubShareNoInstallmentScheduleIsRecorded =>
+      'No installment schedule is recorded.';
+
+  @override
+  String get pubShareInstallment => 'Installment';
+
+  @override
+  String get pubSharePrincipal => 'Principal';
+
+  @override
+  String get pubShareInterest => 'Interest';
+
+  @override
+  String get pubSharePayment => 'Payment';
+
+  @override
+  String get pubShareBalance => 'Balance';
+
+  @override
+  String get pubShareStatus => 'Status';
+
+  @override
+  String expIncCouldNotLoadProjectsP0(String p0) {
+    return 'Could not load projects: $p0';
+  }
+
+  @override
+  String get expIncExpenseAndIncomeDocuments => 'Expense and income documents';
+
+  @override
+  String get expIncIncome => 'Income';
+
+  @override
+  String get expIncSelectAnAccountFromTheTree =>
+      'Select an account from the tree';
+
+  @override
+  String get expIncNoExpenseOrIncomeDocumentsFound =>
+      'No expense or income documents found';
+
+  @override
+  String get expIncLoadingDocuments => 'Loading documents...';
+
+  @override
+  String get expIncCouldNotLoadDocuments => 'Could not load documents';
+
+  @override
+  String expIncLineCountP0(String p0) {
+    return 'Line count: $p0';
+  }
+
+  @override
+  String get expIncYouDoNotHavePermissionTo =>
+      'You do not have permission to add';
+
+  @override
+  String get expIncAddDocument => 'Add document';
+
+  @override
+  String get expIncChooseDocumentType => 'Choose document type:';
+
+  @override
+  String get expIncYouDoNotHavePermissionTo2 =>
+      'You do not have permission to edit';
+
+  @override
+  String get expIncYouDoNotHavePermissionTo3 =>
+      'You do not have permission to delete';
+
+  @override
+  String get expIncDocumentNotFoundOrAlreadyDeleted =>
+      'Document not found or already deleted';
+
+  @override
+  String get expIncYouDoNotHavePermissionTo4 =>
+      'You do not have permission to delete this document';
+
+  @override
+  String get expIncThisDocumentCannotBeDeleted =>
+      'This document cannot be deleted';
+
+  @override
+  String docDetailsAmountP0(String p0) {
+    return 'Amount: $p0';
+  }
+
+  @override
+  String get docDetailsUnlimited => 'Unlimited';
+
+  @override
+  String get docDetailsSystemDefault => 'System default';
+
+  @override
+  String get docDetailsBasics => 'Basics';
+
+  @override
+  String get docDetailsDocumentNumber => 'Document number';
+
+  @override
+  String get docDetailsNationalId => 'National ID';
+
+  @override
+  String get docDetailsEconomicId => 'Economic ID';
+
+  @override
+  String docDetailsPostalCodeP0(String p0) {
+    return 'Postal code: $p0';
+  }
+
+  @override
+  String get docDetailsAccountBalance => 'Account balance';
+
+  @override
+  String get docDetailsFinancialStatus => 'Financial status';
+
+  @override
+  String get docDetailsUnitPrice => 'Unit price';
+
+  @override
+  String docDetailsP0P1(String p0, String p1) {
+    return '$p0% ($p1)';
+  }
+
+  @override
+  String get docDetailsDiscountLineInvoice => 'Discount (line + invoice)';
+
+  @override
+  String get docDetailsInvoiceDiscount => 'Invoice discount';
+
+  @override
+  String get docDetailsTotalBeforeDiscount => 'Total (before discount)';
+
+  @override
+  String get docDetailsRowCount => 'Row count';
+
+  @override
+  String docDetailsBankP0(String p0) {
+    return 'Bank ($p0)';
+  }
+
+  @override
+  String docDetailsCashRegisterP0(String p0) {
+    return 'Cash register ($p0)';
+  }
+
+  @override
+  String docDetailsPettyCashP0(String p0) {
+    return 'Petty cash ($p0)';
+  }
+
+  @override
+  String docDetailsCheckP0(String p0) {
+    return 'Check ($p0)';
+  }
+
+  @override
+  String docDetailsPersonP0(String p0) {
+    return 'Person ($p0)';
+  }
+
+  @override
+  String docDetailsWalletP0(String p0) {
+    return 'Wallet ($p0)';
+  }
+
+  @override
+  String get docDetailsPaymentMethod => 'Payment method:';
+
+  @override
+  String get docDetailsReceiptPaymentDocumentIdFromThe =>
+      'Receipt/payment document id from the server is invalid';
+
+  @override
+  String docDetailsCouldNotLoadInvoiceP0(String p0) {
+    return 'Could not load invoice: $p0';
+  }
+
+  @override
+  String get docDetailsTheInvoiceMustHaveAtLeast =>
+      'The invoice must have at least one line';
+
+  @override
+  String get docDetailsAmountMustBeAPositiveNumber =>
+      'Amount must be a positive number';
+
+  @override
+  String get docDetailsTransactionsTotalExceedsTheInvoiceAmount =>
+      'Transactions total exceeds the invoice amount';
+
+  @override
+  String get whLocKindZone => 'Zone';
+
+  @override
+  String get whLocKindAisle => 'Aisle / row';
+
+  @override
+  String get whLocKindBin => 'Bin / box';
+
+  @override
+  String get invStockSelectedWarehouse => 'Selected warehouse';
+
+  @override
+  String get invStockNegativeStockOnly => 'Negative stock only';
+
+  @override
+  String get invStockNoWarehouseDocs => 'No warehouse docs';
+
+  @override
+  String get invStockWithControl => 'With control';
+
+  @override
+  String get invStockNoControl => 'No control';
+
+  @override
+  String get invStockSelectProduct => 'Select product';
+
+  @override
+  String get invStockSearchProductCodeOrName => 'Search: product code or name';
+
+  @override
+  String get invStockAllProducts => 'All products';
+
+  @override
+  String get invStockAllWarehouses => 'All warehouses';
+
+  @override
+  String get invStockProductCodeName => 'Product code/name';
+
+  @override
+  String get invStockStockFilters => 'Stock filters';
+
+  @override
+  String get invStockAllProducts2 => 'All products';
+
+  @override
+  String get invStockInStock => 'In stock';
+
+  @override
+  String get invStockNegativeStock => 'Negative stock';
+
+  @override
+  String get invStockZeroStock => 'Zero stock';
+
+  @override
+  String invStockP0FiltersOn(String p0) {
+    return '$p0 filters on';
+  }
+
+  @override
+  String get whDocPageWarehouseUpdated => 'Warehouse updated';
+
+  @override
+  String get whDocPageWarehouseLocationUpdated => 'Warehouse location updated';
+
+  @override
+  String get whDocPageTransferPosted => 'Transfer posted';
+
+  @override
+  String whDocPageCouldNotPostP0(String p0) {
+    return 'Could not post: $p0';
+  }
+
+  @override
+  String get whDocPageDeleteThisTransfer => 'Delete this transfer?';
+
+  @override
+  String get whDocPageTransferDeleted => 'Transfer deleted';
+
+  @override
+  String get whDocPageCancelThisTransferAReversingTransfer =>
+      'Cancel this transfer? A reversing transfer will be created.';
+
+  @override
+  String whDocPageTransferCancelledDraftTransferP0Was(String p0) {
+    return 'Transfer cancelled. Draft transfer $p0 was created.';
+  }
+
+  @override
+  String get whDocPageTransferCancelledAndAReversingTransfer =>
+      'Transfer cancelled and a reversing transfer was created.';
+
+  @override
+  String get whDocPageTransferDetails => 'Transfer details';
+
+  @override
+  String get whDocPageTransferNotFound => 'Transfer not found';
+
+  @override
+  String whDocPageCouldNotDownloadPdfP0(String p0) {
+    return 'Could not download PDF: $p0';
+  }
+
+  @override
+  String get whDocPagePost => 'Post';
+
+  @override
+  String get whDocPageTotalQuantityByTransferType =>
+      'Total quantity (by transfer type)';
+
+  @override
+  String whDocPageIdP0(String p0) {
+    return 'Id $p0';
+  }
+
+  @override
+  String whDocPageUserP0(String p0) {
+    return 'User $p0';
+  }
+
+  @override
+  String whDocPageRelatedAccountingDocumentP0(String p0) {
+    return 'Related accounting document: $p0';
+  }
+
+  @override
+  String whDocPageRelatedTransferP0P1(String p0, String p1) {
+    return 'Related transfer: $p0 ($p1)';
+  }
+
+  @override
+  String get whDocPageShipping => 'Shipping';
+
+  @override
+  String get whDocPageCarrierFreightName => 'Carrier / freight name';
+
+  @override
+  String get whDocPageRecipientPhone => 'Recipient phone';
+
+  @override
+  String get whDocPageTrackingBillOfLading => 'Tracking / bill of lading';
+
+  @override
+  String get whDocPageNoLines => 'No lines';
+
+  @override
+  String get whDocPageLocation => 'Location';
+
+  @override
+  String pubPersonDebitP0P1(String p0, String p1) {
+    return 'Debit: $p0$p1';
+  }
+
+  @override
+  String pubPersonCreditP0P1(String p0, String p1) {
+    return 'Credit: $p0$p1';
+  }
+
+  @override
+  String pubPersonBalancedP0(String p0) {
+    return 'Balanced$p0';
+  }
+
+  @override
+  String get pubPersonThisPageOnlyShowsTheAccount =>
+      'This page only shows the account card issued by the business above.';
+
+  @override
+  String pubPersonLinkStatusP0(String p0) {
+    return 'Link status: $p0';
+  }
+
+  @override
+  String get pubPersonAccountStatus => 'Account status';
+
+  @override
+  String get pubPersonAccountCardTransactions => 'Account-card transactions';
+
+  @override
+  String pubPersonUnitPriceP0(String p0) {
+    return 'Unit price: $p0';
+  }
+
+  @override
+  String pubPersonDocumentP0(String p0) {
+    return 'Document: $p0';
+  }
+
+  @override
+  String get pubPersonInvoices => 'Invoices';
+
+  @override
+  String get pubPersonNoInvoicesToShow => 'No invoices to show.';
+
+  @override
+  String pubPersonInvoiceNumberP0(String p0) {
+    return 'Invoice number: $p0';
+  }
+
+  @override
+  String get pubPersonLineTotal => 'Line total';
+
+  @override
+  String get pubPersonPriceDetailsAreMissingForSome =>
+      'Price details are missing for some lines.';
+
+  @override
+  String get pubPersonAccountLinesSummary => 'Account lines (summary)';
+
+  @override
+  String get pubPersonTotalBeforeDiscount => 'Total before discount';
+
+  @override
+  String get pubPersonGrandTotal => 'Grand total';
+
+  @override
+  String get invLeftBase => 'Base';
+
+  @override
+  String get invLeftOnlyAnInProgressOrderCan =>
+      'Only an in-progress order can be linked to a production invoice';
+
+  @override
+  String invLeftErrorLoadingPrintSettingsP0(String p0) {
+    return 'Error loading print settings: $p0';
+  }
+
+  @override
+  String get invLeftFollowSystemSettings => 'Follow system settings';
+
+  @override
+  String get invLeftCreditControlOn => 'Credit control on';
+
+  @override
+  String get invLeftCreditControlOff => 'Credit control off';
+
+  @override
+  String invLeftEffectiveCreditLimitP0(String p0) {
+    return 'Effective credit limit: $p0';
+  }
+
+  @override
+  String invLeftApproximateRemainingCreditP0(String p0) {
+    return 'Approximate remaining credit: $p0';
+  }
+
+  @override
+  String get invLeftSavingThisInvoiceWillLikelyExceed =>
+      'Saving this invoice will likely exceed the credit limit and be rejected unless you enable ignore credit.';
+
+  @override
+  String get invLeftWarningThisInvoiceWillBeSaved =>
+      'Warning: this invoice will be saved even though it exceeds the credit limit because ignore credit is on.';
+
+  @override
+  String invLeftBalanceP0(String p0) {
+    return 'Balance: $p0';
+  }
+
+  @override
+  String get invLeftAutoGenerateInstallments => 'Auto-generate installments';
+
+  @override
+  String get invLeftAddInstallment => 'Add installment';
+
+  @override
+  String get invLeftInstallmentPrincipalDifferenceBalanced =>
+      'Installment principal difference balanced';
+
+  @override
+  String get invLeftBalancePrincipalDifference =>
+      'Balance principal difference';
+
+  @override
+  String invLeftPrincipalTotalP0(String p0) {
+    return 'Principal total: $p0';
+  }
+
+  @override
+  String invLeftInterestTotalP0(String p0) {
+    return 'Interest total: $p0';
+  }
+
+  @override
+  String invLeftInstallmentsTotalP0(String p0) {
+    return 'Installments total: $p0';
+  }
+
+  @override
+  String invLeftPrincipalDifferenceP0(String p0) {
+    return 'Principal difference: $p0';
+  }
+
+  @override
+  String get invLeftAdditionsAndDeductions => 'Additions and deductions';
+
+  @override
+  String invLeftWarningBomProductP0ProductId(String p0, String p1) {
+    return 'Warning: BOM product $p0 (product_id: $p1) ';
+  }
+
+  @override
+  String get invLeftIsNotDefinedInTheBom =>
+      'is not defined in the BOM outputs.';
+
+  @override
+  String invLeftProductP0(String p0) {
+    return 'Product #$p0';
+  }
+
+  @override
+  String invLeftBomOutputsOfP0VersionP1(String p0, String p1) {
+    return 'BOM outputs of \"$p0\" (version: $p1) ';
+  }
+
+  @override
+  String invLeftMissingFromTheInvoiceP0(String p0) {
+    return 'missing from the invoice: $p0. ';
+  }
+
+  @override
+  String get invLeftPleaseIncludeAllBomOutputsOn =>
+      'Please include all BOM outputs on the invoice.';
+
+  @override
+  String invLeftErrorLoadingBomP0P1(String p0, String p1) {
+    return 'Error loading BOM $p0: $p1';
+  }
+
+  @override
+  String get invLeftInvoiceIdIsNotAvailableFor =>
+      'Invoice id is not available for printing';
+
+  @override
+  String get invLeftWarningInvoiceAmountIsZero =>
+      'Warning: invoice amount is zero';
+
+  @override
+  String get invLeftTheInvoiceTotalIsZeroThis =>
+      'The invoice total is zero. This can happen because:\n\n';
+
+  @override
+  String get invLeftFreeOrSampleItem => '• Free or sample item\n';
+
+  @override
+  String get invLeft100Discount => '• 100% discount\n';
+
+  @override
+  String get invLeftPromotionalItem => '• Promotional item\n\n';
+
+  @override
+  String get invLeftAreYouSureYouWantTo =>
+      'Are you sure you want to save this invoice?\n\n';
+
+  @override
+  String get invLeftNoteAZeroAmountInvoiceAppears =>
+      'Note: a zero-amount invoice appears in financial reports and may create zero-amount journal entries.';
+
+  @override
+  String get invLeftYesSave => 'Yes, save';
+
+  @override
+  String get invLeftInvoiceTypeIsRequired => 'Invoice type is required';
+
+  @override
+  String get invLeftInvoiceDateIsRequired => 'Invoice date is required';
+
+  @override
+  String get invLeftInvoiceCurrencyIsRequired => 'Invoice currency is required';
+
+  @override
+  String get invLeftInvoiceNumberIsRequired => 'Invoice number is required';
+
+  @override
+  String get invLeftInvoiceNumberMayOnlyContainEnglish =>
+      'Invoice number may only contain English letters, digits, hyphens, and underscores';
+
+  @override
+  String get invLeftInvoiceNumberIsBeingPrepared =>
+      'Invoice number is being prepared';
+
+  @override
+  String get invLeftInvoiceNumberIsNotReadyYet =>
+      'Invoice number is not ready yet';
+
+  @override
+  String get invLeftEnterAtLeastOneProductService =>
+      'Enter at least one product/service row';
+
+  @override
+  String get invLeftForAProductionInvoiceYouMust =>
+      'For a production invoice you must explode at least one BOM';
+
+  @override
+  String invLeftRowP0MustHaveAMovement(String p0) {
+    return 'Row $p0 must have a movement (in or out)';
+  }
+
+  @override
+  String get invLeftAProductionInvoiceMustHaveAt =>
+      'A production invoice must have at least one row with movement: \"out\" (materials)';
+
+  @override
+  String get invLeftAProductionInvoiceMustHaveAt2 =>
+      'A production invoice must have at least one row with movement: \"in\" (finished goods)';
+
+  @override
+  String invLeftProductOnRowP0IsNot(String p0) {
+    return 'Product on row $p0 is not selected';
+  }
+
+  @override
+  String invLeftQuantityOnRowP0MustBe(String p0) {
+    return 'Quantity on row $p0 must be greater than zero';
+  }
+
+  @override
+  String invLeftUnitPriceOnRowP0Cannot(String p0) {
+    return 'Unit price on row $p0 cannot be negative';
+  }
+
+  @override
+  String invLeftDiscountPercentOnRowP0Must(String p0) {
+    return 'Discount percent on row $p0 must be between 0 and 100';
+  }
+
+  @override
+  String invLeftTaxPercentOnRowP0Must(String p0) {
+    return 'Tax percent on row $p0 must be between 0 and 100';
+  }
+
+  @override
+  String invLeftWarehouseOnRowP0IsRequired(String p0) {
+    return 'Warehouse on row $p0 is required';
+  }
+
+  @override
+  String get invLeftACounterpartyIsRequired => 'A counterparty is required';
+
+  @override
+  String get invLeftASupplierIsRequired => 'A supplier is required';
+
+  @override
+  String get invLeftFeePercentMustBeBetween0 =>
+      'Fee percent must be between 0 and 100';
+
+  @override
+  String get invLeftFeeAmountCannotBeNegative =>
+      'Fee amount cannot be negative';
+
+  @override
+  String invLeftInstallmentPrincipalP0DoesNotMatch(String p0, String p1) {
+    return 'Installment principal ($p0) does not match the receivable amount ($p1)';
+  }
+
+  @override
+  String get invLeftYouDoNotHaveAccessTo =>
+      'You do not have access to this invoice type';
+
+  @override
+  String get invLeftBomRelatedRowsWereRemovedBecause =>
+      'BOM-related rows were removed because the invoice type changed.';
+
+  @override
+  String get invLeftImportBundle => 'Import bundle';
+
+  @override
+  String get invLeftLinkToProductionOrderOptional =>
+      'Link to production order (optional)';
+
+  @override
+  String get invLeftIfAnInProgressOrderIs =>
+      'If an in-progress order is selected, consumption and production are limited to that order\'s plan.';
+
+  @override
+  String get invLeftProductionOrder => 'Production order';
+
+  @override
+  String get invLeftNoOrderLegacyPath => 'No order (legacy path)';
+
+  @override
+  String invLeftOrderP0(String p0) {
+    return 'Order #$p0';
+  }
+
+  @override
+  String invLeftBomP0MaterialWarehouseP1Product(
+    String p0,
+    String p1,
+    String p2,
+  ) {
+    return 'BOM #$p0 · material warehouse #$p1 · product warehouse #$p2';
+  }
+
+  @override
+  String invLeftTotalAfterRowsP0(String p0) {
+    return 'Total after rows: $p0';
+  }
+
+  @override
+  String invLeftNetAdditionsDeductionsP0(String p0) {
+    return 'Net additions/deductions: $p0';
+  }
+
+  @override
+  String invLeftTaxOnAdditionsDeductionsP0(String p0) {
+    return 'Tax on additions/deductions: $p0';
+  }
+
+  @override
+  String get invLeftInvoiceSettings => 'Invoice settings';
+
+  @override
+  String get invLeftDocumentLevelWarehouse => 'Document-level warehouse';
+
+  @override
+  String get invLeftSelectWarehouseOptional => 'Select warehouse (optional)';
+
+  @override
+  String get invLeftThisWarehouseIsUsedAtWarehouse =>
+      'This warehouse is used at warehouse-document level. Rows without a warehouse use this one.';
+
+  @override
+  String get invLeftIgnoreCustomerCredit => 'Ignore customer credit';
+
+  @override
+  String get invLeftWhenEnabledTheCreditLimitIs =>
+      'When enabled, the credit limit is not applied to this invoice';
+
+  @override
+  String get invLeftProductionOverheadOperatingCost =>
+      'Production overhead / operating cost';
+
+  @override
+  String get invLeftOperatingCostAmountIrr => 'Operating cost amount (IRR)';
+
+  @override
+  String get invLeftExample50000 => 'Example: 50000';
+
+  @override
+  String get invLeftOperatingAndOverheadCostAddedTo =>
+      'Operating and overhead cost added to product cost';
+
+  @override
+  String get invLeftPrintInvoiceAfterIssue => 'Print invoice after issue';
+
+  @override
+  String get invLeftPrintTheInvoiceImmediatelyAfterSave =>
+      'Print the invoice immediately after save';
+
+  @override
+  String get invLeftPrintOrientation => 'Print orientation';
+
+  @override
+  String get invLeftReceiptPrintersAlwaysPrintPortrait =>
+      'Receipt printers always print portrait';
+
+  @override
+  String get invLeftPortrait => 'Portrait';
+
+  @override
+  String get invLeftShowStampAndSignature => 'Show stamp and signature';
+
+  @override
+  String get invLeftWhenOffStampAndSignatureAre =>
+      'When off, stamp and signature are hidden in the PDF';
+
+  @override
+  String get invLeftQrForOnlineViewValidation =>
+      'QR for online view / validation';
+
+  @override
+  String get invLeftAddAQrCodeAtThe =>
+      'Add a QR code at the top of the printed invoice to open the online copy';
+
+  @override
+  String get invLeftSendToTaxInbox => 'Send to tax inbox';
+
+  @override
+  String get invLeftSendTheInvoiceToTheTax =>
+      'Send the invoice to the tax authority inbox after save';
+
+  @override
+  String get invLeftPrintSettingsApplyOnlyToFinal =>
+      '• Print settings apply only to final invoices\n';
+
+  @override
+  String get invLeftTaxInboxSendIsOnlyAvailable =>
+      '• Tax inbox send is only available for sales invoices and sales returns\n';
+
+  @override
+  String get invLeftDraftInvoicesAreNotSentTo =>
+      '• Draft invoices are not sent to the tax inbox';
+
+  @override
+  String get rptLeftKardex => 'Kardex';
+
+  @override
+  String get rptLeftDetail => 'Detail';
+
+  @override
+  String get rptLeftTransaction => 'Transaction';
+
+  @override
+  String get rptLeftSubsidiary => 'Subsidiary';
+
+  @override
+  String get rptLeftFullSubsidiary => 'Full subsidiary';
+
+  @override
+  String get rptLeftPurchaseDetail => 'Purchase detail';
+
+  @override
+  String get rptLeftSalesDetail => 'Sales detail';
+
+  @override
+  String get rptLeftSupplier => 'Supplier';
+
+  @override
+  String get rptLeftVisit => 'Visit';
+
+  @override
+  String get rptLeftKardex2 => 'Kardex';
+
+  @override
+  String get rptLeftStockCount => 'Stock count';
+
+  @override
+  String get rptLeftTransfer => 'Transfer';
+
+  @override
+  String get rptLeftSlowMoving => 'Slow moving';
+
+  @override
+  String get rptLeftNonMoving => 'Non-moving';
+
+  @override
+  String get rptLeftShortage => 'Shortage';
+
+  @override
+  String get rptLeftLot => 'Lot';
+
+  @override
+  String get rptLeftPerishable => 'Perishable';
+
+  @override
+  String get rptLeftInterWarehouse => 'Inter-warehouse';
+
+  @override
+  String get rptLeftItemMovement => 'Item movement';
+
+  @override
+  String get rptLeftValue => 'Value';
+
+  @override
+  String get rptLeftIrr => 'IRR';
+
+  @override
+  String get rptLeftInventoryTurnover => 'Inventory turnover';
+
+  @override
+  String get rptLeftTurnover => 'Turnover';
+
+  @override
+  String get rptLeftRank => 'Rank';
+
+  @override
+  String get rptLeftTop => 'Top';
+
+  @override
+  String get rptLeftProductionOrder => 'Production order';
+
+  @override
+  String get rptLeftOverdue => 'Overdue';
+
+  @override
+  String get rptLeftCost => 'Cost';
+
+  @override
+  String get rptLeftVariance => 'Variance';
+
+  @override
+  String get rptLeftFinancialPosition => 'Financial position';
+
+  @override
+  String get rptLeftAsset => 'Asset';
+
+  @override
+  String get rptLeftLiability => 'Liability';
+
+  @override
+  String get rptLeftFinancialReport => 'Financial report';
+
+  @override
+  String get rptLeftAccountReview => 'Account review';
+
+  @override
+  String get rptLeftTree => 'Tree';
+
+  @override
+  String get rptLeftCumulative => 'Cumulative';
+
+  @override
+  String get rptLeftActivity => 'Activity';
+
+  @override
+  String get rptLeftWebhook => 'Webhook';
+
+  @override
+  String get rptLeftOrder => 'Order';
+
+  @override
+  String get rptLeftQueue => 'Queue';
+
+  @override
+  String get rptLeftConflict => 'Conflict';
+
+  @override
+  String get rptLeftAssets => 'Assets';
+
+  @override
+  String get rptLeftLedger => 'Ledger';
+
+  @override
+  String get rptLeftFixedAsset => 'Fixed asset';
+
+  @override
+  String get rptLeftDisclosure => 'Disclosure';
+
+  @override
+  String get rptLeftStandard11 => 'Standard 11';
+
+  @override
+  String get rptLeftArticle149 => 'Article 149';
+
+  @override
+  String get rptLeftCapitalPurchase => 'Capital purchase';
+
+  @override
+  String get rptLeftWriteOff => 'Write-off';
+
+  @override
+  String get rptLeftAssetSale => 'Asset sale';
+
+  @override
+  String get rptLeftDisposalGain => 'Disposal gain';
+
+  @override
+  String get rptLeftLocation => 'Location';
+
+  @override
+  String get rptLeftAssetTracking => 'Asset tracking';
+
+  @override
+  String get rptLeftRepair => 'Repair';
+
+  @override
+  String get rptLeftOverhaul => 'Overhaul';
+
+  @override
+  String get ntfLeftNoEventTypesAreRegisteredOn =>
+      'No event types are registered on the server. Update the system (database migration) and try again, or contact support.';
+
+  @override
+  String ntfLeftFailedToLoadEventsCheckInternet(String p0) {
+    return 'Failed to load events. Check internet or API access. Details: $p0';
+  }
+
+  @override
+  String ntfLeftErrorLoadingTemplateP0(String p0) {
+    return 'Error loading template: $p0';
+  }
+
+  @override
+  String get ntfLeftPleaseSelectAnEventTypeFrom =>
+      'Please select an event type from the server list';
+
+  @override
+  String get ntfLeftTemplateCreatedSubmitItForApproval =>
+      'Template created. Submit it for approval to activate.';
+
+  @override
+  String get ntfLeftTemplateUpdated => 'Template updated';
+
+  @override
+  String get ntfLeftPleaseEnterTheEventAndTemplate =>
+      'Please enter the event and template content';
+
+  @override
+  String get ntfLeftSample => 'Sample';
+
+  @override
+  String ntfLeftPreviewErrorP0(String p0) {
+    return 'Preview error: $p0';
+  }
+
+  @override
+  String ntfLeftP0Toman(String p0) {
+    return '$p0 toman';
+  }
+
+  @override
+  String get ntfLeftHelpAndImportantNotes => 'Help and important notes';
+
+  @override
+  String get ntfLeftReadBeforeSavingSoTheInvalid =>
+      'Read before saving so the invalid-event error does not repeat';
+
+  @override
+  String get ntfLeftTemplateCodeOptionalGeneratedAutomatically =>
+      'Template code (optional — generated automatically)';
+
+  @override
+  String get ntfLeftEGInvoiceCreatedSms => 'e.g. invoice_created_sms';
+
+  @override
+  String get ntfLeftIfLeftEmptyItIsGenerated =>
+      'If left empty, it is generated automatically';
+
+  @override
+  String get ntfLeftTemplateName => 'Template name *';
+
+  @override
+  String get ntfLeftEGInvoiceCreatedSms2 => 'e.g. invoice created SMS';
+
+  @override
+  String get ntfLeftDescriptionOptional => 'Description (optional)';
+
+  @override
+  String get ntfLeftShortDescriptionOfThisTemplate =>
+      'Short description of this template';
+
+  @override
+  String get ntfLeftEventAndChannel => 'Event and channel';
+
+  @override
+  String get ntfLeftEventType => 'Event type *';
+
+  @override
+  String get ntfLeftTheEventThatTriggersTheNotification =>
+      'The event that triggers the notification';
+
+  @override
+  String get ntfLeftSelectingAnEventIsRequired =>
+      'Selecting an event is required';
+
+  @override
+  String get ntfLeftSendChannel => 'Send channel *';
+
+  @override
+  String get ntfLeftSms => 'SMS';
+
+  @override
+  String get ntfLeftEmail => 'Email';
+
+  @override
+  String get ntfLeftRecipientType => 'Recipient type';
+
+  @override
+  String get ntfLeftTemplateContent => 'Template content';
+
+  @override
+  String get ntfLeftSubject => 'Subject *';
+
+  @override
+  String get ntfLeftSubjectIsRequired => 'Subject is required';
+
+  @override
+  String get ntfLeftMessageBody => 'Message body *';
+
+  @override
+  String get ntfLeftEmailBodyUsingVariables => 'Email body using variables...';
+
+  @override
+  String get ntfLeftContentIsRequired => 'Content is required';
+
+  @override
+  String get ntfLeftSmsMustNotExceed500Characters =>
+      'SMS must not exceed 500 characters';
+
+  @override
+  String ntfLeftCharactersP0500(String p0) {
+    return 'Characters: $p0 / 500';
+  }
+
+  @override
+  String ntfLeftCharactersP0(String p0) {
+    return 'Characters: $p0';
+  }
+
+  @override
+  String get ntfLeftRecommendedMaximum2000Characters =>
+      'Recommended maximum: 2000 characters';
+
+  @override
+  String get ntfLeftDailySendLimit => 'Daily send limit';
+
+  @override
+  String get ntfLeftToPreventSpam => 'To prevent spam';
+
+  @override
+  String get ntfLeftANumberBetween1And10000 => 'A number between 1 and 10000';
+
+  @override
+  String get ntfLeftSendAutomatically => 'Send automatically';
+
+  @override
+  String get ntfLeftSendAutomaticallyWhenTheEventOccurs =>
+      'Send automatically when the event occurs';
+
+  @override
+  String get ntfLeftSaveTemplate => 'Save template';
+
+  @override
+  String get ntfLeftSubject2 => 'Subject:';
+
+  @override
+  String get ntfLeftVariablesAndFilters => 'Variables and filters';
+
+  @override
+  String ntfLeftEventP0(String p0) {
+    return 'Event: $p0';
+  }
+
+  @override
+  String ntfLeftTechnicalCodeP0(String p0) {
+    return 'Technical code: $p0';
+  }
+
+  @override
+  String get ntfLeftUseInTheTemplateTapCopy =>
+      'Use in the template (tap copy):';
+
+  @override
+  String get ntfLeftCommonFilters => 'Common filters:';
+
+  @override
+  String get ntfLeftAmountUnit => 'Amount + unit';
+
+  @override
+  String get ntfLeftNumberWithSeparators => 'Number with separators';
+
+  @override
+  String get ntfLeftSpacesAroundInThePatternMatter =>
+      'Spaces around | in the pattern matter (like Jinja2).';
+
+  @override
+  String get crmEntLeftOrganizationContactsUpdated =>
+      'Organization contacts updated';
+
+  @override
+  String get crmEntLeftContactRemovedFromTheOrganization =>
+      'Contact removed from the organization';
+
+  @override
+  String get crmEntLeftOrganizationNameAndBillingPersonAre =>
+      'Organization name and billing person are required';
+
+  @override
+  String get crmEntLeftOrganizationSaved => 'Organization saved';
+
+  @override
+  String get crmEntLeftCompleteTheUserPeriodAmountAnd =>
+      'Complete the user, period, amount, and quota currency';
+
+  @override
+  String get crmEntLeftQuotaSaved => 'Quota saved';
+
+  @override
+  String get crmEntLeftSelectTheManagerAndMember =>
+      'Select the manager and member';
+
+  @override
+  String get crmEntLeftManagerRelationshipSaved => 'Manager relationship saved';
+
+  @override
+  String get crmEntLeftQueueNameAndAtLeastOne =>
+      'Queue name and at least one member are required';
+
+  @override
+  String get crmEntLeftLeadQueueCreated => 'Lead queue created';
+
+  @override
+  String get crmEntLeftRecordLevelPermissionEnabled =>
+      'Record-level permission enabled';
+
+  @override
+  String get crmEntLeftRecordLevelPermissionTurnedOff =>
+      'Record-level permission turned off';
+
+  @override
+  String get crmEntLeftRecordLevelPermission => 'Record-level permission';
+
+  @override
+  String get crmEntLeftWhileOffListsLookAsThey =>
+      'While off, lists look as they do now. When on, each user sees only their own records, records they created, their team, and unassigned queue items.';
+
+  @override
+  String get crmEntLeftApplyPermissionToLeadsAndOpportunities =>
+      'Apply permission to leads and opportunities';
+
+  @override
+  String get crmEntLeftYourTeamTotal => 'Your team total';
+
+  @override
+  String get crmEntLeftYourOpenOpportunitiesAndThoseOf =>
+      'Your open opportunities and those of your team, split by currency';
+
+  @override
+  String get crmEntLeftNoOpenOpportunityIsRecordedFor =>
+      'No open opportunity is recorded for this team.';
+
+  @override
+  String crmEntLeftP0Opportunities(String p0) {
+    return '$p0 opportunities';
+  }
+
+  @override
+  String get crmEntLeftOrganizations => 'Organizations';
+
+  @override
+  String get crmEntLeftTheBillingPersonIsTheAccounting =>
+      'The billing person is the accounting counterparty. The opportunity links only to that person or organization contacts.';
+
+  @override
+  String get crmEntLeftNoOrganizationIsRecordedYet =>
+      'No organization is recorded yet.';
+
+  @override
+  String get crmEntLeftAddContact => 'Add contact';
+
+  @override
+  String get crmEntLeftDeleteOrganization => 'Delete organization';
+
+  @override
+  String crmEntLeftBillingPersonP0(String p0) {
+    return 'Billing person: $p0';
+  }
+
+  @override
+  String get crmEntLeftOrganizationName => 'Organization name';
+
+  @override
+  String get crmEntLeftSearchPerson => 'Search person';
+
+  @override
+  String get crmEntLeftBilling => 'Billing';
+
+  @override
+  String get crmEntLeftSaveOrganization => 'Save organization';
+
+  @override
+  String get crmEntLeftQuota => 'Quota';
+
+  @override
+  String get crmEntLeftAttainmentIsCountedOnlyFromWon =>
+      'Attainment is counted only from won opportunities of the same user and currency in the period.';
+
+  @override
+  String get crmEntLeftNoQuotaIsRecorded => 'No quota is recorded.';
+
+  @override
+  String crmEntLeftP0ToP1(String p0, String p1) {
+    return '$p0 to $p1';
+  }
+
+  @override
+  String get crmEntLeftNoTarget => 'No target';
+
+  @override
+  String crmEntLeftP0(String p0) {
+    return '$p0%';
+  }
+
+  @override
+  String get crmEntLeftDeleteQuota => 'Delete quota';
+
+  @override
+  String get crmEntLeftQuotaUser => 'Quota user';
+
+  @override
+  String get crmEntLeftPeriodStart => 'Period start';
+
+  @override
+  String get crmEntLeftPeriodEnd => 'Period end';
+
+  @override
+  String get crmEntLeftNoActiveCurrencyWasFoundFor =>
+      'No active currency was found for this business.';
+
+  @override
+  String get crmEntLeftSaveQuota => 'Save quota';
+
+  @override
+  String get crmEntLeftManagerStructure => 'Manager structure';
+
+  @override
+  String get crmEntLeftEachMemberHasOneManagerCycles =>
+      'Each member has one manager. Cycles are not allowed.';
+
+  @override
+  String get crmEntLeftNoManagerRelationshipIsRecorded =>
+      'No manager relationship is recorded.';
+
+  @override
+  String crmEntLeftManagerP0(String p0) {
+    return 'Manager: $p0';
+  }
+
+  @override
+  String get crmEntLeftRemoveRelationship => 'Remove relationship';
+
+  @override
+  String get crmEntLeftSaveRelationship => 'Save relationship';
+
+  @override
+  String get crmEntLeftLeadQueues => 'Lead queues';
+
+  @override
+  String get crmEntLeftAQueueMemberCanTakeAn =>
+      'A queue member can take an unassigned lead. If someone else took it first, the request is rejected.';
+
+  @override
+  String get crmEntLeftNoQueueHasBeenCreated => 'No queue has been created.';
+
+  @override
+  String crmEntLeftMembersP0(String p0) {
+    return 'Members: $p0';
+  }
+
+  @override
+  String get crmEntLeftDeleteQueue => 'Delete queue';
+
+  @override
+  String get crmEntLeftQueueName => 'Queue name';
+
+  @override
+  String get crmEntLeftCreateQueue => 'Create queue';
+
+  @override
+  String get crmEntLeftPutLeadInQueue => 'Put lead in queue';
+
+  @override
+  String get crmEntLeftPuttingItInTheQueueClears =>
+      'Putting it in the queue clears the current owner so queue members can take it.';
+
+  @override
+  String get crmEntLeftSearchLead => 'Search lead';
+
+  @override
+  String crmEntLeftLeadP0(String p0) {
+    return 'Lead: $p0';
+  }
+
+  @override
+  String get crmEntLeftLead => 'Lead';
+
+  @override
+  String get crmEntLeftQueue => 'Queue';
+
+  @override
+  String get crmEntLeftTakeFromQueue => 'Take from queue';
+
+  @override
+  String get crmEntLeftSpecifyTheLeadAndQueue => 'Specify the lead and queue';
+
+  @override
+  String get crmEntLeftLeadMovedToTheQueue => 'Lead moved to the queue';
+
+  @override
+  String get crmEntLeftMoveToQueue => 'Move to queue';
+
+  @override
+  String get crmEntLeftMovingALeadRequiresCrmEdit =>
+      'Moving a lead requires CRM edit permission.';
+
+  @override
+  String get crmEntLeftSingleRecordAccess => 'Single-record access';
+
+  @override
+  String get crmEntLeftThisAccessAppliesOnlyWhenRecord =>
+      'This access applies only when record-level permission is on. View shows the record and edit allows changes.';
+
+  @override
+  String get crmEntLeftNoSeparateAccessIsRecorded =>
+      'No separate access is recorded.';
+
+  @override
+  String get crmEntLeftRemoveAccess => 'Remove access';
+
+  @override
+  String get crmEntLeftOpportunity => 'Opportunity';
+
+  @override
+  String get crmEntLeftSearchOpportunity => 'Search opportunity';
+
+  @override
+  String crmEntLeftRecordP0(String p0) {
+    return 'Record: $p0';
+  }
+
+  @override
+  String get crmEntLeftView => 'View';
+
+  @override
+  String get crmEntLeftSpecifyTheRecordAndUser => 'Specify the record and user';
+
+  @override
+  String get crmEntLeftAccessSaved => 'Access saved';
+
+  @override
+  String get crmEntLeftGrantingAccessRequiresCrmEditPermission =>
+      'Granting access requires CRM edit permission.';
+
+  @override
+  String get crmEntLeftQuotaDeleted => 'Quota deleted';
+
+  @override
+  String get crmEntLeftOrganizationDeleted => 'Organization deleted';
+
+  @override
+  String get crmEntLeftQueueDeleted => 'Queue deleted';
+
+  @override
+  String get crmEntLeftLeadTakenFromTheQueue => 'Lead taken from the queue';
+
+  @override
+  String get crmEntLeftManagerRelationshipRemoved =>
+      'Manager relationship removed';
+
+  @override
+  String get crmEntLeftAccessRemoved => 'Access removed';
+
+  @override
+  String crmEntLeftCurrencyP0(String p0) {
+    return 'Currency $p0';
+  }
+
+  @override
+  String get crmEntLeftQuotaPeriod => 'Quota period';
+
+  @override
+  String yeCloseFiscalYearP0(String p0) {
+    return 'Fiscal year $p0';
+  }
+
+  @override
+  String get yeCloseNewFiscalYear => 'New fiscal year';
+
+  @override
+  String yeCloseErrorLoadingTheCurrentFiscalYear(String p0) {
+    return 'Error loading the current fiscal year: $p0';
+  }
+
+  @override
+  String yeCloseErrorLoadingDataP0(String p0) {
+    return 'Error loading data: $p0';
+  }
+
+  @override
+  String yeCloseErrorLoadingPreviewP0(String p0) {
+    return 'Error loading preview: $p0';
+  }
+
+  @override
+  String get yeClosePleaseEnterATitleForThe =>
+      'Please enter a title for the new fiscal year';
+
+  @override
+  String yeCloseNetProfitP0(String p0) {
+    return 'Net profit: $p0';
+  }
+
+  @override
+  String yeCloseNetLossP0(String p0) {
+    return 'Net loss: $p0';
+  }
+
+  @override
+  String get yeCloseConfirmYearEndClosing => 'Confirm year-end closing';
+
+  @override
+  String yeCloseCurrentFiscalYearP0(String p0) {
+    return 'Current fiscal year: $p0';
+  }
+
+  @override
+  String get yeCloseAreYouSureYouWantTo =>
+      'Are you sure you want to close the fiscal year?';
+
+  @override
+  String get yeCloseThisWill => 'This will:\n';
+
+  @override
+  String get yeCloseCloseIncomeAndExpenseAccounts =>
+      '• Close income and expense accounts\n';
+
+  @override
+  String get yeCloseTransferProfitLossToRetainedEarnings =>
+      '• Transfer profit/loss to retained earnings\n';
+
+  @override
+  String get yeCloseCreateTheNewFiscalYear => '• Create the new fiscal year\n';
+
+  @override
+  String get yeCloseWarningThisCannotBeUndone =>
+      'Warning: this cannot be undone.';
+
+  @override
+  String get yeCloseConfirmAndClose => 'Confirm and close';
+
+  @override
+  String get yeCloseYearEndClosingCompleted => 'Year-end closing completed';
+
+  @override
+  String get yeCloseTheFiscalYearWasClosedAnd =>
+      'The fiscal year was closed and all required steps were completed.';
+
+  @override
+  String get yeCloseClosingDocumentCode => 'Closing document code';
+
+  @override
+  String get yeCloseTheOpeningBalanceOfTheNew =>
+      'The opening balance of the new fiscal year was created automatically.';
+
+  @override
+  String get yeCloseYouCanOpenTheNewFiscal =>
+      'You can open the new fiscal year from the accounting menu.';
+
+  @override
+  String yeCloseErrorClosingTheFiscalYearP0(String p0) {
+    return 'Error closing the fiscal year: $p0';
+  }
+
+  @override
+  String get yeCloseErrorClosingTheFiscalYear =>
+      'Error closing the fiscal year';
+
+  @override
+  String get yeCloseClosingTheFiscalYearFailed =>
+      'Closing the fiscal year failed.';
+
+  @override
+  String get yeClosePleaseCheck => 'Please check:\n';
+
+  @override
+  String get yeCloseInternetConnection => '• Internet connection\n';
+
+  @override
+  String get yeCloseRequiredPermissions => '• Required permissions\n';
+
+  @override
+  String get yeCloseThatACurrentFiscalYearExists =>
+      '• That a current fiscal year exists\n';
+
+  @override
+  String get yeCloseThatTheRequiredAccountsExist =>
+      '• That the required accounts exist';
+
+  @override
+  String get yeCloseIncomeAccounts => 'Income accounts';
+
+  @override
+  String get yeCloseExpenseAccounts => 'Expense accounts';
+
+  @override
+  String get yeCloseBeforeClosingTheSystemAutomaticallyBacks =>
+      'Before closing, the system automatically backs up your database. If you missed an entry, you can restore to the point before closing.';
+
+  @override
+  String get yeCloseClosing => 'Closing...';
+
+  @override
+  String yeCloseFromP0ToP1(String p0, String p1) {
+    return 'From $p0 to $p1';
+  }
+
+  @override
+  String get yeCloseProfitAndLossSummary => 'Profit and loss summary';
+
+  @override
+  String get yeCloseTotalIncome => 'Total income:';
+
+  @override
+  String get yeCloseTotalExpenses => 'Total expenses:';
+
+  @override
+  String get yeCloseNetProfit => 'Net profit:';
+
+  @override
+  String get yeCloseNetLoss => 'Net loss:';
+
+  @override
+  String get yeCloseOpeningBalance => 'Opening balance:';
+
+  @override
+  String get yeCloseCurrentYearProfitLoss => 'Current-year profit/loss:';
+
+  @override
+  String get yeCloseClosingBalance => 'Closing balance:';
+
+  @override
+  String yeCloseNetProfitBeforeTaxP0Irr(String p0) {
+    return 'Net profit before tax: $p0 IRR';
+  }
+
+  @override
+  String get yeCloseTaxPercent => 'Tax percent';
+
+  @override
+  String yeCloseNetProfitAfterTaxP0Irr(String p0) {
+    return 'Net profit after tax: $p0 IRR';
+  }
+
+  @override
+  String get yeCloseProfitDistribution => 'Profit distribution';
+
+  @override
+  String yeCloseNetProfitAfterTaxP0Irr2(String p0) {
+    return 'Net profit after tax: $p0 IRR';
+  }
+
+  @override
+  String get yeCloseDistributionPercent => 'Distribution percent';
+
+  @override
+  String get yeCloseDistributionAmount => 'Distribution amount';
+
+  @override
+  String yeCloseRetainedEarningsP0Irr(String p0) {
+    return 'Retained earnings: $p0 IRR';
+  }
+
+  @override
+  String get yeCloseShareholders => 'Shareholders';
+
+  @override
+  String yeCloseP0Shares(String p0) {
+    return '$p0 shares';
+  }
+
+  @override
+  String yeCloseOwnershipP0(String p0) {
+    return 'Ownership: $p0%';
+  }
+
+  @override
+  String yeCloseProfitP0(String p0) {
+    return 'Profit: $p0';
+  }
+
+  @override
+  String get yeClosePostingSettings => 'Posting settings';
+
+  @override
+  String get yeCloseShareholderProfitLossAccount =>
+      'Shareholder profit/loss account';
+
+  @override
+  String get yeCloseAutoIssuePersonBalancingDocument =>
+      'Auto-issue person balancing document';
+
+  @override
+  String get yeCloseNewFiscalYearDetails => 'New fiscal year details';
+
+  @override
+  String get yeCloseFiscalYearEnding140611 => 'Fiscal year ending 1406/1/1';
+
+  @override
+  String get yeCloseInventoryValuationMethod => 'Inventory valuation method';
+
+  @override
+  String get yeCloseIfYouAreNotFamiliarWith =>
+      'If you are not familiar with valuation methods, keep the default.';
+
+  @override
+  String get yeCloseBasicSettings => 'Basic settings';
+
+  @override
+  String get yeCloseRetainedEarningsPriorYears =>
+      'Retained earnings (prior years)';
+
+  @override
+  String get yeCloseAutomaticallyCreateTheNewYearOpening =>
+      'Automatically create the new year opening balance';
+
+  @override
+  String get smsBankSmsPermissionIsRequiredToEnable =>
+      'SMS permission is required to enable this';
+
+  @override
+  String get smsBankTheSmsAssistantWasEnabledFor =>
+      'The SMS assistant was enabled for this business';
+
+  @override
+  String get smsBankSmsDetectionWasTurnedOffFor =>
+      'SMS detection was turned off for this business';
+
+  @override
+  String get smsBankEnterASampleSms => 'Enter a sample SMS';
+
+  @override
+  String get smsBankNoPatternMatchedThisSms => 'No pattern matched this SMS';
+
+  @override
+  String get smsBankDeposit => 'Deposit';
+
+  @override
+  String get smsBankWithdrawal => 'Withdrawal';
+
+  @override
+  String get smsBankBusinessSelectionRequired =>
+      ' · business selection required';
+
+  @override
+  String smsBankMatchP0P1Irr(String p0, String p1) {
+    return 'Match: $p0 $p1 IRR';
+  }
+
+  @override
+  String get smsBankEnableTheFeatureForThisBusiness =>
+      'Enable the feature for this business first';
+
+  @override
+  String get smsBankSimulationReturnedNothingPatternMinimumAmount =>
+      'Simulation returned nothing (pattern / minimum amount)';
+
+  @override
+  String get smsBankEventCreatedPostItFromThe =>
+      'Event created — post it from the notification or inbox';
+
+  @override
+  String get smsBankBankSmsAssistant => 'Bank SMS assistant';
+
+  @override
+  String get smsBankThisFeatureIsOnlyAvailableOn =>
+      'This feature is only available on Android and is not enabled on web.';
+
+  @override
+  String get smsBankEnableForThisBusiness => 'Enable for this business';
+
+  @override
+  String get smsBankOnlyThisBusinessSPatternsAnd =>
+      'Only this business\'s patterns and bank accounts are used for detection';
+
+  @override
+  String get smsBankSmsPermissionIsNotGrantedYet =>
+      'SMS permission is not granted yet — turning it on will request it';
+
+  @override
+  String get smsBankSeveralBusinessesAreActive =>
+      'Several businesses are active';
+
+  @override
+  String get smsBankIfAnSmsMatchesSeveralBusinesses =>
+      'If an SMS matches several businesses, you will be asked which one it belongs to when posting.';
+
+  @override
+  String get smsBankHowYouAreNotified => 'How you are notified';
+
+  @override
+  String get smsBankEventsAreProcessedInTheBackground =>
+      'Events are processed in the background even when the app is closed';
+
+  @override
+  String get smsBankNotificationWithAQuickPostButton =>
+      'Notification with a quick-post button (recommended)';
+
+  @override
+  String get smsBankOpenThePostingPageAutomaticallyAfter =>
+      'Open the posting page automatically after you enter the app';
+
+  @override
+  String get smsBankVibrateSoundWithTheNotification =>
+      'Vibrate / sound with the notification';
+
+  @override
+  String get smsBankMinimumAmountToNotifyIrr =>
+      'Minimum amount to notify (IRR)';
+
+  @override
+  String get smsBankEmptyAllAmounts => 'Empty = all amounts';
+
+  @override
+  String get smsBankQuietHours => 'Quiet hours';
+
+  @override
+  String smsBankFromP000ToP100(String p0, String p1) {
+    return 'From $p0:00 to $p1:00 it is stored in the inbox only';
+  }
+
+  @override
+  String get smsBankThisBusinessSPatterns => 'This business\'s patterns';
+
+  @override
+  String get smsBankNewPattern => 'New pattern';
+
+  @override
+  String smsBankSenderP0(String p0) {
+    return 'Sender: $p0';
+  }
+
+  @override
+  String get smsBankDeletePattern => 'Delete pattern?';
+
+  @override
+  String smsBankDeleteP0(String p0) {
+    return 'Delete “$p0”?';
+  }
+
+  @override
+  String get smsBankTestWithASampleSms => 'Test with a sample SMS';
+
+  @override
+  String get smsBankSenderForAMoreRealisticTest =>
+      'Sender (for a more realistic test)';
+
+  @override
+  String get smsBankEGTejaratOrBankMellat => 'e.g. Tejarat or Bank Mellat';
+
+  @override
+  String get smsBankPasteABankSmsHere => 'Paste a bank SMS here…';
+
+  @override
+  String get smsBankTestMatch => 'Test match';
+
+  @override
+  String get smsBankSimulateEvent => 'Simulate event';
+
+  @override
+  String get smsBankEventInbox => 'Event inbox';
+
+  @override
+  String get smsBankNoEventsRecorded => 'No events recorded';
+
+  @override
+  String get smsBankItAppearsHereAfterABank =>
+      'It appears here after a bank SMS is received';
+
+  @override
+  String get smsBankBusinessSelectionRequired2 => 'Business selection required';
+
+  @override
+  String smsBankBusinessP0(String p0) {
+    return 'Business #$p0';
+  }
+
+  @override
+  String smsBankP0P1Irr(String p0, String p1) {
+    return '$p0 $p1 IRR';
+  }
+
+  @override
+  String get smsBankNoMatchAdjustThePatternOr =>
+      'No match — adjust the pattern or sample';
+
+  @override
+  String smsBankMatchedP0P1Irr(String p0, String p1) {
+    return 'Matched: $p0 $p1 IRR';
+  }
+
+  @override
+  String get smsBankEnterASampleSmsFirst => 'Enter a sample SMS first';
+
+  @override
+  String get smsBankNoAmountWasFoundInThe =>
+      'No amount was found in the sample';
+
+  @override
+  String get smsBankDeposit2 => 'Deposit';
+
+  @override
+  String get smsBankAPatternWasBuiltFromThe =>
+      'A pattern was built from the sample — test it and edit if needed';
+
+  @override
+  String get smsBankPatternNameIsRequired => 'Pattern name is required';
+
+  @override
+  String get smsBankThePatternTemplateIsEmpty =>
+      'The pattern template is empty';
+
+  @override
+  String get smsBankEditPattern => 'Edit pattern';
+
+  @override
+  String get smsBankPatternName => 'Pattern name';
+
+  @override
+  String get smsBankSenderHintsCommaSeparated =>
+      'Sender hints (comma-separated)';
+
+  @override
+  String get smsBankEGTejarat => 'e.g. Tejarat';
+
+  @override
+  String get smsBankLinkedBankAccount => 'Linked bank account';
+
+  @override
+  String get smsBankWhichAccountIsThisSmsType =>
+      'Which account is this SMS type for?';
+
+  @override
+  String get smsBankSelectTheDestinationBankAccountFor =>
+      'Select the destination bank account for this SMS type';
+
+  @override
+  String smsBankSelectedP0(String p0) {
+    return 'Selected: $p0';
+  }
+
+  @override
+  String get smsBankSampleSmsToBuildTestThe =>
+      'Sample SMS (to build/test the pattern)';
+
+  @override
+  String get smsBankBuildPatternFromSample => 'Build pattern from sample';
+
+  @override
+  String get smsBankTestTemplate => 'Test template';
+
+  @override
+  String get smsBankPatternTemplate => 'Pattern template';
+
+  @override
+  String wfNodeErrorLoadingSmsTemplatesP0(String p0) {
+    return 'Error loading SMS templates: $p0';
+  }
+
+  @override
+  String wfNodeErrorLoadingNotificationEventTypesP0(String p0) {
+    return 'Error loading notification event types: $p0';
+  }
+
+  @override
+  String wfNodeSmsTemplateDetailsEstimateP0(String p0) {
+    return 'SMS template details/estimate: $p0';
+  }
+
+  @override
+  String wfNodeErrorLoadingWorkflowTranslationsP0(String p0) {
+    return 'Error loading workflow translations: $p0';
+  }
+
+  @override
+  String wfNodeErrorLoadingTelegramUsersP0(String p0) {
+    return 'Error loading Telegram users: $p0';
+  }
+
+  @override
+  String wfNodeErrorLoadingBaleUsersP0(String p0) {
+    return 'Error loading Bale users: $p0';
+  }
+
+  @override
+  String get wfNodeIranianRial => 'Iranian rial';
+
+  @override
+  String get wfNodeUsDollar => 'US dollar';
+
+  @override
+  String get wfNodeEuro => 'Euro';
+
+  @override
+  String get wfNodeUaeDirham => 'UAE dirham';
+
+  @override
+  String get wfNodeAed => 'AED';
+
+  @override
+  String get wfNodeDirham => 'Dirham';
+
+  @override
+  String get wfNodeSeveralConditionsAndOrOrA =>
+      'Several conditions (AND/OR) or a boolean expression';
+
+  @override
+  String get wfNodeCombineSeveralSimpleConditions =>
+      'Combine several simple conditions';
+
+  @override
+  String get wfNodeBehaviorOnEvaluationError => 'Behavior on evaluation error';
+
+  @override
+  String get wfNodeConditionType => 'Condition type';
+
+  @override
+  String get wfNodeLeftValueOrNodeIdField => 'Left value or \$node_id.field';
+
+  @override
+  String get wfNodeOperator => 'Operator';
+
+  @override
+  String get wfNodeCombineConditionsComplexModeOnly =>
+      'Combine conditions (complex mode only)';
+
+  @override
+  String get wfNodeExpressionModeOnly => 'Expression mode only';
+
+  @override
+  String get wfNodeOnError => 'On error';
+
+  @override
+  String get wfNodeEnterAConditionExpression => 'Enter a condition expression';
+
+  @override
+  String get wfNodeCombinedConditionsEachRowIsA =>
+      'Combined conditions (each row is a simple comparison; combined with AND/OR above)';
+
+  @override
+  String wfNodeConditionP0(String p0) {
+    return 'Condition $p0';
+  }
+
+  @override
+  String get wfNodeAddCondition => 'Add condition';
+
+  @override
+  String get wfNodeItemsSourceArrayOrAReference =>
+      'Items source (array or a reference such as \$node_id)';
+
+  @override
+  String get wfNodeItemVariableName => 'Item variable name';
+
+  @override
+  String get wfNodeIndexVariableName => 'Index variable name';
+
+  @override
+  String get wfNodeMaximumIterations => 'Maximum iterations';
+
+  @override
+  String get wfNodeRangeStart => 'Range start';
+
+  @override
+  String get wfNodeRangeEnd => 'Range end';
+
+  @override
+  String get wfNodeConditionLeftValueOrAReference =>
+      'Condition left value (or a reference such as \$node_id.field)';
+
+  @override
+  String get wfNodeConditionRightValue => 'Condition right value';
+
+  @override
+  String get wfNodeLoadingCurrencies => 'Loading currencies...';
+
+  @override
+  String get wfNodeNoCurrencyFoundPleaseEnterA =>
+      'No currency found. Please enter a currency id.';
+
+  @override
+  String get wfNodeBeforeAssignmentChange => 'Before assignment change';
+
+  @override
+  String get wfNodeAfterAssignmentChange => 'After assignment change';
+
+  @override
+  String get wfNodeLeadCode => 'Lead code';
+
+  @override
+  String get wfNodeUniqueLeadCode => 'Unique lead code';
+
+  @override
+  String get wfNodeStageName => 'Stage name';
+
+  @override
+  String get wfNodeCurrentLeadStageName => 'Current lead stage name';
+
+  @override
+  String get wfNodeOwnerName => 'Owner name';
+
+  @override
+  String get wfNodeAssignedUserName => 'Assigned user name';
+
+  @override
+  String get wfNodePreviousStageName => 'Previous stage name';
+
+  @override
+  String get wfNodeStageTextBeforeChange => 'Stage text before change';
+
+  @override
+  String get wfNodeNewStageName => 'New stage name';
+
+  @override
+  String get wfNodeStageTextAfterChange => 'Stage text after change';
+
+  @override
+  String get wfNodeSourceCode => 'Source code';
+
+  @override
+  String get wfNodeLeadSourceInCrm => 'Lead source in CRM';
+
+  @override
+  String get wfNodeActivityId => 'Activity id';
+
+  @override
+  String get wfNodeActivityRecordId => 'Activity record id';
+
+  @override
+  String get wfNodeActivityCode => 'Activity code';
+
+  @override
+  String get wfNodeUniqueActivityCode => 'Unique activity code';
+
+  @override
+  String get wfNodeActivitySubject => 'Activity subject';
+
+  @override
+  String get wfNodeDealLost => 'Deal lost';
+
+  @override
+  String get wfNodeTrueIfTheStageIsA => 'true if the stage is a losing stage';
+
+  @override
+  String get wfNodeTrigger => 'Trigger';
+
+  @override
+  String get wfNodeAction => 'Action';
+
+  @override
+  String get wfNodeCondition => 'Condition';
+
+  @override
+  String get wfNodeLoop => 'Loop';
+
+  @override
+  String get aiToolBatchQueryBusinessData => 'Batch query';
+
+  @override
+  String get aiToolGetReport => 'Unified report';
+
+  @override
+  String get aiToolSearchCategories => 'Search categories';
+
+  @override
+  String get aiToolListPersonGroups => 'Person groups';
+
+  @override
+  String get aiToolListCurrencies => 'Currency list';
+
+  @override
+  String get aiToolDeletePerson => 'Delete person';
+
+  @override
+  String get aiToolCreateProduct => 'Create product';
+
+  @override
+  String get aiToolUpdateProduct => 'Update product';
+
+  @override
+  String get aiToolCreateCheck => 'Create check';
+
+  @override
+  String get aiToolCreateTransfer => 'Create transfer';
+
+  @override
+  String get aiToolCreateExpenseIncome => 'Create expense/income';
+
+  @override
+  String get aiToolUpdateInvoice => 'Update invoice';
+
+  @override
+  String get aiToolDeleteInvoice => 'Delete invoice';
+
+  @override
+  String get aiToolCreateLead => 'Create CRM lead';
+
+  @override
+  String get aiToolExecuteWorkflow => 'Run workflow';
+
+  @override
+  String get aiToolListWorkflowTriggerCatalog => 'Automation trigger catalog';
+
+  @override
+  String get aiToolListWorkflowActionCatalog => 'Automation action catalog';
+
+  @override
+  String get aiToolListWorkflowBuiltinNodes => 'Condition and loop nodes';
+
+  @override
+  String get aiToolGetWorkflowComponentSchema => 'Workflow component schema';
+
+  @override
+  String get aiToolGetWorkflowDesignRules => 'Workflow design rules';
+
+  @override
+  String get aiToolValidateWorkflowDraft => 'Validate workflow';
+
+  @override
+  String get aiToolGetWorkflow => 'Get workflow';
+
+  @override
+  String get aiToolCreateWorkflow => 'Create automation';
+
+  @override
+  String get aiToolUpdateWorkflow => 'Update automation';
+
+  @override
+  String get aiToolDeleteWorkflow => 'Delete automation';
+
+  @override
+  String get aiToolTestWorkflow => 'Test automation';
+
+  @override
+  String get aiToolGetWorkflowExecutionDebug => 'Workflow execution debug';
+
+  @override
+  String get aiToolPollWorkflowExecution => 'Poll workflow execution';
+
+  @override
+  String get aiToolExportBusinessData => 'Export data';
+
+  @override
+  String get aiToolListQueryableFields2 => 'Queryable fields';
+
+  @override
+  String get aiToolListAvailableReports => 'Allowed reports';
+
+  @override
+  String get aiToolListReportTemplates => 'Report templates';
+
+  @override
+  String get aiToolGetReportTemplate => 'Report template details';
+
+  @override
+  String get aiToolGetReportTemplateScopeCatalog => 'Template scope catalog';
+
+  @override
+  String get aiToolSetDefaultReportTemplate => 'Default template';
+
+  @override
+  String get aiToolPublishReportTemplate => 'Publish report template';
+
+  @override
+  String get aiToolListMarketplacePlugins => 'Plugin catalog';
+
+  @override
+  String get aiToolListBusinessPlugins => 'Business plugins';
+
+  @override
+  String get aiToolGetBasalamOverview => 'Basalam overview';
+
+  @override
+  String get aiToolListBasalamDeadLetter => 'Basalam errors';
+
+  @override
+  String get aiToolAdjustCustomerClubPoints => 'Adjust club points';
+
+  @override
+  String get aiToolRecalculateCustomerClubRfm => 'Recalculate RFM';
+
+  @override
+  String get aiToolUpdateCustomerClubSettings => 'Customer club settings';
+
+  @override
+  String get aiToolGetUserMemory => 'Read assistant memory';
+
+  @override
+  String get aiToolUpdateUserMemory => 'Update standing instructions';
+
+  @override
+  String get aiToolListMemoryItems => 'Learned memory list';
+
+  @override
+  String get aiToolUpsertMemoryItem => 'Save a fact to memory';
+
+  @override
+  String get aiToolDeleteMemoryItem => 'Delete a fact from memory';
+
+  @override
+  String get aiToolReadMemory => 'Read assistant memory';
+
+  @override
+  String get aiToolSearchBusinessKnowledge => 'Search business knowledge';
+
+  @override
+  String get aiToolUpsertMemoryEntry => 'Save to memory';
+
+  @override
+  String get aiToolDeleteMemoryEntry => 'Delete from memory';
+
+  @override
+  String get aiToolGetOaDashboard => 'Office automation dashboard';
+
+  @override
+  String get aiToolGetOaSettings => 'Office automation settings';
+
+  @override
+  String get aiToolUpdateOaSettings => 'Update automation settings';
+
+  @override
+  String get aiToolListOaOrgUnits => 'Organization units';
+
+  @override
+  String get aiToolCreateOaOrgUnit => 'Create organization unit';
+
+  @override
+  String get aiToolUpdateOaOrgUnit => 'Update organization unit';
+
+  @override
+  String get aiToolListOaPositions => 'Positions';
+
+  @override
+  String get aiToolCreateOaPosition => 'Create position';
+
+  @override
+  String get aiToolUpdateOaPosition => 'Update position';
+
+  @override
+  String get aiToolListMyOaPositions => 'My positions';
+
+  @override
+  String get aiToolListOaPositionHolders => 'Position holders';
+
+  @override
+  String get aiToolAssignOaPositionHolder => 'Assign position';
+
+  @override
+  String get aiToolEndOaPositionHolder => 'End position assignment';
+
+  @override
+  String get aiToolListOaDelegations => 'Delegations';
+
+  @override
+  String get aiToolCreateOaDelegation => 'Set delegate';
+
+  @override
+  String get aiToolEndOaDelegation => 'End delegation';
+
+  @override
+  String get aiToolListOaCartable => 'Letter inbox';
+
+  @override
+  String get aiToolGetOaLetter => 'Letter details';
+
+  @override
+  String get aiToolGetOaLetterPrint => 'Print letter';
+
+  @override
+  String get aiToolCreateOaLetterDraft => 'Letter draft';
+
+  @override
+  String get aiToolUpdateOaLetterDraft => 'Update letter draft';
+
+  @override
+  String get aiToolDeleteOaLetterDraft => 'Delete letter draft';
+
+  @override
+  String get aiToolRegisterOaLetter => 'Register and number letter';
+
+  @override
+  String get aiToolReferOaLetter => 'Refer letter';
+
+  @override
+  String get aiToolCompleteOaReferral => 'Act on referral';
+
+  @override
+  String get aiToolReturnOaReferral => 'Return referral';
+
+  @override
+  String get aiToolAddOaParaph => 'Add paraf';
+
+  @override
+  String get aiToolAddOaLetterAttachment => 'Letter attachment';
+
+  @override
+  String get aiToolRemoveOaLetterAttachment => 'Remove letter attachment';
+
+  @override
+  String get aiToolArchiveOaLetter => 'Archive letter';
+
+  @override
+  String get aiToolSetOaFollowUp => 'Set letter follow-up';
+
+  @override
+  String get aiToolLinkOaLetters => 'Link letters';
+
+  @override
+  String get chkLeftReceivable => 'Receivable';
+
+  @override
+  String get chkLeftPayable => 'Payable';
+
+  @override
+  String get chkLeftIssuerParty => 'Issuer / party';
+
+  @override
+  String get chkLeftEndorsedTo => 'Endorsed to';
+
+  @override
+  String get chkLeftIssueDate => 'Issue date';
+
+  @override
+  String get chkLeftSayadId => 'Sayad id';
+
+  @override
+  String get chkLeftBranch => 'Branch';
+
+  @override
+  String get chkLeftOnHandReceivable => 'On hand (receivable)';
+
+  @override
+  String get chkLeftIssuedPayable => 'Issued (payable)';
+
+  @override
+  String get chkLeftDepositedToBank => 'Deposited to bank';
+
+  @override
+  String get chkLeftClearedCollected => 'Cleared/collected';
+
+  @override
+  String get chkLeftEndorsedToAPerson => 'Endorsed to a person';
+
+  @override
+  String get chkLeftReturned => 'Returned';
+
+  @override
+  String get chkLeftBounced => 'Bounced';
+
+  @override
+  String get chkLeftEndorsement => 'Endorsement';
+
+  @override
+  String get chkLeftThisActionIsNotAllowedIn =>
+      'This action is not allowed in the current status';
+
+  @override
+  String get chkLeftThisActionCannotBePerformedOn =>
+      'This action cannot be performed on this check';
+
+  @override
+  String get chkLeftBankReturnIsOnlyAllowedFor =>
+      'Bank return is only allowed for deposited or cleared checks';
+
+  @override
+  String get chkLeftCheckAveraging => 'Check averaging';
+
+  @override
+  String get chkLeftEndorseCheckToAPerson => 'Endorse check to a person';
+
+  @override
+  String get chkLeftDestinationPerson => 'Destination person';
+
+  @override
+  String get chkLeftCollectCheckAtBank => 'Collect check at bank';
+
+  @override
+  String get chkLeftPayPayableCheck => 'Pay payable check';
+
+  @override
+  String get chkLeftAClearedCheckCannotBeReturned =>
+      'A cleared check cannot be returned';
+
+  @override
+  String get chkLeftAVoidedCheckCannotBeReturned =>
+      'A voided check cannot be returned';
+
+  @override
+  String get chkLeftThisCheckHasAlreadyBeenReturned =>
+      'This check has already been returned';
+
+  @override
+  String get chkLeftThePayableCheckWillMoveTo =>
+      'The payable check will move to returned status. Continue?';
+
+  @override
+  String get chkLeftThisCheckHasAlreadyBeenReturned2 =>
+      'This check has already been returned to the issuer';
+
+  @override
+  String get chkLeftCheckReturnType => 'Check return type';
+
+  @override
+  String chkLeftTheCheckWasEndorsedToP0(String p0) {
+    return 'The check was endorsed to $p0.';
+  }
+
+  @override
+  String get chkLeftReturnFromEndorsee => 'Return from endorsee';
+
+  @override
+  String get chkLeftTheCheckStaysInYourHand =>
+      'The check stays in your hand (notes receivable)';
+
+  @override
+  String get chkLeftReturnToIssuer => 'Return to issuer';
+
+  @override
+  String chkLeftCancelEndorsementAndReturnTheCheck(String p0) {
+    return 'Cancel endorsement and return the check to $p0';
+  }
+
+  @override
+  String get chkLeftTheCheckWillComeBackTo =>
+      'The check will come back to you from the endorsee. Continue?';
+
+  @override
+  String get chkLeftEndorsementWillBeCancelledAndThe =>
+      'Endorsement will be cancelled and the check returned to the issuer. Continue?';
+
+  @override
+  String get chkLeftIssuer => 'Issuer';
+
+  @override
+  String chkLeftTheCheckWillLeaveDepositAnd(String p0) {
+    return 'The check will leave deposit and then be returned to $p0. Continue?';
+  }
+
+  @override
+  String chkLeftTheCheckWillBeReturnedTo(String p0) {
+    return 'The check will be returned to $p0 (issuer). Continue?';
+  }
+
+  @override
+  String get chkLeftReturnIsNotAllowedInThe =>
+      'Return is not allowed in the current status';
+
+  @override
+  String get chkLeftInvalidCheckType => 'Invalid check type';
+
+  @override
+  String get chkLeftConfirmReturn => 'Confirm return';
+
+  @override
+  String get chkLeftReturnWasRecorded => 'Return was recorded';
+
+  @override
+  String get chkLeftBounceCheck => 'Bounce check';
+
+  @override
+  String get chkLeftAreYouSureYouWantTo =>
+      'Are you sure you want to bounce this check?';
+
+  @override
+  String get chkLeftDepositCheckToBank => 'Deposit check to bank';
+
+  @override
+  String get chkLeftTheCheckWillMoveToNotes =>
+      'The check will move to notes in collection.';
+
+  @override
+  String get chkLeftAClearedCheckCannotBeDeleted =>
+      'A cleared check cannot be deleted';
+
+  @override
+  String get chkLeftADepositedCheckCannotBeDeleted =>
+      'A deposited check cannot be deleted. Withdraw it from deposit first';
+
+  @override
+  String get chkLeftDeleteCheck => 'Delete check';
+
+  @override
+  String chkLeftAreYouSureYouWantTo2(String p0) {
+    return 'Are you sure you want to delete check $p0?\n\nNote: related accounting documents will also be deleted.';
+  }
+
+  @override
+  String get chkLeftCheckDeleted => 'Check deleted';
+
+  @override
+  String chkLeftErrorDeletingCheckP0(String p0) {
+    return 'Error deleting check: $p0';
+  }
+
+  @override
+  String rpLeftErrorRefreshingTheTableP0(String p0) {
+    return 'Error refreshing the table: $p0';
+  }
+
+  @override
+  String get rpLeftNoReceiptOrPaymentDocumentsWere =>
+      'No receipt or payment documents were found';
+
+  @override
+  String get rpLeftErrorLoadingInstallments => 'Error loading installments';
+
+  @override
+  String get rpLeftNoInstallmentPlanIsRecordedFor =>
+      'No installment plan is recorded for this invoice';
+
+  @override
+  String get hsLeftNewReport => 'New report';
+
+  @override
+  String get hsLeftParamsMustBeAnObject => 'params must be an object';
+
+  @override
+  String get hsLeftParameterJsonIsInvalid => 'Parameter JSON is invalid';
+
+  @override
+  String get hsLeftScriptSyntaxIsValid => 'Script syntax is valid';
+
+  @override
+  String get hsLeftSyntaxError => 'Syntax error';
+
+  @override
+  String get hsLeftTheScriptIsValid => 'The script is valid';
+
+  @override
+  String get hsLeftQueued => 'Queued…';
+
+  @override
+  String get hsLeftRunningInTheBackground => 'Running in the background…';
+
+  @override
+  String hsLeftProgressP0(String p0) {
+    return 'Progress: $p0%';
+  }
+
+  @override
+  String get hsLeftBackgroundRunFailed => 'Background run failed';
+
+  @override
+  String get hsLeftCurrentScript => 'Current script:';
+
+  @override
+  String get hsLeftTheAiScriptWasAppliedTo =>
+      'The AI script was applied to the editor';
+
+  @override
+  String get hsLeftNoValidScriptWasFoundOn =>
+      'No valid script was found on the clipboard';
+
+  @override
+  String get hsLeftTheClipboardScriptWasApplied =>
+      'The clipboard script was applied';
+
+  @override
+  String get hsLeftApplyRecipe => 'Apply recipe';
+
+  @override
+  String get hsLeftReplaceTheCurrentScriptWithThe =>
+      'Replace the current script with the recipe?';
+
+  @override
+  String get hsLeftReplace => 'Replace';
+
+  @override
+  String get hsLeftRecipeApplied => 'Recipe applied';
+
+  @override
+  String get hsLeftSaveTheReportFirst => 'Save the report first';
+
+  @override
+  String get hsLeftVersionRestored => 'Version restored';
+
+  @override
+  String get hsLeftNoRunIsRecordedYet => 'No run is recorded yet.';
+
+  @override
+  String get hsLeftSaveAndPublishTheReportFirst =>
+      'Save and publish the report first';
+
+  @override
+  String get hsLeftOnlyAPublishedReportCanBe =>
+      'Only a published report can be scheduled';
+
+  @override
+  String get hsLeftArchiveReport => 'Archive report';
+
+  @override
+  String get hsLeftArchiveThisReportYouCanOpen =>
+      'Archive this report? You can open it later from the archive list.';
+
+  @override
+  String get hsLeftReportArchived => 'Report archived';
+
+  @override
+  String get hsLeftUntitledReport => 'Untitled report';
+
+  @override
+  String get hsLeftReportSaved => 'Report saved';
+
+  @override
+  String get hsLeftChangesSaved => 'Changes saved';
+
+  @override
+  String get hsLeftReportPublished => 'Report published';
+
+  @override
+  String get hsLeftYouDoNotHavePdfExport => 'You do not have PDF export access';
+
+  @override
+  String get hsLeftPdfIsReady => 'PDF is ready';
+
+  @override
+  String get hsLeftYouDoNotHaveExcelExport =>
+      'You do not have Excel export access';
+
+  @override
+  String get hsLeftExcelIsReady => 'Excel is ready';
+
+  @override
+  String get hsLeftHscriptStudio => 'HScript studio';
+
+  @override
+  String get hsLeftEditHscriptReport => 'Edit HScript report';
+
+  @override
+  String get hsLeftRecipes => 'Recipes';
+
+  @override
+  String get hsLeftBuildWithAi => 'Build with AI';
+
+  @override
+  String get hsLeftValidate => 'Validate';
+
+  @override
+  String get hsLeftRunPreview => 'Run / preview';
+
+  @override
+  String get hsLeftBackgroundRun => 'Background run';
+
+  @override
+  String get hsLeftShowOutputStructure => 'Show output structure';
+
+  @override
+  String get hsLeftApplyFromClipboard => 'Apply from clipboard';
+
+  @override
+  String get hsLeftVersionHistory => 'Version history';
+
+  @override
+  String get hsLeftRunHistory => 'Run history';
+
+  @override
+  String get hsLeftDeliverySchedule => 'Delivery schedule';
+
+  @override
+  String get hsLeftExcelExport => 'Excel export';
+
+  @override
+  String get hsLeftReportTitle => 'Report title';
+
+  @override
+  String hsLeftStepsP0GatewayP1P2Ms(String p0, String p1, String p2) {
+    return 'Steps: $p0 · Gateway: $p1 · ${p2}ms';
+  }
+
+  @override
+  String get hsLeftCodeAndParameters => 'Code and parameters';
+
+  @override
+  String get hsLeftHscriptScript => 'HScript script';
+
+  @override
+  String get hsLeftParameters => 'Parameters';
+
+  @override
+  String get hsLeftForm => 'Form';
+
+  @override
+  String get hsLeftOutputStructure => 'Output structure';
+
+  @override
+  String get hsLeftBuildFixWithAi => 'Build / fix with AI';
+
+  @override
+  String get hsLeftEGTopDebtorsReportWith =>
+      'e.g. top debtors report with KPI and chart';
+
+  @override
+  String get hsLeftModel => 'Model:';
+
+  @override
+  String get crmSeqCreateTask => 'Create task';
+
+  @override
+  String get crmSeqSendSms => 'Send SMS';
+
+  @override
+  String get crmSeqNotifyOwner => 'Notify owner';
+
+  @override
+  String get crmSeqChangeLeadStage => 'Change lead stage';
+
+  @override
+  String get crmSeqChangeOpportunityStage => 'Change opportunity stage';
+
+  @override
+  String get crmSeqDiscountApprovalDraft => 'Discount approval draft';
+
+  @override
+  String get crmSeqNewSequence => 'New sequence';
+
+  @override
+  String get crmSeqNoAutomatedSequenceIsDefinedYet =>
+      'No automated sequence is defined yet.';
+
+  @override
+  String crmSeqP0Steps(String p0) {
+    return '$p0 steps';
+  }
+
+  @override
+  String get crmSeqPreviewWithoutSending => 'Preview without sending';
+
+  @override
+  String get crmSeqDiscountApprovalWorkflowDraftWasCreated =>
+      'Discount approval workflow draft was created';
+
+  @override
+  String get crmSeqThisDraftAlreadyExists => 'This draft already exists';
+
+  @override
+  String get crmSeqThereIsNoStepToPreview => 'There is no step to preview.';
+
+  @override
+  String get crmSeqDeleteSequence => 'Delete sequence';
+
+  @override
+  String crmSeqAreYouSureYouWantTo(String p0) {
+    return 'Are you sure you want to delete sequence “$p0”?';
+  }
+
+  @override
+  String get crmSeqSequenceDeleted => 'Sequence deleted';
+
+  @override
+  String get crmSeqTheStageListCouldNotBe =>
+      'The stage list could not be loaded.';
+
+  @override
+  String get crmSeqSampleCustomer => 'Sample customer';
+
+  @override
+  String get crmSeqSampleCompany => 'Sample company';
+
+  @override
+  String get crmSeqSampleOpportunity => 'Sample opportunity';
+
+  @override
+  String get crmSeqEditSequence => 'Edit sequence';
+
+  @override
+  String get crmSeqScheduledAutomaticActionsOnLeadsAnd =>
+      'Scheduled automatic actions on leads and opportunities';
+
+  @override
+  String get crmSeqName => 'Name *';
+
+  @override
+  String get crmSeqDailySmsCap => 'Daily SMS cap';
+
+  @override
+  String get crmSeqEmptyMeansNoCapHittingThe =>
+      'Empty means no cap. Hitting the cap delays the step by one hour.';
+
+  @override
+  String get crmSeqStopOnCustomerReply => 'Stop on customer reply';
+
+  @override
+  String get crmSeqIfTheCustomerRepliesInWeb =>
+      'If the customer replies in web chat, the active enrollment is cancelled.';
+
+  @override
+  String get crmSeqStopOnClosingTheOpportunity =>
+      'Stop on closing the opportunity';
+
+  @override
+  String get crmSeqClosingASalesOpportunityStopsThat =>
+      'Closing a sales opportunity stops that opportunity sequence.';
+
+  @override
+  String get crmSeqSteps => 'Steps';
+
+  @override
+  String get crmSeqNoStepHasBeenAdded => 'No step has been added.';
+
+  @override
+  String get crmSeqDelayHours => 'Delay (hours)';
+
+  @override
+  String get crmSeqAction => 'Action';
+
+  @override
+  String get crmSeqSmsText => 'SMS text';
+
+  @override
+  String crmSeqPreviewP0(String p0) {
+    return 'Preview: $p0';
+  }
+
+  @override
+  String get crmSeqTaskSubject => 'Task subject';
+
+  @override
+  String get crmSeqNotificationTitle => 'Notification title';
+
+  @override
+  String get crmSeqNotificationBody => 'Notification body';
+
+  @override
+  String get crmSeqAddStep => 'Add step';
+
+  @override
+  String get crmSeqNoStageIsDefinedInThe =>
+      'No stage is defined in the sales pipeline.';
+
+  @override
+  String get crmSeqNoStageIsDefinedInThe2 =>
+      'No stage is defined in the lead funnel.';
+
+  @override
+  String get crmSeqReload => 'Reload';
+
+  @override
+  String get crmSeqNoWinLossReasonIsDefined =>
+      'No win/loss reason is defined for this stage.';
+
+  @override
+  String get crmSeqWinReason => 'Win reason';
+
+  @override
+  String get crmSeqLossReason => 'Loss reason';
+
+  @override
+  String get crmSeqWriteTheSmsTextForEvery =>
+      'Write the SMS text for every send step';
+
+  @override
+  String get crmSeqSelectAStageForTheChange =>
+      'Select a stage for the change-stage step';
+
+  @override
+  String get crmSeqSelectAReasonForAWin =>
+      'Select a reason for a win or loss stage';
+
+  @override
+  String get crmSeqTheSmsCapMustBeA => 'The SMS cap must be a number';
+
+  @override
+  String get crmSeqCrmSequenceReminder => 'CRM sequence reminder';
+
+  @override
+  String get dashLeftReceivable => 'Receivable';
+
+  @override
+  String get dashLeftPayable => 'Payable';
+
+  @override
+  String get dashLeftChecksToday => 'Checks today';
+
+  @override
+  String get dashLeftChecksTomorrow => 'Checks tomorrow';
+
+  @override
+  String get dashLeftChecksThisMonth => 'Checks this month';
+
+  @override
+  String get dashLeftOverdueChecks => 'Overdue checks';
+
+  @override
+  String dashLeftP0P1ItemsP2(String p0, String p1, String p2) {
+    return '$p0 • $p1 • items: $p2';
+  }
+
+  @override
+  String get dashLeftNetLoss => 'Net loss';
+
+  @override
+  String dashLeftItemsP0(String p0) {
+    return 'Items: $p0';
+  }
+
+  @override
+  String dashLeftWeekP0(String p0) {
+    return 'Week $p0';
+  }
+
+  @override
+  String get dashLeftEndorsed => 'Endorsed';
+
+  @override
+  String get dashLeftIssued => 'Issued';
+
+  @override
+  String get dashLeftCleared => 'Cleared';
+
+  @override
+  String get dashLeftSelectStartDate => 'Select start date';
+
+  @override
+  String get dashLeftVisible => 'Visible';
+
+  @override
+  String get dashLeftHidden => 'Hidden';
+
+  @override
+  String get dashLeftNotAdded => 'Not added';
+
+  @override
+  String get dashLeftLatestSalesInvoices => 'Latest sales invoices';
+
+  @override
+  String get dashLeftSalesChart => 'Sales chart';
+
+  @override
+  String get dashLeftTopSellingProducts => 'Top-selling products';
+
+  @override
+  String get dashLeftLatestReceiptsAndPayments =>
+      'Latest receipts and payments';
+
+  @override
+  String get dashLeftDebtorsSummary => 'Debtors summary';
+
+  @override
+  String get dashLeftCreditorsSummary => 'Creditors summary';
+
+  @override
+  String get dashLeftLatestPurchaseInvoices => 'Latest purchase invoices';
+
+  @override
+  String get dashLeftTopCustomers => 'Top customers';
+
+  @override
+  String get dashLeftTopSuppliers => 'Top suppliers';
+
+  @override
+  String get dashLeftProfitAndLossSummary => 'Profit and loss summary';
+
+  @override
+  String get dashLeftCrmCalendar => 'CRM calendar';
+
+  @override
+  String get dashLeftFarvardin => 'Farvardin';
+
+  @override
+  String get dashLeftOrdibehesht => 'Ordibehesht';
+
+  @override
+  String get dashLeftKhordad => 'Khordad';
+
+  @override
+  String get dashLeftTir => 'Tir';
+
+  @override
+  String get dashLeftMordad => 'Mordad';
+
+  @override
+  String get dashLeftShahrivar => 'Shahrivar';
+
+  @override
+  String get dashLeftMehr => 'Mehr';
+
+  @override
+  String get dashLeftAban => 'Aban';
+
+  @override
+  String get dashLeftAzar => 'Azar';
+
+  @override
+  String get dashLeftDey => 'Dey';
+
+  @override
+  String get dashLeftBahman => 'Bahman';
+
+  @override
+  String get dashLeftEsfand => 'Esfand';
+
+  @override
+  String get dashLeftJanuary => 'January';
+
+  @override
+  String get dashLeftFebruary => 'February';
+
+  @override
+  String get dashLeftMarch => 'March';
+
+  @override
+  String get dashLeftApril => 'April';
+
+  @override
+  String get dashLeftMay => 'May';
+
+  @override
+  String get dashLeftJune => 'June';
+
+  @override
+  String get dashLeftJuly => 'July';
+
+  @override
+  String get dashLeftAugust => 'August';
+
+  @override
+  String get dashLeftSeptember => 'September';
+
+  @override
+  String get dashLeftOctober => 'October';
+
+  @override
+  String get dashLeftNovember => 'November';
+
+  @override
+  String get dashLeftDecember => 'December';
+
+  @override
+  String get stV3ThisSectionIsRequiredForInvoices =>
+      'This section is required for invoices.';
+
+  @override
+  String get stV3Design => 'Design';
+
+  @override
+  String get stV3LiveOutputPreview => 'Live output preview';
+
+  @override
+  String get stV3InteractiveDesignCanvas => 'Interactive design canvas';
+
+  @override
+  String get stV3ZoomOut => 'Zoom out';
+
+  @override
+  String get stV3ZoomIn => 'Zoom in';
+
+  @override
+  String stV3FullPageGridP0MmP1(String p0, String p1) {
+    return 'Full-page grid · ${p0}mm$p1';
+  }
+
+  @override
+  String get stV3InvoiceBody => 'Invoice body';
+
+  @override
+  String get stV3ContinueRoll => 'Continue roll';
+
+  @override
+  String get stV3ConnectionPointsMustBeOnThe =>
+      'Connection points must be on the same axis.';
+
+  @override
+  String get stV3ThisConnectionWouldCreateACycle =>
+      'This connection would create a cycle.';
+
+  @override
+  String get stV3ThisPointAlreadyHasAFollower =>
+      'This point already has a follower; attach the new block to the end of that chain.';
+
+  @override
+  String stV3FreeGridP0MmP1(String p0, String p1) {
+    return 'Free · grid ${p0}mm$p1';
+  }
+
+  @override
+  String stV3StartConnectionFromP0(String p0) {
+    return 'Start connection from $p0';
+  }
+
+  @override
+  String stV3ConnectToP0(String p0) {
+    return 'Connect to $p0';
+  }
+
+  @override
+  String get stV3HorizontalCenter => 'Horizontal center';
+
+  @override
+  String get stV3VerticalCenter => 'Vertical center';
+
+  @override
+  String stV3P0DropTheBlockHere(String p0) {
+    return '$p0 — drop the block here';
+  }
+
+  @override
+  String get stV3No1001Date14050727 => 'No. 1001  •  Date: 1405/07/27';
+
+  @override
+  String get stV3PartyNameAndDetails => 'Party name and details';
+
+  @override
+  String stV3SampleItemP0(String p0) {
+    return 'Sample item $p0';
+  }
+
+  @override
+  String get stV3ItemsTotal => 'Items total';
+
+  @override
+  String get stV3CardReader1150000 => 'Card reader — 1,150,000';
+
+  @override
+  String get stV3TheInvoiceNoteIsShownIn =>
+      'The invoice note is shown in this area.';
+
+  @override
+  String get stV3SellerSignature => 'Seller signature';
+
+  @override
+  String get stV3BuyerSignature => 'Buyer signature';
+
+  @override
+  String get stV3PrintTimeDocumentAuthor => 'Print time  •  Document author';
+
+  @override
+  String get stV3CustomText => 'Custom text';
+
+  @override
+  String get stV3FullPageGridDesigner => 'Full-page grid designer';
+
+  @override
+  String get stV3BlockDesigner => 'Block designer';
+
+  @override
+  String get stV3Redo => 'Redo';
+
+  @override
+  String get stV3DropAPieceFromTheList =>
+      'Drop a piece from the list anywhere on the page, then move or resize it freely.';
+
+  @override
+  String get stV3DropAPieceBetweenRowsTo =>
+      'Drop a piece between rows to create a new row, or onto another piece to place them side by side.';
+
+  @override
+  String get stV3PageAndPrint => 'Page and print';
+
+  @override
+  String stV3ActiveVariantP0(String p0) {
+    return 'Active variant: $p0';
+  }
+
+  @override
+  String get stV3EachPaperSizeHasItsOwn =>
+      'Each paper size has its own layout; changing the paper size edits that paper variant.';
+
+  @override
+  String get stV3SelectABlockToShowIts =>
+      'Select a block to show its settings under the page settings.';
+
+  @override
+  String stV3RollP0WithAutomaticHeight(String p0) {
+    return 'Roll $p0 with automatic height';
+  }
+
+  @override
+  String stV3P0P1(String p0, String p1) {
+    return '$p0, $p1';
+  }
+
+  @override
+  String get stV3AppearanceBrandingAndWritingDirection =>
+      'Appearance, branding, and writing direction';
+
+  @override
+  String get stV3OverallInvoiceDirection => 'Overall invoice direction';
+
+  @override
+  String get stV3RightToLeft => 'Right to left';
+
+  @override
+  String get stV3LeftToRight => 'Left to right';
+
+  @override
+  String get stV3ShowLogo => 'Show logo';
+
+  @override
+  String get stV3NoLogo => 'No logo';
+
+  @override
+  String get stV3UploadLogo => 'Upload logo';
+
+  @override
+  String get stV3ChangeLogo => 'Change logo';
+
+  @override
+  String get stV3ShowBusinessName => 'Show business name';
+
+  @override
+  String stV3FontSizeP0(String p0) {
+    return 'Font size: $p0';
+  }
+
+  @override
+  String get stV3DropHere => 'Drop here';
+
+  @override
+  String get stV3DragAPieceIntoThisSection => 'Drag a piece into this section';
+
+  @override
+  String stV3P0Settings(String p0) {
+    return '$p0 settings';
+  }
+
+  @override
+  String get stV3ShowThisSection => 'Show this section';
+
+  @override
+  String get stV3TextAlignmentForThisBlock => 'Text alignment for this block';
+
+  @override
+  String get stV3PlaceOnTheFullPageGrid => 'Place on the full-page grid';
+
+  @override
+  String get stV3AllPartsMoveAndResizeOn =>
+      'All parts move and resize on a shared canvas.';
+
+  @override
+  String get stV3AnchorAndDynamicConnection => 'Anchor and dynamic connection';
+
+  @override
+  String get stV3NowSelectTheAlignedPointOn =>
+      'Now select the aligned point on the target block.';
+
+  @override
+  String get stV3TapOneOfTheBlockGreen =>
+      'Tap one of the block green points, then select the destination point.';
+
+  @override
+  String stV3GapOnThisPaperSizeP0(String p0) {
+    return 'Gap on this paper size: $p0 mm';
+  }
+
+  @override
+  String get stV3InPrintItIsPlacedAfter =>
+      'In print it is placed after the actual height of the destination content.';
+
+  @override
+  String get stV3FixedPointsRelativeToThePage =>
+      'Fixed points relative to the page';
+
+  @override
+  String get stV3BottomConnectionBehaviorInPrint =>
+      'Bottom connection behavior in print';
+
+  @override
+  String get stV3BottomOfTheLastPage => 'Bottom of the last page';
+
+  @override
+  String get stV3BottomOfEveryPage => 'Bottom of every page';
+
+  @override
+  String get stV3KeepTheBlockTogetherAcrossPage =>
+      'Keep the block together across page breaks';
+
+  @override
+  String get stV3UsefulForPaymentTotalsAndSignatures =>
+      'Useful for payment, totals, and signatures.';
+
+  @override
+  String get stV3FullPageGridAndSnap => 'Full-page grid and snap';
+
+  @override
+  String get stV3GridAndSnap => 'Grid and snap';
+
+  @override
+  String get stV3SmartSnap => 'Smart snap';
+
+  @override
+  String get stV3GridMarginEdgesAndElementCenters =>
+      'Grid, margin, edges, and element centers';
+
+  @override
+  String get stV3DragTheElementAnywhereOnThe =>
+      'Drag the element anywhere on the page; use the corner handle to resize.';
+
+  @override
+  String get stV3BlockWidth => 'Block width';
+
+  @override
+  String get stV3Precise60ColumnGrid => 'Precise 60-column grid';
+
+  @override
+  String get stV3FullWidth => 'Full width';
+
+  @override
+  String get stV3Half => 'Half';
+
+  @override
+  String get stV3OneThird => 'One third';
+
+  @override
+  String get stV3OneFourth => 'One fourth';
+
+  @override
+  String get stV3OneFifth => 'One fifth';
+
+  @override
+  String get stV3OneSixth => 'One sixth';
+
+  @override
+  String stV3P0Of60ColumnsP1(String p0, String p1) {
+    return '$p0 of 60 columns ($p1%)';
+  }
+
+  @override
+  String get stV3YouCanAlsoDragTheVertical =>
+      'You can also drag the vertical handle beside the block.';
+
+  @override
+  String get stV3RowHeight => 'Row height';
+
+  @override
+  String get stV3Minimum => 'Minimum';
+
+  @override
+  String get stV3Fixed => 'Fixed';
+
+  @override
+  String stV3HeightP0Mm(String p0) {
+    return 'Height: $p0 mm';
+  }
+
+  @override
+  String get stV3DragTheHorizontalHandleAtThe =>
+      'Drag the horizontal handle at the bottom of the row; double-click to auto-size the height.';
+
+  @override
+  String get stV3SectionTitle => 'Section title';
+
+  @override
+  String get stV3PrintTime => 'Print time';
+
+  @override
+  String get stV3IssuerName => 'Issuer name';
+
+  @override
+  String get stV3LineType => 'Line type';
+
+  @override
+  String get stV3Solid => 'Solid';
+
+  @override
+  String get stV3Dashed => 'Dashed';
+
+  @override
+  String stV3SpacerHeightP0Px(String p0) {
+    return 'Spacer height: ${p0}px';
+  }
+
+  @override
+  String get stV3SummaryRows => 'Summary rows';
+
+  @override
+  String get stCustLogoUploaded => 'Logo uploaded';
+
+  @override
+  String get stCustCustomize => 'Customize';
+
+  @override
+  String get stCustChangeTheSettingsThePdfPreview =>
+      'Change the settings; the PDF preview updates automatically.';
+
+  @override
+  String get stCustColorAndAppearance => 'Color and appearance';
+
+  @override
+  String get stCustPrimaryColor => 'Primary color';
+
+  @override
+  String get stCustAccentColor => 'Accent color';
+
+  @override
+  String get stCustBaseFontSize => 'Base font size';
+
+  @override
+  String get stCustBranding => 'Branding';
+
+  @override
+  String get stCustShowLogo => 'Show logo';
+
+  @override
+  String get stCustCustomLogo => 'Custom logo';
+
+  @override
+  String get stCustNoLogo => 'No logo';
+
+  @override
+  String get stCustChangeLogo => 'Change logo';
+
+  @override
+  String get stCustUploadLogo => 'Upload logo';
+
+  @override
+  String get stCustShowBusinessName => 'Show business name';
+
+  @override
+  String get stCustReceiptSections => 'Receipt sections';
+
+  @override
+  String get stCustBuyerName => 'Buyer name';
+
+  @override
+  String get stCustSellerName => 'Seller name';
+
+  @override
+  String get stCustUnitPriceUnderItemName => 'Unit price under item name';
+
+  @override
+  String get stCustPaymentsList => 'Payments list';
+
+  @override
+  String get stCustFooterNote => 'Footer note';
+
+  @override
+  String get stCustInvoiceVerificationQr => 'Invoice verification QR';
+
+  @override
+  String get stCustPrintTime => 'Print time';
+
+  @override
+  String get stCustIssuerName => 'Issuer name';
+
+  @override
+  String get stCustFinancialSummary => 'Financial summary';
+
+  @override
+  String get stCustInvoiceSections => 'Invoice sections';
+
+  @override
+  String get stCustSellerDetails => 'Seller details';
+
+  @override
+  String get stCustBuyerDetails => 'Buyer details';
+
+  @override
+  String get stCustSignatureArea => 'Signature area';
+
+  @override
+  String get stCustSellerSignature => 'Seller signature';
+
+  @override
+  String get stCustBuyerSignature => 'Buyer signature';
+
+  @override
+  String get stCustReportSections => 'Report sections';
+
+  @override
+  String get stCustDocumentSections => 'Document sections';
+
+  @override
+  String get stCustTotalRow => 'Total row';
+
+  @override
+  String get stCustReceiptSections2 => 'Receipt sections';
+
+  @override
+  String get stCustTransferSections => 'Transfer sections';
+
+  @override
+  String get stCustOriginAndDestination => 'Origin and destination';
+
+  @override
+  String get stCustLabelSections => 'Label sections';
+
+  @override
+  String get stCustItemSummary => 'Item summary';
+
+  @override
+  String get stCustZebraStripes => 'Zebra stripes';
+
+  @override
+  String get stCustNoColumnIsDefined => 'No column is defined.';
+
+  @override
+  String get stCustHoldTheDragIconAndDrag =>
+      'Hold the drag icon and drag to reorder.';
+
+  @override
+  String get stCustColumn => 'Column';
+
+  @override
+  String get stCustNoSummaryRowIsDefined => 'No summary row is defined.';
+
+  @override
+  String get stPageUpgradeToTemplateStudio => 'Upgrade to template studio';
+
+  @override
+  String get stPageThisTemplateWasBuiltWithThe =>
+      'This template was built with the old designer. It will be moved to the new studio to continue. ';
+
+  @override
+  String get stPageSomeDetailsMayNeedAReview =>
+      'Some details may need a review.';
+
+  @override
+  String get stPageNewVersion => '(new version)';
+
+  @override
+  String stPageP0NewVersion(String p0) {
+    return '$p0 (new version)';
+  }
+
+  @override
+  String get stPageTemplateNameIsRequired => 'Template name is required';
+
+  @override
+  String get stPageTemplateSaved => 'Template saved';
+
+  @override
+  String get stPageLeaveWithoutSaving => 'Leave without saving?';
+
+  @override
+  String get stPageUnsavedChangesWillBeLost => 'Unsaved changes will be lost.';
+
+  @override
+  String get stPageAdvancedModeHtml => 'Advanced mode — HTML';
+
+  @override
+  String get stPageTheStudioDesignWillBeConverted =>
+      'The studio design will be converted to HTML/CSS and can no longer be edited in the studio wizard. ';
+
+  @override
+  String get stPageYouCanEditTheCodeIn =>
+      'You can edit the code in the advanced editor.';
+
+  @override
+  String get stPagePageAndPrint => 'Page and print';
+
+  @override
+  String get stPageYouDoNotHavePermissionTo =>
+      'You do not have permission to edit templates';
+
+  @override
+  String get stPageTemplateStudioNew => 'Template studio — new';
+
+  @override
+  String get stPageTemplateStudioEdit => 'Template studio — edit';
+
+  @override
+  String get stPageChangeTemplate => 'Change template';
+
+  @override
+  String get stPageAdvancedMode => 'Advanced mode';
+
+  @override
+  String get stPageStudioOptions => 'Studio options';
+
+  @override
+  String get stPageNotSaved => 'Not saved';
+
+  @override
+  String get stPageChooseAProfessionalTemplateThenCustomize =>
+      'Choose a professional template, then customize it.';
+
+  @override
+  String get stPageTemplateUse => 'Template use';
+
+  @override
+  String get stPageNoTemplateIsSelected => 'No template is selected.';
+
+  @override
+  String get stPageThisDesignWasMigratedFromThe =>
+      'This design was migrated from the old template to v4. Saving creates a new template and does not change the previous version.';
+
+  @override
+  String stPrevPreviewP0(String p0) {
+    return 'Preview · $p0';
+  }
+
+  @override
+  String stPrevP0AutomaticHeight(String p0) {
+    return '$p0 · automatic height';
+  }
+
+  @override
+  String get stPrevRefreshPreview => 'Refresh preview';
+
+  @override
+  String get stPrevQuickPreview => 'Quick preview';
+
+  @override
+  String get stPrevBuildPrintPreview => 'Build print preview';
+
+  @override
+  String get stPrevPrintPreview => 'Print preview';
+
+  @override
+  String get stPrevOpenInANewTab => 'Open in a new tab';
+
+  @override
+  String get stPrevPreparingPreview => 'Preparing preview…';
+
+  @override
+  String get crmActHigh => 'High';
+
+  @override
+  String get crmActNormal => 'Normal';
+
+  @override
+  String get crmActTaskCompleted => 'Task completed';
+
+  @override
+  String get crmActNewActivity => 'New activity';
+
+  @override
+  String get crmActOpenTasksOnly => 'Open tasks only';
+
+  @override
+  String get crmActNoOpenTaskWasFound => 'No open task was found.';
+
+  @override
+  String get crmActUseTheAddButtonToRecord =>
+      'Use the add button to record a new activity (call, meeting, note, and more).';
+
+  @override
+  String crmActDueP0(String p0) {
+    return 'Due: $p0';
+  }
+
+  @override
+  String get crmActCompleteTask => 'Complete task';
+
+  @override
+  String get crmActAutomaticCode => 'Automatic code';
+
+  @override
+  String get crmActTheCodeIsGeneratedAutomatically =>
+      'The code is generated automatically';
+
+  @override
+  String get crmActEnterAManualCode => 'Enter a manual code';
+
+  @override
+  String get crmActManualCode => 'Manual code';
+
+  @override
+  String get crmActExampleA001 => 'Example: A-001';
+
+  @override
+  String get crmActCustomerCanStayEmptyForA =>
+      'Customer (can stay empty for a lead)';
+
+  @override
+  String get crmActActivityDate => 'Activity date';
+
+  @override
+  String get crmActTaskFollowUp => 'Task / follow-up';
+
+  @override
+  String get crmActSaveAsATask => 'Save as a task';
+
+  @override
+  String get crmActForFollowUpWithADue =>
+      'For follow-up with a due date and owner';
+
+  @override
+  String get crmActDueNotSet => 'Due: not set';
+
+  @override
+  String get crmActOwner => 'Owner';
+
+  @override
+  String get crmActSelectEitherACustomerOrA =>
+      'Select either a customer or a lead';
+
+  @override
+  String get crmLdSaveView => 'Save view';
+
+  @override
+  String get crmLdViewName => 'View name';
+
+  @override
+  String get crmLdSharedWithTeam => 'Shared with team';
+
+  @override
+  String get crmLdViewSaved => 'View saved';
+
+  @override
+  String get crmLdNextReminder => 'Next reminder';
+
+  @override
+  String get crmLdLeadsCsvWasSaved => 'leads.csv was saved';
+
+  @override
+  String crmLdExportErrorP0(String p0) {
+    return 'Export error: $p0';
+  }
+
+  @override
+  String get crmLdKanban => 'Kanban';
+
+  @override
+  String get crmLdCrmSearchCtrlK => 'CRM search (Ctrl+K)';
+
+  @override
+  String get crmLdExportCsv => 'Export CSV';
+
+  @override
+  String get crmLdNewLead => 'New lead';
+
+  @override
+  String get crmLdNameCompanyMobileEmail => 'Name, company, mobile, email';
+
+  @override
+  String get crmLdLeadFunnel => 'Lead funnel';
+
+  @override
+  String get crmLdFunnelFilter => 'Funnel filter';
+
+  @override
+  String get crmLdSelectALeadFunnelFirstTo =>
+      'Select a lead funnel first to see the kanban view.';
+
+  @override
+  String get crmLdNoLeadHasBeenRecordedYet => 'No lead has been recorded yet.';
+
+  @override
+  String get crmLdFirstDefineALeadFunnelProcess =>
+      'First define a lead-funnel process from the Processes and funnel stages menu.';
+
+  @override
+  String get crmLdAddLead => 'Add lead';
+
+  @override
+  String get crmLdConverted => 'Converted';
+
+  @override
+  String get crmLdSlaDeadlineHasPassed => 'SLA deadline has passed';
+
+  @override
+  String get crmLdViewEdit => 'View / edit';
+
+  @override
+  String get crmLdSelectALeadFunnelToSee =>
+      'Select a lead funnel to see the kanban view.';
+
+  @override
+  String get crmLdLeadStageUpdated => 'Lead stage updated';
+
+  @override
+  String crmLdLeadWasConvertedToACustomer(String p0) {
+    return 'Lead was converted to a customer$p0';
+  }
+
+  @override
+  String get crmLdLeadDeleted => 'Lead deleted';
+
+  @override
+  String get crmDlSaveView => 'Save view';
+
+  @override
+  String get crmDlViewName => 'View name';
+
+  @override
+  String get crmDlSharedWithTeam => 'Shared with team';
+
+  @override
+  String get crmDlViewSaved => 'View saved';
+
+  @override
+  String get crmDlProbability => 'Probability %';
+
+  @override
+  String get crmDlExpectedCloseDate => 'Expected close date';
+
+  @override
+  String get crmDlDealsCsvWasSaved => 'deals.csv was saved';
+
+  @override
+  String crmDlExportErrorP0(String p0) {
+    return 'Export error: $p0';
+  }
+
+  @override
+  String get crmDlKanban => 'Kanban';
+
+  @override
+  String get crmDlCrmSearchCtrlK => 'CRM search (Ctrl+K)';
+
+  @override
+  String get crmDlExportCsv => 'Export CSV';
+
+  @override
+  String get crmDlNewSalesOpportunity => 'New sales opportunity';
+
+  @override
+  String get crmDlTitleCustomerName => 'Title, customer name';
+
+  @override
+  String get crmDlPipelineFilter => 'Pipeline filter';
+
+  @override
+  String get crmDlSelectASalesPipelineFirstTo =>
+      'Select a sales pipeline first to see the kanban view.';
+
+  @override
+  String get crmDlNoSalesOpportunityHasBeenRecorded =>
+      'No sales opportunity has been recorded yet.';
+
+  @override
+  String get crmDlFirstDefineASalesPipelineProcess =>
+      'First define a sales-pipeline process from the Processes and funnel stages menu.';
+
+  @override
+  String get crmDlAddSalesOpportunity => 'Add sales opportunity';
+
+  @override
+  String crmDlWonP0(String p0) {
+    return 'Won: $p0';
+  }
+
+  @override
+  String crmDlLostP0(String p0) {
+    return 'Lost: $p0';
+  }
+
+  @override
+  String get crmDlViewEdit => 'View / edit';
+
+  @override
+  String get crmDlSelectASalesPipelineToSee =>
+      'Select a sales pipeline to see the kanban view.';
+
+  @override
+  String get crmDlOpportunityStageUpdated => 'Opportunity stage updated';
+
+  @override
+  String get crmDlSalesOpportunityDeleted => 'Sales opportunity deleted';
+
+  @override
+  String get crmLdRTheLeadWasAssignedToYou => 'The lead was assigned to you';
+
+  @override
+  String get crmLdRStageUpdated => 'Stage updated';
+
+  @override
+  String get crmLdRFollowUpCleared => 'Follow-up cleared';
+
+  @override
+  String get crmLdRFollowUpSet => 'Follow-up set';
+
+  @override
+  String crmLdRLeadWasConvertedToACustomer(String p0) {
+    return 'Lead was converted to a customer$p0';
+  }
+
+  @override
+  String get crmLdRLeadDeleted => 'Lead deleted';
+
+  @override
+  String crmLdRRecordP0(String p0) {
+    return 'Record $p0';
+  }
+
+  @override
+  String get crmLdRNumberCopied => 'Number copied';
+
+  @override
+  String get crmLdRFullEdit => 'Full edit';
+
+  @override
+  String get crmLdROrganization => 'Organization';
+
+  @override
+  String get crmLdRNoOrganization => 'No organization';
+
+  @override
+  String get crmLdRNoOrganizationHasThisPersonAs =>
+      'No organization has this person as billing or contact.';
+
+  @override
+  String get crmLdRALeadWithoutACustomerCan =>
+      'A lead without a customer can attach to any organization. After conversion, the new customer becomes a contact of that organization.';
+
+  @override
+  String get crmLdRLinkToOrganization => 'Link to organization';
+
+  @override
+  String get crmLdRChangeOrganization => 'Change organization';
+
+  @override
+  String get crmLdRConverted => 'Converted';
+
+  @override
+  String crmLdROwnerP0(String p0) {
+    return 'Owner: $p0';
+  }
+
+  @override
+  String get crmLdRFunnelStage => 'Funnel stage';
+
+  @override
+  String get crmLdRFunnelStagesAreNotAvailable =>
+      'Funnel stages are not available.';
+
+  @override
+  String crmLdRSourceP0(String p0) {
+    return 'Source: $p0';
+  }
+
+  @override
+  String get crmLdRNoDescriptionHasBeenRecorded =>
+      'No description has been recorded.';
+
+  @override
+  String get crmLdRTask => 'Task';
+
+  @override
+  String get crmLdRTimeline => 'Timeline';
+
+  @override
+  String get crmDlRStageUpdated => 'Stage updated';
+
+  @override
+  String get crmDlRFollowUpCleared => 'Follow-up cleared';
+
+  @override
+  String get crmDlRFollowUpSet => 'Follow-up set';
+
+  @override
+  String get crmDlRProformaIssued => 'Proforma issued';
+
+  @override
+  String get crmDlROrganization => 'Organization';
+
+  @override
+  String get crmDlRNoOrganization => 'No organization';
+
+  @override
+  String get crmDlRNoOrganizationHasThisPersonAs =>
+      'No organization has this person as billing or contact.';
+
+  @override
+  String get crmDlRSalesOpportunityDeleted => 'Sales opportunity deleted';
+
+  @override
+  String crmDlRRecordP0(String p0) {
+    return 'Record $p0';
+  }
+
+  @override
+  String get crmDlRFullEdit => 'Full edit';
+
+  @override
+  String get crmDlRCloseDeal => 'Close deal';
+
+  @override
+  String get crmDlRIssueProforma => 'Issue proforma';
+
+  @override
+  String get crmDlRForecastCategory => 'Forecast category';
+
+  @override
+  String get crmDlRClosedWonIsClosedLostIs =>
+      'Closed won is closed; lost is discarded. On an open opportunity only pipeline, likely, and commit can be replaced.';
+
+  @override
+  String get crmDlRPipeline => 'Pipeline';
+
+  @override
+  String get crmDlRLikely => 'Likely';
+
+  @override
+  String get crmDlRLinkToOrganization => 'Link to organization';
+
+  @override
+  String get crmDlRClosed => 'Closed';
+
+  @override
+  String get crmDlRPipelineStage => 'Pipeline stage';
+
+  @override
+  String get crmDlRPipelineStagesAreNotAvailable =>
+      'Pipeline stages are not available.';
+
+  @override
+  String get crmDlRAmountAndDetails => 'Amount and details';
+
+  @override
+  String crmDlRWinProbabilityP0(String p0) {
+    return 'Win probability: $p0%';
+  }
+
+  @override
+  String crmDlRExpectedCloseDateP0(String p0) {
+    return 'Expected close date: $p0';
+  }
+
+  @override
+  String crmDlROpportunityLinesP0(String p0) {
+    return 'Opportunity lines ($p0)';
+  }
+
+  @override
+  String get crmDlRTimeline => 'Timeline';
+
+  @override
+  String get crmDlRClosedWon => 'Closed (won)';
+
+  @override
+  String get crmDlRDiscarded => 'Discarded';
+
+  @override
+  String crmDlRWinChanceBasedOnThisBusiness(String p0) {
+    return 'Win chance based on this business history: $p0 of 100';
+  }
+
+  @override
+  String crmDlRTheForecastScoreActivatesAfterP0(String p0, String p1) {
+    return 'The forecast score activates after $p0 closed opportunities. $p1 opportunities are closed so far.';
+  }
+
+  @override
+  String get crmDlRForecastScore => 'Forecast score';
+
+  @override
+  String get crmDlRHistoricalWinRateNotABlack =>
+      'Historical win rate, not a black-box model';
+
+  @override
+  String get crmDlRClosedOpportunityVolumeIsNotEnough =>
+      'Closed opportunity volume is not enough yet';
+
+  @override
+  String get crm360NewOpportunity => 'New opportunity';
+
+  @override
+  String get crm360SelectACustomerToSeeThe =>
+      'Select a customer to see the 360 view.';
+
+  @override
+  String get crm360OpenOpportunities => 'Open opportunities';
+
+  @override
+  String get crm360ClosedOpportunities => 'Closed opportunities';
+
+  @override
+  String get crm360OpenTasks => 'Open tasks';
+
+  @override
+  String crm360DueP0(String p0) {
+    return 'Due: $p0';
+  }
+
+  @override
+  String crm360P0Seconds(String p0) {
+    return '$p0 seconds';
+  }
+
+  @override
+  String get crm360Timeline => 'Timeline';
+
+  @override
+  String get crm360NoEventHasBeenRecorded => 'No event has been recorded.';
+
+  @override
+  String get crm360NoTransaction => 'No transaction';
+
+  @override
+  String get crm360BalanceFromTheLedger => 'Balance from the ledger';
+
+  @override
+  String get crm360LedgerBalanceOpenInvoicesFromThe =>
+      'Ledger balance; open invoices from the last 100 sales invoices';
+
+  @override
+  String get crm360OpenInvoice => 'Open invoice';
+
+  @override
+  String crm360P0Remaining(String p0) {
+    return '$p0 remaining';
+  }
+
+  @override
+  String get crm360SalesDepth => 'Sales depth';
+
+  @override
+  String get crm360TheSalesSummaryCouldNotBe =>
+      'The sales summary could not be read from invoices.';
+
+  @override
+  String get crm360NoRecordedCost => 'No recorded cost';
+
+  @override
+  String crm360P0Incomplete(String p0) {
+    return '$p0 · incomplete';
+  }
+
+  @override
+  String get crm360FromTheLast300InvoicesDifferent =>
+      'From the last 300 invoices; different currencies are not summed';
+
+  @override
+  String get crm360SalesAndReturnsFromInvoicesThe =>
+      'Sales and returns from invoices. The balance is the ledger balance';
+
+  @override
+  String crm360P0SalesP1ReturnsP2Net(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+    String p4,
+  ) {
+    return '$p0: sales $p1, returns $p2, net $p3, margin $p4';
+  }
+
+  @override
+  String get crm360ConfirmedSales => 'Confirmed sales';
+
+  @override
+  String get crm360Margin => 'Margin';
+
+  @override
+  String get crm360OpenDocuments => 'Open documents';
+
+  @override
+  String get crm360LinkedReceipts => 'Linked receipts';
+
+  @override
+  String get crm360RepeatPurchase => 'Repeat purchase';
+
+  @override
+  String crm360P0InvoicesLastP1(String p0, String p1) {
+    return '$p0 invoices · last $p1';
+  }
+
+  @override
+  String get crm360ClosedOpportunities2 => 'Closed opportunities';
+
+  @override
+  String get crm360OpenAmount => 'Open amount';
+
+  @override
+  String get crm360ClosedAmount => 'Closed amount';
+
+  @override
+  String crmRepLoadingTheProcessListFailedP0(String p0) {
+    return 'Loading the process list failed: $p0';
+  }
+
+  @override
+  String get crmRepYouDoNotHavePermissionTo =>
+      'You do not have permission to view CRM reports';
+
+  @override
+  String get crmRepCrmReports => 'CRM reports';
+
+  @override
+  String get crmRepPipeline => 'Pipeline';
+
+  @override
+  String get crmRepLeadFunnel => 'Lead funnel';
+
+  @override
+  String get crmRepStaffPerformance => 'Staff performance';
+
+  @override
+  String get crmRepSalesTrend => 'Sales trend';
+
+  @override
+  String get crmRepWinReasons => 'Win reasons';
+
+  @override
+  String get crmRepLossReasons => 'Loss reasons';
+
+  @override
+  String get crmRepNoDataIsAvailable => 'No data is available.';
+
+  @override
+  String get crmRepConverted => 'Converted';
+
+  @override
+  String get crmRepConversionRate => 'Conversion rate';
+
+  @override
+  String get crmRepClosed => 'Closed';
+
+  @override
+  String get crmRepRevenueForecastWeighted => 'Revenue forecast (weighted)';
+
+  @override
+  String get crmRepDateRangeByOpportunityCreated =>
+      'Date range (by opportunity created):';
+
+  @override
+  String get crmRepDateRangeByLeadCreated => 'Date range (by lead created):';
+
+  @override
+  String get crmRepLeadCount => 'Lead count';
+
+  @override
+  String get crmRepOnlyYourPerformanceIsShownViewing =>
+      'Only your performance is shown. Viewing all staff needs the All-team staff performance report permission.';
+
+  @override
+  String get crmTkTaskCompleted => 'Task completed';
+
+  @override
+  String get crmTkDueDateMovedToTomorrow10 =>
+      'Due date moved to tomorrow 10:00';
+
+  @override
+  String get crmTkHigh => 'High';
+
+  @override
+  String get crmTkNormal => 'Normal';
+
+  @override
+  String crmTkOpenTasksP0(String p0) {
+    return 'Open tasks ($p0)';
+  }
+
+  @override
+  String crmTkFollowUpsP0(String p0) {
+    return 'Follow-ups ($p0)';
+  }
+
+  @override
+  String crmTkSlaBreachesP0(String p0) {
+    return 'SLA breaches ($p0)';
+  }
+
+  @override
+  String get crmTkNoOpenTaskIsAssignedTo => 'No open task is assigned to you.';
+
+  @override
+  String get crmTkTask => 'Task';
+
+  @override
+  String crmTkDueP0(String p0) {
+    return 'Due: $p0';
+  }
+
+  @override
+  String get crmTkSnoozeToTomorrow => 'Snooze to tomorrow';
+
+  @override
+  String get crmTkCompleteTask => 'Complete task';
+
+  @override
+  String get crmTkThereIsNoDueFollowUp => 'There is no due follow-up.';
+
+  @override
+  String get crmTkThereIsNoSlaBreach => 'There is no SLA breach.';
+
+  @override
+  String crmTkSlaDeadlineP0(String p0) {
+    return 'SLA deadline: $p0';
+  }
+
+  @override
+  String get crmDashCrmDashboard => 'CRM dashboard';
+
+  @override
+  String get crmDashCrmSearchCtrlK => 'CRM search (Ctrl+K)';
+
+  @override
+  String get crmDashChatWithTheAiAssistant => 'Chat with the AI assistant';
+
+  @override
+  String crmDashP0Converted(String p0) {
+    return '$p0 converted';
+  }
+
+  @override
+  String crmDashP0Closed(String p0) {
+    return '$p0 closed';
+  }
+
+  @override
+  String get crmDashConversionRate => 'Conversion rate';
+
+  @override
+  String get crmDashLeadToCustomer => 'Lead to customer';
+
+  @override
+  String get crmDashTotalOpportunityAmount => 'Total opportunity amount';
+
+  @override
+  String get crmDashOpen => 'Open';
+
+  @override
+  String get crmDashMyTasksAndFollowUps => 'My tasks and follow-ups';
+
+  @override
+  String get crmDashCustomer360 => 'Customer 360';
+
+  @override
+  String get crmDashMyDay => 'My day';
+
+  @override
+  String get crmDashFollowUpsWorkQueueAndQuick =>
+      'Follow-ups, work queue, and quick sales shortcuts';
+
+  @override
+  String get crmDashUpcomingFollowUps => 'Upcoming follow-ups';
+
+  @override
+  String crmDashP0Items(String p0) {
+    return '$p0 items';
+  }
+
+  @override
+  String get crmDashLeadsAndSalesOpportunitiesWithFollow =>
+      'Leads and sales opportunities with follow-ups in the next 7 days';
+
+  @override
+  String get crmDashNoFollowUpIsScheduledFor =>
+      'No follow-up is scheduled for the next 7 days.';
+
+  @override
+  String get crmDashMyWorkQueue => 'My work queue';
+
+  @override
+  String crmDashP0OverdueTasks(String p0) {
+    return '$p0 overdue tasks';
+  }
+
+  @override
+  String get crmDashThereIsNoOverdueActionIn =>
+      'There is no overdue action in your queue.';
+
+  @override
+  String get crmDashStaleOpportunities => 'Stale opportunities';
+
+  @override
+  String crmDashMoreThanP0DaysInThe(String p0) {
+    return 'More than $p0 days in the current stage';
+  }
+
+  @override
+  String get crmDashNoOpenOpportunityHasPassedThis =>
+      'No open opportunity has passed this limit.';
+
+  @override
+  String get crmSetAutomationSettingsSaved => 'Automation settings saved';
+
+  @override
+  String get crmSetNewTag => 'New tag';
+
+  @override
+  String get crmSetColorForExample4caf50 => 'Color (for example #4CAF50)';
+
+  @override
+  String get crmSetTagAdded => 'Tag added';
+
+  @override
+  String get crmSetNewWinReason => 'New win reason';
+
+  @override
+  String get crmSetNewLossReason => 'New loss reason';
+
+  @override
+  String get crmSetCodeLatin => 'Code * (Latin)';
+
+  @override
+  String get crmSetReasonAdded => 'Reason added';
+
+  @override
+  String get crmSetAtLeastOneAllowedOriginSuch =>
+      'At least one allowed origin, such as shop.example.com, is required';
+
+  @override
+  String get crmSetDoNotLeaveAllowedOriginEmpty =>
+      'Do not leave allowed origin empty. A widget without an origin can be embedded from any site.';
+
+  @override
+  String get crmSetNoReasonIsDefined => 'No reason is defined.';
+
+  @override
+  String get crmSetAddReason => 'Add reason';
+
+  @override
+  String get crmSetFileUploadInWebChat => 'File upload in web chat';
+
+  @override
+  String get crmSetWhenEnabledChatWidgetVisitorsCan =>
+      'When enabled, chat widget visitors can send images and files. ';
+
+  @override
+  String get crmSetRequiresAnActiveStoragePlanAnd =>
+      'Requires an active storage plan and enough capacity.';
+
+  @override
+  String get crmSetSalesAutomation => 'Sales automation';
+
+  @override
+  String get crmSetSlaRulesAutomaticAssignmentAndFollow =>
+      'SLA rules, automatic assignment, and follow-ups.';
+
+  @override
+  String get crmSetLeadSlaDeadlineHours => 'Lead SLA deadline (hours)';
+
+  @override
+  String get crmSetDealIdleDays => 'Deal idle days';
+
+  @override
+  String get crmSetAutomaticLeadAssignment => 'Automatic lead assignment';
+
+  @override
+  String get crmSetUsersAllowedForAssignment => 'Users allowed for assignment:';
+
+  @override
+  String get crmSetFollowUpNotifications => 'Follow-up notifications';
+
+  @override
+  String get crmSetSaveAutomationSettings => 'Save automation settings';
+
+  @override
+  String get crmSetNoTagIsDefined => 'No tag is defined.';
+
+  @override
+  String get crmSetAddTag => 'Add tag';
+
+  @override
+  String get crmSetWinReasons => 'Win reasons';
+
+  @override
+  String get crmSetLossReasons => 'Loss reasons';
+
+  @override
+  String get crmSetOriginIsUnrestrictedEditItAnd =>
+      'Origin is unrestricted. Edit it and enter the site domain.';
+
+  @override
+  String get crmProcNewProcess => 'New process';
+
+  @override
+  String get crmProcNoProcessIsDefinedYet => 'No process is defined yet.';
+
+  @override
+  String crmProcP0P1P2Stages(String p0, String p1, String p2) {
+    return '$p0 · $p1 · $p2 stages';
+  }
+
+  @override
+  String get crmProcManageStages => 'Manage stages';
+
+  @override
+  String get crmProcLeadFunnel => 'Lead funnel';
+
+  @override
+  String get crmProcLeadSource => 'Lead source';
+
+  @override
+  String get crmProcProcessDeleted => 'Process deleted';
+
+  @override
+  String get crmProcEditProcess => 'Edit process';
+
+  @override
+  String get crmProcProcessType => 'Process type';
+
+  @override
+  String get crmProcDefaultForThisType => 'Default for this type';
+
+  @override
+  String get crmProcAddStage => 'Add stage';
+
+  @override
+  String get crmProcInvalidProcessId => 'Invalid process id';
+
+  @override
+  String get crmProcStageCode => 'Stage code';
+
+  @override
+  String get crmProcCodeAndNameAreRequired => 'Code and name are required';
+
+  @override
+  String get crmProcStageAdded => 'Stage added';
+
+  @override
+  String get crmProcEditStage => 'Edit stage';
+
+  @override
+  String get crmProcColorSuchAs1d4ed8 => 'Color, such as #1D4ED8';
+
+  @override
+  String get crmProcWonStage => 'Won stage';
+
+  @override
+  String get crmProcLostStage => 'Lost stage';
+
+  @override
+  String get crmProcColorMustLookLike1d4ed8 => 'Color must look like #1D4ED8';
+
+  @override
+  String get crmProcStageSaved => 'Stage saved';
+
+  @override
+  String get crmProcStageDeleted => 'Stage deleted';
+
+  @override
+  String crmProcProcessStagesP0(String p0) {
+    return 'Process stages: $p0';
+  }
+
+  @override
+  String get crmProcNoStageIsDefined => 'No stage is defined';
+
+  @override
+  String get crmProcWon => 'Won';
+
+  @override
+  String get crmProcLost => 'Lost';
+
+  @override
+  String get crmProcMoveUp => 'Move up';
+
+  @override
+  String get crmProcMoveDown => 'Move down';
+
+  @override
+  String get up => 'Up';
+
+  @override
+  String get down => 'Down';
+
+  @override
+  String get width => 'Width';
+
+  @override
+  String get height => 'Height (px)';
+
+  @override
+  String get tableColumns => 'Table columns';
+
+  @override
+  String get rptTplPendingReview => 'Pending review';
+
+  @override
+  String get rptTplObsolete => 'Obsolete';
+
+  @override
+  String get rptTplYouDoNotHavePermissionTo =>
+      'You do not have permission to approve or publish templates';
+
+  @override
+  String rptTplThisTemplateHasWarningsP0Publish(String p0) {
+    return 'This template has warnings:\n\n• $p0\n\nPublish anyway?';
+  }
+
+  @override
+  String get rptTplReasonForObsolescence => 'Reason for obsolescence';
+
+  @override
+  String get rptTplReasonForReturningToDraft => 'Reason for returning to draft';
+
+  @override
+  String get rptTplEnterAReason => 'Enter a reason';
+
+  @override
+  String get rptTplAReasonIsRequired => 'A reason is required';
+
+  @override
+  String get rptTplYouDoNotHavePermissionTo2 =>
+      'You do not have permission to approve templates';
+
+  @override
+  String get rptTplTemplateStatusHistory => 'Template status history';
+
+  @override
+  String get rptTplNoHistoryHasBeenRecorded => 'No history has been recorded';
+
+  @override
+  String get rptTplTemplateStatusChangeManagementReport =>
+      'Template status-change management report';
+
+  @override
+  String get rptTplLast7Days => 'Last 7 days';
+
+  @override
+  String get rptTplLast30Days => 'Last 30 days';
+
+  @override
+  String get rptTplClearDates => 'Clear dates';
+
+  @override
+  String get rptTplTargetStatus => 'Target status';
+
+  @override
+  String rptTplTotalEventsP0(String p0) {
+    return 'Total events: $p0';
+  }
+
+  @override
+  String rptTplPublishCountP0(String p0) {
+    return 'Publish count: $p0';
+  }
+
+  @override
+  String rptTplReturnRejectCountP0(String p0) {
+    return 'Return/reject count: $p0';
+  }
+
+  @override
+  String rptTplTopUsersP0(String p0) {
+    return 'Top users: $p0';
+  }
+
+  @override
+  String rptTplFrequentReasonsP0(String p0) {
+    return 'Frequent reasons: $p0';
+  }
+
+  @override
+  String rptTplP0TemplateP1(String p0, String p1) {
+    return '#$p0 · template $p1 · ';
+  }
+
+  @override
+  String rptTplShowingP0OfP1(String p0, String p1) {
+    return 'Showing $p0 of $p1';
+  }
+
+  @override
+  String rptTplFullReportFileP0RowsWas(String p0) {
+    return 'Full report file ($p0 rows) was saved';
+  }
+
+  @override
+  String get rptTplCsvExport => 'CSV export';
+
+  @override
+  String rptTplExcelFileP0RowsWasSaved(String p0) {
+    return 'Excel file ($p0 rows) was saved';
+  }
+
+  @override
+  String get rptTplStudioDesignIsEmpty => 'Studio design is empty';
+
+  @override
+  String get rptTplTemplateAuditReport => 'Template audit report';
+
+  @override
+  String get rptTplStatusHistory => 'Status history';
+
+  @override
+  String get rptTplSubmitForReview => 'Submit for review';
+
+  @override
+  String get rptTplMarkObsolete => 'Mark obsolete';
+
+  @override
+  String get rptTplReturnToDraft => 'Return to draft';
+
+  @override
+  String chkDetErrorLoadingCheckDetailsP0(String p0) {
+    return 'Error loading check details: $p0';
+  }
+
+  @override
+  String chkDetErrorLoadingHistoryP0(String p0) {
+    return 'Error loading history: $p0';
+  }
+
+  @override
+  String get chkDetCheckDetails => 'Check details';
+
+  @override
+  String get chkDetHistoryAndDocuments => 'History and documents';
+
+  @override
+  String chkDetCheckDetailsP0(String p0) {
+    return 'Check details - $p0';
+  }
+
+  @override
+  String get chkDetNoInformationFound => 'No information found';
+
+  @override
+  String get chkDetKeyInformation => 'Key information';
+
+  @override
+  String get chkDetIssuerRecordedParty => 'Issuer / recorded party';
+
+  @override
+  String get chkDetEndorsedTo => 'Endorsed to';
+
+  @override
+  String get chkDetCurrentHolder => 'Current holder';
+
+  @override
+  String chkDetCheckNoP0(String p0) {
+    return 'Check no. $p0';
+  }
+
+  @override
+  String get chkDetCheckSchedule => 'Check schedule';
+
+  @override
+  String get chkDetCheckHistory => 'Check history';
+
+  @override
+  String get chkDetNoHistoryFound => 'No history found';
+
+  @override
+  String get chkDetNoDocumentFound => 'No document found';
+
+  @override
+  String chkDetPartyP0(String p0) {
+    return 'Party: $p0';
+  }
+
+  @override
+  String chkDetIssuerP0(String p0) {
+    return 'Issuer: $p0';
+  }
+
+  @override
+  String get expIncFAtLeastOneCounterpartyRowIs =>
+      'At least one counterparty row is required to match the accounts';
+
+  @override
+  String get expIncFTheLastCounterpartyRowAmountWould =>
+      'The last counterparty row amount would become negative after adjustment.';
+
+  @override
+  String get expIncFAtLeastOneAccountItemRow =>
+      'At least one account (item) row is required to match the counterparties';
+
+  @override
+  String get expIncFTheLastItemRowAmountWould =>
+      'The last item row amount would become negative after adjustment.';
+
+  @override
+  String get expIncFMatchCounterparties => 'Match counterparties';
+
+  @override
+  String get expIncFCounterparties => 'Counterparties';
+
+  @override
+  String get expIncFSelectingAnAccountForTheCounterparty =>
+      'Selecting an account for the counterparty is required';
+
+  @override
+  String get expIncFAfterSelectingThisAccountChooseThe =>
+      'After selecting this account, choose the person detail (shareholder/partner)';
+
+  @override
+  String get expIncFIncomeDocumentWasSaved => 'Income document was saved';
+
+  @override
+  String get expIncFExpenseDocumentWasSaved => 'Expense document was saved';
+
+  @override
+  String get expIncFExpenseIncomeAccounts => 'Expense/income accounts';
+
+  @override
+  String get expIncFTransactionType => 'Transaction type';
+
+  @override
+  String get expIncFSelectPettyCash => 'Select petty cash';
+
+  @override
+  String get expIncFSelectCheck => 'Select check';
+
+  @override
+  String get expIncFPersonDetail => 'Person detail';
+
+  @override
+  String get expIncFSelectShareholderPartner => 'Select shareholder / partner';
+
+  @override
+  String get docNumWarehouseLocationCode => 'Warehouse location code';
+
+  @override
+  String get docNumSalesOpportunityCode => 'Sales opportunity code';
+
+  @override
+  String get docNumDocumentNumberingSettings => 'Document numbering settings';
+
+  @override
+  String get docNumSettingsWereDeletedAndRestoredTo =>
+      'Settings were deleted and restored to defaults';
+
+  @override
+  String docNumDeleteErrorP0(String p0) {
+    return 'Delete error: $p0';
+  }
+
+  @override
+  String get docNumDeleteSettings => 'Delete settings';
+
+  @override
+  String get docNumAreYouSureYouWantTo =>
+      'Are you sure you want to delete the custom settings and restore the defaults?';
+
+  @override
+  String get docNumPreview => 'Preview:';
+
+  @override
+  String get docNumPrefix => 'Prefix *';
+
+  @override
+  String get docNumForExampleInvRcPy => 'For example INV, RC, PY';
+
+  @override
+  String get docNumIncludeDate => 'Include date';
+
+  @override
+  String get docNumDateFormat => 'Date format';
+
+  @override
+  String get docNumForExample => 'For example -, _, /';
+
+  @override
+  String get docNumStartingNumber => 'Starting number';
+
+  @override
+  String get docNumLeadingZeroCount => 'Leading zero count';
+
+  @override
+  String get docNumMustBeBetween1And10 => 'Must be between 1 and 10';
+
+  @override
+  String get docNumNever => 'Never';
+
+  @override
+  String get docNumNumberingResetPeriod => 'Numbering reset period';
+
+  @override
+  String get docNumWhenDisabledDefaultSettingsAreUsed =>
+      'When disabled, default settings are used';
+
+  @override
+  String get calWeekdaySat => 'Sa';
+
+  @override
+  String get calWeekdaySun => 'Su';
+
+  @override
+  String get calWeekdayMon => 'Mo';
+
+  @override
+  String get calWeekdayTue => 'Tu';
+
+  @override
+  String get calWeekdayWed => 'We';
+
+  @override
+  String get calWeekdayThu => 'Th';
+
+  @override
+  String get calWeekdayFri => 'Fr';
+
+  @override
+  String get perDetUnauthorizedAccess => 'Unauthorized access.';
+
+  @override
+  String get perDetResourceNotFound => 'Resource not found.';
+
+  @override
+  String get perDetServerErrorPleaseTryAgainLater =>
+      'Server error. Please try again later.';
+
+  @override
+  String get perDetServerConnectionError => 'Server connection error.';
+
+  @override
+  String get perDetTheOperationFailed => 'The operation failed.';
+
+  @override
+  String perDetErrorLoadingPersonDetailsP0(String p0) {
+    return 'Error loading person details: $p0';
+  }
+
+  @override
+  String get perDetRegisteredDetails => 'Registered details';
+
+  @override
+  String get perDetUsed => 'Used';
+
+  @override
+  String get perDetFreeSpace => 'Free space';
+
+  @override
+  String get perDetRequiredSize => 'Required size';
+
+  @override
+  String get perDetExtraSize => 'Extra size';
+
+  @override
+  String get aiUseAiUsageStats => 'AI usage stats';
+
+  @override
+  String get aiUseFeedback => 'Feedback';
+
+  @override
+  String get aiUseUsageLog => 'Usage log';
+
+  @override
+  String get aiUseTotalTokens => 'Total tokens';
+
+  @override
+  String get aiUseTotalCost => 'Total cost';
+
+  @override
+  String get aiUseInputTokens => 'Input tokens';
+
+  @override
+  String get aiUseByModel => 'By model';
+
+  @override
+  String get aiUseModel => 'Model';
+
+  @override
+  String get aiUseTokens => 'Tokens';
+
+  @override
+  String aiUseErrorShowingStatsP0(String p0) {
+    return 'Error showing stats: $p0';
+  }
+
+  @override
+  String get aiUseNoFeedbackHasBeenRecorded => 'No feedback has been recorded';
+
+  @override
+  String get aiUsePositive => 'Positive';
+
+  @override
+  String get aiUseNegative => 'Negative';
+
+  @override
+  String get aiUseSatisfaction => 'Satisfaction';
+
+  @override
+  String get aiUseDailyTrend => 'Daily trend';
+
+  @override
+  String get aiUseRecentNegativeFeedback => 'Recent negative feedback';
+
+  @override
+  String get aiUseNoLogHasBeenRecorded => 'No log has been recorded';
+
+  @override
+  String get aiUseOutputTokens => 'Output tokens';
+
+  @override
+  String get aiUseDailyStats => 'Daily stats';
+
+  @override
+  String get aiUseLocalModel => 'Local model';
+
+  @override
+  String get actLogRelatedEntity => 'Related entity';
+
+  @override
+  String get inAppBehaviorTitle => 'In-app alert behavior';
+
+  @override
+  String get inAppBehaviorSubtitle =>
+      'Controls banners and optional sounds when a new in-app notification arrives.';
+
+  @override
+  String get inAppModeSilent => 'Silent';
+
+  @override
+  String get inAppModeSilentHint => 'Banner without sound.';
+
+  @override
+  String get inAppModeDnd => 'Do not disturb';
+
+  @override
+  String get inAppModeDndHint =>
+      'No banners or sounds until you change this mode.';
+
+  @override
+  String get inAppSoundToggle => 'Play sound for new alerts';
+
+  @override
+  String get inAppSoundPickerLabel => 'Alert tone';
+
+  @override
+  String get inAppPreview => 'Preview';
+
+  @override
+  String get inAppWebSoundHint =>
+      'Some browsers block audio until you click or tap the page once.';
+
+  @override
+  String get inAppSoundDefault => 'Default (tone 1)';
+
+  @override
+  String inAppSoundToneP0(String p0) {
+    return 'Tone $p0';
+  }
+
+  @override
+  String get inAppModeNormalHint => 'Show a banner and optional sound.';
+
+  @override
+  String get personStatusSettled => 'Settled';
+
+  @override
+  String get personStatusNoTransaction => 'No transaction';
+
+  @override
+  String get atwZero => 'zero';
+
+  @override
+  String get atwNegative => 'negative';
+
+  @override
+  String get atwAnd => 'and';
+
+  @override
+  String get atwHundredths => 'hundredths';
+
+  @override
+  String get atwHundred => 'hundred';
+
+  @override
+  String get atwOne => 'one';
+
+  @override
+  String get atwTwo => 'two';
+
+  @override
+  String get atwThree => 'three';
+
+  @override
+  String get atwFour => 'four';
+
+  @override
+  String get atwFive => 'five';
+
+  @override
+  String get atwSix => 'six';
+
+  @override
+  String get atwSeven => 'seven';
+
+  @override
+  String get atwEight => 'eight';
+
+  @override
+  String get atwNine => 'nine';
+
+  @override
+  String get atwTen => 'ten';
+
+  @override
+  String get atwEleven => 'eleven';
+
+  @override
+  String get atwTwelve => 'twelve';
+
+  @override
+  String get atwThirteen => 'thirteen';
+
+  @override
+  String get atwFourteen => 'fourteen';
+
+  @override
+  String get atwFifteen => 'fifteen';
+
+  @override
+  String get atwSixteen => 'sixteen';
+
+  @override
+  String get atwSeventeen => 'seventeen';
+
+  @override
+  String get atwEighteen => 'eighteen';
+
+  @override
+  String get atwNineteen => 'nineteen';
+
+  @override
+  String get atwTwenty => 'twenty';
+
+  @override
+  String get atwThirty => 'thirty';
+
+  @override
+  String get atwForty => 'forty';
+
+  @override
+  String get atwFifty => 'fifty';
+
+  @override
+  String get atwSixty => 'sixty';
+
+  @override
+  String get atwSeventy => 'seventy';
+
+  @override
+  String get atwEighty => 'eighty';
+
+  @override
+  String get atwNinety => 'ninety';
+
+  @override
+  String get atwH1 => 'one hundred';
+
+  @override
+  String get atwH2 => 'two hundred';
+
+  @override
+  String get atwH3 => 'three hundred';
+
+  @override
+  String get atwH4 => 'four hundred';
+
+  @override
+  String get atwH5 => 'five hundred';
+
+  @override
+  String get atwH6 => 'six hundred';
+
+  @override
+  String get atwH7 => 'seven hundred';
+
+  @override
+  String get atwH8 => 'eight hundred';
+
+  @override
+  String get atwH9 => 'nine hundred';
+
+  @override
+  String get atwScale1 => 'thousand';
+
+  @override
+  String get atwScale2 => 'million';
+
+  @override
+  String get atwScale3 => 'billion';
+
+  @override
+  String get atwScale4 => 'trillion';
+
+  @override
+  String get atwScale5 => 'quadrillion';
+
+  @override
+  String get atwScale6 => 'quintillion';
+
+  @override
+  String get atwScale7 => 'sextillion';
+
+  @override
+  String get atwScale8 => 'septillion';
+
+  @override
+  String get stCntSystemStockPostedWarehouse =>
+      'System stock (posted warehouse)';
+
+  @override
+  String get stCntYouCanContinueTheSameCount =>
+      'You can continue the same count or start over.';
+
+  @override
+  String stCntLastAutosaveP0YouCanContinue(String p0) {
+    return 'Last autosave: $p0\nYou can continue the same count or start over.';
+  }
+
+  @override
+  String get stCntUnfinishedStockCount => 'Unfinished stock count';
+
+  @override
+  String get stCntStartNew => 'Start new';
+
+  @override
+  String get stCntPleaseSelectTheCountDate => 'Please select the count date';
+
+  @override
+  String get stCntLoadTheProductListFirst => 'Load the product list first';
+
+  @override
+  String get stCntEnterPhysicalStockForEveryProduct =>
+      'Enter physical stock for every product (you can use Copy system → physical)';
+
+  @override
+  String stCntErrorCalculatingDifferencesP0(String p0) {
+    return 'Error calculating differences: $p0';
+  }
+
+  @override
+  String get stCntCalculateTheDifferencesFirst =>
+      'Calculate the differences first';
+
+  @override
+  String get stCntThereIsNoDifferenceToCreate =>
+      'There is no difference to create an adjustment transfer';
+
+  @override
+  String get stCntPleaseEnterTheStockCountCode =>
+      'Please enter the stock-count code';
+
+  @override
+  String get stCntConfirmStockCountVariancePosting =>
+      'Confirm stock-count variance posting';
+
+  @override
+  String stCntCreateACorrectionDocumentTransferFor(String p0) {
+    return 'Create a correction document/transfer for $p0 items with a variance?';
+  }
+
+  @override
+  String get stCntStockCountVariancePostingType =>
+      'Stock-count variance posting type';
+
+  @override
+  String get stCntPostVariancesAsExpenseIncomeGoods =>
+      'Post variances as expense/income goods (with an accounting document) or only as a physical adjustment transfer?';
+
+  @override
+  String get stCntPhysicalAdjustmentOnly => 'Physical adjustment only';
+
+  @override
+  String get stCntExpenseIncomeGoods => 'Expense/income goods';
+
+  @override
+  String stCntErrorCreatingTheAdjustmentTransferP0(String p0) {
+    return 'Error creating the adjustment transfer: $p0';
+  }
+
+  @override
+  String get stCntExpenseIncomeDocumentsWereCreatedFrom =>
+      'Expense/income documents were created from the stock count';
+
+  @override
+  String get stCntTheAdjustmentTransferWasCreated =>
+      'The adjustment transfer was created';
+
+  @override
+  String get stCntStockCountItems => 'Stock-count items';
+
+  @override
+  String stCntP0LotP1(String p0, String p1) {
+    return '$p0 · lot $p1';
+  }
+
+  @override
+  String stCntP0LotP1P2(String p0, String p1, String p2) {
+    return '$p0 · lot $p1 / $p2';
+  }
+
+  @override
+  String get stCntPhysicalStock => 'Physical stock';
+
+  @override
+  String get stCntCopySystemPhysical => 'Copy system → physical';
+
+  @override
+  String get stCntDifference => 'Difference';
+
+  @override
+  String get stCntStockCountSteps => 'Stock-count steps';
+
+  @override
+  String get stCnt1FilterAndLoad => '1) Filter and load';
+
+  @override
+  String get stCnt2EnterPhysicalStock => '2) Enter physical stock';
+
+  @override
+  String get stCnt3CalculateAndCreateTransfer =>
+      '3) Calculate and create transfer';
+
+  @override
+  String get stCntCountDate => 'Count date';
+
+  @override
+  String get stCntWarehouseOptional => 'Warehouse (optional)';
+
+  @override
+  String get stCntProductOptional => 'Product (optional)';
+
+  @override
+  String get stCntLoadProductList => 'Load product list';
+
+  @override
+  String get stCntOnlyItemsWithAWarehouseTransfer =>
+      'Only items with a warehouse transfer history';
+
+  @override
+  String stCntReloadFromServerP0UpdatedPrevious(String p0) {
+    return 'Reload from server ($p0 updated; previous physical counts per item are kept)';
+  }
+
+  @override
+  String get stCntStockCountDetails => 'Stock-count details';
+
+  @override
+  String get stCntStockCountCode => 'Stock-count code';
+
+  @override
+  String stCntProductListP0P1(String p0, String p1) {
+    return 'Product list ($p0/$p1)';
+  }
+
+  @override
+  String get stCntCopySystemStockPhysicalForAll =>
+      'Copy system stock → physical (for all)';
+
+  @override
+  String get stCntClearAllPhysicalStock => 'Clear all physical stock';
+
+  @override
+  String get stCntCalculate => 'Calculate';
+
+  @override
+  String get stCntCalculateDifferences => 'Calculate differences';
+
+  @override
+  String get stCntCreateTransfer => 'Create transfer';
+
+  @override
+  String get stCntCreateAdjustmentTransfer => 'Create adjustment transfer';
+
+  @override
+  String get stCntSearchCodeNameWarehouse => 'Search (code/name/warehouse)';
+
+  @override
+  String get stCntClearSearch => 'Clear search';
+
+  @override
+  String get stCntVariancesOnly => 'Variances only';
+
+  @override
+  String get stCntRunTheCalculationFirstToEnable =>
+      'Run the calculation first to enable this filter.';
+
+  @override
+  String get stCntWithDifference => 'With difference';
+
+  @override
+  String get prnSetGeneralSettingsAllInvoices =>
+      'General settings (all invoices)';
+
+  @override
+  String get prnSetWhenOffGeneralSettingsAllInvoices =>
+      'When off, general settings (all invoices) are used';
+
+  @override
+  String get prnSetShowTheBusinessLogoAtThe =>
+      'Show the business logo at the top of the invoice';
+
+  @override
+  String get prnSetShowCompanyStampSignature =>
+      'Show company stamp / signature';
+
+  @override
+  String get prnSetInsertTheSavedStampAndSignature =>
+      'Insert the saved stamp and signature image in the seller block (when off, the image is not loaded)';
+
+  @override
+  String get prnSetStampSizeInPdf => 'Stamp size in PDF';
+
+  @override
+  String get prnSetStampScale => 'Stamp scale';
+
+  @override
+  String get prnSetSignatureSizeInPdf => 'Signature size in PDF';
+
+  @override
+  String get prnSetSignatureScale => 'Signature scale';
+
+  @override
+  String get prnSetShowSellerSignatureStampBlock =>
+      'Show seller signature / stamp block';
+
+  @override
+  String get prnSetTheWholeSellerSignatureSectionAt =>
+      'The whole seller signature section at the end of the PDF page; you can hide it without turning off the rest of the invoice';
+
+  @override
+  String get prnSetShowBuyerSignatureBlock => 'Show buyer signature block';
+
+  @override
+  String get prnSetEmptyBuyerSignatureFrameAtThe =>
+      'Empty buyer signature frame at the bottom of the printed invoice';
+
+  @override
+  String get prnSetShowTheDocumentPartyAccountBalance =>
+      'Show the document party account balance and status';
+
+  @override
+  String get prnSetForAProformaCurrentAndProjected =>
+      'For a proforma: current and projected balance; for a final invoice: the person account balance (in a box separate from payments)';
+
+  @override
+  String get prnSetShowTheCurrencySymbolNextTo =>
+      'Show the currency symbol next to amounts';
+
+  @override
+  String get prnSetShowTheInvoiceCurrencySymbolNext =>
+      'Show the invoice currency symbol next to line and summary amounts in the PDF. Applying this on general settings also covers types without their own value.';
+
+  @override
+  String get prnSetShowRelatedPaymentTransactions =>
+      'Show related payment transactions';
+
+  @override
+  String get prnSetTableOfReceiptsPaymentsLinkedTo =>
+      'Table of receipts / payments linked to the invoice at the bottom of the page';
+
+  @override
+  String get prnSetShowInstallmentSchedule => 'Show installment schedule';
+
+  @override
+  String get prnSetForInstallmentSalesPrintTheInstallment =>
+      'For installment sales, print the installment schedule on a separate page';
+
+  @override
+  String get prnSetAllowAQrCodeOnThe =>
+      'Allow a QR code on the printed invoice for online viewing (can be turned off per issue/print)';
+
+  @override
+  String get prnSetShowPrintTimeInThePdf =>
+      'Show print time in the PDF page footer';
+
+  @override
+  String get prnSetThePrintTimeTextInThe =>
+      'The Print time text in the bottom bar of every invoice PDF page';
+
+  @override
+  String get prnSetShowTheAuthorInThePdf =>
+      'Show the author in the PDF page footer';
+
+  @override
+  String get prnSetTheUsernameWhoSavedTheInvoice =>
+      'The username who saved the invoice next to print time (page bottom bar)';
+
+  @override
+  String get prnSetShowTaxAndDiscountAmounts => 'Show tax and discount amounts';
+
+  @override
+  String get prnSetSmartModeIfTheRelatedAmount =>
+      'Smart mode: if the related amount on the invoice is zero, it is omitted from the PDF.';
+
+  @override
+  String get prnSetDiscountColumnItemTable => 'Discount column (item table)';
+
+  @override
+  String get prnSetTaxColumnItemTable => 'Tax column (item table)';
+
+  @override
+  String get prnSetAmountBeforeDiscountColumnItemTable =>
+      'Amount before discount column (item table)';
+
+  @override
+  String get prnSetAmountBeforeTaxColumnItemTable =>
+      'Amount before tax column (item table)';
+
+  @override
+  String get prnSetDiscountRowFinancialSummary =>
+      'Discount row (financial summary)';
+
+  @override
+  String get prnSetAmountBeforeTaxRowFinancialSummary =>
+      'Amount before tax row (financial summary)';
+
+  @override
+  String get prnSetTaxRowFinancialSummary => 'Tax row (financial summary)';
+
+  @override
+  String get prnSetFixedTextAtTheEndOf =>
+      'Fixed text at the end of the invoice (footer)';
+
+  @override
+  String get prnSetExampleThisInvoiceIsIssuedUnder =>
+      'Example: This invoice is issued under current tax laws and regulations.';
+
+  @override
+  String get prnSetSmart => 'Smart';
+
+  @override
+  String get prnSetAlways => 'Always';
+
+  @override
+  String get prnSetNever => 'Never';
+
+  @override
+  String get prnSetSmall => 'Small';
+
+  @override
+  String get prnSetLarge => 'Large';
+
+  @override
+  String prnSetCustomP0(String p0) {
+    return 'Custom ($p0%)';
+  }
+
+  @override
+  String prnSetP0P1(String p0, String p1) {
+    return '$p0: $p1%';
+  }
+
+  @override
+  String get aiSubUpgradeTo => 'Upgrade to';
+
+  @override
+  String aiSubThePeriodAmountP0WillBe(String p0) {
+    return 'The period amount $p0 will be deducted from the business wallet. Continue?';
+  }
+
+  @override
+  String get aiSubSubscriptionActivated => 'Subscription activated';
+
+  @override
+  String get aiSubConfigureProvider => 'Configure provider';
+
+  @override
+  String get aiSubTheCustomProviderPlanIsActive =>
+      'The custom provider plan is active. Set the URL, API key, and models to use AI.';
+
+  @override
+  String get aiSubSubscriptionUpgraded => 'Subscription upgraded';
+
+  @override
+  String get aiSubCancelSubscription => 'Cancel subscription';
+
+  @override
+  String get aiSubAreYouSureYouWantTo =>
+      'Are you sure you want to cancel the subscription?';
+
+  @override
+  String get aiSubYesDeactivate => 'Yes, deactivate';
+
+  @override
+  String get aiSubSubscriptionCancelled => 'Subscription cancelled';
+
+  @override
+  String get aiSubAiSubscription => 'AI subscription';
+
+  @override
+  String get aiSubTheInformationCouldNotBeLoaded =>
+      'The information could not be loaded.';
+
+  @override
+  String get aiSubAvailablePlans => 'Available plans';
+
+  @override
+  String get aiSubYouDoNotHaveAnActive =>
+      'You do not have an active subscription';
+
+  @override
+  String get aiSubActivateOneOfThePlansBelow =>
+      'Activate one of the plans below to use the AI assistant.';
+
+  @override
+  String get aiSubActivePlan => 'Active plan';
+
+  @override
+  String get aiSubConfigureCustomProvider => 'Configure custom provider';
+
+  @override
+  String aiSubExpiresP0(String p0) {
+    return 'Expires: $p0';
+  }
+
+  @override
+  String get aiSubFreePlan => 'Free plan';
+
+  @override
+  String get aiSubSharedPlan => 'Shared plan';
+
+  @override
+  String get aiSubHybridPlan => 'Hybrid plan';
+
+  @override
+  String get aiSubUsageStatus => 'Usage status';
+
+  @override
+  String aiSubUntilP0(String p0) {
+    return 'Until $p0';
+  }
+
+  @override
+  String get aiSubUsedQuota => 'Used (quota)';
+
+  @override
+  String get aiSubRemainingQuota => 'Remaining (quota)';
+
+  @override
+  String get aiSubTokenCapPeriod => 'Token cap (period)';
+
+  @override
+  String get aiSubLoggedCurrentPeriod => 'Logged (current period)';
+
+  @override
+  String aiSubTotalLoggedTokensP0(String p0) {
+    return 'Total logged tokens: $p0';
+  }
+
+  @override
+  String aiSubRequestCountP0(String p0) {
+    return 'Request count: $p0';
+  }
+
+  @override
+  String aiSubP0OfTheQuotaHasBeen(String p0) {
+    return '$p0% of the quota has been used';
+  }
+
+  @override
+  String get aiSubThereIsNoPlanToShow => 'There is no plan to show';
+
+  @override
+  String get aiSubUnlimitedTokens => 'Unlimited tokens';
+
+  @override
+  String aiSubTokenCapP0(String p0) {
+    return 'Token cap $p0';
+  }
+
+  @override
+  String aiSubMonthlyCapP0(String p0) {
+    return 'Monthly cap $p0';
+  }
+
+  @override
+  String get aiSubThisPlanIsActiveForYou =>
+      'This plan is active for you; pick another plan to change it.';
+
+  @override
+  String get aiSubUpgrade => 'Upgrade';
+
+  @override
+  String aiSubP0P1FeeMonth(String p0, String p1) {
+    return '$p0$p1 fee / month';
+  }
+
+  @override
+  String aiSubP0P1Month(String p0, String p1) {
+    return '$p0$p1 / month';
+  }
+
+  @override
+  String get aiSubNoPlatformFeeYouPayThe =>
+      'No platform fee — you pay the model cost';
+
+  @override
+  String aiSubP0P1FeeYear(String p0, String p1) {
+    return '$p0$p1 fee / year';
+  }
+
+  @override
+  String aiSubP0P1Year(String p0, String p1) {
+    return '$p0$p1 / year';
+  }
+
+  @override
+  String aiSubInputP0(String p0) {
+    return 'Input: $p0';
+  }
+
+  @override
+  String aiSubOutputP0(String p0) {
+    return 'Output: $p0';
+  }
+
+  @override
+  String aiSubPer1000TokensP0P1(String p0, String p1) {
+    return 'Per 1000 tokens — $p0$p1';
+  }
+
+  @override
+  String get aiSubShared => 'Shared';
+
+  @override
+  String get qsDockThisButtonCurrencyDoesNotMatch =>
+      'This button currency does not match the invoice currency.';
+
+  @override
+  String get qsDockAMaximumOf50PaymentRows =>
+      'A maximum of 50 payment rows is allowed per invoice.';
+
+  @override
+  String get qsDockEnterThePaymentAmount => 'Enter the payment amount.';
+
+  @override
+  String qsDockReceivedAtP0(String p0) {
+    return 'Received at $p0';
+  }
+
+  @override
+  String qsDockReceivedWithP0(String p0) {
+    return 'Received with $p0';
+  }
+
+  @override
+  String qsDockReceivedByCheckP0(String p0) {
+    return 'Received by check $p0';
+  }
+
+  @override
+  String qsDockPaymentsP0(String p0) {
+    return 'Payments ($p0)';
+  }
+
+  @override
+  String qsDockTotalP0P1(String p0, String p1) {
+    return 'Total: $p0 $p1';
+  }
+
+  @override
+  String get qsDockSettleable => 'Settleable';
+
+  @override
+  String get qsDockNoPaymentHasBeenRecordedYet =>
+      'No payment has been recorded yet';
+
+  @override
+  String qsDockAllocateP0P1(String p0, String p1) {
+    return 'Allocate $p0 $p1';
+  }
+
+  @override
+  String get qsDockDefineButton => 'Define button';
+
+  @override
+  String get qsDockDeletePaymentButton => 'Delete payment button';
+
+  @override
+  String qsDockDeleteTheP0Button(String p0) {
+    return 'Delete the “$p0” button?';
+  }
+
+  @override
+  String get qsDockCollapsePaymentSection => 'Collapse payment section';
+
+  @override
+  String get qsDockExpandPaymentSection => 'Expand payment section';
+
+  @override
+  String get qsDockResizeButtonsAndPaymentList =>
+      'Resize buttons and payment list';
+
+  @override
+  String get qsDockYouCanAlsoChangeItWith =>
+      'You can also change it with the left and right arrow keys';
+
+  @override
+  String get qsDockShortcutConflict => 'Shortcut conflict';
+
+  @override
+  String get qsDockManageButton => 'Manage button';
+
+  @override
+  String get qsDockPersonalShortcuts => 'Personal shortcuts';
+
+  @override
+  String get qsDockMoveEarlier => 'Move earlier';
+
+  @override
+  String get qsDockMoveLater => 'Move later';
+
+  @override
+  String get qsDockSelectAPaymentDestination => 'Select a payment destination.';
+
+  @override
+  String get qsDockDefinePaymentButton => 'Define payment button';
+
+  @override
+  String get qsDockEditPaymentButton => 'Edit payment button';
+
+  @override
+  String get qsDockDestinationType => 'Destination type';
+
+  @override
+  String get qsDockButtonTitleOptional => 'Button title (optional)';
+
+  @override
+  String get qsDockShowForAllUsers => 'Show for all users';
+
+  @override
+  String get qsDockThisButtonIsShownToEvery =>
+      'This button is shown to every user of the business.';
+
+  @override
+  String get qsDockThisButtonIsShownOnlyTo =>
+      'This button is shown only to you.';
+
+  @override
+  String qsDockPersonalShortcutsP0(String p0) {
+    return 'Personal shortcuts “$p0”';
+  }
+
+  @override
+  String get qsDockWindows => 'Windows';
+
+  @override
+  String get qsDockWeb => 'Web';
+
+  @override
+  String qsDockBusinessDefaultP0(String p0) {
+    return 'Business default: $p0';
+  }
+
+  @override
+  String get qsDockUseTheBusinessDefaultNoShortcut =>
+      'Use the business default (no shortcut for now)';
+
+  @override
+  String get qsDockUseTheBusinessDefault => 'Use the business default';
+
+  @override
+  String get qsDockMyPersonalShortcut => 'My personal shortcut';
+
+  @override
+  String get qsDockNoShortcutForMe => 'No shortcut for me';
+
+  @override
+  String get qsDockAWebShortcutMustIncludeCtrl =>
+      'A web shortcut must include Ctrl or Alt and a letter or digit. Browser-reserved combinations cannot be saved.';
+
+  @override
+  String qsDockShortcutKeyP0Optional(String p0) {
+    return 'Shortcut key $p0 (optional)';
+  }
+
+  @override
+  String get qsDockForExampleAlt1 => 'For example Alt+1';
+
+  @override
+  String get qsDockForExampleF12OrAltR => 'For example F12 or Alt+R';
+
+  @override
+  String get qsDockClickHereAndPressTheKeys => 'Click here and press the keys';
+
+  @override
+  String get qsDockManualEntryIsOn => 'Manual entry is on.';
+
+  @override
+  String get qsDockPressBackspaceToClear => 'Press Backspace to clear.';
+
+  @override
+  String get qsDockClearShortcut => 'Clear shortcut';
+
+  @override
+  String get qsDockCaptureKey => 'Capture key';
+
+  @override
+  String get prInvInventoryMode => 'Inventory mode';
+
+  @override
+  String get prInvBulk => 'Bulk';
+
+  @override
+  String get prInvUnique => 'Unique';
+
+  @override
+  String get prInvSerialNumberTracking => 'Serial-number tracking';
+
+  @override
+  String get prInvEachUnitWillHaveAUnique =>
+      'Each unit will have a unique serial number';
+
+  @override
+  String get prInvBarcodeTracking => 'Barcode tracking';
+
+  @override
+  String get prInvEachUnitWillHaveAUnique2 =>
+      'Each unit will have a unique barcode';
+
+  @override
+  String get prInvDefaultWarehouse => 'Default warehouse';
+
+  @override
+  String get prInvSelectDefaultWarehouse => 'Select default warehouse';
+
+  @override
+  String get prInvOpeningQuantityOpeningBalance =>
+      'Opening quantity (opening balance)';
+
+  @override
+  String get prInvTheQuantityIsPostedOnThe =>
+      'The quantity is posted on the current-year opening-balance document. Enter unit cost to record the accounting value.';
+
+  @override
+  String get prInvOpeningQuantity => 'Opening quantity';
+
+  @override
+  String get prInvForExample100 => 'For example 100';
+
+  @override
+  String get prInvUnitCost => 'Unit cost';
+
+  @override
+  String get prInvToDebitTheInventoryAccount =>
+      'To debit the inventory account';
+
+  @override
+  String get prInvFxPriceMultiCurrency => 'FX price (multi-currency)';
+
+  @override
+  String get prInvFxPriceCurrency => 'FX price currency';
+
+  @override
+  String get prInvFxSalesPrice => 'FX sales price';
+
+  @override
+  String get prInvFxPurchasePrice => 'FX purchase price';
+
+  @override
+  String get prInvAutoUpdateBasePriceFromThe =>
+      'Auto-update base price from the rate';
+
+  @override
+  String get prInvAfterANewRateIsSaved =>
+      'After a new rate is saved, base = FX price × rate';
+
+  @override
+  String get prInvSyncWithTheDefaultPriceList =>
+      'Sync with the default price list';
+
+  @override
+  String get prInvAfterSyncUpdateTheBaseSales =>
+      'After sync, update the base sales price in the price list';
+
+  @override
+  String get prInvUpdating => 'Updating…';
+
+  @override
+  String get prInvUpdateBasePriceFromTheRate =>
+      'Update base price from the rate';
+
+  @override
+  String prInvLevelP0(String p0) {
+    return 'Level: $p0';
+  }
+
+  @override
+  String prInvMinimumQuantityP0(String p0) {
+    return 'Minimum quantity: $p0';
+  }
+
+  @override
+  String prInvListP0(String p0) {
+    return 'List $p0';
+  }
+
+  @override
+  String get prInvSelectTheFxPriceCurrencyFirst =>
+      'Select the FX price currency first';
+
+  @override
+  String get prInvBasePriceWasUpdatedFromThe =>
+      'Base price was updated from the rate';
+
+  @override
+  String get prInvFxPriceCurrencyIsNotSet => 'FX price currency is not set';
+
+  @override
+  String get prInvNoExchangeRateWasFoundFor =>
+      'No exchange rate was found for this currency';
+
+  @override
+  String get prInvTheFxPriceCurrencyIsThe =>
+      'The FX price currency is the same as the base currency';
+
+  @override
+  String get prInvAutoUpdateIsDisabled => 'Auto-update is disabled';
+
+  @override
+  String get prInvTheBusinessBaseCurrencyIsNot =>
+      'The business base currency is not set';
+
+  @override
+  String prInvBasePriceDidNotChangeP0(String p0) {
+    return 'Base price did not change ($p0)';
+  }
+
+  @override
+  String get prInvOpeningQuantityAndUnitCostCannot =>
+      'Opening quantity and unit cost cannot be edited. ';
+
+  @override
+  String get prInvUseTheOpeningBalancePageTo =>
+      'Use the opening-balance page to view or change them.';
+
+  @override
+  String get prInvConvertToUniqueMode => 'Convert to unique mode';
+
+  @override
+  String prInvThisItemHasP0StockUnits(String p0) {
+    return 'This item has $p0 stock units. Converting to unique mode creates an instance for each unit.';
+  }
+
+  @override
+  String get prInvTheItemWasConvertedToUnique =>
+      'The item was converted to unique mode';
+
+  @override
+  String get prInvErrorConvertingTheItem => 'Error converting the item';
+
+  @override
+  String get prInvConvertAndCreateInstances => 'Convert and create instances';
+
+  @override
+  String get invImpInvoiceImportGuide => 'Invoice import guide';
+
+  @override
+  String invImpInvoiceP0RowP1(String p0, String p1) {
+    return 'Invoice: $p0 (row: $p1)';
+  }
+
+  @override
+  String get invImpExcelFileStructure => 'Excel file structure';
+
+  @override
+  String get invImpTheExcelTemplateHasOneSheet =>
+      'The Excel template has one sheet where each row is one invoice line.';
+
+  @override
+  String get invImpImportant => 'Important:';
+
+  @override
+  String get invImpRowsWithTheSameInvoiceNumber =>
+      '• Rows with the same invoice_number belong to one invoice';
+
+  @override
+  String get invImpYouCanEnterSeveralRowsSeveral =>
+      '• You can enter several rows (several items/services) per invoice';
+
+  @override
+  String get invImpHeaderFieldsTypeDateCustomerMust =>
+      '• Header fields (type, date, customer) must be filled only on the first row of each invoice';
+
+  @override
+  String get invImpOnLaterRowsOfTheSame =>
+      '• On later rows of the same invoice, header columns can stay empty';
+
+  @override
+  String get invImpOnlyInvoiceNumberAndLineFields =>
+      '• Only invoice_number and line fields (product_code, quantity, ...) are required on every row';
+
+  @override
+  String get invImpRequiredColumns => 'Required columns';
+
+  @override
+  String get invImpInvoiceHeaderColumnsFirstRowOnly =>
+      'Invoice header columns (first row only):';
+
+  @override
+  String get invImpInvoiceNumberInvoiceNumberForGrouping =>
+      '• invoice_number: invoice number (for grouping)';
+
+  @override
+  String get invImpInvoiceTypeInvoiceTypeSalesPurchase =>
+      '• invoice_type: invoice type (sales, purchase, sales_return, purchase_return, direct_consumption, production, waste)';
+
+  @override
+  String get invImpDocumentDateInvoiceDateYyyyMm =>
+      '• document_date: invoice date (YYYY-MM-DD)';
+
+  @override
+  String get invImpCurrencyCodeCurrencyCodeIrrUsd =>
+      '• currency_code: currency code (IRR, USD, ...)';
+
+  @override
+  String get invImpPersonCodeCustomerSupplierCodeRequired =>
+      '• person_code: customer/supplier code (required for sales/purchase)';
+
+  @override
+  String get invImpInvoiceLineColumnsEveryRow =>
+      'Invoice line columns (every row):';
+
+  @override
+  String get invImpProductCodeItemServiceCode =>
+      '• product_code: item/service code';
+
+  @override
+  String get invImpQuantityQuantity => '• quantity: quantity';
+
+  @override
+  String get invImpUnitPriceUnitPrice => '• unit_price: unit price';
+
+  @override
+  String get invImpOptionalColumns => 'Optional columns:';
+
+  @override
+  String get invImpIsProformaProformaTrueFalse =>
+      '• is_proforma: proforma (TRUE/FALSE)';
+
+  @override
+  String get invImpDescriptionInvoiceNotes => '• description: invoice notes';
+
+  @override
+  String get invImpSellerCodeSellerMarketerCode =>
+      '• seller_code: seller/marketer code';
+
+  @override
+  String get invImpDueDateDueDate => '• due_date: due date';
+
+  @override
+  String get invImpPostInventoryPostInventoryTrueFalse =>
+      '• post_inventory: post inventory (TRUE/FALSE)';
+
+  @override
+  String get invImpUnitUnitMainSecondary => '• unit: unit (main/secondary)';
+
+  @override
+  String get invImpDiscountTypeDiscountTypePercentAmount =>
+      '• discount_type: discount type (percent/amount)';
+
+  @override
+  String get invImpDiscountValueDiscountValue =>
+      '• discount_value: discount value';
+
+  @override
+  String get invImpTaxRateTaxRatePercent => '• tax_rate: tax rate (percent)';
+
+  @override
+  String get invImpLineDescriptionLineNotes => '• line_description: line notes';
+
+  @override
+  String get invImpMovementDirectionInOutProductionInvoices =>
+      '• movement: direction (in/out — production invoices only)';
+
+  @override
+  String get invImpWarehouseCodeWarehouseCode =>
+      '• warehouse_code: warehouse code';
+
+  @override
+  String get invImpWorkedExample => 'Worked example';
+
+  @override
+  String get invImpExampleASalesInvoiceWith2 =>
+      'Example: a sales invoice with 2 items';
+
+  @override
+  String get invImpRow1 => 'Row 1:';
+
+  @override
+  String get invImpRow2EmptyHeaderColumns => 'Row 2 (empty header columns):';
+
+  @override
+  String get invImpNoteTheSecondRowOnlyHas =>
+      'Note: the second row only has invoice_number and line fields.';
+
+  @override
+  String get invImpHowToUse => 'How to use';
+
+  @override
+  String get invImp1DownloadTheTemplateClickDownload =>
+      '1. Download the template: click Download template';
+
+  @override
+  String get invImp2FillTheFile => '2. Fill the file:';
+
+  @override
+  String get invImpChooseAUniqueInvoiceNumberFor =>
+      '   • Choose a unique invoice_number for each invoice';
+
+  @override
+  String get invImpFillTheHeaderCompletelyOnThe =>
+      '   • Fill the header completely on the first row';
+
+  @override
+  String get invImpOnLaterRowsEnterOnlyInvoice =>
+      '   • On later rows, enter only invoice_number and line fields';
+
+  @override
+  String get invImp3ReviewClickDryRunTo =>
+      '3. Review: click Dry run to see errors';
+
+  @override
+  String get invImp4ImportAfterFixingErrorsClick =>
+      '4. Import: after fixing errors, click Live import';
+
+  @override
+  String get invImpImportantNotes => 'Important notes';
+
+  @override
+  String get invImpProductCustomerCurrencyAndWarehouseCodes =>
+      '• Product, customer, currency, and warehouse codes must already exist';
+
+  @override
+  String get invImpDateFormatYyyyMmDdOr =>
+      '• Date format: YYYY-MM-DD or YYYY/MM/DD';
+
+  @override
+  String get invImpForProductionInvoicesMovementIsRequired =>
+      '• For production invoices, movement is required (in/out)';
+
+  @override
+  String get invImpForSalesPurchaseInvoicesPersonCode =>
+      '• For sales/purchase invoices, person_code is required';
+
+  @override
+  String get invImpOnLaterRowsOfEachInvoice =>
+      '• On later rows of each invoice, header columns can stay empty';
+
+  @override
+  String get xferPleaseSelectTheTransferOriginAnd =>
+      'Please select the transfer origin and destination';
+
+  @override
+  String get xferOriginAndDestinationCannotBeThe =>
+      'Origin and destination cannot be the same';
+
+  @override
+  String get xferAnExchangeRateIsRequiredFor =>
+      'An exchange rate is required for a cross-currency transfer';
+
+  @override
+  String get xferTheDestinationAmountIsRequiredFor =>
+      'The destination amount is required for a cross-currency transfer';
+
+  @override
+  String get xferNoCurrencyIsSelected => 'No currency is selected';
+
+  @override
+  String get xferEditingACrossCurrencyTransferFrom =>
+      'Editing a cross-currency transfer from the UI is not supported yet; delete the document and record it again';
+
+  @override
+  String get xferTheEditWasSaved => 'The edit was saved';
+
+  @override
+  String get xferTheTransferWasSaved => 'The transfer was saved';
+
+  @override
+  String xferErrorSavingTheTransferP0(String p0) {
+    return 'Error saving the transfer: $p0';
+  }
+
+  @override
+  String get xferSelectBank => 'Select bank';
+
+  @override
+  String get xferSelectPettyCash => 'Select petty cash';
+
+  @override
+  String get xferSearchAndSelectPettyCash => 'Search and select petty cash';
+
+  @override
+  String get xferCrossCurrencyTransfer => 'Cross-currency transfer';
+
+  @override
+  String get xferTheOriginAmountIsInThe =>
+      'The origin amount is in the origin account currency. The destination amount is required. ';
+
+  @override
+  String get xferRate1NonBaseUnitRate =>
+      'Rate: 1 non-base unit = rate × base currency; for minor↔minor you can enter the destination amount manually ';
+
+  @override
+  String get xferRatesAreReadFromTheBase =>
+      '(rates are read from the base-currency FX table).';
+
+  @override
+  String get xferDestinationAmount => 'Destination amount *';
+
+  @override
+  String get xferDestinationAmountIsRequired =>
+      'Destination amount is required';
+
+  @override
+  String get xferDestinationAmountIsInvalid => 'Destination amount is invalid';
+
+  @override
+  String get xfer1NonBaseUnitRateBase =>
+      '1 non-base unit = rate × base currency';
+
+  @override
+  String get xferRateIsRequired => 'Rate is required';
+
+  @override
+  String get xferCalculateDestinationAmountFromTheRate =>
+      'Calculate destination amount from the rate';
+
+  @override
+  String get xferEnterAValidOriginAmountFirst =>
+      'Enter a valid origin amount first';
+
+  @override
+  String get xferEnterAValidRate => 'Enter a valid rate';
+
+  @override
+  String get xferForMinorMinorEnterTheCross =>
+      'For minor↔minor, enter the cross rate (1 origin = rate × destination) or type the destination amount';
+
+  @override
+  String get xferOriginDestinationCurrencyIsUnknown =>
+      'Origin/destination currency is unknown';
+
+  @override
+  String get xferTransferDate => 'Transfer date';
+
+  @override
+  String get xferTransferBetweenDifferentAccounts =>
+      'Transfer between different accounts';
+
+  @override
+  String get xferFromOrigin => 'From (origin)';
+
+  @override
+  String get xferToDestination => 'To (destination)';
+
+  @override
+  String get xferOriginAmount => 'Origin amount';
+
+  @override
+  String get xferTransferAmount => 'Transfer amount';
+
+  @override
+  String get xferPleaseEnterTheAmount => 'Please enter the amount';
+
+  @override
+  String get xferPleaseEnterAValidAmount => 'Please enter a valid amount';
+
+  @override
+  String get xferTheAmountMustBeGreaterThan =>
+      'The amount must be greater than zero';
+
+  @override
+  String get xferTheFeeCannotBeNegative => 'The fee cannot be negative';
+
+  @override
+  String get xferSaving => 'Saving...';
+
+  @override
+  String get chkRecCheckAveraging => 'Check averaging';
+
+  @override
+  String get chkRecYouDoNotHaveAccess => 'You do not have access';
+
+  @override
+  String get chkRecCalculateAverage => 'Calculate average';
+
+  @override
+  String get chkRecSelectChecks => 'Select checks';
+
+  @override
+  String chkRecP0ChecksSelected(String p0) {
+    return '$p0 checks selected';
+  }
+
+  @override
+  String get chkRecBaseDate => 'Base date';
+
+  @override
+  String get chkRecBaseDate2 => 'Base date *';
+
+  @override
+  String get chkRecSelectBaseDate => 'Select base date';
+
+  @override
+  String get chkRecCalculating => 'Calculating...';
+
+  @override
+  String get chkRecIssued => 'Issued';
+
+  @override
+  String get chkRecCleared => 'Cleared';
+
+  @override
+  String get chkRecTransferred => 'Transferred';
+
+  @override
+  String get chkRecAveragingResult => 'Averaging result';
+
+  @override
+  String chkRecP0Checks(String p0) {
+    return '$p0 checks';
+  }
+
+  @override
+  String get chkRecTotalAmount => 'Total amount';
+
+  @override
+  String get chkRecAverageDueDate => 'Average due date';
+
+  @override
+  String get chkRecAverageDate => 'Average date';
+
+  @override
+  String get chkRecCheckWeightChart => 'Check weight chart';
+
+  @override
+  String get chkRecCheckDetails => 'Check details';
+
+  @override
+  String get chkRecSaveAveragingSession => 'Save averaging session';
+
+  @override
+  String chkRecCheckP0(String p0) {
+    return 'Check #$p0';
+  }
+
+  @override
+  String chkRecP0P1Days(String p0, String p1) {
+    return '$p0 × $p1 days';
+  }
+
+  @override
+  String get chkRecDaysUntilDue => 'Days until due';
+
+  @override
+  String get chkRecWeight => 'Weight';
+
+  @override
+  String get chkRecSessionName => 'Session name *';
+
+  @override
+  String get chkRecSessionNameIsRequired => 'Session name is required';
+
+  @override
+  String get chkRecAveragingSessionSaved => 'Averaging session saved';
+
+  @override
+  String get chkRecAveragingHistory => 'Averaging history';
+
+  @override
+  String get chkRecSessionName2 => 'Session name';
+
+  @override
+  String get chkRecAverageDays => 'Average (days)';
+
+  @override
+  String get chkRecCheckCount => 'Check count';
+
+  @override
+  String get chkRecAveragingDetails => 'Averaging details';
+
+  @override
+  String get chkRecNumberOfChecks => 'Number of checks';
+
+  @override
+  String get chkRecCheckDetails2 => 'Check details:';
+
+  @override
+  String chkRecCheckP0P1P2Days(String p0, String p1, String p2) {
+    return 'Check #$p0: $p1 × $p2 days';
+  }
+
+  @override
+  String get chkRecDeleteAveragingSession => 'Delete averaging session';
+
+  @override
+  String chkRecAreYouSureYouWantTo(String p0) {
+    return 'Are you sure you want to delete session “$p0”?';
+  }
+
+  @override
+  String get chkRecYesDelete => 'Yes, delete';
+
+  @override
+  String get chkRecAveragingSessionDeleted => 'Averaging session deleted';
+
+  @override
+  String chkRecDeleteErrorP0(String p0) {
+    return 'Delete error: $p0';
+  }
+
+  @override
+  String get whLocAllPlacementsInThisWarehouse =>
+      'All placements in this warehouse';
+
+  @override
+  String get whLocNewLocation => 'New location';
+
+  @override
+  String get whLocEditLocation => 'Edit location';
+
+  @override
+  String get whLocAddAsAChildLocation => 'Add as a child location';
+
+  @override
+  String get whLocIdAndName => 'Id and name';
+
+  @override
+  String get whLocLocationCode => 'Location code';
+
+  @override
+  String get whLocExampleLoc202604190001 => 'Example: LOC-20260419-0001';
+
+  @override
+  String get whLocTheCodeIsGeneratedFromThe =>
+      'The code is generated from the warehouse-location numbering settings.';
+
+  @override
+  String get whLocExampleAisleAShelf3 => 'Example: Aisle A — shelf 3';
+
+  @override
+  String get whLocDisplayNameIsRequired => 'Display name is required';
+
+  @override
+  String get whLocLocationType => 'Location type';
+
+  @override
+  String get whLocTypeInTheHierarchy => 'Type in the hierarchy';
+
+  @override
+  String get whLocDisplayAndStatus => 'Display and status';
+
+  @override
+  String get whLocOrderInTheTree => 'Order in the tree';
+
+  @override
+  String get whLocSmallerNumbersAppearHigherForExample =>
+      'Smaller numbers appear higher (for example 0, 1, 2)';
+
+  @override
+  String get whLocShownInLocationListsAndPickers =>
+      'Shown in location lists and pickers.';
+
+  @override
+  String get whLocInvalidNotOfferedInNewPickers =>
+      'Invalid; not offered in new pickers.';
+
+  @override
+  String get whLocOptionalForWarehouseStaffGuidance =>
+      'Optional — for warehouse staff guidance';
+
+  @override
+  String get whLocDeleteLocation => 'Delete location';
+
+  @override
+  String whLocDeleteP0ChildLocationsOrPlacements(String p0) {
+    return 'Delete “$p0”? Child locations or placements block deletion.';
+  }
+
+  @override
+  String get whLocItemPlacement => 'Item placement';
+
+  @override
+  String get whLocEditPlacement => 'Edit placement';
+
+  @override
+  String get whLocSearchItemsNameOrCode => 'Search items (name or code)';
+
+  @override
+  String whLocSelectedItemP0(String p0) {
+    return 'Selected item: $p0';
+  }
+
+  @override
+  String get whLocQuantityAtThisLocation => 'Quantity at this location';
+
+  @override
+  String get whLocSelectAnItem => 'Select an item';
+
+  @override
+  String get whLocSelectALocation => 'Select a location';
+
+  @override
+  String get whLocMatchPlacementsToAccountingStock =>
+      'Match placements to accounting stock';
+
+  @override
+  String get whLocItemsWithAtLeastOnePlacement =>
+      'Items with at least one placement. A positive difference means location totals exceed system stock.';
+
+  @override
+  String whLocMeaningfulDifferencesP0(String p0) {
+    return 'Meaningful differences: $p0';
+  }
+
+  @override
+  String get whLocThereIsNoDataToCompare => 'There is no data to compare';
+
+  @override
+  String whLocAccountingP0LocationTotalP1Difference(
+    String p0,
+    String p1,
+    String p2,
+  ) {
+    return 'Accounting: $p0 — location total: $p1 — difference: $p2';
+  }
+
+  @override
+  String get whLocDeletePlacement => 'Delete placement';
+
+  @override
+  String whLocDeleteTheRecordForP0(String p0) {
+    return 'Delete the record for “$p0”?';
+  }
+
+  @override
+  String get whLocWarehouseLayout => 'Warehouse layout';
+
+  @override
+  String whLocLayoutP0(String p0) {
+    return 'Layout: $p0';
+  }
+
+  @override
+  String get whLocMatchStockToPlacements => 'Match stock to placements';
+
+  @override
+  String get whLocRefresh => 'Refresh';
+
+  @override
+  String get whLocLocationTree => 'Location tree';
+
+  @override
+  String get whLocRoot => 'Root';
+
+  @override
+  String get whLocNoLocationIsDefinedYetAdd =>
+      'No location is defined yet.\nAdd a zone or shelf from Root.';
+
+  @override
+  String get whLocItemPlacements => 'Item placements';
+
+  @override
+  String get whLocFilterWholeWarehouse => 'Filter: whole warehouse';
+
+  @override
+  String get whLocFilterOneLocation => 'Filter: one location';
+
+  @override
+  String get whLocDefineALocationFirst => 'Define a location first.';
+
+  @override
+  String get whLocNoPlacementIsRecordedForThis =>
+      'No placement is recorded for this filter.';
+
+  @override
+  String get whLocChild => 'Child';
+
+  @override
+  String get prodPgSold => 'Sold';
+
+  @override
+  String get prodPgDefective => 'Defective';
+
+  @override
+  String get prodPgWarehouseViewAccessIsRequiredTo =>
+      'Warehouse view access is required to print unique-unit labels.';
+
+  @override
+  String get prodPgYourSelectionHasNoUniqueItems =>
+      'Your selection has no unique items.';
+
+  @override
+  String get prodPgWarehouse => 'Warehouse: -';
+
+  @override
+  String get prodPgNoUnitsAreRecordedForThe =>
+      'No units are recorded for the selected unique items.';
+
+  @override
+  String get prodPgPhysicalSpecifications => 'Physical specifications';
+
+  @override
+  String get prodPgTheItemPhysicalSpecificationsCouldNot =>
+      'The item physical specifications could not be loaded.';
+
+  @override
+  String get prodPgSaveTheItemBeforeAttachingA =>
+      'Save the item before attaching a file';
+
+  @override
+  String get prodPgTotalLimit => 'Total limit';
+
+  @override
+  String get prodPgRemainingSpace => 'Remaining space';
+
+  @override
+  String get prodPgNotEnoughSpace => 'Not enough space';
+
+  @override
+  String get prodPgUpgradeTheStoragePlanOrChoose =>
+      'Upgrade the storage plan or choose a smaller file to upload.';
+
+  @override
+  String get prodPgSaveTheItemBeforeAttachingA2 =>
+      'Save the item before attaching a file.';
+
+  @override
+  String get prodPgFilesAndDocumentsRelatedToThe =>
+      'Files and documents related to the item';
+
+  @override
+  String get prodPgSerialAndBarcode => 'Serial and barcode';
+
+  @override
+  String get prodPgErrorLoadingTheImage => 'Error loading the image';
+
+  @override
+  String get prodPgPhoto => 'Photo';
+
+  @override
+  String get prodPgAccountingStock => 'Accounting stock';
+
+  @override
+  String get prodPgNeedsRestocking => 'Needs restocking';
+
+  @override
+  String prodPgP0InvalidProductId(String p0) {
+    return '$p0: invalid product id';
+  }
+
+  @override
+  String get prodPgPrintLabelsForSelectedUniqueItems =>
+      'Print labels for selected unique items';
+
+  @override
+  String get prodPgProductPriceReportPdfAndExcel =>
+      'Product price report — PDF and Excel (separate from the simple table export)';
+
+  @override
+  String get prodPgSelectAtLeastOnePriceList =>
+      'Select at least one price list for this report.';
+
+  @override
+  String get prodPgProductPriceReportPdfAndExcel2 =>
+      'Product price report — PDF and Excel';
+
+  @override
+  String get prodPgBasePurchaseSalesPricesOnly =>
+      'Base purchase/sales prices only';
+
+  @override
+  String get prodPgBasePricesPlusPriceLists => 'Base prices plus price lists';
+
+  @override
+  String get prodPgNoPriceListIsRecorded => 'No price list is recorded.';
+
+  @override
+  String prodPgListP0(String p0) {
+    return 'List #$p0';
+  }
+
+  @override
+  String get prodPgExportScope => 'Export scope';
+
+  @override
+  String get prodPgAllRowsMatchingTheCurrentFilter =>
+      'All rows matching the current filter (up to the load cap)';
+
+  @override
+  String get prodPgOnlyTheRowsSelectedInThe =>
+      'Only the rows selected in the table';
+
+  @override
+  String get prodPgMaximumRowsInTheReportOptional =>
+      'Maximum rows in the report (optional, max 10,000)';
+
+  @override
+  String get prodPgPdfTemplate => 'PDF template';
+
+  @override
+  String get prodPgSystemDefault => 'System default';
+
+  @override
+  String get prodPgNoPublishedTemplateForThisType =>
+      'No published template for this type; the PDF uses the server default.';
+
+  @override
+  String get prodPgExcel => 'Excel';
+
+  @override
+  String prodPgErrorLoadingStockP0(String p0) {
+    return 'Error loading stock: $p0';
+  }
+
+  @override
+  String invLstErrorLoadingInvoiceTagsP0(String p0) {
+    return 'Error loading invoice tags: $p0';
+  }
+
+  @override
+  String get invLstTagAll => 'Tag: all';
+
+  @override
+  String get invLstTagAny => 'Tag: any';
+
+  @override
+  String get invLstTagFilter => 'Tag filter';
+
+  @override
+  String get invLstAllTogether => 'All together';
+
+  @override
+  String get invLstImportInvoicesFromAnExcelFile =>
+      'Import invoices from an Excel file';
+
+  @override
+  String get invLstThisPageTotal => 'This page total';
+
+  @override
+  String get invLstCreateWarehouseTransferDraftsForThe =>
+      'Create warehouse-transfer drafts for the selected invoices (remaining stock)';
+
+  @override
+  String invLstTransferDraftP0(String p0) {
+    return 'Transfer draft ($p0)';
+  }
+
+  @override
+  String get invLstPostTransferDraftsInTheDialog =>
+      'Post transfer drafts; in the dialog, choose a policy for previously issued transfers';
+
+  @override
+  String invLstIssueTransferP0(String p0) {
+    return 'Issue transfer ($p0)';
+  }
+
+  @override
+  String get invLstDeleteDraftsOrCancelPostedTransfers =>
+      'Delete drafts or cancel posted transfers linked to the invoice (cancel dependent transfers first)';
+
+  @override
+  String invLstDeleteRelatedTransfersP0(String p0) {
+    return 'Delete related transfers ($p0)';
+  }
+
+  @override
+  String invLstSelectedInvoicesP0(String p0) {
+    return 'Selected invoices: $p0';
+  }
+
+  @override
+  String invLstP0InvoicesWereDeleted(String p0) {
+    return '$p0 invoices were deleted';
+  }
+
+  @override
+  String invLstP0InvoicesWereNotDeletedP1(String p0, String p1) {
+    return '$p0 invoices were not deleted: $p1';
+  }
+
+  @override
+  String get invLstTheOperationCompleted => 'The operation completed.';
+
+  @override
+  String get invLstBulkWarehouseTransfer => 'Bulk warehouse transfer';
+
+  @override
+  String get invLstIfAPostedTransferAlreadyExists =>
+      'If a posted transfer already exists for an invoice, one of the policies is applied. ';
+
+  @override
+  String get invLstTheThirdOptionRunsTheSame =>
+      'The third option runs the same safe “delete related transfers” rules, then creates and posts a new draft.';
+
+  @override
+  String get invLstSkipTheInvoiceIfItHas =>
+      'Skip the invoice if it has a posted transfer';
+
+  @override
+  String get invLstThatInvoiceIsIgnoredInThe =>
+      'That invoice is ignored in the bulk issue';
+
+  @override
+  String get invLstPostDraftsOnly => 'Post drafts only';
+
+  @override
+  String get invLstPreviousPostedTransfersAreLeftUnchanged =>
+      'Previous posted transfers are left unchanged';
+
+  @override
+  String get invLstSafelyDeleteAllPreviousTransfersThen =>
+      'Safely delete all previous transfers, then create and issue a new draft';
+
+  @override
+  String get invLstAWarehouseBlockErrorsOnlyThat =>
+      'A warehouse block errors only that invoice; the others continue independently';
+
+  @override
+  String get invLstBulkIssueTransfers => 'Bulk issue transfers';
+
+  @override
+  String get invLstWarehouseResultPerInvoice =>
+      'Warehouse result (per invoice)';
+
+  @override
+  String invLstSucceededP0FailedSkippedP1(String p0, String p1) {
+    return 'Succeeded: $p0 — failed/skipped: $p1';
+  }
+
+  @override
+  String invLstInvoiceCodeP0(String p0) {
+    return 'Invoice code: $p0';
+  }
+
+  @override
+  String invLstErrorCodeP0(String p0) {
+    return 'Error code: $p0';
+  }
+
+  @override
+  String invLstIssuedTransfersP0(String p0) {
+    return 'Issued transfers: $p0';
+  }
+
+  @override
+  String invLstTransferP0(String p0) {
+    return 'Transfer: $p0';
+  }
+
+  @override
+  String invLstInvoiceIdP0(String p0) {
+    return 'Invoice id: $p0';
+  }
+
+  @override
+  String invLstWarehouseErrorP0(String p0) {
+    return 'Warehouse error: $p0';
+  }
+
+  @override
+  String get invLstSaveWarehouseTransferDrafts =>
+      'Save warehouse-transfer drafts';
+
+  @override
+  String get invLstForEachSelectedInvoiceDraftTransfers =>
+      'For each selected invoice, draft transfers are created when there are trackable items and remaining quantity.\n';
+
+  @override
+  String get invLstIfOneInvoiceErrorsTheOthers =>
+      'If one invoice errors, the others are still processed.';
+
+  @override
+  String get invLstDeleteCancelTransfersLinkedToThe =>
+      'Delete / cancel transfers linked to the invoice';
+
+  @override
+  String get invLstDraftsAreDeletedPostedTransfersAre =>
+      'Drafts are deleted. Posted transfers are reversed first.\n';
+
+  @override
+  String get invLstIfLaterTransfersForExampleA =>
+      'If later transfers (for example a move) block cancellation, that invoice is skipped with a hint; the others continue independently.';
+
+  @override
+  String invLstAndP0MoreDocuments(String p0) {
+    return 'and $p0 more documents...';
+  }
+
+  @override
+  String qsSetCustomerP0(String p0) {
+    return 'Customer #$p0';
+  }
+
+  @override
+  String get qsSetTheSavedGroupIsInactiveOr =>
+      'The saved group is inactive or deleted; “No group” was selected.';
+
+  @override
+  String get qsSetPersonGroupsCouldNotBeLoaded =>
+      'Person groups could not be loaded.';
+
+  @override
+  String get qsSetDefaultCustomer => 'Default customer';
+
+  @override
+  String get qsSetSelectTheCustomerForAnonymousSales =>
+      'Select the customer for anonymous sales';
+
+  @override
+  String get qsSetAnonymousCustomerName => 'Anonymous customer name';
+
+  @override
+  String get qsSetTheNameUsedForTheAnonymous =>
+      'The name used for the anonymous customer';
+
+  @override
+  String get qsSetCreateTheAnonymousCustomerAutomatically =>
+      'Create the anonymous customer automatically';
+
+  @override
+  String get qsSetIfTheAnonymousCustomerIsMissing =>
+      'If the anonymous customer is missing, create it automatically';
+
+  @override
+  String get qsSetQuickCustomerSave => 'Quick customer save';
+
+  @override
+  String get qsSetRetryLoadingGroups => 'Retry loading groups';
+
+  @override
+  String get qsSetQuickSavedCustomersGroup => 'Quick-saved customers group';
+
+  @override
+  String get qsSetOnlyNewCustomersSavedFromThe =>
+      'Only new customers saved from the quick-sales customer field are added to this group.';
+
+  @override
+  String get qsSetExistingCustomersAndTheAnonymousCustomer =>
+      'Existing customers and the anonymous customer are not changed.';
+
+  @override
+  String get qsSetWarehouseAndCashBox => 'Warehouse and cash box';
+
+  @override
+  String get qsSetSelectTheWarehouseForQuickSales =>
+      'Select the warehouse for quick sales';
+
+  @override
+  String get qsSetDefaultCashBox => 'Default cash box';
+
+  @override
+  String get qsSetSelectTheCashBoxForCash =>
+      'Select the cash box for cash payments';
+
+  @override
+  String get qsSetSelectTheCurrencyForQuickSales =>
+      'Select the currency for quick-sales invoices';
+
+  @override
+  String get qsSetDefaultPriceList => 'Default price list';
+
+  @override
+  String get qsSetSelectThePriceListForQuick =>
+      'Select the price list for quick sales';
+
+  @override
+  String get qsSetPrintAutomaticallyAfterSave =>
+      'Print automatically after save';
+
+  @override
+  String get qsSetPrintTheInvoiceAutomatically =>
+      'Print the invoice automatically';
+
+  @override
+  String get qsSetForAReceiptPrinterChoose6 =>
+      'For a receipt printer choose 6 / 8 / 10 cm';
+
+  @override
+  String get qsSetStockSettings => 'Stock settings';
+
+  @override
+  String get qsSetIssueWarehouseTransfer => 'Issue warehouse transfer';
+
+  @override
+  String get qsSetIssueAWarehouseTransferWhenSelling =>
+      'Issue a warehouse transfer when selling';
+
+  @override
+  String get qsSetWarehouseTransferDocumentType =>
+      'Warehouse transfer document type:';
+
+  @override
+  String get qsSetTheTransferIsCreatedButDoes =>
+      'The transfer is created but does not change stock';
+
+  @override
+  String get qsSetTheTransferIsCreatedAndPosted =>
+      'The transfer is created and posted immediately (stock decreases)';
+
+  @override
+  String get qsSetShowStock => 'Show stock';
+
+  @override
+  String get qsSetShowItemStockOnTheQuick =>
+      'Show item stock on the quick-sales page';
+
+  @override
+  String get qsSetNegativeStockWorkflowInQuickSales =>
+      'Negative-stock workflow in quick sales';
+
+  @override
+  String get qsSetOnShortageAuthorizedUsersCanAdjust =>
+      'On shortage, authorized users can adjust stock or record a one-time negative-stock sale';
+
+  @override
+  String get qsSetAccountingSettings => 'Accounting settings';
+
+  @override
+  String get qsSetCreateThePaymentDocumentAutomatically =>
+      'Create the payment document automatically';
+
+  @override
+  String get qsSetCreateASeparateReceiptDocumentAutomatically =>
+      'Create a separate receipt document automatically';
+
+  @override
+  String get qsSetDisplaySettings => 'Display settings';
+
+  @override
+  String get qsSetShowPurchasePrice => 'Show purchase price';
+
+  @override
+  String get qsSetShowItemPurchasePrices => 'Show item purchase prices';
+
+  @override
+  String get qsSetDefaultPaymentShortcuts => 'Default payment shortcuts';
+
+  @override
+  String get qsSetSetSharedPaymentButtonShortcutsFor =>
+      'Set shared payment-button shortcuts for Windows and web in one place. Each user can still set a personal shortcut on the same button.';
+
+  @override
+  String get qsSetManageDefaultShortcuts => 'Manage default shortcuts';
+
+  @override
+  String get bomProductionFormulas => 'Production formulas';
+
+  @override
+  String get bomProductionSettings => 'Production settings';
+
+  @override
+  String get bomAddFormula => 'Add formula';
+
+  @override
+  String get bomHowToUseAProductionFormula => 'How to use a production formula';
+
+  @override
+  String get bomToUseTheseFormulasInProduction =>
+      'To use these formulas in production, open the Production invoice page and use Explode formula. That path is more correct from an accounting standpoint.';
+
+  @override
+  String get bomNoFormulaIsDefinedYet => 'No formula is defined yet';
+
+  @override
+  String bomYieldP0(String p0) {
+    return 'Yield: $p0%';
+  }
+
+  @override
+  String bomWasteP0(String p0) {
+    return 'Waste: $p0%';
+  }
+
+  @override
+  String bomMaterialsP0(String p0) {
+    return 'Materials: $p0';
+  }
+
+  @override
+  String bomOperationsP0(String p0) {
+    return 'Operations: $p0';
+  }
+
+  @override
+  String get bomEditDetailsMaterialsOutputsOperations =>
+      'Edit details (materials, outputs, operations)';
+
+  @override
+  String get bomEditGeneralInfoNameVersionDefault =>
+      'Edit general info (name, version, default)';
+
+  @override
+  String get bomDeleteFormula => 'Delete formula';
+
+  @override
+  String get bomSaveTheItemBeforeManagingIts =>
+      'Save the item before managing its production formula.';
+
+  @override
+  String bomCreatedP0P1P2(String p0, String p1, String p2) {
+    return 'Created: $p0/$p1/$p2';
+  }
+
+  @override
+  String bomEditedP0P1P2(String p0, String p1, String p2) {
+    return 'Edited: $p0/$p1/$p2';
+  }
+
+  @override
+  String get bomDeleteProductionFormula => 'Delete production formula';
+
+  @override
+  String bomAreYouSureYouWantTo(String p0, String p1) {
+    return 'Are you sure you want to delete formula “$p0 (v$p1)”?';
+  }
+
+  @override
+  String get bomThisFormulaIncludes => 'This formula includes:';
+
+  @override
+  String bomP0Materials(String p0) {
+    return '$p0 materials';
+  }
+
+  @override
+  String bomP0OutputProducts(String p0) {
+    return '$p0 output products';
+  }
+
+  @override
+  String bomP0Operations(String p0) {
+    return '$p0 operations';
+  }
+
+  @override
+  String get bomTheFormulaWasDeleted => 'The formula was deleted';
+
+  @override
+  String bomErrorDeletingTheFormulaP0(String p0) {
+    return 'Error deleting the formula: $p0';
+  }
+
+  @override
+  String bomErrorCreatingTheFormulaP0(String p0) {
+    return 'Error creating the formula: $p0';
+  }
+
+  @override
+  String get bomUnsavedChanges => 'Unsaved changes';
+
+  @override
+  String get bomDoYouWantToLeaveWithout =>
+      'Do you want to leave without saving?';
+
+  @override
+  String get bomAddProductionFormula => 'Add production formula';
+
+  @override
+  String get bomFormulaTitle => 'Formula title';
+
+  @override
+  String get bomExampleMainProductionFormula =>
+      'Example: main production formula';
+
+  @override
+  String get bomPleaseEnterTheFormulaTitle => 'Please enter the formula title';
+
+  @override
+  String get bomExampleV1V202024 => 'Example: v1, v2.0, 2024';
+
+  @override
+  String get bomSetTheProductionFormulaVersion =>
+      'Set the production-formula version';
+
+  @override
+  String get bomPleaseEnterTheVersion => 'Please enter the version';
+
+  @override
+  String get bomThisFormulaIsUsedAsThe =>
+      'This formula is used as the default for production';
+
+  @override
+  String get bomCreating => 'Creating...';
+
+  @override
+  String bomErrorSavingChangesP0(String p0) {
+    return 'Error saving changes: $p0';
+  }
+
+  @override
+  String get storFileManagerGuide => 'File manager guide';
+
+  @override
+  String get storOpenFolder => 'Open folder';
+
+  @override
+  String get storClickAFolderToSeeIts => 'Click a folder to see its files.';
+
+  @override
+  String get storRenameFile => 'Rename file';
+
+  @override
+  String get storToRenameAFileRightClick =>
+      'To rename a file, right-click (or long-press) and choose Rename.\nNote: the file extension (for example .pdf) cannot be changed.';
+
+  @override
+  String get storDownloadFile => 'Download file';
+
+  @override
+  String get storToDownloadAFileRightClick =>
+      'To download a file, right-click (or long-press) and choose Download.';
+
+  @override
+  String get storToDeleteAFileRightClick =>
+      'To delete a file, right-click (or long-press) and choose Delete.';
+
+  @override
+  String get storPhotoPreview => 'Photo preview';
+
+  @override
+  String get storClickAnImageFileToPreview =>
+      'Click an image file to preview it.';
+
+  @override
+  String get storDonTShowAgain => 'Don’t show again';
+
+  @override
+  String get storNewName => 'New name';
+
+  @override
+  String get storFileNameWithoutExtension => 'File name (without extension)';
+
+  @override
+  String storFileTypeP0(String p0) {
+    return 'File type: $p0';
+  }
+
+  @override
+  String get storTheFileWasRenamed => 'The file was renamed';
+
+  @override
+  String storRenameErrorP0(String p0) {
+    return 'Rename error: $p0';
+  }
+
+  @override
+  String get storTheFileIsEmpty => 'The file is empty';
+
+  @override
+  String get storAllFiles => 'All files';
+
+  @override
+  String storAllFilesP0(String p0) {
+    return 'All files > $p0';
+  }
+
+  @override
+  String get storManageShareLinks => 'Manage share links';
+
+  @override
+  String get storClickToUploadAFile => 'Click + to upload a file';
+
+  @override
+  String storP0Files(String p0) {
+    return '$p0 files';
+  }
+
+  @override
+  String get storFileShareLink => 'File share link';
+
+  @override
+  String get storLinkPasswordOptional => 'Link password (optional)';
+
+  @override
+  String get storIfEmptyAnyoneWithTheLink =>
+      'If empty, anyone with the link can access it';
+
+  @override
+  String get storTheLinkIsReady => 'The link is ready';
+
+  @override
+  String get storSharePublicLink => 'Share (public link)';
+
+  @override
+  String get storFileShareLinks => 'File share links';
+
+  @override
+  String get storRefresh => 'Refresh';
+
+  @override
+  String get storRevokeAllLinks => 'Revoke all links';
+
+  @override
+  String get storAllActiveShareLinksForThis =>
+      'All active share links for this business will be revoked. Continue?';
+
+  @override
+  String storP0LinksWereRevoked(String p0) {
+    return '$p0 links were revoked';
+  }
+
+  @override
+  String get storRevokeAllSharedAccess => 'Revoke all shared access';
+
+  @override
+  String get storNoShareLinkIsRecorded => 'No share link is recorded';
+
+  @override
+  String storLinkIdP0P1(String p0, String p1) {
+    return 'Link id: $p0 • $p1';
+  }
+
+  @override
+  String get storRevokeThisLink => 'Revoke this link';
+
+  @override
+  String qsDiscErrorLoadingDiscrepanciesP0(String p0) {
+    return 'Error loading discrepancies: $p0';
+  }
+
+  @override
+  String get qsDiscTheDiscrepancyWasResolvedAndThe =>
+      'The discrepancy was resolved and the goods-received document was posted';
+
+  @override
+  String get qsDiscTheGoodsWerePhysicallyOnHand =>
+      'The goods were physically on hand';
+
+  @override
+  String get qsDiscImmediateSaleAdjustLater => 'Immediate sale; adjust later';
+
+  @override
+  String get qsDiscCaseStatus => 'Case status';
+
+  @override
+  String get qsDiscResolved => 'Resolved';
+
+  @override
+  String get qsDiscSalesRecordedWithAOneTime =>
+      'Sales recorded with a one-time negative-stock permission are handled here.';
+
+  @override
+  String qsDiscCaseP0(String p0) {
+    return 'Case #$p0';
+  }
+
+  @override
+  String qsDiscRecordedP0(String p0) {
+    return 'Recorded: $p0';
+  }
+
+  @override
+  String qsDiscResolvedP0(String p0) {
+    return 'Resolved: $p0';
+  }
+
+  @override
+  String qsDiscReasonP0(String p0) {
+    return 'Reason: $p0';
+  }
+
+  @override
+  String qsDiscNoteP0(String p0) {
+    return 'Note: $p0';
+  }
+
+  @override
+  String qsDiscAdjustmentDocumentP0(String p0) {
+    return 'Adjustment document: #$p0';
+  }
+
+  @override
+  String get qsDiscResolveDiscrepancy => 'Resolve discrepancy';
+
+  @override
+  String get qsDiscResolvingADiscrepancyRequiresCreateAnd =>
+      'Resolving a discrepancy requires create and post permissions for goods received.';
+
+  @override
+  String get qsDiscStockAtSaleTime => 'Stock at sale time';
+
+  @override
+  String get qsDiscAdjusted => 'Adjusted';
+
+  @override
+  String qsDiscItemP0(String p0) {
+    return 'Item #$p0';
+  }
+
+  @override
+  String qsDiscTheUnitCostOnRowP0(String p0) {
+    return 'The unit cost on row $p0 is invalid';
+  }
+
+  @override
+  String qsDiscResolveDiscrepancyCaseP0(String p0) {
+    return 'Resolve discrepancy case #$p0';
+  }
+
+  @override
+  String get qsDiscThisPostsAGoodsReceivedDocument =>
+      'This posts a goods-received document for the full shortage, adjusts stock, and revalues the invoice cost.';
+
+  @override
+  String get qsDiscTheAdjustmentDateMustBeThe =>
+      'The adjustment date must be the real discovery date. If a purchase, transfer, or opening stock was never recorded, record that original document first.';
+
+  @override
+  String get qsDiscAdjustmentDate => 'Adjustment date';
+
+  @override
+  String qsDiscWarehouseP0AdjustmentQtyP1(String p0, String p1) {
+    return 'Warehouse: $p0 — adjustment qty: $p1';
+  }
+
+  @override
+  String get qsDiscUnitCostOptional => 'Unit cost (optional)';
+
+  @override
+  String get qsDiscBaseUnitCost => 'Base unit cost';
+
+  @override
+  String get qsDiscBasePurchasePrice => 'Base purchase price';
+
+  @override
+  String get qsDiscEmptyItemBaseCost => 'Empty = item base cost';
+
+  @override
+  String get qsDiscReadFromTheItemSBase =>
+      'Read from the item’s base purchase price';
+
+  @override
+  String get qsDiscIConfirmThisPhysicalStockIs =>
+      'I confirm this physical stock is unrecorded surplus of unknown origin.';
+
+  @override
+  String get qsDiscThisIsNotASubstituteFor =>
+      'This is not a substitute for recording a purchase, transfer, or opening-stock document.';
+
+  @override
+  String get qsDiscPostTheAdjustmentAndCloseThe =>
+      'Post the adjustment and close the case';
+
+  @override
+  String get qsDiscThereIsNoOpenDiscrepancyCase =>
+      'There is no open discrepancy case';
+
+  @override
+  String get qsDiscNothingToShow => 'Nothing to show';
+
+  @override
+  String get inventoryStockPhysical => 'Warehouse stock';
+
+  @override
+  String get bizCurTheCurrencyWasAdded => 'The currency was added';
+
+  @override
+  String get bizCurMultiCurrencyIsOn => 'Multi-currency is on';
+
+  @override
+  String get bizCurCurrencyFeaturesNowAppearInThe =>
+      'Currency features now appear in the toolbar, invoices, payments, bank transfers, people, and reports.';
+
+  @override
+  String get bizCur1DailyReferenceRate => '1. Daily reference rate';
+
+  @override
+  String get bizCurUseTheFxRateChipIn =>
+      'Use the FX-rate chip in the top toolbar to enter a rate or take a central snapshot.';
+
+  @override
+  String get bizCur2InvoiceAndPayment => '2. Invoice and payment';
+
+  @override
+  String get bizCurPickTheCurrencyAndRateOn =>
+      'Pick the currency and rate on the invoice; a payment can use another currency and rate.';
+
+  @override
+  String get bizCur3DocumentsAndReports => '3. Documents and reports';
+
+  @override
+  String get bizCurUseTheCurrencyFilterAtThe =>
+      'Use the currency filter at the top of the page (or All currencies) to keep FX documents clear.';
+
+  @override
+  String get bizCur4People => '4. People';
+
+  @override
+  String get bizCurEachCurrencyBalanceAndTheBase =>
+      'Each currency balance and the base-currency total are shown on the person details.';
+
+  @override
+  String bizCurThisCurrencyIsUsedInP0(String p0) {
+    return 'This currency is used in $p0 places and cannot be deleted.';
+  }
+
+  @override
+  String get bizCurCannotDelete => 'Cannot delete';
+
+  @override
+  String bizCurThisCurrencyCannotBeDeletedP0(String p0) {
+    return 'This currency cannot be deleted:\n• $p0';
+  }
+
+  @override
+  String get bizCurConfirmCurrencyDeletion => 'Confirm currency deletion';
+
+  @override
+  String bizCurAreYouSureYouWantTo(String p0) {
+    return 'Are you sure you want to delete currency “$p0”?';
+  }
+
+  @override
+  String get bizCurTheCurrencyWasDeleted => 'The currency was deleted';
+
+  @override
+  String get bizCurAllAvailableCurrenciesHaveAlreadyBeen =>
+      'All available currencies have already been added';
+
+  @override
+  String get bizCurTheDefaultCurrencyWasSet => 'The default currency was set';
+
+  @override
+  String get bizCurThisCurrencyWasChosenWhenThe =>
+      'This currency was chosen when the business was created and cannot be changed';
+
+  @override
+  String get bizCurThisCurrencyWasChosenWhenThe2 =>
+      'This currency was chosen when the business was created and cannot be changed.';
+
+  @override
+  String get bizCurThisBusinessHasNoDefaultCurrency =>
+      'This business has no default currency';
+
+  @override
+  String get bizCurSelectADefaultCurrencySoYou =>
+      'Select a default currency so you can post accounting documents.';
+
+  @override
+  String get bizCurSetDefaultCurrency => 'Set default currency';
+
+  @override
+  String get bizCurNoExtraCurrencyHasBeenAdded =>
+      'No extra currency has been added';
+
+  @override
+  String get bizCurAddCurrency => 'Add currency';
+
+  @override
+  String get bizCurSelectANewCurrency => 'Select a new currency';
+
+  @override
+  String bizCurP0CurrenciesAvailable(String p0) {
+    return '$p0 currencies available';
+  }
+
+  @override
+  String get bizCurSearchByNameCodeOrCurrency =>
+      'Search by name, code, or currency symbol...';
+
+  @override
+  String get bizCurTryADifferentSearch => 'Try a different search';
+
+  @override
+  String get whFrmTheWarehouseWasCreated => 'The warehouse was created';
+
+  @override
+  String get whFrmTheWarehouseWasUpdated => 'The warehouse was updated';
+
+  @override
+  String get whFrmDuplicate => 'Duplicate';
+
+  @override
+  String get whFrmThatWarehouseCodeIsAlreadyUsed =>
+      'That warehouse code is already used. Choose another code.';
+
+  @override
+  String get whFrmEditWarehouse => 'Edit warehouse';
+
+  @override
+  String get whFrmGenerateCodeAutomatically => 'Generate code automatically';
+
+  @override
+  String get whFrmEnterTheWarehouseCode => 'Enter the warehouse code';
+
+  @override
+  String get whFrmPleaseEnterTheWarehouseCode =>
+      'Please enter the warehouse code';
+
+  @override
+  String get whFrmWarehouseName => 'Warehouse name *';
+
+  @override
+  String get whFrmPleaseEnterTheWarehouseName =>
+      'Please enter the warehouse name';
+
+  @override
+  String get whFrmWarehouseKeeper => 'Warehouse keeper';
+
+  @override
+  String get whFrmThisWarehouseWillBeTheDefault =>
+      'This warehouse will be the default warehouse';
+
+  @override
+  String get crmClNoCloseStageIsDefined => 'No close stage is defined';
+
+  @override
+  String get crmClSelectAWinReason => 'Select a win reason';
+
+  @override
+  String get crmClSelectALossReason => 'Select a loss reason';
+
+  @override
+  String get crmClTheDealWasClosedAsWon => 'The deal was closed as won';
+
+  @override
+  String get crmClTheDealWasClosedAsLost => 'The deal was closed as lost';
+
+  @override
+  String get crmClCloseDeal => 'Close deal';
+
+  @override
+  String get crmClSetTheOutcomeAndTheReason =>
+      'Set the outcome and the reason.';
+
+  @override
+  String get crmClRecordWin => 'Record win';
+
+  @override
+  String get crmClRecordLoss => 'Record loss';
+
+  @override
+  String get crmClFinalStage => 'Final stage';
+
+  @override
+  String get crmClNoWinLossStageIsDefined =>
+      'No win/loss stage is defined in the pipeline. Add one under Processes and funnel stages.';
+
+  @override
+  String get crmClNoReasonIsDefinedYouCan =>
+      'No reason is defined. You can add one in CRM settings.';
+
+  @override
+  String get crmClCompetitorNameOptional => 'Competitor name (optional)';
+
+  @override
+  String get crmLdEnterThePipelineStageAndDeal =>
+      'Enter the pipeline, stage, and deal title.';
+
+  @override
+  String get crmLdTheAmountIsInvalid => 'The amount is invalid.';
+
+  @override
+  String get crmLdEditLead => 'Edit lead';
+
+  @override
+  String crmLdConvertedToCustomerP0(String p0) {
+    return 'Converted to customer$p0';
+  }
+
+  @override
+  String get crmLdExampleL001 => 'Example: L-001';
+
+  @override
+  String get crmLdFollowUpReminderNotSet => 'Follow-up reminder: not set';
+
+  @override
+  String crmLdFollowUpReminderP0(String p0) {
+    return 'Follow-up reminder: $p0';
+  }
+
+  @override
+  String get crmLdNoChangeWasSaved => 'No change was saved.';
+
+  @override
+  String get crmLdFunnelAndStageAreRequired => 'Funnel and stage are required';
+
+  @override
+  String get crmLdInvalidId => 'Invalid id';
+
+  @override
+  String get crmLdSimilarToAnExistingRecord => 'Similar to an existing record';
+
+  @override
+  String get crmLdALeadOrPersonWithThe =>
+      'A lead or person with the same mobile or email already exists. Save anyway?';
+
+  @override
+  String get delBizDeleteBusinessWarning => 'Delete-business warning';
+
+  @override
+  String delBizAreYouSureYouWantTo(String p0) {
+    return 'Are you sure you want to delete business “$p0”?';
+  }
+
+  @override
+  String get delBizThisAction => 'This action:';
+
+  @override
+  String get delBizAnAutomaticBackupIsCreatedBefore =>
+      'An automatic backup is created before deletion';
+
+  @override
+  String get delBizNoRecoveryWindowItCannotBe =>
+      'No recovery window — it cannot be restored';
+
+  @override
+  String get delBizItCannotBeUndoneAfter30 =>
+      'It cannot be undone (after 30 days)';
+
+  @override
+  String get delBizYouHave30DaysToRestore => 'You have 30 days to restore it';
+
+  @override
+  String get delBizFinalConfirmation => 'Final confirmation';
+
+  @override
+  String get delBizDoYouReallyWantToDelete =>
+      'Do you really want to delete this business?';
+
+  @override
+  String get delBizThisIsYourLastChance => 'This is your last chance!';
+
+  @override
+  String get delBizTheBusinessWasDeletedThereIs =>
+      'The business was deleted. There is no recovery window.';
+
+  @override
+  String get delBizTheBusinessWasDeletedYouHave =>
+      'The business was deleted. You have 30 days to restore it.';
+
+  @override
+  String delBizErrorDeletingTheBusinessP0(String p0) {
+    return 'Error deleting the business: $p0';
+  }
+
+  @override
+  String delBizThereAreP0PostedInvoices(String p0) {
+    return 'There are $p0 posted invoices';
+  }
+
+  @override
+  String delBizThereAreP0InvoicesInThe(String p0) {
+    return 'There are $p0 invoices in the tax workbox';
+  }
+
+  @override
+  String delBizThereAreP0LockedDocuments(String p0) {
+    return 'There are $p0 locked documents';
+  }
+
+  @override
+  String get delBizCannotDelete => 'Cannot delete';
+
+  @override
+  String get delBizTheBusinessCannotBeDeletedBecause =>
+      'The business cannot be deleted because:';
+
+  @override
+  String get delBizErrorLoadingInformation => 'Error loading information';
+
+  @override
+  String get delBizPermanentlyDeleteBusiness => 'Permanently delete business';
+
+  @override
+  String get delBizThisActionCannotBeUndone => 'This action cannot be undone';
+
+  @override
+  String delBizP0PostedInvoices(String p0) {
+    return '$p0 posted invoices';
+  }
+
+  @override
+  String delBizP0InvoicesInTheTaxWorkbox(String p0) {
+    return '$p0 invoices in the tax workbox';
+  }
+
+  @override
+  String delBizP0LockedDocuments(String p0) {
+    return '$p0 locked documents';
+  }
+
+  @override
+  String get delBizImportantInformation => 'Important information';
+
+  @override
+  String get delBizAnAutomaticBackupIsCreatedBefore2 =>
+      'An automatic backup is created before deletion';
+
+  @override
+  String get delBizQuickDeleteNo30DayRecovery =>
+      'Quick delete: no 30-day recovery window';
+
+  @override
+  String get delBizYouHave30DaysToRestore2 => 'You have 30 days to restore';
+
+  @override
+  String get delBizAfter30DaysItIsPermanently =>
+      'After 30 days it is permanently deleted';
+
+  @override
+  String get delBizQuickDeleteNoRecoveryWindow =>
+      'Quick delete (no recovery window)';
+
+  @override
+  String get delBizTheBusinessIsDeletedImmediatelyAnd =>
+      'The business is deleted immediately and cannot be restored from the app.';
+
+  @override
+  String get delBizDeleting => 'Deleting...';
+
+  @override
+  String get whWizManualTransfer => 'Manual transfer';
+
+  @override
+  String get whWizDefineATransferWithoutAnInvoice =>
+      'Define a transfer without an invoice (in, out, move, ...)';
+
+  @override
+  String get whWizSelectSalesInvoicesWithNoTransfer =>
+      'Select sales invoices with no transfer or an incomplete one';
+
+  @override
+  String get whWizReceivePurchasedGoodsIntoTheWarehouse =>
+      'Receive purchased goods into the warehouse';
+
+  @override
+  String get whWizReturnGoodsFromTheCustomer =>
+      'Return goods from the customer';
+
+  @override
+  String get whWizSendReturnedGoodsBackToThe =>
+      'Send returned goods back to the supplier';
+
+  @override
+  String get whWizTransferLinkedToAProductionOr =>
+      'Transfer linked to a production or assembly order';
+
+  @override
+  String get whWizRemoveDefectiveWasteGoodsFromThe =>
+      'Remove defective/waste goods from the warehouse';
+
+  @override
+  String get whWizGoodsConsumedOnAProjectOr =>
+      'Goods consumed on a project or production unit';
+
+  @override
+  String get whWizHasADraft => 'Has a draft';
+
+  @override
+  String get whWizIncomplete => 'Incomplete';
+
+  @override
+  String get whWizFirstChooseWhatThisTransferIs =>
+      'First choose what this transfer is for:';
+
+  @override
+  String get whWizNoCounterparty => 'No counterparty';
+
+  @override
+  String get whWizNoInvoiceMatchesTheFilter => 'No invoice matches the filter';
+
+  @override
+  String whWizSelectRelatedInvoiceP0(String p0) {
+    return 'Select related invoice ($p0)';
+  }
+
+  @override
+  String get whWizShowInvoicesThatAlreadyHaveA =>
+      'Show invoices that already have a complete transfer';
+
+  @override
+  String get whWizConfirmAndContinue => 'Confirm and continue';
+
+  @override
+  String get whWizCreateANewTransfer => 'Create a new transfer';
+
+  @override
+  String whWizStepP0Of2(String p0) {
+    return 'Step $p0 of 2';
+  }
+
+  @override
+  String get geiFmAtLeastOneValidRowItem =>
+      'At least one valid row (item, warehouse, quantity) is required';
+
+  @override
+  String geiFmRowP0ItemIsRequired(String p0) {
+    return 'Row $p0: item is required';
+  }
+
+  @override
+  String geiFmRowP0WarehouseIsRequired(String p0) {
+    return 'Row $p0: warehouse is required';
+  }
+
+  @override
+  String geiFmRowP0QuantityMustBePositive(String p0) {
+    return 'Row $p0: quantity must be positive';
+  }
+
+  @override
+  String geiFmRowP0TheItemIsNot(String p0) {
+    return 'Row $p0: the item is not inventory-tracked';
+  }
+
+  @override
+  String get geiFmExpenseIncomeAccountIsRequired =>
+      'Expense/income account is required';
+
+  @override
+  String get geiFmTheDocumentWasCreatedAndPosted =>
+      'The document was created and posted';
+
+  @override
+  String get geiFmTheDocumentWasSaved => 'The document was saved';
+
+  @override
+  String get geiFmGoodsIssued => 'Goods issued';
+
+  @override
+  String get geiFmGoodsReceived => 'Goods received';
+
+  @override
+  String get geiFmIncomeAccount => 'Income account';
+
+  @override
+  String get geiFmExpenseAccount => 'Expense account';
+
+  @override
+  String get geiFmItemLines => 'Item lines';
+
+  @override
+  String get geiFmAddRow => 'Add row';
+
+  @override
+  String geiFmTotalAmountP0(String p0) {
+    return 'Total amount: $p0';
+  }
+
+  @override
+  String geiFmWarehouseTransferP0AccountingDocumentP1(String p0, String p1) {
+    return 'Warehouse transfer: $p0 | accounting document: $p1';
+  }
+
+  @override
+  String get geiFmSentToAccounting => 'Sent to accounting';
+
+  @override
+  String get geiFmSendToAccounting => 'Send to accounting';
+
+  @override
+  String get geiFmAccountAssigned => 'Account assigned';
+
+  @override
+  String get geiFmAssignAccount => 'Assign account';
+
+  @override
+  String get geiFmTheDocumentWasPosted => 'The document was posted';
+
+  @override
+  String get geiFmTheDocumentWasVoided => 'The document was voided';
+
+  @override
+  String geiFmRowP0(String p0) {
+    return 'Row $p0';
+  }
+
+  @override
+  String get geiFmLineNote => 'Line note';
+
+  @override
+  String get workflowSettings => 'Settings';
+
+  @override
+  String get workflowBasicInfo => 'Basic Information';
+
+  @override
+  String get workflowAdvanced => 'Advanced';
+
+  @override
+  String get workflowRequiredField => 'This field is required';
+
+  @override
+  String get workflowOptional => 'Optional';
+
+  @override
+  String get workflowCreateInvoiceActionName => 'Create Invoice';
+
+  @override
+  String get workflowCreateInvoiceActionDescription =>
+      'Create sales, purchase or return invoice with advanced features';
+
+  @override
+  String get workflowCreateInvoiceGroupBasicInfo => 'Basic Information';
+
+  @override
+  String get workflowCreateInvoiceGroupItems => 'Invoice Items';
+
+  @override
+  String get workflowCreateInvoiceGroupFinancial => 'Financial Settings';
+
+  @override
+  String get workflowCreateInvoiceGroupPayment => 'Payment';
+
+  @override
+  String get workflowCreateInvoiceGroupWarehouse => 'Warehouse';
+
+  @override
+  String get workflowCreateInvoiceGroupAdvanced => 'Advanced';
+
+  @override
+  String get workflowCreateInvoiceFieldInvoiceType => 'Invoice Type';
+
+  @override
+  String get workflowCreateInvoiceInvoiceSales => 'Sales Invoice';
+
+  @override
+  String get workflowCreateInvoiceInvoicePurchase => 'Purchase Invoice';
+
+  @override
+  String get workflowCreateInvoiceInvoiceReturnSales => 'Sales Return';
+
+  @override
+  String get workflowCreateInvoiceInvoiceReturnPurchase => 'Purchase Return';
+
+  @override
+  String get workflowCreateInvoiceFieldPersonId => 'Contact';
+
+  @override
+  String get workflowCreateInvoiceFieldDocumentDate => 'Invoice Date';
+
+  @override
+  String get workflowCreateInvoiceFieldDescription => 'Description';
+
+  @override
+  String get workflowCreateInvoiceFieldDescriptionPlaceholder =>
+      'Enter invoice description...';
+
+  @override
+  String get workflowCreateInvoiceFieldCurrencyId => 'Currency';
+
+  @override
+  String get workflowCreateInvoiceFieldItems => 'Items';
+
+  @override
+  String get workflowCreateInvoiceFieldItemsHelp =>
+      'Add invoice products. You can use references to previous nodes: \\\$node_id.items';
+
+  @override
+  String get workflowCreateInvoiceItemProductId => 'Product';
+
+  @override
+  String get workflowCreateInvoiceItemQuantity => 'Quantity';
+
+  @override
+  String get workflowCreateInvoiceItemUnitPrice => 'Unit Price';
+
+  @override
+  String get workflowCreateInvoiceItemDiscountPercent => 'Discount %';
+
+  @override
+  String get workflowCreateInvoiceItemTaxPercent => 'Tax %';
+
+  @override
+  String get workflowCreateInvoiceFieldIsProforma => 'Proforma Invoice';
+
+  @override
+  String get workflowCreateInvoiceFieldIsProformaHelp =>
+      'Proforma invoices don\'t affect accounting and inventory';
+
+  @override
+  String get workflowSendTelegramActionName => 'Send Telegram Message';
+
+  @override
+  String get workflowSendTelegramActionDescription =>
+      'Send message to business member via Telegram (only connected users)';
+
+  @override
+  String get workflowSendTelegramFieldUserId => 'Recipient User';
+
+  @override
+  String get workflowSendTelegramFieldMessage => 'Message Text';
+
+  @override
+  String get workflowSendTelegramFieldMessagePlaceholder =>
+      'Enter your message...';
+
+  @override
+  String get workflowSendTelegramFieldParseMode => 'Parse Mode';
+
+  @override
+  String get workflowSendTelegramFieldRetryOnFailure => 'Retry on Failure';
+
+  @override
+  String get workflowSendEmailActionName => 'Send Email';
+
+  @override
+  String get workflowSendEmailFieldTo => 'To';
+
+  @override
+  String get workflowSendEmailFieldSubject => 'Subject';
+
+  @override
+  String get workflowSendEmailFieldBody => 'Body';
+
+  @override
+  String get bank_accountPosNumber => 'POS Number';
+
+  @override
+  String get cash_registeCashRegisterCreatedSuccessfully =>
+      'Cash register created successfully';
+
+  @override
+  String get cash_registeCashRegisterUpdatedSuccessfully =>
+      'Cash register updated successfully';
+
+  @override
+  String get cash_registeEditCashRegister => 'Edit Cash Register';
+
+  @override
+  String get cash_registePaymentSwitchNumber => 'Payment Switch Number';
+
+  @override
+  String get cash_registeTerminalNumber => 'Terminal Number';
+
+  @override
+  String get cash_registeMerchantId => 'Merchant ID';
+
+  @override
+  String get petty_cash_fPettyCashUpdatedSuccessfully =>
+      'Petty cash updated successfully';
+
+  @override
+  String get cash_registeMerchantId2 => 'Merchant ID';
+
+  @override
+  String get adminAuditSystemConfigurationUpdate => 'Configuration update';
+
+  @override
+  String get adminAuditDatabaseBackup => 'Database backup';
+
+  @override
+  String get adminAuditDatabaseRestore => 'Database restore';
+
+  @override
+  String get adminAuditWalletGift => 'Gift balance';
+
+  @override
+  String get adminAuditWalletRefund => 'Wallet refund';
+
+  @override
+  String get adminAuditAdminScriptRun => 'Script run';
+
+  @override
+  String get adminAuditLegacyImportRun => 'Legacy import';
+
+  @override
+  String get adminAuditNotificationsOutboxAbandon =>
+      'Notification queue abandon';
+
+  @override
+  String get adminAuditNotificationsChannelsUpdate =>
+      'Notification channel update';
+
+  @override
+  String get adminAuditAiCredentialUpdate => 'AI credential update';
+
+  @override
+  String get adminRptRevenue => 'Revenue';
+
+  @override
+  String get adminRptPaidCount => 'Paid';
+
+  @override
+  String get adminRptFailedCount => 'Failed';
+
+  @override
+  String get adminRptAwaitingPaymentCount => 'Awaiting payment';
+
+  @override
+  String get adminRptSuccessRatePct => 'Success rate';
+
+  @override
+  String get adminRptActiveSubscriptions => 'Active subscriptions';
+
+  @override
+  String get adminRptActiveOnly => 'Active only';
+
+  @override
+  String get adminRptGraceSubscriptions => 'Grace';
+
+  @override
+  String get adminRptExpiringIn7Days => 'Expiring in 7 days';
+
+  @override
+  String get adminRptApproximateMrr => 'Approximate MRR';
+
+  @override
+  String get adminRptTotalBytes => 'Total size';
+
+  @override
+  String get adminRptPeriodHours => 'Window (hours)';
+
+  @override
+  String get adminRptDays => 'Days';
+
+  @override
+  String get adminRptDateFrom => 'From';
+
+  @override
+  String get adminRptDateTo => 'To';
+
+  @override
+  String get adminRptItems => 'Rows';
+
+  @override
+  String get adminRptRecent => 'Recent events';
+
+  @override
+  String get adminRptRevenueByPlan => 'Revenue by plan';
+
+  @override
+  String get adminRptRevenueByGateway => 'Revenue by gateway';
+
+  @override
+  String get adminRptSubscriptionsByPlan => 'Subscriptions by plan';
+
+  @override
+  String get adminRptTimeseries => 'Daily trend';
+
+  @override
+  String get adminRptByType => 'By type';
+
+  @override
+  String get calWeekdaySaturday => 'Saturday';
+
+  @override
+  String get calWeekdaySunday => 'Sunday';
+
+  @override
+  String get calWeekdayMonday => 'Monday';
+
+  @override
+  String get calWeekdayTuesday => 'Tuesday';
+
+  @override
+  String get calWeekdayWednesday => 'Wednesday';
+
+  @override
+  String get calWeekdayThursday => 'Thursday';
+
+  @override
+  String get calWeekdayFriday => 'Friday';
+
+  @override
+  String get operatorQuickCommandsCtrlK => 'Quick commands (Ctrl+K)';
+
+  @override
+  String dateUtilsGregorianLabelP0(String p0) {
+    return '(Gregorian: $p0)';
+  }
+
+  @override
+  String get xferPgManageFundTransferDocuments =>
+      'Manage fund-transfer documents';
+
+  @override
+  String get xferPgAddANewTransfer => 'Add a new transfer';
+
+  @override
+  String get xferPgAllBankAccounts => 'All bank accounts';
+
+  @override
+  String get xferPgAllCashBoxes => 'All cash boxes';
+
+  @override
+  String get xferPgPettyCash => 'Petty cash';
+
+  @override
+  String get xferPgAllPettyCashAccounts => 'All petty-cash accounts';
+
+  @override
+  String get xferPgOrigin => 'Origin';
+
+  @override
+  String get xferPgDestination => 'Destination';
+
+  @override
+  String get xferPgNoTransferDocumentWasFound =>
+      'No transfer document was found';
+
+  @override
+  String get xferPgLoadingTransferDocuments => 'Loading transfer documents...';
+
+  @override
+  String get xferPgErrorLoadingTransferDocuments =>
+      'Error loading transfer documents';
+
+  @override
+  String xferPgTransferP0P1(String p0, String p1) {
+    return 'Transfer $p0 → $p1';
+  }
+
+  @override
+  String get xferPgDeleteTransfer => 'Delete transfer';
+
+  @override
+  String xferPgAreYouSureYouWantTo(String p0) {
+    return 'Are you sure you want to delete document $p0?';
+  }
+
+  @override
+  String get projNewProject => 'New project';
+
+  @override
+  String get projActiveProjectsOnly => 'Active projects only';
+
+  @override
+  String get projProjectName => 'Project name';
+
+  @override
+  String get projCustomerSupplier => 'Customer/supplier';
+
+  @override
+  String get projProjectManager => 'Project manager';
+
+  @override
+  String projProjectDetailsP0(String p0) {
+    return 'Project details: $p0';
+  }
+
+  @override
+  String get projDocumentCount => 'Document count';
+
+  @override
+  String get projTotalDebit => 'Total debit';
+
+  @override
+  String get projTotalCredit => 'Total credit';
+
+  @override
+  String projErrorLoadingProjectDetailsP0(String p0) {
+    return 'Error loading project details: $p0';
+  }
+
+  @override
+  String get projDeleteProject => 'Delete project';
+
+  @override
+  String projAreYouSureYouWantTo(String p0) {
+    return 'Are you sure you want to delete project “$p0”?';
+  }
+
+  @override
+  String get projTheProjectWasDeleted => 'The project was deleted';
+
+  @override
+  String projErrorDeletingTheProjectP0(String p0) {
+    return 'Error deleting the project: $p0';
+  }
+
+  @override
+  String get projBulkDelete => 'Bulk delete';
+
+  @override
+  String projAreYouSureYouWantTo2(String p0) {
+    return 'Are you sure you want to delete $p0 projects?';
+  }
+
+  @override
+  String projP0ProjectsWereDeleted(String p0) {
+    return '$p0 projects were deleted';
+  }
+
+  @override
+  String projP0SucceededP1Failed(String p0, String p1) {
+    return '$p0 succeeded, $p1 failed';
+  }
+
+  @override
+  String get warrDeleteSelectedItems => 'Delete selected items';
+
+  @override
+  String get warrWarrantyActivationLink => 'Warranty activation link';
+
+  @override
+  String warrP0ItemsSelected(String p0) {
+    return '$p0 items selected';
+  }
+
+  @override
+  String get warrAllItems => 'All items';
+
+  @override
+  String warrP0WarrantyCodesWereGenerated(String p0) {
+    return '$p0 warranty codes were generated';
+  }
+
+  @override
+  String get warrSendThisLinkToCustomersSo =>
+      'Send this link to customers so they can activate their product warranties:';
+
+  @override
+  String get warrNoteCustomersNeedTheirWarrantyCode =>
+      'Note: customers need their warranty code and serial.';
+
+  @override
+  String warrAreYouSureYouWantTo(String p0) {
+    return 'Are you sure you want to delete warranty code “$p0”?';
+  }
+
+  @override
+  String get warrThisCodeIsAlreadyActivatedDeleting =>
+      'This code is already activated. Deleting it may affect customer data.';
+
+  @override
+  String get warrTheWarrantyCodeIdIsInvalid =>
+      'The warranty-code id is invalid';
+
+  @override
+  String get warrTheWarrantyCodeWasDeleted => 'The warranty code was deleted';
+
+  @override
+  String warrErrorDeletingTheWarrantyCodeP0(String p0) {
+    return 'Error deleting the warranty code: $p0';
+  }
+
+  @override
+  String warrAreYouSureYouWantTo2(String p0) {
+    return 'Are you sure you want to delete $p0 warranty codes?';
+  }
+
+  @override
+  String get warrActivatedCodesAreDeletedAutomaticallyThis =>
+      'Activated codes are deleted automatically. This cannot be undone.';
+
+  @override
+  String get warrNoValidCodeIsSelectedFor =>
+      'No valid code is selected for deletion';
+
+  @override
+  String warrP0WarrantyCodesWereDeleted(String p0) {
+    return '$p0 warranty codes were deleted';
+  }
+
+  @override
+  String warrBulkDeleteErrorP0(String p0) {
+    return 'Bulk-delete error: $p0';
+  }
+
+  @override
+  String get warrSucceeded => 'Succeeded:';
+
+  @override
+  String get warrRejected => 'Rejected:';
+
+  @override
+  String get warrError => 'Error:';
+
+  @override
+  String get warrRejectedCodes => 'Rejected codes:';
+
+  @override
+  String warrAndP0More(String p0) {
+    return '... and $p0 more';
+  }
+
+  @override
+  String get warrErrorCodes => 'Error codes:';
+
+  @override
+  String get pplTxPersonName => 'Person name';
+
+  @override
+  String get pplTxRunningBalance => 'Running balance';
+
+  @override
+  String get pplTxAllCurrenciesBaseEquivalent =>
+      'All currencies (base equivalent)';
+
+  @override
+  String get pplTxBalanceTransfer => 'Balance transfer';
+
+  @override
+  String get pplTxDetailLevel => 'Detail level';
+
+  @override
+  String get pplTxFullLedgerLineItems => 'Full ledger (line items)';
+
+  @override
+  String get pplTxSummaryDocumentTotal => 'Summary (document total)';
+
+  @override
+  String get detSelDetail => 'Detail';
+
+  @override
+  String get detSelSelectAnAccountFirst => 'Select an account first';
+
+  @override
+  String detSelP0IsRequired(String p0) {
+    return '$p0 is required';
+  }
+
+  @override
+  String detSelSelectingP0IsRequired(String p0) {
+    return 'Selecting $p0 is required';
+  }
+
+  @override
+  String detSelErrorLoadingPeopleP0(String p0) {
+    return 'Error loading people: $p0';
+  }
+
+  @override
+  String detSelErrorLoadingItemsP0(String p0) {
+    return 'Error loading items: $p0';
+  }
+
+  @override
+  String detSelErrorLoadingBankAccountsP0(String p0) {
+    return 'Error loading bank accounts: $p0';
+  }
+
+  @override
+  String detSelErrorLoadingCashBoxesP0(String p0) {
+    return 'Error loading cash boxes: $p0';
+  }
+
+  @override
+  String detSelErrorLoadingPettyCashAccountsP0(String p0) {
+    return 'Error loading petty-cash accounts: $p0';
+  }
+
+  @override
+  String detSelErrorLoadingChecksP0(String p0) {
+    return 'Error loading checks: $p0';
+  }
+
+  @override
+  String detSelAccountNumberP0(String p0) {
+    return 'Account number: $p0';
+  }
+
+  @override
+  String get detSelSelectPettyCash => 'Select petty cash';
+
+  @override
+  String get detSelSearchByCheckNumber => 'Search by check number';
+
+  @override
+  String docMobAreYouSureYouWantTo(String p0) {
+    return 'Are you sure you want to delete $p0 selected documents?\n\nNote: only manual documents will be deleted.';
+  }
+
+  @override
+  String docMobDocumentP0(String p0) {
+    return 'Document $p0';
+  }
+
+  @override
+  String docMobP0Selected(String p0) {
+    return '$p0 selected';
+  }
+
+  @override
+  String get hscriptSchedScheduleCreated => 'Schedule created';
+
+  @override
+  String get hscriptSchedScheduleUpdated => 'Schedule updated';
+
+  @override
+  String get hscriptSchedDeleteSchedule => 'Delete schedule';
+
+  @override
+  String get hscriptSchedRanImmediately => 'Ran immediately';
+
+  @override
+  String get hscriptSchedNoSchedulesYetForExampleSend =>
+      'No schedules yet.\nFor example, send a PDF every day at 8:00.';
+
+  @override
+  String hscriptSchedLastRunP0P1(String p0, String p1) {
+    return 'Last run: $p0 · $p1';
+  }
+
+  @override
+  String hscriptSchedCronP0OutputP1P2(String p0, String p1, String p2) {
+    return 'cron: $p0 · output $p1 · $p2';
+  }
+
+  @override
+  String hscriptSchedP0AtP1OutputP2P3(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+  ) {
+    return '$p0 at $p1 · output $p2 · $p3';
+  }
+
+  @override
+  String hscriptSchedScheduleP0(String p0) {
+    return 'Schedule $p0';
+  }
+
+  @override
+  String get hscriptSchedNewSchedule => 'New schedule';
+
+  @override
+  String get hscriptSchedEditSchedule => 'Edit schedule';
+
+  @override
+  String get hscriptSchedCron => 'Cron';
+
+  @override
+  String get hscriptSchedEveryNHours => 'Every N hours';
+
+  @override
+  String get hscriptSchedTimeHhMm => 'Time (HH:MM)';
+
+  @override
+  String get hscriptSchedNotificationOnly => 'Notification only';
+
+  @override
+  String get hscriptSchedInAppNotification => 'In-app notification';
+
+  @override
+  String get hscriptSchedEmailIfSmtpIsConfigured =>
+      'Email (if SMTP is configured)';
+
+  @override
+  String get pnlPerSalesAndOperatingIncome => 'Sales and operating income';
+
+  @override
+  String get pnlPerNoItemsFound => 'No items found';
+
+  @override
+  String get pnlPerAccountCode => 'Account code';
+
+  @override
+  String get pnlPerAccountName => 'Account name';
+
+  @override
+  String get pnlPerNetIncome => 'Net income';
+
+  @override
+  String get pnlPerTotalSales => 'Total sales';
+
+  @override
+  String get pnlPerOperatingIncome601 => 'Operating income (601)';
+
+  @override
+  String get pnlPerTotalOperatingIncome => 'Total operating income';
+
+  @override
+  String get pnlPerCostOfGoodsSold => 'Cost of goods sold';
+
+  @override
+  String get pnlPerNetExpense => 'Net expense';
+
+  @override
+  String get pnlPerTotalCostOfGoodsSold => 'Total cost of goods sold';
+
+  @override
+  String get pnlPerOperatingExpenses => 'Operating expenses';
+
+  @override
+  String get pnlPerTotalOperatingExpenses => 'Total operating expenses';
+
+  @override
+  String get pnlPerNonOperatingIncome => 'Non-operating income';
+
+  @override
+  String get pnlPerTotalNonOperatingIncome => 'Total non-operating income';
+
+  @override
+  String get pnlPerNonOperatingExpenses => 'Non-operating expenses';
+
+  @override
+  String get pnlPerTotalNonOperatingExpenses => 'Total non-operating expenses';
+
+  @override
+  String get pnlPerIncomeTax => 'Income tax';
+
+  @override
+  String get pnlPerBaseEquivalent => 'Base equivalent';
+
+  @override
+  String get pnlPerErrorLoadingReport => 'Error loading report';
+
+  @override
+  String get pnlCumFromTheStartOfTheFiscal =>
+      'From the start of the fiscal year through the selected date';
+
+  @override
+  String get pnlCumSalesAndOperatingIncomeCumulative =>
+      'Sales and operating income (cumulative)';
+
+  @override
+  String get pnlCumNoItemsFound => 'No items found';
+
+  @override
+  String get pnlCumAccountCode => 'Account code';
+
+  @override
+  String get pnlCumAccountName => 'Account name';
+
+  @override
+  String get pnlCumNetIncome => 'Net income';
+
+  @override
+  String get pnlCumTotalSales => 'Total sales';
+
+  @override
+  String get pnlCumOperatingIncome601Cumulative =>
+      'Operating income (601) — cumulative';
+
+  @override
+  String get pnlCumTotalOperatingIncome => 'Total operating income';
+
+  @override
+  String get pnlCumCostOfGoodsSoldCumulative =>
+      'Cost of goods sold (cumulative)';
+
+  @override
+  String get pnlCumNetExpense => 'Net expense';
+
+  @override
+  String get pnlCumTotalCostOfGoodsSold => 'Total cost of goods sold';
+
+  @override
+  String get pnlCumOperatingExpensesCumulative =>
+      'Operating expenses (cumulative)';
+
+  @override
+  String get pnlCumTotalOperatingExpenses => 'Total operating expenses';
+
+  @override
+  String get pnlCumNonOperatingIncomeCumulative =>
+      'Non-operating income (cumulative)';
+
+  @override
+  String get pnlCumTotalNonOperatingIncome => 'Total non-operating income';
+
+  @override
+  String get pnlCumNonOperatingExpensesCumulative =>
+      'Non-operating expenses (cumulative)';
+
+  @override
+  String get pnlCumTotalNonOperatingExpenses => 'Total non-operating expenses';
+
+  @override
+  String get pnlCumIncomeTaxCumulative => 'Income tax (cumulative)';
+
+  @override
+  String get pnlCumErrorLoadingReport => 'Error loading report';
+
+  @override
+  String get recPayTheLastPersonRowAmountWould =>
+      'The last person-row amount would be negative after adjustment. Split the difference across multiple rows.';
+
+  @override
+  String get recPayEditReceiptPaymentDocument =>
+      'Edit receipt/payment document';
+
+  @override
+  String get recPayCreateReceiptPaymentDocument =>
+      'Create receipt/payment document';
+
+  @override
+  String get recPayLinkThisReceiptToASales =>
+      'Link this receipt to a sales invoice';
+
+  @override
+  String get bulkPriceAmountPercent => 'Amount/percent';
+
+  @override
+  String get bulkPriceEG10PercentIsApplied => 'e.g. 10; percent is applied';
+
+  @override
+  String get bulkPriceEG1000000Amount => 'e.g. 1,000,000; amount is applied';
+
+  @override
+  String get bulkPriceChangeAmountIsRequired => 'Change amount is required';
+
+  @override
+  String get bulkPriceInvalidValue => 'Invalid value';
+
+  @override
+  String get bulkPriceValueCannotBeNegative => 'Value cannot be negative';
+
+  @override
+  String get bulkPriceChangeAmountMustBeGreaterThan =>
+      'Change amount must be greater than zero';
+
+  @override
+  String bulkPricePleaseFixTheFollowingP0(String p0) {
+    return 'Please fix the following:\n- $p0';
+  }
+
+  @override
+  String get bulkPriceChangeType => 'Change type';
+
+  @override
+  String get bulkPriceChangeDirection => 'Change direction';
+
+  @override
+  String get bulkPriceSelectedProducts => 'Selected products';
+
+  @override
+  String get monthSalesInvoiceCount => 'Invoice count';
+
+  @override
+  String get monthSalesNetTotal => 'Net total';
+
+  @override
+  String get monthSalesAllFiscalYears => 'All fiscal years';
+
+  @override
+  String get tbRepAccountType => 'Account type';
+
+  @override
+  String get tbRepOpeningBalanceDebit => 'Opening balance (debit)';
+
+  @override
+  String get tbRepOpeningBalanceCredit => 'Opening balance (credit)';
+
+  @override
+  String get tbRepPeriodDebitTotal => 'Period debit total';
+
+  @override
+  String get tbRepPeriodCreditTotal => 'Period credit total';
+
+  @override
+  String get tbRepClosingBalanceDebit => 'Closing balance (debit)';
+
+  @override
+  String get tbRepClosingBalanceCredit => 'Closing balance (credit)';
+
+  @override
+  String get tbRepOpeningBalanceTotalDebit => 'Opening balance total (debit)';
+
+  @override
+  String get tbRepOpeningBalanceTotalCredit => 'Opening balance total (credit)';
+
+  @override
+  String get tbRepClosingBalanceTotalDebit => 'Closing balance total (debit)';
+
+  @override
+  String get tbRepClosingBalanceTotalCredit => 'Closing balance total (credit)';
+
+  @override
+  String tbRepP0BaseP1(String p0, String p1) {
+    return '$p0\nBase: $p1';
+  }
+
+  @override
+  String get tbRepShowBaseEquivalent => 'Show base equivalent';
+
+  @override
+  String get tbRep2Columns => '2 columns';
+
+  @override
+  String get tbRep4Columns => '4 columns';
+
+  @override
+  String get tbRep6Columns => '6 columns';
+
+  @override
+  String get tbRep8Columns => '8 columns';
+
+  @override
+  String get tbRepDisplayMode => 'Display mode';
+
+  @override
+  String get tbRepFlatList => 'Flat list';
+
+  @override
+  String get tbRepAccountLevel => 'Account level';
+
+  @override
+  String get tbRepZeroBalance => 'Zero balance';
+
+  @override
+  String get tbRepClickARowToOpenThe =>
+      'Click a row to open the general ledger';
+
+  @override
+  String get glRepNoSubsidiaryAccountWasFound =>
+      'No subsidiary account was found.';
+
+  @override
+  String get glRepEmptyServerResponse => 'Empty server response';
+
+  @override
+  String glRepP0Debit(String p0) {
+    return '$p0 debit';
+  }
+
+  @override
+  String glRepP0Credit(String p0) {
+    return '$p0 credit';
+  }
+
+  @override
+  String get glRepElectronicLedgerExportInTheTax =>
+      'Electronic ledger export in the tax-authority template (all accounts)';
+
+  @override
+  String get glRepElectronicLedger => 'Electronic ledger';
+
+  @override
+  String get glRepSelectAllSubsidiaryAccounts =>
+      'Select all subsidiary accounts';
+
+  @override
+  String glRepAllSubsidiaryAccountsP0Accounts(String p0) {
+    return 'All subsidiary accounts ($p0 accounts)';
+  }
+
+  @override
+  String glRepP0AccountsSelected(String p0) {
+    return '$p0 accounts selected';
+  }
+
+  @override
+  String get glRepProjectAll => 'Project (all)';
+
+  @override
+  String get glRepIncludeDraftDocuments => 'Include draft documents';
+
+  @override
+  String get glRepClearSelection => 'Clear selection';
+
+  @override
+  String get glRepNoAccountSelected => 'No account selected';
+
+  @override
+  String get glRepOpeningBalance => 'Opening balance';
+
+  @override
+  String get glRepClosingBalance => 'Closing balance';
+
+  @override
+  String glRepP0Accounts(String p0) {
+    return '($p0 accounts)';
+  }
+
+  @override
+  String get glRepSelectAtLeastOneAccount => 'Select at least one account';
+
+  @override
+  String get glRepPleaseSelectAtLeastOneAccount =>
+      'Please select at least one account';
+
+  @override
+  String fxRevLoadingCurrenciesP0(String p0) {
+    return 'Loading currencies: $p0';
+  }
+
+  @override
+  String get fxRevFirstAddExtraCurrenciesToThe =>
+      'First add extra currencies to the business from business settings.';
+
+  @override
+  String get fxRevNoSnapshotRateWasFoundFor =>
+      'No snapshot rate was found for this business. Fetch rates from central admin.';
+
+  @override
+  String get fxRevQuickSaveFromDailyRate => 'Quick save from daily rate';
+
+  @override
+  String get fxRevRatesAreReadFromTheCentral =>
+      'Rates are read from the central snapshot (no external API call).';
+
+  @override
+  String fxRevP0RateToBase(String p0) {
+    return '$p0 — rate to base: ';
+  }
+
+  @override
+  String fxRevSnapshotP0P1(String p0, String p1) {
+    return 'Snapshot: $p0 · $p1';
+  }
+
+  @override
+  String get fxRevSaveRates => 'Save rates';
+
+  @override
+  String fxRevP0RevaluationRatesSaved(String p0) {
+    return '$p0 revaluation rates saved';
+  }
+
+  @override
+  String get fxRev1CurrencyUnitRate1Unit =>
+      '1 currency unit = rate × 1 unit of the business base currency';
+
+  @override
+  String get fxRevEffectiveTime => 'Effective time';
+
+  @override
+  String get fxRevExample5850025 => 'Example: 58,500.25';
+
+  @override
+  String get fxRevEnterTheRate => 'Enter the rate';
+
+  @override
+  String get fxRevTheRateIsNotValid => 'The rate is not valid';
+
+  @override
+  String get fxRevSaved => 'Saved';
+
+  @override
+  String get fxRevDeleteThisRate => 'Delete this rate?';
+
+  @override
+  String get fxRevExtraCurrencyIsNotEnabledAdd =>
+      'Extra currency is not enabled. Add a currency from business settings.';
+
+  @override
+  String get fxRevCurrencyFilter => 'Currency filter';
+
+  @override
+  String get fxRev1CurrencyUnitRate1Unit2 =>
+      '1 currency unit = rate × 1 unit of the base currency';
+
+  @override
+  String get fxRevEffectiveAt => 'Effective at';
+
+  @override
+  String get fxRevRateToBase => 'Rate to base';
+
+  @override
+  String get notifHistViewAllNotificationsSentToYou =>
+      'View all notifications sent to you';
+
+  @override
+  String get notifHistInApp => 'In-app';
+
+  @override
+  String get notifHistEventType => 'Event type';
+
+  @override
+  String get notifHistNoNotificationsFound => 'No notifications found';
+
+  @override
+  String get notifHistNotificationDetails => 'Notification details';
+
+  @override
+  String get notifHistErrorMessage => 'Error message:';
+
+  @override
+  String get notifHistOtpCode => 'OTP code:';
+
+  @override
+  String notifHistValidForP0Minutes(String p0) {
+    return 'Valid for $p0 minutes';
+  }
+
+  @override
+  String get permInfoAvailablePermissions => 'Available permissions:';
+
+  @override
+  String get permInfoProductAttributes => 'Product attributes';
+
+  @override
+  String get permInfoTransfers => 'Transfers';
+
+  @override
+  String get permInfoWarehouses => 'Warehouses';
+
+  @override
+  String get permInfoDeliveryNotes => 'Delivery notes';
+
+  @override
+  String get permInfoUnitCostChange => 'Unit cost change';
+
+  @override
+  String get zohalFldBankCardNumber => 'Bank card number';
+
+  @override
+  String get zohalFldBankAccountNumber => 'Bank account number';
+
+  @override
+  String get zohalFldBankCode => 'Bank code';
+
+  @override
+  String get zohalFldWebsiteUrl => 'Website URL';
+
+  @override
+  String get zohalFldSayadId => 'Sayad ID';
+
+  @override
+  String get zohalFldNationalityType => 'Nationality type';
+
+  @override
+  String get zohalFldCompanyNationalId => 'Company national ID';
+
+  @override
+  String get zohalFldVehiclePlateNumber => 'Vehicle plate number';
+
+  @override
+  String get zohalFldRegionCode => 'Region code';
+
+  @override
+  String get zohalFldVerificationCode => 'Verification code';
+
+  @override
+  String get zohalFldPersianText => 'Persian text';
+
+  @override
+  String get zohalFldMohammadSadeghi => 'Mohammad Sadeghi';
+
+  @override
+  String get zohalFldExampleComOrWwwExampleCom =>
+      'example.com or www.example.com';
+
+  @override
+  String get zohalFld12B345 => '12 B 345';
+
+  @override
+  String get zohalFld16DigitBankCardNumber => '16-digit bank card number';
+
+  @override
+  String get zohalFldIbanIr24Digits => 'IBAN (IR + 24 digits)';
+
+  @override
+  String get zohalFldBankAccountNumber5To19 =>
+      'Bank account number (5 to 19 digits)';
+
+  @override
+  String get zohalFld2Or3DigitBankCode => '2- or 3-digit bank code (e.g. 062)';
+
+  @override
+  String get zohalFldFirstAndLastNameInPersian =>
+      'First and last name in Persian';
+
+  @override
+  String get zohalFld11DigitMobileNumberEG =>
+      '11-digit mobile number (e.g. 09123456789)';
+
+  @override
+  String get zohalFldLandlineNumber => 'Landline number';
+
+  @override
+  String get zohalFld10DigitPostalCode => '10-digit postal code';
+
+  @override
+  String get zohalFldWebsiteUrlWithOrWithoutWww =>
+      'Website URL (with or without www)';
+
+  @override
+  String get zohalFldChequeSayadId16Digits => 'Cheque Sayad ID (16 digits)';
+
+  @override
+  String get zohalFld1ForIranian2ForNon => '1 for Iranian, 2 for non-Iranian';
+
+  @override
+  String get zohalFldCompanyNationalId11Digits =>
+      'Company national ID (11 digits)';
+
+  @override
+  String get zohalFldPlateRegionCode => 'Plate region code';
+
+  @override
+  String get zohalFldVerificationCodeSentToTheMobile =>
+      'Verification code sent to the mobile';
+
+  @override
+  String get zohalFldReceivedTrackingNumber => 'Received tracking number';
+
+  @override
+  String get zohalFldPersianTextToConvertToFinglish =>
+      'Persian text to convert to Finglish';
+
+  @override
+  String get fxChipRate => 'Rate…';
+
+  @override
+  String get fxChipRate2 => 'Rate!';
+
+  @override
+  String get fxChipExchangeRate => 'Exchange rate';
+
+  @override
+  String fxChipDailyRateP0CurrenciesWithoutA(String p0) {
+    return 'Daily rate — $p0 currencies without a rate';
+  }
+
+  @override
+  String fxChipP0DailyExtraCurrencyRates(String p0) {
+    return '$p0 — daily extra-currency rates';
+  }
+
+  @override
+  String get fxChipDailyExtraCurrencyRates => 'Daily extra-currency rates';
+
+  @override
+  String get fxChipYouDoNotHavePermissionTo =>
+      'You do not have permission to save rates';
+
+  @override
+  String fxChipRateP0IsInvalid(String p0) {
+    return 'Rate $p0 is invalid';
+  }
+
+  @override
+  String get fxChipEnterAtLeastOneRate => 'Enter at least one rate';
+
+  @override
+  String get fxChipSavedFromTheDailyRateToolbar =>
+      'Saved from the daily-rate toolbar';
+
+  @override
+  String fxChipP0RatesSaved(String p0) {
+    return '$p0 rates saved';
+  }
+
+  @override
+  String get fxChipTheCentralSnapshotIsEmptyFetch =>
+      'The central snapshot is empty. Fetch rates from central admin.';
+
+  @override
+  String get fxChipFromDailyRateToolbar => 'From daily rate (toolbar)';
+
+  @override
+  String fxChipP0RatesSavedFromSnapshot(String p0) {
+    return '$p0 rates saved from snapshot';
+  }
+
+  @override
+  String get fxChipDailyExchangeRate => 'Daily exchange rate';
+
+  @override
+  String fxChip1ExtraCurrencyUnitRateP0(String p0) {
+    return '1 extra-currency unit = rate × $p0';
+  }
+
+  @override
+  String get fxChipSaveManuallyOrFromTheCentral =>
+      'Save manually or from the central daily-rate snapshot';
+
+  @override
+  String get fxChipRateHistoryPage => 'Rate history page';
+
+  @override
+  String get fxChipSnap => 'Snap';
+
+  @override
+  String get fxChipDailyRate => 'Daily rate';
+
+  @override
+  String get fxChipFromSnapshotSync => 'From snapshot / sync';
+
+  @override
+  String get fxChipToolbar => 'Toolbar';
+
+  @override
+  String get fxChipManualSave => 'Manual save';
+
+  @override
+  String get fxChipNoRate => 'No rate';
+
+  @override
+  String get fxChipFresh => 'Fresh';
+
+  @override
+  String fxChipP0H(String p0) {
+    return '${p0}h';
+  }
+
+  @override
+  String fxChipP0D(String p0) {
+    return '${p0}d';
+  }
+
+  @override
+  String fxChipEffectiveFromP0(String p0) {
+    return 'Effective from: $p0';
+  }
+
+  @override
+  String fxChipRateToP0(String p0) {
+    return 'Rate to $p0';
+  }
+
+  @override
+  String get fxChipFromDailyRate => 'From daily rate';
+
+  @override
+  String get psnCouldNotLoadBusinessContactDetails =>
+      'Could not load business contact details. Check business settings before publishing.';
+
+  @override
+  String get psnCheckingBusinessContactDetails =>
+      'Checking business contact details…';
+
+  @override
+  String get psnBusinessContactDetailsAreIncompleteFor =>
+      'Business contact details are incomplete for the supply network';
+
+  @override
+  String get psnCompleteBusinessDetails => 'Complete business details';
+
+  @override
+  String get psnNewSpecificationField => 'New specification field';
+
+  @override
+  String get psnFieldTitle => 'Field title *';
+
+  @override
+  String get psnHintOptional => 'Hint (optional)';
+
+  @override
+  String get psnRequiredWhenPublishing => 'Required when publishing';
+
+  @override
+  String get psnFieldTitleIsRequired => 'Field title is required';
+
+  @override
+  String get psnSpecificationFieldSaved => 'Specification field saved';
+
+  @override
+  String get psnARequiredFieldCannotBeDeleted =>
+      'A required field cannot be deleted';
+
+  @override
+  String get psnAttributeTitle => 'Attribute title';
+
+  @override
+  String get psnEnableSupplyNetworkPublishingFirstTo =>
+      'Enable supply-network publishing first to complete the catalog profile (expert review, specs, …).';
+
+  @override
+  String get psnCatalogProfile => 'Catalog profile';
+
+  @override
+  String get psnShortSummary => 'Short summary';
+
+  @override
+  String get psnShortTextForCatalogCardsAnd =>
+      'Short text for catalog cards and lists';
+
+  @override
+  String get psnExpertReview => 'Expert review';
+
+  @override
+  String get psnRichHtmlTextShownInThe =>
+      'Rich HTML text shown in the supply network';
+
+  @override
+  String get psnBrand => 'Brand';
+
+  @override
+  String get psnCountryOfOrigin => 'Country of origin';
+
+  @override
+  String get psnIntroVideoLink => 'Intro video link';
+
+  @override
+  String get psnYoutubeAparatOrOtherVideoUrl =>
+      'YouTube, Aparat, or other video URL';
+
+  @override
+  String get psnTechnicalSpecs => 'Technical specs';
+
+  @override
+  String get psnFieldTemplate => 'Field template';
+
+  @override
+  String get psnManageTemplates => 'Manage templates';
+
+  @override
+  String get psnCustomRow => 'Custom row';
+
+  @override
+  String get psnManageSpecificationTemplates =>
+      'Manage specification templates';
+
+  @override
+  String psnP0FieldsDefined(String p0) {
+    return '$p0 fields defined';
+  }
+
+  @override
+  String get psnNoFieldTemplatesYetUseField =>
+      'No field templates yet. Use Field template to create standard fields.';
+
+  @override
+  String get psnRequired => 'Required';
+
+  @override
+  String get psnNoAttributesYetUseAField =>
+      'No attributes yet. Use a field template or a custom row.';
+
+  @override
+  String get psnAttributeTitle2 => 'Attribute title *';
+
+  @override
+  String psnMinimumOrderP0AndLeadTime(String p0, String p1) {
+    return 'Minimum order ($p0) and lead time ($p1 days) come from the Pricing & inventory tab and appear in the public API.';
+  }
+
+  @override
+  String get docFormYouHaveUnsavedChangesDoYou =>
+      'You have unsaved changes. Do you want to leave?';
+
+  @override
+  String get docFormContinueEditing => 'Continue editing';
+
+  @override
+  String get docFormDocumentCreated => 'Document created';
+
+  @override
+  String get docFormEditAccountingDocument => 'Edit accounting document';
+
+  @override
+  String get docFormCreateAccountingDocument => 'Create accounting document';
+
+  @override
+  String get docFormDocumentDescription => 'Document description';
+
+  @override
+  String get docFormGeneralDescriptionForThisDocument =>
+      'General description for this document...';
+
+  @override
+  String docFormCurrentFiscalYearP0DocumentsCan(String p0) {
+    return 'Current fiscal year: $p0 — documents can only be posted in the current fiscal year';
+  }
+
+  @override
+  String get docFormOptionalGeneratedAutomaticallyIfLeftEmpty =>
+      'Optional — generated automatically if left empty';
+
+  @override
+  String get docFormSaveDocument => 'Save document';
+
+  @override
+  String get aiChatActivateAPlanBeforeUsingAi =>
+      'Activate a plan before using AI.';
+
+  @override
+  String get aiChatYourTokenQuotaIsUsedUp => 'Your token quota is used up.';
+
+  @override
+  String get aiChatWalletBalanceIsNotEnoughFor =>
+      'Wallet balance is not enough for this request.';
+
+  @override
+  String get aiChatTheAssistantIsNotAvailableRight =>
+      'The assistant is not available right now.';
+
+  @override
+  String get aiChatConfirmOrCancelPendingOperationsBefore =>
+      'Confirm or cancel pending operations before changing the mode.';
+
+  @override
+  String get aiChatEnableAutomaticMode => 'Enable automatic mode';
+
+  @override
+  String get aiChatInThisModeTheAssistantCan =>
+      'In this mode the assistant can apply ordinary changes without asking you ';
+
+  @override
+  String get aiChatInTheSystemHighRiskOperations =>
+      'in the system. High-risk operations (delete, workflow, …) still ';
+
+  @override
+  String get aiChatRequireConfirmationContinue =>
+      'require confirmation.\n\nContinue?';
+
+  @override
+  String aiChatLastReplyWithP0(String p0) {
+    return 'Last reply with $p0';
+  }
+
+  @override
+  String get aiChatSearchConversation => 'Search conversation';
+
+  @override
+  String get aiChatSearch => 'Search…';
+
+  @override
+  String get aiChatNoResults => 'No results';
+
+  @override
+  String get aiChatYou => 'You';
+
+  @override
+  String get aiChatAssistant => 'Assistant';
+
+  @override
+  String get aiChatDeleteConversation => 'Delete conversation';
+
+  @override
+  String get aiChatDeleteThisConversation => 'Delete this conversation?';
+
+  @override
+  String get aiChatWaitingForYourConfirmation =>
+      'Waiting for your confirmation';
+
+  @override
+  String get aiChatSubscriptionRequired => 'Subscription required';
+
+  @override
+  String get aiChatChooseAPlanBeforeUsingAi => 'Choose a plan before using AI.';
+
+  @override
+  String get aiChatQuotaUsedUp => 'Quota used up';
+
+  @override
+  String aiChatP0YouHaveUsedP1Of(String p0, String p1, String p2) {
+    return '$p0\n\nYou have used $p1 of $p2 tokens.';
+  }
+
+  @override
+  String get aiChatUpgradePlan => 'Upgrade plan';
+
+  @override
+  String get aiChatInsufficientWalletBalance => 'Insufficient wallet balance';
+
+  @override
+  String aiChatBalanceP0Rial(String p0) {
+    return 'Balance: $p0 Rial\n';
+  }
+
+  @override
+  String aiChatEstimatedCostP0Rial(String p0) {
+    return 'Estimated cost: $p0 Rial';
+  }
+
+  @override
+  String get aiChatToConfirmOpenTheConversationFrom =>
+      'To confirm, open the conversation from history where the assistant asked for confirmation.';
+
+  @override
+  String aiChatQuotaRunningLowP0TokensLeft(String p0) {
+    return 'Quota running low — $p0 tokens left';
+  }
+
+  @override
+  String get aiChatAssistantTools => 'Assistant tools';
+
+  @override
+  String get aiChatFullView => 'Full view';
+
+  @override
+  String get aiChatFocusMode => 'Focus mode';
+
+  @override
+  String get aiChatSearchMessages => 'Search messages';
+
+  @override
+  String get aiChatExportConversation => 'Export conversation';
+
+  @override
+  String get aiChatConnectors => 'Connectors';
+
+  @override
+  String get aiChatKnowledgeBase => 'Knowledge base';
+
+  @override
+  String get aiChatVoiceSettings => 'Voice settings';
+
+  @override
+  String get aiChatNewMessageEnterSendShiftEnter =>
+      'New message… (Enter send, Shift+Enter new line)';
+
+  @override
+  String get qLinkShortcutsSaved => 'Shortcuts saved';
+
+  @override
+  String get qLinkExternalLink => 'External link';
+
+  @override
+  String get qLinkHttpOrHttpsUrlOnly => 'http or https URL only';
+
+  @override
+  String get qLinkInvalidUrl => 'Invalid URL';
+
+  @override
+  String get qLinkLink => 'Link';
+
+  @override
+  String get qLinkAddFromAppDefaults => 'Add from app defaults';
+
+  @override
+  String get qLinkWebLink => 'Web link';
+
+  @override
+  String get qLinkAppDefault => 'App default';
+
+  @override
+  String get qLinkNoTilesYetAddSomeWith =>
+      'No tiles yet.\nAdd some with the buttons above.';
+
+  @override
+  String get qLinkShortcutListDragToReorder =>
+      'Shortcut list — drag to reorder';
+
+  @override
+  String qLinkMoveP0(String p0) {
+    return 'Move: $p0';
+  }
+
+  @override
+  String qLinkDeleteP0(String p0) {
+    return 'Delete $p0';
+  }
+
+  @override
+  String get qLinkEditQuickAccess => 'Edit quick access';
+
+  @override
+  String get qLinkDragTilesToReorder => 'Drag tiles to reorder';
+
+  @override
+  String get qLinkDragToChangeOrder => 'Drag to change order';
+
+  @override
+  String get qLinkChooseShortcut => 'Choose shortcut';
+
+  @override
+  String get qLinkSearch => 'Search…';
+
+  @override
+  String get qLinkThisLinkCannotBeOpened => 'This link cannot be opened';
+
+  @override
+  String get qLinkThisPathCannotBeOpened => 'This path cannot be opened';
+
+  @override
+  String get qLinkYouHaveNotAddedAShortcut =>
+      'You have not added a shortcut yet';
+
+  @override
+  String get qLinkInLayoutEditModeAddAnd =>
+      'In layout-edit mode, add and arrange quick-access tiles.';
+
+  @override
+  String get qLinkEditShortcuts => 'Edit shortcuts';
+
+  @override
+  String get qLinkEditQuickAccessTiles => 'Edit quick-access tiles';
+
+  @override
+  String get qLinkEditTiles => 'Edit tiles';
+
+  @override
+  String get qLinkOpenInBrowser => 'Open in browser';
+
+  @override
+  String get qLinkGoToRelatedSection => 'Go to related section';
+
+  @override
+  String priceListErrorLoadingListsP0(String p0) {
+    return 'Error loading lists: $p0';
+  }
+
+  @override
+  String get priceListSearchPriceLists => 'Search price lists';
+
+  @override
+  String get priceListCreatePriceList => 'Create price list';
+
+  @override
+  String get priceListNoPriceListsFound => 'No price lists found';
+
+  @override
+  String get priceListThereAreNoPriceLists => 'There are no price lists';
+
+  @override
+  String get priceListCreateANewPriceListTo =>
+      'Create a new price list to get started';
+
+  @override
+  String priceListCreatedP0(String p0) {
+    return 'Created: $p0';
+  }
+
+  @override
+  String get priceListPriceListName => 'Price list name';
+
+  @override
+  String get priceListPriceListNameIsRequired => 'Price list name is required';
+
+  @override
+  String get priceListPriceListCreated => 'Price list created';
+
+  @override
+  String priceListErrorCreatingPriceListP0(String p0) {
+    return 'Error creating price list: $p0';
+  }
+
+  @override
+  String get priceListEditPriceList => 'Edit price list';
+
+  @override
+  String get priceListPriceListIsAvailable => 'Price list is available';
+
+  @override
+  String get priceListPriceListUpdated => 'Price list updated';
+
+  @override
+  String priceListErrorEditingPriceListP0(String p0) {
+    return 'Error editing price list: $p0';
+  }
+
+  @override
+  String get priceListDeletePriceList => 'Delete price list';
+
+  @override
+  String priceListDeletePriceListP0(String p0) {
+    return 'Delete price list \"$p0\"?';
+  }
+
+  @override
+  String get priceListAllPricesInThisListWill =>
+      'All prices in this list will also be deleted.';
+
+  @override
+  String priceListPriceListP0WasDeleted(String p0) {
+    return 'Price list \"$p0\" was deleted';
+  }
+
+  @override
+  String get priceListErrorDeletingPriceList => 'Error deleting price list';
+
+  @override
+  String priceListErrorDeletingPriceListP0(String p0) {
+    return 'Error deleting price list: $p0';
+  }
+
+  @override
+  String get editInvThisInvoiceIsInTheTax =>
+      'This invoice is in the tax inbox. Only sales and sales returns are allowed; ';
+
+  @override
+  String get editInvLeaveTheTaxInboxBeforeChanging =>
+      'leave the tax inbox before changing the type.';
+
+  @override
+  String editInvTaxTrackingCodeP0(String p0) {
+    return 'Tax tracking code: $p0';
+  }
+
+  @override
+  String editInvTaxStatusP0(String p0) {
+    return 'Tax status: $p0';
+  }
+
+  @override
+  String get editInvTransactionsAreNotAvailableForThis =>
+      'Transactions are not available for this invoice type';
+
+  @override
+  String get editInvNoteSavingTheInvoiceReplacesPrevious =>
+      'Note: saving the invoice replaces previous related warehouse notes with the settings above; ';
+
+  @override
+  String get editInvDraftNotesAreDeletedAndA =>
+      'draft notes are deleted and a reversing document is posted for finalized notes. If you see a sync error, check warehouse status.';
+
+  @override
+  String get editInvInvoiceChangesSaved => 'Invoice changes saved';
+
+  @override
+  String get editInvInvalidInvoiceType => 'Invalid invoice type';
+
+  @override
+  String get editInvToSaveTheInstallmentPlanOpen =>
+      'To save the installment plan, open the Installments tab once so the form can load.';
+
+  @override
+  String get expIncPersonTotal => 'Person total';
+
+  @override
+  String get expIncAtLeastOnePersonRowIs =>
+      'At least one person row is required to match items';
+
+  @override
+  String get expIncAtLeastOneItemRowIs =>
+      'At least one item row is required to match the person total';
+
+  @override
+  String get expIncMatchItems => 'Match items';
+
+  @override
+  String get expIncMatchPerson => 'Match person';
+
+  @override
+  String get expIncDocumentPosted => 'Document posted';
+
+  @override
+  String get expIncExpenseIncomeItems => 'Expense/income items';
+
+  @override
+  String get expIncNoItemsYet => 'No items yet';
+
+  @override
+  String get expIncSelectExpenseIncomeAccount =>
+      'Select expense/income account';
+
+  @override
+  String get invInfoSelectCounterparty => 'Select counterparty';
+
+  @override
+  String get invInfoSelectSupplier => 'Select supplier';
+
+  @override
+  String get invInfoSearchSuppliers => 'Search suppliers...';
+
+  @override
+  String get invInfoSelectInvoiceType => 'Select invoice type';
+
+  @override
+  String get invInfoFetchingNumber => 'Fetching number...';
+
+  @override
+  String get invInfoExampleInv2024001 => 'Example: INV-2024-001';
+
+  @override
+  String get invInfoInvoiceDate => 'Invoice date *';
+
+  @override
+  String get invInfoUseClubPoints => 'Use club points';
+
+  @override
+  String get invInfoClubRewardCode => 'Club reward code';
+
+  @override
+  String get invInfoExamplePo2024001 => 'Example: PO-2024-001';
+
+  @override
+  String get invInfoSellerMarketer => 'Seller/marketer';
+
+  @override
+  String get invInfoSelectSeller => 'Select seller';
+
+  @override
+  String get invInfoCommissionType => 'Commission type';
+
+  @override
+  String get invInfoSelectType => 'Select type';
+
+  @override
+  String get invInfoExample55 => 'Example: 5.5';
+
+  @override
+  String get invInfoCommissionAmount => 'Commission amount';
+
+  @override
+  String get invInfoExample100000 => 'Example: 100000';
+
+  @override
+  String get invInfoAutomaticNumber => 'Automatic number';
+
+  @override
+  String get geiListOperationsDraft => 'Operations draft';
+
+  @override
+  String get geiListPendingAccounting => 'Pending accounting';
+
+  @override
+  String get geiListAccountingDraft => 'Accounting draft';
+
+  @override
+  String get geiListVoided => 'Voided';
+
+  @override
+  String geiListErrorLoadingListP0(String p0) {
+    return 'Error loading list: $p0';
+  }
+
+  @override
+  String get geiListDocumentSentToAccounting => 'Document sent to accounting';
+
+  @override
+  String get geiListEffectAccountAssigned => 'Effect account assigned';
+
+  @override
+  String get geiListFinalizeDocument => 'Finalize document';
+
+  @override
+  String geiListFinalizeDocumentP0ThisCreatesA(String p0) {
+    return 'Finalize document $p0? This creates a warehouse note and an accounting document.';
+  }
+
+  @override
+  String get geiListDocumentFinalized => 'Document finalized';
+
+  @override
+  String get geiListVoidDocument => 'Void document';
+
+  @override
+  String geiListVoidFinalizedDocumentP0RelatedWarehouse(String p0) {
+    return 'Void finalized document $p0? Related warehouse note and accounting document will reverse.';
+  }
+
+  @override
+  String get geiListDeleteDocument => 'Delete document';
+
+  @override
+  String get geiListDocumentDeleted => 'Document deleted';
+
+  @override
+  String get geiListEditView => 'Edit / view';
+
+  @override
+  String get geiListExpensedIncomeGoods => 'Expensed / income goods';
+
+  @override
+  String get geiListEffectAccount => 'Effect account';
+
+  @override
+  String get geiListSearchDocumentNumberDescription =>
+      'Search (document number / description)';
+
+  @override
+  String get geiListYouDoNotHavePermissionTo =>
+      'You do not have permission to view this section';
+
+  @override
+  String get wfPalIfCondition => 'IF condition';
+
+  @override
+  String get wfPalEvaluateAConditionAndTakeThe =>
+      'Evaluate a condition and take the matching path';
+
+  @override
+  String get wfPalMultiConditionSwitch => 'Multi condition (Switch)';
+
+  @override
+  String get wfPalEvaluateSeveralConditionsAndPickOne =>
+      'Evaluate several conditions and pick one path';
+
+  @override
+  String get wfPalCompareValues => 'Compare values';
+
+  @override
+  String get wfPalCompareTwoValuesGreaterLessEqual =>
+      'Compare two values (greater, less, equal)';
+
+  @override
+  String get wfPalForEachLoop => 'For Each loop';
+
+  @override
+  String get wfPalRepeatOverAnArrayOrList => 'Repeat over an array or list';
+
+  @override
+  String get wfPalWhileLoop => 'While loop';
+
+  @override
+  String get wfPalRepeatWhileTheConditionIsTrue =>
+      'Repeat while the condition is true';
+
+  @override
+  String get wfPalForLoop => 'For loop';
+
+  @override
+  String get wfPalRepeatOverANumericRange => 'Repeat over a numeric range';
+
+  @override
+  String get wfPalNodes => 'Nodes';
+
+  @override
+  String get wfPalTriggers => 'Triggers';
+
+  @override
+  String get wfPalActions => 'Actions';
+
+  @override
+  String get wfPalLoops => 'Loops';
+
+  @override
+  String get wfPalConditions => 'Conditions';
+
+  @override
+  String wfPalNoP0Found(String p0) {
+    return 'No $p0 found';
+  }
+
+  @override
+  String get wfPalRunsAfterAnInvoiceIsCreated =>
+      'Runs after an invoice is created';
+
+  @override
+  String get wfPalRunsAfterAnAccountingDocumentIs =>
+      'Runs after an accounting document is created';
+
+  @override
+  String get wfPalRunsAfterAReceiptPaymentIs =>
+      'Runs after a receipt/payment is posted';
+
+  @override
+  String get wfPalRunsAfterAReceiptPaymentDocument =>
+      'Runs after a receipt/payment document is edited';
+
+  @override
+  String get wfPalRunsAfterANewPersonIs => 'Runs after a new person is created';
+
+  @override
+  String get wfPalRunsWhenStockIsLow => 'Runs when stock is low';
+
+  @override
+  String get wfPalRunsWhenAChequeReachesDue =>
+      'Runs when a cheque reaches due date';
+
+  @override
+  String get wfPalRunsOnAScheduleCron => 'Runs on a schedule (cron)';
+
+  @override
+  String get wfPalRunsFromAnExternalWebhook => 'Runs from an external webhook';
+
+  @override
+  String get wfPalAfterANewWebChatConversation =>
+      'After a new web-chat conversation is created';
+
+  @override
+  String get wfPalWhenAVisitorSendsAWeb =>
+      'When a visitor sends a web-chat message';
+
+  @override
+  String get wfPalWhenAnAgentOrTheSystem =>
+      'When an agent or the system sends a web-chat message';
+
+  @override
+  String get wfPalWhenTheWebChatConversationOwner =>
+      'When the web-chat conversation owner changes';
+
+  @override
+  String get wfPalWhenAWebChatConversationIs =>
+      'When a web-chat conversation is resolved';
+
+  @override
+  String get wfPalWhenAResolvedConversationIsReopened =>
+      'When a resolved conversation is reopened';
+
+  @override
+  String get wfPalSystemEvent => 'System event';
+
+  @override
+  String get verifyPgPleaseEnterTheMobileNumber =>
+      'Please enter the mobile number';
+
+  @override
+  String get verifyPgPleaseEnterTheCaptchaCode =>
+      'Please enter the captcha code';
+
+  @override
+  String get verifyPgInvalidMobileNumberUse09123456789Or =>
+      'Invalid mobile number. Use 09123456789 or +989123456789';
+
+  @override
+  String get verifyPgMobileNumberUpdated => 'Mobile number updated';
+
+  @override
+  String get verifyPgErrorUpdatingMobileNumber =>
+      'Error updating mobile number';
+
+  @override
+  String get verifyPgWarning => 'Warning';
+
+  @override
+  String verifyPgErrorUpdatingMobileNumberP0(String p0) {
+    return 'Error updating mobile number: $p0';
+  }
+
+  @override
+  String get verifyPgVerifyMobileNumber => 'Verify mobile number';
+
+  @override
+  String verifyPgEnterThe6DigitCodeSent(String p0) {
+    return 'Enter the 6-digit code sent to $p0';
+  }
+
+  @override
+  String get verifyPgMobileNumberVerified => 'Mobile number verified';
+
+  @override
+  String verifyPgVerificationErrorP0(String p0) {
+    return 'Verification error: $p0';
+  }
+
+  @override
+  String get verifyPgANewCodeWasSent => 'A new code was sent';
+
+  @override
+  String verifyPgResendErrorP0(String p0) {
+    return 'Resend error: $p0';
+  }
+
+  @override
+  String get verifyPgPleaseEnterTheEmail => 'Please enter the email';
+
+  @override
+  String get verifyPgEmailUpdated => 'Email updated';
+
+  @override
+  String get verifyPgVerificationEmailSentCheckYourInbox =>
+      'Verification email sent. Check your inbox.';
+
+  @override
+  String get verifyPgErrorUpdatingEmail => 'Error updating email';
+
+  @override
+  String get verifyPgVerificationEmailSent => 'Verification email sent';
+
+  @override
+  String verifyPgErrorUpdatingEmailP0(String p0) {
+    return 'Error updating email: $p0';
+  }
+
+  @override
+  String get verifyPgMobileNumberIsRequired => 'Mobile number is required';
+
+  @override
+  String get verifyPgEmailIsRequired => 'Email is required';
+
+  @override
+  String get verifyPgVerified => 'Verified';
+
+  @override
+  String get verifyPgNotVerified => 'Not verified';
+
+  @override
+  String get verifyPgEnableEditing => 'Enable editing';
+
+  @override
+  String get verifyPgCaptchaCode => 'Captcha code';
+
+  @override
+  String get verifyPgRefreshCaptcha => 'Refresh captcha';
+
+  @override
+  String get verifyPgUpdateAndSendVerificationCode =>
+      'Update and send verification code';
+
+  @override
+  String get verifyPgUpdateAndSendVerificationEmail =>
+      'Update and send verification email';
+
+  @override
+  String get chkFormChequeTypeIsRequired => 'Cheque type is required';
+
+  @override
+  String get chkFormAPersonIsRequiredForA =>
+      'A person is required for a received cheque';
+
+  @override
+  String get chkFormAPayeeIsRequiredForA =>
+      'A payee is required for a payable cheque';
+
+  @override
+  String get chkFormChequeNumberIsRequired => 'Cheque number is required';
+
+  @override
+  String get chkFormSayadIdMustBe16Digits => 'Sayad ID must be 16 digits';
+
+  @override
+  String get chkFormSayadIdMustBeNumeric => 'Sayad ID must be numeric';
+
+  @override
+  String get chkFormIssueDateIsRequired => 'Issue date is required';
+
+  @override
+  String get chkFormDueDateIsRequired => 'Due date is required';
+
+  @override
+  String get chkFormDueDateCannotBeBeforeIssue =>
+      'Due date cannot be before issue date';
+
+  @override
+  String get chkFormAmountMustBeGreaterThanZero =>
+      'Amount must be greater than zero';
+
+  @override
+  String get chkFormCurrencyIsRequired => 'Currency is required';
+
+  @override
+  String get chkFormChequeSaved => 'Cheque saved';
+
+  @override
+  String get chkFormChequeUpdated => 'Cheque updated';
+
+  @override
+  String get chkFormPayableIssued => 'Payable (issued)';
+
+  @override
+  String get chkFormChequeType => 'Cheque type *';
+
+  @override
+  String get chkFormPersonIssuerOfReceivedCheque =>
+      'Person (issuer of received cheque)';
+
+  @override
+  String get chkFormPersonPayeeOfPayableCheque =>
+      'Person (payee of payable cheque)';
+
+  @override
+  String get chkFormSearchAndSelectThePersonThe =>
+      'Search and select the person the cheque is given to';
+
+  @override
+  String get chkFormIssueDate => 'Issue date *';
+
+  @override
+  String get chkFormSelectIssueDate => 'Select issue date';
+
+  @override
+  String get chkFormDueDate => 'Due date *';
+
+  @override
+  String get chkFormSelectDueDate => 'Select due date';
+
+  @override
+  String get chkFormChequeNumber => 'Cheque number *';
+
+  @override
+  String get chkFormIssuingBank => 'Issuing bank';
+
+  @override
+  String get chkFormSelectCurrency => 'Select currency';
+
+  @override
+  String get chkFormSelectDocumentDate => 'Select document date';
+
+  @override
+  String get legacyImpEnterTheApiKey => 'Enter the API key';
+
+  @override
+  String get legacyImpQueued => 'Queued...';
+
+  @override
+  String get legacyImpBackgroundJobIdWasNotReceived =>
+      'Background job id was not received';
+
+  @override
+  String get legacyImpMigrationCompleted => 'Migration completed';
+
+  @override
+  String get legacyImpMigrationError => 'Migration error';
+
+  @override
+  String get legacyImpANewBusinessIsCreatedIn =>
+      'A new business is created in this account using the API key from the previous Hesabix version.';
+
+  @override
+  String get legacyImpEstimatedTime5To15Minutes =>
+      'Estimated time: 5 to 15 minutes';
+
+  @override
+  String get legacyImpDependsOnArchiveSizeAndDocument =>
+      'Depends on archive size and document count';
+
+  @override
+  String get legacyImpStableConnection => 'Stable connection';
+
+  @override
+  String get legacyImpDoNotCloseThisWindowUntil =>
+      'Do not close this window until migration finishes';
+
+  @override
+  String get legacyImpSomeDocumentsMayNotMigrate =>
+      'Some documents may not migrate';
+
+  @override
+  String get legacyImpAFullReportIsShownAt =>
+      'A full report is shown at the end';
+
+  @override
+  String get legacyImpGetTheApiKeyFromBusiness =>
+      'Get the API key from business settings in the previous version (API section).';
+
+  @override
+  String get legacyImpPreviousVersionServerUrl => 'Previous-version server URL';
+
+  @override
+  String get legacyImpApiKey => 'API key *';
+
+  @override
+  String get legacyImpNewBusinessNameOptional => 'New business name (optional)';
+
+  @override
+  String get legacyImpItemsThatCanMigrate => 'Items that can migrate:';
+
+  @override
+  String get legacyImpLogoAndStamp => 'Logo and stamp';
+
+  @override
+  String legacyImpBusinessP0WillMigrateFromThe(String p0) {
+    return 'Business «$p0» will migrate from the previous server.';
+  }
+
+  @override
+  String get legacyImpStartMigrationToRunTheProcess =>
+      'Start migration to run the process in the background and watch progress.';
+
+  @override
+  String get legacyImpMigrating => 'Migrating...';
+
+  @override
+  String get legacyImpPleaseDoNotCloseThisWindow =>
+      'Please do not close this window.';
+
+  @override
+  String get legacyImpTestConnectionAndPreview => 'Test connection and preview';
+
+  @override
+  String get legacyImpStartMigration => 'Start migration';
+
+  @override
+  String get legacyImpCancelAndClose => 'Cancel and close';
+
+  @override
+  String get legacyImpGoToBusinessesList => 'Go to businesses list';
+
+  @override
+  String get legacyImpSize => 'Size';
+
+  @override
+  String get legacyImpPossibleRisks => 'Possible risks';
+
+  @override
+  String get legacyImpMigrationFinishedSomeItemsDidNot =>
+      'Migration finished; some items did not migrate';
+
+  @override
+  String get legacyImpMigrationCompletedSuccessfully =>
+      'Migration completed successfully';
+
+  @override
+  String legacyImpNewBusinessIdP0(String p0) {
+    return 'New business id: $p0';
+  }
+
+  @override
+  String legacyImpSampleWarningsP0Items(String p0) {
+    return 'Sample warnings ($p0 items)';
+  }
+
+  @override
+  String legacyImpRejectedP0(String p0) {
+    return ' (rejected: $p0)';
+  }
+
+  @override
+  String get lineItmThisProductHasNoRowLevel =>
+      'This product has no row-level editable attributes';
+
+  @override
+  String get lineItmProductAttributesOptional =>
+      'Product attributes (optional)';
+
+  @override
+  String get lineItmSet => 'Set';
+
+  @override
+  String get lineItmErrorCalendarcontrollerIsNotAvailable =>
+      'Error: CalendarController is not available';
+
+  @override
+  String get lineItmSelectRowCount => 'Select row count';
+
+  @override
+  String lineItmAddP0Rows(String p0) {
+    return 'Add $p0 rows';
+  }
+
+  @override
+  String get lineItmMoveUp => 'Move up';
+
+  @override
+  String get lineItmMoveDown => 'Move down';
+
+  @override
+  String lineItmP0UniqueItemsSelected(String p0) {
+    return '$p0 unique items selected';
+  }
+
+  @override
+  String get lineItmClickToSelectUniqueItems => 'Click to select unique items';
+
+  @override
+  String qsPageErrorLoadingPriceFromPriceList(String p0) {
+    return 'Error loading price from price list: $p0';
+  }
+
+  @override
+  String get qsPageErrorPostingInvoice => 'Error posting invoice';
+
+  @override
+  String get qsPageStockIsNotEnoughForSome =>
+      'Stock is not enough for some products';
+
+  @override
+  String get qsPageTheCustomerBalanceHasChangedReview =>
+      'The customer balance has changed; review the new balance';
+
+  @override
+  String get qsPageCurrencySettingsError => 'Currency settings error';
+
+  @override
+  String qsPageErrorPostingInvoiceP0(String p0) {
+    return 'Error posting invoice: $p0';
+  }
+
+  @override
+  String get qsPageSaleWasNotPostedStockIs =>
+      'Sale was not posted; stock is not enough. Check product stock.';
+
+  @override
+  String get qsPageSaleFailedPleaseTryAgain => 'Sale failed. Please try again.';
+
+  @override
+  String qsPagePrintErrorP0(String p0) {
+    return 'Print error: $p0';
+  }
+
+  @override
+  String qsPageAmountToSettleP0P1(String p0, String p1) {
+    return 'Amount to settle: $p0 $p1';
+  }
+
+  @override
+  String get qsPageApplyTheBalanceToTheAmount =>
+      'Apply the balance to the amount to settle in this sale';
+
+  @override
+  String get qsPageCheckingStock => 'Checking stock...';
+
+  @override
+  String get qsPageStockUnknown => 'Stock unknown';
+
+  @override
+  String get qsPageItemCount => 'Item count';
+
+  @override
+  String hsRptArchiveReportP0(String p0) {
+    return 'Archive report «$p0»?';
+  }
+
+  @override
+  String get hsRptDeleteReport => 'Delete report';
+
+  @override
+  String hsRptDeleteReportP0(String p0) {
+    return 'Delete report «$p0»?';
+  }
+
+  @override
+  String get hsRptReportDeleted => 'Report deleted';
+
+  @override
+  String get hsRptScriptedReportBuilderHscript =>
+      'Scripted report builder (HScript)';
+
+  @override
+  String get hsRptScriptedReports => 'Scripted reports';
+
+  @override
+  String get hsRptRunModeYouOnlyRunPublished =>
+      'Run mode: you only run published reports with parameters.';
+
+  @override
+  String get hsRptNoReportsHaveBeenCreatedYet =>
+      'No reports have been created yet';
+
+  @override
+  String get hsRptThereAreNoPublishedReports =>
+      'There are no published reports';
+
+  @override
+  String get hsRptStartFromARecipeOrCreate =>
+      'Start from a recipe or create a new report.';
+
+  @override
+  String get hsRptStartInStudio => 'Start in studio';
+
+  @override
+  String get hsRptEditInStudio => 'Edit in studio';
+
+  @override
+  String get loginPgCaptcha => 'Captcha';
+
+  @override
+  String get loginPgSecurity => 'Security';
+
+  @override
+  String get loginPgThisCodeDeliveryMethodIsNot =>
+      'This code-delivery method is not enabled on the server; choose another method.';
+
+  @override
+  String get loginPgEnterThe6DigitCodeThat =>
+      'Enter the 6-digit code that was sent';
+
+  @override
+  String get loginPgSignInError => 'Sign-in error';
+
+  @override
+  String loginPgSignInErrorP0(String p0) {
+    return 'Sign-in error: $p0';
+  }
+
+  @override
+  String get loginPgErrorResendingTheCode => 'Error resending the code';
+
+  @override
+  String loginPgErrorResendingTheCodeP0(String p0) {
+    return 'Error resending the code: $p0';
+  }
+
+  @override
+  String loginPgErrorSendingTheCodeP0(String p0) {
+    return 'Error sending the code: $p0';
+  }
+
+  @override
+  String get loginPgPasswordChanged => 'Password changed';
+
+  @override
+  String get loginPgErrorSendingThePasswordResetRequest =>
+      'Error sending the password-reset request';
+
+  @override
+  String get loginPgChangePassword => 'Change password';
+
+  @override
+  String get loginPgNewPassword => 'New password';
+
+  @override
+  String get loginPgPasswordIsRequired => 'Password is required';
+
+  @override
+  String get loginPgPasswordMustBeAtLeast6 =>
+      'Password must be at least 6 characters';
+
+  @override
+  String get loginPgConfirmPassword => 'Confirm password';
+
+  @override
+  String get loginPgPasswordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get loginPgCaptchaCodeIsRequired => 'Captcha code is required';
+
+  @override
+  String loginPgErrorChangingPasswordP0(String p0) {
+    return 'Error changing password: $p0';
+  }
+
+  @override
+  String get supportPgSupportSubscriptionRequired =>
+      'Support subscription required';
+
+  @override
+  String get supportPgYourFreeMonthlyQuotaIsUsed =>
+      'Your free monthly quota is used up. Get a support subscription to continue.';
+
+  @override
+  String get supportPgASupportSubscriptionIsRequiredTo =>
+      'A support subscription is required to create a new ticket.';
+
+  @override
+  String get supportPgBuySubscription => 'Buy subscription';
+
+  @override
+  String get supportPgYouHaveNotCreatedATicket =>
+      'You have not created a ticket yet. Create your first ticket to get help from support.';
+
+  @override
+  String get supportPgEGOpenTickets => 'e.g. open tickets';
+
+  @override
+  String get supportPgFilterSaved => 'Filter saved';
+
+  @override
+  String supportPgErrorSavingFilterP0(String p0) {
+    return 'Error saving filter: $p0';
+  }
+
+  @override
+  String get supportPgDeleteFilter => 'Delete filter';
+
+  @override
+  String supportPgDeleteFilterP0(String p0) {
+    return 'Delete filter \"$p0\"?';
+  }
+
+  @override
+  String get supportPgFilterDeleted => 'Filter deleted';
+
+  @override
+  String get supportPgTicketFilter => 'Ticket filter';
+
+  @override
+  String get supportPgStartTheConversation => 'Start the conversation';
+
+  @override
+  String get supportPgSelectATicketFromTheList =>
+      'Select a ticket from the list';
+
+  @override
+  String get supportPgSubscriptionAndBilling => 'Subscription and billing';
+
+  @override
+  String get supportPgSearchTickets => 'Search tickets…';
+
+  @override
+  String get supportPgFiltersCouldNotBeLoaded => 'Filters could not be loaded.';
+
+  @override
+  String usrPermErrorLoadingPermissionsP0(String p0) {
+    return 'Error loading permissions: $p0';
+  }
+
+  @override
+  String get usrPermAreYouSureYouWantTo =>
+      'Are you sure you want to leave this business?\n\n';
+
+  @override
+  String get usrPermAfterLeavingYourAccessToThis =>
+      'After leaving, your access to this business will be removed.';
+
+  @override
+  String usrPermErrorLeavingTheBusinessP0(String p0) {
+    return 'Error leaving the business: $p0';
+  }
+
+  @override
+  String get usrPermQuickCustomerCreateInQuickSales =>
+      'Quick customer create in quick sales';
+
+  @override
+  String get usrPermViewCustomerContactDetailsInQuick =>
+      'View customer contact details in quick sales';
+
+  @override
+  String get usrPermViewCustomerBalanceInQuickSales =>
+      'View customer balance in quick sales';
+
+  @override
+  String get usrPermManageDefaultPaymentShortcutsInQuick =>
+      'Manage default payment shortcuts in quick sales';
+
+  @override
+  String get usrPermViewExpensedIncomeGoods => 'View expensed/income goods';
+
+  @override
+  String get usrPermCreateExpensedIncomeGoods => 'Create expensed/income goods';
+
+  @override
+  String get usrPermEditExpensedIncomeGoods => 'Edit expensed/income goods';
+
+  @override
+  String get usrPermDeleteExpensedIncomeGoods => 'Delete expensed/income goods';
+
+  @override
+  String get usrPermAssignSubsidiaryAccount => 'Assign subsidiary account';
+
+  @override
+  String get usrPermFinalizeWarehouseLedger => 'Finalize (warehouse + ledger)';
+
+  @override
+  String get usrPermVoidFinalizedDocument => 'Void finalized document';
+
+  @override
+  String get usrPermManualUnitCostChange => 'Manual unit-cost change';
+
+  @override
+  String get usrPermViewStockAndDiscrepancies => 'View stock and discrepancies';
+
+  @override
+  String get usrPermOneTimeQuickSaleWithNegative =>
+      'One-time quick sale with negative stock';
+
+  @override
+  String get usrPermManageAiProvider => 'Manage AI provider';
+
+  @override
+  String get usrPermStockAndDiscrepancies => 'Stock and discrepancies';
+
+  @override
+  String get smsCapErrorLoadingBusinesses => 'Error loading businesses';
+
+  @override
+  String get smsCapCannotSwitchToTheSelectedBusiness =>
+      'Cannot switch to the selected business';
+
+  @override
+  String get smsCapFromBankSms => 'From bank SMS';
+
+  @override
+  String get smsCapUnknownAccount => 'Unknown account';
+
+  @override
+  String get smsCapBankTransaction => 'Bank transaction';
+
+  @override
+  String get smsCapChangeDirection => 'Change direction';
+
+  @override
+  String smsCapBusinessP0(String p0) {
+    return 'Business: $p0';
+  }
+
+  @override
+  String get smsCapWhichBusinessDoesThisSmsBelong =>
+      'Which business does this SMS belong to?';
+
+  @override
+  String get smsCapBecauseSeveralBusinessesAreActiveChoose =>
+      'Because several businesses are active, choose where to post it.';
+
+  @override
+  String get smsCapWhatIsThisAmountFor => 'What is this amount for?';
+
+  @override
+  String get smsCapAmountAndBankAccountArePre =>
+      'Amount and bank account are pre-filled';
+
+  @override
+  String get smsCapExpenseIncome => 'Expense / income';
+
+  @override
+  String get smsCapSuggestedIncome => 'Suggested: income';
+
+  @override
+  String get smsCapSuggestedExpense => 'Suggested: expense';
+
+  @override
+  String get smsCapGoToANewInvoiceWith =>
+      'Go to a new invoice with the amount noted';
+
+  @override
+  String get smsCapTransferBetweenAccounts => 'Transfer between accounts';
+
+  @override
+  String get smsCapIfThisWasATransferBetween =>
+      'If this was a transfer between your own accounts';
+
+  @override
+  String get smsCapHideSmsText => 'Hide SMS text';
+
+  @override
+  String get smsCapSmsDetails => 'SMS details';
+
+  @override
+  String get smsCapReviewLater => 'Review later';
+
+  @override
+  String get smsCapIgnore => 'Ignore';
+
+  @override
+  String get smsCapNoBusinessWasFoundToSelect =>
+      'No business was found to select.';
+
+  @override
+  String get smsCapPostInThisBusiness => 'Post in this business';
+
+  @override
+  String get prodOrdActualOrderCostUpdated => 'Actual order cost updated';
+
+  @override
+  String get prodOrdCancelThisOrderMaterialReservationWill =>
+      'Cancel this order? Material reservation will be released. ';
+
+  @override
+  String get prodOrdIfMaterialsWereIssuedVoidThe =>
+      'If materials were issued, void the warehouse notes first.';
+
+  @override
+  String get prodOrdCloseOrderWithProductionShortfall =>
+      'Close order with production shortfall';
+
+  @override
+  String get prodOrdThisOrderProducedLessThanPlanned =>
+      'This order produced less than planned. Enter a close reason to finalize.';
+
+  @override
+  String get prodOrdOrderCloseReason => 'Order close reason';
+
+  @override
+  String get prodOrdContinueAndClose => 'Continue and close';
+
+  @override
+  String get prodOrdOrderCompleted => 'Order completed';
+
+  @override
+  String get prodOrdOrderClosedWithTheRecordedReason =>
+      'Order closed with the recorded reason';
+
+  @override
+  String prodOrdOrderP0(String p0) {
+    return 'Order $p0';
+  }
+
+  @override
+  String prodOrdPriorityP0(String p0) {
+    return 'Priority: $p0';
+  }
+
+  @override
+  String prodOrdVersionP0(String p0) {
+    return 'Version: $p0';
+  }
+
+  @override
+  String get prodOrdFormula => 'Formula';
+
+  @override
+  String get prodOrdPlannedQuantity => 'Planned quantity';
+
+  @override
+  String get prodOrdProducedQuantity => 'Produced quantity';
+
+  @override
+  String get prodOrdMaterialsWarehouse => 'Materials warehouse';
+
+  @override
+  String get prodOrdFinishedGoodsWarehouse => 'Finished-goods warehouse';
+
+  @override
+  String get prodOrdDueDate => 'Due date';
+
+  @override
+  String prodOrdClosedWithShortfallP0(String p0) {
+    return 'Closed with shortfall: $p0';
+  }
+
+  @override
+  String get prodOrdMaterialsReservedAndTheOrderWas =>
+      'Materials reserved and the order was released';
+
+  @override
+  String get prodOrdReleaseAndReserveMaterials =>
+      'Release and reserve materials';
+
+  @override
+  String get prodOrdOrderStarted => 'Order started';
+
+  @override
+  String get prodOrdStartRun => 'Start run';
+
+  @override
+  String get prodOrdComplete => 'Complete';
+
+  @override
+  String get prodOrdIssueProductionInvoice => 'Issue production invoice';
+
+  @override
+  String get prodOrdRecalculate => 'Recalculate';
+
+  @override
+  String get prodOrdTotalStandard => 'Total standard';
+
+  @override
+  String get prodOrdTotalActual => 'Total actual';
+
+  @override
+  String get prodOrdTotalVariance => 'Total variance';
+
+  @override
+  String get prodOrdConsumedMaterials => 'Consumed materials';
+
+  @override
+  String get prodOrdReserve => 'Reserve';
+
+  @override
+  String get prodOrdBomPath => 'BOM path';
+
+  @override
+  String get docLineAccountCannotBeEmpty => 'Account cannot be empty';
+
+  @override
+  String get docLineDocumentIsNotBalanced => 'Document is not balanced';
+
+  @override
+  String get docLineDocumentIsBalanced => 'Document is balanced';
+
+  @override
+  String get acctPgSuggestCode => 'Suggest code';
+
+  @override
+  String get acctPgParentAccount => 'Parent account';
+
+  @override
+  String acctPgErrorCreatingAccountP0(String p0) {
+    return 'Error creating account: $p0';
+  }
+
+  @override
+  String get acctPgAddSubAccount => 'Add sub-account';
+
+  @override
+  String get acctPgNotEditable => 'Not editable';
+
+  @override
+  String get acctPgNoParent => 'No parent';
+
+  @override
+  String acctPgErrorEditingAccountP0(String p0) {
+    return 'Error editing account: $p0';
+  }
+
+  @override
+  String get acctPgAreYouSure => 'Are you sure?';
+
+  @override
+  String acctPgErrorDeletingAccountP0(String p0) {
+    return 'Error deleting account: $p0';
+  }
+
+  @override
+  String get acctPgSearchAccountCodeAndName =>
+      'Search account code and name...';
+
+  @override
+  String get prodValProductNameMustBeAtLeast =>
+      'Product name must be at least 2 characters';
+
+  @override
+  String get prodValProductCodeMustBeAtLeast =>
+      'Product code must be at least 2 characters';
+
+  @override
+  String prodValP0MustBeAValidNumber(String p0) {
+    return '$p0 must be a valid number';
+  }
+
+  @override
+  String prodValP0CannotBeNegative(String p0) {
+    return '$p0 cannot be negative';
+  }
+
+  @override
+  String prodValP0MustBeAnInteger(String p0) {
+    return '$p0 must be an integer';
+  }
+
+  @override
+  String get prodValConversionFactorMustBeAValid =>
+      'Conversion factor must be a valid number';
+
+  @override
+  String get prodValConversionFactorMustBeGreaterThan =>
+      'Conversion factor must be greater than zero';
+
+  @override
+  String prodValP0CannotBeMoreThan100(String p0) {
+    return '$p0 cannot be more than 100%';
+  }
+
+  @override
+  String get prodValLeadTimeMustBeAnInteger => 'Lead time must be an integer';
+
+  @override
+  String get prodValLeadTimeCannotBeNegative => 'Lead time cannot be negative';
+
+  @override
+  String get prodValLeadTimeCannotBeMoreThan =>
+      'Lead time cannot be more than 365 days';
+
+  @override
+  String get prodValSalesPriceCannotBeNegative =>
+      'Sales price cannot be negative';
+
+  @override
+  String get prodValPurchasePriceCannotBeNegative =>
+      'Purchase price cannot be negative';
+
+  @override
+  String get prodValSalesTaxRateCannotBeNegative =>
+      'Sales tax rate cannot be negative';
+
+  @override
+  String get prodValSalesTaxRateCannotBeMore =>
+      'Sales tax rate cannot be more than 100%';
+
+  @override
+  String get prodValPurchaseTaxRateCannotBeNegative =>
+      'Purchase tax rate cannot be negative';
+
+  @override
+  String get prodValPurchaseTaxRateCannotBeMore =>
+      'Purchase tax rate cannot be more than 100%';
+
+  @override
+  String get prodValReorderPointCannotBeNegative =>
+      'Reorder point cannot be negative';
+
+  @override
+  String get prodValMinimumOrderQuantityCannotBeNegative =>
+      'Minimum order quantity cannot be negative';
+
+  @override
+  String get projFormPleaseEnterTheProjectCode =>
+      'Please enter the project code';
+
+  @override
+  String get projFormProjectCreated => 'Project created';
+
+  @override
+  String get projFormProjectUpdated => 'Project updated';
+
+  @override
+  String get projFormEditProject => 'Edit project';
+
+  @override
+  String get projFormAddProject => 'Add project';
+
+  @override
+  String get projFormProjectCode => 'Project code';
+
+  @override
+  String get projFormProjectCodeIsRequired => 'Project code is required';
+
+  @override
+  String get projFormProjectName => 'Project name *';
+
+  @override
+  String get projFormExampleSoftwareDevelopmentProject =>
+      'Example: software development project';
+
+  @override
+  String get projFormProjectNameIsRequired => 'Project name is required';
+
+  @override
+  String get projFormAdditionalProjectDescription =>
+      'Additional project description';
+
+  @override
+  String get projFormProjectStatus => 'Project status';
+
+  @override
+  String get projFormSearchAndSelectACustomerOr =>
+      'Search and select a customer or supplier (optional)';
+
+  @override
+  String get projFormProjectIsActive => 'Project is active';
+
+  @override
+  String get projFormInactiveProjectsAreHiddenFromLists =>
+      'Inactive projects are hidden from lists';
+
+  @override
+  String get projFormCreateProject => 'Create project';
+
+  @override
+  String get whDocFmQuantityCannotBeNegative => 'Quantity cannot be negative';
+
+  @override
+  String get whDocFmQuantityMustBePositive => 'Quantity must be positive';
+
+  @override
+  String whDocFmLineP0SourceWarehouseIsRequired(String p0) {
+    return 'Line $p0: source warehouse is required (document or row)';
+  }
+
+  @override
+  String whDocFmLineP0DestinationWarehouseIsRequired(String p0) {
+    return 'Line $p0: destination warehouse is required (document or row)';
+  }
+
+  @override
+  String whDocFmLineP0SourceAndDestinationWarehouses(String p0) {
+    return 'Line $p0: source and destination warehouses cannot be the same';
+  }
+
+  @override
+  String whDocFmLineP0PleaseSelectAWarehouse(String p0) {
+    return 'Line $p0: please select a warehouse';
+  }
+
+  @override
+  String whDocFmLineP0WarehouseIsRequiredDocument(String p0) {
+    return 'Line $p0: warehouse is required (document or row)';
+  }
+
+  @override
+  String whDocFmSourceLocationP0DestinationLocationP1(String p0, String p1) {
+    return 'Source location: $p0, destination location: $p1';
+  }
+
+  @override
+  String whDocFmLocationP0P1(String p0, String p1) {
+    return 'Location ($p0): #$p1';
+  }
+
+  @override
+  String whDocFmWarehouseLocationP0(String p0) {
+    return 'Warehouse location: #$p0';
+  }
+
+  @override
+  String get whDocFmRequired => 'Required';
+
+  @override
+  String get whDocFmAlready => 'Already';
+
+  @override
+  String get whDocFmRemaining => 'Remaining';
+
+  @override
+  String whDocFmAttributesP0(String p0) {
+    return 'Attributes: $p0';
+  }
+
+  @override
+  String get whDocFmSourceWarehouseIsNotSet => 'Source warehouse is not set';
+
+  @override
+  String get whDocFmDestinationWarehouseIsNotSet =>
+      'Destination warehouse is not set';
+
+  @override
+  String get aiProvAtLeastOneModelIsRequired =>
+      'At least one model is required';
+
+  @override
+  String get aiProvAiProvider => 'AI provider';
+
+  @override
+  String get aiProvToConfigureADedicatedProviderFirst =>
+      'To configure a dedicated provider, first activate the Dedicated provider plan from AI subscription.';
+
+  @override
+  String get aiProvGoToAiSubscription => 'Go to AI subscription';
+
+  @override
+  String aiProvActivePlanP0(String p0) {
+    return 'Active plan: $p0';
+  }
+
+  @override
+  String get aiProvProviderType => 'Provider type';
+
+  @override
+  String get aiProvDisplayNameOptional => 'Display name (optional)';
+
+  @override
+  String get aiProvBaseUrlOptionalForAnOpenai =>
+      'Base URL (optional — for an OpenAI-compatible gateway)';
+
+  @override
+  String get aiProvEmptyApiOpenaiCom => 'Empty = api.openai.com';
+
+  @override
+  String get aiProvApiKeyEmptyKeepPreviousKey =>
+      'API Key (empty = keep previous key)';
+
+  @override
+  String get aiProvAKeyIsAlreadySaved => 'A key is already saved';
+
+  @override
+  String get aiProvAddModel => 'Add model';
+
+  @override
+  String get aiProvModelIdInTheApi => 'Model id in the API';
+
+  @override
+  String get aiProvUsuallyTheSameAsTheModel =>
+      'Usually the same as the model code';
+
+  @override
+  String get aiProvToolsSupport => 'Tools support';
+
+  @override
+  String get aiProvDefaultModel => 'Default model';
+
+  @override
+  String get aiProvAfterSavingASuccessfulConnectionTest =>
+      'After saving, a successful connection test is required before chat can be used.';
+
+  @override
+  String aiProvReadyLastTestSucceededP0(String p0) {
+    return 'Ready — last test succeeded$p0';
+  }
+
+  @override
+  String aiProvLastTestFailedP0(String p0) {
+    return 'Last test failed$p0';
+  }
+
+  @override
+  String get aiProvSavedConnectionHasNotBeenTested =>
+      'Saved — connection has not been tested yet';
+
+  @override
+  String get aiProvNotConfiguredYet => 'Not configured yet';
+
+  @override
+  String get aiProvOpenaiOpenaiCompatible => 'OpenAI / OpenAI-compatible';
+
+  @override
+  String get supBillPaymentSucceededAndTheSupportSubscription =>
+      'Payment succeeded and the support subscription is active.';
+
+  @override
+  String get supBillPaymentFailedIfMoneyWasDeducted =>
+      'Payment failed. If money was deducted, contact support.';
+
+  @override
+  String get supBillGracePeriod => 'Grace period';
+
+  @override
+  String get supBillReplaced => 'Replaced';
+
+  @override
+  String get supBillVoid => 'Void';
+
+  @override
+  String get supBillRefunded => 'Refunded';
+
+  @override
+  String get supBillCouldNotOpenThePaymentGateway =>
+      'Could not open the payment gateway';
+
+  @override
+  String get supBillRedirectingToThePaymentGateway =>
+      'Redirecting to the payment gateway…';
+
+  @override
+  String get supBillSupportSubscriptionActivated =>
+      'Support subscription activated';
+
+  @override
+  String get supBillSupportSubscriptionAndBilling =>
+      'Support subscription and billing';
+
+  @override
+  String get supBillCurrentSubscription => 'Current subscription';
+
+  @override
+  String get supBillYouDoNotHaveAnActive =>
+      'You do not have an active subscription';
+
+  @override
+  String get supBillBuyAPlanToUseDedicated =>
+      'Buy a plan to use dedicated support.';
+
+  @override
+  String get supBillGracePeriodEnds => 'Grace period ends';
+
+  @override
+  String get supBillPaidSupport => 'Paid support';
+
+  @override
+  String get supBillMixedFreeQuotaSubscription =>
+      'Mixed (free quota + subscription)';
+
+  @override
+  String get supBillNoPlanIsAvailableToBuy => 'No plan is available to buy';
+
+  @override
+  String get supBillNoPurchasableSupportPlanIsDefined =>
+      'No purchasable support plan is defined yet.';
+
+  @override
+  String get supBillChooseAPlan => 'Choose a plan';
+
+  @override
+  String get supBillAfterPaymentTheSupportSubscriptionActivates =>
+      'After payment, the support subscription activates immediately.';
+
+  @override
+  String get supBillNoInvoicesYet => 'No invoices yet';
+
+  @override
+  String get supBillInvoicesAppearHereAfterYouBuy =>
+      'Invoices appear here after you buy a subscription.';
+
+  @override
+  String get supBillAccessStatus => 'Access status';
+
+  @override
+  String get supBillYouCanCreateANewTicket => 'You can create a new ticket.';
+
+  @override
+  String get supBillCreatingANewTicketIsNot =>
+      'Creating a new ticket is not available right now.';
+
+  @override
+  String get supBillBuySupportSubscription => 'Buy support subscription';
+
+  @override
+  String get supBillActivateFree => 'Activate free';
+
+  @override
+  String get supBillPayAndActivate => 'Pay and activate';
+
+  @override
+  String supBillGatewayTrackingP0(String p0) {
+    return 'Gateway tracking: #$p0';
+  }
+
+  @override
+  String get appearSetYouHaveUnsavedChanges => 'You have unsaved changes.';
+
+  @override
+  String get appearSetDiscardChanges => 'Discard changes';
+
+  @override
+  String get appearSetBusinessPanelMenuLayout => 'Business panel menu layout';
+
+  @override
+  String get appearSetAddOnApps => 'Add-on apps';
+
+  @override
+  String get appearSetInEachSectionYouCanDrag =>
+      'In each section you can drag to reorder. ';
+
+  @override
+  String get appearSetExpandItemsToReorderSubmenus =>
+      'Expand items to reorder submenus. ';
+
+  @override
+  String get appearSetVisualSeparatorsInTheMenuAre =>
+      'Visual separators in the menu are kept automatically.';
+
+  @override
+  String get appearSetPreviewAndStatus => 'Preview and status';
+
+  @override
+  String appearSetHiddenItemsP0(String p0) {
+    return 'Hidden items: $p0';
+  }
+
+  @override
+  String appearSetFinalRootOrderP0(String p0) {
+    return 'Final root order: $p0';
+  }
+
+  @override
+  String get appearSetResetToDefaultLayout => 'Reset to default layout';
+
+  @override
+  String get appearSetResetAllMenuSectionsToThe =>
+      'Reset all menu sections to the default?';
+
+  @override
+  String get appearSetAfterSavingItAppearsAtThe =>
+      'After saving, it appears at the top of the menu';
+
+  @override
+  String get appearSetResetSection => 'Reset section';
+
+  @override
+  String get appearSetTheWholeGroupIsHidden => 'The whole group is hidden';
+
+  @override
+  String get appearSetReorderSubmenusHere => 'Reorder submenus here';
+
+  @override
+  String get fxPerCreateRevaluationDocument => 'Create revaluation document';
+
+  @override
+  String get fxPerAManualAdjustingDocumentIsCreated =>
+      'A manual adjusting document is created for unrealized FX gain/loss. ';
+
+  @override
+  String get fxPerTheNativeCurrencyBalanceDoesNot =>
+      'The native currency balance does not change. Continue?';
+
+  @override
+  String fxPerRevaluationDocumentP0WasCreated(String p0) {
+    return 'Revaluation document $p0 was created';
+  }
+
+  @override
+  String get fxPerRevaluationDocumentCreated => 'Revaluation document created';
+
+  @override
+  String get fxPerPeriodEndRevaluation => 'Period-end revaluation';
+
+  @override
+  String get fxPerThisSectionIsOnlyActiveFor =>
+      'This section is only active for multi-currency businesses.';
+
+  @override
+  String fxPerMonetaryFxBalancesBankCashPetty(String p0) {
+    return 'Monetary FX balances (bank / cash / petty cash / people / cheques) are compared to $p0 at the daily rate. ';
+  }
+
+  @override
+  String get fxPerTheNativeCurrencyStockDoesNot =>
+      'The native currency stock does not change; only the base book value is adjusted.';
+
+  @override
+  String get fxPerAdjustableItems => 'Adjustable items';
+
+  @override
+  String get fxPerUnrealizedGain => 'Unrealized gain';
+
+  @override
+  String get fxPerUnrealizedLoss => 'Unrealized loss';
+
+  @override
+  String get fxPerNoOpenFxBalanceWasFound =>
+      'No open FX balance was found for revaluation.';
+
+  @override
+  String fxPerNativeBalanceP0(String p0) {
+    return 'Native balance: $p0';
+  }
+
+  @override
+  String get fxPerWarningBaseBookValueIsIncomplete =>
+      'Warning: base book value is incomplete — run base backfill first';
+
+  @override
+  String get fxPerNoAdjustment => 'No adjustment';
+
+  @override
+  String crmDealProformaIssuedP0(String p0) {
+    return 'Proforma issued$p0';
+  }
+
+  @override
+  String get crmDealLineWithAProduct => 'Line with a product';
+
+  @override
+  String get crmDealAProformaNeedsAtLeastOne =>
+      'A proforma needs at least one line with a product. Complete the deal lines first.';
+
+  @override
+  String get crmDealEditSalesOpportunity => 'Edit sales opportunity';
+
+  @override
+  String get crmDealCustomerPerson => 'Customer (person)';
+
+  @override
+  String get crmDealExampleD001 => 'Example: D-001';
+
+  @override
+  String crmDealWinReasonP0(String p0) {
+    return 'Win reason: $p0';
+  }
+
+  @override
+  String crmDealLossReasonP0P1(String p0, String p1) {
+    return 'Loss reason: $p0$p1';
+  }
+
+  @override
+  String get crmDealExpectedCloseDate => 'Expected close date';
+
+  @override
+  String get crmDealClearExpectedDate => 'Clear expected date';
+
+  @override
+  String get crmDealOpportunityLines => 'Opportunity lines';
+
+  @override
+  String get crmDealAProformaNeedsAtLeastOne2 =>
+      'A proforma needs at least one line with a product.';
+
+  @override
+  String get crmDealNoLinesHaveBeenAdded => 'No lines have been added.';
+
+  @override
+  String get crmDealCloseTheDealAndLinkTo =>
+      'Close the deal and link to an invoice';
+
+  @override
+  String get crmDealSelectDocumentInvoiceOptional =>
+      'Select document/invoice (optional)';
+
+  @override
+  String get crmDealDoNotLinkADocument => 'Do not link a document';
+
+  @override
+  String crmDealDocumentP0(String p0) {
+    return 'Document #$p0';
+  }
+
+  @override
+  String get crmDealDocumentInvoiceIdOptional =>
+      'Document/invoice id (optional)';
+
+  @override
+  String get crmDealIfLinkingToAnInvoiceEnter =>
+      'If linking to an invoice, enter the document id';
+
+  @override
+  String get crmDealClosedDeal => 'Closed deal';
+
+  @override
+  String get crmDealCustomerIsRequired => 'Customer is required';
+
+  @override
+  String get crmDealPipelineAndStageAreRequired =>
+      'Pipeline and stage are required';
+
+  @override
+  String get crmDealDealClosed => 'Deal closed';
+
+  @override
+  String ntfTplErrorLoadingTemplatesP0(String p0) {
+    return 'Error loading templates: $p0';
+  }
+
+  @override
+  String get ntfTplChannelFilter => 'Channel filter';
+
+  @override
+  String get ntfTplAllChannels => 'All channels';
+
+  @override
+  String get ntfTplSms => 'SMS';
+
+  @override
+  String get ntfTplDraft => 'Draft';
+
+  @override
+  String get ntfTplPendingApproval => 'Pending approval';
+
+  @override
+  String get ntfTplRejected => 'Rejected';
+
+  @override
+  String get ntfTplNoTemplatesYet => 'No templates yet';
+
+  @override
+  String get ntfTplCreateNotificationTemplatesToSendSms =>
+      'Create notification templates to send SMS and email to customers automatically';
+
+  @override
+  String get ntfTplCreateFirstTemplate => 'Create first template';
+
+  @override
+  String ntfTplDailyLimitP0(String p0) {
+    return 'Daily limit: $p0';
+  }
+
+  @override
+  String get ntfTplSubmitForApproval => 'Submit for approval';
+
+  @override
+  String get ntfTplApprovedAi => 'Approved (AI)';
+
+  @override
+  String get ntfTplActive => 'Active';
+
+  @override
+  String get ntfTplUnderReview => 'Under review';
+
+  @override
+  String ntfTplChannelP0(String p0) {
+    return 'Channel: $p0';
+  }
+
+  @override
+  String get ntfTplReviewNotesForTheBusinessOwner =>
+      'Review notes (for the business owner):';
+
+  @override
+  String get ntfTplTheTemplateWasSubmittedForApproval =>
+      'The template was submitted for approval and will be reviewed soon';
+
+  @override
+  String get ntfTplNotificationTemplatesGuide => 'Notification templates guide';
+
+  @override
+  String get ntfTplNotificationTemplatesLetYouSendCustomers =>
+      'Notification templates let you send customers messages automatically for events such as invoices and repairs.';
+
+  @override
+  String get ntfTplFeatures => 'Features:';
+
+  @override
+  String get ntfTplUseVariablesSuchAsCustomerName =>
+      'Use variables such as customer_name in double curly braces';
+
+  @override
+  String get ntfTplAutomaticAiApproval => 'Automatic AI approval';
+
+  @override
+  String get ntfTplSpamPrevention => 'Spam prevention';
+
+  @override
+  String get ntfTplDailySendLimit => 'Daily send limit';
+
+  @override
+  String get ntfTplNote => 'Note:';
+
+  @override
+  String get ntfTplTemplatesAreReviewedBeforeActivationTo =>
+      'Templates are reviewed before activation to prevent promotional content.';
+
+  @override
+  String get ntfAdmCreateTemplate => 'Create template';
+
+  @override
+  String get ntfAdmCustom => 'Custom';
+
+  @override
+  String get ntfAdmPleaseSelectAnEventKey => 'Please select an event key';
+
+  @override
+  String get ntfAdmPleaseEnterTheEventKey => 'Please enter the event key';
+
+  @override
+  String get ntfAdmExampleInvoicePaymentReceived =>
+      'Example: invoice.payment_received';
+
+  @override
+  String get ntfAdmNoteCustomKeysHaveNoBuilt =>
+      'Note: custom keys have no built-in help. ';
+
+  @override
+  String get ntfAdmMakeSureYouEnteredTheKey =>
+      'Make sure you entered the key correctly and ';
+
+  @override
+  String get ntfAdmYouKnowTheRequiredParameters =>
+      'you know the required parameters.';
+
+  @override
+  String get ntfAdmSendTime => 'Send time:';
+
+  @override
+  String get ntfAdmRecipient => 'Recipient:';
+
+  @override
+  String get ntfAdmAvailableParameters => 'Available parameters:';
+
+  @override
+  String get ntfAdmNoExample => '(no example)';
+
+  @override
+  String get ntfAdmExampleInATemplate => 'Example in a template:';
+
+  @override
+  String get ntfAdmNotificationSubject => 'Notification subject';
+
+  @override
+  String get ntfAdmParametersJson => 'Parameters (JSON):';
+
+  @override
+  String get ntfAdmCode31524UserNameAli => 'code=31524, user_name=Ali';
+
+  @override
+  String get ntfAdmExampleCode31524UserNameAli =>
+      'Example: code=31524, user_name=Ali';
+
+  @override
+  String ntfAdmJsonFormatErrorP0(String p0) {
+    return 'JSON format error: $p0';
+  }
+
+  @override
+  String get ntfAdmTemplateCreated => 'Template created';
+
+  @override
+  String get ntfAdmTemplateUpdated => 'Template updated';
+
+  @override
+  String ntfAdmChannelP0(String p0) {
+    return 'Channel: $p0';
+  }
+
+  @override
+  String get qsResReturnedAmountsExceedTheOverpayment =>
+      'Returned amounts exceed the overpayment.';
+
+  @override
+  String qsResSelectASourceForRowP0(String p0) {
+    return 'Select a source for row $p0.';
+  }
+
+  @override
+  String get qsResTheInvoiceCustomerCannotBeThe =>
+      'The invoice customer cannot be the refund source for the same invoice.';
+
+  @override
+  String qsResTheAmountOnRowP0Must(String p0) {
+    return 'The amount on row $p0 must be greater than zero.';
+  }
+
+  @override
+  String get qsResBankFeeCannotBeNegative => 'Bank fee cannot be negative.';
+
+  @override
+  String qsResP0P1IsStillUnresolved(String p0, String p1) {
+    return '$p0 $p1 is still unresolved.';
+  }
+
+  @override
+  String get qsResChooseAtLeastOneRefundOr =>
+      'Choose at least one refund or customer-credit method.';
+
+  @override
+  String get qsResResolveOverpayment => 'Resolve overpayment';
+
+  @override
+  String qsResReceivingCustomerP0(String p0) {
+    return 'Receiving customer: $p0';
+  }
+
+  @override
+  String qsResOverpaymentP0P1(String p0, String p1) {
+    return 'Overpayment: $p0 $p1';
+  }
+
+  @override
+  String get qsResRefundSources => 'Refund sources';
+
+  @override
+  String get qsResAddRefundSource => 'Add refund source';
+
+  @override
+  String get qsResAddSource => 'Add source';
+
+  @override
+  String get qsResAddACashRegisterBankOr =>
+      'Add a cash register, bank, or person to pay the customer.';
+
+  @override
+  String get qsResMoveTheRemainderToCustomerCredit =>
+      'Move the remainder to customer credit';
+
+  @override
+  String get qsResCreditCannotBeCreatedForAn =>
+      'Credit cannot be created for an anonymous customer.';
+
+  @override
+  String qsResCreditAmountP0P1(String p0, String p1) {
+    return 'Credit amount: $p0 $p1';
+  }
+
+  @override
+  String qsResRefundToCustomerP0(String p0) {
+    return 'Refund to customer: $p0';
+  }
+
+  @override
+  String qsResCreditP0(String p0) {
+    return 'Credit: $p0';
+  }
+
+  @override
+  String qsResUnresolvedP0(String p0) {
+    return 'Unresolved: $p0';
+  }
+
+  @override
+  String get qsResContinueWithoutResolving => 'Continue without resolving';
+
+  @override
+  String get qsResConfirmResolution => 'Confirm resolution';
+
+  @override
+  String get qsResRefundAmount => 'Refund amount';
+
+  @override
+  String get qsResTransferFee => 'Transfer fee';
+
+  @override
+  String get qsResFeeSeparateFromTheCustomerAmount =>
+      'Fee separate from the customer amount';
+
+  @override
+  String get qsResPayingCashRegister => 'Paying cash register';
+
+  @override
+  String get qsResPayingBank => 'Paying bank';
+
+  @override
+  String get qsResPayingPerson => 'Paying person';
+
+  @override
+  String get zohalValCardNumberIsRequired => 'Card number is required';
+
+  @override
+  String get zohalValCardNumberMustBe16Digits =>
+      'Card number must be 16 digits';
+
+  @override
+  String get zohalValInvalidCardNumber => 'Invalid card number';
+
+  @override
+  String get zohalValIbanIsRequired => 'IBAN is required';
+
+  @override
+  String get zohalValIbanMustStartWithIrAnd =>
+      'IBAN must start with IR and have 24 digits';
+
+  @override
+  String get zohalValInvalidMobileNumberEG09123456789 =>
+      'Invalid mobile number (e.g. 09123456789)';
+
+  @override
+  String get zohalValPostalCodeIsRequired => 'Postal code is required';
+
+  @override
+  String get zohalValPostalCodeMustBe10Digits =>
+      'Postal code must be 10 digits';
+
+  @override
+  String get zohalValInvalidPostalCode => 'Invalid postal code';
+
+  @override
+  String get zohalValAccountNumberIsRequired => 'Account number is required';
+
+  @override
+  String get zohalValAccountNumberMustBe5To =>
+      'Account number must be 5 to 19 digits';
+
+  @override
+  String get zohalValBankCodeIsRequired => 'Bank code is required';
+
+  @override
+  String get zohalValBankCodeMustBe2Or => 'Bank code must be 2 or 3 digits';
+
+  @override
+  String get zohalValNameMustBeAtLeast2 => 'Name must be at least 2 characters';
+
+  @override
+  String get zohalValPleaseEnterTheNameInPersian =>
+      'Please enter the name in Persian';
+
+  @override
+  String get zohalValWebsiteUrlIsRequired => 'Website URL is required';
+
+  @override
+  String get zohalValInvalidWebsiteUrlEGExample =>
+      'Invalid website URL (e.g. example.com or www.example.com)';
+
+  @override
+  String get zohalValSayadIdIsRequired => 'Sayad ID is required';
+
+  @override
+  String get zohalValSayadIdMustBe16Digits => 'Sayad ID must be 16 digits';
+
+  @override
+  String get zohalValPlateNumberIsRequired => 'Plate number is required';
+
+  @override
+  String get zohalValInvalidPlateNumber => 'Invalid plate number';
+
+  @override
+  String get zohalValRegionCodeIsRequired => 'Region code is required';
+
+  @override
+  String get zohalValInvalidRegionCode => 'Invalid region code';
+
+  @override
+  String get zohalValCompanyNationalIdIsRequired =>
+      'Company national ID is required';
+
+  @override
+  String get zohalValCompanyNationalIdMustBe11 =>
+      'Company national ID must be 11 digits';
+
+  @override
+  String get zohalValVerificationCodeIsRequired =>
+      'Verification code is required';
+
+  @override
+  String get zohalValVerificationCodeMustBe4To =>
+      'Verification code must be 4 to 6 digits';
+
+  @override
+  String get zohalValNationalityTypeIsRequired =>
+      'Nationality type is required';
+
+  @override
+  String get zohalValNationalityTypeMustBe1Iranian =>
+      'Nationality type must be 1 (Iranian) or 2 (non-Iranian)';
+
+  @override
+  String eiDetPersonLinesP0(String p0) {
+    return 'Person lines ($p0)';
+  }
+
+  @override
+  String get eiDetNoPersonLinesFound => 'No person lines found';
+
+  @override
+  String eiDetFeeP0Rial(String p0) {
+    return 'Fee: $p0 Rial';
+  }
+
+  @override
+  String get catSpecSupplyNetworkSpecificationTemplates =>
+      'Supply-network specification templates';
+
+  @override
+  String get catSpecAddFieldTemplate => 'Add field template';
+
+  @override
+  String get catSpecYesNo => 'Yes/No';
+
+  @override
+  String get catSpecNewFieldTemplate => 'New field template';
+
+  @override
+  String get catSpecDataType => 'Data type';
+
+  @override
+  String catSpecOptionP0(String p0) {
+    return 'Option $p0';
+  }
+
+  @override
+  String get catSpecOption => 'Option';
+
+  @override
+  String get catSpecRequiredWhenPublishingToTheSupply =>
+      'Required when publishing to the supply network';
+
+  @override
+  String get catSpecAtLeastOneOptionIsRequired =>
+      'At least one option is required for the selected type';
+
+  @override
+  String catSpecDeleteTemplateP0(String p0) {
+    return 'Delete template «$p0»?';
+  }
+
+  @override
+  String get fySetFiscalYearEnding => 'Fiscal year ending';
+
+  @override
+  String fySetFiscalYearEndingP0(String p0) {
+    return 'Fiscal year ending $p0';
+  }
+
+  @override
+  String get fySetOtherFiscalYear => 'Other fiscal year';
+
+  @override
+  String fySetTheSelectedRangeOverlapsFiscalYear(String p0) {
+    return 'The selected range overlaps fiscal year «$p0».';
+  }
+
+  @override
+  String get fySetPleaseSelectStartAndEndDates =>
+      'Please select start and end dates';
+
+  @override
+  String get fySetStartDateMustBeBeforeEnd =>
+      'Start date must be before end date';
+
+  @override
+  String get fySetFiscalYearCreated => 'Fiscal year created';
+
+  @override
+  String get fySetCurrentFiscalYearUpdated => 'Current fiscal year updated';
+
+  @override
+  String fySetErrorUpdatingTheCurrentFiscalYear(String p0) {
+    return 'Error updating the current fiscal year: $p0';
+  }
+
+  @override
+  String get fySetThisBusinessHasNoCurrentFiscal =>
+      'This business has no current fiscal year. Enter the new fiscal year details to create it as the current year.';
+
+  @override
+  String get fySetYouCanEditTheCurrentFiscal =>
+      'You can edit the current fiscal year title and dates. Changing this may affect reports.';
+
+  @override
+  String get fySetStartDate => 'Start date *';
+
+  @override
+  String get fySetEndDate => 'End date *';
+
+  @override
+  String get fySetFiscalYearTitle => 'Fiscal year title *';
+
+  @override
+  String get fySetPleaseEnterTheFiscalYearTitle =>
+      'Please enter the fiscal year title';
+
+  @override
+  String get fySetCreateFiscalYear => 'Create fiscal year';
+
+  @override
+  String get whDocsThisInvoiceHasNoProducts => 'This invoice has no products';
+
+  @override
+  String get whDocsAllItemsOnThisInvoiceHave =>
+      'All items on this invoice have already been issued';
+
+  @override
+  String whDocsErrorLoadingInvoiceP0(String p0) {
+    return 'Error loading invoice: $p0';
+  }
+
+  @override
+  String whDocsOutP0(String p0) {
+    return 'Out: $p0';
+  }
+
+  @override
+  String whDocsInP0(String p0) {
+    return 'In: $p0';
+  }
+
+  @override
+  String whDocsDeleteWarehouseNoteP0(String p0) {
+    return 'Delete warehouse note $p0?';
+  }
+
+  @override
+  String get whDocsNoDraftWarehouseNotesWereSelected =>
+      'No draft warehouse notes were selected to delete';
+
+  @override
+  String whDocsDeleteP0DraftWarehouseNotes(String p0) {
+    return 'Delete $p0 draft warehouse notes?';
+  }
+
+  @override
+  String whDocsP0WarehouseNotesDeleted(String p0) {
+    return '$p0 warehouse notes deleted';
+  }
+
+  @override
+  String whDocsP0ItemsWereNotDeletedBecause(String p0) {
+    return ' | $p0 items were not deleted because of invalid status';
+  }
+
+  @override
+  String whDocsP0Errors(String p0) {
+    return ' | $p0 errors';
+  }
+
+  @override
+  String get whDocsThisActionIsOnlyAvailableFor =>
+      'This action is only available for draft warehouse notes';
+
+  @override
+  String get whDocsOnlyDraftWarehouseNotesCanBe =>
+      'Only draft warehouse notes can be deleted';
+
+  @override
+  String get whDocsWarehousePath => 'Warehouse path';
+
+  @override
+  String get whDocsOrigin => 'Origin';
+
+  @override
+  String get whDocsInvoiceParty => 'Invoice / party';
+
+  @override
+  String get prodFmPlannedStartDate => 'Planned start date';
+
+  @override
+  String get prodFmDeliveryDueDate => 'Delivery due date';
+
+  @override
+  String get prodFmSelectTheFinishedProduct => 'Select the finished product';
+
+  @override
+  String get prodFmSelectAnApprovedFormula => 'Select an approved formula';
+
+  @override
+  String get prodFmMaterialsWarehouseAndFinishedGoodsWarehouse =>
+      'Materials warehouse and finished-goods warehouse are required';
+
+  @override
+  String get prodFmProductionQuantityMustBeGreaterThan =>
+      'Production quantity must be greater than zero';
+
+  @override
+  String get prodFmDueDateCannotBeBeforeThe =>
+      'Due date cannot be before the start date';
+
+  @override
+  String get prodFmEditProductionOrder => 'Edit production order';
+
+  @override
+  String get prodFmNewProductionOrder => 'New production order';
+
+  @override
+  String get prodFmFinishedProduct => 'Finished product';
+
+  @override
+  String get prodFmApprovedFormula => 'Approved formula';
+
+  @override
+  String get prodFmFormulaIsRequired => 'Formula is required';
+
+  @override
+  String get prodFmProductionFormula => 'Production formula';
+
+  @override
+  String get prodFmPlannedQuantity => 'Planned quantity';
+
+  @override
+  String get prodFmMaterialsWarehouse => 'Materials warehouse';
+
+  @override
+  String get prodFmFinishedGoodsWarehouse => 'Finished-goods warehouse';
+
+  @override
+  String get prodFmPriority1IsHighest => 'Priority (1 is highest)';
+
+  @override
+  String get prodFmCreatingTheOrderSnapshotsMaterialsAnd =>
+      'Creating the order snapshots materials and outputs from the approved multi-level BOM.';
+
+  @override
+  String get prodAttrTypeValues => 'Type values';
+
+  @override
+  String get prodAttrYesNo => 'Yes/No';
+
+  @override
+  String get prodAttrDataType => 'Data type';
+
+  @override
+  String get prodAttrOptions => 'Options:';
+
+  @override
+  String prodAttrOptionP0(String p0) {
+    return 'Option $p0';
+  }
+
+  @override
+  String get prodAttrAddOption => 'Add option';
+
+  @override
+  String get prodAttrPleaseEnterATitle => 'Please enter a title';
+
+  @override
+  String get prodAttrEnterAtLeastOneOptionFor =>
+      'Enter at least one option for the selected type';
+
+  @override
+  String get prodAttrAttributeAdded => 'Attribute added';
+
+  @override
+  String get prodAttrAttributeUpdated => 'Attribute updated';
+
+  @override
+  String get prodAttrErrorSavingAttribute => 'Error saving attribute';
+
+  @override
+  String prodAttrErrorSavingAttributeP0(String p0) {
+    return 'Error saving attribute: $p0';
+  }
+
+  @override
+  String get prodAttrAttributeDeleted => 'Attribute deleted';
+
+  @override
+  String get prodAttrErrorDeletingAttribute => 'Error deleting attribute';
+
+  @override
+  String prodAttrErrorDeletingAttributeP0(String p0) {
+    return 'Error deleting attribute: $p0';
+  }
+
+  @override
+  String get tktDetTicketClosed => 'Ticket closed';
+
+  @override
+  String get tktDetErrorClosingTicket => 'Error closing ticket';
+
+  @override
+  String get tktDetTicketReopened => 'Ticket reopened';
+
+  @override
+  String get tktDetErrorReopeningTicket => 'Error reopening ticket';
+
+  @override
+  String get tktDetErrorChangingPriority => 'Error changing priority';
+
+  @override
+  String get tktDetErrorAssigningTicket => 'Error assigning ticket';
+
+  @override
+  String get tktDetBackToInbox => 'Back to inbox';
+
+  @override
+  String get tktDetCloseTicket => 'Close ticket';
+
+  @override
+  String get tktDetReopenTicket => 'Reopen ticket';
+
+  @override
+  String get tktDetPreviousTicketsFromThisUser =>
+      'Previous tickets from this user';
+
+  @override
+  String get tktDetReopen => 'Reopen';
+
+  @override
+  String get tktDetTicketClosedPleaseSubmitYourSatisfaction =>
+      'Ticket closed. Please submit your satisfaction rating.';
+
+  @override
+  String get tktDetSubmitRating => 'Submit rating';
+
+  @override
+  String get tktDetThisTicketIsClosedReopenIt =>
+      'This ticket is closed. Reopen it to continue the conversation.';
+
+  @override
+  String get tktDetReplyTemplates => 'Reply templates';
+
+  @override
+  String get tktDetNoTemplatesFound => 'No templates found';
+
+  @override
+  String get crmCfCustomFields => 'Custom fields';
+
+  @override
+  String get crmCfCustomField => 'Custom field';
+
+  @override
+  String get crmCfLatinKey => 'Latin key';
+
+  @override
+  String get crmCfLabel => 'Label';
+
+  @override
+  String get crmCfOneOptionPerLine => 'One option per line';
+
+  @override
+  String get crmCfKeyAndLabelAreRequired => 'Key and label are required';
+
+  @override
+  String get crmCfWriteAtLeastOneOptionFor =>
+      'Write at least one option for a select field';
+
+  @override
+  String get crmCfNoFieldsYetTextNumberDate =>
+      'No fields yet. Text, number, date, and yes/no fields appear on leads and deals.';
+
+  @override
+  String get crmCfAddField => 'Add field';
+
+  @override
+  String get andNotifTheBackgroundServiceDidNotStart =>
+      'The background service did not start. Check notification permission and battery restrictions.';
+
+  @override
+  String get andNotifAndroidSystemNotification => 'Android system notification';
+
+  @override
+  String get andNotifCustomizeIncomingNotificationsAndThePersistent =>
+      'Customize incoming notifications and the persistent background notification (clock, date, brand, and Hesabix icon).';
+
+  @override
+  String get andNotifReceiveNotificationsInTheBackground =>
+      'Receive notifications in the background';
+
+  @override
+  String get andNotifTheServiceIsActiveALow =>
+      'The service is active (a low-priority persistent notification is shown in the tray).';
+
+  @override
+  String get andNotifEnabledStartingTheService =>
+      'Enabled; starting the service…';
+
+  @override
+  String get andNotifTurningThisOnKeepsTheNotification =>
+      'Turning this on keeps the notification connection in the background.';
+
+  @override
+  String get andNotifUnrestrictedBatteryPermission =>
+      'Unrestricted battery permission';
+
+  @override
+  String get andNotifNotificationAccentColor => 'Notification accent color';
+
+  @override
+  String get andNotifNotificationContentIncomingAndPersistent =>
+      'Notification content (incoming and persistent)';
+
+  @override
+  String get andNotifShowDate => 'Show date';
+
+  @override
+  String get andNotifJalaliAndGregorian => 'Jalali and Gregorian';
+
+  @override
+  String get andNotifJalaliOnly => 'Jalali only';
+
+  @override
+  String get andNotifGregorianOnly => 'Gregorian only';
+
+  @override
+  String get andNotifMatchTheAppCalendar => 'Match the app calendar';
+
+  @override
+  String get andNotifNoDate => 'No date';
+
+  @override
+  String get andNotifShowTime => 'Show time';
+
+  @override
+  String get andNotifOnIncomingNotificationsAndThePersistent =>
+      'On incoming notifications and the persistent background notification';
+
+  @override
+  String get andNotifEventTypeLabelForExampleTicket =>
+      'Event-type label (for example ticket)';
+
+  @override
+  String get andNotifIncomingNotificationsOnly => 'Incoming notifications only';
+
+  @override
+  String andNotifBrandNameP0InTheTitle(String p0) {
+    return 'Brand name «$p0» in the title';
+  }
+
+  @override
+  String get andNotifNotificationLed => 'Notification LED';
+
+  @override
+  String get andNotifSystemNotificationVibration =>
+      'System notification vibration';
+
+  @override
+  String get andNotifNotificationIconWhiteHesabixSilhouetteIn =>
+      'Notification icon: white Hesabix silhouette in the status bar; colored logo in the notification panel matching the phone light/dark theme. Force Stop or a battery killer on some phones stops the service.';
+
+  @override
+  String get aiSkillSelectABusinessFirst => 'Select a business first';
+
+  @override
+  String get aiSkillSkillImported => 'Skill imported';
+
+  @override
+  String get aiSkillImportFromGithub => 'Import from GitHub';
+
+  @override
+  String get aiSkillImport => 'Import';
+
+  @override
+  String get aiSkillSkillImportedFromGithub => 'Skill imported from GitHub';
+
+  @override
+  String get aiSkillLocal => 'Local';
+
+  @override
+  String get aiSkillAnthropicSkillInstalled => 'Anthropic skill installed';
+
+  @override
+  String get aiSkillImportZip => 'Import ZIP';
+
+  @override
+  String get aiSkillGithub => 'GitHub';
+
+  @override
+  String get aiSkillInstalled => 'Installed';
+
+  @override
+  String get aiSkillNoSkillIsInstalled => 'No skill is installed.';
+
+  @override
+  String get aiSkillMySkills => 'My skills';
+
+  @override
+  String get aiSkillNoSkillImportedTryZipOr =>
+      'No skill imported. Try ZIP or GitHub.';
+
+  @override
+  String get aiSkillAnthropicLibrary => 'Anthropic library';
+
+  @override
+  String prodOrdPgErrorLoadingOrdersP0(String p0) {
+    return 'Error loading orders: $p0';
+  }
+
+  @override
+  String get prodOrdPgMaterialsPlanForActiveOrders =>
+      'Materials plan for active orders';
+
+  @override
+  String get prodOrdPgNoRequirementsAreRecordedForReleased =>
+      'No requirements are recorded for released or in-progress orders.';
+
+  @override
+  String get prodOrdPgRemainingNeed => 'Remaining need';
+
+  @override
+  String get prodOrdPgReserved => 'Reserved';
+
+  @override
+  String get prodOrdPgSupplyShortfall => 'Supply shortfall';
+
+  @override
+  String get prodOrdPgEnough => 'Enough';
+
+  @override
+  String get prodOrdPgProductionBatchLotTracking =>
+      'Production batch/lot tracking';
+
+  @override
+  String get prodOrdPgBatchLotCode => 'Batch/lot code';
+
+  @override
+  String get prodOrdPgSearch => 'Search';
+
+  @override
+  String prodOrdPgTrackingResultP0(String p0) {
+    return 'Tracking result: $p0';
+  }
+
+  @override
+  String get prodOrdPgNoOrderWasFoundWithThis =>
+      'No order was found with this batch/lot code.';
+
+  @override
+  String prodOrdPgP0Of(String p0) {
+    return '$p0 of ';
+  }
+
+  @override
+  String get prodOrdPgRelease => 'Release';
+
+  @override
+  String get prodOrdPgOrderReleased => 'Order released';
+
+  @override
+  String get prodOrdPgYouDoNotHavePermissionTo =>
+      'You do not have permission to view inventory/production';
+
+  @override
+  String get prodOrdPgBatchLotTracking => 'Batch/lot tracking';
+
+  @override
+  String get prodOrdPgMaterialsPlan => 'Materials plan';
+
+  @override
+  String get prodOrdPgReleased => 'Released';
+
+  @override
+  String prodOrdPgTotalP0(String p0) {
+    return 'Total: $p0';
+  }
+
+  @override
+  String get prodMoveNoProductsAvailable => 'No products available';
+
+  @override
+  String get prodMovePleaseAddAProductFirst => 'Please add a product first';
+
+  @override
+  String get docMonSufficientBalance => 'Sufficient balance';
+
+  @override
+  String get docMonWalletBalanceIsNotEnough => 'Wallet balance is not enough';
+
+  @override
+  String get docMonDoYouWantToTopUp => 'Do you want to top up the wallet?';
+
+  @override
+  String docMonResultP0PeriodsFinalized(String p0) {
+    return 'Result: $p0 periods finalized';
+  }
+
+  @override
+  String get docMonBalanceIsLowPleaseTopUp =>
+      'Balance is low. Please top up the wallet.';
+
+  @override
+  String get docMonExpiresSoon => 'Expires soon';
+
+  @override
+  String docMonP0DaysUntilExpiry(String p0) {
+    return '$p0 days until expiry';
+  }
+
+  @override
+  String docMonP0CodeP1(String p0, String p1) {
+    return '$p0 (code: $p1)';
+  }
+
+  @override
+  String docMonCostPerDocumentP0AutoDebit(String p0, String p1) {
+    return 'Cost per document: $p0 | auto-debit: $p1';
+  }
+
+  @override
+  String docMonPeriodP0EveryP1P2(String p0, String p1, String p2) {
+    return 'Period: $p0 | every $p1: $p2';
+  }
+
+  @override
+  String docMonFreeUntilP0(String p0) {
+    return ' | free until: $p0';
+  }
+
+  @override
+  String get docMonPeriodBelongs => 'Period/belongs';
+
+  @override
+  String docMonP0P1Documents(String p0, String p1) {
+    return '$p0 ($p1 documents)';
+  }
+
+  @override
+  String get docMonViewAccountingDocument => 'View accounting document';
+
+  @override
+  String get cashFlDirectIndirectMethodIas7 =>
+      'Direct + indirect method (IAS 7)';
+
+  @override
+  String get cashFlIndirectMethod => 'Indirect method';
+
+  @override
+  String get cashFlShowReport => 'Show report';
+
+  @override
+  String get cashFlNetCashChange => 'Net cash change';
+
+  @override
+  String get cashFlClosingBalance => 'Closing balance';
+
+  @override
+  String get cashFlOperatingActivitiesDirectMethod =>
+      'Operating activities (direct method)';
+
+  @override
+  String get cashFlInvestingActivitiesIas7 => 'Investing activities (IAS 7)';
+
+  @override
+  String get cashFlFinancingActivitiesIas7 => 'Financing activities (IAS 7)';
+
+  @override
+  String get cashFlTransfers => 'Transfers';
+
+  @override
+  String get cashFlRevaluationAndOther => 'Revaluation and other';
+
+  @override
+  String get cashFlDirectMethodCashFlowByCounterparty =>
+      'Direct method — cash flow by counterparty';
+
+  @override
+  String cashFlInP0OutP1(String p0, String p1) {
+    return 'In: $p0  •  Out: $p1';
+  }
+
+  @override
+  String get cashFlIndirectMethodFromNetIncomeTo =>
+      'Indirect method — from net income to operating cash flow';
+
+  @override
+  String get cashFlIas7WorkingCapitalAndDepreciation =>
+      'IAS 7 · working-capital and depreciation adjustments';
+
+  @override
+  String get cashFlOperatingCashFlowIndirect =>
+      'Operating cash flow (indirect)';
+
+  @override
+  String get cashFlDifferenceVsDirectMethodBridge =>
+      'Difference vs direct method (bridge)';
+
+  @override
+  String get cashFlFlowByDocumentType => 'Flow by document type';
+
+  @override
+  String get acctRevViewDetails => 'View details';
+
+  @override
+  String get acctRevAccountReviewReport => 'Account review report';
+
+  @override
+  String get acctRevFiscalYear => 'Fiscal year';
+
+  @override
+  String get acctRevCurrency => 'Currency';
+
+  @override
+  String get acctRevAllCurrenciesBaseEquivalent =>
+      'All currencies (base equivalent)';
+
+  @override
+  String get acctRevAccountType => 'Account type';
+
+  @override
+  String get acctRevAllTypes => 'All types';
+
+  @override
+  String get acctRevIncludeZeroBalanceAccounts =>
+      'Include zero-balance accounts';
+
+  @override
+  String get acctRevAccountsAreNotInBalance => 'Accounts are not in balance';
+
+  @override
+  String get acctRevOpeningBalanceTotalDebit => 'Opening balance total (debit)';
+
+  @override
+  String get acctRevOpeningBalanceTotalCredit =>
+      'Opening balance total (credit)';
+
+  @override
+  String get acctRevPeriodDebitTotal => 'Period debit total';
+
+  @override
+  String get acctRevPeriodCreditTotal => 'Period credit total';
+
+  @override
+  String get acctRevClosingBalanceTotalDebit => 'Closing balance total (debit)';
+
+  @override
+  String get acctRevClosingBalanceTotalCredit =>
+      'Closing balance total (credit)';
+
+  @override
+  String get acctRevCode => 'Code';
+
+  @override
+  String get acctRevName => 'Name';
+
+  @override
+  String get acctRevType => 'Type';
+
+  @override
+  String get acctRevOpeningDebit => 'Opening (debit)';
+
+  @override
+  String get acctRevOpeningCredit => 'Opening (credit)';
+
+  @override
+  String get acctRevPeriodDebit => 'Period debit';
+
+  @override
+  String get acctRevPeriodCredit => 'Period credit';
+
+  @override
+  String get acctRevClosingDebit => 'Closing (debit)';
+
+  @override
+  String get acctRevClosingCredit => 'Closing (credit)';
+
+  @override
+  String get acctRevNoAccountsFound => 'No accounts found';
+
+  @override
+  String get acctRevSelectedAccountTransactionDetails =>
+      'Selected account transaction details';
+
+  @override
+  String get acctRevNoTransactionsFound => 'No transactions found';
+
+  @override
+  String get acctRevDate => 'Date';
+
+  @override
+  String get acctRevDocumentType => 'Document type';
+
+  @override
+  String get acctRevDocumentNumber => 'Document number';
+
+  @override
+  String get acctRevDescription => 'Description';
+
+  @override
+  String get acctRevCounterparty => 'Counterparty';
+
+  @override
+  String get acctRevDebit => 'Debit';
+
+  @override
+  String get acctRevCredit => 'Credit';
+
+  @override
+  String get acctRevBalance => 'Balance';
+
+  @override
+  String get acctRevPreviousPage => 'Previous page';
+
+  @override
+  String get acctRevNextPage => 'Next page';
+
+  @override
+  String acctRevErrorP0(String p0) {
+    return 'Error: $p0';
+  }
+
+  @override
+  String acctRevPageP0OfP1(String p0, String p1) {
+    return 'Page $p0 of $p1';
+  }
+
+  @override
+  String get invAdjAdditionsAndDeductionsAreOnlyAllowed =>
+      'Additions and deductions are only allowed on sales or purchase invoices';
+
+  @override
+  String invAdjAdditionsDeductionsRowP0AmountIs(String p0) {
+    return 'Additions/deductions row $p0: amount is required';
+  }
+
+  @override
+  String invAdjRowP0AmountMustBeGreater(String p0) {
+    return 'Row $p0: amount must be greater than zero';
+  }
+
+  @override
+  String invAdjRowP0AnAccountIsRequired(String p0) {
+    return 'Row $p0: an account is required';
+  }
+
+  @override
+  String invAdjRowP0TheSelectedAccountDoes(String p0, String p1) {
+    return 'Row $p0: the selected account does not match type $p1';
+  }
+
+  @override
+  String invAdjRowP0TaxRateMustBe(String p0) {
+    return 'Row $p0: tax rate must be between 0 and 100';
+  }
+
+  @override
+  String get invAdjForEachRowSetTheType =>
+      'For each row set the type (add/deduct), net amount, tax rate if needed, and the counterpart account. ';
+
+  @override
+  String get invAdjTheInvoiceTotalIsUpdatedWith =>
+      'The invoice total is updated with these amounts after the items.';
+
+  @override
+  String get invAdjNewRow => 'New row';
+
+  @override
+  String get invAdjNoRowsYet => 'No rows yet.';
+
+  @override
+  String get invAdjSelectExpenseAccount => 'Select expense account';
+
+  @override
+  String get invAdjSelectIncomeAccount => 'Select income account';
+
+  @override
+  String get invAdjTaxRateOptional => 'Tax rate % (optional)';
+
+  @override
+  String invAdjTaxTotalP0(String p0) {
+    return 'Tax total: $p0';
+  }
+
+  @override
+  String get invInstTheInstallmentPlanIsEmptyAdd =>
+      'The installment plan is empty. Add at least one installment or use auto-generate.';
+
+  @override
+  String get invInstInstallmentCountMustBeGreaterThan =>
+      'Installment count must be greater than zero.';
+
+  @override
+  String invInstInstallmentPrincipalTotalP0DoesNot(String p0, String p1) {
+    return 'Installment principal total ($p0) does not match the receivable amount ($p1).';
+  }
+
+  @override
+  String invInstInstallmentAmountCannotBeLessThan(String p0) {
+    return 'Installment amount cannot be less than the paid amount ($p0).';
+  }
+
+  @override
+  String get invInstAutoGenerateIsDisabledBecauseSome =>
+      'Auto-generate is disabled because some installments have payments. Edit unpaid rows only.';
+
+  @override
+  String get invInstUnpaidInstallmentPrincipalDifferenceWasBalanced =>
+      'Unpaid installment principal difference was balanced';
+
+  @override
+  String get invInstSomeInstallmentsArePaidThoseAmounts =>
+      'Some installments are paid. Those amounts are locked; you can only edit unpaid rows or due dates.';
+
+  @override
+  String get taxCodeTheLinkCouldNotBeOpened =>
+      'The link could not be opened. You can copy it.';
+
+  @override
+  String get taxCodeErrorOpeningTheLinkYouCan =>
+      'Error opening the link. You can copy it.';
+
+  @override
+  String get taxCodeEnterTaxCodeManually => 'Enter tax code manually';
+
+  @override
+  String get taxCodeTheTaxCodeMustBeExactly =>
+      'The tax code must be exactly 13 digits.';
+
+  @override
+  String get taxCode13DigitCode => '13-digit code';
+
+  @override
+  String get taxCodeEG1234567890123 => 'e.g. 1234567890123';
+
+  @override
+  String get taxCodeOpenStuffidTaxGovIr => 'Open stuffid.tax.gov.ir';
+
+  @override
+  String get taxCodeTheCodeMustBeExactly13 =>
+      'The code must be exactly 13 digits and numeric';
+
+  @override
+  String taxCodeErrorLoadingResultsP0(String p0) {
+    return 'Error loading results: $p0';
+  }
+
+  @override
+  String get taxCodeSearchProductTaxCode => 'Search product tax code';
+
+  @override
+  String get taxCodeEnterThe13DigitCodeManually =>
+      'Enter the 13-digit code manually';
+
+  @override
+  String get taxCodeEnterACodeOrProductDescription =>
+      'Enter a code or product description...';
+
+  @override
+  String get taxCodeEnterAtLeastTwoCharactersFor =>
+      'Enter at least two characters for better results. Search uses code and description.';
+
+  @override
+  String get taxCodeNoItemsFound => 'No items found.';
+
+  @override
+  String get taxCodeIfTheCodeIsNotIn =>
+      'If the code is not in the list, find it on stuffid.tax.gov.ir and enter the 13-digit code here.';
+
+  @override
+  String get taxCodeLoading => 'Loading...';
+
+  @override
+  String get crmQLeadEnterAtLeastANameYou =>
+      'Enter at least a name; you can complete the rest later.';
+
+  @override
+  String get crmQLeadStageAndFollowUp => 'Stage and follow-up';
+
+  @override
+  String get crmQLeadFunnel => 'Funnel';
+
+  @override
+  String get crmQLeadHideMoreOptions => 'Hide more options';
+
+  @override
+  String get crmQLeadMoreOptionsFullEditAfterCreate =>
+      'More options (full edit after create)';
+
+  @override
+  String get crmQLeadForDescriptionTagsAndAManual =>
+      'For description, tags, and a manual code, open Edit on the record after creating it.';
+
+  @override
+  String get aiCompReport => '/report';
+
+  @override
+  String get aiCompFullFinancialReport => 'Full financial report';
+
+  @override
+  String get aiCompPrepareAFullFinancialReportIncluding =>
+      'Prepare a full financial report including sales, expenses, and profit.';
+
+  @override
+  String get aiCompInvoice => '/invoice';
+
+  @override
+  String get aiCompSearchInvoices => 'Search invoices';
+
+  @override
+  String get aiCompShowRecentBusinessInvoices =>
+      'Show recent business invoices.';
+
+  @override
+  String get aiCompStock => '/stock';
+
+  @override
+  String get aiCompWarehouseStockStatus => 'Warehouse stock status';
+
+  @override
+  String get aiCompCheckWarehouseStockAndLowStock =>
+      'Check warehouse stock and low-stock products.';
+
+  @override
+  String get aiCompCustomers => '/customers';
+
+  @override
+  String get aiCompCustomersAndDebtors => 'Customers and debtors';
+
+  @override
+  String get aiCompShowCustomersWithTheHighestDebt =>
+      'Show customers with the highest debt.';
+
+  @override
+  String get aiCompDashboard => '/dashboard';
+
+  @override
+  String get aiCompDashboardSummary => 'Dashboard summary';
+
+  @override
+  String get aiCompSummarizeTheOverallBusinessStatusFor =>
+      'Summarize the overall business status for today.';
+
+  @override
+  String get aiCompCompare => '/compare';
+
+  @override
+  String get aiCompCompareThisMonthSSalesAnd =>
+      'Compare this month\'s sales and income with last month.';
+
+  @override
+  String get aiCompAlert => '/alert';
+
+  @override
+  String get aiCompFinancialAlerts => 'Financial alerts';
+
+  @override
+  String get aiCompReviewImportantFinancialAlertsAndNotes =>
+      'Review important financial alerts and notes.';
+
+  @override
+  String get aiCompQuickCommands => 'Quick commands';
+
+  @override
+  String get jrLedProductionInvoice => 'Production invoice';
+
+  @override
+  String get jrLedIncomeExpense => 'Income/expense';
+
+  @override
+  String get jrLedChequeEndorsement => 'Cheque endorsement';
+
+  @override
+  String get jrLedChequeCollection => 'Cheque collection';
+
+  @override
+  String get jrLedChequePayment => 'Cheque payment';
+
+  @override
+  String get jrLedBouncedCheque => 'Bounced cheque';
+
+  @override
+  String get jrLedDepositToAccount => 'Deposit to account';
+
+  @override
+  String get jrLedTheIrrCurrencyIdForThe =>
+      'The IRR currency id for the electronic ledger export was not received.';
+
+  @override
+  String get jrLedGeneralLedgerAccountCode => 'General-ledger account code';
+
+  @override
+  String get jrLedGeneralLedgerAccountTitle => 'General-ledger account title';
+
+  @override
+  String get jrLedSubsidiaryAccountCode => 'Subsidiary account code';
+
+  @override
+  String get jrLedSubsidiaryAccountTitle => 'Subsidiary account title';
+
+  @override
+  String get jrLedDebitAmount => 'Debit amount';
+
+  @override
+  String get jrLedCreditAmount => 'Credit amount';
+
+  @override
+  String get jrLedExportInTheTaxAuthorityElectronic =>
+      'Export in the tax-authority electronic-ledger template';
+
+  @override
+  String get jrLedElectronicLedger => 'Electronic ledger';
+
+  @override
+  String jrLedNotInBalanceDifferenceP0(String p0) {
+    return 'Not in balance: difference = $p0';
+  }
+
+  @override
+  String get jrLedBalanceStatus => 'Balance status';
+
+  @override
+  String get jrLedNotInBalance => 'Not in balance';
+
+  @override
+  String get cashPtTotalDeposit => 'Total deposit';
+
+  @override
+  String get cashPtTotalWithdrawal => 'Total withdrawal';
+
+  @override
+  String get cashPtCashRegisters => 'Cash registers';
+
+  @override
+  String get cashPtPettyCash => 'Petty cash';
+
+  @override
+  String get persPgYouDoNotHavePermissionTo =>
+      'You do not have permission to view the people list';
+
+  @override
+  String persPgBaseEquivalentBalanceP0ActiveIn(String p0, String p1) {
+    return 'Base-equivalent balance ($p0)\nActive in currencies: $p1\nOpen person details for each currency.';
+  }
+
+  @override
+  String persPgBalanceInP0(String p0) {
+    return 'Balance in $p0';
+  }
+
+  @override
+  String persPgMultiCurrencyP0(String p0) {
+    return 'Multi-currency: $p0';
+  }
+
+  @override
+  String persPgDeletePersonP0(String p0) {
+    return 'Delete person \"$p0\"?';
+  }
+
+  @override
+  String persPgErrorDeletingPersonP0(String p0) {
+    return 'Error deleting person: $p0';
+  }
+
+  @override
+  String get pnlShThroughDateCumulative => 'Through date (cumulative)';
+
+  @override
+  String get pnlShStartBeginningOfFiscalYear =>
+      'Start: beginning of fiscal year';
+
+  @override
+  String get pnlShShowAccountsWithNoActivity =>
+      'Show accounts with no activity';
+
+  @override
+  String get pnlShPeriodComparison => 'Period comparison';
+
+  @override
+  String get pnlShNoComparison => 'No comparison';
+
+  @override
+  String get pnlShCompareWithPreviousPeriod => 'Compare with previous period';
+
+  @override
+  String get pnlShCompareWithPreviousFiscalYear =>
+      'Compare with previous fiscal year';
+
+  @override
+  String get pnlShCompareWithTheSameRangeLast =>
+      'Compare with the same range last year';
+
+  @override
+  String pnlShPreviousPeriodP0ChangeP1(String p0, String p1) {
+    return 'Previous period: $p0 · change: $p1';
+  }
+
+  @override
+  String get pnlShCumulative => ' (cumulative)';
+
+  @override
+  String pnlShTotalIncomeP0(String p0) {
+    return 'Total income$p0';
+  }
+
+  @override
+  String pnlShProfitBeforeTaxP0(String p0) {
+    return 'Profit before tax$p0';
+  }
+
+  @override
+  String pnlShIncomeTaxP0(String p0) {
+    return 'Income tax$p0';
+  }
+
+  @override
+  String pnlShNetProfitAfterTaxP0(String p0) {
+    return 'Net profit after tax$p0';
+  }
+
+  @override
+  String get pnlShProfitAndLossStatement => 'Profit and loss statement';
+
+  @override
+  String get agingSh0To30Days => '0 to 30 days';
+
+  @override
+  String get agingSh31To60Days => '31 to 60 days';
+
+  @override
+  String get agingSh61To90Days => '61 to 90 days';
+
+  @override
+  String get agingSh91To120Days => '91 to 120 days';
+
+  @override
+  String get agingShOver120Days => 'Over 120 days';
+
+  @override
+  String get agingShLastTransaction => 'Last transaction';
+
+  @override
+  String get agingShMinimumBalance => 'Minimum balance';
+
+  @override
+  String get xferDetDocumentIdWasNotFound => 'Document id was not found';
+
+  @override
+  String xferDetTransferDocumentP0(String p0) {
+    return 'Transfer document $p0';
+  }
+
+  @override
+  String xferDetTotalAmountP0P1(String p0, String p1) {
+    return 'Total amount: $p0 $p1';
+  }
+
+  @override
+  String xferDetCodeP0SideP1(String p0, String p1) {
+    return 'Code: $p0 • side: $p1';
+  }
+
+  @override
+  String get uniqInstSelectAtLeastOneRow => 'Select at least one row';
+
+  @override
+  String get uniqInstNoUniqueUnitsAreRecordedFor =>
+      'No unique units are recorded for this product yet.';
+
+  @override
+  String uniqInstPrintSelectedP0(String p0) {
+    return 'Print selected ($p0)';
+  }
+
+  @override
+  String get uniqInstPrintAll => 'Print all';
+
+  @override
+  String get uniqInstCopySerial => 'Copy serial';
+
+  @override
+  String get uniqInstCopyBarcode => 'Copy barcode';
+
+  @override
+  String get uniqInstPrintThisUnit => 'Print this unit';
+
+  @override
+  String prodCmbPurchaseP0(String p0) {
+    return 'Purchase $p0 · ';
+  }
+
+  @override
+  String prodCmbP0SalesP1NoWarehouseStock(String p0, String p1) {
+    return '${p0}sales $p1 · no warehouse stock';
+  }
+
+  @override
+  String get prodCmbStock => 'Stock: —';
+
+  @override
+  String prodCmbWarehouseStockP0AccountP1(String p0, String p1) {
+    return 'Warehouse stock $p0 · account $p1';
+  }
+
+  @override
+  String prodCmbP0SalesP1P2(String p0, String p1, String p2) {
+    return '${p0}sales $p1 · $p2';
+  }
+
+  @override
+  String get prodCmbAdvancedSelectionCategoriesAndAdd =>
+      'Advanced selection (categories and add)';
+
+  @override
+  String get prodCmbAddProductService => 'Add product/service';
+
+  @override
+  String get storCfgErrorLoadingStorageSettings =>
+      'Error loading storage settings';
+
+  @override
+  String get storCfgConnectionSucceeded => 'Connection succeeded';
+
+  @override
+  String storCfgConnectionFailedP0(String p0) {
+    return 'Connection failed: $p0';
+  }
+
+  @override
+  String get storCfgDeleteThisConfiguration => 'Delete this configuration?';
+
+  @override
+  String get storCfgErrorDeletingSettings => 'Error deleting settings';
+
+  @override
+  String get storCfgThereIsNoStorageConfiguration =>
+      'There is no storage configuration';
+
+  @override
+  String get storCfgCreateTheFirstStorageConfiguration =>
+      'Create the first storage configuration';
+
+  @override
+  String get storCfgUseTheButtonAtTheBottom =>
+      'Use the + button at the bottom of the page';
+
+  @override
+  String storCfgP0Configurations(String p0) {
+    return '$p0 configurations';
+  }
+
+  @override
+  String wfPageErrorLoadingWorkflowsP0(String p0) {
+    return 'Error loading workflows: $p0';
+  }
+
+  @override
+  String wfPageErrorChangingWorkflowStatusP0(String p0) {
+    return 'Error changing workflow status: $p0';
+  }
+
+  @override
+  String wfPageErrorDeletingWorkflowP0(String p0) {
+    return 'Error deleting workflow: $p0';
+  }
+
+  @override
+  String wfPageErrorRunningWorkflowP0(String p0) {
+    return 'Error running workflow: $p0';
+  }
+
+  @override
+  String wfPageErrorLoadingRunLogsP0(String p0) {
+    return 'Error loading run logs: $p0';
+  }
+
+  @override
+  String wfPageP0Triggers(String p0) {
+    return '$p0 triggers';
+  }
+
+  @override
+  String wfPageP0Actions(String p0) {
+    return '$p0 actions';
+  }
+
+  @override
+  String wfPageP0Conditions(String p0) {
+    return '$p0 conditions';
+  }
+
+  @override
+  String get wfPageANewInvoiceWasIssued => 'A new invoice was issued.';
+
+  @override
+  String get whPageWarehouseList => 'Warehouse list';
+
+  @override
+  String get whPageLocationLayout => 'Location layout';
+
+  @override
+  String get whPageDeleteWarehouse => 'Delete warehouse';
+
+  @override
+  String whPageDeleteP0(String p0) {
+    return 'Delete «$p0»?';
+  }
+
+  @override
+  String get walTopNoPaymentGatewayIsConfiguredAdd =>
+      'No payment gateway is configured. Add one in settings.';
+
+  @override
+  String get walTopPleaseSelectAPaymentGateway =>
+      'Please select a payment gateway.';
+
+  @override
+  String get walTopAmountMustBeGreaterThanZero =>
+      'Amount must be greater than zero.';
+
+  @override
+  String get walTopPaymentLink => 'Payment link';
+
+  @override
+  String get walTopPaymentLinkCreatedCopyTheLink =>
+      'Payment link created. Copy the link below and open it in a browser:';
+
+  @override
+  String walTopErrorToppingUpP0(String p0) {
+    return 'Error topping up: $p0';
+  }
+
+  @override
+  String get walTopAddCreditToTheBusinessWallet =>
+      'Add credit to the business wallet';
+
+  @override
+  String get walTopEnterTheAmount => 'Enter the amount';
+
+  @override
+  String get walTopAmountIsRequired => 'Amount is required';
+
+  @override
+  String get walTopNotesForThisTransaction => 'Notes for this transaction';
+
+  @override
+  String get walTopSelectAPaymentGateway => 'Select a payment gateway';
+
+  @override
+  String get walTopSelectingAGatewayIsRequired =>
+      'Selecting a gateway is required';
+
+  @override
+  String get bunFormThisProductIsAlreadyInThe =>
+      'This product is already in the bundle.';
+
+  @override
+  String get bunFormEnterTheBundleName => 'Enter the bundle name.';
+
+  @override
+  String get bunFormAddAtLeastOneProductTo =>
+      'Add at least one product to the bundle.';
+
+  @override
+  String get bunFormEveryProductQuantityMustBeGreater =>
+      'Every product quantity must be greater than zero.';
+
+  @override
+  String get bunFormNewBundle => 'New bundle';
+
+  @override
+  String get bunFormEditBundle => 'Edit bundle';
+
+  @override
+  String get bunFormBundleName => 'Bundle name';
+
+  @override
+  String get bunFormOnlyAnActiveBundleCanBe =>
+      'Only an active bundle can be added to an invoice.';
+
+  @override
+  String get bunFormBundleProducts => 'Bundle products';
+
+  @override
+  String get bunFormSearchAndSelectAProduct => 'Search and select a product';
+
+  @override
+  String get bunFormNoProductsHaveBeenAddedYet =>
+      'No products have been added yet.';
+
+  @override
+  String bunFormQuantityP0(String p0) {
+    return 'Quantity ($p0)';
+  }
+
+  @override
+  String get bunFormRemoveFromBundle => 'Remove from bundle';
+
+  @override
+  String get pgrpFormMr => 'Mr';
+
+  @override
+  String get pgrpFormMs => 'Ms';
+
+  @override
+  String get pgrpFormDr => 'Dr';
+
+  @override
+  String get pgrpFormEng => 'Eng';
+
+  @override
+  String get pgrpFormOffice => 'Office';
+
+  @override
+  String get pgrpFormFoundation => 'Foundation';
+
+  @override
+  String get pgrpFormAssociation => 'Association';
+
+  @override
+  String get pgrpFormGroupCodeOptional => 'Group code (optional)';
+
+  @override
+  String get pgrpFormDefaultValuesForNewPeople =>
+      'Default values (for new people)';
+
+  @override
+  String get pgrpFormCreditCheckEnabledDefault =>
+      'Credit: check enabled (default)';
+
+  @override
+  String get zohInqInquirySucceeded => 'Inquiry succeeded';
+
+  @override
+  String get zohInqInquiryFailed => 'Inquiry failed';
+
+  @override
+  String zohInqInquiryErrorP0(String p0) {
+    return 'Inquiry error: $p0';
+  }
+
+  @override
+  String get zohInqWalletBalance => 'Wallet balance: ';
+
+  @override
+  String get zohInqLowBalance => 'Low balance';
+
+  @override
+  String get bunPageBundleName => 'Bundle name';
+
+  @override
+  String get bunPageLastChange => 'Last change';
+
+  @override
+  String get bunPageNewBundle => 'New bundle';
+
+  @override
+  String get bunPageBundleCreated => 'Bundle created.';
+
+  @override
+  String get bunPageBundleUpdated => 'Bundle updated.';
+
+  @override
+  String get bunPageDeleteBundle => 'Delete bundle';
+
+  @override
+  String bunPageDeleteBundleP0PreviousInvoicesAre(String p0) {
+    return 'Delete bundle «$p0»? Previous invoices are not affected.';
+  }
+
+  @override
+  String get bunPageBundleDeleted => 'Bundle deleted.';
+
+  @override
+  String get itemMovOpeningBalanceTotal => 'Opening balance total';
+
+  @override
+  String get itemMovTotalIn => 'Total in';
+
+  @override
+  String get itemMovTotalOut => 'Total out';
+
+  @override
+  String get itemMovClosingBalanceTotal => 'Closing balance total';
+
+  @override
+  String get itemMovShowProductsWithZeroBalance =>
+      'Show products with zero balance';
+
+  @override
+  String get finPkgBalanced => 'Balanced';
+
+  @override
+  String get finPkgUnbalanced => 'Unbalanced';
+
+  @override
+  String get finPkgTotalAssets => 'Total assets';
+
+  @override
+  String get finPkgTotalLiabilities => 'Total liabilities';
+
+  @override
+  String get finPkgPeriodNetProfit => 'Period net profit';
+
+  @override
+  String get finPkgCompare => 'Compare';
+
+  @override
+  String get finPkgNoComparison => 'No comparison';
+
+  @override
+  String get finPkgPreviousPeriod => 'Previous period';
+
+  @override
+  String get finPkgPreviousYear => 'Previous year';
+
+  @override
+  String get wfCanvConditionBranch => 'Condition branch';
+
+  @override
+  String get wfCanvThisConnectionAttachesToTheTrue =>
+      'This connection attaches to the true or false branch of the condition node:';
+
+  @override
+  String get wfCanvFalse => 'False';
+
+  @override
+  String get wfCanvTrue => 'True';
+
+  @override
+  String get wfCanvLoopOutput => 'Loop output';
+
+  @override
+  String get wfCanvEachIterationNodesInsideTheLoop =>
+      'Each iteration: nodes inside the loop (run for every item).\n';
+
+  @override
+  String get wfCanvAfterFinishNodesThatRunAfter =>
+      'After finish: nodes that run after all iterations (for example a final report).';
+
+  @override
+  String get wfCanvEachIteration => 'Each iteration';
+
+  @override
+  String get wfCanvAfterFinish => 'After finish';
+
+  @override
+  String wfCanvErrorInOnlongpressP0(String p0) {
+    return 'Error in onLongPress: $p0';
+  }
+
+  @override
+  String wfCanvErrorInOnconnectiondragupdateP0(String p0) {
+    return 'Error in onConnectionDragUpdate: $p0';
+  }
+
+  @override
+  String wfCanvErrorBuildingWidgetForNodeP0(String p0, String p1) {
+    return 'Error building widget for node $p0: $p1';
+  }
+
+  @override
+  String wfCanvErrorBuildingWorkflowcanvasP0(String p0) {
+    return 'Error building WorkflowCanvas: $p0';
+  }
+
+  @override
+  String wfCanvErrorInFindnodeatpositionP0(String p0) {
+    return 'Error in _findNodeAtPosition: $p0';
+  }
+
+  @override
+  String qsDefSectionP0HasTheSameShortcut(String p0) {
+    return 'Section $p0 has the same shortcut assigned to several buttons.';
+  }
+
+  @override
+  String get qsDefBusinessDefaultShortcuts => 'Business default shortcuts';
+
+  @override
+  String get qsDefNoSharedButtonIsDefinedYet =>
+      'No shared button is defined yet. First create a quick-sales button with Show for all users.';
+
+  @override
+  String get qsDefTheseShortcutsAreTheDefaultFor =>
+      'These shortcuts are the default for all users. Each users personal setting takes priority.';
+
+  @override
+  String get qsDefOnTheWebUseCtrlOr =>
+      'On the web use Ctrl or Alt with a letter or number; browser shortcuts are not accepted.';
+
+  @override
+  String get qsDefOnWindowsYouCanUseF1 =>
+      'On Windows you can use F1 to F12 and combinations such as Alt+R.';
+
+  @override
+  String get qsDefSaveAll => 'Save all';
+
+  @override
+  String get qsDefShortcut => 'Shortcut';
+
+  @override
+  String qsDefShortcutKeyP0(String p0) {
+    return 'Shortcut key $p0';
+  }
+
+  @override
+  String prodBasAttributeP0(String p0) {
+    return 'Attribute $p0';
+  }
+
+  @override
+  String get prodBasProductUnitsWereNotLoadedReopen =>
+      'Product units were not loaded. Reopen the form to enter measurements.';
+
+  @override
+  String get prodBasApproximateDisplay => 'Approximate display';
+
+  @override
+  String get prodBasTheProductCodeIsGeneratedUniquely =>
+      'The product code is generated uniquely by the system';
+
+  @override
+  String prodBasP0Optional(String p0) {
+    return '$p0 (optional)';
+  }
+
+  @override
+  String get prodBasTheCodeIsGeneratedAutomaticallyAfter =>
+      'The code is generated automatically after save';
+
+  @override
+  String get prodBas1MainUnitFactorXSubunit =>
+      '1 main unit = factor x subunit; example: 1 carton = 20 items, factor 20';
+
+  @override
+  String bomExpErrorLoadingOrderFormulaP0(String p0) {
+    return 'Error loading order formula: $p0';
+  }
+
+  @override
+  String get bomExpExplodeProductionFormula => 'Explode production formula';
+
+  @override
+  String get bomExpExplodeTheProductionFormulaToAdd =>
+      'Explode the production formula to add materials and finished goods to the invoice';
+
+  @override
+  String get bomExpNoProductionFormulaIsDefinedFor =>
+      'No production formula is defined for this product';
+
+  @override
+  String get bomExpSelectAFormula => 'Select a formula';
+
+  @override
+  String get bomExpOrderProduct => 'Order product';
+
+  @override
+  String bomExpOrderFormulaP0RemainingBaseQty(String p0, String p1) {
+    return 'Order formula $p0 · remaining base qty: $p1';
+  }
+
+  @override
+  String get bomExpProductionQuantity => 'Production quantity';
+
+  @override
+  String get bomExpExample100 => 'Example: 100';
+
+  @override
+  String get bomExpExploding => 'Exploding...';
+
+  @override
+  String get bomExpExplodeAndAddToInvoice => 'Explode and add to invoice';
+
+  @override
+  String bomExpErrorLoadingFormulasP0(String p0) {
+    return 'Error loading formulas: $p0';
+  }
+
+  @override
+  String bomExpFormulaExplodedAndP0RowsWere(String p0) {
+    return 'Formula exploded and $p0 rows were added to the invoice';
+  }
+
+  @override
+  String bomExpErrorExplodingFormulaP0(String p0) {
+    return 'Error exploding formula: $p0';
+  }
+
+  @override
+  String get crmQckDealCreated => 'Deal created';
+
+  @override
+  String get crmQckSpecifyTheCustomerTitleAndStage =>
+      'Specify the customer, title, and stage.';
+
+  @override
+  String get crmQckCustomerAndTitle => 'Customer and title';
+
+  @override
+  String get crmQckCustomer => 'Customer *';
+
+  @override
+  String attFilErrorLoadingFilesP0(String p0) {
+    return 'Error loading files: $p0';
+  }
+
+  @override
+  String attFilErrorDeletingFileP0(String p0) {
+    return 'Error deleting file: $p0';
+  }
+
+  @override
+  String attFilDeleteFileP0(String p0) {
+    return 'Delete file $p0?';
+  }
+
+  @override
+  String get attFilThisFileIsNotUsedIn =>
+      'This file is not used in any other section.';
+
+  @override
+  String get attFilDeletingTheFileAlsoRemovesRelated =>
+      'Deleting the file also removes related links.';
+
+  @override
+  String get attFilNoFilesAreAttached => 'No files are attached';
+
+  @override
+  String get pubWarAErrorLoadingBusinessInformation =>
+      'Error loading business information';
+
+  @override
+  String pubWarAErrorActivatingWarrantyP0(String p0) {
+    return 'Error activating warranty: $p0';
+  }
+
+  @override
+  String pubWarAYourWarrantyCodeP0(String p0) {
+    return 'Your warranty code: $p0';
+  }
+
+  @override
+  String pubWarATrackingCodeP0(String p0) {
+    return 'Tracking code: $p0';
+  }
+
+  @override
+  String get pubWarAYouCanUseThisCodeTo =>
+      'You can use this code to track your warranty status';
+
+  @override
+  String get pubWarAActivateAnotherWarranty => 'Activate another warranty';
+
+  @override
+  String get pubWarAPleaseEnterYourWarrantyInformation =>
+      'Please enter your warranty information';
+
+  @override
+  String get pubWarAWarrantyCodeIsRequired => 'Warranty code is required';
+
+  @override
+  String get pubWarAWarrantySerialIsRequired => 'Warranty serial is required';
+
+  @override
+  String get pubWarAEnterTheProductSerialIfAvailable =>
+      'Enter the product serial if available';
+
+  @override
+  String get pubWarACustomerNameIsRequired => 'Customer name is required';
+
+  @override
+  String get pubWarAPhoneNumberIsRequired => 'Phone number is required';
+
+  @override
+  String pubWarTErrorTrackingWarrantyP0(String p0) {
+    return 'Error tracking warranty: $p0';
+  }
+
+  @override
+  String get pubWarTEnterTheWarrantyCodeOrSerial =>
+      'Enter the warranty code or serial';
+
+  @override
+  String get pubWarTWarrantyCodeOrSerial => 'Warranty code or serial';
+
+  @override
+  String get pubWarTEnterTheCodeOrSerialTo =>
+      'Enter the code or serial to track the warranty';
+
+  @override
+  String get pubWarTWarrantyInformation => 'Warranty information';
+
+  @override
+  String get opTktPleaseSelectAtLeastOneTicket =>
+      'Please select at least one ticket';
+
+  @override
+  String opTktP0TicketsWereAssignedToYou(String p0) {
+    return '$p0 tickets were assigned to you';
+  }
+
+  @override
+  String get opTktResolve => 'Resolve';
+
+  @override
+  String opTktP0TicketsWereResolved(String p0) {
+    return '$p0 tickets were resolved';
+  }
+
+  @override
+  String get opTktDeleteThisTicket => 'Delete this ticket?';
+
+  @override
+  String get opTktMultiSelect => 'Multi-select';
+
+  @override
+  String get opTktMoreFilters => 'More filters';
+
+  @override
+  String opTktP0Selected(String p0) {
+    return '$p0 selected';
+  }
+
+  @override
+  String get opTktAssignToMe => 'Assign to me';
+
+  @override
+  String get opTktNoTicketSelected => 'No ticket selected';
+
+  @override
+  String get opTktSelectATicketFromTheList => 'Select a ticket from the list';
+
+  @override
+  String get zohResInquirySucceeded => 'Inquiry succeeded';
+
+  @override
+  String get zohResInquiryFailed => 'Inquiry failed';
+
+  @override
+  String get zohResCost => 'Cost:';
+
+  @override
+  String get zohResRemainingBalance => 'Remaining balance:';
+
+  @override
+  String get zohVehNoDataWasFound => 'No data was found.';
+
+  @override
+  String zohVehPlateP0(String p0) {
+    return 'Plate: $p0';
+  }
+
+  @override
+  String get zohVehAlertAmount => 'Alert amount';
+
+  @override
+  String get zohVehPageCount => 'Page count';
+
+  @override
+  String get zohVehEnforcementTrackingNumber => 'Enforcement tracking number';
+
+  @override
+  String get zohVehNoViolationsAreRecorded => 'No violations are recorded';
+
+  @override
+  String zohVehRecordedViolationsP0(String p0) {
+    return 'Recorded violations: $p0';
+  }
+
+  @override
+  String get zohVehFineAmount => 'Fine amount';
+
+  @override
+  String get zohVehViolationLocation => 'Violation location';
+
+  @override
+  String get zohVehDocumentId => 'Document id';
+
+  @override
+  String get zohVehHasImage => 'Has image';
+
+  @override
+  String get zohVehCanBeAppealed => 'Can be appealed';
+
+  @override
+  String get zohCoCompanyInformationWasNotFound =>
+      'Company information was not found.';
+
+  @override
+  String get zohCoRegisteredInformation => 'Registered information';
+
+  @override
+  String get zohCoActivityEndDate => 'Activity end date';
+
+  @override
+  String get zohCardCardholderNameWasNotFound =>
+      'Cardholder name was not found.';
+
+  @override
+  String get zohCardCardholderName => 'Cardholder name';
+
+  @override
+  String get zohDefNoDataWasReceived => 'No data was received.';
+
+  @override
+  String get zohDefNoDataWasFound => 'No data was found.';
+
+  @override
+  String get zohDefTheListIsEmpty => 'The list is empty.';
+
+  @override
+  String zohDefItemP0(String p0) {
+    return 'Item $p0';
+  }
+
+  @override
+  String get zohShahMatchConfirmed => 'Match confirmed';
+
+  @override
+  String get zohShahMatchNotConfirmed => 'Match not confirmed';
+
+  @override
+  String get zohShahTheMobileNumberMatchesTheNational =>
+      'The mobile number matches the national id';
+
+  @override
+  String get zohShahTheMobileNumberDoesNotMatch =>
+      'The mobile number does not match the national id';
+
+  @override
+  String get zohBncBouncedChequeCount => 'Bounced cheque count';
+
+  @override
+  String zohBncThisPersonHasP0BouncedCheques(String p0) {
+    return 'This person has $p0 bounced cheques';
+  }
+
+  @override
+  String get zohBncThisPersonHasNoBouncedCheques =>
+      'This person has no bounced cheques';
+
+  @override
+  String get zohC2iIbanInformationWasNotFound =>
+      'IBAN information was not found.';
+
+  @override
+  String get zohC2iAccountHolderName => 'Account holder name';
+
+  @override
+  String get zohA2iIbanWasNotFound => 'IBAN was not found.';
+
+  @override
+  String get zohIbanAccountInformationWasNotFound =>
+      'Account information was not found.';
+
+  @override
+  String get zohIbanAccountHolderName => 'Account holder name';
+
+  @override
+  String get zohIbanFundsCanBeTransferred => 'Funds can be transferred';
+
+  @override
+  String get zohIbanFundsCannotBeTransferred => 'Funds cannot be transferred';
+
+  @override
+  String get zohSayChequeInformationWasNotFound =>
+      'Cheque information was not found.';
+
+  @override
+  String get zohSaySayadChequeInformation => 'Sayad cheque information';
+
+  @override
+  String get zohSayChequeSeries => 'Cheque series';
+
+  @override
+  String zohSayBouncedChequeStatusP0(String p0) {
+    return 'Bounced cheque status: $p0';
+  }
+
+  @override
+  String get zohPostAddressWasNotFound => 'Address was not found.';
+
+  @override
+  String zohPostPlaqueP0(String p0) {
+    return 'Plaque $p0';
+  }
+
+  @override
+  String zohPostFloorP0(String p0) {
+    return 'Floor $p0';
+  }
+
+  @override
+  String get zohPostFullAddress => 'Full address';
+
+  @override
+  String get zohPostAddressCopied => 'Address copied';
+
+  @override
+  String zohIdCopiedP0(String p0) {
+    return 'Copied: $p0';
+  }
+
+  @override
+  String get inqPostEnterThePostalCodeToShow =>
+      'Enter the postal code to show the full address:';
+
+  @override
+  String inqBillEnterYourP0MobileNumber(String p0) {
+    return 'Enter your $p0 mobile number:';
+  }
+
+  @override
+  String get inqBillEnterYourLandlineNumber => 'Enter your landline number:';
+
+  @override
+  String get inqBillPhoneNumberIsRequired => 'Phone number is required';
+
+  @override
+  String get inqBillPhoneNumberIsNotValid => 'Phone number is not valid';
+
+  @override
+  String get inqEnamEnterTheWebsiteAddressToCheck =>
+      'Enter the website address to check Enamad information:';
+
+  @override
+  String get inqFingEnterPersianTextToConvertTo =>
+      'Enter Persian text to convert to Finglish:';
+
+  @override
+  String get inqFingPersianTextIsRequired => 'Persian text is required';
+
+  @override
+  String get inqFingTextMustBeAtLeast2 => 'Text must be at least 2 characters';
+
+  @override
+  String get inqSayEnterTheSayadChequeId => 'Enter the Sayad cheque id:';
+
+  @override
+  String get inqIbanEnterTheIbanToCheckAccount =>
+      'Enter the IBAN to check account information:';
+
+  @override
+  String get inqC2iEnterYourBankCardNumberTo =>
+      'Enter your bank card number to extract the IBAN:';
+
+  @override
+  String get inqCnmEnterTheCardNumberAndCardholder =>
+      'Enter the card number and cardholder name:';
+
+  @override
+  String get inqInmEnterTheIbanAndAccountHolder =>
+      'Enter the IBAN and account holder name:';
+
+  @override
+  String get inqA2iEnterTheAccountNumberAndBank =>
+      'Enter the account number and bank code:';
+
+  @override
+  String get inqBncEnterTheNationalIdAndNationality =>
+      'Enter the national id and nationality type:';
+
+  @override
+  String get inqBncIranian => 'Iranian';
+
+  @override
+  String get inqBncNonIranian => 'Non-Iranian';
+
+  @override
+  String get inqCardEnterYourBankCardNumber => 'Enter your bank card number:';
+
+  @override
+  String get inqDefNoInputFieldsAreDefinedFor =>
+      'No input fields are defined for this service.';
+
+  @override
+  String get inqDefMobileNumberIsNotValid => 'Mobile number is not valid';
+
+  @override
+  String get inqIdPleaseEnterTheNationalIdAnd =>
+      'Please enter the national id and birth date:';
+
+  @override
+  String get inqId13700101Or137001 => '1370-01-01 or 1370/01/01';
+
+  @override
+  String get inqIdBirthDateInJalaliFormatYyyy =>
+      'Birth date in Jalali format (YYYY-MM-DD or YYYY/MM/DD)';
+
+  @override
+  String get inqIdInvalidDateFormatExample137001 =>
+      'Invalid date format. Example: 1370-01-01 or 1370/01/01';
+
+  @override
+  String get inqIdBirthDateYyyyMmDd => 'Birth date (YYYY-MM-DD)';
+
+  @override
+  String get inqShahPleaseEnterTheMobileNumberAnd =>
+      'Please enter the mobile number and national id:';
+
+  @override
+  String get inqShah11DigitMobileNumber => '11-digit mobile number';
+
+  @override
+  String get inqShahMobileNumberMustBe11Digits =>
+      'Mobile number must be 11 digits';
+
+  @override
+  String get inqShahMobileNumberMustStartWith09 =>
+      'Mobile number must start with 09';
+
+  @override
+  String get inqVehPleaseEnterTheVehicleInformation =>
+      'Please enter the vehicle information:';
+
+  @override
+  String get inqVehOwnerMobileNumber => 'Owner mobile number';
+
+  @override
+  String get inqVeh11DigitMobileNumber => '11-digit mobile number';
+
+  @override
+  String get inqVehMobileNumberMustBe11Digits =>
+      'Mobile number must be 11 digits';
+
+  @override
+  String get inqVehMobileNumberMustStartWith09 =>
+      'Mobile number must start with 09';
+
+  @override
+  String get inqVehPlateNumber => 'Plate number';
+
+  @override
+  String get inqVeh11B111 => '11 B 111';
+
+  @override
+  String get inqFormSubmitRequest => 'Submit request';
+
+  @override
+  String get warDetWarrantyCodeDetails => 'Warranty code details';
+
+  @override
+  String get warDetActivationLink => 'Activation link';
+
+  @override
+  String get warGenPleaseSelectAProduct => 'Please select a product';
+
+  @override
+  String warGenErrorGeneratingWarrantyCodesP0(String p0) {
+    return 'Error generating warranty codes: $p0';
+  }
+
+  @override
+  String get warGenQuantityIsRequired => 'Quantity is required';
+
+  @override
+  String get warGenQuantityMustBeGreaterThan0 =>
+      'Quantity must be greater than 0';
+
+  @override
+  String get warGenWarrantyDurationIsRequired =>
+      'Warranty duration is required';
+
+  @override
+  String get warGenWarrantyDurationMustBeGreaterThan =>
+      'Warranty duration must be greater than 0';
+
+  @override
+  String get warGenSeparateCodesWithCommas => 'Separate codes with commas';
+
+  @override
+  String get warGenSeparateSerialsWithCommas => 'Separate serials with commas';
+
+  @override
+  String warSetErrorSavingSettingsP0(String p0) {
+    return 'Error saving settings: $p0';
+  }
+
+  @override
+  String get warSetCodeAndSerialFormat => 'Code and serial format';
+
+  @override
+  String get warSetCustomerSettings => 'Customer settings';
+
+  @override
+  String get warSetRequireCustomerRegistrationInTheSystem =>
+      'Require customer registration in the system';
+
+  @override
+  String get warSetWhenEnabledTheCustomerMustAlready =>
+      'When enabled, the customer must already be registered';
+
+  @override
+  String get warSetNotifications => 'Notifications';
+
+  @override
+  String get warSetExampleWr => 'Example: WR-';
+
+  @override
+  String get opDashSupportDashboard => 'Support dashboard';
+
+  @override
+  String get opDashInbox => 'Inbox';
+
+  @override
+  String get opDashActivityInTheLast7Days => 'Activity in the last 7 days';
+
+  @override
+  String get opDashSlaOverdueTickets => 'SLA overdue tickets';
+
+  @override
+  String get opDashNoOverdueTicketsGreat => 'No overdue tickets — great!';
+
+  @override
+  String get opDashMe => 'Me';
+
+  @override
+  String get opDashUnread => 'Unread';
+
+  @override
+  String get opDashSlaOverdue => 'SLA overdue';
+
+  @override
+  String get opDashResolvedToday => 'Resolved today';
+
+  @override
+  String get inqCoEnterTheCompanyNationalId => 'Enter the company national id:';
+
+  @override
+  String get inqCo11DigitCompanyNationalId => '11-digit company national id';
+
+  @override
+  String get inqCoCompanyNationalIdMustBe10 =>
+      'Company national id must be 10 or 11 digits';
+
+  @override
+  String get fxRevFxGain => 'FX gain';
+
+  @override
+  String get fxRevFxLoss => 'FX loss';
+
+  @override
+  String get fxRevNetFx => 'Net FX';
+
+  @override
+  String fxRevTotalFxGainP0(String p0) {
+    return 'Total FX gain: $p0';
+  }
+
+  @override
+  String fxRevTotalFxLossP0(String p0) {
+    return 'Total FX loss: $p0';
+  }
+
+  @override
+  String fxRevNetFxP0(String p0) {
+    return 'Net FX: $p0';
+  }
+
+  @override
+  String get fxRevFxPreview => 'FX preview';
+
+  @override
+  String get fxRevPreviewDataForTheSelectedPeriod =>
+      'Preview data for the selected period is ready.';
+
+  @override
+  String get fxRevFxCalculationPreview => 'FX calculation preview';
+
+  @override
+  String get uniqFrmPleaseEnterTheSerialNumber =>
+      'Please enter the serial number';
+
+  @override
+  String uniqFrmPleaseEnterP0(String p0) {
+    return 'Please enter $p0';
+  }
+
+  @override
+  String uniqFrmPleaseSelectP0(String p0) {
+    return 'Please select $p0';
+  }
+
+  @override
+  String get uniqFrmRegisterUniqueProductData => 'Register unique product data';
+
+  @override
+  String get uniqFrmSerialNumber => 'Serial number *';
+
+  @override
+  String get uniqFrmExampleSn123456 => 'Example: SN-123456';
+
+  @override
+  String get uniqFrmExampleBc789012 => 'Example: BC-789012';
+
+  @override
+  String bomEdMinimumQuantityP0(String p0) {
+    return 'Minimum quantity: $p0';
+  }
+
+  @override
+  String bomEdMaximumQuantityP0(String p0) {
+    return 'Maximum quantity: $p0';
+  }
+
+  @override
+  String bomEdErrorLoadingProductDataP0(String p0) {
+    return 'Error loading product data: $p0';
+  }
+
+  @override
+  String chkCmbErrorLoadingChequesP0(String p0) {
+    return 'Error loading cheques: $p0';
+  }
+
+  @override
+  String get chkCmbAuthstoreAndCalendarcontrollerAreRequiredTo =>
+      'AuthStore and CalendarController are required to add a new cheque';
+
+  @override
+  String get chkCmbAddCheque => 'Add cheque';
+
+  @override
+  String get chkCmbNoChequeMatchedTheseDetails =>
+      'No cheque matched these details';
+
+  @override
+  String get chkCmbNoChequesAreRecorded => 'No cheques are recorded';
+
+  @override
+  String chkCmbSayadP0(String p0) {
+    return 'Sayad: $p0';
+  }
+
+  @override
+  String get chkCmbDeposited => 'Deposited';
+
+  @override
+  String get chkCmbCollected => 'Collected';
+
+  @override
+  String get whSumTotalQuantity => 'Total quantity';
+
+  @override
+  String get slsPrdSalesQuantity => 'Sales quantity';
+
+  @override
+  String get slsPrdTotalSalesAmount => 'Total sales amount';
+
+  @override
+  String get slsPrdAveragePrice => 'Average price';
+
+  @override
+  String get slsPrdLastSaleDate => 'Last sale date';
+
+  @override
+  String get slsPrdTotalSalesQuantity => 'Total sales quantity';
+
+  @override
+  String get slsPrdTotalSalesAmountSum => 'Total sales amount sum';
+
+  @override
+  String get slsPrdShowProductsWithZeroSales => 'Show products with zero sales';
+
+  @override
+  String get bizInfEnterAValidTwoLetterCountry =>
+      'Enter a valid two-letter country code';
+
+  @override
+  String get bizInfPleaseSelectTheDefaultCurrency =>
+      'Please select the default currency';
+
+  @override
+  String get bizInfCustomerCreditSettings => 'Customer credit settings';
+
+  @override
+  String get bizInfInvoiceProfitCalculationSettings =>
+      'Invoice profit calculation settings';
+
+  @override
+  String get bizInfUpdateProductPriceFromInvoice =>
+      'Update product price from invoice';
+
+  @override
+  String get bizInfProductPhysicalSpecificationUnits =>
+      'Product physical specification units';
+
+  @override
+  String get bizInfProductDimensionUnit => 'Product dimension unit';
+
+  @override
+  String get bizInfProductWeightUnit => 'Product weight unit';
+
+  @override
+  String get bizInfPleaseEnterThePercentage => 'Please enter the percentage';
+
+  @override
+  String get bizInfPercentageMustBeBetween0And =>
+      'Percentage must be between 0 and 100';
+
+  @override
+  String get prodSupSupplySourcesForThisProductWith =>
+      'Supply sources for this product with contact and messenger details';
+
+  @override
+  String get prodSupAddSupplier => 'Add supplier';
+
+  @override
+  String get prodSupNoSuppliersYetUseTheButton =>
+      'No suppliers yet. Use the button above to add a source.';
+
+  @override
+  String get prodSupSelectFromPeopleOptional => 'Select from people (optional)';
+
+  @override
+  String get prodSupSearchARegisteredSupplier => 'Search a registered supplier';
+
+  @override
+  String get prodSupNameCompany => 'Name / company *';
+
+  @override
+  String get prodSupFilledAutomaticallyWhenAPersonIs =>
+      'Filled automatically when a person is selected';
+
+  @override
+  String get prodSupOrderTermsWarehouseAddressNotesAnd =>
+      'Order terms, warehouse address, notes, and more';
+
+  @override
+  String get prodSetProductionAccountSettings => 'Production account settings';
+
+  @override
+  String get prodSetInventoryAccountCodeMaterialConsumption =>
+      'Inventory account code (material consumption)';
+
+  @override
+  String get prodSetAccountCodeForRawMaterialConsumption =>
+      'Account code for raw material consumption in production';
+
+  @override
+  String get prodSetPleaseEnterTheAccountCode =>
+      'Please enter the account code';
+
+  @override
+  String get prodSetAccountCodeMustBeAtLeast =>
+      'Account code must be at least 3 characters';
+
+  @override
+  String get prodSetWipFinishedGoodsAccountCode =>
+      'WIP / finished goods account code';
+
+  @override
+  String get prodSetAccountCodeForWorkInProgress =>
+      'Account code for work in progress';
+
+  @override
+  String get prodSetProductionOperationsOverheadAccountCode =>
+      'Production operations/overhead account code';
+
+  @override
+  String get prodSetToRecordProductionOperationsCostDebit =>
+      'To record production operations cost: debit WIP / credit this account';
+
+  @override
+  String get perCmbNoPersonFound => 'No person found';
+
+  @override
+  String perCmbSearchErrorP0(String p0) {
+    return 'Search error: $p0';
+  }
+
+  @override
+  String get perCmbAddPerson => 'Add person';
+
+  @override
+  String get perCmbAdvancedSelection => 'Advanced selection';
+
+  @override
+  String get perCmbNoPersonMatchedTheseDetails =>
+      'No person matched these details';
+
+  @override
+  String get perCmbNoPeopleAreRecorded => 'No people are recorded';
+
+  @override
+  String perCmbFilterP0(String p0) {
+    return 'Filter: $p0';
+  }
+
+  @override
+  String perCmbPhoneP0(String p0) {
+    return 'Phone: $p0';
+  }
+
+  @override
+  String perCmbEmailP0(String p0) {
+    return 'Email: $p0';
+  }
+
+  @override
+  String get invTagTagName => 'Tag name';
+
+  @override
+  String get invTagEditTag => 'Edit tag';
+
+  @override
+  String get invTagDeleteTag => 'Delete tag';
+
+  @override
+  String invTagDeleteTagP0(String p0) {
+    return 'Delete tag «$p0»?';
+  }
+
+  @override
+  String get invTagEditName => 'Edit name';
+
+  @override
+  String get invTagHoldToEditOrDelete => 'Hold to edit or delete';
+
+  @override
+  String get acctTreeSelectAccountTree => 'Select account (tree)';
+
+  @override
+  String get acctTreeAccountNameOrCode => 'Account name or code...';
+
+  @override
+  String get acctTreeLeafAccountsAndPersonPartnerCurrent =>
+      'Leaf accounts and person/partner current accounts can be selected';
+
+  @override
+  String get acctTreeOnlyLeafAccountsCanBeSelected =>
+      'Only leaf accounts can be selected';
+
+  @override
+  String catPickErrorUpdatingTheListP0(String p0) {
+    return 'Error updating the list: $p0';
+  }
+
+  @override
+  String catPickP0CompletedSuccessfully(String p0) {
+    return '$p0 completed successfully';
+  }
+
+  @override
+  String get catPickAddSubcategory => 'Add subcategory';
+
+  @override
+  String get aiSkPubSkillSubmittedForReview => 'Skill submitted for review';
+
+  @override
+  String get aiSkPubPublishToMarketplace => 'Publish to marketplace';
+
+  @override
+  String get aiSkPubDisplayTitle => 'Display title';
+
+  @override
+  String get aiSkPubShortDescription => 'Short description';
+
+  @override
+  String get aiSkPubTagsCommaSeparated => 'Tags (comma-separated)';
+
+  @override
+  String get aiSkPubReleaseNotes => 'Release notes';
+
+  @override
+  String get aiSkPubInvalidPrice => 'Invalid price';
+
+  @override
+  String aiSkPubYourShareP0P1P2(String p0, String p1, String p2) {
+    return 'Your share: $p0 $p1 ($p2%)';
+  }
+
+  @override
+  String get stkRptWarehouseFilterOptional => 'Warehouse filter (optional)';
+
+  @override
+  String get stkRptProductFilterOptional => 'Product filter (optional)';
+
+  @override
+  String wfVisErrorUpdatingBasalamPluginStatusP0(String p0) {
+    return 'Error updating Basalam plugin status: $p0';
+  }
+
+  @override
+  String wfVisErrorProcessingTriggerP0(String p0) {
+    return 'Error processing trigger: $p0';
+  }
+
+  @override
+  String wfVisErrorProcessingActionP0(String p0) {
+    return 'Error processing action: $p0';
+  }
+
+  @override
+  String wfVisErrorDecodingWorkflowDataP0(String p0) {
+    return 'Error decoding workflow_data: $p0';
+  }
+
+  @override
+  String wfVisErrorLoadingWorkflowDataP0(String p0) {
+    return 'Error loading workflow data: $p0';
+  }
+
+  @override
+  String get wfVisThisIsAnAiPreviewAfter =>
+      'This is an AI preview; after you confirm in chat, the real automation appears in the list.';
+
+  @override
+  String wfVisErrorAddingNodeP0(String p0) {
+    return 'Error adding node: $p0';
+  }
+
+  @override
+  String wfVisErrorRunningWorkflowTestP0(String p0) {
+    return 'Error running workflow test: $p0';
+  }
+
+  @override
+  String wfVisErrorSavingWorkflowP0(String p0) {
+    return 'Error saving workflow: $p0';
+  }
+
+  @override
+  String wfVisP0NodesCopied(String p0) {
+    return '$p0 nodes copied';
+  }
+
+  @override
+  String wfVisP0NodesCut(String p0) {
+    return '$p0 nodes cut';
+  }
+
+  @override
+  String get wfVisNodesPasted => 'Nodes pasted';
+
+  @override
+  String wfVisErrorSavingTemplateP0(String p0) {
+    return 'Error saving template: $p0';
+  }
+
+  @override
+  String wfVisErrorLoadingTemplateP0(String p0) {
+    return 'Error loading template: $p0';
+  }
+
+  @override
+  String get stkCntStockCountReport => 'Stock count report';
+
+  @override
+  String get stkCntStockCountDate => 'Stock count date';
+
+  @override
+  String get stkCntTotalCount => 'Total count';
+
+  @override
+  String get bankTurnAllAccounts => 'All accounts';
+
+  @override
+  String aiMktPriceP0(String p0) {
+    return 'Price: $p0';
+  }
+
+  @override
+  String get aiMktSkillInstalled => 'Skill installed';
+
+  @override
+  String get aiMktNoSkillIsInTheAnthropic =>
+      'No skill is in the Anthropic catalog';
+
+  @override
+  String get aiMktCheckAgainLaterOrUseThe =>
+      'Check again later or use the community marketplace.';
+
+  @override
+  String get aiMktAiSkillsMarketplace => 'AI skills marketplace';
+
+  @override
+  String get aiMktCommunity => 'Community';
+
+  @override
+  String get aiMktSearchSkills => 'Search skills...';
+
+  @override
+  String get aiMktNoSkillFound => 'No skill found';
+
+  @override
+  String get aiMktChangeTheSearchTermOrTry =>
+      'Change the search term or try again later.';
+
+  @override
+  String get aiMktNoOfficialSkillFound => 'No official skill found';
+
+  @override
+  String get aiMktOfficialHesabixSkillsWillAppearHere =>
+      'Official Hesabix skills will appear here soon.';
+
+  @override
+  String get opTliPrioritySubscriber => 'Priority subscriber';
+
+  @override
+  String get opTliSlaBreach => 'SLA breach';
+
+  @override
+  String get opTliNearSla => 'Near SLA';
+
+  @override
+  String get opTliWithinSla => 'Within SLA';
+
+  @override
+  String get topSupSupplierName => 'Supplier name';
+
+  @override
+  String get topSupTotalPurchases => 'Total purchases';
+
+  @override
+  String get topSupLastPurchaseDate => 'Last purchase date';
+
+  @override
+  String get topSupTopCount => 'Top count';
+
+  @override
+  String get topSupEG10 => 'e.g. 10';
+
+  @override
+  String get topCustCustomerCode => 'Customer code';
+
+  @override
+  String get topCustTopCount => 'Top count';
+
+  @override
+  String get perBalNativeBalance => 'Native balance';
+
+  @override
+  String get perBalOnlyPeopleWithABalance => 'Only people with a balance';
+
+  @override
+  String get perBalNativeBalancePerCurrencyPlusBase =>
+      'Native balance per currency plus base-currency equivalent';
+
+  @override
+  String get perBalPeopleCount => 'People count';
+
+  @override
+  String get perBalTotalDebitBase => 'Total debit (base)';
+
+  @override
+  String get perBalTotalCreditBase => 'Total credit (base)';
+
+  @override
+  String get perBalGrandTotalBase => 'Grand total (base)';
+
+  @override
+  String get pendDocPendingTransferReport => 'Pending transfer report';
+
+  @override
+  String get pendDocDaysWaiting => 'Days waiting';
+
+  @override
+  String get invValCostPriceBase => 'Cost price (base)';
+
+  @override
+  String get invValValueBase => 'Value (base)';
+
+  @override
+  String get invValInventoryValuationIsAlwaysInThe =>
+      'Inventory valuation is always in the business base currency.';
+
+  @override
+  String get invValAmountsBusinessBaseCurrency =>
+      'Amounts: business base currency';
+
+  @override
+  String get aiRevAiSkillsRevenue => 'AI skills revenue';
+
+  @override
+  String aiRevPublisherShareP0(String p0) {
+    return 'Publisher share: $p0%';
+  }
+
+  @override
+  String get aiRevYourRevenue => 'Your revenue';
+
+  @override
+  String get aiRevTotalSales => 'Total sales';
+
+  @override
+  String get aiRevWalletBalance => 'Wallet balance';
+
+  @override
+  String get aiRevManageWalletAndPayouts => 'Manage wallet and payouts';
+
+  @override
+  String get aiRevBestSellingSkills => 'Best-selling skills';
+
+  @override
+  String get aiRevYouHaveNoPublishedSkillsYet =>
+      'You have no published skills yet';
+
+  @override
+  String get aiRevPublishYourSkillFromTheAi =>
+      'Publish your skill from the AI skills section.';
+
+  @override
+  String aiRevP0Installs(String p0) {
+    return '$p0 installs';
+  }
+
+  @override
+  String get aiRevRecentSales => 'Recent sales';
+
+  @override
+  String get aiRevNoSalesRecorded => 'No sales recorded';
+
+  @override
+  String get aiRevDetailsAppearHereAfterTheFirst =>
+      'Details appear here after the first sale.';
+
+  @override
+  String aiRevFromP0(String p0) {
+    return 'From $p0';
+  }
+
+  @override
+  String wfTimeStartP0(String p0) {
+    return 'Start: $p0';
+  }
+
+  @override
+  String wfTimeEndP0(String p0) {
+    return 'End: $p0';
+  }
+
+  @override
+  String get wfTimeFilter => 'Filter:';
+
+  @override
+  String get wfTimeAllLevels => 'All levels';
+
+  @override
+  String get wfTimeAllNodes => 'All nodes';
+
+  @override
+  String get wfHistNoRunsFound => 'No runs found';
+
+  @override
+  String get wfHistViewTimeline => 'View timeline';
+
+  @override
+  String get wfHistRunLogs => 'Run logs';
+
+  @override
+  String whDet2TransferStockFromP0ToP1(String p0, String p1) {
+    return 'Transfer stock from «$p0» to «$p1».';
+  }
+
+  @override
+  String get whDet2GoodsOut => 'Goods out';
+
+  @override
+  String whDet2FromWarehouseP0(String p0) {
+    return 'From warehouse «$p0»';
+  }
+
+  @override
+  String whDet2SourceP0(String p0) {
+    return 'Source: $p0';
+  }
+
+  @override
+  String get whDet2GoodsIn => 'Goods in';
+
+  @override
+  String whDet2ToWarehouseP0(String p0) {
+    return 'To warehouse «$p0»';
+  }
+
+  @override
+  String get whDet2RouteAndPartySummary => 'Route and party summary';
+
+  @override
+  String get whDet2RelatedInvoice => 'Related invoice';
+
+  @override
+  String get whDet2ProductCategory => 'Product / category';
+
+  @override
+  String get whDet2UniqueSerial => 'Unique / serial';
+
+  @override
+  String whDet2CategoryP0(String p0) {
+    return 'Category: $p0';
+  }
+
+  @override
+  String get rptMedPagedPaper => 'Paged paper';
+
+  @override
+  String get rptMedCustomSize => 'Custom size';
+
+  @override
+  String get rptMedWidthMm => 'Width (mm)';
+
+  @override
+  String get rptMedHeightMm => 'Height (mm)';
+
+  @override
+  String get rptMedPrintMarginMm => 'Print margin (mm)';
+
+  @override
+  String get rptMedRollHeightGrowsWithInvoiceContent =>
+      'Roll height grows with invoice content; very long PDFs are split into several slices.';
+
+  @override
+  String pingPongErrorLoadingHighScoreP0(String p0) {
+    return 'Error loading high score: $p0';
+  }
+
+  @override
+  String get pingPongYourScoreWasSaved => 'Your score was saved!';
+
+  @override
+  String pingPongErrorSavingScoreP0(String p0) {
+    return 'Error saving score: $p0';
+  }
+
+  @override
+  String get pingPongLeaderboard => 'Leaderboard';
+
+  @override
+  String get pingPongBest => 'Best';
+
+  @override
+  String get pingPongChampion => 'Champion';
+
+  @override
+  String get pingPongMove => 'Move';
+
+  @override
+  String get pingPongNoRecordsYet => 'No records yet';
+
+  @override
+  String get sellPickSearchAndSelectASellerOr =>
+      'Search and select a seller or marketer';
+
+  @override
+  String sellPickErrorLoadingSellersP0(String p0) {
+    return 'Error loading sellers: $p0';
+  }
+
+  @override
+  String get sellPickSelectSellerMarketer => 'Select seller/marketer';
+
+  @override
+  String get sellPickSearchSellersAndMarketers =>
+      'Search sellers and marketers...';
+
+  @override
+  String get sellPickNoSellerOrMarketerFound => 'No seller or marketer found';
+
+  @override
+  String sellPickSalesCommissionP0(String p0) {
+    return 'Sales commission: $p0%';
+  }
+
+  @override
+  String get xferRptSourceWarehouse => 'Source warehouse';
+
+  @override
+  String get crmCalNoEvents => 'No events.';
+
+  @override
+  String get crmCalCalendarNote => 'Calendar note';
+
+  @override
+  String crmCalP0FullMonth(String p0) {
+    return '$p0 — full month';
+  }
+
+  @override
+  String get crmCalCrmAccessIsRequiredToView =>
+      'CRM access is required to view this widget.';
+
+  @override
+  String get crmCalCompactViewJalaliCalendar =>
+      'Compact view · Jalali calendar';
+
+  @override
+  String get crmCalCompactViewGregorianCalendar =>
+      'Compact view · Gregorian calendar';
+
+  @override
+  String get crmCalJalaliCalendar => 'Jalali calendar';
+
+  @override
+  String get crmCalGregorianCalendar => 'Gregorian calendar';
+
+  @override
+  String get crmCalViewFullMonth => 'View full month';
+
+  @override
+  String supClipP0InternalNote(String p0) {
+    return '$p0 (internal note)';
+  }
+
+  @override
+  String get supClipOperatorInternalNote => 'Operator (internal note)';
+
+  @override
+  String supClipAttachmentP0(String p0) {
+    return '[Attachment: $p0]';
+  }
+
+  @override
+  String supClipTicketP0P1(String p0, String p1) {
+    return 'Ticket #$p0 — $p1';
+  }
+
+  @override
+  String supClipUserP0(String p0) {
+    return 'User: $p0';
+  }
+
+  @override
+  String supClipCategoryP0(String p0) {
+    return 'Category: $p0';
+  }
+
+  @override
+  String supClipOperatorP0(String p0) {
+    return 'Operator: $p0';
+  }
+
+  @override
+  String supClipCreatedP0(String p0) {
+    return 'Created: $p0';
+  }
+
+  @override
+  String get supClipInitialRequest => '[Initial request]';
+
+  @override
+  String get supClipConversation => '[Conversation]';
+
+  @override
+  String get tbTreeOpeningDebit => 'Opening (debit)';
+
+  @override
+  String get tbTreeOpeningCredit => 'Opening (credit)';
+
+  @override
+  String get tbTreeDebitTurnover => 'Debit turnover';
+
+  @override
+  String get tbTreeCreditTurnover => 'Credit turnover';
+
+  @override
+  String get tbTreeClosingDebit => 'Closing (debit)';
+
+  @override
+  String get tbTreeClosingCredit => 'Closing (credit)';
+
+  @override
+  String get tbTreeTheTrialBalanceIsBalanced => 'The trial balance is balanced';
+
+  @override
+  String get tbTreeTheTrialBalanceIsUnbalanced =>
+      'The trial balance is unbalanced';
+
+  @override
+  String get tbTreeTapAnAccountToOpenThe =>
+      'Tap an account to open the general ledger';
+
+  @override
+  String get qsShortStockShortage => 'Stock shortage';
+
+  @override
+  String qsShortSaleP0(String p0) {
+    return 'Sale: $p0';
+  }
+
+  @override
+  String get qsShortSystemStockForTheProductsBelow =>
+      'System stock for the products below is not enough to post the invoice:';
+
+  @override
+  String qsShortP0StockP1NeededP2Shortage(
+    String p0,
+    String p1,
+    String p2,
+    String p3,
+  ) {
+    return '$p0 — stock: $p1, needed: $p2, shortage: $p3';
+  }
+
+  @override
+  String get qsShortTheStockShortageWorkflowIsNot =>
+      'The stock-shortage workflow is not enabled in quick-sales settings.';
+
+  @override
+  String get qsShortNegativeStockIsNotAllowedFor =>
+      'Negative stock is not allowed for unique/serial products; check serials and warehouse movement.';
+
+  @override
+  String get qsShortPostingNegativeStockRequiresTheNegative =>
+      'Posting negative stock requires the negative-stock permission.';
+
+  @override
+  String get qsShortStockCorrectionNeedsPermissionToCreate =>
+      'Stock correction needs permission to create and finalize a goods-received document.';
+
+  @override
+  String get qsShortStockCorrectionForThisSaleIs =>
+      'Stock correction for this sale is already posted; another correction is blocked to avoid a duplicate document.';
+
+  @override
+  String get qsShortParkSale => 'Park sale';
+
+  @override
+  String get qsShortPostWithNegativeStock => 'Post with negative stock';
+
+  @override
+  String get perFormShareCountMustBeAnInteger =>
+      'Share count must be an integer greater than zero';
+
+  @override
+  String get barWebCameraPreviewCouldNotStartEnter =>
+      'Camera preview could not start. Enter the code manually.';
+
+  @override
+  String barWebCameraP0(String p0) {
+    return 'Camera $p0';
+  }
+
+  @override
+  String get barWebAutoScanIsNotAvailableIn =>
+      'Auto-scan is not available in this browser (BarcodeDetector). Enter the code manually or use a USB keyboard scanner.';
+
+  @override
+  String barWebCameraAccessFailedHttpsOrLocalhost(String p0) {
+    return 'Camera access failed. HTTPS or localhost is required, or grant camera permission. Details: $p0';
+  }
+
+  @override
+  String get barWebScanBarcodeOrQr => 'Scan barcode or QR';
+
+  @override
+  String get barWebTurnFlashOff => 'Turn flash off';
+
+  @override
+  String get barWebTurnFlashOnIfTheDevice =>
+      'Turn flash on (if the device supports it)';
+
+  @override
+  String get barWebFlashIsNotAvailableWithThis =>
+      'Flash is not available with this browser/camera';
+
+  @override
+  String get barWebSwitchCamera => 'Switch camera';
+
+  @override
+  String get barWebHoldTheBarcodeOrQrIn =>
+      'Hold the barcode or QR in front of the camera';
+
+  @override
+  String get barWebEnterCodeManually => 'Enter code manually';
+
+  @override
+  String get barWebBarcodeQrOrProductCode => 'Barcode, QR, or product code';
+
+  @override
+  String get aiSidePinned => 'Pinned';
+
+  @override
+  String get aiSideLastMonth => 'Last month';
+
+  @override
+  String get aiSideOlder => 'Older';
+
+  @override
+  String get aiSideYouHaveNoConversationsYet => 'You have no conversations yet';
+
+  @override
+  String get aiSidePin => 'Pin';
+
+  @override
+  String get whPerfTransferCount => 'Transfer count';
+
+  @override
+  String get whPerfTotalIn => 'Total in';
+
+  @override
+  String get whPerfTotalOut => 'Total out';
+
+  @override
+  String get invShareThisBusinessHasNoActivePayment =>
+      'This business has no active payment gateway.';
+
+  @override
+  String get invShareSelectingAGatewayIsRequired =>
+      'Selecting a gateway is required.';
+
+  @override
+  String get invShareTheseValuesAreAppliedAsThe =>
+      'These values are applied as the default when a new share link is created for a finalized sales invoice. ';
+
+  @override
+  String get invShareAfterTheCustomerReturnsFromThe =>
+      'After the customer returns from the gateway, they are sent to this public page if a public app URL is configured.';
+
+  @override
+  String get invShareDefaultOnlinePaymentEnabled =>
+      'Default: online payment enabled';
+
+  @override
+  String get invShareYouCanChangeThisForEach =>
+      'You can change this for each new link in document details.';
+
+  @override
+  String get invShareDefaultGateway => 'Default gateway';
+
+  @override
+  String get invTurnAverageStock => 'Average stock';
+
+  @override
+  String get invTurnTotalOut => 'Total out';
+
+  @override
+  String get invTurnTurnoverRate => 'Turnover rate';
+
+  @override
+  String get critStkMinimumStock => 'Minimum stock';
+
+  @override
+  String get balShtAsOfDate => 'As-of date';
+
+  @override
+  String get balShtDisplayLevel => 'Display level';
+
+  @override
+  String get balShtCompareWith => 'Compare with';
+
+  @override
+  String get balShtShowZeroBalanceAccounts => 'Show zero-balance accounts';
+
+  @override
+  String get bunPickSelectABundle => 'Select a bundle.';
+
+  @override
+  String get bunPickBundleQuantityMustBeGreaterThan =>
+      'Bundle quantity must be greater than zero.';
+
+  @override
+  String get bunPickInsertProductBundle => 'Insert product bundle';
+
+  @override
+  String get bunPickSearchBundles => 'Search bundles';
+
+  @override
+  String get bunPickNoActiveBundleWasFound => 'No active bundle was found.';
+
+  @override
+  String bunPickP0Products(String p0) {
+    return '$p0 products';
+  }
+
+  @override
+  String get bunPickBundleQuantity => 'Bundle quantity';
+
+  @override
+  String get bunPickEachProductQuantityIsMultipliedBy =>
+      'Each product quantity is multiplied by this factor.';
+
+  @override
+  String get bunPickAddRows => 'Add rows';
+
+  @override
+  String get hsVerRestoreVersion => 'Restore version';
+
+  @override
+  String hsVerApplyVersionP0ToTheCurrent(String p0) {
+    return 'Apply version $p0 to the current report?\n';
+  }
+
+  @override
+  String get hsVerHistoryIsKeptAndIfPublished =>
+      'History is kept, and if published the report returns to draft.';
+
+  @override
+  String get hsVerNoVersionsAreRecordedYet => 'No versions are recorded yet.';
+
+  @override
+  String hsVerVersionP0(String p0) {
+    return 'Version $p0';
+  }
+
+  @override
+  String get aiSugTodayStatusSummary => 'Today status summary';
+
+  @override
+  String get aiSugUsingLiveDataAndToolsSummarize =>
+      'Using live data and tools, summarize the business financial status for today.';
+
+  @override
+  String get aiSugStockAlert => 'Stock alert';
+
+  @override
+  String get aiSugListLowStockProductsWithGet =>
+      'List low-stock products with get_inventory_status and suggest reorder.';
+
+  @override
+  String get aiSugInvoiceEntryGuide => 'Invoice entry guide';
+
+  @override
+  String get aiSugExplainStepByStepHowTo =>
+      'Explain step by step how to record a sales invoice in Hesabix.';
+
+  @override
+  String get aiSugFollowUpDebtors => 'Follow up debtors';
+
+  @override
+  String get aiSugShowTheMainDebtorsWithGet =>
+      'Show the main debtors with get_debtors_report and aging, then suggest follow-up.';
+
+  @override
+  String get aiSugProfitAndLossReport => 'Profit and loss report';
+
+  @override
+  String get aiSugReadTheCurrentPeriodPAnd =>
+      'Read the current-period P and L with get_report(pnl_period) and explain it simply.';
+
+  @override
+  String get aiSugAccountingHelp => 'Accounting help';
+
+  @override
+  String get aiSugHelpMePostAJournalPick =>
+      'Help me post a journal, pick accounts, and understand how a document differs from an invoice in Hesabix.';
+
+  @override
+  String get storCardUnknownStorageType => 'Unknown storage type';
+
+  @override
+  String get storCardLocalStorageConfiguration => 'Local storage configuration';
+
+  @override
+  String get storCardFtpConfiguration => 'FTP configuration';
+
+  @override
+  String get storCardDirectory => 'Directory';
+
+  @override
+  String get storCardTlsEnabled => 'TLS enabled';
+
+  @override
+  String get storCardTlsDisabled => 'TLS disabled';
+
+  @override
+  String get memDlgInRemembrance => 'In remembrance';
+
+  @override
+  String get memDlgMemory => 'Memory';
+
+  @override
+  String get memDlgForThoseWhoWerePartOf =>
+      'For those who were part of this project,\n';
+
+  @override
+  String get memDlgWhoContributed => 'who contributed,\n';
+
+  @override
+  String get memDlgWhoWorkedForChange => 'who worked for change\n';
+
+  @override
+  String get memDlgAndAreNoLongerWithUs => 'and are no longer with us.';
+
+  @override
+  String get memDlgWhatTheyBuiltRemainsOnThis =>
+      'What they built remains on this path.';
+
+  @override
+  String get pubShareTheLinkCannotBeOpened => 'The link cannot be opened';
+
+  @override
+  String get pubShareFileShare => 'File share';
+
+  @override
+  String pubShareSizeP0Bytes(String p0) {
+    return 'Size: $p0 bytes';
+  }
+
+  @override
+  String get pubShareLinkPassword => 'Link password';
+
+  @override
+  String get pubShareConfirmPassword => 'Confirm password';
+
+  @override
+  String get pubShareOpenTheVideoInABrowser =>
+      'Open the video in a browser to play it.';
+
+  @override
+  String get pubShareOpenVideo => 'Open video';
+
+  @override
+  String get pubShareOpenTheFileInANew =>
+      'Open the file in a new tab to download or preview it (for example PDF).';
+
+  @override
+  String get pubShareOpenDownload => 'Open / download';
+
+  @override
+  String get annPageErrorLoadingAnnouncements => 'Error loading announcements';
+
+  @override
+  String get annPageSystemAnnouncements => 'System announcements';
+
+  @override
+  String get annPageNoAnnouncementsFound => 'No announcements found';
+
+  @override
+  String get annPageAllAnnouncementsHaveBeenShown =>
+      'All announcements have been shown';
+
+  @override
+  String get annPageThisAnnouncementHasNoDestination =>
+      'This announcement has no destination';
+
+  @override
+  String get bakPageErrorCreatingBackup => 'Error creating backup';
+
+  @override
+  String get bakPageStoragePackageIsNotActive =>
+      'Storage package is not active';
+
+  @override
+  String get bakPageThisBusinessHasNoActiveStorage =>
+      'This business has no active storage package. Activate one first.';
+
+  @override
+  String get bakPageUpgradeYourStoragePlanToCreate =>
+      'Upgrade your storage plan to create a backup.';
+
+  @override
+  String get opCmdOpenTicketByNumber => 'Open ticket by number...';
+
+  @override
+  String get opCmdRefreshList => 'Refresh list';
+
+  @override
+  String get opCmdMarkResolved => 'Mark resolved';
+
+  @override
+  String opCmdViewP0(String p0) {
+    return 'View: $p0';
+  }
+
+  @override
+  String get opCmdOpenTicket => 'Open ticket';
+
+  @override
+  String get opCmdQuickCommandCtrlK => 'Quick command... (Ctrl+K)';
+
+  @override
+  String get opCmdEscClose => 'Esc close';
+
+  @override
+  String get ntfBellNotificationCenter => 'Notification center';
+
+  @override
+  String get ntfBellViewAllNotifications => 'View all notifications';
+
+  @override
+  String get aiConnHttpConnector => 'HTTP connector';
+
+  @override
+  String get aiConnMethod => 'Method';
+
+  @override
+  String get aiConnDescriptionForAi => 'Description for AI';
+
+  @override
+  String get aiConnConnectorAdded => 'Connector added';
+
+  @override
+  String get aiConnExternalConnectors => 'External connectors';
+
+  @override
+  String get aiConnTheAssistantCanCallTheseApis =>
+      'The assistant can call these APIs with invoke_business_connector.';
+
+  @override
+  String get aiConnNewConnector => 'New connector';
+
+  @override
+  String get aiConnNoConnectorIsDefined => 'No connector is defined.';
+
+  @override
+  String get storLinkPublicLinkUrlSaved => 'Public link URL saved';
+
+  @override
+  String get storLinkAppUrlForPublicLinks => 'App URL for public links';
+
+  @override
+  String get storLinkUsedForStorageFileSharesAnd =>
+      'Used for storage file shares and person account-card links. ';
+
+  @override
+  String get storLinkTheValueIsStoredInSystem =>
+      'The value is stored in system settings; do not append /public to the URL.';
+
+  @override
+  String get storLinkDoNotWriteThePublicSuffix =>
+      'Do not write the /public suffix';
+
+  @override
+  String get storLinkFullLinkSettingsPage => 'Full link settings page';
+
+  @override
+  String get invPrnWhenEnabledAQrCodeIs =>
+      'When enabled, a QR code is placed at the top of the invoice';
+
+  @override
+  String invAttrProductAttributesP0(String p0) {
+    return 'Product attributes: $p0';
+  }
+
+  @override
+  String get invAttrNoAttributesAreDefinedForThis =>
+      'No attributes are defined for this product.';
+
+  @override
+  String get invAttrThisProductHasNoDefinedAttributes =>
+      'This product has no defined attributes';
+
+  @override
+  String get invAttrForUniqueProductsAttributesAreSet =>
+      'For unique products, attributes are set by selecting a serial/instance';
+
+  @override
+  String invAttrErrorLoadingAttributesP0(String p0) {
+    return 'Error loading attributes: $p0';
+  }
+
+  @override
+  String get invAttrAttributeDefinitionsWereNotFound =>
+      'Attribute definitions were not found';
+
+  @override
+  String get dtSrchTreeCategoryFilter => 'Tree category filter';
+
+  @override
+  String get dtSrchBusinessidIsRequiredToUseThe =>
+      'businessId is required to use the category filter';
+
+  @override
+  String get dtSrchSelectACategoryProductsInSubcategories =>
+      'Select a category (products in subcategories are included)';
+
+  @override
+  String dtSrchP0CategoriesSelected(String p0) {
+    return '$p0 categories selected';
+  }
+
+  @override
+  String get dtSrchSearchCategories => 'Search categories...';
+
+  @override
+  String aiWrtAndP0MoreFields(String p0) {
+    return 'and $p0 more fields...';
+  }
+
+  @override
+  String get evkOtpTitle => 'OTP login';
+
+  @override
+  String get evkOtpDesc =>
+      'This event fires when a one-time login code is sent.';
+
+  @override
+  String get evkOtpWhen => 'When OTP login is requested';
+
+  @override
+  String get evkOtpRecipient => 'The requesting user';
+
+  @override
+  String get evkPwdTitle => 'Forgot password';
+
+  @override
+  String get evkPwdDesc =>
+      'This event fires when a user requests a password reset.';
+
+  @override
+  String get evkPwdWhen => 'When a password reset is requested';
+
+  @override
+  String get evkPwdRecipient => 'The requesting user';
+
+  @override
+  String get evkTktTitle => 'New ticket created';
+
+  @override
+  String get evkTktDesc => 'This event fires when a user creates a new ticket.';
+
+  @override
+  String get evkTktWhen => 'When a new ticket is created';
+
+  @override
+  String get evkTktRecipient => 'All support operators';
+
+  @override
+  String get evkUsrTitle => 'User replied to ticket';
+
+  @override
+  String get evkUsrDesc =>
+      'This event fires when a user replies to an existing ticket.';
+
+  @override
+  String get evkUsrWhen => 'When a user replies to a ticket';
+
+  @override
+  String get evkUsrRecipient => 'The assigned operator or all operators';
+
+  @override
+  String get evkOpTitle => 'Operator replied to ticket';
+
+  @override
+  String get evkOpDesc =>
+      'This event fires when an operator replies to a ticket.';
+
+  @override
+  String get evkOpWhen => 'When an operator replies to a ticket';
+
+  @override
+  String get evkOpRecipient => 'The ticket owner';
+
+  @override
+  String get evkSamplePaymentProblem => 'Payment problem';
+
+  @override
+  String get evkSamplePriorityHigh => 'High';
+
+  @override
+  String get evkSampleTicketMessage => 'Ticket message text...';
+
+  @override
+  String get evkSamplePleaseReview => 'Please review...';
+
+  @override
+  String get evkSampleIssueReviewed => 'Your issue was reviewed...';
+
+  @override
+  String get evkSampleSupport => 'Support';
+
+  @override
+  String get evkTplOtp =>
+      'Your login code: %code%\nThis code is valid for %expiry_minutes% minutes.';
+
+  @override
+  String get evkTplPwd =>
+      'Hello %user_name%,\nUse the link below to reset your password:\n%token%\nThis link is valid for %expiry_hours% hours.';
+
+  @override
+  String get evkTplTkt =>
+      'New ticket: %ticket_title%\nUser: %user_name%\nTicket number: #%ticket_id%';
+
+  @override
+  String get evkTplUsr =>
+      'User %user_name% replied to ticket #%ticket_id%:\n%message_preview%';
+
+  @override
+  String get evkTplOp =>
+      'Operator %operator_name% replied to ticket #%ticket_id%:\n%message_preview%';
+
+  @override
+  String get evkTplDefault => '%param1%\n%param2%';
+
+  @override
+  String get usrSigSignatureSaved => 'Signature saved';
+
+  @override
+  String get usrSigErrorUploadingSignature => 'Error uploading signature';
+
+  @override
+  String usrSigErrorUploadingSignatureP0(String p0) {
+    return 'Error uploading signature: $p0';
+  }
+
+  @override
+  String get usrSigYourPersonalSignature => 'Your personal signature';
+
+  @override
+  String get usrSigUploadYourSignatureImageToUse =>
+      'Upload your signature image to use it on invoices and documents.';
+
+  @override
+  String get usrSigNoSignatureIsRecorded => 'No signature is recorded';
+
+  @override
+  String get usrSigSelectAndUploadSignature => 'Select and upload signature';
+
+  @override
+  String apiKeyDeleteApiKeyP0(String p0) {
+    return 'Delete API key $p0?';
+  }
+
+  @override
+  String get apiKeyCommaSeparated => 'Comma-separated';
+
+  @override
+  String usrNtfP0MinutesAndP1SecondsRemaining(String p0, String p1) {
+    return '$p0 minutes and $p1 seconds remaining';
+  }
+
+  @override
+  String usrNtfP0SecondsRemaining(String p0) {
+    return '$p0 seconds remaining';
+  }
+
+  @override
+  String get usrNtfVerifyYourEmailBeforeEnablingEmail =>
+      'Verify your email before enabling email notifications';
+
+  @override
+  String get usrNtfVerifyYourMobileNumberBeforeEnabling =>
+      'Verify your mobile number before enabling SMS notifications';
+
+  @override
+  String get pwdStrWeak => 'Weak';
+
+  @override
+  String get pwdStrGood => 'Good';
+
+  @override
+  String get pwdStrStrong => 'Strong';
+
+  @override
+  String tktDetTicketP0(String p0) {
+    return 'Ticket #$p0';
+  }
+
+  @override
+  String get tktDetBackToInbox2 => 'Back to inbox';
+
+  @override
+  String get tktDetBackToSupport => 'Back to support';
+
+  @override
+  String get mktPageNoReferralsFound => 'No referrals found';
+
+  @override
+  String get mktPageLoadingReferrals => 'Loading referrals...';
+
+  @override
+  String get mktPageErrorLoadingReferrals => 'Error loading referrals';
+
+  @override
+  String get authPwdHidePassword => 'Hide password';
+
+  @override
+  String get authPwdShowPassword => 'Show password';
+
+  @override
+  String prfDashIdP0StatusP1(String p0, String p1) {
+    return 'Id: $p0 • status: $p1';
+  }
+
+  @override
+  String get otpDlgTheVerificationCodeMustBe6 =>
+      'The verification code must be 6 digits';
+
+  @override
+  String get otpDlgTheVerificationCodeIsIncorrect =>
+      'The verification code is incorrect';
+
+  @override
+  String get otpDlgDidNotReceiveTheCode => 'Did not receive the code?';
+
+  @override
+  String otpDlgResendP0S(String p0) {
+    return 'Resend (${p0}s)';
+  }
+
+  @override
+  String get otpDlgResend => 'Resend';
+
+  @override
+  String get payResPaymentSuccessful => 'Payment successful!';
+
+  @override
+  String get payResYourTransactionCompletedAndTheWallet =>
+      'Your transaction completed and the wallet was topped up.';
+
+  @override
+  String get payResYourTransactionDidNotComplete =>
+      'Your transaction did not complete.';
+
+  @override
+  String get payResBackToDashboard => 'Back to dashboard';
+
+  @override
+  String get adjDocNetAdjustment => 'Net adjustment';
+
+  @override
+  String get hsRunOnlyPublishedReportsCanRunIn =>
+      'Only published reports can run in this mode';
+
+  @override
+  String hsRunStepsP0P1Ms(String p0, String p1) {
+    return 'Steps: $p0 · ${p1}ms';
+  }
+
+  @override
+  String get rptHtmlConvertFromStudio => 'Convert from studio';
+
+  @override
+  String get prcItmRetail => 'Retail';
+
+  @override
+  String get prcItmTierNameForExampleRetailWholesale =>
+      'Tier name (for example: retail/wholesale/partner)';
+
+  @override
+  String get walPageBuyStorageSubscription => 'Buy storage subscription';
+
+  @override
+  String get walPagePayStorageOverage => 'Pay storage overage';
+
+  @override
+  String get walPageRenewStorageSubscription => 'Renew storage subscription';
+
+  @override
+  String get walPageStoragePayment => 'Storage payment';
+
+  @override
+  String get walPageMarketplacePluginRevenue => 'Marketplace plugin revenue';
+
+  @override
+  String walPageErrorLoadingWalletP0(String p0) {
+    return 'Error loading wallet: $p0';
+  }
+
+  @override
+  String walPageErrorLoadingDataP0(String p0) {
+    return 'Error loading data: $p0';
+  }
+
+  @override
+  String get instPlnInstallmentPlanDeleted => 'Installment plan deleted';
+
+  @override
+  String get instPlnInstallmentPlanSaved => 'Installment plan saved';
+
+  @override
+  String get fxSetRateDisplayUnitUiOnly => 'Rate display unit (UI only)';
+
+  @override
+  String get fxSetTheStoredRateIsAlwaysAgainst =>
+      'The stored rate is always against the base currency; this only changes the display label';
+
+  @override
+  String get fxSetSameAsTheBusinessBaseCurrency =>
+      'Same as the business base currency';
+
+  @override
+  String get fxSetShowAsRial => 'Show as rial';
+
+  @override
+  String get fxSetShowAsToman => 'Show as toman';
+
+  @override
+  String get debtRptLastTransactionDate => 'Last transaction date';
+
+  @override
+  String debtRptP0Base(String p0) {
+    return '$p0 (base)';
+  }
+
+  @override
+  String get debtRptMinimumDebit => 'Minimum debit';
+
+  @override
+  String get credRptLastTransactionDate => 'Last transaction date';
+
+  @override
+  String credRptP0Base(String p0) {
+    return '$p0 (base)';
+  }
+
+  @override
+  String get credRptMinimumCredit => 'Minimum credit';
+
+  @override
+  String get expStkPrimaryQuantity => 'Primary quantity';
+
+  @override
+  String get expStkSecondaryQuantity => 'Secondary quantity';
+
+  @override
+  String get taxSet13700101 => '1370/01/01';
+
+  @override
+  String taxSetConnectionTestErrorP0(String p0) {
+    return 'Connection test error: $p0';
+  }
+
+  @override
+  String taxSetP0ItemsNeedCorrection(String p0) {
+    return '$p0 items need correction';
+  }
+
+  @override
+  String get projSelErrorLoadingProjects => 'Error loading projects';
+
+  @override
+  String get projSelNoProject => 'No project';
+
+  @override
+  String get projSelCreateProject => 'Create project';
+
+  @override
+  String get aiTbSkills => 'Skills';
+
+  @override
+  String get aiTbFocus => 'Focus';
+
+  @override
+  String get prodCtrlToRemoveOpeningQuantityTheProduct =>
+      'To remove opening quantity, the product default warehouse or the warehouse stored on the opening balance is required';
+
+  @override
+  String get prodCtrlOpeningQuantityMustBeGreaterThan =>
+      'Opening quantity must be greater than zero';
+
+  @override
+  String get prodCtrlCostCannotBeNegative => 'Cost cannot be negative';
+
+  @override
+  String get prodCtrlAWarehouseIsRequiredToRecord =>
+      'A warehouse is required to record opening quantity';
+
+  @override
+  String get prodCtrlCopy => ' (copy)';
+
+  @override
+  String get prodCtrlTheSourceProductWasNotFound =>
+      'The source product was not found or has been deleted';
+
+  @override
+  String prodCtrlErrorLoadingReferenceDataP0(String p0) {
+    return 'Error loading reference data: $p0';
+  }
+
+  @override
+  String get prodCtrlBusinessContactDataCouldNotBe =>
+      'Business contact data could not be loaded. Check business settings before publishing to the supply network.';
+
+  @override
+  String get prodCtrlThisProductServiceCodeIsAlready =>
+      'This product/service code is already used. Choose another code.';
+
+  @override
+  String pettyCmbErrorLoadingPettyCashFundsP0(String p0) {
+    return 'Error loading petty-cash funds: $p0';
+  }
+
+  @override
+  String get pettyCmbAddPettyCash => 'Add petty cash';
+
+  @override
+  String get pettyCmbNoPettyCashFundMatchedThese =>
+      'No petty-cash fund matched these details';
+
+  @override
+  String get pettyCmbNoPettyCashFundsAreRecorded =>
+      'No petty-cash funds are recorded';
+
+  @override
+  String get invNumEnterTheInvoiceNumber => 'Enter the invoice number';
+
+  @override
+  String get invNumTheInvoiceNumberWillBeGenerated =>
+      'The invoice number will be generated automatically';
+
+  @override
+  String get invNumTheInvoiceNumberIsGeneratedFrom =>
+      'The invoice number is generated from the defined pattern';
+
+  @override
+  String get invNumEnterTheInvoiceNumberManuallyEnglish =>
+      'Enter the invoice number manually (English letters, digits, hyphen, and underscore only)';
+
+  @override
+  String cashCmbErrorLoadingCashRegistersP0(String p0) {
+    return 'Error loading cash registers: $p0';
+  }
+
+  @override
+  String get cashCmbAddCashRegister => 'Add cash register';
+
+  @override
+  String get cashCmbNoCashRegisterMatchedTheseDetails =>
+      'No cash register matched these details';
+
+  @override
+  String get cashCmbNoCashRegistersAreRecorded =>
+      'No cash registers are recorded';
+
+  @override
+  String bankCmbErrorLoadingBanksP0(String p0) {
+    return 'Error loading banks: $p0';
+  }
+
+  @override
+  String get bankCmbAddBankAccount => 'Add bank account';
+
+  @override
+  String get bankCmbNoBankMatchedTheseDetails =>
+      'No bank matched these details';
+
+  @override
+  String get bankCmbNoBanksAreRecorded => 'No banks are recorded';
+
+  @override
+  String get curPickErrorLoadingCurrencies => 'Error loading currencies';
+
+  @override
+  String get curPickNoCurrenciesFound => 'No currencies found';
+
+  @override
+  String get balShStatementOfFinancialPosition =>
+      'Statement of financial position';
+
+  @override
+  String get balShLiabilities => 'Liabilities';
+
+  @override
+  String get balShEquity => 'Equity';
+
+  @override
+  String get balShCurrentPeriodProfit => 'Current-period profit';
+
+  @override
+  String get tktMetaNoActiveSupportPlan => 'No active support plan';
+
+  @override
+  String get tktMetaPreviousTickets => 'Previous tickets';
+
+  @override
+  String get tktMetaSupportPlan => 'Support plan';
+
+  @override
+  String tktMetaPeriodP0Months(String p0) {
+    return 'Period: $p0 months';
+  }
+
+  @override
+  String get tktCompPublicReply => 'Public reply';
+
+  @override
+  String get tktCompOnlyOperatorsCanSeeThisThe =>
+      'Only operators can see this; the customer does not receive it.';
+
+  @override
+  String get tktCompAllTemplates => 'All templates';
+
+  @override
+  String get tktCompAiSuggestion => 'AI suggestion';
+
+  @override
+  String get tktCompInternalNote => 'Internal note...';
+
+  @override
+  String get catHtmlInsertLink => 'Insert link';
+
+  @override
+  String get catHtmlThereIsNothingToPreview => 'There is nothing to preview.';
+
+  @override
+  String get aiBuyConfirmSkillPurchase => 'Confirm skill purchase';
+
+  @override
+  String aiBuyInsufficientBalanceShortfallP0P1(String p0, String p1) {
+    return 'Insufficient balance. Shortfall: $p0 $p1';
+  }
+
+  @override
+  String get aiBuyTheAmountWillBeDeductedFrom =>
+      'The amount will be deducted from the wallet.';
+
+  @override
+  String get aiBuyBuyAndInstall => 'Buy and install';
+
+  @override
+  String get prodDlgProductAndClonesourceproductidCannotBothBe =>
+      'product and cloneSourceProductId cannot both be set';
+
+  @override
+  String get prodDlgSupplyNetwork => 'Supply network';
+
+  @override
+  String get prodDlgProductServiceUpdated => 'Product/service updated';
+
+  @override
+  String get prodDlgProductServiceCreated => 'Product/service created';
+
+  @override
+  String get whCmbWarehouseLoadFailedRetry => 'Warehouse load failed; retry';
+
+  @override
+  String get whCmbNoWarehouse => 'No warehouse';
+
+  @override
+  String get custPickSelfSeller => 'Self-seller';
+
+  @override
+  String get custPickNoCustomerMatchedTheseDetails =>
+      'No customer matched these details';
+
+  @override
+  String custPickSelectedCustomerP0(String p0) {
+    return 'Selected customer: $p0';
+  }
+
+  @override
+  String hsOutChartP0(String p0) {
+    return 'Chart · $p0';
+  }
+
+  @override
+  String hsOutTableP0(String p0) {
+    return 'Table · $p0';
+  }
+
+  @override
+  String hsOutTitleP0(String p0) {
+    return 'Title · $p0';
+  }
+
+  @override
+  String hsOutCardP0(String p0) {
+    return 'Card · $p0';
+  }
+
+  @override
+  String hsOutSectionP0(String p0) {
+    return 'Section · $p0';
+  }
+
+  @override
+  String get hsOutRowBreak => 'Row break';
+
+  @override
+  String get hsOutNewPage => 'New page';
+
+  @override
+  String get hsOutAfterARunTheReportStructure =>
+      'After a run, the report structure appears here.';
+
+  @override
+  String get crmFuFollowUpReminder => 'Follow-up reminder';
+
+  @override
+  String get crmFuNotSet => 'Not set';
+
+  @override
+  String get crmFuToday1000 => 'Today 10:00';
+
+  @override
+  String get crmFuTomorrow1000 => 'Tomorrow 10:00';
+
+  @override
+  String get crmFu3Days => '+3 days';
+
+  @override
+  String get tktEvPriorityChange => 'Priority change';
+
+  @override
+  String get tktEvOperatorAssignment => 'Operator assignment';
+
+  @override
+  String get tktEvClosed => 'Closed';
+
+  @override
+  String get tktEvReopened => 'Reopened';
+
+  @override
+  String tktEvEventHistoryP0(String p0) {
+    return 'Event history ($p0)';
+  }
+
+  @override
+  String get commAmtPleaseEnterAValidAmount => 'Please enter a valid amount';
+
+  @override
+  String get hsRecReadyMadeRecipes => 'Ready-made recipes';
+
+  @override
+  String get hsRecSelectATemplateToInsertIt =>
+      'Select a template to insert it into the editor.';
+
+  @override
+  String get hsRecSearch => 'Search...';
+
+  @override
+  String get crmSrchCrmSearch => 'CRM search';
+
+  @override
+  String get crmSrchNameMobileCodeOrTitle => 'Name, mobile, code, or title';
+
+  @override
+  String get crmSrchDeals => 'Deals';
+
+  @override
+  String get wfCtxEditNote => 'Edit note';
+
+  @override
+  String get wfCtxAddNote => 'Add note';
+
+  @override
+  String get hsSpecRunTheScriptToPreview => 'Run the script to preview.';
+
+  @override
+  String get hsSpecUnknownError => 'Unknown error';
+
+  @override
+  String hsSpecLineP0P1(String p0, String p1) {
+    return 'Line $p0$p1';
+  }
+
+  @override
+  String get hsSpecThereIsNoDataToDisplay => 'There is no data to display.';
+
+  @override
+  String get hsSpecTableColumnsAreNotSpecified =>
+      'Table columns are not specified.';
+
+  @override
+  String get hsSpecNoRowsFound => 'No rows found.';
+
+  @override
+  String hsSpecShowing200OfP0Rows(String p0) {
+    return 'Showing 200 of $p0 rows';
+  }
+
+  @override
+  String get walPayTransactionNotFoundItMayNot =>
+      'Transaction not found. It may not be in the recent list.';
+
+  @override
+  String walPayErrorCheckingStatusP0(String p0) {
+    return 'Error checking status: $p0';
+  }
+
+  @override
+  String get krdxDisplayCurrency => 'Display currency';
+
+  @override
+  String get krdxAllTransactionsBaseCurrency =>
+      'All transactions (base currency)';
+
+  @override
+  String get invPageTheInvoicePageIsUnderDevelopment =>
+      'The invoice page is under development';
+
+  @override
+  String get prcCmbSelectPriceList => 'Select price list';
+
+  @override
+  String get codeFldAutomaticCodeGenerationIsOn =>
+      'Automatic code generation is on';
+
+  @override
+  String get codeFldManualCodeEntryIsOn => 'Manual code entry is on';
+
+  @override
+  String get codeFldLocationCodeIsRequired => 'Location code is required';
+
+  @override
+  String get codeFldOnlyEnglishLettersDigitsHyphenAnd =>
+      'Only English letters, digits, hyphen, and underscore are allowed';
+
+  @override
+  String get commTypSelectCommissionType => 'Select commission type';
+
+  @override
+  String get commTypPleaseSelectACommissionType =>
+      'Please select a commission type';
+
+  @override
+  String get invTypDraftModeIsOn => 'Draft mode is on';
+
+  @override
+  String get invTypEnableDraftMode => 'Enable draft mode';
+
+  @override
+  String get invFxTotalAndBaseEquivalent => 'Total and base equivalent';
+
+  @override
+  String invFxRateP0(String p0) {
+    return 'Rate: $p0';
+  }
+
+  @override
+  String lblPdfErrorBuildingThePdfP0(String p0) {
+    return 'Error building the PDF.\n$p0';
+  }
+
+  @override
+  String get crmNxtRelatedDocuments => 'Related documents';
+
+  @override
+  String get crmViewSharedView => 'Shared view';
+
+  @override
+  String get crmViewPersonalView => 'Personal view';
+
+  @override
+  String get crmSeqEnrollInSequence => 'Enroll in sequence';
+
+  @override
+  String get crmSeqNoActiveSequenceIsDefinedCreate =>
+      'No active sequence is defined. Create one on the sequences page.';
+
+  @override
+  String get crmSeqEnrolledInTheSequence => 'Enrolled in the sequence';
+
+  @override
+  String get crmSeqSequence => 'Sequence';
+
+  @override
+  String get crmAiAtLeastLeadidOrDealidIs =>
+      'At least leadId or dealId is required';
+
+  @override
+  String get crmKanDropOnTheDestinationStage => 'Drop on the destination stage';
+
+  @override
+  String catGalAtMostP0ImagesAreAllowed(String p0) {
+    return 'At most $p0 images are allowed';
+  }
+
+  @override
+  String get catGalImageGallery => 'Image gallery';
+
+  @override
+  String get catGalExtraImagesForTheCatalogDetails =>
+      'Extra images for the catalog details page. The main product image is on the General info tab.';
+
+  @override
+  String get aiVizChart => 'Chart';
+
+  @override
+  String get periodEndFxDescription =>
+      'Unrealized FX gain/loss adjustment document for foreign-currency balances';
+
+  @override
+  String get bizSetSmsBankAssistantDescription =>
+      'Automatically detect bank SMS and quickly record receipts, payments, expenses, and income';
+
+  @override
+  String get bizSetAiProviderDescription =>
+      'Connect a URL, API key, and business-specific models';
+
+  @override
+  String get bankFrmBankAccountCreated => 'Bank account created';
+
+  @override
+  String get bankFrmBankAccountUpdated => 'Bank account updated';
+
+  @override
+  String get bankFrmAccountNameIsRequired => 'Account name is required';
+
+  @override
+  String fxPaySettlesWithRate(String settles, String paid, String rate) {
+    return '$settles ($paid at rate $rate)';
+  }
+
+  @override
+  String get aiExecWithMyApproval => 'With my approval';
+
+  @override
+  String get aiExecAnalyst => 'Analyst';
+
+  @override
+  String get aiExecSupervisedDescription =>
+      'Every change requires your approval before it runs';
+
+  @override
+  String get aiExecAutonomousDescription =>
+      'Runs changes directly; high-risk operations still require approval';
+
+  @override
+  String get aiExecAnalyzerDescription =>
+      'Read and analyze only — no data changes';
+
+  @override
+  String get aiExecAssistantMode => 'Assistant execution mode';
+
+  @override
+  String get barWebTurnFlashOn => 'Turn flash on';
+
+  @override
+  String get barWebFlashIsNotAvailable => 'Flash is not available';
+
+  @override
+  String get barWebSwitchCameraFrontBack => 'Switch camera (front / back)';
+
+  @override
+  String get barWebPlaceTheBarcodeOrQrCode =>
+      'Place the barcode or QR code in front of the camera';
+
+  @override
+  String get wfAnErrorDistribution => 'Error distribution';
+
+  @override
+  String get wfAnErrorDetails => 'Error details';
+
+  @override
+  String get wfAnTimeRange => 'Time range:';
+
+  @override
+  String wfAnLastOccurrenceP0(String p0) {
+    return 'Last occurrence: $p0';
+  }
+
+  @override
+  String get usrSupAwaitingReply => 'Awaiting reply';
+
+  @override
+  String get tktCsatSupportSatisfaction => 'Support satisfaction';
+
+  @override
+  String get tktCsatHowSatisfiedWereYouWithThe =>
+      'How satisfied were you with the support team\'s response?';
+
+  @override
+  String get aiTktNoReplyWasSent => 'No reply was sent';
+
+  @override
+  String get aiTktReplySentSuccessfully => 'Reply sent successfully';
+
+  @override
+  String aiTktErrorSendingReplyP0(String p0) {
+    return 'Error sending reply: $p0';
+  }
+
+  @override
+  String get pBalBalanceByCurrency => 'Balance by currency';
+
+  @override
+  String get pBalTheBaseCurrencyEquivalentIsCalculated =>
+      'The base-currency equivalent is calculated from the reference rate stored on documents.';
+
+  @override
+  String get commPctPleaseEnterAValidNumber => 'Please enter a valid number';
+
+  @override
+  String get calcDlgResultCopied => 'Result copied';
+
+  @override
+  String get calcDlgCopyResult => 'Copy result';
+
+  @override
+  String get tktActUnassigned => 'Unassigned';
+
+  @override
+  String get lblPdfPdfFileIsEmpty => 'PDF file is empty';
+
+  @override
+  String get lblPdfInternalPreviewRenderingErrorCheckPrint =>
+      'Internal preview rendering error. Check print settings or try again.';
+
+  @override
+  String get lblPdfPreparingPreview => 'Preparing preview…';
+
+  @override
+  String get lblPdfPreviewDidNotOpen => 'Preview did not open.';
+
+  @override
+  String get hsParNoParametersDefinedAddParamName =>
+      'No parameters defined. Add `# @param name type \"label\"` at the start of the script.';
+
+  @override
+  String get hsParSelect => 'Select…';
+
+  @override
+  String get aiWfAiTestPreview => '[AI] Test preview';
+
+  @override
+  String get aiWfViewPreviewInEditor => 'View preview in editor';
+
+  @override
+  String aiWfEditorP0(String p0) {
+    return 'Editor: $p0';
+  }
+
+  @override
+  String get aiWfOpenInAutomationEditor => 'Open in automation editor';
+
+  @override
+  String get aiMktOfficial => 'Official';
+
+  @override
+  String get aiMktInstall => 'Install';
+
+  @override
+  String get usrSupManageTrackAndCommunicateWithThe =>
+      'Manage, track, and communicate with the support team';
+
+  @override
+  String usrSupP0Tickets(String p0) {
+    return '$p0 tickets';
+  }
+
+  @override
+  String usrSupP0Open(String p0) {
+    return '$p0 open';
+  }
+
+  @override
+  String get pdfEmbTheServerResponseIsNotA =>
+      'The server response is not a valid PDF file';
+
+  @override
+  String pGrpDeleteGroupP0(String p0) {
+    return 'Delete group “$p0”?';
+  }
+
+  @override
+  String get pGrpNewGroup => 'New group';
+
+  @override
+  String get hsPlanEnableTheScriptedReportBuilderAdd =>
+      'Enable the scripted report builder add-on for a higher limit.';
+
+  @override
+  String fxFiltP0Base(String p0) {
+    return '$p0 — base';
+  }
+
+  @override
+  String get colSetPin => 'Pin';
+
+  @override
+  String get colSetPinLeft => 'Pin left';
+
+  @override
+  String get colSetPinRight => 'Pin right';
+
+  @override
+  String get aiCopyCopyCode => 'Copy code';
+
+  @override
+  String get aiHomeHowCanIHelpYouToday => 'How can I help you today?';
+
+  @override
+  String aiHomeP0FinanceAlertsP1(String p0, String p1) {
+    return '$p0 finance alerts · $p1';
+  }
+
+  @override
+  String get whLocNoLocation => '— No location —';
+
+  @override
+  String uniqPrPleaseSelectExactlyP0Items(String p0) {
+    return 'Please select exactly $p0 items';
+  }
+
+  @override
+  String get tktAttAddAttachment => 'Add attachment';
+
+  @override
+  String get accDenYouDoNotHavePermissionTo =>
+      'You do not have permission to view this section';
+
+  @override
+  String get fxQualMultiCurrencyDataQuality => 'Multi-currency data quality';
+
+  @override
+  String fxQualP0LinesInP1DocumentsWithout(String p0, String p1) {
+    return '$p0 lines in $p1 documents without a base equivalent (*_base)';
+  }
+
+  @override
+  String get distWzTerritory1 => 'Territory 1';
+
+  @override
+  String get distWzRoute1 => 'Route 1';
+
+  @override
+  String get barWebWebScanningIsOnlyAvailableIn =>
+      'Web scanning is only available in the web build.';
+
+  @override
+  String get aiThrdAutonomousModeIsOnOrdinaryChanges =>
+      'Autonomous mode is on — ordinary changes run without approval.';
+
+  @override
+  String get aiOnbUseForShortcutsMicrophoneConfirmBefore =>
+      'Use / for shortcuts · microphone · confirm before saving';
+
+  @override
+  String get aiMdlChooseAiModel => 'Choose AI model';
+
+  @override
+  String aiCtxConversationCapacityP0(String p0) {
+    return 'Conversation capacity: $p0%';
+  }
+
+  @override
+  String get aiCtxHistorySummarized => 'History summarized';
+
+  @override
+  String aiCtxCacheHitP0(String p0) {
+    return 'Cache hit: $p0%';
+  }
+
+  @override
+  String aiCtxBilledInputP0(String p0) {
+    return 'Billed input: $p0';
+  }
+
+  @override
+  String get supActNoDataToDisplay => 'No data to display';
+
+  @override
+  String get rptGalNoTemplateWasFoundForThis =>
+      'No template was found for this use.';
+
+  @override
+  String get dashSvcUnauthorizedAccessToThisBusiness =>
+      'Unauthorized access to this business';
+
+  @override
+  String get dashSvcBusinessNotFound => 'Business not found';
+
+  @override
+  String dashSvcErrorLoadingDashboardP0(String p0) {
+    return 'Error loading dashboard: $p0';
+  }
+
+  @override
+  String dashSvcErrorLoadingMembersP0(String p0) {
+    return 'Error loading members: $p0';
+  }
+
+  @override
+  String dashSvcErrorLoadingStatisticsP0(String p0) {
+    return 'Error loading statistics: $p0';
+  }
+
+  @override
+  String get dashSvcUnauthorizedAccessToThisOperation =>
+      'Unauthorized access to this operation';
+
+  @override
+  String get dashSvcCurrentFiscalYearNotFound =>
+      'Current fiscal year not found';
+
+  @override
+  String get dashSvcErrorUpdatingTheCurrentFiscalYear =>
+      'Error updating the current fiscal year';
+
+  @override
+  String dashSvcErrorUpdatingTheCurrentFiscalYear2(String p0) {
+    return 'Error updating the current fiscal year: $p0';
+  }
+
+  @override
+  String get dashSvcPleaseSignInFirst => 'Please sign in first';
+
+  @override
+  String dashSvcErrorLoadingBusinessesP0(String p0) {
+    return 'Error loading businesses: $p0';
+  }
+
+  @override
+  String get dashSvcMember => 'Member';
+
+  @override
+  String dashSvcErrorLoadingBusinessInformationP0(String p0) {
+    return 'Error loading business information: $p0';
+  }
+
+  @override
+  String get taxSvcErrorLoadingTaxAuthoritySettings =>
+      'Error loading tax authority settings';
+
+  @override
+  String get taxSvcErrorSavingTaxAuthoritySettings =>
+      'Error saving tax authority settings';
+
+  @override
+  String get taxSvcInvalidResponseFromTheServer =>
+      'Invalid response from the server';
+
+  @override
+  String get taxSvcErrorGeneratingTheTaxAuthorityKey =>
+      'Error generating the tax authority key';
+
+  @override
+  String get taxSvcErrorLoadingTheDataQualityReport =>
+      'Error loading the data-quality report';
+
+  @override
+  String get taxSvcErrorTestingTheTaxAuthorityConnection =>
+      'Error testing the tax authority connection';
+
+  @override
+  String get taxSvcChangingTheTaxSubmissionMethodFailed =>
+      'Changing the tax submission method failed';
+
+  @override
+  String get taxSvcFanavaConnectionCheckFailed =>
+      'Fanava connection check failed';
+
+  @override
+  String get taxSvcMotamedAsaConnectionCheckFailed =>
+      'Motamed Asa connection check failed';
+
+  @override
+  String get taxSvcCouldNotLoadTheMotamedAsa =>
+      'Could not load the Motamed Asa registration link';
+
+  @override
+  String get taxSvcSavingTheMotamedAsaApiKey =>
+      'Saving the Motamed Asa API key failed';
+
+  @override
+  String get persSvcErrorLoadingThePersonList =>
+      'Error loading the person list';
+
+  @override
+  String persSvcErrorLoadingThePersonListP0(String p0) {
+    return 'Error loading the person list: $p0';
+  }
+
+  @override
+  String get persSvcErrorLoadingPersonDetails => 'Error loading person details';
+
+  @override
+  String persSvcErrorLoadingPersonDetailsP0(String p0) {
+    return 'Error loading person details: $p0';
+  }
+
+  @override
+  String get persSvcErrorLoadingThePersonSCurrency =>
+      'Error loading the person\'s currency balances';
+
+  @override
+  String persSvcErrorLoadingThePersonSCurrency2(String p0) {
+    return 'Error loading the person\'s currency balances: $p0';
+  }
+
+  @override
+  String get persSvcErrorCreatingThePerson => 'Error creating the person';
+
+  @override
+  String persSvcErrorCreatingThePersonP0(String p0) {
+    return 'Error creating the person: $p0';
+  }
+
+  @override
+  String get persSvcErrorUpdatingThePerson => 'Error updating the person';
+
+  @override
+  String persSvcErrorUpdatingThePersonP0(String p0) {
+    return 'Error updating the person: $p0';
+  }
+
+  @override
+  String get persSvcErrorDeletingThePerson => 'Error deleting the person';
+
+  @override
+  String persSvcErrorDeletingThePersonP0(String p0) {
+    return 'Error deleting the person: $p0';
+  }
+
+  @override
+  String get persSvcErrorLoadingThePersonsSummary =>
+      'Error loading the persons summary';
+
+  @override
+  String persSvcErrorLoadingThePersonsSummaryP0(String p0) {
+    return 'Error loading the persons summary: $p0';
+  }
+
+  @override
+  String persSvcErrorLoadingTheShareLinkP0(String p0) {
+    return 'Error loading the share link: $p0';
+  }
+
+  @override
+  String persSvcErrorCreatingTheShareLinkP0(String p0) {
+    return 'Error creating the share link: $p0';
+  }
+
+  @override
+  String persSvcErrorRevokingTheShareLinkP0(String p0) {
+    return 'Error revoking the share link: $p0';
+  }
+
+  @override
+  String get notifAndNotification => 'Notification';
+
+  @override
+  String notifAndP0ReceivingNotifications(String p0) {
+    return '$p0 · receiving notifications';
+  }
+
+  @override
+  String get notifAndReceivingNotifications => 'Receiving notifications';
+
+  @override
+  String get notifAndBackgroundConnectionIsActive =>
+      'Background connection is active';
+
+  @override
+  String get notifAndStopFromNotificationSettings =>
+      'Stop from notification settings';
+
+  @override
+  String get notifAndNewTicket => 'New ticket';
+
+  @override
+  String get notifAndUserReply => 'User reply';
+
+  @override
+  String get notifAndSupportReply => 'Support reply';
+
+  @override
+  String get notifAndTicketAssigned => 'Ticket assigned';
+
+  @override
+  String get notifAndTicketStatusChanged => 'Ticket status changed';
+
+  @override
+  String get notifAndSystemTest => 'System test';
+
+  @override
+  String get notifAndSupport => 'Support';
+
+  @override
+  String notifAndJalaliP0(String p0) {
+    return 'Jalali $p0';
+  }
+
+  @override
+  String notifAndGregorianP0(String p0) {
+    return 'Gregorian $p0';
+  }
+
+  @override
+  String notifAndJalaliP0GregorianP1(String p0, String p1) {
+    return 'Jalali $p0 | Gregorian $p1';
+  }
+
+  @override
+  String get expIncSvcErrorConnectingToTheServer =>
+      'Error connecting to the server';
+
+  @override
+  String get expIncSvcIncome => 'Income';
+
+  @override
+  String get expIncSvcExpense => 'Expense';
+
+  @override
+  String get expIncSvcBank => 'Bank';
+
+  @override
+  String get expIncSvcCashRegister => 'Cash register';
+
+  @override
+  String get expIncSvcPettyCash => 'Petty cash';
+
+  @override
+  String get expIncSvcCheck => 'Check';
+
+  @override
+  String get expIncSvcCheckExpenditure => 'Check expenditure';
+
+  @override
+  String get expIncSvcPerson => 'Person';
+
+  @override
+  String get expIncSvcAccount => 'Account';
+
+  @override
+  String get emailSvcWelcomeToHesabix => 'Welcome to Hesabix';
+
+  @override
+  String emailSvcHelloP0WelcomeToHesabixWe(String p0) {
+    return 'Hello $p0,\n\nWelcome to Hesabix! We hope you have a great experience.\n\nRegards\nThe Hesabix team';
+  }
+
+  @override
+  String get emailSvcPasswordRecovery => 'Password recovery';
+
+  @override
+  String emailSvcClickTheLinkBelowToReset(String p0) {
+    return 'Click the link below to reset your password:\n\n$p0\n\nThis link is valid for 1 hour.';
+  }
+
+  @override
+  String emailSvcServerCommunicationErrorP0(String p0) {
+    return 'Server communication error: $p0';
+  }
+
+  @override
+  String get emailSvcCouldNotConnectToTheServer =>
+      'Could not connect to the server — check your internet connection';
+
+  @override
+  String get emailSvcTheServerResponseTimedOut =>
+      'The server response timed out';
+
+  @override
+  String emailSvcUnknownErrorP0(String p0) {
+    return 'Unknown error: $p0';
+  }
+
+  @override
+  String get emailSvcRequestBody => 'Request body';
+
+  @override
+  String get emailSvcConfigName => 'Config name';
+
+  @override
+  String get emailSvcSmtpHost => 'SMTP host';
+
+  @override
+  String get emailSvcSmtpPort => 'SMTP port';
+
+  @override
+  String get emailSvcSmtpUsername => 'SMTP username';
+
+  @override
+  String get emailSvcSmtpPassword => 'SMTP password';
+
+  @override
+  String get emailSvcSenderEmail => 'Sender email';
+
+  @override
+  String get emailSvcSenderName => 'Sender name';
+
+  @override
+  String get emailSvcEnabled => 'Enabled';
+
+  @override
+  String aiTblShowingP0OfP1Rows(String p0, String p1) {
+    return 'Showing $p0 of $p1 rows';
+  }
+
+  @override
+  String aiToolNeedsApproval(String p0) {
+    return '$p0 — needs approval';
+  }
+
+  @override
+  String get barLblEscposWebUnsupported =>
+      'Raw ESC/POS send is not supported on web; use the Windows or Android app.';
+
+  @override
+  String get barLblZplWebUnsupported =>
+      'Raw ZPL send is not supported on web; use the Windows or Android app.';
+
+  @override
+  String get bizApiErrorCreatingTheBusiness => 'Error creating the business';
+
+  @override
+  String get bizApiErrorPreviewingTheLegacyMigration =>
+      'Error previewing the legacy migration';
+
+  @override
+  String get bizApiErrorMigratingFromTheLegacyVersion =>
+      'Error migrating from the legacy version';
+
+  @override
+  String get bizApiErrorImportingTheBusinessFromA =>
+      'Error importing the business from a backup file';
+
+  @override
+  String get bizApiErrorLoadingTheCurrencyList =>
+      'Error loading the currency list';
+
+  @override
+  String get bizApiErrorLoadingTheBusinessList =>
+      'Error loading the business list';
+
+  @override
+  String get bizApiErrorLoadingBusinessDetails =>
+      'Error loading business details';
+
+  @override
+  String get bizApiErrorLoadingRawBusinessDetails =>
+      'Error loading raw business details';
+
+  @override
+  String get bizApiErrorUpdatingTheBusiness => 'Error updating the business';
+
+  @override
+  String get bizApiErrorLoadingDeletionInformation =>
+      'Error loading deletion information';
+
+  @override
+  String get bizApiErrorDeletingTheBusiness => 'Error deleting the business';
+
+  @override
+  String get bizApiErrorRestoringTheBusiness => 'Error restoring the business';
+
+  @override
+  String get bizApiErrorLoadingBusinessStatistics =>
+      'Error loading business statistics';
+
+  @override
+  String get bizApiErrorUploadingTheLogo => 'Error uploading the logo';
+
+  @override
+  String get bizApiErrorUploadingTheStampOrSignature =>
+      'Error uploading the stamp or signature';
+
+  @override
+  String get bizApiErrorLoadingPrintSettings => 'Error loading print settings';
+
+  @override
+  String get bizApiErrorSavingPrintSettings => 'Error saving print settings';
+
+  @override
+  String get bizApiErrorLoadingInvoiceLinkSettings =>
+      'Error loading invoice-link settings';
+
+  @override
+  String get bizApiErrorSavingInvoiceLinkSettings =>
+      'Error saving invoice-link settings';
+
+  @override
+  String get bizApiErrorLoadingWalletInformation =>
+      'Error loading wallet information';
+
+  @override
+  String get bizApiErrorAddingGiftBalance => 'Error adding gift balance';
+
+  @override
+  String get bioAuthBiometricAuthentication => 'Biometric authentication';
+
+  @override
+  String get bioAuthCancel => 'Cancel';
+
+  @override
+  String get bioAuthPlaceYourFingerOnTheSensor =>
+      'Place your finger on the sensor';
+
+  @override
+  String get bioAuthNotRecognizedTryAgain => 'Not recognized. Try again.';
+
+  @override
+  String get bioAuthSuccess => 'Success';
+
+  @override
+  String get bioAuthFingerprint => 'Fingerprint';
+
+  @override
+  String get bioAuthDevicePin => 'Device PIN';
+
+  @override
+  String get bioAuthEnableTheDevicePinOrFingerprint =>
+      'Enable the device PIN or fingerprint in Settings';
+
+  @override
+  String get bioAuthSettings => 'Settings';
+
+  @override
+  String get bioAuthBiometricAuthenticationIsNotEnabledIn =>
+      'Biometric authentication is not enabled in device settings.';
+
+  @override
+  String get credApiErrorLoadingCreditSettings =>
+      'Error loading credit settings';
+
+  @override
+  String get credApiErrorSavingCreditSettings => 'Error saving credit settings';
+
+  @override
+  String get credApiErrorLoadingInstallmentPlans =>
+      'Error loading installment plans';
+
+  @override
+  String get credApiErrorCreatingTheInstallmentPlan =>
+      'Error creating the installment plan';
+
+  @override
+  String get credApiErrorUpdatingTheInstallmentPlan =>
+      'Error updating the installment plan';
+
+  @override
+  String get credApiErrorDeletingTheInstallmentPlan =>
+      'Error deleting the installment plan';
+
+  @override
+  String get credApiErrorLoadingThePersonSCredit =>
+      'Error loading the person\'s credit';
+
+  @override
+  String get credApiErrorSavingThePersonSCredit =>
+      'Error saving the person\'s credit';
+
+  @override
+  String get keepAlReceivingHesabixNotifications =>
+      'Receiving Hesabix notifications';
+
+  @override
+  String get keepAlBackgroundServiceForNotificationsWhenThe =>
+      'Background service for notifications when the app is closed';
+
+  @override
+  String get keepAlSoftphoneOnline => 'Softphone online';
+
+  @override
+  String get keepAlReadyToReceiveCalls => 'Ready to receive calls';
+
+  @override
+  String keepAlExtP0ReadyToReceiveCalls(String p0) {
+    return 'Ext. $p0 · ready to receive calls';
+  }
+
+  @override
+  String get savFltMyTickets => 'My tickets';
+
+  @override
+  String get savFltUnassignedTickets => 'Unassigned tickets';
+
+  @override
+  String get savFltHighPriority => 'High priority';
+
+  @override
+  String get savFltOpenTickets => 'Open tickets';
+
+  @override
+  String get projSvcErrorLoadingActiveProjects =>
+      'Error loading active projects';
+
+  @override
+  String get projSvcErrorLoadingTheProjectList =>
+      'Error loading the project list';
+
+  @override
+  String get projSvcErrorCreatingTheProject => 'Error creating the project';
+
+  @override
+  String get projSvcErrorLoadingProjectDetails =>
+      'Error loading project details';
+
+  @override
+  String get projSvcErrorUpdatingTheProject => 'Error updating the project';
+
+  @override
+  String get projSvcErrorDeletingTheProject => 'Error deleting the project';
+
+  @override
+  String get projSvcErrorLoadingProjectDocuments =>
+      'Error loading project documents';
+
+  @override
+  String get curSvcErrorAddingTheCurrency => 'Error adding the currency';
+
+  @override
+  String get curSvcErrorDeletingTheCurrency => 'Error deleting the currency';
+
+  @override
+  String get curSvcErrorCheckingCurrencyUsage =>
+      'Error checking currency usage';
+
+  @override
+  String rpListErrorLoadingTheDocumentListP0(String p0) {
+    return 'Error loading the document list: $p0';
+  }
+
+  @override
+  String rpListErrorLoadingDocumentDetailsP0(String p0) {
+    return 'Error loading document details: $p0';
+  }
+
+  @override
+  String rpListErrorDeletingTheDocumentP0(String p0) {
+    return 'Error deleting the document: $p0';
+  }
+
+  @override
+  String rpListErrorDeletingTheDocumentsP0(String p0) {
+    return 'Error deleting the documents: $p0';
+  }
+
+  @override
+  String rpListErrorLoadingStatisticsP0(String p0) {
+    return 'Error loading statistics: $p0';
+  }
+
+  @override
+  String get measUm => 'Micrometer';
+
+  @override
+  String get measMm => 'Millimeter';
+
+  @override
+  String get measCm => 'Centimeter';
+
+  @override
+  String get measDm => 'Decimeter';
+
+  @override
+  String get measM => 'Meter';
+
+  @override
+  String get measKm => 'Kilometer';
+
+  @override
+  String get measInch => 'Inch';
+
+  @override
+  String get measFt => 'Foot';
+
+  @override
+  String get measYd => 'Yard';
+
+  @override
+  String get measMi => 'Mile';
+
+  @override
+  String get measUg => 'Microgram';
+
+  @override
+  String get measMg => 'Milligram';
+
+  @override
+  String get measG => 'Gram';
+
+  @override
+  String get measKg => 'Kilogram';
+
+  @override
+  String get measT => 'Metric tonne';
+
+  @override
+  String get measOz => 'Ounce';
+
+  @override
+  String get measLb => 'Pound';
+
+  @override
+  String get measLength => 'Length';
+
+  @override
+  String get measWidth => 'Width';
+
+  @override
+  String get measHeight => 'Height';
+
+  @override
+  String get measWeight => 'Weight';
+
+  @override
+  String get socialTelegram => 'Telegram';
+
+  @override
+  String get socialBale => 'Bale';
+
+  @override
+  String get socialRubika => 'Rubika';
+
+  @override
+  String get socialEitaa => 'Eitaa';
+
+  @override
+  String get socialWhatsapp => 'WhatsApp';
+
+  @override
+  String get socialInstagram => 'Instagram';
+
+  @override
+  String get socialLinkedin => 'LinkedIn';
+
+  @override
+  String get socialTwitter => 'Twitter / X';
+
+  @override
+  String get socialOther => 'Other';
+
+  @override
+  String obalSvcErrorLoadingTheOpeningBalanceP0(String p0) {
+    return 'Error loading the opening balance: $p0';
+  }
+
+  @override
+  String obalSvcErrorSavingTheOpeningBalanceP0(String p0) {
+    return 'Error saving the opening balance: $p0';
+  }
+
+  @override
+  String obalSvcErrorFinalizingTheOpeningBalanceP0(String p0) {
+    return 'Error finalizing the opening balance: $p0';
+  }
+
+  @override
+  String obalSvcErrorUnlockingTheOpeningBalanceP0(String p0) {
+    return 'Error unlocking the opening balance: $p0';
+  }
+
+  @override
+  String obalSvcErrorCheckingOpeningBalanceEligibilityP0(String p0) {
+    return 'Error checking opening-balance eligibility: $p0';
+  }
+
+  @override
+  String obalSvcErrorCheckingInitialQuantityEligibilityP0(String p0) {
+    return 'Error checking initial-quantity eligibility: $p0';
+  }
+
+  @override
+  String get docSvcErrorLoadingTheDocumentList =>
+      'Error loading the document list';
+
+  @override
+  String get docSvcErrorLoadingDocumentDetails =>
+      'Error loading document details';
+
+  @override
+  String get docSvcErrorDeletingTheDocument => 'Error deleting the document';
+
+  @override
+  String get docSvcErrorDeletingTheSelectedDocuments =>
+      'Error deleting the selected documents';
+
+  @override
+  String get docSvcErrorLoadingStatistics => 'Error loading statistics';
+
+  @override
+  String get docSvcEmptyServerResponseForTheExcel =>
+      'Empty server response for the Excel export';
+
+  @override
+  String get docNumErrorLoadingNumberingSettings =>
+      'Error loading numbering settings';
+
+  @override
+  String get docNumErrorSavingNumberingSettings =>
+      'Error saving numbering settings';
+
+  @override
+  String get docNumErrorDeletingNumberingSettings =>
+      'Error deleting numbering settings';
+
+  @override
+  String get docNumErrorReservingTheInvoiceNumber =>
+      'Error reserving the invoice number';
+
+  @override
+  String get docNumErrorCancellingTheNumberReservation =>
+      'Error cancelling the number reservation';
+
+  @override
+  String get invalidBusinessId => 'Invalid business ID';
+
+  @override
+  String get fxSectionMultiCurrencyOnly =>
+      'This section is only available for multi-currency businesses.';
+
+  @override
+  String get fxAddSecondaryCurrencyHint =>
+      'Add a secondary currency in business settings.';
+
+  @override
+  String get catAddrNotRegistered => 'Business address is not registered.';
+
+  @override
+  String get catProvinceCityMissing => 'Business province or city is not set.';
+
+  @override
+  String get catShowContactButNoPhone =>
+      'Catalog contact display is on, but no phone or mobile is registered.';
+
+  @override
+  String get catEnableShowContactInSettings =>
+      'To show a phone number in the supply network, enable “Show contact number in catalog” in business settings.';
+
+  @override
+  String catCompleteContactBeforePublishP0(String p0) {
+    return 'Complete the business contact information before publishing to the supply network: $p0';
+  }
+
+  @override
+  String get bizInvalidMobileExample =>
+      'Invalid mobile number. Example: 09123456789';
+
+  @override
+  String get bizInvalidPhoneExample =>
+      'Invalid landline number. Example: 02112345678';
+
+  @override
+  String get bizInvalidNationalIdExample =>
+      'Invalid national ID. Example: 1234567890';
+
+  @override
+  String get supportStatusActive => 'Active';
+
+  @override
+  String get supportStatusGrace => 'Grace period';
+
+  @override
+  String get supportStatusExpired => 'Expired';
+
+  @override
+  String get supportStatusCancelled => 'Cancelled';
+
+  @override
+  String get supportStatusPending => 'Pending';
+
+  @override
+  String get supportStatusReplaced => 'Replaced';
+
+  @override
+  String supportUserP0(String p0) {
+    return 'User $p0';
+  }
+
+  @override
+  String supportOperatorP0(String p0) {
+    return 'Operator $p0';
+  }
+
+  @override
+  String get wfValNeedTrigger => 'The workflow must have at least one trigger';
+
+  @override
+  String wfValNodeNoInputP0(String p0) {
+    return 'Node \"$p0\" has no input';
+  }
+
+  @override
+  String get wfValCircularDependency =>
+      'A circular dependency was found. The workflow cannot contain a loop';
+
+  @override
+  String wfValNodeNotConnectedP0(String p0) {
+    return 'Node \"$p0\" is not connected to the workflow';
+  }
+
+  @override
+  String wfValTriggerNoOutputP0(String p0) {
+    return 'Trigger \"$p0\" must have at least one output';
+  }
+
+  @override
+  String wfValNodeNeedsNameP0(String p0) {
+    return 'The node with ID \"$p0\" must have a name';
+  }
+
+  @override
+  String get wfValDuplicateConnection =>
+      'A duplicate connection exists between nodes';
+
+  @override
+  String get bizShellLoadError =>
+      'Error loading business information or permissions.';
+
+  @override
+  String get bizShellRetryLoad => 'Retry loading';
+
+  @override
+  String get bizShellLoadingInfo =>
+      'Loading business information and permissions...';
+
+  @override
+  String get bizShellNoInvoiceItems =>
+      'No products are recorded on this invoice';
+
+  @override
+  String get bizShellInvoiceAlreadyTransferred =>
+      'All items on this invoice have already been transferred';
+
+  @override
+  String bizShellInvoiceLoadErrorP0(String p0) {
+    return 'Error loading the invoice: $p0';
+  }
+
+  @override
+  String get ntfHelpEventTypes =>
+      '• Event type must be chosen only from the list below. If the server has not registered events yet, update the database with a migration or seed script.';
+
+  @override
+  String get ntfHelpInvoiceAutomation =>
+      '• For invoice automation: invoice.sales.created is sales only, invoice.purchase.created is purchases only, invoice.created covers all invoices in the general trigger.';
+
+  @override
+  String get ntfHelpJinja =>
+      '• Templates are rendered with Jinja2. Example variable: customer_name. Filters: amount | format_currency, invoice_date | format_date.';
+
+  @override
+  String get ntfHelpDraftAfterSave =>
+      '• After saving, the template stays a draft and bulk sending requires manager approval.';
+
+  @override
+  String get hsAiHelpIntro =>
+      'Help me write or fix an HScript for a Hesabix custom report.';
+
+  @override
+  String hsAiUserRequestP0(String p0) {
+    return 'User request: $p0';
+  }
+
+  @override
+  String get hsAiRules => 'Rules:';
+
+  @override
+  String get hsAiRuleSafe =>
+      '- Only safe HScript (no import/SQL/files/network)';
+
+  @override
+  String get hsAiRuleSources =>
+      '- Use invoices/customers/persons/products/payments/banks/warehouses/debtors/creditors';
+
+  @override
+  String get hsAiRuleParams =>
+      '- Add where/join/pivot and # @param when needed';
+
+  @override
+  String get hsAiRuleFence =>
+      '- Put the final script inside an hscript code fence';
+
+  @override
+  String get hsAiRecoveredDocs => 'Recovered documentation';
+
+  @override
+  String get aiConvErrorPrefix => 'Error loading';
+
+  @override
+  String get ntfSubjectHint => 'e.g. New invoice - invoice_number';
+
+  @override
+  String get ntfSmsBodyHint =>
+      'Hello customer_name, invoice invoice_number was recorded.';
+
+  @override
+  String get wfNodeBoolExprHint =>
+      'Boolean expression (SimpleEval). Example: resolve(\"\$n1.amount\") > 100 or context[\"trigger_data\"][\"invoice_id\"]';
+
+  @override
+  String get smsBankSlotsHint =>
+      'Slots: amount, amount_signed, direction, balance, account, date, time, channel, any';
+
+  @override
+  String get psnGrpErrorLoadingPersonGroups => 'Error loading person groups';
+
+  @override
+  String get psnGrpErrorLoadingTheGroup => 'Error loading the group';
+
+  @override
+  String get psnGrpErrorCreatingTheGroup => 'Error creating the group';
+
+  @override
+  String get psnGrpErrorUpdatingTheGroup => 'Error updating the group';
+
+  @override
+  String get psnGrpErrorDeletingTheGroup => 'Error deleting the group';
+
+  @override
+  String get pubInvErrorLoadingInformation => 'Error loading information';
+
+  @override
+  String get pubInvInvalidResponse => 'Invalid response';
+
+  @override
+  String get pubInvAnEmptyPdfWasReceived => 'An empty PDF was received';
+
+  @override
+  String get pubInvErrorStartingPayment => 'Error starting payment';
+
+  @override
+  String get payLnkErrorLoadingPayLinkStatus => 'Error loading pay-link status';
+
+  @override
+  String get payLnkErrorLoadingPayLinkSettings =>
+      'Error loading pay-link settings';
+
+  @override
+  String get payLnkErrorSavingPayLinkSettings =>
+      'Error saving pay-link settings';
+
+  @override
+  String get payLnkErrorCreatingThePayLink => 'Error creating the pay link';
+
+  @override
+  String get payLnkErrorCheckingTheUsername => 'Error checking the username';
+
+  @override
+  String get pingPongSvcErrorSavingTheScore => 'Error saving the score';
+
+  @override
+  String get pingPongSvcErrorLoadingStatistics => 'Error loading statistics';
+
+  @override
+  String get pingPongSvcErrorConnectingToTheServer =>
+      'Error connecting to the server';
+
+  @override
+  String get pingPongSvcTheServerConnectionTimedOut =>
+      'The server connection timed out';
+
+  @override
+  String get pingPongSvcNetworkError => 'Network error';
+
+  @override
+  String get voiceWebTheApiKeyIsMissing => 'The API key is missing.';
+
+  @override
+  String get voiceWebTheVoiceConnectionWasDropped =>
+      'The voice connection was dropped.';
+
+  @override
+  String get voiceWebAudiocontextIsNotReady => 'AudioContext is not ready.';
+
+  @override
+  String voiceWebMicrophoneAccessErrorP0(String p0) {
+    return 'Microphone access error: $p0';
+  }
+
+  @override
+  String custSvcErrorLoadingTheCustomerListP0(String p0) {
+    return 'Error loading the customer list: $p0';
+  }
+
+  @override
+  String custSvcErrorSearchingCustomersP0(String p0) {
+    return 'Error searching customers: $p0';
+  }
+
+  @override
+  String yrEndErrorLoadingTheYearEndClosing(String p0) {
+    return 'Error loading the year-end closing preview: $p0';
+  }
+
+  @override
+  String yrEndErrorClosingTheFiscalYearP0(String p0) {
+    return 'Error closing the fiscal year: $p0';
+  }
+
+  @override
+  String get pubPayErrorLoadingThePaymentPage =>
+      'Error loading the payment page';
+
+  @override
+  String get pubPayErrorStartingPayment => 'Error starting payment';
+
+  @override
+  String get pubPsnErrorLoadingInformation => 'Error loading information';
+
+  @override
+  String get pubPsnAnInvalidResponseWasReceivedFrom =>
+      'An invalid response was received from the server';
+
+  @override
+  String get pubPsnErrorLoadingInvoiceDetails =>
+      'Error loading invoice details';
+
+  @override
+  String get custNoCounterpartyFound => 'No counterparty was found';
+
+  @override
+  String get custNoCounterpartiesRegistered =>
+      'No counterparties are registered';
+
+  @override
+  String get custSearchFailedRetry => 'Customer search failed; try again.';
+
+  @override
+  String get custAmbiguousInput =>
+      'The customer input is ambiguous; enter a name or a mobile number.';
+
+  @override
+  String custRegisteredAndSelectedP0(String p0) {
+    return '$p0 was saved and selected';
+  }
+
+  @override
+  String get custMultipleMatches =>
+      'Several similar customers were found; select the one you want.';
+
+  @override
+  String get custCreateFailedRetry => 'The customer was not saved; try again.';
+
+  @override
+  String get custAddNewCounterparty => 'Add a new counterparty';
+
+  @override
+  String get custAdvancedSelect => 'Advanced selection';
+
+  @override
+  String get custSelectCounterparty => 'Select counterparty';
+
+  @override
+  String get custAddNewPerson => 'Add a new person';
+
+  @override
+  String get custHintNameMobile => 'Name, mobile, or both';
+
+  @override
+  String get custSearchCounterparties => 'Search counterparties...';
+
+  @override
+  String get custResolvingCustomer => 'Finding / saving the customer…';
+
+  @override
+  String get custFindRegisterSelect => 'Find / save and select';
+
+  @override
+  String get unnamed => 'Unnamed';
+
+  @override
+  String get noCode => 'No code';
+
+  @override
+  String get catLinkUrl => 'URL (https://…)';
+
+  @override
+  String hsReportsUsageP0P1(String p0, String p1) {
+    return ' (reports: $p0/$p1)';
+  }
+
+  @override
+  String get prodOptionalSuffix => ' (optional)';
+
+  @override
+  String productHashP0(String p0) {
+    return 'Product #$p0';
+  }
+
+  @override
+  String get invSvcErrorDeletingTheInvoice => 'Error deleting the invoice';
+
+  @override
+  String get invAdjAddition => 'addition';
+
+  @override
+  String get invAdjDeduction => 'deduction';
+
+  @override
+  String get whOrigin => 'Origin';
+
+  @override
+  String get whDestination => 'Destination';
+
+  @override
+  String get platformWeb => 'Web';
+
+  @override
+  String get platformWindows => 'Windows';
+
+  @override
+  String get ntfFallbackMessage => 'Message';
+
+  @override
+  String get ntfFallbackNotification => 'Notification';
+
+  @override
+  String get voiceMicDenied => 'Microphone permission was not granted.';
+
+  @override
+  String get voiceNotSupportedOnPlatform =>
+      'Voice chat is not supported on this platform.';
+
+  @override
+  String get voiceDictationNotSupported =>
+      'Dictation is not supported on this platform';
+
+  @override
+  String get voicePlaybackNotSupported =>
+      'Audio playback is not supported on this platform';
+
+  @override
+  String voiceConnectErrorP0(String p0) {
+    return 'Voice connection error: $p0';
+  }
+
+  @override
+  String crmDealCompetitorSuffixP0(String p0) {
+    return ' · Competitor: $p0';
+  }
+
+  @override
+  String hsSpecColumnSuffixP0(String p0) {
+    return ', column $p0';
+  }
+
+  @override
+  String get ntfAndroidChannelName => 'Hesabix notifications';
+
+  @override
+  String get ntfAndroidChannelDescription => 'In-app Hesabix notifications';
+
+  @override
+  String get mcpDefaultSupportConnectionName => 'Support MCP connection';
+
+  @override
+  String get prodSaveFirstToShowStock =>
+      'Save the product first to show stock.';
+
+  @override
+  String get hsPreviewSuffix => ' · Preview';
+
+  @override
+  String bizInfoSkippedInvoicesP0(String p0) {
+    return ' ($p0 invoices skipped)';
+  }
+
+  @override
+  String get aiProvLocalBaseUrlExample =>
+      'Base URL (e.g. http://localhost:11434)';
+
+  @override
+  String get qsUnknownCustomer => 'Unknown customer';
+
+  @override
+  String get fxBaseFallback => 'Base';
+
+  @override
+  String get chkEndorseeFallback => 'endorsee';
+
+  @override
+  String get chkDrawerFallback => 'drawer';
+
+  @override
+  String get crmLeadDealCreatedSuffix => ' and a sales opportunity was created';
+
+  @override
+  String get docTypePayment => 'Payment';
+
+  @override
+  String rptUserPrefixP0(String p0) {
+    return 'User: $p0';
+  }
+
+  @override
+  String rptReasonPrefixP0(String p0) {
+    return 'Reason: $p0';
+  }
+
+  @override
+  String crm360CurrencyP0(String p0) {
+    return 'Currency $p0';
+  }
+
+  @override
+  String get none => 'None';
+
+  @override
+  String get rpSelectedPerson => 'the selected person';
+
+  @override
+  String get stV3RollCanvasLength => 'Roll canvas length';
+
+  @override
+  String get stV3RangeHeight => 'Range height';
+
+  @override
+  String dtSelectedCountP0(String p0) {
+    return '$p0 items selected';
+  }
+
+  @override
+  String get dtCancelSelection => 'Clear selection';
+
+  @override
+  String get dtMoreFeatures => 'More features';
+
+  @override
+  String get dtOperations => 'Actions';
+
+  @override
+  String get dtCompactMode => 'Compact mode';
+
+  @override
+  String get dtTableFeatures => 'Table features';
+
+  @override
+  String get dtOtherActions => 'Other actions';
+
+  @override
+  String get dtSortTooltip =>
+      'Click to sort • Shift+click to add a second sort level • Right-click for the settings menu • Drag the right edge to resize';
+
+  @override
+  String get dtPinLeft => 'Pin left';
+
+  @override
+  String get dtPinRight => 'Pin right';
+
+  @override
+  String get dtUnpin => 'Unpin';
+
+  @override
+  String get dtHideColumn => 'Hide column';
+
+  @override
+  String get dtResetColumns => 'Reset columns';
+
+  @override
+  String get crmSeqTemplateVarsHint =>
+      'Variables: name, company, mobile, title, code';
+
+  @override
+  String get pingPongGameOver => 'Game over!';
+
+  @override
+  String pingPongScoreP0(String p0) {
+    return 'Score: $p0';
+  }
+
+  @override
+  String get pingPongPlayAgain => 'Play again';
+
+  @override
+  String get keepAlUnknownCaller => 'Unknown number';
+
+  @override
+  String errStorageDetailsP0P1(String p0, String p1) {
+    return ' (free space: $p0 GB, required: $p1 GB)';
+  }
+
+  @override
+  String get qsCountPhysicalCountToCorrectStock =>
+      'Physical count to correct stock';
+
+  @override
+  String get qsCountCountedQuantityInTheBaseUnit =>
+      'Counted quantity in the base unit';
+
+  @override
+  String get qsCountEnterTheCountedQuantity => 'Enter the counted quantity';
+
+  @override
+  String get qsCountIConfirmTheCountAndThere =>
+      'I confirm the count and there is no unposted stock movement.';
+
+  @override
+  String get qsCountConfirmAndPostTheCorrection =>
+      'Confirm and post the correction';
+
+  @override
+  String qsSeveralResultsForP0(String p0) {
+    return 'Several results for $p0';
+  }
+
+  @override
+  String get rptOnDesktopUseTheDownloadPdf =>
+      'On desktop, use the Download PDF button; the file is saved to the Downloads folder.';
+
+  @override
+  String get rptHtmlPreviewIsOnlyAvailableOn =>
+      'HTML preview is only available on the web.';
+
+  @override
+  String get err404ThePageWasNotFound => 'The page was not found';
+
+  @override
+  String get err404ThePageYouAreLookingFor =>
+      'The page you are looking for does not exist or has been removed. Check the address or use the button below.';
+
+  @override
+  String get err404Home => 'Home';
+
+  @override
+  String get permYouDoNotHavePermissionTo =>
+      'You do not have permission to view this page.';
+
+  @override
+  String get paper58mmReceipt => '58 mm (receipt)';
+
+  @override
+  String get paper60cmReceipt => '6 cm (receipt)';
+
+  @override
+  String get paper80cmReceipt => '8 cm (receipt)';
+
+  @override
+  String get paper100cmReceipt => '10 cm (receipt)';
+
+  @override
+  String get apiPdfResponseEmpty => 'PDF response is empty';
+
+  @override
+  String get apiPdfErrorInsteadOfPdf =>
+      'The server returned an error instead of a PDF';
+
+  @override
+  String get apiPdfFileInvalid => 'The received file is not a valid PDF';
+
+  @override
+  String get hscriptInvalidPdfResponse => 'Invalid PDF response';
+
+  @override
+  String get hscriptInvalidExcelResponse => 'Invalid Excel response';
+
+  @override
+  String get jobBackgroundFailed => 'Background job failed';
+
+  @override
+  String jobTimedOutP0(String p0) {
+    return 'Timed out. Job id: $p0';
+  }
+
+  @override
+  String dateJalaliWithGregorianP0P1(String p0, String p1) {
+    return '$p0 (Gregorian: $p1)';
+  }
+
+  @override
+  String get mapAttributionOsmMimaps => '© OpenStreetMap · © Mimaps';
+
+  @override
+  String get emailWelcomeHtmlTitle => 'Welcome to Hesabix';
+
+  @override
+  String emailWelcomeHtmlHelloP0(String p0) {
+    return 'Hello $p0,';
+  }
+
+  @override
+  String get emailWelcomeHtmlBody =>
+      'Welcome to Hesabix! We hope you have a great experience.';
+
+  @override
+  String get emailWelcomeHtmlSignoff => 'Regards';
+
+  @override
+  String get emailWelcomeHtmlTeam => 'The Hesabix team';
+
+  @override
+  String get emailResetHtmlTitle => 'Password recovery';
+
+  @override
+  String get emailResetHtmlBody =>
+      'Click the link below to reset your password:';
+
+  @override
+  String get emailResetHtmlButton => 'Reset password';
+
+  @override
+  String get emailResetHtmlExpiry => 'This link is valid for 1 hour.';
+
+  @override
+  String get quickLinkDefaultTitle => 'Link';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../core/auth_store.dart';
 import '../../services/quick_sales_service.dart';
@@ -71,7 +72,7 @@ class _QuickSalesPersonalPinToggleState
 
   Future<void> _onChanged(bool value) async {
     if (_saving) return;
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (value) {
       final result = pinProductId(_ids, widget.productId, max: _maxCount);
       if (result.atLimit) {
@@ -107,8 +108,8 @@ class _QuickSalesPersonalPinToggleState
       SnackBarHelper.show(
         context,
         message: pinned
-            ? AppLocalizations.of(context).quickSalesProductPinned
-            : AppLocalizations.of(context).quickSalesProductUnpinned,
+            ? appL10n().quickSalesProductPinned
+            : appL10n().quickSalesProductUnpinned,
       );
     } catch (e) {
       if (!mounted) return;
@@ -125,7 +126,7 @@ class _QuickSalesPersonalPinToggleState
   @override
   Widget build(BuildContext context) {
     if (!_canUseQuickSales) return const SizedBox.shrink();
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
       value: _pinned,

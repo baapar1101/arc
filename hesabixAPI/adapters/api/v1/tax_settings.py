@@ -108,7 +108,7 @@ def select_tax_provider_endpoint(
     provider_code = str(payload.get("provider_code") or "").strip().lower()
     consented_by_user_id = ctx.get_user_id()
     if provider_code in ("fanava", MOTAMED_ASA_PROVIDER) and not consented_by_user_id:
-        raise ApiError("UNAUTHORIZED", "برای ثبت رضایت باید کاربر وارد شده باشد.", http_status=401)
+        raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
     enrollment = payload.get("enrollment") if isinstance(payload.get("enrollment"), dict) else {}
     if provider_code == MOTAMED_ASA_PROVIDER and payload.get("economic_code"):
         enrollment = {**enrollment, "economic_code": str(payload.get("economic_code"))}
@@ -181,7 +181,7 @@ def save_motamed_asa_credentials_endpoint(
     ensure_moadian_plugin_active(db, business_id)
     consented_by_user_id = ctx.get_user_id()
     if not consented_by_user_id:
-        raise ApiError("UNAUTHORIZED", "برای ثبت رضایت باید کاربر وارد شده باشد.", http_status=401)
+        raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
     state = save_motamed_asa_business_credentials(
         db,
         business_id=business_id,
@@ -201,7 +201,7 @@ def _motamed_asa_document(db: Session, business_id: int, invoice_id: int) -> Doc
         .first()
     )
     if document is None:
-        raise ApiError("INVOICE_NOT_FOUND", "فاکتور پیدا نشد.", http_status=404)
+        raise ApiError("INVOICE_NOT_FOUND", "INVOICE_NOT_FOUND", http_status=404)
     return document
 
 
@@ -280,7 +280,7 @@ def list_fanava_invoices_endpoint(
 ):
     ensure_moadian_plugin_active(db, business_id)
     if page < 0 or not 1 <= size <= 50:
-        raise ApiError("INVALID_PAGINATION", "محدودهٔ صفحه‌بندی نامعتبر است.", http_status=400)
+        raise ApiError("INVALID_PAGINATION", "INVALID_PAGINATION", http_status=400)
     result = fanava_business_call(
         db, business_id,
         lambda client, token, account: client.list_invoices(token, int(account.cartable_id), page=page, size=size),
@@ -353,9 +353,7 @@ def inquire_fanava_invoice_endpoint(
     )
     latest = history[-1] if history else {}
     if str(latest.get("status") or "").upper() != "SUCCESS":
-        raise ApiError(
-            "FANAVA_INVOICE_NOT_READY_FOR_INQUIRY",
-            "استعلام نهایی فقط پس از موفقیت پردازش صورتحساب در فن‌آوا امکان‌پذیر است.",
+        raise ApiError("FANAVA_INVOICE_NOT_READY_FOR_INQUIRY", "FANAVA_INVOICE_NOT_READY_FOR_INQUIRY",
             http_status=409,
         )
     result = fanava_business_call(
@@ -386,7 +384,7 @@ def delete_fanava_invoice_endpoint(
     )
     latest = history[-1] if history else {}
     if str(latest.get("status") or "").upper() != "SAVE":
-        raise ApiError("FANAVA_INVOICE_DELETE_NOT_ALLOWED", "فقط صورتحساب ذخیره‌شده و ارسال‌نشده از فن‌آوا قابل حذف است.", http_status=409)
+        raise ApiError("FANAVA_INVOICE_DELETE_NOT_ALLOWED", "FANAVA_INVOICE_DELETE_NOT_ALLOWED", http_status=409)
     result = fanava_business_call(
         db, business_id,
         lambda client, token, account: client.delete_invoice(token, int(account.cartable_id), fanava_invoice_id),
@@ -434,15 +432,13 @@ def save_tax_settings_endpoint(
     ensure_moadian_plugin_active(db, business_id)
     user_id = ctx.get_user_id()
     if not user_id:
-        raise ApiError("UNAUTHORIZED", "Authentication required", http_status=401)
+        raise ApiError("UNAUTHORIZED", "UNAUTHORIZED", http_status=401)
 
     validate_tax_setting_key_material(payload.dict())
 
     current_setting = get_tax_setting(db, business_id)
     if current_setting and current_setting.submission_provider == "fanava" and payload.sandbox_mode:
-        raise ApiError(
-            "FANAVA_SANDBOX_UNAVAILABLE",
-            "فن‌آوا محیط آزمایشی ندارد؛ ابتدا روش ارسال مستقیم را انتخاب کنید.",
+        raise ApiError("FANAVA_SANDBOX_UNAVAILABLE", "FANAVA_SANDBOX_UNAVAILABLE",
             http_status=400,
         )
 
@@ -532,9 +528,7 @@ def test_tax_connection_endpoint(
 
     stored = get_tax_setting(db, business_id)
     if stored is None and payload is None:
-        raise ApiError(
-            "TAX_SETTINGS_NOT_CONFIGURED",
-            "تنظیمات سامانه مودیان یافت نشد.",
+        raise ApiError("TAX_SETTINGS_NOT_CONFIGURED", "TAX_SETTINGS_NOT_CONFIGURED",
             http_status=400,
         )
 
@@ -548,9 +542,7 @@ def test_tax_connection_endpoint(
             "certificate": "گواهی امضای الکترونیک (PEM)",
         }
         missing_fa = "، ".join(labels.get(f, f) for f in missing)
-        raise ApiError(
-            "TAX_SETTINGS_INCOMPLETE",
-            f"تنظیمات ناقص است. فیلدهای الزامی: {missing_fa}.",
+        raise ApiError("TAX_SETTINGS_INCOMPLETE", "TAX_SETTINGS_INCOMPLETE",
             http_status=400,
             details={"missing_fields": missing, "api_mode": "v2" if uses_moadian_v2(tax_setting) else "v1"},
         )
@@ -586,9 +578,7 @@ def test_tax_connection_endpoint(
     except ApiError:
         raise
     except Exception as exc:
-        raise ApiError(
-            "TAX_CONNECTION_FAILED",
-            f"خطا در اتصال به سامانه: {str(exc)}",
+        raise ApiError("TAX_CONNECTION_FAILED", "TAX_CONNECTION_FAILED",
             http_status=502,
             details={"error": str(exc)},
         ) from exc

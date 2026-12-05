@@ -1,4 +1,14 @@
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 import '../core/date_utils.dart';
+
+AppLocalizations _trL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 /// مدل سند انتقال
 class TransferDocument {
@@ -61,7 +71,7 @@ class TransferDocument {
     );
   }
 
-  String get documentTypeName => 'انتقال';
+  String get documentTypeName => _trL10n().transfer;
 }
 
 

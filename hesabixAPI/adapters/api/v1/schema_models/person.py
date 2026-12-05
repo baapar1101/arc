@@ -27,7 +27,7 @@ class PersonOpeningBalanceInput(BaseModel):
         if self.clear:
             return self
         if self.amount <= 0:
-            raise ValueError("مبلغ مانده افتتاحیه باید بزرگتر از صفر باشد")
+            raise ValueError("OPENING_BALANCE_MUST_BE_POSITIVE")
         return self
 
 
@@ -121,7 +121,7 @@ class PersonSocialContactInput(BaseModel):
     @model_validator(mode="after")
     def _other_needs_label(self):
         if self.platform_key == "other" and not self.custom_label:
-            raise ValueError("برای پلتفرم «سایر» باید نام/برچسب وارد شود")
+            raise ValueError("OTHER_PLATFORM_LABEL_REQUIRED")
         return self
 
 
@@ -169,7 +169,7 @@ class PersonCreateRequest(BaseModel):
         if not s:
             return None
         if s not in ALLOWED_PERSON_NAME_PREFIXES:
-            raise ValueError(f"پیشوند نامعتبر است. مقادیر مجاز: {', '.join(sorted(ALLOWED_PERSON_NAME_PREFIXES))}")
+            raise ValueError("INVALID_PERSON_NAME_PREFIX")
         return s
 
     @field_validator("legal_entity_type", mode="before")
@@ -182,7 +182,7 @@ class PersonCreateRequest(BaseModel):
             return "legal"
         if s in ("natural", "حقیقی", "حقیقي"):
             return "natural"
-        raise ValueError("legal_entity_type باید natural یا legal باشد")
+        raise ValueError("INVALID_LEGAL_ENTITY_TYPE")
     
     # اطلاعات اقتصادی
     national_id: Optional[str] = Field(default=None, max_length=20, description="شناسه ملی")
@@ -245,7 +245,7 @@ class PersonCreateRequest(BaseModel):
         if cls._has_shareholder(getattr(obj, 'person_type', None), getattr(obj, 'person_types', None)):
             sc = getattr(obj, 'share_count', None)
             if sc is None or (isinstance(sc, int) and sc <= 0):
-                raise ValueError("برای سهامدار، مقدار تعداد سهام الزامی و باید بزرگتر از صفر باشد")
+                raise ValueError("SHAREHOLDER_SHARES_REQUIRED")
         return obj
 
 
@@ -275,7 +275,7 @@ class PersonUpdateRequest(BaseModel):
         if not s:
             return None
         if s not in ALLOWED_PERSON_NAME_PREFIXES:
-            raise ValueError(f"پیشوند نامعتبر است. مقادیر مجاز: {', '.join(sorted(ALLOWED_PERSON_NAME_PREFIXES))}")
+            raise ValueError("INVALID_PERSON_NAME_PREFIX")
         return s
 
     @field_validator("legal_entity_type", mode="before")
@@ -288,7 +288,7 @@ class PersonUpdateRequest(BaseModel):
             return "legal"
         if s in ("natural", "حقیقی", "حقیقي"):
             return "natural"
-        raise ValueError("legal_entity_type باید natural یا legal باشد")
+        raise ValueError("INVALID_LEGAL_ENTITY_TYPE")
     
     # اطلاعات اقتصادی
     national_id: Optional[str] = Field(default=None, max_length=20, description="شناسه ملی")
@@ -354,7 +354,7 @@ class PersonUpdateRequest(BaseModel):
         if cls._has_shareholder(getattr(obj, 'person_type', None), getattr(obj, 'person_types', None)):
             sc = getattr(obj, 'share_count', None)
             if sc is None or (isinstance(sc, int) and sc <= 0):
-                raise ValueError("برای سهامدار، مقدار تعداد سهام الزامی و باید بزرگتر از صفر باشد")
+                raise ValueError("SHAREHOLDER_SHARES_REQUIRED")
         return obj
 
 

@@ -26,7 +26,7 @@ router = APIRouter(prefix="/admin/ai/provider-credentials", tags=["admin-ai-prov
 
 def _require_admin(ctx: AuthContext) -> None:
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند credentialها را مدیریت کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 @router.get("", summary="لیست credentialهای provider")
@@ -73,7 +73,7 @@ async def upsert_provider_credential(
         },
         client_ip=client_ip_from_request(request),
     )
-    return success_response(serialize_credential(cred), request, "credential ذخیره شد")
+    return success_response(serialize_credential(cred), request, "CREDENTIAL_SAVED")
 
 
 @router.post("/sync-from-config", summary="همگام‌سازی از تنظیمات legacy")
@@ -85,7 +85,7 @@ async def sync_credentials_from_config(
     _require_admin(ctx)
     config = AIConfigRepository(db).get_active_config()
     if not config:
-        raise ApiError("CONFIG_NOT_FOUND", "تنظیمات AI فعالی وجود ندارد", http_status=400)
+        raise ApiError("CONFIG_NOT_FOUND", "CONFIG_NOT_FOUND", http_status=400)
     existing = AIProviderCredentialRepository(db).get_by_provider(config.provider)
     had_key = bool(existing and existing.api_key)
     cred = upsert_credential_from_legacy_config(db, config)
@@ -102,7 +102,7 @@ async def sync_credentials_from_config(
         metadata={"source": "legacy_config", "api_key_changed": (not had_key) and bool(cred.api_key)},
         client_ip=client_ip_from_request(request),
     )
-    return success_response(serialize_credential(cred), request, "همگام‌سازی انجام شد")
+    return success_response(serialize_credential(cred), request, "SYNC_DONE")
 
 
 @router.post("/{provider}/test-connection", summary="تست اتصال provider")
@@ -133,5 +133,5 @@ async def test_provider_connection(
     return success_response(
         {"success": True, "provider": ptype, "model": test_model},
         request,
-        "اتصال برقرار شد",
+        "CONNECTION_OK",
     )

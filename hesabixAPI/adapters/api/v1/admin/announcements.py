@@ -57,7 +57,7 @@ def admin_update_endpoint(
 ) -> Dict[str, Any]:
 	data = admin_update(db, announcement_id, payload)
 	if not data:
-		raise ApiError("NOT_FOUND", "Announcement not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return success_response(data, request)
 
 
@@ -71,7 +71,7 @@ def admin_delete_endpoint(
 ) -> Dict[str, Any]:
 	ok = admin_delete(db, announcement_id)
 	if not ok:
-		raise ApiError("NOT_FOUND", "Announcement not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return success_response({"ok": True}, request)
 
 
@@ -88,7 +88,7 @@ def admin_publish_endpoint(
 	pinned = payload.get("is_pinned", None)
 	data = admin_publish(db, announcement_id, active=active, is_pinned=pinned)
 	if not data:
-		raise ApiError("NOT_FOUND", "Announcement not found", http_status=404)
+		raise ApiError("NOT_FOUND", "NOT_FOUND", http_status=404)
 	return success_response(data, request)
 
 

@@ -1,6 +1,15 @@
 import 'package:dio/dio.dart';
-import '../core/api_client.dart';
+import 'package:flutter/widgets.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
 import '../models/customer_model.dart';
+
+
+AppLocalizations _svcL10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class CustomerService {
   final ApiClient _apiClient;
@@ -47,10 +56,10 @@ class CustomerService {
           'hasMore': data['has_more'] as bool,
         };
       } else {
-        throw Exception('خطا در دریافت لیست مشتری‌ها: ${response.statusCode}');
+        throw Exception(_svcL10n().custSvcErrorLoadingTheCustomerListP0('${response.statusCode}'));
       }
     } catch (e) {
-      throw Exception('خطا در جست‌وجوی مشتری‌ها: $e');
+      throw Exception(_svcL10n().custSvcErrorSearchingCustomersP0('${e}'));
     }
   }
 

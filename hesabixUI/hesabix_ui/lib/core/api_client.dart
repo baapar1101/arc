@@ -3,12 +3,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+
 import '../config/app_config.dart';
 import '../utils/number_normalizer.dart';
 import 'auth_store.dart';
 import '../services/errors/api_error.dart';
 import 'calendar_controller.dart';
 import '../main.dart' show navigatorKey;
+
+AppLocalizations _l10n() {
+  final loc = ApiClient.currentLocale;
+  if (loc != null) return lookupAppLocalizations(loc);
+  return lookupAppLocalizations(const Locale('en'));
+}
 
 class ApiClientOptions {
   final Duration connectTimeout;
@@ -415,7 +423,7 @@ class ApiClient {
 
     final raw = response.data;
     if (raw == null || raw.isEmpty) {
-      throw StateError('پاسخ PDF خالی است');
+      throw StateError(_l10n().apiPdfResponseEmpty);
     }
 
     final bytes = raw is Uint8List ? raw : Uint8List.fromList(raw);
@@ -428,9 +436,9 @@ class ApiClient {
 
     if (!looksLikePdf) {
       if (contentType.contains('application/json') || bytes.first == 0x7b) {
-        throw StateError('سرور به‌جای PDF پاسخ خطا برگرداند');
+        throw StateError(_l10n().apiPdfErrorInsteadOfPdf);
       }
-      throw StateError('فایل دریافتی PDF معتبر نیست');
+      throw StateError(_l10n().apiPdfFileInvalid);
     }
 
     return bytes;

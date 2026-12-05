@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/core/date_utils.dart';
@@ -20,12 +22,12 @@ class CheckSayadInquiryResultWidget extends ZohalResultWidget {
     final responseBody = result['result']?['response_body'] as Map<String, dynamic>?;
     final data = responseBody?['data'] as Map<String, dynamic>?;
     final isJalali =
-        ApiClient.getCalendarController()?.isJalali ?? Localizations.localeOf(context).languageCode.startsWith('fa');
+        ApiClient.getCalendarController()?.isJalali ?? false;
 
     if (data == null || data.isEmpty) {
       return [
         Text(
-          'اطلاعات چک یافت نشد.',
+          appL10n().zohSayChequeInformationWasNotFound,
           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
         ),
       ];
@@ -69,7 +71,7 @@ class CheckSayadInquiryResultWidget extends ZohalResultWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'اطلاعات چک صیادی',
+                    appL10n().zohSaySayadChequeInformation,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: theme.colorScheme.primary,
@@ -80,15 +82,15 @@ class CheckSayadInquiryResultWidget extends ZohalResultWidget {
             ),
             const Divider(),
             const SizedBox(height: 12),
-            if (name.isNotEmpty) _buildInfoRow(context, theme, 'نام صادرکننده', name),
-            if (sayadId.isNotEmpty) _buildInfoRow(context, theme, 'شناسه صیادی', sayadId, isCopyable: true),
-            if (iban.isNotEmpty) _buildInfoRow(context, theme, 'شماره شبا', iban, isCopyable: true),
-            if (checkType.isNotEmpty) _buildInfoRow(context, theme, 'نوع چک', checkType),
-            if (serialNo.isNotEmpty) _buildInfoRow(context, theme, 'شماره سریال', serialNo),
-            if (seriesNo.isNotEmpty) _buildInfoRow(context, theme, 'سری چک', seriesNo),
-            if (issueDate.isNotEmpty) _buildInfoRow(context, theme, 'تاریخ صدور', issueDate),
-            if (expirationDate.isNotEmpty) _buildInfoRow(context, theme, 'تاریخ سررسید', expirationDate),
-            if (branchCode.isNotEmpty) _buildInfoRow(context, theme, 'کد شعبه', branchCode),
+            if (name.isNotEmpty) _buildInfoRow(context, theme, appL10n().stV3IssuerName, name),
+            if (sayadId.isNotEmpty) _buildInfoRow(context, theme, appL10n().zohalFldSayadId, sayadId, isCopyable: true),
+            if (iban.isNotEmpty) _buildInfoRow(context, theme, appL10n().shebaNumber, iban, isCopyable: true),
+            if (checkType.isNotEmpty) _buildInfoRow(context, theme, appL10n().workflowConfigFieldCheckType, checkType),
+            if (serialNo.isNotEmpty) _buildInfoRow(context, theme, appL10n().fixedAssetsSerial, serialNo),
+            if (seriesNo.isNotEmpty) _buildInfoRow(context, theme, appL10n().zohSayChequeSeries, seriesNo),
+            if (issueDate.isNotEmpty) _buildInfoRow(context, theme, appL10n().chkLeftIssueDate, issueDate),
+            if (expirationDate.isNotEmpty) _buildInfoRow(context, theme, appL10n().installmentsTableDueDate, expirationDate),
+            if (branchCode.isNotEmpty) _buildInfoRow(context, theme, appL10n().oaBranchCode, branchCode),
             if (returnedCheques.isNotEmpty) ...[
               const SizedBox(height: 8),
               Container(
@@ -103,7 +105,7 @@ class CheckSayadInquiryResultWidget extends ZohalResultWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'وضعیت چک‌های برگشتی: $returnedCheques',
+                        appL10n().zohSayBouncedChequeStatusP0('${returnedCheques}'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.error,
                           fontWeight: FontWeight.bold,
@@ -164,6 +166,6 @@ class CheckSayadInquiryResultWidget extends ZohalResultWidget {
 
   void _copyToClipboard(BuildContext context, String text) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('کپی شد')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(appL10n().copied)));
   }
 }

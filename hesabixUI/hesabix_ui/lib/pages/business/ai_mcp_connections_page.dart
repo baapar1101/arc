@@ -9,6 +9,7 @@ import '../../core/calendar_controller.dart';
 import '../../core/date_utils.dart';
 import '../../core/hesabix_back.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../services/ai_mcp_connections_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
@@ -86,6 +87,8 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
         return t.aiMcpClientChatgpt;
       case 'claude':
         return t.aiMcpClientClaude;
+      case 'cursor':
+        return t.aiMcpClientCursor;
       case 'manual':
         return t.aiMcpClientManual;
       default:
@@ -122,11 +125,11 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
   Future<void> _copyUrl(String url) async {
     await Clipboard.setData(ClipboardData(text: url));
     if (!mounted) return;
-    SnackBarHelper.showSuccess(context, message: AppLocalizations.of(context).aiMcpUrlCopied);
+    SnackBarHelper.showSuccess(context, message: appL10n().aiMcpUrlCopied);
   }
 
   Future<void> _revoke(AiMcpConnection item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -158,7 +161,7 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
   }
 
   Future<void> _revokeAll() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -190,7 +193,7 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
   }
 
   Future<void> _edit(AiMcpConnection item) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     if (item.status == 'revoked' || item.status == 'expired') {
       SnackBarHelper.showInfo(context, message: t.aiMcpCannotEditRevoked);
       return;
@@ -211,7 +214,7 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final data = _data;
     final pluginActive = data?.plugin['is_active'] == true;
     final pluginReason = (data?.plugin['reason'] ?? '').toString();
@@ -308,7 +311,7 @@ class _AiMcpConnectionsPageState extends State<AiMcpConnectionsPage> {
   }
 
   Widget _connectionCard(AiMcpConnection item) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final lastUsed = item.lastUsedAt == null || item.lastUsedAt!.isEmpty
         ? t.aiMcpNeverUsed
         : t.aiMcpLastUsed(_formatWhen(item.lastUsedAt));
@@ -456,6 +459,17 @@ class _AiMcpPermissionsDialogState extends State<_AiMcpPermissionsDialog> {
     return grouped;
   }
 
+  void _setAllVisible(bool enabled) {
+    setState(() {
+      final names = _visible.map((tool) => tool.name);
+      if (enabled) {
+        _selected.addAll(names);
+      } else {
+        _selected.removeAll(names);
+      }
+    });
+  }
+
   bool get _keepsUnrestricted => keepsUnrestrictedMcpGrant(
         originallyUnrestricted: widget.connection.unrestrictedTools,
         enableWrites: _enableWrites,
@@ -464,7 +478,7 @@ class _AiMcpPermissionsDialogState extends State<_AiMcpPermissionsDialog> {
       );
 
   Future<void> _save() async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final added = _selected.difference(_original);
     final writeNewlyOn = _enableWrites && !_originalWrites;
     final denyAll = !_keepsUnrestricted && _selected.isEmpty;
@@ -515,7 +529,7 @@ class _AiMcpPermissionsDialogState extends State<_AiMcpPermissionsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     return AlertDialog(
       title: Text(t.aiMcpPermissionsTitle),
       content: SizedBox(
@@ -552,6 +566,22 @@ class _AiMcpPermissionsDialogState extends State<_AiMcpPermissionsDialog> {
                           hintText: t.aiMcpSearchTools,
                         ),
                         onChanged: (value) => setState(() => _query = value),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Wrap(
+                          spacing: 8,
+                          children: [
+                            TextButton(
+                              onPressed: _saving ? null : () => _setAllVisible(true),
+                              child: Text(t.aiMcpEnableAllTools),
+                            ),
+                            TextButton(
+                              onPressed: _saving ? null : () => _setAllVisible(false),
+                              child: Text(t.aiMcpDisableAllTools),
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Expanded(

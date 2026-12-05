@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_store.dart';
 import '../../core/business_switcher_prefs.dart';
@@ -227,7 +228,7 @@ class _BusinessesPageState extends State<BusinessesPage> {
       });
       SnackBarHelper.showError(
         context,
-        message: '${AppLocalizations.of(context).dataLoadingError}: $err',
+        message: '${appL10n().dataLoadingError}: $err',
       );
     }
   }
@@ -272,7 +273,7 @@ class _BusinessesPageState extends State<BusinessesPage> {
       setState(() => _isLoadingMore = false);
       SnackBarHelper.showError(
         context,
-        message: AppLocalizations.of(context).businessesHubLoadMoreFailed,
+        message: appL10n().businessesHubLoadMoreFailed,
       );
     }
   }
@@ -338,8 +339,8 @@ class _BusinessesPageState extends State<BusinessesPage> {
       SnackBarHelper.showError(
         context,
         message: business.isDeletionPending
-            ? AppLocalizations.of(context).businessesHubDeletionPending
-            : AppLocalizations.of(context).accessDenied,
+            ? appL10n().businessesHubDeletionPending
+            : appL10n().accessDenied,
       );
       return;
     }
@@ -396,7 +397,7 @@ class _BusinessesPageState extends State<BusinessesPage> {
   }
 
   Future<void> _showEntryModeSheet(int businessId) async {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
 
     final mode = await showGlassModalBottomSheet<MobileBusinessEntryMode>(
       context: context,
@@ -463,7 +464,7 @@ class _BusinessesPageState extends State<BusinessesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final padding = ResponsiveHelper.getPadding(context);
     final showToolsChrome = !_loading && _error == null && (_showSearch || _showSort);
     final showInitialSkeleton = _loading && _businesses.isEmpty;

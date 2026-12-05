@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/core/calendar_controller.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_widget.dart';
 import 'package:hesabix_ui/widgets/data_table/data_table_config.dart';
@@ -56,7 +57,7 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
       persistTableFiltersPageId: ListFilterPageIds.pendingDocumentsReportTable,
       reportModuleKey: 'pending_documents',
       reportSubtype: 'list',
-      title: 'گزارش حواله‌های در انتظار تایید',
+      title: appL10n().pendDocPendingTransferReport,
       showRowNumbers: true,
       enableRowSelection: false,
       showColumnSearch: false,
@@ -68,13 +69,13 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
       columns: [
         TextColumn(
           'code',
-          'کد حواله',
+          appL10n().warehouseDocumentCode,
           width: ColumnWidth.medium,
           formatter: (row) => (row as Map<String, dynamic>)['code']?.toString() ?? '',
         ),
         TextColumn(
           'document_date',
-          'تاریخ',
+          appL10n().dateLabel,
           width: ColumnWidth.medium,
           formatter: (row) {
             final date = (row as Map<String, dynamic>)['document_date'];
@@ -84,29 +85,29 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
         ),
         TextColumn(
           'doc_type',
-          'نوع حواله',
+          appL10n().warehouseDocumentType,
           width: ColumnWidth.medium,
           formatter: (row) {
             final type = (row as Map<String, dynamic>)['doc_type']?.toString() ?? '';
             final typeNames = {
-              'receipt': 'ورود',
-              'issue': 'خروج',
-              'transfer': 'انتقال',
-              'adjustment': 'تعدیل',
-              'production_in': 'ورود تولید',
-              'production_out': 'خروج تولید',
+              'receipt': appL10n().login,
+              'issue': appL10n().logout,
+              'transfer': appL10n().transfers,
+              'adjustment': appL10n().docTypeAdjustment,
+              'production_in': appL10n().docTypeProductionIn,
+              'production_out': appL10n().docTypeProductionOut,
             };
             return typeNames[type] ?? type;
           },
         ),
         NumberColumn(
           'items_count',
-          'تعداد اقلام',
+          appL10n().qsPageItemCount,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['items_count']),
         ),
         NumberColumn(
           'days_pending',
-          'روز انتظار',
+          appL10n().pendDocDaysWaiting,
           formatter: (row) => _formatNumber((row as Map<String, dynamic>)['days_pending']),
         ),
       ],
@@ -119,13 +120,13 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
+    final t = appL10n();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        title: const Text('گزارش حواله‌های در انتظار تایید'),
+        title: Text(appL10n().pendDocPendingTransferReport),
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
       ),
       body: SafeArea(
@@ -161,8 +162,8 @@ class _PendingDocumentsReportPageState extends State<PendingDocumentsReportPage>
                         });
                         _refreshData();
                       },
-                      label: 'انبار',
-                      hintText: 'همه انبارها',
+                      label: appL10n().advancedProductionColWarehouse,
+                      hintText: appL10n().invStockAllWarehouses,
                     ),
                   ),
                 ],

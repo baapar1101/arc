@@ -92,7 +92,7 @@ def resolve_currency_rate(
 	try:
 		dt = datetime.fromisoformat(s)
 	except Exception:
-		raise ApiError("AS_OF_INVALID", "پارامتر as_of نامعتبر است", http_status=400)
+		raise ApiError("AS_OF_INVALID", "AS_OF_INVALID", http_status=400)
 	out = resolve_rate_to_base(db, business_id, currency_id, dt)
 	# rate may be Decimal
 	data = {**out, "rate": str(out["rate"])}

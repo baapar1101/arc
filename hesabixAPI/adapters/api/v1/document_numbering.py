@@ -164,7 +164,7 @@ def get_document_numbering_settings(
     دریافت تمام تنظیمات شماره‌گذاری اسناد یک کسب و کار
     """
     if not ctx.has_business_permission("settings", "join"):
-        raise HTTPException(status_code=403, detail="دسترسی غیرمجاز")
+        raise HTTPException(status_code=403, detail="FORBIDDEN")
 
     settings = (
         db.query(BusinessDocumentNumberingSetting)
@@ -194,7 +194,7 @@ def get_document_numbering_setting(
     دریافت تنظیمات شماره‌گذاری برای یک نوع سند خاص
     """
     if not ctx.has_business_permission("settings", "join"):
-        raise HTTPException(status_code=403, detail="دسترسی غیرمجاز")
+        raise HTTPException(status_code=403, detail="FORBIDDEN")
 
     setting = (
         db.query(BusinessDocumentNumberingSetting)
@@ -234,7 +234,7 @@ def create_or_update_document_numbering_setting(
     ایجاد یا به‌روزرسانی تنظیمات شماره‌گذاری
     """
     if not ctx.has_business_permission("settings", "join"):
-        raise HTTPException(status_code=403, detail="دسترسی غیرمجاز")
+        raise HTTPException(status_code=403, detail="FORBIDDEN")
 
     from datetime import datetime
 
@@ -259,7 +259,7 @@ def create_or_update_document_numbering_setting(
         return success_response(
             DocumentNumberingSettingResponse.from_orm(existing).dict(),
             request,
-            message="تنظیمات به‌روزرسانی شد",
+            message="SETTINGS_UPDATED",
         )
     else:
         # ایجاد جدید
@@ -272,7 +272,7 @@ def create_or_update_document_numbering_setting(
         return success_response(
             DocumentNumberingSettingResponse.from_orm(new_setting).dict(),
             request,
-            message="تنظیمات ایجاد شد",
+            message="SETTINGS_CREATED",
         )
 
 
@@ -293,7 +293,7 @@ def delete_document_numbering_setting(
     حذف تنظیمات شماره‌گذاری (بازگشت به پیش‌فرض)
     """
     if not ctx.has_business_permission("settings", "join"):
-        raise HTTPException(status_code=403, detail="دسترسی غیرمجاز")
+        raise HTTPException(status_code=403, detail="FORBIDDEN")
 
     setting = (
         db.query(BusinessDocumentNumberingSetting)

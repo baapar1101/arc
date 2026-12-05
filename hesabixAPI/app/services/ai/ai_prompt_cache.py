@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 
 from app.services.ai.ai_constants import (
     ANTHROPIC_PROMPT_CACHE_TTL,
+    ANTHROPIC_STATIC_PROMPT_CACHE_TTL,
     OPENAI_PROMPT_CACHE_RETENTION,
     PROMPT_CACHE_ENABLED,
     PROMPT_CACHE_MIN_STATIC_TOKENS,
@@ -76,6 +77,7 @@ class PromptCachePolicy:
     semi_static_system: str = ""
     auto_cache_conversation: bool = True
     anthropic_ttl: str = ANTHROPIC_PROMPT_CACHE_TTL
+    anthropic_static_ttl: str = ANTHROPIC_STATIC_PROMPT_CACHE_TTL
     openai_retention: str = OPENAI_PROMPT_CACHE_RETENTION
 
     @classmethod
@@ -110,6 +112,7 @@ class PromptCachePolicy:
             dynamic_system=dynamic_text,
             auto_cache_conversation=auto_cache_conversation and eligible,
             anthropic_ttl=ANTHROPIC_PROMPT_CACHE_TTL,
+            anthropic_static_ttl=ANTHROPIC_STATIC_PROMPT_CACHE_TTL,
             openai_retention=OPENAI_PROMPT_CACHE_RETENTION,
         )
 
@@ -158,30 +161,38 @@ def split_system_messages_for_provider(
     return rest
 
 
+def _anthropic_cache_control(ttl: str) -> Dict[str, Any]:
+    ctrl: Dict[str, Any] = dict(ANTHROPIC_EPHEMERAL_CACHE)
+    if ttl and ttl != "5m":
+        ctrl["ttl"] = ttl
+    return ctrl
+
+
 def build_anthropic_system_blocks(policy: PromptCachePolicy) -> Optional[List[Dict[str, Any]]]:
     if not policy.enabled:
         return None
     blocks: List[Dict[str, Any]] = []
     if policy.static_system:
-        blocks.append({"type": "text", "text": policy.static_system})
+        blocks.append(
+            {
+                "type": "text",
+                "text": policy.static_system,
+                "cache_control": _anthropic_cache_control(
+                    policy.anthropic_static_ttl or policy.anthropic_ttl
+                ),
+            }
+        )
     if policy.semi_static_system:
-        blocks.append({"type": "text", "text": policy.semi_static_system})
+        blocks.append(
+            {
+                "type": "text",
+                "text": policy.semi_static_system,
+                "cache_control": _anthropic_cache_control(policy.anthropic_ttl),
+            }
+        )
     if policy.dynamic_system:
         blocks.append({"type": "text", "text": policy.dynamic_system})
-    if not blocks:
-        return None
-    # breakpoint روی static و semi_static (نه datetime/دانش)
-    cached_count = 0
-    if policy.static_system:
-        cached_count += 1
-    if policy.semi_static_system:
-        cached_count += 1
-    for index in range(cached_count):
-        ctrl = dict(ANTHROPIC_EPHEMERAL_CACHE)
-        if policy.anthropic_ttl and policy.anthropic_ttl != "5m":
-            ctrl["ttl"] = policy.anthropic_ttl
-        blocks[index] = {**blocks[index], "cache_control": ctrl}
-    return blocks
+    return blocks or None
 
 
 def anthropic_request_cache_control(
@@ -216,6 +227,7 @@ def merge_provider_extra(
             "dynamic_system": policy.dynamic_system,
             "auto_cache_conversation": policy.auto_cache_conversation,
             "anthropic_ttl": policy.anthropic_ttl,
+            "anthropic_static_ttl": policy.anthropic_static_ttl,
             "openai_retention": policy.openai_retention,
         }
     return out or None
@@ -237,6 +249,9 @@ def extract_prompt_cache_policy(
         dynamic_system=str(raw.get("dynamic_system") or ""),
         auto_cache_conversation=bool(raw.get("auto_cache_conversation", True)),
         anthropic_ttl=str(raw.get("anthropic_ttl") or ANTHROPIC_PROMPT_CACHE_TTL),
+        anthropic_static_ttl=str(
+            raw.get("anthropic_static_ttl") or ANTHROPIC_STATIC_PROMPT_CACHE_TTL
+        ),
         openai_retention=str(raw.get("openai_retention") or OPENAI_PROMPT_CACHE_RETENTION),
     )
 
@@ -276,11 +291,10 @@ def normalize_anthropic_usage(usage: Any) -> LLMUsageDetails:
 
 
 def usage_context_fields(details: LLMUsageDetails) -> Dict[str, Any]:
-    if details.cache_read_tokens <= 0 and details.cache_creation_tokens <= 0:
-        if details.cached_tokens <= 0:
-            return {}
+    ratio = round(details.cache_hit_ratio(), 4)
     return {
         "prompt_cache_read_tokens": details.cache_read_tokens,
         "prompt_cache_creation_tokens": details.cache_creation_tokens,
-        "prompt_cache_hit_ratio": round(details.cache_hit_ratio(), 4),
+        "prompt_cache_hit_ratio": ratio,
+        "cache_hit": ratio,
     }

@@ -59,28 +59,22 @@ class LegacyArchive:
 
 def parse_legacy_archive(zip_bytes: bytes) -> LegacyArchive:
     if not zip_bytes:
-        raise ApiError("LEGACY_ARCHIVE_EMPTY", "آرشیو خالی است", http_status=400)
+        raise ApiError("LEGACY_ARCHIVE_EMPTY", "LEGACY_ARCHIVE_EMPTY", http_status=400)
     try:
         zf = zipfile.ZipFile(BytesIO(zip_bytes), mode="r")
     except zipfile.BadZipFile as exc:
-        raise ApiError(
-            "LEGACY_ARCHIVE_INVALID",
-            "فایل آرشیو نسخه قدیم معتبر نیست",
+        raise ApiError("LEGACY_ARCHIVE_INVALID", "LEGACY_ARCHIVE_INVALID",
             http_status=400,
         ) from exc
 
     try:
         manifest = json.loads(zf.read(ARCHIVE_MANIFEST).decode("utf-8"))
     except KeyError as exc:
-        raise ApiError(
-            "LEGACY_ARCHIVE_INVALID",
-            "manifest.json در آرشیو یافت نشد",
+        raise ApiError("LEGACY_ARCHIVE_INVALID", "LEGACY_ARCHIVE_INVALID",
             http_status=400,
         ) from exc
     except json.JSONDecodeError as exc:
-        raise ApiError(
-            "LEGACY_ARCHIVE_INVALID",
-            "manifest.json نامعتبر است",
+        raise ApiError("LEGACY_ARCHIVE_INVALID", "LEGACY_ARCHIVE_INVALID",
             http_status=400,
         ) from exc
 

@@ -18,7 +18,7 @@ router = APIRouter(prefix="/admin/ai/models", tags=["admin-ai-models"])
 
 def _require_admin(ctx: AuthContext) -> None:
     if not ctx.has_app_permission("system_settings"):
-        raise ApiError("FORBIDDEN", "فقط مدیر سیستم می‌تواند مدل‌ها را مدیریت کند", http_status=403)
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
 
 
 def _serialize(model: AIModel) -> Dict[str, Any]:
@@ -35,9 +35,7 @@ def _normalize_reasoning_effort(value: Any) -> Optional[str]:
     if not normalized:
         return None
     if normalized not in REASONING_EFFORT_LEVELS:
-        raise ApiError(
-            "INVALID_REASONING_EFFORT",
-            "سطح تلاش استدلال نامعتبر است (minimal/low/medium/high)",
+        raise ApiError("INVALID_REASONING_EFFORT", "INVALID_REASONING_EFFORT",
             http_status=400,
         )
     return normalized
@@ -70,7 +68,7 @@ async def get_ai_model(
     repo = AIModelRepository(db)
     model = repo.get_by_id(model_id)
     if not model:
-        raise ApiError("MODEL_NOT_FOUND", "مدل یافت نشد", http_status=404)
+        raise ApiError("MODEL_NOT_FOUND", "MODEL_NOT_FOUND", http_status=404)
     return success_response(_serialize(model), request)
 
 
@@ -84,10 +82,10 @@ async def create_ai_model(
     _require_admin(ctx)
     code = str(payload.get("code") or "").strip()
     if not code:
-        raise ApiError("CODE_REQUIRED", "کد مدل الزامی است", http_status=400)
+        raise ApiError("CODE_REQUIRED", "CODE_REQUIRED", http_status=400)
     repo = AIModelRepository(db)
     if repo.get_by_code(code):
-        raise ApiError("DUPLICATE_MODEL_CODE", "کد مدل تکراری است", http_status=400)
+        raise ApiError("DUPLICATE_MODEL_CODE", "DUPLICATE_MODEL_CODE", http_status=400)
 
     model = AIModel(
         code=code,
@@ -108,7 +106,7 @@ async def create_ai_model(
     db.add(model)
     db.commit()
     db.refresh(model)
-    return success_response(_serialize(model), request, "مدل با موفقیت ایجاد شد")
+    return success_response(_serialize(model), request, "MODEL_CREATED")
 
 
 @router.put("/{model_id}", summary="ویرایش مدل AI")
@@ -123,7 +121,7 @@ async def update_ai_model(
     repo = AIModelRepository(db)
     model = repo.get_by_id(model_id)
     if not model:
-        raise ApiError("MODEL_NOT_FOUND", "مدل یافت نشد", http_status=404)
+        raise ApiError("MODEL_NOT_FOUND", "MODEL_NOT_FOUND", http_status=404)
 
     allowed = (
         "display_name",
@@ -149,7 +147,7 @@ async def update_ai_model(
 
     db.commit()
     db.refresh(model)
-    return success_response(_serialize(model), request, "مدل با موفقیت به‌روزرسانی شد")
+    return success_response(_serialize(model), request, "MODEL_UPDATED")
 
 
 @router.delete("/{model_id}", summary="غیرفعال کردن مدل AI")
@@ -163,10 +161,10 @@ async def deactivate_ai_model(
     repo = AIModelRepository(db)
     model = repo.get_by_id(model_id)
     if not model:
-        raise ApiError("MODEL_NOT_FOUND", "مدل یافت نشد", http_status=404)
+        raise ApiError("MODEL_NOT_FOUND", "MODEL_NOT_FOUND", http_status=404)
     model.is_active = False
     db.commit()
-    return success_response({"id": model.id}, request, "مدل با موفقیت غیرفعال شد")
+    return success_response({"id": model.id}, request, "MODEL_DISABLED")
 
 
 @router.post("/seed-from-config", summary="ایجاد خودکار مدل‌ها از تنظیمات")
@@ -179,4 +177,4 @@ async def seed_models_endpoint(
 ) -> Dict[str, Any]:
     _require_admin(ctx)
     result = seed_models_from_config(db, include_presets=include_presets, force=force)
-    return success_response(result, request, "عملیات seed انجام شد")
+    return success_response(result, request, "SEED_DONE")

@@ -21,7 +21,7 @@ def get_transfer_handler(args, context):
 
     data = mcp_run(get_transfer, mcp_db(context), int(args["document_id"]))
     if not data or int(data.get("business_id") or 0) != mcp_bid(context):
-        raise ValueError("سند انتقال در کسب‌وکار متصل یافت نشد")
+        raise ValueError("AI_VE_3e1fa4110af0")
     return _public_doc(data)
 
 
@@ -43,7 +43,7 @@ def get_crm_activity_handler(args, context):
         .first()
     )
     if not activity:
-        raise ValueError("فعالیت CRM در کسب‌وکار متصل یافت نشد")
+        raise ValueError("AI_VE_ec80d2ab4e00")
     from app.services.crm_enterprise_service import guard_activity
     guard_activity(db, bid, context["user_context"], activity)
     person = getattr(activity, "person", None)

@@ -18,9 +18,7 @@ def _ctx(context: Dict[str, Any]):
 	db = context["db"]
 	business_id = int(context["business_id"])
 	if not check_procurement_plugin_active(db, business_id):
-		raise ApiError(
-			"PROCUREMENT_PLUGIN_NOT_ACTIVE",
-			"افزونه تدارکات برای این کسب‌وکار فعال نیست. داده خرید را حدس نزن.",
+		raise ApiError("PROCUREMENT_PLUGIN_NOT_ACTIVE", "PROCUREMENT_PLUGIN_NOT_ACTIVE",
 			http_status=403,
 		)
 	return db, business_id, context["user_context"].get_user_id()
