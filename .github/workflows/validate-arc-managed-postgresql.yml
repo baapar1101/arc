@@ -147,7 +147,9 @@ jobs:
           from app.core.settings import get_settings
           settings = get_settings()
           assert settings.db_host == "127.0.0.1" and settings.db_name == "rehearsal"
-          assert ScriptDirectory("migrations").get_heads() == ["20261201_000001_ai_skills_repair"]
+          from app.services.telephony.gateway_edge_preflight import EXPECTED_EDGE_REVISION
+          assert ScriptDirectory("migrations").get_heads() == [EXPECTED_EDGE_REVISION]
+          assert EXPECTED_EDGE_REVISION == "20261201_000001_ai_skills_repair"
           PY
           python scripts/check_migration_branches.py --upgrade
           python - <<'PY'

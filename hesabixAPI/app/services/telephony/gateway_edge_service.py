@@ -31,6 +31,8 @@ class EdgeConfig:
     child_env: dict = field(repr=False)
     turnover: bool = False
     browser_origin: str | None = None
+    expected_db_host: str = ""
+    expected_db_name: str = ""
 
 
 def load_config(env):
@@ -105,7 +107,10 @@ def load_config(env):
         PYTHONUNBUFFERED="1",PYTHONDONTWRITEBYTECODE="1")
     from app.services.telephony.gateway_browser_origin import validate_browser_origin
     browser_origin=validate_browser_origin(env.get("ARC_EDGE_BROWSER_ORIGIN") or None)
-    return EdgeConfig(business_id,pbx_id,port,entry,cert,key,ca,child,turnover=="1",browser_origin)
+    expected_host=required("ARC_EDGE_EXPECTED_DB_HOST")
+    expected_name=required("ARC_EDGE_EXPECTED_DB_NAME")
+    return EdgeConfig(business_id,pbx_id,port,entry,cert,key,ca,child,turnover=="1",
+        browser_origin,expected_host,expected_name)
 
 
 def validate(config):
@@ -116,6 +121,8 @@ def validate(config):
     if settings.arc_database_url is None or settings.sqlalchemy_echo or not 1<=settings.db_pool_timeout<=2:
         raise ValueError("Managed database and bounded quiet pool required")
     url = managed_postgres_url(settings.arc_database_url.get_secret_value(),root_cert=settings.arc_db_ssl_root_cert)
+    if url.host!=config.expected_db_host or url.database!=config.expected_db_name:
+        raise ValueError("Managed database does not match approved staging target")
     managed_media_redis_endpoint(settings)
     ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(str(config.cert),str(config.key))
     ssl.create_default_context(cafile=str(config.ca))
@@ -127,7 +134,7 @@ def validate(config):
 async def serve(config,settings,url):
     from adapters.db.session import SessionLocal,engine
     from app.core.security import hash_api_key
-    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis
+    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis,probe_release_identity
     from app.core.managed_redis import managed_media_redis_client
     from app.services.telephony.distributed_gateway import MediaGateway
     from app.services.telephony.gateway_grants import TunnelSessionStore
@@ -146,6 +153,7 @@ async def serve(config,settings,url):
         redis = managed_media_redis_client(settings)
         await probe_media_redis(redis)
         listener = connect_listener(url)
+        probe_release_identity(listener,expected_database=config.expected_db_name)
         probe_postgres(listener,business_id=config.business_id,pbx_id=config.pbx_id,
             token_digest=hash_api_key(config.child_env["HESABIX_CONNECTOR_TOKEN"]))
         if stop.is_set():
@@ -182,10 +190,11 @@ async def serve(config,settings,url):
 async def preflight(config,settings,url):
     from app.core.security import hash_api_key
     from app.core.managed_redis import managed_media_redis_client
-    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis,probe_local,probe_business_api
+    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis,probe_local,probe_business_api,probe_release_identity
     local=probe_local(config)
     listener=connect_listener(url)
     try:
+        revision=probe_release_identity(listener,expected_database=config.expected_db_name)
         postgres=probe_postgres(listener,business_id=config.business_id,pbx_id=config.pbx_id,
             token_digest=hash_api_key(config.child_env["HESABIX_CONNECTOR_TOKEN"]))
     finally:
@@ -197,7 +206,8 @@ async def preflight(config,settings,url):
         await client.aclose()
     api=probe_business_api(config)
     return {"status":"preflight_passed","local":local,"postgresql":postgres,
-            "media_redis":media,"business_api":api,"journal_review_required":True,
+            "media_redis":media,"business_api":api,"release_identity":revision,
+            "journal_review_required":True,
             "production_ready":False}
 
 

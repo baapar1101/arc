@@ -492,7 +492,7 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
                 media_ticket_hash=hash_api_key("ci-ticket"),expires_at=datetime.utcnow()+timedelta(minutes=2)),
         ])
     if change=="private_auth_turnover":
-        from app.services.telephony.gateway_edge_preflight import probe_postgres
+        from app.services.telephony.gateway_edge_preflight import probe_postgres,probe_release_identity,EXPECTED_EDGE_REVISION
         from psycopg2 import sql
         args,kwargs=store.engine.dialect.create_connect_args(store.engine.url)
         probe=psycopg2.connect(*args,**kwargs)
@@ -500,6 +500,11 @@ def test_combined_runtime_revocation(store, monkeypatch, change):
             probe.autocommit=True
             with probe.cursor() as cur:
                 cur.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(store.schema)))
+            assert probe_release_identity(probe,expected_database="rehearsal")=={
+                "database_identity_verified":True,"migration_revision_verified":True,
+                "revision":EXPECTED_EDGE_REVISION}
+            with pytest.raises(RuntimeError):
+                probe_release_identity(probe,expected_database="wrong-database")
             result=probe_postgres(probe,business_id=201,pbx_id=101,
                 token_digest=hash_api_key("ci-connector"))
             assert result["listen_verified"] and result["connector_scope_verified"]

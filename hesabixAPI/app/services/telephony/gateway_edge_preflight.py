@@ -32,6 +32,30 @@ def connect_listener(url):
         raise
 
 
+# Exact reviewed migration head for this image. CI checks it against Alembic.
+EXPECTED_EDGE_REVISION = "20261201_000001_ai_skills_repair"
+
+
+def probe_release_identity(connection,*,expected_database):
+    """Read-only exact revision and database identity gate; no migrations."""
+    if (connection.closed or not connection.autocommit or not connection.info.ssl_in_use
+            or not isinstance(expected_database,str) or not expected_database):
+        raise ValueError("Explicit TLS database identity required")
+    with connection.cursor() as cur:
+        cur.execute("BEGIN READ ONLY")
+        try:
+            cur.execute("SELECT current_database()")
+            if cur.fetchone()!=(expected_database,):
+                raise RuntimeError("Database identity mismatch")
+            cur.execute("SELECT version_num FROM public.alembic_version")
+            if cur.fetchall()!=[(EXPECTED_EDGE_REVISION,)]:
+                raise RuntimeError("Database revision mismatch")
+        finally:
+            cur.execute("ROLLBACK")
+    return {"database_identity_verified":True,"migration_revision_verified":True,
+            "revision":EXPECTED_EDGE_REVISION}
+
+
 def probe_postgres(connection,*,business_id,pbx_id,token_digest):
     """Use a fresh dedicated autocommit connection, not an active listener.
 
@@ -115,26 +139,32 @@ def probe_local(config):
     server.load_cert_chain(str(config.cert),str(config.key))
     client=ssl.create_default_context(cafile=str(config.ca))
     client.minimum_version=ssl.TLSVersion.TLSv1_2
-    ci,co,si,so=(ssl.MemoryBIO() for _ in range(4))
-    c=client.wrap_bio(ci,co,server_hostname="127.0.0.1")
-    s=server.wrap_bio(si,so,server_side=True)
-    done=[False,False]
-    for _ in range(32):
-        for i,peer in enumerate((c,s)):
-            if not done[i]:
-                try:
-                    peer.do_handshake()
-                    done[i]=True
-                except (ssl.SSLWantReadError,ssl.SSLWantWriteError):
-                    pass
-        if co.pending:
-            si.write(co.read())
-        if so.pending:
-            ci.write(so.read())
-        if all(done):
-            break
-    if not all(done):
-        raise RuntimeError("Local TLS verification failed")
+    # Verify the loopback IP for the child Connector and the separate DNS
+    # identity used by Nginx when browser ingress is explicitly configured.
+    hostnames=["127.0.0.1"]
+    if getattr(config,"browser_origin",None) is not None:
+        hostnames.append("arc-edge.internal")
+    for hostname in hostnames:
+        ci,co,si,so=(ssl.MemoryBIO() for _ in range(4))
+        c=client.wrap_bio(ci,co,server_hostname=hostname)
+        s=server.wrap_bio(si,so,server_side=True)
+        done=[False,False]
+        for _ in range(32):
+            for i,peer in enumerate((c,s)):
+                if not done[i]:
+                    try:
+                        peer.do_handshake()
+                        done[i]=True
+                    except (ssl.SSLWantReadError,ssl.SSLWantWriteError):
+                        pass
+            if co.pending:
+                si.write(co.read())
+            if so.pending:
+                ci.write(so.read())
+            if all(done):
+                break
+        if not all(done):
+            raise RuntimeError("Local TLS verification failed")
     ports=(config.port,int(config.child_env["AUDIOSOCKET_PORT"]))
     probes=[]
     try:
@@ -146,7 +176,8 @@ def probe_local(config):
         for sock in probes:
             sock.close()
     ami=probe_ami(config.child_env)
-    return {"tls_hostname_verified":True,"loopback_ports_available":True,**ami}
+    return {"tls_hostname_verified":True,"ingress_upstream_hostname_verified":
+            "arc-edge.internal" in hostnames,"loopback_ports_available":True,**ami}
 
 
 def probe_ami(env):

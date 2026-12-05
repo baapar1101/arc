@@ -18,9 +18,14 @@ docker build -f docker/media-edge/Dockerfile -t arc-media-edge:staging .
 
 Copy edge.staging.env.example to edge.staging.env outside version control.
 Provide authorized staging secrets. The PostgreSQL URL must be direct TLS
-(no transaction pooler); media Redis must be a dedicated TLS noeviction store
+(no transaction pooler). Set ARC_EDGE_EXPECTED_DB_HOST and
+ARC_EDGE_EXPECTED_DB_NAME independently from the approved staging inventory;
+configuration refuses a DSN with a different host or database name.
+Media Redis must be a dedicated TLS noeviction store
 separate from queue and cache. API_KEY_PEPPER must match the staging API.
-Install a server certificate with IP SAN 127.0.0.1 and its trusted CA. Ensure
+Install a server certificate with IP SAN 127.0.0.1 and its trusted CA.
+If ARC_EDGE_BROWSER_ORIGIN is configured, the same certificate must also
+contain DNS SAN arc-edge.internal for the verified Nginx upstream. Ensure
 the UID 10001 can read the certs, the private key is mode 0600, and journal/
 is owned by UID/GID 10001 with mode 0700. Do not commit secrets or key files.
 
@@ -119,7 +124,9 @@ fresh connection. Media Redis must answer PING and INFO with primary role
 and noeviction policy. INFO must be allowed by the staging Redis ACL; a
 provider that cannot report these fields fails this conservative gate.
 No persistent writes, triggers, test keys, AMI actions or business API calls.
-The service repeats PostgreSQL and media Redis checks at startup. Counts of
+The service repeats PostgreSQL and media Redis checks at startup, including
+an exact read-only public.alembic_version gate for the image's reviewed
+migration head. A mismatch refuses startup; never auto-migrate. Counts of
 matching notification trigger names are informational, not proof that the
 triggers are trustworthy or installed; the production trigger migration is
 still not implemented. This checks the media store only, not cache/queue
