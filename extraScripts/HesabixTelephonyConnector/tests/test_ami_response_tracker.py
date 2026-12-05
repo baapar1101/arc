@@ -129,6 +129,8 @@ class CorrelationTests(unittest.TestCase):
         try:
             cmd = dict(command_id="ci-inbound",session_id=sid,audiosocket_uuid=audio,
                        call_id=123,uniqueid=uid,channel=channel)
+            dtmf = dict(cmd,bridge_id=str(uuid.uuid4()),digit="5")
+            self.assertIsNone(sink.dtmf_channel(dtmf))
             self.assertIsNone(sink.claim_inbound(cmd))
             sink.observe(dict(Event="UserEvent",UserEvent="HesabixInboundSoftphone",
                               Uniqueid=uid,Channel=channel))
@@ -162,8 +164,16 @@ class CorrelationTests(unittest.TestCase):
             body = json.loads(peer.recv(2048))
             self.assertEqual((body["action_id"],body["unique_id"],body["audio_uuid"]),
                              (actions[1].action_id,uid,audio))
+            self.assertEqual(sink.dtmf_channel(dtmf),channel)
+            for invalid in (dict(channel="PJSIP/other"),dict(uniqueid="wrong"),
+                            dict(call_id=124),dict(session_id=str(uuid.uuid4())),
+                            dict(audiosocket_uuid=str(uuid.uuid4())),dict(bridge_id="bad"),
+                            dict(digit="12"),dict(digit="\r\n"),dict(digit="")):
+                self.assertIsNone(sink.dtmf_channel(dict(dtmf,**invalid)))
+            self.assertIsNone(sink.dtmf_channel(cmd))
             sink.observe(dict(Event="Hangup",Uniqueid=uid))
             self.assertEqual(json.loads(peer.recv(2048)),dict(body,type="ended"))
+            self.assertIsNone(sink.dtmf_channel(dtmf))
         finally:
             ami.close()
             wire.close()

@@ -1052,12 +1052,27 @@ def main() -> int:
 								if audio_server.has_connection(as_uuid):
 									_notify_bridge_active(session_id, as_uuid, call_id=cmd.get("call_id"))
 						elif ctype == "softphone_dtmf":
-							channel = cmd.get("channel")
-							digit = str(cmd.get("digit") or "")
-							if channel and digit:
-								ami.play_dtmf(str(channel), digit)
+							if unified_mode=="1":
+								# No legacy channel fallback in the distributed runtime.
+								channel = evidence.dtmf_channel(cmd) if evidence is not None else None
+								with media_lock:
+									sid,audio = cmd.get("session_id"),cmd.get("audiosocket_uuid")
+									if (channel and session_to_as_uuid.get(sid)==audio
+											and as_uuid_to_session.get(audio)==sid
+											and session_to_call_id.get(sid)==cmd.get("call_id")
+											and session_to_bridge_id.get(sid)==cmd.get("bridge_id")
+											and bridge_journal is not None and bridge_journal.state(audio)=="active"
+											and audio_server.has_connection(audio)):
+										ami.play_dtmf(channel,cmd["digit"])
+									else:
+										accepted, reason = False, "unsupported_or_invalid"
 							else:
-								accepted, reason = False, "unsupported_or_invalid"
+								channel = cmd.get("channel")
+								digit = str(cmd.get("digit") or "")
+								if channel and digit:
+									ami.play_dtmf(str(channel), digit)
+								else:
+									accepted, reason = False, "unsupported_or_invalid"
 						elif ctype == "hangup":
 							raw_channels = cmd.get("channels") if isinstance(cmd.get("channels"), list) else []
 							_hangup_session(

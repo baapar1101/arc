@@ -217,6 +217,35 @@ class DispatchEvidenceSink:
                     self._send(dict(body,type="ended"))
 
     @_serialized
+    def dtmf_channel(self,command):
+        """Resolve only an active, confirmed inbound physical leg.
+
+        Outbound Local channel identity is not proof of a far-end leg.
+        Never use a caller-supplied channel without matching AMI evidence.
+        """
+        if self._closed:
+            return None
+        try:
+            uid,channel = command["uniqueid"],command["channel"]
+            sid,audio = _uuid(command["session_id"]),_uuid(command["audiosocket_uuid"])
+            _uuid(command["bridge_id"])
+            call,digit = command["call_id"],command["digit"]
+            if (not self._header(uid) or not self._header(channel)
+                    or type(call) is not int or call<1
+                    or not isinstance(digit,str) or len(digit)!=1
+                    or digit not in "0123456789*#ABCD"):
+                return None
+            body = self._active.get(uid)
+            if (body is None or uid in self._ended or audio in self._detached_audio
+                    or (body["session_id"],body["audio_uuid"],body["call_id"])!=(sid,audio,call)
+                    or self._redirect_ready.get(uid)!=(channel,audio)
+                    or self.lookup(audio,True)!=(sid,call)):
+                return None
+            return channel
+        except Exception:
+            return None
+
+    @_serialized
     def audio_detached(self,audio):
         """Trusted exact physical owner callback, not an AMI acknowledgment.
 
