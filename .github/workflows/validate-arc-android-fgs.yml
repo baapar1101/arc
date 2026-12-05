@@ -26,6 +26,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.50.2'
           cache: true
       - uses: android-actions/setup-android@v4.0.3
         with:
@@ -34,9 +35,23 @@ jobs:
         run: |
           flutter pub get
           command -v sdkmanager
-          sdkmanager "platforms;android-36" "ndk;27.0.12077973"
-          test -s "$ANDROID_HOME/ndk/27.0.12077973/source.properties"
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358"
+          test -s "$ANDROID_HOME/ndk/28.2.13676358/source.properties"
           flutter doctor -v
+      - name: Configure isolated Gradle dependency resolution
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          install -m 644 tool/arc_ci_repositories.init.gradle "$HOME/.gradle/init.d/arc-ci-repositories.gradle"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Compile debug integration target before emulator
+        run: |
+          set -o pipefail
+          flutter build apk --debug --target integration_test/arc_android_fgs_test.dart --verbose > "$RUNNER_TEMP/arc-android-build.log" 2>&1 || {
+            tail -n 180 "$RUNNER_TEMP/arc-android-build.log"
+            exit 1
+          }
       - name: Enable KVM
         working-directory: .
         run: |

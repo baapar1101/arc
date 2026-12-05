@@ -1,0 +1,32 @@
+// CI only. Installed in GRADLE_USER_HOME/init.d, including Flutter's
+// composite plugin build. Do not change developer/offline mirror settings.
+// Google's public Central mirror is used for Maven Central coordinates;
+// Google Android Maven remains separate. Keep official fallback endpoints.
+def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+def addCanonical = { repos ->
+    repos.maven { url = uri(centralMirror) }
+    repos.google()
+    repos.mavenCentral()
+}
+def prependCanonical = { repos ->
+    def existing = repos.toList()
+    def mirror = repos.maven { url = uri(centralMirror) }
+    // Move the mirror ahead of the portal's Maven Central redirect.
+    repos.remove(mirror)
+    repos.addFirst(mirror)
+}
+gradle.beforeSettings { settings ->
+    addCanonical(settings.pluginManagement.repositories)
+    settings.pluginManagement.repositories.gradlePluginPortal()
+}
+gradle.settingsEvaluated { settings ->
+    def dir = settings.settingsDir.canonicalPath.replace('\\','/')
+    if (dir.endsWith('/flutter_tools/gradle')) {
+        prependCanonical(settings.pluginManagement.repositories)
+        prependCanonical(settings.dependencyResolutionManagement.repositories)
+    }
+}
+gradle.beforeProject { project ->
+    addCanonical(project.buildscript.repositories)
+    addCanonical(project.repositories)
+}
