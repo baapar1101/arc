@@ -141,7 +141,7 @@ def validate(config):
 async def serve(config,settings,url):
     from adapters.db.session import SessionLocal,engine
     from app.core.security import hash_api_key
-    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis,probe_release_identity
+    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_redis_isolation,probe_release_identity
     from app.core.managed_redis import managed_media_redis_client
     from app.services.telephony.distributed_gateway import MediaGateway
     from app.services.telephony.gateway_grants import TunnelSessionStore
@@ -158,7 +158,7 @@ async def serve(config,settings,url):
     redis = listener = runtime = registry = None
     try:
         redis = managed_media_redis_client(settings)
-        await probe_media_redis(redis)
+        await probe_redis_isolation(settings,redis)
         listener = connect_listener(url)
         probe_release_identity(listener,expected_database=config.expected_db_name)
         probe_postgres(listener,business_id=config.business_id,pbx_id=config.pbx_id,
@@ -197,7 +197,7 @@ async def serve(config,settings,url):
 async def preflight(config,settings,url):
     from app.core.security import hash_api_key
     from app.core.managed_redis import managed_media_redis_client
-    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_media_redis,probe_local,probe_business_api,probe_release_identity
+    from app.services.telephony.gateway_edge_preflight import connect_listener,probe_postgres,probe_redis_isolation,probe_local,probe_business_api,probe_release_identity
     local=probe_local(config)
     listener=connect_listener(url)
     try:
@@ -208,12 +208,12 @@ async def preflight(config,settings,url):
         listener.close()
     client=managed_media_redis_client(settings)
     try:
-        media=await probe_media_redis(client)
+        redis_roles=await probe_redis_isolation(settings,client)
     finally:
         await client.aclose()
     api=probe_business_api(config)
     return {"status":"preflight_passed","local":local,"postgresql":postgres,
-            "media_redis":media,"business_api":api,"release_identity":revision,
+            "redis_roles":redis_roles,"business_api":api,"release_identity":revision,
             "redis_targets_verified":True,"journal_review_required":True,
             "production_ready":False}
 

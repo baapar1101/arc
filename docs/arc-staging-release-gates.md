@@ -87,3 +87,14 @@ DNS endpoints do not prove separate physical stores; verify provider resource
 identities, policies and isolation independently. Do not derive approvals by
 copying the DSNs under review. Existing staging deployments must set these
 three new variables before starting the updated edge.
+
+## Runtime Redis isolation gate
+
+The edge preflight and startup additionally verify the three authenticated TLS
+Redis primaries have distinct standard INFO server run_id values. Queue and
+media must both report noeviction. Cache may use an eviction policy. No
+identity, credentials or raw INFO data are printed; only boolean results.
+The check uses no Redis writes or CONFIG changes. A provider that hides INFO,
+virtualizes runtime identities, or cannot provide the required policy must be
+qualified separately before use. Distinct point-in-time run IDs are not proof
+of physical isolation, failover behavior or a dedicated provider account.

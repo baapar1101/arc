@@ -191,3 +191,66 @@ def test_edge_redis_target_inventory_is_independent_and_role_scoped():
         with pytest.raises(ValueError) as exc:
             verify_staging_redis_targets(config, **(approved | patch))
         assert "DO_NOT_LOG" not in str(exc.value)
+
+
+def test_redis_isolation_rejects_shared_runtime_or_unavailable_identity(monkeypatch):
+    import asyncio
+    from app.services.telephony import gateway_edge_preflight as preflight
+
+    class Media:
+        identity = "c" * 40
+        async def ping(self):
+            return True
+        async def info(self, section):
+            return {"run_id": self.identity, "role": "master", "maxmemory_policy": "noeviction"}
+
+    def sync_role(config, *, queue):
+        return ("b" if queue else "a") * 40
+
+    monkeypatch.setattr(preflight, "_probe_sync_redis_role", sync_role)
+    media = Media()
+    result = asyncio.run(preflight.probe_redis_isolation(None, media))
+    assert result["distinct_runtime_identities"] and result["queue_noeviction"]
+    assert "a" * 40 not in repr(result)
+    for identity in ("a" * 40, "b" * 40, None, "invalid"):
+        media.identity = identity
+        with pytest.raises(RuntimeError):
+            asyncio.run(preflight.probe_redis_isolation(None, media))
+
+
+def test_queue_policy_refused_and_client_closed(monkeypatch):
+    from app.core import managed_redis
+    from app.services.telephony.gateway_edge_preflight import _probe_sync_redis_role
+
+    class Queue:
+        closed = False
+        def ping(self):
+            return True
+        def info(self, section):
+            return {"role": "master", "maxmemory_policy": "allkeys-lru"}
+        def close(self):
+            self.closed = True
+
+    client = Queue()
+    monkeypatch.setattr(managed_redis, "managed_redis_client", lambda *a, **kw: client)
+    with pytest.raises(RuntimeError, match="noeviction"):
+        _probe_sync_redis_role(None, queue=True)
+    assert client.closed
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="isolated Redis TLS fixtures required")
+def test_three_real_redis_runtime_identities():
+    import asyncio
+    from app.core.managed_redis import managed_media_redis_client
+    from app.services.telephony.gateway_edge_preflight import probe_redis_isolation
+    async def scenario():
+        config = Settings(_env_file=None)
+        media = managed_media_redis_client(config)
+        try:
+            result = await probe_redis_isolation(config, media)
+            assert result == {"cache_primary": True, "queue_primary": True,
+                              "queue_noeviction": True, "media_primary": True,
+                              "media_noeviction": True, "distinct_runtime_identities": True}
+        finally:
+            await media.aclose()
+    asyncio.run(scenario())

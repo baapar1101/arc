@@ -3,9 +3,11 @@
 No secrets, DSNs, raw exception messages, Redis keys, or customer rows in
 results. A successful report is point-in-time and is not production readiness.
 """
+import asyncio
 from hmac import compare_digest
 import http.client
 import json
+import re
 import secrets
 import socket
 import ssl
@@ -125,6 +127,47 @@ async def probe_media_redis(client):
     if memory.get("maxmemory_policy")!="noeviction" or replication.get("role")!="master":
         raise RuntimeError("Dedicated noeviction primary Redis required")
     return {"ping":True,"primary":True,"noeviction":True}
+
+
+def _redis_identity(server):
+    identity = server.get("run_id")
+    if not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{40}", identity):
+        raise RuntimeError("Redis runtime identity unavailable")
+    return identity
+
+
+def _probe_sync_redis_role(settings, *, queue):
+    from app.core.managed_redis import managed_redis_client
+    client = managed_redis_client(settings, queue=queue)
+    try:
+        if client.ping() is not True or client.info("replication").get("role") != "master":
+            raise RuntimeError("Redis primary unavailable")
+        if queue and client.info("memory").get("maxmemory_policy") != "noeviction":
+            raise RuntimeError("Dedicated noeviction queue Redis required")
+        return _redis_identity(client.info("server"))
+    finally:
+        client.close()
+
+
+async def probe_redis_isolation(settings, media_client):
+    """Verify point-in-time identities and policy, never expose run IDs.
+
+    Uses verified TLS clients only; no test keys, writes or CONFIG changes.
+    Providers that do not expose INFO or a standard Redis run_id are
+    unqualified until their isolation can be verified by a reviewed adapter.
+    Distinct runtime IDs do not prove long-term physical or account isolation.
+    """
+    # The sync clients have explicit connect/read timeouts. Run them off
+    # the event loop and close each client even on an error.
+    cache_id = await asyncio.to_thread(_probe_sync_redis_role, settings, queue=False)
+    queue_id = await asyncio.to_thread(_probe_sync_redis_role, settings, queue=True)
+    await probe_media_redis(media_client)
+    media_id = _redis_identity(await media_client.info("server"))
+    if len({cache_id, queue_id, media_id}) != 3:
+        raise RuntimeError("Redis roles resolve to a shared runtime")
+    return {"cache_primary": True, "queue_primary": True,
+            "queue_noeviction": True, "media_primary": True,
+            "media_noeviction": True, "distinct_runtime_identities": True}
 
 
 def probe_local(config):
