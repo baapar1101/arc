@@ -802,10 +802,10 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
         "call_id":301,"audio_uuid":audio,"command_id":"ci-auth",
         "action_id":"ci-auth-action","unique_id":"ci-auth-leg"}
     try:
-        async with app.app.router.lifespan_context(app.app):
+        async with app.app.app.router.lifespan_context(app.app.app):
             assert hub.credential_registry is registry
             assert runtime.health()["lifetime_admission_limit"]==(64 if turnover else 4)
-            assert not any(r.path=="/media/rehearsal" for r in app.app.routes)
+            assert not any(r.path=="/media/rehearsal" for r in app.app.app.routes)
             await connect("/ws/telephony/softphone",dict(client_auth,api_key="bad"),valid=False)
             await connect("/ws/telephony/connector/media",dict(connector_auth,connector_token="bad"),valid=False)
             tunnel_in,_ = await connect("/ws/telephony/connector/media",connector_auth)
