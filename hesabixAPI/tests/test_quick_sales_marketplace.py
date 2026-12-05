@@ -104,7 +104,7 @@ def test_mcp_actions_check_tenant_license_before_doing_work(monkeypatch, handler
     access = Mock(return_value=False)
     monkeypatch.setattr(quick_sales_plugin_dependency, "is_plugin_active", access)
     db = Mock()
-    with pytest.raises(ValueError, match="افزونه"):
+    with pytest.raises(ValueError, match="QUICK_SALES_PLUGIN_NOT_ACTIVE"):
         handler({"business_id": 7}, {"db": db, "business_id": 8})
     access.assert_called_once_with(db, 8, "quick_sales")
     assert not db.mock_calls

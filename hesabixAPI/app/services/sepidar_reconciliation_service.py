@@ -26,10 +26,15 @@ BANK_CHILDREN = {
 }
 
 
-def serialized(obj):
+def serialized(obj,db):
+    # Review the persisted transaction snapshot, rather than values retained in
+    # SQLAlchemy's weak identity map. An ORM expiration/GC must not change the
+    # approval hash of the same database state.
+    table=obj.__table__
+    stored=db.execute(select(*table.c).where(*(c==getattr(obj,c.name) for c in table.primary_key))).mappings().one()
     values={}
-    for column in obj.__table__.columns:
-        value=getattr(obj,column.name)
+    for column in table.columns:
+        value=stored[column.name]
         if value is not None and isinstance(column.type,Numeric):
             # NUMERIC reloads include the declared scale; newly assigned equal
             # Decimals need not. Hash monetary values independently of ORM
@@ -42,6 +47,7 @@ def serialized(obj):
 
 
 def build_plan(db, business_id):
+    db.flush()
     setting=db.scalars(select(SepidarImportSetting).where(SepidarImportSetting.business_id==business_id)).one()
     if setting.included_schemas or setting.included_tables:
         raise NativeConversionError('Reconciliation requires a complete source snapshot')
@@ -136,19 +142,19 @@ def build_plan(db, business_id):
     if len(selected)!=len(document_ids) or any(not (d.extra_info or {}).get('sepidar',{}).get('managed') for d in selected):
         raise NativeConversionError('Reconciliation target is missing or not source managed')
     snapshots={
-        'documents':[serialized(d) for d in sorted(selected,key=lambda d:d.id)],
-        'linked_documents':[serialized(d) for d in sorted(docs,key=lambda d:d.id)
+        'documents':[serialized(d,db) for d in sorted(selected,key=lambda d:d.id)],
+        'linked_documents':[serialized(d,db) for d in sorted(docs,key=lambda d:d.id)
             if d.id not in document_ids and retired.intersection((d.extra_info or {}).get('links',{}).get('receipt_payment_document_ids',[]))],
-        'document_lines':[serialized(r) for r in db.scalars(select(DocumentLine).where(DocumentLine.document_id.in_(document_ids)).order_by(DocumentLine.id))],
-        'invoice_item_lines':[serialized(r) for r in db.scalars(select(InvoiceItemLine).where(InvoiceItemLine.document_id.in_(document_ids)).order_by(InvoiceItemLine.id))],
-        'warehouse_documents':[serialized(d) for d in sorted(warehouse_docs,key=lambda d:d.id) if d.id in warehouse_ids],
-        'warehouse_document_lines':[serialized(r) for r in db.scalars(select(WarehouseDocumentLine).where(WarehouseDocumentLine.warehouse_document_id.in_(warehouse_ids)).order_by(WarehouseDocumentLine.id))],
-        'mappings':[serialized(m) for m in sorted(missing,key=lambda m:m.id)],
-        'club_snapshots':[serialized(r) for r in db.scalars(select(CustomerClubInvoiceSnapshot).where(CustomerClubInvoiceSnapshot.document_id.in_(document_ids)).order_by(CustomerClubInvoiceSnapshot.document_id))],
-        'club_ledger':[serialized(r) for r in db.scalars(select(CustomerClubLedger).where(CustomerClubLedger.reference_document_id.in_(document_ids)).order_by(CustomerClubLedger.id))],
+        'document_lines':[serialized(r,db) for r in db.scalars(select(DocumentLine).where(DocumentLine.document_id.in_(document_ids)).order_by(DocumentLine.id))],
+        'invoice_item_lines':[serialized(r,db) for r in db.scalars(select(InvoiceItemLine).where(InvoiceItemLine.document_id.in_(document_ids)).order_by(InvoiceItemLine.id))],
+        'warehouse_documents':[serialized(d,db) for d in sorted(warehouse_docs,key=lambda d:d.id) if d.id in warehouse_ids],
+        'warehouse_document_lines':[serialized(r,db) for r in db.scalars(select(WarehouseDocumentLine).where(WarehouseDocumentLine.warehouse_document_id.in_(warehouse_ids)).order_by(WarehouseDocumentLine.id))],
+        'mappings':[serialized(m,db) for m in sorted(missing,key=lambda m:m.id)],
+        'club_snapshots':[serialized(r,db) for r in db.scalars(select(CustomerClubInvoiceSnapshot).where(CustomerClubInvoiceSnapshot.document_id.in_(document_ids)).order_by(CustomerClubInvoiceSnapshot.document_id))],
+        'club_ledger':[serialized(r,db) for r in db.scalars(select(CustomerClubLedger).where(CustomerClubLedger.reference_document_id.in_(document_ids)).order_by(CustomerClubLedger.id))],
     }
     club_pids={r['person_id'] for r in snapshots['club_snapshots'] if r['person_id']}
-    snapshots['club_balances']=[serialized(r) for r in db.scalars(select(CustomerClubBalance).where(CustomerClubBalance.business_id==business_id,CustomerClubBalance.person_id.in_(club_pids)).order_by(CustomerClubBalance.id))]
+    snapshots['club_balances']=[serialized(r,db) for r in db.scalars(select(CustomerClubBalance).where(CustomerClubBalance.business_id==business_id,CustomerClubBalance.person_id.in_(club_pids)).order_by(CustomerClubBalance.id))]
     plan={'business_id':business_id,'database_name':setting.database_name,
         'missing':sorted([{'table':m.source_table,'source_id':m.source_id,'map_id':m.id,'target_table':m.target_table,'target_id':m.target_id} for m in missing],key=lambda r:(r['table'],r['source_id'])),
         'retire_document_ids':sorted(retired),'cancel_warehouse_ids':sorted(warehouse_ids),'replacements':sorted(replacements,key=lambda r:r['document_id']),

@@ -328,7 +328,7 @@ def test_instance_delete_rejects_sold():
     inst = MagicMock(status="sold", business_id=7)
     db = MagicMock()
     db.query.return_value.filter.return_value.first.return_value = inst
-    with pytest.raises(ValueError, match="فروخته"):
+    with pytest.raises(ValueError, match="AI_VE_25c534d2e69e"):
         delete_product_instance_handler({"instance_id": 4}, _ctx(db=db))
 
 
@@ -347,7 +347,7 @@ def test_warehouse_create_uses_tenant_service():
 
 def test_warehouse_delete_missing_raises():
     with patch("app.services.warehouse_service.delete_warehouse", return_value=False):
-        with pytest.raises(ValueError, match="انبار"):
+        with pytest.raises(ValueError, match="AI_VE_8e15991e11ba"):
             delete_warehouse_handler({"warehouse_id": 8}, _ctx())
 
 
@@ -404,7 +404,7 @@ def test_loan_update_rejects_other_tenant():
         "app.services.received_loan_facility_service.get_facility_by_id",
         return_value={"id": 3, "business_id": 8},
     ):
-        with pytest.raises(ValueError, match="تسهیل"):
+        with pytest.raises(ValueError, match="AI_VE_76a79ceda1ca"):
             update_loan_facility_handler({"facility_id": 3, "title": "وام"}, _ctx())
 
 
@@ -413,7 +413,7 @@ def test_fiscal_create_rejects_overlap():
     repo = MagicMock()
     repo.list_by_business.return_value = [other]
     with patch("adapters.db.repositories.fiscal_year_repo.FiscalYearRepository", return_value=repo):
-        with pytest.raises(ValueError, match="همپوشانی"):
+        with pytest.raises(ValueError, match="۱۴۰۴"):
             create_fiscal_year_handler(
                 {"title": "تکراری", "start_date": "2026-06-01", "end_date": "2026-12-01"},
                 _ctx(),
@@ -457,7 +457,7 @@ def test_club_replace_tiers_requires_plugin():
         "app.core.customer_club_plugin_dependency.check_customer_club_plugin_active",
         return_value=False,
     ):
-        with pytest.raises(ValueError, match="افزونه"):
+        with pytest.raises(ValueError, match="AI_VE_1ee46761947a"):
             replace_customer_club_tiers_handler({"tiers": []}, _ctx())
 
 

@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/l10n/app_localizations_fa.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/models/support_models.dart';
 import 'package:hesabix_ui/utils/support_ticket_clipboard.dart';
@@ -80,6 +81,7 @@ void main() {
       final text = formatSupportMessageForClipboard(
         message: _message(id: 1, senderType: 'user', content: 'سلام', firstName: 'علی'),
         formatDateTime: _formatDate,
+        l10n: AppLocalizationsFa(),
       );
 
       expect(text, contains('[2026/03/15 14:30]'));
@@ -97,6 +99,7 @@ void main() {
           firstName: 'سارا',
         ),
         formatDateTime: _formatDate,
+        l10n: AppLocalizationsFa(),
       );
 
       expect(text, contains('سارا (یادداشت داخلی)'));
@@ -122,6 +125,7 @@ void main() {
           ],
         ),
         formatDateTime: _formatDate,
+        l10n: AppLocalizationsFa(),
       );
 
       expect(text, contains('[پیوست: screenshot.png]'));
@@ -143,6 +147,7 @@ void main() {
         ],
         includeInternalNotes: true,
         formatDateTime: _formatDate,
+        l10n: AppLocalizationsFa(),
       );
 
       expect(text, contains('تیکت #42 — خطای ورود'));
@@ -169,6 +174,7 @@ void main() {
         ],
         includeInternalNotes: false,
         formatDateTime: _formatDate,
+        l10n: AppLocalizationsFa(),
       );
 
       expect(text, contains('پیام عمومی'));
