@@ -17,6 +17,40 @@
   <base href="/">
 
   <meta charset="UTF-8">
+  <script>
+    /* بلافاصله lang/dir را از تنظیمات ذخیره‌شده اعمال کن (پیش‌فرض: فارسی RTL) */
+    (function () {
+      function parseStored(raw) {
+        if (raw == null || raw === '') return null;
+        try { return JSON.parse(raw); } catch (e) { return raw; }
+      }
+      function langFromStorage() {
+        var keys = ['hesabix_locale', 'flutter.app_locale_code'];
+        for (var i = 0; i < keys.length; i++) {
+          var raw = null;
+          try { raw = localStorage.getItem(keys[i]); } catch (e) {}
+          if (!raw) continue;
+          var v = parseStored(raw);
+          var s = String(v != null ? v : raw).trim();
+          var tag = s.replace(/_/g, '-').replace(/^["']|["']$/g, '');
+          var parts = tag.split('-');
+          var code = (parts[0] || '').toLowerCase();
+          var region = (parts[1] || '').toUpperCase();
+          var known = { en: 1, fa: 1, ps: 1, ar: 1, tr: 1, ckb: 1, prs: 1 };
+          if (!known[code]) continue;
+          if (code === 'prs' || (code === 'fa' && region === 'AF')) return 'fa-AF';
+          return code;
+        }
+        return 'fa';
+      }
+      var loc = langFromStorage();
+      var html = document.documentElement;
+      var lang = loc === 'fa-AF' ? 'fa-AF' : loc;
+      var rtl = !(loc === 'en' || loc === 'tr');
+      html.setAttribute('lang', lang);
+      html.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+    })();
+  </script>
   <!-- Purge legacy Flutter service workers once per deploy (old SW + cache can mismatch CanvasKit). -->
   <script>
     (function () {
@@ -70,7 +104,7 @@
   <link rel="dns-prefetch" href="https://tamastore.ir">
   
   <!-- Preload critical resources for faster page loads -->
-  <link rel="preload" href="flutter_bootstrap.9ca54f6371ef7277.js" as="script">
+  <link rel="preload" href="flutter_bootstrap.5eb1d98339cfd76c.js" as="script">
   <link rel="preload" href="flutter_web_preload.js" as="script">
   <link rel="preload" href="assets/images/logo-light.svg" as="image" type="image/svg+xml">
   
@@ -1010,6 +1044,6 @@
 
   <script src="hesabix_voice_capture.js"></script>
   <script src="flutter_web_preload.js" defer></script>
-  <script src="flutter_bootstrap.9ca54f6371ef7277.js" defer></script>
+  <script src="flutter_bootstrap.5eb1d98339cfd76c.js" defer></script>
 </body>
 </html>
