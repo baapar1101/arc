@@ -58,7 +58,7 @@ def _response(call,command,replayed):
         "command_status":command.status,"replayed":replayed,"ami_confirmed":False}
 
 
-def enqueue_outbound(factory,business,pbx,api_key,node,tunnel_id,connector_digest,pinned,payload):
+def enqueue_outbound(factory,business,pbx,api_key,node,tunnel_id,connector_digest,pinned,payload,*,bridge_busy=False):
     from sqlalchemy import text
     from adapters.db.models.telephony import TelephonyCall,TelephonyCommand,TelephonyPbxConnection,TelephonySoftphoneSession
     from app.services.telephony.gateway_control_status import _authorize
@@ -105,7 +105,7 @@ def enqueue_outbound(factory,business,pbx,api_key,node,tunnel_id,connector_diges
                 return 409,None
             return 200,_response(call,existing,True)
         # A new request never replaces an existing or uncertain call.
-        if row.state!="registered" or row.call_id is not None:
+        if bridge_busy or row.state!="registered" or row.call_id is not None:
             return 409,None
         context,port,timeout=policy
         audio=str(uuid.uuid4())

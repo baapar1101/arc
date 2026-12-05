@@ -213,12 +213,9 @@ def build_session_control_routes(runtime,registry):
         if item and runtime.hub.get_client(sid) is item[0]:
             link,snapshot=item
             pinned=(snapshot.user_id,snapshot.key_id,snapshot.key_hash,snapshot.media_ticket_hash)
-        if outbound and (link is None or link.bridge_id or link.active_call_id):
-            # A bridge may already exist; permit an exact retry only via
-            # the existing request identity in the DB worker. No new call
-            # may be registered while an active socket bridge is present.
-            if link is None:
-                return reply(409,{"error":"session_changed"})
+        if outbound and link is None:
+            return reply(409,{"error":"session_changed"})
+        bridge_busy=bool(link and (link.bridge_id or link.active_call_id))
         busy=True
 
         async def operation():
@@ -227,7 +224,8 @@ def build_session_control_routes(runtime,registry):
                 if outbound:
                     from app.services.telephony.gateway_outbound_control import enqueue_outbound
                     code,value=await asyncio.to_thread(enqueue_outbound,registry.session_factory,
-                        business,pbx,key,runtime.hub.node_id,tunnel.tunnel_id,connector_digest,pinned,payload)
+                        business,pbx,key,runtime.hub.node_id,tunnel.tunnel_id,connector_digest,pinned,payload,
+                        bridge_busy=bridge_busy)
                     if code!=200:
                         return reply(code,{"error":"denied"})
                     if (not runtime.ready or not registry.connector_ready()
