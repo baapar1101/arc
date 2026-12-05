@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 15
     env:
       ARC_INGRESS_CI: '1'
+      ARC_BROWSER_CI: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,9 +27,10 @@ jobs:
       - name: Install isolated test dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y nginx
+          sudo apt-get install -y nginx libnss3-tools
           sudo systemctl stop nginx || true
-          python -m pip install pytest httpx "uvicorn[standard]" starlette "websockets>=14" redis sqlalchemy
-      - name: Validate actual reverse proxy
+          python -m pip install pytest httpx "uvicorn[standard]" starlette "websockets>=14" redis sqlalchemy playwright
+          python -m playwright install --with-deps chromium
+      - name: Validate actual reverse proxy and Chromium
         working-directory: hesabixAPI
         run: python -m pytest --noconftest tests/test_arc_tls_ingress.py -q -s
