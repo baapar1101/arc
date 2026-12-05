@@ -703,3 +703,15 @@ heartbeat or call dispatch. Real Asterisk CI verifies correct and wrong AMI
 credentials, and combined PostgreSQL CI checks the actual route, denied
 credentials/scope and unchanged heartbeat state. Production AmiClient's own
 login parser and actual ingress/control-plane routing remain separate gates.
+
+### Continuous call test publisher shutdown
+
+Run 47473948660 completed all seven tunnel drains but failed the final health
+assertion. The E2E test previously cancelled keepalive publishers at arbitrary
+await points. Cancellation inside MediaGateway._io invalidates the entire
+shared gateway by design. Normal detach now signals a cooperative stop and
+awaits the current bounded publish before physical shutdown; publisher errors
+remain fatal. Generation success is logged only after all health and cleanup
+assertions, with sanitized worker diagnostics on failure. Existing gateway
+cancelled-I/O regression and fail-closed behavior remain unchanged. The exact
+cause of the prior failure is not proven until retest. No production change.

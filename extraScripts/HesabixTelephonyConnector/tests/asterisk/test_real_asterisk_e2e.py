@@ -102,6 +102,7 @@ async def scenario():
     rings = asyncio.Queue(maxsize=4)
     reader = pump_task = relay_task = heartbeat_task = None
     beats = []
+    beat_stops = []
     with tempfile.TemporaryDirectory() as directory:
         journal = CommandJournal(directory,base_url="https://ci.example.invalid",
             business_id=scope[0],pbx_id=scope[1])
@@ -148,14 +149,29 @@ async def scenario():
                 and not unified._bridge._transport.update_pending,seconds=10)
             healthy()
             return runtime.handle_for(hosts[i])
-        async def keepalive(i):
-            # Only through the authorized client router. No direct socket
-            # writes, bypass, or preauthorization audio in this E2E test.
+        async def keepalive(i,stop):
+            # Never cancel an in-flight Redis publish during an ordinary
+            # detach: ambiguous Redis I/O deliberately fails the gateway.
             link = links[i]
-            while True:
+            while not stop.is_set():
                 await hub.forward_media_client_to_tunnel(link.session_id,bytes(320),
                     expected_socket=link.websocket)
-                await asyncio.sleep(.1)
+                try:
+                    await asyncio.wait_for(stop.wait(),.1)
+                except asyncio.TimeoutError:
+                    pass
+
+        def start_beat(i):
+            stop=asyncio.Event()
+            beat_stops.append(stop)
+            beats.append(asyncio.create_task(keepalive(i,stop)))
+
+        async def stop_beat(i):
+            beat_stops[i].set()
+            # Preserve exceptions; do not treat a failed publisher as a
+            # successful stop. Shield the in-flight operation from timeout.
+            await asyncio.wait_for(asyncio.shield(beats[i]),5)
+            healthy()
         async def echo(i,seed):
             healthy()
             link = links[i]
@@ -203,7 +219,7 @@ async def scenario():
             assert journal.outcome("e2e-outbound")== (True,"ami_confirmed")
             tunnel_id = next(iter(runtime._tunnels))
             binding,active,_ = runtime._tunnels[tunnel_id]
-            beats.append(asyncio.create_task(keepalive(0)))
+            start_beat(0)
             samples = [await echo(0,1200)]
             assert unified.reserve(o2.session_id,o2.audio_uuid)
             ami.originate_to_application("Local/500@arc-ci-inbound/n","Echo","",timeout_ms=10000)
@@ -221,15 +237,14 @@ async def scenario():
             assert tracker.register(cmd["command_id"],actions)
             h2 = await joined(1)
             assert journal.outcome(cmd["command_id"])==(True,"ami_confirmed")
-            beats.append(asyncio.create_task(keepalive(1)))
+            start_beat(1)
             assert set(runtime._tunnels)=={tunnel_id} and len(active)==2
             samples.extend(await asyncio.gather(echo(0,1200),echo(1,1700)))
             # Wait for a stable control boundary, then terminate only the
             # physical socket, never call the coordinator directly.
             await until(lambda:not unified._bridge._transport.update_pending
                 and all(g.expires_at-time.monotonic()>6 for g in active.values()),seconds=15)
-            beats[0].cancel()
-            await asyncio.gather(beats[0],return_exceptions=True)
+            await stop_beat(0)
             conn = unified._bridge.server.connection_identity(o1.audio_uuid)
             assert unified._bridge.server.shutdown_exact(o1.audio_uuid,conn)
             await until(lambda:runtime.handle_for(hosts[0]) is None
@@ -241,8 +256,7 @@ async def scenario():
             samples.append(await echo(1,1700))
             assert not unified.reserve(o1.session_id,o1.audio_uuid)
             assert control.frames.empty()
-            beats[1].cancel()
-            await asyncio.gather(beats[1],return_exceptions=True)
+            await stop_beat(1)
             conn = unified._bridge.server.connection_identity(o2.audio_uuid)
             assert unified._bridge.server.shutdown_exact(o2.audio_uuid,conn)
             await until(lambda:not runtime._tunnels and not runtime.client_router._bindings,seconds=8)
@@ -290,11 +304,9 @@ async def scenario():
                     tid=next(iter(runtime._tunnels))
                     assert tid not in tunnel_ids
                     tunnel_ids.add(tid)
-                    beat=asyncio.create_task(keepalive(i))
-                    beats.append(beat)
+                    start_beat(i)
                     samples.append(await echo(i,1200+i*100))
-                    beat.cancel()
-                    await asyncio.gather(beat,return_exceptions=True)
+                    await stop_beat(i)
                     # Deliberate physical detach; no direct coordinator.end.
                     conn=audio_server.connection_identity(obs.audio_uuid)
                     assert conn is not None and audio_server.shutdown_exact(obs.audio_uuid,conn)
@@ -313,14 +325,25 @@ async def scenario():
                             "client_bindings":len(runtime.client_router._bindings),
                             "active_evidence":len(observer._active)}),flush=True)
                         raise
-                    print("ARC_TURNOVER_GENERATION_OK "+str(i),flush=True)
                     assert not await redis.exists(handle.fence.key)
                     assert not unified.reserve(obs.session_id,obs.audio_uuid)
                     await hub.unregister_client(obs.session_id,websocket=links[i].websocket)
                     assert unified._bridge.server is audio_server and unified._thread is audio_thread
-                    assert audio_thread.is_alive() and runtime.ready and not unified.failed
+                    if not (audio_thread.is_alive() and runtime.ready and not unified.failed):
+                        print("ARC_TURNOVER_HEALTH_FAILED "+json.dumps({
+                            "call_index":i,"runtime":runtime.health(),
+                            "gateway_ready":runtime.supervisor.gateway.ready,
+                            "supervisor_ready":runtime.supervisor.ready,
+                            "notification_ready":runtime.pump.ready,
+                            "worker_status":[{"name":t.get_name(),"done":t.done(),
+                                "cancelled":t.cancelled(),
+                                "error_type":type(t.exception()).__name__ if t.done() and not t.cancelled() else None}
+                                for t in runtime._workers],
+                            "connector_failed":unified.failed,"listener_alive":audio_thread.is_alive()}),flush=True)
+                        raise AssertionError("Runtime lost health after detach")
                     assert not evidence._pending and not evidence._active
                     assert control.frames.empty()
+                    print("ARC_TURNOVER_GENERATION_OK "+str(i),flush=True)
                 assert len(tunnel_ids)==7 and runtime.health()["lifetime_admissions"]==8
                 assert len(evidence._seen)==8 and len(observer._seen)==8
                 print("ARC_REAL_ASTERISK_TURNOVER "+json.dumps({
@@ -334,10 +357,16 @@ async def scenario():
                 "echo_observation_ms":samples,"legacy_pcm_frames":0,
                 "production_pbx_verified":False}),flush=True)
         finally:
-            for task in [*beats,pump_task,heartbeat_task]:
+            for stop in beat_stops:
+                stop.set()
+            # Teardown must also avoid invalidating shared Redis I/O by
+            # cancelling a publisher. Each operation has its own deadline.
+            if beats:
+                await asyncio.gather(*beats,return_exceptions=True)
+            for task in [pump_task,heartbeat_task]:
                 if task is not None:
                     task.cancel()
-            await asyncio.gather(*(t for t in [*beats,pump_task,heartbeat_task] if t is not None),
+            await asyncio.gather(*(t for t in [pump_task,heartbeat_task] if t is not None),
                 return_exceptions=True)
             stopped.set()
             ami.close()
