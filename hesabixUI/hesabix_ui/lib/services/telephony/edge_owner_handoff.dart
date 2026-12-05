@@ -61,6 +61,12 @@ class EdgeOwnerHandoff {
     return false;
   }
 
+  /// An invalid route cannot spend the single-use release receipt.
+  String? consumeForRegistration(EdgeSoftphoneRoute route) {
+    if (route.businessId != businessId || route.pbxId != pbxId) return null;
+    return consume();
+  }
+
   String? consume() {
     if (_state!='released' || _discard) return null;
     _state='consumed';

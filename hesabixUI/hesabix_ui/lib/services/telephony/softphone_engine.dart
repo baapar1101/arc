@@ -361,13 +361,10 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       }
       return;
     }
-    final previousSid = returning ? handoff.consume() : (recovering ? sessionId : null);
+    String? previousSid = recovering ? sessionId : null;
     final previousTicket = recovering ? mediaTicket : null;
-    if (returning) {
-      if (previousSid == null) return;
-      _edgeHandoff=null;
-      _edgeRecoveryAttempted=true;
-    }
+    EdgeSoftphoneTransport? returnCandidate;
+    bool returnDispatched = false;
     if (recovering) {
       _edgeRecoveryAttempted = true;
       _edgeIdleRecoveryEligible = false;
@@ -385,11 +382,16 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
             isAndroid: supportsAndroidNotificationKeepAlive);
       final client = EdgeSoftphoneTransport(route: route, apiKey: key,
           sameContext: () => _edgeLoginCurrent(key));
+      if (returning) returnCandidate = client;
       if (recovering) prior.close();
       _edgeTransport = client;
       _edgeKey = key;
       bool currentRegistration() => _edgeSessionCurrent(client) && !_edgeEnding &&
-          _edgeCanRegister && epoch == _edgeLifecycleEpoch;
+          _edgeCanRegister && epoch == _edgeLifecycleEpoch &&
+          (!returning || returnDispatched ||
+              (identical(_edgeHandoff, handoff) && handoff.state == 'released' &&
+                  !handoff.discard));
+      if (!currentRegistration()) return;
       try {
         await Permission.microphone.request();
       } catch (_) {}
@@ -404,6 +406,18 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
       if (!currentRegistration()) {
         try { await _media?.stop(); } catch (_) {}
         return;
+      }
+      if (returning) {
+        // Consume only immediately before the first attempt, with the
+        // candidate transport already bound. No await between consumption
+        // and dispatch. Once attempted, an uncertain result stays fenced.
+        previousSid = handoff.consumeForRegistration(route);
+        if (previousSid == null) {
+          throw StateError('Released ownership receipt unavailable');
+        }
+        returnDispatched = true;
+        _edgeHandoff = null;
+        _edgeRecoveryAttempted = true;
       }
       final created = await client.createSession(recoverFrom: previousSid, clientInfo: {
         'platform': kIsWeb ? 'web' : 'android', 'engine': 'arc-edge-rehearsal', 'media': 'pcm_ws_v1_live',
@@ -458,6 +472,20 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {
       _edgeFail('Edge registration unconfirmed; no automatic retry');
     } finally {
+      if (returning && !returnDispatched) {
+        // No request was sent. Preserve the receipt, unless auth/lifecycle
+        // invalidated it, and remove only this unused candidate transport.
+        returnCandidate?.close();
+        if (returnCandidate != null && identical(_edgeTransport, returnCandidate)) {
+          _edgeTransport = null;
+          try { await _media?.stop(); } catch (_) {}
+          _media = null;
+          mediaReady = false;
+        }
+        if (!_disposed && state == SoftphoneConnectionState.connecting) {
+          _edgeFail('Edge return not dispatched; explicit registration required');
+        }
+      }
       _edgeRegistering = false;
     }
   }
@@ -643,6 +671,13 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _unregisterEdge() async {
+    if (_edgeRegistering) {
+      if (!_disposed) {
+        error = 'Edge registration in progress';
+        notifyListeners();
+      }
+      return;
+    }
     final handoff=_edgeHandoff;
     if (handoff != null) {
       if (handoff.state=='released') {

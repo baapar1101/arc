@@ -152,8 +152,17 @@ void main() {
     expect(handoff.beginRelease(),true);
     expect(handoff.accept(event('released',session:cid)),false);
     expect(handoff.accept(event('released')),true);
-    expect(handoff.consume(),sid);
-    expect(handoff.consume(),isNull);
+    final wrongBusiness=EdgeSoftphoneRoute('https://edge.example.invalid',
+        businessId:202,pbxId:101);
+    final wrongPbx=EdgeSoftphoneRoute('https://edge.example.invalid',
+        businessId:201,pbxId:102);
+    final correct=EdgeSoftphoneRoute('https://edge.example.invalid',
+        businessId:201,pbxId:101);
+    expect(handoff.consumeForRegistration(wrongBusiness),isNull);
+    expect(handoff.consumeForRegistration(wrongPbx),isNull);
+    expect(handoff.state,'released');
+    expect(handoff.consumeForRegistration(correct),sid);
+    expect(handoff.consumeForRegistration(correct),isNull);
     expect(handoff.accept(event('online')),false);
   });
 
