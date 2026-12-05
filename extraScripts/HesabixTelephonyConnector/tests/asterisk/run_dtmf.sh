@@ -101,7 +101,7 @@ exten => 500,1,Answer()
  same => n,Hangup()
 EOF
 # Two independent PBX processes, with a real loopback SIP/RTP hop.
-for module in app_dial res_sorcery_config res_sorcery_memory res_sorcery_astdb res_pjproject res_pjsip res_pjsip_session res_pjsip_sdp_rtp res_pjsip_endpoint_identifier_user res_pjsip_caller_id res_rtp_asterisk chan_pjsip; do
+for module in app_dial app_senddtmf res_sorcery_config res_sorcery_memory res_sorcery_astdb res_pjproject res_pjsip res_pjsip_session res_pjsip_sdp_rtp res_pjsip_endpoint_identifier_user res_pjsip_caller_id res_rtp_asterisk chan_pjsip; do
   test -f "$moddir/$module.so" || { echo "Missing SIP module: $module" >&2; exit 1; }
   printf 'load=%s.so\n' "$module" >>"$work/etc/modules.conf"
 done
@@ -217,6 +217,11 @@ for attempt in $(seq 1 50); do
 done
 if [[ "${sip_ready:-0}" != 1 ]]; then
   tail -n 100 "$work/pbx.log" "$peer/pbx.log" >&2
+  exit 1
+fi
+# PlayDTMF is registered by app_senddtmf, not by AMI core.
+if ! asterisk -C "$work/asterisk.conf" -rx 'manager show command PlayDTMF' | grep -qi 'PlayDTMF'; then
+  tail -n 100 "$work/pbx.log" >&2
   exit 1
 fi
 if ! timeout 100s python3 /arc/rehearsal/test_real_asterisk_dtmf.py; then
