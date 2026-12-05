@@ -892,6 +892,12 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                 assert (await client.post(dtmf_path,headers=headers,json=digit)).status_code==409
                 with store.factory() as db:
                     assert db.query(TelephonyCommand).count()==0
+            # A legacy JSON DTMF attempt cannot bypass the private REST fence.
+            # Ping is an ordered barrier on the same socket.
+            await ws._handle_client_control(sid,201,1,{"type":"dtmf","call_id":301,"digit":"5",
+                "request_id":str(uuid.uuid4())})
+            with store.factory() as db:
+                assert db.query(TelephonyCommand).count()==0
             # Pin the same socket pair; a duplicate confirmation is inert.
             peer.send(json.dumps(data).encode("ascii"))
             await asyncio.sleep(.05)

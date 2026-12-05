@@ -5,10 +5,15 @@ import 'dart:typed_data';
 
 import '../../config/app_config.dart';
 import 'softphone_ws_client_stub.dart';
+import 'edge_softphone_route.dart';
 
 export 'softphone_ws_client_stub.dart';
 
 class IoSoftphoneWsClient implements SoftphoneWsClient {
+  IoSoftphoneWsClient({this.edgeRoute});
+  final EdgeSoftphoneRoute? edgeRoute;
+  String? _sessionId;
+  int _generation = 0;
   WebSocket? _socket;
   bool _connected = false;
   void Function(Map<String, dynamic>)? _onJson;
@@ -28,28 +33,46 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
     void Function(Object error)? onError,
     void Function()? onDone,
   }) async {
+    final generation = ++_generation;
+    final edge = edgeRoute;
+    if (edge != null && (edge.businessId != businessId ||
+        !EdgeSoftphoneRoute.validUuid(sessionId))) {
+      disconnect();
+      onError?.call(StateError('Invalid edge socket scope'));
+      return;
+    }
+    _sessionId = sessionId;
     _onJson = onJson;
     _onPcm = onPcm;
     try {
-      await _socket?.close();
+      final old = _socket;
+      _socket = null;
+      await old?.close();
     } catch (_) {}
+    if (generation != _generation) return;
     _socket = null;
     _connected = false;
     final apiBase = AppConfig.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
     final wsBase = apiBase.startsWith('https://')
         ? apiBase.replaceFirst('https://', 'wss://')
         : apiBase.replaceFirst('http://', 'ws://');
-    final url = '$wsBase/ws/telephony/softphone';
+    final url = edge?.websocket.toString() ?? '$wsBase/ws/telephony/softphone';
     try {
-      _socket = await WebSocket.connect(url);
-      _socket!.add(jsonEncode({
+      final socket = await WebSocket.connect(url);
+      if (generation != _generation) {
+        await socket.close();
+        return;
+      }
+      _socket = socket;
+      socket.add(jsonEncode({
         'type': 'auth',
         'api_key': apiKey,
         'business_id': businessId,
         'session_id': sessionId,
         'media_ticket': mediaTicket,
       }));
-      _socket!.listen((dynamic data) {
+      socket.listen((dynamic data) {
+        if (generation != _generation || !identical(_socket, socket)) return;
         if (data is List<int>) {
           _handleBinary(Uint8List.fromList(data));
           return;
@@ -58,19 +81,29 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
           try {
             final msg = jsonDecode(data) as Map<String, dynamic>;
             final type = '${msg['type'] ?? ''}';
-            if (type == 'auth_ok') _connected = true;
-            _onJson?.call(msg);
+            if (type == 'auth_ok') {
+              if (edge != null && msg['session_id'] != sessionId) {
+                disconnect();
+                onError?.call(StateError('Unexpected edge session'));
+                return;
+              }
+              _connected = true;
+            }
+            if (edge == null || _connected) _onJson?.call(msg);
           } catch (_) {}
         }
       }, onDone: () {
+        if (generation != _generation) return;
         _connected = false;
         _socket = null;
         onDone?.call();
       }, onError: (Object e) {
+        if (generation != _generation) return;
         _connected = false;
         onError?.call(e);
       });
     } catch (e) {
+      if (generation != _generation) return;
       _connected = false;
       onError?.call(e);
     }
@@ -83,11 +116,16 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
     final sid = String.fromCharCodes(blob.sublist(8, 44)).trim();
     final end = 44 + pcmLen;
     if (blob.length < end) return;
+    if (edgeRoute != null && (!_connected || sid != _sessionId ||
+        blob[4] != 2 || blob[5] != 0 || end != blob.length || pcmLen == 0 ||
+        pcmLen > 1920 || pcmLen.isOdd)) return;
     _onPcm?.call(blob.sublist(44, end), sid);
   }
 
   @override
   void sendJson(Map<String, dynamic> msg) {
+    // Edge digits and call mutations use REST, not legacy JSON dispatch.
+    if (edgeRoute != null && (!_connected || !const ['ping', 'mute'].contains(msg['type']))) return;
     try {
       _socket?.add(jsonEncode(msg));
     } catch (_) {}
@@ -95,6 +133,8 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
 
   @override
   void sendPcm(String sessionId, List<int> pcm) {
+    if (edgeRoute != null && (!_connected || sessionId != _sessionId ||
+        pcm.isEmpty || pcm.length > 1920 || pcm.length.isOdd)) return;
     final sid = utf8.encode(sessionId.padRight(36).substring(0, 36));
     final header = BytesBuilder();
     header.add([0x48, 0x53, 0x58, 0x4D, 1, 0]);
@@ -108,6 +148,8 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
 
   @override
   void disconnect() {
+    ++_generation;
+    _sessionId = null;
     _connected = false;
     try {
       _socket?.close();
@@ -116,4 +158,5 @@ class IoSoftphoneWsClient implements SoftphoneWsClient {
   }
 }
 
-SoftphoneWsClient createSoftphoneWsClient() => IoSoftphoneWsClient();
+SoftphoneWsClient createSoftphoneWsClient({EdgeSoftphoneRoute? edgeRoute}) =>
+    IoSoftphoneWsClient(edgeRoute: edgeRoute);

@@ -226,6 +226,10 @@ async def _handle_client_control(
 			await media_hub.send_to_client(session_id, {"type": "mute_ok", "muted": link.muted})
 		return
 	if typ == "dtmf":
+		# Private scoped edge commands must use the authenticated REST path
+		# with fresh fence and original physical-leg authorization.
+		if media_hub.credential_registry is not None:
+			return
 		digit = str(payload.get("digit") or "")
 		call_id = payload.get("call_id")
 		if digit and call_id is not None:

@@ -1,0 +1,108 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hesabix_ui/services/telephony/edge_softphone_route.dart';
+import 'package:hesabix_ui/services/telephony/edge_softphone_transport.dart';
+
+const sid = '11111111-1111-4111-8111-111111111111';
+const cid = '22222222-2222-4222-8222-222222222222';
+const requestId = '33333333-3333-4333-8333-333333333333';
+
+class SyntheticAdapter implements HttpClientAdapter {
+  final requests = <RequestOptions>[];
+  bool created = false;
+  bool wrongScope = false;
+  bool failDigit = false;
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options,
+      Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    requests.add(options);
+    Map<String, dynamic> data;
+    final path = options.uri.path;
+    if (path.endsWith('/edge-status')) {
+      data = {
+        'protocol': 'arc-edge-control-v1',
+        'business_id': 201, 'pbx_id': wrongScope ? 999 : 101,
+        'node_id': 'ci-edge', 'runtime_ready': true,
+        'connector_authenticated': true, 'mutating_control_enabled': true,
+        'ws_client_connected': created,
+        'session_id': options.uri.queryParameters['session_id'],
+      };
+    } else if (path.endsWith('/sessions')) {
+      created = true;
+      data = {'session': {'session_id': sid, 'business_id': 201, 'pbx_id': 101,
+        'mode': 'relay', 'state': 'creating', 'media_edge_node': 'ci-edge'},
+        'media_ticket': 'synthetic-ticket', 'ws_path': '/ws/telephony/softphone',
+        'media_profile': 'pcm_ws_v1'};
+    } else if (options.method == 'DELETE') {
+      data = {'session_id': sid, 'state': 'ended'};
+    } else {
+      if (failDigit && path.endsWith('/dtmf')) {
+        throw DioException(requestOptions: options, type: DioExceptionType.receiveTimeout);
+      }
+      data = {'session_id': sid, 'command_id': cid, 'command_status': 'pending'};
+    }
+    return ResponseBody.fromString(jsonEncode({'success': true, 'data': data}),
+        200, headers: {Headers.contentTypeHeader: [Headers.jsonContentType]});
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+void main() {
+  EdgeSoftphoneRoute route() => EdgeSoftphoneRoute('https://edge.example.invalid:8443',
+      businessId: 201, pbxId: 101);
+  test('HTTPS and WSS pinned to the same explicit scope and origin', () {
+    final r = route();
+    expect(r.websocket.toString(), 'wss://edge.example.invalid:8443/ws/telephony/softphone');
+    expect(r.dtmf(5).path, '/api/v1/telephony/business/201/softphone/calls/5/dtmf');
+    for (final value in ['http://edge.example.invalid', 'https://user@edge.example.invalid',
+      'https://edge.example.invalid/path', 'https://edge.example.invalid?x=1',
+      'https://edge.example.invalid#fragment', '//edge.example.invalid', '']) {
+      expect(() => EdgeSoftphoneRoute(value,businessId:201,pbxId:101), throwsArgumentError);
+    }
+    expect(() => r.session('../bad'), throwsArgumentError);
+    expect(() => r.answer(0), throwsArgumentError);
+  });
+
+  test('scoped session, strict request body, no fallback or automatic retry', () async {
+    final adapter = SyntheticAdapter();
+    var current = true;
+    final client = EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+      sameContext:()=>current,adapter:adapter);
+    await client.createSession();
+    await client.dial('100',requestId:requestId);
+    await client.answer(301,requestId:requestId);
+    await client.dtmf(301,'5',requestId:requestId);
+    final digit = adapter.requests.last;
+    expect(digit.data, {'session_id':sid,'digit':'5','request_id':requestId});
+    expect(digit.headers['Authorization'], 'ApiKey ci-key');
+    expect(adapter.requests.every((r)=>r.uri.origin==route().origin.origin), isTrue);
+    expect(adapter.requests.every((r)=>!r.followRedirects), isTrue);
+    adapter.failDigit = true;
+    final count = adapter.requests.length;
+    await expectLater(client.dtmf(301,'6'), throwsStateError);
+    expect(adapter.requests.length, count+2); // one status GET and one POST
+    current = false;
+    await expectLater(client.heartbeat(), throwsStateError);
+    expect(adapter.requests.length, count+2);
+    client.close();
+  });
+
+  test('wrong PBX status fails before any creation; no replacement', () async {
+    final adapter = SyntheticAdapter()..wrongScope = true;
+    final client = EdgeSoftphoneTransport(route:route(),apiKey:'ci-key',
+      sameContext:()=>true,adapter:adapter);
+    await expectLater(client.createSession(), throwsStateError);
+    expect(adapter.requests.length, 1);
+    expect(adapter.requests.single.method, 'GET');
+    adapter.wrongScope=false;
+    await expectLater(client.createSession(), throwsStateError);
+    expect(adapter.requests.length, 1);
+    client.close();
+  });
+}
