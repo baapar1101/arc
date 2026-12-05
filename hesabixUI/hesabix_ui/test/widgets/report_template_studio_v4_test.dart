@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -191,6 +192,8 @@ Map<String, dynamic> _designWithThirdBlock() {
 }
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   test('responsive paper variants are projected and edited independently', () {
     final design = _design();
     var projection = reportTemplateV4StudioProjection(design);

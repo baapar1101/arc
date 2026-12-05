@@ -292,7 +292,9 @@ def test_rollback_after_debit_and_credit(market, monkeypatch):
 
     monkeypatch.setattr(marketplace_service, "_credit_marketplace_revenue", fail_after_credit)
     response = purchase(buyer, payer, plugin, plan)
-    assert response.status_code == 500 and "synthetic failure" in response.text
+    assert response.status_code == 500
+    assert response.json()["detail"]["error"]["code"] == "INTERNAL_ERROR"
+    assert "synthetic failure" not in response.text
     assert balances(payer, recipient) == (1500, 600)
     assert financial_state(payer, plugin, payer, recipient) == old_state
 

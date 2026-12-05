@@ -1,9 +1,12 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/models/quick_sales_change_resolution.dart';
 import 'package:hesabix_ui/widgets/quick_sales/quick_sales_change_resolution_dialog.dart';
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   Future<void> openDialog(
     WidgetTester tester, {
     required bool isAnonymousCustomer,

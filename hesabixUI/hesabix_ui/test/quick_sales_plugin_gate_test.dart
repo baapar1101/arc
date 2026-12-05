@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +25,8 @@ class _Marketplace extends MarketplaceService {
 }
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   for (final (plan, days) in [
     ('trial', 14),
     ('monthly', 30),
@@ -157,6 +160,7 @@ void main() {
       tester,
     ) async {
       int? selectedPlanId;
+      ApiClient.setCurrentLocale(const Locale('en'));
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('en'),

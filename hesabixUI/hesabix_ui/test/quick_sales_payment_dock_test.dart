@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
@@ -19,6 +20,8 @@ class _FakeQuickSalesService extends QuickSalesService {
 }
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   for (final width in [320.0, 390.0]) {
     testWidgets('mobile payments split and delete at width $width', (
       tester,

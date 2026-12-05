@@ -96,6 +96,8 @@ class _MarketplaceApi implements ApiClient {
 }
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   testWidgets('admin verifies and saves a recipient, then clears it on edit', (
     tester,
   ) async {

@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -219,6 +220,8 @@ Future<List<InvoiceLineItem>> _cart(WidgetTester tester) async {
 }
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   for (final suggestionsLoaded in [false, true]) {
     testWidgets(
       'exact parent code wins on Enter (loaded: $suggestionsLoaded)',

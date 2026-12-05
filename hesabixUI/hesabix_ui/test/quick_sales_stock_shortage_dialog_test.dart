@@ -1,8 +1,11 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/widgets/quick_sales/quick_sales_stock_shortage_dialog.dart';
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   for (final unique in [false, true]) {
     testWidgets('phone shortage dialog scrolls many lines; unique=$unique', (
       tester,

@@ -1,8 +1,12 @@
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:hesabix_ui/core/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/widgets/ai/ai_tool_envelope.dart';
 import 'package:hesabix_ui/widgets/ai/ai_visualization_spec.dart';
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   group('tool envelope', () {
     test('extracts records from nested result envelope', () {
       final records = extractToolRecordsFromResult({

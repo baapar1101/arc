@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -112,6 +113,8 @@ Future<void> _save(WidgetTester tester) async {
 }
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   testWidgets('deactivation and reactivation display reloaded status', (
     tester,
   ) async {

@@ -1,9 +1,12 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/widgets/quick_sales/quick_sales_product_chip_strip.dart';
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   testWidgets('pinned products render before recents and stay visible with a cart', (
     tester,
   ) async {

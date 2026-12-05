@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/utils/quick_sales_stock_correction.dart';
@@ -26,6 +27,8 @@ const _rows = <Map<String, dynamic>>[
 ];
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   test('both queue shortage codes expose rows without merging variants', () {
     for (final code in ['INSUFFICIENT_STOCK', 'VARIANT_INSUFFICIENT_STOCK']) {
       expect(quickSalesStockShortages(code, {'shortages': _rows}), _rows);

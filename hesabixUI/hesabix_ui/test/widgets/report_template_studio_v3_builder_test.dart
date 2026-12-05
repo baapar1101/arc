@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/core/api_client.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,8 @@ import 'package:hesabix_ui/widgets/report_template/studio/report_template_studio
 import 'package:hesabix_ui/widgets/report_template/studio/report_template_studio_v3_builder.dart';
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   test('maps legacy paper sizes to sheet and custom roll media', () {
     final sheet = reportTemplateMediaFromLegacy(
       paperSize: 'A5',

@@ -36,6 +36,8 @@ class _CustomerService extends CustomerService {
 }
 
 void main() {
+  // Match the locale binding performed by the real application bootstrap.
+  setUp(() => ApiClient.setCurrentLocale(const Locale('fa')));
   testWidgets(
     'mobile customer submit works with keyboard and blocks duplicate taps',
     (tester) async {
