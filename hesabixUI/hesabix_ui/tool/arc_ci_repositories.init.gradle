@@ -1,31 +1,62 @@
-// CI-only Gradle repository routing for the pinned Flutter composite build.
-// Gradle Kotlin DSL plugin markers are published in the Plugin Portal, not
-// Central. A Central 429 on a missing marker must not block the Portal.
-// Leave developer/offline mirror settings and existing repository policies intact.
+// CI-only repository routing. Google Android artifacts must not first hit
+// Maven Central or the Plugin Portal (a 429 there prevents fallback).
 def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2'
+def androidGroup = 'com\\.android(\\..*)?'
+def androidXGroup = 'androidx(\\..*)?'
 def portalGroup = 'org.gradle.kotlin(\\..*)?'
-def centralRepos = { repos ->
+def excludeAndroid = { descriptor ->
+    descriptor.excludeGroupByRegex(androidGroup)
+    descriptor.excludeGroupByRegex(androidXGroup)
+}
+def googleRepos = { repos ->
+    // The project's existing Google Maven mirror has worked on CI runners.
     repos.maven {
-        name = 'ArcCiCentralMirror'
-        url = uri(centralMirror)
-        content { excludeGroupByRegex(portalGroup) }
-    }
-    repos.mavenCentral {
-        content { excludeGroupByRegex(portalGroup) }
+        name = 'ArcCiGoogleMirror'
+        url = uri('https://maven.aliyun.com/repository/google')
+        content {
+            includeGroupByRegex(androidGroup)
+            includeGroupByRegex(androidXGroup)
+            includeGroupByRegex('com\\.google(\\..*)?')
+        }
     }
     repos.google {
         content {
-            includeGroupByRegex('com\\.android(\\..*)?')
-            includeGroupByRegex('androidx(\\..*)?')
+            includeGroupByRegex(androidGroup)
+            includeGroupByRegex(androidXGroup)
             includeGroupByRegex('com\\.google(\\..*)?')
         }
     }
 }
+def centralRepos = { repos ->
+    repos.maven {
+        name = 'ArcCiCentralMirror'
+        url = uri(centralMirror)
+        content {
+            excludeGroupByRegex(portalGroup)
+            excludeAndroid(delegate)
+        }
+    }
+    repos.mavenCentral {
+        content {
+            excludeGroupByRegex(portalGroup)
+            excludeAndroid(delegate)
+        }
+    }
+}
 def pluginRepos = { repos ->
-    // Existing Portal is canonical for the Gradle Kotlin plugin marker and
-    // implementation; keep unrelated plugins available there as a fallback.
-    repos.gradlePluginPortal()
+    googleRepos(repos)
+    repos.gradlePluginPortal {
+        name = 'ArcCiKotlinDslPortal'
+        content { includeGroupByRegex(portalGroup) }
+    }
     centralRepos(repos)
+    repos.gradlePluginPortal {
+        name = 'ArcCiOtherPluginsPortal'
+        content {
+            excludeGroupByRegex(portalGroup)
+            excludeAndroid(delegate)
+        }
+    }
 }
 gradle.beforeSettings { settings ->
     pluginRepos(settings.pluginManagement.repositories)
@@ -33,21 +64,12 @@ gradle.beforeSettings { settings ->
 gradle.settingsEvaluated { settings ->
     def dir = settings.settingsDir.canonicalPath.replace('\\','/')
     if (dir.endsWith('/flutter_tools/gradle')) {
-        // This build is owned by the pinned Flutter SDK. Its settings may
-        // add repositories after beforeSettings; replace only its lists.
         def plugins = settings.pluginManagement.repositories
         plugins.clear()
-        plugins.gradlePluginPortal {
-            name = 'ArcCiKotlinDslPortal'
-            content { includeGroupByRegex(portalGroup) }
-        }
-        centralRepos(plugins)
-        plugins.gradlePluginPortal {
-            name = 'ArcCiOtherPluginsPortal'
-            content { excludeGroupByRegex(portalGroup) }
-        }
+        pluginRepos(plugins)
         def deps = settings.dependencyResolutionManagement.repositories
         deps.clear()
+        googleRepos(deps)
         centralRepos(deps)
         deps.gradlePluginPortal {
             content { includeGroupByRegex(portalGroup) }
@@ -57,5 +79,6 @@ gradle.settingsEvaluated { settings ->
 }
 gradle.beforeProject { project ->
     // Never add project dependency repositories in FAIL_ON_PROJECT_REPOS.
+    googleRepos(project.buildscript.repositories)
     centralRepos(project.buildscript.repositories)
 }

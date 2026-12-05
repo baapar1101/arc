@@ -88,3 +88,48 @@ def test_success_is_dependency_evidence_only(monkeypatch):
     assert not result["business_api_enabled"]
     assert not result["blob_isolation_verified"]
     assert not result["production_ready"]
+
+
+def test_legacy_startup_profile_does_not_probe(monkeypatch):
+    from app.core.api_startup_profile import http_only_staging, isolate_startup
+    monkeypatch.setattr(gate, "validate_config", lambda *a: pytest.fail("unexpected validation"))
+    assert http_only_staging(None, {}) is False
+    assert asyncio.run(isolate_startup(None, {}, expected=False)) is False
+
+
+@pytest.mark.parametrize("patch", [
+    {"ARC_STAGING_HTTP_ONLY": "yes"},
+    {"VERCEL_ENV": "production"},
+    {"ARC_STAGING_API_PREFLIGHT": "0"},
+    {"HESABIX_BACKGROUND_JOBS_ENABLED": "true"},
+])
+def test_http_only_rejects_invalid_configuration(patch):
+    from app.core.api_startup_profile import http_only_staging
+    settings, env = fixture()
+    with pytest.raises(ValueError):
+        http_only_staging(settings, env | {"ARC_STAGING_HTTP_ONLY": "1"} | patch)
+
+
+def test_http_only_requires_confirmed_preflight_and_never_falls_back(monkeypatch):
+    from app.core.api_startup_profile import http_only_staging, isolate_startup
+    settings, env = fixture()
+    env["ARC_STAGING_HTTP_ONLY"] = "1"
+    assert http_only_staging(settings, env) is True
+
+    async def good(*args):
+        return {"configuration_verified": True,
+                "database": {"migration_revision_verified": True},
+                "redis": {"distinct_runtime_identities": True},
+                "business_api_enabled": False, "production_ready": False}
+
+    monkeypatch.setattr(gate, "preflight", good)
+    assert asyncio.run(isolate_startup(settings, env, expected=True)) is True
+    with pytest.raises(ValueError):
+        asyncio.run(isolate_startup(settings, env | {"ARC_STAGING_HTTP_ONLY": "0"}, expected=True))
+
+    async def bad(*args):
+        return {"configuration_verified": True}
+
+    monkeypatch.setattr(gate, "preflight", bad)
+    with pytest.raises(RuntimeError):
+        asyncio.run(isolate_startup(settings, env, expected=True))

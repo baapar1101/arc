@@ -214,6 +214,9 @@ def _openapi_query_filter_section() -> str:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    from app.core.api_startup_profile import http_only_staging, isolate_startup
+
+    staging_http_only = http_only_staging(settings, os.environ)
     configure_logging(settings)
 
     from app.core.production_security import validate_production_security
@@ -1276,6 +1279,10 @@ def create_app() -> FastAPI:
     import asyncio
     @application.on_event("startup")
     async def _start_background_jobs():
+        if await isolate_startup(settings, os.environ, expected=staging_http_only):
+            logging.getLogger(__name__).info(
+                "ARC staging HTTP-only startup: realtime subscribers and supervisors disabled")
+            return
         # Cache invalidation subscriber: بهتر است در همه worker ها فعال باشد
         from app.services.cache_invalidation_subscriber import start_cache_invalidation_subscriber
         start_cache_invalidation_subscriber()

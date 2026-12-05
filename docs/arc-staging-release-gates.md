@@ -119,3 +119,17 @@ subscribers and the AI supervisor even with leader jobs disabled; those require
 separate review before any business API deployment. No live API is enabled by
 this preflight. Provider-level isolation and outbound integration controls
 remain external release gates.
+
+
+## Opt-in HTTP-only API startup
+
+ARC_STAGING_HTTP_ONLY=1 is a staging-only profile for app.main's startup
+callback. It requires the independent staging API configuration guard and
+successful read-only database/Redis preflight at startup. The callback skips
+the cache invalidation, CRM chat, support and task fanout subscribers, the AI
+supervisor, leader jobs and inline moderation. Configuration errors or a failed
+probe stop startup; no fallback to legacy startup. Unset/0 preserves the
+existing startup behavior. The Vercel container still runs vercel_entry:app,
+not app.main. This profile does not prove import-time isolation, outbound
+integration safety, worker/file durability, HTTP route isolation or business
+API readiness. Do not deploy app.main based on this profile alone.
