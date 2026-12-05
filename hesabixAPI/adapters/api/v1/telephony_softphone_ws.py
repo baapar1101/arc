@@ -108,7 +108,8 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 			from app.services.telephony.gateway_session_control import claim_private_handshake
 			tunnel,connector=registry._connector
 			claimed=claim_private_handshake(registry.session_factory,business,pbx_id,
-				api_key,media_ticket,session_id,media_hub.node_id,tunnel.tunnel_id,connector.token_hash)
+				api_key,media_ticket,session_id,media_hub.node_id,tunnel.tunnel_id,connector.token_hash,
+				owner=auth.get("session_owner","foreground"))
 			if not claimed:
 				raise RuntimeError("Private socket claim denied")
 			snapshot,extension,user_id=claimed
@@ -142,6 +143,7 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 		user_id=user_id,
 		extension=extension,
 		websocket=websocket,
+		session_owner=snapshot.session_owner if snapshot is not None else "foreground",
 	)
 	try:
 		if registry is None:
@@ -159,6 +161,7 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 				"type": "auth_ok",
 				"session_id": session_id,
 				"media_profile": link.media_profile,
+				"session_owner": link.session_owner,
 				"media_hub": media_hub.health(),
 				"tunnel_online": media_hub.tunnel_online(pbx_id),
 			}
@@ -185,6 +188,9 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 			if not media_hub.owns_client_socket(session_id, websocket):
 				break
 			if "bytes" in msg and msg["bytes"] is not None:
+				if link.session_owner!="foreground":
+					await close_ws_safe(websocket,4403)
+					break
 				parsed = media_hub.unpack_pcm_frame(msg["bytes"])
 				if parsed:
 					frame_type, sid, pcm = parsed

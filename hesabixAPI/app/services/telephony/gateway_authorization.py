@@ -36,6 +36,7 @@ def require_live_call_binding(db, fence):
     pbx = db.get(TelephonyPbxConnection, fence.pbx_id, populate_existing=True)
     user = db.get(User, fence.user_id, populate_existing=True)
     if (not session or session.mode != "relay" or session.state not in ("ringing", "in_call")
+            or (session.client_info or {}).get("edge_session_owner","foreground")!="foreground"
             or session.ended_at is not None or session.expires_at <= datetime.utcnow()
             or not call or call.status not in ("ringing", "answered") or call.ended_at is not None
             or not pbx or pbx.business_id != fence.business_id or not pbx.is_active

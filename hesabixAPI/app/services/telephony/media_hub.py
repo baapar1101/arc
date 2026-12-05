@@ -36,6 +36,7 @@ class SoftphoneClientLink:
 	connected_at: float = field(default_factory=time.time)
 	active_call_id: Optional[int] = None
 	bridge_id: Optional[str] = None
+	session_owner: str = "foreground"
 
 
 @dataclass
@@ -164,7 +165,7 @@ class TelephonyMediaHub:
 		return [
 			int(link.user_id)
 			for link in self._clients.values()
-			if link.pbx_id == pbx_id and str(link.extension or "").strip() == ext
+			if link.session_owner=="foreground" and link.pbx_id == pbx_id and str(link.extension or "").strip() == ext
 		]
 
 	async def notify_softphone_incoming(
@@ -185,7 +186,7 @@ class TelephonyMediaHub:
 		sent = 0
 		person_name = (person or {}).get("name") if isinstance(person, dict) else None
 		for session_id, link in list(self._clients.items()):
-			if link.pbx_id != pbx_id:
+			if link.session_owner!="foreground" or link.pbx_id != pbx_id:
 				continue
 			if str(link.extension or "").strip() != ext:
 				continue
@@ -234,6 +235,9 @@ class TelephonyMediaHub:
 					pass
 			self._clients[link.session_id] = link
 			self._signal_authorization_change()
+		# Background observation must not advertise a callable agent.
+		if link.session_owner!="foreground":
+			return
 		# اطلاع به Connector
 		await self.send_to_tunnel(
 			link.pbx_id,
@@ -271,6 +275,8 @@ class TelephonyMediaHub:
 			bridge_id = self._bridges_by_session.pop(session_id, None)
 			bridge = self._bridges.pop(bridge_id, None) if bridge_id else None
 			self._signal_authorization_change()
+		if link.session_owner!="foreground":
+			return link
 		tunnel = self._tunnels_by_pbx.get(link.pbx_id)
 		if tunnel:
 			tunnel.online_agents.pop(session_id, None)
@@ -440,7 +446,7 @@ class TelephonyMediaHub:
 
 	async def forward_media_client_to_tunnel(self, session_id: str, data: bytes, *, expected_socket=None) -> None:
 		link = self._clients.get(session_id)
-		if not link or link.muted or (expected_socket is not None and link.websocket is not expected_socket):
+		if not link or link.session_owner!="foreground" or link.muted or (expected_socket is not None and link.websocket is not expected_socket):
 			return
 		router = self._distributed_client_router
 		if router is not None and router.applies(link.business_id,link.pbx_id):
@@ -460,7 +466,7 @@ class TelephonyMediaHub:
 
 	async def forward_media_tunnel_to_client(self, session_id: str, data: bytes) -> None:
 		link = self._clients.get(session_id)
-		if not link:
+		if not link or link.session_owner!="foreground":
 			return
 		router = self._distributed_client_router
 		if router is not None and router.applies(link.business_id,link.pbx_id):
@@ -482,8 +488,8 @@ class TelephonyMediaHub:
 		audiosocket_uuid: Optional[str] = None,
 	) -> MediaBridge:
 		link = self._clients.get(session_id)
-		if not link:
-			raise RuntimeError("softphone client not connected")
+		if not link or link.session_owner!="foreground":
+			raise RuntimeError("softphone client not connected or presence-only")
 		if not self.tunnel_online(link.pbx_id):
 			raise RuntimeError("media tunnel offline")
 		bridge_id = str(uuid.uuid4())
@@ -559,8 +565,8 @@ class TelephonyMediaHub:
 	) -> Optional[MediaBridge]:
 		"""اگر start_bridge روی worker اشتباه اجرا شده/نشده، از bridge.active کانکتور پل را اینجا بساز."""
 		link = self._clients.get(session_id)
-		if not link:
-			LOG.warning("ensure_bridge_active: softphone client missing session=%s", session_id)
+		if not link or link.session_owner!="foreground":
+			LOG.warning("ensure_bridge_active: callable client missing session=%s", session_id)
 			return None
 
 		if bridge_id:

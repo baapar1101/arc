@@ -48,6 +48,7 @@ class ClientHandshake:
     key_id: int
     key_hash: str = field(repr=False)
     media_ticket_hash: str = field(repr=False)
+    session_owner: str = "foreground"
 
 
 @dataclass(frozen=True)
@@ -82,7 +83,8 @@ def snapshot_client_handshake(db, row, *, api_key, media_ticket):
     if not has_telephony_perm(ctx,db,checked.business_id,"softphone"):
         raise _denied()
     return ClientHandshake(checked.business_id,checked.pbx_id,checked.session_id,
-        checked.user_id,key.id,key.key_hash,checked.media_ticket_hash)
+        checked.user_id,key.id,key.key_hash,checked.media_ticket_hash,
+        (checked.client_info or {}).get("edge_session_owner","foreground"))
 
 
 def snapshot_connector_handshake(db, pbx, *, connector_token):

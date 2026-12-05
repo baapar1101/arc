@@ -1208,9 +1208,55 @@ finally:
                     fresh_sid=fresh["session"]["session_id"]
                     assert fresh_sid!=idle_sid and fresh["media_ticket"]!=idle["media_ticket"]
                     assert fresh["session"]["client_info"]["edge_recovered_from"]==idle_sid
-                    await connect("/ws/telephony/softphone",dict(client_auth,
+                    fresh_in,_=await connect("/ws/telephony/softphone",dict(client_auth,
                         session_id=fresh_sid,media_ticket=fresh["media_ticket"]))
-                    assert (await client.delete(create_path+"/"+fresh_sid,headers=headers)).status_code==200
+                    assert (await client.post(create_path,headers=headers,json={
+                        "recover_from":fresh_sid,"session_owner":"android_background"})).status_code==409
+                    fresh_in.put_nowait({"type":"websocket.disconnect","code":1000})
+                    await until(lambda:hub.get_client(fresh_sid) is None)
+                    def fresh_ended():
+                        with store.factory() as db:
+                            return db.query(TelephonySoftphoneSession).filter_by(session_id=fresh_sid).one().end_reason=="ws_disconnect"
+                    await until(fresh_ended)
+                    ownership={"recover_from":fresh_sid,"session_owner":"android_background"}
+                    assert (await client.post(create_path,headers=headers,json=ownership)).status_code==403
+                    with store.factory.begin() as db:
+                        row=db.get(TelephonyPbxConnection,101)
+                        row.settings={**row.settings,"arc_edge_android_background_enabled":True}
+                    assert (await client.post(create_path,headers=headers,json={"session_owner":"android_background"})).status_code==403
+                    background=await client.post(create_path,headers=headers,json=ownership)
+                    assert background.status_code==200,background.text
+                    bg=background.json()["data"]
+                    bg_sid=bg["session"]["session_id"]
+                    assert bg_sid!=fresh_sid and bg["media_ticket"]!=fresh["media_ticket"]
+                    assert bg["session"]["client_info"]["edge_session_owner"]=="android_background"
+                    bg_auth=dict(client_auth,session_id=bg_sid,media_ticket=bg["media_ticket"])
+                    await connect("/ws/telephony/softphone",bg_auth,valid=False)
+                    bg_in,bg_out=await connect("/ws/telephony/softphone",dict(bg_auth,session_owner="android_background"))
+                    assert hub.get_client(bg_sid).session_owner=="android_background"
+                    assert bg_sid not in registry._connector[0].online_agents
+                    assert await hub.ensure_bridge_active(session_id=bg_sid,call_id=301) is None
+                    with pytest.raises(RuntimeError):
+                        await hub.start_bridge(session_id=bg_sid,call_id=301,direction="outbound")
+                    assert (await client.post(call_path,headers=headers,json={"session_id":bg_sid,
+                        "destination":"100","request_id":str(uuid.uuid4())})).status_code==403
+                    assert (await client.post(create_path+"/"+bg_sid+"/heartbeat",headers=headers,json={})).status_code==200
+                    assert (await client.post(create_path,headers=headers,json={})).status_code==409
+                    bg_in.put_nowait({"type":"websocket.receive","bytes":b"\x00\x00"})
+                    assert (await asyncio.wait_for(bg_out.get(),5))["type"]=="websocket.close"
+                    await until(lambda:hub.get_client(bg_sid) is None)
+                    def bg_ended():
+                        with store.factory() as db:
+                            return db.query(TelephonySoftphoneSession).filter_by(session_id=bg_sid).one().end_reason=="ws_disconnect"
+                    await until(bg_ended)
+                    back=await client.post(create_path,headers=headers,json={"recover_from":bg_sid})
+                    assert back.status_code==200,back.text
+                    fg=back.json()["data"]
+                    assert fg["session"]["session_id"]!=bg_sid
+                    await connect("/ws/telephony/softphone",dict(client_auth,
+                        session_id=fg["session"]["session_id"],media_ticket=fg["media_ticket"]))
+                    assert (await client.delete(create_path+"/"+fg["session"]["session_id"],headers=headers)).status_code==200
+                    print("ARC_EDGE_ANDROID_OWNER_CI fresh owner generations, no call dispatch or PCM in background",flush=True)
                     assert (await client.post(create_path,headers=headers,json={"recover_from":idle_sid})).status_code==409
                     print("ARC_EDGE_IDLE_RECOVERY_CI fresh generation, old ticket denied, live call and replay denied",flush=True)
             with store.factory.begin() as db:

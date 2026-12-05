@@ -84,6 +84,12 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
                     TelephonyCommand.result_payload["dispatch_state"].as_string()=="delivery_uncertain")).first():
             return 409,None
         recovery=payload.get("recover_from")
+        owner=payload.get("session_owner","foreground")
+        if owner not in ("foreground","android_background"):
+            return 400,None
+        if owner=="android_background" and (
+                not recovery or (pbx_row.settings or {}).get("arc_edge_android_background_enabled") is not True):
+            return 403,None
         if recovery is not None:
             # A fresh generation, never a ticket/bridge handoff. Recovery is
             # limited to a conclusively ended, previously idle session.
@@ -120,6 +126,7 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
             media_ticket_prefix=ticket[:16],media_edge_node=node,connector_tunnel_id=tunnel_id,
             ice_policy="relay_first",client_info={**payload.get("client_info",{}),
                 "edge_handshake_generation":generation,"edge_handshake_key_id":kid,
+                "edge_session_owner":owner,
                 **({"edge_recovered_from":recovery} if recovery else {})},
             last_heartbeat_at=now,expires_at=now+timedelta(minutes=2),
             created_at=now,updated_at=now)
@@ -134,7 +141,8 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
         return 200,result
 
 
-def claim_private_handshake(factory,business,pbx,api_key,media_ticket,sid,node,tunnel_id,connector_digest):
+def claim_private_handshake(factory,business,pbx,api_key,media_ticket,sid,node,tunnel_id,connector_digest,
+                            *,owner="foreground"):
     """Consume creating state once, under a DB row lock before socket admission."""
     from sqlalchemy import text
     from adapters.db.models.telephony import TelephonySoftphoneSession,TelephonyPbxConnection
@@ -161,7 +169,11 @@ def claim_private_handshake(factory,business,pbx,api_key,media_ticket,sid,node,t
                 or not _extension_allowed(db,business,pbx,uid,row.extension,outbound=False)):
             return None
         info=row.client_info or {}
-        if (info.get("edge_handshake_key_id")!=kid
+        if (owner not in ("foreground","android_background")
+                or info.get("edge_session_owner","foreground")!=owner
+                or (owner=="android_background" and
+                    (pbx_row.settings or {}).get("arc_edge_android_background_enabled") is not True)
+                or info.get("edge_handshake_key_id")!=kid
                 or not _same(info.get("edge_handshake_generation"),
                     _generation(digest,row.media_ticket_hash,pbx_row.connector_token_hash))):
             return None
@@ -218,6 +230,12 @@ def _mutate(factory,business,pbx,api_key,sid,action,pinned):
                     or not row.media_ticket_hash.isascii()
                     or not compare_digest(pinned[3],row.media_ticket_hash)):
                 return 403,None
+            if (row.client_info or {}).get("edge_session_owner")=="android_background":
+                from adapters.db.models.telephony import TelephonyPbxConnection
+                pbx_row=db.get(TelephonyPbxConnection,pbx,populate_existing=True)
+                if (not pbx_row or (pbx_row.settings or {}).get("arc_edge_android_background_enabled") is not True
+                        or row.state!="registered" or row.call_id is not None):
+                    return 409,None
             row.last_heartbeat_at=now
             row.expires_at=now+timedelta(minutes=SESSION_TTL_MINUTES)
             row.updated_at=now
@@ -306,8 +324,9 @@ def build_session_control_routes(runtime,registry):
                     from app.services.telephony.gateway_inbound_control import parse_inbound
                     parse_inbound(payload)
                     sid=payload["session_id"]
-                elif (not isinstance(payload,dict) or set(payload)-{"mode","client_info","recover_from"}
+                elif (not isinstance(payload,dict) or set(payload)-{"mode","client_info","recover_from","session_owner"}
                         or payload.get("mode","relay")!="relay"
+                        or payload.get("session_owner","foreground") not in ("foreground","android_background")
                         or not isinstance(payload.get("client_info",{}),dict)
                         or any(k.startswith("edge_") for k in payload.get("client_info",{}))):
                     raise ValueError
@@ -339,6 +358,8 @@ def build_session_control_routes(runtime,registry):
             pinned=(snapshot.user_id,snapshot.key_id,snapshot.key_hash,snapshot.media_ticket_hash)
         if dispatch and link is None:
             return reply(409,{"error":"session_changed"})
+        if dispatch and link.session_owner!="foreground":
+            return reply(403,{"error":"background_presence_only"})
         bridge_busy=bool(link and (link.bridge_id or link.active_call_id))
         busy=True
 
