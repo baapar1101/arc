@@ -113,6 +113,10 @@ async def softphone_client_ws(websocket: WebSocket) -> None:
 		if registry is not None:
 			if not registry.applies(business_id_i,row.pbx_id):
 				raise RuntimeError("Private media scope denied")
+			# The private edge has no legacy UI/FGS socket handoff.
+			# An existing socket may not be replaced using its ticket.
+			if media_hub.get_client(session_id) is not None:
+				raise RuntimeError("Private socket replacement denied")
 			from app.services.telephony.gateway_credentials import snapshot_client_handshake
 			snapshot = snapshot_client_handshake(db,row,api_key=api_key,media_ticket=media_ticket)
 		soft_svc.mark_session_state(db, session_id, "registered")

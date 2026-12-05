@@ -22,7 +22,8 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
     Legacy writers must not share this scope during qualification.
     """
     from sqlalchemy import text,or_
-    from adapters.db.models.telephony import TelephonyPbxConnection,TelephonySoftphoneSession,TelephonyUserExtension,TelephonyExtension
+    from adapters.db.models.telephony import (TelephonyPbxConnection,TelephonySoftphoneSession,
+        TelephonyUserExtension,TelephonyExtension,TelephonyCall,TelephonyCommand)
     from app.core.security import hash_api_key
     from app.services.telephony.softphone_service import (
         ACTIVE_SESSION_STATES,MEDIA_PROFILE_PCM_WS_V1,session_to_dict,
@@ -68,12 +69,39 @@ def _create(factory,business,pbx,api_key,node,tunnel_id,payload):
             return 409,None
         if active.count()>=limit:
             return 429,None
+        recovery=payload.get("recover_from")
+        if recovery is not None:
+            # A fresh generation, never a ticket/bridge handoff. Recovery is
+            # limited to a conclusively ended, previously idle session.
+            previous=db.query(TelephonySoftphoneSession).filter_by(session_id=recovery,
+                business_id=business,pbx_id=pbx,user_id=uid,extension=extension.extension
+                ).populate_existing().with_for_update().first()
+            if (not previous or previous.mode!="relay" or previous.state!="ended"
+                    or previous.ended_at is None or previous.end_reason!="ws_disconnect"
+                    or previous.call_id is not None
+                    or (previous.client_info or {}).get("edge_recovery_consumed")):
+                return 409,None
+            # Ringing calls not yet bound to a session and unknown command
+            # outcomes must also block recovery. No guessing from UI state.
+            if db.query(TelephonyCall.id).filter(
+                    TelephonyCall.business_id==business,TelephonyCall.pbx_id==pbx,
+                    or_(TelephonyCall.assigned_user_id==uid,TelephonyCall.extension==extension.extension),
+                    or_(TelephonyCall.ended_at.is_(None),
+                        TelephonyCall.status.in_(("ringing","answered")))).first():
+                return 409,None
+            if db.query(TelephonyCommand.id).filter(
+                    TelephonyCommand.business_id==business,TelephonyCommand.pbx_id==pbx,
+                    TelephonyCommand.payload["session_id"].as_string()==recovery).first():
+                return 409,None
+            # Atomically spend the previous identity alongside fresh creation.
+            previous.client_info={**(previous.client_info or {}),"edge_recovery_consumed":True}
         ticket="hsx_media_"+secrets.token_urlsafe(24)
         row=TelephonySoftphoneSession(session_id=str(uuid.uuid4()),
             business_id=business,pbx_id=pbx,user_id=uid,extension=extension.extension,
             mode="relay",state="creating",media_ticket_hash=hash_api_key(ticket),
             media_ticket_prefix=ticket[:16],media_edge_node=node,connector_tunnel_id=tunnel_id,
-            ice_policy="relay_first",client_info=payload.get("client_info",{}),
+            ice_policy="relay_first",client_info={**payload.get("client_info",{}),
+                **({"edge_recovered_from":recovery} if recovery else {})},
             last_heartbeat_at=now,expires_at=now+timedelta(minutes=2),
             created_at=now,updated_at=now)
         db.add(row)
@@ -203,10 +231,15 @@ def build_session_control_routes(runtime,registry):
                     from app.services.telephony.gateway_inbound_control import parse_inbound
                     parse_inbound(payload)
                     sid=payload["session_id"]
-                elif (not isinstance(payload,dict) or set(payload)-{"mode","client_info"}
+                elif (not isinstance(payload,dict) or set(payload)-{"mode","client_info","recover_from"}
                         or payload.get("mode","relay")!="relay"
-                        or not isinstance(payload.get("client_info",{}),dict)):
+                        or not isinstance(payload.get("client_info",{}),dict)
+                        or any(k.startswith("edge_") for k in payload.get("client_info",{}))):
                     raise ValueError
+                elif "recover_from" in payload:
+                    previous=payload["recover_from"]
+                    if not isinstance(previous,str) or str(uuid.UUID(previous))!=previous:
+                        raise ValueError
             except (ValueError,UnicodeError,RecursionError):
                 return reply(400,{"error":"invalid_request"})
         elif bytes(body).strip() not in (b"",b"{}"):
@@ -280,6 +313,9 @@ def build_session_control_routes(runtime,registry):
                         return reply(503,{"error":"command_state_unconfirmed"})
                     return reply(200,{"success":True,"data":value})
                 if creating:
+                    previous=payload.get("recover_from")
+                    if previous is not None and runtime.hub.get_client(previous) is not None:
+                        return reply(409,{"error":"session_changed"})
                     code,value=await asyncio.to_thread(_create,registry.session_factory,
                         business,pbx,key,runtime.hub.node_id,tunnel.tunnel_id,payload)
                     if code!=200:

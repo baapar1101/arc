@@ -810,6 +810,9 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
             await connect("/ws/telephony/connector/media",dict(connector_auth,connector_token="bad"),valid=False)
             tunnel_in,_ = await connect("/ws/telephony/connector/media",connector_auth)
             client_in,client_out = await connect("/ws/telephony/softphone",client_auth)
+            original_link=hub.get_client(sid)
+            await connect("/ws/telephony/softphone",client_auth,valid=False)
+            assert hub.get_client(sid) is original_link
             assert sid in registry._clients and registry._connector is not None
             import httpx
             path="/api/v1/telephony/business/201/softphone/edge-status"
@@ -930,6 +933,10 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                     conn.execute(sa.text(f"ALTER TABLE {store.schema}.telephony_softphone_sessions ALTER COLUMN id SET DEFAULT nextval('{store.schema}.ci_session_seq'::regclass)"))
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app,client=("127.0.0.1",12345)),
                         base_url="https://127.0.0.1") as client:
+                    # The ended session had a call: it cannot be recovered.
+                    assert (await client.post(create_path,headers=headers,json={"recover_from":sid})).status_code==409
+                    assert (await client.post(create_path,headers=headers,json={"recover_from":"bad"})).status_code==400
+                    assert (await client.post(create_path,headers=headers,json={"client_info":{"edge_recovery_consumed":True}})).status_code==400
                     created=await client.post(create_path,headers=headers,json={"mode":"relay","client_info":{"client":"ci"}})
                     assert created.status_code==200,created.text
                     new=created.json()["data"]
@@ -1055,6 +1062,40 @@ async def _private_authenticated_routes(store,monkeypatch,sid,bid,audio,*,turnov
                         assert cmd.status=="failed" and cmd.result_payload["dispatch_state"]=="edge_authorization_denied"
                     assert (await client.delete(create_path+"/"+fourth_sid,headers=headers)).status_code==200
                     print("ARC_EDGE_INBOUND_CI verified assigned owner, exact replay, one poll, no early answer and changed-leg denial",flush=True)
+                    # Isolate idle recovery from the deliberately unresolved
+                    # call fixtures above. A live call blocks replacement.
+                    idle=await client.post(create_path,headers=headers,json={})
+                    assert idle.status_code==200,idle.text
+                    idle=idle.json()["data"]
+                    idle_sid=idle["session"]["session_id"]
+                    idle_in,_=await connect("/ws/telephony/softphone",dict(client_auth,
+                        session_id=idle_sid,media_ticket=idle["media_ticket"]))
+                    assert (await client.post(create_path,headers=headers,json={"recover_from":idle_sid})).status_code==409
+                    idle_in.put_nowait({"type":"websocket.disconnect","code":1000})
+                    await until(lambda:hub.get_client(idle_sid) is None)
+                    def ended_idle():
+                        with store.factory() as db:
+                            row=db.query(TelephonySoftphoneSession).filter_by(session_id=idle_sid).one()
+                            return row.state=="ended" and row.end_reason=="ws_disconnect"
+                    await until(ended_idle)
+                    await connect("/ws/telephony/softphone",dict(client_auth,
+                        session_id=idle_sid,media_ticket=idle["media_ticket"]),valid=False)
+                    assert (await client.post(create_path,headers=headers,json={"recover_from":idle_sid})).status_code==409
+                    with store.factory.begin() as db:
+                        for call in db.query(TelephonyCall).filter_by(business_id=201,pbx_id=101).all():
+                            call.status="completed"
+                            call.ended_at=datetime.utcnow()
+                    recovered=await client.post(create_path,headers=headers,json={"recover_from":idle_sid})
+                    assert recovered.status_code==200,recovered.text
+                    fresh=recovered.json()["data"]
+                    fresh_sid=fresh["session"]["session_id"]
+                    assert fresh_sid!=idle_sid and fresh["media_ticket"]!=idle["media_ticket"]
+                    assert fresh["session"]["client_info"]["edge_recovered_from"]==idle_sid
+                    await connect("/ws/telephony/softphone",dict(client_auth,
+                        session_id=fresh_sid,media_ticket=fresh["media_ticket"]))
+                    assert (await client.delete(create_path+"/"+fresh_sid,headers=headers)).status_code==200
+                    assert (await client.post(create_path,headers=headers,json={"recover_from":idle_sid})).status_code==409
+                    print("ARC_EDGE_IDLE_RECOVERY_CI fresh generation, old ticket denied, live call and replay denied",flush=True)
             with store.factory.begin() as db:
                 db.get(ApiKey,91).revoked_at = datetime.utcnow()
             await until(lambda:sid not in runtime.client_router._bindings)
