@@ -166,3 +166,15 @@ jobs:
           ARC_STAGING_PBX_ID: ''
         run: |
           python3 tool/arc_staging_web_artifact.py verify "$RUNNER_TEMP/arc-exported-platform" --sha "$(git rev-parse HEAD)"
+      - name: Render round-trip platform artifact in Chromium (no live credentials)
+        run: |
+          python3 ../../tools/release/arc_platform_artifact_render.py "$RUNNER_TEMP/arc-exported-platform" --screenshot "$RUNNER_TEMP/arc-render-evidence/platform-render.png"
+      - name: Upload isolated Chromium render evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-platform-render-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/arc-render-evidence/
+          if-no-files-found: ignore
+          retention-days: 3
+
