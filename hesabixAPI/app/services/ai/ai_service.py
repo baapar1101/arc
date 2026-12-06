@@ -2160,6 +2160,31 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         requested_model_code = self.get_requested_model_code()
 
         try:
+            from app.services.ai.grok_build_runtime import (
+                should_run_grok_build_chat,
+                stream_grok_build_chat,
+            )
+
+            if should_run_grok_build_chat(
+                self, use_function_calling=use_function_calling
+            ):
+                async for grok_chunk in stream_grok_build_chat(
+                    self,
+                    messages=messages,
+                    session_business_id=session_business_id,
+                    session_id=session_id,
+                    approve_writes=approve_writes,
+                    approved_write_calls=approved_write_calls,
+                    user_query=user_query,
+                    execution_mode=effective_execution_mode,
+                    prebuilt_system_prompt=prebuilt_system_prompt,
+                    agent_run=agent_run,
+                    effective_user_query=effective_user_query,
+                    chat_language=chat_language,
+                ):
+                    yield grok_chunk
+                return
+
             accumulated_content = ""
             final_usage = None
             from app.services.ai.ai_usage_accumulate import empty_usage, merge_usage

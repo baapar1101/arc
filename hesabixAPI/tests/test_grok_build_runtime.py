@@ -1,0 +1,292 @@
+from __future__ import annotations
+
+import sys
+from types import ModuleType, SimpleNamespace
+
+import pytest
+
+from app.services.ai.ai_agent_run import AgentRunState
+from app.services.ai.grok_build_catalog import GrokCatalogItem
+from app.services.ai.grok_build_runtime import (
+    GROK_AGENT_ID_KEY,
+    GROK_ALLOWED_TOOLS,
+    GROK_DISALLOWED_TOOLS,
+    GrokDriverResult,
+    attach_grok_agent_id,
+    build_grok_prompt,
+    extract_grok_agent_id,
+    should_run_grok_build_chat,
+    stream_grok_build_chat,
+)
+from app.services.ai.ai_provider import GrokBuildProvider
+from app.services.ai.ai_write_approval_turn import SILENT_WRITE_APPROVAL_LLM_TURN
+
+
+class _Service:
+    def __init__(self, provider: str = "grok_build", *, byok: bool = False, depth: int = 0):
+        self._provider = provider
+        self._byok = byok
+        self._subagent_depth = depth
+        self.config = SimpleNamespace(is_active=True, temperature=0.2, max_tokens=1000)
+        self.ctx = SimpleNamespace(get_calendar_type=lambda: "jalali", get_user_id=lambda: 1)
+        self.db = None
+        self.business_id = 1
+        self._turn_activated_skills = []
+        self._grok_api_key_loader = lambda: "test-key"
+
+    def _is_byok_subscription(self) -> bool:
+        return self._byok
+
+    def get_effective_provider_type(self, **kwargs):
+        return self._provider
+
+    def get_effective_model_api_id(self, **kwargs):
+        return "composer-2.5"
+
+    def get_effective_model_code(self, **kwargs):
+        return "composer-2.5"
+
+    def get_requested_model_code(self):
+        return "composer-2.5"
+
+
+class _FakeDriver:
+    def __init__(self, events, result=None):
+        self.events = list(events)
+        self.result = result or GrokDriverResult(
+            agent_id="bc-test-agent",
+            status="finished",
+            text="گزارش آماده است.",
+            usage={"input_tokens": 8, "output_tokens": 3, "total_tokens": 11},
+        )
+        self.requests = []
+
+    def iter_messages(self, request):
+        self.requests.append(request)
+        yield from self.events
+        yield ("__grok_result__", self.result)
+
+
+def _item() -> GrokCatalogItem:
+    return GrokCatalogItem(
+        name="search_invoices",
+        description="find invoices",
+        category="sales",
+        parameters_schema={"type": "object", "properties": {}},
+        read_only=True,
+        requires_approval=False,
+        keywords=("invoice",),
+        aliases=(),
+        search_text="search_invoices find invoices",
+    )
+
+
+def test_should_run_only_for_isolated_grok_chat():
+    assert should_run_grok_build_chat(_Service(), use_function_calling=True) is True
+    assert should_run_grok_build_chat(_Service(), use_function_calling=False) is False
+    assert should_run_grok_build_chat(_Service("openai"), use_function_calling=True) is False
+    assert should_run_grok_build_chat(_Service(byok=True), use_function_calling=True) is False
+    assert should_run_grok_build_chat(_Service(depth=1), use_function_calling=True) is False
+
+
+def test_prompt_resume_and_approval_paths():
+    full = build_grok_prompt(
+        system_text="sys",
+        messages=[{"role": "user", "content": "فروش این ماه؟"}],
+        user_query="فروش این ماه؟",
+        resume=False,
+        approve_writes=False,
+    )
+    assert "search_hesabix_tools" in full
+    assert "فروش این ماه؟" in full
+    resumed = build_grok_prompt(
+        system_text="sys",
+        messages=[{"role": "user", "content": "و بدهکاران؟"}],
+        user_query="و بدهکاران؟",
+        resume=True,
+        approve_writes=False,
+    )
+    assert "Continue this conversation" in resumed
+    approved = build_grok_prompt(
+        system_text="sys",
+        messages=[{"role": "user", "content": "ok"}],
+        user_query="ok",
+        resume=True,
+        approve_writes=True,
+    )
+    assert SILENT_WRITE_APPROVAL_LLM_TURN in approved
+    assert "run_hesabix_tool" in approved
+
+
+def test_agent_id_roundtrip():
+    packed = attach_grok_agent_id({"search_invoices": {"ok": True}}, "agent-9")
+    assert packed[GROK_AGENT_ID_KEY] == "agent-9"
+    assert extract_grok_agent_id(packed) == "agent-9"
+    assert extract_grok_agent_id({"x": 1}) is None
+
+
+@pytest.mark.asyncio
+async def test_stream_maps_sdk_events_and_stores_agent_id(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_runtime.authorized_catalog_items",
+        lambda context, registry=None: [_item()],
+    )
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_runtime.catalog_workspace_root",
+        lambda session_id: tmp_path,
+    )
+    driver = _FakeDriver(
+        [
+            {"type": "thinking", "text": "Looking up invoices"},
+            {
+                "type": "tool_call",
+                "name": "run_hesabix_tool",
+                "status": "running",
+                "call_id": "t1",
+                "args": {"name": "search_invoices", "arguments": {"q": "A"}},
+            },
+            {
+                "type": "tool_call",
+                "name": "run_hesabix_tool",
+                "status": "completed",
+                "call_id": "t1",
+                "args": {"name": "search_invoices", "arguments": {"q": "A"}},
+                "result": {"rows": [1]},
+            },
+            {"type": "assistant", "text": "یک فاکتور پیدا شد."},
+            {"type": "usage", "usage": {"input_tokens": 5, "output_tokens": 2, "total_tokens": 7}},
+        ]
+    )
+    service = _Service()
+    chunks = []
+    async for chunk in stream_grok_build_chat(
+        service,
+        messages=[{"role": "user", "content": "فاکتورهای امروز"}],
+        prebuilt_system_prompt="You are Hesabix.",
+        agent_run=AgentRunState(run_id="run1", needs_tools=True),
+        chat_language="fa",
+        driver=driver,
+        session_id=12,
+    ):
+        chunks.append(chunk)
+
+    events = [c.get("event") for c in chunks]
+    assert "tool_start" in events
+    assert "tool_end" in events
+    assert any(c.get("kind") == "reasoning" for c in chunks)
+    assert any(c.get("delta", {}).get("content") == "یک فاکتور پیدا شد." for c in chunks)
+    done = chunks[-1]
+    assert done["done"] is True
+    assert done["awaiting_approval"] is False
+    assert done["final_content"] == "یک فاکتور پیدا شد."
+    assert done["function_results"][GROK_AGENT_ID_KEY] == "bc-test-agent"
+    assert driver.requests[0].model == "composer-2.5"
+    assert "search_hesabix_tools" in driver.requests[0].prompt
+    assert "Do not use shell" in driver.requests[0].prompt
+
+
+@pytest.mark.asyncio
+async def test_stream_pauses_on_approval(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_runtime.authorized_catalog_items",
+        lambda context, registry=None: [_item()],
+    )
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_runtime.catalog_workspace_root",
+        lambda session_id: tmp_path,
+    )
+
+    class _ApprovalDriver(_FakeDriver):
+        def iter_messages(self, request):
+            self.requests.append(request)
+            request.session.stop_for_approval = True
+            request.session.function_calls.append(
+                {"id": "grok_1", "name": "create_invoice", "arguments": {"person_id": 1}}
+            )
+            request.session.function_results["grok_1"] = {
+                "name": "create_invoice",
+                "result": {
+                    "error": "APPROVAL_REQUIRED",
+                    "function": "create_invoice",
+                    "label": "ایجاد فاکتور",
+                    "arguments": {"person_id": 1},
+                    "message": "need approval",
+                },
+            }
+            yield {
+                "type": "tool_call",
+                "name": "run_hesabix_tool",
+                "status": "completed",
+                "call_id": "grok_1",
+                "args": {"name": "create_invoice", "arguments": {"person_id": 1}},
+                "result": request.session.function_results["grok_1"]["result"],
+            }
+            yield ("__grok_result__", self.result)
+
+    service = _Service()
+    chunks = []
+    async for chunk in stream_grok_build_chat(
+        service,
+        messages=[{"role": "user", "content": "فاکتور بساز"}],
+        prebuilt_system_prompt="sys",
+        execution_mode="supervised",
+        driver=_ApprovalDriver([]),
+        session_id=3,
+        chat_language="fa",
+    ):
+        chunks.append(chunk)
+    done = chunks[-1]
+    assert done["done"] is True
+    assert done["awaiting_approval"] is True
+    assert done["final_content"]
+
+
+def test_grok_build_provider_stays_text_only(monkeypatch):
+    captured = {}
+
+    class Agent:
+        @staticmethod
+        def prompt(prompt, options):
+            captured["tools"] = getattr(options, "tools", "missing")
+            captured["prompt"] = prompt
+            return SimpleNamespace(status="finished", result="ticket reply", error_message=None)
+
+    class AgentOptions:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+            self.tools = kwargs.get("tools")
+            self.api_key = kwargs.get("api_key")
+            self.model = kwargs.get("model")
+            self.local = kwargs.get("local")
+
+    class LocalAgentOptions:
+        def __init__(self, **kwargs):
+            captured["local_kwargs"] = kwargs
+            self.cwd = kwargs.get("cwd")
+            self.setting_sources = kwargs.get("setting_sources")
+
+    try:
+        import cursor_sdk as sdk
+    except ImportError:
+        sdk = ModuleType("cursor_sdk")
+        monkeypatch.setitem(sys.modules, "cursor_sdk", sdk)
+    monkeypatch.setattr(sdk, "Agent", Agent, raising=False)
+    monkeypatch.setattr(sdk, "AgentOptions", AgentOptions, raising=False)
+    monkeypatch.setattr(sdk, "LocalAgentOptions", LocalAgentOptions, raising=False)
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_login.apply_grok_runtime_env",
+        lambda: None,
+    )
+    provider = GrokBuildProvider("key")
+    result = provider.chat_completion(
+        [{"role": "user", "content": "سلام"}],
+        model="composer-2.5",
+        max_tokens=32,
+        temperature=0.2,
+        tools=[{"type": "function", "function": {"name": "search_invoices"}}],
+    )
+    assert captured["tools"] == []
+    assert "shell" not in GROK_ALLOWED_TOOLS
+    assert "shell" in GROK_DISALLOWED_TOOLS
+    assert result["message"]["content"] == "ticket reply"
+    assert result["message"]["function_calls"] is None

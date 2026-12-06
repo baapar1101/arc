@@ -1,0 +1,598 @@
+"""Grok Build chat runtime: Hesabix supplies tools, Composer drives the loop."""
+from __future__ import annotations
+
+import asyncio
+import logging
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, AsyncGenerator, Dict, List, Optional, Sequence
+
+from app.core.json_safe import json_safe_value
+from app.core.responses import ApiError
+from app.services.ai.ai_agent_run import (
+    AGENT_RUN_PHASE_AGENT_LOOP,
+    AGENT_RUN_PHASE_DONE,
+    AGENT_RUN_PHASE_ERROR,
+    AgentRunState,
+    status_for_stop,
+)
+from app.services.ai.ai_content_sanitize import sanitize_assistant_content
+from app.services.ai.ai_execution_policy import resolve_execution_mode
+from app.services.ai.ai_system_prompt import (
+    StructuredSystemPrompt,
+    coerce_structured_system_prompt,
+)
+from app.services.ai.ai_tool_keys import status_event
+from app.services.ai.ai_trace import finalize_trace_steps_for_persist
+from app.services.ai.ai_usage_accumulate import empty_usage, merge_usage
+from app.services.ai.ai_write_approval_turn import SILENT_WRITE_APPROVAL_LLM_TURN
+from app.services.ai.ai_write_guard import (
+    build_approval_pause_content,
+    is_write_guard_stop_result,
+)
+from app.services.ai.grok_build_catalog import (
+    authorized_catalog_items,
+    write_catalog_workspace,
+)
+from app.services.ai.grok_build_events import (
+    ANSWER_STEP_ID,
+    GrokEventMapper,
+    lookup_tool_result,
+    usage_payload,
+)
+from app.services.ai.grok_build_tools import (
+    GrokToolSession,
+    custom_tool_specs,
+)
+
+logger = logging.getLogger(__name__)
+
+GROK_PROVIDER = "grok_build"
+GROK_AGENT_ID_KEY = "_grok_build_agent_id"
+GROK_ALLOWED_TOOLS: tuple[str, ...] = ("mcp", "read", "grep", "glob", "ls")
+GROK_DISALLOWED_TOOLS: tuple[str, ...] = ("shell", "edit", "task")
+
+_CATALOG_INSTRUCTIONS = (
+    "You are the Hesabix business assistant. Composer drives this conversation.\n"
+    "You have no business data except tool results. Never invent ids, invoices, "
+    "balances, or people.\n"
+    "This workspace is a catalog of tools the current user is allowed to call.\n"
+    "Workflow:\n"
+    "1. Call search_hesabix_tools (or read INDEX.md / domains/) to find a tool.\n"
+    "2. Call get_hesabix_tool_schema before the first run of that tool.\n"
+    "3. Call run_hesabix_tool with the exact name and arguments.\n"
+    "Do not use shell. Do not edit or write files. Read catalog files if useful.\n"
+    "If a write returns APPROVAL_REQUIRED, stop and wait for the user to confirm "
+    "in the Hesabix UI.\n"
+)
+
+
+@dataclass
+class GrokDriverResult:
+    agent_id: Optional[str] = None
+    status: str = "finished"
+    text: str = ""
+    usage: Optional[Dict[str, Any]] = None
+    error_message: Optional[str] = None
+
+
+@dataclass
+class GrokDriverRequest:
+    prompt: str
+    model: str
+    api_key: str
+    workspace: Path
+    session: GrokToolSession
+    resume_agent_id: Optional[str] = None
+    custom_tools: Optional[Dict[str, Any]] = None
+
+
+class CursorSdkDriver:
+    """Thin sync wrapper around cursor_sdk Agent.create/resume/send."""
+
+    def iter_messages(self, request: GrokDriverRequest):
+        from app.services.ai.grok_build_login import apply_grok_runtime_env
+
+        apply_grok_runtime_env()
+        try:
+            from cursor_sdk import Agent, AgentOptions, LocalAgentOptions
+        except ImportError as exc:
+            raise RuntimeError(
+                "cursor-sdk is not installed. Install it in the API environment to use Grok Build."
+            ) from exc
+
+        tools = custom_tool_specs(request.session)
+        options = AgentOptions(
+            api_key=request.api_key,
+            model=request.model or "composer-2.5",
+            tools=list(GROK_ALLOWED_TOOLS),
+            disallowed_tools=list(GROK_DISALLOWED_TOOLS),
+            local=LocalAgentOptions(
+                cwd=str(request.workspace),
+                setting_sources=[],
+                custom_tools=request.custom_tools or tools,
+            ),
+        )
+        ctx = None
+        if request.resume_agent_id:
+            try:
+                ctx = Agent.resume(request.resume_agent_id, options)
+            except Exception as exc:
+                logger.warning(
+                    "Grok agent resume failed (%s); creating a new agent",
+                    exc,
+                )
+                ctx = None
+        if ctx is None:
+            ctx = Agent.create(options)
+
+        with ctx as agent:
+            agent_id = getattr(agent, "agent_id", None) or getattr(agent, "agentId", None)
+            run = agent.send(request.prompt)
+            stream = run.stream() if hasattr(run, "stream") else run.messages()
+            for message in stream:
+                yield message
+                if request.session.stop_for_approval:
+                    try:
+                        if hasattr(run, "supports") and run.supports("cancel"):
+                            run.cancel()
+                        elif hasattr(run, "cancel"):
+                            run.cancel()
+                    except Exception:
+                        logger.debug("Grok run cancel after approval failed", exc_info=True)
+                    break
+            waited = None
+            try:
+                waited = run.wait()
+            except Exception as exc:
+                logger.warning("Grok run.wait failed: %s", exc)
+            status = getattr(waited, "status", None) or getattr(run, "status", None) or "finished"
+            text = (
+                getattr(waited, "result", None)
+                or getattr(run, "result", None)
+                or ""
+            )
+            usage = getattr(waited, "usage", None) or getattr(run, "usage", None)
+            error_message = getattr(waited, "error_message", None) or getattr(
+                run, "error_message", None
+            )
+            result = GrokDriverResult(
+                agent_id=str(agent_id) if agent_id else None,
+                status=str(status or "finished"),
+                text=str(text or ""),
+                usage=usage_payload(usage) if usage else None,
+                error_message=str(error_message) if error_message else None,
+            )
+            yield ("__grok_result__", result)
+
+
+def should_run_grok_build_chat(service: Any, *, use_function_calling: bool) -> bool:
+    """Isolated Grok chat path. Tickets, BYOK, subagents, and other providers stay out."""
+    if not use_function_calling:
+        return False
+    if getattr(service, "_subagent_depth", 0) > 0:
+        return False
+    is_byok = getattr(service, "_is_byok_subscription", None)
+    try:
+        if callable(is_byok) and is_byok():
+            return False
+    except Exception:
+        pass
+    getter = getattr(service, "get_effective_provider_type", None)
+    if not callable(getter):
+        return False
+    try:
+        ptype = (getter() or "").strip().lower()
+    except Exception:
+        return False
+    return ptype == GROK_PROVIDER
+
+
+def extract_grok_agent_id(function_results: Any) -> Optional[str]:
+    if not isinstance(function_results, dict):
+        return None
+    raw = function_results.get(GROK_AGENT_ID_KEY)
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip()
+    return None
+
+
+def attach_grok_agent_id(
+    function_results: Optional[Dict[str, Any]],
+    agent_id: Optional[str],
+) -> Dict[str, Any]:
+    merged = dict(function_results or {})
+    if agent_id:
+        merged[GROK_AGENT_ID_KEY] = agent_id
+    return merged
+
+
+def load_stored_grok_agent_id(
+    service: Any,
+    session_id: Optional[int],
+    messages: Optional[Sequence[Dict[str, Any]]] = None,
+) -> Optional[str]:
+    for msg in reversed(list(messages or [])):
+        if not isinstance(msg, dict):
+            continue
+        found = extract_grok_agent_id(msg.get("function_results"))
+        if found:
+            return found
+    if not session_id or getattr(service, "db", None) is None:
+        return None
+    try:
+        from adapters.db.models.ai_chat_message import AIChatMessage, MessageRole
+        from app.services.ai.chat_message_builder import parse_json_field
+
+        rows = (
+            service.db.query(AIChatMessage)
+            .filter(
+                AIChatMessage.session_id == int(session_id),
+                AIChatMessage.role == MessageRole.ASSISTANT.value,
+            )
+            .order_by(AIChatMessage.created_at.desc(), AIChatMessage.id.desc())
+            .limit(8)
+            .all()
+        )
+        for row in rows:
+            found = extract_grok_agent_id(parse_json_field(row.function_results))
+            if found:
+                return found
+    except Exception:
+        logger.debug("Could not load stored Grok agent id", exc_info=True)
+    return None
+
+
+def catalog_workspace_root(session_id: Optional[int]) -> Path:
+    base = Path(tempfile.gettempdir()) / "hesabix-grok-catalog"
+    if session_id:
+        path = base / f"s{int(session_id)}"
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+    path = Path(tempfile.mkdtemp(prefix="hesabix-grok-catalog-"))
+    return path
+
+
+def _resolve_api_key(service: Any) -> str:
+    loader = getattr(service, "_grok_api_key_loader", None)
+    if callable(loader):
+        key = loader()
+        if key:
+            return str(key)
+    from app.services.ai.grok_build_login import ensure_grok_api_key
+
+    return ensure_grok_api_key(service.db)
+
+
+def _latest_user_text(messages: Sequence[Dict[str, Any]], fallback: str) -> str:
+    from app.services.ai.ai_write_approval_turn import is_legacy_approval_user_text
+
+    for msg in reversed(list(messages or [])):
+        if str(msg.get("role") or "").lower() != "user":
+            continue
+        text = str(msg.get("content") or "").strip()
+        if not text or is_legacy_approval_user_text(text):
+            continue
+        return text
+    return (fallback or "").strip() or "Continue."
+
+
+def _format_history(messages: Sequence[Dict[str, Any]]) -> str:
+    lines: List[str] = []
+    for msg in messages or []:
+        role = str(msg.get("role") or "user").strip().lower()
+        if role in ("tool", "function"):
+            continue
+        content = str(msg.get("content") or "").strip()
+        if not content:
+            continue
+        lines.append(f"{role}:\n{content}")
+    return "\n\n".join(lines)
+
+
+def build_grok_prompt(
+    *,
+    system_text: str,
+    messages: Sequence[Dict[str, Any]],
+    user_query: str,
+    resume: bool,
+    approve_writes: bool,
+) -> str:
+    parts = [_CATALOG_INSTRUCTIONS.strip()]
+    system_text = (system_text or "").strip()
+    if system_text:
+        parts.append(system_text)
+    if approve_writes:
+        parts.append(SILENT_WRITE_APPROVAL_LLM_TURN)
+        parts.append(
+            "Call run_hesabix_tool again with the approved function name and arguments. "
+            "Do not invent a different write."
+        )
+        return "\n\n".join(parts)
+    if resume:
+        parts.append("Continue this conversation. The latest user message is:")
+        parts.append(_latest_user_text(messages, user_query))
+        return "\n\n".join(parts)
+    history = _format_history(messages)
+    if history:
+        parts.append("Conversation so far:")
+        parts.append(history)
+    else:
+        parts.append(f"user:\n{_latest_user_text(messages, user_query)}")
+    return "\n\n".join(parts)
+
+
+def _approval_result_value(entry: Any) -> Any:
+    if isinstance(entry, dict) and "result" in entry and "name" in entry:
+        return entry.get("result")
+    return entry
+
+
+async def _iter_driver_messages(driver: Any, request: GrokDriverRequest):
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue = asyncio.Queue()
+
+    def worker() -> None:
+        try:
+            for item in driver.iter_messages(request):
+                loop.call_soon_threadsafe(queue.put_nowait, ("item", item))
+            loop.call_soon_threadsafe(queue.put_nowait, ("end", None))
+        except Exception as exc:
+            loop.call_soon_threadsafe(queue.put_nowait, ("error", exc))
+
+    future = loop.run_in_executor(None, worker)
+    try:
+        while True:
+            kind, payload = await queue.get()
+            if kind == "item":
+                yield payload
+            elif kind == "end":
+                break
+            elif kind == "error":
+                raise payload
+    finally:
+        try:
+            await asyncio.wait_for(asyncio.shield(future), timeout=5.0)
+        except Exception:
+            pass
+
+
+async def stream_grok_build_chat(
+    service: Any,
+    *,
+    messages: List[Dict[str, Any]],
+    session_business_id: Optional[int] = None,
+    session_id: Optional[int] = None,
+    approve_writes: bool = False,
+    approved_write_calls: Optional[List[Dict[str, Any]]] = None,
+    user_query: Optional[str] = None,
+    execution_mode: Optional[str] = None,
+    prebuilt_system_prompt: Any = None,
+    agent_run: Optional[AgentRunState] = None,
+    effective_user_query: Optional[str] = None,
+    chat_language: str = "fa",
+    driver: Any = None,
+) -> AsyncGenerator[Dict[str, Any], None]:
+    if not getattr(service, "config", None) or not service.config.is_active:
+        raise ApiError("AI_NOT_CONFIGURED", "AI_NOT_CONFIGURED", http_status=400)
+
+    run = agent_run or AgentRunState(needs_tools=True)
+    run.needs_tools = True
+    run.set_phase(AGENT_RUN_PHASE_AGENT_LOOP)
+    yield {"event": "agent_run", **run.snapshot()}
+    yield status_event("thinking")
+
+    mapper = GrokEventMapper(chat_language=chat_language)
+    yield mapper.emit_trace(
+        "ctx_thinking",
+        "context",
+        "active",
+        title_key="aiStatusThinking",
+    )
+
+    structured_prompt: Optional[StructuredSystemPrompt] = None
+    if prebuilt_system_prompt is not None:
+        structured_prompt = coerce_structured_system_prompt(
+            prebuilt_system_prompt,
+            business_id=session_business_id or getattr(service, "business_id", None),
+        )
+    else:
+        async for build_item in service.build_system_prompt_stream(
+            session_business_id=session_business_id,
+            session_id=session_id,
+            user_query=effective_user_query or user_query,
+            execution_mode=resolve_execution_mode(execution_mode),
+        ):
+            if build_item.get("event") == "prompt_ready":
+                sp = build_item.get("structured_prompt")
+                if isinstance(sp, StructuredSystemPrompt):
+                    structured_prompt = sp
+                else:
+                    structured_prompt = coerce_structured_system_prompt(
+                        build_item.get("prompt") or "",
+                        business_id=session_business_id or getattr(service, "business_id", None),
+                    )
+                continue
+            if build_item.get("event") == "trace_step" or build_item.get("kind"):
+                yield mapper.ingest_trace(build_item)
+                await asyncio.sleep(0)
+                continue
+            yield build_item
+
+    if structured_prompt is None:
+        structured_prompt = coerce_structured_system_prompt(
+            "",
+            business_id=session_business_id or getattr(service, "business_id", None),
+        )
+    yield mapper.emit_trace(
+        "ctx_thinking",
+        "context",
+        "done",
+        title_key="aiStatusThinking",
+    )
+
+    context = {
+        "user_context": service.ctx,
+        "business_id": session_business_id or getattr(service, "business_id", None),
+        "session_business_id": session_business_id,
+        "session_id": session_id,
+        "calendar_type": service.ctx.get_calendar_type() if getattr(service, "ctx", None) else None,
+    }
+    items = authorized_catalog_items(context)
+    workspace = catalog_workspace_root(session_id)
+    write_catalog_workspace(workspace, items)
+    tool_session = GrokToolSession(
+        items=items,
+        context=context,
+        execution_mode=resolve_execution_mode(execution_mode),
+        approve_writes=bool(approve_writes),
+        approved_write_calls=approved_write_calls,
+    )
+
+    resume_id = load_stored_grok_agent_id(service, session_id, messages)
+    prompt = build_grok_prompt(
+        system_text=structured_prompt.full_text(),
+        messages=messages,
+        user_query=effective_user_query or user_query or "",
+        resume=bool(resume_id),
+        approve_writes=bool(approve_writes),
+    )
+    try:
+        api_key = _resolve_api_key(service)
+    except Exception as exc:
+        logger.error("Grok Build API key is unavailable: %s", exc)
+        raise ApiError("AI_NOT_CONFIGURED", "AI_NOT_CONFIGURED", http_status=400) from exc
+
+    model = "composer-2.5"
+    getter = getattr(service, "get_effective_model_api_id", None)
+    if callable(getter):
+        try:
+            model = (getter() or "").strip() or model
+        except Exception:
+            pass
+
+    live_driver = driver or getattr(service, "_grok_build_driver", None) or CursorSdkDriver()
+    request = GrokDriverRequest(
+        prompt=prompt,
+        model=model,
+        api_key=api_key,
+        workspace=workspace,
+        session=tool_session,
+        resume_agent_id=resume_id,
+    )
+
+    billed_usage = empty_usage()
+    driver_result = GrokDriverResult()
+    try:
+        async for item in _iter_driver_messages(live_driver, request):
+            if isinstance(item, tuple) and item and item[0] == "__grok_result__":
+                driver_result = item[1] or driver_result
+                continue
+            for mapped in mapper.map(item):
+                usage = mapped.get("usage")
+                if usage:
+                    billed_usage = merge_usage(billed_usage, usage)
+                yield mapped
+                await asyncio.sleep(0)
+            if tool_session.stop_for_approval:
+                break
+    except ApiError:
+        run.set_phase(AGENT_RUN_PHASE_ERROR)
+        raise
+    except Exception as exc:
+        run.set_phase(AGENT_RUN_PHASE_ERROR)
+        logger.error("Grok Build chat failed: %s", exc, exc_info=True)
+        raise ApiError("AI_SERVICE_ERROR", "AI_SERVICE_ERROR", http_status=500) from exc
+
+    for extra in mapper.finish_reasoning():
+        yield extra
+
+    content = sanitize_assistant_content(mapper.assistant_text or driver_result.text or "")
+    function_results = attach_grok_agent_id(
+        tool_session.function_results, driver_result.agent_id or resume_id
+    )
+    awaiting_approval = tool_session.stop_for_approval or any(
+        is_write_guard_stop_result(_approval_result_value(value))
+        for value in function_results.values()
+    )
+    if awaiting_approval and not content.strip():
+        pause = build_approval_pause_content(
+            tool_session.function_calls,
+            lambda call: lookup_tool_result(function_results, call),
+        )
+        content = pause
+        yield {"delta": {"content": pause}, "usage": None, "done": False}
+
+    if content.strip():
+        yield mapper.emit_trace(
+            ANSWER_STEP_ID,
+            "answer",
+            "done",
+            title_key="aiTraceComposingAnswer",
+            body_markdown=None,
+            layer="answer",
+        )
+
+    if driver_result.usage:
+        billed_usage = merge_usage(billed_usage, driver_result.usage)
+
+    status = str(driver_result.status or "finished").lower()
+    failed = (
+        status in ("error", "failed")
+        and not awaiting_approval
+        and not content.strip()
+    )
+    if failed:
+        run.set_phase(AGENT_RUN_PHASE_ERROR)
+        logger.error(
+            "Grok Build run ended with status=%s error=%s",
+            status,
+            driver_result.error_message or status,
+        )
+        raise ApiError("AI_SERVICE_ERROR", "AI_SERVICE_ERROR", http_status=500)
+
+    run.set_phase(AGENT_RUN_PHASE_DONE)
+    run.stop_reason = None
+    run.status = status_for_stop(
+        awaiting_approval=awaiting_approval,
+        completed=not awaiting_approval,
+    )
+    run.iteration = max(len(tool_session.function_calls), 1)
+
+    requested = None
+    resolved = None
+    req_fn = getattr(service, "get_requested_model_code", None)
+    res_fn = getattr(service, "get_effective_model_code", None)
+    try:
+        requested = req_fn() if callable(req_fn) else None
+    except Exception:
+        requested = None
+    try:
+        resolved = res_fn() if callable(res_fn) else None
+    except Exception:
+        resolved = None
+
+    usage_out: Optional[Dict[str, Any]] = None
+    if billed_usage.get("input_tokens") or billed_usage.get("output_tokens") or billed_usage.get("total_tokens"):
+        usage_out = dict(billed_usage)
+        usage_out.setdefault("billed_input_tokens", int(usage_out.get("input_tokens") or 0))
+        usage_out.setdefault("cache_hit_ratio", 0.0)
+
+    yield {
+        "delta": {"content": ""},
+        "usage": usage_out,
+        "done": True,
+        "final_content": content,
+        "awaiting_approval": awaiting_approval,
+        "function_calls": tool_session.function_calls or None,
+        "function_results": json_safe_value(function_results) if function_results else None,
+        "agent_trace": finalize_trace_steps_for_persist(mapper.trace_steps) or None,
+        "agent_run": run.snapshot(),
+        "can_continue": bool(run.snapshot().get("can_continue")),
+        "run_id": run.run_id,
+        "requested_model": requested,
+        "resolved_model": resolved,
+        "execution_mode": resolve_execution_mode(execution_mode),
+        "activated_skills": list(getattr(service, "_turn_activated_skills", None) or []) or None,
+    }
