@@ -209,7 +209,12 @@ and a dedicated SELECT-only role with synthetic credentials. The API request
 handler is exercised with real certificate-verified TLS, revision checks,
 read-only SQL, scoped credentials, disabled PBX, deleted business, token
 rotation and revision drift. The reader must also be unable to UPDATE the
-PBX table. The fixture has a minimal synthetic schema and substitutes the
-startup/Redis gate already covered separately; it is not a live provider or
-full migrated-schema qualification. No Vercel environment changes or storage
+PBX table. The fixture has a minimal synthetic schema. The integrated test now executes
+the actual startup gate with a dedicated TLS PostgreSQL database and three
+separate TLS Redis primaries (cache, queue and media). It verifies the health
+endpoint only becomes ready after startup, rejects a new instance with live
+revision drift, and restores synthetic fixture rows on teardown. Redis
+readiness is bounded and the three containers are cleaned up together.
+Blob credential presence remains synthetic; there is no external Blob access.
+This is not a live provider or full migrated-schema qualification. No Vercel environment changes or storage
 provisioning are performed by this rehearsal.

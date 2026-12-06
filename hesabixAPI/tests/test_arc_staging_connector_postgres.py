@@ -23,17 +23,24 @@ PATH = "/api/v1/telephony/connector/preflight"
 NONCE = "a" * 32
 
 
-def test_real_tls_scoped_auth_revocation_and_readonly_role(monkeypatch):
+def test_real_tls_scoped_auth_revocation_and_readonly_role():
     settings, env = config()
     ca = os.environ["ARC_DB_SSL_ROOT_CERT"]
     settings = settings.model_copy(update={
         "arc_database_url": SecretStr(READ_DSN),
         "arc_db_ssl_root_cert": ca,
         "arc_migration_database_url": None,
+        "arc_redis_ssl_root_cert": os.environ["ARC_REDIS_SSL_ROOT_CERT"],
+        **{"arc_" + role + "_redis_url": SecretStr(
+            f"rediss://default:local-ci-only@127.0.0.1:{port}/0")
+           for role, port in (("cache", 16379), ("queue", 16380), ("media", 16381))},
     })
     env.update(ARC_STAGING_EXPECTED_DB_HOST="127.0.0.1",
                ARC_STAGING_EXPECTED_DB_NAME=DB,
-               ARC_STAGING_EXPECTED_DB_PORT="5432")
+               ARC_STAGING_EXPECTED_DB_PORT="5432",
+               ARC_STAGING_EXPECTED_CACHE_TARGET="127.0.0.1:16379",
+               ARC_STAGING_EXPECTED_QUEUE_TARGET="127.0.0.1:16380",
+               ARC_STAGING_EXPECTED_MEDIA_TARGET="127.0.0.1:16381")
     read_url = managed_postgres_url(READ_DSN, root_cert=ca)
     admin_url = managed_postgres_url(ADMIN_DSN, root_cert=ca)
     assert read_url.host == admin_url.host == "127.0.0.1"
@@ -51,11 +58,9 @@ def test_real_tls_scoped_auth_revocation_and_readonly_role(monkeypatch):
     finally:
         reader.close()
 
-    # Only the already-tested Redis/startup gate is substituted here. The
-    # request handler, TLS, revision and SQL authorization are NOT mocked.
-    async def startup(*args, **kwargs):
-        return True
-    monkeypatch.setattr(entry, "isolate_startup", startup)
+    # Do not substitute the startup gate: real TLS PostgreSQL and all three
+    # independent Redis primaries must qualify before any request is served.
+    # Blob credential presence is synthetic; no Blob service is contacted.
     admin = entry.connect_listener(admin_url)
     headers = {"Authorization": "Bearer fixture-only",
                "X-Hesabix-Business-Id": "201", "X-Hesabix-Pbx-Id": "101"}
@@ -64,6 +69,9 @@ def test_real_tls_scoped_auth_revocation_and_readonly_role(monkeypatch):
                           headers={**headers, "Authorization": "Bearer " + token, **changes})
     try:
         with TestClient(entry.create_app(settings, env)) as client, admin.cursor() as cur:
+            health = client.get("/__arc/staging")
+            assert health.status_code == 200 and health.json()["ready"] is True
+            assert health.json()["production_ready"] is False
             reply = request(client)
             assert reply.status_code == 200
             assert reply.json()["data"]["nonce"] == NONCE
@@ -84,5 +92,17 @@ def test_real_tls_scoped_auth_revocation_and_readonly_role(monkeypatch):
             assert request(client, "rotated-fixture").status_code == 200
             cur.execute("UPDATE public.alembic_version SET version_num='wrong_revision'")
             assert request(client, "rotated-fixture").status_code == 503
+        # A new instance must refuse startup when the live revision is wrong.
+        with pytest.raises(RuntimeError, match="Database revision mismatch"):
+            with TestClient(entry.create_app(settings, env)):
+                pytest.fail("Unexpected startup with wrong revision")
     finally:
-        admin.close()
+        try:
+            with admin.cursor() as cur:
+                cur.execute("UPDATE public.alembic_version SET version_num=%s",
+                            ("20261201_000001_ai_skills_repair",))
+                cur.execute("UPDATE public.businesses SET deleted_at=NULL WHERE id=201")
+                cur.execute("UPDATE public.telephony_pbx_connections SET is_active=true, connector_token_hash=%s WHERE id=101",
+                            (sha256(b"synthetic-pepper:fixture-only").hexdigest(),))
+        finally:
+            admin.close()

@@ -214,12 +214,11 @@ jobs:
           ARC_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
           ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
         run: python -m pytest --noconftest tests/test_arc_telephony_command_lifecycle.py -q
-      - name: Rehearse read-only connector authentication against PostgreSQL TLS
+      - name: Prepare dedicated read-only connector PostgreSQL TLS fixture
         working-directory: hesabixAPI
         shell: bash
         env:
           DB_CONTAINER: ${{ job.services.postgres.id }}
-          ARC_CONNECTOR_READONLY_CI: '1'
         run: |
           set -euo pipefail
           # Disposable service only. No production or migrated customer rows.
@@ -243,13 +242,13 @@ jobs:
             (102,202,true,encode(sha256(convert_to('synthetic-pepper:fixture-only','UTF8')),'hex'));
           GRANT SELECT ON public.alembic_version, public.businesses, public.telephony_pbx_connections TO arc_connector_reader;
           SQL
-          python -m pytest --noconftest tests/test_arc_staging_connector_postgres.py -q
       - name: Verify integrated media revocation with PostgreSQL and Redis TLS
         working-directory: hesabixAPI
         shell: bash
         env:
           ARC_TELEPHONY_COMMAND_CI: '1'
           ARC_MEDIA_COMBINED_CI: '1'
+          ARC_CONNECTOR_READONLY_CI: '1'
           DB_CONTAINER: ${{ job.services.postgres.id }}
           ARC_REDIS_TLS_CI: '1'
           ARC_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
@@ -261,7 +260,7 @@ jobs:
           set -euo pipefail
           work="$(mktemp -d)"
           cleanup() {
-            docker rm -fv arc-media-runtime-ci arc-combined-media >/dev/null 2>&1 || true
+            docker rm -fv arc-media-runtime-ci arc-combined-media arc-combined-cache arc-combined-queue >/dev/null 2>&1 || true
             rm -rf "$work"
           }
           trap cleanup EXIT
@@ -279,6 +278,27 @@ jobs:
             --tls-cert-file /tls/server.crt --tls-key-file /tls/server.key \
             --tls-ca-cert-file /tls/ca.crt --tls-auth-clients no \
             --requirepass local-ci-only --maxmemory-policy noeviction --save '' --appendonly no
+          for role in cache queue; do
+            if [[ "$role" == cache ]]; then port=16379; else port=16380; fi
+            docker run -d --name "arc-combined-$role" -p "127.0.0.1:$port:6379" \
+              -v "$work:/tls:ro" redis:7-alpine redis-server --port 0 --tls-port 6379 \
+              --tls-cert-file /tls/server.crt --tls-key-file /tls/server.key \
+              --tls-ca-cert-file /tls/ca.crt --tls-auth-clients no \
+              --requirepass local-ci-only --maxmemory-policy noeviction --save '' --appendonly no
+          done
+          for role in cache queue media; do
+            ready=0
+            for attempt in $(seq 1 20); do
+              if docker exec -e REDISCLI_AUTH=local-ci-only "arc-combined-$role" \
+                redis-cli --tls --cacert /tls/ca.crt -h 127.0.0.1 -p 6379 ping | grep -qx PONG; then
+                ready=1
+                break
+              fi
+              sleep 1
+            done
+            test "$ready" -eq 1
+          done
+          python -m pytest --noconftest tests/test_arc_staging_connector_postgres.py -q
           python -m pytest --noconftest tests/test_arc_telephony_command_lifecycle.py -k test_combined_runtime_revocation -q
           # Independent container smoke uses a fresh DB with no ARC schema.
           docker exec "$DB_CONTAINER" createdb -U rehearsal arc_media_rehearsal
