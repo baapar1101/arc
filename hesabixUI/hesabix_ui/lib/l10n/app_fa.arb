@@ -3831,6 +3831,8 @@
   "grokBuildLoginWaiting": "منتظر تکمیل ورود هستیم…",
   "grokBuildLoginCopy": "کپی لینک",
   "grokBuildLoginCopied": "لینک کپی شد",
+  "grokBuildSessionKept": "نشست گراک بیلد ذخیره شده است. تا وقتی خودِ نشست معتبر باشد خودکار تمدید می‌شود و برای هر تیکت دوباره ورود نمی‌خواهد.",
+  "grokBuildLoginAgain": "ورود دوباره",
   "supportTicketsUnavailableBody": "بخش تیکت‌های پشتیبانی موقتاً غیرفعال است.",
   "legacyApiImportSectionTitle": "انتقال از حسابیکس قبلی",
   "legacyApiImportAllowUsersLabel": "امکان انتقال داده از حسابیکس قبلی برای کاربران",

@@ -3790,6 +3790,8 @@
   "grokBuildLoginWaiting": "Waiting for you to finish signing in…",
   "grokBuildLoginCopy": "Copy link",
   "grokBuildLoginCopied": "Link copied",
+  "grokBuildSessionKept": "This Grok Build session is saved. It stays signed in and refreshes on its own until Cursor ends the session.",
+  "grokBuildLoginAgain": "Sign in again",
   "supportTicketsUnavailableBody": "Support tickets are temporarily unavailable.",
   "legacyApiImportSectionTitle": "Import from previous Hesabix",
   "legacyApiImportAllowUsersLabel": "Allow users to import from previous Hesabix",
