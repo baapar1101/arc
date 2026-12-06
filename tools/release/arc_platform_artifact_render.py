@@ -25,6 +25,7 @@ def render(root, screenshot):
     api = receipt["approved_origins"]["api"]
     headers = json.loads((root / "vercel.json").read_text())["routes"][0]["headers"]
     loaded, missing, external, page_errors = set(), set(), set(), []
+    console_messages, failed_requests = [], []
     screenshot.parent.mkdir(parents=True, exist_ok=True)
 
     with sync_playwright() as p:
@@ -35,6 +36,29 @@ def render(root, screenshot):
             context = browser.new_context(viewport={"width": 1280, "height": 800},
                                           service_workers="block")
             page = context.new_page()
+            page.add_init_script("""() => {
+                window.__arcRenderEvidence = {firstFrame: false, appReady: false,
+                    violations: [], rejections: []};
+                const e = window.__arcRenderEvidence;
+                window.addEventListener('flutter-first-frame', () => e.firstFrame = true);
+                window.addEventListener('hesabix-app-ready', () => e.appReady = true);
+                window.addEventListener('securitypolicyviolation', event => {
+                    if (e.violations.length < 20) e.violations.push({
+                        directive: event.effectiveDirective,
+                        blocked: event.blockedURI.split('?')[0].slice(0, 160)
+                    });
+                });
+                window.addEventListener('unhandledrejection', event => {
+                    if (e.rejections.length < 20) e.rejections.push(
+                        String(event.reason).slice(0, 300));
+                });
+            }""")
+            page.on("console", lambda msg: console_messages.append(
+                {"type": msg.type, "text": msg.text[:350]})
+                if msg.type in {"error", "warning"} and len(console_messages) < 40 else None)
+            page.on("requestfailed", lambda req: failed_requests.append(
+                {"path": urlsplit(req.url).path, "failure": req.failure})
+                if len(failed_requests) < 40 else None)
 
             def serve(route):
                 req = route.request
@@ -82,17 +106,26 @@ def render(root, screenshot):
                 # Flutter creates a real view with a laid-out canvas/scene when
                 # the engine starts. A loader-only DOM must never pass.
                 page.wait_for_function("""() => {
+                    const evidence = window.__arcRenderEvidence;
+                    if (!evidence || !evidence.firstFrame || !evidence.appReady ||
+                        window.__hesabixAppReady !== true ||
+                        document.getElementById('flutter-loading-screen')) return false;
                     const view = document.querySelector('flutter-view, flt-glass-pane');
                     if (!view) return false;
                     const box = view.getBoundingClientRect();
                     if (box.width < 100 || box.height < 100) return false;
-                    const roots = [document, view.shadowRoot, view].filter(Boolean);
-                    for (const root of roots) {
-                        const scene = root.querySelector('flt-scene-host, canvas, flt-scene');
-                        if (scene && scene.getBoundingClientRect().width > 0 &&
-                            scene.getBoundingClientRect().height > 0) return true;
+                    function hasScene(root) {
+                        if (!root) return false;
+                        for (const node of root.querySelectorAll('*')) {
+                            if (node.matches('flt-scene-host, canvas, flt-scene')) {
+                                const size = node.getBoundingClientRect();
+                                if (size.width > 0 && size.height > 0) return true;
+                            }
+                            if (node.shadowRoot && hasScene(node.shadowRoot)) return true;
+                        }
+                        return false;
                     }
-                    return false;
+                    return hasScene(view) || hasScene(view.shadowRoot);
                 }""", timeout=90000)
                 page.wait_for_timeout(1500)
                 assert "main.dart.js" in loaded, "Compiled Dart was not loaded"
@@ -101,15 +134,31 @@ def render(root, screenshot):
                 assert not external, f"Unexpected external requests: {sorted(external)}"
                 assert not missing, f"Missing local assets: {sorted(missing)}"
             finally:
-                page.screenshot(path=str(screenshot), timeout=15000)
-                print(json.dumps({"source_sha": receipt["source_sha"],
+                try:
+                    state = page.evaluate("""() => ({
+                        evidence: window.__arcRenderEvidence || null,
+                        phase: window.__hesabixStartupPhase || null,
+                        appReady: window.__hesabixAppReady === true,
+                        splash: Boolean(document.getElementById('flutter-loading-screen')),
+                        viewCount: document.querySelectorAll('flutter-view, flt-glass-pane').length,
+                        loaderStatus: document.getElementById('loading-status')?.textContent || null
+                    })""")
+                except Exception as exc:
+                    state = {"diagnostic_error": type(exc).__name__}
+                report = {"source_sha": receipt["source_sha"],
+                          "state": state,
+                          "console": console_messages,
+                          "failed_requests": failed_requests,
                                   "loaded": sorted(loaded),
                                   "missing": sorted(missing),
                                   "external": sorted(external),
                                   "page_errors": page_errors[:10],
                                   "mode": "intercepted-qualified-artifact",
                                   "live_network_verified": False,
-                                  "business_api_verified": False}))
+                                  "business_api_verified": False}
+                screenshot.with_suffix(".json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+                print(json.dumps(report))
+                page.screenshot(path=str(screenshot), timeout=15000)
             print("ARC_PLATFORM_ARTIFACT_CHROMIUM_RENDERED")
         finally:
             browser.close()
