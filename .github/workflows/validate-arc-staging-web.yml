@@ -104,11 +104,12 @@ jobs:
           include-hidden-files: true
           retention-days: 3
 
+      # Use the protected project alias, not an immutable deployment hostname.
       - name: Build platform-only Flutter for dedicated staging origins
         env:
           ARC_STAGING_PROFILE: platform-only
           ARC_STAGING_UI_ORIGIN: https://arc-staging-crm-baapar1101s-projects.vercel.app
-          ARC_STAGING_API_ORIGIN: https://arc-staging-mu58g26d8-baapar1101s-projects.vercel.app
+          ARC_STAGING_API_ORIGIN: https://arc-staging-api-baapar1101s-projects.vercel.app
           ARC_STAGING_EDGE_ORIGIN: ''
           ARC_STAGING_BUSINESS_ID: ''
           ARC_STAGING_PBX_ID: ''
@@ -159,7 +160,7 @@ jobs:
         env:
           ARC_STAGING_PROFILE: platform-only
           ARC_STAGING_UI_ORIGIN: https://arc-staging-crm-baapar1101s-projects.vercel.app
-          ARC_STAGING_API_ORIGIN: https://arc-staging-mu58g26d8-baapar1101s-projects.vercel.app
+          ARC_STAGING_API_ORIGIN: https://arc-staging-api-baapar1101s-projects.vercel.app
           ARC_STAGING_EDGE_ORIGIN: ''
           ARC_STAGING_BUSINESS_ID: ''
           ARC_STAGING_PBX_ID: ''
