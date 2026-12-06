@@ -90,12 +90,18 @@ jobs:
       - name: Verify final synthetic artifact before export
         run: |
           python3 tool/arc_staging_web_artifact.py verify build/web --sha "$(git rev-parse HEAD)"
+      - name: Reject unexpected hidden files before synthetic export
+        run: |
+          test -z "$(find build/web -mindepth 1 -name '.*' ! -path 'build/web/.last_build_id' -print -quit)"
       - name: Upload synthetic-origin web rehearsal artifact
         uses: actions/upload-artifact@v4
         with:
           name: arc-staging-web-synthetic-rehearsal-${{ github.event.pull_request.head.sha || github.sha }}
           path: hesabixUI/hesabix_ui/build/web/
           if-no-files-found: error
+          # The Flutter build ID is inventoried in the signed-off receipt.
+          # Only that hidden file is permitted by the preceding gate.
+          include-hidden-files: true
           retention-days: 3
 
       - name: Build platform-only Flutter for dedicated staging origins
@@ -121,10 +127,41 @@ jobs:
           bash tool/build_arc_staging_web.sh
           python3 tool/arc_staging_web_artifact.py verify build/web --sha "$ARC_STAGING_SOURCE_SHA"
           python3 ../../tools/release/arc_browser_csp_rehearsal.py build/web
+      - name: Reject unexpected hidden files before platform export
+        run: |
+          cd "$RUNNER_TEMP/arc-platform-source/hesabixUI/hesabix_ui"
+          test -z "$(find build/web -mindepth 1 -name '.*' ! -path 'build/web/.last_build_id' -print -quit)"
       - name: Upload platform-only real-origin rehearsal artifact
         uses: actions/upload-artifact@v4
         with:
           name: arc-staging-web-platform-only-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/arc-platform-source/hesabixUI/hesabix_ui/build/web/
           if-no-files-found: error
+          # The Flutter build ID is inventoried in the signed-off receipt.
+          # Only that hidden file is permitted by the preceding gate.
+          include-hidden-files: true
           retention-days: 3
+
+      - name: Download exported synthetic artifact for round-trip verification
+        uses: actions/download-artifact@v4
+        with:
+          name: arc-staging-web-synthetic-rehearsal-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/arc-exported-synthetic
+      - name: Verify downloaded synthetic artifact
+        run: |
+          python3 tool/arc_staging_web_artifact.py verify "$RUNNER_TEMP/arc-exported-synthetic" --sha "$(git rev-parse HEAD)"
+      - name: Download exported platform artifact for round-trip verification
+        uses: actions/download-artifact@v4
+        with:
+          name: arc-staging-web-platform-only-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/arc-exported-platform
+      - name: Verify downloaded platform artifact
+        env:
+          ARC_STAGING_PROFILE: platform-only
+          ARC_STAGING_UI_ORIGIN: https://arc-staging-crm-baapar1101s-projects.vercel.app
+          ARC_STAGING_API_ORIGIN: https://arc-staging-mu58g26d8-baapar1101s-projects.vercel.app
+          ARC_STAGING_EDGE_ORIGIN: ''
+          ARC_STAGING_BUSINESS_ID: ''
+          ARC_STAGING_PBX_ID: ''
+        run: |
+          python3 tool/arc_staging_web_artifact.py verify "$RUNNER_TEMP/arc-exported-platform" --sha "$(git rev-parse HEAD)"
