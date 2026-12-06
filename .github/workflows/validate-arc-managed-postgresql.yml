@@ -59,7 +59,7 @@ jobs:
         run: python -m pip install -e ".[dev,vercel]"
       - name: Verify managed database settings
         working-directory: hesabixAPI
-        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_staging_api_preflight.py tests/test_arc_staging_release_preflight.py tests/test_arc_staging_connector_readonly.py tests/test_arc_rq_daemon.py tests/test_arc_scheduler_daemon.py tests/test_telephony_softphone_media_hub.py tests/test_arc_edge_browser_origin.py -q
+        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_staging_schema_bootstrap.py tests/test_arc_staging_api_preflight.py tests/test_arc_staging_release_preflight.py tests/test_arc_staging_connector_readonly.py tests/test_arc_rq_daemon.py tests/test_arc_scheduler_daemon.py tests/test_telephony_softphone_media_hub.py tests/test_arc_edge_browser_origin.py -q
       - name: Configure certificate-verified TLS on disposable PostgreSQL
         shell: bash
         env:
@@ -86,55 +86,29 @@ jobs:
             sleep 1
           done
           exit 1
-      - name: Restore historical schema and migration revision only
+      - name: Bootstrap empty staging schema over verified TLS
+        working-directory: hesabixAPI
         shell: bash
         env:
-          DB_CONTAINER: ${{ job.services.postgres.id }}
+          ARC_STAGING_SCHEMA_BOOTSTRAP: '1'
+          HESABIX_ENV_FILE: /dev/null
+          ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
+          ARC_STAGING_EXPECTED_DB_HOST: 127.0.0.1
+          ARC_STAGING_EXPECTED_DB_NAME: rehearsal
+          ARC_STAGING_EXPECTED_DB_PORT: '5432'
         run: |
           set -euo pipefail
-          seed="$(find backup -maxdepth 1 -type f -name 'hesabix_seed*.dump' | sort | tail -1)"
+          seed="$(find ../backup -maxdepth 1 -type f -name 'hesabix_seed*.dump' | sort | tail -1)"
           test -s "$seed"
-          # No application table data is restored, logged, or uploaded.
-          docker exec -i "$DB_CONTAINER" pg_restore --schema-only --no-owner --no-acl --exit-on-error -U rehearsal -d rehearsal < "$seed"
-          docker exec -i "$DB_CONTAINER" pg_restore --data-only --table=alembic_version --no-owner --no-acl --exit-on-error -U rehearsal -d rehearsal < "$seed"
-          docker exec "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal -c "SELECT version_num FROM alembic_version"
-      - name: Seed synthetic global currency and chart prerequisites
-        shell: bash
-        env:
-          DB_CONTAINER: ${{ job.services.postgres.id }}
-        run: |
-          set -euo pipefail
-          docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal <<'SQL'
-          -- Synthetic global reference data only; never restore business-specific data.
-          BEGIN;
-          -- The historical marketplace seed requires a currency. Insert before the
-          -- decimal-places migration, which sets IRR precision to zero itself.
-          INSERT INTO currencies (name, title, symbol, code, created_at, updated_at)
-          SELECT 'CI Iranian rial', 'Iranian rial', 'IRR', 'IRR', NOW(), NOW()
-          WHERE NOT EXISTS (SELECT 1 FROM currencies WHERE code = 'IRR');
-          INSERT INTO accounts (name, business_id, account_type, code, parent_id, created_at, updated_at)
-          SELECT seed.name, NULL, '0', seed.code, NULL, NOW(), NOW()
-          FROM (VALUES
-            ('CI current assets', '101'),
-            ('CI receivables', '104'),
-            ('CI fixed assets', '107'),
-            ('CI accumulated depreciation', '108'),
-            ('CI payables', '202'),
-            ('CI non-current liabilities', '205'),
-            ('CI non-operating income', '602'),
-            ('CI depreciation expenses', '704'),
-            ('CI non-operating expenses', '708')
-          ) AS seed(name, code)
-          WHERE NOT EXISTS (
-            SELECT 1 FROM accounts WHERE business_id IS NULL AND code = seed.code
-          );
-          INSERT INTO accounts (name, business_id, account_type, code, parent_id, created_at, updated_at)
-          SELECT 'CI loans payable', NULL, '0', '20501', id, NOW(), NOW()
-          FROM accounts
-          WHERE business_id IS NULL AND code = '205'
-            AND NOT EXISTS (SELECT 1 FROM accounts WHERE business_id IS NULL AND code = '20501');
-          COMMIT;
-          SQL
+          # CI verifies the checkout's synthetic rehearsal artifact. Live
+          # operators must independently review and approve the archive digest.
+          export ARC_STAGING_SEED_SHA256="$(sha256sum "$seed" | cut -d' ' -f1)"
+          pg_restore --version
+          python arc_staging_schema_bootstrap.py --archive "$seed"
+          # Reject an immediate second invocation against the nonempty schema.
+          if python arc_staging_schema_bootstrap.py --archive "$seed"; then
+            echo 'Nonempty database was unexpectedly accepted' >&2; exit 1
+          fi
       - name: Verify single head and run real Alembic upgrade over TLS
         working-directory: hesabixAPI
         env:

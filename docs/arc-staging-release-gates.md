@@ -294,3 +294,24 @@ and must never be passed to has_sequence_privilege. The TLS fixture includes
 both ordinary indexed tables and a real sequence, and checks that temporarily
 granted sequence USAGE blocks authentication until revoked. No privilege
 check is skipped.
+
+## Explicit empty database schema bootstrap
+
+On an isolated operator runner (not Vercel runtime), install the reviewed ARC
+API dependencies and compatible PostgreSQL client tools. Set
+ARC_STAGING_SCHEMA_BOOTSTRAP=1, HESABIX_ENV_FILE=/dev/null, the fresh
+ARC_MIGRATION_DATABASE_URL secret, independent expected DB host/name/port,
+ARC_DB_SSL_ROOT_CERT, and the independently reviewed archive SHA-256 in
+ARC_STAGING_SEED_SHA256. Leave ARC_DATABASE_URL unset. Run from hesabixAPI:
+`python arc_staging_schema_bootstrap.py --archive /path/to/reviewed.dump`.
+The guard checks TLS, database owner and empty schema, takes a cooperative
+advisory lock, restores schema and only the Alembic revision table, then runs
+the same synthetic reference SQL as CI. No password is placed in subprocess
+arguments or emitted in failure output. Do not run against a shared database.
+The archive must be trusted; its schema may contain executable SQL. The three
+phases are not atomic together: discard/recreate a partially restored staging
+database, never rerun on nonempty data. The tool does not run Alembic or create
+roles; review the single exact migration head and run the separately reviewed
+upgrade with the owner secret outside runtime. CI exercises the bootstrap and
+nonempty refusal against disposable PostgreSQL, followed by the existing real
+Alembic upgrade. No live Neon operation is performed by this change.
