@@ -109,9 +109,15 @@ jobs:
         run: |
           set -euo pipefail
           export ARC_STAGING_SOURCE_SHA="$(git rev-parse HEAD)"
-          # Discard the synthetic-origin generated output, never source files.
-          test ! -L build/web
-          rm -rf -- build/web
+          # Flutter can update tracked generated files and lockfiles. Never
+          # reuse a source checkout after another build, or reset its changes.
+          git status --porcelain --untracked-files=no
+          fresh="$RUNNER_TEMP/arc-platform-source"
+          test ! -e "$fresh"
+          git worktree add --detach "$fresh" "$ARC_STAGING_SOURCE_SHA"
+          cd "$fresh/hesabixUI/hesabix_ui"
+          test "$(git rev-parse HEAD)" = "$ARC_STAGING_SOURCE_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
           bash tool/build_arc_staging_web.sh
           python3 tool/arc_staging_web_artifact.py verify build/web --sha "$ARC_STAGING_SOURCE_SHA"
           python3 ../../tools/release/arc_browser_csp_rehearsal.py build/web
@@ -119,6 +125,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: arc-staging-web-platform-only-${{ github.event.pull_request.head.sha || github.sha }}
-          path: hesabixUI/hesabix_ui/build/web/
+          path: ${{ runner.temp }}/arc-platform-source/hesabixUI/hesabix_ui/build/web/
           if-no-files-found: error
           retention-days: 3

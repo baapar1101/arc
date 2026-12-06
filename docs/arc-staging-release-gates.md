@@ -394,3 +394,10 @@ no live database. No credentials or deployment token are provided to CI, and
 no deployment is performed. Full telephony still requires a reviewed edge,
 independent managed services and live qualification. The real-origin artifact
 must be rebuilt if either hostname changes; never patch compiled JS.
+
+The real-origin build runs in a new detached worktree at the same verified
+source SHA, outside the first Flutter checkout. Flutter dependency resolution
+and generated files may change tracked paths; the second build must never
+inherit those changes. The clean-checkout gate remains mandatory and now
+emits explicit failure diagnostics. The first synthetic artifact and the
+second real-origin artifact are exported from separate directories.

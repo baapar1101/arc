@@ -5,8 +5,16 @@ cd "$(dirname "$0")/.."
 : "${ARC_STAGING_SOURCE_SHA:?reviewed full source SHA required}"
 : "${ARC_STAGING_UI_ORIGIN:?approved staging UI origin required}"
 : "${ARC_STAGING_API_ORIGIN:?approved staging API origin required}"
-test "$(git rev-parse HEAD)" = "$ARC_STAGING_SOURCE_SHA"
-test -z "$(git status --porcelain --untracked-files=no)"
+if [[ "$(git rev-parse HEAD)" != "$ARC_STAGING_SOURCE_SHA" ]]; then
+  echo "ARC_STAGING_BUILD_SOURCE_MISMATCH" >&2
+  exit 1
+fi
+dirty="$(git status --porcelain --untracked-files=no)"
+if [[ -n "$dirty" ]]; then
+  echo "ARC_STAGING_BUILD_TRACKED_CHECKOUT_DIRTY" >&2
+  printf '%s\n' "$dirty" >&2
+  exit 1
+fi
 # Validate the same origin/profile rules as the final artifact before Flutter.
 python3 - <<'PY'
 import re, os, sys
