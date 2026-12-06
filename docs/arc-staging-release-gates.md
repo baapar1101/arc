@@ -236,3 +236,17 @@ Store ownership, privacy and forbidden-store inventory must be verified by the
 operator independently; CI substitutes SDK calls and does not establish real
 provider isolation. This command is not wired into the deployed Vercel entry
 or the connector startup; no storage resource creation or deployment occurs.
+
+## Combined operator dependency rehearsal
+
+`python arc_staging_release_preflight.py` requires ARC_STAGING_RELEASE_PREFLIGHT=1
+and all API and dedicated Blob preflight settings, with VERCEL_ENV=preview.
+Do not set ambient Blob/OIDC credentials in this invocation. The API guard
+accepts the locally validated dedicated Blob credential in explicit Blob mode;
+legacy preflight behavior is unchanged otherwise. It checks all local guards,
+then reads database and Redis identity/policy evidence, then performs the
+unique synthetic private Blob roundtrip only on success. No app.main import,
+no background workers, no deployment, promotion or migration. Output is
+boolean point-in-time dependency evidence, not a signed receipt or approval.
+Provider inventory, backend firewall and actual preview verification remain
+required independently. Do not run this on shared production resources.

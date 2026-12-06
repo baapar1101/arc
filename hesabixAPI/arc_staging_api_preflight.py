@@ -37,11 +37,18 @@ def validate_config(settings, env):
             or env.get("VERCEL_ENV", "preview") != "preview"
             or env.get("HESABIX_RUN_NOTIFICATION_MODERATION_IN_API", "false") != "false"):
         raise ValueError("Explicit isolated preflight and disabled background jobs required")
+    # Dedicated release rehearsal credentials are validated without exposing
+    # them through the SDK's ambient BLOB_READ_WRITE_TOKEN.
+    blob_mode = env.get("ARC_STAGING_BLOB_PREFLIGHT", "0")
+    if blob_mode == "1":
+        from arc_staging_blob_preflight import validate as validate_blob
+        validate_blob(env)
+    elif blob_mode != "0" or not env.get("BLOB_READ_WRITE_TOKEN"):
+        raise ValueError("Explicit Blob credential configuration required")
     if (settings.environment.lower() not in {"production", "prod"}
             or settings.debug or settings.sqlalchemy_echo
             or not settings.api_key_pepper
             or not settings.arc_private_blob_required
-            or not env.get("BLOB_READ_WRITE_TOKEN")
             or settings.arc_database_url is None
             or settings.arc_migration_database_url is not None
             or not 1 <= settings.db_pool_timeout <= 2):
