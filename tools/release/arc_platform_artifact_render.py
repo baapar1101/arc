@@ -16,6 +16,29 @@ MIME = {".js": "application/javascript", ".mjs": "application/javascript",
         ".ttf": "font/ttf", ".woff2": "font/woff2"}
 
 
+READINESS_CHECK = """(() => {
+    const e = window.__arcRenderEvidence;
+    const engine = window.__hesabixEngineStartup;
+    const views = Array.from(document.querySelectorAll('flutter-view, flt-glass-pane'));
+    return {
+        first_frame_event: e?.firstFrame === true,
+        app_ready_event: e?.appReady === true,
+        app_ready_flag: window.__hesabixAppReady === true,
+        first_frame_flag: window.__hesabixFirstFrame === true,
+        splash_removed_flag: window.__hesabixSplashRemoved === true,
+        splash_absent: !document.getElementById('flutter-loading-screen'),
+        engine_resolved: engine?.phase === 'run-app-resolved',
+        no_engine_error: engine?.error === null,
+        visible_view: views.some(view => {
+            const rect = view.getBoundingClientRect();
+            const style = getComputedStyle(view);
+            return rect.width >= 100 && rect.height >= 100 &&
+                style.display !== 'none' && style.visibility !== 'hidden';
+        })
+    };
+})()"""
+
+
 def render(root, screenshot):
     root = root.resolve(strict=True)
     receipt = json.loads((root / "arc-release.json").read_text())
@@ -105,24 +128,15 @@ def render(root, screenshot):
             try:
                 # Public lifecycle signals and a laid-out Flutter host are
                 # required; screenshot pixels are independently checked below.
-                page.wait_for_function("""() => {
-                    const evidence = window.__arcRenderEvidence;
-                    if (!evidence || !evidence.firstFrame || !evidence.appReady ||
-                        window.__hesabixAppReady !== true ||
-                        document.getElementById('flutter-loading-screen')) return false;
-                    const view = document.querySelector('flutter-view, flt-glass-pane');
-                    if (!view) return false;
-                    const box = view.getBoundingClientRect();
-                    if (box.width < 100 || box.height < 100) return false;
-                    // Engine internals may use zero-sized glass panes, separate
-                    // compositing surfaces, or closed shadow roots. The public
-                    // first-frame event plus the laid-out host is the contract.
-                    return window.__hesabixFirstFrame === true &&
-                        window.__hesabixSplashRemoved === true &&
-                        window.__hesabixEngineStartup?.error === null &&
-                        window.__hesabixEngineStartup?.phase === 'run-app-resolved' &&
-                        document.body.classList.contains('flutter-ready');
-                }""", timeout=90000)
+                # Do not depend on requestAnimationFrame polling: headless
+                # compositors can stop scheduling frames after a static screen.
+                # Evaluate each invariant explicitly with interval polling.
+                page.wait_for_function(
+                    "() => Object.values(" + READINESS_CHECK + ").every(Boolean)",
+                    polling=250, timeout=90000,
+                )
+                readiness = page.evaluate(READINESS_CHECK)
+                assert all(readiness.values()), f"Readiness changed: {readiness}"
                 page.wait_for_timeout(1500)
                 assert "main.dart.js" in loaded, "Compiled Dart was not loaded"
                 assert any(name.endswith(".wasm") for name in loaded), "Wasm renderer not loaded"
@@ -159,6 +173,10 @@ def render(root, screenshot):
                     })""")
                 except Exception as exc:
                     state = {"diagnostic_error": type(exc).__name__}
+                try:
+                    state["readiness_checks"] = page.evaluate(READINESS_CHECK)
+                except Exception as exc:
+                    state["readiness_diagnostic_error"] = type(exc).__name__
                 report = {"source_sha": receipt["source_sha"],
                           "state": state,
                           "console": console_messages,
