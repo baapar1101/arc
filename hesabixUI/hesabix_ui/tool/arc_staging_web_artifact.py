@@ -33,10 +33,22 @@ CONFIG = {
 }
 
 
+def staging_profile(env=None):
+    env = os.environ if env is None else env
+    profile = env.get("ARC_STAGING_PROFILE", "full")
+    if profile not in ("full", "platform-only"):
+        raise ValueError("Unknown staging build profile")
+    if profile == "platform-only" and any(env.get(k) for k in (
+        "ARC_STAGING_EDGE_ORIGIN", "ARC_STAGING_BUSINESS_ID", "ARC_STAGING_PBX_ID")):
+        raise ValueError("Platform-only build must not configure Media Edge or scope")
+    return profile
+
+
 def approved_origins(env=None):
     env = os.environ if env is None else env
+    profile = staging_profile(env)
     origins = {}
-    for role in ("ui", "api", "edge"):
+    for role in (("ui", "api", "edge") if profile == "full" else ("ui", "api")):
         value = env.get("ARC_STAGING_" + role.upper() + "_ORIGIN", "")
         if not re.fullmatch(r"https://[a-z0-9.-]+(?::[1-9][0-9]{0,4})?", value):
             raise ValueError("Explicit canonical HTTPS staging origin required")
@@ -51,7 +63,7 @@ def approved_origins(env=None):
                 or uri.netloc != host + (f":{uri.port}" if uri.port else "")):
             raise ValueError("Invalid or shared staging origin")
         origins[role] = value
-    if len(set(origins.values())) != 3:
+    if len(set(origins.values())) != len(origins):
         raise ValueError("Separate staging origins required")
     return origins
 
@@ -60,16 +72,22 @@ def hosting_config(origins):
     # Existing Flutter HTML contains inline bootstrap/splash code and styles.
     # Allow those and Wasm, but do not allow arbitrary JS eval or remote scripts.
     # Explicit wss sources are necessary; HTTPS alone is not portable for WS.
-    api, edge = origins["api"], origins["edge"]
-    ws = [origin.replace("https://", "wss://", 1) for origin in (api, edge)]
+    api = origins["api"]
+    allowed = [api]
+    ws = []
+    if "edge" in origins:
+        allowed.append(origins["edge"])
+        ws = [origin.replace("https://", "wss://", 1) for origin in allowed]
+    destinations = " ".join(allowed)
+    connections = " ".join(allowed + ws)
     policy = "; ".join([
         "default-src 'none'",
         "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
         "style-src 'self' 'unsafe-inline'",
-        f"connect-src 'self' {api} {edge} {' '.join(ws)}",
-        f"img-src 'self' data: blob: {api} {edge}",
+        f"connect-src 'self' {connections}",
+        f"img-src 'self' data: blob: {destinations}",
         "font-src 'self' data: blob:",
-        f"media-src 'self' data: blob: {api} {edge}",
+        f"media-src 'self' data: blob: {destinations}",
         "worker-src 'self' blob:",
         "manifest-src 'self'",
         "object-src 'none'",
@@ -121,7 +139,8 @@ def check_files(root):
 def receipt(root, sha):
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("Full source SHA required")
-    return {"schema": "arc-staging-build-v3", "source_sha": sha,
+    return {"schema": "arc-staging-build-v4", "source_sha": sha,
+            "profile": staging_profile(),
             "target": "staging-preview", "production_ready": False,
             "approved_origins": approved_origins(),
             "files_sha256": inventory(root)}

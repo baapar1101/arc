@@ -97,3 +97,28 @@ jobs:
           path: hesabixUI/hesabix_ui/build/web/
           if-no-files-found: error
           retention-days: 3
+
+      - name: Build platform-only Flutter for dedicated staging origins
+        env:
+          ARC_STAGING_PROFILE: platform-only
+          ARC_STAGING_UI_ORIGIN: https://arc-staging-crm-baapar1101s-projects.vercel.app
+          ARC_STAGING_API_ORIGIN: https://arc-staging-mu58g26d8-baapar1101s-projects.vercel.app
+          ARC_STAGING_EDGE_ORIGIN: ''
+          ARC_STAGING_BUSINESS_ID: ''
+          ARC_STAGING_PBX_ID: ''
+        run: |
+          set -euo pipefail
+          export ARC_STAGING_SOURCE_SHA="$(git rev-parse HEAD)"
+          # Discard the synthetic-origin generated output, never source files.
+          test ! -L build/web
+          rm -rf -- build/web
+          bash tool/build_arc_staging_web.sh
+          python3 tool/arc_staging_web_artifact.py verify build/web --sha "$ARC_STAGING_SOURCE_SHA"
+          python3 ../../tools/release/arc_browser_csp_rehearsal.py build/web
+      - name: Upload platform-only real-origin rehearsal artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-staging-web-platform-only-${{ github.event.pull_request.head.sha || github.sha }}
+          path: hesabixUI/hesabix_ui/build/web/
+          if-no-files-found: error
+          retention-days: 3

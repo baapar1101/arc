@@ -15,10 +15,13 @@ def main(root):
     config = json.loads((root / "vercel.json").read_text())
     receipt = json.loads((root / "arc-release.json").read_text())
     origins = receipt["approved_origins"]
-    assert origins == {k: f"https://{k}.example.invalid" for k in ("ui", "api", "edge")}
+    assert receipt["profile"] in ("full", "platform-only")
+    assert set(origins) == ({"ui", "api", "edge"} if receipt["profile"] == "full" else {"ui", "api"})
     headers = config["routes"][0]["headers"]
-    ui, api, edge = (origins[k] for k in ("ui", "api", "edge"))
+    ui = origins["ui"]
+    allowed = list(origins.values())
     blocked = "https://unapproved.example.invalid"
+    assert blocked not in allowed
     seen = []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -32,7 +35,7 @@ def main(root):
             if url == ui + "/fixture":
                 route.fulfill(status=200, headers={**headers, "Content-Type": "text/html"},
                     body="<html><body>ARC CSP fixture</body></html>")
-            elif origin in (ui, api, edge) and u.path == "/probe":
+            elif origin in allowed and u.path == "/probe":
                 route.fulfill(status=200, headers={"Access-Control-Allow-Origin": ui,
                     "Content-Type": "text/plain"}, body="fixture-ok")
             else:
@@ -41,7 +44,7 @@ def main(root):
         context.route("**/*", handle)
         page = context.new_page()
         page.goto(ui + "/fixture")
-        result = page.evaluate("""async ({ui, api, edge, blocked}) => {
+        result = page.evaluate("""async ({origins, blocked}) => {
             const violations = [];
             document.addEventListener('securitypolicyviolation',
                 e => violations.push([e.effectiveDirective,e.blockedURI]));
@@ -49,17 +52,17 @@ def main(root):
                 try { const r = await fetch(url + '/probe'); return await r.text(); }
                 catch (_) { return 'blocked'; }
             };
-            const allowed = await Promise.all([ui, api, edge].map(probe));
+            const allowed = await Promise.all(origins.map(probe));
             const denied = await probe(blocked);
             await new Promise(resolve => setTimeout(resolve,100));
             return {allowed, denied, violations};
-        }""", dict(ui=ui, api=api, edge=edge, blocked=blocked))
-        assert result["allowed"] == ["fixture-ok"] * 3, result
+        }""", dict(origins=allowed, blocked=blocked))
+        assert result["allowed"] == ["fixture-ok"] * len(allowed), result
         assert result["denied"] == "blocked"
         assert any(d == "connect-src" and u.startswith(blocked)
                    for d, u in result["violations"]), result
         assert not any(u.startswith(blocked) for u in seen), seen
-        assert all(origin + "/probe" in seen for origin in (ui, api, edge))
+        assert all(origin + "/probe" in seen for origin in allowed)
         context.close()
         browser.close()
     print("ARC_STAGING_CHROMIUM_CSP_ENFORCED")

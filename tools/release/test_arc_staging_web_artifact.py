@@ -125,5 +125,26 @@ class StagingArtifactTest(unittest.TestCase):
         self.assertFalse((self.root / "vercel.json").exists())
 
 
+    def test_platform_only_policy_and_scope(self):
+        with patch.dict(os.environ, {"ARC_STAGING_PROFILE": "platform-only",
+            "ARC_STAGING_EDGE_ORIGIN": "", "ARC_STAGING_BUSINESS_ID": "",
+            "ARC_STAGING_PBX_ID": ""}):
+            artifact.finalize(self.root, SHA)
+            artifact.verify(self.root, SHA)
+            manifest = json.loads((self.root / "arc-release.json").read_text())
+            self.assertEqual(manifest["profile"], "platform-only")
+            self.assertEqual(set(manifest["approved_origins"]), {"ui", "api"})
+            policy = json.loads((self.root / "vercel.json").read_text())["routes"][0]["headers"]["Content-Security-Policy"]
+            self.assertIn("connect-src 'self' https://api.example.invalid;", policy)
+            self.assertNotIn("wss:", policy)
+            self.assertNotIn("edge.example.invalid", policy)
+            for key in ("ARC_STAGING_EDGE_ORIGIN", "ARC_STAGING_BUSINESS_ID", "ARC_STAGING_PBX_ID"):
+                with patch.dict(os.environ, {key: "unexpected"}):
+                    with self.assertRaises(ValueError):
+                        artifact.verify(self.root, SHA)
+        with self.assertRaises(ValueError):
+            artifact.verify(self.root, SHA)
+
+
 if __name__ == "__main__":
     unittest.main()

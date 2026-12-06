@@ -378,3 +378,19 @@ Use an exclusively owned, nonconcurrently modified build directory; this
 validation is not a race-proof filesystem sandbox. For real staging, rebuild
 with independently approved real UI/API/Edge origins and verify the receipt;
 never replace origins in compiled JavaScript or publish a synthetic build.
+
+## Dedicated real-origin platform-only web rehearsal
+
+The staging-web workflow additionally builds a platform-only Flutter artifact
+with the planned dedicated CRM staging alias and the existing verified
+isolated API deployment hostname. It disables the Media Edge compile flag,
+requires empty edge/scope variables, and emits a v4 profile-bound receipt.
+CSP allows only self and the exact API HTTPS origin (no explicit WSS origins).
+Chromium policy requests are intercepted locally; this is not a full Flutter
+boot or live CORS test. The UI alias must be confirmed after staging deployment;
+unique deployment URLs intentionally fail the compiled UI-origin guard. The
+artifact is not the full CRM: the API returns 503 for business routes and has
+no live database. No credentials or deployment token are provided to CI, and
+no deployment is performed. Full telephony still requires a reviewed edge,
+independent managed services and live qualification. The real-origin artifact
+must be rebuilt if either hostname changes; never patch compiled JS.
