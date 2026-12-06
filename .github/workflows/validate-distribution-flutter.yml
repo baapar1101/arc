@@ -34,6 +34,19 @@ jobs:
         working-directory: hesabixUI/hesabix_ui
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact release source SHA
+        working-directory: .
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
+          echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -53,6 +66,19 @@ jobs:
       FLUTTER_STORAGE_BASE_URL: https://storage.googleapis.com
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact release source SHA
+        working-directory: .
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
+          echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -76,7 +102,7 @@ jobs:
           version = json.loads((root / "version.json").read_text())
           suffix = version["build"].rsplit("-", 1)[-1]
           assert re.fullmatch(r"[0-9a-f]{7,40}", suffix)
-          assert os.environ["GITHUB_SHA"].startswith(suffix), version
+          assert __import__("subprocess").check_output(["git", "rev-parse", "HEAD"], text=True).strip().startswith(suffix), version
           assert any(p.stat().st_size > 0 for p in root.glob("main.dart*.js")), "Missing Dart entrypoint"
           print("Validated non-deployable candidate:", version["build"])
           PY

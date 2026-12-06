@@ -37,7 +37,30 @@ def confirm_pr(pr, sha):
         raise ValueError("PR source or integration target changed")
 
 
-def qualify(sha, runs):
+# These workflows each have two required jobs (matrix or sequential).
+EXPECTED_JOB_COUNTS = {435996128: 2, 438019044: 2}
+SHA_STEP = "Verify exact release source SHA"
+
+
+def source_jobs_verified(run, jobs):
+    if len(jobs) != EXPECTED_JOB_COUNTS.get(run["workflow_id"], 1):
+        return False
+    if len({j.get("id") for j in jobs}) != len(jobs):
+        return False
+    return all(
+        j.get("run_id") == run["id"]
+        and j.get("run_attempt") == run["run_attempt"]
+        and j.get("head_sha") == run["head_sha"]
+        and j.get("status") == "completed" and j.get("conclusion") == "success"
+        and len([step for step in j.get("steps", [])
+                 if step.get("name") == SHA_STEP
+                 and step.get("status") == "completed"
+                 and step.get("conclusion") == "success"]) == 1
+        for j in jobs
+    )
+
+
+def qualify(sha, runs, jobs_for_run):
     if not valid_sha(sha):
         raise ValueError("Full source SHA required")
     latest = {}
@@ -45,7 +68,7 @@ def qualify(sha, runs):
         wid = run.get("workflow_id")
         if (wid not in REQUIRED or run.get("head_sha") != sha
                 or run.get("event") != "pull_request"
-                or run.get("head_repository", {}).get("full_name") != REPO):
+                or (run.get("head_repository") or {}).get("full_name") != REPO):
             continue
         order = tuple(run[k] for k in ("run_number", "run_attempt", "id"))
         if any(type(v) is not int or v < 1 for v in order):
@@ -57,9 +80,11 @@ def qualify(sha, runs):
         run = latest.get(wid, (None, {}))[1]
         passed = (run.get("name") == name and run.get("status") == "completed"
                   and run.get("conclusion") == "success")
+        verified = passed and source_jobs_verified(run, jobs_for_run(run))
         checks.append({"workflow": name, "workflow_id": wid,
                        "run_id": run.get("id"), "status": run.get("status", "missing"),
-                       "conclusion": run.get("conclusion"), "passed": passed})
+                       "conclusion": run.get("conclusion"), "source_checkout_verified": verified,
+                       "passed": verified})
     return {"source_sha": sha, "ci_qualified": all(c["passed"] for c in checks),
             "production_ready": False, "checks": checks}
 
@@ -86,7 +111,13 @@ def main():
         confirm_pr(api(path), args.sha)
         pages = api(f"repos/{REPO}/actions/runs?head_sha={args.sha}&event=pull_request&per_page=100",
                     pages=True)
-        report = qualify(args.sha, [run for page in pages for run in page["workflow_runs"]])
+        def jobs_for_run(run):
+            endpoint = (f"repos/{REPO}/actions/runs/{run['id']}/attempts/"
+                        f"{run['run_attempt']}/jobs?per_page=100")
+            pages = api(endpoint, pages=True)
+            return [job for page in pages for job in page["jobs"]]
+        report = qualify(args.sha, [run for page in pages for run in page["workflow_runs"]],
+                         jobs_for_run)
         # Avoid reporting success if a new head arrived during inspection.
         confirm_pr(api(path), args.sha)
         print(json.dumps(report, indent=2))

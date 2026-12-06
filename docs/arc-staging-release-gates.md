@@ -149,3 +149,14 @@ network egress sandbox. Test credentials and scope only. The Vercel Dockerfile
 and deployed entrypoint remain unchanged; no application deployment is
 performed by this commit. Actual provider isolation, protection and live TLS
 connector testing remain required before deploying the candidate.
+
+## Exact source checkout evidence
+
+All eleven required workflows explicitly check out the PR head SHA, not the
+GitHub-generated merge commit. Every job verifies git rev-parse HEAD before
+its tests. The read-only release gate requires the successful named SHA step
+in every job of the latest successful run attempt (two jobs for Distribution
+and Connector, one for each other workflow). Older runs lacking this evidence
+are not qualifying. This qualifies source code only, not integration with a
+new base commit; review and test the resulting merge separately before any
+promotion. Manual workflow_dispatch runs remain non-qualifying.
