@@ -590,6 +590,24 @@
       window.__hesabixLoaderUI = {
         setLoadingPhase: applyLoadingPhase,
         setDownloadProgress: setDownloadProgress,
+        setInitProgress: function (percent, currentStep, totalSteps, statusKey) {
+          setDownloadProgress(percent);
+          applyLoadingPhase(2);
+          // Fixed labels only; never surface arbitrary server or credential data.
+          var labels = {
+            loadingLanguageSettings: 'در حال بارگذاری زبان...',
+            loadingCalendarSettings: 'در حال بارگذاری تقویم...',
+            loadingThemeSettings: 'در حال بارگذاری تنظیمات ظاهر...',
+            loadingAuthentication: 'در حال آماده‌سازی ورود...',
+            initializing: 'در حال آماده‌سازی...',
+            statusEngine: 'در حال راه‌اندازی موتور...'
+          };
+          var status = document.getElementById('loading-status');
+          if (status && Object.prototype.hasOwnProperty.call(labels, statusKey)) {
+            status.textContent = labels[statusKey];
+          }
+          window.__hesabixStartupPhase = String(statusKey || '');
+        },
         _quoteTimer: null,
         startQuoteRotation: function () {
           if (quoteTimer) return;
@@ -672,6 +690,14 @@
       }
     }
     
+    // Dart calls this after its controllers have completed initialization.
+    // Keep this distinct from the engine's first-frame signal.
+    window.__hesabixSignalAppReady = function () {
+      window.__hesabixAppReady = true;
+      window.dispatchEvent(new Event('hesabix-app-ready'));
+      hideLoadingScreen();
+    };
+
     // گوش دادن به رویداد flutter-first-frame
     window.addEventListener('flutter-first-frame', function() {
       hideLoadingScreen();
