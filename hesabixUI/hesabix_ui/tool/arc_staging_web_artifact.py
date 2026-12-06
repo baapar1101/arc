@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 from urllib.parse import urlsplit
 
 PRODUCTION_HINT = re.compile(
@@ -82,11 +83,22 @@ def hosting_config(origins):
     return config
 
 
+def validate_tree(root):
+    """Refuse links and special files before any artifact read or write."""
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("Regular staging output directory required")
+    for p in root.rglob("*"):
+        info = p.lstat()
+        if stat.S_ISDIR(info.st_mode):
+            continue
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("Link or special file in staging artifact")
+
+
 def inventory(root):
+    validate_tree(root)
     files = {}
     for p in sorted(root.rglob("*")):
-        if p.is_symlink():
-            raise ValueError("Symlink in staging artifact")
         if not p.is_file() or p == root / "arc-release.json":
             continue
         digest = hashlib.sha256()
@@ -116,8 +128,13 @@ def receipt(root, sha):
 
 
 def finalize(root, sha):
-    if not root.is_dir():
-        raise ValueError("Staging output directory missing")
+    validate_tree(root)
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("Full source SHA required")
+    config = hosting_config(approved_origins())
+    for name in ("index.html", "main.dart.js", "flutter_bootstrap.js"):
+        if not (root / name).is_file() or not (root / name).stat().st_size:
+            raise ValueError("Missing required staging asset")
     html = root / "index.html"
     original = html.read_text(encoding="utf-8")
     # Staging only. The tracked production HTML is never modified.
@@ -126,13 +143,14 @@ def finalize(root, sha):
         raise ValueError("Unreviewed production URL in staging HTML")
     html.write_text(cleaned, encoding="utf-8")
     check_files(root)
-    (root / "vercel.json").write_text(json.dumps(hosting_config(approved_origins()), indent=2) + "\n")
+    (root / "vercel.json").write_text(json.dumps(config, indent=2) + "\n")
     (root / "arc-release.json").write_text(
         json.dumps(receipt(root, sha), sort_keys=True) + "\n")
     verify(root, sha)
 
 
 def verify(root, sha):
+    validate_tree(root)
     check_files(root)
     if json.loads((root / "vercel.json").read_text()) != hosting_config(approved_origins()):
         raise ValueError("Unexpected staging hosting configuration")

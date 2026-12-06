@@ -364,3 +364,17 @@ isolated factory `arc_staging_connector_readonly:create_app` with uvicorn
 Normal deployments without rehearsal flags retain their existing startup.
 The isolated platform-preview Dockerfile remains unchanged. This does not
 establish firewall/egress isolation or authorize a real deployment.
+
+## Web artifact export and filesystem safety
+
+After all staging-web CI tests succeed, the workflow re-verifies and uploads
+the synthetic-origin web output as a short-lived Actions artifact named
+arc-staging-web-synthetic-rehearsal-<source SHA>. This output is for inspection
+and offline rehearsal only, not a live Vercel deployment: it is compiled for
+example.invalid origins. The finalizer now rejects symlink roots, file and
+directory symlinks, hard-linked files and special files before reading or
+modifying any generated file. Configuration and SHA checks precede writes.
+Use an exclusively owned, nonconcurrently modified build directory; this
+validation is not a race-proof filesystem sandbox. For real staging, rebuild
+with independently approved real UI/API/Edge origins and verify the receipt;
+never replace origins in compiled JavaScript or publish a synthetic build.

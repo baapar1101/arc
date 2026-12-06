@@ -86,5 +86,44 @@ class StagingArtifactTest(unittest.TestCase):
             artifact.finalize(self.root, SHA)
 
 
+    def test_symlink_destinations_never_modified(self):
+        for name in ("index.html", "vercel.json", "arc-release.json"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / "outside"
+                target.write_text("do not modify")
+                destination = self.root / name
+                destination.unlink(missing_ok=True)
+                destination.symlink_to(target)
+                with self.assertRaises(ValueError):
+                    artifact.finalize(self.root, SHA)
+                self.assertEqual(target.read_text(), "do not modify")
+                destination.unlink()
+                if name == "index.html":
+                    destination.write_text("<main>ARC</main>")
+
+    def test_root_symlink_and_hardlink_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            alias = Path(tmp) / "alias"
+            alias.symlink_to(self.root, target_is_directory=True)
+            original = (self.root / "index.html").read_text()
+            with self.assertRaises(ValueError):
+                artifact.finalize(alias, SHA)
+            outside = Path(tmp) / "outside"
+            os.link(self.root / "index.html", outside)
+            with self.assertRaises(ValueError):
+                artifact.finalize(self.root, SHA)
+            self.assertEqual(outside.read_text(), original)
+
+    def test_invalid_configuration_has_no_side_effects(self):
+        original = (self.root / "index.html").read_text()
+        with self.assertRaises(ValueError):
+            artifact.finalize(self.root, "wrong")
+        with patch.dict(os.environ, {"ARC_STAGING_API_ORIGIN": "https://tamastore.ir"}):
+            with self.assertRaises(ValueError):
+                artifact.finalize(self.root, SHA)
+        self.assertEqual((self.root / "index.html").read_text(), original)
+        self.assertFalse((self.root / "vercel.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -86,3 +86,14 @@ jobs:
           python3 ../../tools/release/arc_browser_csp_rehearsal.py build/web
       - name: Validate staging and existing origin rules
         run: flutter test test/app_config_test.dart
+
+      - name: Verify final synthetic artifact before export
+        run: |
+          python3 tool/arc_staging_web_artifact.py verify build/web --sha "$(git rev-parse HEAD)"
+      - name: Upload synthetic-origin web rehearsal artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-staging-web-synthetic-rehearsal-${{ github.event.pull_request.head.sha || github.sha }}
+          path: hesabixUI/hesabix_ui/build/web/
+          if-no-files-found: error
+          retention-days: 3
