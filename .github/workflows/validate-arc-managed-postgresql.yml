@@ -59,7 +59,7 @@ jobs:
         run: python -m pip install -e ".[dev,vercel]"
       - name: Verify managed database settings
         working-directory: hesabixAPI
-        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_staging_schema_bootstrap.py tests/test_arc_staging_api_preflight.py tests/test_arc_staging_release_preflight.py tests/test_arc_staging_connector_readonly.py tests/test_arc_rq_daemon.py tests/test_arc_scheduler_daemon.py tests/test_telephony_softphone_media_hub.py tests/test_arc_edge_browser_origin.py -q
+        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_staging_schema_bootstrap.py tests/test_arc_staging_migrate.py tests/test_arc_staging_api_preflight.py tests/test_arc_staging_release_preflight.py tests/test_arc_staging_connector_readonly.py tests/test_arc_rq_daemon.py tests/test_arc_scheduler_daemon.py tests/test_telephony_softphone_media_hub.py tests/test_arc_edge_browser_origin.py -q
       - name: Configure certificate-verified TLS on disposable PostgreSQL
         shell: bash
         env:
@@ -136,7 +136,13 @@ jobs:
           assert ScriptDirectory("migrations").get_heads() == [EXPECTED_EDGE_REVISION]
           assert EXPECTED_EDGE_REVISION == "20261201_000001_ai_skills_repair"
           PY
-          python scripts/check_migration_branches.py --upgrade
+          export ARC_STAGING_MIGRATE=1 HESABIX_ENV_FILE=/dev/null
+          export ARC_STAGING_EXPECTED_DB_HOST=127.0.0.1 ARC_STAGING_EXPECTED_DB_NAME=rehearsal ARC_STAGING_EXPECTED_DB_PORT=5432
+          export ARC_STAGING_EXPECTED_BASE_REVISION=base
+          env -u ARC_DATABASE_URL python arc_staging_migrate.py
+          if env -u ARC_DATABASE_URL python arc_staging_migrate.py; then
+            echo 'Already migrated database unexpectedly accepted' >&2; exit 1
+          fi
           python - <<'PY'
           from arc_rq_daemon import verify_database
           from app.core.settings import get_settings

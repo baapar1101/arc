@@ -315,3 +315,22 @@ roles; review the single exact migration head and run the separately reviewed
 upgrade with the owner secret outside runtime. CI exercises the bootstrap and
 nonempty refusal against disposable PostgreSQL, followed by the existing real
 Alembic upgrade. No live Neon operation is performed by this change.
+
+## Guarded operator migration
+
+After successful empty-schema bootstrap, use an isolated operator runner,
+not a Vercel environment. Set ARC_STAGING_MIGRATE=1, HESABIX_ENV_FILE=/dev/null,
+ARC_MIGRATION_DATABASE_URL, approved database host/name/port and CA as above.
+Unset ARC_DATABASE_URL and VERCEL_ENV. Set ARC_STAGING_EXPECTED_BASE_REVISION=base
+only for an independently verified empty alembic_version table; otherwise set
+the reviewed single baseline revision. Run `python arc_staging_migrate.py`.
+The command checks the exact reviewed single head, direct TLS owner,
+matching baseline and empty businesses table, and takes the cooperative
+bootstrap/migration lock. It upgrades to the fixed revision (never merge
+or stamp), with an isolated child environment, then checks actual database
+identity and revision. No child output or DSN is emitted. Empty businesses
+is not proof that other tables contain no customer data; independent provider
+inventory and schema-only provenance remain required. A failure may leave a
+partially upgraded database; inspect privately rather than blindly retrying.
+CI exercises the command on a disposable database and refuses a second run.
+No live migration is performed by CI.
