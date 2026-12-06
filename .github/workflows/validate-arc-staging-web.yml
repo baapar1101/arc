@@ -81,7 +81,7 @@ jobs:
           echo "ARC_STAGING_WEB_CI_SOURCE_RECEIPT_VERIFIED"
       - name: Rehearse generated CSP in real Chromium
         run: |
-          python3 -m pip install 'playwright>=1.48,<2'
+          python3 -m pip install 'playwright>=1.48,<2' 'Pillow>=11,<13'
           python3 -m playwright install --with-deps chromium
           python3 ../../tools/release/arc_browser_csp_rehearsal.py build/web
       - name: Validate staging and existing origin rules
