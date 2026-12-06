@@ -88,7 +88,7 @@ class UserSupportInboxSidebar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
             child: SearchBar(
               controller: searchController,
-              hintText: appL10n().qLinkSearch,
+              hintText: appL10n().supportPgSearchTickets,
               hintStyle: WidgetStatePropertyAll(
                 theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),

@@ -168,16 +168,7 @@ class _CreateTicketPageState extends State<CreateTicketPage> {
       );
 
       await _supportService.createTicket(request);
-      
-      if (mounted) {
-        final t = appL10n();
-        _showOverlayMessage(
-          t.ticketCreatedSuccessfully,
-          SemanticColorResolver.positive(context),
-          const Duration(seconds: 2),
-        );
-        Navigator.pop(context, true);
-      }
+      if (mounted) context.pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() {

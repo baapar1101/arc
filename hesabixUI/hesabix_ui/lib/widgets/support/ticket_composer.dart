@@ -103,7 +103,7 @@ class TicketComposer extends StatelessWidget {
                 children: [
                   ...templates.take(5).map(
                         (t) => Padding(
-                          padding: const EdgeInsets.only(left: 6),
+                          padding: const EdgeInsetsDirectional.only(end: 6),
                           child: ActionChip(
                             label: Text(t.name, style: const TextStyle(fontSize: 12)),
                             visualDensity: VisualDensity.compact,
@@ -164,19 +164,23 @@ class TicketComposer extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              FilledButton(
-                onPressed: isSending ? null : onSend,
-                style: FilledButton.styleFrom(
-                  padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: compact ? 10 : 12),
-                  minimumSize: Size(compact ? 44 : 64, compact ? 40 : 48),
+              Semantics(
+                button: true,
+                label: l10n.sendMessage,
+                child: FilledButton(
+                  onPressed: isSending ? null : onSend,
+                  style: FilledButton.styleFrom(
+                    padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: compact ? 10 : 12),
+                    minimumSize: Size(compact ? 44 : 64, compact ? 40 : 48),
+                  ),
+                  child: isSending
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : Icon(isInternal ? Icons.lock : Icons.send, size: 18),
                 ),
-                child: isSending
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : Icon(isInternal ? Icons.lock : Icons.send, size: 18),
               ),
             ],
           ),

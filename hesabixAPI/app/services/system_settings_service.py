@@ -175,6 +175,7 @@ def support_tickets_public_config_dict(db: Session) -> Dict[str, Any]:
 	return {
 		"support_tickets_enabled": enabled,
 		"support_tickets_disabled_message": "" if enabled else get_support_tickets_disabled_user_message(db),
+		"support_ticket_auto_reply_enabled": is_support_ticket_auto_reply_enabled(db) if enabled else False,
 		"support_billing_mode": billing.get("support_billing_mode"),
 		"support_free_quota_per_month": billing.get("support_free_quota_per_month"),
 	}

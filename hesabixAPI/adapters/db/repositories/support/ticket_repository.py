@@ -72,7 +72,7 @@ class TicketRepository(BaseRepository[Ticket]):
         if filter_value in ("true", "1"):
             return query.filter(last_msg.c.sender_type == "user")
         if filter_value in ("false", "0"):
-            return query.filter(last_msg.c.sender_type == "operator")
+            return query.filter(last_msg.c.sender_type.in_(("operator", "system")))
         return query
 
     def _apply_unread_filter(self, query, role: str):
@@ -87,7 +87,7 @@ class TicketRepository(BaseRepository[Ticket]):
                 ),
             )
         return query.filter(
-            last_msg.c.sender_type == "operator",
+            last_msg.c.sender_type.in_(("operator", "system")),
             or_(
                 Ticket.user_last_read_at.is_(None),
                 last_msg.c.created_at > Ticket.user_last_read_at,

@@ -4,7 +4,6 @@ import 'package:hesabix_ui/core/date_utils.dart' as date_utils;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/models/support_models.dart';
-import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
 import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
 import 'package:hesabix_ui/widgets/support/support_unread_badge.dart';
 import 'package:hesabix_ui/widgets/support/ticket_status_chip.dart';
@@ -66,14 +65,16 @@ class UserTicketListItem extends StatelessWidget {
             vertical: compact ? 9 : 12,
           ),
           decoration: BoxDecoration(
-            border: Border(
+            border: BorderDirectional(
               bottom: BorderSide(color: theme.dividerColor.withValues(alpha: 0.45)),
-              right: isSelected
+              start: isSelected
                   ? BorderSide(color: theme.colorScheme.primary, width: 3)
                   : BorderSide.none,
             ),
           ),
-          child: compact ? _buildCompactRow(theme, l10n, colors, priorityColor, isUnread) : _buildFullRow(theme, l10n, colors, priorityColor, isUnread),
+          child: compact
+              ? _buildCompactRow(theme, l10n, colors, priorityColor, isUnread)
+              : _buildFullRow(context, theme, l10n, colors, priorityColor, isUnread),
         ),
       ),
     );
@@ -82,10 +83,13 @@ class UserTicketListItem extends StatelessWidget {
   Widget _buildCompactRow(
     ThemeData theme,
     AppLocalizations l10n,
-    SupportSemanticColors colors,
-    Color? priorityColor,
+    SupportSemanticColors _colors,
+    Color? _priorityColor,
     bool isUnread,
   ) {
+    final preview = ticket.lastMessagePreview.trim().isNotEmpty
+        ? ticket.lastMessagePreview
+        : ticket.description.trim();
     return Row(
       children: [
         Expanded(
@@ -107,6 +111,18 @@ class UserTicketListItem extends StatelessWidget {
                   SupportUnreadBadge(show: isUnread),
                 ],
               ),
+              if (preview.isNotEmpty) ...[
+                const SizedBox(height: 3),
+                Text(
+                  preview,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: isUnread ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ],
               const SizedBox(height: 3),
               Row(
                 children: [
@@ -129,12 +145,14 @@ class UserTicketListItem extends StatelessWidget {
   }
 
   Widget _buildFullRow(
+    BuildContext context,
     ThemeData theme,
     AppLocalizations l10n,
-    SupportSemanticColors colors,
+    SupportSemanticColors _colors,
     Color? priorityColor,
     bool isUnread,
   ) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -171,14 +189,18 @@ class UserTicketListItem extends StatelessWidget {
                         SupportUnreadBadge(show: isUnread),
                       ],
                     ),
-                    if (ticket.description.trim().isNotEmpty) ...[
+                    if (ticket.lastMessagePreview.trim().isNotEmpty ||
+                        ticket.description.trim().isNotEmpty) ...[
                       const SizedBox(height: 3),
                       Text(
-                        ticket.description,
+                        ticket.lastMessagePreview.trim().isNotEmpty
+                            ? ticket.lastMessagePreview
+                            : ticket.description,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: isUnread ? FontWeight.w600 : FontWeight.w400,
                         ),
                       ),
                     ],
@@ -202,8 +224,12 @@ class UserTicketListItem extends StatelessWidget {
                             label: ticket.priority!.name,
                             color: priorityColor,
                           ),
-                        if (!ticket.isClosedFinal)
-                          SlaIndicator(slaStatus: ticket.slaStatus, compact: true),
+                        if (ticket.humanRequested)
+                          _MetaChip(
+                            icon: Icons.support_agent_outlined,
+                            label: l10n.supportMessageFromHuman,
+                            color: theme.colorScheme.secondary,
+                          ),
                       ],
                     ),
                   ],
@@ -221,7 +247,7 @@ class UserTicketListItem extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Icon(
-                    Icons.chevron_left_rounded,
+                    isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
                     size: 20,
                     color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
                   ),

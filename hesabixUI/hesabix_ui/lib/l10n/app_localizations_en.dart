@@ -9440,6 +9440,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grokBuildLoginAgain => 'Sign in again';
 
   @override
+  String get supportMessageFromHuman => 'Support';
+
+  @override
+  String supportMessageFromNamedHuman(String name) => 'Support — $name';
+
+  @override
+  String get supportTabAll => 'All';
+
+  @override
+  String get supportTabUnread => 'Unread';
+
+  @override
+  String get supportInitialRequest => 'Your request';
+
+  @override
+  String get supportWaitingForAi => 'Smart support is writing…';
+
+  @override
+  String get supportHumanRequestedBanner =>
+      'A support person will continue this conversation. Automatic replies are paused.';
+
+  @override
+  String get supportRequestHumanConfirmTitle => 'Talk to a person?';
+
+  @override
+  String get supportRequestHumanConfirmBody =>
+      'Automatic replies stop on this ticket. A support person will continue here.';
+
+  @override
+  String get supportAttachFile => 'Attach file';
+
+  @override
+  String get supportCloseTicketConfirm => 'Close this ticket?';
+
+  @override
+  String get supportCloseTicketConfirmBody =>
+      'You can reopen it later if you still need help.';
+
+  @override
+  String get supportReopenToContinue => 'Reopen this ticket to keep chatting.';
+
+  @override
+  String get tktCsatLater => 'Later';
+
+  @override
+  String get tktCsatCommentOptional => 'Comment (optional)';
+
+  @override
+  String get supportFilterAllCategories => 'All categories';
+
+  @override
+  String get supportFilterAllPriorities => 'All priorities';
+
+  @override
+  String get supportFilterAllStatuses => 'All statuses';
+
+  @override
   String get supportTicketsUnavailableBody =>
       'Support tickets are temporarily unavailable.';
 

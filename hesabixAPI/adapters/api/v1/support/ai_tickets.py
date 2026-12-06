@@ -245,6 +245,21 @@ async def ai_auto_reply(
         ticket_repo.assign_ticket(ticket_id, ctx.get_user_id())
     
     db.commit()
+
+    if ticket:
+        try:
+            from app.services.support.support_broadcast import broadcast_message_created
+
+            broadcast_message_created(
+                db,
+                ticket,
+                sender_type="operator",
+                message_id=message.id,
+                preview=suggested_reply,
+            )
+        except Exception:
+            logger = logging.getLogger(__name__)
+            logger.exception("failed to broadcast operator AI auto-reply for ticket %s", ticket_id)
     
     # ارسال ناتیفیکیشن به کاربر
     if ticket and ticket.user_id:

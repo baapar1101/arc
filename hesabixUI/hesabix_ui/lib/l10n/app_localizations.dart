@@ -17409,6 +17409,60 @@ abstract class AppLocalizations {
   /// **'Sign in again'**
   String get grokBuildLoginAgain;
 
+  /// No description provided for @supportMessageFromHuman.
+  String get supportMessageFromHuman;
+
+  /// No description provided for @supportMessageFromNamedHuman.
+  String supportMessageFromNamedHuman(String name);
+
+  /// No description provided for @supportTabAll.
+  String get supportTabAll;
+
+  /// No description provided for @supportTabUnread.
+  String get supportTabUnread;
+
+  /// No description provided for @supportInitialRequest.
+  String get supportInitialRequest;
+
+  /// No description provided for @supportWaitingForAi.
+  String get supportWaitingForAi;
+
+  /// No description provided for @supportHumanRequestedBanner.
+  String get supportHumanRequestedBanner;
+
+  /// No description provided for @supportRequestHumanConfirmTitle.
+  String get supportRequestHumanConfirmTitle;
+
+  /// No description provided for @supportRequestHumanConfirmBody.
+  String get supportRequestHumanConfirmBody;
+
+  /// No description provided for @supportAttachFile.
+  String get supportAttachFile;
+
+  /// No description provided for @supportCloseTicketConfirm.
+  String get supportCloseTicketConfirm;
+
+  /// No description provided for @supportCloseTicketConfirmBody.
+  String get supportCloseTicketConfirmBody;
+
+  /// No description provided for @supportReopenToContinue.
+  String get supportReopenToContinue;
+
+  /// No description provided for @tktCsatLater.
+  String get tktCsatLater;
+
+  /// No description provided for @tktCsatCommentOptional.
+  String get tktCsatCommentOptional;
+
+  /// No description provided for @supportFilterAllCategories.
+  String get supportFilterAllCategories;
+
+  /// No description provided for @supportFilterAllPriorities.
+  String get supportFilterAllPriorities;
+
+  /// No description provided for @supportFilterAllStatuses.
+  String get supportFilterAllStatuses;
+
   /// No description provided for @supportTicketsUnavailableBody.
   ///
   /// In en, this message translates to:

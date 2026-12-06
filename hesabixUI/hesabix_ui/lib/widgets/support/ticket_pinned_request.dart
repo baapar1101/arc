@@ -43,7 +43,7 @@ class TicketPinnedRequest extends StatelessWidget {
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
           leading: Icon(Icons.push_pin_outlined, size: 16, color: theme.colorScheme.primary),
           title: Text(
-            l10n.ticketTitle,
+            l10n.supportInitialRequest,
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.primary,
               fontWeight: FontWeight.w700,
@@ -85,15 +85,10 @@ class TicketPinnedRequest extends StatelessWidget {
           children: [
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: isOperator
-                  ? SelectableText(
-                      description,
-                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
-                    )
-                  : Text(
-                      description,
-                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
-                    ),
+              child: SelectableText(
+                description,
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+              ),
             ),
           ],
         ),

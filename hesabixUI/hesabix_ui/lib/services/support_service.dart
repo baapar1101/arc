@@ -109,13 +109,17 @@ class SupportService {
     }
   }
 
-  Future<SupportMessage> sendMessage(int ticketId, CreateMessageRequest request) async {
+  Future<SupportSendResult> sendMessage(int ticketId, CreateMessageRequest request) async {
     try {
       final response = await _apiClient.post<Map<String, dynamic>>(
         '/api/v1/support/$ticketId/messages',
         data: request.toJson(),
       );
-      return SupportMessage.fromJson(response.data!['data']);
+      final data = Map<String, dynamic>.from(response.data!['data'] as Map);
+      return SupportSendResult(
+        message: SupportMessage.fromJson(data),
+        autoReplyPending: data['auto_reply_pending'] == true,
+      );
     } on DioException catch (e) {
       throw _handleError(e);
     }
@@ -476,4 +480,14 @@ class SupportService {
     }
     return Exception(e.message ?? 'خطای نامشخص');
   }
+}
+
+class SupportSendResult {
+  final SupportMessage message;
+  final bool autoReplyPending;
+
+  const SupportSendResult({
+    required this.message,
+    this.autoReplyPending = false,
+  });
 }

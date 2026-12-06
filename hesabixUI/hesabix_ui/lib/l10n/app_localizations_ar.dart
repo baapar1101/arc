@@ -8947,6 +8947,63 @@ class AppLocalizationsAr extends AppLocalizations {
   String get grokBuildLoginAgain => 'تسجيل الدخول مرة أخرى';
 
   @override
+  String get supportMessageFromHuman => 'الدعم';
+
+  @override
+  String supportMessageFromNamedHuman(String name) => 'الدعم — $name';
+
+  @override
+  String get supportTabAll => 'الكل';
+
+  @override
+  String get supportTabUnread => 'غير مقروء';
+
+  @override
+  String get supportInitialRequest => 'طلبك';
+
+  @override
+  String get supportWaitingForAi => 'الدعم الذكي يكتب…';
+
+  @override
+  String get supportHumanRequestedBanner =>
+      'سيكمل أحد موظفي الدعم هذه المحادثة. الردود التلقائية متوقفة.';
+
+  @override
+  String get supportRequestHumanConfirmTitle => 'التحدث مع شخص؟';
+
+  @override
+  String get supportRequestHumanConfirmBody =>
+      'تتوقف الردود التلقائية على هذه التذكرة ويكملها موظف دعم.';
+
+  @override
+  String get supportAttachFile => 'إرفاق ملف';
+
+  @override
+  String get supportCloseTicketConfirm => 'إغلاق هذه التذكرة؟';
+
+  @override
+  String get supportCloseTicketConfirmBody =>
+      'يمكنك إعادة فتحها لاحقاً إذا احتجت مساعدة.';
+
+  @override
+  String get supportReopenToContinue => 'أعد فتح التذكرة لمتابعة المحادثة.';
+
+  @override
+  String get tktCsatLater => 'لاحقاً';
+
+  @override
+  String get tktCsatCommentOptional => 'تعليق (اختياري)';
+
+  @override
+  String get supportFilterAllCategories => 'كل الفئات';
+
+  @override
+  String get supportFilterAllPriorities => 'كل الأولويات';
+
+  @override
+  String get supportFilterAllStatuses => 'كل الحالات';
+
+  @override
   String get supportTicketsUnavailableBody => 'تذاكر الدعم غير متاحة مؤقتاً.';
 
   @override

@@ -107,9 +107,10 @@ class TicketAutoReplyService:
         latest = self._latest_public_message(ticket)
         if latest is None or latest.id != snapshot_id or not self._is_user(latest):
             return
-        self._post_system_message(ticket, reply, notify_user=True)
+        message = self._post_system_message(ticket, reply, notify_user=True)
         if ticket.first_responded_at is None:
             ticket.first_responded_at = datetime.utcnow()
+        self._broadcast_public_message(ticket, message)
 
     def handoff(self, ticket_id: int, actor_user_id: int) -> Ticket:
         ticket = self._lock_ticket(ticket_id)
@@ -137,7 +138,8 @@ class TicketAutoReplyService:
         if ticket.human_requested:
             return
         ticket.human_requested = True
-        self._post_system_message(ticket, HANDOFF_NOTICE, notify_user=False)
+        message = self._post_system_message(ticket, HANDOFF_NOTICE, notify_user=True)
+        self._broadcast_public_message(ticket, message)
         self._notify_operators(ticket)
 
     def _can_answer(self, ticket: Ticket) -> bool:
@@ -224,8 +226,25 @@ class TicketAutoReplyService:
             "پاسخ را به زبان همان پیام کاربر، کوتاه، محترمانه و قابل اجرا بنویس. "
             "جزئیات حساب، قیمت یا اقدامی را که در متن تیکت نیست اختراع نکن. "
             "اگر اطلاعات کم است یک سؤال مشخص بپرس. "
+            "از مارک‌داون ساده استفاده کن: **برجسته**، فهرست، و لینک. HTML یا جدول نفرست. "
             "فقط متن پاسخ را بنویس."
         )
+
+    def _broadcast_public_message(self, ticket: Ticket, message: Message) -> None:
+        try:
+            from app.services.support.support_broadcast import broadcast_message_created
+
+            sender = message.sender_type
+            sender_type = sender.value if isinstance(sender, SenderType) else str(sender)
+            broadcast_message_created(
+                self.db,
+                ticket,
+                sender_type=sender_type or "system",
+                message_id=message.id,
+                preview=message.content or "",
+            )
+        except Exception:
+            logger.exception("failed to broadcast ticket %s system message", ticket.id)
 
     def _post_system_message(self, ticket: Ticket, content: str, *, notify_user: bool) -> Message:
         actor_id = self._system_actor_id(ticket)

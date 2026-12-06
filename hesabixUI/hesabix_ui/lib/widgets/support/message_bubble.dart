@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/models/support_models.dart';
@@ -9,6 +11,7 @@ import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
 import 'package:hesabix_ui/services/support_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/support_ticket_clipboard.dart';
+import 'package:hesabix_ui/widgets/support/support_message_markdown.dart';
 import 'package:hesabix_ui/widgets/support/support_semantic_colors.dart';
 
 class MessageBubble extends StatelessWidget {
@@ -38,6 +41,8 @@ class MessageBubble extends StatelessWidget {
     final colors = SupportSemanticColors.of(context);
     final alignEnd = _alignEnd;
     final isInternal = message.isInternal;
+    final textColor = _textColor(theme, colors, alignEnd, isInternal);
+    final maxWidth = math.min(520.0, MediaQuery.sizeOf(context).width * 0.82);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
@@ -51,113 +56,100 @@ class MessageBubble extends StatelessWidget {
           ],
           Flexible(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
+              constraints: BoxConstraints(maxWidth: maxWidth),
               child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: _bubbleColor(theme, colors, alignEnd, isInternal),
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(14),
-                  topRight: const Radius.circular(14),
-                  bottomLeft: Radius.circular(alignEnd ? 14 : 4),
-                  bottomRight: Radius.circular(alignEnd ? 4 : 14),
-                ),
-                border: Border.all(color: _borderColor(theme, colors, alignEnd, isInternal)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (isInternal)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.lock, size: 12, color: colors.internalNoteFg),
-                          const SizedBox(width: 4),
-                          Text(
-                            appL10n().internalNote,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: colors.internalNoteFg,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (!message.isFromUser && (message.isFromSystem || message.sender != null)) ...[
-                    Text(
-                      message.isFromSystem ? appL10n().supportMessageFromAi : message.sender!.displayName,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                  if (message.content.isNotEmpty)
-                    GestureDetector(
-                      onLongPress: isOperator ? () => _copyMessage(context, l10n) : null,
-                      child: isOperator
-                          ? SelectableText(
-                              message.content,
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.4,
-                                color: _textColor(theme, colors, alignEnd, isInternal),
-                              ),
-                            )
-                          : Text(
-                              message.content,
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.4,
-                                color: _textColor(theme, colors, alignEnd, isInternal),
-                              ),
-                            ),
-                    ),
-                  if (message.attachments != null && message.attachments!.isNotEmpty) ...[
-                    if (message.content.isNotEmpty) const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: message.attachments!.map((a) {
-                        return ActionChip(
-                          avatar: Icon(Icons.attach_file, size: 16, color: _textColor(theme, colors, alignEnd, isInternal)),
-                          label: Text(
-                            a.originalName,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, color: _textColor(theme, colors, alignEnd, isInternal)),
-                          ),
-                          onPressed: () => _downloadAttachment(context, a),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                  const SizedBox(height: 4),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        _formatTime(message.createdAt, l10n),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: _textColor(theme, colors, alignEnd, isInternal).withValues(alpha: 0.65),
-                        ),
-                      ),
-                      if (isOperator && message.content.trim().isNotEmpty)
-                        _CopyMessageButton(
-                          tooltip: l10n.supportTicketCopyMessage,
-                          color: _textColor(theme, colors, alignEnd, isInternal).withValues(alpha: 0.75),
-                          onCopy: () => _copyMessage(context, l10n),
-                        ),
-                    ],
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: _bubbleColor(theme, colors, alignEnd, isInternal),
+                  borderRadius: BorderRadiusDirectional.only(
+                    topStart: const Radius.circular(14),
+                    topEnd: const Radius.circular(14),
+                    bottomStart: Radius.circular(alignEnd ? 14 : 4),
+                    bottomEnd: Radius.circular(alignEnd ? 4 : 14),
                   ),
-                ],
+                  border: Border.all(color: _borderColor(theme, colors, alignEnd, isInternal)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (isInternal)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.lock, size: 12, color: colors.internalNoteFg),
+                            const SizedBox(width: 4),
+                            Text(
+                              appL10n().internalNote,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: colors.internalNoteFg,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (!message.isFromUser) ...[
+                      Text(
+                        _senderLabel(l10n),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: message.isFromSystem
+                              ? theme.colorScheme.tertiary
+                              : theme.colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                    ],
+                    if (message.content.isNotEmpty)
+                      SupportMessageMarkdown(
+                        data: message.content,
+                        textColor: textColor,
+                        codeBackground: textColor.withValues(alpha: 0.1),
+                      ),
+                    if (message.attachments != null && message.attachments!.isNotEmpty) ...[
+                      if (message.content.isNotEmpty) const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: message.attachments!.map((a) {
+                          return ActionChip(
+                            avatar: Icon(Icons.attach_file, size: 16, color: textColor),
+                            label: Text(
+                              a.originalName,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 12, color: textColor),
+                            ),
+                            onPressed: () => _downloadAttachment(context, a),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                    const SizedBox(height: 4),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          _formatTime(message.createdAt, l10n),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: textColor.withValues(alpha: 0.65),
+                          ),
+                        ),
+                        if (message.content.trim().isNotEmpty)
+                          _CopyMessageButton(
+                            tooltip: l10n.supportTicketCopyMessage,
+                            color: textColor.withValues(alpha: 0.75),
+                            onCopy: () => _copyMessage(context, l10n),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
             ),
           ),
           if (alignEnd) ...[
@@ -169,8 +161,18 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
+  String _senderLabel(AppLocalizations l10n) {
+    if (message.isFromSystem) return l10n.supportMessageFromAi;
+    final name = message.sender?.displayName.trim() ?? '';
+    if (name.isEmpty) return l10n.supportMessageFromHuman;
+    return l10n.supportMessageFromNamedHuman(name);
+  }
+
   Color _bubbleColor(ThemeData theme, SupportSemanticColors colors, bool alignEnd, bool isInternal) {
     if (isInternal) return colors.internalNoteBg;
+    if (message.isFromSystem) {
+      return theme.colorScheme.tertiaryContainer.withValues(alpha: 0.55);
+    }
     if (alignEnd && !isOperator) return theme.colorScheme.primary;
     if (alignEnd && isOperator) return colors.agentBubbleBg;
     return colors.customerBubbleBg;
@@ -178,12 +180,16 @@ class MessageBubble extends StatelessWidget {
 
   Color _borderColor(ThemeData theme, SupportSemanticColors colors, bool alignEnd, bool isInternal) {
     if (isInternal) return colors.internalNoteBorder;
+    if (message.isFromSystem) {
+      return theme.colorScheme.tertiary.withValues(alpha: 0.35);
+    }
     if (alignEnd && !isOperator) return theme.colorScheme.primary.withValues(alpha: 0.25);
     return theme.colorScheme.outlineVariant;
   }
 
   Color _textColor(ThemeData theme, SupportSemanticColors colors, bool alignEnd, bool isInternal) {
     if (isInternal) return colors.internalNoteFg;
+    if (message.isFromSystem) return theme.colorScheme.onTertiaryContainer;
     if (alignEnd && !isOperator) return theme.colorScheme.onPrimary;
     return theme.colorScheme.onSurface;
   }
@@ -280,12 +286,12 @@ class _Avatar extends StatelessWidget {
     final bg = message.isFromOperator
         ? theme.colorScheme.secondary
         : message.isFromSystem
-            ? theme.colorScheme.outline
+            ? theme.colorScheme.tertiary
             : theme.colorScheme.primary;
     final icon = message.isFromOperator
         ? Icons.support_agent
         : message.isFromSystem
-            ? Icons.settings
+            ? Icons.smart_toy_outlined
             : Icons.person;
     return CircleAvatar(
       radius: 16,

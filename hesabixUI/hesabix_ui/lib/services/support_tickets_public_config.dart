@@ -8,9 +8,13 @@ class SupportTicketsPublicConfig {
   /// وقتی [enabledForUsers] false است؛ ممکن است از سرور خالی برود.
   final String disabledMessage;
 
+  /// پاسخ خودکار تیکت برای کاربر عادی فعال است.
+  final bool autoReplyEnabled;
+
   const SupportTicketsPublicConfig({
     this.enabledForUsers = true,
     this.disabledMessage = '',
+    this.autoReplyEnabled = false,
   });
 
   /// کش کوتاه‌عمر تا شل پروفایل و داشبورد دوباره همان درخواست را نزنند.
@@ -26,9 +30,11 @@ class SupportTicketsPublicConfig {
     final raw = data['support_tickets_enabled'];
     final msg = data['support_tickets_disabled_message']?.toString() ?? '';
     final enabled = raw is bool ? raw : true;
+    final autoReply = data['support_ticket_auto_reply_enabled'];
     return SupportTicketsPublicConfig(
       enabledForUsers: enabled,
       disabledMessage: msg,
+      autoReplyEnabled: autoReply is bool ? autoReply : false,
     );
   }
 

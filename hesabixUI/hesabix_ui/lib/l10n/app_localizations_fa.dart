@@ -8938,6 +8938,63 @@ class AppLocalizationsFa extends AppLocalizations {
   String get grokBuildLoginAgain => 'ورود دوباره';
 
   @override
+  String get supportMessageFromHuman => 'پشتیبان';
+
+  @override
+  String supportMessageFromNamedHuman(String name) => 'پشتیبان — $name';
+
+  @override
+  String get supportTabAll => 'همه';
+
+  @override
+  String get supportTabUnread => 'خوانده‌نشده';
+
+  @override
+  String get supportInitialRequest => 'درخواست شما';
+
+  @override
+  String get supportWaitingForAi => 'پشتیبانی هوشمند در حال نوشتن است…';
+
+  @override
+  String get supportHumanRequestedBanner =>
+      'ادامهٔ این گفتگو با پشتیبان انسانی است. پاسخ خودکار متوقف شد.';
+
+  @override
+  String get supportRequestHumanConfirmTitle => 'گفتگو با پشتیبان انسانی؟';
+
+  @override
+  String get supportRequestHumanConfirmBody =>
+      'پاسخ خودکار این تیکت قطع می‌شود و یک پشتیبان انسانی ادامه می‌دهد.';
+
+  @override
+  String get supportAttachFile => 'پیوست فایل';
+
+  @override
+  String get supportCloseTicketConfirm => 'این تیکت بسته شود؟';
+
+  @override
+  String get supportCloseTicketConfirmBody =>
+      'اگر باز هم کمک لازم داشتید می‌توانید بعداً بازش کنید.';
+
+  @override
+  String get supportReopenToContinue => 'برای ادامهٔ گفتگو تیکت را دوباره باز کنید.';
+
+  @override
+  String get tktCsatLater => 'بعداً';
+
+  @override
+  String get tktCsatCommentOptional => 'نظر (اختیاری)';
+
+  @override
+  String get supportFilterAllCategories => 'همه دسته‌ها';
+
+  @override
+  String get supportFilterAllPriorities => 'همه اولویت‌ها';
+
+  @override
+  String get supportFilterAllStatuses => 'همه وضعیت‌ها';
+
+  @override
   String get supportTicketsUnavailableBody => 'بخش تیکت‌های پشتیبانی موقتاً غیرفعال است.';
 
   @override

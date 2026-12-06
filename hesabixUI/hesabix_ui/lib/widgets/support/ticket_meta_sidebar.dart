@@ -79,7 +79,7 @@ class TicketMetaSidebar extends StatelessWidget {
           children: [
             if (ticket.status != null) TicketStatusChip(status: ticket.status!, isSmall: true),
             if (ticket.priority != null) PriorityIndicator(priority: ticket.priority!, isSmall: true),
-            SlaIndicator(slaStatus: ticket.slaStatus),
+            if (isOperator) SlaIndicator(slaStatus: ticket.slaStatus),
           ],
         ),
         const SizedBox(height: 12),
@@ -96,7 +96,7 @@ class TicketMetaSidebar extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   title: Text('#${t['id']} — ${t['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text('${t['status'] ?? ''}'),
-                  trailing: const Icon(Icons.chevron_left, size: 18),
+                  trailing: const Icon(Icons.chevron_right, size: 18),
                   onTap: () {
                     final id = t['id'];
                     if (id is int) context.push('/user/profile/operator/tickets/$id');

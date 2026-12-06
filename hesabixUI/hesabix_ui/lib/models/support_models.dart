@@ -429,6 +429,8 @@ class SupportTicket {
   final bool slaBreached;
   final bool isUnreadForUser;
   final bool isUnreadForOperator;
+  final String lastMessagePreview;
+  final String? lastMessageSenderType;
   final int? csatRating;
   final String? csatComment;
   final DateTime? csatSubmittedAt;
@@ -464,6 +466,8 @@ class SupportTicket {
     this.slaBreached = false,
     this.isUnreadForUser = false,
     this.isUnreadForOperator = false,
+    this.lastMessagePreview = '',
+    this.lastMessageSenderType,
     this.csatRating,
     this.csatComment,
     this.csatSubmittedAt,
@@ -519,6 +523,8 @@ class SupportTicket {
       slaBreached: json['sla_breached'] == true,
       isUnreadForUser: json['is_unread_for_user'] == true,
       isUnreadForOperator: json['is_unread_for_operator'] == true,
+      lastMessagePreview: (json['last_message_preview'] ?? '').toString(),
+      lastMessageSenderType: json['last_message_sender_type']?.toString(),
       csatRating: json['csat_rating'] is int ? json['csat_rating'] as int : int.tryParse('${json['csat_rating']}'),
       csatComment: json['csat_comment'] as String?,
       csatSubmittedAt: parseOpt(json['csat_submitted_at_raw'] ?? json['csat_submitted_at']),
@@ -563,6 +569,8 @@ class SupportTicket {
       'messages': messages?.map((m) => m.toJson()).toList(),
       'is_unread_for_user': isUnreadForUser,
       'is_unread_for_operator': isUnreadForOperator,
+      'last_message_preview': lastMessagePreview,
+      'last_message_sender_type': lastMessageSenderType,
       'csat_rating': csatRating,
       'csat_comment': csatComment,
       'csat_submitted_at': csatSubmittedAt?.toIso8601String(),

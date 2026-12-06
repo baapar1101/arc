@@ -189,12 +189,14 @@ async def create_ticket(
         pass
 
     from app.services.support.ticket_auto_reply_service import schedule_ticket_auto_reply
+    from app.services.system_settings_service import is_support_ticket_auto_reply_enabled
 
     schedule_ticket_auto_reply(ticket.id)
     
     # Format datetime fields based on calendar type
     ticket_data = ticket_response_dict(ticket_with_details, db)
     formatted_data = format_datetime_fields(ticket_data, request)
+    formatted_data["auto_reply_pending"] = bool(is_support_ticket_auto_reply_enabled(db))
     
     return success_response(formatted_data, request)
 
@@ -394,8 +396,14 @@ async def send_message(
     formatted_data = format_datetime_fields(message_data, request)
 
     from app.services.support.ticket_auto_reply_service import schedule_ticket_auto_reply
+    from app.services.system_settings_service import is_support_ticket_auto_reply_enabled
 
     schedule_ticket_auto_reply(ticket.id)
+    formatted_data["auto_reply_pending"] = bool(
+        is_support_ticket_auto_reply_enabled(db)
+        and not bool(getattr(ticket, "human_requested", False))
+        and not (ticket.status and ticket.status.is_final)
+    )
     
     return success_response(formatted_data, request)
 

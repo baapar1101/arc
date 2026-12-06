@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 /// Unread indicator dot for ticket list rows.
 class SupportUnreadBadge extends StatelessWidget {
@@ -10,13 +11,16 @@ class SupportUnreadBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!show) return const SizedBox.shrink();
-    return Container(
-      width: size,
-      height: size,
-      margin: const EdgeInsets.only(left: 6),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary,
-        shape: BoxShape.circle,
+    return Semantics(
+      label: appL10n().supportTabUnread,
+      child: Container(
+        width: size,
+        height: size,
+        margin: const EdgeInsetsDirectional.only(start: 6),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.primary,
+          shape: BoxShape.circle,
+        ),
       ),
     );
   }
