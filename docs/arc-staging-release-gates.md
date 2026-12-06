@@ -334,3 +334,21 @@ inventory and schema-only provenance remain required. A failure may leave a
 partially upgraded database; inspect privately rather than blindly retrying.
 CI exercises the command on a disposable database and refuses a second run.
 No live migration is performed by CI.
+
+## Explicit connector reader provisioning
+
+After schema bootstrap and exact migration verification, on the isolated
+operator runner set ARC_STAGING_PROVISION_READER=1, HESABIX_ENV_FILE=/dev/null,
+ARC_MIGRATION_DATABASE_URL, ARC_STAGING_READER_DATABASE_URL (fresh
+arc_connector_reader login with a unique 32–128 character URL-safe password),
+expected DB host/name/port and CA. Leave ARC_DATABASE_URL and VERCEL_ENV unset.
+Run `python arc_staging_provision_reader.py`. This is a dedicated database
+operation: it refuses existing roles, nonempty businesses and wrong targets.
+It revokes PUBLIC database CONNECT/TEMP and schema CREATE, then grants only
+CONNECT, schema USAGE and SELECT on the three connector tables, in one
+transaction. It verifies the fresh reader login and actual privilege gate
+after commit. If that verification fails, privileges/role may already be
+committed; inspect privately and repair rather than retry. Other databases,
+provider grants, callable functions, and customer-data absence still need
+independent review. Do not run on shared databases. CI exercises this on its
+migrated disposable schema; no live provider changes are made by CI.

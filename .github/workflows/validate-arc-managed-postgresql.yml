@@ -59,7 +59,7 @@ jobs:
         run: python -m pip install -e ".[dev,vercel]"
       - name: Verify managed database settings
         working-directory: hesabixAPI
-        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_staging_schema_bootstrap.py tests/test_arc_staging_migrate.py tests/test_arc_staging_api_preflight.py tests/test_arc_staging_release_preflight.py tests/test_arc_staging_connector_readonly.py tests/test_arc_rq_daemon.py tests/test_arc_scheduler_daemon.py tests/test_telephony_softphone_media_hub.py tests/test_arc_edge_browser_origin.py -q
+        run: python -m pytest tests/test_arc_managed_database.py tests/test_arc_staging_schema_bootstrap.py tests/test_arc_staging_migrate.py tests/test_arc_staging_provision_reader.py tests/test_arc_staging_api_preflight.py tests/test_arc_staging_release_preflight.py tests/test_arc_staging_connector_readonly.py tests/test_arc_rq_daemon.py tests/test_arc_scheduler_daemon.py tests/test_telephony_softphone_media_hub.py tests/test_arc_edge_browser_origin.py -q
       - name: Configure certificate-verified TLS on disposable PostgreSQL
         shell: bash
         env:
@@ -166,6 +166,29 @@ jobs:
               first.close()
               second.close()
           PY
+      - name: Qualify fresh connector reader on migrated schema
+        working-directory: hesabixAPI
+        shell: bash
+        env:
+          ARC_STAGING_PROVISION_READER: '1'
+          HESABIX_ENV_FILE: /dev/null
+          ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal
+          ARC_STAGING_READER_DATABASE_URL: postgresql://arc_connector_reader:local-ci-reader-xxxxxxxxxxxxxxxxxxxxxxxx@127.0.0.1:5432/rehearsal
+          ARC_STAGING_EXPECTED_DB_HOST: 127.0.0.1
+          ARC_STAGING_EXPECTED_DB_NAME: rehearsal
+          ARC_STAGING_EXPECTED_DB_PORT: '5432'
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          python arc_staging_provision_reader.py
+          if python arc_staging_provision_reader.py; then
+            echo 'Existing role unexpectedly accepted' >&2; exit 1
+          fi
+          # Disposable fixture only; later connector tests create their own role.
+          docker exec "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d rehearsal \
+            -c 'DROP OWNED BY arc_connector_reader' \
+            -c 'DROP ROLE arc_connector_reader' \
+            -c 'GRANT CONNECT,TEMPORARY ON DATABASE rehearsal TO PUBLIC'
       - name: Validate quick-sale ownership and recovery on isolated PostgreSQL
         working-directory: hesabixAPI
         env:
