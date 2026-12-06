@@ -140,8 +140,22 @@ def render(root, screenshot):
                         phase: window.__hesabixStartupPhase || null,
                         engineStartup: window.__hesabixEngineStartup || null,
                         appReady: window.__hesabixAppReady === true,
+                        firstFrameFlag: window.__hesabixFirstFrame === true,
+                        splashRemoved: window.__hesabixSplashRemoved === true,
                         splash: Boolean(document.getElementById('flutter-loading-screen')),
+                        splashDisplay: (() => {
+                            const node = document.getElementById('flutter-loading-screen');
+                            if (!node) return null;
+                            const style = getComputedStyle(node);
+                            return {display: style.display, visibility: style.visibility,
+                                opacity: style.opacity, hidden: node.classList.contains('hidden')};
+                        })(),
                         viewCount: document.querySelectorAll('flutter-view, flt-glass-pane').length,
+                        views: Array.from(document.querySelectorAll('flutter-view, flt-glass-pane')).map(node => {
+                            const rect = node.getBoundingClientRect();
+                            return {tag: node.tagName, width: rect.width, height: rect.height,
+                                shadowRoot: Boolean(node.shadowRoot)};
+                        }),
                         loaderStatus: document.getElementById('loading-status')?.textContent || null
                     })""")
                 except Exception as exc:
