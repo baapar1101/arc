@@ -103,8 +103,8 @@ def render(root, screenshot):
             response = page.goto(ui + "/", wait_until="domcontentloaded", timeout=45000)
             assert response and response.status == 200
             try:
-                # Flutter creates a real view with a laid-out canvas/scene when
-                # the engine starts. A loader-only DOM must never pass.
+                # Public lifecycle signals and a laid-out Flutter host are
+                # required; screenshot pixels are independently checked below.
                 page.wait_for_function("""() => {
                     const evidence = window.__arcRenderEvidence;
                     if (!evidence || !evidence.firstFrame || !evidence.appReady ||
@@ -114,18 +114,14 @@ def render(root, screenshot):
                     if (!view) return false;
                     const box = view.getBoundingClientRect();
                     if (box.width < 100 || box.height < 100) return false;
-                    function hasScene(root) {
-                        if (!root) return false;
-                        for (const node of root.querySelectorAll('*')) {
-                            if (node.matches('flt-scene-host, canvas, flt-scene')) {
-                                const size = node.getBoundingClientRect();
-                                if (size.width > 0 && size.height > 0) return true;
-                            }
-                            if (node.shadowRoot && hasScene(node.shadowRoot)) return true;
-                        }
-                        return false;
-                    }
-                    return hasScene(view) || hasScene(view.shadowRoot);
+                    // Engine internals may use zero-sized glass panes, separate
+                    // compositing surfaces, or closed shadow roots. The public
+                    // first-frame event plus the laid-out host is the contract.
+                    return window.__hesabixFirstFrame === true &&
+                        window.__hesabixSplashRemoved === true &&
+                        window.__hesabixEngineStartup?.error === null &&
+                        window.__hesabixEngineStartup?.phase === 'run-app-resolved' &&
+                        document.body.classList.contains('flutter-ready');
                 }""", timeout=90000)
                 page.wait_for_timeout(1500)
                 assert "main.dart.js" in loaded, "Compiled Dart was not loaded"
@@ -133,6 +129,9 @@ def render(root, screenshot):
                 assert not page_errors, f"Browser page errors: {page_errors[:5]}"
                 assert not external, f"Unexpected external requests: {sorted(external)}"
                 assert not missing, f"Missing local assets: {sorted(missing)}"
+                evidence = page.evaluate("window.__arcRenderEvidence")
+                assert not evidence["violations"], "Unexpected CSP violations"
+                assert not evidence["rejections"], "Unhandled promise rejections"
             finally:
                 try:
                     state = page.evaluate("""() => ({
@@ -180,7 +179,24 @@ def render(root, screenshot):
                     screenshot.with_suffix(".json").write_text(json.dumps(report, indent=2), encoding="utf-8")
                     print("ARC_RENDER_SCREENSHOT_FAILED", type(exc).__name__)
             assert screenshot.is_file(), "Successful render requires screenshot evidence"
-            print("ARC_PLATFORM_ARTIFACT_CHROMIUM_RENDERED")
+            # Verify actual painted output, not just a file or DOM event.
+            from PIL import Image
+            with Image.open(screenshot) as image:
+                assert image.size == (1280, 800), "Unexpected screenshot dimensions"
+                rgb = image.convert("RGB")
+                # Quantized colors reject solid/near-solid blank surfaces.
+                sampled = rgb.resize((160, 100)).quantize(colors=32)
+                histogram = sampled.histogram()
+                substantial_colors = sum(count >= 16 for count in histogram)
+                largest_fraction = max(histogram) / (160 * 100)
+                assert substantial_colors >= 5 and largest_fraction < 0.98, (
+                    "Screenshot is blank or near-uniform"
+                )
+            report["pixel_evidence"] = {"width": 1280, "height": 800,
+                                        "substantial_colors": substantial_colors,
+                                        "largest_color_fraction": largest_fraction}
+            screenshot.with_suffix(".json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+            print("ARC_PLATFORM_ARTIFACT_CHROMIUM_RENDERED", json.dumps(report["pixel_evidence"]))
         finally:
             browser.close()
 
