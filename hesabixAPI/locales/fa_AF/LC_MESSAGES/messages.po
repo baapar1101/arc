@@ -140,6 +140,18 @@ msgstr "پیکربندی ایمیل موفقانه حذف شد"
 msgid "Email configuration not found"
 msgstr "پیکربندی ایمیل پیدا نشد"
 
+msgid "IMAP host is required for support mailbox"
+msgstr "برای صندوق پشتیبانی باید میزبان IMAP مشخص شود"
+
+msgid "SMTP password is required"
+msgstr "رمز SMTP الزامی است"
+
+msgid "THREAD_NOT_FOUND"
+msgstr "رشته ایمیل پیدا نشد"
+
+msgid "USE_TICKET_REPLY"
+msgstr "این فرستنده عضو است؛ روی تیکت پاسخ دهید"
+
 msgid "Configuration name already exists"
 msgstr "نام پیکربندی قبلاً استفاده شده است"
 

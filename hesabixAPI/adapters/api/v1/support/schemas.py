@@ -145,6 +145,8 @@ class TicketResponse(TicketBase):
     assigned_operator_id: Optional[int] = None
     is_internal: bool = False
     human_requested: bool = False
+    source: str = "app"
+    email_thread_id: Optional[int] = None
     closed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime

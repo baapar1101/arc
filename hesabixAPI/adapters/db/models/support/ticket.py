@@ -26,6 +26,10 @@ class Ticket(Base):
     # Additional fields
     is_internal: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)  # آیا تیکت داخلی است؟
     human_requested: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    source: Mapped[str] = mapped_column(String(16), nullable=False, default="app")
+    email_thread_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("support_email_threads.id", ondelete="SET NULL"), nullable=True, unique=True
+    )
     closed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     first_response_due_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

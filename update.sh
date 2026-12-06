@@ -351,6 +351,16 @@ chown -R www-data:www-data "${api_dir}"
 systemctl daemon-reload
 # Softphone Media Edge holds media_hub in-memory (workers=1); restart with API when installed.
 _hesabix_restart_units=(hesabix-api hesabix-rq-worker hesabix-notification-moderation)
+if [[ -f "${api_dir}/deployment/systemd/hesabix-support-mail.service" ]]; then
+  sed "s|/var/www/arc/hesabixAPI|${api_dir}|g" \
+    "${api_dir}/deployment/systemd/hesabix-support-mail.service" \
+    > /etc/systemd/system/hesabix-support-mail.service
+  systemctl daemon-reload
+  systemctl enable hesabix-support-mail >/dev/null 2>&1 || true
+  _hesabix_restart_units+=(hesabix-support-mail)
+elif [[ "$(systemctl show hesabix-support-mail.service -p LoadState --value 2>/dev/null)" == "loaded" ]]; then
+  _hesabix_restart_units+=(hesabix-support-mail)
+fi
 if [[ "$(systemctl show hesabix-api-media.service -p LoadState --value 2>/dev/null)" == "loaded" ]]; then
   _hesabix_restart_units+=(hesabix-api-media)
 fi

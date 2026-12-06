@@ -64,6 +64,8 @@ def ticket_to_dict(ticket: Ticket, db: Session) -> dict:
         "assigned_operator_id": ticket.assigned_operator_id,
         "is_internal": ticket.is_internal,
         "human_requested": bool(getattr(ticket, "human_requested", False)),
+        "source": getattr(ticket, "source", None) or "app",
+        "email_thread_id": getattr(ticket, "email_thread_id", None),
         "closed_at": ticket.closed_at,
         "created_at": ticket.created_at,
         "updated_at": ticket.updated_at,

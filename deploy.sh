@@ -2669,6 +2669,50 @@ UNIT
   else
     log_warning "Notification Moderation Worker failed to start. Check logs: journalctl -u hesabix-notification-moderation"
   fi
+
+  # Support mailbox IMAP worker (one inbox; ticket AI is the only generator)
+  cat > /etc/systemd/system/hesabix-support-mail.service <<UNIT
+[Unit]
+Description=Hesabix Support Mail IMAP Worker
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=${api_dir}
+Environment=PATH=${api_dir}/.venv/bin
+Environment=PYTHONUNBUFFERED=1
+Environment=TZ=UTC
+Environment=PYTHONPATH=${api_dir}
+ExecStart=${api_dir}/.venv/bin/python -m app.workers.support_mail_worker
+Restart=always
+RestartSec=10
+StartLimitInterval=5min
+StartLimitBurst=3
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hesabix-support-mail
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+  systemctl daemon-reload
+  if check_service hesabix-support-mail; then
+    systemctl stop hesabix-support-mail
+  fi
+  systemctl enable hesabix-support-mail
+  systemctl start hesabix-support-mail
+  sleep 2
+  if check_service hesabix-support-mail; then
+    log_success "Support Mail Worker started (service: hesabix-support-mail)."
+  else
+    log_warning "Support Mail Worker failed to start. Check logs: journalctl -u hesabix-support-mail"
+  fi
 }
 
 # pip / Flutter mirrors: scripts/mirror_config.sh or inline fallback (curl installer)
@@ -4234,6 +4278,7 @@ main() {
   echo "  journalctl -u hesabix-api -f                       # View API logs"
   echo "  systemctl status hesabix-rq-worker                 # RQ Worker status"
   echo "  systemctl status hesabix-notification-moderation   # Notification Moderation Worker status"
+  echo "  systemctl status hesabix-support-mail              # Support mailbox IMAP worker"
   echo "  systemctl status nginx                             # Nginx status"
   echo
   log_info "Deployment log file:"

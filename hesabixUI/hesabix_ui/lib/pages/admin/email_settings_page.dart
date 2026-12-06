@@ -22,8 +22,11 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
   bool _isTesting = false;
+  bool _isTestingImap = false;
+  bool _isPolling = false;
   List<EmailConfig> _configs = [];
   EmailConfig? _selectedConfig;
+  List<SupportEmailActivityItem> _activity = [];
 
   // Form controllers
   final _nameController = TextEditingController();
@@ -33,10 +36,24 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
   final _smtpPasswordController = TextEditingController();
   final _fromEmailController = TextEditingController();
   final _fromNameController = TextEditingController();
+  final _imapHostController = TextEditingController();
+  final _imapPortController = TextEditingController();
+  final _imapUsernameController = TextEditingController();
+  final _imapPasswordController = TextEditingController();
+  final _imapFolderController = TextEditingController(text: 'INBOX');
+  final _skipLocalpartsController = TextEditingController();
+  final _skipAddressesController = TextEditingController();
+  final _pollSecondsController = TextEditingController(text: '60');
+  final _maxAutoRepliesController = TextEditingController(text: '3');
+  final _maxInboundController = TextEditingController(text: '10');
   bool _useTls = true;
   bool _useSsl = false;
   bool _isActive = true;
   bool _isEditing = false;
+  bool _imapUseSsl = true;
+  bool _verifyTls = true;
+  bool _supportEnabled = false;
+  String _purpose = 'transactional';
 
   @override
   void initState() {
@@ -59,16 +76,30 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
     _smtpPasswordController.dispose();
     _fromEmailController.dispose();
     _fromNameController.dispose();
+    _imapHostController.dispose();
+    _imapPortController.dispose();
+    _imapUsernameController.dispose();
+    _imapPasswordController.dispose();
+    _imapFolderController.dispose();
+    _skipLocalpartsController.dispose();
+    _skipAddressesController.dispose();
+    _pollSecondsController.dispose();
+    _maxAutoRepliesController.dispose();
+    _maxInboundController.dispose();
     super.dispose();
   }
 
   Future<void> _loadConfigs() async {
     setState(() => _isLoading = true);
     try {
-      final response = await _emailService.getEmailConfigs();
+      final results = await Future.wait([
+        _emailService.getEmailConfigs(),
+        _emailService.getSupportEmailActivity(),
+      ]);
+      final response = results[0] as EmailConfigListResponse;
       setState(() {
         _configs = response.data;
-        // Select the default config, or first one if no default
+        _activity = results[1] as List<SupportEmailActivityItem>;
         _selectedConfig = _configs.where((config) => config.isDefault).isNotEmpty 
             ? _configs.where((config) => config.isDefault).first
             : (_configs.isNotEmpty ? _configs.first : null);
@@ -104,6 +135,20 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
           fromEmail: _fromEmailController.text,
           fromName: _fromNameController.text,
           isActive: _isActive,
+          purpose: _purpose,
+          imapHost: _imapHostController.text.trim().isEmpty ? null : _imapHostController.text.trim(),
+          imapPort: int.tryParse(_imapPortController.text),
+          imapUsername: _imapUsernameController.text.trim().isEmpty ? null : _imapUsernameController.text.trim(),
+          imapPassword: _imapPasswordController.text,
+          imapUseSsl: _imapUseSsl,
+          imapFolder: _imapFolderController.text.trim().isEmpty ? 'INBOX' : _imapFolderController.text.trim(),
+          verifyTls: _verifyTls,
+          supportEnabled: _supportEnabled,
+          skipLocalparts: _skipLocalpartsController.text.trim().isEmpty ? null : _skipLocalpartsController.text.trim(),
+          skipAddresses: _skipAddressesController.text.trim().isEmpty ? null : _skipAddressesController.text.trim(),
+          maxAutoRepliesPerThread: int.tryParse(_maxAutoRepliesController.text) ?? 3,
+          maxInboundPerSenderDay: int.tryParse(_maxInboundController.text) ?? 10,
+          pollSeconds: int.tryParse(_pollSecondsController.text) ?? 60,
         );
 
         await _emailService.updateEmailConfig(_selectedConfig!.id, request);
@@ -121,6 +166,20 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
           fromEmail: _fromEmailController.text,
           fromName: _fromNameController.text,
           isActive: _isActive,
+          purpose: _purpose,
+          imapHost: _imapHostController.text.trim().isEmpty ? null : _imapHostController.text.trim(),
+          imapPort: int.tryParse(_imapPortController.text),
+          imapUsername: _imapUsernameController.text.trim().isEmpty ? null : _imapUsernameController.text.trim(),
+          imapPassword: _imapPasswordController.text.trim().isEmpty ? null : _imapPasswordController.text,
+          imapUseSsl: _imapUseSsl,
+          imapFolder: _imapFolderController.text.trim().isEmpty ? 'INBOX' : _imapFolderController.text.trim(),
+          verifyTls: _verifyTls,
+          supportEnabled: _supportEnabled,
+          skipLocalparts: _skipLocalpartsController.text.trim().isEmpty ? null : _skipLocalpartsController.text.trim(),
+          skipAddresses: _skipAddressesController.text.trim().isEmpty ? null : _skipAddressesController.text.trim(),
+          maxAutoRepliesPerThread: int.tryParse(_maxAutoRepliesController.text) ?? 3,
+          maxInboundPerSenderDay: int.tryParse(_maxInboundController.text) ?? 10,
+          pollSeconds: int.tryParse(_pollSecondsController.text) ?? 60,
         );
 
         await _emailService.createEmailConfig(request);
@@ -137,6 +196,49 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  Future<void> _testImap() async {
+    if (_selectedConfig == null) return;
+    setState(() => _isTestingImap = true);
+    try {
+      final response = await _emailService.testImapEmailConfig(_selectedConfig!.id);
+      if (!mounted) return;
+      final t = appL10n();
+      if (response.connected) {
+        _showSuccessSnackBar(t.connectionSuccessful);
+      } else {
+        _showConnectionErrorDialog(
+          response.errorMessage ?? t.connectionFailed,
+          errorDetails: response.errorDetails,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _showConnectionErrorDialog(ErrorExtractor.forContext(e, context));
+    } finally {
+      if (mounted) {
+        setState(() => _isTestingImap = false);
+      }
+    }
+  }
+
+  Future<void> _pollNow() async {
+    setState(() => _isPolling = true);
+    try {
+      await _emailService.pollSupportMailbox();
+      if (!mounted) return;
+      _showSuccessSnackBar(appL10n().aEmailSettingsPagePollNow);
+      await _loadConfigs();
+    } catch (e) {
+      if (mounted) {
+        _showErrorSnackBar(ErrorExtractor.forContext(e, context));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPolling = false);
       }
     }
   }
@@ -465,10 +567,24 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
     _smtpPasswordController.clear();
     _fromEmailController.clear();
     _fromNameController.clear();
+    _imapHostController.clear();
+    _imapPortController.clear();
+    _imapUsernameController.clear();
+    _imapPasswordController.clear();
+    _imapFolderController.text = 'INBOX';
+    _skipLocalpartsController.clear();
+    _skipAddressesController.clear();
+    _pollSecondsController.text = '60';
+    _maxAutoRepliesController.text = '3';
+    _maxInboundController.text = '10';
     _useTls = true;
     _useSsl = false;
     _isActive = true;
     _isEditing = false;
+    _imapUseSsl = true;
+    _verifyTls = true;
+    _supportEnabled = false;
+    _purpose = 'transactional';
     _selectedConfig = null;
   }
 
@@ -516,6 +632,8 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
                   _buildConfigList(theme, colorScheme, t),
                   const SizedBox(height: 24),
                   _buildConfigForm(theme, colorScheme, t),
+                  const SizedBox(height: 24),
+                  _buildActivity(theme, colorScheme, t),
                 ],
               ),
             ),
@@ -580,7 +698,11 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
             ],
           ],
         ),
-        subtitle: Text('${config.smtpHost}:${config.smtpPort}'),
+        subtitle: Text(
+          config.purpose == 'support'
+              ? '${config.fromEmail} · ${t.aEmailSettingsPagePurposeSupport}'
+              : '${config.smtpHost}:${config.smtpPort}',
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -720,13 +842,14 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _smtpPasswordController,
+                obscureText: true,
                 decoration: InputDecoration(
                   labelText: t.smtpPassword,
                   border: const OutlineInputBorder(),
+                  helperText: _isEditing ? t.aEmailSettingsPagePasswordOptionalOnEdit : null,
                 ),
-                obscureText: true,
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
+                  if (!_isEditing && (value == null || value.isEmpty)) {
                     return t.requiredField;
                   }
                   return null;
@@ -794,6 +917,186 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
                   Text(t.isActive),
                 ],
               ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                value: _purpose,
+                decoration: InputDecoration(
+                  labelText: t.aEmailSettingsPagePurpose,
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'transactional',
+                    child: Text(t.aEmailSettingsPagePurposeTransactional),
+                  ),
+                  DropdownMenuItem(
+                    value: 'support',
+                    child: Text(t.aEmailSettingsPagePurposeSupport),
+                  ),
+                ],
+                onChanged: (value) => setState(() => _purpose = value ?? 'transactional'),
+              ),
+              if (_purpose == 'support') ...[
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.aEmailSettingsPageSupportMailbox),
+                  value: _supportEnabled,
+                  onChanged: (value) => setState(() => _supportEnabled = value),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.aEmailSettingsPageImapUseSsl),
+                  value: _imapUseSsl,
+                  onChanged: (value) => setState(() => _imapUseSsl = value),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(t.aEmailSettingsPageVerifyTls),
+                  value: _verifyTls,
+                  onChanged: (value) => setState(() => _verifyTls = value),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _imapHostController,
+                        decoration: InputDecoration(
+                          labelText: t.aEmailSettingsPageImapHost,
+                          border: const OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (_purpose == 'support' && _supportEnabled && (value == null || value.isEmpty)) {
+                            return t.requiredField;
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _imapPortController,
+                        decoration: InputDecoration(
+                          labelText: t.aEmailSettingsPageImapPort,
+                          border: const OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          EnglishDigitsFormatter(),
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _imapUsernameController,
+                        decoration: InputDecoration(
+                          labelText: t.aEmailSettingsPageImapUsername,
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _imapPasswordController,
+                        obscureText: true,
+                        decoration: InputDecoration(
+                          labelText: t.aEmailSettingsPageImapPassword,
+                          border: const OutlineInputBorder(),
+                          helperText: _isEditing ? t.aEmailSettingsPagePasswordOptionalOnEdit : null,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _imapFolderController,
+                  decoration: InputDecoration(
+                    labelText: t.aEmailSettingsPageImapFolder,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _pollSecondsController,
+                        decoration: InputDecoration(
+                          labelText: t.aEmailSettingsPagePollSeconds,
+                          border: const OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          EnglishDigitsFormatter(),
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _maxAutoRepliesController,
+                        decoration: InputDecoration(
+                          labelText: t.aEmailSettingsPageMaxAutoReplies,
+                          border: const OutlineInputBorder(),
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          EnglishDigitsFormatter(),
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _maxInboundController,
+                  decoration: InputDecoration(
+                    labelText: t.aEmailSettingsPageMaxInboundDay,
+                    border: const OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    EnglishDigitsFormatter(),
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _skipLocalpartsController,
+                  decoration: InputDecoration(
+                    labelText: t.aEmailSettingsPageSkipLocalparts,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _skipAddressesController,
+                  decoration: InputDecoration(
+                    labelText: t.aEmailSettingsPageSkipAddresses,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                if (_selectedConfig?.lastPollAt != null || (_selectedConfig?.lastPollError?.isNotEmpty ?? false))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      '${t.aEmailSettingsPageLastPoll}: ${_selectedConfig?.lastPollError ?? _selectedConfig?.lastPollAt?.toIso8601String() ?? ''}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ),
+              ],
               const SizedBox(height: 24),
               Row(
                 children: [
@@ -836,6 +1139,34 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
                         child: Text(t.sendTestEmail),
                       ),
                     ),
+                    if (_purpose == 'support') ...[
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: _isTestingImap ? null : _testImap,
+                          child: _isTestingImap
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : Text(t.aEmailSettingsPageTestImap),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: _isPolling ? null : _pollNow,
+                          child: _isPolling
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : Text(t.aEmailSettingsPagePollNow),
+                        ),
+                      ),
+                    ],
                   ],
                 ],
               ),
@@ -864,7 +1195,57 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
       _useTls = config.useTls;
       _useSsl = config.useSsl;
       _isActive = config.isActive;
+      _purpose = config.purpose;
+      _supportEnabled = config.supportEnabled;
+      _imapUseSsl = config.imapUseSsl;
+      _verifyTls = config.verifyTls;
+      _imapHostController.text = config.imapHost ?? '';
+      _imapPortController.text = config.imapPort?.toString() ?? '';
+      _imapUsernameController.text = config.imapUsername ?? '';
+      _imapPasswordController.clear();
+      _imapFolderController.text = config.imapFolder;
+      _skipLocalpartsController.text = config.skipLocalparts ?? '';
+      _skipAddressesController.text = config.skipAddresses ?? '';
+      _pollSecondsController.text = config.pollSeconds.toString();
+      _maxAutoRepliesController.text = config.maxAutoRepliesPerThread.toString();
+      _maxInboundController.text = config.maxInboundPerSenderDay.toString();
     });
+  }
+
+  Widget _buildActivity(ThemeData theme, ColorScheme colorScheme, AppLocalizations t) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              t.aEmailSettingsPageSupportActivity,
+              style: context.settingsHub.cardTitleStyle(theme.textTheme, color: colorScheme.onSurface),
+            ),
+            const SizedBox(height: 12),
+            if (_activity.isEmpty)
+              Text(
+                t.opEmailNoThreads,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+              )
+            else
+              ..._activity.take(20).map(
+                (item) => ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(item.subject.isEmpty ? item.fromEmail : item.subject),
+                  subtitle: Text(
+                    '${item.direction} · ${item.fromEmail} · ${item.processStatus}${item.skipReason != null ? ' · ${item.skipReason}' : ''}',
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _deleteConfig(int configId) async {

@@ -134,6 +134,18 @@ msgstr "تم حذف إعداد البريد الإلكتروني بنجاح"
 msgid "Email configuration not found"
 msgstr "إعداد البريد الإلكتروني غير موجود"
 
+msgid "IMAP host is required for support mailbox"
+msgstr "مضيف IMAP مطلوب لصندوق دعم البريد"
+
+msgid "SMTP password is required"
+msgstr "كلمة مرور SMTP مطلوبة"
+
+msgid "THREAD_NOT_FOUND"
+msgstr "خيط البريد غير موجود"
+
+msgid "USE_TICKET_REPLY"
+msgstr "هذا المرسل عضو. أجب على التذكرة."
+
 msgid "Configuration name already exists"
 msgstr "اسم الإعداد مستخدم مسبقًا"
 

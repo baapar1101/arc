@@ -419,6 +419,8 @@ class SupportTicket {
   final int? assignedOperatorId;
   final bool isInternal;
   final bool humanRequested;
+  final String source;
+  final int? emailThreadId;
   final DateTime? closedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -456,6 +458,8 @@ class SupportTicket {
     this.assignedOperatorId,
     required this.isInternal,
     this.humanRequested = false,
+    this.source = 'app',
+    this.emailThreadId,
     this.closedAt,
     required this.createdAt,
     required this.updatedAt,
@@ -513,6 +517,8 @@ class SupportTicket {
       assignedOperatorId: json['assigned_operator_id'],
       isInternal: json['is_internal'],
       humanRequested: json['human_requested'] == true,
+      source: (json['source'] as String?)?.trim().isNotEmpty == true ? json['source'] as String : 'app',
+      emailThreadId: json['email_thread_id'] is int ? json['email_thread_id'] as int : int.tryParse('${json['email_thread_id'] ?? ''}'),
       closedAt: closedAtData != null ? SupportCategory._parseDateTime(closedAtData) : null,
       createdAt: SupportCategory._parseDateTime(createdAtData),
       updatedAt: SupportCategory._parseDateTime(updatedAtData),

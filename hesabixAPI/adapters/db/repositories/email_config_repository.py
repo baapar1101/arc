@@ -42,6 +42,23 @@ class EmailConfigRepository(BaseRepository[EmailConfig]):
         """Get email configuration by name"""
         return self.db.query(self.model_class).filter(self.model_class.name == name).first()
 
+    def get_support_mailbox(self) -> Optional[EmailConfig]:
+        return (
+            self.db.query(self.model_class)
+            .filter(
+                self.model_class.purpose == "support",
+                self.model_class.support_enabled == True,
+            )
+            .order_by(self.model_class.id.asc())
+            .first()
+        )
+
+    def clear_other_support_mailboxes(self, keep_id: int) -> None:
+        self.db.query(self.model_class).filter(
+            self.model_class.id != keep_id,
+            self.model_class.purpose == "support",
+        ).update({self.model_class.support_enabled: False})
+
     def get_all_configs(self) -> List[EmailConfig]:
         """Get all email configurations"""
         return self.db.query(self.model_class).order_by(self.model_class.created_at.desc()).all()
@@ -218,8 +235,11 @@ class EmailConfigRepository(BaseRepository[EmailConfig]):
             
             # Login - ensure username and password are properly encoded
             # smtplib expects ASCII-compatible strings, so we need to handle encoding
+            from app.services.mail_secrets import assert_mail_host_allowed, smtp_password_plain
+
+            assert_mail_host_allowed(config.smtp_host)
             username = config.smtp_username
-            password = config.smtp_password
+            password = smtp_password_plain(config)
             
             # If password contains non-ASCII characters, encode it properly
             # SMTP AUTH typically uses base64 encoding, but smtplib handles this internally
@@ -323,4 +343,57 @@ class EmailConfigRepository(BaseRepository[EmailConfig]):
                 "connected": False,
                 "error_message": safe_error_message(error_msg),
                 "error_details": error_details
+            }
+
+    def test_imap_connection(self, config: EmailConfig) -> dict:
+        import imaplib
+        import ssl
+
+        from app.services.mail_secrets import (
+            assert_mail_host_allowed,
+            imap_password_plain,
+            sanitize_imap_folder,
+        )
+
+        host = (config.imap_host or "").strip()
+        try:
+            assert_mail_host_allowed(host)
+        except RuntimeError as exc:
+            return {
+                "connected": False,
+                "error_message": str(exc),
+                "error_details": None,
+            }
+        port = int(config.imap_port or (993 if config.imap_use_ssl else 143))
+        username = config.imap_username or config.smtp_username
+        password = imap_password_plain(config)
+        if not host or not username or not password:
+            return {
+                "connected": False,
+                "error_message": "IMAP host, username and password are required",
+                "error_details": None,
+            }
+        try:
+            context = ssl.create_default_context() if config.verify_tls else ssl._create_unverified_context()
+            if config.imap_use_ssl:
+                client = imaplib.IMAP4_SSL(host, port, ssl_context=context)
+            else:
+                client = imaplib.IMAP4(host, port)
+                client.starttls(ssl_context=context)
+            client.login(username, password)
+            folder = sanitize_imap_folder(config.imap_folder)
+            status, _ = client.select(folder, readonly=True)
+            client.logout()
+            if status != "OK":
+                return {
+                    "connected": False,
+                    "error_message": f"Cannot select folder {folder}",
+                    "error_details": None,
+                }
+            return {"connected": True, "error_message": None, "error_details": None}
+        except Exception as exc:
+            return {
+                "connected": False,
+                "error_message": str(exc),
+                "error_details": {"error_type": type(exc).__name__, "host": host, "port": port},
             }

@@ -55048,6 +55048,75 @@ class AppLocalizationsPs extends AppLocalizations {
       'HTML preview is only available on the web.';
 
   @override
+  String get aEmailSettingsPagePurpose => 'Mailbox purpose';
+  @override
+  String get aEmailSettingsPagePurposeTransactional => 'System mail (transactional)';
+  @override
+  String get aEmailSettingsPagePurposeSupport => 'Support inbox';
+  @override
+  String get aEmailSettingsPageImapHost => 'IMAP host';
+  @override
+  String get aEmailSettingsPageImapPort => 'IMAP port';
+  @override
+  String get aEmailSettingsPageImapUsername => 'IMAP username';
+  @override
+  String get aEmailSettingsPageImapPassword => 'IMAP password';
+  @override
+  String get aEmailSettingsPageImapFolder => 'IMAP folder';
+  @override
+  String get aEmailSettingsPageImapUseSsl => 'IMAP SSL';
+  @override
+  String get aEmailSettingsPageVerifyTls => 'Verify TLS certificate';
+  @override
+  String get aEmailSettingsPageSupportMailbox => 'Use this mailbox for support tickets';
+  @override
+  String get aEmailSettingsPagePollSeconds => 'Poll interval (seconds)';
+  @override
+  String get aEmailSettingsPageSkipLocalparts => 'Skip sender local-parts';
+  @override
+  String get aEmailSettingsPageSkipAddresses => 'Skip sender addresses';
+  @override
+  String get aEmailSettingsPageMaxAutoReplies => 'Max auto-replies per thread';
+  @override
+  String get aEmailSettingsPageMaxInboundDay => 'Max inbound messages per sender per day';
+  @override
+  String get aEmailSettingsPageTestImap => 'Test IMAP';
+  @override
+  String get aEmailSettingsPagePollNow => 'Poll mailbox now';
+  @override
+  String get aEmailSettingsPageLastPoll => 'Last poll';
+  @override
+  String get aEmailSettingsPageSupportActivity => 'Recent support mail';
+  @override
+  String get aEmailSettingsPagePasswordOptionalOnEdit => 'Leave blank to keep the current password';
+  @override
+  String get opEmailGuestInbox => 'Guest email';
+  @override
+  String get opEmailNoThreads => 'No unmatched email threads';
+  @override
+  String get opEmailReply => 'Send email reply';
+  @override
+  String get opEmailHandoff => 'Hold for a human';
+  @override
+  String get opEmailWaitingHuman => 'Waiting for a human';
+  @override
+  String get opEmailSourceEmail => 'Email';
+  @override
+  String get opEmailThreadClosedUseTicket => 'This sender is a member. Reply on the ticket.';
+  @override
+  String get opEmailInbox => 'Inbox';
+  @override
+  String get opEmailSpam => 'Spam';
+  @override
+  String get opEmailAllowSender => 'Allow sender';
+  @override
+  String get opEmailMarkSpam => 'Mark as spam';
+  @override
+  String get opEmailSuppressedHint => 'AI auto-reply is off for this sender. Mail is stored for review.';
+  @override
+  String get opEmailNoSpam => 'No spam emails';
+
+  @override
   String get err404ThePageWasNotFound => 'The page was not found';
 
   @override

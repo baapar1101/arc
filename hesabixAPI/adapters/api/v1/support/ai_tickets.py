@@ -260,6 +260,13 @@ async def ai_auto_reply(
         except Exception:
             logger = logging.getLogger(__name__)
             logger.exception("failed to broadcast operator AI auto-reply for ticket %s", ticket_id)
+        try:
+            from app.services.support.support_mail_outbound import fanout_ticket_message
+
+            fanout_ticket_message(db, ticket, message, auto_reply=False)
+        except Exception:
+            logger = logging.getLogger(__name__)
+            logger.exception("email fan-out failed for operator AI auto-reply ticket %s", ticket_id)
     
     # ارسال ناتیفیکیشن به کاربر
     if ticket and ticket.user_id:
@@ -278,11 +285,13 @@ async def ai_auto_reply(
                 "user_id": ticket.user_id,
             }, ticket_id)
             
+            from app.services.support.support_mail_policy import ticket_user_notify_channels
+
             notification_service.send(
                 user_id=ticket.user_id,
                 event_key="support.operator_reply",
                 context=context,
-                preferred_channels=["inapp", "email", "telegram", "sms"],
+                preferred_channels=ticket_user_notify_channels(ticket),
                 broadcast_mode=False
             )
         except Exception as e:

@@ -22,6 +22,13 @@ from adapters.db.repositories.ai_config_repository import AIConfigRepository
 from adapters.db.repositories.support.message_repository import MessageRepository
 from app.services.ai.ai_provider import create_provider
 from app.services.ai.ai_provider_service import resolve_provider_connection
+from app.services.support.support_mail_policy import (
+    ai_skip_system_instruction,
+    append_assistant_footer,
+    auto_reply_skip_reason,
+    ticket_user_notify_channels,
+    user_requests_callback,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +55,26 @@ def user_requests_human(text: str) -> bool:
     folded = (text or "").strip().lower()
     if not folded:
         return False
+    if user_requests_callback(folded):
+        return True
     return any(phrase in folded for phrase in HUMAN_REQUEST_PHRASES)
+
+
+def schedule_guest_auto_reply(thread_id: int) -> None:
+    def _run() -> None:
+        from adapters.db.session import get_db_session
+
+        try:
+            with get_db_session() as db:
+                TicketAutoReplyService(db).handle_guest_thread(thread_id)
+        except Exception:
+            logger.exception("guest email auto-reply failed for thread %s", thread_id)
+
+    threading.Thread(
+        target=_run,
+        name=f"guest-email-auto-reply-{thread_id}",
+        daemon=True,
+    ).start()
 
 
 def schedule_ticket_auto_reply(ticket_id: int) -> None:
@@ -88,14 +114,40 @@ class TicketAutoReplyService:
         history = self._history(ticket)
         title = ticket.title
         description = ticket.description
+        email_origin = str(getattr(ticket, "source", "") or "") == "email"
+        if email_origin:
+            from app.services.support.support_mail_service import get_suppression
+
+            if get_suppression(self.db, getattr(ticket.user, "email", None) or ""):
+                return
         self.db.commit()
 
         try:
-            reply = self._generate(title, description, history)
+            reply = self._generate(title, description, history, allow_skip=email_origin)
         except Exception:
             logger.exception("ticket %s reply generation failed", ticket_id)
             return
         reply = (reply or "").strip()
+        skip_kind = auto_reply_skip_reason(reply) if email_origin else None
+        if skip_kind:
+            self.db.expire_all()
+            ticket = self._lock_ticket(ticket_id)
+            if ticket is not None:
+                from app.services.support.support_mail_service import suppress_peer
+                from adapters.db.models.support.email_thread import SupportEmailThread
+
+                email = getattr(ticket.user, "email", None) or ""
+                suppress_peer(self.db, email, reason=skip_kind, source="ai")
+                if ticket.email_thread_id:
+                    thread = (
+                        self.db.query(SupportEmailThread)
+                        .filter(SupportEmailThread.id == ticket.email_thread_id)
+                        .first()
+                    )
+                    if thread is not None:
+                        thread.status = "spam"
+                self.db.commit()
+            return
         if not reply:
             logger.warning("ticket %s reply was empty", ticket_id)
             return
@@ -107,10 +159,13 @@ class TicketAutoReplyService:
         latest = self._latest_public_message(ticket)
         if latest is None or latest.id != snapshot_id or not self._is_user(latest):
             return
-        message = self._post_system_message(ticket, reply, notify_user=True)
+        message = self._post_system_message(
+            ticket, append_assistant_footer(reply), notify_user=True
+        )
         if ticket.first_responded_at is None:
             ticket.first_responded_at = datetime.utcnow()
         self._broadcast_public_message(ticket, message)
+        self._fanout_email(ticket, message, auto_reply=True)
 
     def handoff(self, ticket_id: int, actor_user_id: int) -> Ticket:
         ticket = self._lock_ticket(ticket_id)
@@ -140,6 +195,7 @@ class TicketAutoReplyService:
         ticket.human_requested = True
         message = self._post_system_message(ticket, HANDOFF_NOTICE, notify_user=True)
         self._broadcast_public_message(ticket, message)
+        self._fanout_email(ticket, message, auto_reply=True)
         self._notify_operators(ticket)
 
     def _can_answer(self, ticket: Ticket) -> bool:
@@ -166,6 +222,7 @@ class TicketAutoReplyService:
         *,
         source: Optional[str] = None,
         model: Optional[str] = None,
+        allow_skip: bool = False,
     ) -> str:
         from app.services.system_settings_service import support_ticket_reply_settings
 
@@ -177,7 +234,7 @@ class TicketAutoReplyService:
         )
         provider = create_provider(provider_type, api_key, api_base_url)
         messages = [
-            {"role": "system", "content": self._system_prompt(title)},
+            {"role": "system", "content": self._system_prompt(title, allow_skip=allow_skip)},
             *history,
             {
                 "role": "user",
@@ -219,7 +276,8 @@ class TicketAutoReplyService:
             resolved = "gpt-4o-mini"
         return provider_type, api_key, api_base_url, resolved
 
-    def _system_prompt(self, title: str) -> str:
+    def _system_prompt(self, title: str, *, allow_skip: bool = False) -> str:
+        extra = f" {ai_skip_system_instruction()}" if allow_skip else ""
         return (
             "تو پاسخ‌گوی پشتیبانی حسابیکس هستی و مستقیم برای کاربر می‌نویسی.\n"
             f"موضوع تیکت: {title}\n"
@@ -227,7 +285,9 @@ class TicketAutoReplyService:
             "جزئیات حساب، قیمت یا اقدامی را که در متن تیکت نیست اختراع نکن. "
             "اگر اطلاعات کم است یک سؤال مشخص بپرس. "
             "از مارک‌داون ساده استفاده کن: **برجسته**، فهرست، و لینک. HTML یا جدول نفرست. "
-            "فقط متن پاسخ را بنویس."
+            "وعده تماس تلفنی، مراجعه حضوری یا اینکه همکار انسان زنگ می‌زند نده. "
+            "اگر کاربر تماس خواست فقط بگو درخواست برای پشتیبان انسانی ثبت شد. "
+            f"فقط متن پاسخ را بنویس.{extra}"
         )
 
     def _broadcast_public_message(self, ticket: Ticket, message: Message) -> None:
@@ -258,6 +318,80 @@ class TicketAutoReplyService:
         if notify_user:
             self._notify_user(ticket, content)
         return message
+
+    def _fanout_email(self, ticket: Ticket, message: Message, *, auto_reply: bool) -> None:
+        try:
+            from app.services.support.support_mail_outbound import fanout_ticket_message
+
+            fanout_ticket_message(self.db, ticket, message, auto_reply=auto_reply)
+        except Exception:
+            logger.exception("email fan-out failed for ticket %s", ticket.id)
+
+    def handle_guest_thread(self, thread_id: int) -> None:
+        from app.services.support.support_mail_service import reply_guest_thread
+        from adapters.db.models.support.email_thread import SupportEmailMessage, SupportEmailThread
+
+        thread = self.db.query(SupportEmailThread).filter(SupportEmailThread.id == thread_id).first()
+        if thread is None or thread.status != "open" or thread.user_id:
+            return
+        from app.services.support.support_mail_service import get_suppression, suppress_peer
+
+        if get_suppression(self.db, thread.peer_email):
+            return
+        inbound = (
+            self.db.query(SupportEmailMessage)
+            .filter(
+                SupportEmailMessage.thread_id == thread_id,
+                SupportEmailMessage.direction == "in",
+            )
+            .order_by(SupportEmailMessage.id.desc())
+            .first()
+        )
+        if inbound is None or inbound.process_status not in ("received", "failed"):
+            return
+        history = []
+        rows = (
+            self.db.query(SupportEmailMessage)
+            .filter(SupportEmailMessage.thread_id == thread_id)
+            .order_by(SupportEmailMessage.id.asc())
+            .all()
+        )
+        for row in rows[-12:]:
+            role = "user" if row.direction == "in" else "assistant"
+            if row.body_text:
+                history.append({"role": role, "content": row.body_text})
+        try:
+            reply = self._generate(
+                thread.subject or "ایمیل پشتیبانی",
+                inbound.body_text,
+                history[:-1] if history else [],
+                allow_skip=True,
+            )
+        except Exception:
+            logger.exception("guest thread %s reply generation failed", thread_id)
+            inbound.process_status = "failed"
+            inbound.attempt_count = int(inbound.attempt_count or 0) + 1
+            inbound.last_error = "generate-failed"
+            inbound.next_attempt_at = datetime.utcnow()
+            self.db.commit()
+            return
+        reply = (reply or "").strip()
+        skip_kind = auto_reply_skip_reason(reply)
+        if skip_kind:
+            suppress_peer(self.db, thread.peer_email, reason=skip_kind, source="ai")
+            thread.status = "spam"
+            inbound.process_status = "suppressed"
+            inbound.skip_reason = f"suppressed:{skip_kind}"
+            self.db.commit()
+            return
+        if not reply:
+            inbound.process_status = "failed"
+            inbound.last_error = "empty-reply"
+            self.db.commit()
+            return
+        reply_guest_thread(self.db, thread.id, reply, auto_reply=True)
+        inbound.process_status = "replied"
+        self.db.commit()
 
     def _system_actor_id(self, ticket: Ticket) -> int:
         admin = (
@@ -292,7 +426,7 @@ class TicketAutoReplyService:
                     },
                     ticket.id,
                 ),
-                preferred_channels=["inapp", "email", "telegram", "sms"],
+                preferred_channels=ticket_user_notify_channels(ticket),
                 broadcast_mode=False,
             )
         except Exception:

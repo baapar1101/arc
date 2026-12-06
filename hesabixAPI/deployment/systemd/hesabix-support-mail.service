@@ -1,0 +1,32 @@
+[Unit]
+Description=Hesabix Support Mail IMAP Worker
+Documentation=https://hesabix.com/docs
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/arc/hesabixAPI
+
+Environment="PYTHONUNBUFFERED=1"
+Environment="PYTHONPATH=/var/www/arc/hesabixAPI"
+Environment="PATH=/var/www/arc/hesabixAPI/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+
+ExecStart=/var/www/arc/hesabixAPI/.venv/bin/python -m app.workers.support_mail_worker
+
+Restart=always
+RestartSec=10
+StartLimitInterval=5min
+StartLimitBurst=3
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hesabix-support-mail
+
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

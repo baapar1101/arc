@@ -174,6 +174,9 @@ systemctl status hesabix-rq-worker
 # Check Notification Moderation Worker
 systemctl status hesabix-notification-moderation
 
+# Check support mailbox IMAP worker
+systemctl status hesabix-support-mail
+
 # Check Nginx status
 systemctl status nginx
 ```

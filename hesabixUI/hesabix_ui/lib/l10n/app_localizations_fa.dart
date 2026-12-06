@@ -51428,6 +51428,75 @@ class AppLocalizationsFa extends AppLocalizations {
   String get rptHtmlPreviewIsOnlyAvailableOn => 'پیش‌نمایش HTML فقط در نسخه وب در دسترس است.';
 
   @override
+  String get aEmailSettingsPagePurpose => 'نوع صندوق';
+  @override
+  String get aEmailSettingsPagePurposeTransactional => 'ایمیل سیستمی (تراکنشی)';
+  @override
+  String get aEmailSettingsPagePurposeSupport => 'صندوق پشتیبانی';
+  @override
+  String get aEmailSettingsPageImapHost => 'میزبان IMAP';
+  @override
+  String get aEmailSettingsPageImapPort => 'پورت IMAP';
+  @override
+  String get aEmailSettingsPageImapUsername => 'نام کاربری IMAP';
+  @override
+  String get aEmailSettingsPageImapPassword => 'رمز IMAP';
+  @override
+  String get aEmailSettingsPageImapFolder => 'پوشه IMAP';
+  @override
+  String get aEmailSettingsPageImapUseSsl => 'SSL برای IMAP';
+  @override
+  String get aEmailSettingsPageVerifyTls => 'تأیید گواهی TLS';
+  @override
+  String get aEmailSettingsPageSupportMailbox => 'این صندوق برای تیکت‌های پشتیبانی استفاده شود';
+  @override
+  String get aEmailSettingsPagePollSeconds => 'فاصلهٔ خواندن (ثانیه)';
+  @override
+  String get aEmailSettingsPageSkipLocalparts => 'نادیده‌گرفتن local-part فرستنده';
+  @override
+  String get aEmailSettingsPageSkipAddresses => 'نادیده‌گرفتن نشانی فرستنده';
+  @override
+  String get aEmailSettingsPageMaxAutoReplies => 'حداکثر پاسخ خودکار در هر رشته';
+  @override
+  String get aEmailSettingsPageMaxInboundDay => 'حداکثر پیام ورودی هر فرستنده در روز';
+  @override
+  String get aEmailSettingsPageTestImap => 'تست IMAP';
+  @override
+  String get aEmailSettingsPagePollNow => 'خواندن صندوق همین حالا';
+  @override
+  String get aEmailSettingsPageLastPoll => 'آخرین خواندن';
+  @override
+  String get aEmailSettingsPageSupportActivity => 'ایمیل‌های اخیر پشتیبانی';
+  @override
+  String get aEmailSettingsPagePasswordOptionalOnEdit => 'برای حفظ رمز فعلی خالی بگذارید';
+  @override
+  String get opEmailGuestInbox => 'ایمیل مهمان';
+  @override
+  String get opEmailNoThreads => 'رشته ایمیل بدون عضو وجود ندارد';
+  @override
+  String get opEmailReply => 'ارسال پاسخ ایمیلی';
+  @override
+  String get opEmailHandoff => 'نگه‌داشتن برای پشتیبان انسان';
+  @override
+  String get opEmailWaitingHuman => 'در انتظار پشتیبان انسان';
+  @override
+  String get opEmailSourceEmail => 'ایمیل';
+  @override
+  String get opEmailThreadClosedUseTicket => 'این فرستنده عضو است. روی تیکت پاسخ دهید.';
+  @override
+  String get opEmailInbox => 'صندوق';
+  @override
+  String get opEmailSpam => 'اسپم';
+  @override
+  String get opEmailAllowSender => 'خارج کردن از لیست اسپم';
+  @override
+  String get opEmailMarkSpam => 'علامت‌گذاری به‌عنوان اسپم';
+  @override
+  String get opEmailSuppressedHint => 'پاسخ هوشمند برای این فرستنده خاموش است. ایمیل‌ها برای بررسی ذخیره می‌شوند.';
+  @override
+  String get opEmailNoSpam => 'ایمیل اسپمی نیست';
+
+  @override
   String get err404ThePageWasNotFound => 'صفحه مورد نظر یافت نشد';
 
   @override
@@ -102880,6 +102949,75 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get rptHtmlPreviewIsOnlyAvailableOn => 'پیش‌نمایش HTML فقط در نسخه وب در دسترس است.';
+
+  @override
+  String get aEmailSettingsPagePurpose => 'نوع صندوق';
+  @override
+  String get aEmailSettingsPagePurposeTransactional => 'ایمیل سیستمی (تراکنشی)';
+  @override
+  String get aEmailSettingsPagePurposeSupport => 'صندوق پشتیبانی';
+  @override
+  String get aEmailSettingsPageImapHost => 'میزبان IMAP';
+  @override
+  String get aEmailSettingsPageImapPort => 'پورت IMAP';
+  @override
+  String get aEmailSettingsPageImapUsername => 'نام کاربری IMAP';
+  @override
+  String get aEmailSettingsPageImapPassword => 'رمز IMAP';
+  @override
+  String get aEmailSettingsPageImapFolder => 'پوشه IMAP';
+  @override
+  String get aEmailSettingsPageImapUseSsl => 'SSL برای IMAP';
+  @override
+  String get aEmailSettingsPageVerifyTls => 'تأیید گواهی TLS';
+  @override
+  String get aEmailSettingsPageSupportMailbox => 'این صندوق برای تیکت‌های پشتیبانی استفاده شود';
+  @override
+  String get aEmailSettingsPagePollSeconds => 'فاصلهٔ خواندن (ثانیه)';
+  @override
+  String get aEmailSettingsPageSkipLocalparts => 'نادیده‌گرفتن local-part فرستنده';
+  @override
+  String get aEmailSettingsPageSkipAddresses => 'نادیده‌گرفتن نشانی فرستنده';
+  @override
+  String get aEmailSettingsPageMaxAutoReplies => 'حداکثر پاسخ خودکار در هر رشته';
+  @override
+  String get aEmailSettingsPageMaxInboundDay => 'حداکثر پیام ورودی هر فرستنده در روز';
+  @override
+  String get aEmailSettingsPageTestImap => 'تست IMAP';
+  @override
+  String get aEmailSettingsPagePollNow => 'خواندن صندوق همین حالا';
+  @override
+  String get aEmailSettingsPageLastPoll => 'آخرین خواندن';
+  @override
+  String get aEmailSettingsPageSupportActivity => 'ایمیل‌های اخیر پشتیبانی';
+  @override
+  String get aEmailSettingsPagePasswordOptionalOnEdit => 'برای حفظ رمز فعلی خالی بگذارید';
+  @override
+  String get opEmailGuestInbox => 'ایمیل مهمان';
+  @override
+  String get opEmailNoThreads => 'رشته ایمیل بدون عضو وجود ندارد';
+  @override
+  String get opEmailReply => 'ارسال پاسخ ایمیلی';
+  @override
+  String get opEmailHandoff => 'نگه‌داشتن برای پشتیبان انسان';
+  @override
+  String get opEmailWaitingHuman => 'در انتظار پشتیبان انسان';
+  @override
+  String get opEmailSourceEmail => 'ایمیل';
+  @override
+  String get opEmailThreadClosedUseTicket => 'این فرستنده عضو است. روی تیکت پاسخ دهید.';
+  @override
+  String get opEmailInbox => 'صندوق';
+  @override
+  String get opEmailSpam => 'اسپم';
+  @override
+  String get opEmailAllowSender => 'خارج کردن از لیست اسپم';
+  @override
+  String get opEmailMarkSpam => 'علامت‌گذاری به‌عنوان اسپم';
+  @override
+  String get opEmailSuppressedHint => 'پاسخ هوشمند برای این فرستنده خاموش است. ایمیل‌ها برای بررسی ذخیره می‌شوند.';
+  @override
+  String get opEmailNoSpam => 'ایمیل اسپمی نیست';
 
   @override
   String get err404ThePageWasNotFound => 'صفحه مورد نظر پیدا نشد';

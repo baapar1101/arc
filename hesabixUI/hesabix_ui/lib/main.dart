@@ -36,6 +36,7 @@ import 'pages/profile/windows_update_settings_page.dart';
 import 'pages/profile/appearance_settings_page.dart';
 import 'pages/profile/verification_page.dart';
 import 'pages/profile/operator/operator_tickets_page.dart';
+import 'pages/profile/operator/operator_email_inbox_page.dart';
 import 'widgets/support/operator_inbox_list.dart';
 import 'pages/profile/operator/operator_dashboard_page.dart';
 import 'pages/profile/operator/support_mcp_connections_page.dart';
@@ -1586,6 +1587,17 @@ class _MyAppState extends State<MyApp> {
                   authStore: _authStore,
                   initialInboxView: initialView,
                 );
+              },
+            ),
+            GoRoute(
+              path: '/user/profile/operator/email',
+              name: 'profile_operator_email_inbox',
+              builder: (context, state) {
+                if (_authStore == null ||
+                    !_authStore!.canAccessSupportOperator) {
+                  return PermissionGuard.buildAccessDeniedPage();
+                }
+                return const OperatorEmailInboxPage();
               },
             ),
             GoRoute(

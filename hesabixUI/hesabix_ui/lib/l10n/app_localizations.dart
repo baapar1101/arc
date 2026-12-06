@@ -97113,6 +97113,98 @@ abstract class AppLocalizations {
   /// **'HTML preview is only available on the web.'**
   String get rptHtmlPreviewIsOnlyAvailableOn;
 
+  /// No description provided for @aEmailSettingsPagePurpose.
+  String get aEmailSettingsPagePurpose;
+
+  /// No description provided for @aEmailSettingsPagePurposeTransactional.
+  String get aEmailSettingsPagePurposeTransactional;
+
+  /// No description provided for @aEmailSettingsPagePurposeSupport.
+  String get aEmailSettingsPagePurposeSupport;
+
+  /// No description provided for @aEmailSettingsPageImapHost.
+  String get aEmailSettingsPageImapHost;
+
+  /// No description provided for @aEmailSettingsPageImapPort.
+  String get aEmailSettingsPageImapPort;
+
+  /// No description provided for @aEmailSettingsPageImapUsername.
+  String get aEmailSettingsPageImapUsername;
+
+  /// No description provided for @aEmailSettingsPageImapPassword.
+  String get aEmailSettingsPageImapPassword;
+
+  /// No description provided for @aEmailSettingsPageImapFolder.
+  String get aEmailSettingsPageImapFolder;
+
+  /// No description provided for @aEmailSettingsPageImapUseSsl.
+  String get aEmailSettingsPageImapUseSsl;
+
+  /// No description provided for @aEmailSettingsPageVerifyTls.
+  String get aEmailSettingsPageVerifyTls;
+
+  /// No description provided for @aEmailSettingsPageSupportMailbox.
+  String get aEmailSettingsPageSupportMailbox;
+
+  /// No description provided for @aEmailSettingsPagePollSeconds.
+  String get aEmailSettingsPagePollSeconds;
+
+  /// No description provided for @aEmailSettingsPageSkipLocalparts.
+  String get aEmailSettingsPageSkipLocalparts;
+
+  /// No description provided for @aEmailSettingsPageSkipAddresses.
+  String get aEmailSettingsPageSkipAddresses;
+
+  /// No description provided for @aEmailSettingsPageMaxAutoReplies.
+  String get aEmailSettingsPageMaxAutoReplies;
+
+  /// No description provided for @aEmailSettingsPageMaxInboundDay.
+  String get aEmailSettingsPageMaxInboundDay;
+
+  /// No description provided for @aEmailSettingsPageTestImap.
+  String get aEmailSettingsPageTestImap;
+
+  /// No description provided for @aEmailSettingsPagePollNow.
+  String get aEmailSettingsPagePollNow;
+
+  /// No description provided for @aEmailSettingsPageLastPoll.
+  String get aEmailSettingsPageLastPoll;
+
+  /// No description provided for @aEmailSettingsPageSupportActivity.
+  String get aEmailSettingsPageSupportActivity;
+
+  /// No description provided for @aEmailSettingsPagePasswordOptionalOnEdit.
+  String get aEmailSettingsPagePasswordOptionalOnEdit;
+
+  /// No description provided for @opEmailGuestInbox.
+  String get opEmailGuestInbox;
+
+  /// No description provided for @opEmailNoThreads.
+  String get opEmailNoThreads;
+
+  /// No description provided for @opEmailReply.
+  String get opEmailReply;
+
+  /// No description provided for @opEmailHandoff.
+  String get opEmailHandoff;
+
+  /// No description provided for @opEmailWaitingHuman.
+  String get opEmailWaitingHuman;
+
+  /// No description provided for @opEmailSourceEmail.
+  String get opEmailSourceEmail;
+
+  /// No description provided for @opEmailThreadClosedUseTicket.
+  String get opEmailThreadClosedUseTicket;
+
+  String get opEmailInbox;
+  String get opEmailSpam;
+  String get opEmailAllowSender;
+  String get opEmailMarkSpam;
+  String get opEmailSuppressedHint;
+  String get opEmailNoSpam;
+
+
   /// No description provided for @err404ThePageWasNotFound.
   ///
   /// In en, this message translates to:

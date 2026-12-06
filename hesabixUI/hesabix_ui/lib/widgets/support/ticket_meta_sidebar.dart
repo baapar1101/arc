@@ -79,6 +79,12 @@ class TicketMetaSidebar extends StatelessWidget {
           children: [
             if (ticket.status != null) TicketStatusChip(status: ticket.status!, isSmall: true),
             if (ticket.priority != null) PriorityIndicator(priority: ticket.priority!, isSmall: true),
+            if (ticket.source == 'email')
+              Chip(
+                visualDensity: VisualDensity.compact,
+                avatar: const Icon(Icons.email_outlined, size: 16),
+                label: Text(l10n.opEmailSourceEmail),
+              ),
             if (isOperator) SlaIndicator(slaStatus: ticket.slaStatus),
           ],
         ),

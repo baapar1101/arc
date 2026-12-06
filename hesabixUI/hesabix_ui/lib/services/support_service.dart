@@ -462,6 +462,49 @@ class SupportService {
     await _apiClient.post<Map<String, dynamic>>('/api/v1/support/operator/tickets/$ticketId/read');
   }
 
+  Future<List<Map<String, dynamic>>> listGuestEmailThreads({String status = 'open'}) async {
+    final response = await _apiClient.get<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads',
+      query: {'status': status},
+    );
+    final data = response.data?['data'];
+    if (data is! List) return [];
+    return data.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+  }
+
+  Future<Map<String, dynamic>> getEmailThread(int threadId) async {
+    final response = await _apiClient.get<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId',
+    );
+    return Map<String, dynamic>.from(response.data?['data'] as Map);
+  }
+
+  Future<Map<String, dynamic>> replyGuestEmailThread(int threadId, String content) async {
+    final response = await _apiClient.post<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId/reply',
+      data: {'content': content},
+    );
+    return Map<String, dynamic>.from(response.data?['data'] as Map);
+  }
+
+  Future<void> handoffGuestEmailThread(int threadId) async {
+    await _apiClient.post<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId/handoff',
+    );
+  }
+
+  Future<void> markGuestEmailThreadSpam(int threadId) async {
+    await _apiClient.post<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId/mark-spam',
+    );
+  }
+
+  Future<void> allowGuestEmailSender(int threadId) async {
+    await _apiClient.post<Map<String, dynamic>>(
+      '/api/v1/support/operator/email/threads/$threadId/allow-sender',
+    );
+  }
+
   Future<SupportTicket> submitTicketCsat(int ticketId, {required int rating, String? comment}) async {
     final response = await _apiClient.post<Map<String, dynamic>>(
       '/api/v1/support/$ticketId/csat',

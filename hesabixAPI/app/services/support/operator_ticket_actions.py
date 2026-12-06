@@ -56,11 +56,13 @@ def _notify_user_reply(db: Session, ticket: Ticket, operator_name: str, content:
             },
             ticket.id,
         )
+        from app.services.support.support_mail_policy import ticket_user_notify_channels
+
         NotificationService(db).send(
             user_id=ticket.user_id,
             event_key="support.operator_reply",
             context=context,
-            preferred_channels=["inapp", "email", "telegram", "sms"],
+            preferred_channels=ticket_user_notify_channels(ticket),
             broadcast_mode=False,
         )
     except Exception:
@@ -179,6 +181,12 @@ def reply_as_operator(
     if not is_internal:
         _notify_user_reply(db, ticket, operator_name, text)
         _broadcast_message(db, ticket, message.id, text)
+        try:
+            from app.services.support.support_mail_outbound import fanout_ticket_message
+
+            fanout_ticket_message(db, ticket, message, auto_reply=False)
+        except Exception:
+            logger.exception("email fan-out failed for operator reply ticket_id=%s", ticket_id)
 
     return serialize_message(message, AttachmentRepository(db))
 

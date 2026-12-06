@@ -104,6 +104,7 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
     final operatorDestinations = <_Dest>[
       _Dest(appL10n().opDashSupportDashboard, Icons.dashboard_outlined, Icons.dashboard, '/user/profile/operator/dashboard'),
       _Dest(appL10n().aSupportMcpConnectionsPageSupportMcp, Icons.smart_toy_outlined, Icons.smart_toy, '/user/profile/operator/mcp-connections'),
+      _Dest(appL10n().opEmailGuestInbox, Icons.mark_email_unread_outlined, Icons.mark_email_unread, '/user/profile/operator/email'),
       _Dest(appL10n().opDashInbox, Icons.inbox_outlined, Icons.inbox, '/user/profile/operator'),
     ];
 

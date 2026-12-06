@@ -1175,6 +1175,8 @@ def create_app() -> FastAPI:
     application.include_router(support_tickets_router, prefix=f"{settings.api_v1_prefix}/support")
     application.include_router(support_attachments_user_router, prefix=f"{settings.api_v1_prefix}/support")
     application.include_router(support_operator_router, prefix=f"{settings.api_v1_prefix}/support/operator")
+    from adapters.api.v1.support.email_threads import router as support_email_threads_router
+    application.include_router(support_email_threads_router, prefix=f"{settings.api_v1_prefix}/support/operator")
     application.include_router(support_attachments_operator_router, prefix=f"{settings.api_v1_prefix}/support/operator")
     from adapters.api.v1.support.ai_tickets import router as support_ai_router
     application.include_router(support_ai_router, prefix=settings.api_v1_prefix)

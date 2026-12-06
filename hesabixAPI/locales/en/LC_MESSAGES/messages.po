@@ -119,6 +119,18 @@ msgstr "Email configuration deleted successfully"
 msgid "Email configuration not found"
 msgstr "Email configuration not found"
 
+msgid "IMAP host is required for support mailbox"
+msgstr "IMAP host is required for support mailbox"
+
+msgid "SMTP password is required"
+msgstr "SMTP password is required"
+
+msgid "THREAD_NOT_FOUND"
+msgstr "Email thread not found"
+
+msgid "USE_TICKET_REPLY"
+msgstr "This sender is a member. Reply on the ticket."
+
 msgid "Configuration name already exists"
 msgstr "Configuration name already exists"
 

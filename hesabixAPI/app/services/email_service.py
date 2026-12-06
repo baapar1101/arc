@@ -21,7 +21,8 @@ class EmailService:
         subject: str, 
         body: str, 
         html_body: Optional[str] = None,
-        config_id: Optional[int] = None
+        config_id: Optional[int] = None,
+        extra_headers: Optional[dict] = None,
     ) -> bool:
         """
         Send email using SMTP configuration
@@ -55,6 +56,11 @@ class EmailService:
             msg['From'] = f"{config.from_name} <{config.from_email}>"
             msg['To'] = to
             msg['Subject'] = subject
+            msg['Auto-Submitted'] = 'auto-generated'
+            if extra_headers:
+                for key, value in extra_headers.items():
+                    if key and value:
+                        msg[str(key)] = str(value).replace('\r', ' ').replace('\n', ' ')
             
             # Add plain text part
             text_part = MIMEText(body, 'plain', 'utf-8')
@@ -178,6 +184,9 @@ class EmailService:
     def _send_smtp_email(self, config: EmailConfig, msg: MIMEMultipart) -> bool:
         """Internal method to send email via SMTP"""
         try:
+            from app.services.mail_secrets import assert_mail_host_allowed, smtp_password_plain
+
+            assert_mail_host_allowed(config.smtp_host)
             # Create SMTP connection with timeout
             if config.use_ssl:
                 server = smtplib.SMTP_SSL(config.smtp_host, config.smtp_port, timeout=10)
@@ -188,7 +197,7 @@ class EmailService:
             
             # Login and send - ensure username and password are properly encoded
             username = config.smtp_username
-            password = config.smtp_password
+            password = smtp_password_plain(config)
             
             # Handle encoding issues with password
             if isinstance(password, bytes):
