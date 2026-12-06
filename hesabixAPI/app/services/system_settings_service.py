@@ -67,6 +67,17 @@ SYSTEM_CONFIG_ENABLE_REGISTRATION = "system_config_enable_registration"
 SYSTEM_CONFIG_ENABLE_EMAIL_VERIFICATION = "system_config_enable_email_verification"
 SYSTEM_CONFIG_ENABLE_MAINTENANCE_MODE = "system_config_enable_maintenance_mode"
 SYSTEM_CONFIG_SUPPORT_TICKETS_ENABLED = "system_config_support_tickets_enabled"
+SYSTEM_CONFIG_SUPPORT_TICKET_AUTO_REPLY = "system_config_support_ticket_auto_reply_enabled"
+SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_SOURCE = "system_config_support_ticket_reply_source"
+SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_MODEL = "system_config_support_ticket_reply_model"
+SUPPORT_TICKET_REPLY_SOURCES = (
+	"active",
+	"openai",
+	"anthropic",
+	"local",
+	"custom",
+	"grok_build",
+)
 SYSTEM_CONFIG_SUPPORT_TICKETS_DISABLED_MESSAGE = "system_config_support_tickets_disabled_message"
 SYSTEM_CONFIG_LEGACY_API_IMPORT_ENABLED = "system_config_legacy_api_import_enabled"
 SYSTEM_CONFIG_LEGACY_API_IMPORT_DISABLED_MESSAGE = "system_config_legacy_api_import_disabled_message"
@@ -127,6 +138,21 @@ def get_support_tickets_disabled_user_message(db: Session) -> str:
 		text = obj.value_string.strip()
 		return text[:MAX_SUPPORT_TICKETS_DISABLED_MESSAGE_LEN]
 	return _SUPPORT_TICKETS_DISABLED_FALLBACK_MESSAGE_FA
+
+
+def is_support_ticket_auto_reply_enabled(db: Session) -> bool:
+	raw = _get_setting_bool(db, SYSTEM_CONFIG_SUPPORT_TICKET_AUTO_REPLY)
+	return False if raw is None else raw
+
+
+def support_ticket_reply_settings(db: Session) -> Dict[str, str]:
+	source_obj = _get_setting(db, SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_SOURCE)
+	model_obj = _get_setting(db, SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_MODEL)
+	source = (source_obj.value_string if source_obj and source_obj.value_string else "active").strip().lower()
+	if source not in SUPPORT_TICKET_REPLY_SOURCES:
+		source = "active"
+	model = (model_obj.value_string if model_obj and model_obj.value_string else "").strip()
+	return {"source": source, "model": model}
 
 
 def assert_end_user_support_tickets_allowed(db: Session) -> None:
@@ -1112,6 +1138,9 @@ def get_system_configuration(db: Session) -> Dict[str, Any]:
 		"firewall_auto_ban_duration_sec": sec["firewall_auto_ban_duration_sec"],
 		"support_tickets_enabled": is_support_tickets_enabled_for_users(db),
 		"support_tickets_disabled_message": support_disabled_msg_storage,
+		"support_ticket_auto_reply_enabled": is_support_ticket_auto_reply_enabled(db),
+		"support_ticket_reply_source": support_ticket_reply_settings(db)["source"],
+		"support_ticket_reply_model": support_ticket_reply_settings(db)["model"],
 		"legacy_api_import_enabled": is_legacy_api_import_enabled(db),
 		"legacy_api_import_disabled_message": legacy_import_disabled_msg_storage,
 	}
@@ -1135,6 +1164,9 @@ def set_system_configuration(
 	enable_maintenance_mode: bool | None = None,
 	support_tickets_enabled: bool | None = None,
 	support_tickets_disabled_message: str | None = None,
+	support_ticket_auto_reply_enabled: bool | None = None,
+	support_ticket_reply_source: str | None = None,
+	support_ticket_reply_model: str | None = None,
 	legacy_api_import_enabled: bool | None = None,
 	legacy_api_import_disabled_message: str | None = None,
 	support_billing_mode: str | None = None,
@@ -1252,6 +1284,23 @@ def set_system_configuration(
 
 	if support_tickets_enabled is not None:
 		_upsert_setting_bool(db, SYSTEM_CONFIG_SUPPORT_TICKETS_ENABLED, support_tickets_enabled)
+
+	if support_ticket_auto_reply_enabled is not None:
+		_upsert_setting_bool(
+			db, SYSTEM_CONFIG_SUPPORT_TICKET_AUTO_REPLY, support_ticket_auto_reply_enabled
+		)
+
+	if support_ticket_reply_source is not None:
+		source = str(support_ticket_reply_source).strip().lower()
+		if source not in SUPPORT_TICKET_REPLY_SOURCES:
+			raise ApiError("INVALID_TICKET_REPLY_SOURCE", "INVALID_TICKET_REPLY_SOURCE", http_status=400)
+		_upsert_setting_string(db, SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_SOURCE, source)
+
+	if support_ticket_reply_model is not None:
+		model = str(support_ticket_reply_model).strip()
+		if len(model) > 100:
+			raise ApiError("INVALID_TICKET_REPLY_MODEL", "INVALID_TICKET_REPLY_MODEL", http_status=400)
+		_upsert_setting_string(db, SYSTEM_CONFIG_SUPPORT_TICKET_REPLY_MODEL, model)
 
 	if support_tickets_disabled_message is not None:
 		text = str(support_tickets_disabled_message).strip()

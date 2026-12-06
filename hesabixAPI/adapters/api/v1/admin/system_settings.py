@@ -520,6 +520,16 @@ class SystemConfigurationPayload(BaseModel):
 		default=None,
 		description="اگر False باشد ثبت/view تیکت برای کاربران عادی قطع می‌شود؛ اپراتور همچنان دسترسی دارد",
 	)
+	support_ticket_auto_reply_enabled: bool | None = Field(
+		default=None,
+		description="پاسخ خودکار تیکت با پرووایدر انتخاب‌شده",
+	)
+	support_ticket_reply_source: str | None = Field(
+		default=None,
+		description="active | openai | anthropic | local | custom | grok_build",
+		max_length=32,
+	)
+	support_ticket_reply_model: str | None = Field(default=None, max_length=100)
 	support_tickets_disabled_message: str | None = Field(
 		default=None,
 		description="متن دلخواه مدیر؛ در صورت خالی نمایش پیش‌فرض در خطا و عمومی برای کاربر",
@@ -622,6 +632,9 @@ def set_system_configuration_endpoint(
 		enable_email_verification=payload.enable_email_verification,
 		enable_maintenance_mode=payload.enable_maintenance_mode,
 		support_tickets_enabled=payload.support_tickets_enabled,
+		support_ticket_auto_reply_enabled=payload.support_ticket_auto_reply_enabled,
+		support_ticket_reply_source=payload.support_ticket_reply_source,
+		support_ticket_reply_model=payload.support_ticket_reply_model,
 		support_tickets_disabled_message=payload.support_tickets_disabled_message,
 		legacy_api_import_enabled=payload.legacy_api_import_enabled,
 		legacy_api_import_disabled_message=payload.legacy_api_import_disabled_message,
@@ -680,6 +693,44 @@ def set_system_configuration_endpoint(
 		client_ip=client_ip_from_request(request),
 	)
 	return success_response(data, request, message="SYSTEM_CONFIGURATION_UPDATED")
+
+
+class SupportAutoReplyTestPayload(BaseModel):
+	support_ticket_reply_source: str | None = Field(default=None, max_length=32)
+	support_ticket_reply_model: str | None = Field(default=None, max_length=100)
+
+
+@router.post(
+	"/support-auto-reply/test",
+	summary="آزمایش پاسخ خودکار تیکت بدون نوشتن در تیکت",
+)
+def test_support_auto_reply_endpoint(
+	payload: SupportAutoReplyTestPayload,
+	request: Request,
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+) -> dict:
+	if not ctx.has_app_permission("system_settings"):
+		raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+	from app.services.support.ticket_auto_reply_service import TicketAutoReplyService
+
+	try:
+		text = TicketAutoReplyService(db).test_reply(
+			source=payload.support_ticket_reply_source,
+			model=payload.support_ticket_reply_model,
+		)
+	except Exception as exc:
+		raise ApiError(
+			"TICKET_REPLY_TEST_FAILED",
+			str(exc)[:500] or "TICKET_REPLY_TEST_FAILED",
+			http_status=400,
+		) from exc
+	preview = (text or "").strip()
+	return success_response(
+		{"success": True, "preview": preview[:500]},
+		request,
+		message="CONNECTION_OK",
+	)
 
 
 @router.get(

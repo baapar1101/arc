@@ -8893,6 +8893,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supportTicketsDisabledNoticeHint => 'اتركه فارغاً لاستخدام الرسالة الافتراضية المضمّنة.';
 
   @override
+  String get supportTicketAutoReplyLabel => 'الرد تلقائياً على التذاكر الجديدة';
+
+  @override
+  String get supportTicketAutoReplyDescription =>
+      'عند التفعيل، تُجاب التذاكر الجديدة ورسائل المتابعة من المزود المختار. مزود الدردشة الرئيسي يبقى كما هو. تُحسب تكلفة Grok Build على مفتاحه.';
+
+  @override
+  String get supportTicketReplySourceLabel => 'مصدر الرد';
+
+  @override
+  String get supportTicketReplySourceActive => 'نفس ذكاء الدردشة النشط';
+
+  @override
+  String get supportTicketReplyModelLabel => 'النموذج (فارغ يعني الافتراضي)';
+
+  @override
+  String get supportTicketReplyModelHint => 'الافتراضي لـ Grok Build هو composer-2.5';
+
+  @override
+  String get supportTicketReplyTest => 'تجربة الرد';
+
+  @override
+  String get supportTicketRequestHuman => 'التحدث مع شخص';
+
+  @override
+  String get supportTicketRequestHumanDone => 'سيكمل أحد موظفي الدعم هذه التذكرة.';
+
+  @override
+  String get supportMessageFromAi => 'الدعم الذكي';
+
+  @override
+  String get grokBuildLoginTitle => 'تسجيل الدخول إلى Grok Build';
+
+  @override
+  String get grokBuildLoginHelp =>
+      'افتح هذا الرابط وأكمل تسجيل الدخول. يُحفظ المفتاح هنا ولن يُطلب لكل تذكرة.';
+
+  @override
+  String get grokBuildLoginWaiting => 'بانتظار إكمال تسجيل الدخول…';
+
+  @override
+  String get grokBuildLoginCopy => 'نسخ الرابط';
+
+  @override
+  String get grokBuildLoginCopied => 'تم نسخ الرابط';
+
+  @override
+  String get grokBuildSessionKept =>
+      'جلسة Grok Build محفوظة. تبقى مسجّلة الدخول وتتجدد تلقائياً حتى تنهيها Cursor.';
+
+  @override
+  String get grokBuildLoginAgain => 'تسجيل الدخول مرة أخرى';
+
+  @override
   String get supportTicketsUnavailableBody => 'تذاكر الدعم غير متاحة مؤقتاً.';
 
   @override

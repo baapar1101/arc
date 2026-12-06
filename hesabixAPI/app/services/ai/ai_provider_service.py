@@ -20,6 +20,7 @@ _PROVIDER_LABELS = {
     "anthropic": "Anthropic",
     "local": "Local / Ollama",
     "custom": "Custom Gateway",
+    "grok_build": "Grok Build",
 }
 
 

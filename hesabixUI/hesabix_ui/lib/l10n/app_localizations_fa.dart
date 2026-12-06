@@ -8884,6 +8884,60 @@ class AppLocalizationsFa extends AppLocalizations {
   String get supportTicketsDisabledNoticeHint => 'خالی بگذارید تا پیام پیش‌فرض سیستم استفاده شود.';
 
   @override
+  String get supportTicketAutoReplyLabel => 'پاسخ خودکار به تیکت‌های جدید';
+
+  @override
+  String get supportTicketAutoReplyDescription =>
+      'با روشن بودن این گزینه، تیکت جدید و پیام بعدی کاربر با منبع انتخاب‌شده جواب داده می‌شود. هوش مصنوعی چت اصلی عوض نمی‌شود. هزینهٔ گراک بیلد روی کلید خودش است.';
+
+  @override
+  String get supportTicketReplySourceLabel => 'منبع پاسخ';
+
+  @override
+  String get supportTicketReplySourceActive => 'همان هوش مصنوعی فعال چت';
+
+  @override
+  String get supportTicketReplyModelLabel => 'مدل (خالی یعنی پیش‌فرض)';
+
+  @override
+  String get supportTicketReplyModelHint => 'برای گراک بیلد پیش‌فرض composer-2.5 است';
+
+  @override
+  String get supportTicketReplyTest => 'آزمایش پاسخ';
+
+  @override
+  String get supportTicketRequestHuman => 'گفتگو با پشتیبان انسانی';
+
+  @override
+  String get supportTicketRequestHumanDone => 'ادامهٔ این تیکت به پشتیبان انسانی سپرده شد.';
+
+  @override
+  String get supportMessageFromAi => 'پشتیبانی هوشمند';
+
+  @override
+  String get grokBuildLoginTitle => 'ورود به گراک بیلد';
+
+  @override
+  String get grokBuildLoginHelp =>
+      'این لینک را باز کنید و ورود را تمام کنید. کلید همین‌جا ذخیره می‌شود و برای هر تیکت دوباره پرسیده نمی‌شود.';
+
+  @override
+  String get grokBuildLoginWaiting => 'منتظر تکمیل ورود هستیم…';
+
+  @override
+  String get grokBuildLoginCopy => 'کپی لینک';
+
+  @override
+  String get grokBuildLoginCopied => 'لینک کپی شد';
+
+  @override
+  String get grokBuildSessionKept =>
+      'نشست گراک بیلد ذخیره شده است. تا وقتی خودِ نشست معتبر باشد خودکار تمدید می‌شود و برای هر تیکت دوباره ورود نمی‌خواهد.';
+
+  @override
+  String get grokBuildLoginAgain => 'ورود دوباره';
+
+  @override
   String get supportTicketsUnavailableBody => 'بخش تیکت‌های پشتیبانی موقتاً غیرفعال است.';
 
   @override
@@ -60282,6 +60336,60 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get supportTicketsDisabledNoticeHint => 'خالی بگذارید تا پیام پیش‌فرض سیستم استفاده شود.';
+
+  @override
+  String get supportTicketAutoReplyLabel => 'پاسخ خودکار به تیکت‌های جدید';
+
+  @override
+  String get supportTicketAutoReplyDescription =>
+      'با روشن بودن این گزینه، تیکت جدید و پیام بعدی کاربر با منبع انتخاب‌شده جواب داده می‌شود. هوش مصنوعی چت اصلی عوض نمی‌شود. هزینهٔ گراک بیلد روی کلید خودش است.';
+
+  @override
+  String get supportTicketReplySourceLabel => 'منبع پاسخ';
+
+  @override
+  String get supportTicketReplySourceActive => 'همان هوش مصنوعی فعال چت';
+
+  @override
+  String get supportTicketReplyModelLabel => 'مدل (خالی یعنی پیش‌فرض)';
+
+  @override
+  String get supportTicketReplyModelHint => 'برای گراک بیلد پیش‌فرض composer-2.5 است';
+
+  @override
+  String get supportTicketReplyTest => 'آزمایش پاسخ';
+
+  @override
+  String get supportTicketRequestHuman => 'گفتگو با پشتیبان انسانی';
+
+  @override
+  String get supportTicketRequestHumanDone => 'ادامهٔ این تیکت به پشتیبان انسانی سپرده شد.';
+
+  @override
+  String get supportMessageFromAi => 'پشتیبانی هوشمند';
+
+  @override
+  String get grokBuildLoginTitle => 'ورود به گراک بیلد';
+
+  @override
+  String get grokBuildLoginHelp =>
+      'این لینک را باز کنید و ورود را تمام کنید. کلید همین‌جا ذخیره می‌شود و برای هر تیکت دوباره پرسیده نمی‌شود.';
+
+  @override
+  String get grokBuildLoginWaiting => 'منتظر تکمیل ورود هستیم…';
+
+  @override
+  String get grokBuildLoginCopy => 'کپی لینک';
+
+  @override
+  String get grokBuildLoginCopied => 'لینک کپی شد';
+
+  @override
+  String get grokBuildSessionKept =>
+      'نشست گراک بیلد ذخیره شده است. تا وقتی خودِ نشست معتبر باشد خودکار تمدید می‌شود و برای هر تیکت دوباره ورود نمی‌خواهد.';
+
+  @override
+  String get grokBuildLoginAgain => 'ورود دوباره';
 
   @override
   String get supportTicketsUnavailableBody => 'بخش تیکت‌های پشتیبانی موقتاً غیرفعال است.';

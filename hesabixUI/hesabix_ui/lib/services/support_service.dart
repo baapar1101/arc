@@ -80,6 +80,17 @@ class SupportService {
     }
   }
 
+  Future<SupportTicket> requestHuman(int ticketId) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/$ticketId/request-human',
+      );
+      return SupportTicket.fromJson(response.data!['data']);
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   Future<SupportTicket> closeTicket(int ticketId) async {
     try {
       final response = await _apiClient.put<Map<String, dynamic>>('/api/v1/support/$ticketId/close');

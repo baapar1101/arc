@@ -86,9 +86,9 @@ class MessageBubble extends StatelessWidget {
                         ],
                       ),
                     ),
-                  if (message.sender != null && !message.isFromUser) ...[
+                  if (!message.isFromUser && (message.isFromSystem || message.sender != null)) ...[
                     Text(
-                      message.sender!.displayName,
+                      message.isFromSystem ? appL10n().supportMessageFromAi : message.sender!.displayName,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,

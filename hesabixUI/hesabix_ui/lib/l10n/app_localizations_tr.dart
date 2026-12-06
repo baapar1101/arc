@@ -9384,6 +9384,62 @@ class AppLocalizationsTr extends AppLocalizations {
       'Leave blank to use the built-in default message.';
 
   @override
+  String get supportTicketAutoReplyLabel => 'Answer new tickets automatically';
+
+  @override
+  String get supportTicketAutoReplyDescription =>
+      'When enabled, new tickets and follow-up messages are answered by the selected provider. The main chat provider stays unchanged. Grok Build is billed on its own key.';
+
+  @override
+  String get supportTicketReplySourceLabel => 'Reply source';
+
+  @override
+  String get supportTicketReplySourceActive => 'Same as the active chat AI';
+
+  @override
+  String get supportTicketReplyModelLabel => 'Model (empty uses the default)';
+
+  @override
+  String get supportTicketReplyModelHint =>
+      'For Grok Build the default is composer-2.5';
+
+  @override
+  String get supportTicketReplyTest => 'Test reply';
+
+  @override
+  String get supportTicketRequestHuman => 'Talk to a person';
+
+  @override
+  String get supportTicketRequestHumanDone =>
+      'A support person will continue this ticket.';
+
+  @override
+  String get supportMessageFromAi => 'Smart support';
+
+  @override
+  String get grokBuildLoginTitle => 'Sign in to Grok Build';
+
+  @override
+  String get grokBuildLoginHelp =>
+      'Open this link, finish signing in, and return here. The key is stored for ticket replies and you will not be asked again for each ticket.';
+
+  @override
+  String get grokBuildLoginWaiting => 'Waiting for you to finish signing in…';
+
+  @override
+  String get grokBuildLoginCopy => 'Copy link';
+
+  @override
+  String get grokBuildLoginCopied => 'Link copied';
+
+  @override
+  String get grokBuildSessionKept =>
+      'This Grok Build session is saved. It stays signed in and refreshes on its own until Cursor ends the session.';
+
+  @override
+  String get grokBuildLoginAgain => 'Sign in again';
+
+  @override
   String get supportTicketsUnavailableBody =>
       'Support tickets are temporarily unavailable.';
 

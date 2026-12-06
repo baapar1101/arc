@@ -966,13 +966,97 @@ class LocalProvider(AIProviderBase):
             raise
 
 
+class GrokBuildProvider(AIProviderBase):
+    """پاسخ متنی از طریق Grok Build (Cursor SDK). ابزار حسابیکس به این مسیر داده نمی‌شود."""
+
+    def chat_completion(
+        self,
+        messages: List[Dict[str, Any]],
+        model: str,
+        max_tokens: int,
+        temperature: float,
+        tools: Optional[List[Dict[str, Any]]] = None,
+        reasoning_effort: Optional[str] = None,
+        provider_extra: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        import os
+        import tempfile
+
+        from app.services.ai.grok_build_login import apply_grok_runtime_env
+
+        apply_grok_runtime_env()
+        try:
+            from cursor_sdk import Agent, AgentOptions, LocalAgentOptions
+        except ImportError as exc:
+            raise RuntimeError(
+                "cursor-sdk is not installed. Install it in the API environment to use Grok Build."
+            ) from exc
+
+        lines = []
+        for message in messages:
+            role = str(message.get("role") or "user")
+            content = str(message.get("content") or "").strip()
+            if content:
+                lines.append(f"{role}:\n{content}")
+        prompt = "\n\n".join(lines) or "Reply briefly."
+        chosen = (model or "").strip() or "composer-2.5"
+        workspace = tempfile.mkdtemp(prefix="hesabix-grok-")
+        try:
+            result = Agent.prompt(
+                prompt,
+                AgentOptions(
+                    api_key=self.api_key,
+                    model=chosen,
+                    tools=[],
+                    local=LocalAgentOptions(cwd=workspace, setting_sources=[]),
+                ),
+            )
+        finally:
+            try:
+                import shutil
+
+                shutil.rmtree(workspace, ignore_errors=True)
+            except Exception:
+                pass
+        status = getattr(result, "status", None)
+        text = (getattr(result, "result", None) or "").strip()
+        if status not in (None, "finished") or not text:
+            detail = getattr(result, "error_message", None) or status or "empty"
+            raise RuntimeError(f"Grok Build reply failed: {detail}")
+        return {
+            "message": {"role": "assistant", "content": text, "function_calls": None},
+            "usage": {},
+        }
+
+    def estimate_tokens(self, text: str) -> int:
+        return max(1, len(text or "") // 4)
+
+    async def chat_completion_stream(
+        self,
+        messages: List[Dict[str, Any]],
+        model: str,
+        max_tokens: int,
+        temperature: float,
+        tools: Optional[List[Dict[str, Any]]] = None,
+        reasoning_effort: Optional[str] = None,
+        tool_choice: Optional[Any] = None,
+    ) -> AsyncGenerator[Dict[str, Any], None]:
+        completed = self.chat_completion(
+            messages, model, max_tokens, temperature, tools, reasoning_effort
+        )
+        content = (completed.get("message") or {}).get("content") or ""
+        if content:
+            yield {"delta": {"content": content}, "done": False}
+        yield {"delta": {"content": ""}, "usage": completed.get("usage") or {}, "done": True}
+
+
 def create_provider(
     provider_type: str,
     api_key: str,
     api_base_url: Optional[str] = None
 ) -> AIProviderBase:
     """ایجاد provider بر اساس نوع"""
-    if provider_type == "openai":
+    if provider_type in ("openai", "custom"):
         return OpenAIProvider(api_key, api_base_url)
     elif provider_type == "anthropic":
         return AnthropicProvider(api_key, api_base_url)
@@ -980,6 +1064,8 @@ def create_provider(
         if not api_base_url:
             raise ValueError("api_base_url is required for local provider")
         return LocalProvider(api_key, api_base_url)
+    elif provider_type == "grok_build":
+        return GrokBuildProvider(api_key, api_base_url)
     else:
         raise ValueError(f"Unknown provider type: {provider_type}")
 

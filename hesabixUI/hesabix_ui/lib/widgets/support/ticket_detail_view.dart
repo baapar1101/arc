@@ -22,6 +22,7 @@ import 'package:hesabix_ui/widgets/support/ticket_composer.dart';
 import 'package:hesabix_ui/widgets/support/ticket_pinned_request.dart';
 import 'package:hesabix_ui/widgets/support/ticket_meta_sidebar.dart';
 import 'package:hesabix_ui/widgets/support/ticket_status_chip.dart';
+import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/support_ticket_clipboard.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
 
@@ -187,6 +188,33 @@ class _TicketDetailViewState extends State<TicketDetailView> {
       }
     } finally {
       if (mounted) setState(() => _isUploadingAttachment = false);
+    }
+  }
+
+  Future<void> _requestHuman() async {
+    setState(() => _isActionBusy = true);
+    try {
+      final updated = await SupportService(ApiClient()).requestHuman(_ticket.id);
+      if (!mounted) return;
+      setState(() => _ticket = updated);
+      await _loadMessages(silent: true);
+      _showOverlayMessage(
+        appL10n().supportTicketRequestHumanDone,
+        SemanticColorResolver.positive(context),
+        const Duration(seconds: 2),
+        isSuccess: true,
+      );
+      widget.onTicketUpdated?.call();
+    } catch (e) {
+      if (mounted) {
+        _showOverlayMessage(
+          ErrorExtractor.forContext(e, context),
+          SemanticColorResolver.negative(context),
+          const Duration(seconds: 3),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isActionBusy = false);
     }
   }
 
@@ -1212,6 +1240,18 @@ class _TicketDetailViewState extends State<TicketDetailView> {
               ),
             ),
 
+            if (!widget.isOperator && !_ticket.humanRequested && !_ticket.isClosedFinal)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    onPressed: _isActionBusy ? null : _requestHuman,
+                    icon: const Icon(Icons.support_agent_outlined),
+                    label: Text(appL10n().supportTicketRequestHuman),
+                  ),
+                ),
+              ),
             if (_canComposeMessage) _buildComposer(compact: useCompactChrome),
           ],
         ),

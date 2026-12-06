@@ -24,6 +24,30 @@ from app.services.ai.ai_provider import create_provider
 router = APIRouter(prefix="/admin/ai/provider-credentials", tags=["admin-ai-providers"])
 
 
+@router.post("/grok-build/login", summary="شروع ورود گراک بیلد و برگرداندن لینک")
+async def start_grok_build_login(
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    _require_admin(ctx)
+    from app.services.ai.grok_build_login import start_login
+
+    return success_response(start_login(), request)
+
+
+@router.get("/grok-build/login", summary="وضعیت ورود گراک بیلد")
+async def grok_build_login_status(
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    _require_admin(ctx)
+    from app.services.ai.grok_build_login import login_status
+
+    return success_response(login_status(db), request)
+
+
 def _require_admin(ctx: AuthContext) -> None:
     if not ctx.has_app_permission("system_settings"):
         raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)

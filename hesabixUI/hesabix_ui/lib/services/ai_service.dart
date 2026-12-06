@@ -266,6 +266,22 @@ class AIService {
     return Map<String, dynamic>.from(body['data'] as Map);
   }
 
+  Future<Map<String, dynamic>> startGrokBuildLogin() async {
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/admin/ai/provider-credentials/grok-build/login',
+    );
+    final body = res.data as Map<String, dynamic>;
+    return Map<String, dynamic>.from(body['data'] as Map);
+  }
+
+  Future<Map<String, dynamic>> grokBuildLoginStatus() async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/admin/ai/provider-credentials/grok-build/login',
+    );
+    final body = res.data as Map<String, dynamic>;
+    return Map<String, dynamic>.from(body['data'] as Map);
+  }
+
   // ========== Business: BYOK provider ==========
   Future<Map<String, dynamic>> getBusinessAIProvider(int businessId) async {
     final res = await _api.get<Map<String, dynamic>>(

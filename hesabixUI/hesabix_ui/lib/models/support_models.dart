@@ -418,6 +418,7 @@ class SupportTicket {
   final int statusId;
   final int? assignedOperatorId;
   final bool isInternal;
+  final bool humanRequested;
   final DateTime? closedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -452,6 +453,7 @@ class SupportTicket {
     required this.statusId,
     this.assignedOperatorId,
     required this.isInternal,
+    this.humanRequested = false,
     this.closedAt,
     required this.createdAt,
     required this.updatedAt,
@@ -506,6 +508,7 @@ class SupportTicket {
       statusId: json['status_id'],
       assignedOperatorId: json['assigned_operator_id'],
       isInternal: json['is_internal'],
+      humanRequested: json['human_requested'] == true,
       closedAt: closedAtData != null ? SupportCategory._parseDateTime(closedAtData) : null,
       createdAt: SupportCategory._parseDateTime(createdAtData),
       updatedAt: SupportCategory._parseDateTime(updatedAtData),
@@ -547,6 +550,7 @@ class SupportTicket {
       'status_id': statusId,
       'assigned_operator_id': assignedOperatorId,
       'is_internal': isInternal,
+      'human_requested': humanRequested,
       'closed_at': closedAt?.toIso8601String(),
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),

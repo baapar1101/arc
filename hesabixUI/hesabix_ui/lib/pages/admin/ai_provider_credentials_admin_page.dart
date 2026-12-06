@@ -5,6 +5,7 @@ import 'package:hesabix_ui/core/api_client.dart';
 import 'package:hesabix_ui/services/ai_service.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
 import 'package:hesabix_ui/utils/snackbar_helper.dart';
+import 'package:hesabix_ui/widgets/admin/grok_build_login_dialog.dart';
 import 'admin_compact_scaffold.dart';
 import '../../theme/tokens/extensions.dart';
 
@@ -29,6 +30,7 @@ class _AIProviderCredentialsAdminPageState
     ('anthropic', 'Anthropic'),
     ('local', 'Local / Ollama'),
     ('custom', 'Custom Gateway'),
+    ('grok_build', 'Grok Build'),
   ];
 
   @override
@@ -263,12 +265,21 @@ class _AIProviderCredentialsAdminPageState
                                 ? '${appL10n().aAiProviderCredentialsAdminConfigured} · ${active ? appL10n().isActive : appL10n().authChannelUnavailable}'
                                 : appL10n().ftpNotConfigured,
                           ),
-                          trailing: Icon(
-                            Directionality.of(context) == TextDirection.rtl
-                                ? Icons.chevron_left
-                                : Icons.chevron_right,
-                            size: 18,
-                          ),
+                          trailing: provider == 'grok_build'
+                              ? IconButton(
+                                  tooltip: appL10n().grokBuildLoginTitle,
+                                  icon: const Icon(Icons.login),
+                                  onPressed: () async {
+                                    final ok = await showGrokBuildLoginDialog(context);
+                                    if (ok && mounted) _load();
+                                  },
+                                )
+                              : Icon(
+                                  Directionality.of(context) == TextDirection.rtl
+                                      ? Icons.chevron_left
+                                      : Icons.chevron_right,
+                                  size: 18,
+                                ),
                           onTap: () => _editCredential(provider, label),
                         ),
                       );

@@ -187,6 +187,10 @@ async def create_ticket(
         broadcast_ticket_created(db, ticket)
     except Exception:
         pass
+
+    from app.services.support.ticket_auto_reply_service import schedule_ticket_auto_reply
+
+    schedule_ticket_auto_reply(ticket.id)
     
     # Format datetime fields based on calendar type
     ticket_data = ticket_response_dict(ticket_with_details, db)
@@ -217,6 +221,25 @@ async def get_ticket(
     ticket_data = ticket_response_dict(ticket, db)
     formatted_data = format_datetime_fields(ticket_data, request)
     
+    return success_response(formatted_data, request)
+
+
+@router.post("/{ticket_id}/request-human", response_model=SuccessResponse)
+async def request_human_support(
+    request: Request,
+    ticket_id: int,
+    _require_support: None = Depends(require_end_user_support_open),
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """سپردن ادامهٔ تیکت به پشتیبان انسانی و توقف پاسخ خودکار."""
+    from app.services.support.ticket_auto_reply_service import TicketAutoReplyService
+
+    TicketAutoReplyService(db).handoff(ticket_id, current_user.get_user_id())
+    ticket_repo = TicketRepository(db)
+    ticket = ticket_repo.get_ticket_with_details(ticket_id, current_user.get_user_id())
+    ticket_data = ticket_response_dict(ticket, db)
+    formatted_data = format_datetime_fields(ticket_data, request)
     return success_response(formatted_data, request)
 
 
@@ -369,6 +392,10 @@ async def send_message(
     attachment_repo = AttachmentRepository(db)
     message_data = serialize_message(message, attachment_repo)
     formatted_data = format_datetime_fields(message_data, request)
+
+    from app.services.support.ticket_auto_reply_service import schedule_ticket_auto_reply
+
+    schedule_ticket_auto_reply(ticket.id)
     
     return success_response(formatted_data, request)
 

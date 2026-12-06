@@ -17307,6 +17307,108 @@ abstract class AppLocalizations {
   /// **'Leave blank to use the built-in default message.'**
   String get supportTicketsDisabledNoticeHint;
 
+  /// No description provided for @supportTicketAutoReplyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer new tickets automatically'**
+  String get supportTicketAutoReplyLabel;
+
+  /// No description provided for @supportTicketAutoReplyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When enabled, new tickets and follow-up messages are answered by the selected provider. The main chat provider stays unchanged. Grok Build is billed on its own key.'**
+  String get supportTicketAutoReplyDescription;
+
+  /// No description provided for @supportTicketReplySourceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply source'**
+  String get supportTicketReplySourceLabel;
+
+  /// No description provided for @supportTicketReplySourceActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the active chat AI'**
+  String get supportTicketReplySourceActive;
+
+  /// No description provided for @supportTicketReplyModelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model (empty uses the default)'**
+  String get supportTicketReplyModelLabel;
+
+  /// No description provided for @supportTicketReplyModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For Grok Build the default is composer-2.5'**
+  String get supportTicketReplyModelHint;
+
+  /// No description provided for @supportTicketReplyTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test reply'**
+  String get supportTicketReplyTest;
+
+  /// No description provided for @supportTicketRequestHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a person'**
+  String get supportTicketRequestHuman;
+
+  /// No description provided for @supportTicketRequestHumanDone.
+  ///
+  /// In en, this message translates to:
+  /// **'A support person will continue this ticket.'**
+  String get supportTicketRequestHumanDone;
+
+  /// No description provided for @supportMessageFromAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart support'**
+  String get supportMessageFromAi;
+
+  /// No description provided for @grokBuildLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to Grok Build'**
+  String get grokBuildLoginTitle;
+
+  /// No description provided for @grokBuildLoginHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link, finish signing in, and return here. The key is stored for ticket replies and you will not be asked again for each ticket.'**
+  String get grokBuildLoginHelp;
+
+  /// No description provided for @grokBuildLoginWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to finish signing in…'**
+  String get grokBuildLoginWaiting;
+
+  /// No description provided for @grokBuildLoginCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get grokBuildLoginCopy;
+
+  /// No description provided for @grokBuildLoginCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get grokBuildLoginCopied;
+
+  /// No description provided for @grokBuildSessionKept.
+  ///
+  /// In en, this message translates to:
+  /// **'This Grok Build session is saved. It stays signed in and refreshes on its own until Cursor ends the session.'**
+  String get grokBuildSessionKept;
+
+  /// No description provided for @grokBuildLoginAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again'**
+  String get grokBuildLoginAgain;
+
   /// No description provided for @supportTicketsUnavailableBody.
   ///
   /// In en, this message translates to:

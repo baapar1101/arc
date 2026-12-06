@@ -25,6 +25,7 @@ class Ticket(Base):
     
     # Additional fields
     is_internal: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)  # آیا تیکت داخلی است؟
+    human_requested: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     closed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     first_response_due_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
