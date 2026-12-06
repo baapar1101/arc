@@ -676,20 +676,21 @@
 
     // پنهان کردن loading screen وقتی Flutter آماده شد
     function hideLoadingScreen() {
+      // Both readiness signals are checked by hideWhenReady. Do not depend
+      // on an animation timer: a throttled or busy tab may defer it.
       const loadingScreen = document.getElementById('flutter-loading-screen');
       if (loadingScreen) {
-        if (window.__hesabixLoaderUI && typeof window.__hesabixLoaderUI.stopQuoteRotation === 'function') {
-          window.__hesabixLoaderUI.stopQuoteRotation();
-        }
         loadingScreen.setAttribute('aria-busy', 'false');
-        loadingScreen.classList.add('hidden');
-        setTimeout(function() {
-          loadingScreen.remove();
-          document.body.classList.add('flutter-ready');
-        }, 500);
+        loadingScreen.remove();
+      }
+      document.body.classList.add('flutter-ready');
+      window.__hesabixSplashRemoved = true;
+      const loaderUi = window.__hesabixLoaderUI;
+      if (loaderUi && typeof loaderUi.stopQuoteRotation === 'function') {
+        loaderUi.stopQuoteRotation();
       }
     }
-    
+
     // Readiness requires both the Dart controllers and the engine's first frame.
     window.__hesabixAppReady = false;
     window.__hesabixFirstFrame = false;
