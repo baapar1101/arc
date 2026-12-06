@@ -690,35 +690,37 @@
       }
     }
     
-    // Dart calls this after its controllers have completed initialization.
-    // Keep this distinct from the engine's first-frame signal.
+    // Readiness requires both the Dart controllers and the engine's first frame.
+    window.__hesabixAppReady = false;
+    window.__hesabixFirstFrame = false;
+
+    function hideWhenReady() {
+      if (window.__hesabixAppReady && window.__hesabixFirstFrame) {
+        hideLoadingScreen();
+      }
+    }
+
     window.__hesabixSignalAppReady = function () {
       window.__hesabixAppReady = true;
       window.dispatchEvent(new Event('hesabix-app-ready'));
-      hideLoadingScreen();
+      hideWhenReady();
     };
 
-    // گوش دادن به رویداد flutter-first-frame
-    window.addEventListener('flutter-first-frame', function() {
-      hideLoadingScreen();
-      setTimeout(function() {
-        const router = window._flutterNavigationState?.router;
-        if (router) {
-          console.log('Flutter app loaded, routes are available');
-        }
-      }, 1000);
+    window.addEventListener('flutter-first-frame', function () {
+      window.__hesabixFirstFrame = true;
+      hideWhenReady();
     }, { once: true });
-    
-    // Fallback: اگر بعد از مدت طولانی Flutter لود نشد، loading screen را پنهان کن
-    // (پیش‌بار main.dart.js + CanvasKit ممکن است بیش از ۱۰ ثانیه طول بکشد)
-    setTimeout(function() {
-      const loadingScreen = document.getElementById('flutter-loading-screen');
-      if (loadingScreen && !loadingScreen.classList.contains('hidden')) {
-        console.warn('Flutter loading timeout - hiding loading screen');
-        hideLoadingScreen();
+
+    // A timeout is not readiness. Retain the splash and offer a clear retry.
+    setTimeout(function () {
+      if (window.__hesabixAppReady && window.__hesabixFirstFrame) return;
+      var status = document.getElementById('loading-status');
+      if (status) {
+        status.textContent = 'راه‌اندازی برنامه طولانی شد. صفحه را دوباره بارگذاری کنید.';
       }
+      console.warn('Flutter startup watchdog: app not ready');
     }, 120000);
-    
+
     // پیکربندی صحیح Flutter با روش جدید - intercept loader قبل از اجرای flutter_bootstrap
     if (!window._flutter) {
       window._flutter = {};
