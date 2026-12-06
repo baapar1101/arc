@@ -214,6 +214,36 @@ jobs:
           ARC_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
           ARC_MIGRATION_DATABASE_URL: postgresql://rehearsal:local-ci-only@127.0.0.1:5432/rehearsal?sslmode=require
         run: python -m pytest --noconftest tests/test_arc_telephony_command_lifecycle.py -q
+      - name: Rehearse read-only connector authentication against PostgreSQL TLS
+        working-directory: hesabixAPI
+        shell: bash
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+          ARC_CONNECTOR_READONLY_CI: '1'
+        run: |
+          set -euo pipefail
+          # Disposable service only. No production or migrated customer rows.
+          docker exec "$DB_CONTAINER" createdb -U rehearsal arc_connector_rehearsal
+          docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d arc_connector_rehearsal <<'SQL'
+          CREATE ROLE arc_connector_reader LOGIN PASSWORD 'local-ci-reader-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+          REVOKE CONNECT, TEMPORARY ON DATABASE arc_connector_rehearsal FROM PUBLIC;
+          GRANT CONNECT ON DATABASE arc_connector_rehearsal TO arc_connector_reader;
+          REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+          GRANT USAGE ON SCHEMA public TO arc_connector_reader;
+          CREATE TABLE public.alembic_version (version_num varchar(64) PRIMARY KEY);
+          INSERT INTO public.alembic_version VALUES ('20261201_000001_ai_skills_repair');
+          CREATE TABLE public.businesses (id integer PRIMARY KEY, deleted_at timestamp);
+          CREATE TABLE public.telephony_pbx_connections (
+            id integer PRIMARY KEY, business_id integer NOT NULL REFERENCES public.businesses(id),
+            is_active boolean NOT NULL, connector_token_hash varchar(128) NOT NULL
+          );
+          INSERT INTO public.businesses VALUES (201,NULL),(202,NULL);
+          INSERT INTO public.telephony_pbx_connections VALUES
+            (101,201,true,encode(sha256(convert_to('synthetic-pepper:fixture-only','UTF8')),'hex')),
+            (102,202,true,encode(sha256(convert_to('synthetic-pepper:fixture-only','UTF8')),'hex'));
+          GRANT SELECT ON public.alembic_version, public.businesses, public.telephony_pbx_connections TO arc_connector_reader;
+          SQL
+          python -m pytest --noconftest tests/test_arc_staging_connector_postgres.py -q
       - name: Verify integrated media revocation with PostgreSQL and Redis TLS
         working-directory: hesabixAPI
         shell: bash

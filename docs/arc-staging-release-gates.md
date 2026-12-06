@@ -201,3 +201,15 @@ content filter. This addresses the observed HTTP 502 during geolocator_android
 and package_info_plus buildscript resolution. No SDK/plugin version changes,
 repository credentials or validation bypass. Remote repository availability
 remains outside the project's control; a successful device run is still required.
+
+## Actual PostgreSQL TLS connector authorization rehearsal
+
+The managed PostgreSQL workflow now creates a separate disposable database
+and a dedicated SELECT-only role with synthetic credentials. The API request
+handler is exercised with real certificate-verified TLS, revision checks,
+read-only SQL, scoped credentials, disabled PBX, deleted business, token
+rotation and revision drift. The reader must also be unable to UPDATE the
+PBX table. The fixture has a minimal synthetic schema and substitutes the
+startup/Redis gate already covered separately; it is not a live provider or
+full migrated-schema qualification. No Vercel environment changes or storage
+provisioning are performed by this rehearsal.
