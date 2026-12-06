@@ -138,7 +138,12 @@ class OpenAIProvider(AIProviderBase):
             raise ApiError("RATE_LIMIT_EXCEEDED", "RATE_LIMIT_EXCEEDED",
                 http_status=429,
             ) from e
-        if "debtor" in el or "insufficient" in el and "balance" in el:
+        if (
+            "debtor" in el
+            or ("insufficient" in el and "balance" in el)
+            or ("account" in el and "balance" in el)
+            or ("check your" in el and "balance" in el)
+        ):
             raise ApiError("AI_PROVIDER_BILLING", "AI_PROVIDER_BILLING"
                 "لطفاً حساب را شارژ کنید یا مدل/ارائه‌دهنده دیگری تنظیم کنید.",
                 http_status=402,

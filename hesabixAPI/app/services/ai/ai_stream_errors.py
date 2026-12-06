@@ -32,6 +32,7 @@ _FA: dict[str, str] = {
 
 _CREDIT_CODES = frozenset({
     "AI_QUOTA_EXCEEDED",
+    "AI_PROVIDER_BILLING",
     "INSUFFICIENT_CREDIT",
     "AI_UNAVAILABLE",
     "SUBSCRIPTION_REQUIRED",
