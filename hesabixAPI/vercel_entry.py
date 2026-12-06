@@ -56,14 +56,29 @@ app = FastAPI(title="ARC Vercel platform preview", docs_url=None, redoc_url=None
               openapi_url=None, lifespan=lifespan)
 
 
+# The platform status endpoint is deliberately the only cross-origin API.
+# This does not enable CORS for the business API or WebSocket.
+_STAGING_UI_ORIGIN = "https://arc-staging-crm-baapar1101s-projects.vercel.app"
+
+
+def _platform_headers(request: Request):
+    headers = {"Cache-Control": "no-store", "Vary": "Origin"}
+    configured = os.getenv("ARC_PREVIEW_UI_ORIGIN", "")
+    if (os.getenv("VERCEL_ENV") in {"preview", "staging"}
+            and configured == _STAGING_UI_ORIGIN
+            and request.headers.get("origin") == configured):
+        headers["Access-Control-Allow-Origin"] = configured
+    return headers
+
+
 @app.get("/__arc/platform")
-def platform():
-    return {"service": "arc-api", "mode": "isolated-platform-preview",
+def platform(request: Request):
+    return JSONResponse({"service": "arc-api", "mode": "isolated-platform-preview",
             "runtime": "python-container", "business_api_enabled": False,
             "database_verified": False, "blob_roundtrip": _blob_status,
             "ws_probe_enabled": os.getenv("ARC_PREVIEW_WS_SMOKE") == "1",
             "production_ready": False,
-            "source": os.getenv("VERCEL_GIT_COMMIT_SHA", "unavailable")}
+            "source": os.getenv("VERCEL_GIT_COMMIT_SHA", "unavailable")}, headers=_platform_headers(request))
 
 
 @app.websocket("/__arc/ws-probe")
