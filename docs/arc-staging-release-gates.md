@@ -190,3 +190,14 @@ a Vercel deployment test, a complete XSS defense, or an outbound firewall.
 Top-level navigation, native apps, backend egress and provider isolation need
 separate controls. Live preview smoke tests must verify Flutter login/rendering,
 WebSocket behavior, headers and permitted destinations before any promotion.
+
+## Android dependency repository routing
+
+CI restricts Google Maven and its existing Google mirror to Android, AndroidX
+and Google-specific Android-related groups, including repositories declared by
+Flutter plugins. General Apache Commons and Kotlin artifacts must not be
+resolved from that mirror. The app's explicit mirror declarations have the same
+content filter. This addresses the observed HTTP 502 during geolocator_android
+and package_info_plus buildscript resolution. No SDK/plugin version changes,
+repository credentials or validation bypass. Remote repository availability
+remains outside the project's control; a successful device run is still required.

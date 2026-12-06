@@ -15,7 +15,14 @@ val hesabixGradleMirror: String =
 allprojects {
     repositories {
         // Independent Google Maven mirror for CI environments where dl.google.com is unavailable.
-        maven { url = uri("https://maven.aliyun.com/repository/google") }
+        maven {
+            url = uri("https://maven.aliyun.com/repository/google")
+            content {
+                includeGroupByRegex("com\\.android(\\..*)?")
+                includeGroupByRegex("androidx(\\..*)?")
+                includeGroupByRegex("com\\.google\\.(android|firebase|gms|mlkit|testing\\.platform|ar)(\\..*)?")
+            }
+        }
         maven { url = uri("https://maven.aliyun.com/repository/public") }
         // Myket: androidx/* و com/* بدون پیشوند android/maven2
         maven { url = uri("https://maven.myket.ir/") }
@@ -48,7 +55,14 @@ subprojects {
         }
         if (project.hasProperty("android")) {
             repositories {
-                maven { url = uri("https://maven.aliyun.com/repository/google") }
+                maven {
+            url = uri("https://maven.aliyun.com/repository/google")
+            content {
+                includeGroupByRegex("com\\.android(\\..*)?")
+                includeGroupByRegex("androidx(\\..*)?")
+                includeGroupByRegex("com\\.google\\.(android|firebase|gms|mlkit|testing\\.platform|ar)(\\..*)?")
+            }
+        }
         maven { url = uri("https://maven.aliyun.com/repository/public") }
                 maven { url = uri("https://maven.myket.ir/") }
                 maven { url = uri("${hesabixGradleMirror}/") }
@@ -66,7 +80,14 @@ subprojects {
 
     buildscript {
         repositories {
-            maven { url = uri("https://maven.aliyun.com/repository/google") }
+            maven {
+            url = uri("https://maven.aliyun.com/repository/google")
+            content {
+                includeGroupByRegex("com\\.android(\\..*)?")
+                includeGroupByRegex("androidx(\\..*)?")
+                includeGroupByRegex("com\\.google\\.(android|firebase|gms|mlkit|testing\\.platform|ar)(\\..*)?")
+            }
+        }
         maven { url = uri("https://maven.aliyun.com/repository/public") }
             maven { url = uri("https://maven.myket.ir/") }
             maven { url = uri("${hesabixGradleMirror}/") }

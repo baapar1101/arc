@@ -16,14 +16,14 @@ def googleRepos = { repos ->
         content {
             includeGroupByRegex(androidGroup)
             includeGroupByRegex(androidXGroup)
-            includeGroupByRegex('com\\.google(\\..*)?')
+            includeGroupByRegex('com\\.google\\.(android|firebase|gms|mlkit|testing\\.platform|ar)(\\..*)?')
         }
     }
     repos.google {
         content {
             includeGroupByRegex(androidGroup)
             includeGroupByRegex(androidXGroup)
-            includeGroupByRegex('com\\.google(\\..*)?')
+            includeGroupByRegex('com\\.google\\.(android|firebase|gms|mlkit|testing\\.platform|ar)(\\..*)?')
         }
     }
 }
@@ -58,8 +58,27 @@ def pluginRepos = { repos ->
         }
     }
 }
+// Apply the same content restriction to Google repositories declared by the
+// root build and Flutter plugins, not just the repositories we add ourselves.
+def restrictGoogle = { repos ->
+    repos.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+        def address = repo.url?.toString()?.replaceAll('/+$', '')
+        if (address in ['https://maven.aliyun.com/repository/google',
+                        'https://dl.google.com/dl/android/maven2',
+                        'https://dl.google.com/android/maven2',
+                        'https://maven.google.com']) {
+            repo.content {
+                includeGroupByRegex(androidGroup)
+                includeGroupByRegex(androidXGroup)
+                includeGroupByRegex('com\\.google\\.(android|firebase|gms|mlkit|testing\\.platform|ar)(\\..*)?')
+            }
+        }
+    }
+}
 gradle.beforeSettings { settings ->
     pluginRepos(settings.pluginManagement.repositories)
+    restrictGoogle(settings.pluginManagement.repositories)
+    restrictGoogle(settings.dependencyResolutionManagement.repositories)
 }
 gradle.settingsEvaluated { settings ->
     def dir = settings.settingsDir.canonicalPath.replace('\\','/')
@@ -81,4 +100,6 @@ gradle.beforeProject { project ->
     // Never add project dependency repositories in FAIL_ON_PROJECT_REPOS.
     googleRepos(project.buildscript.repositories)
     centralRepos(project.buildscript.repositories)
+    restrictGoogle(project.buildscript.repositories)
+    restrictGoogle(project.repositories)
 }
