@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import arc_staging_connector_readonly as entry
-from test_arc_staging_api_preflight import fixture
+from tests.test_arc_staging_api_preflight import fixture
 
 
 def config():
