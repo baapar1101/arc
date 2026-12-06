@@ -250,3 +250,40 @@ no background workers, no deployment, promotion or migration. Output is
 boolean point-in-time dependency evidence, not a signed receipt or approval.
 Provider inventory, backend firewall and actual preview verification remain
 required independently. Do not run this on shared production resources.
+
+
+## Dedicated PostgreSQL connector reader qualification
+
+The isolated connector factory checks actual database privileges at startup
+and again before authentication. It refuses owners/elevated roles, role
+memberships, effective database CREATE or TEMPORARY, non-system schema CREATE,
+table or column write privileges and sequence mutation privileges. This is a
+read-only connector gate, not a role configuration for the full business API.
+Provider-specific permissions, callable SQL functions, other databases,
+network egress and dedicated provider identity still require separate review.
+
+On the independently verified dedicated staging database only:
+
+1. Rotate any credentials exposed in conversation. Keep the owner/migration
+   credential outside application runtime. Do not deploy with the owner DSN.
+2. Restore only historical schema and the Alembic revision row, with
+   --no-owner --no-acl --exit-on-error. Use the synthetic global reference
+   data in the PostgreSQL CI workflow, then apply the reviewed single-head
+   migrations. Do not restore customer records or stamp an empty schema.
+3. As the database owner, create arc_connector_reader through SQL with
+   LOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOREPLICATION NOBYPASSRLS.
+   Assign its fresh password through a secure provider/psql workflow.
+   Do not grant provider administrator memberships. Revoke PUBLIC CONNECT
+   and TEMPORARY on the dedicated database, grant CONNECT to the reader,
+   revoke PUBLIC CREATE on public, grant USAGE on public and SELECT on
+   public.alembic_version, public.businesses and
+   public.telephony_pbx_connections only. Audit inherited grants before
+   use. These changes are inappropriate on a shared/live database.
+4. Set ARC_DATABASE_URL to the reader's direct TLS DSN as a Preview-only
+   secret; keep ARC_MIGRATION_DATABASE_URL absent. Qualify the live reader
+   role and exact migration revision before deploying the restricted factory.
+
+The Redis endpoint inventory treats cache, queue and media as separate TLS
+instances. A single Redis URL cannot be reused for all three, including
+through different logical databases. Store fresh credentials directly in
+Preview-only secrets and verify provider inventory separately.

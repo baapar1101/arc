@@ -1,4 +1,5 @@
 """Narrow staging connector rehearsal. Not the business API or Vercel entrypoint."""
+import asyncio
 import hashlib
 import os
 import re
@@ -27,11 +28,56 @@ def _reply(status, data):
     return JSONResponse(data, status_code=status, headers={"Cache-Control": "no-store"})
 
 
+def verify_reader(connection, *, expected_role):
+    """Check effective privileges in this database; not provider-account isolation."""
+    with connection.cursor() as cur:
+        cur.execute("""
+            SELECT current_user, session_user, r.rolsuper, r.rolcreaterole,
+                   r.rolcreatedb, r.rolreplication, r.rolbypassrls,
+                   has_database_privilege(current_database(), 'CREATE'),
+                   has_database_privilege(current_database(), 'TEMPORARY'),
+                   EXISTS (SELECT 1 FROM pg_auth_members m WHERE m.member = r.oid)
+            FROM pg_roles r WHERE r.rolname = current_user
+        """)
+        if cur.fetchone() != (expected_role, expected_role, False, False, False,
+                              False, False, False, False, False):
+            raise RuntimeError("Dedicated unprivileged connector role required")
+        cur.execute("""
+            SELECT EXISTS (
+                SELECT 1 FROM pg_namespace n
+                WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+                  AND has_schema_privilege(n.oid, 'CREATE')
+            ), EXISTS (
+                SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+                  AND c.relkind IN ('r','p','v','m','f')
+                  AND (has_table_privilege(c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                       OR has_any_column_privilege(c.oid, 'INSERT,UPDATE,REFERENCES'))
+            ), EXISTS (
+                SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+                  AND c.relkind='S'
+                  AND has_sequence_privilege(c.oid, 'USAGE,UPDATE')
+            )
+        """)
+        if cur.fetchone() != (False, False, False):
+            raise RuntimeError("Connector role has unsafe effective privileges")
+
+
+def _verify_reader_target(url):
+    conn = connect_listener(url)
+    try:
+        verify_reader(conn, expected_role=url.username)
+    finally:
+        conn.close()
+
+
 def _authorized(url, settings, business, pbx, token):
     """Direct verified TLS, read-only SQL and no command dispatch."""
     digest = hashlib.sha256(f"{settings.api_key_pepper.strip()}:{token}".encode()).hexdigest()
     conn = connect_listener(url)
     try:
+        verify_reader(conn, expected_role=url.username)
         probe_release_identity(conn, expected_database=url.database)
         with conn.cursor() as cur:
             cur.execute("BEGIN READ ONLY")
@@ -69,6 +115,7 @@ def create_app(settings=None, env=None):
     async def lifespan(app):
         if not await isolate_startup(settings, env, expected=True):
             raise RuntimeError("Staging preflight not confirmed")
+        await asyncio.to_thread(_verify_reader_target, url)
         app.state.ready = True
         try:
             yield

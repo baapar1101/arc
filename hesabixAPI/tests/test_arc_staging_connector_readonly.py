@@ -18,6 +18,7 @@ def test_readonly_route_allowlist_and_connector_scope(monkeypatch):
     async def startup(*args, **kwargs):
         return True
     monkeypatch.setattr(entry, "isolate_startup", startup)
+    monkeypatch.setattr(entry, "_verify_reader_target", lambda url: None)
     calls = []
     def authorize(url, settings, business, pbx, token):
         calls.append((business, pbx))
@@ -73,3 +74,16 @@ def test_failed_startup_does_not_serve(monkeypatch):
     with pytest.raises(RuntimeError):
         with TestClient(entry.create_app(settings, env)):
             pytest.fail("unexpected startup")
+
+
+def test_elevated_role_prevents_startup(monkeypatch):
+    settings, env = config()
+    async def startup(*args, **kwargs):
+        return True
+    def deny(url):
+        raise RuntimeError("Dedicated unprivileged connector role required")
+    monkeypatch.setattr(entry, "isolate_startup", startup)
+    monkeypatch.setattr(entry, "_verify_reader_target", deny)
+    with pytest.raises(RuntimeError, match="Dedicated unprivileged"):
+        with TestClient(entry.create_app(settings, env)):
+            pytest.fail("Unexpected startup with elevated role")
