@@ -1,0 +1,114 @@
+"""Narrow staging connector rehearsal. Not the business API or Vercel entrypoint."""
+import hashlib
+import os
+import re
+from contextlib import asynccontextmanager
+from hmac import compare_digest
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app.core.settings import Settings
+from app.core.api_startup_profile import http_only_staging, isolate_startup
+from app.services.telephony.gateway_edge_preflight import (
+    connect_listener, probe_release_identity,
+)
+from arc_staging_api_preflight import validate_config
+
+
+def _scope(env, name):
+    value = env.get(name, "")
+    if not re.fullmatch(r"[1-9][0-9]{0,9}", value) or int(value) > 2**31-1:
+        raise ValueError("Explicit synthetic connector scope required")
+    return int(value)
+
+
+def _reply(status, data):
+    return JSONResponse(data, status_code=status, headers={"Cache-Control": "no-store"})
+
+
+def _authorized(url, settings, business, pbx, token):
+    """Direct verified TLS, read-only SQL and no command dispatch."""
+    digest = hashlib.sha256(f"{settings.api_key_pepper.strip()}:{token}".encode()).hexdigest()
+    conn = connect_listener(url)
+    try:
+        probe_release_identity(conn, expected_database=url.database)
+        with conn.cursor() as cur:
+            cur.execute("BEGIN READ ONLY")
+            try:
+                cur.execute("""
+                    SELECT p.connector_token_hash
+                    FROM public.telephony_pbx_connections p
+                    JOIN public.businesses b ON b.id=p.business_id
+                    WHERE p.id=%s AND p.business_id=%s AND p.is_active IS TRUE
+                      AND b.deleted_at IS NULL
+                """, (pbx, business))
+                row = cur.fetchone()
+                return bool(row and isinstance(row[0], str) and
+                            re.fullmatch(r"[0-9a-f]{64}", row[0]) and
+                            compare_digest(row[0], digest))
+            finally:
+                cur.execute("ROLLBACK")
+    finally:
+        conn.close()
+
+
+def create_app(settings=None, env=None):
+    env = dict(os.environ if env is None else env)
+    if env.get("ARC_STAGING_CONNECTOR_READONLY") != "1" or env.get("HESABIX_ENV_FILE") != "/dev/null":
+        raise ValueError("Explicit isolated connector rehearsal required")
+    if settings is None:
+        settings = Settings(_env_file=None)
+    if not http_only_staging(settings, env):
+        raise ValueError("HTTP-only staging profile required")
+    url = validate_config(settings, env)
+    business = _scope(env, "ARC_STAGING_BUSINESS_ID")
+    pbx = _scope(env, "ARC_STAGING_PBX_ID")
+
+    @asynccontextmanager
+    async def lifespan(app):
+        if not await isolate_startup(settings, env, expected=True):
+            raise RuntimeError("Staging preflight not confirmed")
+        app.state.ready = True
+        try:
+            yield
+        finally:
+            app.state.ready = False
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None,
+                  redirect_slashes=False, lifespan=lifespan)
+    app.state.ready = False
+
+    @app.get("/__arc/staging")
+    def health():
+        return _reply(200 if app.state.ready else 503, {
+            "mode": "staging-connector-readonly", "ready": app.state.ready,
+            "business_api_enabled": False, "production_ready": False,
+        })
+
+    @app.get("/api/v1/telephony/connector/preflight")
+    def connector_preflight(request: Request):
+        if not app.state.ready:
+            return _reply(503, {"success": False})
+        nonces = request.query_params.getlist("nonce")
+        if (len(nonces) != 1 or len(request.query_params) != 1
+                or not re.fullmatch(r"[0-9a-f]{32}", nonces[0])):
+            return _reply(400, {"success": False})
+        auth = request.headers.getlist("authorization")
+        if (len(auth) != 1 or not re.fullmatch(r"Bearer [!-~]{1,512}", auth[0])
+                or request.headers.getlist("x-hesabix-business-id") != [str(business)]
+                or request.headers.getlist("x-hesabix-pbx-id") != [str(pbx)]):
+            return _reply(401, {"success": False})
+        try:
+            authorized = _authorized(url, settings, business, pbx, auth[0][7:])
+        except Exception:
+            # Do not disclose connection errors or credentials.
+            return _reply(503, {"success": False})
+        if not authorized:
+            return _reply(401, {"success": False})
+        return _reply(200, {"success": True, "data": {
+            "protocol": "arc-connector-preflight-v1", "nonce": nonces[0],
+            "business_id": business, "pbx_id": pbx, "authorized": True,
+        }})
+
+    return app

@@ -133,3 +133,19 @@ existing startup behavior. The Vercel container still runs vercel_entry:app,
 not app.main. This profile does not prove import-time isolation, outbound
 integration safety, worker/file durability, HTTP route isolation or business
 API readiness. Do not deploy app.main based on this profile alone.
+
+## Narrow connector authentication rehearsal
+
+The independent `arc_staging_connector_readonly:create_app` factory is an
+optional next step after infrastructure qualification. It imports no app.main
+and registers exactly two GET routes: /__arc/staging and the scoped connector
+preflight. It requires ARC_STAGING_CONNECTOR_READONLY=1, ARC_STAGING_HTTP_ONLY=1,
+explicit ARC_STAGING_BUSINESS_ID and ARC_STAGING_PBX_ID, and all previous
+preflight settings. Connector authentication uses direct TLS, exact migration
+revision, read-only SQL and scoped token hash comparison. Command polling,
+heartbeat, events, business endpoints, webhooks, documentation and WebSocket
+routes are absent. This is an ingress surface restriction, not a general
+network egress sandbox. Test credentials and scope only. The Vercel Dockerfile
+and deployed entrypoint remain unchanged; no application deployment is
+performed by this commit. Actual provider isolation, protection and live TLS
+connector testing remain required before deploying the candidate.
