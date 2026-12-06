@@ -133,3 +133,37 @@ def test_http_only_requires_confirmed_preflight_and_never_falls_back(monkeypatch
     monkeypatch.setattr(gate, "preflight", bad)
     with pytest.raises(RuntimeError):
         asyncio.run(isolate_startup(settings, env, expected=True))
+
+
+@pytest.mark.parametrize("flag", [
+    "ARC_STAGING_HTTP_ONLY", "ARC_STAGING_CONNECTOR_READONLY",
+    "ARC_STAGING_API_PREFLIGHT", "ARC_STAGING_RELEASE_PREFLIGHT",
+])
+def test_full_application_refuses_restricted_profile_before_router_import(flag):
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    env = dict(os.environ)
+    env[flag] = "1"
+    code = """
+import sys
+try:
+    import app.main
+except RuntimeError as exc:
+    assert 'app.main refused' in str(exc)
+    assert 'adapters.db.session' not in sys.modules
+    assert not any(x.startswith('adapters.api.v1') for x in sys.modules)
+else:
+    raise AssertionError('Full business API imported under a restricted profile')
+"""
+    subprocess.run([sys.executable, "-c", code], env=env,
+                   cwd=Path(__file__).resolve().parents[1], check=True, timeout=20)
+
+
+def test_full_application_profile_default_and_invalid_flags():
+    from app.core.api_startup_profile import reject_full_api_staging
+    reject_full_api_staging({})
+    reject_full_api_staging({"ARC_STAGING_HTTP_ONLY": "0"})
+    with pytest.raises(RuntimeError, match="app.main refused"):
+        reject_full_api_staging({"ARC_STAGING_HTTP_ONLY": "yes"})

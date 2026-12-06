@@ -352,3 +352,15 @@ committed; inspect privately and repair rather than retry. Other databases,
 provider grants, callable functions, and customer-data absence still need
 independent review. Do not run on shared databases. CI exercises this on its
 migrated disposable schema; no live provider changes are made by CI.
+
+## Restricted runtime entrypoint separation
+
+The full business application `app.main` refuses staging HTTP-only,
+connector-readonly, API preflight, or release preflight flags before importing
+business routers or database session modules. The check is repeated at app
+creation and before normal startup. An HTTP-only rehearsal must use the
+isolated factory `arc_staging_connector_readonly:create_app` with uvicorn
+`--factory`; setting a startup flag on the full business app is not isolation.
+Normal deployments without rehearsal flags retain their existing startup.
+The isolated platform-preview Dockerfile remains unchanged. This does not
+establish firewall/egress isolation or authorize a real deployment.

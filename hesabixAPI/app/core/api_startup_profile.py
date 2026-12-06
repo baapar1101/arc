@@ -2,6 +2,14 @@
 from collections.abc import Mapping
 
 
+def reject_full_api_staging(env: Mapping[str, str]) -> None:
+    """Never expose the business application under a rehearsal profile."""
+    for name in ("ARC_STAGING_HTTP_ONLY", "ARC_STAGING_CONNECTOR_READONLY",
+                 "ARC_STAGING_API_PREFLIGHT", "ARC_STAGING_RELEASE_PREFLIGHT"):
+        if env.get(name, "0") != "0":
+            raise RuntimeError("Restricted staging requires the isolated entrypoint; app.main refused")
+
+
 def http_only_staging(settings, env: Mapping[str, str]) -> bool:
     value = env.get("ARC_STAGING_HTTP_ONLY", "0")
     if value == "0":

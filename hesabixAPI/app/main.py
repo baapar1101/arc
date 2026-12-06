@@ -1,10 +1,16 @@
+# Reject restricted staging before importing the database, business routers,
+# or any application startup hooks.
+import os
+from app.core.api_startup_profile import reject_full_api_staging
+
+reject_full_api_staging(os.environ)
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from app.openapi_local_docs import get_local_swagger_ui_html
 import logging
-import os
 from pathlib import Path
 
 from app.core.settings import get_settings
@@ -213,10 +219,8 @@ def _openapi_query_filter_section() -> str:
 
 
 def create_app() -> FastAPI:
+    reject_full_api_staging(os.environ)
     settings = get_settings()
-    from app.core.api_startup_profile import http_only_staging, isolate_startup
-
-    staging_http_only = http_only_staging(settings, os.environ)
     configure_logging(settings)
 
     from app.core.production_security import validate_production_security
@@ -1279,10 +1283,8 @@ def create_app() -> FastAPI:
     import asyncio
     @application.on_event("startup")
     async def _start_background_jobs():
-        if await isolate_startup(settings, os.environ, expected=staging_http_only):
-            logging.getLogger(__name__).info(
-                "ARC staging HTTP-only startup: realtime subscribers and supervisors disabled")
-            return
+        # Recheck before any background subscriber or business job starts.
+        reject_full_api_staging(os.environ)
         # Cache invalidation subscriber: بهتر است در همه worker ها فعال باشد
         from app.services.cache_invalidation_subscriber import start_cache_invalidation_subscriber
         start_cache_invalidation_subscriber()
