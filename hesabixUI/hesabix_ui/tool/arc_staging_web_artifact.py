@@ -1,0 +1,102 @@
+"""Finalize or verify a local staging web artifact; never deploy."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+
+PRODUCTION_HINT = re.compile(
+    r'<link\b[^>]*\brel=["\x27](?:preconnect|dns-prefetch)["\x27][^>]*'
+    r'\bhref=["\x27]https://tamastore\.ir["\x27][^>]*>', re.I)
+HEADERS = {
+    "Cache-Control": "no-store, max-age=0",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex, nofollow",
+    "X-DNS-Prefetch-Control": "off",
+}
+CONFIG = {
+    "git": {"deploymentEnabled": False},
+    "routes": [
+        {"src": "/(.*)", "headers": HEADERS, "continue": True},
+        {"src": "/(?:api|ws|__arc)(?:/.*)?", "status": 404},
+        {"handle": "filesystem"},
+        # Missing asset files must not return HTML under a script/image URL.
+        {"src": "/(?:assets|canvaskit|fonts|icons)(?:/.*)?", "status": 404},
+        {"src": "/.*\\.[^/]+", "status": 404},
+        {"src": "/(.*)", "dest": "/index.html"},
+    ],
+}
+
+
+def inventory(root):
+    files = {}
+    for p in sorted(root.rglob("*")):
+        if p.is_symlink():
+            raise ValueError("Symlink in staging artifact")
+        if not p.is_file() or p == root / "arc-release.json":
+            continue
+        digest = hashlib.sha256()
+        with p.open("rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                digest.update(chunk)
+        files[p.relative_to(root).as_posix()] = digest.hexdigest()
+    return files
+
+
+def check_files(root):
+    for name in ("index.html", "main.dart.js", "flutter_bootstrap.js"):
+        p = root / name
+        if not p.is_file() or not p.stat().st_size:
+            raise ValueError("Missing required staging asset")
+    if "https://tamastore.ir" in (root / "index.html").read_text(encoding="utf-8"):
+        raise ValueError("Production URL in staging HTML")
+
+
+def receipt(root, sha):
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("Full source SHA required")
+    return {"schema": "arc-staging-build-v2", "source_sha": sha,
+            "target": "staging-preview", "production_ready": False,
+            "files_sha256": inventory(root)}
+
+
+def finalize(root, sha):
+    if not root.is_dir():
+        raise ValueError("Staging output directory missing")
+    html = root / "index.html"
+    original = html.read_text(encoding="utf-8")
+    # Staging only. The tracked production HTML is never modified.
+    cleaned = PRODUCTION_HINT.sub("", original)
+    if "https://tamastore.ir" in cleaned:
+        raise ValueError("Unreviewed production URL in staging HTML")
+    html.write_text(cleaned, encoding="utf-8")
+    check_files(root)
+    (root / "vercel.json").write_text(json.dumps(CONFIG, indent=2) + "\n")
+    (root / "arc-release.json").write_text(
+        json.dumps(receipt(root, sha), sort_keys=True) + "\n")
+    verify(root, sha)
+
+
+def verify(root, sha):
+    check_files(root)
+    if json.loads((root / "vercel.json").read_text()) != CONFIG:
+        raise ValueError("Unexpected staging hosting configuration")
+    if json.loads((root / "arc-release.json").read_text()) != receipt(root, sha):
+        raise ValueError("Staging artifact identity or file digest mismatch")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("finalize", "verify"))
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--sha", required=True)
+    args = parser.parse_args()
+    {"finalize": finalize, "verify": verify}[args.mode](args.directory, args.sha)
+    print("ARC_STAGING_ARTIFACT_VERIFIED")
+
+
+if __name__ == "__main__":
+    main()

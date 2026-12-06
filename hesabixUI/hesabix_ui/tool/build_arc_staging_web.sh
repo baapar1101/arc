@@ -45,14 +45,5 @@ flutter build web --release \
   --dart-define="ARC_SOFTPHONE_EDGE_ORIGIN=$ARC_STAGING_EDGE_ORIGIN" \
   --dart-define="ARC_SOFTPHONE_EDGE_BUSINESS_ID=$ARC_STAGING_BUSINESS_ID" \
   --dart-define="ARC_SOFTPHONE_EDGE_PBX_ID=$ARC_STAGING_PBX_ID"
-python3 - <<'PY'
-import json,os
-from pathlib import Path
-output=Path("build/web")
-assert (output/"index.html").is_file() and (output/"main.dart.js").is_file()
-manifest={"schema":"arc-staging-build-v1","source_sha":os.environ["ARC_STAGING_SOURCE_SHA"],
-          "target":"staging-preview","production_ready":False}
-(output/"arc-release.json").write_text(json.dumps(manifest,sort_keys=True)+"\n")
-(output/"vercel.json").write_text(json.dumps({"git":{"deploymentEnabled":False}},indent=2)+"\n")
-print("ARC_STAGING_WEB_BUILD_READY (local artifact only)")
-PY
+python3 tool/arc_staging_web_artifact.py finalize build/web --sha "$ARC_STAGING_SOURCE_SHA"
+echo "ARC_STAGING_WEB_BUILD_READY (local artifact only)"

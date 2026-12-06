@@ -160,3 +160,18 @@ and Connector, one for each other workflow). Older runs lacking this evidence
 are not qualifying. This qualifies source code only, not integration with a
 new base commit; review and test the resulting merge separately before any
 promotion. Manual workflow_dispatch runs remain non-qualifying.
+
+## Staging web artifact integrity and routing
+
+The staging-only finalizer removes the legacy production preconnect/DNS hints
+from the built HTML and rejects other direct references to that production URL
+in index.html. It generates local Vercel filesystem-first SPA routing (API,
+WS and missing assets are not proxied or rewritten to HTML), no-store,
+no-referrer, noindex, nosniff and frame denial headers. The v2 receipt binds
+all output files except the receipt itself to SHA-256 digests and the reviewed
+source SHA. Run the verify command before copying or deploying the artifact.
+This is local integrity evidence, not a signed attestation or live Vercel
+routing test. It does not provide comprehensive browser egress isolation,
+CSP, provider isolation or protection against a compromised artifact producer.
+Legacy production HTML and hosting settings remain unchanged. Live protected
+preview verification of routing, headers and browser traffic is mandatory.
