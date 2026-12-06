@@ -287,3 +287,10 @@ The Redis endpoint inventory treats cache, queue and media as separate TLS
 instances. A single Redis URL cannot be reused for all three, including
 through different logical databases. Store fresh credentials directly in
 Preview-only secrets and verify provider inventory separately.
+
+PostgreSQL privilege checks use CASE guards on pg_class.relkind: SQL AND
+predicates do not guarantee evaluation order. An index is not a sequence,
+and must never be passed to has_sequence_privilege. The TLS fixture includes
+both ordinary indexed tables and a real sequence, and checks that temporarily
+granted sequence USAGE blocks authentication until revoked. No privilege
+check is skipped.

@@ -240,6 +240,7 @@ jobs:
           INSERT INTO public.telephony_pbx_connections VALUES
             (101,201,true,encode(sha256(convert_to('synthetic-pepper:fixture-only','UTF8')),'hex')),
             (102,202,true,encode(sha256(convert_to('synthetic-pepper:fixture-only','UTF8')),'hex'));
+          CREATE SEQUENCE public.arc_connector_probe_seq;
           GRANT SELECT ON public.alembic_version, public.businesses, public.telephony_pbx_connections TO arc_connector_reader;
           SQL
       - name: Verify integrated media revocation with PostgreSQL and Redis TLS

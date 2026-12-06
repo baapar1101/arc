@@ -83,6 +83,10 @@ def test_real_tls_scoped_auth_revocation_and_readonly_role():
             assert request(client).status_code == 503
             cur.execute("REVOKE UPDATE(is_active) ON public.telephony_pbx_connections FROM arc_connector_reader")
             assert request(client).status_code == 200
+            cur.execute("GRANT USAGE ON SEQUENCE public.arc_connector_probe_seq TO arc_connector_reader")
+            assert request(client).status_code == 503
+            cur.execute("REVOKE USAGE ON SEQUENCE public.arc_connector_probe_seq FROM arc_connector_reader")
+            assert request(client).status_code == 200
             assert request(client, **{"X-Hesabix-Business-Id": "202",
                                       "X-Hesabix-Pbx-Id": "102"}).status_code == 401
             cur.execute("UPDATE public.telephony_pbx_connections SET is_active=false WHERE id=101")
@@ -106,6 +110,7 @@ def test_real_tls_scoped_auth_revocation_and_readonly_role():
         try:
             with admin.cursor() as cur:
                 cur.execute("REVOKE UPDATE(is_active) ON public.telephony_pbx_connections FROM arc_connector_reader")
+                cur.execute("REVOKE USAGE ON SEQUENCE public.arc_connector_probe_seq FROM arc_connector_reader")
                 cur.execute("UPDATE public.alembic_version SET version_num=%s",
                             ("20261201_000001_ai_skills_repair",))
                 cur.execute("UPDATE public.businesses SET deleted_at=NULL WHERE id=201")

@@ -50,14 +50,16 @@ def verify_reader(connection, *, expected_role):
             ), EXISTS (
                 SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
                 WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
-                  AND c.relkind IN ('r','p','v','m','f')
-                  AND (has_table_privilege(c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+                  AND CASE WHEN c.relkind IN ('r','p','v','m','f') THEN
+                      (has_table_privilege(c.oid, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
                        OR has_any_column_privilege(c.oid, 'INSERT,UPDATE,REFERENCES'))
+                      ELSE FALSE END
             ), EXISTS (
                 SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
                 WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
-                  AND c.relkind='S'
-                  AND has_sequence_privilege(c.oid, 'USAGE,UPDATE')
+                  AND CASE WHEN c.relkind='S' THEN
+                      has_sequence_privilege(c.oid, 'USAGE,UPDATE')
+                      ELSE FALSE END
             )
         """)
         if cur.fetchone() != (False, False, False):
