@@ -40,7 +40,9 @@ READINESS_CHECK = """(() => {
 })()"""
 
 
-def wait_for_readiness(page, timeout_seconds=90, poll_ms=250):
+def wait_for_readiness(page, timeout_seconds=180, poll_ms=1000):
+    # Allow cold CI software rendering and controller initialization without
+    # treating a missed deadline as success. This is not a UX latency SLA.
     deadline = monotonic() + timeout_seconds
     last = {}
     while True:
