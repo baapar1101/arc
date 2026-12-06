@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import os
+from unittest.mock import patch
 from pathlib import Path
 import tempfile
 import unittest
@@ -14,6 +16,11 @@ SHA = "a" * 40
 
 class StagingArtifactTest(unittest.TestCase):
     def setUp(self):
+        env = patch.dict(os.environ, {"ARC_STAGING_UI_ORIGIN": "https://ui.example.invalid",
+            "ARC_STAGING_API_ORIGIN": "https://api.example.invalid",
+            "ARC_STAGING_EDGE_ORIGIN": "https://edge.example.invalid"})
+        env.start()
+        self.addCleanup(env.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
@@ -34,6 +41,27 @@ class StagingArtifactTest(unittest.TestCase):
         self.assertEqual(config["routes"][2], {"handle": "filesystem"})
         self.assertEqual(config["routes"][-1]["dest"], "/index.html")
         self.assertFalse(json.loads((self.root / "arc-release.json").read_text())["production_ready"])
+
+    def test_policy_is_exact_and_origin_bound(self):
+        artifact.finalize(self.root, SHA)
+        config = json.loads((self.root / "vercel.json").read_text())
+        policy = config["routes"][0]["headers"]["Content-Security-Policy"]
+        directives = {p.split()[0]: p.split()[1:] for p in policy.split("; ")}
+        self.assertEqual(directives["connect-src"], ["'self'",
+            "https://api.example.invalid", "https://edge.example.invalid",
+            "wss://api.example.invalid", "wss://edge.example.invalid"])
+        self.assertEqual(directives["default-src"], ["'none'"])
+        self.assertNotIn("'unsafe-eval'", directives["script-src"])
+        self.assertEqual(directives["frame-ancestors"], ["'none'"])
+        with patch.dict(os.environ, {"ARC_STAGING_API_ORIGIN": "https://other.example.invalid"}):
+            with self.assertRaises(ValueError):
+                artifact.verify(self.root, SHA)
+        for bad in ("https://tamastore.ir", "https://api.example.invalid:443",
+                    "https://api.example.invalid.", "https://bad host.invalid",
+                    "https://api.example.invalid;connect-src *", "https://ui.example.invalid"):
+            with patch.dict(os.environ, {"ARC_STAGING_API_ORIGIN": bad}):
+                with self.assertRaises(ValueError):
+                    artifact.approved_origins()
 
     def test_tampering_extra_files_and_wrong_sha(self):
         artifact.finalize(self.root, SHA)

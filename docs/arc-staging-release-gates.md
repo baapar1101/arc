@@ -175,3 +175,18 @@ routing test. It does not provide comprehensive browser egress isolation,
 CSP, provider isolation or protection against a compromised artifact producer.
 Legacy production HTML and hosting settings remain unchanged. Live protected
 preview verification of routing, headers and browser traffic is mandatory.
+
+## Browser network policy (staging only)
+
+Artifact receipt v3 includes independently supplied UI/API/Edge origins. The
+finalizer generates an enforcing CSP with default-src none, explicit HTTPS
+and WSS API/Edge connect sources, local scripts/fonts and no embedded frames
+or browser form actions. Inline scripts/styles and Wasm compilation remain
+allowed for Flutter compatibility; unrestricted JS eval is not allowed.
+Chromium CI exercises the exact generated response header using intercepted
+synthetic requests: UI/API/Edge allowed; unapproved origin refused before
+network dispatch. This is not full Flutter rendering/interaction qualification,
+a Vercel deployment test, a complete XSS defense, or an outbound firewall.
+Top-level navigation, native apps, backend egress and provider isolation need
+separate controls. Live preview smoke tests must verify Flutter login/rendering,
+WebSocket behavior, headers and permitted destinations before any promotion.
