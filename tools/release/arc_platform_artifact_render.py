@@ -6,6 +6,7 @@ or a test of authentication, datastore, or business functionality.
 import argparse
 import json
 import mimetypes
+from time import monotonic
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -37,6 +38,22 @@ READINESS_CHECK = """(() => {
         })
     };
 })()"""
+
+
+def wait_for_readiness(page, timeout_seconds=90, poll_ms=250):
+    deadline = monotonic() + timeout_seconds
+    last = {}
+    while True:
+        last = page.evaluate(READINESS_CHECK)
+        if isinstance(last, dict) and len(last) == 9 and all(
+            value is True for value in last.values()
+        ):
+            return last
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise AssertionError(f"Flutter readiness deadline exceeded: {last}")
+        # Pump Playwright's event loop so intercepted requests still resolve.
+        page.wait_for_timeout(min(poll_ms, max(1, int(remaining * 1000))))
 
 
 def render(root, screenshot):
@@ -128,15 +145,10 @@ def render(root, screenshot):
             try:
                 # Public lifecycle signals and a laid-out Flutter host are
                 # required; screenshot pixels are independently checked below.
-                # Do not depend on requestAnimationFrame polling: headless
-                # compositors can stop scheduling frames after a static screen.
-                # Evaluate each invariant explicitly with interval polling.
-                page.wait_for_function(
-                    "() => Object.values(" + READINESS_CHECK + ").every(Boolean)",
-                    polling=250, timeout=90000,
-                )
-                readiness = page.evaluate(READINESS_CHECK)
-                assert all(readiness.values()), f"Readiness changed: {readiness}"
+                # Poll directly through Python. The previous Playwright
+                # wait_for_function timed out even though page.evaluate
+                # returned true for every invariant in the final report.
+                readiness = wait_for_readiness(page)
                 page.wait_for_timeout(1500)
                 assert "main.dart.js" in loaded, "Compiled Dart was not loaded"
                 assert any(name.endswith(".wasm") for name in loaded), "Wasm renderer not loaded"
