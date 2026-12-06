@@ -36,7 +36,7 @@ def render(root, screenshot):
             context = browser.new_context(viewport={"width": 1280, "height": 800},
                                           service_workers="block")
             page = context.new_page()
-            page.add_init_script("""() => {
+            page.add_init_script("""(() => {
                 window.__arcRenderEvidence = {firstFrame: false, appReady: false,
                     violations: [], rejections: []};
                 const e = window.__arcRenderEvidence;
@@ -52,7 +52,7 @@ def render(root, screenshot):
                     if (e.rejections.length < 20) e.rejections.push(
                         String(event.reason).slice(0, 300));
                 });
-            }""")
+            })()""")
             page.on("console", lambda msg: console_messages.append(
                 {"type": msg.type, "text": msg.text[:350]})
                 if msg.type in {"error", "warning"} and len(console_messages) < 40 else None)
