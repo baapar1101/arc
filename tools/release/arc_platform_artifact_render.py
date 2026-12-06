@@ -138,6 +138,7 @@ def render(root, screenshot):
                     state = page.evaluate("""() => ({
                         evidence: window.__arcRenderEvidence || null,
                         phase: window.__hesabixStartupPhase || null,
+                        engineStartup: window.__hesabixEngineStartup || null,
                         appReady: window.__hesabixAppReady === true,
                         splash: Boolean(document.getElementById('flutter-loading-screen')),
                         viewCount: document.querySelectorAll('flutter-view, flt-glass-pane').length,
@@ -158,7 +159,13 @@ def render(root, screenshot):
                                   "business_api_verified": False}
                 screenshot.with_suffix(".json").write_text(json.dumps(report, indent=2), encoding="utf-8")
                 print(json.dumps(report))
-                page.screenshot(path=str(screenshot), timeout=15000)
+                try:
+                    page.screenshot(path=str(screenshot), timeout=15000)
+                except Exception as exc:
+                    report["screenshot_error"] = type(exc).__name__
+                    screenshot.with_suffix(".json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+                    print("ARC_RENDER_SCREENSHOT_FAILED", type(exc).__name__)
+            assert screenshot.is_file(), "Successful render requires screenshot evidence"
             print("ARC_PLATFORM_ARTIFACT_CHROMIUM_RENDERED")
         finally:
             browser.close()
