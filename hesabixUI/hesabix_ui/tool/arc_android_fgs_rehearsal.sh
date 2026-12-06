@@ -38,6 +38,11 @@ wait_marker() {
       echo 'ARC_ANDROID_BACKGROUND_HEARTBEAT_VERIFIED'
       adb -s "$device" shell am start -n "$activity"
       wait_marker resumed 15
+      wait_marker pass 25
+      # Capture the final proof before Flutter removes the debug APK.
+      # No acknowledgment until the actual release assertions have passed.
+      adb -s "$device" shell "run-as $package sh -c 'printf 1 > files/arc_fgs_fixture/host_ack'"
+      echo 'ARC_ANDROID_HOST_FINAL_RECEIPT_VERIFIED'
       exit 0
     fi
   done
@@ -48,12 +53,16 @@ wait_marker() {
 driver=$!
 cleanup() {
   kill "$driver" 2>/dev/null || true
-  for marker in ready paused heartbeat resumed pass; do
-    printf 'ARC_ANDROID_FIXTURE %s=%s\n' "$marker" "$(read_marker "$marker" || true)"
-  done
+  # Marker files can disappear after flutter test cleans up the APK.
+  # On failure, print whatever is still available, not a second pass gate.
+  if [[ "$1" != 0 ]]; then
+    for marker in ready paused heartbeat resumed pass host_ack; do
+      printf 'ARC_ANDROID_FIXTURE %s=%s\n' "$marker" "$(read_marker "$marker" || true)"
+    done
+  fi
 }
-trap cleanup EXIT
+trap 'cleanup "$?"' EXIT
 flutter test integration_test/arc_android_fgs_test.dart -d "$device"
 wait "$driver"
-[[ "$(read_marker pass)" == 1 ]]
+# Both the Flutter assertions and the independent host handshake must pass.
 echo 'ARC_ANDROID_DEVICE_PASS'

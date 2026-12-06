@@ -227,6 +227,12 @@ void main(){
       await FlutterForegroundTask.stopService();
       expect(await FlutterForegroundTask.isRunningService,false);
       _mark(markers,'pass');
+      // Keep the fixture installed until the host has verified every marker.
+      // Flutter test may uninstall it immediately after this test returns.
+      await _until(tester,(){
+        final ack=File('${markers.path}/host_ack');
+        return ack.existsSync() && ack.readAsStringSync()=='1';
+      },seconds:30);
       debugPrint('ARC_ANDROID_DEVICE_PASS');
     } finally {
       WidgetsBinding.instance.removeObserver(lifecycle);
