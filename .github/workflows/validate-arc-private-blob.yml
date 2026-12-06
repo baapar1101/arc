@@ -35,4 +35,4 @@ jobs:
         working-directory: hesabixAPI
         run: |
           python -m py_compile app/services/private_blob_storage.py app/services/file_storage_service.py
-          python -m pytest --noconftest tests/test_arc_private_blob.py -q
+          python -m pytest --noconftest tests/test_arc_private_blob.py tests/test_arc_staging_blob_preflight.py -q

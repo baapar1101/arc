@@ -218,3 +218,21 @@ readiness is bounded and the three containers are cleaned up together.
 Blob credential presence remains synthetic; there is no external Blob access.
 This is not a live provider or full migrated-schema qualification. No Vercel environment changes or storage
 provisioning are performed by this rehearsal.
+
+## Dedicated staging Blob rehearsal
+
+Run arc_staging_blob_preflight.py only from a reviewed isolated preview runtime
+with ARC_STAGING_BLOB_PREFLIGHT=1, VERCEL_ENV=preview and HESABIX_ENV_FILE=/dev/null.
+Supply ARC_STAGING_EXPECTED_BLOB_STORE_ID (the private Blob hostname label),
+ARC_STAGING_FORBIDDEN_BLOB_STORE_IDS (comma-separated independently inventoried
+production/shared hostname labels) and ARC_STAGING_BLOB_READ_WRITE_TOKEN via a
+secret, not a command line. The guard rejects ambient Blob RW/OIDC credentials
+and mismatched token/store identities before any SDK call. The unique synthetic
+probe uses explicit token, private access, no overwrite, expected private URL,
+bounded digest-checked read, and deletion of only the generated probe key.
+Cleanup success means the delete request succeeded, not instant CDN eviction.
+Token format is intentionally restricted to the reviewed RW token format.
+Store ownership, privacy and forbidden-store inventory must be verified by the
+operator independently; CI substitutes SDK calls and does not establish real
+provider isolation. This command is not wired into the deployed Vercel entry
+or the connector startup; no storage resource creation or deployment occurs.
