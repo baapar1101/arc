@@ -144,6 +144,44 @@ AMI Login/Ping/Logoff, and the staging API nonce response. It must not
 dispatch calls. A missing business API, credential, or schema is a hard
 stop. Do not substitute command polling for the API preflight.
 
+## G4a — Offline evidence index consistency
+
+Keep a private, exclusively owned evidence index outside Git. Review the
+actual underlying receipts independently. Assign an opaque 32-character
+lowercase hex scope identifier to the approved host/business/PBX tuple;
+it is not an authorization token. Use the actual reviewed commit and
+local image ID. The index is a JSON object with schema
+arc-edge-evidence-v1, target staging, source_sha, scope_id, image_id
+and gates (an array). Every gate row contains gate, source_sha, scope_id,
+image_id, observed_at (UTC YYYY-MM-DDTHH:MM:SSZ), receipt_sha256 (distinct
+SHA-256 of its privately reviewed evidence record), and passed (boolean).
+Use the nine gate names in evidence_readiness.py. A review record may
+bind earlier CI evidence to the current approved scope and image only
+after checking the underlying exact source and build records; do not
+retimestamp stale observations or invent receipt hashes.
+
+Run from the reviewed checkout, with independently obtained expected
+identities (not copied from the index under review):
+
+```sh
+python3 docker/media-edge/evidence_readiness.py "$PRIVATE_EVIDENCE_INDEX" \
+  --sha "$REVIEWED_SHA" --scope "$APPROVED_SCOPE_ID" --image-id "$LOCAL_IMAGE_ID"
+```
+
+Exit 0 means the index is structurally complete and fresh; 2 means
+missing, failed or expired records; 1 means the index is refused.
+The initial age limits are 24 hours for CI, 1 hour for PostgreSQL and
+Redis, 15 minutes for host, scope isolation, API and container checks,
+and 5 minutes for journal review and connected preflight. Any material
+change invalidates earlier evidence regardless of age. Keep clocks
+synchronized. The tool checks identity labels, timestamps and digest
+syntax only; it does NOT open or authenticate underlying receipts,
+verify their contents, inspect live infrastructure or authorize startup.
+It deliberately returns deployment_authorized=false and
+production_ready=false even on a complete index. The operator must
+independently verify underlying receipts and explicitly authorize G5.
+Do not wire this command's exit code directly to service startup.
+
 ## G5 — Controlled start, private health, ingress
 
 Only after all prior gates and explicit operator start approval, follow
