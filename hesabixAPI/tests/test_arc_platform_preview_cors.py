@@ -39,6 +39,9 @@ def test_exact_origin(monkeypatch, env, configured, origin, allowed):
     assert "access-control-allow-credentials" not in response.headers
     assert response.headers["vary"] == "Origin"
     assert response.headers["cache-control"] == "no-store"
+    assert response.headers["cdn-cache-control"] == "no-store"
+    assert response.headers["vercel-cdn-cache-control"] == "no-store"
+    assert response.headers["x-robots-tag"] == "noindex, nofollow"
     body = json.loads(response.body)
     assert body["business_api_enabled"] is False
     assert body["database_verified"] is False
@@ -51,6 +54,9 @@ def test_business_api_remains_blocked(monkeypatch, method):
     monkeypatch.setenv("ARC_PREVIEW_UI_ORIGIN", UI)
     response = not_ready(request(UI, method, "/api/v1/businesses"), "api/v1/businesses")
     assert response.status_code == 503
+    for name in ("cache-control", "cdn-cache-control", "vercel-cdn-cache-control"):
+        assert response.headers[name] == "no-store"
+    assert response.headers["x-robots-tag"] == "noindex, nofollow"
     assert "access-control-allow-origin" not in response.headers
     assert json.loads(response.body)["code"] == "ARC_PLATFORM_PREVIEW_ONLY"
 
@@ -189,3 +195,35 @@ def test_runtime_inventory_invalid_safety_flag():
     result = inventory(_inventory_fixture() | {"HESABIX_BACKGROUND_JOBS_ENABLED": "true"})
     assert result["invalid_flags"] == ["HESABIX_BACKGROUND_JOBS_ENABLED"]
     assert result["configuration_presence_complete"] is False
+
+@pytest.mark.parametrize("receipt,git,origin,source", [
+    (None, "", "unavailable", "unavailable"),
+    (None, "a" * 40, "git_metadata", "a" * 40),
+    (None, "DO_NOT_LOG", "unavailable", "unavailable"),
+    (b"b" * 40, "", "build_receipt", "b" * 40),
+    (b"b" * 40 + b"\n", "b" * 40, "build_receipt", "b" * 40),
+    (b"b" * 40, "a" * 40, "conflict", "unavailable"),
+    (b"b" * 40, "DO_NOT_LOG", "conflict", "unavailable"),
+    (b"DO_NOT_LOG", "a" * 40, "invalid_receipt", "unavailable"),
+    (b"b" * 40 + b"\nextra", "", "invalid_receipt", "unavailable"),
+    (b"\xff" * 40, "", "invalid_receipt", "unavailable"),
+    (b"A" * 40, "", "invalid_receipt", "unavailable"),
+])
+def test_source_identity_never_leaks_unvalidated_text(monkeypatch, tmp_path, receipt, git, origin, source):
+    import vercel_entry as entry
+    path = tmp_path / "arc_platform_source.sha"
+    if receipt is not None:
+        path.write_bytes(receipt)
+    monkeypatch.setattr(entry, "_SOURCE_FILE", path)
+    monkeypatch.setenv("VERCEL_GIT_COMMIT_SHA", git)
+    body = json.loads(platform(request()).body)
+    assert body["source"] == source and body["source_origin"] == origin
+    assert "DO_NOT_LOG" not in json.dumps(body)
+    assert not body["business_api_enabled"] and not body["production_ready"]
+
+
+def test_source_receipt_read_failure_does_not_fall_back(monkeypatch, tmp_path):
+    import vercel_entry as entry
+    monkeypatch.setattr(entry, "_SOURCE_FILE", tmp_path)
+    monkeypatch.setenv("VERCEL_GIT_COMMIT_SHA", "a" * 40)
+    assert entry._source_identity() == ("unavailable", "invalid_receipt")
