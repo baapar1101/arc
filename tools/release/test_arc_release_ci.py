@@ -1,6 +1,7 @@
 import unittest
 from arc_release_ci import (REQUIRED, REPO, BASE, BRANCH, qualify as qualify_runs,
-                            confirm_pr, EXPECTED_JOB_COUNTS, SHA_STEP)
+                            confirm_pr, EXPECTED_JOB_COUNTS, SHA_STEP,
+                            OPERATOR_WORKFLOW_ID, OPERATOR_INSPECT_STEP)
 
 SHA = "a" * 40
 OLD = "b" * 40
@@ -14,6 +15,13 @@ def fixture():
 
 
 def jobs(run):
+    if run["workflow_id"] == OPERATOR_WORKFLOW_ID:
+        common = dict(run_id=run["id"], run_attempt=run["run_attempt"],
+                      head_sha=run["head_sha"], status="completed")
+        return [dict(common, id=1000, name="inspect", conclusion="success",
+                     steps=[dict(name=OPERATOR_INSPECT_STEP, status="completed",
+                                 conclusion="success")]),
+                dict(common, id=1001, name="bootstrap", conclusion="skipped", steps=[])]
     return [dict(id=1000+i, run_id=run["id"], run_attempt=run["run_attempt"],
                  head_sha=run["head_sha"], status="completed", conclusion="success",
                  steps=[dict(name=SHA_STEP, status="completed", conclusion="success")])
@@ -59,6 +67,35 @@ class ReleaseGateTest(unittest.TestCase):
             self.assertFalse(qualify_runs(SHA, fixture(), bad)["ci_qualified"], patch)
         self.assertFalse(qualify_runs(SHA, fixture(), lambda run: [])["ci_qualified"])
         self.assertFalse(qualify_runs(SHA, fixture(), lambda run: jobs(run)[:1])["ci_qualified"])
+
+    def test_operator_is_required_but_not_checkout_or_live_database_proof(self):
+        result = qualify(SHA, fixture())
+        operator = next(c for c in result["checks"] if c["workflow_id"] == OPERATOR_WORKFLOW_ID)
+        self.assertEqual(len(result["checks"]), 12)
+        self.assertTrue(operator["passed"])
+        self.assertTrue(operator["operator_inspection_verified"])
+        self.assertFalse(operator["source_checkout_verified"])
+        self.assertFalse(result["production_ready"])
+        self.assertFalse(qualify(SHA, [r for r in fixture()
+                                      if r["workflow_id"] != OPERATOR_WORKFLOW_ID])["ci_qualified"])
+
+    def test_operator_requires_successful_inspection_and_no_bootstrap_execution(self):
+        for index, change in (
+            (0, {"steps": []}),
+            (0, {"conclusion": "failure"}),
+            (0, {"name": "unexpected"}),
+            (0, {"head_sha": OLD}),
+            (1, {"conclusion": "success"}),
+            (1, {"conclusion": "failure"}),
+            (1, {"steps": [{"name": "executed", "conclusion": "success"}]}),
+            (1, {"run_attempt": 2}),
+        ):
+            def bad(run):
+                result = jobs(run)
+                if run["workflow_id"] == OPERATOR_WORKFLOW_ID:
+                    result[index].update(change)
+                return result
+            self.assertFalse(qualify_runs(SHA, fixture(), bad)["ci_qualified"], change)
 
     def test_pr_pinned(self):
         pr = {"state":"open","head":{"sha":SHA,"ref":BRANCH,"repo":{"full_name":REPO}},
