@@ -1589,6 +1589,8 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
 def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypatch,session_count):
     """Independent synthetic calls share a PBX/tunnel, never a DTMF identity."""
     import asyncio
+    import json
+    import time
     from adapters.db.models.api_key import ApiKey
     from adapters.db.models.user import User
     from adapters.db.models.telephony import (TelephonyCall,TelephonyPbxConnection,
@@ -1671,8 +1673,12 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
             barrier=Barrier(session_count)
             def reserve(i):
                 barrier.wait(timeout=5)
-                return enqueue(i,shared_request)
-            results=await asyncio.gather(*(asyncio.to_thread(reserve,i) for i in range(session_count)))
+                started=time.monotonic_ns()
+                result=enqueue(i,shared_request)
+                finished=time.monotonic_ns()
+                return result,started,finished
+            reservations=await asyncio.gather(*(asyncio.to_thread(reserve,i) for i in range(session_count)))
+            results=[result for result,_,_ in reservations]
             assert all(code==200 and not value["replayed"] for code,value in results)
             ids=[value["command_id"] for _,value in results]
             assert len(set(ids))==session_count
@@ -1684,7 +1690,13 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
                 pending=db.query(TelephonyCommand).filter_by(
                     command_type="softphone_dtmf",status="pending").all()
                 assert {row.command_id for row in pending}==set(ids)
-            batches=await asyncio.gather(*(asyncio.to_thread(poll,1) for _ in range(session_count)))
+            def timed_poll():
+                started=time.monotonic_ns()
+                batch=poll(1)
+                finished=time.monotonic_ns()
+                return batch,started,finished
+            polls=await asyncio.gather(*(asyncio.to_thread(timed_poll) for _ in range(session_count)))
+            batches=[batch for batch,_,_ in polls]
             dispatched={row["command_id"]:row for batch in batches for row in batch}
             assert sum(map(len,batches))==session_count and set(dispatched)==set(ids)
             for i,cid in enumerate(ids):
@@ -1693,6 +1705,24 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
                 assert (row["call_id"],row["session_id"],row["bridge_id"],
                     row["audiosocket_uuid"],row["channel"],row["digit"])==(
                     301+i,obs.session_id,obs.bridge_id,obs.audio_uuid,channels[i],str(5+i))
+            # Measure local control-plane durations only. No PBX effect, HTTP
+            # network latency, or audio transport is measured by this fixture.
+            finished_by_id={row["command_id"]:finished for batch,_,finished in polls for row in batch}
+            enqueue_ms=[(finished-started)/1e6 for _,started,finished in reservations]
+            poll_ms=[(finished-started)/1e6 for _,started,finished in polls]
+            reservation_to_dispatch_ms=[(finished_by_id[cid]-reservations[i][2])/1e6
+                for i,cid in enumerate(ids)]
+            assert all(x>=0 for x in enqueue_ms+poll_ms+reservation_to_dispatch_ms)
+            metrics={"schema_version":1,"sessions":session_count,"poll_limit":1,
+                "enqueue_ms":[round(x,3) for x in enqueue_ms],
+                "poll_ms":[round(x,3) for x in poll_ms],
+                "reservation_to_dispatch_ms":[round(x,3) for x in reservation_to_dispatch_ms]}
+            # The workflow persists only aggregate synthetic measurements,
+            # not identifiers or credentials. No arbitrary performance SLA.
+            output=os.getenv("ARC_DTMF_BENCHMARK_JSONL")
+            if output:
+                with open(output,"a",encoding="utf-8") as handle:
+                    handle.write(json.dumps(metrics,sort_keys=True)+"\n")
             # A remains sent with uncertain delivery. B may acknowledge and
             # enqueue a new digit without waiting for A's terminal result.
             assert enqueue(0,str(uuid.uuid4()))[0]==409
