@@ -1,0 +1,36 @@
+from app.services.ai.ai_pet_activity import (
+    PET_STATUS_BLOCKED,
+    PET_STATUS_IDLE,
+    PET_STATUS_NEEDS_INPUT,
+    PET_STATUS_READY,
+    PET_STATUS_RUNNING,
+    pet_status_for_run,
+    pick_aggregate_pet_status,
+)
+
+
+def test_pet_status_maps_codex_states():
+    assert pet_status_for_run(status="awaiting_approval") == PET_STATUS_NEEDS_INPUT
+    assert pet_status_for_run(status="running", live=True) == PET_STATUS_RUNNING
+    assert pet_status_for_run(status="running", fresh=True) == PET_STATUS_RUNNING
+    assert pet_status_for_run(status="running", live=False, fresh=False) == PET_STATUS_BLOCKED
+    assert pet_status_for_run(status="error") == PET_STATUS_BLOCKED
+    assert pet_status_for_run(status="interrupted") == PET_STATUS_BLOCKED
+    assert pet_status_for_run(status="budget_exhausted") == PET_STATUS_BLOCKED
+    assert pet_status_for_run(status="completed") == PET_STATUS_READY
+    assert pet_status_for_run(status="unknown") == PET_STATUS_IDLE
+
+
+def test_aggregate_priority_needs_input_first():
+    assert (
+        pick_aggregate_pet_status(
+            [PET_STATUS_RUNNING, PET_STATUS_READY, PET_STATUS_NEEDS_INPUT]
+        )
+        == PET_STATUS_NEEDS_INPUT
+    )
+    assert (
+        pick_aggregate_pet_status([PET_STATUS_RUNNING, PET_STATUS_BLOCKED])
+        == PET_STATUS_BLOCKED
+    )
+    assert pick_aggregate_pet_status([PET_STATUS_RUNNING, PET_STATUS_READY]) == PET_STATUS_READY
+    assert pick_aggregate_pet_status([]) == PET_STATUS_IDLE

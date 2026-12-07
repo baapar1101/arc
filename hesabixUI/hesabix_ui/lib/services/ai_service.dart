@@ -687,6 +687,20 @@ class AIService {
     return body['data'] as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> getChatActivity({int? businessId}) async {
+    final query = <String, dynamic>{
+      if (businessId != null) 'business_id': businessId.toString(),
+    };
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/ai/chat/activity',
+      query: query,
+    );
+    final body = res.data as Map<String, dynamic>;
+    final data = body['data'];
+    if (data is Map<String, dynamic>) return data;
+    return <String, dynamic>{};
+  }
+
   Future<List<AIChatSession>> listChatSessions({
     int? businessId,
     int limit = 50,

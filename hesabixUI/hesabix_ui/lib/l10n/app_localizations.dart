@@ -17367,6 +17367,114 @@ abstract class AppLocalizations {
   /// **'Smart support'**
   String get supportMessageFromAi;
 
+  /// No description provided for @supportMessageFromHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get supportMessageFromHuman;
+
+  /// No description provided for @supportMessageFromNamedHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Support — {name}'**
+  String supportMessageFromNamedHuman(String name);
+
+  /// No description provided for @supportTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get supportTabAll;
+
+  /// No description provided for @supportTabUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get supportTabUnread;
+
+  /// No description provided for @supportInitialRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request'**
+  String get supportInitialRequest;
+
+  /// No description provided for @supportWaitingForAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart support is writing…'**
+  String get supportWaitingForAi;
+
+  /// No description provided for @supportHumanRequestedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'A support person will continue this conversation. Automatic replies are paused.'**
+  String get supportHumanRequestedBanner;
+
+  /// No description provided for @supportRequestHumanConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to a person?'**
+  String get supportRequestHumanConfirmTitle;
+
+  /// No description provided for @supportRequestHumanConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic replies stop on this ticket. A support person will continue here.'**
+  String get supportRequestHumanConfirmBody;
+
+  /// No description provided for @supportAttachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach file'**
+  String get supportAttachFile;
+
+  /// No description provided for @supportCloseTicketConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this ticket?'**
+  String get supportCloseTicketConfirm;
+
+  /// No description provided for @supportCloseTicketConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can reopen it later if you still need help.'**
+  String get supportCloseTicketConfirmBody;
+
+  /// No description provided for @supportReopenToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen this ticket to keep chatting.'**
+  String get supportReopenToContinue;
+
+  /// No description provided for @tktCsatLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get tktCsatLater;
+
+  /// No description provided for @tktCsatCommentOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get tktCsatCommentOptional;
+
+  /// No description provided for @supportFilterAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get supportFilterAllCategories;
+
+  /// No description provided for @supportFilterAllPriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'All priorities'**
+  String get supportFilterAllPriorities;
+
+  /// No description provided for @supportFilterAllStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get supportFilterAllStatuses;
+
   /// No description provided for @grokBuildLoginTitle.
   ///
   /// In en, this message translates to:
@@ -17408,60 +17516,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in again'**
   String get grokBuildLoginAgain;
-
-  /// No description provided for @supportMessageFromHuman.
-  String get supportMessageFromHuman;
-
-  /// No description provided for @supportMessageFromNamedHuman.
-  String supportMessageFromNamedHuman(String name);
-
-  /// No description provided for @supportTabAll.
-  String get supportTabAll;
-
-  /// No description provided for @supportTabUnread.
-  String get supportTabUnread;
-
-  /// No description provided for @supportInitialRequest.
-  String get supportInitialRequest;
-
-  /// No description provided for @supportWaitingForAi.
-  String get supportWaitingForAi;
-
-  /// No description provided for @supportHumanRequestedBanner.
-  String get supportHumanRequestedBanner;
-
-  /// No description provided for @supportRequestHumanConfirmTitle.
-  String get supportRequestHumanConfirmTitle;
-
-  /// No description provided for @supportRequestHumanConfirmBody.
-  String get supportRequestHumanConfirmBody;
-
-  /// No description provided for @supportAttachFile.
-  String get supportAttachFile;
-
-  /// No description provided for @supportCloseTicketConfirm.
-  String get supportCloseTicketConfirm;
-
-  /// No description provided for @supportCloseTicketConfirmBody.
-  String get supportCloseTicketConfirmBody;
-
-  /// No description provided for @supportReopenToContinue.
-  String get supportReopenToContinue;
-
-  /// No description provided for @tktCsatLater.
-  String get tktCsatLater;
-
-  /// No description provided for @tktCsatCommentOptional.
-  String get tktCsatCommentOptional;
-
-  /// No description provided for @supportFilterAllCategories.
-  String get supportFilterAllCategories;
-
-  /// No description provided for @supportFilterAllPriorities.
-  String get supportFilterAllPriorities;
-
-  /// No description provided for @supportFilterAllStatuses.
-  String get supportFilterAllStatuses;
 
   /// No description provided for @supportTicketsUnavailableBody.
   ///
@@ -97113,98 +97167,6 @@ abstract class AppLocalizations {
   /// **'HTML preview is only available on the web.'**
   String get rptHtmlPreviewIsOnlyAvailableOn;
 
-  /// No description provided for @aEmailSettingsPagePurpose.
-  String get aEmailSettingsPagePurpose;
-
-  /// No description provided for @aEmailSettingsPagePurposeTransactional.
-  String get aEmailSettingsPagePurposeTransactional;
-
-  /// No description provided for @aEmailSettingsPagePurposeSupport.
-  String get aEmailSettingsPagePurposeSupport;
-
-  /// No description provided for @aEmailSettingsPageImapHost.
-  String get aEmailSettingsPageImapHost;
-
-  /// No description provided for @aEmailSettingsPageImapPort.
-  String get aEmailSettingsPageImapPort;
-
-  /// No description provided for @aEmailSettingsPageImapUsername.
-  String get aEmailSettingsPageImapUsername;
-
-  /// No description provided for @aEmailSettingsPageImapPassword.
-  String get aEmailSettingsPageImapPassword;
-
-  /// No description provided for @aEmailSettingsPageImapFolder.
-  String get aEmailSettingsPageImapFolder;
-
-  /// No description provided for @aEmailSettingsPageImapUseSsl.
-  String get aEmailSettingsPageImapUseSsl;
-
-  /// No description provided for @aEmailSettingsPageVerifyTls.
-  String get aEmailSettingsPageVerifyTls;
-
-  /// No description provided for @aEmailSettingsPageSupportMailbox.
-  String get aEmailSettingsPageSupportMailbox;
-
-  /// No description provided for @aEmailSettingsPagePollSeconds.
-  String get aEmailSettingsPagePollSeconds;
-
-  /// No description provided for @aEmailSettingsPageSkipLocalparts.
-  String get aEmailSettingsPageSkipLocalparts;
-
-  /// No description provided for @aEmailSettingsPageSkipAddresses.
-  String get aEmailSettingsPageSkipAddresses;
-
-  /// No description provided for @aEmailSettingsPageMaxAutoReplies.
-  String get aEmailSettingsPageMaxAutoReplies;
-
-  /// No description provided for @aEmailSettingsPageMaxInboundDay.
-  String get aEmailSettingsPageMaxInboundDay;
-
-  /// No description provided for @aEmailSettingsPageTestImap.
-  String get aEmailSettingsPageTestImap;
-
-  /// No description provided for @aEmailSettingsPagePollNow.
-  String get aEmailSettingsPagePollNow;
-
-  /// No description provided for @aEmailSettingsPageLastPoll.
-  String get aEmailSettingsPageLastPoll;
-
-  /// No description provided for @aEmailSettingsPageSupportActivity.
-  String get aEmailSettingsPageSupportActivity;
-
-  /// No description provided for @aEmailSettingsPagePasswordOptionalOnEdit.
-  String get aEmailSettingsPagePasswordOptionalOnEdit;
-
-  /// No description provided for @opEmailGuestInbox.
-  String get opEmailGuestInbox;
-
-  /// No description provided for @opEmailNoThreads.
-  String get opEmailNoThreads;
-
-  /// No description provided for @opEmailReply.
-  String get opEmailReply;
-
-  /// No description provided for @opEmailHandoff.
-  String get opEmailHandoff;
-
-  /// No description provided for @opEmailWaitingHuman.
-  String get opEmailWaitingHuman;
-
-  /// No description provided for @opEmailSourceEmail.
-  String get opEmailSourceEmail;
-
-  /// No description provided for @opEmailThreadClosedUseTicket.
-  String get opEmailThreadClosedUseTicket;
-
-  String get opEmailInbox;
-  String get opEmailSpam;
-  String get opEmailAllowSender;
-  String get opEmailMarkSpam;
-  String get opEmailSuppressedHint;
-  String get opEmailNoSpam;
-
-
   /// No description provided for @err404ThePageWasNotFound.
   ///
   /// In en, this message translates to:
@@ -97366,6 +97328,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link'**
   String get quickLinkDefaultTitle;
+
+  /// No description provided for @aEmailSettingsPagePurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox purpose'**
+  String get aEmailSettingsPagePurpose;
+
+  /// No description provided for @aEmailSettingsPagePurposeTransactional.
+  ///
+  /// In en, this message translates to:
+  /// **'System mail (transactional)'**
+  String get aEmailSettingsPagePurposeTransactional;
+
+  /// No description provided for @aEmailSettingsPagePurposeSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support inbox'**
+  String get aEmailSettingsPagePurposeSupport;
+
+  /// No description provided for @aEmailSettingsPageImapHost.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP host'**
+  String get aEmailSettingsPageImapHost;
+
+  /// No description provided for @aEmailSettingsPageImapPort.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP port'**
+  String get aEmailSettingsPageImapPort;
+
+  /// No description provided for @aEmailSettingsPageImapUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP username'**
+  String get aEmailSettingsPageImapUsername;
+
+  /// No description provided for @aEmailSettingsPageImapPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP password'**
+  String get aEmailSettingsPageImapPassword;
+
+  /// No description provided for @aEmailSettingsPageImapFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP folder'**
+  String get aEmailSettingsPageImapFolder;
+
+  /// No description provided for @aEmailSettingsPageImapUseSsl.
+  ///
+  /// In en, this message translates to:
+  /// **'IMAP SSL'**
+  String get aEmailSettingsPageImapUseSsl;
+
+  /// No description provided for @aEmailSettingsPageVerifyTls.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify TLS certificate'**
+  String get aEmailSettingsPageVerifyTls;
+
+  /// No description provided for @aEmailSettingsPageSupportMailbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this mailbox for support tickets'**
+  String get aEmailSettingsPageSupportMailbox;
+
+  /// No description provided for @aEmailSettingsPagePollSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll interval (seconds)'**
+  String get aEmailSettingsPagePollSeconds;
+
+  /// No description provided for @aEmailSettingsPageSkipLocalparts.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip sender local-parts'**
+  String get aEmailSettingsPageSkipLocalparts;
+
+  /// No description provided for @aEmailSettingsPageSkipAddresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip sender addresses'**
+  String get aEmailSettingsPageSkipAddresses;
+
+  /// No description provided for @aEmailSettingsPageMaxAutoReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Max auto-replies per thread'**
+  String get aEmailSettingsPageMaxAutoReplies;
+
+  /// No description provided for @aEmailSettingsPageMaxInboundDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Max inbound messages per sender per day'**
+  String get aEmailSettingsPageMaxInboundDay;
+
+  /// No description provided for @aEmailSettingsPageTestImap.
+  ///
+  /// In en, this message translates to:
+  /// **'Test IMAP'**
+  String get aEmailSettingsPageTestImap;
+
+  /// No description provided for @aEmailSettingsPagePollNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll mailbox now'**
+  String get aEmailSettingsPagePollNow;
+
+  /// No description provided for @aEmailSettingsPageLastPoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Last poll'**
+  String get aEmailSettingsPageLastPoll;
+
+  /// No description provided for @aEmailSettingsPageSupportActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent support mail'**
+  String get aEmailSettingsPageSupportActivity;
+
+  /// No description provided for @aEmailSettingsPagePasswordOptionalOnEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to keep the current password'**
+  String get aEmailSettingsPagePasswordOptionalOnEdit;
+
+  /// No description provided for @opEmailGuestInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest email'**
+  String get opEmailGuestInbox;
+
+  /// No description provided for @opEmailNoThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'No unmatched email threads'**
+  String get opEmailNoThreads;
+
+  /// No description provided for @opEmailReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Send email reply'**
+  String get opEmailReply;
+
+  /// No description provided for @opEmailHandoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for a human'**
+  String get opEmailHandoff;
+
+  /// No description provided for @opEmailWaitingHuman.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a human'**
+  String get opEmailWaitingHuman;
+
+  /// No description provided for @opEmailSourceEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get opEmailSourceEmail;
+
+  /// No description provided for @opEmailThreadClosedUseTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'This sender is a member. Reply on the ticket.'**
+  String get opEmailThreadClosedUseTicket;
+
+  /// No description provided for @opEmailInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get opEmailInbox;
+
+  /// No description provided for @opEmailSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get opEmailSpam;
+
+  /// No description provided for @opEmailAllowSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow sender'**
+  String get opEmailAllowSender;
+
+  /// No description provided for @opEmailMarkSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as spam'**
+  String get opEmailMarkSpam;
+
+  /// No description provided for @opEmailSuppressedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI auto-reply is off for this sender. Mail is stored for review.'**
+  String get opEmailSuppressedHint;
+
+  /// No description provided for @opEmailNoSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'No spam emails'**
+  String get opEmailNoSpam;
+
+  /// No description provided for @aiPetSlashCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'/pet'**
+  String get aiPetSlashCommand;
+
+  /// No description provided for @aiPetSlashDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the AI companion'**
+  String get aiPetSlashDescription;
+
+  /// No description provided for @aiPetName.
+  ///
+  /// In en, this message translates to:
+  /// **'AI cat'**
+  String get aiPetName;
+
+  /// No description provided for @aiPetStatusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready when you are'**
+  String get aiPetStatusIdle;
+
+  /// No description provided for @aiPetStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Working…'**
+  String get aiPetStatusRunning;
+
+  /// No description provided for @aiPetStatusNeedsInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your approval'**
+  String get aiPetStatusNeedsInput;
+
+  /// No description provided for @aiPetStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Done — tap to open'**
+  String get aiPetStatusReady;
+
+  /// No description provided for @aiPetStatusBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped or needs a retry'**
+  String get aiPetStatusBlocked;
+
+  /// No description provided for @aiPetHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide companion'**
+  String get aiPetHide;
+
+  /// No description provided for @aiPetShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show companion'**
+  String get aiPetShow;
+
+  /// No description provided for @aiPetWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Show AI companion'**
+  String get aiPetWake;
+
+  /// No description provided for @aiPetCompose.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick message'**
+  String get aiPetCompose;
+
+  /// No description provided for @aiPetActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get aiPetActivity;
+
+  /// No description provided for @aiPetApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve write'**
+  String get aiPetApprove;
+
+  /// No description provided for @aiPetOpenChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get aiPetOpenChat;
+
+  /// No description provided for @aiPetSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI companion'**
+  String get aiPetSettingsTitle;
+
+  /// No description provided for @aiPetSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get aiPetSize;
+
+  /// No description provided for @aiPetMiniMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini (no character animation)'**
+  String get aiPetMiniMode;
+
+  /// No description provided for @aiPetVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Show companion while I work'**
+  String get aiPetVisible;
+
+  /// No description provided for @aiPetNoActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No active AI tasks'**
+  String get aiPetNoActivity;
+
+  /// No description provided for @aiPetSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the assistant…'**
+  String get aiPetSendHint;
+
+  /// No description provided for @aiPetSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get aiPetSend;
+
+  /// No description provided for @aiPetContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get aiPetContinue;
+
+  /// No description provided for @aiPetInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Business pulse'**
+  String get aiPetInsights;
+
+  /// No description provided for @aiPetWorkingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on your request'**
+  String get aiPetWorkingOn;
+
+  /// No description provided for @aiPetNeedsApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your approval'**
+  String get aiPetNeedsApproval;
+
+  /// No description provided for @aiPetTaskReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished — tap to review'**
+  String get aiPetTaskReady;
+
+  /// No description provided for @aiPetTaskBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get aiPetTaskBlocked;
+
+  /// No description provided for @aiPetApproveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not approve this action. Open the chat to continue.'**
+  String get aiPetApproveFailed;
+
+  /// No description provided for @aiPetSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the message.'**
+  String get aiPetSendFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -97,6 +97,7 @@ class AIChatDialog extends StatefulWidget {
     String? initialPrompt,
     bool autoSendInitialPrompt = true,
     String? initialModelCode,
+    int? initialSessionId,
     void Function(String code)? onApplyHScriptCode,
   }) {
     return Navigator.of(context).push<void>(
@@ -112,6 +113,7 @@ class AIChatDialog extends StatefulWidget {
           initialPrompt: initialPrompt,
           autoSendInitialPrompt: autoSendInitialPrompt,
           initialModelCode: initialModelCode,
+          initialSessionId: initialSessionId,
           onApplyHScriptCode: onApplyHScriptCode,
         ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {

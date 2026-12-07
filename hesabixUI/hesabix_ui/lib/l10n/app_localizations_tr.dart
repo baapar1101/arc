@@ -9417,33 +9417,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get supportMessageFromAi => 'Smart support';
 
   @override
-  String get grokBuildLoginTitle => 'Sign in to Grok Build';
-
-  @override
-  String get grokBuildLoginHelp =>
-      'Open this link, finish signing in, and return here. The key is stored for ticket replies and you will not be asked again for each ticket.';
-
-  @override
-  String get grokBuildLoginWaiting => 'Waiting for you to finish signing in…';
-
-  @override
-  String get grokBuildLoginCopy => 'Copy link';
-
-  @override
-  String get grokBuildLoginCopied => 'Link copied';
-
-  @override
-  String get grokBuildSessionKept =>
-      'This Grok Build session is saved. It stays signed in and refreshes on its own until Cursor ends the session.';
-
-  @override
-  String get grokBuildLoginAgain => 'Sign in again';
-
-  @override
   String get supportMessageFromHuman => 'Support';
 
   @override
-  String supportMessageFromNamedHuman(String name) => 'Support — $name';
+  String supportMessageFromNamedHuman(String name) {
+    return 'Support — $name';
+  }
 
   @override
   String get supportTabAll => 'All';
@@ -9495,6 +9474,29 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get supportFilterAllStatuses => 'All statuses';
+
+  @override
+  String get grokBuildLoginTitle => 'Sign in to Grok Build';
+
+  @override
+  String get grokBuildLoginHelp =>
+      'Open this link, finish signing in, and return here. The key is stored for ticket replies and you will not be asked again for each ticket.';
+
+  @override
+  String get grokBuildLoginWaiting => 'Waiting for you to finish signing in…';
+
+  @override
+  String get grokBuildLoginCopy => 'Copy link';
+
+  @override
+  String get grokBuildLoginCopied => 'Link copied';
+
+  @override
+  String get grokBuildSessionKept =>
+      'This Grok Build session is saved. It stays signed in and refreshes on its own until Cursor ends the session.';
+
+  @override
+  String get grokBuildLoginAgain => 'Sign in again';
 
   @override
   String get supportTicketsUnavailableBody =>
@@ -53702,6 +53704,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiCtxHistorySummarized => 'History summarized';
+
   @override
   String aiCtxCacheHitP0(String p0) {
     return 'Cache hit: $p0%';
@@ -53711,7 +53714,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String aiCtxBilledInputP0(String p0) {
     return 'Billed input: $p0';
   }
-
 
   @override
   String get supActNoDataToDisplay => 'No data to display';
@@ -55052,75 +55054,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'HTML preview is only available on the web.';
 
   @override
-  String get aEmailSettingsPagePurpose => 'Mailbox purpose';
-  @override
-  String get aEmailSettingsPagePurposeTransactional => 'System mail (transactional)';
-  @override
-  String get aEmailSettingsPagePurposeSupport => 'Support inbox';
-  @override
-  String get aEmailSettingsPageImapHost => 'IMAP host';
-  @override
-  String get aEmailSettingsPageImapPort => 'IMAP port';
-  @override
-  String get aEmailSettingsPageImapUsername => 'IMAP username';
-  @override
-  String get aEmailSettingsPageImapPassword => 'IMAP password';
-  @override
-  String get aEmailSettingsPageImapFolder => 'IMAP folder';
-  @override
-  String get aEmailSettingsPageImapUseSsl => 'IMAP SSL';
-  @override
-  String get aEmailSettingsPageVerifyTls => 'Verify TLS certificate';
-  @override
-  String get aEmailSettingsPageSupportMailbox => 'Use this mailbox for support tickets';
-  @override
-  String get aEmailSettingsPagePollSeconds => 'Poll interval (seconds)';
-  @override
-  String get aEmailSettingsPageSkipLocalparts => 'Skip sender local-parts';
-  @override
-  String get aEmailSettingsPageSkipAddresses => 'Skip sender addresses';
-  @override
-  String get aEmailSettingsPageMaxAutoReplies => 'Max auto-replies per thread';
-  @override
-  String get aEmailSettingsPageMaxInboundDay => 'Max inbound messages per sender per day';
-  @override
-  String get aEmailSettingsPageTestImap => 'Test IMAP';
-  @override
-  String get aEmailSettingsPagePollNow => 'Poll mailbox now';
-  @override
-  String get aEmailSettingsPageLastPoll => 'Last poll';
-  @override
-  String get aEmailSettingsPageSupportActivity => 'Recent support mail';
-  @override
-  String get aEmailSettingsPagePasswordOptionalOnEdit => 'Leave blank to keep the current password';
-  @override
-  String get opEmailGuestInbox => 'Guest email';
-  @override
-  String get opEmailNoThreads => 'No unmatched email threads';
-  @override
-  String get opEmailReply => 'Send email reply';
-  @override
-  String get opEmailHandoff => 'Hold for a human';
-  @override
-  String get opEmailWaitingHuman => 'Waiting for a human';
-  @override
-  String get opEmailSourceEmail => 'Email';
-  @override
-  String get opEmailThreadClosedUseTicket => 'This sender is a member. Reply on the ticket.';
-  @override
-  String get opEmailInbox => 'Inbox';
-  @override
-  String get opEmailSpam => 'Spam';
-  @override
-  String get opEmailAllowSender => 'Allow sender';
-  @override
-  String get opEmailMarkSpam => 'Mark as spam';
-  @override
-  String get opEmailSuppressedHint => 'AI auto-reply is off for this sender. Mail is stored for review.';
-  @override
-  String get opEmailNoSpam => 'No spam emails';
-
-  @override
   String get err404ThePageWasNotFound => 'The page was not found';
 
   @override
@@ -55211,4 +55144,203 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quickLinkDefaultTitle => 'Link';
+
+  @override
+  String get aEmailSettingsPagePurpose => 'Mailbox purpose';
+
+  @override
+  String get aEmailSettingsPagePurposeTransactional =>
+      'System mail (transactional)';
+
+  @override
+  String get aEmailSettingsPagePurposeSupport => 'Support inbox';
+
+  @override
+  String get aEmailSettingsPageImapHost => 'IMAP host';
+
+  @override
+  String get aEmailSettingsPageImapPort => 'IMAP port';
+
+  @override
+  String get aEmailSettingsPageImapUsername => 'IMAP username';
+
+  @override
+  String get aEmailSettingsPageImapPassword => 'IMAP password';
+
+  @override
+  String get aEmailSettingsPageImapFolder => 'IMAP folder';
+
+  @override
+  String get aEmailSettingsPageImapUseSsl => 'IMAP SSL';
+
+  @override
+  String get aEmailSettingsPageVerifyTls => 'Verify TLS certificate';
+
+  @override
+  String get aEmailSettingsPageSupportMailbox =>
+      'Use this mailbox for support tickets';
+
+  @override
+  String get aEmailSettingsPagePollSeconds => 'Poll interval (seconds)';
+
+  @override
+  String get aEmailSettingsPageSkipLocalparts => 'Skip sender local-parts';
+
+  @override
+  String get aEmailSettingsPageSkipAddresses => 'Skip sender addresses';
+
+  @override
+  String get aEmailSettingsPageMaxAutoReplies => 'Max auto-replies per thread';
+
+  @override
+  String get aEmailSettingsPageMaxInboundDay =>
+      'Max inbound messages per sender per day';
+
+  @override
+  String get aEmailSettingsPageTestImap => 'Test IMAP';
+
+  @override
+  String get aEmailSettingsPagePollNow => 'Poll mailbox now';
+
+  @override
+  String get aEmailSettingsPageLastPoll => 'Last poll';
+
+  @override
+  String get aEmailSettingsPageSupportActivity => 'Recent support mail';
+
+  @override
+  String get aEmailSettingsPagePasswordOptionalOnEdit =>
+      'Leave blank to keep the current password';
+
+  @override
+  String get opEmailGuestInbox => 'Guest email';
+
+  @override
+  String get opEmailNoThreads => 'No unmatched email threads';
+
+  @override
+  String get opEmailReply => 'Send email reply';
+
+  @override
+  String get opEmailHandoff => 'Hold for a human';
+
+  @override
+  String get opEmailWaitingHuman => 'Waiting for a human';
+
+  @override
+  String get opEmailSourceEmail => 'Email';
+
+  @override
+  String get opEmailThreadClosedUseTicket =>
+      'This sender is a member. Reply on the ticket.';
+
+  @override
+  String get opEmailInbox => 'Inbox';
+
+  @override
+  String get opEmailSpam => 'Spam';
+
+  @override
+  String get opEmailAllowSender => 'Allow sender';
+
+  @override
+  String get opEmailMarkSpam => 'Mark as spam';
+
+  @override
+  String get opEmailSuppressedHint =>
+      'AI auto-reply is off for this sender. Mail is stored for review.';
+
+  @override
+  String get opEmailNoSpam => 'No spam emails';
+
+  @override
+  String get aiPetSlashCommand => '/pet';
+
+  @override
+  String get aiPetSlashDescription => 'Yapay zeka arkadaşını göster veya gizle';
+
+  @override
+  String get aiPetName => 'YZ kedisi';
+
+  @override
+  String get aiPetStatusIdle => 'Hazırım';
+
+  @override
+  String get aiPetStatusRunning => 'Çalışıyor…';
+
+  @override
+  String get aiPetStatusNeedsInput => 'Onayınız bekleniyor';
+
+  @override
+  String get aiPetStatusReady => 'Bitti — açmak için dokunun';
+
+  @override
+  String get aiPetStatusBlocked => 'Durdu veya yeniden deneme gerekiyor';
+
+  @override
+  String get aiPetHide => 'Arkadaşı gizle';
+
+  @override
+  String get aiPetShow => 'Arkadaşı göster';
+
+  @override
+  String get aiPetWake => 'YZ arkadaşını göster';
+
+  @override
+  String get aiPetCompose => 'Hızlı ileti';
+
+  @override
+  String get aiPetActivity => 'Etkinlik';
+
+  @override
+  String get aiPetApprove => 'Yazmayı onayla';
+
+  @override
+  String get aiPetOpenChat => 'Sohbeti aç';
+
+  @override
+  String get aiPetSettingsTitle => 'YZ arkadaşı';
+
+  @override
+  String get aiPetSize => 'Boyut';
+
+  @override
+  String get aiPetMiniMode => 'Mini (karakter animasyonu yok)';
+
+  @override
+  String get aiPetVisible => 'Çalışırken arkadaşı göster';
+
+  @override
+  String get aiPetNoActivity => 'Aktif YZ görevi yok';
+
+  @override
+  String get aiPetSendHint => 'Asistana sorun…';
+
+  @override
+  String get aiPetSend => 'Gönder';
+
+  @override
+  String get aiPetContinue => 'Devam';
+
+  @override
+  String get aiPetInsights => 'İş nabzı';
+
+  @override
+  String get aiPetWorkingOn => 'İsteğiniz üzerinde çalışıyor';
+
+  @override
+  String get aiPetNeedsApproval => 'Onayınız bekleniyor';
+
+  @override
+  String get aiPetTaskReady => 'Bitti — incelemek için dokunun';
+
+  @override
+  String get aiPetTaskBlocked => 'Bir sorun oluştu';
+
+  @override
+  String get aiPetApproveFailed =>
+      'Bu işlem onaylanamadı. Devam için sohbeti açın.';
+
+  @override
+  String get aiPetSendFailed => 'İleti gönderilemedi.';
 }

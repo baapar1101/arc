@@ -43,6 +43,7 @@ import '../../utils/warehouse_invoice_lines.dart';
 import '../../services/business_menu_preferences_service.dart';
 import '../../widgets/ai/ai_chat_dialog.dart';
 import '../../widgets/ai/ai_quick_start.dart';
+import '../../widgets/ai/pet/ai_pet_overlay.dart';
 import '../../widgets/calculator/calculator_dialog.dart';
 import '../../widgets/business/business_shell_glyphs.dart';
 import '../../widgets/telephony/telephony_phone_bar.dart';
@@ -3085,6 +3086,10 @@ class _BusinessShellState extends State<BusinessShell> {
               businessId: widget.businessId,
               authStore: widget.authStore,
               pluginActive: _isTelephonyPluginActive(),
+            ),
+            AiPetOverlay(
+              businessId: widget.businessId,
+              authStore: widget.authStore,
             ),
           ],
         ),

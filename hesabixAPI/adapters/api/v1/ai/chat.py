@@ -496,6 +496,39 @@ async def get_business_insights(
     return success_response(data, request)
 
 
+@router.get("/activity", summary="صندوق فعالیت همراه شناور AI", description="محصول چت است و ابزار جداگانه MCP نیست.")
+async def get_ai_chat_activity(
+    request: Request,
+    business_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    effective_business_id = business_id or ctx.business_id
+    if not effective_business_id:
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
+    if not ctx.can_access_business(int(effective_business_id)):
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+
+    from app.services.ai.ai_pet_activity import list_pet_activity
+    from app.services.ai.ai_insight_service import get_proactive_alerts as load_alerts
+    from app.services.ai.ai_memory_proactive_service import get_memory_enriched_alerts
+
+    bid = int(effective_business_id)
+    data = list_pet_activity(
+        db,
+        user_id=ctx.get_user_id(),
+        business_id=bid,
+    )
+    try:
+        base_alerts = load_alerts(db, bid, ctx)
+        alerts = get_memory_enriched_alerts(db, bid, ctx, base_alerts=base_alerts)
+    except Exception:
+        logger.debug("pet activity alerts failed", exc_info=True)
+        alerts = []
+    data["alerts"] = alerts[:3]
+    return success_response(data, request)
+
+
 @router.get("/suggestions", summary="پیشنهادهای پویا برای شروع گفتگو", description="محصول چت است و ابزار جداگانه MCP نیست.")
 async def get_chat_suggestions(
     request: Request,

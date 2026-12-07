@@ -11,6 +11,7 @@ import 'ai_chat_enter_to_send.dart';
 import 'ai_chat_execution_mode_chip.dart';
 import 'ai_chat_model_chip.dart';
 import 'ai_chat_voice_chip.dart';
+import 'pet/ai_pet_controller.dart';
 import 'voice_status_label.dart';
 
 enum AIChatComposerPlacement { center, bottom }
@@ -72,6 +73,12 @@ List<SlashCommand> slashCommands() => [
     description: appL10n().aiCompFinancialAlerts,
     prompt: appL10n().aiCompReviewImportantFinancialAlertsAndNotes,
     icon: Icons.warning_amber_rounded,
+  ),
+  SlashCommand(
+    command: appL10n().aiPetSlashCommand,
+    description: appL10n().aiPetSlashDescription,
+    prompt: '',
+    icon: Icons.pets_rounded,
   ),
 ];
 
@@ -255,6 +262,11 @@ class _AIChatComposerState extends State<AIChatComposer> {
   void _selectSlashCommand(SlashCommand cmd) {
     _removeSlashOverlay();
     setState(() => _slashSuggestions = []);
+    if (cmd.command == appL10n().aiPetSlashCommand) {
+      widget.controller.clear();
+      AiPetController.active?.toggleVisible();
+      return;
+    }
     widget.controller.text = cmd.prompt;
     widget.controller.selection = TextSelection.collapsed(
       offset: cmd.prompt.length,
