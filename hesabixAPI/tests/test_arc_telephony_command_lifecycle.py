@@ -1742,7 +1742,58 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
                     ack_command(db,db.get(TelephonyPbxConnection,101),cid,
                         {"accepted":True,"dispatch_state":"ami_confirmed"})
             assert not poll()
-            # New requests on both sessions, then revoke only the first fence.
+            # An expired unsent digit cannot transit or prevent a fresh
+            # reservation. An uncertain sent digit cannot be replaced merely
+            # because its reservation deadline elapsed.
+            expired_request=str(uuid.uuid4())
+            code,expired=enqueue(0,expired_request)
+            assert code==200
+            with store.factory.begin() as db:
+                old=db.query(TelephonyCommand).filter_by(command_id=expired["command_id"]).one()
+                old.expires_at=datetime.utcnow()-timedelta(seconds=1)
+            assert not poll()
+            code,replacement=enqueue(0,str(uuid.uuid4()))
+            assert code==200 and replacement["command_id"]!=expired["command_id"]
+            rows=poll(1)
+            assert len(rows)==1 and rows[0]["command_id"]==replacement["command_id"]
+            with store.factory.begin() as db:
+                sent=db.query(TelephonyCommand).filter_by(command_id=replacement["command_id"]).one()
+                sent.expires_at=datetime.utcnow()-timedelta(seconds=1)
+            assert enqueue(0,str(uuid.uuid4()))[0]==409
+            assert not poll()
+            with store.factory() as db:
+                ack_command(db,db.get(TelephonyPbxConnection,101),replacement["command_id"],
+                    {"accepted":True,"dispatch_state":"ami_confirmed"})
+            # Inject a Redis client transport error at the synchronous fence
+            # read only; the underlying disposable TLS primary remains live.
+            # A failed authorization is terminal, never retried automatically.
+            from redis import Redis
+            from redis.exceptions import ConnectionError
+            failed_request=str(uuid.uuid4())
+            code,failed=enqueue(0,failed_request)
+            assert code==200
+            def unavailable(*args,**kwargs):
+                raise ConnectionError("synthetic fence-read outage")
+            with monkeypatch.context() as fault:
+                fault.setattr(Redis,"eval",unavailable)
+                assert not poll()
+            with store.factory() as db:
+                denied=db.query(TelephonyCommand).filter_by(command_id=failed["command_id"]).one()
+                assert denied.status=="failed"
+                assert denied.result_payload["dispatch_state"]=="edge_authorization_denied"
+            code,replay=enqueue(0,failed_request)
+            assert code==200 and replay["replayed"] and replay["command_status"]=="failed"
+            assert replay["command_id"]==failed["command_id"] and not poll()
+            # Restore the real TLS read path and require a distinct request.
+            code,recovered=enqueue(0,str(uuid.uuid4()))
+            assert code==200 and recovered["command_id"]!=failed["command_id"]
+            rows=poll(1)
+            assert len(rows)==1 and rows[0]["command_id"]==recovered["command_id"]
+            with store.factory() as db:
+                ack_command(db,db.get(TelephonyPbxConnection,101),recovered["command_id"],
+                    {"accepted":True,"dispatch_state":"ami_confirmed"})
+            assert not poll()
+            # New requests on all sessions, then revoke only the first fence.
             results=[enqueue(i,str(uuid.uuid4())) for i in range(session_count)]
             assert all(code==200 for code,_ in results)
             denied_id,*live_ids=[value["command_id"] for _,value in results]
