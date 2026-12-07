@@ -1504,7 +1504,13 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
                     assert type(persisted) is type(bad) and persisted==bad, field
                 assert enqueue(request)[0]==409, field
             with store.factory.begin() as db:
-                db.get(TelephonyCommand,1).payload=original
+                source=db.get(TelephonyCommand,1)
+                source.payload=original
+                flag_modified(source,"payload")
+            with store.factory() as db:
+                restored=db.get(TelephonyCommand,1).payload
+                assert all(type(restored[k]) is type(original[k]) and restored[k]==original[k]
+                           for k in original)
             # Recheck the same source binding at poll, after a reservation.
             code,blocked=enqueue(dict(request,request_id=str(uuid.uuid4())))
             assert code==200
