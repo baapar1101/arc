@@ -1454,6 +1454,29 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
                 with store.factory.begin() as db:
                     pbx=db.get(TelephonyPbxConnection,101)
                     pbx.settings={**pbx.settings,"arc_edge_dtmf_outbound_context":"arc-direct"}
+            # Source metadata must retain the exact typed identity in both
+            # directions, not merely match the surrounding command row.
+            with store.factory() as db:
+                original=dict(db.get(TelephonyCommand,1).payload)
+            for field,bad in (("edge_control_version",True),("edge_key_id",92),
+                              ("edge_key_id",91.0),("call_id",302),("call_id",301.0)):
+                with store.factory.begin() as db:
+                    db.get(TelephonyCommand,1).payload={**original,field:bad}
+                assert enqueue(request)[0]==409
+            with store.factory.begin() as db:
+                db.get(TelephonyCommand,1).payload=original
+            # Recheck the same source binding at poll, after a reservation.
+            code,blocked=enqueue(dict(request,request_id=str(uuid.uuid4())))
+            assert code==200
+            with store.factory.begin() as db:
+                db.get(TelephonyCommand,1).payload={**original,"edge_key_id":92}
+            with store.factory() as db:
+                assert not poll_commands(db,db.get(TelephonyPbxConnection,101))
+                denied=db.query(TelephonyCommand).filter_by(command_id=blocked["command_id"]).one()
+                assert denied.status=="failed"
+                assert denied.result_payload["dispatch_state"]=="edge_authorization_denied"
+            with store.factory.begin() as db:
+                db.get(TelephonyCommand,1).payload=original
             code,value=enqueue(request)
             assert code==200 and not value["replayed"] and not value["ami_confirmed"]
             cid=value["command_id"]
