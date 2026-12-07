@@ -10,15 +10,34 @@ int? aiPetSessionIdFromPath(String path) {
   return int.tryParse(raw) ?? 0;
 }
 
+double aiPetDisplayedSize({required bool mini, required double size}) {
+  return mini ? 72.0 : size;
+}
+
 Offset aiPetDefaultOffset({
   required Size viewport,
   required double petSize,
   required TextDirection textDirection,
+  double bottomInset = 0,
 }) {
   const margin = 24.0;
-  const bottomGap = 88.0;
+  final bottomGap = 88.0 + bottomInset;
   final maxX = (viewport.width - petSize - margin).clamp(margin, viewport.width);
   final maxY = (viewport.height - petSize - bottomGap).clamp(margin, viewport.height);
   final dx = textDirection == TextDirection.rtl ? margin : maxX;
   return Offset(dx.toDouble(), maxY.toDouble());
+}
+
+Offset aiPetClampOffset({
+  required Offset offset,
+  required Size viewport,
+  required double petSize,
+  double margin = 8,
+}) {
+  final maxX = (viewport.width - petSize - margin).clamp(0, viewport.width);
+  final maxY = (viewport.height - petSize - margin).clamp(0, viewport.height);
+  return Offset(
+    offset.dx.clamp(0, maxX).toDouble(),
+    offset.dy.clamp(0, maxY).toDouble(),
+  );
 }

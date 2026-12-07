@@ -51709,16 +51709,23 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
 
   @override
-  String get aiPetTeaserBubble => 'یه پلن هوش مصنوعی فعال کن تا کمکت کنم!';
+  String get aiPetTeaserBubble => 'یک طرح هوش مصنوعی فعال کنید تا در حساب‌ها کمکتان کنم.';
 
   @override
-  String get aiPetTeaserCta => 'امتحانش کن';
+  String get aiPetTeaserCta => 'امتحان کنید';
 
   @override
-  String get aiPetTeaserTooltip => 'همراه هوشمند منتظرته';
+  String get aiPetTeaserTooltip => 'همراه هوشمند منتظر شماست';
 
   @override
   String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+
+  @override
+  String get aiPetDismissTeaser => 'مخفی‌کردن این یادآوری';
+  @override
+  String get aiPetResetPosition => 'بازگشت به جای پیش‌فرض';
+  @override
+  String get aiPetTapHint => 'ضربه برای منوی کارها، کشیدن برای جابه‌جایی، نگه‌داشتن برای تنظیمات. تأیید نوشتن در گفتگو انجام می‌شود.';
 
   @override
   String get aSystemConfigurationPageShowUnverifiedContactReminder => 'نمایش پیام تأیید نشدن ایمیل و موبایل';
@@ -103453,16 +103460,23 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
 
   @override
-  String get aiPetTeaserBubble => 'یه پلن هوش مصنوعی فعال کن تا کمکت کنم!';
+  String get aiPetTeaserBubble => 'یک طرح هوش مصنوعی فعال کنید تا در حساب‌ها کمکتان کنم.';
 
   @override
-  String get aiPetTeaserCta => 'امتحانش کن';
+  String get aiPetTeaserCta => 'امتحان کنید';
 
   @override
-  String get aiPetTeaserTooltip => 'همراه هوشمند منتظرته';
+  String get aiPetTeaserTooltip => 'همراه هوشمند منتظر شماست';
 
   @override
   String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+
+  @override
+  String get aiPetDismissTeaser => 'مخفی‌کردن این یادآوری';
+  @override
+  String get aiPetResetPosition => 'بازگشت به جای پیش‌فرض';
+  @override
+  String get aiPetTapHint => 'ضربه برای منوی کارها، کشیدن برای جابه‌جایی، نگه‌داشتن برای تنظیمات. تأیید نوشتن در گفتگو انجام می‌شود.';
 
   @override
   String get aSystemConfigurationPageShowUnverifiedContactReminder => 'نمایش پیام تأیید نشدن ایمیل و موبایل';

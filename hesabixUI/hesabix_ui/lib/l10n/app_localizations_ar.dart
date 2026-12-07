@@ -54833,6 +54833,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiPetOtherAttention => 'محادثة أخرى بانتظارك';
 
   @override
+  String get aiPetDismissTeaser => 'إخفاء هذا التذكير';
+  @override
+  String get aiPetResetPosition => 'إعادة الموضع';
+  @override
+  String get aiPetTapHint => 'انقر لفتح الإجراءات، اسحب للنقل، اضغط مطولاً للإعدادات. الموافقات تُفتح في المحادثة.';
+
+  @override
   String get aSystemConfigurationPageShowUnverifiedContactReminder =>
       'إظهار تذكير عدم التحقق من البريد والجوال';
 

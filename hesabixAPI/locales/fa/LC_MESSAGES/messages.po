@@ -9624,3 +9624,48 @@ msgstr "فیلتر '{prop}' برای entity '{entity}' مجاز نیست. برا
 
 msgid "AI_VE_b7e41c90a2d5"
 msgstr "عبارت جستجوی دانشنامه الزامی است"
+
+msgid "PET_PHASE_GATHER_CONTEXT"
+msgstr "در حال خواندن حساب‌ها"
+
+msgid "PET_PHASE_AGENT_LOOP"
+msgstr "در حال کار"
+
+msgid "PET_PHASE_SYNTHESIZE"
+msgstr "در حال نوشتن پاسخ"
+
+msgid "PET_PHASE_PERSIST"
+msgstr "در حال ذخیره"
+
+msgid "PET_PHASE_DONE"
+msgstr "تمام شد"
+
+msgid "PET_PHASE_ERROR"
+msgstr "متوقف شد"
+
+msgid "PET_PHASE_INTERRUPTED"
+msgstr "متوقف شد"
+
+msgid "PET_ALERT_NO_SALES_TODAY_TITLE"
+msgstr "امروز هنوز فاکتور فروشی ثبت نشده"
+
+msgid "PET_ALERT_NO_SALES_TODAY_MSG"
+msgstr "در ۷ روز اخیر فروش داشته‌اید؛ وضعیت امروز را بررسی کنید."
+
+msgid "PET_ALERT_HIGH_RECEIVABLES_TITLE"
+msgstr "بدهی مشتریان بالا است"
+
+msgid "PET_ALERT_HIGH_RECEIVABLES_MSG"
+msgstr "مجموع بدهی: {amount}"
+
+msgid "PET_ALERT_CRITICAL_STOCK_TITLE"
+msgstr "{count} کالا نیاز به تأمین دارد"
+
+msgid "PET_ALERT_CRITICAL_STOCK_MSG"
+msgstr "موجودی چند کالا به نقطه سفارش رسیده یا تمام شده."
+
+msgid "PET_ALERT_SALES_SURGE_TITLE"
+msgstr "رشد قوی فروش هفتگی"
+
+msgid "PET_ALERT_SALES_SURGE_MSG"
+msgstr "فروش هفتگی {percent}% نسبت به هفته قبل رشد کرده."

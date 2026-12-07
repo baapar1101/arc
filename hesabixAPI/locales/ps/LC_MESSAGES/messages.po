@@ -9686,3 +9686,48 @@ msgstr "Filter '{prop}' is not allowed for entity '{entity}'. Use the search par
 
 msgid "AI_VE_b7e41c90a2d5"
 msgstr "Knowledge search query is required"
+
+msgid "PET_PHASE_GATHER_CONTEXT"
+msgstr "ستاسو حسابونه لولي"
+
+msgid "PET_PHASE_AGENT_LOOP"
+msgstr "پرې کار کوي"
+
+msgid "PET_PHASE_SYNTHESIZE"
+msgstr "ځواب ليکي"
+
+msgid "PET_PHASE_PERSIST"
+msgstr "خوندي کوي"
+
+msgid "PET_PHASE_DONE"
+msgstr "بشپړ شو"
+
+msgid "PET_PHASE_ERROR"
+msgstr "ودرېد"
+
+msgid "PET_PHASE_INTERRUPTED"
+msgstr "ځنډېدلی"
+
+msgid "PET_ALERT_NO_SALES_TODAY_TITLE"
+msgstr "نن لا د پلور بيل ثبت شوی نه دی"
+
+msgid "PET_ALERT_NO_SALES_TODAY_MSG"
+msgstr "په تېرو ۷ ورځو کې پلور درلود؛ د نن حالت وګورئ."
+
+msgid "PET_ALERT_HIGH_RECEIVABLES_TITLE"
+msgstr "د پېرودونکو پور لوړ دی"
+
+msgid "PET_ALERT_HIGH_RECEIVABLES_MSG"
+msgstr "ټول پور: {amount}"
+
+msgid "PET_ALERT_CRITICAL_STOCK_TITLE"
+msgstr "{count} توکي بیا پوره کېدو ته اړتیا لري"
+
+msgid "PET_ALERT_CRITICAL_STOCK_MSG"
+msgstr "څو توکي د بیا امر ټکي ته رسېدلي یا ختم شوي."
+
+msgid "PET_ALERT_SALES_SURGE_TITLE"
+msgstr "د اونۍ پلور پیاوړی وده"
+
+msgid "PET_ALERT_SALES_SURGE_MSG"
+msgstr "اونیز پلور د تېرې اونۍ په پرتله {percent}% زیات شوی."

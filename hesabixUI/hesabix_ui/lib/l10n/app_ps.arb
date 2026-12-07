@@ -165,10 +165,10 @@
   "aiPetSendFailed": "ارسال پیام ممکن نشد.",
   "aAiSettingsPagePetEnabled": "نمایش همراه هوشمند در پنل کسب‌وکار",
   "aAiSettingsPagePetEnabledHint": "با روشن بودن، همراه به‌صورت پیش‌فرض روی صفحهٔ همه کسب‌وکارها دیده می‌شود. کاربران می‌توانند با /pet آن را مخفی کنند.",
-  "aiPetTeaserBubble": "یه پلن هوش مصنوعی فعال کن تا کمکت کنم!",
-  "aiPetTeaserCta": "امتحانش کن",
-  "aiPetTeaserTooltip": "همراه هوشمند منتظرته",
-  "aiPetOtherAttention": "گفتگوی دیگری منتظر شماست",
+  "aiPetTeaserBubble": "د مصنوعي ذهانت پلان فعال کړئ چې په حسابونو کې درسره مرسته وکړم.",
+  "aiPetTeaserCta": "و ازموئ",
+  "aiPetTeaserTooltip": "هوښیار ملګری ستاسو په تمه دی",
+  "aiPetOtherAttention": "بله خبره ستاسو په تمه ده",
   "aSystemConfigurationPageShowUnverifiedContactReminder": "د ناتاید شوي بریښنالیک/موبایل یادونه ښکاره کړئ",
   "aSystemConfigurationPageShowUnverifiedContactReminderHint": "که چالان وي، هغه کاروونکي چې بریښنالیک یا موبایل یې نه دی تایید کړی په حساب او سوداګرۍ پینل کې پیغام ویني. په کلیک سره د تایید پاڼې ته ځي.",
   "unverifiedContactBannerBoth": "مهرباني وکړئ خپل بریښنالیک او موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ.",
@@ -178,5 +178,8 @@
   "aiDesktopWorkingBanner": "هوش مصنوعی در حال کار با دسکتاپ شماست",
   "aiDesktopStop": "توقف",
   "aiToolSearchUiLocations": "جستجوی محل در برنامه",
-  "aiToolGuideUser": "راهنمای روی صفحه"
+  "aiToolGuideUser": "راهنمای روی صفحه",
+  "aiPetDismissTeaser": "دا یادونه پټه کړئ",
+  "aiPetResetPosition": "ځای بېرته تنظیم کړئ",
+  "aiPetTapHint": "د چارو لپاره کلیک، د خوځولو لپاره راکښه، د تنظیماتو لپاره اوږد فشار. تایید په خبرو کې کېږي."
 }

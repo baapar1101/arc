@@ -27114,5 +27114,8 @@
   "aiDesktopWorkingBanner": "الذكاء الاصطناعي يعمل على سطح المكتب",
   "aiDesktopStop": "إيقاف",
   "aiToolSearchUiLocations": "البحث في التطبيق",
-  "aiToolGuideUser": "إرشاد على الشاشة"
+  "aiToolGuideUser": "إرشاد على الشاشة",
+  "aiPetDismissTeaser": "إخفاء هذا التذكير",
+  "aiPetResetPosition": "إعادة الموضع",
+  "aiPetTapHint": "انقر لفتح الإجراءات، اسحب للنقل، اضغط مطولاً للإعدادات. الموافقات تُفتح في المحادثة."
 }

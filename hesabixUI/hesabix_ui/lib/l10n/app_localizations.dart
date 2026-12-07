@@ -97746,6 +97746,25 @@ abstract class AppLocalizations {
   /// **'Another conversation needs you'**
   String get aiPetOtherAttention;
 
+  /// No description provided for @aiPetDismissTeaser.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this reminder'**
+  String get aiPetDismissTeaser;
+
+  /// No description provided for @aiPetResetPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset position'**
+  String get aiPetResetPosition;
+
+  /// No description provided for @aiPetTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open actions, drag to move, long-press for settings. Approvals open in chat.'**
+  String get aiPetTapHint;
+
+
   /// No description provided for @aSystemConfigurationPageShowUnverifiedContactReminder.
   ///
   /// In en, this message translates to:

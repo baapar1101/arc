@@ -688,9 +688,13 @@ class AIService {
     return body['data'] as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> getChatActivity({int? businessId}) async {
+  Future<Map<String, dynamic>> getChatActivity({
+    int? businessId,
+    bool includeAlerts = true,
+  }) async {
     final query = <String, dynamic>{
       if (businessId != null) 'business_id': businessId.toString(),
+      'include_alerts': includeAlerts ? '1' : '0',
     };
     final res = await _api.get<Map<String, dynamic>>(
       '/api/v1/ai/chat/activity',

@@ -29,10 +29,14 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   late AiPetController _controller;
   final TextEditingController _compose = TextEditingController();
   bool _hover = false;
+  bool _dockOpen = false;
   bool _composeOpen = false;
   bool _trayOpen = false;
   bool _didDrag = false;
+  bool _bubblePinned = false;
+  AiPetStatus? _bubbleStatus;
   Timer? _hoverOff;
+  Timer? _bubbleOff;
   Offset? _dragPetOrigin;
   Offset? _dragPointerOrigin;
   Size? _dragViewport;
@@ -45,7 +49,9 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   }
 
   void _onTick() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    _syncAttentionBubble();
+    setState(() {});
   }
 
   void _bindController() {
@@ -81,6 +87,7 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     _unlistenRouter?.call();
     _unlistenRouter = null;
     _hoverOff?.cancel();
+    _bubbleOff?.cancel();
     _controller.removeListener(_onTick);
     _controller.detach();
     _controller.dispose();
@@ -118,6 +125,34 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   }
 
   bool get _onChatRoute => _controller.followingOpenChat;
+
+  bool get _attention {
+    final status = _controller.status;
+    return status == AiPetStatus.needsInput ||
+        status == AiPetStatus.running ||
+        status == AiPetStatus.ready ||
+        status == AiPetStatus.blocked;
+  }
+
+  void _syncAttentionBubble() {
+    final status = _controller.status;
+    if (status == _bubbleStatus) return;
+    _bubbleStatus = status;
+    final pin = _attention ||
+        (status == AiPetStatus.teaser && !_controller.teaserDismissed) ||
+        (status == AiPetStatus.idle &&
+            _controller.snapshot.alerts.isNotEmpty);
+    _bubbleOff?.cancel();
+    _bubblePinned = pin;
+    if (!pin) return;
+    if (status == AiPetStatus.needsInput || status == AiPetStatus.blocked) {
+      return;
+    }
+    _bubbleOff = Timer(const Duration(seconds: 5), () {
+      if (!mounted) return;
+      setState(() => _bubblePinned = false);
+    });
+  }
 
   String _statusLabel(AiPetStatus status) {
     final t = appL10n();
@@ -185,6 +220,13 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     }
   }
 
+  ButtonStyle get _dockButtonStyle => IconButton.styleFrom(
+        minimumSize: const Size(36, 36),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsets.all(6),
+        visualDensity: VisualDensity.compact,
+      );
+
   @override
   Widget build(BuildContext context) {
     final t = appL10n();
@@ -194,13 +236,16 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     return Positioned.fill(
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final insets = MediaQuery.viewInsetsOf(context);
           final viewport = Size(constraints.maxWidth, constraints.maxHeight);
+          final workH = (viewport.height - insets.bottom).clamp(0.0, viewport.height);
+          final work = Size(viewport.width, workH);
           final textDirection = Directionality.of(context);
           if (!_controller.visible) {
             return Align(
               alignment: AlignmentDirectional.bottomEnd,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + insets.bottom),
                 child: Tooltip(
                   message: t.aiPetWake,
                   child: FloatingActionButton.small(
@@ -215,190 +260,274 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
 
           final reduced = MediaQuery.disableAnimationsOf(context);
           final mini = _controller.mini || _onChatRoute;
-          final offset = _controller.resolvedOffset(viewport, textDirection);
-          final petSize = mini ? 72.0 : _controller.size;
+          final petSize = _controller.displayedSize(routeMini: _onChatRoute);
+          final badgeH = mini ? 0.0 : 22.0;
+          final layoutSize = petSize + badgeH;
+          final offset = _controller.resolvedOffset(
+            work,
+            textDirection,
+            petSize: layoutSize,
+            bottomInset: insets.bottom,
+          );
           final teaser = _controller.needsPlan;
-          final showChrome = teaser || _hover || _composeOpen || _trayOpen;
+          final showDock = _hover || _dockOpen || _composeOpen || _trayOpen;
           final showBubble = !mini &&
-              (showChrome ||
+              (showDock ||
+                  _bubblePinned ||
                   _controller.status == AiPetStatus.needsInput ||
-                  _controller.status == AiPetStatus.running ||
-                  _controller.status == AiPetStatus.ready ||
                   _controller.status == AiPetStatus.blocked ||
-                  _controller.status == AiPetStatus.teaser);
+                  (teaser && !_controller.teaserDismissed));
           final scheme = Theme.of(context).colorScheme;
-          const chromeAbove = 120.0;
-          final chromeBelow = (_composeOpen || _trayOpen) ? 320.0 : 16.0;
-          const chromeSide = 140.0;
-          final chromeOnRight = offset.dx + petSize / 2 < viewport.width * 0.55;
+          final chromeOnRight = offset.dx + petSize / 2 < work.width * 0.55;
 
           return Stack(
+            clipBehavior: Clip.none,
             children: [
               Positioned(
-                left: chromeOnRight ? offset.dx : offset.dx - chromeSide,
-                top: offset.dy - chromeAbove,
-                width: petSize + chromeSide,
-                height: petSize + chromeAbove + chromeBelow,
+                left: offset.dx,
+                top: offset.dy,
+                width: petSize,
+                height: petSize + badgeH,
                 child: MouseRegion(
                   opaque: false,
                   onEnter: (_) => _setHover(true),
                   onExit: (_) => _setHover(false),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        left: chromeOnRight ? petSize : 0,
-                        right: chromeOnRight ? 0 : petSize,
-                        top: 0,
-                        child: MouseRegion(
-                          onEnter: (_) => _setHover(true),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: chromeOnRight
-                                ? CrossAxisAlignment.start
-                                : CrossAxisAlignment.end,
-                            children: [
-                              if (showChrome && !teaser) _controls(context),
-                              if (teaser && !mini) _teaserCta(context),
-                              if (showBubble) _bubble(context),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: chromeOnRight ? 0 : chromeSide,
-                        top: chromeAbove,
-                        width: petSize,
-                        height: petSize,
-                        child: GestureDetector(
-                          onPanStart: (details) {
-                            _didDrag = false;
-                            _dragViewport = viewport;
-                            _dragPetOrigin = offset;
-                            _dragPointerOrigin = details.globalPosition;
-                          },
-                          onPanUpdate: (details) {
-                            final origin = _dragPetOrigin;
-                            final pointer = _dragPointerOrigin;
-                            final view = _dragViewport;
-                            if (origin == null || pointer == null || view == null) {
-                              return;
-                            }
-                            final delta = details.globalPosition - pointer;
-                            if (delta.distanceSquared > 25) _didDrag = true;
-                            _controller.moveOffset(origin + delta, view);
-                          },
-                          onPanEnd: (_) {
-                            _dragPetOrigin = null;
-                            _dragPointerOrigin = null;
-                            _dragViewport = null;
-                            _controller.commitOffset();
-                          },
-                          onTap: () {
-                            if (_didDrag) return;
-                            if (teaser) {
-                              _controller.openSubscription();
-                              return;
-                            }
-                            if (_controller.status == AiPetStatus.needsInput ||
-                                _controller.status == AiPetStatus.ready ||
-                                _controller.status == AiPetStatus.blocked) {
-                              _controller.openFocusedChat();
-                            } else {
-                              setState(() => _composeOpen = !_composeOpen);
-                            }
-                          },
-                          onLongPress: () => showAiPetSettingsSheet(
-                            context: context,
-                            controller: _controller,
-                          ),
-                          onSecondaryTap: () => showAiPetSettingsSheet(
-                            context: context,
-                            controller: _controller,
-                          ),
-                          child: Stack(
-                            children: [
-                              Tooltip(
-                                message: _statusLabel(_controller.status),
-                                child: AiPetCharacter(
-                                  status: _controller.status,
-                                  size: petSize,
-                                  reducedMotion: reduced,
-                                  mini: mini,
-                                ),
-                              ),
-                              Positioned(
-                                right: 4,
-                                top: 4,
-                                child: Container(
-                                  width: 12,
-                                  height: 12,
-                                  decoration: BoxDecoration(
-                                    color: _statusColor(
-                                      scheme,
-                                      _controller.status,
-                                    ),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: scheme.surface,
-                                      width: 2,
-                                    ),
+                  child: GestureDetector(
+                    onPanStart: (details) {
+                      _didDrag = false;
+                      _dragViewport = work;
+                      _dragPetOrigin = offset;
+                      _dragPointerOrigin = details.globalPosition;
+                    },
+                    onPanUpdate: (details) {
+                      final origin = _dragPetOrigin;
+                      final pointer = _dragPointerOrigin;
+                      final view = _dragViewport;
+                      if (origin == null || pointer == null || view == null) {
+                        return;
+                      }
+                      final delta = details.globalPosition - pointer;
+                      if (delta.distanceSquared > 25) _didDrag = true;
+                      _controller.moveOffset(
+                        origin + delta,
+                        view,
+                        petSize: layoutSize,
+                      );
+                    },
+                    onPanEnd: (_) {
+                      _dragPetOrigin = null;
+                      _dragPointerOrigin = null;
+                      _dragViewport = null;
+                      _controller.commitOffset();
+                    },
+                    onTap: () {
+                      if (_didDrag) return;
+                      if (teaser) {
+                        _controller.openSubscription();
+                        return;
+                      }
+                      if (_controller.status == AiPetStatus.needsInput ||
+                          _controller.status == AiPetStatus.ready ||
+                          _controller.status == AiPetStatus.blocked) {
+                        _controller.openFocusedChat();
+                        return;
+                      }
+                      setState(() {
+                        _dockOpen = !_dockOpen;
+                        if (!_dockOpen) {
+                          _composeOpen = false;
+                          _trayOpen = false;
+                        }
+                      });
+                    },
+                    onLongPress: () => showAiPetSettingsSheet(
+                      context: context,
+                      controller: _controller,
+                    ),
+                    onSecondaryTap: () => showAiPetSettingsSheet(
+                      context: context,
+                      controller: _controller,
+                    ),
+                    child: Semantics(
+                      button: true,
+                      label: '${t.aiPetName}, ${_statusLabel(_controller.status)}',
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: petSize,
+                            height: petSize,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Tooltip(
+                                  message: _statusLabel(_controller.status),
+                                  child: AiPetCharacter(
+                                    status: _controller.status,
+                                    size: petSize,
+                                    reducedMotion: reduced,
+                                    mini: mini,
+                                    allowSleep: _controller
+                                        .snapshot.alerts.isEmpty,
                                   ),
                                 ),
-                              ),
-                              if (_controller.hasOtherAttention)
-                                Positioned(
-                                  left: 4,
-                                  top: 4,
-                                  child: Tooltip(
-                                    message: t.aiPetOtherAttention,
-                                    child: Container(
-                                      width: 12,
-                                      height: 12,
-                                      decoration: BoxDecoration(
-                                        color: scheme.error,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: scheme.surface,
-                                          width: 2,
+                                if (_controller.hasOtherAttention)
+                                  PositionedDirectional(
+                                    start: 2,
+                                    top: 2,
+                                    child: Tooltip(
+                                      message: t.aiPetOtherAttention,
+                                      child: Container(
+                                        width: 10,
+                                        height: 10,
+                                        decoration: BoxDecoration(
+                                          color: scheme.error,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: scheme.surface,
+                                            width: 2,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
+                          if (!mini) _statusChip(context),
+                        ],
                       ),
-                      if (_composeOpen && !mini && !teaser)
-                        Positioned(
-                          left: chromeOnRight ? 0 : null,
-                          right: chromeOnRight ? null : 0,
-                          top: chromeAbove + petSize + 8,
-                          child: GestureDetector(
-                            onTap: () {},
-                            child: _composeBar(context),
-                          ),
-                        ),
-                      if (_trayOpen && !mini && !teaser)
-                        Positioned(
-                          left: chromeOnRight ? 0 : null,
-                          right: chromeOnRight ? null : 0,
-                          top: chromeAbove +
-                              petSize +
-                              (_composeOpen ? 88 : 8),
-                          child: GestureDetector(
-                            onTap: () {},
-                            child: _activityTray(context),
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
                 ),
               ),
+              if (showDock && !teaser)
+                _placeBeside(
+                  offset: offset,
+                  petSize: petSize,
+                  work: work,
+                  onRight: chromeOnRight,
+                  top: offset.dy,
+                  child: MouseRegion(
+                    onEnter: (_) => _setHover(true),
+                    child: _controls(context),
+                  ),
+                ),
+              if (teaser && !mini && !_controller.teaserDismissed)
+                _placeBeside(
+                  offset: offset,
+                  petSize: petSize,
+                  work: work,
+                  onRight: chromeOnRight,
+                  top: offset.dy - 8,
+                  child: _teaserCta(context),
+                ),
+              if (showBubble)
+                _placeBeside(
+                  offset: offset,
+                  petSize: petSize,
+                  work: work,
+                  onRight: chromeOnRight,
+                  top: offset.dy - 96,
+                  child: MouseRegion(
+                    onEnter: (_) => _setHover(true),
+                    child: _bubble(context),
+                  ),
+                ),
+              if (_composeOpen && !mini && !teaser)
+                Positioned(
+                  left: _clampLeft(offset.dx, 240, work.width),
+                  top: (offset.dy + petSize + 8)
+                      .clamp(8.0, (work.height - 72).clamp(8.0, work.height)),
+                  child: MouseRegion(
+                    onEnter: (_) => _setHover(true),
+                    child: _composeBar(context),
+                  ),
+                ),
+              if (_trayOpen && !mini && !teaser)
+                Positioned(
+                  left: _clampLeft(offset.dx, 260, work.width),
+                  top: (offset.dy +
+                          petSize +
+                          (_composeOpen ? 88 : 8))
+                      .clamp(8.0, (work.height - 160).clamp(8.0, work.height)),
+                  child: MouseRegion(
+                    onEnter: (_) => _setHover(true),
+                    child: _activityTray(context),
+                  ),
+                ),
             ],
           );
         },
+      ),
+    );
+  }
+
+  double _clampLeft(double petX, double width, double viewW) {
+    return petX.clamp(8.0, (viewW - width - 8).clamp(8.0, viewW));
+  }
+
+  Widget _placeBeside({
+    required Offset offset,
+    required double petSize,
+    required Size work,
+    required bool onRight,
+    required double top,
+    required Widget child,
+  }) {
+    const gap = 8.0;
+    final y = top.clamp(8.0, (work.height - 40).clamp(8.0, work.height));
+    if (onRight) {
+      return Positioned(
+        left: (offset.dx + petSize + gap).clamp(8.0, work.width - 48),
+        top: y,
+        child: child,
+      );
+    }
+    return Positioned(
+      right: (work.width - offset.dx + gap).clamp(8.0, work.width - 48),
+      top: y,
+      child: child,
+    );
+  }
+
+  Widget _statusChip(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final status = _controller.status;
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 96),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: scheme.surface.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: _statusColor(scheme, status).withValues(alpha: 0.7),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: _statusColor(scheme, status),
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                _statusLabel(status),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -407,22 +536,37 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     final text = _bubbleText();
     if (text.trim().isEmpty) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 220),
-        child: Material(
-          color: scheme.surfaceContainerHigh,
-          elevation: 2,
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: Text(
-              text,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+    final teaser = _controller.status == AiPetStatus.teaser &&
+        !_controller.teaserDismissed;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 220),
+      child: Material(
+        color: scheme.surfaceContainerHigh,
+        elevation: 2,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  text,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              if (teaser)
+                IconButton(
+                  tooltip: appL10n().aiPetDismissTeaser,
+                  visualDensity: VisualDensity.compact,
+                  style: _dockButtonStyle,
+                  icon: const Icon(Icons.close, size: 16),
+                  onPressed: _controller.dismissTeaser,
+                ),
+            ],
           ),
         ),
       ),
@@ -431,40 +575,44 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
 
   Widget _controls(BuildContext context) {
     final t = appL10n();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Material(
-        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(20),
-        child: Row(
+    return Material(
+      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.94),
+      elevation: 2,
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
               tooltip: t.aiPetCompose,
+              style: _dockButtonStyle,
               icon: const Icon(Icons.edit_outlined, size: 18),
-              onPressed: () => setState(() {
-                _composeOpen = !_composeOpen;
-                _trayOpen = false;
-              }),
+              onPressed: _onChatRoute
+                  ? null
+                  : () => setState(() {
+                        _composeOpen = !_composeOpen;
+                        _trayOpen = false;
+                        _dockOpen = true;
+                      }),
             ),
             IconButton(
               tooltip: t.aiPetActivity,
+              style: _dockButtonStyle,
               icon: const Icon(Icons.notifications_none_rounded, size: 18),
-              onPressed: () => setState(() {
-                _trayOpen = !_trayOpen;
-                _composeOpen = false;
-              }),
+              onPressed: _onChatRoute
+                  ? null
+                  : () => setState(() {
+                        _trayOpen = !_trayOpen;
+                        _composeOpen = false;
+                        _dockOpen = true;
+                      }),
             ),
-            if (_controller.status == AiPetStatus.needsInput)
-              IconButton(
-                tooltip: t.aiPetApprove,
-                icon: const Icon(Icons.check_circle_outline, size: 18),
-                onPressed: _controller.sending ? null : _controller.approveFocused,
-              ),
             if (_controller.status == AiPetStatus.blocked &&
                 (_controller.focused?.canContinue ?? false))
               IconButton(
                 tooltip: t.aiPetContinue,
+                style: _dockButtonStyle,
                 icon: const Icon(Icons.play_arrow_rounded, size: 18),
                 onPressed: _controller.sending
                     ? null
@@ -472,11 +620,13 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
               ),
             IconButton(
               tooltip: t.aiPetOpenChat,
+              style: _dockButtonStyle,
               icon: const Icon(Icons.chat_bubble_outline, size: 18),
               onPressed: _controller.openFocusedChat,
             ),
             IconButton(
               tooltip: t.aiPetHide,
+              style: _dockButtonStyle,
               icon: const Icon(Icons.visibility_off_outlined, size: 18),
               onPressed: _controller.toggleVisible,
             ),
@@ -488,53 +638,51 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
 
   Widget _composeBar(BuildContext context) {
     final t = appL10n();
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: SizedBox(
-        width: 240,
-        child: Material(
-          elevation: 3,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _compose,
-                    minLines: 1,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      border: InputBorder.none,
-                      hintText: t.aiPetSendHint,
-                    ),
-                    onSubmitted: (value) async {
-                      await _controller.sendPrompt(value);
-                      _compose.clear();
-                      setState(() => _composeOpen = false);
-                    },
+    return SizedBox(
+      width: 240,
+      child: Material(
+        elevation: 3,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _compose,
+                  minLines: 1,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
+                    hintText: t.aiPetSendHint,
                   ),
+                  onSubmitted: (value) async {
+                    await _controller.sendPrompt(value);
+                    _compose.clear();
+                    setState(() => _composeOpen = false);
+                  },
                 ),
-                IconButton(
-                  tooltip: t.aiPetSend,
-                  icon: _controller.sending
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.send_rounded, size: 18),
-                  onPressed: _controller.sending
-                      ? null
-                      : () async {
-                          await _controller.sendPrompt(_compose.text);
-                          _compose.clear();
-                          setState(() => _composeOpen = false);
-                        },
-                ),
-              ],
-            ),
+              ),
+              IconButton(
+                tooltip: t.aiPetSend,
+                style: _dockButtonStyle,
+                icon: _controller.sending
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.send_rounded, size: 18),
+                onPressed: _controller.sending
+                    ? null
+                    : () async {
+                        await _controller.sendPrompt(_compose.text);
+                        _compose.clear();
+                        setState(() => _composeOpen = false);
+                      },
+              ),
+            ],
           ),
         ),
       ),
@@ -545,71 +693,73 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     final t = appL10n();
     final items = _controller.snapshot.items;
     final alerts = _controller.snapshot.alerts;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: SizedBox(
-        width: 260,
-        child: Material(
-          elevation: 3,
-          borderRadius: BorderRadius.circular(16),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 280),
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              shrinkWrap: true,
-              children: [
-                if (items.isEmpty && alerts.isEmpty)
-                  ListTile(
-                    dense: true,
-                    title: Text(t.aiPetNoActivity),
+    return SizedBox(
+      width: 260,
+      child: Material(
+        elevation: 3,
+        borderRadius: BorderRadius.circular(16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 280),
+          child: ListView(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            shrinkWrap: true,
+            children: [
+              if (items.isEmpty && alerts.isEmpty)
+                ListTile(
+                  dense: true,
+                  title: Text(t.aiPetNoActivity),
+                ),
+              for (final item in items)
+                ListTile(
+                  dense: true,
+                  leading: Icon(
+                    _iconFor(item.petStatus),
+                    color: _statusColor(
+                      Theme.of(context).colorScheme,
+                      item.petStatus,
+                    ),
                   ),
-                for (final item in items)
+                  title: Text(
+                    item.title.isEmpty
+                        ? t.aiChatConversationFallbackTitle
+                        : item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    item.headline,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: () => _controller.openFocusedChat(item.sessionId),
+                ),
+              if (alerts.isNotEmpty) ...[
+                const Divider(height: 8),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 16,
+                    bottom: 4,
+                  ),
+                  child: Text(
+                    t.aiPetInsights,
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ),
+                for (final alert in alerts)
                   ListTile(
                     dense: true,
-                    leading: Icon(
-                      _iconFor(item.petStatus),
-                      color: _statusColor(
-                        Theme.of(context).colorScheme,
-                        item.petStatus,
-                      ),
-                    ),
+                    leading: const Icon(Icons.tips_and_updates_outlined),
                     title: Text(
-                      item.title.isEmpty ? t.aiChatConversationFallbackTitle : item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(
-                      item.headline,
+                      alert.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    onTap: () => _controller.openFocusedChat(item.sessionId),
+                    onTap: alert.actionPrompt == null
+                        ? null
+                        : () => _controller.sendAlertPrompt(alert.actionPrompt!),
                   ),
-                if (alerts.isNotEmpty) ...[
-                  const Divider(height: 8),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 16, bottom: 4),
-                    child: Text(
-                      t.aiPetInsights,
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ),
-                  for (final alert in alerts)
-                    ListTile(
-                      dense: true,
-                      leading: const Icon(Icons.tips_and_updates_outlined),
-                      title: Text(
-                        alert.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      onTap: alert.actionPrompt == null
-                          ? null
-                          : () => _controller.sendAlertPrompt(alert.actionPrompt!),
-                    ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
       ),
@@ -636,35 +786,32 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   Widget _teaserCta(BuildContext context) {
     final t = appL10n();
     final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
-        color: scheme.primary,
-        elevation: 2,
+    return Material(
+      color: scheme.primary,
+      elevation: 2,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: _controller.openSubscription,
         borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          onTap: _controller.openSubscription,
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 16,
-                  color: scheme.onPrimary,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  t.aiPetTeaserCta,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: scheme.onPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ],
-            ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.auto_awesome_rounded,
+                size: 16,
+                color: scheme.onPrimary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                t.aiPetTeaserCta,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: scheme.onPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+            ],
           ),
         ),
       ),

@@ -55348,16 +55348,23 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
 
   @override
-  String get aiPetTeaserBubble => 'یه پلن هوش مصنوعی فعال کن تا کمکت کنم!';
+  String get aiPetTeaserBubble => 'د مصنوعي ذهانت پلان فعال کړئ چې په حسابونو کې درسره مرسته وکړم.';
 
   @override
-  String get aiPetTeaserCta => 'امتحانش کن';
+  String get aiPetTeaserCta => 'و ازموئ';
 
   @override
-  String get aiPetTeaserTooltip => 'همراه هوشمند منتظرته';
+  String get aiPetTeaserTooltip => 'هوښیار ملګری ستاسو په تمه دی';
 
   @override
-  String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+  String get aiPetOtherAttention => 'بله خبره ستاسو په تمه ده';
+
+  @override
+  String get aiPetDismissTeaser => 'دا یادونه پټه کړئ';
+  @override
+  String get aiPetResetPosition => 'ځای بېرته تنظیم کړئ';
+  @override
+  String get aiPetTapHint => 'د چارو لپاره کلیک، د خوځولو لپاره راکښه، د تنظیماتو لپاره اوږد فشار. تایید په خبرو کې کېږي.';
 
   @override
   String get aSystemConfigurationPageShowUnverifiedContactReminder =>

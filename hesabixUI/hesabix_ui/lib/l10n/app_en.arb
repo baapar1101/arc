@@ -19130,5 +19130,8 @@
   "aiDesktopWorkingBanner": "AI is working with your desktop",
   "aiDesktopStop": "Stop",
   "aiToolSearchUiLocations": "Find in the app",
-  "aiToolGuideUser": "On-screen guide"
+  "aiToolGuideUser": "On-screen guide",
+  "aiPetDismissTeaser": "Hide this reminder",
+  "aiPetResetPosition": "Reset position",
+  "aiPetTapHint": "Tap to open actions, drag to move, long-press for settings. Approvals open in chat."
 }

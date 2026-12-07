@@ -55365,6 +55365,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aiPetOtherAttention => 'Başka bir sohbet seni bekliyor';
 
   @override
+  String get aiPetDismissTeaser => 'Bu hatırlatmayı gizle';
+  @override
+  String get aiPetResetPosition => 'Konumu sıfırla';
+  @override
+  String get aiPetTapHint => 'İşlemler için dokun, taşımak için sürükle, ayarlar için basılı tut. Onaylar sohbette açılır.';
+
+  @override
   String get aSystemConfigurationPageShowUnverifiedContactReminder =>
       'Doğrulanmamış e-posta/telefon hatırlatmasını göster';
 

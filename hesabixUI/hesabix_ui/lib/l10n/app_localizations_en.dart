@@ -55364,6 +55364,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiPetOtherAttention => 'Another conversation needs you';
 
   @override
+  String get aiPetDismissTeaser => 'Hide this reminder';
+  @override
+  String get aiPetResetPosition => 'Reset position';
+  @override
+  String get aiPetTapHint => 'Tap to open actions, drag to move, long-press for settings. Approvals open in chat.';
+
+  @override
   String get aSystemConfigurationPageShowUnverifiedContactReminder =>
       'Show unverified email/mobile reminder';
 

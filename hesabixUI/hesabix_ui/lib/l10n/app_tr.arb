@@ -180,5 +180,8 @@
   "aiDesktopWorkingBanner": "Yapay zeka masaüstünüzle çalışıyor",
   "aiDesktopStop": "Durdur",
   "aiToolSearchUiLocations": "Uygulamada yer bul",
-  "aiToolGuideUser": "Ekran rehberi"
+  "aiToolGuideUser": "Ekran rehberi",
+  "aiPetDismissTeaser": "Bu hatırlatmayı gizle",
+  "aiPetResetPosition": "Konumu sıfırla",
+  "aiPetTapHint": "İşlemler için dokun, taşımak için sürükle, ayarlar için basılı tut. Onaylar sohbette açılır."
 }
