@@ -3,6 +3,7 @@
 Runs only in disposable CI. The real HTTP and TLS stack and nonce/scope
 checks are exercised; PostgreSQL and Redis authorization are mocked.
 """
+from contextlib import ExitStack
 import os
 from pathlib import Path
 import shutil
@@ -28,6 +29,14 @@ HOST = "hybrid.example.invalid"
 
 class IntegratedRehearsalTests(unittest.TestCase):
     def test_edge_probe_over_real_tls_to_actual_readonly_routes(self):
+        self.rehearse(connected=False)
+
+    @unittest.skipUnless(os.environ.get("ARC_HYBRID_CONNECTED_CI") == "1",
+                         "Disposable PostgreSQL and Redis TLS fixture required")
+    def test_connected_dependency_rehearsal(self):
+        self.rehearse(connected=True)
+
+    def rehearse(self, *, connected):
         settings, env = fixture()
         env.update(ARC_STAGING_HTTP_ONLY="1", ARC_STAGING_CONNECTOR_READONLY="1",
                    ARC_STAGING_BUSINESS_ID="201", ARC_STAGING_PBX_ID="101")
@@ -40,10 +49,36 @@ class IntegratedRehearsalTests(unittest.TestCase):
             calls.append((business, pbx))
             return token == "disposable-ci"
 
-        with tempfile.TemporaryDirectory() as tmp, \
-                patch.object(backend, "isolate_startup", startup), \
-                patch.object(backend, "_verify_reader_target"), \
-                patch.object(backend, "_authorized", authorized):
+        token = "disposable-ci"
+        if connected:
+            from pydantic import SecretStr
+            from tests.test_arc_staging_connector_postgres import READ_DSN, DB
+            # Fixed disposable fixture identity; never consume an ambient DSN.
+            if os.environ.get("ARC_CONNECTOR_READONLY_CI") != "1":
+                raise RuntimeError("Disposable connector fixture required")
+            settings = settings.model_copy(update={
+                "arc_database_url": SecretStr(READ_DSN),
+                "arc_migration_database_url": None,
+                "arc_db_ssl_root_cert": os.environ["ARC_DB_SSL_ROOT_CERT"],
+                "arc_redis_ssl_root_cert": os.environ["ARC_REDIS_SSL_ROOT_CERT"],
+                **{"arc_" + role + "_redis_url": SecretStr(
+                    f"rediss://default:local-ci-only@127.0.0.1:{port}/0")
+                   for role, port in (("cache", 16379), ("queue", 16380), ("media", 16381))},
+            })
+            env.update(ARC_STAGING_EXPECTED_DB_HOST="127.0.0.1",
+                       ARC_STAGING_EXPECTED_DB_NAME=DB,
+                       ARC_STAGING_EXPECTED_DB_PORT="5432",
+                       ARC_STAGING_EXPECTED_CACHE_TARGET="127.0.0.1:16379",
+                       ARC_STAGING_EXPECTED_QUEUE_TARGET="127.0.0.1:16380",
+                       ARC_STAGING_EXPECTED_MEDIA_TARGET="127.0.0.1:16381")
+            token = "fixture-only"
+
+        with ExitStack() as stack:
+            tmp = stack.enter_context(tempfile.TemporaryDirectory())
+            if not connected:
+                stack.enter_context(patch.object(backend, "isolate_startup", startup))
+                stack.enter_context(patch.object(backend, "_verify_reader_target"))
+                stack.enter_context(patch.object(backend, "_authorized", authorized))
             root = Path(tmp)
             tls = root / "tls"
             state = root / "state"
@@ -92,11 +127,13 @@ class IntegratedRehearsalTests(unittest.TestCase):
                 original_resolve = socket.getaddrinfo
 
                 def resolve(host, *args, **kwargs):
-                    if host != HOST:
-                        raise AssertionError("Unexpected network destination")
-                    return original_resolve("127.0.0.1", *args, **kwargs)
+                    if host == HOST:
+                        return original_resolve("127.0.0.1", *args, **kwargs)
+                    if connected and host == "127.0.0.1":
+                        return original_resolve(host, *args, **kwargs)
+                    raise AssertionError("Unexpected network destination")
 
-                def config(token="disposable-ci", pbx=101):
+                def config(token=token, pbx=101):
                     return SimpleNamespace(
                         business_id=201, pbx_id=pbx,
                         child_env={"HESABIX_API_URL": "https://" + HOST + ":9444",
@@ -118,7 +155,8 @@ class IntegratedRehearsalTests(unittest.TestCase):
                             probe_business_api(config(token="wrong-synthetic"))
                         with self.assertRaises(RuntimeError):
                             probe_business_api(config(pbx=102))
-                    self.assertEqual(calls, [(201, 101), (201, 101)])
+                    if not connected:
+                        self.assertEqual(calls, [(201, 101), (201, 101)])
                 self.assertNotIn("app.main", sys.modules)
             finally:
                 if proxy is not None:
@@ -131,7 +169,8 @@ class IntegratedRehearsalTests(unittest.TestCase):
                 server.should_exit = True
                 thread.join(timeout=10)
                 self.assertFalse(thread.is_alive())
-            print("ARC_HYBRID_CONNECTOR_TLS_REHEARSAL_OK datastore_mocked=true production_ready=false")
+            print("ARC_HYBRID_CONNECTOR_TLS_REHEARSAL_OK "
+                  f"datastore_mocked={str(not connected).lower()} production_ready=false")
 
 
 if __name__ == "__main__":
