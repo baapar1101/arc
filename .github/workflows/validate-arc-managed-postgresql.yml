@@ -315,7 +315,7 @@ jobs:
           import sys
           from xml.etree import ElementTree as ET
           cases = ET.parse(sys.argv[1]).findall(".//testcase")
-          assert len(cases) >= 7, "Expected all DTMF and hangup integration scenarios"
+          assert len(cases) == 8, "Expected six DTMF/hangup and two multi-session integration scenarios"
           assert not any(c.find(tag) is not None for c in cases
                          for tag in ("skipped", "failure", "error")), "DTMF qualification incomplete"
           print(f"ARC_DTMF_INTEGRATION_VERIFIED cases={len(cases)} skipped=0")
