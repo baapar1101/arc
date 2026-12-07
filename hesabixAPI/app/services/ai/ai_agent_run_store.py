@@ -177,6 +177,34 @@ def persist_agent_run_checkpoint(
         )
 
 
+def dismiss_awaiting_approval_runs(
+    db: Session,
+    *,
+    session_id: int,
+    user_id: int,
+    run_id: Optional[str] = None,
+    stop_reason: str = "stale_approval",
+) -> int:
+    """تأییدهای کهنه/بدون کارت را از صندوق همراه و resume حذف می‌کند."""
+    q = db.query(AIAgentRun).filter(
+        AIAgentRun.session_id == session_id,
+        AIAgentRun.user_id == user_id,
+        AIAgentRun.status == AIAgentRunStatus.AWAITING_APPROVAL,
+    )
+    if run_id:
+        q = q.filter(AIAgentRun.run_id == str(run_id))
+    now = datetime.utcnow()
+    updated = q.update(
+        {
+            "status": AIAgentRunStatus.INTERRUPTED,
+            "stop_reason": stop_reason,
+            "updated_at": now,
+        },
+        synchronize_session=False,
+    )
+    return int(updated or 0)
+
+
 def get_owned_agent_run(
     db: Session,
     *,

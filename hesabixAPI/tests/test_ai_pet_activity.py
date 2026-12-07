@@ -38,6 +38,17 @@ def test_aggregate_priority_needs_input_first():
     assert pick_aggregate_pet_status([]) == PET_STATUS_IDLE
 
 
+def test_stale_awaiting_approval_is_not_fresh():
+    from datetime import datetime, timedelta
+
+    from app.services.ai.ai_write_guard import is_stale_approval_timestamp
+
+    now = datetime(2026, 12, 7, 8, 0, 0)
+    assert is_stale_approval_timestamp(now - timedelta(hours=3), now=now) is True
+    assert is_stale_approval_timestamp(now - timedelta(minutes=20), now=now) is False
+    assert is_stale_approval_timestamp(None, now=now) is True
+
+
 def test_ai_pet_enabled_for_all_defaults_true():
     from app.services.system_settings_service import is_ai_pet_enabled_for_all
 

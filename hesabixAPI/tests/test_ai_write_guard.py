@@ -101,6 +101,63 @@ def test_is_write_function_fail_closed_unknown_with_registry():
     assert is_readonly_function("drop_all_tables", reg) is False
 
 
+def test_pending_approvals_from_history_skips_stale_and_parses_json():
+    from datetime import datetime, timedelta
+
+    from app.services.ai.ai_write_guard import (
+        APPROVAL_LOOKUP_STATUS_MISSING,
+        APPROVAL_LOOKUP_STATUS_OK,
+        APPROVAL_LOOKUP_STATUS_STALE,
+        pending_approvals_from_history,
+    )
+
+    required = build_approval_required_result("create_person", {"name": "علی"})
+    now = datetime(2026, 12, 7, 5, 0, 0)
+    fresh = {
+        "role": "assistant",
+        "created_at": now - timedelta(minutes=10),
+        "function_results": {"call-1": {"name": "create_person", "result": required}},
+    }
+    ops, status = pending_approvals_from_history([fresh], now=now)
+    assert status == APPROVAL_LOOKUP_STATUS_OK
+    assert ops[0]["function"] == "create_person"
+
+    stale = {
+        "role": "assistant",
+        "created_at": now - timedelta(hours=5),
+        "function_results": {"call-1": {"name": "create_person", "result": required}},
+    }
+    ops, status = pending_approvals_from_history([stale], now=now)
+    assert status == APPROVAL_LOOKUP_STATUS_STALE
+    assert ops
+
+    empty, missing = pending_approvals_from_history(
+        [{"role": "user", "content": "hi"}], now=now
+    )
+    assert missing == APPROVAL_LOOKUP_STATUS_MISSING
+    assert empty == []
+
+    superseded, status = pending_approvals_from_history(
+        [
+            {
+                "role": "assistant",
+                "created_at": now - timedelta(minutes=8),
+                "function_results": {
+                    "call-1": {"name": "create_person", "result": required}
+                },
+            },
+            {
+                "role": "assistant",
+                "created_at": now - timedelta(minutes=1),
+                "function_results": {"_agent_run": {"status": "completed"}},
+            },
+        ],
+        now=now,
+    )
+    assert status == APPROVAL_LOOKUP_STATUS_MISSING
+    assert superseded == []
+
+
 def test_extract_pending_approval_ops_from_nested_results():
     from app.services.ai.ai_write_guard import extract_pending_approval_ops
 

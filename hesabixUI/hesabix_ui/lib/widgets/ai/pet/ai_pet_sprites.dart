@@ -1,6 +1,20 @@
 import 'ai_pet_status.dart';
 
-/// فریم‌های گربه برای هر وضعیت همراه.
+enum AiPetMotion { still, breathe, bob, nod, bounce, shake }
+
+class AiPetClip {
+  final String asset;
+  final Duration hold;
+  final AiPetMotion motion;
+
+  const AiPetClip(
+    this.asset,
+    this.hold, {
+    this.motion = AiPetMotion.breathe,
+  });
+}
+
+/// فریم‌های گربه برای هر وضعیت همراه — کلیپ با نگه‌داشت، نه اسلایدشو.
 abstract final class AiPetSprites {
   static const prefix = 'assets/images/pet';
 
@@ -23,39 +37,53 @@ abstract final class AiPetSprites {
   static const needsInputGif = '$prefix/needs_input.gif';
   static const blockedGif = '$prefix/blocked.gif';
 
-  static List<String> framesFor(AiPetStatus status) {
+  static List<AiPetClip> clipsFor(AiPetStatus status) {
     switch (status) {
       case AiPetStatus.idle:
-        return const [wave, reading, sleep];
+        return const [
+          AiPetClip(wave, Duration(seconds: 5)),
+          AiPetClip(wave2, Duration(milliseconds: 280), motion: AiPetMotion.still),
+          AiPetClip(wave, Duration(seconds: 4)),
+          AiPetClip(reading, Duration(seconds: 8)),
+          AiPetClip(sleep, Duration(seconds: 10)),
+        ];
       case AiPetStatus.running:
-        return const [laptop, calculator, desktop];
+        return const [
+          AiPetClip(laptop, Duration(milliseconds: 780), motion: AiPetMotion.bob),
+          AiPetClip(typing2, Duration(milliseconds: 780), motion: AiPetMotion.bob),
+        ];
       case AiPetStatus.needsInput:
-        return const [waiting, question];
+        return const [
+          AiPetClip(waiting, Duration(seconds: 4), motion: AiPetMotion.nod),
+          AiPetClip(question, Duration(milliseconds: 1600), motion: AiPetMotion.bob),
+        ];
       case AiPetStatus.ready:
-        return const [celebrate, wave];
+        return const [
+          AiPetClip(celebrate, Duration(milliseconds: 1400), motion: AiPetMotion.bounce),
+          AiPetClip(wave, Duration(seconds: 5)),
+          AiPetClip(wave2, Duration(milliseconds: 280), motion: AiPetMotion.still),
+          AiPetClip(wave, Duration(seconds: 4)),
+        ];
       case AiPetStatus.blocked:
-        return const [blocked];
+        return const [
+          AiPetClip(blocked, Duration(milliseconds: 900), motion: AiPetMotion.shake),
+          AiPetClip(blocked, Duration(seconds: 4), motion: AiPetMotion.still),
+        ];
       case AiPetStatus.teaser:
-        return const [wave, waiting, question, celebrate];
+        return const [
+          AiPetClip(wave, Duration(seconds: 4)),
+          AiPetClip(wave2, Duration(milliseconds: 280), motion: AiPetMotion.still),
+          AiPetClip(wave, Duration(seconds: 3)),
+          AiPetClip(question, Duration(milliseconds: 1400), motion: AiPetMotion.bob),
+        ];
     }
   }
 
-  static String stillFor(AiPetStatus status) => framesFor(status).first;
+  static List<String> framesFor(AiPetStatus status) =>
+      clipsFor(status).map((clip) => clip.asset).toList();
 
-  static Duration frameDuration(AiPetStatus status) {
-    switch (status) {
-      case AiPetStatus.running:
-        return const Duration(milliseconds: 280);
-      case AiPetStatus.ready:
-        return const Duration(milliseconds: 340);
-      case AiPetStatus.needsInput:
-        return const Duration(milliseconds: 420);
-      case AiPetStatus.blocked:
-        return const Duration(milliseconds: 480);
-      case AiPetStatus.idle:
-        return const Duration(milliseconds: 1100);
-      case AiPetStatus.teaser:
-        return const Duration(milliseconds: 900);
-    }
-  }
+  static String stillFor(AiPetStatus status) => clipsFor(status).first.asset;
+
+  static Duration frameDuration(AiPetStatus status) =>
+      clipsFor(status).first.hold;
 }

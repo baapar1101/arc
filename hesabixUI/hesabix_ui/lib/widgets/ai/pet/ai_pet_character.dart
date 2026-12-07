@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'ai_pet_sprites.dart';
@@ -22,45 +24,71 @@ class AiPetCharacter extends StatefulWidget {
 }
 
 class _AiPetCharacterState extends State<AiPetCharacter>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _frames;
+    with TickerProviderStateMixin {
+  static const _crossfade = Duration(milliseconds: 240);
+
+  late final AnimationController _hold;
+  late final AnimationController _loop;
+  late final AnimationController _fade;
   int _index = 0;
+  String _shown = AiPetSprites.wave;
+  String _incoming = AiPetSprites.wave;
 
-  List<String> get _assets => AiPetSprites.framesFor(widget.status);
+  List<AiPetClip> get _clips => AiPetSprites.clipsFor(widget.status);
 
-  bool get _shouldAnimate =>
-      !widget.reducedMotion && !widget.mini && _assets.length > 1;
+  AiPetClip get _clip => _clips[_index % _clips.length];
+
+  bool get _shouldAnimate => !widget.reducedMotion && !widget.mini;
 
   @override
   void initState() {
     super.initState();
-    _frames = AnimationController(
+    _shown = AiPetSprites.stillFor(widget.status);
+    _incoming = _shown;
+    _hold = AnimationController(vsync: this);
+    _loop = AnimationController(
       vsync: this,
-      duration: AiPetSprites.frameDuration(widget.status),
-    )
-      ..addStatusListener(_onStatus)
-      ..addListener(_onTick);
+      duration: const Duration(milliseconds: 2200),
+    );
+    _fade = AnimationController(vsync: this, duration: _crossfade);
+    _hold.addStatusListener(_onHoldDone);
     if (_shouldAnimate) {
-      _frames.forward();
+      _armHold();
+      _loop.repeat();
     }
   }
 
-  void _onTick() {
-    if (mounted &&
-        (widget.status == AiPetStatus.running ||
-            widget.status == AiPetStatus.teaser)) {
-      setState(() {});
-    }
+  void _armHold() {
+    _hold
+      ..duration = _clip.hold
+      ..forward(from: 0);
   }
 
-  void _onStatus(AnimationStatus status) {
+  void _finishFade() {
+    if (!mounted) return;
+    setState(() => _shown = _incoming);
+    _fade.value = 0;
+    if (_shouldAnimate) _armHold();
+  }
+
+  void _onHoldDone(AnimationStatus status) {
     if (status != AnimationStatus.completed || !mounted || !_shouldAnimate) {
       return;
     }
-    setState(() => _index = (_index + 1) % _assets.length);
-    _frames
-      ..duration = AiPetSprites.frameDuration(widget.status)
-      ..forward(from: 0);
+    if (_fade.isAnimating) return;
+    if (_clips.length < 2) {
+      _armHold();
+      return;
+    }
+    final next = (_index + 1) % _clips.length;
+    final nextAsset = _clips[next].asset;
+    _index = next;
+    if (nextAsset == _shown) {
+      _armHold();
+      return;
+    }
+    setState(() => _incoming = nextAsset);
+    _fade.forward(from: 0).whenComplete(_finishFade);
   }
 
   @override
@@ -68,49 +96,108 @@ class _AiPetCharacterState extends State<AiPetCharacter>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.status != widget.status) {
       _index = 0;
-      _frames.duration = AiPetSprites.frameDuration(widget.status);
+      _incoming = AiPetSprites.stillFor(widget.status);
+      if (_incoming != _shown) {
+        _fade.forward(from: 0).whenComplete(_finishFade);
+      } else if (_shouldAnimate) {
+        _armHold();
+      }
     }
-    if (_shouldAnimate && !_frames.isAnimating) {
-      _frames.forward(from: 0);
-    } else if (!_shouldAnimate) {
-      _frames.stop();
+    if (_shouldAnimate) {
+      if (!_loop.isAnimating) _loop.repeat();
+      if (!_hold.isAnimating && !_fade.isAnimating) _armHold();
+    } else {
+      _hold.stop();
+      _loop.stop();
       _index = 0;
+      _shown = AiPetSprites.stillFor(widget.status);
+      _incoming = _shown;
     }
   }
 
   @override
   void dispose() {
-    _frames.dispose();
+    _hold.dispose();
+    _loop.dispose();
+    _fade.dispose();
     super.dispose();
+  }
+
+  Widget _frame(String asset) {
+    return Image.asset(
+      asset,
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      gaplessPlayback: true,
+      errorBuilder: (context, error, stack) {
+        return Icon(
+          Icons.pets_rounded,
+          size: widget.size * 0.72,
+          color: Theme.of(context).colorScheme.primary,
+        );
+      },
+    );
+  }
+
+  Widget _withMotion(Widget child, double t) {
+    final motion = _shouldAnimate ? _clip.motion : AiPetMotion.still;
+    switch (motion) {
+      case AiPetMotion.breathe:
+        final s = 1.0 + 0.016 * math.sin(t * math.pi * 2);
+        return Transform.scale(
+          scale: s,
+          alignment: Alignment.bottomCenter,
+          child: child,
+        );
+      case AiPetMotion.bob:
+        return Transform.translate(
+          offset: Offset(0, -3.6 * math.sin(t * math.pi * 2)),
+          child: child,
+        );
+      case AiPetMotion.nod:
+        final y = -2.4 * math.pow(math.sin(t * math.pi * 2), 2).toDouble();
+        return Transform.translate(offset: Offset(0, y), child: child);
+      case AiPetMotion.bounce:
+        final s = 1.0 + 0.055 * math.sin(_hold.value * math.pi);
+        return Transform.scale(
+          scale: s,
+          alignment: Alignment.bottomCenter,
+          child: child,
+        );
+      case AiPetMotion.shake:
+        return Transform.rotate(
+          angle: 0.035 * math.sin(t * math.pi * 8),
+          alignment: Alignment.bottomCenter,
+          child: child,
+        );
+      case AiPetMotion.still:
+        return child;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final asset = widget.mini || widget.reducedMotion
-        ? AiPetSprites.stillFor(widget.status)
-        : _assets[_index % _assets.length];
-    final bounce = !widget.reducedMotion &&
-            (widget.status == AiPetStatus.running ||
-                widget.status == AiPetStatus.teaser)
-        ? 1.0 + (widget.status == AiPetStatus.teaser ? 0.045 : 0.03) * _frames.value
-        : 1.0;
-    return Transform.scale(
-      scale: bounce,
-      child: Image.asset(
-        asset,
-        width: widget.size,
-        height: widget.size,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.medium,
-        gaplessPlayback: true,
-        errorBuilder: (context, error, stack) {
-          return Icon(
-            Icons.pets_rounded,
-            size: widget.size * 0.72,
-            color: Theme.of(context).colorScheme.primary,
-          );
-        },
-      ),
+    return AnimatedBuilder(
+      animation: Listenable.merge([_loop, _hold, _fade]),
+      builder: (context, _) {
+        final fade = Curves.easeInOut.transform(_fade.value);
+        return _withMotion(
+          SizedBox(
+            width: widget.size,
+            height: widget.size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Opacity(opacity: 1.0 - fade, child: _frame(_shown)),
+                if (fade > 0) Opacity(opacity: fade, child: _frame(_incoming)),
+              ],
+            ),
+          ),
+          _loop.value,
+        );
+      },
     );
   }
 }

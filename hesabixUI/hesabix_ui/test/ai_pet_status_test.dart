@@ -154,4 +154,14 @@ void main() {
       expect(AiPetSprites.stillFor(status), startsWith('assets/images/pet/'));
     }
   });
+
+  test('idle clips hold a pose instead of flashing unrelated photos', () {
+    final clips = AiPetSprites.clipsFor(AiPetStatus.idle);
+    expect(clips.length, greaterThan(1));
+    expect(clips.first.hold.inMilliseconds, greaterThanOrEqualTo(4000));
+    expect(clips.every((c) => c.hold.inMilliseconds >= 250), isTrue);
+    final running = AiPetSprites.clipsFor(AiPetStatus.running);
+    expect(running.map((c) => c.asset).toSet(), isNot(contains(AiPetSprites.sleep)));
+    expect(running.map((c) => c.asset).toSet(), isNot(contains(AiPetSprites.calculator)));
+  });
 }

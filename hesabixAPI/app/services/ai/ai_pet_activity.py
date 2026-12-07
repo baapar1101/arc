@@ -12,7 +12,10 @@ from adapters.db.models.ai_chat_message import AIChatMessage, MessageRole
 from adapters.db.models.ai_chat_session import AIChatSession
 from app.services.ai.ai_run_hub import agent_run_hub, is_running_row_fresh
 from app.services.ai.chat_message_builder import parse_json_field
-from app.services.ai.ai_write_guard import extract_pending_approval_ops
+from app.services.ai.ai_write_guard import (
+    extract_pending_approval_ops,
+    is_stale_approval_timestamp,
+)
 
 PET_STATUS_NEEDS_INPUT = "needs_input"
 PET_STATUS_BLOCKED = "blocked"
@@ -38,6 +41,7 @@ _ACTIVE_STATUSES = (
 
 _READY_WINDOW = timedelta(minutes=20)
 _ACTIVITY_LIMIT = 20
+_STALE_APPROVAL_STOP = "stale_approval"
 
 
 def pet_status_for_run(
@@ -196,8 +200,19 @@ def list_pet_activity(
     for row, session in rows:
         if session.id in seen_sessions:
             continue
+        if (
+            row.status == AIAgentRunStatus.INTERRUPTED
+            and (row.stop_reason or "") == _STALE_APPROVAL_STOP
+        ):
+            continue
+        item = _item_from_row(db, row, session)
+        if item["pet_status"] == PET_STATUS_NEEDS_INPUT:
+            if not item.get("approval_ops"):
+                continue
+            if is_stale_approval_timestamp(row.updated_at):
+                continue
         seen_sessions.add(session.id)
-        items.append(_item_from_row(db, row, session))
+        items.append(item)
         if len(items) >= limit:
             break
 

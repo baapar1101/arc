@@ -219,15 +219,23 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
           final petSize = mini ? 72.0 : _controller.size;
           final teaser = _controller.needsPlan;
           final showChrome = teaser || _hover || _composeOpen || _trayOpen;
+          final showBubble = !mini &&
+              (showChrome ||
+                  _controller.status == AiPetStatus.needsInput ||
+                  _controller.status == AiPetStatus.running ||
+                  _controller.status == AiPetStatus.ready ||
+                  _controller.status == AiPetStatus.blocked ||
+                  _controller.status == AiPetStatus.teaser);
           final scheme = Theme.of(context).colorScheme;
           const chromeAbove = 120.0;
           final chromeBelow = (_composeOpen || _trayOpen) ? 320.0 : 16.0;
           const chromeSide = 140.0;
+          final chromeOnRight = offset.dx + petSize / 2 < viewport.width * 0.55;
 
           return Stack(
             children: [
               Positioned(
-                left: offset.dx - chromeSide,
+                left: chromeOnRight ? offset.dx : offset.dx - chromeSide,
                 top: offset.dy - chromeAbove,
                 width: petSize + chromeSide,
                 height: petSize + chromeAbove + chromeBelow,
@@ -239,23 +247,26 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                     clipBehavior: Clip.none,
                     children: [
                       Positioned(
-                        right: 0,
+                        left: chromeOnRight ? petSize : 0,
+                        right: chromeOnRight ? 0 : petSize,
                         top: 0,
                         child: MouseRegion(
                           onEnter: (_) => _setHover(true),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.end,
+                            crossAxisAlignment: chromeOnRight
+                                ? CrossAxisAlignment.start
+                                : CrossAxisAlignment.end,
                             children: [
                               if (showChrome && !teaser) _controls(context),
                               if (teaser && !mini) _teaserCta(context),
-                              if (!mini) _bubble(context),
+                              if (showBubble) _bubble(context),
                             ],
                           ),
                         ),
                       ),
                       Positioned(
-                        left: chromeSide,
+                        left: chromeOnRight ? 0 : chromeSide,
                         top: chromeAbove,
                         width: petSize,
                         height: petSize,
@@ -361,7 +372,8 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                       ),
                       if (_composeOpen && !mini && !teaser)
                         Positioned(
-                          right: 0,
+                          left: chromeOnRight ? 0 : null,
+                          right: chromeOnRight ? null : 0,
                           top: chromeAbove + petSize + 8,
                           child: GestureDetector(
                             onTap: () {},
@@ -370,7 +382,8 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                         ),
                       if (_trayOpen && !mini && !teaser)
                         Positioned(
-                          right: 0,
+                          left: chromeOnRight ? 0 : null,
+                          right: chromeOnRight ? null : 0,
                           top: chromeAbove +
                               petSize +
                               (_composeOpen ? 88 : 8),

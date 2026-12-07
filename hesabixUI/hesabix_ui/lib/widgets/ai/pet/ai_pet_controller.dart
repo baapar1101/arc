@@ -277,13 +277,30 @@ class AiPetController extends ChangeNotifier {
     }
   }
 
+  bool _isStaleApprovalError(Object error, [AiPetActivityItem? item]) {
+    final text = ErrorExtractor.userMessage(error).toLowerCase();
+    final raw = '${error.toString()} $text'.toLowerCase();
+    if (raw.contains('approval_not_found') ||
+        raw.contains('run_not_resumable') ||
+        raw.contains('stale_approval')) {
+      return true;
+    }
+    final updated = item?.updatedAt;
+    if (updated == null) return false;
+    final age = DateTime.now().toUtc().difference(updated.toUtc());
+    if (age < const Duration(hours: 2)) return false;
+    return raw.contains('internal_server') ||
+        raw.contains('internal server') ||
+        raw.contains('خطای داخلی');
+  }
+
   Future<void> approveFocused() async {
     if (needsPlan) {
       openSubscription();
       return;
     }
     final item = focused;
-    if (item == null || item.runId == null || item.runId!.isEmpty) {
+    if (item == null) {
       _toast(appL10n().aiPetApproveFailed);
       return;
     }
@@ -292,21 +309,38 @@ class AiPetController extends ChangeNotifier {
     _streamCancel?.cancel();
     _streamCancel = CancelToken();
     try {
-      await for (final chunk in _ai.continueAgentRunStream(
-        sessionId: item.sessionId,
-        runId: item.runId!,
-        approveWrites: true,
-        cancelToken: _streamCancel,
-      )) {
+      final runId = item.runId;
+      final stream = (runId != null && runId.isNotEmpty)
+          ? _ai.continueAgentRunStream(
+              sessionId: item.sessionId,
+              runId: runId,
+              approveWrites: true,
+              cancelToken: _streamCancel,
+            )
+          : _ai.sendMessageStream(
+              sessionId: item.sessionId,
+              content: '',
+              approveWrites: true,
+              silent: true,
+              cancelToken: _streamCancel,
+            );
+      await for (final chunk in stream) {
         if (!_alive) return;
         if (chunk.error != null && chunk.error!.isNotEmpty) {
-          lastError = chunk.error;
+          if (_isStaleApprovalError(chunk.error!, item)) {
+            lastError = null;
+          } else {
+            lastError = chunk.error;
+            _toast(lastError);
+          }
           break;
         }
         if (chunk.done) break;
       }
     } catch (e) {
-      if (!_isCancel(e)) {
+      if (_isCancel(e) || _isStaleApprovalError(e, item)) {
+        lastError = null;
+      } else {
         lastError = ErrorExtractor.userMessage(e);
         _toast(lastError);
       }

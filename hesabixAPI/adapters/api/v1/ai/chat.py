@@ -322,15 +322,36 @@ def _approval_from_result_entry(entry: Any) -> Optional[Dict[str, Any]]:
 
 
 def _extract_pending_write_approvals(messages: List[AIChatMessage]) -> List[Dict[str, Any]]:
-    """فقط approvalهای آخرین پاسخ assistant را معتبر می‌داند."""
-    from app.services.ai.ai_write_guard import extract_pending_approval_ops
+    """کارت تأیید تازه از تاریخچه؛ پیام خیلی قدیمی نادیده گرفته می‌شود."""
+    from app.services.ai.ai_write_guard import (
+        APPROVAL_LOOKUP_STATUS_OK,
+        pending_approvals_from_history,
+    )
 
-    for msg in reversed(messages):
-        role = msg.role if isinstance(msg.role, str) else getattr(msg.role, "value", str(msg.role))
-        if role != MessageRole.ASSISTANT.value:
-            continue
-        return extract_pending_approval_ops(parse_json_field(msg.function_results))
-    return []
+    try:
+        ops, status = pending_approvals_from_history(messages)
+    except Exception:
+        logger.warning("Failed to extract pending write approvals", exc_info=True)
+        return []
+    if status != APPROVAL_LOOKUP_STATUS_OK:
+        return []
+    return ops
+
+
+async def _iter_noop_done_sse(run_id: Optional[str] = None):
+    from app.services.ai.ai_stream_helpers import format_sse_payload
+
+    payload: Dict[str, Any] = {
+        "type": "done",
+        "done": True,
+        "content": "",
+        "awaiting_approval": False,
+        "message_id": None,
+        "usage": None,
+    }
+    if run_id:
+        payload["run_id"] = run_id
+    yield format_sse_payload(payload)
 
 
 def _session_execution_mode(session: AIChatSession) -> str:
@@ -1407,6 +1428,44 @@ async def send_message(
         else []
     )
     if approve_writes and not approved_write_calls:
+        from app.services.ai.ai_write_guard import (
+            APPROVAL_LOOKUP_STATUS_STALE,
+            pending_approvals_from_history,
+        )
+        from app.services.ai.ai_agent_run_store import dismiss_awaiting_approval_runs
+
+        try:
+            _ops, lookup = pending_approvals_from_history(previous_messages)
+        except Exception:
+            logger.warning(
+                "Failed to inspect write approvals for session %s",
+                session_id,
+                exc_info=True,
+            )
+            lookup = APPROVAL_LOOKUP_STATUS_STALE
+        if lookup == APPROVAL_LOOKUP_STATUS_STALE:
+            try:
+                dismiss_awaiting_approval_runs(
+                    db,
+                    session_id=session_id,
+                    user_id=ctx.get_user_id(),
+                )
+                db.commit()
+            except Exception:
+                logger.warning(
+                    "Failed to dismiss stale write approval for session %s",
+                    session_id,
+                    exc_info=True,
+                )
+                db.rollback()
+            if stream:
+                db.close()
+                return StreamingResponse(
+                    _iter_noop_done_sse(),
+                    media_type="text/event-stream",
+                    headers=_sse_stream_headers(),
+                )
+            return success_response({"awaiting_approval": False, "content": ""}, request)
         raise ApiError("APPROVAL_NOT_FOUND", "APPROVAL_NOT_FOUND",
             http_status=400,
         )
@@ -2666,14 +2725,109 @@ async def continue_agent_run(
         db.commit()
         db.refresh(row)
 
+    approve_writes = bool(body.approve_writes)
+    message_repo = AIChatMessageRepository(db)
+    previous_messages = message_repo.get_session_messages(session_id, limit=50)
+
+    if row.status == AIAgentRunStatus.AWAITING_APPROVAL:
+        from app.services.ai.ai_write_approval_turn import (
+            SILENT_WRITE_APPROVAL_LLM_TURN,
+            last_real_user_query,
+        )
+        from app.services.ai.ai_write_guard import (
+            APPROVAL_LOOKUP_STATUS_OK,
+            pending_approvals_from_history,
+        )
+        from app.services.ai.ai_agent_run_store import dismiss_awaiting_approval_runs
+
+        if not approve_writes:
+            raise ApiError(
+                "RUN_NOT_RESUMABLE",
+                "RUN_NOT_RESUMABLE",
+                http_status=409,
+            )
+        try:
+            approved_write_calls, lookup = pending_approvals_from_history(
+                previous_messages
+            )
+        except Exception:
+            logger.warning(
+                "Failed to read write approvals for run %s", run_id, exc_info=True
+            )
+            approved_write_calls, lookup = [], "stale"
+        if lookup != APPROVAL_LOOKUP_STATUS_OK:
+            try:
+                dismiss_awaiting_approval_runs(
+                    db,
+                    session_id=session_id,
+                    user_id=ctx.get_user_id(),
+                    run_id=run_id,
+                )
+                db.commit()
+            except Exception:
+                logger.warning(
+                    "Failed to dismiss stale approval for run %s",
+                    run_id,
+                    exc_info=True,
+                )
+                db.rollback()
+            db.close()
+            return StreamingResponse(
+                _iter_noop_done_sse(run_id),
+                media_type="text/event-stream",
+                headers=_sse_stream_headers(),
+            )
+
+        execution_mode = _resolve_request_execution_mode(session, body.execution_mode)
+        exploration_mode = exploration_mode_for_execution(execution_mode)
+        session.execution_mode = execution_mode
+        messages = build_llm_messages_from_history(previous_messages)
+        messages.append({"role": "user", "content": SILENT_WRITE_APPROVAL_LLM_TURN})
+        message_content = last_real_user_query(previous_messages) or "تأیید عملیات"
+        checkpoint = run_to_checkpoint(row)
+        _ensure_chat_availability(
+            db,
+            ctx,
+            session.business_id,
+            user_text=message_content,
+            model=body.model,
+            messages=messages,
+        )
+        business_id = session.business_id
+        db.commit()
+        db.close()
+        if not stream:
+            raise ApiError(
+                "STREAM_REQUIRED",
+                "STREAM_REQUIRED",
+                http_status=400,
+            )
+        return StreamingResponse(
+            _stream_message_response(
+                session_id=session_id,
+                messages=messages,
+                ctx=ctx,
+                business_id=business_id,
+                previous_messages=previous_messages,
+                message_content=message_content,
+                approve_writes=True,
+                approved_write_calls=approved_write_calls,
+                exploration_mode=exploration_mode,
+                execution_mode=execution_mode,
+                request_model=body.model,
+                resume_from_run=checkpoint,
+                last_event_id=last_event_id,
+            ),
+            media_type="text/event-stream",
+            headers=_sse_stream_headers(),
+        )
+
     if row.status not in AIAgentRunStatus.RESUMABLE:
         raise ApiError("RUN_NOT_RESUMABLE", "RUN_NOT_RESUMABLE",
             http_status=409,
         )
 
     checkpoint = run_to_checkpoint(row)
-    message_repo = AIChatMessageRepository(db)
-    previous_messages = message_repo.get_session_messages(session_id, limit=50)
     messages = build_llm_messages_from_history(previous_messages)
     messages.append(
         {"role": "user", "content": build_resume_continue_prompt(checkpoint)}
@@ -2690,7 +2844,6 @@ async def continue_agent_run(
     execution_mode = _resolve_request_execution_mode(session, body.execution_mode)
     exploration_mode = exploration_mode_for_execution(execution_mode)
     session.execution_mode = execution_mode
-    approve_writes = bool(body.approve_writes)
     approved_write_calls = (
         _extract_pending_write_approvals(previous_messages) if approve_writes else []
     )
