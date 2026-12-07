@@ -113,40 +113,65 @@ def usage_payload(usage: Any) -> Dict[str, int]:
     return payload
 
 
-def _block_text(block: Any) -> str:
-    btype = str(_get(block, "type", default="") or "").lower()
-    if btype and btype not in ("text", "output_text"):
+_SKIP_BLOCK_TYPES = frozenset({"tool_use", "tool", "tool_call", "image"})
+
+
+def coerce_stream_text(value: Any, *, _depth: int = 0) -> str:
+    """Extract visible text from Cursor SDK blocks; never str() the objects."""
+    if value is None or _depth > 8:
         return ""
-    return str(_get(block, "text", "content", default="") or "")
+    if isinstance(value, str):
+        return value
+    if isinstance(value, bytes):
+        try:
+            return value.decode("utf-8")
+        except Exception:
+            return value.decode("utf-8", "replace")
+    if isinstance(value, (int, float, bool)):
+        return ""
+    if isinstance(value, dict):
+        btype = str(value.get("type") or value.get("kind") or "").strip().lower()
+        if btype in _SKIP_BLOCK_TYPES:
+            return ""
+        if "text" in value:
+            return coerce_stream_text(value.get("text"), _depth=_depth + 1)
+        if "content" in value:
+            return coerce_stream_text(value.get("content"), _depth=_depth + 1)
+        if "message" in value:
+            return coerce_stream_text(value.get("message"), _depth=_depth + 1)
+        return ""
+    if isinstance(value, (list, tuple)):
+        return "".join(coerce_stream_text(item, _depth=_depth + 1) for item in value)
+    btype = str(getattr(value, "type", None) or getattr(value, "kind", None) or "").strip().lower()
+    if btype in _SKIP_BLOCK_TYPES:
+        return ""
+    text = getattr(value, "text", None)
+    if isinstance(text, str):
+        return text
+    if text is not None and not isinstance(text, str):
+        nested = coerce_stream_text(text, _depth=_depth + 1)
+        if nested:
+            return nested
+    for attr in ("content", "message", "thinking"):
+        nested_val = getattr(value, attr, None)
+        if nested_val is None or nested_val is value:
+            continue
+        nested = coerce_stream_text(nested_val, _depth=_depth + 1)
+        if nested:
+            return nested
+    return ""
+
+
+def _block_text(block: Any) -> str:
+    return coerce_stream_text(block)
 
 
 def assistant_text(event: Any) -> str:
-    direct = _get(event, "text")
-    if isinstance(direct, str) and direct:
-        return direct
-    message = _get(event, "message")
-    if message is None:
-        return ""
-    content = _get(message, "content")
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        return "".join(_block_text(block) for block in content)
-    return str(content or "")
+    return coerce_stream_text(event)
 
 
 def thinking_text(event: Any) -> str:
-    text = _get(event, "text", "thinking")
-    if isinstance(text, str):
-        return text
-    message = _get(event, "message")
-    if message is not None:
-        nested = _get(message, "text", "thinking", "content")
-        if isinstance(nested, str):
-            return nested
-        if isinstance(nested, list):
-            return "".join(_block_text(block) for block in nested)
-    return ""
+    return coerce_stream_text(event)
 
 
 def _parse_args(raw: Any) -> Dict[str, Any]:
@@ -231,6 +256,9 @@ class GrokEventMapper:
         return self.ingest_trace(trace_step(step_id, kind, state, **kwargs))
 
     def map(self, event: Any) -> List[Dict[str, Any]]:
+        nested = _get(event, "sdk_message")
+        if nested is not None and event_type(event) in ("", "sdk_message"):
+            event = nested
         kind = event_type(event)
         if kind in ("thinking", "thinking_delta", "reasoning"):
             return self._map_thinking(event)

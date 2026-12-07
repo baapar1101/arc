@@ -135,7 +135,30 @@ async def test_stream_maps_sdk_events_and_stores_agent_id(monkeypatch, tmp_path)
         "app.services.ai.grok_build_runtime.catalog_workspace_root",
         lambda session_id: tmp_path,
     )
-    driver = _FakeDriver(
+    class _DebtorsDriver(_FakeDriver):
+        def iter_messages(self, request):
+            self.requests.append(request)
+            request.session.function_calls.append(
+                {"id": "grok_1", "name": "get_debtors_report", "arguments": {}}
+            )
+            request.session.function_results["grok_1"] = {
+                "name": "get_debtors_report",
+                "result": {
+                    "items": [
+                        {
+                            "id": 164649,
+                            "code": 1,
+                            "alias_name": "مبین امین",
+                            "balance": -6543250000,
+                        }
+                    ],
+                    "summary": {"total_count": 1, "total_debt": 6543250000},
+                },
+            }
+            yield from self.events
+            yield ("__grok_result__", self.result)
+
+    driver = _DebtorsDriver(
         [
             {"type": "thinking", "text": "Looking up invoices"},
             {
@@ -180,6 +203,9 @@ async def test_stream_maps_sdk_events_and_stores_agent_id(monkeypatch, tmp_path)
     assert done["awaiting_approval"] is False
     assert done["final_content"] == "یک فاکتور پیدا شد."
     assert done["function_results"][GROK_AGENT_ID_KEY] == "bc-test-agent"
+    assert done["citations"]
+    assert done["citations"][0]["id"] == 164649
+    assert done["function_results"]["_citations"][0]["name"] == "مبین امین"
     assert driver.requests[0].model == "composer-2.5"
     assert "search_hesabix_tools" in driver.requests[0].prompt
     assert "Do not use shell" in driver.requests[0].prompt

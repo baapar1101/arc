@@ -38,6 +38,7 @@ from app.services.ai.grok_build_catalog import (
 from app.services.ai.grok_build_events import (
     ANSWER_STEP_ID,
     GrokEventMapper,
+    coerce_stream_text,
     lookup_tool_result,
     usage_payload,
 )
@@ -148,10 +149,8 @@ class CursorSdkDriver:
             except Exception as exc:
                 logger.warning("Grok run.wait failed: %s", exc)
             status = getattr(waited, "status", None) or getattr(run, "status", None) or "finished"
-            text = (
-                getattr(waited, "result", None)
-                or getattr(run, "result", None)
-                or ""
+            text = coerce_stream_text(
+                getattr(waited, "result", None) or getattr(run, "result", None) or ""
             )
             usage = getattr(waited, "usage", None) or getattr(run, "usage", None)
             error_message = getattr(waited, "error_message", None) or getattr(
@@ -508,10 +507,32 @@ async def stream_grok_build_chat(
     for extra in mapper.finish_reasoning():
         yield extra
 
-    content = sanitize_assistant_content(mapper.assistant_text or driver_result.text or "")
+    content = sanitize_assistant_content(
+        mapper.assistant_text or coerce_stream_text(driver_result.text) or ""
+    )
     function_results = attach_grok_agent_id(
         tool_session.function_results, driver_result.agent_id or resume_id
     )
+    citation_sources: List[Dict[str, Any]] = []
+    citations_context = None
+    try:
+        from app.services.ai.ai_citation_service import (
+            extract_citation_sources,
+            format_citations_for_response,
+            merge_citations_into_function_results,
+        )
+
+        citation_sources = extract_citation_sources(function_results)
+        citations_context = format_citations_for_response(function_results)
+        if citation_sources:
+            function_results = merge_citations_into_function_results(
+                function_results,
+                citation_sources,
+            )
+    except Exception:
+        logger.debug("Grok citation extract failed", exc_info=True)
+        citation_sources = []
+        citations_context = None
     awaiting_approval = tool_session.stop_for_approval or any(
         is_write_guard_stop_result(_approval_result_value(value))
         for value in function_results.values()
@@ -595,4 +616,6 @@ async def stream_grok_build_chat(
         "resolved_model": resolved,
         "execution_mode": resolve_execution_mode(execution_mode),
         "activated_skills": list(getattr(service, "_turn_activated_skills", None) or []) or None,
+        "citations_context": citations_context or None,
+        "citations": citation_sources or None,
     }

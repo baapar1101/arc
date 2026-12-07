@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from app.services.ai.grok_build_events import GrokEventMapper, usage_payload
+from types import SimpleNamespace
+
+from app.services.ai.grok_build_events import GrokEventMapper, coerce_stream_text, usage_payload
 
 
 def test_thinking_and_assistant_deltas_map_to_trace_and_content():
@@ -87,3 +89,45 @@ def test_usage_payload_aliases():
     assert payload["total_tokens"] == 14
     mapped = GrokEventMapper().map({"type": "usage", "usage": payload})
     assert mapped[0]["usage"]["total_tokens"] == 14
+
+
+class _TextBlock:
+    def __init__(self, text: str):
+        self.type = "text"
+        self.text = text
+
+    def __repr__(self) -> str:
+        return f"TextBlock(type='text', text={self.text!r})"
+
+
+def test_coerce_text_blocks_never_uses_repr():
+    block = _TextBlock("در")
+    assert coerce_stream_text((block,)) == "در"
+    assert "TextBlock" not in coerce_stream_text((block,))
+    joined = coerce_stream_text((_TextBlock("در"), _TextBlock("ود")))
+    assert joined == "درود"
+
+
+def test_assistant_tuple_text_blocks_stream_as_plain_text():
+    mapper = GrokEventMapper(chat_language="fa")
+    event = SimpleNamespace(
+        type="assistant",
+        message=SimpleNamespace(
+            role="assistant",
+            content=(_TextBlock("در"),),
+        ),
+    )
+    first = mapper.map(event)
+    assert first[0]["delta"]["content"] == "در"
+    second = mapper.map(
+        SimpleNamespace(
+            type="assistant",
+            message=SimpleNamespace(
+                role="assistant",
+                content=(_TextBlock("در"), _TextBlock("ود")),
+            ),
+        )
+    )
+    assert second[0]["delta"]["content"] == "ود"
+    assert mapper.assistant_text == "درود"
+    assert "TextBlock" not in mapper.assistant_text
