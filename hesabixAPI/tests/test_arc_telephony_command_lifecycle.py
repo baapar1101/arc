@@ -1568,3 +1568,126 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
             await grants.revoke(fence)
             await redis.aclose()
     asyncio.run(scenario())
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="disposable TLS Redis only")
+def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypatch):
+    """Two real calls share one PBX and tunnel, never a DTMF identity or fence."""
+    import asyncio
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.user import User
+    from adapters.db.models.telephony import (TelephonyCall,TelephonyPbxConnection,
+        TelephonySoftphoneSession,TelephonyExtension,TelephonyUserExtension)
+    from app.core.security import hash_api_key
+    from app.services.telephony import gateway_authorization as auth
+    from app.services.telephony.gateway_dtmf_control import enqueue_dtmf
+    from app.services.telephony.gateway_lifecycle import BridgeObservation
+    from app.services.telephony.gateway_grants import BridgeGrantStore
+    from tests.test_arc_media_gateway import ready_client
+    import app.core.auth_dependency as auth_dep
+
+    token=hash_api_key("ci-shared-connector")
+    observations=[BridgeObservation(201,101,str(uuid.uuid4()),301+i,1+i,
+        str(uuid.uuid4()),str(uuid.uuid4())) for i in range(2)]
+    fences=[obs.new_fence() for obs in observations]
+    keys=["ci-dtmf-key-1","ci-dtmf-key-2"]
+    tickets=[hash_api_key("ci-dtmf-ticket-"+str(i)) for i in range(2)]
+    channels=["PJSIP/ci-0001","PJSIP/ci-0002"]
+    now=datetime.utcnow()
+    with store.engine.begin() as conn:
+        conn.execute(sa.text(f"CREATE SEQUENCE {store.schema}.ci_dtmf_seq START 1000"))
+        conn.execute(sa.text(f"ALTER TABLE {store.schema}.telephony_commands ALTER COLUMN id SET DEFAULT nextval('{store.schema}.ci_dtmf_seq'::regclass)"))
+    with store.factory.begin() as db:
+        db.add(TelephonyPbxConnection(id=101,business_id=201,name="synthetic",
+            is_active=True,connector_token_hash=token,settings={"arc_edge_dtmf_enabled":True}))
+        for i,obs in enumerate(observations):
+            uid,kid,call_id=1+i,91+i,301+i
+            ext=str(100+i)
+            source=str(uuid.uuid4())
+            uniqueid="ci-dtmf-inbound-"+str(i)
+            db.add_all([
+                User(id=uid,password_hash="synthetic-not-a-password",
+                    referral_code="ci-dtmf-"+str(i),app_permissions={}),
+                ApiKey(id=kid,user_id=uid,key_type="session",key_hash=hash_api_key(keys[i])),
+                TelephonyExtension(id=11+i,business_id=201,pbx_id=101,extension=ext,is_active=True),
+                TelephonyUserExtension(id=21+i,business_id=201,pbx_id=101,user_id=uid,
+                    extension_id=11+i,endpoint_mode="relay",is_primary=True),
+                TelephonyCall(id=call_id,business_id=201,pbx_id=101,direction="inbound",
+                    status="answered",asterisk_uniqueid=uniqueid,extension=ext,assigned_user_id=uid,
+                    extra_info={"channel":channels[i],"session_id":obs.session_id,
+                        "audiosocket_uuid":obs.audio_uuid,"edge_inbound_command_id":source}),
+                TelephonySoftphoneSession(id=1+i,session_id=obs.session_id,business_id=201,
+                    pbx_id=101,user_id=uid,extension=ext,mode="relay",state="in_call",call_id=call_id,
+                    media_ticket_hash=tickets[i],media_edge_node="ci-node",connector_tunnel_id="ci-tunnel",
+                    expires_at=now+timedelta(minutes=2)),
+                TelephonyCommand(id=1+i,business_id=201,pbx_id=101,command_id=source,
+                    command_type="softphone_bridge_in",status="acked",created_by_user_id=uid,call_id=call_id,
+                    payload={"edge_control_version":1,"edge_key_id":kid,"call_id":call_id,
+                        "session_id":obs.session_id,"audiosocket_uuid":obs.audio_uuid,
+                        "channel":channels[i],"uniqueid":uniqueid},
+                    result_payload={"dispatch_state":"ami_confirmed"},created_at=now),
+            ])
+    monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business:business==201)
+    monkeypatch.setattr(auth,"has_telephony_perm",lambda ctx,db,business,action:action=="softphone")
+    monkeypatch.setattr(auth_dep,"_user_can_access_business",lambda db,user,business:
+        user in (1,2) and business==201)
+
+    def enqueue(i,request_id,*,target=None):
+        j=i if target is None else target
+        obs=observations[j]
+        return enqueue_dtmf(store.factory,201,101,keys[i],"ci-node","ci-tunnel",token,
+            (1+i,91+i,hash_api_key(keys[i]),tickets[i]),
+            {"session_id":obs.session_id,"request_id":request_id,"digit":str(5+i)},
+            call_id=301+j,observation=obs,fence=fences[j],bridge_busy=True)
+
+    def poll():
+        with store.factory() as db:
+            return poll_commands(db,db.get(TelephonyPbxConnection,101))
+
+    async def scenario():
+        redis=await ready_client()
+        grants=BridgeGrantStore(redis)
+        try:
+            for fence in fences:
+                assert await grants.claim(fence,ttl_ms=30000)
+            assert enqueue(0,str(uuid.uuid4()),target=1)[0]==409
+            assert enqueue(1,str(uuid.uuid4()),target=0)[0]==409
+            shared_request=str(uuid.uuid4())
+            barrier=Barrier(2)
+            def reserve(i):
+                barrier.wait(timeout=5)
+                return enqueue(i,shared_request)
+            results=await asyncio.gather(*(asyncio.to_thread(reserve,i) for i in range(2)))
+            assert all(code==200 and not value["replayed"] for code,value in results)
+            ids=[value["command_id"] for _,value in results]
+            assert len(set(ids))==2
+            batches=await asyncio.gather(asyncio.to_thread(poll),asyncio.to_thread(poll))
+            dispatched={row["command_id"]:row for batch in batches for row in batch}
+            assert sum(map(len,batches))==2 and set(dispatched)==set(ids)
+            for i,cid in enumerate(ids):
+                row=dispatched[cid]
+                obs=observations[i]
+                assert (row["call_id"],row["session_id"],row["bridge_id"],
+                    row["audiosocket_uuid"],row["channel"],row["digit"])==(
+                    301+i,obs.session_id,obs.bridge_id,obs.audio_uuid,channels[i],str(5+i))
+                with store.factory() as db:
+                    ack_command(db,db.get(TelephonyPbxConnection,101),cid,
+                        {"accepted":True,"dispatch_state":"ami_confirmed"})
+            assert not poll()
+            # New requests on both sessions, then revoke only the first fence.
+            results=[enqueue(i,str(uuid.uuid4())) for i in range(2)]
+            assert all(code==200 for code,_ in results)
+            denied_id,live_id=[value["command_id"] for _,value in results]
+            assert await grants.revoke(fences[0])
+            rows=poll()
+            assert len(rows)==1 and rows[0]["command_id"]==live_id
+            assert rows[0]["session_id"]==observations[1].session_id
+            with store.factory() as db:
+                denied=db.query(TelephonyCommand).filter_by(command_id=denied_id).one()
+                assert denied.status=="failed"
+                assert denied.result_payload["dispatch_state"]=="edge_authorization_denied"
+            assert not poll()
+        finally:
+            for fence in fences:
+                await grants.revoke(fence)
+            await redis.aclose()
+    asyncio.run(scenario())
