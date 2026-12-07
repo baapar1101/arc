@@ -278,7 +278,7 @@ jobs:
           # Disposable synthetic credentials and certificates only.
           chmod 644 "$work/server.key" "$work/server.crt" "$work/ca.crt"
           export ARC_REDIS_SSL_ROOT_CERT="$work/ca.crt"
-          docker run -d --name arc-combined-media -p 127.0.0.1:16381:6379 \
+          docker run -d --name arc-combined-media --label "arc.disposable-run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -p 127.0.0.1:16381:6379 \
             -v "$work:/tls:ro" redis:7-alpine redis-server --port 0 --tls-port 6379 \
             --tls-cert-file /tls/server.crt --tls-key-file /tls/server.key \
             --tls-ca-cert-file /tls/ca.crt --tls-auth-clients no \
@@ -309,6 +309,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y nginx
           sudo systemctl stop nginx || true
+          export ARC_HYBRID_CI_MEDIA_CONTAINER="$(docker inspect --format '{{.Id}}' arc-combined-media)"
           ARC_HYBRID_CONNECTED_CI=1 PYTHONPATH="$PWD" python -m unittest discover \
             -s ../docker/hybrid-backend -p test_connector_rehearsal.py -v
           python -m pytest --noconftest tests/test_arc_telephony_command_lifecycle.py -k test_combined_runtime_revocation -q
