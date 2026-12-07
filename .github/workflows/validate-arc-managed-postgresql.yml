@@ -307,6 +307,8 @@ jobs:
           # These scenarios require both disposable TLS services. The ordinary
           # PostgreSQL-only step intentionally skips them, so select them here
           # explicitly and fail the gate if any expected case was skipped.
+          export ARC_DTMF_BENCHMARK_JSONL="$RUNNER_TEMP/arc-dtmf-dispatch.jsonl"
+          rm -f "$ARC_DTMF_BENCHMARK_JSONL"
           python -m pytest --noconftest \
             tests/test_arc_telephony_command_lifecycle.py::test_edge_dtmf_reservation_and_poll_current_fence \
             tests/test_arc_telephony_command_lifecycle.py::test_concurrent_dtmf_two_sessions_selective_fence_revocation \
@@ -319,6 +321,20 @@ jobs:
           assert not any(c.find(tag) is not None for c in cases
                          for tag in ("skipped", "failure", "error")), "DTMF qualification incomplete"
           print(f"ARC_DTMF_INTEGRATION_VERIFIED cases={len(cases)} skipped=0")
+          PY
+          python - "$ARC_DTMF_BENCHMARK_JSONL" <<'PY'
+          import json, math, sys
+          from statistics import median
+          with open(sys.argv[1],encoding="utf-8") as handle:
+              rows=[json.loads(line) for line in handle]
+          assert len(rows)==2 and {r["sessions"] for r in rows}=={2,4}
+          for row in sorted(rows,key=lambda r:r["sessions"]):
+              assert row["schema_version"]==1 and row["poll_limit"]==1
+              for field in ("enqueue_ms","poll_ms","reservation_to_dispatch_ms"):
+                  samples=row[field]
+                  assert len(samples)==row["sessions"]
+                  assert all(type(x) in (int,float) and math.isfinite(x) and x>=0 for x in samples)
+                  print(f"ARC_DTMF_LATENCY sessions={row['sessions']} metric={field} n={len(samples)} median={median(samples):.3f} max={max(samples):.3f}")
           PY
           # Independent container smoke uses a fresh DB with no ARC schema.
           docker exec "$DB_CONTAINER" createdb -U rehearsal arc_media_rehearsal
@@ -382,6 +398,15 @@ jobs:
         with:
           name: media-rehearsal-benchmark
           path: ${{ runner.temp }}/arc-media-load-*.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload synthetic DTMF latency measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dtmf-dispatch-benchmark
+          path: ${{ runner.temp }}/arc-dtmf-dispatch.jsonl
           if-no-files-found: ignore
           retention-days: 7
 
