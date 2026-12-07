@@ -1,0 +1,90 @@
+# ARC dedicated loopback Redis staging package
+
+This is an optional self-hosted rehearsal package for a dedicated, explicitly
+approved Linux staging host. It is not a Vercel Redis replacement accessible
+from the cloud by default. Do not deploy to a shared PBX or production host.
+Do not start services until the host, disk capacity and operator are approved.
+
+## Design
+
+| Role | Host listener | Persistence | Memory policy |
+| --- | --- | --- | --- |
+| cache | 127.0.0.1:16379 | none | noeviction |
+| queue | 127.0.0.1:16380 | AOF every second | noeviction |
+| media | 127.0.0.1:16381 | AOF every second | noeviction |
+
+Three independent Redis processes, distinct bridge networks, per-role ACL
+and TLS key mounts, no cleartext Redis port, non-root UID/GID 10001, read-only
+root, dropped capabilities and no automatic restart. Each Redis has a 192 MiB
+maxmemory setting and 384 MiB container memory limit; these initial limits
+are not capacity guarantees. Leave room for AOF rewrite, fragmentation and
+other processes. AOF every second can lose recent writes; never assume
+durability, replay safety, failover or high availability. Before any restart,
+reconcile queued commands and media ownership using the approved ARC recovery
+procedure. Never wipe data to make a test pass.
+
+## Operator preparation
+
+Review the exact release and CI results. Copy compose.yml and redis.conf
+unchanged into an exclusively owned directory outside Git on the approved
+host. The operator prepares the following separately for each role (cache,
+queue, media):
+
+    <role>/tls/server.crt
+    <role>/tls/server.key
+    <role>/tls/ca.crt
+    <role>/users.acl
+    <role>/data/
+
+Use separate strong random credentials from the approved secret store;
+never reuse the synthetic CI passwords or production secrets. The ACL file
+contains the default user enabled with the SHA-256 password hash and the
+permissions needed for the ARC Redis client. For the initial isolated
+rehearsal the syntax is:
+
+    user default on #<64 lowercase hex password hash> ~* &* +@all
+
+The hash placeholder is not a credential. Restrict the file and TLS private
+key to mode 0600, owned by 10001:10001, and data directories to mode 0700 with
+the same owner. Keep parent directories protected and traversable for the
+intended service. Supply reviewed role-specific certificates whose SAN
+includes 127.0.0.1 and a trusted CA. Do not mount a CA signing key. Ensure
+the Redis tag, Compose project name and ports are not used by existing
+services. The redis:7-alpine tag is mutable; qualify and record the actual
+image digest before any non-disposable use.
+
+Only on the approved host and after approval, use a dedicated Compose
+project name, inspect the effective local Docker context and firewall
+and validate the configuration using config --quiet. The CI workflow
+creates and starts this package only on a disposable runner with synthetic
+TLS certificates and role credentials, then removes the disposable files.
+The actual host remains an independent gate.
+
+## Connectivity restrictions
+
+These listeners are intentionally IPv4 loopback only. They can serve a
+Media Edge or a local operator process on the same host. They cannot be
+reached from a Vercel-hosted Business API using localhost. Do NOT bind to
+0.0.0.0 on the host, expose Redis directly on the Internet, disable TLS
+verification, or configure public port forwarding to work around this
+restriction. A separate approved private network path or suitable managed
+Redis service is required for a cloud backend. The three processes are
+separate instances, not separate physical failure domains.
+
+Check the exact independently approved endpoint identities using
+hesabixAPI/arc_staging_redis_role_preflight.py all. Configure fresh rediss
+URLs, CA trust and expected targets in the approved local operator
+environment only, not in Git. A successful read-only probe verifies
+TLS, primary status, distinct runtime identities and queue/media
+noeviction. It does not qualify the Vercel network, the database,
+worker execution, live calls or Production.
+
+The configuration disables selected administrative commands, including
+CONFIG, FLUSHALL and FLUSHDB. This is defense in depth, not a complete
+least-privilege ACL. Validate the actual RQ and media workloads against
+this package before relying on it; the existing disposable Redis suite
+uses separate test instances. Do not silently weaken restrictions to
+resolve compatibility failures.
+
+No resource has been purchased, no actual host has been provisioned, and
+no credential is included in this template.
