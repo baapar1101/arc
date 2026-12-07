@@ -132,3 +132,60 @@ def test_platform_blob_gate(monkeypatch, case, expected):
         async with entry.lifespan(entry.app):
             assert json.loads(platform(request()).body)["blob_roundtrip"] == "not_requested"
     asyncio.run(reset())
+
+def _inventory_fixture():
+    from arc_staging_runtime_inventory import GROUPS, REQUIRED_FLAGS
+    env = {key: "synthetic-value-not-for-output" for keys in GROUPS.values() for key in keys}
+    return env | REQUIRED_FLAGS | {"VERCEL_ENV": "preview", "ARC_STAGING_RUNTIME_INVENTORY": "1"}
+
+
+def test_runtime_inventory_complete_is_not_readiness():
+    from arc_staging_runtime_inventory import inventory
+    result = inventory(_inventory_fixture())
+    assert result["configuration_presence_complete"] is True
+    for key in ("database_verified", "redis_isolation_verified", "blob_isolation_verified",
+                "business_api_enabled", "production_ready"):
+        assert result[key] is False
+    assert "synthetic-value-not-for-output" not in json.dumps(result)
+
+
+@pytest.mark.parametrize("key,group", [
+    ("ARC_DATABASE_URL", "database"), ("ARC_CACHE_REDIS_URL", "redis_cache"),
+    ("ARC_QUEUE_REDIS_URL", "redis_queue"), ("ARC_MEDIA_REDIS_URL", "redis_media"),
+    ("ARC_STAGING_BLOB_READ_WRITE_TOKEN", "blob"), ("ARC_STAGING_EDGE_ORIGIN", "origins"),
+    ("API_KEY_PEPPER", "security"),
+])
+def test_runtime_inventory_missing_group(key, group):
+    from arc_staging_runtime_inventory import inventory
+    env = _inventory_fixture()
+    env[key] = "  "
+    result = inventory(env)
+    assert result["groups"][group]["missing"] == [key]
+    assert result["configuration_presence_complete"] is False
+
+
+@pytest.mark.parametrize("key", ["ARC_MIGRATION_DATABASE_URL", "BLOB_READ_WRITE_TOKEN",
+                                  "BLOB_STORE_ID", "VERCEL_OIDC_TOKEN"])
+def test_runtime_inventory_forbidden_values_redacted(key):
+    from arc_staging_runtime_inventory import inventory
+    result = inventory(_inventory_fixture() | {key: "never-print-this"})
+    assert result["forbidden_present"] == [key]
+    assert result["configuration_presence_complete"] is False
+    assert "never-print-this" not in json.dumps(result)
+
+
+@pytest.mark.parametrize("patch", [{"VERCEL_ENV": "production"},
+                                   {"VERCEL_ENV": "staging"},
+                                   {"ARC_STAGING_RUNTIME_INVENTORY": "0"},
+                                   {"HESABIX_ENV_FILE": ".env"}])
+def test_runtime_inventory_scope_refused(patch):
+    from arc_staging_runtime_inventory import inventory
+    with pytest.raises(ValueError):
+        inventory(_inventory_fixture() | patch)
+
+
+def test_runtime_inventory_invalid_safety_flag():
+    from arc_staging_runtime_inventory import inventory
+    result = inventory(_inventory_fixture() | {"HESABIX_BACKGROUND_JOBS_ENABLED": "true"})
+    assert result["invalid_flags"] == ["HESABIX_BACKGROUND_JOBS_ENABLED"]
+    assert result["configuration_presence_complete"] is False
