@@ -68,8 +68,9 @@ def _binding(db,business,pbx,uid,sid,call_id,node,tunnel,audio,*,pbx_row,key_id)
             return None
         p=source.payload or {}
         if (type(p.get("edge_control_version")) is not int or p["edge_control_version"]!=1
-                or p.get("edge_key_id")!=key_id or p.get("session_id")!=sid
-                or p.get("call_id")!=call_id or p.get("audiosocket_uuid")!=audio
+                or type(p.get("edge_key_id")) is not int or p["edge_key_id"]!=key_id
+                or type(p.get("call_id")) is not int or p["call_id"]!=call_id
+                or p.get("session_id")!=sid or p.get("audiosocket_uuid")!=audio
                 or p.get("extension")!=session.extension or p.get("destination")!=call.to_number_raw
                 or p.get("audiosocket_host")!="127.0.0.1"
                 or (p.get("context"),p.get("audiosocket_port"),p.get("timeout_ms"))!=policy):
@@ -85,7 +86,10 @@ def _binding(db,business,pbx,uid,sid,call_id,node,tunnel,audio,*,pbx_row,key_id)
     if not answer or (answer.result_payload or {}).get("dispatch_state")!="ami_confirmed":
         return None
     p=answer.payload or {}
-    if (p.get("edge_control_version")!=1 or p.get("session_id")!=sid
+    if (type(p.get("edge_control_version")) is not int or p["edge_control_version"]!=1
+            or type(p.get("edge_key_id")) is not int or p["edge_key_id"]!=key_id
+            or type(p.get("call_id")) is not int or p["call_id"]!=call_id
+            or p.get("session_id")!=sid
             or p.get("audiosocket_uuid")!=audio or p.get("channel")!=channel
             or p.get("uniqueid")!=uniqueid):
         return None
