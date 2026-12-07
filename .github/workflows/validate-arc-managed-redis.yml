@@ -115,6 +115,17 @@ jobs:
           assert result["production_ready"] is False
           print("ARC_REDIS_LOOPBACK_PACKAGE_VERIFIED roles=3 tls=true")
           PY
+          # Run existing ARC clients against the actual packaged instances,
+          # not the separate legacy CI Redis fixtures below.
+          export ARC_CACHE_REDIS_URL=rediss://default:synthetic-ci-cache@127.0.0.1:16379/0
+          export ARC_QUEUE_REDIS_URL=rediss://default:synthetic-ci-queue@127.0.0.1:16380/0
+          export ARC_MEDIA_REDIS_URL=rediss://default:synthetic-ci-media@127.0.0.1:16381/0
+          (
+            cd hesabixAPI
+            python -m pytest --noconftest tests/test_arc_managed_redis.py -q -k 'test_real_tls_cache_and_rq or test_real_tls_pubsub_between_independent_clients or test_edge_preflight_real_media_redis_is_read_only or test_three_real_redis_runtime_identities or test_standalone_three_role_real_tls' | tee "$RUNNER_TEMP/arc-redis-package-clients.log"
+            grep -Eq '^5 passed([, ]|$)' "$RUNNER_TEMP/arc-redis-package-clients.log"
+          )
+          echo 'ARC_REDIS_PACKAGE_CLIENTS_VERIFIED cases=5'
       - name: Run Redis TLS and RQ tests on disposable separate instances
         working-directory: hesabixAPI
         shell: bash
