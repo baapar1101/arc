@@ -97778,6 +97778,1494 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please verify your mobile number. Tap here to continue.'**
   String get unverifiedContactBannerMobile;
+
+  /// No description provided for @docStudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document design studio'**
+  String get docStudioTitle;
+
+  /// No description provided for @docStudioOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open document studio'**
+  String get docStudioOpen;
+
+  /// No description provided for @docStudioCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas'**
+  String get docStudioCanvas;
+
+  /// No description provided for @docStudioStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Structure'**
+  String get docStudioStructure;
+
+  /// No description provided for @docStudioProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Properties'**
+  String get docStudioProperties;
+
+  /// No description provided for @docStudioElements.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements'**
+  String get docStudioElements;
+
+  /// No description provided for @docStudioVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables for this report'**
+  String get docStudioVariables;
+
+  /// No description provided for @docStudioAddHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Add here'**
+  String get docStudioAddHere;
+
+  /// No description provided for @docStudioSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search elements or fields'**
+  String get docStudioSearch;
+
+  /// No description provided for @docStudioRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Flex row'**
+  String get docStudioRow;
+
+  /// No description provided for @docStudioColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Flex column'**
+  String get docStudioColumn;
+
+  /// No description provided for @docStudioGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get docStudioGrid;
+
+  /// No description provided for @docStudioText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get docStudioText;
+
+  /// No description provided for @docStudioImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get docStudioImage;
+
+  /// No description provided for @docStudioTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Table'**
+  String get docStudioTable;
+
+  /// No description provided for @docStudioInsertVariable.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert variable at cursor'**
+  String get docStudioInsertVariable;
+
+  /// No description provided for @docStudioUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get docStudioUndo;
+
+  /// No description provided for @docStudioRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get docStudioRedo;
+
+  /// No description provided for @docStudioDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get docStudioDuplicate;
+
+  /// No description provided for @docStudioDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete element'**
+  String get docStudioDelete;
+
+  /// No description provided for @docStudioDrag.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag element'**
+  String get docStudioDrag;
+
+  /// No description provided for @docStudioEditText.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text on canvas'**
+  String get docStudioEditText;
+
+  /// No description provided for @docStudioClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get docStudioClose;
+
+  /// No description provided for @docStudioPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get docStudioPreview;
+
+  /// No description provided for @docStudioPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get docStudioPdf;
+
+  /// No description provided for @docStudioSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample data'**
+  String get docStudioSample;
+
+  /// No description provided for @docStudioSampleLimitations.
+  ///
+  /// In en, this message translates to:
+  /// **'The experimental studio uses sample data. Each design stays in this session while the studio is open. Permanent saving, live records, and multipage layout are unavailable in this version.'**
+  String get docStudioSampleLimitations;
+
+  /// No description provided for @docStudioDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get docStudioDesktop;
+
+  /// No description provided for @docStudioMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get docStudioMobile;
+
+  /// No description provided for @docStudioWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width (%)'**
+  String get docStudioWidth;
+
+  /// No description provided for @docStudioGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap (px)'**
+  String get docStudioGap;
+
+  /// No description provided for @docStudioFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size (px)'**
+  String get docStudioFont;
+
+  /// No description provided for @docStudioAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment'**
+  String get docStudioAlignment;
+
+  /// No description provided for @docStudioStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get docStudioStart;
+
+  /// No description provided for @docStudioCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get docStudioCenter;
+
+  /// No description provided for @docStudioEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get docStudioEnd;
+
+  /// No description provided for @docStudioScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Report type'**
+  String get docStudioScope;
+
+  /// No description provided for @docStudioRowFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Current row'**
+  String get docStudioRowFields;
+
+  /// No description provided for @docStudioDocumentFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Document or report'**
+  String get docStudioDocumentFields;
+
+  /// No description provided for @docStudioEmptyProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an element to edit its properties.'**
+  String get docStudioEmptyProperties;
+
+  /// No description provided for @docStudioNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching results.'**
+  String get docStudioNoMatches;
+
+  /// No description provided for @docStudioDesktopOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the studio in a desktop browser.'**
+  String get docStudioDesktopOnly;
+
+  /// No description provided for @docStudioRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get docStudioRetry;
+
+  /// No description provided for @docStudioBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get docStudioBuyer;
+
+  /// No description provided for @docStudioSeller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get docStudioSeller;
+
+  /// No description provided for @docStudioInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get docStudioInvoice;
+
+  /// No description provided for @docStudioItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get docStudioItems;
+
+  /// No description provided for @docStudioLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Business logo'**
+  String get docStudioLogo;
+
+  /// No description provided for @docStudioBuyerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer name'**
+  String get docStudioBuyerName;
+
+  /// No description provided for @docStudioSellerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller name'**
+  String get docStudioSellerName;
+
+  /// No description provided for @docStudioInvoiceNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice number'**
+  String get docStudioInvoiceNumber;
+
+  /// No description provided for @docStudioItemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get docStudioItemName;
+
+  /// No description provided for @docStudioQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get docStudioQuantity;
+
+  /// No description provided for @docStudioLineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line amount'**
+  String get docStudioLineTotal;
+
+  /// No description provided for @docStudioAddColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a table column'**
+  String get docStudioAddColumn;
+
+  /// No description provided for @docStudioNoImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an image field.'**
+  String get docStudioNoImage;
+
+  /// No description provided for @docStudioNoRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a row field for the table.'**
+  String get docStudioNoRows;
+
+  /// No description provided for @docStudioEmptyCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a container or element to start.'**
+  String get docStudioEmptyCanvas;
+
+  /// No description provided for @docStudioDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get docStudioDone;
+
+  /// No description provided for @docStudioLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout'**
+  String get docStudioLayout;
+
+  /// No description provided for @docStudioToggleStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle structure panel'**
+  String get docStudioToggleStructure;
+
+  /// No description provided for @docStudioToggleProperties.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle properties panel'**
+  String get docStudioToggleProperties;
+
+  /// No description provided for @docStudioSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert suggested layout'**
+  String get docStudioSuggested;
+
+  /// No description provided for @docStudioEmptyStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements appear here as you add them.'**
+  String get docStudioEmptyStructure;
+
+  /// No description provided for @docStudioNewText.
+  ///
+  /// In en, this message translates to:
+  /// **'New text'**
+  String get docStudioNewText;
+
+  /// No description provided for @docStudioChooseImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image field'**
+  String get docStudioChooseImage;
+
+  /// No description provided for @docStudioCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Row collection'**
+  String get docStudioCollection;
+
+  /// No description provided for @docStudioMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get docStudioMoveUp;
+
+  /// No description provided for @docStudioMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get docStudioMoveDown;
+
+  /// No description provided for @docStudioTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get docStudioTablet;
+
+  /// No description provided for @docStudioViewport.
+  ///
+  /// In en, this message translates to:
+  /// **'Design viewport'**
+  String get docStudioViewport;
+
+  /// No description provided for @docStudioSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From {profile}'**
+  String docStudioSource(String profile);
+
+  /// No description provided for @docStudioLocalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Set for this viewport'**
+  String get docStudioLocalValue;
+
+  /// No description provided for @docStudioInherit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use inherited value'**
+  String get docStudioInherit;
+
+  /// No description provided for @docStudioFontFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Font family'**
+  String get docStudioFontFamily;
+
+  /// No description provided for @docStudioDefaultFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Document default'**
+  String get docStudioDefaultFont;
+
+  /// No description provided for @docStudioFontVazirmatn.
+  ///
+  /// In en, this message translates to:
+  /// **'Vazirmatn'**
+  String get docStudioFontVazirmatn;
+
+  /// No description provided for @docStudioFontYekan.
+  ///
+  /// In en, this message translates to:
+  /// **'Yekan Bakh'**
+  String get docStudioFontYekan;
+
+  /// No description provided for @docStudioDropInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside container'**
+  String get docStudioDropInside;
+
+  /// No description provided for @docStudioDropBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before element'**
+  String get docStudioDropBefore;
+
+  /// No description provided for @docStudioDropAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After element'**
+  String get docStudioDropAfter;
+
+  /// No description provided for @docStudioResizeColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize columns'**
+  String get docStudioResizeColumns;
+
+  /// No description provided for @docStudioEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the plus button to add your first section, text, image, or table.'**
+  String get docStudioEmptyHint;
+
+  /// No description provided for @studioDesignCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy element'**
+  String get studioDesignCopy;
+
+  /// No description provided for @studioDesignPasteInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste inside'**
+  String get studioDesignPasteInside;
+
+  /// No description provided for @studioDesignPasteBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste before'**
+  String get studioDesignPasteBefore;
+
+  /// No description provided for @studioDesignPasteAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste after'**
+  String get studioDesignPasteAfter;
+
+  /// No description provided for @studioDesignPasteStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste style'**
+  String get studioDesignPasteStyle;
+
+  /// No description provided for @studioDesignStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get studioDesignStyle;
+
+  /// No description provided for @studioDesignBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Size and spacing'**
+  String get studioDesignBox;
+
+  /// No description provided for @studioDesignBackgroundGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Background and effects'**
+  String get studioDesignBackgroundGroup;
+
+  /// No description provided for @studioDesignBorderGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Border and corners'**
+  String get studioDesignBorderGroup;
+
+  /// No description provided for @studioDesignTypography.
+  ///
+  /// In en, this message translates to:
+  /// **'Typography'**
+  String get studioDesignTypography;
+
+  /// No description provided for @studioDesignSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected text'**
+  String get studioDesignSelection;
+
+  /// No description provided for @studioDesignSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a word or a variable in the canvas to style it.'**
+  String get studioDesignSelectionHint;
+
+  /// No description provided for @studioDesignClearAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear appearance'**
+  String get studioDesignClearAppearance;
+
+  /// No description provided for @studioDesignDataFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Data format'**
+  String get studioDesignDataFormat;
+
+  /// No description provided for @studioDesignTableStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Table design'**
+  String get studioDesignTableStyle;
+
+  /// No description provided for @studioDesignCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Table defaults'**
+  String get studioDesignCommon;
+
+  /// No description provided for @studioDesignHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get studioDesignHeader;
+
+  /// No description provided for @studioDesignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Body'**
+  String get studioDesignBody;
+
+  /// No description provided for @studioDesignStripe.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternate rows'**
+  String get studioDesignStripe;
+
+  /// No description provided for @studioDesignRowRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample row'**
+  String get studioDesignRowRegion;
+
+  /// No description provided for @studioDesignColumnRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Column'**
+  String get studioDesignColumnRegion;
+
+  /// No description provided for @studioDesignCellRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell pattern'**
+  String get studioDesignCellRegion;
+
+  /// No description provided for @studioDesignFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals footer'**
+  String get studioDesignFooter;
+
+  /// No description provided for @studioDesignFooterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total label'**
+  String get studioDesignFooterLabel;
+
+  /// No description provided for @studioDesignFooterValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total value'**
+  String get studioDesignFooterValue;
+
+  /// No description provided for @studioDesignEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty table'**
+  String get studioDesignEmpty;
+
+  /// No description provided for @studioDesignRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Style target'**
+  String get studioDesignRegion;
+
+  /// No description provided for @studioDesignField.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable'**
+  String get studioDesignField;
+
+  /// No description provided for @studioDesignFieldInText.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable in text'**
+  String get studioDesignFieldInText;
+
+  /// No description provided for @studioDesignFooterField.
+  ///
+  /// In en, this message translates to:
+  /// **'Total source'**
+  String get studioDesignFooterField;
+
+  /// No description provided for @studioDesignCellPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell text and variables'**
+  String get studioDesignCellPattern;
+
+  /// No description provided for @studioDesignCellInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert at end of cell pattern'**
+  String get studioDesignCellInsert;
+
+  /// No description provided for @studioDesignDatePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Date format'**
+  String get studioDesignDatePattern;
+
+  /// No description provided for @studioDesignCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get studioDesignCalendar;
+
+  /// No description provided for @studioDesignDecimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal places'**
+  String get studioDesignDecimals;
+
+  /// No description provided for @studioDesignGrouped.
+  ///
+  /// In en, this message translates to:
+  /// **'Thousands separator'**
+  String get studioDesignGrouped;
+
+  /// No description provided for @studioDesignPersianDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Persian digits'**
+  String get studioDesignPersianDigits;
+
+  /// No description provided for @studioDesignCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Record currency'**
+  String get studioDesignCurrency;
+
+  /// No description provided for @studioDesignPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefix'**
+  String get studioDesignPrefix;
+
+  /// No description provided for @studioDesignSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'Suffix'**
+  String get studioDesignSuffix;
+
+  /// No description provided for @studioDesignEmptyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty value text'**
+  String get studioDesignEmptyValue;
+
+  /// No description provided for @studioDesignEmptyHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide empty value'**
+  String get studioDesignEmptyHide;
+
+  /// No description provided for @studioDesignTruth.
+  ///
+  /// In en, this message translates to:
+  /// **'True text'**
+  String get studioDesignTruth;
+
+  /// No description provided for @studioDesignFalsity.
+  ///
+  /// In en, this message translates to:
+  /// **'False text'**
+  String get studioDesignFalsity;
+
+  /// No description provided for @studioDesignInherit.
+  ///
+  /// In en, this message translates to:
+  /// **'Inherited'**
+  String get studioDesignInherit;
+
+  /// No description provided for @studioDesignLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom values'**
+  String get studioDesignLocal;
+
+  /// No description provided for @studioDesignAllSides.
+  ///
+  /// In en, this message translates to:
+  /// **'All sides'**
+  String get studioDesignAllSides;
+
+  /// No description provided for @studioDesignAllCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'All corners'**
+  String get studioDesignAllCorners;
+
+  /// No description provided for @studioDesignHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get studioDesignHeight;
+
+  /// No description provided for @studioDesignMinWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum width'**
+  String get studioDesignMinWidth;
+
+  /// No description provided for @studioDesignMaxWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum width'**
+  String get studioDesignMaxWidth;
+
+  /// No description provided for @studioDesignMinHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum height'**
+  String get studioDesignMinHeight;
+
+  /// No description provided for @studioDesignMaxHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum height'**
+  String get studioDesignMaxHeight;
+
+  /// No description provided for @studioDesignSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Alignment in container'**
+  String get studioDesignSelf;
+
+  /// No description provided for @studioDesignJustify.
+  ///
+  /// In en, this message translates to:
+  /// **'Space distribution'**
+  String get studioDesignJustify;
+
+  /// No description provided for @studioDesignMarginTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top margin'**
+  String get studioDesignMarginTop;
+
+  /// No description provided for @studioDesignMarginRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right margin'**
+  String get studioDesignMarginRight;
+
+  /// No description provided for @studioDesignMarginBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom margin'**
+  String get studioDesignMarginBottom;
+
+  /// No description provided for @studioDesignMarginLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left margin'**
+  String get studioDesignMarginLeft;
+
+  /// No description provided for @studioDesignPaddingTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top padding'**
+  String get studioDesignPaddingTop;
+
+  /// No description provided for @studioDesignPaddingRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right padding'**
+  String get studioDesignPaddingRight;
+
+  /// No description provided for @studioDesignPaddingBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom padding'**
+  String get studioDesignPaddingBottom;
+
+  /// No description provided for @studioDesignPaddingLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left padding'**
+  String get studioDesignPaddingLeft;
+
+  /// No description provided for @studioDesignBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background color'**
+  String get studioDesignBackground;
+
+  /// No description provided for @studioDesignBackgroundImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Background image'**
+  String get studioDesignBackgroundImage;
+
+  /// No description provided for @studioDesignBackgroundSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Image size'**
+  String get studioDesignBackgroundSize;
+
+  /// No description provided for @studioDesignBackgroundPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Image position'**
+  String get studioDesignBackgroundPosition;
+
+  /// No description provided for @studioDesignBackgroundRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Image repetition'**
+  String get studioDesignBackgroundRepeat;
+
+  /// No description provided for @studioDesignBorderStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Border type'**
+  String get studioDesignBorderStyle;
+
+  /// No description provided for @studioDesignBorderColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Border color'**
+  String get studioDesignBorderColor;
+
+  /// No description provided for @studioDesignBorderTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top border width'**
+  String get studioDesignBorderTop;
+
+  /// No description provided for @studioDesignBorderRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right border width'**
+  String get studioDesignBorderRight;
+
+  /// No description provided for @studioDesignBorderBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom border width'**
+  String get studioDesignBorderBottom;
+
+  /// No description provided for @studioDesignBorderLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left border width'**
+  String get studioDesignBorderLeft;
+
+  /// No description provided for @studioDesignRadiusTopLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-left radius'**
+  String get studioDesignRadiusTopLeft;
+
+  /// No description provided for @studioDesignRadiusTopRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-right radius'**
+  String get studioDesignRadiusTopRight;
+
+  /// No description provided for @studioDesignRadiusBottomRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom-right radius'**
+  String get studioDesignRadiusBottomRight;
+
+  /// No description provided for @studioDesignRadiusBottomLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom-left radius'**
+  String get studioDesignRadiusBottomLeft;
+
+  /// No description provided for @studioDesignOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity'**
+  String get studioDesignOpacity;
+
+  /// No description provided for @studioDesignShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Box shadow'**
+  String get studioDesignShadow;
+
+  /// No description provided for @studioDesignFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Font family'**
+  String get studioDesignFamily;
+
+  /// No description provided for @studioDesignFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback font'**
+  String get studioDesignFallback;
+
+  /// No description provided for @studioDesignSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get studioDesignSize;
+
+  /// No description provided for @studioDesignWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Font weight'**
+  String get studioDesignWeight;
+
+  /// No description provided for @studioDesignItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get studioDesignItalic;
+
+  /// No description provided for @studioDesignUnderline.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline'**
+  String get studioDesignUnderline;
+
+  /// No description provided for @studioDesignStrike.
+  ///
+  /// In en, this message translates to:
+  /// **'Strikethrough'**
+  String get studioDesignStrike;
+
+  /// No description provided for @studioDesignColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Text color'**
+  String get studioDesignColor;
+
+  /// No description provided for @studioDesignHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Text highlight'**
+  String get studioDesignHighlight;
+
+  /// No description provided for @studioDesignLineHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Line height'**
+  String get studioDesignLineHeight;
+
+  /// No description provided for @studioDesignLetterSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter spacing'**
+  String get studioDesignLetterSpacing;
+
+  /// No description provided for @studioDesignWordSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Word spacing'**
+  String get studioDesignWordSpacing;
+
+  /// No description provided for @studioDesignParagraphBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Space before paragraph'**
+  String get studioDesignParagraphBefore;
+
+  /// No description provided for @studioDesignParagraphAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Space after paragraph'**
+  String get studioDesignParagraphAfter;
+
+  /// No description provided for @studioDesignIndent.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph indent'**
+  String get studioDesignIndent;
+
+  /// No description provided for @studioDesignAlign.
+  ///
+  /// In en, this message translates to:
+  /// **'Text alignment'**
+  String get studioDesignAlign;
+
+  /// No description provided for @studioDesignDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Text direction'**
+  String get studioDesignDirection;
+
+  /// No description provided for @studioDesignWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Line wrapping'**
+  String get studioDesignWrap;
+
+  /// No description provided for @studioDesignBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph structure'**
+  String get studioDesignBlock;
+
+  /// No description provided for @studioDesignTransform.
+  ///
+  /// In en, this message translates to:
+  /// **'Letter case for Latin text'**
+  String get studioDesignTransform;
+
+  /// No description provided for @studioDesignTextShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Text shadow'**
+  String get studioDesignTextShadow;
+
+  /// No description provided for @studioDesignImageFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Image fit'**
+  String get studioDesignImageFit;
+
+  /// No description provided for @studioDesignTableLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Table width algorithm'**
+  String get studioDesignTableLayout;
+
+  /// No description provided for @studioDesignCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge adjacent grid lines'**
+  String get studioDesignCollapse;
+
+  /// No description provided for @studioDesignVertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical alignment'**
+  String get studioDesignVertical;
+
+  /// No description provided for @studioDesignTabular.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal-width digits'**
+  String get studioDesignTabular;
+
+  /// No description provided for @studioDesignNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative text color'**
+  String get studioDesignNegative;
+
+  /// No description provided for @studioDesignColumnWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Column width or share'**
+  String get studioDesignColumnWidth;
+
+  /// No description provided for @studioDesignColumnMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Column width unit'**
+  String get studioDesignColumnMode;
+
+  /// No description provided for @studioDesignPrintShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadows are shown on screen. The current PDF engine omits them.'**
+  String get studioDesignPrintShadow;
+
+  /// No description provided for @studioDesignPreviewRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected table area'**
+  String get studioDesignPreviewRegion;
+
+  /// No description provided for @studioDesignSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Record value'**
+  String get studioDesignSource;
+
+  /// No description provided for @studioDesignJalali.
+  ///
+  /// In en, this message translates to:
+  /// **'Solar Hijri'**
+  String get studioDesignJalali;
+
+  /// No description provided for @studioDesignGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian'**
+  String get studioDesignGregorian;
+
+  /// No description provided for @studioDesignSlash.
+  ///
+  /// In en, this message translates to:
+  /// **'Year / month / day'**
+  String get studioDesignSlash;
+
+  /// No description provided for @studioDesignIso.
+  ///
+  /// In en, this message translates to:
+  /// **'Year-month-day'**
+  String get studioDesignIso;
+
+  /// No description provided for @studioDesignStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get studioDesignStart;
+
+  /// No description provided for @studioDesignCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get studioDesignCenter;
+
+  /// No description provided for @studioDesignEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get studioDesignEnd;
+
+  /// No description provided for @studioDesignStretch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch'**
+  String get studioDesignStretch;
+
+  /// No description provided for @studioDesignBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Space between'**
+  String get studioDesignBetween;
+
+  /// No description provided for @studioDesignAround.
+  ///
+  /// In en, this message translates to:
+  /// **'Space around'**
+  String get studioDesignAround;
+
+  /// No description provided for @studioDesignEvenly.
+  ///
+  /// In en, this message translates to:
+  /// **'Even spacing'**
+  String get studioDesignEvenly;
+
+  /// No description provided for @studioDesignLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get studioDesignLeft;
+
+  /// No description provided for @studioDesignRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get studioDesignRight;
+
+  /// No description provided for @studioDesignTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get studioDesignTop;
+
+  /// No description provided for @studioDesignMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle'**
+  String get studioDesignMiddle;
+
+  /// No description provided for @studioDesignBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get studioDesignBottom;
+
+  /// No description provided for @studioDesignNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get studioDesignNone;
+
+  /// No description provided for @studioDesignAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get studioDesignAuto;
+
+  /// No description provided for @studioDesignCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get studioDesignCover;
+
+  /// No description provided for @studioDesignContain.
+  ///
+  /// In en, this message translates to:
+  /// **'Contain'**
+  String get studioDesignContain;
+
+  /// No description provided for @studioDesignFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get studioDesignFill;
+
+  /// No description provided for @studioDesignNoRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'No repeat'**
+  String get studioDesignNoRepeat;
+
+  /// No description provided for @studioDesignRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get studioDesignRepeat;
+
+  /// No description provided for @studioDesignRepeatX.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat horizontally'**
+  String get studioDesignRepeatX;
+
+  /// No description provided for @studioDesignRepeatY.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat vertically'**
+  String get studioDesignRepeatY;
+
+  /// No description provided for @studioDesignSolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get studioDesignSolid;
+
+  /// No description provided for @studioDesignDashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed'**
+  String get studioDesignDashed;
+
+  /// No description provided for @studioDesignDotted.
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted'**
+  String get studioDesignDotted;
+
+  /// No description provided for @studioDesignYekan.
+  ///
+  /// In en, this message translates to:
+  /// **'Yekan Bakh'**
+  String get studioDesignYekan;
+
+  /// No description provided for @studioDesignVazirmatn.
+  ///
+  /// In en, this message translates to:
+  /// **'Vazirmatn'**
+  String get studioDesignVazirmatn;
+
+  /// No description provided for @studioDesignLatin.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin default'**
+  String get studioDesignLatin;
+
+  /// No description provided for @studioDesignRtl.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left'**
+  String get studioDesignRtl;
+
+  /// No description provided for @studioDesignLtr.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get studioDesignLtr;
+
+  /// No description provided for @studioDesignJustifyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Justify'**
+  String get studioDesignJustifyText;
+
+  /// No description provided for @studioDesignNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural wrap'**
+  String get studioDesignNormal;
+
+  /// No description provided for @studioDesignPreserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Preserve spaces and lines'**
+  String get studioDesignPreserve;
+
+  /// No description provided for @studioDesignBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap long words'**
+  String get studioDesignBreak;
+
+  /// No description provided for @studioDesignSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single line'**
+  String get studioDesignSingle;
+
+  /// No description provided for @studioDesignEllipsis.
+  ///
+  /// In en, this message translates to:
+  /// **'Single line with ellipsis'**
+  String get studioDesignEllipsis;
+
+  /// No description provided for @studioDesignHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get studioDesignHeading;
+
+  /// No description provided for @studioDesignParagraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph'**
+  String get studioDesignParagraph;
+
+  /// No description provided for @studioDesignNumbered.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered list'**
+  String get studioDesignNumbered;
+
+  /// No description provided for @studioDesignBulleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulleted list'**
+  String get studioDesignBulleted;
+
+  /// No description provided for @studioDesignUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Uppercase'**
+  String get studioDesignUppercase;
+
+  /// No description provided for @studioDesignLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase'**
+  String get studioDesignLowercase;
+
+  /// No description provided for @studioDesignFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed pixels'**
+  String get studioDesignFixed;
+
+  /// No description provided for @studioDesignRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Relative share'**
+  String get studioDesignRatio;
+
+  /// No description provided for @studioDesignColorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex color'**
+  String get studioDesignColorHint;
+
+  /// No description provided for @studioDesignNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid value'**
+  String get studioDesignNumberHint;
+
+  /// No description provided for @studioDesignOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get studioDesignOn;
+
+  /// No description provided for @studioDesignOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get studioDesignOff;
+
+  /// No description provided for @studioDesignMoveEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move column earlier'**
+  String get studioDesignMoveEarlier;
+
+  /// No description provided for @studioDesignMoveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move column later'**
+  String get studioDesignMoveLater;
 }
 
 class _AppLocalizationsDelegate
