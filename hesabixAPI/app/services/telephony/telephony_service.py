@@ -2116,7 +2116,11 @@ def poll_commands(db: Session, pbx: TelephonyPbxConnection, limit: int = 10) -> 
 	out = []
 	for row in rows:
 		payload = dict(row.payload or {})
-		if "edge_control_version" in payload:
+		# An incomplete edge envelope must never fall back to the legacy
+		# dispatcher. Genuine legacy bridge/DTMF payloads have no reserved
+		# edge fields; edge hangup is always an edge-only command.
+		if (row.command_type == "softphone_edge_hangup"
+				or any(field.startswith("edge_") for field in payload)):
 			if row.command_type=="softphone_bridge_in":
 				from app.services.telephony.gateway_inbound_control import authorize_inbound_poll
 				allowed=authorize_inbound_poll(db,row,pbx)
