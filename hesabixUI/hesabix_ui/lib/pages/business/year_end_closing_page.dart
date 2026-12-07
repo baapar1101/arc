@@ -906,6 +906,9 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
     final docToMove = (closingOpts?['post_cutoff_documents_to_relocate'] as num?)?.toInt() ?? 0;
     final whToMove =
         (closingOpts?['post_cutoff_warehouse_documents_to_relocate'] as num?)?.toInt() ?? 0;
+    final pendingRevenue =
+        (closingOpts?['marketplace_revenue_pending'] as List?)?.cast<Map>() ??
+        const <Map>[];
     final calendarEndLabel = calendarEnd != null
         ? HesabixDateUtils.formatForDisplay(calendarEnd, cal.isJalali)
         : '—';
@@ -993,6 +996,17 @@ class _YearEndClosingPageState extends State<YearEndClosingPage> {
               ),
             ],
             const SizedBox(height: 8),
+            if (pendingRevenue.isNotEmpty)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.warning_amber_outlined),
+                title: Text('${t.wallet} · ${t.documents} · ${t.pending}'),
+                subtitle: Text(
+                  pendingRevenue.map((row) =>
+                    '${row['amount']} ${row['currency_code']} · ${row['count']}',
+                  ).join('\n'),
+                ),
+              ),
             Text(
               t.yearEndSplitCalendarEndNote(calendarEndLabel),
               style: Theme.of(context).textTheme.bodySmall,

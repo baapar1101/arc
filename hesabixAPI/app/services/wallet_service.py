@@ -174,6 +174,9 @@ def list_wallet_transactions(
 	skip: int = 0,
 	from_date: Optional[datetime] = None,
 	to_date: Optional[datetime] = None,
+	*,
+	posting_locale: str | None = None,
+	may_retry_posting: bool = False,
 ) -> List[Dict[str, Any]]:
 	q = (
 		db.query(WalletTransaction)
@@ -185,6 +188,25 @@ def list_wallet_transactions(
 	if to_date is not None:
 		q = q.filter(WalletTransaction.created_at <= to_date)
 	items = q.offset(max(0, int(skip))).limit(max(1, min(200, int(limit)))).all()
+	postings = {}
+	if posting_locale is not None:
+		from adapters.db.models.marketplace_revenue_posting import MarketplaceRevenuePosting
+		from app.services.marketplace_revenue_posting_service import (
+			SOURCE, marketplace_revenue_supports_retry, posting_status,
+		)
+
+		credit_ids = [item.id for item in items if item.type == SOURCE]
+		if credit_ids:
+			postings = {
+				job.wallet_transaction_id: {
+					**posting_status(job, posting_locale),
+					"can_retry": may_retry_posting and marketplace_revenue_supports_retry(job),
+				}
+				for job in db.query(MarketplaceRevenuePosting).filter(
+					MarketplaceRevenuePosting.business_id == business_id,
+					MarketplaceRevenuePosting.wallet_transaction_id.in_(credit_ids),
+				)
+			}
 	return [
 		{
 			"id": it.id,
@@ -195,6 +217,7 @@ def list_wallet_transactions(
 			"description": it.description,
 			"external_ref": it.external_ref,
 			"document_id": it.document_id,
+			**({"accounting_posting": postings[it.id]} if it.id in postings else {}),
 			"created_at": it.created_at,
 			"updated_at": it.updated_at,
 		}
@@ -1003,10 +1026,13 @@ def _create_simple_document(
 	document_date: date,
 	description: str | None,
 	accounting_lines: list[dict],
+	*,
+	fiscal_year: FiscalYear | None = None,
+	extra_info: dict | None = None,
 ) -> Document:
 	from app.services.document_numbering_service import generate_document_code
 
-	fiscal_year = _get_current_fiscal_year(db, business_id)
+	fiscal_year = fiscal_year or _get_current_fiscal_year(db, business_id)
 	doc_day = _parse_iso_date_only(document_date)
 
 	document: Document | None = None
@@ -1024,7 +1050,7 @@ def _create_simple_document(
 			registered_at=datetime.utcnow(),
 			is_proforma=False,
 			description=description,
-			extra_info={"source": "wallet"},
+			extra_info=extra_info if extra_info is not None else {"source": "wallet"},
 		)
 		try:
 			with db.begin_nested():

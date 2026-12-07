@@ -32,6 +32,27 @@ class WalletService {
     return const <Map<String, dynamic>>[];
   }
 
+  Future<Map<String, dynamic>> listOpenMarketplaceRevenuePostings({
+    required int businessId,
+    required int offset,
+    required int limit,
+  }) async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/businesses/$businessId/wallet/marketplace-revenue/postings',
+      query: {'offset': '$offset', 'limit': '$limit'},
+    );
+    return Map<String, dynamic>.from(res.data?['data'] as Map);
+  }
+
+  Future<void> retryMarketplaceRevenuePosting({
+    required int businessId,
+    required int transactionId,
+  }) async {
+    await _api.post<Map<String, dynamic>>(
+      '/businesses/$businessId/wallet/marketplace-revenue/postings/$transactionId/retry',
+    );
+  }
+
   Future<Map<String, dynamic>> getMetrics({
     required int businessId,
     DateTime? fromDate,

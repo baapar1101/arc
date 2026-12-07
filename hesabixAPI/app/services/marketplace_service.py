@@ -35,6 +35,7 @@ from app.core.plugin_license import (
 	synthetic_global_license,
 )
 from app.core.responses import ApiError
+from app.services.marketplace_revenue_posting_service import enqueue_marketplace_revenue
 from app.services.system_settings_service import get_wallet_settings
 from app.services.wallet_service import _get_wallet_account_for_update
 
@@ -317,12 +318,12 @@ def purchase_plugin(
 		db.flush()
 		order.wallet_transaction_id = tx.id
 		db.flush()
-		if recipient is not None:
-			_credit_marketplace_revenue(db, order.id, recipient)
+		credit_id = _credit_marketplace_revenue(db, order.id, recipient) if recipient is not None else None
 
 		# تسویه سفارش و صورتحساب
 		invoice.status = "paid"
-		invoice.paid_at = datetime.utcnow()
+		paid_at = enqueue_marketplace_revenue(db, order, credit_id, plugin.name)
+		invoice.paid_at = paid_at.replace(tzinfo=None)
 		order.status = "paid"
 		db.flush()
 

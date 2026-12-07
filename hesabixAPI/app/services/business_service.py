@@ -1011,6 +1011,9 @@ def delete_business(db: Session, business_id: int, owner_id: int) -> bool:
 
 def _check_deletion_restrictions(db: Session, business_id: int) -> Dict[str, Any]:
     """بررسی محدودیت‌های حذف کسب و کار"""
+    from adapters.db.models.wallet import WalletTransaction
+    from app.services.marketplace_revenue_posting_service import SOURCE as MARKETPLACE_REVENUE_SOURCE
+
     restrictions = {
         "can_delete": True,
         "has_finalized_invoices": False,
@@ -1053,11 +1056,33 @@ def _check_deletion_restrictions(db: Session, business_id: int) -> Dict[str, Any
     # بررسی اسناد قفل شده
     locked_count = 0
     all_docs = db.query(Document).filter(Document.business_id == business_id).all()
+    marketplace_receipt_ids = {
+        doc.id for doc in all_docs
+        if doc.document_type == "receipt"
+        and isinstance(doc.extra_info, dict)
+        and doc.extra_info.get("source") == MARKETPLACE_REVENUE_SOURCE
+        and doc.extra_info.get("locked")
+    }
+    linked_marketplace_receipts = set()
+    if marketplace_receipt_ids:
+        linked_marketplace_receipts = set(db.scalars(select(WalletTransaction.document_id).where(
+            WalletTransaction.business_id == business_id,
+            WalletTransaction.type == MARKETPLACE_REVENUE_SOURCE,
+            WalletTransaction.document_id.in_(marketplace_receipt_ids),
+        )))
     for doc in all_docs:
         extra_info = doc.extra_info or {}
         developer_settings = doc.developer_settings or {}
         if isinstance(extra_info, dict):
-            if extra_info.get("locked") or extra_info.get("is_locked"):
+            if doc.id in linked_marketplace_receipts:
+                # The marketplace lock still protects the receipt itself.
+                independently_locked = extra_info.get("is_locked") or (
+                    isinstance(developer_settings, dict)
+                    and (developer_settings.get("locked") or developer_settings.get("is_locked"))
+                )
+                if independently_locked:
+                    locked_count += 1
+            elif extra_info.get("locked") or extra_info.get("is_locked"):
                 locked_count += 1
         elif isinstance(developer_settings, dict):
             if developer_settings.get("locked") or developer_settings.get("is_locked"):

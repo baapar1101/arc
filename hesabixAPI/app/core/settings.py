@@ -111,6 +111,9 @@ class Settings(BaseSettings):
 	share_link_secret: str = "change_me_share_link"
 	share_link_public_app_url: str = "https://app.hesabix.com/public"
 	wallet_webhook_secret: str | None = None
+	marketplace_revenue_accounting_enabled: bool = False
+	marketplace_revenue_accounting_recipient_ids: list[int] = []
+	marketplace_revenue_accounting_worker_enabled: bool = True
 
 	# Tax system (Moadian) integration
 	# پیش‌فرض روی حالت واقعی است؛ برای محیط‌های توسعه در env روی true ست شود

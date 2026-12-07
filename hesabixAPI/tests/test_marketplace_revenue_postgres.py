@@ -1,10 +1,13 @@
 """Opt-in integration tests for the marketplace on a dedicated migrated PostgreSQL database."""
 
+import asyncio
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
-from threading import Barrier
+from decimal import Decimal
+from threading import Barrier, Event
+from time import monotonic, sleep
 from uuid import uuid4
 
 import pytest
@@ -14,9 +17,15 @@ from sqlalchemy import select, text
 
 from adapters.api.v1.admin.marketplace import router as admin_router
 from adapters.api.v1.marketplace import router
+from adapters.api.v1.wallet import router as wallet_router
+from adapters.db.models.account import Account
 from adapters.db.models.api_key import ApiKey
 from adapters.db.models.business import Business, BusinessField, BusinessType
-from adapters.db.models.currency import Currency
+from adapters.db.models.business_currency_rate import BusinessCurrencyRate
+from adapters.db.models.currency import BusinessCurrency, Currency
+from adapters.db.models.document import Document
+from adapters.db.models.document_line import DocumentLine
+from adapters.db.models.fiscal_year import FiscalYear
 from adapters.db.models.marketplace import (
     BusinessPlugin,
     MarketplaceInvoice,
@@ -24,20 +33,29 @@ from adapters.db.models.marketplace import (
     MarketplacePlugin,
     MarketplacePluginPlan,
 )
+from adapters.db.models.marketplace_revenue_posting import MarketplaceRevenuePosting
 from adapters.db.models.user import User
 from adapters.db.models.wallet import WalletAccount, WalletTransaction
 from adapters.db.session import SessionLocal, engine
+from app.core.i18n import get_translator
+from app.core.responses import ApiError
 from app.core.security import hash_api_key
 from app.core.settings import get_settings
-from app.services import marketplace_service
-from app.services.wallet_service import _get_wallet_account_for_update
+from app.services import fiscal_year_rollback_service, marketplace_service, year_end_closing_service
+from app.services import marketplace_revenue_posting_service as posting
+from app.services.business_service import get_business_delete_info
+from app.services.receipt_payment_service import delete_receipt_payment, update_receipt_payment
+from app.services.wallet_service import (
+    _get_wallet_account_for_update,
+    raise_if_protected_wallet_document,
+)
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("HESABIX_MARKETPLACE_REVENUE_PG_TEST") != "1",
     reason="requires the isolated marketplace PostgreSQL fixture",
 )
 ADMIN = "/admin/marketplace"
-REVISION = "20261128_000003_marketplace_revenue_wallet"
+REVISION = "20261207_000002_merge_revenue_posting"
 
 
 @pytest.fixture(scope="module")
@@ -58,6 +76,7 @@ def market():
     app = FastAPI()
     app.include_router(router)
     app.include_router(admin_router)
+    app.include_router(wallet_router)
     tag = uuid4().hex[:10]
     token = {role: f"{tag}-{role}-{uuid4().hex}" for role in ("admin", "buyer")}
     with SessionLocal.begin() as db:
@@ -177,6 +196,434 @@ def verify_paid(result, recipient, amount):
         return license_.id, order.revenue_wallet_transaction_id
 
 
+@pytest.fixture
+def capture_postings(monkeypatch, market):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "marketplace_revenue_accounting_enabled", True)
+    with SessionLocal.begin() as db:
+        for code, account_type in (
+            ("10205", "asset"), ("50001", "revenue"),
+            ("30101", "equity"), ("30106", "equity"), ("80301", "equity"),
+        ):
+            ids = db.scalars(select(Account.id).where(Account.business_id.is_(None), Account.code == code)).all()
+            assert len(ids) <= 1
+            if not ids:
+                db.add(Account(name=f"Test account {code}", code=code, account_type=account_type))
+
+
+def add_fiscal_year(recipient, start, end, *, current=True):
+    with SessionLocal.begin() as db:
+        row = FiscalYear(business_id=recipient, title="Posting test", start_date=start, end_date=end, is_last=current)
+        db.add(row)
+        db.flush()
+        return row.id
+
+
+def assert_posted_document(recipient, credit_id, fiscal_id, amount, description, base_amount=None):
+    with SessionLocal() as db:
+        job = db.get(MarketplaceRevenuePosting, credit_id)
+        credit = db.get(WalletTransaction, credit_id)
+        assert job.status == "posted" and job.error_code is None
+        doc = db.get(Document, credit.document_id)
+        assert (doc.business_id, doc.fiscal_year_id, doc.currency_id, doc.document_type) == (
+            recipient, fiscal_id, job.currency_id, "receipt",
+        )
+        assert doc.document_date == job.paid_at.date()
+        assert description in doc.description and str(job.order_id) in doc.description
+        assert doc.extra_info["locked"] is True and doc.extra_info["wallet_transaction_id"] == credit_id
+        assert not db.get(User, doc.created_by_user_id).is_active
+        lines = db.execute(select(
+            Account.code, DocumentLine.debit, DocumentLine.credit, DocumentLine.debit_base, DocumentLine.credit_base,
+        ).join(DocumentLine, DocumentLine.account_id == Account.id).where(DocumentLine.document_id == doc.id)).all()
+        assert sorted(lines) == [
+            ("10205", amount, 0, amount if base_amount is None else base_amount, 0),
+            ("50001", 0, amount, 0, amount if base_amount is None else base_amount),
+        ]
+        assert db.query(Document).filter_by(business_id=recipient, document_type="receipt").count() == 1
+        return doc.id
+
+
+def test_revenue_posting_is_durable_and_uses_purchase_snapshot(market, capture_postings, monkeypatch):
+    admin, buyer, owner, plugin, plan, _, _ = market
+    baseline_payer, _ = business(market, 8_000_000)
+    baseline_recipient, _ = business(market, 100_000)
+    configure(admin, plugin, baseline_recipient)
+    with monkeypatch.context() as patch:
+        patch.setattr(get_settings(), "marketplace_revenue_accounting_enabled", False)
+        baseline = data(purchase(buyer, baseline_payer, plugin, plan))
+    _, baseline_credit_id = verify_paid(baseline, baseline_recipient, 2_000_000)
+    with SessionLocal() as db:
+        assert db.get(MarketplaceRevenuePosting, baseline_credit_id) is None
+        assert db.get(WalletTransaction, baseline_credit_id).document_id is None
+    assert balances(baseline_payer, baseline_recipient) == (6_000_000, 2_100_000)
+    print(f"baseline credit={baseline_credit_id} document=None wallets={balances(baseline_payer, baseline_recipient)}")
+    payer, _ = business(market, 8_000_000)
+    recipient, _ = business(market, 100_000)
+    today = datetime.now(UTC).date()
+    fiscal_id = add_fiscal_year(recipient, today, today + timedelta(days=365))
+    configure(admin, plugin, recipient)
+    result = data(purchase(buyer, payer, plugin, plan))
+    _, credit_id = verify_paid(result, recipient, 2_000_000)
+    with SessionLocal() as db:
+        assert db.get(MarketplaceRevenuePosting, credit_id).status == "pending"
+        assert db.get(WalletTransaction, credit_id).document_id is None
+        name = db.get(MarketplacePlugin, plugin).name
+        assert get_business_delete_info(db, recipient, owner)["restrictions"]["can_delete"]
+    configure(admin, plugin, None)
+
+    workers = Barrier(2)
+    def run_worker():
+        workers.wait(timeout=10)
+        return posting.process_marketplace_revenue_once()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        runs = [pool.submit(run_worker), pool.submit(run_worker)]
+        assert sum(run.result() for run in runs) >= 1
+    doc_id = assert_posted_document(recipient, credit_id, fiscal_id, 2_000_000, name)
+    with SessionLocal() as db:
+        assert db.get(MarketplaceRevenuePosting, credit_id).attempts == 1
+        restrictions = get_business_delete_info(db, recipient, owner)["restrictions"]
+        assert restrictions["can_delete"] and restrictions["locked_documents_count"] == 0
+        with pytest.raises(ApiError) as edit_error:
+            update_receipt_payment(db, doc_id, owner, {"description": "changed"})
+        with pytest.raises(ApiError) as delete_error:
+            delete_receipt_payment(db, doc_id)
+        with pytest.raises(ApiError) as wallet_error:
+            raise_if_protected_wallet_document(db, doc_id)
+        assert edit_error.value.code == "DOCUMENT_LOCKED"
+        assert delete_error.value.code == "DOCUMENT_LOCKED"
+        assert wallet_error.value.code == "DOCUMENT_HAS_WALLET_TRANSACTIONS"
+    with SessionLocal.begin() as db:
+        db.add(Document(
+            business_id=recipient, fiscal_year_id=fiscal_id, code="manual-lock-test",
+            currency_id=market[5], created_by_user_id=owner, document_date=today,
+            document_type="manual", extra_info={"locked": True},
+        ))
+    with SessionLocal() as db:
+        restrictions = get_business_delete_info(db, recipient, owner)["restrictions"]
+        assert not restrictions["can_delete"] and restrictions["locked_documents_count"] == 1
+    with SessionLocal.begin() as db:
+        assert marketplace_service._credit_marketplace_revenue(
+            db, result["order_id"], _get_wallet_account_for_update(db, recipient),
+        ) == credit_id
+    wallet = data(buyer.get(f"/businesses/{recipient}/wallet/transactions"))
+    assert wallet[0]["document_id"] == doc_id and wallet[0]["accounting_posting"]["status"] == "posted"
+    assert balances(payer, recipient) == (6_000_000, 2_100_000)
+    print(f"posting={credit_id} document={doc_id} amounts=2000000 wallets={balances(payer, recipient)}")
+
+
+def test_ended_fiscal_year_buy_succeeds_and_same_credit_posts_after_new_year(market, capture_postings):
+    admin, buyer, _, _, _, _, _ = market
+    payer, _ = business(market, 8_000_000)
+    recipient, _ = business(market, 100_000)
+    today = datetime.now(UTC).date()
+    old_year_id = add_fiscal_year(recipient, today - timedelta(days=365), today - timedelta(days=1))
+    plugin, plan = another_plugin(market, recipient, 2_000_000)
+    data(admin.put(f"{ADMIN}/plugins/{plugin}", json={"name": "حسابداری پیشرفته"}))
+    result = data(purchase(buyer, payer, plugin, plan))
+    _, credit_id = verify_paid(result, recipient, 2_000_000)
+    data(admin.put(f"{ADMIN}/plugins/{plugin}", json={"name": "نام تازه"}))
+    assert posting.process_marketplace_revenue_once()
+    path = f"/businesses/{recipient}/wallet/marketplace-revenue/postings"
+    pending = data(buyer.get(path))
+    assert pending["summary"][0]["amount"] == "2000000.00"
+    assert pending["items"][0]["reason_code"] == "MARKETPLACE_YEAR_UNAVAILABLE"
+    assert pending["items"][0]["order_id"] == result["order_id"]
+    assert buyer.post(f"/businesses/{payer}/wallet/marketplace-revenue/postings/{credit_id}/retry").status_code == 404
+    with SessionLocal.begin() as db:
+        db.get(FiscalYear, old_year_id).is_last = False
+    new_year_id = add_fiscal_year(recipient, today, today + timedelta(days=364))
+    assert data(buyer.post(f"{path}/{credit_id}/retry")) == {"queued": True}
+    assert posting.process_marketplace_revenue_once()
+    assert_posted_document(recipient, credit_id, new_year_id, 2_000_000, "حسابداری پیشرفته")
+    assert data(buyer.get(path)) == {"items": [], "summary": []}
+    assert balances(payer, recipient) == (6_000_000, 2_100_000)
+
+
+def test_posting_failure_rolls_back_document_then_retries_with_same_credit(market, capture_postings, monkeypatch):
+    _, buyer, _, _, _, _, _ = market
+    payer, _ = business(market, 4_000_000)
+    recipient, _ = business(market, 100_000)
+    today = datetime.now(UTC).date()
+    fiscal_id = add_fiscal_year(recipient, today, today + timedelta(days=365))
+    plugin, plan = another_plugin(market, recipient, 2_000_000)
+    result = data(purchase(buyer, payer, plugin, plan))
+    _, credit_id = verify_paid(result, recipient, 2_000_000)
+    with monkeypatch.context() as patch:
+        patch.setattr(posting, "stamp_document_lines_fx_base", lambda *args, **kwargs: 0)
+        assert posting.process_marketplace_revenue_once()
+    with SessionLocal() as db:
+        assert db.get(MarketplaceRevenuePosting, credit_id).error_code == "MARKETPLACE_POSTING_FAILED"
+        assert db.get(WalletTransaction, credit_id).document_id is None
+        assert db.query(Document).filter_by(business_id=recipient).count() == 0
+    assert balances(payer, recipient) == (2_000_000, 2_100_000)
+    assert posting.process_marketplace_revenue_once() is False
+    with SessionLocal.begin() as db:
+        assert posting.retry_marketplace_revenue(db, recipient, credit_id)
+    assert posting.process_marketplace_revenue_once()
+    assert_posted_document(recipient, credit_id, fiscal_id, 2_000_000, "Revenue test plugin")
+
+
+def test_closed_period_stays_for_review_and_posting_respects_closing_lock(market, capture_postings):
+    _, buyer, owner, _, _, irr, _ = market
+    payer, _ = business(market, 4_000_000)
+    recipient, _ = business(market, 100_000)
+    today = datetime.now(UTC).date()
+    fiscal_id = add_fiscal_year(recipient, today, today + timedelta(days=365))
+    plugin, plan = another_plugin(market, recipient, 2_000_000)
+    result = data(purchase(buyer, payer, plugin, plan))
+    _, credit_id = verify_paid(result, recipient, 2_000_000)
+    with SessionLocal.begin() as db:
+        with pytest.raises(ApiError) as failure:
+            posting.assert_marketplace_revenue_ready_to_close(db, recipient, today, today)
+        assert failure.value.code == "MARKETPLACE_REVENUE_PENDING_AT_CLOSE"
+        assert failure.value.details["marketplace_revenue_pending"][0]["amount"] == "2000000.00"
+        assert posting.process_marketplace_revenue_once()
+        assert db.get(WalletTransaction, credit_id).document_id is None
+        db.get(FiscalYear, fiscal_id).is_last = False
+        db.add(Document(
+            business_id=recipient, fiscal_year_id=fiscal_id, code="test-closed", currency_id=irr,
+            created_by_user_id=owner, document_date=today, document_type="year_end_closing",
+        ))
+        db.get(MarketplaceRevenuePosting, credit_id).available_at = datetime.now(UTC)
+    assert posting.process_marketplace_revenue_once()
+    with SessionLocal.begin() as db:
+        job = db.get(MarketplaceRevenuePosting, credit_id)
+        assert (job.status, job.error_code) == ("review", "MARKETPLACE_PERIOD_CLOSED")
+        assert not posting.retry_marketplace_revenue(db, recipient, credit_id)
+        assert db.get(WalletTransaction, credit_id).document_id is None
+    assert balances(payer, recipient) == (2_000_000, 2_100_000)
+
+
+def test_year_end_closing_includes_revenue_and_respects_payment_date(market, capture_postings, monkeypatch):
+    _, buyer, owner, _, _, _, _ = market
+    payer, _ = business(market, 4_000_000)
+    recipient, _ = business(market, 100_000)
+    today = datetime.now(UTC).date()
+    fiscal_id = add_fiscal_year(recipient, today - timedelta(days=350), today)
+    plugin, plan = another_plugin(market, recipient, 2_000_000)
+    result = data(purchase(buyer, payer, plugin, plan))
+    _, credit_id = verify_paid(result, recipient, 2_000_000)
+
+    async def backup_stub(*args, **kwargs):
+        return {"success": True}
+
+    monkeypatch.setattr(year_end_closing_service, "_create_backup_before_closing", backup_stub)
+    closing_options = {"auto_create_opening_balance": False, "document_relocation_basis": "registered_at"}
+    with SessionLocal() as db:
+        with pytest.raises(ApiError) as failure:
+            asyncio.run(year_end_closing_service.close_fiscal_year(
+                db, recipient, fiscal_id, owner, "Next period", **closing_options,
+            ))
+        assert failure.value.code == "MARKETPLACE_REVENUE_PENDING_AT_CLOSE"
+    assert posting.process_marketplace_revenue_once()
+    document_id = assert_posted_document(recipient, credit_id, fiscal_id, 2_000_000, "Revenue test plugin")
+    with SessionLocal.begin() as db:
+        # A document for the closing day can be processed after that day.
+        db.get(Document, document_id).registered_at = datetime.now(UTC) + timedelta(days=1)
+    with SessionLocal() as db:
+        preview = year_end_closing_service.preview_year_end_closing(
+            db, recipient, fiscal_id, document_relocation_basis="registered_at",
+        )
+        assert preview["summary"]["total_revenue"] == 2_000_000
+        assert preview["closing_options"]["post_cutoff_documents_to_relocate"] == 0
+        closed = asyncio.run(year_end_closing_service.close_fiscal_year(
+            db, recipient, fiscal_id, owner, "Next period", **closing_options,
+        ))
+        assert closed["new_fiscal_year"]["start_date"] == (today + timedelta(days=1)).isoformat()
+    with SessionLocal() as db:
+        receipt = db.get(Document, document_id)
+        closing = db.query(Document).filter_by(fiscal_year_id=fiscal_id, document_type="year_end_closing").one()
+        assert receipt.fiscal_year_id == fiscal_id and not db.get(FiscalYear, fiscal_id).is_last
+        assert any(line.account.code == "50001" and line.debit == 2_000_000 for line in closing.lines)
+
+
+def test_final_close_waits_for_in_flight_paid_order(market, capture_postings, monkeypatch):
+    _, buyer, owner, _, _, _, _ = market
+    payer, _ = business(market, 8_000_000)
+    recipient, _ = business(market, 100_000)
+    today = datetime.now(UTC).date()
+    fiscal_id = add_fiscal_year(recipient, today - timedelta(days=364), today)
+    plugin, plan = another_plugin(market, recipient, 2_000_000)
+    seed = data(purchase(buyer, payer, plugin, plan))
+    _, seed_credit = verify_paid(seed, recipient, 2_000_000)
+    assert posting.process_marketplace_revenue_once()
+    assert_posted_document(recipient, seed_credit, fiscal_id, 2_000_000, "Revenue test plugin")
+
+    admission_held = Event()
+    allow_checkout_commit = Event()
+    close_is_checking = Event()
+    closing_pid = None
+    original_enqueue = marketplace_service.enqueue_marketplace_revenue
+    original_check = year_end_closing_service.assert_marketplace_revenue_ready_to_close
+
+    def enqueue_then_wait(db, order, credit_id, name):
+        paid_at = original_enqueue(db, order, credit_id, name)
+        db.flush()
+        admission_held.set()
+        assert allow_checkout_commit.wait(timeout=15)
+        return paid_at
+
+    def observe_check(db, business_id, start, end, *, final=False):
+        nonlocal closing_pid
+        if final:
+            closing_pid = db.scalar(text("SELECT pg_backend_pid()"))
+            close_is_checking.set()
+        return original_check(db, business_id, start, end, final=final)
+
+    async def backup_stub(*args, **kwargs):
+        return {"success": True}
+
+    def close_year():
+        with SessionLocal() as db:
+            return asyncio.run(year_end_closing_service.close_fiscal_year(
+                db, recipient, fiscal_id, owner, "Next period", auto_create_opening_balance=False,
+            ))
+
+    monkeypatch.setattr(marketplace_service, "enqueue_marketplace_revenue", enqueue_then_wait)
+    monkeypatch.setattr(year_end_closing_service, "assert_marketplace_revenue_ready_to_close", observe_check)
+    monkeypatch.setattr(year_end_closing_service, "_create_backup_before_closing", backup_stub)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        checkout = pool.submit(purchase, buyer, payer, plugin, plan)
+        try:
+            assert admission_held.wait(timeout=10)
+            close = pool.submit(close_year)
+            assert close_is_checking.wait(timeout=10)
+            with SessionLocal() as db:
+                deadline = monotonic() + 5
+                while not db.scalar(text("SELECT pg_blocking_pids(:pid)"), {"pid": closing_pid}):
+                    assert not close.done(), "Closing passed the final check before checkout committed"
+                    assert monotonic() < deadline, "Closing did not wait for the in-flight checkout"
+                    sleep(0.02)
+        finally:
+            allow_checkout_commit.set()
+        paid = data(checkout.result(timeout=15))
+        with pytest.raises(ApiError) as error:
+            close.result(timeout=15)
+
+    assert error.value.code == "MARKETPLACE_REVENUE_PENDING_AT_CLOSE"
+    assert error.value.details["marketplace_revenue_pending"][0]["amount"] == "2000000.00"
+    _, credit_id = verify_paid(paid, recipient, 2_000_000)
+    with SessionLocal() as db:
+        assert db.get(FiscalYear, fiscal_id).is_last
+        assert db.query(Document).filter_by(fiscal_year_id=fiscal_id, document_type="year_end_closing").count() == 0
+    assert posting.process_marketplace_revenue_once()
+    with SessionLocal() as db:
+        assert db.get(MarketplaceRevenuePosting, credit_id).status == "posted"
+    assert balances(payer, recipient) == (4_000_000, 4_100_000)
+
+
+def test_rollback_requeues_closed_period_receipt_and_allows_reclose(market, capture_postings, monkeypatch):
+    _, buyer, owner, _, _, _, _ = market
+    payer, _ = business(market, 8_000_000)
+    recipient, _ = business(market, 100_000)
+    today = datetime.now(UTC).date()
+    fiscal_id = add_fiscal_year(recipient, today - timedelta(days=364), today)
+    plugin, plan = another_plugin(market, recipient, 2_000_000)
+    first = data(purchase(buyer, payer, plugin, plan))
+    _, first_credit = verify_paid(first, recipient, 2_000_000)
+    assert posting.process_marketplace_revenue_once()
+    assert_posted_document(recipient, first_credit, fiscal_id, 2_000_000, "Revenue test plugin")
+
+    async def backup_stub(*args, **kwargs):
+        return {"success": True}
+
+    monkeypatch.setattr(year_end_closing_service, "_create_backup_before_closing", backup_stub)
+    with SessionLocal() as db:
+        asyncio.run(year_end_closing_service.close_fiscal_year(
+            db, recipient, fiscal_id, owner, "Next period", auto_create_opening_balance=False,
+        ))
+    late = data(purchase(buyer, payer, plugin, plan))
+    _, late_credit = verify_paid(late, recipient, 2_000_000)
+    assert posting.process_marketplace_revenue_once()
+    with SessionLocal() as db:
+        job = db.get(MarketplaceRevenuePosting, late_credit)
+        assert (job.status, job.error_code) == ("review", "MARKETPLACE_PERIOD_CLOSED")
+        assert db.get(WalletTransaction, late_credit).document_id is None
+
+    translator = get_translator("en")
+    with SessionLocal() as db:
+        preview = fiscal_year_rollback_service.preview_current_fiscal_year_rollback(db, recipient, owner, translator)
+        assert preview["can_execute"], preview["block_reasons"]
+        fiscal_year_rollback_service.execute_current_fiscal_year_rollback(
+            db, recipient, owner, preview["confirmation_token"], translator,
+        )
+    with SessionLocal() as db:
+        job = db.get(MarketplaceRevenuePosting, late_credit)
+        assert (job.status, job.error_code) == ("pending", None)
+        assert db.get(MarketplaceRevenuePosting, first_credit).attempts == 1
+    assert posting.process_marketplace_revenue_once()
+    with SessionLocal() as db:
+        job = db.get(MarketplaceRevenuePosting, late_credit)
+        assert (job.status, job.attempts) == ("posted", 2)
+        recovery_document_id = db.get(WalletTransaction, late_credit).document_id
+        assert db.get(Document, recovery_document_id).fiscal_year_id == fiscal_id
+        preview = year_end_closing_service.preview_year_end_closing(db, recipient, fiscal_id)
+        assert preview["summary"]["total_revenue"] == 4_000_000
+        asyncio.run(year_end_closing_service.close_fiscal_year(
+            db, recipient, fiscal_id, owner, "Next period after rollback", auto_create_opening_balance=False,
+        ))
+    assert balances(payer, recipient) == (4_000_000, 4_100_000)
+
+
+def test_authorized_retry_recovers_a_receipt_left_in_review_before_upgrade(market, capture_postings):
+    _, buyer, owner, _, _, irr, _ = market
+    payer, _ = business(market, 4_000_000)
+    recipient, _ = business(market, 100_000)
+    today = datetime.now(UTC).date()
+    fiscal_id = add_fiscal_year(recipient, today, today + timedelta(days=364))
+    plugin, plan = another_plugin(market, recipient, 2_000_000)
+    paid = data(purchase(buyer, payer, plugin, plan))
+    _, credit_id = verify_paid(paid, recipient, 2_000_000)
+    with SessionLocal.begin() as db:
+        db.get(FiscalYear, fiscal_id).is_last = False
+        closing = Document(
+            business_id=recipient, fiscal_year_id=fiscal_id, code="legacy-closing",
+            currency_id=irr, created_by_user_id=owner, document_date=today,
+            document_type="year_end_closing",
+        )
+        db.add(closing)
+        db.flush()
+        closing_id = closing.id
+    assert posting.process_marketplace_revenue_once()
+    path = f"/businesses/{recipient}/wallet/marketplace-revenue/postings/{credit_id}/retry"
+    assert buyer.post(path).status_code == 404
+
+    # Simulate a fiscal year already reopened with the previous implementation.
+    with SessionLocal.begin() as db:
+        db.delete(db.get(Document, closing_id))
+        db.get(FiscalYear, fiscal_id).is_last = True
+        assert db.get(MarketplaceRevenuePosting, credit_id).status == "review"
+    assert data(buyer.post(path)) == {"queued": True}
+    assert posting.process_marketplace_revenue_once()
+    assert_posted_document(recipient, credit_id, fiscal_id, 2_000_000, "Revenue test plugin")
+    assert balances(payer, recipient) == (2_000_000, 2_100_000)
+
+
+def test_revenue_fx_missing_rate_preserves_checkout_then_stamps_real_base_amount(market, capture_postings):
+    _, buyer, owner, _, _, irr, usd = market
+    payer, _ = business(market, 4_000_000)
+    recipient, _ = business(market, 100_000)
+    today = datetime.now(UTC).date()
+    fiscal_id = add_fiscal_year(recipient, today, today + timedelta(days=365))
+    with SessionLocal.begin() as db:
+        db.get(Business, recipient).default_currency_id = usd
+        db.add(BusinessCurrency(business_id=recipient, currency_id=irr))
+    plugin, plan = another_plugin(market, recipient, 2_000_000)
+    result = data(purchase(buyer, payer, plugin, plan))
+    _, credit_id = verify_paid(result, recipient, 2_000_000)
+    assert posting.process_marketplace_revenue_once()
+    with SessionLocal.begin() as db:
+        assert db.get(MarketplaceRevenuePosting, credit_id).error_code == "MARKETPLACE_FX_REQUIRED"
+        now = datetime.now(UTC)
+        db.add(BusinessCurrencyRate(
+            business_id=recipient, currency_id=irr, effective_at=now - timedelta(days=1),
+            rate=Decimal("0.00002"), created_by_user_id=owner, created_at=now, updated_at=now,
+        ))
+        assert posting.retry_marketplace_revenue(db, recipient, credit_id)
+    assert posting.process_marketplace_revenue_once()
+    assert_posted_document(recipient, credit_id, fiscal_id, 2_000_000, "Revenue test plugin", base_amount=40)
+
+
 def test_quick_sales_baseline_credit_renewal_clear_and_replay(market):
     admin, buyer, _, plugin, plan, _, _ = market
     payer, _ = business(market, 8_000_000)
@@ -244,7 +691,7 @@ def test_admin_permissions_invalid_and_unavailable_recipient(market):
         assert financial_state(payer, plugin, payer, recipient) == ([], [], [], None)
 
 
-def test_no_credit_for_insufficient_free_trial_and_currency_mismatch(market):
+def test_no_credit_for_insufficient_free_trial_and_currency_mismatch(market, capture_postings):
     _, buyer, _, _, _, _, _ = market
     payer, _ = business(market, 499)
     recipient, _ = business(market, 100)
@@ -261,6 +708,7 @@ def test_no_credit_for_insufficient_free_trial_and_currency_mismatch(market):
     verify_paid(data(purchase(buyer, payer, other_plugin, free)), None, 0)
     with SessionLocal() as db:
         assert db.scalar(select(WalletTransaction).filter_by(business_id=recipient)) is None
+        assert db.scalar(select(MarketplaceRevenuePosting).filter_by(business_id=recipient)) is None
     foreign_plugin, foreign_plan = another_plugin(market, recipient, 100, foreign=True)
     response = purchase(buyer, payer, foreign_plugin, foreign_plan)
     assert response.status_code == 400 and "WALLET_CURRENCY_MISMATCH" in response.text
@@ -273,22 +721,33 @@ def test_rollback_after_debit_and_credit(market, monkeypatch):
     recipient, _ = business(market, 100)
     plugin, plan = another_plugin(market, recipient, 500)
     verify_paid(data(purchase(buyer, payer, plugin, plan)), recipient, 500)
-    original = marketplace_service._credit_marketplace_revenue
+    original = marketplace_service.enqueue_marketplace_revenue
     old_state = financial_state(payer, plugin, payer, recipient)
 
-    def fail_after_credit(db, order_id, account):
-        original(db, order_id, account)
-        assert account.available_balance == 1100
-        raise RuntimeError("synthetic failure after both wallet writes")
+    observed = {}
 
-    monkeypatch.setattr(marketplace_service, "_credit_marketplace_revenue", fail_after_credit)
+    def fail_after_queue(db, order, credit_id, name):
+        original(db, order, credit_id, name)
+        db.flush()
+        observed["queued_for_order"] = db.get(MarketplaceRevenuePosting, credit_id).order_id == order.id
+        observed["recipient_balance"] = db.scalar(
+            select(WalletAccount).filter_by(business_id=recipient)
+        ).available_balance
+        raise RuntimeError("synthetic failure after wallet writes and queued posting")
+
+    monkeypatch.setattr(get_settings(), "marketplace_revenue_accounting_enabled", True)
+    monkeypatch.setattr(marketplace_service, "enqueue_marketplace_revenue", fail_after_queue)
     response = purchase(buyer, payer, plugin, plan)
-    assert response.status_code == 500 and "synthetic failure" in response.text
+    assert response.status_code == 500
+    assert response.json()["detail"]["error"]["code"] == "INTERNAL_ERROR"
+    assert observed == {"queued_for_order": True, "recipient_balance": 1100}
     assert balances(payer, recipient) == (1500, 600)
     assert financial_state(payer, plugin, payer, recipient) == old_state
+    with SessionLocal() as db:
+        assert db.scalar(select(MarketplaceRevenuePosting).filter_by(business_id=recipient)) is None
 
 
-def test_concurrent_buyers_opposite_transfers_and_same_business(market):
+def test_concurrent_buyers_opposite_transfers_and_same_business(market, monkeypatch):
     _, buyer, _, _, _, _, _ = market
     first, _ = business(market, 2000)
     second, _ = business(market, 2000)
@@ -317,5 +776,8 @@ def test_concurrent_buyers_opposite_transfers_and_same_business(market):
     verify_paid(left, second, 300)
     verify_paid(right, first, 200)
     assert balances(first, second, recipient) == (1400, 1400, 1200)
-    verify_paid(data(purchase(buyer, first, *to_first)), first, 200)
+    monkeypatch.setattr(get_settings(), "marketplace_revenue_accounting_enabled", True)
+    _, same_wallet_credit = verify_paid(data(purchase(buyer, first, *to_first)), first, 200)
+    with SessionLocal() as db:
+        assert db.get(MarketplaceRevenuePosting, same_wallet_credit) is None
     assert balances(first, second) == (1400, 1400)

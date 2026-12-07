@@ -42,6 +42,7 @@ BACKUP_EXCLUDED_TABLES: frozenset[str] = frozenset({
     "business_plugins",
     "marketplace_orders",
     "marketplace_invoices",
+    "marketplace_revenue_postings",
 })
 
 
