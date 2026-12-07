@@ -162,6 +162,37 @@ class IntegratedRehearsalTests(unittest.TestCase):
                             probe_business_api(config(pbx=102))
                     if not connected:
                         self.assertEqual(calls, [(201, 101), (201, 101)])
+                    # Actual upstream outage: leave the TLS proxy running,
+                    # but stop the private API and ensure no cached success.
+                    server.should_exit = True
+                    thread.join(timeout=10)
+                    self.assertFalse(thread.is_alive())
+                    self.assertFalse(app.state.ready)
+                    with patch.dict(os.environ, SSL_CERT_FILE=str(tls / "public.crt")):
+                        with self.assertRaises(RuntimeError):
+                            probe_business_api(config())
+                    # Explicit new generation, never resume a failed command.
+                    app = backend.create_app(settings, env)
+                    server = uvicorn.Server(uvicorn.Config(
+                        app, host="127.0.0.1", port=8000, workers=1,
+                        access_log=False, proxy_headers=False, log_level="critical"))
+                    thread = threading.Thread(target=server.run, daemon=True)
+                    thread.start()
+                    for _ in range(100):
+                        if server.started:
+                            break
+                        if not thread.is_alive():
+                            self.fail("Fresh API failed startup")
+                        time.sleep(0.1)
+                    else:
+                        self.fail("Fresh API unavailable")
+                    with patch.dict(os.environ, SSL_CERT_FILE=str(tls / "public.crt")):
+                        report = probe_business_api(config())
+                        self.assertIs(report["fresh_response_verified"], True)
+                        self.assertIs(report["connector_authentication_verified"], True)
+                    if not connected:
+                        self.assertEqual(calls, [(201, 101), (201, 101), (201, 101)])
+                    print("ARC_HYBRID_UPSTREAM_OUTAGE_REHEARSAL_OK fresh_generation=true")
                 self.assertNotIn("app.main", sys.modules)
             finally:
                 if proxy is not None:
