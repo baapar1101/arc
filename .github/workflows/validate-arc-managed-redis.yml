@@ -11,6 +11,7 @@ on:
     branches: [integration/reconcile-master-20261125]
     paths:
       - 'hesabixAPI/**'
+      - 'docker/redis-staging/**'
       - 'extraScripts/HesabixTelephonyConnector/app/media_multiplex*.py'
       - 'extraScripts/HesabixTelephonyConnector/app/media_unified_runtime.py'
       - '.github/workflows/validate-arc-managed-redis.yml'
@@ -48,6 +49,72 @@ jobs:
           python-version: '3.12'
       - name: Install focused test dependencies
         run: python -m pip install 'redis>=5.0.0' 'rq>=1.15.0' 'pydantic>=2.7.0' 'pydantic-settings>=2.3.0' 'pytest>=8.2.0' 'starlette>=0.37.0' 'sqlalchemy>=2.0.30' 'websockets==13.1' 'uvicorn>=0.30,<0.35' 'httpx>=0.27,<1' 'argon2-cffi>=23.1' 'bcrypt>=4'
+      - name: Qualify self-hosted loopback Redis package
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          compose() { docker compose -p arc-redis-package-ci -f "$work/compose.yml" "$@"; }
+          cleanup() {
+            compose down --remove-orphans >/dev/null 2>&1 || true
+            sudo rm -rf -- "$work"
+          }
+          trap cleanup EXIT
+          cp docker/redis-staging/{compose.yml,redis.conf} "$work/"
+          chmod 644 "$work/redis.conf"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Disposable ARC Redis package CA' -keyout "$work/ca.key" -out "$work/ca.crt" >/dev/null 2>&1
+          printf 'subjectAltName=IP:127.0.0.1\nextendedKeyUsage=serverAuth\n' > "$work/ext"
+          for role in cache queue media; do
+            mkdir -p "$work/$role/tls" "$work/$role/data"
+            openssl req -newkey rsa:2048 -nodes -subj "/CN=ARC CI $role" -keyout "$work/$role/tls/server.key" -out "$work/$role/server.csr" >/dev/null 2>&1
+            openssl x509 -req -in "$work/$role/server.csr" -CA "$work/ca.crt" -CAkey "$work/ca.key" -CAcreateserial -days 1 -extfile "$work/ext" -out "$work/$role/tls/server.crt" >/dev/null 2>&1
+            cp "$work/ca.crt" "$work/$role/tls/ca.crt"
+            hash="$(printf '%s' "synthetic-ci-$role" | sha256sum | cut -d' ' -f1)"
+            printf 'user default on #%s ~* &* +@all\n' "$hash" > "$work/$role/users.acl"
+            chmod 644 "$work/$role/tls/"*.crt
+            chmod 600 "$work/$role/tls/server.key" "$work/$role/users.acl"
+            chmod 700 "$work/$role/data"
+            sudo chown 10001:10001 "$work/$role/tls/server.key" "$work/$role/users.acl" "$work/$role/data"
+          done
+          rm -f "$work/ca.key"
+          compose config --quiet
+          compose up -d
+          export ARC_REDIS_SSL_ROOT_CERT="$work/ca.crt"
+          export ARC_STAGING_REDIS_ROLE_PREFLIGHT=1 ARC_STAGING_REDIS_INVENTORY_CONFIRMED=1 HESABIX_ENV_FILE=/dev/null
+          PYTHONPATH=hesabixAPI python - <<'PY'
+          import os, time
+          from redis import Redis
+          from redis.exceptions import AuthenticationError
+          from arc_staging_redis_role_preflight import probe_all
+          env = dict(os.environ)
+          for role, port in (("cache",16379),("queue",16380),("media",16381)):
+              env[f"ARC_{role.upper()}_REDIS_URL"] = f"rediss://default:synthetic-ci-{role}@127.0.0.1:{port}/0"
+              env[f"ARC_STAGING_EXPECTED_{role.upper()}_TARGET"] = f"127.0.0.1:{port}"
+              options = dict(host="127.0.0.1", port=port, ssl=True, ssl_cert_reqs="required",
+                             ssl_check_hostname=True, ssl_ca_certs=env["ARC_REDIS_SSL_ROOT_CERT"],
+                             socket_connect_timeout=1, socket_timeout=1)
+              with Redis(**options, password=f"synthetic-ci-{role}") as client:
+                  for attempt in range(15):
+                      try:
+                          if client.ping(): break
+                      except Exception:
+                          time.sleep(1)
+                  else:
+                      raise RuntimeError("Disposable Redis package unavailable")
+                  assert client.info("memory")["maxmemory_policy"] == "noeviction"
+                  assert client.info("persistence")["aof_enabled"] == int(role != "cache")
+              with Redis(**options, password="incorrect-synthetic") as denied:
+                  try:
+                      denied.ping()
+                  except AuthenticationError:
+                      pass
+                  else:
+                      raise AssertionError("Unexpected invalid credential acceptance")
+          result = probe_all(env)
+          assert result["cross_role_isolation_verified"] is True
+          assert result["production_ready"] is False
+          print("ARC_REDIS_LOOPBACK_PACKAGE_VERIFIED roles=3 tls=true")
+          PY
       - name: Run Redis TLS and RQ tests on disposable separate instances
         working-directory: hesabixAPI
         shell: bash
