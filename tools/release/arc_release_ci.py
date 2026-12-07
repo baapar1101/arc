@@ -21,6 +21,7 @@ REQUIRED = {
     442238899: "ARC Android FGS device rehearsal",
     442248545: "ARC TLS ingress rehearsal",
     442269347: "ARC staging web build qualification",
+    443779283: "ARC dedicated PostgreSQL operator bootstrap",
 }
 
 
@@ -36,6 +37,9 @@ def confirm_pr(pr, sha):
             or head["repo"]["full_name"] != REPO or base["repo"]["full_name"] != REPO):
         raise ValueError("PR source or integration target changed")
 
+
+OPERATOR_WORKFLOW_ID = 443779283
+OPERATOR_INSPECT_STEP = "Inspect immutable seed without restoring or printing records"
 
 # These workflows each have two required jobs (matrix or sequential).
 EXPECTED_JOB_COUNTS = {435996128: 2, 438019044: 2}
@@ -60,6 +64,32 @@ def source_jobs_verified(run, jobs):
     )
 
 
+def operator_inspection_verified(run, jobs):
+    """PR inspection is mandatory, but live bootstrap must remain skipped.
+
+    The inspect job checks a separately pinned operator source, not the PR
+    source checkout. Never interpret this as database schema readiness.
+    """
+    if len(jobs) != 2 or len({j.get("id") for j in jobs}) != 2:
+        return False
+    if any(j.get("run_id") != run["id"] or
+           j.get("run_attempt") != run["run_attempt"] or
+           j.get("head_sha") != run["head_sha"] or
+           j.get("status") != "completed" for j in jobs):
+        return False
+    by_name = {j.get("name"): j for j in jobs}
+    if set(by_name) != {"inspect", "bootstrap"}:
+        return False
+    inspect, bootstrap = by_name["inspect"], by_name["bootstrap"]
+    return (inspect.get("conclusion") == "success"
+            and bootstrap.get("conclusion") == "skipped"
+            and all(s.get("conclusion") == "skipped" for s in bootstrap.get("steps", []))
+            and len([s for s in inspect.get("steps", [])
+                     if s.get("name") == OPERATOR_INSPECT_STEP
+                     and s.get("status") == "completed"
+                     and s.get("conclusion") == "success"]) == 1)
+
+
 def qualify(sha, runs, jobs_for_run):
     if not valid_sha(sha):
         raise ValueError("Full source SHA required")
@@ -80,11 +110,14 @@ def qualify(sha, runs, jobs_for_run):
         run = latest.get(wid, (None, {}))[1]
         passed = (run.get("name") == name and run.get("status") == "completed"
                   and run.get("conclusion") == "success")
-        verified = passed and source_jobs_verified(run, jobs_for_run(run))
+        operator = wid == OPERATOR_WORKFLOW_ID
+        verified = bool(passed and not operator and source_jobs_verified(run, jobs_for_run(run)))
+        inspected = bool(passed and operator and operator_inspection_verified(run, jobs_for_run(run)))
         checks.append({"workflow": name, "workflow_id": wid,
                        "run_id": run.get("id"), "status": run.get("status", "missing"),
                        "conclusion": run.get("conclusion"), "source_checkout_verified": verified,
-                       "passed": verified})
+                       "operator_inspection_verified": inspected,
+                       "passed": verified or inspected})
     return {"source_sha": sha, "ci_qualified": all(c["passed"] for c in checks),
             "production_ready": False, "checks": checks}
 
