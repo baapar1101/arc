@@ -87,3 +87,63 @@ def test_elevated_role_prevents_startup(monkeypatch):
     with pytest.raises(RuntimeError, match="Dedicated unprivileged"):
         with TestClient(entry.create_app(settings, env)):
             pytest.fail("Unexpected startup with elevated role")
+
+
+@pytest.mark.parametrize("failure", ["dependency_false", "dependency_error", "reader_error", "authorization_error"])
+def test_hybrid_revalidates_and_latches_failure_until_fresh_generation(monkeypatch, failure):
+    settings, env = config()
+    env["ARC_HYBRID_REHEARSAL"] = "1"
+    state = {"failed": False, "checks": 0, "auth": 0}
+
+    async def startup(*args, **kwargs):
+        state["checks"] += 1
+        if state["failed"] and failure == "dependency_error":
+            raise RuntimeError("synthetic credential DO_NOT_LOG")
+        return not (state["failed"] and failure == "dependency_false")
+
+    def reader(url):
+        if state["failed"] and failure == "reader_error":
+            raise RuntimeError("synthetic reader DO_NOT_LOG")
+
+    def authorize(*args):
+        state["auth"] += 1
+        if state["failed"] and failure == "authorization_error":
+            raise RuntimeError("synthetic auth DO_NOT_LOG")
+        return True
+
+    monkeypatch.setattr(entry, "isolate_startup", startup)
+    monkeypatch.setattr(entry, "_verify_reader_target", reader)
+    monkeypatch.setattr(entry, "_authorized", authorize)
+    path = "/api/v1/telephony/connector/preflight?nonce=" + "a" * 32
+    headers = {"Authorization": "Bearer fixture-only",
+               "X-Hesabix-Business-Id": "201", "X-Hesabix-Pbx-Id": "101"}
+    app = entry.create_app(settings, env)
+    with TestClient(app) as client:
+        assert state["checks"] == 1
+        assert client.get(path, headers=headers).status_code == 200
+        assert state["checks"] == 2
+        assert client.get("/__arc/staging").status_code == 200
+        assert state["checks"] == 3
+        state["failed"] = True
+        denied = client.get(path, headers=headers)
+        assert denied.status_code == 503
+        assert denied.json() == {"success": False}
+        assert "DO_NOT_LOG" not in denied.text
+        assert app.state.ready is False
+        state["failed"] = False
+        checks, auth = state["checks"], state["auth"]
+        assert client.get(path, headers=headers).status_code == 503
+        assert client.get("/__arc/staging").json()["ready"] is False
+        assert (state["checks"], state["auth"]) == (checks, auth)
+    with TestClient(entry.create_app(settings, env)) as fresh:
+        assert fresh.get(path, headers=headers).status_code == 200
+        health = fresh.get("/__arc/staging")
+        assert health.json()["ready"] is True
+        assert health.json()["business_api_enabled"] is False
+        assert health.json()["production_ready"] is False
+
+
+def test_hybrid_invalid_flag_refused():
+    settings, env = config()
+    with pytest.raises(ValueError, match="Invalid hybrid rehearsal flag"):
+        entry.create_app(settings, env | {"ARC_HYBRID_REHEARSAL": "yes"})
