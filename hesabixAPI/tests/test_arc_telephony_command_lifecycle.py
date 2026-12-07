@@ -1654,9 +1654,9 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
             {"session_id":obs.session_id,"request_id":request_id,"digit":str(5+i)},
             call_id=301+j,observation=obs,fence=fences[j],bridge_busy=True)
 
-    def poll():
+    def poll(limit=10):
         with store.factory() as db:
-            return poll_commands(db,db.get(TelephonyPbxConnection,101))
+            return poll_commands(db,db.get(TelephonyPbxConnection,101),limit=limit)
 
     async def scenario():
         redis=await ready_client()
@@ -1675,7 +1675,15 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
             assert all(code==200 and not value["replayed"] for code,value in results)
             ids=[value["command_id"] for _,value in results]
             assert len(set(ids))==2
-            batches=await asyncio.gather(asyncio.to_thread(poll),asyncio.to_thread(poll))
+            # A burst against one occupied call must not accumulate queue rows
+            # or delay the other call behind extra accepted digits.
+            for _ in range(8):
+                assert enqueue(0,str(uuid.uuid4()))[0]==409
+            with store.factory() as db:
+                pending=db.query(TelephonyCommand).filter_by(
+                    command_type="softphone_dtmf",status="pending").all()
+                assert {row.command_id for row in pending}==set(ids)
+            batches=await asyncio.gather(asyncio.to_thread(poll,1),asyncio.to_thread(poll,1))
             dispatched={row["command_id"]:row for batch in batches for row in batch}
             assert sum(map(len,batches))==2 and set(dispatched)==set(ids)
             for i,cid in enumerate(ids):
@@ -1684,7 +1692,21 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
                 assert (row["call_id"],row["session_id"],row["bridge_id"],
                     row["audiosocket_uuid"],row["channel"],row["digit"])==(
                     301+i,obs.session_id,obs.bridge_id,obs.audio_uuid,channels[i],str(5+i))
-                with store.factory() as db:
+            # A remains sent with uncertain delivery. B may acknowledge and
+            # enqueue a new digit without waiting for A's terminal result.
+            assert enqueue(0,str(uuid.uuid4()))[0]==409
+            with store.factory() as db:
+                ack_command(db,db.get(TelephonyPbxConnection,101),ids[1],
+                    {"accepted":True,"dispatch_state":"ami_confirmed"})
+            code,next_b=enqueue(1,str(uuid.uuid4()))
+            assert code==200 and not next_b["replayed"]
+            rows=poll(1)
+            assert len(rows)==1 and rows[0]["command_id"]==next_b["command_id"]
+            assert rows[0]["session_id"]==observations[1].session_id
+            assert enqueue(0,str(uuid.uuid4()))[0]==409
+            with store.factory() as db:
+                assert db.query(TelephonyCommand).filter_by(command_id=ids[0]).one().status=="sent"
+                for cid in (next_b["command_id"],ids[0]):
                     ack_command(db,db.get(TelephonyPbxConnection,101),cid,
                         {"accepted":True,"dispatch_state":"ami_confirmed"})
             assert not poll()
