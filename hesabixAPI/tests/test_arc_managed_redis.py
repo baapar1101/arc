@@ -254,3 +254,84 @@ def test_three_real_redis_runtime_identities():
         finally:
             await media.aclose()
     asyncio.run(scenario())
+
+def _standalone_redis_env():
+    env = {"ARC_STAGING_REDIS_ROLE_PREFLIGHT": "1",
+           "ARC_STAGING_REDIS_INVENTORY_CONFIRMED": "1",
+           "HESABIX_ENV_FILE": "/dev/null", "VERCEL_ENV": "preview"}
+    for role in ("CACHE", "QUEUE", "MEDIA"):
+        target = f"{role.lower()}.example.invalid:6379"
+        env[f"ARC_STAGING_EXPECTED_{role}_TARGET"] = target
+        env[f"ARC_{role}_REDIS_URL"] = f"rediss://default:DO_NOT_LOG@{target}/0"
+    return env
+
+
+@pytest.mark.parametrize("patch", [
+    {"ARC_STAGING_EXPECTED_MEDIA_TARGET": "unapproved.example.invalid:6379"},
+    {"ARC_STAGING_EXPECTED_MEDIA_TARGET": "queue.example.invalid:6379",
+     "ARC_MEDIA_REDIS_URL": "rediss://default:DO_NOT_LOG@queue.example.invalid:6379/0"},
+    {"ARC_MEDIA_REDIS_URL": ""},
+    {"VERCEL_ENV": "production"},
+])
+def test_standalone_redis_validates_all_before_connecting(patch):
+    from arc_staging_redis_role_preflight import probe_all
+    def forbidden(**kwargs):
+        pytest.fail("invalid inventory contacted Redis")
+    with pytest.raises(ValueError) as exc:
+        probe_all(_standalone_redis_env() | patch, client_factory=forbidden)
+    assert "DO_NOT_LOG" not in str(exc.value)
+
+
+@pytest.mark.parametrize("failure", [None, "shared", "missing", "policy", "replica"])
+def test_standalone_redis_identity_and_cleanup(failure):
+    import json
+    from arc_staging_redis_role_preflight import probe_all
+    opened, closed = [], []
+    class Client:
+        def __init__(self, **kwargs):
+            assert kwargs["ssl"] and kwargs["ssl_check_hostname"]
+            assert kwargs["ssl_cert_reqs"] == "required" and kwargs["db"] == 0
+            self.role = kwargs["host"].split(".")[0]
+            opened.append(self.role)
+        def ping(self):
+            return True
+        def info(self, section):
+            identity = {"cache": "a", "queue": "b", "media": "c"}[self.role] * 40
+            if self.role == "media" and failure == "shared":
+                identity = "a" * 40
+            if self.role == "media" and failure == "missing":
+                identity = None
+            return {"run_id": identity,
+                    "role": "slave" if self.role == "media" and failure == "replica" else "master",
+                    "maxmemory_policy": "allkeys-lru" if self.role == "media" and failure == "policy" else "noeviction"}
+        def close(self):
+            closed.append(self.role)
+    if failure is None:
+        result = probe_all(_standalone_redis_env(), client_factory=Client)
+        assert result["cross_role_isolation_verified"] is True
+        assert result["provider_isolation_verified"] is False
+        assert result["production_ready"] is False and result["business_api_enabled"] is False
+        assert set(result["roles"]) == {"cache", "queue", "media"}
+        assert "a" * 40 not in json.dumps(result)
+        assert "DO_NOT_LOG" not in json.dumps(result)
+    else:
+        with pytest.raises(RuntimeError):
+            probe_all(_standalone_redis_env(), client_factory=Client)
+    assert opened == closed == ["cache", "queue", "media"]
+
+
+@pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="isolated Redis TLS fixtures required")
+def test_standalone_three_role_real_tls():
+    from arc_staging_redis_role_preflight import probe_all
+    env = dict(os.environ)
+    env.update(ARC_STAGING_REDIS_ROLE_PREFLIGHT="1",
+               ARC_STAGING_REDIS_INVENTORY_CONFIRMED="1",
+               HESABIX_ENV_FILE="/dev/null", VERCEL_ENV="preview",
+               ARC_STAGING_EXPECTED_CACHE_TARGET="127.0.0.1:16379",
+               ARC_STAGING_EXPECTED_QUEUE_TARGET="127.0.0.1:16380",
+               ARC_STAGING_EXPECTED_MEDIA_TARGET="127.0.0.1:16381")
+    result = probe_all(env)
+    assert result["cross_role_isolation_verified"]
+    assert result["roles"]["queue"]["noeviction_verified"]
+    assert result["roles"]["media"]["noeviction_verified"]
+    assert not result["provider_isolation_verified"]
