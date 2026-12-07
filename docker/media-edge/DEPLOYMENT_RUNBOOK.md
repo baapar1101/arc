@@ -182,6 +182,39 @@ production_ready=false even on a complete index. The operator must
 independently verify underlying receipts and explicitly authorize G5.
 Do not wire this command's exit code directly to service startup.
 
+## G4b — Verify the actual reviewed receipt files
+
+For the file-integrity check, maintain a separate private directory owned
+by the reviewing operator, mode 0700, with exactly index.json and one
+<gate>.json file for each of the nine gates in evidence_readiness.py.
+Each receipt is a reviewed envelope: the same gate row as in the index,
+without receipt_sha256, plus schema=arc-edge-reviewed-receipt-v1 and
+target=staging. The index row digest must be SHA-256 of the exact receipt
+file bytes, including whitespace. Preserve the actual underlying reviewed
+observations separately; an envelope is not an authenticated observation.
+Use files mode 0600, not links. The tool refuses extra files, missing
+receipts, oversized files, duplicate JSON keys and unexpected fields.
+
+After independent review, retain the exact index digest in the private
+change record separately from the evidence directory. Do not compute
+the expected digest from an untrusted index immediately before checking
+it. Use the separately approved source/scope/image identities and digest:
+
+```sh
+python3 docker/media-edge/receipt_integrity.py "$PRIVATE_EVIDENCE_DIR" \
+  --index-sha256 "$REVIEWED_INDEX_SHA256" \
+  --sha "$REVIEWED_SHA" --scope "$APPROVED_SCOPE_ID" --image-id "$LOCAL_IMAGE_ID"
+```
+
+Exit 0 means file integrity, strict envelope consistency and freshness
+passed; 2 means intact files record failed or expired evidence; 1 means
+refusal (including missing files). This is an offline Linux check, not
+a signature or a deployment authorization. The index digest is meaningful
+only if independently retained and trusted. Keep the directory and its
+parents under exclusive operator control throughout review; it is not
+a race-proof filesystem snapshot. Receipt content truth, live provider
+state and explicit G5 approval are still independent gates.
+
 ## G5 — Controlled start, private health, ingress
 
 Only after all prior gates and explicit operator start approval, follow
