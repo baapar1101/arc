@@ -55352,11 +55352,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiPetTeaserBubble =>
-      'Activate an AI plan and I\'ll help with your books!';
+      'Activate an AI plan so I can help with your books!';
 
   @override
   String get aiPetTeaserCta => 'Try AI';
 
   @override
   String get aiPetTeaserTooltip => 'Your AI companion is waiting';
+
+  @override
+  String get aiPetOtherAttention => 'Another conversation needs you';
 }

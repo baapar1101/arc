@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -5,6 +7,7 @@ import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../../core/auth_store.dart';
 import 'ai_pet_character.dart';
 import 'ai_pet_controller.dart';
+import 'ai_pet_layout.dart';
 import 'ai_pet_settings_sheet.dart';
 import 'ai_pet_status.dart';
 
@@ -29,6 +32,11 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   bool _composeOpen = false;
   bool _trayOpen = false;
   bool _didDrag = false;
+  Timer? _hoverOff;
+  Offset? _dragPetOrigin;
+  Offset? _dragPointerOrigin;
+  Size? _dragViewport;
+  VoidCallback? _unlistenRouter;
 
   @override
   void initState() {
@@ -50,6 +58,13 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _listenRouter();
+    _syncFollowedSession();
+  }
+
+  @override
   void didUpdateWidget(covariant AiPetOverlay oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.businessId != widget.businessId) {
@@ -57,11 +72,15 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
       _controller.detach();
       _controller.dispose();
       _bindController();
+      _syncFollowedSession();
     }
   }
 
   @override
   void dispose() {
+    _unlistenRouter?.call();
+    _unlistenRouter = null;
+    _hoverOff?.cancel();
     _controller.removeListener(_onTick);
     _controller.detach();
     _controller.dispose();
@@ -69,13 +88,36 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     super.dispose();
   }
 
-  bool get _onChatRoute {
-    try {
-      return GoRouterState.of(context).uri.path.contains('/ai/chat');
-    } catch (_) {
-      return false;
-    }
+  void _listenRouter() {
+    final delegate = GoRouter.of(context).routerDelegate;
+    _unlistenRouter?.call();
+    delegate.addListener(_syncFollowedSession);
+    _unlistenRouter = () => delegate.removeListener(_syncFollowedSession);
   }
+
+  void _syncFollowedSession() {
+    int? sessionId;
+    try {
+      sessionId = aiPetSessionIdFromPath(GoRouterState.of(context).uri.path);
+    } catch (_) {
+      sessionId = null;
+    }
+    _controller.setFollowSessionId(sessionId);
+  }
+
+  void _setHover(bool inside) {
+    _hoverOff?.cancel();
+    if (inside) {
+      if (!_hover) setState(() => _hover = true);
+      return;
+    }
+    _hoverOff = Timer(const Duration(milliseconds: 280), () {
+      if (!mounted) return;
+      setState(() => _hover = false);
+    });
+  }
+
+  bool get _onChatRoute => _controller.followingOpenChat;
 
   String _statusLabel(AiPetStatus status) {
     final t = appL10n();
@@ -146,145 +188,204 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   @override
   Widget build(BuildContext context) {
     final t = appL10n();
-    final size = MediaQuery.sizeOf(context);
-    final reduced = MediaQuery.disableAnimationsOf(context);
-    final mini = _controller.mini || _onChatRoute;
     if (!_controller.systemEnabled) {
       return const SizedBox.shrink();
     }
-    if (!_controller.visible) {
-      return Positioned.directional(
-        textDirection: Directionality.of(context),
-        end: 16,
-        bottom: 20,
-        child: Tooltip(
-          message: t.aiPetWake,
-          child: FloatingActionButton.small(
-            heroTag: 'ai-pet-wake',
-            onPressed: _controller.toggleVisible,
-            child: const Icon(Icons.pets_rounded),
-          ),
-        ),
-      );
-    }
-
-    final offset = _controller.resolvedOffset(size);
-    final petSize = mini ? 72.0 : _controller.size;
-    final teaser = _controller.needsPlan;
-    final showChrome = !teaser && (_hover || _composeOpen || _trayOpen);
-    final scheme = Theme.of(context).colorScheme;
-
-    return Positioned(
-      left: offset.dx,
-      top: offset.dy,
-      width: petSize,
-      height: petSize,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              right: 0,
-              bottom: petSize + 8,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (showChrome)
-                    GestureDetector(
-                      behavior: HitTestBehavior.deferToChild,
-                      onTap: () {},
-                      child: _controls(context),
-                    ),
-                  if (teaser && !mini) _teaserCta(context),
-                  if (!mini) _bubble(context),
-                ],
-              ),
-            ),
-            GestureDetector(
-              onPanStart: (_) => _didDrag = false,
-              onPanUpdate: (d) {
-                if (d.delta.distanceSquared > 0.4) _didDrag = true;
-                _controller.moveOffset(
-                  Offset(offset.dx + d.delta.dx, offset.dy + d.delta.dy),
-                  size,
-                );
-              },
-              onPanEnd: (_) => _controller.commitOffset(),
-              onTap: () {
-                if (_didDrag) return;
-                if (teaser) {
-                  _controller.openSubscription();
-                  return;
-                }
-                if (_controller.status == AiPetStatus.needsInput ||
-                    _controller.status == AiPetStatus.ready ||
-                    _controller.status == AiPetStatus.blocked) {
-                  _controller.openFocusedChat();
-                } else {
-                  setState(() => _composeOpen = !_composeOpen);
-                }
-              },
-              onLongPress: () => showAiPetSettingsSheet(
-                context: context,
-                controller: _controller,
-              ),
-              onSecondaryTap: () => showAiPetSettingsSheet(
-                context: context,
-                controller: _controller,
-              ),
-              child: Stack(
-                children: [
-                  Tooltip(
-                    message: _statusLabel(_controller.status),
-                    child: AiPetCharacter(
-                      status: _controller.status,
-                      size: petSize,
-                      reducedMotion: reduced,
-                      mini: mini,
-                    ),
+    return Positioned.fill(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final viewport = Size(constraints.maxWidth, constraints.maxHeight);
+          final textDirection = Directionality.of(context);
+          if (!_controller.visible) {
+            return Align(
+              alignment: AlignmentDirectional.bottomEnd,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Tooltip(
+                  message: t.aiPetWake,
+                  child: FloatingActionButton.small(
+                    heroTag: 'ai-pet-wake',
+                    onPressed: _controller.toggleVisible,
+                    child: const Icon(Icons.pets_rounded),
                   ),
-                  Positioned(
-                    right: 4,
-                    top: 4,
-                    child: Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: _statusColor(scheme, _controller.status),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: scheme.surface,
-                          width: 2,
+                ),
+              ),
+            );
+          }
+
+          final reduced = MediaQuery.disableAnimationsOf(context);
+          final mini = _controller.mini || _onChatRoute;
+          final offset = _controller.resolvedOffset(viewport, textDirection);
+          final petSize = mini ? 72.0 : _controller.size;
+          final teaser = _controller.needsPlan;
+          final showChrome = teaser || _hover || _composeOpen || _trayOpen;
+          final scheme = Theme.of(context).colorScheme;
+          const chromeAbove = 120.0;
+          final chromeBelow = (_composeOpen || _trayOpen) ? 320.0 : 16.0;
+          const chromeSide = 140.0;
+
+          return Stack(
+            children: [
+              Positioned(
+                left: offset.dx - chromeSide,
+                top: offset.dy - chromeAbove,
+                width: petSize + chromeSide,
+                height: petSize + chromeAbove + chromeBelow,
+                child: MouseRegion(
+                  opaque: false,
+                  onEnter: (_) => _setHover(true),
+                  onExit: (_) => _setHover(false),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        child: MouseRegion(
+                          onEnter: (_) => _setHover(true),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              if (showChrome && !teaser) _controls(context),
+                              if (teaser && !mini) _teaserCta(context),
+                              if (!mini) _bubble(context),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
+                      Positioned(
+                        left: chromeSide,
+                        top: chromeAbove,
+                        width: petSize,
+                        height: petSize,
+                        child: GestureDetector(
+                          onPanStart: (details) {
+                            _didDrag = false;
+                            _dragViewport = viewport;
+                            _dragPetOrigin = offset;
+                            _dragPointerOrigin = details.globalPosition;
+                          },
+                          onPanUpdate: (details) {
+                            final origin = _dragPetOrigin;
+                            final pointer = _dragPointerOrigin;
+                            final view = _dragViewport;
+                            if (origin == null || pointer == null || view == null) {
+                              return;
+                            }
+                            final delta = details.globalPosition - pointer;
+                            if (delta.distanceSquared > 25) _didDrag = true;
+                            _controller.moveOffset(origin + delta, view);
+                          },
+                          onPanEnd: (_) {
+                            _dragPetOrigin = null;
+                            _dragPointerOrigin = null;
+                            _dragViewport = null;
+                            _controller.commitOffset();
+                          },
+                          onTap: () {
+                            if (_didDrag) return;
+                            if (teaser) {
+                              _controller.openSubscription();
+                              return;
+                            }
+                            if (_controller.status == AiPetStatus.needsInput ||
+                                _controller.status == AiPetStatus.ready ||
+                                _controller.status == AiPetStatus.blocked) {
+                              _controller.openFocusedChat();
+                            } else {
+                              setState(() => _composeOpen = !_composeOpen);
+                            }
+                          },
+                          onLongPress: () => showAiPetSettingsSheet(
+                            context: context,
+                            controller: _controller,
+                          ),
+                          onSecondaryTap: () => showAiPetSettingsSheet(
+                            context: context,
+                            controller: _controller,
+                          ),
+                          child: Stack(
+                            children: [
+                              Tooltip(
+                                message: _statusLabel(_controller.status),
+                                child: AiPetCharacter(
+                                  status: _controller.status,
+                                  size: petSize,
+                                  reducedMotion: reduced,
+                                  mini: mini,
+                                ),
+                              ),
+                              Positioned(
+                                right: 4,
+                                top: 4,
+                                child: Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: _statusColor(
+                                      scheme,
+                                      _controller.status,
+                                    ),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: scheme.surface,
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              if (_controller.hasOtherAttention)
+                                Positioned(
+                                  left: 4,
+                                  top: 4,
+                                  child: Tooltip(
+                                    message: t.aiPetOtherAttention,
+                                    child: Container(
+                                      width: 12,
+                                      height: 12,
+                                      decoration: BoxDecoration(
+                                        color: scheme.error,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: scheme.surface,
+                                          width: 2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (_composeOpen && !mini && !teaser)
+                        Positioned(
+                          right: 0,
+                          top: chromeAbove + petSize + 8,
+                          child: GestureDetector(
+                            onTap: () {},
+                            child: _composeBar(context),
+                          ),
+                        ),
+                      if (_trayOpen && !mini && !teaser)
+                        Positioned(
+                          right: 0,
+                          top: chromeAbove +
+                              petSize +
+                              (_composeOpen ? 88 : 8),
+                          child: GestureDetector(
+                            onTap: () {},
+                            child: _activityTray(context),
+                          ),
+                        ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            if (_composeOpen && !mini && !teaser)
-              Positioned(
-                right: 0,
-                top: petSize + 8,
-                child: GestureDetector(
-                  onTap: () {},
-                  child: _composeBar(context),
                 ),
               ),
-            if (_trayOpen && !mini && !teaser)
-              Positioned(
-                right: 0,
-                top: petSize + (_composeOpen ? 88 : 8),
-                child: GestureDetector(
-                  onTap: () {},
-                  child: _activityTray(context),
-                ),
-              ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }

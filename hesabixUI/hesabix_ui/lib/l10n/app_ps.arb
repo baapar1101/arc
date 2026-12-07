@@ -167,5 +167,6 @@
   "aAiSettingsPagePetEnabledHint": "با روشن بودن، همراه به‌صورت پیش‌فرض روی صفحهٔ همه کسب‌وکارها دیده می‌شود. کاربران می‌توانند با /pet آن را مخفی کنند.",
   "aiPetTeaserBubble": "یه پلن هوش مصنوعی فعال کن تا کمکت کنم!",
   "aiPetTeaserCta": "امتحانش کن",
-  "aiPetTeaserTooltip": "همراه هوشمند منتظرته"
+  "aiPetTeaserTooltip": "همراه هوشمند منتظرته",
+  "aiPetOtherAttention": "گفتگوی دیگری منتظر شماست"
 }

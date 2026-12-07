@@ -97728,7 +97728,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiPetTeaserBubble.
   ///
   /// In en, this message translates to:
-  /// **'Activate an AI plan and I\'\'ll help with your books!'**
+  /// **'Activate an AI plan so I can help with your books!'**
   String get aiPetTeaserBubble;
 
   /// No description provided for @aiPetTeaserCta.
@@ -97742,6 +97742,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your AI companion is waiting'**
   String get aiPetTeaserTooltip;
+
+  /// No description provided for @aiPetOtherAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Another conversation needs you'**
+  String get aiPetOtherAttention;
 }
 
 class _AppLocalizationsDelegate

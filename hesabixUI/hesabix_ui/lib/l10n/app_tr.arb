@@ -169,5 +169,6 @@
   "aAiSettingsPagePetEnabledHint": "Açıkken arkadaş tüm iş alanlarında varsayılan olarak görünür. Kullanıcılar /pet ile gizleyebilir.",
   "aiPetTeaserBubble": "Bir YZ planı aç, defterinde yardımcı olayım!",
   "aiPetTeaserCta": "Dene",
-  "aiPetTeaserTooltip": "YZ arkadaşın seni bekliyor"
+  "aiPetTeaserTooltip": "YZ arkadaşın seni bekliyor",
+  "aiPetOtherAttention": "Başka bir sohbet seni bekliyor"
 }

@@ -19119,5 +19119,6 @@
   "aiPetSendFailed": "Could not send the message.",
   "aiPetTeaserBubble": "Activate an AI plan so I can help with your books!",
   "aiPetTeaserCta": "Try AI",
-  "aiPetTeaserTooltip": "Your AI companion is waiting"
+  "aiPetTeaserTooltip": "Your AI companion is waiting",
+  "aiPetOtherAttention": "Another conversation needs you"
 }

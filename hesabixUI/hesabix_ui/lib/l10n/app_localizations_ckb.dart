@@ -55358,4 +55358,7 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get aiPetTeaserTooltip => 'همراه هوشمند منتظرته';
+
+  @override
+  String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
 }

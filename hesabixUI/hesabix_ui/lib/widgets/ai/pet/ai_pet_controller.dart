@@ -13,6 +13,7 @@ import '../../../services/ai_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
 import '../../ai/ai_chat_last_session_store.dart';
+import 'ai_pet_layout.dart';
 import 'ai_pet_models.dart';
 import 'ai_pet_status.dart';
 import 'ai_pet_store.dart';
@@ -39,18 +40,36 @@ class AiPetController extends ChangeNotifier {
   CancelToken? _streamCancel;
   bool _alive = true;
   bool systemEnabled = true;
+  /// `null` صندوق همه جلسات، `0` چت جدید، در غیر این صورت جلسهٔ باز.
+  int? followSessionId;
 
   bool get visible => systemEnabled && prefs.visible;
   bool get mini => prefs.mini;
   double get size => prefs.size;
   bool get needsPlan => !snapshot.hasSubscription;
+  bool get followingOpenChat => followSessionId != null;
   AiPetStatus get status {
     if (needsPlan) return AiPetStatus.teaser;
     if (sending) return AiPetStatus.running;
-    return snapshot.petStatus;
+    return snapshot.statusForFollow(followSessionId);
   }
 
-  AiPetActivityItem? get focused => snapshot.focused;
+  AiPetActivityItem? get focused {
+    final follow = followSessionId;
+    if (follow != null) {
+      if (follow <= 0) return null;
+      return snapshot.itemForSession(follow);
+    }
+    return snapshot.focused;
+  }
+
+  bool get hasOtherAttention => snapshot.hasAttentionBesides(followSessionId);
+
+  void setFollowSessionId(int? sessionId) {
+    if (followSessionId == sessionId) return;
+    followSessionId = sessionId;
+    _emit();
+  }
 
   Future<void> attach() async {
     _active = this;
@@ -92,15 +111,16 @@ class AiPetController extends ChangeNotifier {
     return value.clamp(min, max).toDouble();
   }
 
-  Offset defaultOffset(Size viewport) {
-    final pet = size;
-    final dx = _clampD(viewport.width - pet - 24, 8, viewport.width);
-    final dy = _clampD(viewport.height - pet - 88, 8, viewport.height);
-    return Offset(dx, dy);
+  Offset defaultOffset(Size viewport, TextDirection textDirection) {
+    return aiPetDefaultOffset(
+      viewport: viewport,
+      petSize: size,
+      textDirection: textDirection,
+    );
   }
 
-  Offset resolvedOffset(Size viewport) {
-    if (!prefs.hasPosition) return defaultOffset(viewport);
+  Offset resolvedOffset(Size viewport, TextDirection textDirection) {
+    if (!prefs.hasPosition) return defaultOffset(viewport, textDirection);
     final maxX = _clampD(viewport.width - size, 0, viewport.width);
     final maxY = _clampD(viewport.height - size, 0, viewport.height);
     return Offset(
@@ -187,6 +207,10 @@ class AiPetController extends ChangeNotifier {
       return;
     }
     final id = sessionId ?? focused?.sessionId;
+    if (sessionId == null && followSessionId == 0) return;
+    if (sessionId == null && followSessionId != null && followSessionId == id) {
+      return;
+    }
     final ctx = navigatorKey.currentContext;
     if (ctx == null) return;
     if (id != null && id > 0) {
@@ -210,8 +234,16 @@ class AiPetController extends ChangeNotifier {
     _streamCancel?.cancel();
     _streamCancel = CancelToken();
     try {
-      final session = await _ai.createChatSession(businessId: businessId);
-      final sessionId = session.id;
+      var sessionId = followSessionId != null && followSessionId! > 0
+          ? followSessionId
+          : null;
+      if (sessionId == null) {
+        final session = await _ai.createChatSession(businessId: businessId);
+        sessionId = session.id;
+        if (sessionId != null && followSessionId == 0) {
+          followSessionId = sessionId;
+        }
+      }
       if (sessionId == null) {
         throw StateError(appL10n().aiPetSendFailed);
       }

@@ -54828,4 +54828,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiPetTeaserTooltip => 'رفيقك الذكي بانتظارك';
+
+  @override
+  String get aiPetOtherAttention => 'محادثة أخرى بانتظارك';
 }

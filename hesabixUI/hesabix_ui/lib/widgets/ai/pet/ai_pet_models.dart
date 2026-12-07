@@ -163,4 +163,27 @@ class AiPetActivitySnapshot {
     if (items.isEmpty) return null;
     return items.first;
   }
+
+  AiPetActivityItem? itemForSession(int sessionId) {
+    for (final item in items) {
+      if (item.sessionId == sessionId) return item;
+    }
+    return null;
+  }
+
+  AiPetStatus statusForFollow(int? followSessionId) {
+    if (followSessionId == null) return petStatus;
+    if (followSessionId <= 0) return AiPetStatus.idle;
+    return itemForSession(followSessionId)?.petStatus ?? AiPetStatus.idle;
+  }
+
+  bool hasAttentionBesides(int? followSessionId) {
+    return items.any((item) {
+      if (followSessionId != null && item.sessionId == followSessionId) {
+        return false;
+      }
+      return item.petStatus == AiPetStatus.needsInput ||
+          item.petStatus == AiPetStatus.blocked;
+    });
+  }
 }

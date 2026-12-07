@@ -3087,10 +3087,6 @@ class _BusinessShellState extends State<BusinessShell> {
               authStore: widget.authStore,
               pluginActive: _isTelephonyPluginActive(),
             ),
-            AiPetOverlay(
-              businessId: widget.businessId,
-              authStore: widget.authStore,
-            ),
           ],
         ),
       ),
@@ -3113,7 +3109,8 @@ class _BusinessShellState extends State<BusinessShell> {
         setDesktopRailVisible: (visible) => setState(() => _desktopRailVisible = visible),
         child: Scaffold(
         appBar: preferredAppBar,
-        body: Row(
+        body: _shellWithPetOverlay(
+        Row(
           children: [
             if (_desktopRailVisible) ...[
             Container(
@@ -3429,6 +3426,7 @@ class _BusinessShellState extends State<BusinessShell> {
             Expanded(child: content),
           ],
         ),
+        ),
       ),
       );
     }
@@ -3606,7 +3604,7 @@ class _BusinessShellState extends State<BusinessShell> {
           ),
         ),
       ),
-      body: content,
+      body: _shellWithPetOverlay(content),
     ),
       );
   }
@@ -3712,6 +3710,19 @@ class _BusinessShellState extends State<BusinessShell> {
   void _toggleExpandableMenu(_MenuItem item) {
     final key = _expandableMenuKey(item);
     _expandedMenuByKey[key] = !(_expandedMenuByKey[key] ?? false);
+  }
+
+  Widget _shellWithPetOverlay(Widget body) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        body,
+        AiPetOverlay(
+          businessId: widget.businessId,
+          authStore: widget.authStore,
+        ),
+      ],
+    );
   }
 
   Widget _sidebarAddAffordance({

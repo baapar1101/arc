@@ -100,6 +100,7 @@ class _AiPetCharacterState extends State<AiPetCharacter>
         asset,
         width: widget.size,
         height: widget.size,
+        fit: BoxFit.contain,
         filterQuality: FilterQuality.medium,
         gaplessPlayback: true,
         errorBuilder: (context, error, stack) {

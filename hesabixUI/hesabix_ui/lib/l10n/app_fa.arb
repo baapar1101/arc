@@ -19108,5 +19108,6 @@
   "aiPetSendFailed": "ارسال پیام ممکن نشد.",
   "aiPetTeaserBubble": "یه پلن هوش مصنوعی فعال کن تا کمکت کنم!",
   "aiPetTeaserCta": "امتحانش کن",
-  "aiPetTeaserTooltip": "همراه هوشمند منتظرته"
+  "aiPetTeaserTooltip": "همراه هوشمند منتظرته",
+  "aiPetOtherAttention": "گفتگوی دیگری منتظر شماست"
 }

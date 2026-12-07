@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hesabix_ui/widgets/ai/pet/ai_pet_layout.dart';
 import 'package:hesabix_ui/widgets/ai/pet/ai_pet_models.dart';
 import 'package:hesabix_ui/widgets/ai/pet/ai_pet_sprites.dart';
 import 'package:hesabix_ui/widgets/ai/pet/ai_pet_status.dart';
@@ -96,6 +98,54 @@ void main() {
     });
     expect(snap.hasSubscription, isFalse);
     expect(AiPetSprites.framesFor(AiPetStatus.teaser), contains('assets/images/pet/wave.png'));
+  });
+
+  test('open chat path pins pet to that session not the inbox', () {
+    expect(aiPetSessionIdFromPath('/business/1/tab0/ai/chat'), 0);
+    expect(aiPetSessionIdFromPath('/business/1/tab0/ai/chat/42'), 42);
+    expect(aiPetSessionIdFromPath('/business/1/tab0/invoices'), isNull);
+
+    final snap = AiPetActivitySnapshot.fromJson({
+      'pet_status': 'needs_input',
+      'items': [
+        {
+          'session_id': 9,
+          'title': 'قدیمی',
+          'status': 'awaiting_approval',
+          'pet_status': 'needs_input',
+          'headline': 'ثبت فاکتور',
+        },
+        {
+          'session_id': 42,
+          'title': 'جدید',
+          'status': 'completed',
+          'pet_status': 'ready',
+          'headline': 'تمام',
+        },
+      ],
+    });
+    expect(snap.focused?.sessionId, 9);
+    expect(snap.statusForFollow(42), AiPetStatus.ready);
+    expect(snap.statusForFollow(0), AiPetStatus.idle);
+    expect(snap.itemForSession(42)?.sessionId, 42);
+    expect(snap.hasAttentionBesides(42), isTrue);
+    expect(snap.hasAttentionBesides(9), isFalse);
+  });
+
+  test('default pet offset sits opposite the leading rail', () {
+    const view = Size(1200, 800);
+    final ltr = aiPetDefaultOffset(
+      viewport: view,
+      petSize: 128,
+      textDirection: TextDirection.ltr,
+    );
+    final rtl = aiPetDefaultOffset(
+      viewport: view,
+      petSize: 128,
+      textDirection: TextDirection.rtl,
+    );
+    expect(ltr.dx, greaterThan(900));
+    expect(rtl.dx, 24);
   });
 
   test('every pet status has sprite frames', () {

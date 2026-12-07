@@ -55360,4 +55360,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiPetTeaserTooltip => 'YZ arkadaşın seni bekliyor';
+
+  @override
+  String get aiPetOtherAttention => 'Başka bir sohbet seni bekliyor';
 }

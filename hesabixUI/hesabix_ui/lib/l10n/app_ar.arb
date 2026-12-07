@@ -27103,5 +27103,6 @@
   "aiPetSendFailed": "تعذّر إرسال الرسالة.",
   "aiPetTeaserBubble": "فعّل خطة الذكاء الاصطناعي وسأساعدك في حساباتك!",
   "aiPetTeaserCta": "جرّبه",
-  "aiPetTeaserTooltip": "رفيقك الذكي بانتظارك"
+  "aiPetTeaserTooltip": "رفيقك الذكي بانتظارك",
+  "aiPetOtherAttention": "محادثة أخرى بانتظارك"
 }
