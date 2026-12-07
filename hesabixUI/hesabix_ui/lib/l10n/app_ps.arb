@@ -168,5 +168,10 @@
   "aiPetTeaserBubble": "یه پلن هوش مصنوعی فعال کن تا کمکت کنم!",
   "aiPetTeaserCta": "امتحانش کن",
   "aiPetTeaserTooltip": "همراه هوشمند منتظرته",
-  "aiPetOtherAttention": "گفتگوی دیگری منتظر شماست"
+  "aiPetOtherAttention": "گفتگوی دیگری منتظر شماست",
+  "aSystemConfigurationPageShowUnverifiedContactReminder": "د ناتاید شوي بریښنالیک/موبایل یادونه ښکاره کړئ",
+  "aSystemConfigurationPageShowUnverifiedContactReminderHint": "که چالان وي، هغه کاروونکي چې بریښنالیک یا موبایل یې نه دی تایید کړی په حساب او سوداګرۍ پینل کې پیغام ویني. په کلیک سره د تایید پاڼې ته ځي.",
+  "unverifiedContactBannerBoth": "مهرباني وکړئ خپل بریښنالیک او موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ.",
+  "unverifiedContactBannerEmail": "مهرباني وکړئ خپل بریښنالیک تایید کړئ. د دوام لپاره دلته کلیک وکړئ.",
+  "unverifiedContactBannerMobile": "مهرباني وکړئ خپل موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ."
 }

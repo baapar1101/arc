@@ -68,6 +68,7 @@ import 'loan_facilities_page.dart';
 import 'business_shell_side_nav_scope.dart';
 import 'pay_page_send_link_dialog.dart';
 import '../../services/business_pay_page_service.dart';
+import '../../widgets/unverified_contact_reminder_banner.dart';
 
 class BusinessShell extends StatefulWidget {
   final int businessId;
@@ -3069,7 +3070,7 @@ class _BusinessShellState extends State<BusinessShell> {
 
     // Overlayهای تلفن وقتی غیرفعال‌اند SizedBox.shrink برمی‌گردانند (غیر Positioned).
     // Stack با fit پیش‌فرض در قید شل، خودش را به همان صفر جمع می‌کند و ناوبری دیده نمی‌شود.
-    final content = ColoredBox(
+    final pageContent = ColoredBox(
       color: scheme.surface,
       child: SafeArea(
         top: false,
@@ -3090,6 +3091,13 @@ class _BusinessShellState extends State<BusinessShell> {
           ],
         ),
       ),
+    );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const UnverifiedContactReminderBanner(),
+        Expanded(child: pageContent),
+      ],
     );
 
     // Side colors and styles

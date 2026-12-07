@@ -156,7 +156,14 @@ def get_current_user_info(
     ctx: AuthContext = Depends(get_current_user)
 ) -> dict:
     """دریافت اطلاعات کاربر کنونی"""
-    return success_response(ctx.to_dict(), request)
+    data = ctx.to_dict()
+    from app.services.system_settings_service import is_unverified_contact_reminder_enabled
+
+    reminder_enabled = True
+    if ctx.db is not None:
+        reminder_enabled = is_unverified_contact_reminder_enabled(ctx.db)
+    data.setdefault("settings", {})["show_unverified_contact_reminder"] = reminder_enabled
+    return success_response(data, request)
 
 
 @router.post(

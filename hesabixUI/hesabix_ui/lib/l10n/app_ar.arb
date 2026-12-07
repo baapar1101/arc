@@ -27104,5 +27104,10 @@
   "aiPetTeaserBubble": "فعّل خطة الذكاء الاصطناعي وسأساعدك في حساباتك!",
   "aiPetTeaserCta": "جرّبه",
   "aiPetTeaserTooltip": "رفيقك الذكي بانتظارك",
-  "aiPetOtherAttention": "محادثة أخرى بانتظارك"
+  "aiPetOtherAttention": "محادثة أخرى بانتظارك",
+  "aSystemConfigurationPageShowUnverifiedContactReminder": "إظهار تذكير عدم التحقق من البريد والجوال",
+  "aSystemConfigurationPageShowUnverifiedContactReminderHint": "عند التفعيل، يرى المستخدمون الذين لم يؤكدوا بريدهم أو جوالهم رسالة في الحساب ولوحة العمل. الضغط عليها يفتح صفحة التحقق.",
+  "unverifiedContactBannerBoth": "يرجى تأكيد بريدك الإلكتروني ورقم جوالك. اضغط هنا للمتابعة.",
+  "unverifiedContactBannerEmail": "يرجى تأكيد بريدك الإلكتروني. اضغط هنا للمتابعة.",
+  "unverifiedContactBannerMobile": "يرجى تأكيد رقم جوالك. اضغط هنا للمتابعة."
 }

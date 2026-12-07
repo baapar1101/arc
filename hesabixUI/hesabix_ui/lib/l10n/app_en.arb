@@ -19120,5 +19120,10 @@
   "aiPetTeaserBubble": "Activate an AI plan so I can help with your books!",
   "aiPetTeaserCta": "Try AI",
   "aiPetTeaserTooltip": "Your AI companion is waiting",
-  "aiPetOtherAttention": "Another conversation needs you"
+  "aiPetOtherAttention": "Another conversation needs you",
+  "aSystemConfigurationPageShowUnverifiedContactReminder": "Show unverified email/mobile reminder",
+  "aSystemConfigurationPageShowUnverifiedContactReminderHint": "When on, users who have not verified their email or mobile see a message in the account and business panels. Tapping it opens the verification page.",
+  "unverifiedContactBannerBoth": "Please verify your email and mobile number. Tap here to continue.",
+  "unverifiedContactBannerEmail": "Please verify your email address. Tap here to continue.",
+  "unverifiedContactBannerMobile": "Please verify your mobile number. Tap here to continue."
 }

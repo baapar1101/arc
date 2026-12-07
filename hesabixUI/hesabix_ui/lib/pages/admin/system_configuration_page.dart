@@ -38,6 +38,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
   String _defaultDisplayTimezone = 'Asia/Tehran';
   bool _enableRegistration = true;
   bool _enableEmailVerification = true;
+  bool _showUnverifiedContactReminder = true;
   bool _enableMaintenanceMode = false;
   bool _supportTicketsEnabled = true;
   bool _supportTicketAutoReply = false;
@@ -189,6 +190,8 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
           _defaultDisplayTimezone = (tzRaw != null && tzRaw.isNotEmpty) ? tzRaw : 'Asia/Tehran';
           _enableRegistration = data['enable_registration'] as bool? ?? true;
           _enableEmailVerification = data['enable_email_verification'] as bool? ?? true;
+          _showUnverifiedContactReminder =
+              _asConfigBool(data['show_unverified_contact_reminder'], true);
           _enableMaintenanceMode = data['enable_maintenance_mode'] as bool? ?? false;
           _supportTicketsEnabled = data['support_tickets_enabled'] as bool? ?? true;
           _supportTicketAutoReply = data['support_ticket_auto_reply_enabled'] as bool? ?? false;
@@ -464,6 +467,13 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
                       label: t.enableEmailVerification,
                       value: _enableEmailVerification,
                       onChanged: (value) => setState(() => _enableEmailVerification = value),
+                    ),
+                    _buildSwitchField(
+                      label: t.aSystemConfigurationPageShowUnverifiedContactReminder,
+                      value: _showUnverifiedContactReminder,
+                      onChanged: (value) =>
+                          setState(() => _showUnverifiedContactReminder = value),
+                      subtitle: t.aSystemConfigurationPageShowUnverifiedContactReminderHint,
                     ),
                     _buildNumberField(
                       label: t.sessionTimeoutMinutes,
@@ -1181,15 +1191,33 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
     required String label,
     required bool value,
     required ValueChanged<bool> onChanged,
+    String? subtitle,
   }) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodyLarge,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.bodyLarge,
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
           Switch(
             value: value,
@@ -1315,6 +1343,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
         'max_users': _maxUsers,
         'enable_registration': _enableRegistration,
         'enable_email_verification': _enableEmailVerification,
+        'show_unverified_contact_reminder': _showUnverifiedContactReminder,
         'session_timeout': _sessionTimeout,
         'mcp_oauth_session_days': _mcpOauthSessionDays,
         'business_creation_verification_requirement': _businessCreationRequirement,
@@ -1376,6 +1405,7 @@ class _SystemConfigurationPageState extends State<SystemConfigurationPage> {
         [
           'enable_registration',
           'enable_email_verification',
+          'show_unverified_contact_reminder',
           'session_timeout',
           'mcp_oauth_session_days',
           'business_creation_verification_requirement',

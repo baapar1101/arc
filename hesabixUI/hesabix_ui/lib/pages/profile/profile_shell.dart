@@ -20,6 +20,7 @@ import 'package:hesabix_ui/l10n/app_l10n.dart';
 import '../../theme/brand_logo.dart';
 import '../../theme/tokens/extensions.dart';
 import '../../utils/responsive_helper.dart';
+import '../../widgets/unverified_contact_reminder_banner.dart';
 
 class ProfileShell extends StatefulWidget {
   final Widget child;
@@ -221,7 +222,13 @@ class _ProfileShellState extends State<ProfileShell> with WidgetsBindingObserver
     final content = Container(
       color: scheme.surface,
       child: SafeArea(
-        child: widget.child,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const UnverifiedContactReminderBanner(),
+            Expanded(child: widget.child),
+          ],
+        ),
       ),
     );
 

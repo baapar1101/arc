@@ -55361,4 +55361,19 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminder => 'پیشاندانی یادخستنەوەی پشتڕاستنەکراوی ئیمەیڵ و مۆبایل';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'کاتێک چالاکە، ئەو بەکارهێنەرانەی ئیمەیڵ یان مۆبایلیان پشتڕاست نەکردووەتەوە لە هەژمار و پانێڵی کاردا پەیام دەبینن. کرتەکردن دەچێتە لاپەڕەی پشتڕاستکردنەوە.';
+
+  @override
+  String get unverifiedContactBannerBoth => 'تکایە ئیمەیڵ و ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
+
+  @override
+  String get unverifiedContactBannerEmail => 'تکایە ئیمەیڵەکەت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
+
+  @override
+  String get unverifiedContactBannerMobile => 'تکایە ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
 }

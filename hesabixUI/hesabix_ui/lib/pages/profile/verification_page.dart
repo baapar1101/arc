@@ -7,6 +7,7 @@ import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
+import '../../services/unverified_contact_reminder.dart';
 import '../../services/verification_service.dart';
 import '../../widgets/auth/otp_input_dialog.dart';
 import '../../utils/snackbar_helper.dart';
@@ -105,6 +106,7 @@ class _VerificationPageState extends State<VerificationPage> {
     
     try {
       final userInfo = await _service.getUserInfo();
+      UnverifiedContactReminder.applyFromUser(userInfo);
       if (!mounted) return;
       
       setState(() {

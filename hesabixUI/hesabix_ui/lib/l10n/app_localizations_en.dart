@@ -55362,4 +55362,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiPetOtherAttention => 'Another conversation needs you';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminder => 'Show unverified email/mobile reminder';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'When on, users who have not verified their email or mobile see a message in the account and business panels. Tapping it opens the verification page.';
+
+  @override
+  String get unverifiedContactBannerBoth => 'Please verify your email and mobile number. Tap here to continue.';
+
+  @override
+  String get unverifiedContactBannerEmail => 'Please verify your email address. Tap here to continue.';
+
+  @override
+  String get unverifiedContactBannerMobile => 'Please verify your mobile number. Tap here to continue.';
 }

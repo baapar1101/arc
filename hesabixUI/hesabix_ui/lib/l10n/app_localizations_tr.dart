@@ -55363,4 +55363,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiPetOtherAttention => 'Başka bir sohbet seni bekliyor';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminder => 'Doğrulanmamış e-posta/telefon hatırlatmasını göster';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'Açıkken e-posta veya telefonunu doğrulamamış kullanıcılar hesap ve işletme panelinde bir mesaj görür. Dokununca doğrulama sayfasına gider.';
+
+  @override
+  String get unverifiedContactBannerBoth => 'Lütfen e-posta ve cep numaranızı doğrulayın. Devam için dokunun.';
+
+  @override
+  String get unverifiedContactBannerEmail => 'Lütfen e-posta adresinizi doğrulayın. Devam için dokunun.';
+
+  @override
+  String get unverifiedContactBannerMobile => 'Lütfen cep numaranızı doğrulayın. Devam için dokunun.';
 }

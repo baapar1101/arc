@@ -19109,5 +19109,10 @@
   "aiPetTeaserBubble": "یه پلن هوش مصنوعی فعال کن تا کمکت کنم!",
   "aiPetTeaserCta": "امتحانش کن",
   "aiPetTeaserTooltip": "همراه هوشمند منتظرته",
-  "aiPetOtherAttention": "گفتگوی دیگری منتظر شماست"
+  "aiPetOtherAttention": "گفتگوی دیگری منتظر شماست",
+  "aSystemConfigurationPageShowUnverifiedContactReminder": "نمایش پیام تأیید نشدن ایمیل و موبایل",
+  "aSystemConfigurationPageShowUnverifiedContactReminderHint": "اگر فعال باشد، کاربرانی که ایمیل یا شماره موبایل خود را تأیید نکرده‌اند در حساب کاربری و پنل کسب‌وکار پیامی می‌بینند. با زدن پیام به صفحه تأیید هدایت می‌شوند.",
+  "unverifiedContactBannerBoth": "ایمیل و شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.",
+  "unverifiedContactBannerEmail": "ایمیل شما تأیید نشده است. برای تأیید اینجا را بزنید.",
+  "unverifiedContactBannerMobile": "شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید."
 }

@@ -97748,6 +97748,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another conversation needs you'**
   String get aiPetOtherAttention;
+
+  /// No description provided for @aSystemConfigurationPageShowUnverifiedContactReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show unverified email/mobile reminder'**
+  String get aSystemConfigurationPageShowUnverifiedContactReminder;
+
+  /// No description provided for @aSystemConfigurationPageShowUnverifiedContactReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, users who have not verified their email or mobile see a message in the account and business panels. Tapping it opens the verification page.'**
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint;
+
+  /// No description provided for @unverifiedContactBannerBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email and mobile number. Tap here to continue.'**
+  String get unverifiedContactBannerBoth;
+
+  /// No description provided for @unverifiedContactBannerEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email address. Tap here to continue.'**
+  String get unverifiedContactBannerEmail;
+
+  /// No description provided for @unverifiedContactBannerMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your mobile number. Tap here to continue.'**
+  String get unverifiedContactBannerMobile;
 }
 
 class _AppLocalizationsDelegate

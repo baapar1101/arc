@@ -168,5 +168,10 @@
   "aiPetTeaserBubble": "یه پلن هوش مصنوعی فعال کن تا کمکت کنم!",
   "aiPetTeaserCta": "امتحانش کن",
   "aiPetTeaserTooltip": "همراه هوشمند منتظرته",
-  "aiPetOtherAttention": "گفتگوی دیگری منتظر شماست"
+  "aiPetOtherAttention": "گفتگوی دیگری منتظر شماست",
+  "aSystemConfigurationPageShowUnverifiedContactReminder": "پیشاندانی یادخستنەوەی پشتڕاستنەکراوی ئیمەیڵ و مۆبایل",
+  "aSystemConfigurationPageShowUnverifiedContactReminderHint": "کاتێک چالاکە، ئەو بەکارهێنەرانەی ئیمەیڵ یان مۆبایلیان پشتڕاست نەکردووەتەوە لە هەژمار و پانێڵی کاردا پەیام دەبینن. کرتەکردن دەچێتە لاپەڕەی پشتڕاستکردنەوە.",
+  "unverifiedContactBannerBoth": "تکایە ئیمەیڵ و ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.",
+  "unverifiedContactBannerEmail": "تکایە ئیمەیڵەکەت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.",
+  "unverifiedContactBannerMobile": "تکایە ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە."
 }

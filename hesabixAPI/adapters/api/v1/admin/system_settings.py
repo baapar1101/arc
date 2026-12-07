@@ -515,6 +515,10 @@ class SystemConfigurationPayload(BaseModel):
 	)
 	enable_registration: bool | None = None
 	enable_email_verification: bool | None = None
+	show_unverified_contact_reminder: bool | None = Field(
+		default=None,
+		description="اگر True باشد کاربر تأییدنشده ایمیل یا موبایل در حساب کاربری و پنل کسب‌وکار پیام یادآوری می‌بیند",
+	)
 	enable_maintenance_mode: bool | None = None
 	support_tickets_enabled: bool | None = Field(
 		default=None,
@@ -630,6 +634,7 @@ def set_system_configuration_endpoint(
 		default_timezone=payload.default_timezone,
 		enable_registration=payload.enable_registration,
 		enable_email_verification=payload.enable_email_verification,
+		show_unverified_contact_reminder=payload.show_unverified_contact_reminder,
 		enable_maintenance_mode=payload.enable_maintenance_mode,
 		support_tickets_enabled=payload.support_tickets_enabled,
 		support_ticket_auto_reply_enabled=payload.support_ticket_auto_reply_enabled,

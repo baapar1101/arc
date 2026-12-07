@@ -170,5 +170,10 @@
   "aiPetTeaserBubble": "Bir YZ planı aç, defterinde yardımcı olayım!",
   "aiPetTeaserCta": "Dene",
   "aiPetTeaserTooltip": "YZ arkadaşın seni bekliyor",
-  "aiPetOtherAttention": "Başka bir sohbet seni bekliyor"
+  "aiPetOtherAttention": "Başka bir sohbet seni bekliyor",
+  "aSystemConfigurationPageShowUnverifiedContactReminder": "Doğrulanmamış e-posta/telefon hatırlatmasını göster",
+  "aSystemConfigurationPageShowUnverifiedContactReminderHint": "Açıkken e-posta veya telefonunu doğrulamamış kullanıcılar hesap ve işletme panelinde bir mesaj görür. Dokununca doğrulama sayfasına gider.",
+  "unverifiedContactBannerBoth": "Lütfen e-posta ve cep numaranızı doğrulayın. Devam için dokunun.",
+  "unverifiedContactBannerEmail": "Lütfen e-posta adresinizi doğrulayın. Devam için dokunun.",
+  "unverifiedContactBannerMobile": "Lütfen cep numaranızı doğrulayın. Devam için dokunun."
 }

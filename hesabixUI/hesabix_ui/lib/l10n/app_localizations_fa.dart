@@ -51719,6 +51719,21 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminder => 'نمایش پیام تأیید نشدن ایمیل و موبایل';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'اگر فعال باشد، کاربرانی که ایمیل یا شماره موبایل خود را تأیید نکرده‌اند در حساب کاربری و پنل کسب‌وکار پیامی می‌بینند. با زدن پیام به صفحه تأیید هدایت می‌شوند.';
+
+  @override
+  String get unverifiedContactBannerBoth => 'ایمیل و شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get unverifiedContactBannerEmail => 'ایمیل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get unverifiedContactBannerMobile => 'شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -103436,4 +103451,19 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminder => 'نمایش پیام تأیید نشدن ایمیل و موبایل';
+
+  @override
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'اگر فعال باشد، کاربرانی که ایمیل یا شماره موبایل خود را تأیید نکرده‌اند در حساب کاربری و پنل کسب‌وکار پیامی می‌بینند. با زدن پیام به صفحه تأیید هدایت می‌شوند.';
+
+  @override
+  String get unverifiedContactBannerBoth => 'ایمیل و شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get unverifiedContactBannerEmail => 'ایمیل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get unverifiedContactBannerMobile => 'شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
 }
