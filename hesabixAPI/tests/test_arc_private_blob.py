@@ -86,35 +86,57 @@ async def test_oversized_upload_never_contacts_provider(monkeypatch):
     ("cleanup", "failed"),
 ])
 async def test_synthetic_startup_roundtrip_cleanup(monkeypatch, failure, expected):
-    from vercel_entry import blob_roundtrip
+    import arc_staging_blob_preflight as gate
+    from vercel_entry import app, lifespan, platform
+    from starlette.requests import Request
+    import json
+    token = "vercel_blob_rw_staging123_synthetic-only"
+    for key in ("BLOB_READ_WRITE_TOKEN", "BLOB_STORE_ID", "VERCEL_OIDC_TOKEN"):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in {
+        "VERCEL_ENV": "preview", "HESABIX_ENV_FILE": "/dev/null",
+        "ARC_PREVIEW_BLOB_SMOKE": "1", "ARC_STAGING_BLOB_PREFLIGHT": "1",
+        "ARC_STAGING_EXPECTED_BLOB_STORE_ID": "staging123",
+        "ARC_STAGING_FORBIDDEN_BLOB_STORE_IDS": "prodstore1",
+        "ARC_STAGING_BLOB_READ_WRITE_TOKEN": token,
+    }.items():
+        monkeypatch.setenv(key, value)
     created = []
     deleted = []
 
-    async def put(key, content):
-        assert key.startswith("arc/files/")
+    async def put(key, content, **kwargs):
+        assert key.startswith("arc/staging-probe/")
+        assert content == gate._PAYLOAD and kwargs["token"] == token
+        assert kwargs["access"] == "private" and kwargs["allow_overwrite"] is False
         created.append((key, content))
         if failure == "upload":
             raise RuntimeError("provider detail")
+        return SimpleNamespace(pathname=key,
+            url=f"https://staging123.private.blob.vercel-storage.com/{key}")
 
-    async def read(key, *, expected_size, checksum):
+    @asynccontextmanager
+    async def stream(key, **kwargs):
         assert key == created[0][0]
-        payload = created[0][1]
-        assert expected_size == len(payload)
-        assert checksum == hashlib.sha256(payload).hexdigest()
-        if failure == "read":
-            raise RuntimeError("provider detail")
-        return payload
+        assert kwargs == {"access": "private", "token": token}
+        async def chunks():
+            if failure == "read":
+                raise RuntimeError("provider detail")
+            yield created[0][1]
+        yield chunks()
 
-    async def delete(key):
-        assert key == created[0][0]
+    async def delete(key, **kwargs):
+        assert key == created[0][0] and kwargs == {"token": token}
         deleted.append(key)
         if failure == "cleanup":
             raise RuntimeError("provider detail")
 
-    monkeypatch.setattr(storage, "put_private_file", put)
-    monkeypatch.setattr(storage, "read_private_file", read)
+    monkeypatch.setattr(blob, "put_blob", put)
+    monkeypatch.setattr(blob, "stream_blob", stream)
     monkeypatch.setattr(blob, "delete_blob", delete)
-    assert await blob_roundtrip() == expected
+    async with lifespan(app):
+        request = Request({"type": "http", "method": "GET", "path": "/__arc/platform",
+                           "headers": [], "query_string": b""})
+        assert json.loads(platform(request).body)["blob_roundtrip"] == expected
     assert deleted == [created[0][0]]
 
 
@@ -133,6 +155,7 @@ def test_preview_websocket_text_binary_and_reconnect(monkeypatch):
     from fastapi.testclient import TestClient
     from starlette.websockets import WebSocketDisconnect
     from vercel_entry import app
+    monkeypatch.setenv("VERCEL_ENV", "preview")
     monkeypatch.setenv("ARC_PREVIEW_WS_SMOKE", "1")
     with TestClient(app) as client:
         for _ in range(2):
