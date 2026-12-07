@@ -53,3 +53,82 @@ def test_business_api_remains_blocked(monkeypatch, method):
     assert response.status_code == 503
     assert "access-control-allow-origin" not in response.headers
     assert json.loads(response.body)["code"] == "ARC_PLATFORM_PREVIEW_ONLY"
+
+@pytest.mark.parametrize("target", ["preview", "staging", "production", "development", ""])
+def test_ws_probe_target_guard(monkeypatch, target):
+    from types import SimpleNamespace
+    from vercel_entry import ws_probe
+    monkeypatch.setenv("VERCEL_ENV", target)
+    monkeypatch.setenv("ARC_PREVIEW_WS_SMOKE", "1")
+    body = json.loads(platform(request()).body)
+    assert body["ws_probe_enabled"] is (target in ("preview", "staging"))
+    if target not in ("preview", "staging"):
+        closed = []
+        async def close(code):
+            closed.append(code)
+        asyncio.run(ws_probe(SimpleNamespace(close=close)))
+        assert closed == [1008]
+
+
+@pytest.mark.parametrize("case,expected", [
+    ("disabled", "not_requested"),
+    ("production", "target_refused"),
+    ("staging", "target_refused"),
+    ("ambient", "configuration_refused"),
+    ("missing", "configuration_refused"),
+    ("wrong_store", "configuration_refused"),
+    ("verified", "verified"),
+    ("incomplete_receipt", "failed"),
+    ("provider_failure", "failed"),
+])
+def test_platform_blob_gate(monkeypatch, case, expected):
+    import arc_staging_blob_preflight as gate
+    import vercel_entry as entry
+    for key in ("BLOB_READ_WRITE_TOKEN", "BLOB_STORE_ID", "VERCEL_OIDC_TOKEN",
+                "ARC_STAGING_BLOB_PREFLIGHT", "ARC_STAGING_BLOB_READ_WRITE_TOKEN",
+                "ARC_STAGING_EXPECTED_BLOB_STORE_ID", "ARC_STAGING_FORBIDDEN_BLOB_STORE_IDS"):
+        monkeypatch.delenv(key, raising=False)
+    env = {
+        "VERCEL_ENV": "preview", "HESABIX_ENV_FILE": "/dev/null",
+        "ARC_PREVIEW_BLOB_SMOKE": "1", "ARC_STAGING_BLOB_PREFLIGHT": "1",
+        "ARC_STAGING_EXPECTED_BLOB_STORE_ID": "staging123",
+        "ARC_STAGING_FORBIDDEN_BLOB_STORE_IDS": "prodstore1",
+        "ARC_STAGING_BLOB_READ_WRITE_TOKEN": "vercel_blob_rw_staging123_synthetic-only",
+    }
+    if case == "disabled":
+        env["ARC_PREVIEW_BLOB_SMOKE"] = "0"
+    elif case in ("production", "staging"):
+        env["VERCEL_ENV"] = case
+    elif case == "ambient":
+        env["BLOB_READ_WRITE_TOKEN"] = "synthetic-ambient"
+    elif case == "missing":
+        env.pop("ARC_STAGING_BLOB_READ_WRITE_TOKEN")
+    elif case == "wrong_store":
+        env["ARC_STAGING_BLOB_READ_WRITE_TOKEN"] = "vercel_blob_rw_prodstore1_synthetic-only"
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    calls = []
+    async def preflight(actual):
+        calls.append(True)
+        gate.validate(actual)
+        if case == "provider_failure":
+            raise RuntimeError("synthetic provider error")
+        return {"configured_store_verified": True, "private_roundtrip_verified": True,
+                "cleanup_request_verified": case != "incomplete_receipt",
+                "production_ready": False}
+    monkeypatch.setattr(gate, "preflight", preflight)
+    async def scenario():
+        async with entry.lifespan(entry.app):
+            body = json.loads(platform(request()).body)
+            assert body["blob_roundtrip"] == expected
+            assert body["business_api_enabled"] is False
+            assert body["production_ready"] is False
+            assert "synthetic-only" not in json.dumps(body)
+    asyncio.run(scenario())
+    assert len(calls) == int(case in ("verified", "incomplete_receipt", "provider_failure"))
+    # No stale verified status on the next lifespan.
+    monkeypatch.setenv("ARC_PREVIEW_BLOB_SMOKE", "0")
+    async def reset():
+        async with entry.lifespan(entry.app):
+            assert json.loads(platform(request()).body)["blob_roundtrip"] == "not_requested"
+    asyncio.run(reset())
