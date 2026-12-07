@@ -147,3 +147,58 @@ def test_hybrid_invalid_flag_refused():
     settings, env = config()
     with pytest.raises(ValueError, match="Invalid hybrid rehearsal flag"):
         entry.create_app(settings, env | {"ARC_HYBRID_REHEARSAL": "yes"})
+
+
+@pytest.mark.parametrize("first_route", ["health", "connector"])
+def test_hybrid_concurrent_requests_shed_load_without_latching(monkeypatch, first_route):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    settings, env = config()
+    env["ARC_HYBRID_REHEARSAL"] = "1"
+    entered, release = Event(), Event()
+    counts = {"checks": 0, "auth": 0}
+    blocking = False
+
+    async def startup(*args, **kwargs):
+        counts["checks"] += 1
+        if blocking:
+            entered.set()
+            if not release.wait(timeout=5):
+                raise RuntimeError("Synthetic probe release timed out")
+        return True
+
+    def authorize(*args):
+        counts["auth"] += 1
+        return True
+
+    monkeypatch.setattr(entry, "isolate_startup", startup)
+    monkeypatch.setattr(entry, "_verify_reader_target", lambda url: None)
+    monkeypatch.setattr(entry, "_authorized", authorize)
+    path = "/api/v1/telephony/connector/preflight?nonce=" + "a" * 32
+    headers = {"Authorization": "Bearer fixture-only",
+               "X-Hesabix-Business-Id": "201", "X-Hesabix-Pbx-Id": "101"}
+    app = entry.create_app(settings, env)
+    with TestClient(app) as client, ThreadPoolExecutor(max_workers=1) as executor:
+        blocking = True
+        def first_request():
+            if first_route == "health":
+                return client.get("/__arc/staging")
+            return client.get(path, headers=headers)
+        future = executor.submit(first_request)
+        try:
+            assert entered.wait(timeout=5)
+            # Both competing routes refuse while the first fresh check is
+            # outstanding, without running another check or authorization.
+            assert client.get("/__arc/staging").status_code == 503
+            assert client.get(path, headers=headers).status_code == 503
+            assert counts == {"checks": 2, "auth": 0}
+            assert app.state.ready is True
+        finally:
+            blocking = False
+            release.set()
+        assert future.result(timeout=5).status_code == 200
+        assert counts["auth"] == int(first_route == "connector")
+        assert client.get(path, headers=headers).status_code == 200
+        assert counts["checks"] == 3
+        assert app.state.ready is True
