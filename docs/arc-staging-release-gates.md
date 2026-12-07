@@ -433,3 +433,45 @@ and generated files may change tracked paths; the second build must never
 inherit those changes. The clean-checkout gate remains mandatory and now
 emits explicit failure diagnostics. The first synthetic artifact and the
 second real-origin artifact are exported from separate directories.
+
+## Dedicated Blob provider inventory and activation
+
+A provider-side store name conflict is not proof of a safe resource. If
+`arc-staging-private-blob` already exists, inspect that existing resource in
+the approved Vercel team Storage dashboard. Record its immutable provider
+resource ID, actual private Blob endpoint store identifier, access mode,
+region, and linked project/environment inventory. Do not create a duplicate
+under another name solely to resolve a conflict. Do not repurpose an existing
+shared store or automatically attach it to the API project.
+
+Before any live rehearsal, the operator must establish that the approved
+store is private, dedicated to staging, and not linked to production or a
+shared environment. Independently inventory the forbidden production/shared
+Blob store identifiers. The identifier used by the runtime gate is the
+lowercase private Blob endpoint/token store identifier, not necessarily the
+Vercel dashboard resource ID. Never infer either from the display name.
+
+In the approved operator or Preview environment only, configure
+`ARC_STAGING_EXPECTED_BLOB_STORE_ID`,
+`ARC_STAGING_FORBIDDEN_BLOB_STORE_IDS` (nonempty comma-separated independent
+inventory), and a fresh `ARC_STAGING_BLOB_READ_WRITE_TOKEN` using secure
+credential entry. Do not paste credentials into chat, Git, documentation or
+CI logs. Do not copy production credentials. The dedicated gate refuses
+ambient BLOB_READ_WRITE_TOKEN, BLOB_STORE_ID and VERCEL_OIDC_TOKEN; do not
+remove that guard to accommodate a provider default. Use a separately
+approved operator environment if the runtime injects ambient credentials.
+
+The offline inventory and provider metadata alone do not qualify the store.
+After provider isolation and credential approval, run
+`python arc_staging_blob_preflight.py` from hesabixAPI with
+`ARC_STAGING_BLOB_PREFLIGHT=1`, `VERCEL_ENV=preview` and
+`HESABIX_ENV_FILE=/dev/null`. The rehearsal writes only a unique synthetic
+object, verifies its exact private identity and contents, and requests
+cleanup of that object. A cleanup failure is a failed rehearsal; inspect
+only the known probe object through the authorized operator process. Never
+perform a prefix or store-wide deletion. A successful receipt is not a
+business API release approval or proof of provider-level isolation.
+
+Leave ARC_PREVIEW_BLOB_SMOKE disabled until the dedicated gate is qualified
+and the exact updated backend build passes release checks. Keep the database,
+Redis, Media Edge and production release gates independent.
