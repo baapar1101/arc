@@ -4,6 +4,7 @@ on:
     branches: [integration/reconcile-master-20261125]
     paths:
       - 'docker/media-edge/**'
+      - 'tools/release/**'
       - 'hesabixAPI/app/**'
       - 'hesabixAPI/adapters/**'
       - 'hesabixAPI/pyproject.toml'
@@ -30,6 +31,9 @@ jobs:
           [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
           echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
+      - name: Verify exact release gate contract
+        working-directory: tools/release
+        run: python3 -m unittest -v test_arc_release_ci
       - name: Verify offline Linux host inventory contract
         working-directory: docker/media-edge
         run: python3 -m unittest -v test_host_readiness
