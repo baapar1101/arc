@@ -126,6 +126,86 @@ jobs:
             grep -Eq '^5 passed([, ]|$)' "$RUNNER_TEMP/arc-redis-package-clients.log"
           )
           echo 'ARC_REDIS_PACKAGE_CLIENTS_VERIFIED cases=5'
+          # Only disposable CI resources: prove queued JSON jobs survive a
+          # controlled queue-only restart without consuming another queue.
+          # This does not authorize a real business worker or automatic replay.
+          export ARC_CI_WORKER_RECEIPT="$work/worker-identities.json"
+          python - <<'PY'
+          import json, os, operator
+          from pathlib import Path
+          from redis import Redis
+          from rq import Queue
+          from rq.serializers import JSONSerializer
+
+          def client(role, port):
+              return Redis(host="127.0.0.1", port=port,
+                           password=f"synthetic-ci-{role}", ssl=True,
+                           ssl_cert_reqs="required", ssl_check_hostname=True,
+                           ssl_ca_certs=os.environ["ARC_REDIS_SSL_ROOT_CERT"],
+                           socket_connect_timeout=2, socket_timeout=5)
+
+          identities = {}
+          for role, port in (("cache", 16379), ("queue", 16380), ("media", 16381)):
+              with client(role, port) as conn:
+                  identities[role] = conn.info("server")["run_id"]
+          with client("queue", 16380) as conn:
+              for name, job_id in (("arc-package-worker-ci", "arc-package-job-ci"),
+                                   ("arc-package-unrelated-ci", "arc-package-other-ci")):
+                  queue = Queue(name, connection=conn, serializer=JSONSerializer)
+                  assert queue.count == 0
+                  job = queue.enqueue(operator.add, 19, 23, job_id=job_id,
+                                      job_timeout=10, result_ttl=60)
+                  assert job.get_status() == "queued"
+          Path(os.environ["ARC_CI_WORKER_RECEIPT"]).write_text(json.dumps(identities))
+          PY
+          compose stop -t 15 queue
+          compose start queue
+          python - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          from redis import Redis
+          from rq import Queue, SimpleWorker
+          from rq.job import Job
+          from rq.serializers import JSONSerializer
+
+          before = json.loads(Path(os.environ["ARC_CI_WORKER_RECEIPT"]).read_text())
+
+          def client(role, port):
+              return Redis(host="127.0.0.1", port=port,
+                           password=f"synthetic-ci-{role}", ssl=True,
+                           ssl_cert_reqs="required", ssl_check_hostname=True,
+                           ssl_ca_certs=os.environ["ARC_REDIS_SSL_ROOT_CERT"],
+                           socket_connect_timeout=1, socket_timeout=5)
+
+          with client("queue", 16380) as conn:
+              for _ in range(20):
+                  try:
+                      if conn.ping(): break
+                  except Exception:
+                      time.sleep(1)
+              else:
+                  raise RuntimeError("Disposable queue failed to restart")
+              assert conn.info("server")["run_id"] != before["queue"]
+              assert conn.info("persistence")["aof_enabled"] == 1
+              queue = Queue("arc-package-worker-ci", connection=conn, serializer=JSONSerializer)
+              other = Queue("arc-package-unrelated-ci", connection=conn, serializer=JSONSerializer)
+              job = Job.fetch("arc-package-job-ci", connection=conn, serializer=JSONSerializer)
+              untouched = Job.fetch("arc-package-other-ci", connection=conn, serializer=JSONSerializer)
+              assert queue.count == other.count == 1
+              assert job.get_status() == untouched.get_status() == "queued"
+              assert job.func_name in ("_operator.add", "operator.add")
+              assert tuple(job.args) == (19, 23) and not job.kwargs
+              worker = SimpleWorker([queue], connection=conn, serializer=JSONSerializer)
+              worker.work(burst=True, max_jobs=1, logging_level="WARNING")
+              job.refresh()
+              assert job.is_finished and job.result == 42 and queue.count == 0
+              assert other.count == 1 and untouched.get_status(refresh=True) == "queued"
+          for role, port in (("cache", 16379), ("media", 16381)):
+              with client(role, port) as conn:
+                  assert conn.info("server")["run_id"] == before[role]
+                  assert not conn.exists("rq:job:arc-package-job-ci", "rq:job:arc-package-other-ci")
+          print("ARC_REDIS_WORKER_ISOLATION_VERIFIED controlled_restart=true synthetic_jobs=2 consumed=1 production_ready=false")
+          PY
       - name: Run Redis TLS and RQ tests on disposable separate instances
         working-directory: hesabixAPI
         shell: bash
