@@ -1,7 +1,8 @@
 """Actual edge probe -> Nginx TLS -> read-only API, synthetic datastore boundary.
 
 Runs only in disposable CI. The real HTTP and TLS stack and nonce/scope
-checks are exercised; PostgreSQL and Redis authorization are mocked.
+checks are exercised. The default mode mocks datastores; the explicit
+connected mode uses only the fixed disposable PostgreSQL and Redis fixtures.
 """
 from contextlib import ExitStack
 import os
@@ -38,6 +39,10 @@ class IntegratedRehearsalTests(unittest.TestCase):
 
     def rehearse(self, *, connected):
         settings, env = fixture()
+        # The PostgreSQL workflow also runs migrations. Explicitly exclude
+        # its ambient migration DSN from BOTH rehearsal profiles; the
+        # application startup guard remains unchanged.
+        settings = settings.model_copy(update={"arc_migration_database_url": None})
         env.update(ARC_STAGING_HTTP_ONLY="1", ARC_STAGING_CONNECTOR_READONLY="1",
                    ARC_STAGING_BUSINESS_ID="201", ARC_STAGING_PBX_ID="101")
         calls = []
@@ -169,6 +174,30 @@ class IntegratedRehearsalTests(unittest.TestCase):
                 server.should_exit = True
                 thread.join(timeout=10)
                 self.assertFalse(thread.is_alive())
+            if connected:
+                # Fresh ASGI generation: a rejected Redis credential must
+                # prevent startup. Do not alter or restart any datastore.
+                from fastapi.testclient import TestClient
+                from redis.exceptions import AuthenticationError
+                bad_settings = settings.model_copy(update={
+                    "arc_media_redis_url": SecretStr(
+                        "rediss://default:wrong-synthetic-ci@127.0.0.1:16381/0")})
+                denied_app = backend.create_app(bad_settings, env)
+                with self.assertRaises(AuthenticationError):
+                    with TestClient(denied_app):
+                        self.fail("Unexpected startup with invalid Redis credential")
+                self.assertFalse(denied_app.state.ready)
+                # Recovery is a new application generation with the known
+                # disposable fixture, not a retry of a failed command.
+                recovered_app = backend.create_app(settings, env)
+                with TestClient(recovered_app) as client:
+                    health = client.get("/__arc/staging")
+                    self.assertEqual(health.status_code, 200)
+                    self.assertIs(health.json()["ready"], True)
+                    self.assertIs(health.json()["business_api_enabled"], False)
+                    self.assertIs(health.json()["production_ready"], False)
+                self.assertFalse(recovered_app.state.ready)
+                print("ARC_HYBRID_STARTUP_FAULT_REHEARSAL_OK fresh_generation=true")
             print("ARC_HYBRID_CONNECTOR_TLS_REHEARSAL_OK "
                   f"datastore_mocked={str(not connected).lower()} production_ready=false")
 
