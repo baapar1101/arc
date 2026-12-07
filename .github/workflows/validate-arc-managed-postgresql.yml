@@ -304,6 +304,22 @@ jobs:
           done
           python -m pytest --noconftest tests/test_arc_staging_connector_postgres.py -q
           python -m pytest --noconftest tests/test_arc_telephony_command_lifecycle.py -k test_combined_runtime_revocation -q
+          # These scenarios require both disposable TLS services. The ordinary
+          # PostgreSQL-only step intentionally skips them, so select them here
+          # explicitly and fail the gate if any expected case was skipped.
+          python -m pytest --noconftest \
+            tests/test_arc_telephony_command_lifecycle.py::test_edge_dtmf_reservation_and_poll_current_fence \
+            tests/test_arc_telephony_command_lifecycle.py::test_concurrent_dtmf_two_sessions_selective_fence_revocation \
+            -q --junitxml="$work/dtmf-results.xml"
+          python - "$work/dtmf-results.xml" <<'PY'
+          import sys
+          from xml.etree import ElementTree as ET
+          cases = ET.parse(sys.argv[1]).findall(".//testcase")
+          assert len(cases) >= 7, "Expected all DTMF and hangup integration scenarios"
+          assert not any(c.find(tag) is not None for c in cases
+                         for tag in ("skipped", "failure", "error")), "DTMF qualification incomplete"
+          print(f"ARC_DTMF_INTEGRATION_VERIFIED cases={len(cases)} skipped=0")
+          PY
           # Independent container smoke uses a fresh DB with no ARC schema.
           docker exec "$DB_CONTAINER" createdb -U rehearsal arc_media_rehearsal
           docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U rehearsal -d arc_media_rehearsal <<'SQL'
