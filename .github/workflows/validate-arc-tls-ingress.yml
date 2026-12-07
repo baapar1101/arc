@@ -4,6 +4,7 @@ on:
     branches: [integration/reconcile-master-20261125]
     paths:
       - 'docker/media-edge/**'
+      - 'docker/hybrid-backend/**'
       - 'hesabixAPI/app/**'
       - 'hesabixAPI/tests/test_arc_tls_ingress.py'
       - 'hesabixUI/hesabix_ui/lib/services/telephony/**'
@@ -54,6 +55,9 @@ jobs:
           sudo systemctl stop nginx || true
           python -m pip install pytest httpx "uvicorn[standard]" starlette "websockets>=14" redis sqlalchemy playwright
           python -m playwright install --with-deps chromium
+      - name: Qualify isolated hybrid HTTPS proxy
+        working-directory: docker/hybrid-backend
+        run: python -m unittest -v test_ingress
       - name: Validate actual reverse proxy and Chromium
         working-directory: hesabixAPI
         run: python -m pytest --noconftest tests/test_arc_tls_ingress.py -q -s
