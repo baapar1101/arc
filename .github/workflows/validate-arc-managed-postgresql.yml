@@ -4,6 +4,7 @@ on:
     branches: [integration/reconcile-master-20261125]
     paths:
       - 'hesabixAPI/**'
+      - 'docker/hybrid-backend/**'
       - '.github/workflows/validate-arc-managed-postgresql.yml'
   workflow_dispatch:
 permissions:
@@ -303,6 +304,13 @@ jobs:
             test "$ready" -eq 1
           done
           python -m pytest --noconftest tests/test_arc_staging_connector_postgres.py -q
+          # Exercise the real TLS client and proxy against the existing
+          # disposable connector schema and three TLS Redis instances.
+          sudo apt-get update -qq
+          sudo apt-get install -y nginx
+          sudo systemctl stop nginx || true
+          ARC_HYBRID_CONNECTED_CI=1 PYTHONPATH="$PWD" python -m unittest discover \
+            -s ../docker/hybrid-backend -p test_connector_rehearsal.py -v
           python -m pytest --noconftest tests/test_arc_telephony_command_lifecycle.py -k test_combined_runtime_revocation -q
           # These scenarios require both disposable TLS services. The ordinary
           # PostgreSQL-only step intentionally skips them, so select them here
