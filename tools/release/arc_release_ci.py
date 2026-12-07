@@ -45,6 +45,35 @@ OPERATOR_INSPECT_STEP = "Inspect immutable seed without restoring or printing re
 EXPECTED_JOB_COUNTS = {435996128: 2, 438019044: 2}
 SHA_STEP = "Verify exact release source SHA"
 
+# Require the actual hybrid qualification steps, not just successful
+# checkout or a green workflow containing a skipped rehearsal.
+HYBRID_REQUIRED_STEPS = {
+    437274582: (
+        "Verify managed database settings",
+        "Prepare dedicated read-only connector PostgreSQL TLS fixture",
+        "Verify integrated media revocation with PostgreSQL and Redis TLS",
+    ),
+    437280170: (
+        "Qualify self-hosted loopback Redis package",
+        "Run Redis TLS and RQ tests on disposable separate instances",
+    ),
+    438848669: (
+        "Qualify complete synthetic configuration without runtime network",
+        "Verify isolated hybrid backend container",
+    ),
+    442248545: (
+        "Qualify isolated hybrid HTTPS proxy",
+        "Rehearse actual connector nonce client and API through TLS",
+        "Validate actual reverse proxy and Chromium",
+    ),
+}
+
+
+def successful_step(job, name):
+    matches = [step for step in job.get("steps", []) if step.get("name") == name]
+    return (len(matches) == 1 and matches[0].get("status") == "completed"
+            and matches[0].get("conclusion") == "success")
+
 
 def source_jobs_verified(run, jobs):
     if len(jobs) != EXPECTED_JOB_COUNTS.get(run["workflow_id"], 1):
@@ -56,11 +85,11 @@ def source_jobs_verified(run, jobs):
         and j.get("run_attempt") == run["run_attempt"]
         and j.get("head_sha") == run["head_sha"]
         and j.get("status") == "completed" and j.get("conclusion") == "success"
-        and len([step for step in j.get("steps", [])
-                 if step.get("name") == SHA_STEP
-                 and step.get("status") == "completed"
-                 and step.get("conclusion") == "success"]) == 1
+        and successful_step(j, SHA_STEP)
         for j in jobs
+    ) and all(
+        len([j for j in jobs if successful_step(j, name)]) == 1
+        for name in HYBRID_REQUIRED_STEPS.get(run["workflow_id"], ())
     )
 
 
