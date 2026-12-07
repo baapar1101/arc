@@ -8,6 +8,10 @@ Restarting does not restore uncertain commands. Do not point it at a customer PB
 Linux staging host with local Asterisk, a disposable business/PBX, and separate
 managed TLS stores. No public ingress, automatic restart, or migrations.
 
+Before any host setup or connected checks, follow the gated
+[dedicated staging deployment runbook](DEPLOYMENT_RUNBOOK.md). Offline
+qualification and source CI alone do not authorize a real deployment.
+
 ## Build and configuration
 
 From the repository root:
