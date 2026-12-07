@@ -169,7 +169,13 @@ def ensure_grok_api_key(db: Any) -> str:
     stored = _load_session(db)
     if stored and stored.get("refresh_token") and not stored.get("ended"):
         if _session_needs_refresh(stored, int(time.time() * 1000)):
-            stored = _refresh_session(db, stored)
+            try:
+                stored = _refresh_session(db, stored)
+            except Exception as exc:
+                logger.warning(
+                    "Grok Build session refresh failed; using stored API key: %s",
+                    exc,
+                )
     from app.services.ai.ai_provider_service import resolve_provider_connection
 
     try:
@@ -218,6 +224,9 @@ def _refresh_session(db: Any, stored: Dict[str, Any]) -> Dict[str, Any]:
         raise RuntimeError("Grok Build session ended. Sign in again from system settings.")
     access_token = payload.get("access_token") if isinstance(payload, dict) else None
     if response.status_code != 200 or not isinstance(access_token, str) or not access_token:
+        if response.status_code in (401, 403):
+            stored["ended"] = True
+            _save_session(db, stored)
         raise RuntimeError(f"Grok Build session refresh failed (HTTP {response.status_code})")
     refresh_token = payload.get("refresh_token")
     now_ms = int(time.time() * 1000)
