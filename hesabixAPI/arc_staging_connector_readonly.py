@@ -112,6 +112,36 @@ def create_app(settings=None, env=None):
     url = validate_config(settings, env)
     business = _scope(env, "ARC_STAGING_BUSINESS_ID")
     pbx = _scope(env, "ARC_STAGING_PBX_ID")
+    hybrid = env.get("ARC_HYBRID_REHEARSAL", "0")
+    if hybrid not in ("0", "1"):
+        raise ValueError("Invalid hybrid rehearsal flag")
+    runtime_checks = hybrid == "1"
+    runtime_lock = asyncio.Lock()
+
+    async def revalidate(app):
+        """Fresh read-only evidence per hybrid request, with a failure latch.
+
+        Caller holds runtime_lock. No automatic recovery or periodic worker.
+        Run the complete preflight in a thread because its PostgreSQL
+        connection is synchronous. The existing client timeouts still apply.
+        """
+        if not app.state.ready:
+            return False
+        if not runtime_checks:
+            return True
+        try:
+            confirmed = await asyncio.to_thread(
+                lambda: asyncio.run(isolate_startup(settings, env, expected=True)))
+            if confirmed is not True:
+                raise RuntimeError("Dependency revalidation not confirmed")
+            await asyncio.to_thread(_verify_reader_target, url)
+        except asyncio.CancelledError:
+            app.state.ready = False
+            raise
+        except Exception:
+            app.state.ready = False
+            return False
+        return app.state.ready
 
     @asynccontextmanager
     async def lifespan(app):
@@ -129,14 +159,18 @@ def create_app(settings=None, env=None):
     app.state.ready = False
 
     @app.get("/__arc/staging")
-    def health():
-        return _reply(200 if app.state.ready else 503, {
-            "mode": "staging-connector-readonly", "ready": app.state.ready,
+    async def health():
+        ready = False
+        if not runtime_lock.locked():
+            async with runtime_lock:
+                ready = await revalidate(app)
+        return _reply(200 if ready else 503, {
+            "mode": "staging-connector-readonly", "ready": ready,
             "business_api_enabled": False, "production_ready": False,
         })
 
     @app.get("/api/v1/telephony/connector/preflight")
-    def connector_preflight(request: Request):
+    async def connector_preflight(request: Request):
         if not app.state.ready:
             return _reply(503, {"success": False})
         nonces = request.query_params.getlist("nonce")
@@ -148,13 +182,27 @@ def create_app(settings=None, env=None):
                 or request.headers.getlist("x-hesabix-business-id") != [str(business)]
                 or request.headers.getlist("x-hesabix-pbx-id") != [str(pbx)]):
             return _reply(401, {"success": False})
-        try:
-            authorized = _authorized(url, settings, business, pbx, auth[0][7:])
-        except Exception:
-            # Do not disclose connection errors or credentials.
+        if runtime_lock.locked():
             return _reply(503, {"success": False})
-        if not authorized:
-            return _reply(401, {"success": False})
+        async with runtime_lock:
+            if not await revalidate(app):
+                return _reply(503, {"success": False})
+            try:
+                authorized = await asyncio.to_thread(
+                    _authorized, url, settings, business, pbx, auth[0][7:])
+            except asyncio.CancelledError:
+                if runtime_checks:
+                    app.state.ready = False
+                raise
+            except Exception:
+                # Do not disclose connection errors or credentials.
+                if runtime_checks:
+                    app.state.ready = False
+                return _reply(503, {"success": False})
+            if not authorized:
+                return _reply(401, {"success": False})
+            if not app.state.ready:
+                return _reply(503, {"success": False})
         return _reply(200, {"success": True, "data": {
             "protocol": "arc-connector-preflight-v1", "nonce": nonces[0],
             "business_id": business, "pbx_id": pbx, "authorized": True,
