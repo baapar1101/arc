@@ -82,8 +82,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,9 +90,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -97778,6 +97775,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please verify your mobile number. Tap here to continue.'**
   String get unverifiedContactBannerMobile;
+
+  /// No description provided for @aiDesktopWorkingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is working with your desktop'**
+  String get aiDesktopWorkingBanner;
+
+  /// No description provided for @aiDesktopStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get aiDesktopStop;
+
+  /// No description provided for @aiToolSearchUiLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in the app'**
+  String get aiToolSearchUiLocations;
+
+  /// No description provided for @aiToolGuideUser.
+  ///
+  /// In en, this message translates to:
+  /// **'On-screen guide'**
+  String get aiToolGuideUser;
 }
 
 class _AppLocalizationsDelegate

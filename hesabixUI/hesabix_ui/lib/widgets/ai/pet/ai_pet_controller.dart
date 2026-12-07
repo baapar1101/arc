@@ -13,6 +13,8 @@ import '../../../services/ai_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
 import '../../ai/ai_chat_last_session_store.dart';
+import '../../ai/desktop/ai_chat_host.dart';
+import '../../ai/desktop/ai_desktop_session.dart';
 import 'ai_pet_layout.dart';
 import 'ai_pet_models.dart';
 import 'ai_pet_status.dart';
@@ -38,6 +40,9 @@ class AiPetController extends ChangeNotifier {
   String? lastError;
   Timer? _poll;
   CancelToken? _streamCancel;
+  VoidCallback? _unregDesktopStop;
+  String? _liveRunId;
+  int? _liveSessionId;
   bool _alive = true;
   bool systemEnabled = true;
   /// `null` صندوق همه جلسات، `0` چت جدید، در غیر این صورت جلسهٔ باز.
@@ -83,6 +88,17 @@ class AiPetController extends ChangeNotifier {
     _poll = Timer.periodic(const Duration(seconds: 4), (_) {
       unawaited(refresh(silent: true));
     });
+    _unregDesktopStop = AiDesktopSession.instance.registerStopHandler(() async {
+      _streamCancel?.cancel('user_cancel');
+      final sessionId = _liveSessionId ?? followSessionId ?? focused?.sessionId;
+      final runId = _liveRunId ?? focused?.runId;
+      if (sessionId != null &&
+          sessionId > 0 &&
+          runId != null &&
+          runId.isNotEmpty) {
+        await _ai.cancelAgentRun(sessionId: sessionId, runId: runId);
+      }
+    });
   }
 
   Future<void> detach() async {
@@ -91,6 +107,8 @@ class AiPetController extends ChangeNotifier {
     _poll = null;
     _streamCancel?.cancel();
     _streamCancel = null;
+    _unregDesktopStop?.call();
+    _unregDesktopStop = null;
     if (identical(_active, this)) _active = null;
   }
 
@@ -211,6 +229,14 @@ class AiPetController extends ChangeNotifier {
     if (sessionId == null && followSessionId != null && followSessionId == id) {
       return;
     }
+    final host = AiChatHostController.instance;
+    if (host.shellAttached) {
+      if (id != null && id > 0) {
+        unawaited(AIChatLastSessionStore.save(businessId, id));
+      }
+      host.open(sessionId: id);
+      return;
+    }
     final ctx = navigatorKey.currentContext;
     if (ctx == null) return;
     if (id != null && id > 0) {
@@ -248,12 +274,20 @@ class AiPetController extends ChangeNotifier {
         throw StateError(appL10n().aiPetSendFailed);
       }
       await AIChatLastSessionStore.save(businessId, sessionId);
+      _liveSessionId = sessionId;
+      _liveRunId = null;
       await for (final chunk in _ai.sendMessageStream(
         sessionId: sessionId,
         content: text,
         cancelToken: _streamCancel,
       )) {
         if (!_alive) return;
+        if (chunk.runId != null && chunk.runId!.isNotEmpty) {
+          _liveRunId = chunk.runId;
+        }
+        if (chunk.toolEvent != null) {
+          AiDesktopSession.instance.handleToolEvent(chunk.toolEvent!);
+        }
         if (chunk.awaitingApproval == true) {
           sending = false;
           await refresh();
@@ -272,6 +306,8 @@ class AiPetController extends ChangeNotifier {
       }
     } finally {
       sending = false;
+      _liveRunId = null;
+      _liveSessionId = null;
       _emit();
       if (_alive) await refresh();
     }
@@ -308,6 +344,8 @@ class AiPetController extends ChangeNotifier {
     _emit();
     _streamCancel?.cancel();
     _streamCancel = CancelToken();
+    _liveSessionId = item.sessionId;
+    _liveRunId = item.runId;
     try {
       final runId = item.runId;
       final stream = (runId != null && runId.isNotEmpty)
@@ -326,6 +364,12 @@ class AiPetController extends ChangeNotifier {
             );
       await for (final chunk in stream) {
         if (!_alive) return;
+        if (chunk.runId != null && chunk.runId!.isNotEmpty) {
+          _liveRunId = chunk.runId;
+        }
+        if (chunk.toolEvent != null) {
+          AiDesktopSession.instance.handleToolEvent(chunk.toolEvent!);
+        }
         if (chunk.error != null && chunk.error!.isNotEmpty) {
           if (_isStaleApprovalError(chunk.error!, item)) {
             lastError = null;
@@ -346,6 +390,8 @@ class AiPetController extends ChangeNotifier {
       }
     } finally {
       sending = false;
+      _liveRunId = null;
+      _liveSessionId = null;
       _emit();
       if (_alive) await refresh();
     }
@@ -362,6 +408,8 @@ class AiPetController extends ChangeNotifier {
     _emit();
     _streamCancel?.cancel();
     _streamCancel = CancelToken();
+    _liveSessionId = item.sessionId;
+    _liveRunId = item.runId;
     try {
       await for (final chunk in _ai.continueAgentRunStream(
         sessionId: item.sessionId,
@@ -369,6 +417,12 @@ class AiPetController extends ChangeNotifier {
         cancelToken: _streamCancel,
       )) {
         if (!_alive) return;
+        if (chunk.runId != null && chunk.runId!.isNotEmpty) {
+          _liveRunId = chunk.runId;
+        }
+        if (chunk.toolEvent != null) {
+          AiDesktopSession.instance.handleToolEvent(chunk.toolEvent!);
+        }
         if (chunk.done) break;
       }
     } catch (e) {
@@ -378,6 +432,8 @@ class AiPetController extends ChangeNotifier {
       }
     } finally {
       sending = false;
+      _liveRunId = null;
+      _liveSessionId = null;
       _emit();
       if (_alive) await refresh();
     }

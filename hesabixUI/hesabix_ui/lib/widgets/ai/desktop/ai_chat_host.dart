@@ -1,0 +1,107 @@
+import 'package:flutter/widgets.dart';
+
+enum AiChatHostPresentation { hidden, overlay, page, docked }
+
+/// میزبان پایدار چت در شل کسب‌وکار — State چت با عوض شدن مسیر از بین نمی‌رود.
+class AiChatHostController extends ChangeNotifier {
+  AiChatHostController._();
+  static final AiChatHostController instance = AiChatHostController._();
+
+  /// یک State برای چت؛ با عوض شدن page/docked/hidden جابه‌جا می‌شود نه dispose.
+  final GlobalKey chatSessionKey = GlobalKey(debugLabel: 'ai-chat-host-session');
+
+  AiChatHostPresentation presentation = AiChatHostPresentation.hidden;
+  bool mountedChat = false;
+  bool busyKeepAlive = false;
+  int openGeneration = 0;
+  int? openSessionId;
+  String? openPrompt;
+  bool autoSendPrompt = true;
+  String? openModelCode;
+  double sidebarExtent = 0;
+  bool shellAttached = false;
+
+  bool get isVisible =>
+      presentation != AiChatHostPresentation.hidden ||
+      (mountedChat && busyKeepAlive);
+
+  void setSidebarExtent(double value) {
+    if ((sidebarExtent - value).abs() < 0.5) return;
+    sidebarExtent = value;
+    notifyListeners();
+  }
+
+  void open({
+    int? sessionId,
+    String? prompt,
+    bool autoSend = true,
+    String? modelCode,
+    bool fullscreen = false,
+  }) {
+    openGeneration++;
+    openSessionId = sessionId;
+    openPrompt = prompt?.trim().isEmpty == true ? null : prompt?.trim();
+    autoSendPrompt = autoSend;
+    openModelCode = modelCode;
+    mountedChat = true;
+    if (busyKeepAlive) {
+      // مربی دسکتاپ در حال اجراست؛ چت در حافظه می‌ماند و روی صفحه نمی‌آید.
+      presentation = AiChatHostPresentation.hidden;
+    } else {
+      presentation = fullscreen
+          ? AiChatHostPresentation.overlay
+          : AiChatHostPresentation.page;
+    }
+    notifyListeners();
+  }
+
+  void expandPage() {
+    if (!mountedChat) return;
+    if (busyKeepAlive) return;
+    presentation = AiChatHostPresentation.page;
+    notifyListeners();
+  }
+
+  /// چت را Offstage می‌کند تا SSE زنده بماند و دسکتاپ برای مربی آزاد شود.
+  /// اگر چت باز نبود، آن را به‌زور باز نمی‌کند (مثلاً وقتی پت راهنما را شروع کرده).
+  void dockForDesktopWork() {
+    busyKeepAlive = true;
+    if (mountedChat) {
+      presentation = AiChatHostPresentation.hidden;
+    }
+    notifyListeners();
+  }
+
+  void clearDesktopWork() {
+    final wasHidden = presentation == AiChatHostPresentation.hidden;
+    busyKeepAlive = false;
+    if (mountedChat && wasHidden) {
+      presentation = AiChatHostPresentation.docked;
+    }
+    notifyListeners();
+  }
+
+  void forceUnmount() {
+    busyKeepAlive = false;
+    mountedChat = false;
+    presentation = AiChatHostPresentation.hidden;
+    openPrompt = null;
+    notifyListeners();
+  }
+
+  /// اگر استریم یا مربی فعال باشد چت را در حافظه نگه می‌دارد، وگرنه پیاده می‌کند.
+  bool requestClose({required bool busy}) {
+    if (busy || busyKeepAlive) {
+      presentation = busyKeepAlive
+          ? AiChatHostPresentation.hidden
+          : AiChatHostPresentation.docked;
+      notifyListeners();
+      return false;
+    }
+    presentation = AiChatHostPresentation.hidden;
+    mountedChat = false;
+    openPrompt = null;
+    notifyListeners();
+    return true;
+  }
+}

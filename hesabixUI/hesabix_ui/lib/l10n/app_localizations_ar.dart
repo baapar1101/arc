@@ -54833,17 +54833,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiPetOtherAttention => 'محادثة أخرى بانتظارك';
 
   @override
-  String get aSystemConfigurationPageShowUnverifiedContactReminder => 'إظهار تذكير عدم التحقق من البريد والجوال';
+  String get aSystemConfigurationPageShowUnverifiedContactReminder =>
+      'إظهار تذكير عدم التحقق من البريد والجوال';
 
   @override
-  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'عند التفعيل، يرى المستخدمون الذين لم يؤكدوا بريدهم أو جوالهم رسالة في الحساب ولوحة العمل. الضغط عليها يفتح صفحة التحقق.';
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint =>
+      'عند التفعيل، يرى المستخدمون الذين لم يؤكدوا بريدهم أو جوالهم رسالة في الحساب ولوحة العمل. الضغط عليها يفتح صفحة التحقق.';
 
   @override
-  String get unverifiedContactBannerBoth => 'يرجى تأكيد بريدك الإلكتروني ورقم جوالك. اضغط هنا للمتابعة.';
+  String get unverifiedContactBannerBoth =>
+      'يرجى تأكيد بريدك الإلكتروني ورقم جوالك. اضغط هنا للمتابعة.';
 
   @override
-  String get unverifiedContactBannerEmail => 'يرجى تأكيد بريدك الإلكتروني. اضغط هنا للمتابعة.';
+  String get unverifiedContactBannerEmail =>
+      'يرجى تأكيد بريدك الإلكتروني. اضغط هنا للمتابعة.';
 
   @override
-  String get unverifiedContactBannerMobile => 'يرجى تأكيد رقم جوالك. اضغط هنا للمتابعة.';
+  String get unverifiedContactBannerMobile =>
+      'يرجى تأكيد رقم جوالك. اضغط هنا للمتابعة.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'الذكاء الاصطناعي يعمل على سطح المكتب';
+
+  @override
+  String get aiDesktopStop => 'إيقاف';
+
+  @override
+  String get aiToolSearchUiLocations => 'البحث في التطبيق';
+
+  @override
+  String get aiToolGuideUser => 'إرشاد على الشاشة';
 }

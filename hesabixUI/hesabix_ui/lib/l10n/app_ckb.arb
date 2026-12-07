@@ -173,5 +173,10 @@
   "aSystemConfigurationPageShowUnverifiedContactReminderHint": "کاتێک چالاکە، ئەو بەکارهێنەرانەی ئیمەیڵ یان مۆبایلیان پشتڕاست نەکردووەتەوە لە هەژمار و پانێڵی کاردا پەیام دەبینن. کرتەکردن دەچێتە لاپەڕەی پشتڕاستکردنەوە.",
   "unverifiedContactBannerBoth": "تکایە ئیمەیڵ و ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.",
   "unverifiedContactBannerEmail": "تکایە ئیمەیڵەکەت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.",
-  "unverifiedContactBannerMobile": "تکایە ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە."
+  "unverifiedContactBannerMobile": "تکایە ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.",
+
+  "aiDesktopWorkingBanner": "هوش مصنوعی در حال کار با دسکتاپ شماست",
+  "aiDesktopStop": "توقف",
+  "aiToolSearchUiLocations": "جستجوی محل در برنامه",
+  "aiToolGuideUser": "راهنمای روی صفحه"
 }

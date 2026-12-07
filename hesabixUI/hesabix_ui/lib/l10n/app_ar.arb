@@ -27109,5 +27109,10 @@
   "aSystemConfigurationPageShowUnverifiedContactReminderHint": "عند التفعيل، يرى المستخدمون الذين لم يؤكدوا بريدهم أو جوالهم رسالة في الحساب ولوحة العمل. الضغط عليها يفتح صفحة التحقق.",
   "unverifiedContactBannerBoth": "يرجى تأكيد بريدك الإلكتروني ورقم جوالك. اضغط هنا للمتابعة.",
   "unverifiedContactBannerEmail": "يرجى تأكيد بريدك الإلكتروني. اضغط هنا للمتابعة.",
-  "unverifiedContactBannerMobile": "يرجى تأكيد رقم جوالك. اضغط هنا للمتابعة."
+  "unverifiedContactBannerMobile": "يرجى تأكيد رقم جوالك. اضغط هنا للمتابعة.",
+
+  "aiDesktopWorkingBanner": "الذكاء الاصطناعي يعمل على سطح المكتب",
+  "aiDesktopStop": "إيقاف",
+  "aiToolSearchUiLocations": "البحث في التطبيق",
+  "aiToolGuideUser": "إرشاد على الشاشة"
 }

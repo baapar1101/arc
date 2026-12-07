@@ -55363,17 +55363,34 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
 
   @override
-  String get aSystemConfigurationPageShowUnverifiedContactReminder => 'پیشاندانی یادخستنەوەی پشتڕاستنەکراوی ئیمەیڵ و مۆبایل';
+  String get aSystemConfigurationPageShowUnverifiedContactReminder =>
+      'پیشاندانی یادخستنەوەی پشتڕاستنەکراوی ئیمەیڵ و مۆبایل';
 
   @override
-  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'کاتێک چالاکە، ئەو بەکارهێنەرانەی ئیمەیڵ یان مۆبایلیان پشتڕاست نەکردووەتەوە لە هەژمار و پانێڵی کاردا پەیام دەبینن. کرتەکردن دەچێتە لاپەڕەی پشتڕاستکردنەوە.';
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint =>
+      'کاتێک چالاکە، ئەو بەکارهێنەرانەی ئیمەیڵ یان مۆبایلیان پشتڕاست نەکردووەتەوە لە هەژمار و پانێڵی کاردا پەیام دەبینن. کرتەکردن دەچێتە لاپەڕەی پشتڕاستکردنەوە.';
 
   @override
-  String get unverifiedContactBannerBoth => 'تکایە ئیمەیڵ و ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
+  String get unverifiedContactBannerBoth =>
+      'تکایە ئیمەیڵ و ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
 
   @override
-  String get unverifiedContactBannerEmail => 'تکایە ئیمەیڵەکەت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
+  String get unverifiedContactBannerEmail =>
+      'تکایە ئیمەیڵەکەت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
 
   @override
-  String get unverifiedContactBannerMobile => 'تکایە ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
+  String get unverifiedContactBannerMobile =>
+      'تکایە ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
 }

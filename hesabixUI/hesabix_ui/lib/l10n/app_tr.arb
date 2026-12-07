@@ -175,5 +175,10 @@
   "aSystemConfigurationPageShowUnverifiedContactReminderHint": "Açıkken e-posta veya telefonunu doğrulamamış kullanıcılar hesap ve işletme panelinde bir mesaj görür. Dokununca doğrulama sayfasına gider.",
   "unverifiedContactBannerBoth": "Lütfen e-posta ve cep numaranızı doğrulayın. Devam için dokunun.",
   "unverifiedContactBannerEmail": "Lütfen e-posta adresinizi doğrulayın. Devam için dokunun.",
-  "unverifiedContactBannerMobile": "Lütfen cep numaranızı doğrulayın. Devam için dokunun."
+  "unverifiedContactBannerMobile": "Lütfen cep numaranızı doğrulayın. Devam için dokunun.",
+
+  "aiDesktopWorkingBanner": "Yapay zeka masaüstünüzle çalışıyor",
+  "aiDesktopStop": "Durdur",
+  "aiToolSearchUiLocations": "Uygulamada yer bul",
+  "aiToolGuideUser": "Ekran rehberi"
 }

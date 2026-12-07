@@ -19114,5 +19114,10 @@
   "aSystemConfigurationPageShowUnverifiedContactReminderHint": "اگر فعال باشد، کاربرانی که ایمیل یا شماره موبایل خود را تأیید نکرده‌اند در حساب کاربری و پنل کسب‌وکار پیامی می‌بینند. با زدن پیام به صفحه تأیید هدایت می‌شوند.",
   "unverifiedContactBannerBoth": "ایمیل و شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.",
   "unverifiedContactBannerEmail": "ایمیل شما تأیید نشده است. برای تأیید اینجا را بزنید.",
-  "unverifiedContactBannerMobile": "شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید."
+  "unverifiedContactBannerMobile": "شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.",
+
+  "aiDesktopWorkingBanner": "هوش مصنوعی در حال کار با دسکتاپ شماست",
+  "aiDesktopStop": "توقف",
+  "aiToolSearchUiLocations": "جستجوی محل در برنامه",
+  "aiToolGuideUser": "راهنمای روی صفحه"
 }

@@ -51734,6 +51734,18 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get unverifiedContactBannerMobile => 'شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -103456,14 +103468,26 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aSystemConfigurationPageShowUnverifiedContactReminder => 'نمایش پیام تأیید نشدن ایمیل و موبایل';
 
   @override
-  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'اگر فعال باشد، کاربرانی که ایمیل یا شماره موبایل خود را تأیید نکرده‌اند در حساب کاربری و پنل کسب‌وکار پیامی می‌بینند. با زدن پیام به صفحه تأیید هدایت می‌شوند.';
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'اگر فعال باشد، کاربرانی که ایمیل یا نمبر موبایل خود را تأیید نکرده‌اند در حساب کاربری و پنل تجارت پیامی می‌بینند. با زدن پیام به صفحه تأیید هدایت می‌شوند.';
 
   @override
-  String get unverifiedContactBannerBoth => 'ایمیل و شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+  String get unverifiedContactBannerBoth => 'ایمیل و نمبر موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
 
   @override
   String get unverifiedContactBannerEmail => 'ایمیل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
 
   @override
-  String get unverifiedContactBannerMobile => 'شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+  String get unverifiedContactBannerMobile => 'نمبر موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
 }

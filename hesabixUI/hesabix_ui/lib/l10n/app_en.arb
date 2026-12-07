@@ -19125,5 +19125,10 @@
   "aSystemConfigurationPageShowUnverifiedContactReminderHint": "When on, users who have not verified their email or mobile see a message in the account and business panels. Tapping it opens the verification page.",
   "unverifiedContactBannerBoth": "Please verify your email and mobile number. Tap here to continue.",
   "unverifiedContactBannerEmail": "Please verify your email address. Tap here to continue.",
-  "unverifiedContactBannerMobile": "Please verify your mobile number. Tap here to continue."
+  "unverifiedContactBannerMobile": "Please verify your mobile number. Tap here to continue.",
+
+  "aiDesktopWorkingBanner": "AI is working with your desktop",
+  "aiDesktopStop": "Stop",
+  "aiToolSearchUiLocations": "Find in the app",
+  "aiToolGuideUser": "On-screen guide"
 }

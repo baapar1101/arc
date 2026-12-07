@@ -173,5 +173,10 @@
   "aSystemConfigurationPageShowUnverifiedContactReminderHint": "که چالان وي، هغه کاروونکي چې بریښنالیک یا موبایل یې نه دی تایید کړی په حساب او سوداګرۍ پینل کې پیغام ویني. په کلیک سره د تایید پاڼې ته ځي.",
   "unverifiedContactBannerBoth": "مهرباني وکړئ خپل بریښنالیک او موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ.",
   "unverifiedContactBannerEmail": "مهرباني وکړئ خپل بریښنالیک تایید کړئ. د دوام لپاره دلته کلیک وکړئ.",
-  "unverifiedContactBannerMobile": "مهرباني وکړئ خپل موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ."
+  "unverifiedContactBannerMobile": "مهرباني وکړئ خپل موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ.",
+
+  "aiDesktopWorkingBanner": "هوش مصنوعی در حال کار با دسکتاپ شماست",
+  "aiDesktopStop": "توقف",
+  "aiToolSearchUiLocations": "جستجوی محل در برنامه",
+  "aiToolGuideUser": "راهنمای روی صفحه"
 }

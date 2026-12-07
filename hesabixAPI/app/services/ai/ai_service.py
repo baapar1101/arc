@@ -3095,6 +3095,11 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                                 "message": result.get("message"),
                                 "error": result.get("error"),
                             }
+                        if isinstance(result, dict) and result.get("client_action") == "ui_coach":
+                            tool_end_payload["client_action"] = "ui_coach"
+                            plan = result.get("plan")
+                            if isinstance(plan, dict):
+                                tool_end_payload["ui_coach"] = plan
                         yield tool_end_payload
                         yield _emit_trace(
                             step_id=tool_step_id,

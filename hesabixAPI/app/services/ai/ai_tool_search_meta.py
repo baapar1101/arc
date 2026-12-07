@@ -516,6 +516,16 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
         "examples": ("سیاست مرجوعی چیست؟", "رویه تسویه در دانشنامه"),
         "keywords": ("دانشنامه", "سیاست", "رویه", "راهنما", "policy", "procedure"),
     },
+    "search_ui_locations": {
+        "aliases": ("کجاست", "کجا است", "منو کجاست", "مسیر", "where is", "which menu"),
+        "examples": ("محاسبه سود در کجاست؟", "گزارش بدهکاران کجای منو است"),
+        "keywords": ("کجا", "منو", "مسیر", "صفحه", "گزارش", "سود", "where"),
+    },
+    "guide_user": {
+        "aliases": ("نشان بده", "باز کن منو", "راهنمایی کن", "هایلایت", "show me on screen"),
+        "examples": ("نشان بده محاسبه سود کجاست", "منوی گزارش سود را باز کن"),
+        "keywords": ("نشان", "راهنما", "منو", "کلیک", "هایلایت", "صفحه"),
+    },
     "upsert_memory_entry": {
         "aliases": ("به خاطر بسپار", "ذخیره در حافظه", "remember this", "remember I prefer", "یادت باشه"),
         "examples": ("یادت باشه گزارش‌ها را به تومان بدهی", "remember this: invoices in toman"),

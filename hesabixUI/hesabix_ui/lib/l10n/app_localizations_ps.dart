@@ -55360,17 +55360,34 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
 
   @override
-  String get aSystemConfigurationPageShowUnverifiedContactReminder => 'د ناتاید شوي بریښنالیک/موبایل یادونه ښکاره کړئ';
+  String get aSystemConfigurationPageShowUnverifiedContactReminder =>
+      'د ناتاید شوي بریښنالیک/موبایل یادونه ښکاره کړئ';
 
   @override
-  String get aSystemConfigurationPageShowUnverifiedContactReminderHint => 'که چالان وي، هغه کاروونکي چې بریښنالیک یا موبایل یې نه دی تایید کړی په حساب او سوداګرۍ پینل کې پیغام ویني. په کلیک سره د تایید پاڼې ته ځي.';
+  String get aSystemConfigurationPageShowUnverifiedContactReminderHint =>
+      'که چالان وي، هغه کاروونکي چې بریښنالیک یا موبایل یې نه دی تایید کړی په حساب او سوداګرۍ پینل کې پیغام ویني. په کلیک سره د تایید پاڼې ته ځي.';
 
   @override
-  String get unverifiedContactBannerBoth => 'مهرباني وکړئ خپل بریښنالیک او موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ.';
+  String get unverifiedContactBannerBoth =>
+      'مهرباني وکړئ خپل بریښنالیک او موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ.';
 
   @override
-  String get unverifiedContactBannerEmail => 'مهرباني وکړئ خپل بریښنالیک تایید کړئ. د دوام لپاره دلته کلیک وکړئ.';
+  String get unverifiedContactBannerEmail =>
+      'مهرباني وکړئ خپل بریښنالیک تایید کړئ. د دوام لپاره دلته کلیک وکړئ.';
 
   @override
-  String get unverifiedContactBannerMobile => 'مهرباني وکړئ خپل موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ.';
+  String get unverifiedContactBannerMobile =>
+      'مهرباني وکړئ خپل موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
 }

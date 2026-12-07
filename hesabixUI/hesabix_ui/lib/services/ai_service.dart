@@ -6,6 +6,7 @@ import '../utils/error_extractor.dart';
 import '../models/ai_models.dart';
 import '../models/ai_voice_models.dart';
 import '../models/ai_stream_event.dart';
+import '../models/ai_ui_coach_plan.dart';
 import '../widgets/ai/ai_subagent_restore.dart';
 import 'ai_sse_client.dart';
 
@@ -1040,6 +1041,11 @@ class AIService {
           approvalRequired: data['approval_required'] as bool? ?? false,
           approvalDetail: data['approval_detail'] is Map
               ? Map<String, dynamic>.from(data['approval_detail'] as Map)
+              : null,
+          uiCoach: data['ui_coach'] is Map
+              ? AiUiCoachPlan.fromJson(
+                  Map<String, dynamic>.from(data['ui_coach'] as Map),
+                )
               : null,
         ),
       );

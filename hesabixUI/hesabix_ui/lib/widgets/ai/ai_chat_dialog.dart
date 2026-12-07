@@ -47,6 +47,8 @@ import 'package:hesabix_ui/widgets/ai/ai_execution_mode.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_execution_mode_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_last_session_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_location.dart';
+import 'package:hesabix_ui/widgets/ai/desktop/ai_chat_host.dart';
+import 'package:hesabix_ui/widgets/ai/desktop/ai_desktop_session.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_l10n.dart';
@@ -60,6 +62,9 @@ class AIChatDialog extends StatefulWidget {
 
   /// وقتی true باشد داخل [AIChatPage] و go_router نمایش داده می‌شود (بدون دکمه بستن fullscreen).
   final bool embeddedInShell;
+
+  /// چت داخل overlay پایدار شل است و با عوض شدن مسیر dispose نمی‌شود.
+  final bool hostedInShell;
 
   /// پیام اولیه (مثلاً از استودیو HScript).
   final String? initialPrompt;
@@ -82,6 +87,7 @@ class AIChatDialog extends StatefulWidget {
     required this.authStore,
     this.calendarController,
     this.embeddedInShell = false,
+    this.hostedInShell = false,
     this.initialPrompt,
     this.autoSendInitialPrompt = true,
     this.initialModelCode,
@@ -100,6 +106,18 @@ class AIChatDialog extends StatefulWidget {
     int? initialSessionId,
     void Function(String code)? onApplyHScriptCode,
   }) {
+    if (businessId != null &&
+        onApplyHScriptCode == null &&
+        AiChatHostController.instance.shellAttached) {
+      AiChatHostController.instance.open(
+        sessionId: initialSessionId,
+        prompt: initialPrompt,
+        autoSend: autoSendInitialPrompt,
+        modelCode: initialModelCode,
+        fullscreen: true,
+      );
+      return Future<void>.value();
+    }
     return Navigator.of(context).push<void>(
       PageRouteBuilder<void>(
         fullscreenDialog: true,
@@ -193,9 +211,19 @@ class _AIChatDialogState extends State<AIChatDialog> {
   final VoiceTtsPlayer _ttsPlayer = VoiceTtsPlayer();
   String? _speakingMessageKey;
   Timer? _dictateLimitTimer;
+  VoidCallback? _unregDesktopStop;
+  int _seenHostGeneration = 0;
 
   bool get _isJalali => widget.calendarController?.isJalali ?? true;
   bool get _isGenerating => _sending && _stream.isActive;
+
+  bool get _isChatSurfaceInteractive {
+    if (!widget.hostedInShell) return true;
+    final pres = AiChatHostController.instance.presentation;
+    return pres == AiChatHostPresentation.page ||
+        pres == AiChatHostPresentation.overlay ||
+        pres == AiChatHostPresentation.docked;
+  }
 
   bool get _showWriteApprovalBanner {
     if (_currentSession?.id == null) return false;
@@ -287,10 +315,61 @@ class _AIChatDialogState extends State<AIChatDialog> {
       unawaited(_loadAvailableModels());
       unawaited(_loadVoiceCatalog());
     }
+    if (widget.hostedInShell) {
+      AiChatHostController.instance.addListener(_onHostChanged);
+      _unregDesktopStop = AiDesktopSession.instance.registerStopHandler(
+        () async {
+          if (!mounted) return;
+          _stopGenerating(showNotice: false);
+        },
+      );
+      _seenHostGeneration = AiChatHostController.instance.openGeneration;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _isHomeMode) _focusNode.requestFocus();
+      if (mounted && _isHomeMode && _isChatSurfaceInteractive) {
+        _focusNode.requestFocus();
+      }
       unawaited(_maybeBootstrapInitialPrompt());
     });
+  }
+
+  void _onHostChanged() {
+    if (!mounted || !widget.hostedInShell) return;
+    final host = AiChatHostController.instance;
+    if (host.openGeneration == _seenHostGeneration) return;
+    _seenHostGeneration = host.openGeneration;
+    unawaited(_applyHostOpen(host));
+  }
+
+  Future<void> _applyHostOpen(AiChatHostController host) async {
+    final sessionId = host.openSessionId;
+    if (sessionId != null && sessionId != _currentSession?.id) {
+      var session = _thread.sessionById(sessionId);
+      session ??= await _aiService.getChatSession(sessionId: sessionId);
+      if (session != null && mounted) {
+        await _selectSession(session, resumeActiveRun: true);
+      }
+    }
+    final prompt = host.openPrompt?.trim();
+    if (prompt == null || prompt.isEmpty || !mounted) return;
+    if (host.autoSendPrompt) {
+      await _sendMessage(contentOverride: prompt);
+    } else {
+      setState(() => _messageCtrl.text = prompt);
+      if (_isChatSurfaceInteractive) _focusNode.requestFocus();
+    }
+  }
+
+  void _leaveChatSurface() {
+    if (widget.hostedInShell) {
+      AiChatHostController.instance.requestClose(
+        busy: _sending ||
+            _isGenerating ||
+            AiDesktopSession.instance.running,
+      );
+      return;
+    }
+    Navigator.of(context).pop();
   }
 
   Future<void> _maybeBootstrapInitialPrompt() async {
@@ -313,7 +392,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       await _sendMessage(contentOverride: prompt);
     } else {
       setState(() => _messageCtrl.text = prompt);
-      _focusNode.requestFocus();
+      if (_isChatSurfaceInteractive) _focusNode.requestFocus();
     }
   }
 
@@ -701,6 +780,10 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
   @override
   void dispose() {
+    if (widget.hostedInShell) {
+      AiChatHostController.instance.removeListener(_onHostChanged);
+    }
+    _unregDesktopStop?.call();
     _stream.removeListener(_onStreamStateChanged);
     _stream.dispose();
     _thread.dispose();
@@ -1010,6 +1093,13 @@ class _AIChatDialogState extends State<AIChatDialog> {
   }
 
   void _reflectSessionLocation(int? sessionId) {
+    if (widget.hostedInShell) {
+      final host = AiChatHostController.instance;
+      if (host.busyKeepAlive ||
+          host.presentation != AiChatHostPresentation.page) {
+        return;
+      }
+    }
     if (!widget.embeddedInShell) return;
     replaceAiChatSessionPath(sessionId: sessionId);
   }
@@ -1702,7 +1792,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   void _navigateToPanelPage(String relativePath) {
     final bid = widget.businessId;
     final router = GoRouter.of(context);
-    Navigator.of(context).pop();
+    _leaveChatSurface();
     if (bid == null) return;
     try {
       final prefix = BusinessRoutePaths.prefixFromRouterState(router.state);
@@ -1852,6 +1942,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         resolveToolLabel: _resolveToolLabel,
         sseCursorRunId: _sseCursor.runId,
         onContentTick: _scrollToBottom,
+        onToolEvent: AiDesktopSession.instance.handleToolEvent,
       );
       if (!mounted) return;
       if (reconnectAttempt < 2 &&
@@ -2390,7 +2481,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   void _navigateToSubscription() {
     final bid = widget.businessId;
     final router = GoRouter.of(context);
-    Navigator.of(context).pop();
+    _leaveChatSurface();
     if (bid == null) return;
     try {
       final prefix = BusinessRoutePaths.prefixFromRouterState(router.state);
@@ -2968,10 +3059,10 @@ class _AIChatDialogState extends State<AIChatDialog> {
               onToggleFocus: () =>
                   setState(() => _focusChatMode = !_focusChatMode),
             ),
-            if (!embedded)
+            if (!embedded || widget.hostedInShell)
               IconButton(
                 tooltip: l10n.aiChatClose,
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: _leaveChatSurface,
                 icon: const Icon(Icons.close_rounded),
               ),
           ],
