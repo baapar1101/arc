@@ -1,0 +1,52 @@
+# Disposable local staging Redis only. No public listener, no automatic restart.
+# Prepare separate private role credentials/certificates and state directories
+# outside Git as described in README.md. Never use for production.
+x-redis: &redis
+  image: redis:7-alpine
+  user: "10001:10001"
+  init: true
+  restart: "no"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 64
+  mem_limit: 384m
+  stop_grace_period: 30s
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=16m
+  entrypoint: ["redis-server"]
+services:
+  cache:
+    <<: *redis
+    command: ["/etc/arc/redis.conf", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:16379:6379"]
+    volumes:
+      - ./redis.conf:/etc/arc/redis.conf:ro
+      - ./cache/tls:/run/arc-tls:ro
+      - ./cache/users.acl:/run/arc-auth/users.acl:ro
+      - ./cache/data:/data
+    networks: [cache_net]
+  queue:
+    <<: *redis
+    command: ["/etc/arc/redis.conf", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports: ["127.0.0.1:16380:6379"]
+    volumes:
+      - ./redis.conf:/etc/arc/redis.conf:ro
+      - ./queue/tls:/run/arc-tls:ro
+      - ./queue/users.acl:/run/arc-auth/users.acl:ro
+      - ./queue/data:/data
+    networks: [queue_net]
+  media:
+    <<: *redis
+    command: ["/etc/arc/redis.conf", "--save", "", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports: ["127.0.0.1:16381:6379"]
+    volumes:
+      - ./redis.conf:/etc/arc/redis.conf:ro
+      - ./media/tls:/run/arc-tls:ro
+      - ./media/users.acl:/run/arc-auth/users.acl:ro
+      - ./media/data:/data
+    networks: [media_net]
+networks:
+  cache_net: {}
+  queue_net: {}
+  media_net: {}
