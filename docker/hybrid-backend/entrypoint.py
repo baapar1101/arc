@@ -12,6 +12,9 @@ REQUIRED = {
     "HESABIX_BACKGROUND_JOBS_ENABLED": "false",
     "HESABIX_RUN_NOTIFICATION_MODERATION_IN_API": "false",
     "VERCEL_ENV": "preview",
+    "ARC_STAGING_EXPECTED_CACHE_TARGET": "127.0.0.1:16379",
+    "ARC_STAGING_EXPECTED_QUEUE_TARGET": "127.0.0.1:16380",
+    "ARC_STAGING_EXPECTED_MEDIA_TARGET": "127.0.0.1:16381",
 }
 
 
@@ -27,9 +30,12 @@ def main():
             print("ARC_HYBRID_CONFIG_VALID (no connections opened)")
             return 0
         import uvicorn
-        uvicorn.run(app, host="127.0.0.1", port=8000, workers=1,
-                    access_log=False, proxy_headers=False, log_level="critical")
-        return 0 if app.state.ready else 1
+        server = uvicorn.Server(uvicorn.Config(
+            app, host="127.0.0.1", port=8000, workers=1,
+            access_log=False, proxy_headers=False, log_level="critical"))
+        server.run()
+        # Lifespan clears app.state.ready on a normal shutdown.
+        return 0 if server.started else 1
     except Exception:
         print("ARC_HYBRID_REHEARSAL_REFUSED", file=sys.stderr)
         return 1
