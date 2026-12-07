@@ -53,11 +53,16 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y nginx libnss3-tools
           sudo systemctl stop nginx || true
-          python -m pip install pytest httpx "uvicorn[standard]" starlette "websockets>=14" redis sqlalchemy playwright
+          python -m pip install pytest httpx "uvicorn[standard]" starlette "websockets>=14" redis sqlalchemy playwright fastapi pydantic-settings
           python -m playwright install --with-deps chromium
       - name: Qualify isolated hybrid HTTPS proxy
         working-directory: docker/hybrid-backend
         run: python -m unittest -v test_ingress
+      - name: Rehearse actual connector nonce client and API through TLS
+        working-directory: docker/hybrid-backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/hesabixAPI
+        run: python -m unittest -v test_connector_rehearsal
       - name: Validate actual reverse proxy and Chromium
         working-directory: hesabixAPI
         run: python -m pytest --noconftest tests/test_arc_tls_ingress.py -q -s
