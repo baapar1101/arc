@@ -73,6 +73,37 @@ def test_concurrent_poll_dispatches_each_command_once(store):
         assert db.get(TelephonyCommand, 5).status == "pending"
 
 
+def test_incomplete_edge_envelopes_do_not_fall_back_to_legacy(store):
+    with store.factory.begin() as db:
+        legacy=store.command(1,payload={"type":"softphone_dtmf","digit":"5",
+            "channel":"PJSIP/ci-legacy"})
+        legacy.command_type="softphone_dtmf"
+        partial=store.command(2,payload={"type":"softphone_dtmf","digit":"6",
+            "channel":"PJSIP/ci-edge","edge_fence":"synthetic-incomplete"})
+        partial.command_type="softphone_dtmf"
+        hangup=store.command(3,payload={"type":"softphone_edge_hangup"})
+        hangup.command_type="softphone_edge_hangup"
+        db.add_all([legacy,partial,hangup])
+    barrier=Barrier(2)
+    def poll():
+        with store.factory() as db:
+            barrier.wait(timeout=10)
+            return poll_commands(db,store.pbx)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures=[pool.submit(poll) for _ in range(2)]
+        dispatched=[row for future in futures for row in future.result(timeout=15)]
+    assert dispatched==[{"type":"softphone_dtmf","digit":"5",
+        "channel":"PJSIP/ci-legacy","command_id":"ci-1","call_id":301}]
+    with store.factory() as db:
+        assert db.get(TelephonyCommand,1).status=="sent"
+        for row_id in (2,3):
+            row=db.get(TelephonyCommand,row_id)
+            assert row.status=="failed"
+            assert row.result_payload=={"accepted":False,
+                "dispatch_state":"edge_authorization_denied"}
+        assert not poll_commands(db,store.pbx)
+
+
 def test_ack_is_scoped_and_first_terminal_result_wins(store):
     with store.factory.begin() as db:
         db.add_all([store.command(1), store.command(2, status="sent", business=202)])
