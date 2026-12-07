@@ -71,9 +71,11 @@ automatic restart.
 
 ## 4. Connected read-only rehearsal
 
-Only after independent G0-G4 approvals and confirmation of the exact
-private endpoints, start only this scoped service with the approved
-Compose project. Its lifespan runs the real PostgreSQL and Redis probes
+Only after independent G0-G3 approvals, the clean journal review portion
+of G4, and explicit authorization for connected read-only checks, start
+only this scoped service with the approved Compose project. The full
+Media Edge G4 connected preflight must follow successful qualification of
+this API; do not require it before starting the isolated read-only API. Its lifespan runs the real PostgreSQL and Redis probes
 and checks the reader role before accepting requests. Local health
 GET /__arc/staging must report ready=true, business_api_enabled=false
 and production_ready=false. If not, stop the scoped service and
