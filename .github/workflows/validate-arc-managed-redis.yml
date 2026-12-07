@@ -99,6 +99,25 @@ jobs:
               finally:
                   client.close()
           PY
+          # Verify each isolated role independently without requiring the other
+          # two credentials. Then retain the existing combined isolation gate.
+          export ARC_STAGING_REDIS_ROLE_PREFLIGHT=1
+          export ARC_STAGING_REDIS_INVENTORY_CONFIRMED=1
+          export HESABIX_ENV_FILE=/dev/null
+          for spec in 'cache:16379' 'queue:16380' 'media:16381'; do
+            role="${spec%%:*}"
+            port="${spec##*:}"
+            upper="${role^^}"
+            env "ARC_STAGING_EXPECTED_${upper}_TARGET=127.0.0.1:$port" \
+              python arc_staging_redis_role_preflight.py "$role"
+          done
+          if ARC_STAGING_EXPECTED_CACHE_TARGET=127.0.0.1:16380 python arc_staging_redis_role_preflight.py cache; then
+            echo "Unexpected wrong-target approval"; exit 1
+          fi
+          if ARC_STAGING_REDIS_INVENTORY_CONFIRMED=0 ARC_STAGING_EXPECTED_CACHE_TARGET=127.0.0.1:16379 python arc_staging_redis_role_preflight.py cache; then
+            echo "Unexpected unconfirmed-inventory approval"; exit 1
+          fi
+          unset ARC_STAGING_REDIS_ROLE_PREFLIGHT ARC_STAGING_REDIS_INVENTORY_CONFIRMED HESABIX_ENV_FILE
           python -m pytest --noconftest tests/test_arc_managed_redis.py tests/test_arc_media_ownership.py tests/test_arc_media_routing.py tests/test_arc_media_gateway.py tests/test_arc_gateway_supervisor.py tests/test_arc_gateway_websocket.py tests/test_arc_gateway_grants.py tests/test_arc_gateway_lifecycle.py tests/test_arc_gateway_runtime.py tests/test_arc_gateway_multiplex.py -q -s | tee "$RUNNER_TEMP/arc-media-runtime.log"
           python -m pytest --noconftest tests/test_arc_gateway_multibridge.py -q -s | tee "$RUNNER_TEMP/arc-media-multibridge.log"
           python -m pytest --noconftest tests/test_arc_gateway_same_pbx.py -q -s | tee "$RUNNER_TEMP/arc-media-same-pbx.log"
