@@ -219,6 +219,38 @@ Blob credential presence remains synthetic; there is no external Blob access.
 This is not a live provider or full migrated-schema qualification. No Vercel environment changes or storage
 provisioning are performed by this rehearsal.
 
+## Individual managed Redis role qualification
+
+Before the three-role release preflight, an operator may check a dedicated
+cache, queue or media endpoint independently. Verify provider ownership,
+dedicated staging inventory and fresh credential rotation first. From the
+reviewed hesabixAPI checkout on an isolated operator runner, configure
+HESABIX_ENV_FILE=/dev/null, ARC_STAGING_REDIS_ROLE_PREFLIGHT=1 and
+ARC_STAGING_REDIS_INVENTORY_CONFIRMED=1. The latter records operator
+confirmation, not automatic proof of provider isolation. Supply the selected
+role's ARC_CACHE_REDIS_URL, ARC_QUEUE_REDIS_URL or ARC_MEDIA_REDIS_URL
+through a secure secret mechanism, its corresponding credential-free
+ARC_STAGING_EXPECTED_CACHE_TARGET, ARC_STAGING_EXPECTED_QUEUE_TARGET or
+ARC_STAGING_EXPECTED_MEDIA_TARGET as independently verified host:port,
+and ARC_REDIS_SSL_ROOT_CERT if the provider requires a custom CA. Never
+include credentials in command arguments or logs. Leave VERCEL_ENV unset
+or preview. Run:
+
+```sh
+python arc_staging_redis_role_preflight.py cache
+```
+
+Replace cache with queue or media as appropriate. Only PING and INFO are
+used after authenticated certificate- and hostname-verified TLS connection;
+queue/media must report noeviction. The tool emits boolean evidence and
+never prints credentials or runtime IDs. Providers without a standard
+runtime identity or required INFO access remain unqualified. No test keys,
+CONFIG changes, worker startup or deployment are performed. The individual
+result never confirms cross-role isolation, and cannot replace the existing
+three-endpoint release gate or independent provider inventory. CI runs this
+probe on all three disposable TLS roles and rejects a mismatched expected
+target and unconfirmed inventory.
+
 ## Dedicated staging Blob rehearsal
 
 Run arc_staging_blob_preflight.py only from a reviewed isolated preview runtime
