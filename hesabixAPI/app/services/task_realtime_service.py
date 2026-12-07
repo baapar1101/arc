@@ -33,7 +33,7 @@ from adapters.db.models.user import User
 from adapters.db.session import get_db_session
 from app.core.auth_dependency import AuthContext
 from app.core.business_membership import membership_is_active
-from app.core.queue import load_redis_settings_from_configuration
+from app.core.realtime_redis import realtime_redis_enabled, realtime_subscriber_client
 from app.core.task_project_permissions import task_visibility_scope
 from app.services.realtime import realtime_manager
 
@@ -300,7 +300,7 @@ async def broadcast_task_cross_worker(
         return
 
     await _deliver_local(recipients, payload)
-    if not load_redis_settings_from_configuration()[0]:
+    if not realtime_redis_enabled():
         return
 
     envelope = {
@@ -392,25 +392,16 @@ def _schedule_fanout_delivery(envelope: dict[str, Any]) -> None:
 
 
 def _fanout_listen_loop() -> None:
-    redis_enabled, host, port, db_num, pwd = load_redis_settings_from_configuration()
-    if not redis_enabled:
-        return
-
+    client = None
     try:
-        client = redis.Redis(
-            host=host,
-            port=int(port),
-            db=int(db_num),
-            password=pwd,
-            decode_responses=True,
-            socket_connect_timeout=5,
-            socket_timeout=None,
-            retry_on_timeout=True,
-            health_check_interval=30,
-        )
+        client = realtime_subscriber_client()
+        if client is None:
+            return
         client.ping()
     except Exception:
-        logger.exception("task realtime fanout subscriber: redis connect failed")
+        if client is not None:
+            client.close()
+        logger.warning("Realtime subscriber connection failed")
         return
 
     pubsub = client.pubsub(ignore_subscribe_messages=True)
@@ -456,7 +447,7 @@ def start_task_realtime_fanout_subscriber(
     if _fanout_listen_thread is not None and _fanout_listen_thread.is_alive():
         return
 
-    if not load_redis_settings_from_configuration()[0]:
+    if not realtime_redis_enabled():
         logger.info(
             "Task WS: Redis disabled — task realtime events reach sockets "
             "connected to the same API worker only."

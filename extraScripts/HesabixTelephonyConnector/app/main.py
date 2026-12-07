@@ -34,10 +34,18 @@ from urllib import error, request
 LOG = logging.getLogger("hesabix.telephony.connector")
 
 try:
+	from ami_response_tracker import Action, AmiResponseTracker
+	from ami_dispatch_evidence import DispatchEvidenceSink
+	from bridge_journal import BridgeJournal
+	from command_journal import CommandJournal
 	from media_audiosocket import AudioSocketServer
 	from media_tunnel import MediaTunnelClient
 except ImportError:
 	# وقتی به‌صورت پکیج از parent اجرا شود
+	from app.ami_response_tracker import Action, AmiResponseTracker
+	from app.ami_dispatch_evidence import DispatchEvidenceSink
+	from app.bridge_journal import BridgeJournal
+	from app.command_journal import CommandJournal  # type: ignore
 	from app.media_audiosocket import AudioSocketServer  # type: ignore
 	from app.media_tunnel import MediaTunnelClient  # type: ignore
 
@@ -83,14 +91,14 @@ class HesabixClient:
 			"X-Hesabix-Pbx-Id": str(self.pbx_id),
 		}
 
-	def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+	def _post(self, path: str, payload: Dict[str, Any], *, timeout: int = 20) -> Dict[str, Any]:
 		req = request.Request(
 			f"{self.base}{path}",
 			data=json.dumps(payload).encode("utf-8"),
 			headers=self._headers(),
 			method="POST",
 		)
-		with request.urlopen(req, timeout=20) as resp:
+		with request.urlopen(req, timeout=timeout) as resp:
 			return json.loads(resp.read().decode("utf-8"))
 
 	def _get(self, path: str) -> Dict[str, Any]:
@@ -124,14 +132,19 @@ class HesabixClient:
 			LOG.warning("poll failed: %s", e)
 			return []
 
-	def ack(self, command_id: str, accepted: bool = True, **extra: Any) -> None:
+	def ack(self, command_id: str, accepted: bool = True, **extra: Any) -> bool:
 		try:
-			self._post(
+			response = self._post(
 				f"/api/v1/telephony/connector/commands/{command_id}/ack",
-				{"accepted": accepted, **extra},
+				{"accepted": accepted, **extra}, timeout=3,
 			)
-		except Exception as e:
-			LOG.warning("ack failed: %s", e)
+			data = response.get("data") or response
+			return (isinstance(data, dict) and data.get("ok") is True
+				and data.get("command_id") == command_id
+				and data.get("status") == ("acked" if accepted else "failed"))
+		except Exception:
+			LOG.warning("Command acknowledgement not confirmed")
+			return False
 
 
 class AmiClient:
@@ -145,6 +158,7 @@ class AmiClient:
 		self._sock: Optional[socket.socket] = None
 		self._buf = b""
 		self._lock = threading.Lock()
+		self._capture = threading.local()
 
 	def connect(self) -> None:
 		self._sock = socket.create_connection((self.host, self.port), timeout=10)
@@ -162,9 +176,32 @@ class AmiClient:
 	def _send(self, lines: Union[Dict[str, str], List[Tuple[str, str]]]) -> None:
 		assert self._sock is not None
 		items = list(lines.items()) if isinstance(lines, dict) else list(lines)
+		captured = getattr(self._capture, "actions", None)
+		if captured is not None:
+			if len(captured) >= 32:
+				raise RuntimeError("AMI action count exceeds command limit")
+			kind = next((str(v) for k, v in items if k.lower() == "action"), "")
+			original_id = next((str(v) for k, v in items if k.lower() == "actionid"), "")
+			action = Action(kind, original_id=original_id)
+			items = [(k, v) for k, v in items if k.lower() != "actionid"]
+			items.append(("ActionID", action.action_id))
+			captured.append(action)
+		# Reject delimiter injection in any AMI header, not just action identifiers.
+		if any("\r" in str(k) or "\n" in str(k) or "\r" in str(v) or "\n" in str(v) for k, v in items):
+			raise ValueError("Invalid AMI header")
 		payload = "".join(f"{k}: {v}\r\n" for k, v in items) + "\r\n"
 		with self._lock:
 			self._sock.sendall(payload.encode("utf-8"))
+
+	def begin_capture(self):
+		if getattr(self._capture, "actions", None) is not None:
+			raise RuntimeError("Nested AMI capture")
+		self._capture.actions = []
+
+	def end_capture(self):
+		actions = self._capture.actions
+		self._capture.actions = None
+		return actions
 
 	def _login(self) -> None:
 		self._send({"Action": "Login", "Username": self.username, "Secret": self.secret})
@@ -241,17 +278,18 @@ class AmiClient:
 	def hangup(self, channel: str) -> None:
 		self._send({"Action": "Hangup", "Channel": channel, "Cause": "16"})
 
-	def set_var(self, channel: str, variable: str, value: str) -> None:
+	def set_var(self, channel: str, variable: str, value: str, *, action_id: str = "") -> None:
 		self._send(
 			{
 				"Action": "Setvar",
 				"Channel": channel,
 				"Variable": variable,
 				"Value": value,
+				**({"ActionID": action_id} if action_id else {}),
 			}
 		)
 
-	def redirect(self, channel: str, exten: str, context: str = "from-internal") -> None:
+	def redirect(self, channel: str, exten: str, context: str = "from-internal", *, action_id: str = "") -> None:
 		self._send(
 			{
 				"Action": "Redirect",
@@ -259,6 +297,7 @@ class AmiClient:
 				"Exten": exten,
 				"Context": context,
 				"Priority": "1",
+				**({"ActionID": action_id} if action_id else {}),
 			}
 		)
 
@@ -283,10 +322,20 @@ class AmiClient:
 					raw, self._buf = self._buf.split(b"\r\n\r\n", 1)
 					text = raw.decode("utf-8", errors="ignore")
 					ev: Dict[str, str] = {}
+					headers = {}
+					ambiguous = False
 					for line in text.split("\r\n"):
 						if ": " in line:
 							k, v = line.split(": ", 1)
-							ev[k.strip()] = v.strip()
+							k,v = k.strip(),v.strip()
+							lower = k.lower()
+							if lower in ("event","response","actionid","uniqueid","channel","userevent","audiouuid") and lower in headers and headers[lower]!=v:
+								ambiguous = True
+							headers[lower] = v
+							ev[k] = v
+					if ambiguous:
+						# No further dispatch after ambiguous AMI identity evidence.
+						return
 					if ev:
 						yield ev
 			except socket.timeout:
@@ -374,6 +423,33 @@ def main() -> int:
 		if candidate:
 			load_dotenv(candidate)
 
+	# Explicit isolated rehearsal, before AMI/API credentials or legacy startup.
+	multiplex_mode = os.environ.get("ARC_MULTIPLEX_REHEARSAL", "0")
+	if multiplex_mode not in ("0", "1"):
+		LOG.error("Invalid ARC_MULTIPLEX_REHEARSAL setting")
+		return 1
+	unified_mode = os.environ.get("ARC_UNIFIED_MULTIPLEX", "0")
+	turnover_mode = os.environ.get("ARC_UNIFIED_TURNOVER","0")
+	if turnover_mode not in ("0","1") or (turnover_mode=="1" and unified_mode!="1"):
+		LOG.error("Invalid coordinated turnover configuration")
+		return 1
+	if unified_mode not in ("0","1") or (unified_mode=="1" and multiplex_mode=="1"):
+		LOG.error("Invalid unified media configuration")
+		return 1
+	if unified_mode=="1" and (os.environ.get("ARC_BRIDGE_JOURNAL_ENABLED")!="1"
+			or "ARC_AMI_EVIDENCE_FD" not in os.environ
+			or os.environ.get("MEDIA_TUNNEL_ENABLED","1")=="0"
+			or os.environ.get("AUDIOSOCKET_HOST","127.0.0.1")!="127.0.0.1"
+			or os.environ.get("HESABIX_MEDIA_INSECURE_SSL")=="1"):
+		LOG.error("Unified media requires journal, evidence relay and verified control connection")
+		return 1
+	if multiplex_mode == "1":
+		try:
+			from media_multiplex_runtime import rehearsal_main
+		except ImportError:
+			from app.media_multiplex_runtime import rehearsal_main
+		return rehearsal_main()
+
 	try:
 		api = HesabixClient(
 			base_url=env("HESABIX_API_URL"),
@@ -391,18 +467,61 @@ def main() -> int:
 		LOG.error("پیکربندی ناقص یا نامعتبر: %s", e)
 		return 1
 
+	try:
+		journal = CommandJournal(
+			os.environ.get("HESABIX_COMMAND_STATE_DIR", "/var/lib/hesabix-telephony-connector"),
+			base_url=api.base, business_id=api.business_id, pbx_id=api.pbx_id,
+		)
+	except Exception:
+		LOG.error("Persistent command journal unavailable; connector refused to start")
+		return 1
+	bridge_journal = None
+	if os.environ.get("ARC_BRIDGE_JOURNAL_ENABLED") == "1":
+		try:
+			bridge_journal = BridgeJournal(journal.db.execute("PRAGMA database_list").fetchone()[2])
+			if bridge_journal.uncertain_count():
+				LOG.warning("Unresolved bridge identities require reconciliation: %d", bridge_journal.uncertain_count())
+		except Exception:
+			LOG.error("Persistent bridge journal unavailable; connector refused to start")
+			journal.close()
+			return 1
+	# Staging turnover never restarts over unresolved effects. The process
+	# lock is still held and both journals have quarantined crash leftovers.
+	# Completed but unacknowledged commands are not uncertain PBX actions.
+	if turnover_mode=="1" and (bridge_journal is None or journal.uncertain_count()
+			or bridge_journal.uncertain_count()):
+		LOG.error("Turnover startup refused: journal reconciliation required")
+		if bridge_journal is not None:
+			bridge_journal.close()
+		journal.close()
+		return 1
+	evidence = None
+	tracker = AmiResponseTracker(journal)
+	if journal.uncertain_count():
+		LOG.warning("Uncertain command dispatches require operator reconciliation: %d", journal.uncertain_count())
+
+	def flush_command_acks(limit=1):
+		for cid, accepted, reason in journal.pending_acks(limit):
+			if api.ack(cid, accepted=accepted, dispatch_state=reason):
+				journal.mark_acked(cid)
+			else:
+				journal.defer_ack(cid)
+
 	LOG.info("Connecting AMI %s@%s:%s …", ami.username, ami.host, ami.port)
 	try:
 		ami.connect()
 	except Exception as e:
 		LOG.error("اتصال/ورود AMI ناموفق: %s", e)
 		LOG.error("روی سرور تلفن بررسی کنید: manager.conf، AMI_USER/AMI_SECRET، و: asterisk -rx 'manager show connected'")
+		journal.close()
 		return 1
 
 	try:
 		api.heartbeat(status="ok", media_tunnel=False)
 	except Exception as e:
 		LOG.error("heartbeat حسابیکس ناموفق: %s", e)
+		ami.close()
+		journal.close()
 		return 1
 
 	# Softphone media state
@@ -418,6 +537,33 @@ def main() -> int:
 	hangup_initiated: Set[str] = set()
 	media_lock = threading.Lock()
 	tunnel_ref: Dict[str, Any] = {"client": None}
+
+	def _prepare_bridge(session_id, as_uuid, *, call_id=None, bridge_id=None):
+		with media_lock:
+			# The same physical bridge UUID must be available to both control peers.
+			if unified_mode=="1" and not bridge_id:
+				bridge_id = session_to_bridge_id.get(session_id) if session_to_as_uuid.get(session_id)==as_uuid else None
+				bridge_id = bridge_id or str(uuid.uuid4())
+			if bridge_journal is not None:
+				try:
+					if not bridge_journal.prepare(session_id, as_uuid, call_id=call_id, bridge_id=bridge_id):
+						return False
+				except Exception:
+					LOG.warning("Bridge identity could not be persisted")
+					return False
+			if unified_mode=="1" and not audio_server.reserve(session_id,as_uuid):
+				return False
+			as_uuid_to_session[as_uuid] = session_id
+			session_to_as_uuid[session_id] = as_uuid
+			if bridge_id:
+				session_to_bridge_id[session_id] = bridge_id
+			if call_id is not None:
+				session_to_call_id[session_id] = call_id
+			return True
+
+	def _admit_audio(as_uuid):
+		with media_lock:
+			return as_uuid in as_uuid_to_session
 
 	def _remember_channel(session_id: str, channel: Optional[str] = None, uniqueid: Optional[str] = None) -> None:
 		if not session_id:
@@ -481,17 +627,34 @@ def main() -> int:
 		as_uuid: str = "",
 		channels: Optional[List[Any]] = None,
 		extra_channel: str = "",
+		strict: bool = False,
+		expected_call_id: Any = None,
 	) -> None:
-		now = time.time()
-		if session_id:
-			cancelled_sessions[session_id] = now + 120.0
-			hangup_initiated.add(session_id)
 		chans: Set[str] = set()
+		detach_target = None
 		for raw in channels or []:
 			chans.update(_local_channel_mates(str(raw or "")))
 		chans.update(_local_channel_mates(extra_channel))
 		with media_lock:
+			current_audio = session_to_as_uuid.get(session_id) if session_id else None
+			current_call = session_to_call_id.get(session_id) if session_id else None
+			mapped_session = as_uuid_to_session.get(as_uuid) if as_uuid else None
+			if ((session_id and as_uuid and current_audio and current_audio != as_uuid)
+					or (session_id and mapped_session and mapped_session != session_id)
+					or (expected_call_id is not None and current_call is not None
+						and str(current_call) != str(expected_call_id))):
+				if strict:
+					raise RuntimeError("Stale hangup generation")
+				LOG.warning("Stale bridge stop rejected")
+				return
+			if (strict and session_id and type(expected_call_id) is int
+					and expected_call_id > 0 and current_call == expected_call_id
+					and current_audio and (not as_uuid or as_uuid == current_audio)
+					and as_uuid_to_session.get(current_audio) == session_id):
+				detach_target = (session_id, current_audio, expected_call_id)
 			if session_id:
+				cancelled_sessions[session_id] = time.time() + 120.0
+				hangup_initiated.add(session_id)
 				chans.update(session_channels.get(session_id, set()))
 			if not as_uuid and session_id:
 				as_uuid = session_to_as_uuid.get(session_id, "") or ""
@@ -500,30 +663,60 @@ def main() -> int:
 				if mapped:
 					chans.update(session_channels.get(mapped, set()))
 					session_id = session_id or mapped
+		if bridge_journal is not None and session_id:
+			with media_lock:
+				current = session_to_as_uuid.get(session_id)
+				if not current or (as_uuid and current != as_uuid):
+					raise RuntimeError("Unverified bridge hangup target")
+				if not bridge_journal.terminate(session_id, current, uncertain=True):
+					raise RuntimeError("Bridge state could not be quarantined")
 		LOG.info("hangup session=%s uuid=%s channels=%s", session_id, as_uuid, sorted(chans))
+		if strict and not chans and not as_uuid:
+			raise RuntimeError("No identifiable hangup target")
+		failed = False
 		for ch in list(chans):
 			if not ch:
 				continue
 			try:
 				ami.hangup(ch)
 			except Exception:
+				failed = True
 				LOG.debug("AMI hangup failed channel=%s", ch)
 		if as_uuid:
 			audio_server.hangup(as_uuid)
+		removed = False
 		with media_lock:
-			if session_id:
+			if session_id and session_to_as_uuid.get(session_id, "") == as_uuid:
 				session_channels.pop(session_id, None)
 				session_to_as_uuid.pop(session_id, None)
 				session_to_bridge_id.pop(session_id, None)
 				session_to_call_id.pop(session_id, None)
-			if as_uuid:
+				removed = True
+			if as_uuid and as_uuid_to_session.get(as_uuid) == session_id:
 				as_uuid_to_session.pop(as_uuid, None)
+		if removed and detach_target and not audio_server.has_connection(detach_target[1]):
+			# Best-effort local media observation only; never an AMI ACK.
+			client = tunnel_ref.get("client")
+			if client:
+				try:
+					client.send_json({
+						"type": "bridge.media_detached", "session_id": detach_target[0],
+						"audiosocket_uuid": detach_target[1], "call_id": detach_target[2],
+					})
+				except Exception:
+					LOG.warning("Media-detach observation not delivered")
+		if strict and failed:
+			raise RuntimeError("Hangup dispatch uncertain")
 
 	def _notify_bridge_active(session_id: str, as_uuid: str, *, call_id: Any = None) -> None:
 		client = tunnel_ref.get("client")
 		if not client or not session_id:
 			return
 		with media_lock:
+			if session_to_as_uuid.get(session_id) != as_uuid:
+				return
+			if bridge_journal is not None and not bridge_journal.activate(session_id, as_uuid):
+				return
 			bridge_id = session_to_bridge_id.get(session_id)
 			if call_id is None:
 				call_id = session_to_call_id.get(session_id)
@@ -553,11 +746,19 @@ def main() -> int:
 			_notify_bridge_active(session_id, as_uuid)
 
 	def on_as_hangup(as_uuid: str) -> None:
+		# Unified admission is one-use and this callback belongs to the
+		# exact registered socket. Revoke before journal/control-tunnel I/O.
+		if unified_mode=="1" and evidence is not None:
+			evidence.audio_detached(as_uuid)
 		with media_lock:
 			session_id = as_uuid_to_session.pop(as_uuid, None)
-			if session_id:
+			if session_id and session_to_as_uuid.get(session_id) == as_uuid:
+				if bridge_journal is not None:
+					bridge_journal.terminate(session_id, as_uuid, uncertain=True)
 				session_to_as_uuid.pop(session_id, None)
 				session_to_bridge_id.pop(session_id, None)
+			else:
+				session_id = None
 		if session_id and session_id in hangup_initiated:
 			hangup_initiated.discard(session_id)
 			return
@@ -566,6 +767,8 @@ def main() -> int:
 			client.send_json({"type": "bridge.failed", "session_id": session_id, "reason": "audiosocket_hangup", "audiosocket_uuid": as_uuid})
 
 	def on_tunnel_pcm(session_id: str, pcm: bytes) -> None:
+		if unified_mode=="1":
+			return
 		with media_lock:
 			as_uuid = session_to_as_uuid.get(session_id)
 		if as_uuid:
@@ -578,11 +781,9 @@ def main() -> int:
 			as_uuid = str(payload.get("audiosocket_uuid") or "")
 			bridge_id = str(payload.get("bridge_id") or "")
 			if session_id and as_uuid:
-				with media_lock:
-					as_uuid_to_session[as_uuid] = session_id
-					session_to_as_uuid[session_id] = as_uuid
-					if bridge_id:
-						session_to_bridge_id[session_id] = bridge_id
+				if not _prepare_bridge(session_id, as_uuid, call_id=payload.get("call_id"), bridge_id=bridge_id):
+					LOG.warning("Bridge start rejected; identity unresolved")
+					return
 				# اگر AudioSocket از قبل وصل است (نادر)، فوری active کن؛ وگرنه بعد از TCP connect
 				if audio_server.has_connection(as_uuid):
 					_notify_bridge_active(session_id, as_uuid, call_id=payload.get("call_id"))
@@ -619,17 +820,62 @@ def main() -> int:
 
 	audio_host = os.environ.get("AUDIOSOCKET_HOST", "127.0.0.1")
 	audio_port = int(os.environ.get("AUDIOSOCKET_PORT", "9092"))
-	audio_server = AudioSocketServer(
-		host=audio_host,
-		port=audio_port,
-		on_pcm=on_as_pcm,
-		on_hangup=on_as_hangup,
-		on_connect=on_as_connect,
-	)
 	try:
+		if unified_mode=="1":
+			try:
+				from media_unified_runtime import UnifiedAudioRuntime
+			except ImportError:
+				from app.media_unified_runtime import UnifiedAudioRuntime
+			audio_server = UnifiedAudioRuntime(url=env("ARC_UNIFIED_MULTIPLEX_URL"),
+				ca_file=env("ARC_UNIFIED_MULTIPLEX_CA"),port=audio_port,
+				business_id=api.business_id,pbx_id=api.pbx_id,
+				on_connect=on_as_connect,on_hangup=on_as_hangup,allow_turnover=turnover_mode=="1")
+		else:
+			audio_server = AudioSocketServer(
+				host=audio_host,port=audio_port,on_pcm=on_as_pcm,
+				on_hangup=on_as_hangup,on_connect=on_as_connect,
+				admit=_admit_audio if bridge_journal is not None else None)
 		audio_server.start()
 	except Exception as e:
+		if unified_mode=="1":
+			LOG.error("Unified audio unavailable; no legacy fallback")
+			ami.close()
+			bridge_journal.close()
+			journal.close()
+			return 1
 		LOG.error("شروع AudioSocket ناموفق: %s — Softphone Relay کار نمی‌کند تا پورت آزاد شود.", e)
+
+	# Optional, inherited local rehearsal relay; disabled in normal deployments.
+	def _dispatch_identity(audio_uuid, require_active):
+		with media_lock:
+			sid = as_uuid_to_session.get(audio_uuid)
+			if not sid or session_to_as_uuid.get(sid) != audio_uuid:
+				return None
+			call_id = session_to_call_id.get(sid)
+			if type(call_id) is not int or call_id < 1 or bridge_journal is None:
+				return None
+			state = bridge_journal.state(audio_uuid)
+			if state not in ("prepared","active"):
+				return None
+			if require_active and (state != "active" or not audio_server.has_connection(audio_uuid)):
+				return None
+			return sid,call_id
+
+	if "ARC_AMI_EVIDENCE_FD" in os.environ:
+		try:
+			if bridge_journal is None:
+				raise ValueError("Bridge journal required")
+			evidence = DispatchEvidenceSink.inherited(os.environ["ARC_AMI_EVIDENCE_FD"],
+				business_id=api.business_id,pbx_id=api.pbx_id,lookup=_dispatch_identity,recycle=turnover_mode=="1")
+			tracker.on_confirmed = evidence.confirmed
+		except Exception:
+			LOG.error("Private AMI evidence relay unavailable; connector refused to start")
+			audio_server.stop()
+			ami.close()
+			if bridge_journal is not None:
+				bridge_journal.close()
+			journal.close()
+			return 1
 
 	media_enabled = os.environ.get("MEDIA_TUNNEL_ENABLED", "1") != "0"
 	if media_enabled:
@@ -651,9 +897,22 @@ def main() -> int:
 
 	last_hb = 0.0
 	last_poll = 0.0
+	last_ack_flush = 0.0
 	last_media_ping = 0.0
 	try:
 		for ev in ami.read_events():
+			if unified_mode=="1" and (audio_server.failed or audio_server.capacity_drained):
+				if audio_server.capacity_drained:
+					LOG.warning("Media identity capacity drained; operator reconciliation required")
+				else:
+					LOG.error("Unified audio generation ended; fresh authorization required")
+				return 1
+			if evidence is not None:
+				evidence.observe(ev)
+			tracker.observe(ev)
+			tracker.expire()
+			if evidence is not None:
+				evidence.flush()
 			now = time.time()
 			if now - last_hb > 60:
 				api.heartbeat(status="ok", media_tunnel=bool(tunnel_ref.get("client") and tunnel_ref["client"].connected))
@@ -664,10 +923,42 @@ def main() -> int:
 				if client and client.connected:
 					client.send_json({"type": "ping", "ts": int(now)})
 				last_media_ping = now
-			if now - last_poll > 0.4:
+			if now - last_ack_flush > 15:
+				flush_command_acks()
+				last_ack_flush = now
+			if now - last_poll > 0.4 and len(tracker.pending) <= 54:
 				for cmd in api.poll_commands():
+					if not isinstance(cmd, dict):
+						continue
 					cid = cmd.get("command_id")
 					ctype = cmd.get("type")
+					decision = journal.claim(cmd)
+					if decision != "execute":
+						if decision == "replay_ack":
+							accepted, reason = journal.outcome(cid)
+							if api.ack(cid, accepted=accepted, dispatch_state=reason):
+								journal.mark_acked(cid)
+						else:
+							LOG.warning("Command replay rejected; reconciliation required")
+						continue
+					# Reject new media commands at capacity before a bridge
+					# journal entry, inbound intent or AMI action is created.
+					if (unified_mode=="1" and ctype in ("softphone_bridge_in","softphone_bridge_out")
+							and audio_server.admission.exhausted):
+						journal.complete(cid,accepted=False,reason="unsupported_or_invalid")
+						if api.ack(cid,accepted=False,dispatch_state="unsupported_or_invalid"):
+							journal.mark_acked(cid)
+						continue
+					accepted, reason = True, "submitted_to_ami"
+					inbound_intent = None
+					if ctype=="softphone_bridge_in" and evidence is not None:
+						inbound_intent = evidence.claim_inbound(cmd)
+						if inbound_intent is None:
+							journal.complete(cid,accepted=False,reason="unsupported_or_invalid")
+							if api.ack(cid,accepted=False,dispatch_state="unsupported_or_invalid"):
+								journal.mark_acked(cid)
+							continue
+					ami.begin_capture()
 					try:
 						if ctype == "originate":
 							ami.originate(
@@ -684,17 +975,23 @@ def main() -> int:
 							host = str(cmd.get("audiosocket_host") or audio_host)
 							port = int(cmd.get("audiosocket_port") or audio_port)
 							if _session_cancelled(session_id):
+								accepted, reason = False, "session_cancelled"
 								LOG.info("skip softphone_bridge_out; session cancelled %s", session_id)
 							else:
+								if session_id and not _prepare_bridge(session_id, as_uuid, call_id=cmd.get("call_id")):
+									raise RuntimeError("Bridge identity unresolved")
+								if bridge_journal is not None and not session_id:
+									raise RuntimeError("Bridge session required")
 								with media_lock:
 									if session_id:
-										as_uuid_to_session[as_uuid] = session_id
-										session_to_as_uuid[session_id] = as_uuid
 										action_to_session[as_uuid] = session_id
 										if cmd.get("call_id") is not None:
 											session_to_call_id[session_id] = cmd.get("call_id")
 								# Asterisk AudioSocket(uuid,host:port) — ترتیب آرگومان مهم است.
 								# /n روی Local مانع channel optimization می‌شود تا AudioSocket قطع نشود.
+								# Read-only evidence; failure does not enable DTMF or prevent ordinary calls.
+								if evidence is not None:
+									evidence.arm_outbound(dict(cmd,audiosocket_uuid=as_uuid,session_id=session_id))
 								ami.originate_to_application(
 									channel=f"Local/{destination}@{context}/n",
 									application="AudioSocket",
@@ -725,18 +1022,25 @@ def main() -> int:
 							host = str(cmd.get("audiosocket_host") or audio_host)
 							port = int(cmd.get("audiosocket_port") or audio_port)
 							if _session_cancelled(session_id):
+								accepted, reason = False, "session_cancelled"
 								LOG.info("skip softphone_bridge_in; session cancelled %s", session_id)
 							else:
+								if session_id and not _prepare_bridge(session_id, as_uuid, call_id=cmd.get("call_id")):
+									raise RuntimeError("Bridge identity unresolved")
+								if bridge_journal is not None and not session_id:
+									raise RuntimeError("Bridge session required")
 								with media_lock:
 									if session_id:
-										as_uuid_to_session[as_uuid] = session_id
-										session_to_as_uuid[session_id] = as_uuid
 										action_to_session[as_uuid] = session_id
 								if channel:
 									_remember_channel(session_id, str(channel))
 									# انتقال کانال زنگ‌خور به AudioSocket — UUID را روی کانال ست کن
-									ami.set_var(str(channel), "HSX_UUID", as_uuid)
-									ami.redirect(str(channel), "s", context="hesabix-softphone-relay")
+									if inbound_intent is not None:
+										ami.set_var(str(channel),"HSX_UUID",as_uuid,action_id=as_uuid)
+										ami.redirect(str(channel),"s",context="hesabix-softphone-relay",action_id=as_uuid)
+									else:
+										ami.set_var(str(channel), "HSX_UUID", as_uuid)
+										ami.redirect(str(channel), "s", context="hesabix-softphone-relay")
 								else:
 									ext = str(cmd.get("extension") or "")
 									ami.originate_to_application(
@@ -755,10 +1059,42 @@ def main() -> int:
 								if audio_server.has_connection(as_uuid):
 									_notify_bridge_active(session_id, as_uuid, call_id=cmd.get("call_id"))
 						elif ctype == "softphone_dtmf":
-							channel = cmd.get("channel")
-							digit = str(cmd.get("digit") or "")
-							if channel and digit:
-								ami.play_dtmf(str(channel), digit)
+							if unified_mode=="1":
+								# No legacy channel fallback in the distributed runtime.
+								channel = evidence.dtmf_channel(cmd) if evidence is not None else None
+								with media_lock:
+									sid,audio = cmd.get("session_id"),cmd.get("audiosocket_uuid")
+									if (channel and session_to_as_uuid.get(sid)==audio
+											and as_uuid_to_session.get(audio)==sid
+											and session_to_call_id.get(sid)==cmd.get("call_id")
+											and session_to_bridge_id.get(sid)==cmd.get("bridge_id")
+											and bridge_journal is not None and bridge_journal.state(audio)=="active"
+											and audio_server.has_connection(audio)):
+										ami.play_dtmf(channel,cmd["digit"])
+									else:
+										accepted, reason = False, "unsupported_or_invalid"
+							else:
+								channel = cmd.get("channel")
+								digit = str(cmd.get("digit") or "")
+								if channel and digit:
+									ami.play_dtmf(str(channel), digit)
+								else:
+									accepted, reason = False, "unsupported_or_invalid"
+						elif ctype == "softphone_edge_hangup":
+							# Separate command: never expand channels or fall back to
+							# _hangup_session. Keep the media alive until PBX evidence.
+							channel = evidence.claim_hangup(cmd) if unified_mode=="1" and evidence is not None else None
+							with media_lock:
+								sid,audio = cmd.get("session_id"),cmd.get("audiosocket_uuid")
+								if (channel and session_to_as_uuid.get(sid)==audio
+										and as_uuid_to_session.get(audio)==sid
+										and session_to_call_id.get(sid)==cmd.get("call_id")
+										and session_to_bridge_id.get(sid)==cmd.get("bridge_id")
+										and bridge_journal is not None and bridge_journal.state(audio)=="active"
+										and audio_server.has_connection(audio)):
+									ami.hangup(channel)
+								else:
+									accepted, reason = False, "unsupported_or_invalid"
 						elif ctype == "hangup":
 							raw_channels = cmd.get("channels") if isinstance(cmd.get("channels"), list) else []
 							_hangup_session(
@@ -766,22 +1102,49 @@ def main() -> int:
 								as_uuid=str(cmd.get("audiosocket_uuid") or ""),
 								channels=raw_channels,
 								extra_channel=str(cmd.get("channel") or ""),
+								strict=True,
+								expected_call_id=cmd.get("call_id"),
 							)
 						elif ctype == "transfer":
 							channel = cmd.get("channel")
 							target = cmd.get("target")
 							if channel and target:
 								ami.redirect(str(channel), str(target), context=str(cmd.get("context") or "from-internal"))
+							else:
+								accepted, reason = False, "unsupported_or_invalid"
 						elif ctype in ("hold", "resume"):
 							channel = cmd.get("channel")
 							if channel and ctype == "hold":
 								ami.park_or_hold(str(channel))
-						if cid:
-							api.ack(str(cid), accepted=True)
-					except Exception as e:
-						LOG.exception("command failed: %s", ctype)
-						if cid:
-							api.ack(str(cid), accepted=False, error=str(e))
+							else:
+								accepted, reason = False, "unsupported_or_invalid"
+						else:
+							accepted, reason = False, "unsupported_or_invalid"
+					except Exception:
+						# A socket write can fail after partial delivery. Do not
+						# report success/failure or issue the command again.
+						journal.uncertain(cid)
+						LOG.warning("PBX command dispatch uncertain; operator review required")
+						continue
+					finally:
+						actions = ami.end_capture()
+					if accepted:
+						# Preserve the existing AudioSocket -> Session tracking while
+						# assigning unique ActionIDs to each AMI operation.
+						with media_lock:
+							for action in actions:
+								if action.original_id in action_to_session:
+									action_to_session[action.action_id] = action_to_session[action.original_id]
+						if inbound_intent is not None and not evidence.register_inbound(cid,actions,inbound_intent):
+							journal.uncertain(cid)
+							continue
+						tracker.register(cid, actions)
+					elif actions:
+						journal.uncertain(cid)
+					else:
+						journal.complete(cid, accepted=False, reason=reason)
+						if api.ack(cid, accepted=False, dispatch_state=reason):
+							journal.mark_acked(cid)
 				last_poll = now
 			_track_ami_event(ev)
 			mapped = map_ami_event(ev)
@@ -826,11 +1189,19 @@ def main() -> int:
 		LOG.exception("حلقه رویداد قطع شد: %s", e)
 		return 1
 	finally:
-		client = tunnel_ref.get("client")
-		if client:
-			client.stop()
-		audio_server.stop()
-		ami.close()
+		try:
+			tracker.disconnect()
+		finally:
+			if evidence is not None:
+				evidence.close()
+			client = tunnel_ref.get("client")
+			if client:
+				client.stop()
+			audio_server.stop()
+			ami.close()
+			if bridge_journal is not None:
+				bridge_journal.close()
+			journal.close()
 	return 0
 
 

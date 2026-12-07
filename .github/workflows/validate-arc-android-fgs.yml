@@ -1,0 +1,84 @@
+name: ARC Android FGS device rehearsal
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'hesabixUI/hesabix_ui/**'
+      - '.github/workflows/validate-arc-android-fgs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: hesabixUI/hesabix_ui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact release source SHA
+        working-directory: .
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
+          echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+          cache: true
+      - uses: android-actions/setup-android@v4.0.3
+        with:
+          packages: platform-tools
+      - name: Resolve Android build dependencies
+        run: |
+          flutter pub get
+          command -v sdkmanager
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;28.2.13676358"
+          test -s "$ANDROID_HOME/ndk/28.2.13676358/source.properties"
+          flutter doctor -v
+      - name: Analyze Android device fixture
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings integration_test/arc_android_fgs_test.dart
+      - name: Configure isolated Gradle dependency resolution
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          install -m 644 tool/arc_ci_repositories.init.gradle "$HOME/.gradle/init.d/arc-ci-repositories.gradle"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Compile debug integration target before emulator
+        run: bash tool/arc_android_debug_build.sh "$RUNNER_TEMP/arc-android-build.log"
+      - name: Preserve synthetic build diagnostic
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-android-debug-build-log
+          path: ${{ runner.temp }}/arc-android-build.log
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Enable KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run device test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash hesabixUI/hesabix_ui/tool/arc_android_fgs_rehearsal.sh

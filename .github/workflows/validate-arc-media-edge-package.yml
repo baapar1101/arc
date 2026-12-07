@@ -1,0 +1,244 @@
+name: ARC private media edge package
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'docker/media-edge/**'
+      - 'docker/hybrid-backend/**'
+      - 'tools/release/**'
+      - 'hesabixAPI/app/**'
+      - 'hesabixAPI/adapters/**'
+      - 'hesabixAPI/pyproject.toml'
+      - 'extraScripts/HesabixTelephonyConnector/app/**'
+      - '.github/workflows/validate-arc-media-edge-package.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact release source SHA
+        working-directory: .
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
+          echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
+      - name: Verify exact release gate contract
+        working-directory: tools/release
+        run: python3 -m unittest -v test_arc_release_ci
+      - name: Verify offline Linux host inventory contract
+        working-directory: docker/media-edge
+        run: python3 -m unittest -v test_host_readiness test_evidence_readiness test_receipt_integrity
+      - name: Build non-root private edge package
+        run: docker build --file docker/media-edge/Dockerfile --tag arc-media-edge:ci .
+      - name: Verify entrypoint and refuse unconfigured startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --cap-drop ALL --read-only --entrypoint python arc-media-edge:ci -c 'import os; from app.services.telephony.gateway_edge_service import load_config; assert os.getuid()==10001; print("ARC_EDGE_IMPORT_OK")'
+          set +e
+          docker run --rm --network none --cap-drop ALL --read-only arc-media-edge:ci --check-config
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+      - name: Verify no public listeners or restart policy in template
+        run: |
+          cp docker/media-edge/edge.staging.env.example docker/media-edge/edge.staging.env
+          docker compose -f docker/media-edge/compose.staging.yml config --quiet
+      - name: Qualify complete synthetic configuration without runtime network
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'sudo rm -rf -- "$work"' EXIT
+          mkdir "$work/tls" "$work/journal"
+          chmod 755 "$work/tls"
+          chmod 700 "$work/journal"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+            -subj '/CN=ARC disposable CI edge' \
+            -addext 'subjectAltName=IP:127.0.0.1,DNS:arc-edge.internal' \
+            -keyout "$work/tls/edge.key" -out "$work/tls/edge.crt" >/dev/null 2>&1
+          chmod 600 "$work/tls/edge.key"
+          chmod 644 "$work/tls/edge.crt"
+          sudo chown 10001:10001 "$work/tls/edge.key" "$work/journal"
+          cat > "$work/env" <<'ENV'
+          ARC_EDGE_STAGING_ENABLE=1
+          ARC_EDGE_TURNOVER_ENABLE=0
+          HESABIX_PROCESS_ROLE=media_edge
+          HESABIX_ENV_FILE=/dev/null
+          SQLALCHEMY_ECHO=false
+          DB_POOL_TIMEOUT=2
+          ARC_EDGE_PORT=8443
+          ARC_EDGE_BROWSER_ORIGIN=https://arc-staging-crm-baapar1101s-projects.vercel.app
+          ARC_EDGE_CERT_FILE=/run/arc-tls/edge.crt
+          ARC_EDGE_KEY_FILE=/run/arc-tls/edge.key
+          ARC_EDGE_CA_FILE=/run/arc-tls/edge.crt
+          ARC_DB_SSL_ROOT_CERT=/run/arc-tls/edge.crt
+          ARC_REDIS_SSL_ROOT_CERT=/run/arc-tls/edge.crt
+          HESABIX_BUSINESS_ID=201
+          HESABIX_PBX_ID=101
+          HESABIX_API_URL=https://api.example.invalid
+          HESABIX_CONNECTOR_TOKEN=disposable-ci-only
+          AMI_HOST=127.0.0.1
+          AMI_PORT=5038
+          AMI_USER=disposable-ci
+          AMI_SECRET=disposable-ci-only
+          AUDIOSOCKET_HOST=127.0.0.1
+          AUDIOSOCKET_PORT=9092
+          ARC_EDGE_EXPECTED_DB_HOST=db.example.invalid
+          ARC_EDGE_EXPECTED_DB_NAME=arc_staging
+          ARC_EDGE_EXPECTED_CACHE_TARGET=cache.example.invalid:6379
+          ARC_EDGE_EXPECTED_QUEUE_TARGET=queue.example.invalid:6379
+          ARC_EDGE_EXPECTED_MEDIA_TARGET=media.example.invalid:6379
+          ARC_DATABASE_URL=postgresql://ci:disposable-ci-only@db.example.invalid:5432/arc_staging?sslmode=verify-full
+          ARC_CACHE_REDIS_URL=rediss://default:disposable-ci-only@cache.example.invalid:6379/0
+          ARC_QUEUE_REDIS_URL=rediss://default:disposable-ci-only@queue.example.invalid:6379/0
+          ARC_MEDIA_REDIS_URL=rediss://default:disposable-ci-only@media.example.invalid:6379/0
+          API_KEY_PEPPER=arc-disposable-ci-pepper-not-production
+          ENV
+          run_config() {
+            docker run --rm --network none --cap-drop ALL --read-only \
+              --security-opt no-new-privileges --env-file "$work/env" \
+              --mount "type=bind,src=$work/tls,dst=/run/arc-tls,readonly" \
+              --mount "type=bind,src=$work/journal,dst=/var/lib/arc-connector" \
+              "$@" arc-media-edge:ci --check-config
+          }
+          test "$(run_config)" = 'ARC_EDGE_CONFIG_VALID (no connections opened)'
+          echo "ARC_EDGE_CONFIG_CASE_PASS valid"
+          refuse() {
+            local output rc
+            set +e
+            output="$(run_config "$@" 2>&1)"
+            rc=$?
+            set -e
+            test "$rc" -eq 1
+            [[ "$output" =~ ^ARC_EDGE_REFUSED:\ [A-Za-z_][A-Za-z0-9_]*$ ]]
+          }
+          refuse -e ARC_EDGE_EXPECTED_DB_HOST=wrong.example.invalid
+          echo "ARC_EDGE_CONFIG_CASE_PASS wrong-db"
+          refuse -e ARC_EDGE_EXPECTED_MEDIA_TARGET=queue.example.invalid:6379 -e ARC_MEDIA_REDIS_URL=rediss://default:disposable-ci-only@queue.example.invalid:6379/0
+          echo "ARC_EDGE_CONFIG_CASE_PASS shared-redis"
+          refuse -e AMI_HOST=192.0.2.1
+          echo "ARC_EDGE_CONFIG_CASE_PASS non-loopback-ami"
+          refuse -e ARC_EDGE_STAGING_ENABLE=0
+          echo "ARC_EDGE_CONFIG_CASE_PASS disabled-staging"
+          refuse -e HESABIX_API_URL=http://api.example.invalid
+          echo "ARC_EDGE_CONFIG_CASE_PASS insecure-api"
+          # The fixture key is owned by container UID 10001 at this point.
+          sudo chmod 644 "$work/tls/edge.key"
+          refuse
+          echo "ARC_EDGE_CONFIG_CASE_PASS unsafe-key-mode"
+          test -z "$(sudo find "$work/journal" -mindepth 1 -print -quit)"
+          echo "ARC_MEDIA_EDGE_OFFLINE_CONFIG_VERIFIED $ARC_EXPECTED_SOURCE_SHA cases=7 network=none"
+          export ARC_EDGE_IMAGE_ID="$(docker image inspect --format '{{.Id}}' arc-media-edge:ci)"
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          sha = os.environ["ARC_EXPECTED_SOURCE_SHA"]
+          image = os.environ["ARC_EDGE_IMAGE_ID"]
+          assert re.fullmatch(r"[0-9a-f]{40}", sha)
+          assert re.fullmatch(r"sha256:[0-9a-f]{64}", image)
+          result = {"schema": "arc-media-edge-offline-v1", "source_sha": sha,
+                    "ci_image_id": image, "synthetic_config_cases": 7,
+                    "offline_config_verified": True, "network_disabled": True,
+                    "connected_preflight_verified": False, "production_ready": False}
+          Path(os.environ["RUNNER_TEMP"], "arc-media-edge-offline.json").write_text(
+              json.dumps(result, sort_keys=True) + "\n")
+          PY
+      - name: Verify isolated hybrid backend container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -f docker/hybrid-backend/Dockerfile -t arc-hybrid-rehearsal:ci .
+          test "$(docker image inspect --format '{{.Config.User}}' arc-hybrid-rehearsal:ci)" = "10001:10001"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint python arc-hybrid-rehearsal:ci -c 'import os, sys; from arc_staging_connector_readonly import create_app; assert os.getuid() == 10001; assert "app.main" not in sys.modules'
+          set +e
+          output="$(docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges arc-hybrid-rehearsal:ci --check-config 2>&1)"
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+          test "$output" = ARC_HYBRID_REHEARSAL_REFUSED
+          echo "ARC_HYBRID_PACKAGE_IMPORT_AND_REFUSAL_VERIFIED"
+          work="$(mktemp -d)"
+          trap 'rm -rf -- "$work"' EXIT
+          cat > "$work/env" <<'ENV'
+          ARC_HYBRID_REHEARSAL=1
+          ARC_STAGING_CONNECTOR_READONLY=1
+          ARC_STAGING_HTTP_ONLY=1
+          ARC_STAGING_API_PREFLIGHT=1
+          ARC_STAGING_BLOB_PREFLIGHT=1
+          HESABIX_ENV_FILE=/dev/null
+          HESABIX_BACKGROUND_JOBS_ENABLED=false
+          HESABIX_RUN_NOTIFICATION_MODERATION_IN_API=false
+          VERCEL_ENV=preview
+          ENVIRONMENT=production
+          DEBUG=false
+          SQLALCHEMY_ECHO=false
+          DB_POOL_TIMEOUT=2
+          ARC_PRIVATE_BLOB_REQUIRED=true
+          ARC_STAGING_BUSINESS_ID=201
+          ARC_STAGING_PBX_ID=101
+          ARC_STAGING_UI_ORIGIN=https://ui.example.invalid
+          ARC_STAGING_API_ORIGIN=https://api.example.invalid
+          ARC_STAGING_EDGE_ORIGIN=https://edge.example.invalid
+          CORS_ALLOWED_ORIGINS=["https://ui.example.invalid"]
+          MCP_PUBLIC_BASE_URL=https://api.example.invalid
+          ARC_STAGING_EXPECTED_DB_HOST=db.example.invalid
+          ARC_STAGING_EXPECTED_DB_NAME=arc_staging
+          ARC_STAGING_EXPECTED_DB_PORT=5432
+          ARC_DATABASE_URL=postgresql://arc_connector_reader:synthetic-ci-only@db.example.invalid:5432/arc_staging?sslmode=verify-full
+          ARC_STAGING_EXPECTED_CACHE_TARGET=127.0.0.1:16379
+          ARC_STAGING_EXPECTED_QUEUE_TARGET=127.0.0.1:16380
+          ARC_STAGING_EXPECTED_MEDIA_TARGET=127.0.0.1:16381
+          ARC_CACHE_REDIS_URL=rediss://default:synthetic-cache@127.0.0.1:16379/0
+          ARC_QUEUE_REDIS_URL=rediss://default:synthetic-queue@127.0.0.1:16380/0
+          ARC_MEDIA_REDIS_URL=rediss://default:synthetic-media@127.0.0.1:16381/0
+          ARC_STAGING_EXPECTED_BLOB_STORE_ID=syntheticci
+          ARC_STAGING_FORBIDDEN_BLOB_STORE_IDS=unrelatedci
+          ARC_STAGING_BLOB_READ_WRITE_TOKEN=vercel_blob_rw_syntheticci_disposable_ci_only
+          API_KEY_PEPPER=synthetic-ci-pepper
+          CAPTCHA_SECRET=synthetic-ci-captcha
+          SHARE_LINK_SECRET=synthetic-ci-share
+          ENCRYPTION_KEY=synthetic-ci-encryption
+          WALLET_WEBHOOK_SECRET=synthetic-ci-wallet
+          ENV
+          check() {
+            docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --env-file "$work/env" "$@" arc-hybrid-rehearsal:ci --check-config
+          }
+          test "$(check)" = 'ARC_HYBRID_CONFIG_VALID (no connections opened)'
+          refuse() {
+            local output rc
+            set +e
+            output="$(check "$@" 2>&1)"
+            rc=$?
+            set -e
+            test "$rc" -eq 1
+            test "$output" = ARC_HYBRID_REHEARSAL_REFUSED
+          }
+          refuse -e VERCEL_ENV=production
+          refuse -e HESABIX_BACKGROUND_JOBS_ENABLED=true
+          refuse -e ARC_STAGING_CONNECTOR_READONLY=0
+          refuse -e ARC_STAGING_EXPECTED_DB_PORT=5433
+          refuse -e ARC_STAGING_EXPECTED_MEDIA_TARGET=127.0.0.1:16380
+          refuse -e ARC_STAGING_EXPECTED_CACHE_TARGET=other.example.invalid:6379 -e ARC_CACHE_REDIS_URL=rediss://default:synthetic-cache@other.example.invalid:6379
+          refuse -e BLOB_READ_WRITE_TOKEN=synthetic-ambient
+          refuse -e ARC_STAGING_PBX_ID=0
+          echo "ARC_HYBRID_OFFLINE_CONFIG_VERIFIED cases=9 network=none"
+      - name: Upload offline edge qualification receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-media-edge-offline-qualification
+          path: ${{ runner.temp }}/arc-media-edge-offline.json
+          if-no-files-found: error
+          retention-days: 7

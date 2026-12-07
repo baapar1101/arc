@@ -32,8 +32,8 @@ engine = create_engine(
     poolclass=QueuePool,  # استفاده از QueuePool برای بهتر control
     pool_pre_ping=True,  # بررسی سلامت اتصالات قبل از استفاده
     pool_recycle=getattr(settings, 'db_pool_recycle', 1800),  # Recycle هر 30 دقیقه - بهینه برای جلوگیری از connection leak و بهبود performance
-    pool_size=settings.db_pool_size,
-    max_overflow=settings.db_max_overflow,
+    pool_size=min(2, max(1, settings.db_pool_size)) if settings.arc_database_url is not None else settings.db_pool_size,
+    max_overflow=0 if settings.arc_database_url is not None else settings.db_max_overflow,
     pool_timeout=settings.db_pool_timeout,
     # تنظیمات اضافی برای PostgreSQL
     connect_args={

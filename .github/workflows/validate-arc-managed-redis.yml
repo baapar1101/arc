@@ -1,0 +1,308 @@
+name: ARC managed Redis TLS and queue
+on:
+  workflow_dispatch:
+    inputs:
+      soak_seconds:
+        description: 'Synthetic one-call soak duration (35-300 seconds)'
+        required: true
+        default: '300'
+        type: string
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'hesabixAPI/**'
+      - 'docker/redis-staging/**'
+      - 'extraScripts/HesabixTelephonyConnector/app/media_multiplex*.py'
+      - 'extraScripts/HesabixTelephonyConnector/app/media_unified_runtime.py'
+      - '.github/workflows/validate-arc-managed-redis.yml'
+permissions:
+  contents: read
+jobs:
+  redis-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARC_CACHE_REDIS_URL: rediss://default:local-ci-only@127.0.0.1:16379/0
+      ARC_QUEUE_REDIS_URL: rediss://default:local-ci-only@127.0.0.1:16380/0
+      ARC_MEDIA_REDIS_URL: rediss://default:local-ci-only@127.0.0.1:16381/0
+      ARC_REDIS_TLS_CI: '1'
+      # Extended qualification gate on the migration PR; manual runs may use 35s.
+      ARC_MEDIA_SOAK_SECONDS: ${{ inputs.soak_seconds || '300' }}
+      API_KEY_PEPPER: arc-disposable-ci-pepper-not-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact release source SHA
+        working-directory: .
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
+          echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install focused test dependencies
+        run: python -m pip install 'redis>=5.0.0' 'rq>=1.15.0' 'pydantic>=2.7.0' 'pydantic-settings>=2.3.0' 'pytest>=8.2.0' 'starlette>=0.37.0' 'sqlalchemy>=2.0.30' 'websockets==13.1' 'uvicorn>=0.30,<0.35' 'httpx>=0.27,<1' 'argon2-cffi>=23.1' 'bcrypt>=4'
+      - name: Qualify self-hosted loopback Redis package
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          compose() { docker compose -p arc-redis-package-ci -f "$work/compose.yml" "$@"; }
+          cleanup() {
+            compose down --remove-orphans >/dev/null 2>&1 || true
+            sudo rm -rf -- "$work"
+          }
+          trap cleanup EXIT
+          cp docker/redis-staging/{compose.yml,redis.conf} "$work/"
+          chmod 644 "$work/redis.conf"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Disposable ARC Redis package CA' -keyout "$work/ca.key" -out "$work/ca.crt" >/dev/null 2>&1
+          printf 'subjectAltName=IP:127.0.0.1\nextendedKeyUsage=serverAuth\n' > "$work/ext"
+          for role in cache queue media; do
+            mkdir -p "$work/$role/tls" "$work/$role/data"
+            openssl req -newkey rsa:2048 -nodes -subj "/CN=ARC CI $role" -keyout "$work/$role/tls/server.key" -out "$work/$role/server.csr" >/dev/null 2>&1
+            openssl x509 -req -in "$work/$role/server.csr" -CA "$work/ca.crt" -CAkey "$work/ca.key" -CAcreateserial -days 1 -extfile "$work/ext" -out "$work/$role/tls/server.crt" >/dev/null 2>&1
+            cp "$work/ca.crt" "$work/$role/tls/ca.crt"
+            hash="$(printf '%s' "synthetic-ci-$role" | sha256sum | cut -d' ' -f1)"
+            printf 'user default on #%s ~* &* +@all\n' "$hash" > "$work/$role/users.acl"
+            chmod 644 "$work/$role/tls/"*.crt
+            chmod 600 "$work/$role/tls/server.key" "$work/$role/users.acl"
+            chmod 700 "$work/$role/data"
+            sudo chown 10001:10001 "$work/$role/tls/server.key" "$work/$role/users.acl" "$work/$role/data"
+          done
+          rm -f "$work/ca.key"
+          compose config --quiet
+          compose up -d
+          export ARC_REDIS_SSL_ROOT_CERT="$work/ca.crt"
+          export ARC_STAGING_REDIS_ROLE_PREFLIGHT=1 ARC_STAGING_REDIS_INVENTORY_CONFIRMED=1 HESABIX_ENV_FILE=/dev/null
+          PYTHONPATH=hesabixAPI python - <<'PY'
+          import os, time
+          from redis import Redis
+          from redis.exceptions import AuthenticationError
+          from arc_staging_redis_role_preflight import probe_all
+          env = dict(os.environ)
+          for role, port in (("cache",16379),("queue",16380),("media",16381)):
+              env[f"ARC_{role.upper()}_REDIS_URL"] = f"rediss://default:synthetic-ci-{role}@127.0.0.1:{port}/0"
+              env[f"ARC_STAGING_EXPECTED_{role.upper()}_TARGET"] = f"127.0.0.1:{port}"
+              options = dict(host="127.0.0.1", port=port, ssl=True, ssl_cert_reqs="required",
+                             ssl_check_hostname=True, ssl_ca_certs=env["ARC_REDIS_SSL_ROOT_CERT"],
+                             socket_connect_timeout=1, socket_timeout=1)
+              with Redis(**options, password=f"synthetic-ci-{role}") as client:
+                  for attempt in range(15):
+                      try:
+                          if client.ping(): break
+                      except Exception:
+                          time.sleep(1)
+                  else:
+                      raise RuntimeError("Disposable Redis package unavailable")
+                  assert client.info("memory")["maxmemory_policy"] == "noeviction"
+                  assert client.info("persistence")["aof_enabled"] == int(role != "cache")
+              with Redis(**options, password="incorrect-synthetic") as denied:
+                  try:
+                      denied.ping()
+                  except AuthenticationError:
+                      pass
+                  else:
+                      raise AssertionError("Unexpected invalid credential acceptance")
+          result = probe_all(env)
+          assert result["cross_role_isolation_verified"] is True
+          assert result["production_ready"] is False
+          print("ARC_REDIS_LOOPBACK_PACKAGE_VERIFIED roles=3 tls=true")
+          PY
+          # Run existing ARC clients against the actual packaged instances,
+          # not the separate legacy CI Redis fixtures below.
+          export ARC_CACHE_REDIS_URL=rediss://default:synthetic-ci-cache@127.0.0.1:16379/0
+          export ARC_QUEUE_REDIS_URL=rediss://default:synthetic-ci-queue@127.0.0.1:16380/0
+          export ARC_MEDIA_REDIS_URL=rediss://default:synthetic-ci-media@127.0.0.1:16381/0
+          (
+            cd hesabixAPI
+            python -m pytest --noconftest tests/test_arc_managed_redis.py -q -k 'test_real_tls_cache_and_rq or test_real_tls_pubsub_between_independent_clients or test_edge_preflight_real_media_redis_is_read_only or test_three_real_redis_runtime_identities or test_standalone_three_role_real_tls' | tee "$RUNNER_TEMP/arc-redis-package-clients.log"
+            grep -Eq '^5 passed([, ]|$)' "$RUNNER_TEMP/arc-redis-package-clients.log"
+          )
+          echo 'ARC_REDIS_PACKAGE_CLIENTS_VERIFIED cases=5'
+          # Only disposable CI resources: prove queued JSON jobs survive a
+          # controlled queue-only restart without consuming another queue.
+          # This does not authorize a real business worker or automatic replay.
+          export ARC_CI_WORKER_RECEIPT="$work/worker-identities.json"
+          python - <<'PY'
+          import json, os, operator
+          from pathlib import Path
+          from redis import Redis
+          from rq import Queue
+          from rq.serializers import JSONSerializer
+
+          def client(role, port):
+              return Redis(host="127.0.0.1", port=port,
+                           password=f"synthetic-ci-{role}", ssl=True,
+                           ssl_cert_reqs="required", ssl_check_hostname=True,
+                           ssl_ca_certs=os.environ["ARC_REDIS_SSL_ROOT_CERT"],
+                           socket_connect_timeout=2, socket_timeout=5)
+
+          identities = {}
+          for role, port in (("cache", 16379), ("queue", 16380), ("media", 16381)):
+              with client(role, port) as conn:
+                  identities[role] = conn.info("server")["run_id"]
+          with client("queue", 16380) as conn:
+              for name, job_id in (("arc-package-worker-ci", "arc-package-job-ci"),
+                                   ("arc-package-unrelated-ci", "arc-package-other-ci")):
+                  queue = Queue(name, connection=conn, serializer=JSONSerializer)
+                  assert queue.count == 0
+                  job = queue.enqueue(operator.add, 19, 23, job_id=job_id,
+                                      job_timeout=10, result_ttl=60)
+                  assert job.get_status() == "queued"
+          Path(os.environ["ARC_CI_WORKER_RECEIPT"]).write_text(json.dumps(identities))
+          PY
+          compose stop -t 15 queue
+          compose start queue
+          python - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          from redis import Redis
+          from rq import Queue, SimpleWorker
+          from rq.job import Job
+          from rq.serializers import JSONSerializer
+
+          before = json.loads(Path(os.environ["ARC_CI_WORKER_RECEIPT"]).read_text())
+
+          def client(role, port):
+              return Redis(host="127.0.0.1", port=port,
+                           password=f"synthetic-ci-{role}", ssl=True,
+                           ssl_cert_reqs="required", ssl_check_hostname=True,
+                           ssl_ca_certs=os.environ["ARC_REDIS_SSL_ROOT_CERT"],
+                           socket_connect_timeout=1, socket_timeout=5)
+
+          with client("queue", 16380) as conn:
+              for _ in range(20):
+                  try:
+                      if conn.ping(): break
+                  except Exception:
+                      time.sleep(1)
+              else:
+                  raise RuntimeError("Disposable queue failed to restart")
+              assert conn.info("server")["run_id"] != before["queue"]
+              assert conn.info("persistence")["aof_enabled"] == 1
+              queue = Queue("arc-package-worker-ci", connection=conn, serializer=JSONSerializer)
+              other = Queue("arc-package-unrelated-ci", connection=conn, serializer=JSONSerializer)
+              job = Job.fetch("arc-package-job-ci", connection=conn, serializer=JSONSerializer)
+              untouched = Job.fetch("arc-package-other-ci", connection=conn, serializer=JSONSerializer)
+              assert queue.count == other.count == 1
+              assert job.get_status() == untouched.get_status() == "queued"
+              assert job.func_name in ("_operator.add", "operator.add")
+              assert tuple(job.args) == (19, 23) and not job.kwargs
+              worker = SimpleWorker([queue], connection=conn, serializer=JSONSerializer)
+              worker.work(burst=True, max_jobs=1, logging_level="WARNING")
+              job.refresh()
+              assert job.is_finished and job.result == 42 and queue.count == 0
+              assert other.count == 1 and untouched.get_status(refresh=True) == "queued"
+          for role, port in (("cache", 16379), ("media", 16381)):
+              with client(role, port) as conn:
+                  assert conn.info("server")["run_id"] == before[role]
+                  assert not conn.exists("rq:job:arc-package-job-ci", "rq:job:arc-package-other-ci")
+          print("ARC_REDIS_WORKER_ISOLATION_VERIFIED controlled_restart=true synthetic_jobs=2 consumed=1 production_ready=false")
+          PY
+      - name: Run Redis TLS and RQ tests on disposable separate instances
+        working-directory: hesabixAPI
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$ARC_MEDIA_SOAK_SECONDS" =~ ^[0-9]{2,3}$ ]] && (( 10#$ARC_MEDIA_SOAK_SECONDS >= 35 && 10#$ARC_MEDIA_SOAK_SECONDS <= 300 )) || exit 2
+          work="$(mktemp -d)"
+          cleanup() {
+            docker rm -fv arc-ci-cache arc-ci-queue arc-ci-media >/dev/null 2>&1 || true
+            rm -rf "$work"
+          }
+          trap cleanup EXIT
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=ARC Redis CI CA' -keyout "$work/ca.key" -out "$work/ca.crt" >/dev/null 2>&1
+          openssl req -newkey rsa:2048 -nodes -subj '/CN=127.0.0.1' -keyout "$work/server.key" -out "$work/server.csr" >/dev/null 2>&1
+          printf 'subjectAltName=IP:127.0.0.1\nextendedKeyUsage=serverAuth\n' > "$work/ext"
+          openssl x509 -req -in "$work/server.csr" -CA "$work/ca.crt" -CAkey "$work/ca.key" -CAcreateserial -days 1 -extfile "$work/ext" -out "$work/server.crt" >/dev/null 2>&1
+          rm -f "$work/ca.key"
+          chmod 755 "$work"
+          # Only synthetic disposable CI certificates and credentials.
+          chmod 644 "$work/server.key" "$work/server.crt" "$work/ca.crt"
+          export ARC_REDIS_SSL_ROOT_CERT="$work/ca.crt"
+          export ARC_MEDIA_WSS_CERT="$work/server.crt"
+          export ARC_MEDIA_WSS_KEY="$work/server.key"
+          for spec in 'cache:16379' 'queue:16380' 'media:16381'; do
+            name="${spec%%:*}"
+            port="${spec##*:}"
+            docker run -d --name "arc-ci-$name" -p "127.0.0.1:$port:6379" \
+              -v "$work:/tls:ro" redis:7-alpine redis-server --port 0 --tls-port 6379 \
+              --tls-cert-file /tls/server.crt --tls-key-file /tls/server.key \
+              --tls-ca-cert-file /tls/ca.crt --tls-auth-clients no \
+              --requirepass local-ci-only --maxmemory-policy noeviction --save '' --appendonly no
+          done
+          python - <<'PY'
+          import time
+          from app.core.settings import Settings
+          from app.core.managed_redis import managed_redis_client
+          settings = Settings(_env_file=None)
+          for queue in (False, True):
+              client = managed_redis_client(settings, queue=queue)
+              try:
+                  for attempt in range(30):
+                      try:
+                          if client.ping():
+                              break
+                      except Exception:
+                          time.sleep(1)
+                  else:
+                      raise RuntimeError("CI Redis TLS did not become ready")
+              finally:
+                  client.close()
+          PY
+          # Verify each isolated role independently without requiring the other
+          # two credentials. Then retain the existing combined isolation gate.
+          export ARC_STAGING_REDIS_ROLE_PREFLIGHT=1
+          export ARC_STAGING_REDIS_INVENTORY_CONFIRMED=1
+          export HESABIX_ENV_FILE=/dev/null
+          for spec in 'cache:16379' 'queue:16380' 'media:16381'; do
+            role="${spec%%:*}"
+            port="${spec##*:}"
+            upper="${role^^}"
+            env "ARC_STAGING_EXPECTED_${upper}_TARGET=127.0.0.1:$port" \
+              python arc_staging_redis_role_preflight.py "$role"
+          done
+          if ARC_STAGING_EXPECTED_CACHE_TARGET=127.0.0.1:16380 python arc_staging_redis_role_preflight.py cache; then
+            echo "Unexpected wrong-target approval"; exit 1
+          fi
+          if ARC_STAGING_REDIS_INVENTORY_CONFIRMED=0 ARC_STAGING_EXPECTED_CACHE_TARGET=127.0.0.1:16379 python arc_staging_redis_role_preflight.py cache; then
+            echo "Unexpected unconfirmed-inventory approval"; exit 1
+          fi
+          unset ARC_STAGING_REDIS_ROLE_PREFLIGHT ARC_STAGING_REDIS_INVENTORY_CONFIRMED HESABIX_ENV_FILE
+          python -m pytest --noconftest tests/test_arc_managed_redis.py tests/test_arc_media_ownership.py tests/test_arc_media_routing.py tests/test_arc_media_gateway.py tests/test_arc_gateway_supervisor.py tests/test_arc_gateway_websocket.py tests/test_arc_gateway_grants.py tests/test_arc_gateway_lifecycle.py tests/test_arc_gateway_runtime.py tests/test_arc_gateway_multiplex.py -q -s | tee "$RUNNER_TEMP/arc-media-runtime.log"
+          python -m pytest --noconftest tests/test_arc_gateway_multibridge.py -q -s | tee "$RUNNER_TEMP/arc-media-multibridge.log"
+          python -m pytest --noconftest tests/test_arc_gateway_same_pbx.py -q -s | tee "$RUNNER_TEMP/arc-media-same-pbx.log"
+
+      - name: Upload synthetic runtime and soak measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-runtime-soak
+          path: ${{ runner.temp }}/arc-media-runtime.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload synthetic multi-bridge measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-multibridge-benchmark
+          path: ${{ runner.temp }}/arc-media-multibridge.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload synthetic same-PBX measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-same-pbx-benchmark
+          path: ${{ runner.temp }}/arc-media-same-pbx.log
+          if-no-files-found: ignore
+          retention-days: 7

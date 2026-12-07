@@ -437,17 +437,20 @@ class _MyAppState extends State<MyApp> {
     setState(() => _controller = localeController);
     _reportInitProgress(AppInitPhase.language);
 
+    _reportInitProgress(AppInitPhase.calendar, progress: AppInitPhase.calendar.startProgress);
     final calendarController = await CalendarController.load();
     if (!mounted) return;
     setState(() => _calendarController = calendarController);
     _reportInitProgress(AppInitPhase.calendar);
 
+    _reportInitProgress(AppInitPhase.theme, progress: AppInitPhase.theme.startProgress);
     final themeController = ThemeController();
     await themeController.load();
     if (!mounted) return;
     setState(() => _themeController = themeController);
     _reportInitProgress(AppInitPhase.theme);
 
+    _reportInitProgress(AppInitPhase.auth, progress: AppInitPhase.auth.startProgress);
     final authStore = AuthStore();
     ApiClient.bindAuthStore(authStore);
     await authStore.load();

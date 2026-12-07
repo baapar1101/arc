@@ -1,0 +1,68 @@
+name: ARC TLS ingress rehearsal
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'docker/media-edge/**'
+      - 'docker/hybrid-backend/**'
+      - 'hesabixAPI/app/**'
+      - 'hesabixAPI/tests/test_arc_tls_ingress.py'
+      - 'hesabixUI/hesabix_ui/lib/services/telephony/**'
+      - 'hesabixUI/hesabix_ui/tool/arc_browser_transport_fixture.dart'
+      - '.github/workflows/validate-arc-tls-ingress.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ingress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      ARC_INGRESS_CI: '1'
+      ARC_BROWSER_CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact release source SHA
+        working-directory: .
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
+          echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Compile actual Dart browser transport
+        working-directory: hesabixUI/hesabix_ui
+        run: |
+          flutter pub get
+          dart compile js -O1 -o "$RUNNER_TEMP/arc-edge-browser.js" tool/arc_browser_transport_fixture.dart
+          echo "ARC_BROWSER_DART_JS=$RUNNER_TEMP/arc-edge-browser.js" >> "$GITHUB_ENV"
+      - name: Install isolated test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nginx libnss3-tools
+          sudo systemctl stop nginx || true
+          python -m pip install pytest httpx "uvicorn[standard]" starlette "websockets>=14" redis sqlalchemy playwright fastapi pydantic-settings
+          python -m playwright install --with-deps chromium
+      - name: Qualify isolated hybrid HTTPS proxy
+        working-directory: docker/hybrid-backend
+        run: python -m unittest -v test_ingress
+      - name: Rehearse actual connector nonce client and API through TLS
+        working-directory: docker/hybrid-backend
+        env:
+          PYTHONPATH: ${{ github.workspace }}/hesabixAPI
+        run: python -m unittest -v test_connector_rehearsal
+      - name: Validate actual reverse proxy and Chromium
+        working-directory: hesabixAPI
+        run: python -m pytest --noconftest tests/test_arc_tls_ingress.py -q -s

@@ -1,0 +1,43 @@
+name: ARC Flutter telephony commands
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'hesabixUI/hesabix_ui/**'
+      - '.github/workflows/validate-arc-flutter-telephony.yml'
+permissions:
+  contents: read
+jobs:
+  telephony-request:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: hesabixUI/hesabix_ui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact release source SHA
+        working-directory: .
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
+          echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze telephony command implementation
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/config/app_config.dart test/app_config_test.dart lib/services/telephony/telephony_command_request.dart lib/services/telephony/telephony_api.dart lib/services/telephony/softphone_engine.dart lib/services/telephony/edge_softphone_route.dart lib/services/telephony/edge_owner_handoff.dart lib/services/telephony/edge_softphone_transport.dart lib/services/telephony/edge_browser_http_adapter_stub.dart lib/services/telephony/edge_browser_http_adapter_web.dart lib/services/telephony/softphone_ws_client_io.dart lib/services/telephony/softphone_ws_client_web.dart lib/services/android_notification_keepalive/android_notification_keepalive_service_io.dart lib/services/android_notification_keepalive/hesabix_notification_keepalive_task_handler.dart lib/services/android_notification_keepalive/edge_background_observer.dart test/telephony_command_request_test.dart test/edge_softphone_transport_test.dart
+      - name: Analyze Android device fixture independently of Gradle
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings integration_test/arc_android_fgs_test.dart
+      - name: Validate request identity and retry safety
+        run: flutter test test/telephony_command_request_test.dart test/edge_softphone_transport_test.dart test/app_config_test.dart

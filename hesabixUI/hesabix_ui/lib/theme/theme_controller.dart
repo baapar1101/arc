@@ -71,8 +71,18 @@ class ThemeController extends ChangeNotifier {
 
   Future<void> _applyDefaultsFromPublicConfig() async {
     try {
-      final api = ApiClient();
-      final res = await api.get<Map<String, dynamic>>('/api/v1/auth/public-config');
+      // Public appearance defaults are optional, not an authentication gate.
+      // Keep the normal API budget for native and business requests.
+      final api = kIsWeb
+          ? ApiClient(options: const ApiClientOptions(
+              connectTimeout: Duration(seconds: 5),
+              receiveTimeout: Duration(seconds: 5),
+            ))
+          : ApiClient();
+      final request = api.get<Map<String, dynamic>>('/api/v1/auth/public-config');
+      final res = await (kIsWeb
+          ? request.timeout(const Duration(seconds: 10))
+          : request);
       final data = Map<String, dynamic>.from(res.data?['data'] as Map? ?? const {});
 
       if (!_modeFromUser) {

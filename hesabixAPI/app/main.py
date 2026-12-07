@@ -1,10 +1,16 @@
+# Reject restricted staging before importing the database, business routers,
+# or any application startup hooks.
+import os
+from app.core.api_startup_profile import reject_full_api_staging
+
+reject_full_api_staging(os.environ)
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from app.openapi_local_docs import get_local_swagger_ui_html
 import logging
-import os
 from pathlib import Path
 
 from app.core.settings import get_settings
@@ -213,6 +219,7 @@ def _openapi_query_filter_section() -> str:
 
 
 def create_app() -> FastAPI:
+    reject_full_api_staging(os.environ)
     settings = get_settings()
     configure_logging(settings)
 
@@ -1276,6 +1283,8 @@ def create_app() -> FastAPI:
     import asyncio
     @application.on_event("startup")
     async def _start_background_jobs():
+        # Recheck before any background subscriber or business job starts.
+        reject_full_api_staging(os.environ)
         # Cache invalidation subscriber: بهتر است در همه worker ها فعال باشد
         from app.services.cache_invalidation_subscriber import start_cache_invalidation_subscriber
         start_cache_invalidation_subscriber()
@@ -1305,104 +1314,16 @@ def create_app() -> FastAPI:
             logger.info("Background jobs skipped (not leader / disabled).")
             return
 
-        asyncio.create_task(notifications_background_loop(30))
-        # Task reminders / due-soon / overdue: every 5 minutes
-        asyncio.create_task(task_notification_background_loop(300))
-        asyncio.create_task(sepidar_import_background_loop())
-        # Durable quick-sale invoice outbox. The DB lease allows recovery after
-        # process restarts and ensures only one worker claims a queued sale.
-        from app.services.quick_sale_invoice_job_service import quick_sale_invoice_outbox_loop
-        asyncio.create_task(quick_sale_invoice_outbox_loop(0.5))
-        # Storage cleanup: هر 24 ساعت یکبار
-        asyncio.create_task(storage_cleanup_loop(24))
-        # Subscription check: هر 6 ساعت یکبار
-        asyncio.create_task(storage_subscription_check_loop(6))
-        # Document monetization processor
-        asyncio.create_task(document_monetization_loop(10))
-        # Document monetization period finalization: هر 24 ساعت یکبار
-        asyncio.create_task(document_monetization_finalize_periods_loop(24))
+        from app.core.scheduled_jobs import JOBS, INLINE_MODERATION, resolve_jobs
+        for _name, function, args in resolve_jobs(JOBS):
+            asyncio.create_task(function(*args))
 
-        # Tax system background jobs
-        from app.services.tax_background_jobs import tax_auto_inquiry_loop
-        # Auto-inquiry برای فاکتورهای pending: هر 30 دقیقه یکبار
-        asyncio.create_task(tax_auto_inquiry_loop(30))
-
-        # AI background jobs
-        from app.services.ai_background_jobs import (
-            ai_quota_reset_loop,
-            ai_chat_cleanup_loop,
-            ai_subscription_check_loop,
-            ai_eval_schedule_loop,
-        )
-        # AI quota reset: هر 24 ساعت یکبار
-        asyncio.create_task(ai_quota_reset_loop(24))
-        # AI chat cleanup: هر 24 ساعت یکبار
-        asyncio.create_task(ai_chat_cleanup_loop(24))
-        # AI subscription check: هر 6 ساعت یکبار
-        asyncio.create_task(ai_subscription_check_loop(6))
-        # AI eval regression: هر ۶۰ ثانیه بررسی cron (پیش‌فرض غیرفعال تا فعال‌سازی در ادمین)
-        asyncio.create_task(ai_eval_schedule_loop(60))
-
-        # حذف/پنهان خودکار اعلان‌های in-app خوانده‌شده (تنظیم مدیر)
-        from app.services.announcement_retention_jobs import announcement_read_retention_loop
-        asyncio.create_task(announcement_read_retention_loop(24))
-
-        # Notification moderation worker بهتر است جداگانه با systemd اجرا شود.
-        # اگر نیاز بود داخل API هم اجرا شود، می‌توان با env فعالش کرد.
+        # Preserve the existing opt-in local moderation worker behavior.
         run_inline_moderation = os.getenv("HESABIX_RUN_NOTIFICATION_MODERATION_IN_API", "false").strip().lower()
         if run_inline_moderation in {"1", "true", "yes", "on"}:
-            from app.workers.notification_moderation_worker import run_worker_loop
-            asyncio.create_task(run_worker_loop(60))
-
-        # Monitoring metrics collection: هر 60 ثانیه
-        asyncio.create_task(monitoring_metrics_collection_loop(60))
-        # Service status check: هر 120 ثانیه
-        asyncio.create_task(monitoring_service_status_check_loop(120))
-        # Business deletion check: هر 24 ساعت یکبار (فقط لاگ - حذف نمی‌کند)
-        asyncio.create_task(check_expired_deleted_businesses_loop(24))
-
-        # عضویت زمانی اعضای کسب‌وکار: هر 60 دقیقه حذف رکوردهای منقضی
-        from app.services.business_membership_background_jobs import revoke_expired_business_memberships_loop
-        asyncio.create_task(revoke_expired_business_memberships_loop(60))
-
-        # ورک‌فلو: cron زمان‌بندی‌شده + یادآوری سررسید چک
-        from app.services.workflow.workflow_background_jobs import workflow_automation_background_loop
-        asyncio.create_task(workflow_automation_background_loop(60))
-
-        # CRM: یادآوری پیگیری/وظایف/SLA + پردازش توالی‌های خودکار
-        from app.services.crm_background_jobs import crm_automation_background_loop
-        asyncio.create_task(crm_automation_background_loop(60))
-
-        # اتوماسیون اداری: هشدار سررسید پیگیری و مهلت ارجاع (پیامک/ایمیل/درون‌برنامه)
-        from app.services.oa_background_jobs import oa_automation_background_loop
-        asyncio.create_task(oa_automation_background_loop(300))
-
-        # Customer club: expire points that reached their configured due date.
-        from app.services.customer_club_background_jobs import customer_club_background_loop
-        asyncio.create_task(customer_club_background_loop(300))
-
-        from app.services.support.support_background_jobs import (
-            support_sla_breach_check_loop,
-            support_subscription_status_loop,
-        )
-
-        asyncio.create_task(support_sla_breach_check_loop(300))
-        asyncio.create_task(support_subscription_status_loop(600))
-
-        # نرخ ارز متمرکز: بررسی هر ۶۰ثانیه؛ واکشی واقعی طبق fetch_interval هر provider (پیش‌فرض ۱۵دقیقه)
-        from app.services.fx_rate_background_jobs import fx_global_rates_fetch_loop
-
-        asyncio.create_task(fx_global_rates_fetch_loop(60))
-
-        # زمان‌بندی کسب‌وکار: ثبت خودکار نرخ تسعیر از اسنپ‌شات مرکزی + آفست
-        from app.services.fx_auto_sync_background_jobs import fx_auto_sync_loop
-
-        asyncio.create_task(fx_auto_sync_loop(60))
-
-        # زمان‌بندی گزارش‌های HScript
-        from app.services.hscript_schedule_background_jobs import hscript_schedule_loop
-
-        asyncio.create_task(hscript_schedule_loop(60))
+            from importlib import import_module
+            module, name, args = INLINE_MODERATION
+            asyncio.create_task(getattr(import_module(module), name)(*args))
 
     @application.on_event("shutdown")
     async def _release_process_locks():

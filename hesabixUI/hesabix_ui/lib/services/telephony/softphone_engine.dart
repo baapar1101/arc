@@ -15,6 +15,9 @@ import '../../utils/error_extractor.dart';
 import '../android_notification_keepalive/android_notification_keepalive_service.dart';
 import '../errors/api_error.dart';
 import '../windows_desktop/windows_desktop_shell.dart';
+import 'edge_softphone_route.dart';
+import 'edge_owner_handoff.dart';
+import 'edge_softphone_transport.dart';
 import 'softphone_android_launch.dart';
 import 'softphone_background_presence.dart';
 import 'softphone_incoming_notifications.dart';
@@ -22,6 +25,7 @@ import 'softphone_pcm_media.dart';
 import 'softphone_ringtone.dart';
 import 'softphone_ws_client.dart';
 import 'telephony_api.dart';
+import 'telephony_command_request.dart';
 import 'telephony_l10n.dart';
 
 enum SoftphoneConnectionState {
@@ -46,12 +50,19 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     required this.businessId,
     required this.authStore,
     TelephonyApi? api,
-  }) : _api = api ?? TelephonyApi() {
+    EdgeSoftphoneConfig edgeConfig = EdgeSoftphoneConfig.build,
+  }) : _api = api ?? TelephonyApi(), _edgeConfig = edgeConfig {
     WidgetsBinding.instance.addObserver(this);
-    if (supportsSoftphoneIncomingNotifications) {
+    if (supportsSoftphoneIncomingNotifications && !usesEdgeRehearsal) {
       unawaited(_incomingNotif.initialize(onAction: _onIncomingNotificationAction));
     }
-    if (supportsAndroidNotificationKeepAlive) {
+    if (usesEdgeRehearsal) {
+      authStore.addListener(_edgeAuthChanged);
+      if (supportsAndroidNotificationKeepAlive &&
+          _edgeConfig.allowsBackgroundObserver(businessId)) {
+        _keepAlive.setOnSoftphoneMessage(_onEdgeOwnerState);
+      }
+    } else if (supportsAndroidNotificationKeepAlive) {
       _keepAlive.setOnSoftphoneMessage(_onFgsSoftphoneMessage);
     }
     if (supportsWindowsDesktopUpdate) {
@@ -67,12 +78,34 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         await WindowsDesktopShell.quit();
       };
     }
-    unawaited(_restoreAndroidPresence());
+    if (!usesEdgeRehearsal) unawaited(_restoreAndroidPresence());
   }
 
   final int businessId;
   final AuthStore authStore;
   final TelephonyApi _api;
+  final EdgeSoftphoneConfig _edgeConfig;
+  bool get usesEdgeRehearsal => _edgeConfig.applies(businessId);
+  EdgeSoftphoneTransport? _edgeTransport;
+  String? _edgeKey;
+  bool _edgeRegistering = false;
+  bool _edgeCommandBusy = false;
+  bool _edgeEnding = false;
+  bool _edgeHeartbeatBusy = false;
+  bool _edgeDialPending = false;
+  bool _edgeRecoveryAttempted = false;
+  bool _edgeCallAttempted = false;
+  bool _edgeIdleRecoveryEligible = false;
+  int? _edgeAnswerReserved;
+  int _edgeEventVersion = 0;
+  bool _edgeAndroidForeground = true;
+  int _edgeLifecycleEpoch = 0;
+  EdgeOwnerHandoff? _edgeHandoff;
+  Timer? _edgeOwnerDeadline;
+
+  String? get edgeOwnerState => _edgeHandoff?.state;
+  bool get _edgeCanRegister => !supportsAndroidNotificationKeepAlive ||
+      _edgeAndroidForeground;
   final SoftphoneIncomingNotifications _incomingNotif = createSoftphoneIncomingNotifications();
   final AndroidNotificationKeepAliveService _keepAlive = createAndroidNotificationKeepAliveService();
 
@@ -83,6 +116,19 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   Timer? _silenceFallback;
   Timer? _reconnectTimer;
   bool _micLive = false;
+  bool _hangupPending = false;
+  bool _disposed = false;
+  int? _hangupCallId;
+  String? _hangupSessionId;
+  String? _hangupCommandId;
+  String? _hangupRequestId;
+  String? _hangupObservation;
+  String? _activeBridgeId;
+  String? get hangupObservation =>
+      _hangupCallId == activeCallId && _hangupSessionId == sessionId
+          ? _hangupObservation
+          : null;
+  static const _durableHangup = bool.fromEnvironment('ARC_TELEPHONY_DURABLE_HANGUP');
   bool _wantOnline = false;
   bool _uiHoldingWs = true;
   int _reconnectAttempt = 0;
@@ -111,11 +157,12 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Close-to-tray / FGS should keep the session when the operator is online.
   bool get wantsBackgroundPresence =>
-      _wantOnline && sessionId != null && sessionId!.isNotEmpty;
+      !usesEdgeRehearsal && _wantOnline && sessionId != null && sessionId!.isNotEmpty;
 
   String get statusDetail {
     final parts = <String>[];
     final t = telephonyL10n();
+    if (_edgeHandoff != null) parts.add('Edge owner: ${_edgeHandoff!.state}');
     if (mediaReady) parts.add(t.telephonyAudioReady);
     if (_micLive) parts.add(t.telephonyMicrophone);
     if (bridgeActive) parts.add(t.telephonyBridgeActive);
@@ -124,12 +171,39 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<Map<String, dynamic>> refreshHealth() async {
+    if (usesEdgeRehearsal) {
+      final key = authStore.apiKey;
+      if (key == null || !_edgeLoginCurrent(key)) {
+        throw StateError('Edge login is not current');
+      }
+      final temporary = _edgeTransport == null;
+      final client = _edgeTransport ?? EdgeSoftphoneTransport(
+        route: _edgeConfig.routeFor(businessId, isWeb: kIsWeb,
+            isAndroid: supportsAndroidNotificationKeepAlive),
+        apiKey: key, sameContext: () => _edgeLoginCurrent(key),
+      );
+      try {
+        final result = await client.status();
+        if (!_edgeLoginCurrent(key)) throw StateError('Edge login changed');
+        health = {...result, 'ok': true, 'endpoint_mode': 'relay',
+          'extension': session?['extension'],
+          'tunnel': {'online': result['connector_authenticated'] == true}};
+        notifyListeners();
+        return health!;
+      } finally {
+        if (temporary) client.close();
+      }
+    }
     health = await _api.softphoneHealth(businessId);
     notifyListeners();
     return health!;
   }
 
   Future<void> register({String? mode}) async {
+    if (usesEdgeRehearsal) {
+      await _registerEdge(mode);
+      return;
+    }
     final apiKey = authStore.apiKey;
     if (apiKey == null || apiKey.isEmpty) {
       error = telephonyL10n().telephonyApiKeyMissing;
@@ -218,6 +292,463 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+
+  bool _edgeLoginCurrent(String key) => !_disposed &&
+      authStore.apiKey == key && authStore.currentBusiness?.id == businessId;
+
+  bool _edgeSessionCurrent(EdgeSoftphoneTransport client) =>
+      identical(_edgeTransport, client) && _edgeKey != null &&
+      _edgeLoginCurrent(_edgeKey!);
+
+  bool _edgeSocketCurrent(EdgeSoftphoneTransport client, SoftphoneWsClient socket) =>
+      _edgeSessionCurrent(client) && _wantOnline && !_edgeEnding &&
+      identical(_ws, socket);
+
+  void _edgeAuthChanged() {
+    final key = _edgeKey;
+    if (key != null && !_edgeLoginCurrent(key)) {
+      _edgeTransport?.close();
+      final handoff=_edgeHandoff;
+      if (handoff != null) {
+        _failEdgeHandoff(handoff,'Edge login or business changed');
+      } else {
+        _edgeFail('Edge login or business changed');
+      }
+    }
+  }
+
+  void _edgeFail(String message, {bool socketLoss = false}) {
+    if (_disposed) return;
+    // Only an authenticated idle socket loss may qualify for fresh recovery.
+    // The server independently checks the terminal DB session and call history.
+    _edgeIdleRecoveryEligible = socketLoss &&
+        state == SoftphoneConnectionState.registered && activeCall == null &&
+        !_edgeCallAttempted && !_edgeCommandBusy && !_edgeRecoveryAttempted;
+    _wantOnline = false;
+    _heartbeat?.cancel();
+    _heartbeat = null;
+    _reconnectTimer?.cancel();
+    _ws?.disconnect();
+    _ws = null;
+    bridgeActive = false;
+    _activeBridgeId = null;
+    _edgeEventVersion++;
+    unawaited(_stopRingtone());
+    unawaited(_stopLiveMedia());
+    error = message;
+    // Keep call/session identity visible. Disconnect is not PBX termination.
+    state = SoftphoneConnectionState.error;
+    notifyListeners();
+  }
+
+  Future<void> _registerEdge(String? mode) async {
+    final handoff=_edgeHandoff;
+    final returning=handoff != null && handoff.state=='released' &&
+        !handoff.discard && _edgeKey != null && _edgeLoginCurrent(_edgeKey!);
+    final prior = _edgeTransport;
+    final recovering = prior != null && _edgeIdleRecoveryEligible &&
+        !_edgeRecoveryAttempted && !_edgeCallAttempted && !_wantOnline &&
+        state == SoftphoneConnectionState.error && sessionId != null &&
+        activeCall == null && _edgeSessionCurrent(prior);
+    if (_disposed || !_edgeCanRegister || _edgeRegistering || _edgeEnding || _edgeCommandBusy ||
+        _edgeHeartbeatBusy || (prior != null && !recovering) || activeCall != null ||
+        (handoff != null && !returning)) {
+      // Explicit reconciliation is required after any uncertain reservation
+      // or known call whose physical end has not been established.
+      if (!_disposed) {
+        error = 'Existing edge session or call requires reconciliation';
+        notifyListeners();
+      }
+      return;
+    }
+    String? previousSid = recovering ? sessionId : null;
+    final previousTicket = recovering ? mediaTicket : null;
+    EdgeSoftphoneTransport? returnCandidate;
+    bool returnDispatched = false;
+    if (recovering) {
+      _edgeRecoveryAttempted = true;
+      _edgeIdleRecoveryEligible = false;
+    }
+    final epoch = _edgeLifecycleEpoch;
+    _edgeRegistering = true;
+    state = SoftphoneConnectionState.connecting;
+    error = null;
+    notifyListeners();
+    try {
+      if (mode != null && mode != 'relay') throw StateError('Edge relay only');
+      final key = authStore.apiKey;
+      if (key == null || !_edgeLoginCurrent(key)) throw StateError('Edge login is not current');
+      final route = _edgeConfig.routeFor(businessId, isWeb: kIsWeb,
+            isAndroid: supportsAndroidNotificationKeepAlive);
+      final client = EdgeSoftphoneTransport(route: route, apiKey: key,
+          sameContext: () => _edgeLoginCurrent(key));
+      if (returning) returnCandidate = client;
+      if (recovering) prior.close();
+      _edgeTransport = client;
+      _edgeKey = key;
+      bool currentRegistration() => _edgeSessionCurrent(client) && !_edgeEnding &&
+          _edgeCanRegister && epoch == _edgeLifecycleEpoch &&
+          (!returning || returnDispatched ||
+              (identical(_edgeHandoff, handoff) && handoff.state == 'released' &&
+                  !handoff.discard));
+      if (!currentRegistration()) return;
+      try {
+        await Permission.microphone.request();
+      } catch (_) {}
+      if (!currentRegistration()) return;
+      _media ??= createSoftphonePcmMedia(sampleRate: 8000, numChannels: 1);
+      try {
+        await _media!.start();
+        mediaReady = true;
+      } catch (_) {
+        mediaReady = false;
+      }
+      if (!currentRegistration()) {
+        try { await _media?.stop(); } catch (_) {}
+        return;
+      }
+      if (returning) {
+        // Consume only immediately before the first attempt, with the
+        // candidate transport already bound. No await between consumption
+        // and dispatch. Once attempted, an uncertain result stays fenced.
+        previousSid = handoff.consumeForRegistration(route);
+        if (previousSid == null) {
+          throw StateError('Released ownership receipt unavailable');
+        }
+        returnDispatched = true;
+        _edgeHandoff = null;
+        _edgeRecoveryAttempted = true;
+      }
+      final created = await client.createSession(recoverFrom: previousSid, clientInfo: {
+        'platform': kIsWeb ? 'web' : 'android', 'engine': 'arc-edge-rehearsal', 'media': 'pcm_ws_v1_live',
+      });
+      if (!currentRegistration()) {
+        // Do not authenticate a late response after backgrounding. The
+        // creating reservation has a short TTL; never silently replace it.
+        return;
+      }
+      if (recovering && created['media_ticket'] == previousTicket) {
+        throw StateError('Recovered ticket was reused');
+      }
+      session = Map<String, dynamic>.from(created['session'] as Map);
+      sessionId = session!['session_id'] as String;
+      mediaTicket = created['media_ticket'] as String;
+      mediaProfile = created['media_profile'] as String;
+      health = {...Map<String, dynamic>.from(created['health'] as Map? ?? {}),
+        'endpoint_mode': 'relay', 'extension': session!['extension'],
+        'tunnel': {'online': true}};
+      final socket = createSoftphoneWsClient(edgeRoute: route);
+      _ws = socket;
+      _wantOnline = true;
+      _uiHoldingWs = true;
+      socket.connect(apiKey: key, businessId: businessId, sessionId: sessionId!,
+        mediaTicket: mediaTicket!,
+        onJson: (msg) {
+          if (_edgeSocketCurrent(client, socket)) _onEdgeJson(msg);
+        },
+        onPcm: (pcm, sid) {
+          if (_edgeSocketCurrent(client, socket) && bridgeActive && sid == sessionId) {
+            _onWsPcm(pcm, sid);
+          }
+        },
+        onError: (_) {
+          if (_edgeSocketCurrent(client, socket)) {
+            _edgeFail('Edge socket failed; idle recovery requires explicit registration', socketLoss: true);
+          }
+        },
+        onDone: () {
+          if (_edgeSocketCurrent(client, socket)) {
+            _edgeFail('Edge socket closed; call state unconfirmed', socketLoss: true);
+          }
+        });
+      // No socket/ticket handoff, replay or legacy reconnect. Require auth_ok
+      // before any action, including heartbeat.
+      _heartbeat = Timer.periodic(const Duration(seconds: 45), (_) => unawaited(_runHeartbeat()));
+      Future<void>.delayed(const Duration(seconds: 10), () {
+        if (_edgeSocketCurrent(client, socket) && !socket.isConnected) {
+          _edgeFail('Edge socket authentication timed out');
+        }
+      });
+    } catch (_) {
+      _edgeFail('Edge registration unconfirmed; no automatic retry');
+    } finally {
+      if (returning && !returnDispatched) {
+        // No request was sent. Preserve the receipt, unless auth/lifecycle
+        // invalidated it, and remove only this unused candidate transport.
+        returnCandidate?.close();
+        if (returnCandidate != null && identical(_edgeTransport, returnCandidate)) {
+          _edgeTransport = null;
+          try { await _media?.stop(); } catch (_) {}
+          _media = null;
+          mediaReady = false;
+        }
+        if (!_disposed && state == SoftphoneConnectionState.connecting) {
+          _edgeFail('Edge return not dispatched; explicit registration required');
+        }
+      }
+      _edgeRegistering = false;
+    }
+  }
+
+  void _onEdgeJson(Map<String, dynamic> msg) {
+    final type = msg['type'];
+    final id = msg['call_id'];
+    if (type == 'auth_ok') {
+      if (msg['session_id'] != sessionId || msg['tunnel_online'] != true ||
+          state != SoftphoneConnectionState.connecting) {
+        _edgeFail('Unexpected edge authentication');
+        return;
+      }
+      _edgeRecoveryAttempted = false;
+      _edgeIdleRecoveryEligible = false;
+      _edgeCallAttempted = false;
+      _onWsJson(msg);
+      return;
+    }
+    if (type == 'incoming_ring') {
+      // Never guess a call ID from the legacy call list or overwrite a call.
+      if (state != SoftphoneConnectionState.registered || _edgeCommandBusy ||
+          id is! int || id < 1 || activeCall != null) return;
+      _edgeEventVersion++;
+      _onWsJson(msg);
+      return;
+    }
+    if (type == 'bridge.starting' || type == 'bridge.active') {
+      final bridge = msg['bridge_id'];
+      if (id is! int || id < 1 || bridge is! String ||
+          !EdgeSoftphoneRoute.validUuid(bridge) ||
+          (activeCallId != id && !(_edgeDialPending && activeCallId == null)) ||
+          (_activeBridgeId != null && _activeBridgeId != bridge)) return;
+      if (type == 'bridge.starting') return; // not physical confirmation
+      activeCall = {...?activeCall, 'id': id, 'status': 'answered'};
+      _edgeEventVersion++;
+      _onWsJson(msg);
+      return;
+    }
+    if (type == 'bridge.media_detached' || type == 'bridge.ended' || type == 'bridge.failed') {
+      if (_activeBridgeId == null || msg['bridge_id'] != _activeBridgeId ||
+          (id != null && id != activeCallId)) return;
+      _edgeEventVersion++;
+      // The media event is not proof of terminal PBX call state.
+      _edgeFail('Edge media ended or detached; PBX call state unconfirmed');
+      return;
+    }
+    if (type == 'mute_ok') _onWsJson(msg);
+  }
+
+  EdgeSoftphoneTransport _requireEdgeCommand() {
+    final client = _edgeTransport;
+    final socket = _ws;
+    if (client == null || socket == null || !socket.isConnected ||
+        !_edgeSocketCurrent(client, socket) || _edgeCommandBusy || _edgeHeartbeatBusy) {
+      throw StateError('Edge command unavailable');
+    }
+    return client;
+  }
+
+  Future<void> _edgeCall(String? destination, int? answerId) async {
+    final client = _requireEdgeCommand();
+    if (destination != null ? state != SoftphoneConnectionState.registered || activeCall != null
+        : state != SoftphoneConnectionState.ringing || activeCallId != answerId ||
+          bridgeActive || _edgeAnswerReserved != null) {
+      throw StateError('Unexpected edge call state');
+    }
+    _edgeCommandBusy = true;
+    _edgeCallAttempted = true;
+    _edgeDialPending = destination != null;
+    if (answerId != null) _edgeAnswerReserved = answerId;
+    final socket = _ws!;
+    final version = _edgeEventVersion;
+    try {
+      final result = destination != null ? await client.dial(destination) : await client.answer(answerId!);
+      if (!_edgeSocketCurrent(client, socket)) return;
+      final raw = result['call'];
+      final id = raw is Map ? raw['id'] : null;
+      if (raw is! Map || id is! int || id < 1 ||
+          (answerId != null && id != answerId) ||
+          (activeCallId != null && activeCallId != id)) {
+        _edgeFail('Edge call identity unconfirmed');
+        return;
+      }
+      if (bridgeActive && activeCallId == id) {
+        activeCall = {...Map<String, dynamic>.from(raw), ...?activeCall};
+      } else if (_edgeEventVersion == version) {
+        activeCall = {...Map<String, dynamic>.from(raw), 'status': 'ringing'};
+        state = SoftphoneConnectionState.ringing;
+        if (destination != null) unawaited(_startRingtone());
+      }
+      // A queued answer is not an answered call; only bridge.active moves to inCall.
+      notifyListeners();
+    } catch (_) {
+      if (_edgeSocketCurrent(client, socket)) _edgeFail('Edge call reservation unconfirmed');
+      rethrow;
+    } finally {
+      _edgeDialPending = false;
+      _edgeCommandBusy = false;
+    }
+  }
+
+  Future<void> _hangupEdge() async {
+    if (_disposed || _edgeEnding || _edgeRegistering || _edgeCommandBusy ||
+        _edgeHeartbeatBusy || _hangupPending) return;
+    final client = _edgeTransport;
+    final callId = activeCallId;
+    final sid = sessionId;
+    if (client == null || callId == null || sid == null || !_edgeSessionCurrent(client)) {
+      error = 'Edge hangup requires the original call/session';
+      notifyListeners();
+      return;
+    }
+    final sameAttempt = _hangupCallId == callId && _hangupSessionId == sid &&
+        _hangupRequestId != null;
+    if (!sameAttempt) {
+      if (!bridgeActive || state != SoftphoneConnectionState.inCall ||
+          _ws?.isConnected != true || !_wantOnline) {
+        error = 'Edge hangup requires an active SIP bridge; no legacy command sent';
+        notifyListeners();
+        return;
+      }
+      _hangupCallId = callId;
+      _hangupSessionId = sid;
+      _hangupCommandId = null;
+      _hangupRequestId = TelephonyCommandRequest(const {}).requestId;
+    }
+    final requestId = _hangupRequestId!;
+    bool current() => _edgeSessionCurrent(client) && !_edgeEnding &&
+        sessionId == sid && activeCallId == callId &&
+        _hangupRequestId == requestId;
+    _hangupPending = true;
+    _edgeCommandBusy = true;
+    try {
+      if (!sameAttempt) {
+        _hangupObservation = 'submitting';
+        notifyListeners();
+        try {
+          final result = await client.hangup(callId, requestId: requestId);
+          if (!current()) return;
+          _hangupCommandId = result['command_id'] as String;
+          _hangupObservation = result['command_status'] as String;
+          notifyListeners();
+        } catch (_) {
+          if (!current()) return;
+          _hangupObservation = 'submission_unconfirmed';
+          notifyListeners();
+        }
+      }
+      // A lost POST response is not a reason to repeat the mutation.
+      // Keep reading even after media/WSS loss, but never after login change.
+      for (var attempt = 0; attempt < 6 && current(); attempt++) {
+        try {
+          final result = await client.hangupStatus(callId, requestId: requestId);
+          if (!current()) return;
+          final commandId = result['command_id'] as String;
+          if (_hangupCommandId != null && _hangupCommandId != commandId) {
+            throw StateError('Hangup command identity changed');
+          }
+          _hangupCommandId = commandId;
+          final dispatch = result['dispatch_status'] as String;
+          final recorded = result['call_end_recorded'] == true;
+          _hangupObservation = recorded ? 'call_end_recorded' :
+              (result['ami_confirmed'] == true ? 'ami_confirmed' : dispatch);
+          notifyListeners();
+          // A terminal DB record is useful but not independent physical proof.
+          // Preserve the call for reconciliation; no synthetic end event.
+          if (recorded || const ['failed','expired','delivery_uncertain'].contains(dispatch)) {
+            break;
+          }
+        } catch (_) {
+          if (!current()) return;
+          _hangupObservation = 'status_unconfirmed';
+          notifyListeners();
+        }
+        if (attempt < 5) await Future<void>.delayed(const Duration(seconds: 2));
+      }
+    } finally {
+      _edgeCommandBusy = false;
+      _hangupPending = false;
+      if (current()) notifyListeners();
+    }
+  }
+
+  Future<void> _unregisterEdge() async {
+    if (_edgeRegistering) {
+      if (!_disposed) {
+        error = 'Edge registration in progress';
+        notifyListeners();
+      }
+      return;
+    }
+    final handoff=_edgeHandoff;
+    if (handoff != null) {
+      if (handoff.state=='released') {
+        _edgeHandoff=null;
+        _edgeKey=null;
+        error=null;
+        state=SoftphoneConnectionState.idle;
+        notifyListeners();
+      } else if (handoff.state!='unconfirmed') {
+        handoff.requestReturn(discard:true);
+        await _releaseEdgeOwner(handoff);
+      }
+      return;
+    }
+    if (_edgeRegistering || _edgeEnding || _edgeCommandBusy) {
+      if (!_disposed) {
+        error = 'Edge operation in progress';
+        notifyListeners();
+      }
+      return;
+    }
+    _edgeEnding = true;
+    _wantOnline = false;
+    _heartbeat?.cancel();
+    _heartbeat = null;
+    _ws?.disconnect();
+    _ws = null;
+    bridgeActive = false;
+    _activeBridgeId = null;
+    _edgeEventVersion++;
+    await _stopRingtone();
+    await _stopLiveMedia();
+    try {
+      await _media?.stop();
+    } catch (_) {}
+    _media = null;
+    mediaReady = false;
+    final client = _edgeTransport;
+    try {
+      if (client != null) {
+        // If creation had an uncertain result there may be no known session;
+        // do not replace it or silently fall back to the old server.
+        if (sessionId == null) throw StateError('Unconfirmed edge session');
+        await client.endSession();
+      }
+      if (_disposed) return;
+      _edgeTransport = null;
+      _edgeKey = null;
+      _edgeAnswerReserved = null;
+      _edgeIdleRecoveryEligible = false;
+      _edgeRecoveryAttempted = false;
+      _edgeCallAttempted = false;
+      sessionId = null;
+      mediaTicket = null;
+      session = null;
+      // Do not assert that ending the media session ended the PBX call.
+      if (activeCall != null) {
+        error = 'Edge media session ended; PBX call state unconfirmed';
+        state = SoftphoneConnectionState.error;
+      } else {
+        error = null;
+        state = SoftphoneConnectionState.idle;
+      }
+      notifyListeners();
+    } catch (_) {
+      _edgeFail('Edge session end unconfirmed; no replacement');
+    } finally {
+      _edgeEnding = false;
+    }
+  }
+
   void _onWsJson(Map<String, dynamic> msg) {
     final type = '${msg['type'] ?? ''}';
     switch (type) {
@@ -253,6 +784,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         notifyListeners();
         break;
       case 'bridge.starting':
+        _activeBridgeId = msg['bridge_id']?.toString();
         unawaited(_stopRingtone());
         bridgeActive = false;
         state = SoftphoneConnectionState.inCall;
@@ -262,14 +794,27 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
         notifyListeners();
         break;
       case 'bridge.active':
+        _activeBridgeId = msg['bridge_id']?.toString();
         unawaited(_stopRingtone());
         bridgeActive = true;
         state = SoftphoneConnectionState.inCall;
         unawaited(_startLiveMedia());
         notifyListeners();
         break;
+      case 'bridge.media_detached':
+        if (msg['call_id'] == activeCallId &&
+            _activeBridgeId != null &&
+            msg['bridge_id'] == _activeBridgeId) {
+          _activeBridgeId = null;
+          bridgeActive = false;
+          unawaited(_stopLiveMedia());
+          // Media detachment is not confirmation that the call has ended.
+          notifyListeners();
+        }
+        break;
       case 'bridge.ended':
       case 'bridge.failed':
+        _activeBridgeId = null;
         unawaited(_stopRingtone());
         unawaited(_incomingNotif.cancelIncomingCall());
         bridgeActive = false;
@@ -378,6 +923,11 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> dial(String destination, {int? personId, int? leadId}) async {
+    if (usesEdgeRehearsal) {
+      if (personId != null || leadId != null) throw StateError('Edge CRM call metadata not supported');
+      await _edgeCall(destination, null);
+      return;
+    }
     final sid = sessionId;
     if (sid == null) throw StateError(telephonyL10n().telephonyGoOnlineFirst);
     if (!isReady || _ws == null || !_ws!.isConnected) {
@@ -396,6 +946,10 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> answer(int callId) async {
+    if (usesEdgeRehearsal) {
+      await _edgeCall(null, callId);
+      return;
+    }
     final sid = sessionId;
     if (sid == null) throw StateError(telephonyL10n().telephonyNoSession);
     if (_ws == null || !_ws!.isConnected) {
@@ -416,38 +970,121 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> rejectIncoming() => hangup();
 
   Future<void> hangup() async {
-    final callId = int.tryParse('${activeCall?['id'] ?? ''}');
-    final sid = sessionId;
-    final channel = '${activeCall?['channel'] ?? ''}'.trim();
-    await _stopRingtone();
-    await _incomingNotif.cancelIncomingCall();
-    _ws?.sendJson({
-      'type': 'hangup_media',
-      'reason': 'user_hangup',
-      if (sid != null) 'session_id': sid,
-      if (callId != null) 'call_id': callId,
-      if (channel.isNotEmpty) 'channel': channel,
-    });
-    if (callId != null) {
-      try {
-        await _api.controlCall(
-          businessId,
-          callId,
-          action: 'hangup',
-          extra: {
-            if (sid != null) 'session_id': sid,
-            if (channel.isNotEmpty) 'channel': channel,
-          },
-        );
-      } catch (_) {}
+    if (usesEdgeRehearsal) {
+      await _hangupEdge();
+      return;
     }
-    bridgeActive = false;
-    _outPcmBuf.clear();
-    _lastMicFrameAt = null;
-    await _stopLiveMedia();
-    activeCall = null;
-    state = SoftphoneConnectionState.registered;
-    notifyListeners();
+    if (_hangupPending) return;
+    _hangupPending = true;
+    final callId = activeCallId;
+    final sid = sessionId;
+    final originalCall = activeCall;
+    // A ringing inbound call may not yet be bound to this media session.
+    final inboundUnanswered = originalCall?['direction'] == 'inbound' &&
+        originalCall?['status'] == 'ringing' && !bridgeActive;
+    try {
+      if (_durableHangup && callId != null) {
+        final sameAttempt = _hangupCallId == callId && _hangupSessionId == sid;
+        if (!sameAttempt) {
+          _hangupCallId = callId;
+          _hangupSessionId = sid;
+          _hangupCommandId = null;
+          _hangupRequestId = TelephonyCommandRequest(const {}).requestId;
+        }
+        final key = authStore.apiKey;
+        bool current() => !_disposed && _wantOnline &&
+            sessionId == sid && activeCallId == callId &&
+            authStore.apiKey == key;
+        try {
+          if (_hangupCommandId == null) {
+            // A repeat tap after ambiguous submission uses the same UUID.
+            // A known command is observed with GET, never submitted again.
+            final result = await _api.controlCall(
+              businessId,
+              callId,
+              action: 'hangup',
+              requestId: _hangupRequestId,
+              extra: {
+                if (sid != null && !inboundUnanswered) 'session_id': sid,
+              },
+            );
+            if (!current()) return;
+            final id = result['command_id'];
+            if (id is! String || id.isEmpty) {
+              throw StateError('Hangup command identity missing');
+            }
+            _hangupCommandId = id;
+          }
+          final commandId = _hangupCommandId!;
+          _hangupObservation = 'pending';
+          notifyListeners();
+          // Bounded read-only observation; never infer call completion from
+          // acceptance or a single recorded terminal event.
+          for (var attempt = 0; attempt < 6 && current(); attempt++) {
+            final result = await _api.hangupStatus(businessId, callId, commandId);
+            if (!current()) return;
+            if (result['command_id'] != commandId || result['call_id'] != callId) {
+              throw StateError('Hangup status identity mismatch');
+            }
+            _hangupObservation = result['dispatch_status']?.toString();
+            notifyListeners();
+            if (result['call_end_recorded'] == true ||
+                const ['failed', 'expired', 'delivery_uncertain', 'acked']
+                    .contains(_hangupObservation)) {
+              break;
+            }
+            if (attempt < 5) {
+              await Future<void>.delayed(const Duration(seconds: 2));
+            }
+          }
+        } catch (e) {
+          if (current()) {
+            error = _friendlyError(e);
+            notifyListeners();
+          }
+        }
+        // Keep the current call visible; this branch never synthesizes an
+        // end event or sends a second PBX command through the media tunnel.
+        return;
+      } else {
+        // Legacy compatibility, or a bridge without a known call ID.
+        // The server resolves its current bridge; no raw AMI channel hints.
+        _ws?.sendJson({
+          'type': 'hangup_media',
+          'reason': 'user_hangup',
+          if (sid != null) 'session_id': sid,
+          if (callId != null) 'call_id': callId,
+        });
+        if (callId != null) {
+          try {
+            await _api.controlCall(
+              businessId,
+              callId,
+              action: 'hangup',
+              extra: {
+                if (sid != null && !inboundUnanswered) 'session_id': sid,
+              },
+            );
+          } catch (_) {}
+        }
+      }
+      // Do not tear down a different call/session that arrived during I/O.
+      if (sessionId != sid ||
+          (callId != null ? activeCallId != callId : !identical(activeCall, originalCall))) {
+        return;
+      }
+      await _stopRingtone();
+      await _incomingNotif.cancelIncomingCall();
+      bridgeActive = false;
+      _outPcmBuf.clear();
+      _lastMicFrameAt = null;
+      await _stopLiveMedia();
+      activeCall = null;
+      state = SoftphoneConnectionState.registered;
+      notifyListeners();
+    } finally {
+      _hangupPending = false;
+    }
   }
 
   String get incomingCallerNumber {
@@ -495,6 +1132,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _resolveIncomingCallId() async {
+    if (usesEdgeRehearsal) return;
     try {
       final res = await _api.listCalls(
         businessId,
@@ -543,14 +1181,45 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> sendDtmf(String digit) async {
+    if (usesEdgeRehearsal) {
+      final client = _requireEdgeCommand();
+      final id = activeCallId;
+      if (id == null || !bridgeActive || state != SoftphoneConnectionState.inCall ||
+          (_hangupCallId == id && _hangupSessionId == sessionId && _hangupRequestId != null)) {
+        throw StateError('No active edge bridge');
+      }
+      final socket = _ws!;
+      _edgeCommandBusy = true;
+      try {
+        await client.dtmf(id, digit);
+      } catch (_) {
+        if (_edgeSocketCurrent(client, socket)) {
+          error = 'Edge DTMF reservation unconfirmed; no automatic retry';
+          notifyListeners();
+        }
+        rethrow;
+      } finally {
+        _edgeCommandBusy = false;
+      }
+      return;
+    }
     final callId = int.tryParse('${activeCall?['id'] ?? ''}');
     final sid = sessionId;
     if (callId == null || sid == null) return;
-    _ws?.sendJson({'type': 'dtmf', 'digit': digit, 'call_id': callId});
-    await _api.softphoneDtmf(businessId, callId, {'digit': digit, 'session_id': sid});
+    // REST is the sole command enqueue path. Sending the same digit over
+    // WebSocket as well previously created a second independent command.
+    await _api.softphoneDtmf(
+      businessId,
+      callId,
+      {'digit': digit, 'session_id': sid},
+    );
   }
 
   Future<void> unregister() async {
+    if (usesEdgeRehearsal) {
+      await _unregisterEdge();
+      return;
+    }
     _wantOnline = false;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
@@ -587,8 +1256,173 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+
+  bool _handoffCurrent(EdgeOwnerHandoff handoff) =>
+      !_disposed && identical(_edgeHandoff,handoff) &&
+      _edgeKey != null && _edgeLoginCurrent(_edgeKey!) &&
+      handoff.state!='unconfirmed';
+
+  void _edgeOwnerTimeout(EdgeOwnerHandoff handoff) {
+    _edgeOwnerDeadline?.cancel();
+    _edgeOwnerDeadline=Timer(const Duration(seconds:35),() {
+      if (_handoffCurrent(handoff) && handoff.state!='released') {
+        _failEdgeHandoff(handoff,'Android ownership confirmation timed out');
+      }
+    });
+  }
+
+  Future<void> _cancelEdgeOwner(String lease) async {
+    try { await _keepAlive.releaseEdgeObserver(lease); } catch (_) {}
+  }
+
+  void _failEdgeHandoff(EdgeOwnerHandoff handoff,String message) {
+    if (!identical(_edgeHandoff,handoff) || _disposed) return;
+    handoff.fail();
+    _edgeOwnerDeadline?.cancel();
+    _edgeEnding=false;
+    _edgeTransport?.close();
+    _edgeFail(message);
+    // A cancel is not a release receipt. Retain the uncertain lease and
+    // block new registration even if a delayed event arrives later.
+    unawaited(_cancelEdgeOwner(handoff.lease));
+  }
+
+  bool _beginEdgeHandoff() {
+    final client=_edgeTransport;
+    final sid=sessionId;
+    final key=_edgeKey;
+    if (!_edgeConfig.allowsBackgroundObserver(businessId) ||
+        _edgeHandoff!=null || client==null || sid==null || key==null ||
+        !_edgeSessionCurrent(client) || !_wantOnline || _ws?.isConnected!=true ||
+        state!=SoftphoneConnectionState.registered || activeCall!=null || bridgeActive ||
+        _edgeCallAttempted || _edgeRegistering || _edgeEnding || _edgeCommandBusy ||
+        _edgeHeartbeatBusy || _hangupPending) return false;
+    final handoff=EdgeOwnerHandoff(lease:TelephonyCommandRequest(const {}).requestId,
+        previousSession:sid,businessId:businessId,pbxId:client.route.pbxId);
+    _edgeHandoff=handoff;
+    _edgeEnding=true;
+    _wantOnline=false;
+    _edgeIdleRecoveryEligible=false;
+    _heartbeat?.cancel();
+    _heartbeat=null;
+    state=SoftphoneConnectionState.connecting;
+    error=null;
+    _edgeOwnerTimeout(handoff);
+    notifyListeners();
+    unawaited(_transferEdgeOwner(handoff,client,key));
+    return true;
+  }
+
+  Future<void> _transferEdgeOwner(EdgeOwnerHandoff handoff,
+      EdgeSoftphoneTransport client,String key) async {
+    try {
+      // Never launch FGS from a background callback. Reuse an already running
+      // notification service; if missing, leave ownership unconfirmed.
+      if (!await _keepAlive.isRunning()) throw StateError('FGS unavailable');
+      if (!_handoffCurrent(handoff)) return;
+      await _stopLiveMedia();
+      await _media?.stop();
+      _media=null;
+      mediaReady=false;
+      if (!_handoffCurrent(handoff)) return;
+      // The old socket is closed by the Gateway after its durable DELETE.
+      // A callback from this socket is already fenced by _edgeEnding.
+      await client.endSession();
+      if (!_handoffCurrent(handoff)) return;
+      _ws?.disconnect();
+      _ws=null;
+      _edgeTransport=null;
+      sessionId=null;
+      mediaTicket=null;
+      session=null;
+      _edgeEnding=false;
+      if (!handoff.beginObserver()) throw StateError('Unexpected owner state');
+      _edgeOwnerTimeout(handoff);
+      final delivered=await _keepAlive.requestEdgeObserver(
+        businessId:businessId,lease:handoff.lease,previousSession:handoff.previousSession,
+        apiKey:key,stillCurrent:()=>_handoffCurrent(handoff) && handoff.state=='waiting_observer');
+      if (!_handoffCurrent(handoff)) return;
+      if (!delivered) throw StateError('Observer message not delivered');
+    } catch (_) {
+      if (_handoffCurrent(handoff)) {
+        _failEdgeHandoff(handoff,'Android ownership transfer unconfirmed');
+      }
+    }
+  }
+
+  void _onEdgeOwnerState(Map<String,dynamic> event) {
+    final handoff=_edgeHandoff;
+    if (handoff==null || !_handoffCurrent(handoff) || !handoff.accept(event)) return;
+    if (handoff.state=='unconfirmed') {
+      _failEdgeHandoff(handoff,'Android observer ownership unconfirmed');
+      return;
+    }
+    if (handoff.state=='online') {
+      _edgeOwnerDeadline?.cancel();
+      // Observer is not a callable/registered softphone.
+      state=SoftphoneConnectionState.idle;
+      notifyListeners();
+      if (_edgeAndroidForeground || handoff.returnRequested) {
+        handoff.requestReturn();
+        unawaited(_releaseEdgeOwner(handoff));
+      }
+    } else if (handoff.state=='released') {
+      _edgeOwnerDeadline?.cancel();
+      state=SoftphoneConnectionState.idle;
+      error=null;
+      if (handoff.discard) {
+        _edgeHandoff=null;
+        _edgeKey=null;
+      }
+      // An explicit Register consumes the released session exactly once.
+      notifyListeners();
+    }
+  }
+
+  Future<void> _releaseEdgeOwner(EdgeOwnerHandoff handoff) async {
+    if (!_handoffCurrent(handoff) || !handoff.beginRelease()) return;
+    _edgeOwnerTimeout(handoff);
+    state=SoftphoneConnectionState.connecting;
+    notifyListeners();
+    try {
+      if (!await _keepAlive.releaseEdgeObserver(handoff.lease) &&
+          _handoffCurrent(handoff) && handoff.state=='releasing') {
+        _failEdgeHandoff(handoff,'Android observer release not delivered');
+      }
+    } catch (_) {
+      if (_handoffCurrent(handoff) && handoff.state=='releasing') {
+        _failEdgeHandoff(handoff,'Android observer release unconfirmed');
+      }
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (usesEdgeRehearsal) {
+      if (supportsAndroidNotificationKeepAlive) {
+        if (state == AppLifecycleState.resumed) {
+          _edgeAndroidForeground = true;
+          final handoff=_edgeHandoff;
+          if (handoff!=null && _handoffCurrent(handoff)) {
+            handoff.requestReturn();
+            unawaited(_releaseEdgeOwner(handoff));
+          }
+        } else if (state == AppLifecycleState.paused ||
+            state == AppLifecycleState.hidden || state == AppLifecycleState.detached) {
+          if (_edgeAndroidForeground) {
+            _edgeAndroidForeground = false;
+            ++_edgeLifecycleEpoch;
+            if (_wantOnline || _edgeRegistering) {
+              if (state==AppLifecycleState.detached || !_beginEdgeHandoff()) {
+                _edgeFail('Android background handoff unavailable; call state unconfirmed',
+                    socketLoss: _wantOnline && !_edgeRegistering);
+              }
+            }
+          }
+        }
+      }
+      return;
+    }
     if (!_wantOnline) return;
     switch (state) {
       case AppLifecycleState.resumed:
@@ -610,6 +1444,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _onAppResumed() async {
+    if (usesEdgeRehearsal) return;
     await _keepAlive.updateUiAttached(true);
     await _restoreAndroidPresence();
     await _reclaimSoftphoneWsFromFgs();
@@ -617,6 +1452,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _restoreAndroidPresence() async {
+    if (usesEdgeRehearsal) return;
     if (!supportsAndroidNotificationKeepAlive) return;
     if (sessionId != null && sessionId!.isNotEmpty && mediaTicket != null && mediaTicket!.isNotEmpty) {
       return;
@@ -644,6 +1480,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _onAppBackgrounded({bool forceHandoff = false}) async {
+    if (usesEdgeRehearsal) return;
     await _keepAlive.updateUiAttached(false);
     // در حین مکالمه/زنگ WS را در UI نگه دار تا PCM قطع نشود
     if (!forceHandoff &&
@@ -662,6 +1499,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _enableAndroidPresence({required bool uiHoldingWs}) async {
+    if (usesEdgeRehearsal) return;
     if (!supportsAndroidNotificationKeepAlive) return;
     final apiKey = authStore.apiKey;
     final sid = sessionId;
@@ -681,7 +1519,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _reclaimSoftphoneWsFromFgs() async {
-    if (!_wantOnline) return;
+    if (usesEdgeRehearsal || !_wantOnline) return;
     final apiKey = authStore.apiKey;
     final sid = sessionId;
     final ticket = mediaTicket;
@@ -719,6 +1557,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _scheduleReconnect() {
+    if (usesEdgeRehearsal) return;
     if (!_wantOnline || !_uiHoldingWs) return;
     _reconnectTimer?.cancel();
     final delaySec = (1 << _reconnectAttempt.clamp(0, 4)).clamp(1, 16);
@@ -742,7 +1581,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _showIncomingNotification() async {
     final ext = '${activeCall?['extension'] ?? session?['extension'] ?? health?['extension'] ?? ''}'.trim();
     final extension = ext.isEmpty ? '—' : ext;
-    if (supportsSoftphoneIncomingNotifications) {
+    if (supportsSoftphoneIncomingNotifications && !usesEdgeRehearsal) {
       await _incomingNotif.showIncomingCall(
         caller: incomingCallerDisplay,
         extension: extension,
@@ -779,6 +1618,22 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _runHeartbeat() async {
+    if (usesEdgeRehearsal) {
+      final client = _edgeTransport;
+      final socket = _ws;
+      if (client == null || socket == null || !socket.isConnected ||
+          !_edgeSocketCurrent(client, socket) || _edgeHeartbeatBusy || _edgeCommandBusy) return;
+      _edgeHeartbeatBusy = true;
+      try {
+        final value = await client.heartbeat();
+        if (_edgeSocketCurrent(client, socket)) session = value;
+      } catch (_) {
+        if (_edgeSocketCurrent(client, socket)) _edgeFail('Edge heartbeat unconfirmed');
+      } finally {
+        _edgeHeartbeatBusy = false;
+      }
+      return;
+    }
     final sid = sessionId;
     if (sid == null || !_wantOnline) return;
     try {
@@ -825,6 +1680,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _handleIncomingAction(Map<String, dynamic> action) async {
+    if (usesEdgeRehearsal) return;
     final kind = '${action['kind'] ?? ''}';
     if (kind != 'softphone_incoming') return;
     final act = '${action['action'] ?? ''}';
@@ -861,6 +1717,7 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _onFgsSoftphoneMessage(Map<String, dynamic> msg) {
+    if (usesEdgeRehearsal) return;
     final type = '${msg['type'] ?? ''}';
     if (type == 'softphone_session_replaced') {
       final sid = '${msg['session_id'] ?? ''}'.trim();
@@ -892,6 +1749,18 @@ class SoftphoneEngine extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _disposed = true;
+    if (usesEdgeRehearsal) {
+      authStore.removeListener(_edgeAuthChanged);
+      _edgeOwnerDeadline?.cancel();
+      _keepAlive.setOnSoftphoneMessage(null);
+      final handoff=_edgeHandoff;
+      if (handoff != null && handoff.state!='released') {
+        handoff.fail();
+        unawaited(_cancelEdgeOwner(handoff.lease));
+      }
+      _edgeTransport?.close();
+    }
     WidgetsBinding.instance.removeObserver(this);
     _wantOnline = false;
     _reconnectTimer?.cancel();
@@ -919,7 +1788,8 @@ class SoftphoneEngineStore {
   int? _businessId;
 
   SoftphoneEngine obtain({required int businessId, required AuthStore authStore}) {
-    if (_engine != null && _businessId == businessId) return _engine!;
+    if (_engine != null && _businessId == businessId &&
+        identical(_engine!.authStore, authStore)) return _engine!;
     _engine?.dispose();
     _engine = SoftphoneEngine(businessId: businessId, authStore: authStore);
     _businessId = businessId;

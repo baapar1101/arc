@@ -1,0 +1,127 @@
+name: ARC private Blob adapter
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'hesabixAPI/**'
+      - '.github/workflows/validate-arc-private-blob.yml'
+permissions:
+  contents: read
+jobs:
+  blob-adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact release source SHA
+        working-directory: .
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
+          echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SDK and focused test dependencies
+        run: python -m pip install 'vercel-blob>=0.5.0,<1.0' fastapi pytest pytest-asyncio
+      - name: Validate Python adapter
+        working-directory: hesabixAPI
+        run: |
+          python -m py_compile app/services/private_blob_storage.py app/services/file_storage_service.py
+          python -m pytest --noconftest tests/test_arc_private_blob.py tests/test_arc_staging_blob_preflight.py tests/test_arc_platform_preview_cors.py tests/test_arc_platform_backend_package.py -q
+      - name: Build and verify pinned platform backend package
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/arc-platform-backend"
+          python hesabixAPI/arc_platform_backend_package.py build "$package" --repo . --sha "$ARC_EXPECTED_SOURCE_SHA"
+          python hesabixAPI/arc_platform_backend_package.py verify "$package" --repo . --sha "$ARC_EXPECTED_SOURCE_SHA"
+          python -m py_compile "$package/vercel_entry.py" "$package/arc_staging_blob_preflight.py"
+          rm -rf "$package/__pycache__"
+          python hesabixAPI/arc_platform_backend_package.py verify "$package" --repo . --sha "$ARC_EXPECTED_SOURCE_SHA"
+      - name: Qualify exact platform container without external runtime network
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/arc-platform-backend"
+          python hesabixAPI/arc_platform_backend_package.py verify "$package" --repo . --sha "$ARC_EXPECTED_SOURCE_SHA"
+          image="arc-platform-ci:$ARC_EXPECTED_SOURCE_SHA"
+          docker build --pull --tag "$image" "$package"
+          container=""
+          cleanup() {
+            if [ -n "$container" ]; then
+              docker rm -f "$container" >/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
+          test "$(docker image inspect --format '{{.Config.User}}' "$image")" = 10001
+          container="$(docker run -d --network none --read-only --cap-drop ALL --security-opt no-new-privileges --env PORT=8080 --env VERCEL_ENV=preview --env ARC_PREVIEW_UI_ORIGIN=https://arc-staging-crm-baapar1101s-projects.vercel.app --env ARC_PREVIEW_BLOB_SMOKE=1 --env ARC_PREVIEW_WS_SMOKE=1 "$image")"
+          test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$container")" = none
+          docker exec -i "$container" python - "$ARC_EXPECTED_SOURCE_SHA" <<'PY'
+          import json
+          import os
+          import sys
+          import time
+          from urllib.error import HTTPError, URLError
+          from urllib.request import Request, urlopen
+
+          assert os.getuid() == 10001
+          origin = "https://arc-staging-crm-baapar1101s-projects.vercel.app"
+          def request(path, origin=None):
+              headers = {} if origin is None else {"Origin": origin}
+              try:
+                  response = urlopen(Request("http://127.0.0.1:8080" + path, headers=headers), timeout=2)
+              except HTTPError as error:
+                  response = error
+              with response:
+                  return response.code, response.headers, json.loads(response.read())
+          for _ in range(30):
+              try:
+                  status, headers, body = request("/__arc/platform", origin)
+                  break
+              except (URLError, TimeoutError):
+                  time.sleep(1)
+          else:
+              raise RuntimeError("Platform container did not start")
+          assert status == 200
+          assert body["source"] == sys.argv[1] and body["source_origin"] == "build_receipt"
+          assert body["mode"] == "isolated-platform-preview"
+          for key in ("business_api_enabled", "database_verified", "ws_probe_enabled", "production_ready"):
+              assert body[key] is False
+          assert body["blob_roundtrip"] == "not_requested"
+          assert headers["Access-Control-Allow-Origin"] == origin
+          assert headers["Vary"] == "Origin"
+          def no_store(headers):
+              for key in ("Cache-Control", "CDN-Cache-Control", "Vercel-CDN-Cache-Control"):
+                  assert headers[key] == "no-store"
+              assert headers["X-Robots-Tag"] == "noindex, nofollow"
+          no_store(headers)
+          status, headers, _ = request("/__arc/platform", "https://unapproved.example.invalid")
+          assert status == 200 and "Access-Control-Allow-Origin" not in headers
+          no_store(headers)
+          for path in ("/api/v1/health", "/docs", "/openapi.json"):
+              status, headers, body = request(path, origin)
+              assert status == 503 and body["code"] == "ARC_PLATFORM_PREVIEW_ONLY"
+              assert "Access-Control-Allow-Origin" not in headers
+              no_store(headers)
+          print("ARC_PLATFORM_CONTAINER_VERIFIED", sys.argv[1], "nonroot=true network=none probes=disabled")
+          PY
+          python hesabixAPI/arc_platform_backend_package.py verify "$package" --repo . --sha "$ARC_EXPECTED_SOURCE_SHA"
+      - name: Upload verified platform backend source package
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-platform-backend
+          path: ${{ runner.temp }}/arc-platform-backend/
+          if-no-files-found: error
+          retention-days: 7

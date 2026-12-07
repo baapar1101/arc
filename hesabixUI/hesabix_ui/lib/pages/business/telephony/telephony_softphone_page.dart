@@ -171,6 +171,13 @@ class _TelephonySoftphonePageState extends State<TelephonySoftphonePage> {
                   _chip(scheme, t.telephonyLocalAudio, _engine.mediaReady ? t.telephonyReady : t.telephonyOff),
                 ],
               ),
+              if (_engine.hangupObservation != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  '${t.telephonyHangup}: ${_engine.hangupObservation}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               if (_engine.error != null) ...[
                 const SizedBox(height: 12),
                 Material(

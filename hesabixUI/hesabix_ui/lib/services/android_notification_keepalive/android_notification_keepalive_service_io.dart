@@ -6,6 +6,7 @@ import '../../config/brand_config.dart';
 import '../../core/android_notification_keepalive_platform.dart';
 import '../../core/android_notification_prefs.dart';
 import '../system_notifications/android_notification_content_builder.dart';
+import '../telephony/edge_softphone_route.dart';
 import 'hesabix_notification_keepalive_task_handler.dart';
 
 /// Starts/stops Android foreground keep-alive for the notifications WebSocket.
@@ -92,6 +93,27 @@ class AndroidNotificationKeepAliveService {
     return FlutterForegroundTask.isRunningService;
   }
 
+  /// Use only an already-running notification FGS; no background launch
+  /// or persisted Edge credentials. Delivery is not ownership confirmation.
+  Future<bool> requestEdgeObserver({required int businessId, required String lease,
+      required String previousSession, required String apiKey,
+      bool Function()? stillCurrent}) async {
+    if (!EdgeSoftphoneConfig.build.allowsBackgroundObserver(businessId) ||
+        !EdgeSoftphoneRoute.validUuid(lease) ||
+        !EdgeSoftphoneRoute.validUuid(previousSession) || apiKey.isEmpty ||
+        !await isRunning() || (stillCurrent != null && !stillCurrent())) return false;
+    FlutterForegroundTask.sendDataToTask({'type':'softphoneEdgeObserve',
+      'business_id':businessId,'lease':lease,'previous_session':previousSession,
+      'api_key':apiKey});
+    return true;
+  }
+
+  Future<bool> releaseEdgeObserver(String lease) async {
+    if (!EdgeSoftphoneRoute.validUuid(lease) || !await isRunning()) return false;
+    FlutterForegroundTask.sendDataToTask({'type':'softphoneEdgeRelease','lease':lease});
+    return true;
+  }
+
   /// Softphone online: ensure FGS runs and can hold softphone WS when UI is backgrounded/killed.
   Future<void> enableSoftphonePresence({
     required String apiKey,
@@ -104,6 +126,9 @@ class AndroidNotificationKeepAliveService {
     bool uiHoldingWs = true,
   }) async {
     if (!supportsAndroidNotificationKeepAlive) return;
+    if (EdgeSoftphoneConfig.build.blocksLegacyFgs(businessId)) {
+      throw StateError('Legacy FGS is not allowed for the scoped Edge business');
+    }
     if (apiKey.isEmpty || sessionId.isEmpty || mediaTicket.isEmpty) return;
     await ensureInitialized();
 
@@ -290,6 +315,7 @@ class AndroidNotificationKeepAliveService {
     final sessionId = await FlutterForegroundTask.getData<String>(key: 'softphoneSessionId');
     final mediaTicket = await FlutterForegroundTask.getData<String>(key: 'softphoneMediaTicket');
     final businessId = await FlutterForegroundTask.getData<int>(key: 'softphoneBusinessId');
+    if (EdgeSoftphoneConfig.build.blocksLegacyFgs(businessId)) return null;
     if (sessionId == null || sessionId.isEmpty || mediaTicket == null || mediaTicket.isEmpty) {
       return null;
     }

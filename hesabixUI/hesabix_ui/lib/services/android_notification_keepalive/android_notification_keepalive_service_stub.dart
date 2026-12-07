@@ -22,6 +22,12 @@ class AndroidNotificationKeepAliveService {
 
   void setOnSoftphoneMessage(void Function(Map<String, dynamic> msg)? handler) {}
 
+  Future<bool> requestEdgeObserver({required int businessId, required String lease,
+      required String previousSession, required String apiKey,
+      bool Function()? stillCurrent}) async => false;
+
+  Future<bool> releaseEdgeObserver(String lease) async => false;
+
   Future<void> enableSoftphonePresence({
     required String apiKey,
     required int businessId,

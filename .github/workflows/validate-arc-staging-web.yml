@@ -1,0 +1,180 @@
+name: ARC staging web build qualification
+on:
+  pull_request:
+    branches: [integration/reconcile-master-20261125]
+    paths:
+      - 'hesabixUI/hesabix_ui/**'
+      - '.github/workflows/validate-arc-staging-web.yml'
+      - 'tools/release/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ARC_STAGING_UI_ORIGIN: https://ui.example.invalid
+      ARC_STAGING_API_ORIGIN: https://api.example.invalid
+      ARC_STAGING_EDGE_ORIGIN: https://edge.example.invalid
+      ARC_STAGING_BUSINESS_ID: '201'
+      ARC_STAGING_PBX_ID: '101'
+    defaults:
+      run:
+        working-directory: hesabixUI/hesabix_ui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact release source SHA
+        working-directory: .
+        shell: bash
+        env:
+          ARC_EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$ARC_EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$ARC_EXPECTED_SOURCE_SHA"
+          echo "ARC_CI_SOURCE_VERIFIED=$ARC_EXPECTED_SOURCE_SHA"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+          cache: true
+      - name: Validate read-only CI qualification rules
+        working-directory: .
+        run: python3 -m unittest discover -s tools/release -p 'test_*.py'
+      - name: Validate build guard before Flutter invocation
+        run: |
+          set -euo pipefail
+          export ARC_STAGING_SOURCE_SHA="$(git rev-parse HEAD)"
+          bash -n tool/build_arc_staging_web.sh
+          mkdir -p "$RUNNER_TEMP/arc-denied-bin"
+          printf '#!/bin/sh\ntouch "$RUNNER_TEMP/arc-unexpected-flutter"\nexit 99\n' > "$RUNNER_TEMP/arc-denied-bin/flutter"
+          chmod +x "$RUNNER_TEMP/arc-denied-bin/flutter"
+          reject() {
+            if env PATH="$RUNNER_TEMP/arc-denied-bin:$PATH" "$@" bash tool/build_arc_staging_web.sh; then
+              echo "Invalid staging configuration unexpectedly accepted"
+              exit 1
+            fi
+            test ! -e "$RUNNER_TEMP/arc-unexpected-flutter"
+          }
+          reject ARC_STAGING_SOURCE_SHA=0000000000000000000000000000000000000000
+          reject ARC_STAGING_API_ORIGIN=
+          reject ARC_STAGING_API_ORIGIN=https://tamastore.ir
+          reject ARC_STAGING_EDGE_ORIGIN=https://tamastore.ir
+          reject ARC_STAGING_API_ORIGIN=https://arc-api-black.vercel.app
+          reject ARC_STAGING_UI_ORIGIN=https://arc-crm-baapar1101s-projects.vercel.app
+          reject ARC_STAGING_API_ORIGIN="$ARC_STAGING_UI_ORIGIN"
+          reject ARC_STAGING_EDGE_ORIGIN="$ARC_STAGING_API_ORIGIN"
+          reject ARC_STAGING_API_ORIGIN=https://api.example.invalid/path
+          reject ARC_STAGING_API_ORIGIN=https://api.example.invalid:443
+          reject ARC_STAGING_BUSINESS_ID=0
+          reject ARC_STAGING_PBX_ID=2147483648
+          echo "ARC_STAGING_INVALID_CONFIG_REJECTED"
+      - name: Build exact source with synthetic staging origins
+        run: |
+          export ARC_STAGING_SOURCE_SHA="$(git rev-parse HEAD)"
+          bash tool/build_arc_staging_web.sh
+          python3 tool/arc_staging_web_artifact.py verify build/web --sha "$ARC_STAGING_SOURCE_SHA"
+          echo "ARC_STAGING_WEB_CI_SOURCE_RECEIPT_VERIFIED"
+      - name: Rehearse generated CSP in real Chromium
+        run: |
+          python3 -m pip install 'playwright>=1.48,<2' 'Pillow>=11,<13'
+          python3 -m playwright install --with-deps chromium
+          python3 ../../tools/release/arc_browser_csp_rehearsal.py build/web
+      - name: Validate staging and existing origin rules
+        run: flutter test test/app_config_test.dart
+
+      - name: Verify final synthetic artifact before export
+        run: |
+          python3 tool/arc_staging_web_artifact.py verify build/web --sha "$(git rev-parse HEAD)"
+      - name: Reject unexpected hidden files before synthetic export
+        run: |
+          test -z "$(find build/web -mindepth 1 -name '.*' ! -path 'build/web/.last_build_id' -print -quit)"
+      - name: Upload synthetic-origin web rehearsal artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-staging-web-synthetic-rehearsal-${{ github.event.pull_request.head.sha || github.sha }}
+          path: hesabixUI/hesabix_ui/build/web/
+          if-no-files-found: error
+          # The Flutter build ID is inventoried in the signed-off receipt.
+          # Only that hidden file is permitted by the preceding gate.
+          include-hidden-files: true
+          retention-days: 3
+
+      # Use the protected project alias, not an immutable deployment hostname.
+      - name: Build platform-only Flutter for dedicated staging origins
+        env:
+          ARC_STAGING_PROFILE: platform-only
+          ARC_STAGING_UI_ORIGIN: https://arc-staging-crm-baapar1101s-projects.vercel.app
+          ARC_STAGING_API_ORIGIN: https://arc-staging-api-baapar1101s-projects.vercel.app
+          ARC_STAGING_EDGE_ORIGIN: ''
+          ARC_STAGING_BUSINESS_ID: ''
+          ARC_STAGING_PBX_ID: ''
+        run: |
+          set -euo pipefail
+          export ARC_STAGING_SOURCE_SHA="$(git rev-parse HEAD)"
+          # Flutter can update tracked generated files and lockfiles. Never
+          # reuse a source checkout after another build, or reset its changes.
+          git status --porcelain --untracked-files=no
+          fresh="$RUNNER_TEMP/arc-platform-source"
+          test ! -e "$fresh"
+          git worktree add --detach "$fresh" "$ARC_STAGING_SOURCE_SHA"
+          cd "$fresh/hesabixUI/hesabix_ui"
+          test "$(git rev-parse HEAD)" = "$ARC_STAGING_SOURCE_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          bash tool/build_arc_staging_web.sh
+          python3 tool/arc_staging_web_artifact.py verify build/web --sha "$ARC_STAGING_SOURCE_SHA"
+          python3 ../../tools/release/arc_browser_csp_rehearsal.py build/web
+      - name: Reject unexpected hidden files before platform export
+        run: |
+          cd "$RUNNER_TEMP/arc-platform-source/hesabixUI/hesabix_ui"
+          test -z "$(find build/web -mindepth 1 -name '.*' ! -path 'build/web/.last_build_id' -print -quit)"
+      - name: Upload platform-only real-origin rehearsal artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-staging-web-platform-only-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/arc-platform-source/hesabixUI/hesabix_ui/build/web/
+          if-no-files-found: error
+          # The Flutter build ID is inventoried in the signed-off receipt.
+          # Only that hidden file is permitted by the preceding gate.
+          include-hidden-files: true
+          retention-days: 3
+
+      - name: Download exported synthetic artifact for round-trip verification
+        uses: actions/download-artifact@v4
+        with:
+          name: arc-staging-web-synthetic-rehearsal-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/arc-exported-synthetic
+      - name: Verify downloaded synthetic artifact
+        run: |
+          python3 tool/arc_staging_web_artifact.py verify "$RUNNER_TEMP/arc-exported-synthetic" --sha "$(git rev-parse HEAD)"
+      - name: Download exported platform artifact for round-trip verification
+        uses: actions/download-artifact@v4
+        with:
+          name: arc-staging-web-platform-only-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/arc-exported-platform
+      - name: Verify downloaded platform artifact
+        env:
+          ARC_STAGING_PROFILE: platform-only
+          ARC_STAGING_UI_ORIGIN: https://arc-staging-crm-baapar1101s-projects.vercel.app
+          ARC_STAGING_API_ORIGIN: https://arc-staging-api-baapar1101s-projects.vercel.app
+          ARC_STAGING_EDGE_ORIGIN: ''
+          ARC_STAGING_BUSINESS_ID: ''
+          ARC_STAGING_PBX_ID: ''
+        run: |
+          python3 tool/arc_staging_web_artifact.py verify "$RUNNER_TEMP/arc-exported-platform" --sha "$(git rev-parse HEAD)"
+      - name: Render round-trip platform artifact in Chromium (no live credentials)
+        run: |
+          python3 ../../tools/release/arc_platform_artifact_render.py "$RUNNER_TEMP/arc-exported-platform" --screenshot "$RUNNER_TEMP/arc-render-evidence/platform-render.png"
+      - name: Upload isolated Chromium render evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arc-platform-render-evidence-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/arc-render-evidence/
+          if-no-files-found: ignore
+          retention-days: 3
+

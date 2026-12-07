@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, Body, Depends, Header, Query, Request
+from fastapi import APIRouter, Body, Depends, Header, Query, Request, Response
 from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
@@ -513,6 +513,26 @@ def lookup_number(
 # ─── Connector endpoints ────────────────────────────────────────────────────
 
 
+@router.get("/connector/preflight",include_in_schema=False)
+def connector_preflight(
+	request: Request,
+	response: Response,
+	nonce: str = Query(...,min_length=32,max_length=32,pattern=r"^[0-9a-f]{32}$"),
+	authorization: Optional[str] = Header(None),
+	x_hesabix_business_id: Optional[int] = Header(None,alias="X-Hesabix-Business-Id"),
+	x_hesabix_pbx_id: Optional[int] = Header(None,alias="X-Hesabix-Pbx-Id"),
+	db: Session = Depends(get_db),
+) -> dict:
+	"""Authentication and route verification only. No dispatch or heartbeat."""
+	response.headers["Cache-Control"] = "no-store"
+	if not x_hesabix_business_id or x_hesabix_business_id<1 or not x_hesabix_pbx_id or x_hesabix_pbx_id<1:
+		raise ApiError("BUSINESS_AND_PBX_REQUIRED","BUSINESS_AND_PBX_REQUIRED",http_status=400)
+	pbx = svc.authenticate_connector(db,token=_bearer_token(authorization),
+		business_id=x_hesabix_business_id,pbx_id=x_hesabix_pbx_id)
+	return _resp({"protocol":"arc-connector-preflight-v1","nonce":nonce,
+		"business_id":pbx.business_id,"pbx_id":pbx.id,"authorized":True},request)
+
+
 @router.post(
 	"/connector/heartbeat",
 	summary="heartbeat کانکتور PBX",
@@ -795,9 +815,28 @@ def control_call(
 			call_id=call_id,
 			target=payload.get("target"),
 			session_id=str(payload.get("session_id") or "") or None,
+			request_id=payload.get("request_id"),
 		),
 		request,
 	)
+
+
+@router.get("/business/{business_id}/calls/{call_id}/hangup-status/{command_id}", summary="وضعیت فرمان قطع تماس")
+def hangup_status(
+	request: Request,
+	business_id: int,
+	call_id: int,
+	command_id: str,
+	_: None = Depends(locale_dependency),
+	__: None = Depends(require_business_access_dep),
+	___: None = Depends(require_telephony_plugin_active()),
+	____: None = Depends(require_business_permission_dep("telephony", "control_calls")),
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+) -> dict:
+	from app.services.telephony.command_status import read_hangup_status
+
+	return _resp(read_hangup_status(db, ctx, business_id, call_id, command_id), request)
 
 
 @router.get("/business/{business_id}/ops/metrics", summary="متریک عملیاتی تلفن", description="بدون فایل ضبط. ابزار MCP: `get_telephony_ops_metrics`.")
@@ -1130,7 +1169,7 @@ def softphone_dtmf(
 	digit = str((payload or {}).get("digit") or "")
 	session_id = (payload or {}).get("session_id")
 	return _resp(
-		soft_svc.enqueue_dtmf(db, business_id, ctx.get_user_id(), call_id, digit, session_id=session_id),
+		soft_svc.enqueue_dtmf(db, business_id, ctx.get_user_id(), call_id, digit, session_id=session_id, request_id=(payload or {}).get("request_id")),
 		request,
 	)
 

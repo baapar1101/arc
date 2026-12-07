@@ -1,0 +1,22 @@
+# Staging template only. Linux PBX host, never apply to a live installation
+# without explicit scope, dedicated test credentials and a maintenance plan.
+services:
+  arc-media-edge:
+    image: arc-media-edge:staging
+    network_mode: host
+    init: true
+    user: "10001:10001"
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 768m
+    stop_grace_period: 30s
+    env_file:
+      - ./edge.staging.env
+    volumes:
+      - ./certs:/run/arc-tls:ro
+      - ./journal:/var/lib/arc-connector
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m

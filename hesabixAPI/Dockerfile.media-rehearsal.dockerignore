@@ -1,0 +1,17 @@
+**
+!requirements.media-rehearsal.txt
+!arc_media_rehearsal.py
+!app/
+!app/core/
+!app/core/managed_redis.py
+!app/services/
+!app/services/telephony/
+!app/services/telephony/distributed_ownership.py
+!app/services/telephony/distributed_routing.py
+!app/services/telephony/distributed_gateway.py
+!app/services/telephony/gateway_grants.py
+!app/services/telephony/gateway_lifecycle.py
+!app/services/telephony/gateway_revocation_events.py
+!app/services/telephony/gateway_runtime.py
+!app/services/telephony/gateway_supervisor.py
+!app/services/telephony/gateway_websocket.py

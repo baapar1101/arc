@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
@@ -27,11 +26,7 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 
 settings = get_settings()
-# استفاده از رمز از .env (pydantic-settings)؛ override فقط اگر DB_PASSWORD در محیط ست شده
-if (pw := os.getenv('DB_PASSWORD')) is not None:
-    settings.db_password = pw
-from urllib.parse import quote_plus
-dsn = f"postgresql+psycopg2://{settings.db_user}:{quote_plus(settings.db_password)}@{settings.db_host}:{settings.db_port}/{settings.db_name}"
+dsn = settings.migration_postgresql_dsn
 # Set DSN directly in attributes to avoid ConfigParser % interpolation issues
 config.attributes['sqlalchemy.url'] = dsn
 
@@ -39,7 +34,7 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-    url = config.get_main_option("sqlalchemy.url")
+    url = config.attributes["sqlalchemy.url"]
     context.configure(
         url=url,
         target_metadata=target_metadata,
