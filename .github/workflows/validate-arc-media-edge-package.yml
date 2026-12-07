@@ -4,6 +4,7 @@ on:
     branches: [integration/reconcile-master-20261125]
     paths:
       - 'docker/media-edge/**'
+      - 'docker/hybrid-backend/**'
       - 'tools/release/**'
       - 'hesabixAPI/app/**'
       - 'hesabixAPI/adapters/**'
@@ -155,6 +156,20 @@ jobs:
           Path(os.environ["RUNNER_TEMP"], "arc-media-edge-offline.json").write_text(
               json.dumps(result, sort_keys=True) + "\n")
           PY
+      - name: Verify isolated hybrid backend container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -f docker/hybrid-backend/Dockerfile -t arc-hybrid-rehearsal:ci .
+          test "$(docker image inspect --format '{{.Config.User}}' arc-hybrid-rehearsal:ci)" = "10001:10001"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint python arc-hybrid-rehearsal:ci -c 'import os, sys; from arc_staging_connector_readonly import create_app; assert os.getuid() == 10001; assert "app.main" not in sys.modules'
+          set +e
+          output="$(docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges arc-hybrid-rehearsal:ci --check-config 2>&1)"
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+          test "$output" = ARC_HYBRID_REHEARSAL_REFUSED
+          echo "ARC_HYBRID_PACKAGE_IMPORT_AND_REFUSAL_VERIFIED"
       - name: Upload offline edge qualification receipt
         uses: actions/upload-artifact@v4
         with:
