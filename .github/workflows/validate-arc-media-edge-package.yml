@@ -107,6 +107,7 @@ jobs:
               "$@" arc-media-edge:ci --check-config
           }
           test "$(run_config)" = 'ARC_EDGE_CONFIG_VALID (no connections opened)'
+          echo "ARC_EDGE_CONFIG_CASE_PASS valid"
           refuse() {
             local output rc
             set +e
@@ -117,12 +118,19 @@ jobs:
             [[ "$output" =~ ^ARC_EDGE_REFUSED:\ [A-Za-z_][A-Za-z0-9_]*$ ]]
           }
           refuse -e ARC_EDGE_EXPECTED_DB_HOST=wrong.example.invalid
+          echo "ARC_EDGE_CONFIG_CASE_PASS wrong-db"
           refuse -e ARC_EDGE_EXPECTED_MEDIA_TARGET=queue.example.invalid:6379 -e ARC_MEDIA_REDIS_URL=rediss://default:disposable-ci-only@queue.example.invalid:6379/0
+          echo "ARC_EDGE_CONFIG_CASE_PASS shared-redis"
           refuse -e AMI_HOST=192.0.2.1
+          echo "ARC_EDGE_CONFIG_CASE_PASS non-loopback-ami"
           refuse -e ARC_EDGE_STAGING_ENABLE=0
+          echo "ARC_EDGE_CONFIG_CASE_PASS disabled-staging"
           refuse -e HESABIX_API_URL=http://api.example.invalid
-          chmod 644 "$work/tls/edge.key"
+          echo "ARC_EDGE_CONFIG_CASE_PASS insecure-api"
+          # The fixture key is owned by container UID 10001 at this point.
+          sudo chmod 644 "$work/tls/edge.key"
           refuse
+          echo "ARC_EDGE_CONFIG_CASE_PASS unsafe-key-mode"
           test -z "$(sudo find "$work/journal" -mindepth 1 -print -quit)"
           echo "ARC_MEDIA_EDGE_OFFLINE_CONFIG_VERIFIED $ARC_EXPECTED_SOURCE_SHA cases=7 network=none"
           export ARC_EDGE_IMAGE_ID="$(docker image inspect --format '{{.Id}}' arc-media-edge:ci)"
