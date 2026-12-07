@@ -36,7 +36,7 @@ jobs:
         run: python3 -m unittest -v test_arc_release_ci
       - name: Verify offline Linux host inventory contract
         working-directory: docker/media-edge
-        run: python3 -m unittest -v test_host_readiness
+        run: python3 -m unittest -v test_host_readiness test_evidence_readiness
       - name: Build non-root private edge package
         run: docker build --file docker/media-edge/Dockerfile --tag arc-media-edge:ci .
       - name: Verify entrypoint and refuse unconfigured startup
