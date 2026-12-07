@@ -1585,8 +1585,9 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
     asyncio.run(scenario())
 
 @pytest.mark.skipif(os.getenv("ARC_REDIS_TLS_CI") != "1", reason="disposable TLS Redis only")
-def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypatch):
-    """Two real calls share one PBX and tunnel, never a DTMF identity or fence."""
+@pytest.mark.parametrize("session_count",[2,4])
+def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypatch,session_count):
+    """Independent synthetic calls share a PBX/tunnel, never a DTMF identity."""
     import asyncio
     from adapters.db.models.api_key import ApiKey
     from adapters.db.models.user import User
@@ -1602,11 +1603,11 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
 
     token=hash_api_key("ci-shared-connector")
     observations=[BridgeObservation(201,101,str(uuid.uuid4()),301+i,1+i,
-        str(uuid.uuid4()),str(uuid.uuid4())) for i in range(2)]
+        str(uuid.uuid4()),str(uuid.uuid4())) for i in range(session_count)]
     fences=[obs.new_fence() for obs in observations]
-    keys=["ci-dtmf-key-1","ci-dtmf-key-2"]
-    tickets=[hash_api_key("ci-dtmf-ticket-"+str(i)) for i in range(2)]
-    channels=["PJSIP/ci-0001","PJSIP/ci-0002"]
+    keys=["ci-dtmf-key-"+str(i+1) for i in range(session_count)]
+    tickets=[hash_api_key("ci-dtmf-ticket-"+str(i)) for i in range(session_count)]
+    channels=[f"PJSIP/ci-{i+1:04d}" for i in range(session_count)]
     now=datetime.utcnow()
     with store.engine.begin() as conn:
         conn.execute(sa.text(f"CREATE SEQUENCE {store.schema}.ci_dtmf_seq START 1000"))
@@ -1644,7 +1645,7 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
     monkeypatch.setattr(auth,"check_telephony_plugin_active",lambda db,business:business==201)
     monkeypatch.setattr(auth,"has_telephony_perm",lambda ctx,db,business,action:action=="softphone")
     monkeypatch.setattr(auth_dep,"_user_can_access_business",lambda db,user,business:
-        user in (1,2) and business==201)
+        1<=user<=session_count and business==201)
 
     def enqueue(i,request_id,*,target=None):
         j=i if target is None else target
@@ -1667,14 +1668,14 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
             assert enqueue(0,str(uuid.uuid4()),target=1)[0]==409
             assert enqueue(1,str(uuid.uuid4()),target=0)[0]==409
             shared_request=str(uuid.uuid4())
-            barrier=Barrier(2)
+            barrier=Barrier(session_count)
             def reserve(i):
                 barrier.wait(timeout=5)
                 return enqueue(i,shared_request)
-            results=await asyncio.gather(*(asyncio.to_thread(reserve,i) for i in range(2)))
+            results=await asyncio.gather(*(asyncio.to_thread(reserve,i) for i in range(session_count)))
             assert all(code==200 and not value["replayed"] for code,value in results)
             ids=[value["command_id"] for _,value in results]
-            assert len(set(ids))==2
+            assert len(set(ids))==session_count
             # A burst against one occupied call must not accumulate queue rows
             # or delay the other call behind extra accepted digits.
             for _ in range(8):
@@ -1683,9 +1684,9 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
                 pending=db.query(TelephonyCommand).filter_by(
                     command_type="softphone_dtmf",status="pending").all()
                 assert {row.command_id for row in pending}==set(ids)
-            batches=await asyncio.gather(asyncio.to_thread(poll,1),asyncio.to_thread(poll,1))
+            batches=await asyncio.gather(*(asyncio.to_thread(poll,1) for _ in range(session_count)))
             dispatched={row["command_id"]:row for batch in batches for row in batch}
-            assert sum(map(len,batches))==2 and set(dispatched)==set(ids)
+            assert sum(map(len,batches))==session_count and set(dispatched)==set(ids)
             for i,cid in enumerate(ids):
                 row=dispatched[cid]
                 obs=observations[i]
@@ -1696,8 +1697,9 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
             # enqueue a new digit without waiting for A's terminal result.
             assert enqueue(0,str(uuid.uuid4()))[0]==409
             with store.factory() as db:
-                ack_command(db,db.get(TelephonyPbxConnection,101),ids[1],
-                    {"accepted":True,"dispatch_state":"ami_confirmed"})
+                for cid in ids[1:]:
+                    ack_command(db,db.get(TelephonyPbxConnection,101),cid,
+                        {"accepted":True,"dispatch_state":"ami_confirmed"})
             code,next_b=enqueue(1,str(uuid.uuid4()))
             assert code==200 and not next_b["replayed"]
             rows=poll(1)
@@ -1711,13 +1713,14 @@ def test_concurrent_dtmf_two_sessions_selective_fence_revocation(store,monkeypat
                         {"accepted":True,"dispatch_state":"ami_confirmed"})
             assert not poll()
             # New requests on both sessions, then revoke only the first fence.
-            results=[enqueue(i,str(uuid.uuid4())) for i in range(2)]
+            results=[enqueue(i,str(uuid.uuid4())) for i in range(session_count)]
             assert all(code==200 for code,_ in results)
-            denied_id,live_id=[value["command_id"] for _,value in results]
+            denied_id,*live_ids=[value["command_id"] for _,value in results]
             assert await grants.revoke(fences[0])
             rows=poll()
-            assert len(rows)==1 and rows[0]["command_id"]==live_id
-            assert rows[0]["session_id"]==observations[1].session_id
+            assert len(rows)==session_count-1
+            assert {r["command_id"] for r in rows}==set(live_ids)
+            assert {r["session_id"] for r in rows}=={o.session_id for o in observations[1:]}
             with store.factory() as db:
                 denied=db.query(TelephonyCommand).filter_by(command_id=denied_id).one()
                 assert denied.status=="failed"
