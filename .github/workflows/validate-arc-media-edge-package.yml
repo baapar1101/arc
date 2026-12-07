@@ -170,6 +170,71 @@ jobs:
           test "$rc" -eq 1
           test "$output" = ARC_HYBRID_REHEARSAL_REFUSED
           echo "ARC_HYBRID_PACKAGE_IMPORT_AND_REFUSAL_VERIFIED"
+          work="$(mktemp -d)"
+          trap 'rm -rf -- "$work"' EXIT
+          cat > "$work/env" <<'ENV'
+          ARC_HYBRID_REHEARSAL=1
+          ARC_STAGING_CONNECTOR_READONLY=1
+          ARC_STAGING_HTTP_ONLY=1
+          ARC_STAGING_API_PREFLIGHT=1
+          ARC_STAGING_BLOB_PREFLIGHT=1
+          HESABIX_ENV_FILE=/dev/null
+          HESABIX_BACKGROUND_JOBS_ENABLED=false
+          HESABIX_RUN_NOTIFICATION_MODERATION_IN_API=false
+          VERCEL_ENV=preview
+          ENVIRONMENT=production
+          DEBUG=false
+          SQLALCHEMY_ECHO=false
+          DB_POOL_TIMEOUT=2
+          ARC_PRIVATE_BLOB_REQUIRED=true
+          ARC_STAGING_BUSINESS_ID=201
+          ARC_STAGING_PBX_ID=101
+          ARC_STAGING_UI_ORIGIN=https://ui.example.invalid
+          ARC_STAGING_API_ORIGIN=https://api.example.invalid
+          ARC_STAGING_EDGE_ORIGIN=https://edge.example.invalid
+          CORS_ALLOWED_ORIGINS=["https://ui.example.invalid"]
+          MCP_PUBLIC_BASE_URL=https://api.example.invalid
+          ARC_STAGING_EXPECTED_DB_HOST=db.example.invalid
+          ARC_STAGING_EXPECTED_DB_NAME=arc_staging
+          ARC_STAGING_EXPECTED_DB_PORT=5432
+          ARC_DATABASE_URL=postgresql://arc_connector_reader:synthetic-ci-only@db.example.invalid:5432/arc_staging?sslmode=verify-full
+          ARC_STAGING_EXPECTED_CACHE_TARGET=127.0.0.1:16379
+          ARC_STAGING_EXPECTED_QUEUE_TARGET=127.0.0.1:16380
+          ARC_STAGING_EXPECTED_MEDIA_TARGET=127.0.0.1:16381
+          ARC_CACHE_REDIS_URL=rediss://default:synthetic-cache@127.0.0.1:16379/0
+          ARC_QUEUE_REDIS_URL=rediss://default:synthetic-queue@127.0.0.1:16380/0
+          ARC_MEDIA_REDIS_URL=rediss://default:synthetic-media@127.0.0.1:16381/0
+          ARC_STAGING_EXPECTED_BLOB_STORE_ID=syntheticci
+          ARC_STAGING_FORBIDDEN_BLOB_STORE_IDS=unrelatedci
+          ARC_STAGING_BLOB_READ_WRITE_TOKEN=vercel_blob_rw_syntheticci_disposable_ci_only
+          API_KEY_PEPPER=synthetic-ci-pepper
+          CAPTCHA_SECRET=synthetic-ci-captcha
+          SHARE_LINK_SECRET=synthetic-ci-share
+          ENCRYPTION_KEY=synthetic-ci-encryption
+          WALLET_WEBHOOK_SECRET=synthetic-ci-wallet
+          ENV
+          check() {
+            docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --env-file "$work/env" "$@" arc-hybrid-rehearsal:ci --check-config
+          }
+          test "$(check)" = 'ARC_HYBRID_CONFIG_VALID (no connections opened)'
+          refuse() {
+            local output rc
+            set +e
+            output="$(check "$@" 2>&1)"
+            rc=$?
+            set -e
+            test "$rc" -eq 1
+            test "$output" = ARC_HYBRID_REHEARSAL_REFUSED
+          }
+          refuse -e VERCEL_ENV=production
+          refuse -e HESABIX_BACKGROUND_JOBS_ENABLED=true
+          refuse -e ARC_STAGING_CONNECTOR_READONLY=0
+          refuse -e ARC_STAGING_EXPECTED_DB_PORT=5433
+          refuse -e ARC_STAGING_EXPECTED_MEDIA_TARGET=127.0.0.1:16380
+          refuse -e ARC_STAGING_EXPECTED_CACHE_TARGET=other.example.invalid:6379 -e ARC_CACHE_REDIS_URL=rediss://default:synthetic-cache@other.example.invalid:6379
+          refuse -e BLOB_READ_WRITE_TOKEN=synthetic-ambient
+          refuse -e ARC_STAGING_PBX_ID=0
+          echo "ARC_HYBRID_OFFLINE_CONFIG_VERIFIED cases=9 network=none"
       - name: Upload offline edge qualification receipt
         uses: actions/upload-artifact@v4
         with:
