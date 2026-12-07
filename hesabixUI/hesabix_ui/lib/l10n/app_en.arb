@@ -11952,6 +11952,8 @@
   "aAiSettingsPageMakeAiAvailableToUsers": "Make AI available to users",
   "aAiSettingsPageToolCalling": "Tool calling",
   "aAiSettingsPageLeaveOnForOpenaiOrVllm": "Leave on for OpenAI or vLLM with a tool parser. Turn off if the gateway rejects tool choice.",
+  "aAiSettingsPagePetEnabled": "AI companion on business panel",
+  "aAiSettingsPagePetEnabledHint": "When on, the companion is shown by default on every business workspace. Users can still hide it with /pet.",
   "aAiSkillsAdminPageP0OfficialSkillsAdded": "{p0} official skills added",
   "@aAiSkillsAdminPageP0OfficialSkillsAdded": {"placeholders": {"p0": {"type": "String"}}},
   "aAiSkillsAdminPageSkillApprovedAndPublished": "Skill approved and published",
@@ -19114,5 +19116,8 @@
   "aiPetTaskReady": "Finished — tap to review",
   "aiPetTaskBlocked": "Something went wrong",
   "aiPetApproveFailed": "Could not approve this action. Open the chat to continue.",
-  "aiPetSendFailed": "Could not send the message."
+  "aiPetSendFailed": "Could not send the message.",
+  "aiPetTeaserBubble": "Activate an AI plan so I can help with your books!",
+  "aiPetTeaserCta": "Try AI",
+  "aiPetTeaserTooltip": "Your AI companion is waiting"
 }

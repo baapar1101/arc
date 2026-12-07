@@ -512,6 +512,8 @@ async def get_ai_chat_activity(
     from app.services.ai.ai_pet_activity import list_pet_activity
     from app.services.ai.ai_insight_service import get_proactive_alerts as load_alerts
     from app.services.ai.ai_memory_proactive_service import get_memory_enriched_alerts
+    from app.services.ai.ai_helpers import get_user_ai_quota
+    from app.services.system_settings_service import is_ai_pet_enabled_for_all
 
     bid = int(effective_business_id)
     data = list_pet_activity(
@@ -519,6 +521,12 @@ async def get_ai_chat_activity(
         user_id=ctx.get_user_id(),
         business_id=bid,
     )
+    data["pet_enabled"] = is_ai_pet_enabled_for_all(db)
+    quota = get_user_ai_quota(db, ctx.get_user_id(), bid)
+    data["has_subscription"] = bool(quota.get("has_subscription"))
+    if not data["has_subscription"]:
+        data["alerts"] = []
+        return success_response(data, request)
     try:
         base_alerts = load_alerts(db, bid, ctx)
         alerts = get_memory_enriched_alerts(db, bid, ctx, base_alerts=base_alerts)

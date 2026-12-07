@@ -37,7 +37,19 @@ class AiPetPrefs {
 }
 
 abstract final class AiPetStore {
+  static const _systemEnabledKey = 'ai_pet_system_enabled';
+
   static String _k(int businessId, String name) => 'ai_pet_${businessId}_$name';
+
+  static Future<bool> loadSystemEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_systemEnabledKey) ?? true;
+  }
+
+  static Future<void> saveSystemEnabled(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_systemEnabledKey, value);
+  }
 
   static Future<AiPetPrefs> load(int businessId) async {
     final prefs = await SharedPreferences.getInstance();

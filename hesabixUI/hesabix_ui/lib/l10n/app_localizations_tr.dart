@@ -33096,6 +33096,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Leave on for OpenAI or vLLM with a tool parser. Turn off if the gateway rejects tool choice.';
 
   @override
+  String get aAiSettingsPagePetEnabled => 'İş panelinde YZ arkadaşı';
+
+  @override
+  String get aAiSettingsPagePetEnabledHint =>
+      'Açıkken arkadaş tüm iş alanlarında varsayılan olarak görünür. Kullanıcılar /pet ile gizleyebilir.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return '$p0 official skills added';
   }
@@ -55343,4 +55350,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiPetSendFailed => 'İleti gönderilemedi.';
+
+  @override
+  String get aiPetTeaserBubble =>
+      'Bir YZ planı aç, defterinde yardımcı olayım!';
+
+  @override
+  String get aiPetTeaserCta => 'Dene';
+
+  @override
+  String get aiPetTeaserTooltip => 'YZ arkadaşın seni bekliyor';
 }

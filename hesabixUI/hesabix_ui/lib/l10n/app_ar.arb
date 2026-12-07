@@ -14201,6 +14201,8 @@
   "aAiSettingsPageMakeAiAvailableToUsers": "إتاحة الذكاء الاصطناعي للمستخدمين",
   "aAiSettingsPageToolCalling": "استدعاء الأدوات",
   "aAiSettingsPageLeaveOnForOpenaiOrVllm": "اتركه مفعّلًا لـ OpenAI أو vLLM مع محلّل أدوات. عطّله إذا رفضت البوابة اختيار الأداة.",
+  "aAiSettingsPagePetEnabled": "الرفيق الذكي في لوحة العمل",
+  "aAiSettingsPagePetEnabledHint": "عند التفعيل يظهر الرفيق افتراضيًا في مساحة كل الأعمال. يمكن للمستخدمين إخفاؤه بـ /pet.",
   "aAiSkillsAdminPageP0OfficialSkillsAdded": "تمت إضافة {p0} مهارة رسمية",
   "@aAiSkillsAdminPageP0OfficialSkillsAdded": {
     "placeholders": {
@@ -27098,5 +27100,8 @@
   "aiPetTaskReady": "اكتمل — اضغط للمراجعة",
   "aiPetTaskBlocked": "حدث خطأ",
   "aiPetApproveFailed": "تعذّر اعتماد هذا الإجراء. افتح المحادثة للمتابعة.",
-  "aiPetSendFailed": "تعذّر إرسال الرسالة."
+  "aiPetSendFailed": "تعذّر إرسال الرسالة.",
+  "aiPetTeaserBubble": "فعّل خطة الذكاء الاصطناعي وسأساعدك في حساباتك!",
+  "aiPetTeaserCta": "جرّبه",
+  "aiPetTeaserTooltip": "رفيقك الذكي بانتظارك"
 }

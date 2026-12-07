@@ -90,6 +90,8 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
         return t.aiPetStatusBlocked;
       case AiPetStatus.idle:
         return t.aiPetStatusIdle;
+      case AiPetStatus.teaser:
+        return t.aiPetTeaserTooltip;
     }
   }
 
@@ -105,6 +107,8 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
         return scheme.secondary;
       case AiPetStatus.idle:
         return scheme.outline;
+      case AiPetStatus.teaser:
+        return scheme.primary;
     }
   }
 
@@ -134,6 +138,8 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
             ? _controller.snapshot.alerts.first
             : null;
         return alert?.title ?? t.aiPetStatusIdle;
+      case AiPetStatus.teaser:
+        return t.aiPetTeaserBubble;
     }
   }
 
@@ -143,6 +149,9 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     final size = MediaQuery.sizeOf(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
     final mini = _controller.mini || _onChatRoute;
+    if (!_controller.systemEnabled) {
+      return const SizedBox.shrink();
+    }
     if (!_controller.visible) {
       return Positioned.directional(
         textDirection: Directionality.of(context),
@@ -161,7 +170,8 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
 
     final offset = _controller.resolvedOffset(size);
     final petSize = mini ? 72.0 : _controller.size;
-    final showChrome = _hover || _composeOpen || _trayOpen;
+    final teaser = _controller.needsPlan;
+    final showChrome = !teaser && (_hover || _composeOpen || _trayOpen);
     final scheme = Theme.of(context).colorScheme;
 
     return Positioned(
@@ -188,6 +198,7 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                       onTap: () {},
                       child: _controls(context),
                     ),
+                  if (teaser && !mini) _teaserCta(context),
                   if (!mini) _bubble(context),
                 ],
               ),
@@ -204,6 +215,10 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
               onPanEnd: (_) => _controller.commitOffset(),
               onTap: () {
                 if (_didDrag) return;
+                if (teaser) {
+                  _controller.openSubscription();
+                  return;
+                }
                 if (_controller.status == AiPetStatus.needsInput ||
                     _controller.status == AiPetStatus.ready ||
                     _controller.status == AiPetStatus.blocked) {
@@ -250,7 +265,7 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                 ],
               ),
             ),
-            if (_composeOpen && !mini)
+            if (_composeOpen && !mini && !teaser)
               Positioned(
                 right: 0,
                 top: petSize + 8,
@@ -259,7 +274,7 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                   child: _composeBar(context),
                 ),
               ),
-            if (_trayOpen && !mini)
+            if (_trayOpen && !mini && !teaser)
               Positioned(
                 right: 0,
                 top: petSize + (_composeOpen ? 88 : 8),
@@ -499,6 +514,46 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
         return Icons.error_outline;
       case AiPetStatus.idle:
         return Icons.pets_rounded;
+      case AiPetStatus.teaser:
+        return Icons.auto_awesome_rounded;
     }
+  }
+
+  Widget _teaserCta(BuildContext context) {
+    final t = appL10n();
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Material(
+        color: scheme.primary,
+        elevation: 2,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: _controller.openSubscription,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 16,
+                  color: scheme.onPrimary,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  t.aiPetTeaserCta,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: scheme.onPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

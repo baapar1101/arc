@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api_client.dart';
 import '../../../core/auth_store.dart';
+import '../../../core/business_route_paths.dart';
 import '../../../l10n/app_l10n.dart';
 import '../../../main.dart' show navigatorKey;
 import '../../../services/ai_service.dart';
@@ -37,11 +38,14 @@ class AiPetController extends ChangeNotifier {
   Timer? _poll;
   CancelToken? _streamCancel;
   bool _alive = true;
+  bool systemEnabled = true;
 
-  bool get visible => prefs.visible;
+  bool get visible => systemEnabled && prefs.visible;
   bool get mini => prefs.mini;
   double get size => prefs.size;
+  bool get needsPlan => !snapshot.hasSubscription;
   AiPetStatus get status {
+    if (needsPlan) return AiPetStatus.teaser;
     if (sending) return AiPetStatus.running;
     return snapshot.petStatus;
   }
@@ -50,6 +54,7 @@ class AiPetController extends ChangeNotifier {
 
   Future<void> attach() async {
     _active = this;
+    systemEnabled = await AiPetStore.loadSystemEnabled();
     prefs = await AiPetStore.load(businessId);
     if (!_alive) return;
     _emit();
@@ -110,7 +115,10 @@ class AiPetController extends ChangeNotifier {
       final data = await _ai.getChatActivity(businessId: businessId);
       if (!_alive) return;
       snapshot = AiPetActivitySnapshot.fromJson(data);
+      systemEnabled = snapshot.petEnabled;
       lastError = null;
+      await AiPetStore.saveSystemEnabled(systemEnabled);
+      if (!_alive) return;
       _emit();
     } catch (e) {
       if (!_alive || silent || _isCancel(e)) return;
@@ -122,13 +130,14 @@ class AiPetController extends ChangeNotifier {
   Future<void> _persist() => AiPetStore.save(businessId, prefs);
 
   Future<void> toggleVisible() async {
+    if (!systemEnabled) return;
     prefs = prefs.copyWith(visible: !prefs.visible);
     _emit();
     await _persist();
   }
 
   Future<void> setVisible(bool value) async {
-    if (prefs.visible == value) return;
+    if (!systemEnabled || prefs.visible == value) return;
     prefs = prefs.copyWith(visible: value);
     _emit();
     await _persist();
@@ -160,7 +169,23 @@ class AiPetController extends ChangeNotifier {
 
   Future<void> commitOffset() => _persist();
 
+  void openSubscription() {
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null) return;
+    final router = GoRouter.of(ctx);
+    try {
+      final prefix = BusinessRoutePaths.prefixFromRouterState(GoRouterState.of(ctx));
+      router.go('$prefix/ai/subscription');
+    } catch (_) {
+      router.go('/business/$businessId/tab0/ai/subscription');
+    }
+  }
+
   void openFocusedChat([int? sessionId]) {
+    if (needsPlan) {
+      openSubscription();
+      return;
+    }
     final id = sessionId ?? focused?.sessionId;
     final ctx = navigatorKey.currentContext;
     if (ctx == null) return;
@@ -173,6 +198,10 @@ class AiPetController extends ChangeNotifier {
   }
 
   Future<void> sendPrompt(String raw) async {
+    if (needsPlan) {
+      openSubscription();
+      return;
+    }
     final text = raw.trim();
     if (text.isEmpty || sending) return;
     sending = true;
@@ -217,6 +246,10 @@ class AiPetController extends ChangeNotifier {
   }
 
   Future<void> approveFocused() async {
+    if (needsPlan) {
+      openSubscription();
+      return;
+    }
     final item = focused;
     if (item == null || item.runId == null || item.runId!.isEmpty) {
       _toast(appL10n().aiPetApproveFailed);
@@ -253,6 +286,10 @@ class AiPetController extends ChangeNotifier {
   }
 
   Future<void> continueFocused() async {
+    if (needsPlan) {
+      openSubscription();
+      return;
+    }
     final item = focused;
     if (item == null || item.runId == null || item.runId!.isEmpty) return;
     sending = true;

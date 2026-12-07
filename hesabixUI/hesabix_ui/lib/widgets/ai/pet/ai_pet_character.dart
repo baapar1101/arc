@@ -46,7 +46,9 @@ class _AiPetCharacterState extends State<AiPetCharacter>
   }
 
   void _onTick() {
-    if (mounted && widget.status == AiPetStatus.running) {
+    if (mounted &&
+        (widget.status == AiPetStatus.running ||
+            widget.status == AiPetStatus.teaser)) {
       setState(() {});
     }
   }
@@ -87,8 +89,10 @@ class _AiPetCharacterState extends State<AiPetCharacter>
     final asset = widget.mini || widget.reducedMotion
         ? AiPetSprites.stillFor(widget.status)
         : _assets[_index % _assets.length];
-    final bounce = widget.status == AiPetStatus.running && !widget.reducedMotion
-        ? 1.0 + 0.03 * (_frames.value)
+    final bounce = !widget.reducedMotion &&
+            (widget.status == AiPetStatus.running ||
+                widget.status == AiPetStatus.teaser)
+        ? 1.0 + (widget.status == AiPetStatus.teaser ? 0.045 : 0.03) * _frames.value
         : 1.0;
     return Transform.scale(
       scale: bounce,

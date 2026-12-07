@@ -121,12 +121,16 @@ class AiPetActivitySnapshot {
   final AiPetStatus petStatus;
   final String headline;
   final List<AiPetAlert> alerts;
+  final bool petEnabled;
+  final bool hasSubscription;
 
   const AiPetActivitySnapshot({
     this.items = const [],
     this.petStatus = AiPetStatus.idle,
     this.headline = '',
     this.alerts = const [],
+    this.petEnabled = true,
+    this.hasSubscription = true,
   });
 
   factory AiPetActivitySnapshot.fromJson(Map<String, dynamic> json) {
@@ -150,6 +154,8 @@ class AiPetActivitySnapshot {
                 .map((e) => AiPetAlert.fromJson(Map<String, dynamic>.from(e)))
                 .toList()
           : const [],
+      petEnabled: json['pet_enabled'] as bool? ?? true,
+      hasSubscription: json['has_subscription'] as bool? ?? true,
     );
   }
 

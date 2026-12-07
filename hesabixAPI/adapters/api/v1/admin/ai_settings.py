@@ -10,6 +10,10 @@ from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.responses import success_response, ApiError
 from adapters.db.repositories.ai_config_repository import AIConfigRepository
 from adapters.db.models.ai_config import AIConfig, AIProvider
+from app.services.system_settings_service import (
+    is_ai_pet_enabled_for_all,
+    set_ai_pet_enabled_for_all,
+)
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
@@ -27,6 +31,35 @@ class AIConfigRequest(BaseModel):
     is_active: bool = True
     # اگر null باشد (کلاینت قدیمی) هنگام به‌روز رکورد موجود، مقدار DB عوض نمی‌شود
     function_calling_enabled: Optional[bool] = None
+    pet_enabled: Optional[bool] = None
+
+
+def _ai_config_payload(config: AIConfig | None, db: Session) -> Dict[str, Any]:
+    pet_enabled = is_ai_pet_enabled_for_all(db)
+    if not config:
+        return {
+            "provider": "openai",
+            "model_name": "gpt-4",
+            "api_base_url": None,
+            "api_key": None,
+            "max_tokens": 4000,
+            "temperature": 0.7,
+            "is_active": False,
+            "function_calling_enabled": True,
+            "pet_enabled": pet_enabled,
+        }
+    return {
+        "id": config.id,
+        "provider": config.provider,
+        "model_name": config.model_name,
+        "api_base_url": config.api_base_url,
+        "api_key": "***" if config.api_key else None,
+        "max_tokens": config.max_tokens,
+        "temperature": float(config.temperature),
+        "is_active": config.is_active,
+        "function_calling_enabled": bool(getattr(config, "function_calling_enabled", True)),
+        "pet_enabled": pet_enabled,
+    }
 
 
 @router.get("/config", summary="دریافت تنظیمات AI")
@@ -41,30 +74,7 @@ async def get_ai_config(
     
     repo = AIConfigRepository(db)
     config = repo.get_active_config()
-    
-    if not config:
-        return success_response({
-            "provider": "openai",
-            "model_name": "gpt-4",
-            "api_base_url": None,
-            "api_key": None,
-            "max_tokens": 4000,
-            "temperature": 0.7,
-            "is_active": False,
-            "function_calling_enabled": True,
-        }, request)
-    
-    return success_response({
-        "id": config.id,
-        "provider": config.provider,
-        "model_name": config.model_name,
-        "api_base_url": config.api_base_url,
-        "api_key": "***" if config.api_key else None,  # مخفی کردن API key
-        "max_tokens": config.max_tokens,
-        "temperature": float(config.temperature),
-        "is_active": config.is_active,
-        "function_calling_enabled": bool(getattr(config, "function_calling_enabled", True)),
-    }, request)
+    return success_response(_ai_config_payload(config, db), request)
 
 
 @router.put("/config", summary="به‌روزرسانی تنظیمات AI")
@@ -105,21 +115,14 @@ async def update_ai_config(
             else True,
         )
         db.add(config)
-    
+
+    if config_data.pet_enabled is not None:
+        set_ai_pet_enabled_for_all(db, config_data.pet_enabled)
+
     db.commit()
     db.refresh(config)
 
-    return success_response({
-        "id": config.id,
-        "provider": config.provider,
-        "model_name": config.model_name,
-        "api_base_url": config.api_base_url,
-        "api_key": "***" if config.api_key else None,
-        "max_tokens": config.max_tokens,
-        "temperature": float(config.temperature),
-        "is_active": config.is_active,
-        "function_calling_enabled": bool(getattr(config, "function_calling_enabled", True)),
-    }, request)
+    return success_response(_ai_config_payload(config, db), request)
 
 
 @router.post("/config/test-connection", summary="تست اتصال به AI Provider")

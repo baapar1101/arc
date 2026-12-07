@@ -162,5 +162,10 @@
   "aiPetTaskReady": "تمام شد — برای مشاهده ضربه بزنید",
   "aiPetTaskBlocked": "مشکلی پیش آمد",
   "aiPetApproveFailed": "تأیید این عملیات ممکن نشد. گفتگو را باز کنید.",
-  "aiPetSendFailed": "ارسال پیام ممکن نشد."
+  "aiPetSendFailed": "ارسال پیام ممکن نشد.",
+  "aAiSettingsPagePetEnabled": "نمایش همراه هوشمند در پنل کسب‌وکار",
+  "aAiSettingsPagePetEnabledHint": "با روشن بودن، همراه به‌صورت پیش‌فرض روی صفحهٔ همه کسب‌وکارها دیده می‌شود. کاربران می‌توانند با /pet آن را مخفی کنند.",
+  "aiPetTeaserBubble": "یه پلن هوش مصنوعی فعال کن تا کمکت کنم!",
+  "aiPetTeaserCta": "امتحانش کن",
+  "aiPetTeaserTooltip": "همراه هوشمند منتظرته"
 }

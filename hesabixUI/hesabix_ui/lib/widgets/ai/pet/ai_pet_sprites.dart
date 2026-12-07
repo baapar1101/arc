@@ -35,6 +35,8 @@ abstract final class AiPetSprites {
         return const [celebrate, wave];
       case AiPetStatus.blocked:
         return const [blocked];
+      case AiPetStatus.teaser:
+        return const [wave, waiting, question, celebrate];
     }
   }
 
@@ -52,6 +54,8 @@ abstract final class AiPetSprites {
         return const Duration(milliseconds: 480);
       case AiPetStatus.idle:
         return const Duration(milliseconds: 1100);
+      case AiPetStatus.teaser:
+        return const Duration(milliseconds: 900);
     }
   }
 }

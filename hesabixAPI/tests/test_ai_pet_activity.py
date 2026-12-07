@@ -1,3 +1,5 @@
+from unittest.mock import MagicMock
+
 from app.services.ai.ai_pet_activity import (
     PET_STATUS_BLOCKED,
     PET_STATUS_IDLE,
@@ -34,3 +36,11 @@ def test_aggregate_priority_needs_input_first():
     )
     assert pick_aggregate_pet_status([PET_STATUS_RUNNING, PET_STATUS_READY]) == PET_STATUS_READY
     assert pick_aggregate_pet_status([]) == PET_STATUS_IDLE
+
+
+def test_ai_pet_enabled_for_all_defaults_true():
+    from app.services.system_settings_service import is_ai_pet_enabled_for_all
+
+    db = MagicMock()
+    db.execute.return_value.scalars.return_value.first.return_value = None
+    assert is_ai_pet_enabled_for_all(db) is True

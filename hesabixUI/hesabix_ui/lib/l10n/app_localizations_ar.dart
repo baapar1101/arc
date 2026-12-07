@@ -32804,6 +32804,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'اتركه مفعّلًا لـ OpenAI أو vLLM مع محلّل أدوات. عطّله إذا رفضت البوابة اختيار الأداة.';
 
   @override
+  String get aAiSettingsPagePetEnabled => 'الرفيق الذكي في لوحة العمل';
+
+  @override
+  String get aAiSettingsPagePetEnabledHint =>
+      'عند التفعيل يظهر الرفيق افتراضيًا في مساحة كل الأعمال. يمكن للمستخدمين إخفاؤه بـ /pet.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return 'تمت إضافة $p0 مهارة رسمية';
   }
@@ -54811,4 +54818,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiPetSendFailed => 'تعذّر إرسال الرسالة.';
+
+  @override
+  String get aiPetTeaserBubble =>
+      'فعّل خطة الذكاء الاصطناعي وسأساعدك في حساباتك!';
+
+  @override
+  String get aiPetTeaserCta => 'جرّبه';
+
+  @override
+  String get aiPetTeaserTooltip => 'رفيقك الذكي بانتظارك';
 }

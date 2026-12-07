@@ -59991,6 +59991,18 @@ abstract class AppLocalizations {
   /// **'Leave on for OpenAI or vLLM with a tool parser. Turn off if the gateway rejects tool choice.'**
   String get aAiSettingsPageLeaveOnForOpenaiOrVllm;
 
+  /// No description provided for @aAiSettingsPagePetEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'AI companion on business panel'**
+  String get aAiSettingsPagePetEnabled;
+
+  /// No description provided for @aAiSettingsPagePetEnabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, the companion is shown by default on every business workspace. Users can still hide it with /pet.'**
+  String get aAiSettingsPagePetEnabledHint;
+
   /// No description provided for @aAiSkillsAdminPageP0OfficialSkillsAdded.
   ///
   /// In en, this message translates to:
@@ -97712,6 +97724,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not send the message.'**
   String get aiPetSendFailed;
+
+  /// No description provided for @aiPetTeaserBubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate an AI plan and I\'\'ll help with your books!'**
+  String get aiPetTeaserBubble;
+
+  /// No description provided for @aiPetTeaserCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Try AI'**
+  String get aiPetTeaserCta;
+
+  /// No description provided for @aiPetTeaserTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your AI companion is waiting'**
+  String get aiPetTeaserTooltip;
 }
 
 class _AppLocalizationsDelegate

@@ -14201,6 +14201,8 @@
   "aAiSettingsPageMakeAiAvailableToUsers": "هوش مصنوعی برای کاربران در دسترس باشد",
   "aAiSettingsPageToolCalling": "فراخوانی ابزارها",
   "aAiSettingsPageLeaveOnForOpenaiOrVllm": "برای OpenAI یا vLLM با tool parser روشن بماند. اگر درگاه خطای tool choice می‌دهد، خاموش کنید.",
+  "aAiSettingsPagePetEnabled": "نمایش همراه هوشمند در پنل کسب‌وکار",
+  "aAiSettingsPagePetEnabledHint": "با روشن بودن، همراه به‌صورت پیش‌فرض روی صفحهٔ همه کسب‌وکارها دیده می‌شود. کاربران می‌توانند با /pet آن را مخفی کنند.",
   "aAiSkillsAdminPageP0OfficialSkillsAdded": "{p0} مهارت رسمی اضافه شد",
   "@aAiSkillsAdminPageP0OfficialSkillsAdded": {
     "placeholders": {
@@ -27098,5 +27100,8 @@
   "aiPetTaskReady": "تمام شد — برای مشاهده ضربه بزنید",
   "aiPetTaskBlocked": "مشکلی پیش آمد",
   "aiPetApproveFailed": "تأیید این عملیات ممکن نشد. گفتگو را باز کنید.",
-  "aiPetSendFailed": "ارسال پیام ممکن نشد."
+  "aiPetSendFailed": "ارسال پیام ممکن نشد.",
+  "aiPetTeaserBubble": "یه پلن هوش مصنوعی فعال کن تا کمکت کنم!",
+  "aiPetTeaserCta": "امتحانش کن",
+  "aiPetTeaserTooltip": "همراه هوشمند منتظرته"
 }

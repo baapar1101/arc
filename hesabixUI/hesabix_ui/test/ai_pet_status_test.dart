@@ -74,9 +74,28 @@ void main() {
       ],
     });
     expect(snap.petStatus, AiPetStatus.needsInput);
+    expect(snap.petEnabled, isTrue);
+    expect(snap.hasSubscription, isTrue);
     expect(snap.focused?.sessionId, 9);
     expect(snap.focused?.approvalOps.single.displayLabel, 'صدور فاکتور');
     expect(snap.alerts.single.actionPrompt, 'موجودی را بررسی کن');
+  });
+
+  test('activity snapshot respects admin pet_enabled flag', () {
+    final snap = AiPetActivitySnapshot.fromJson({
+      'pet_status': 'idle',
+      'pet_enabled': false,
+    });
+    expect(snap.petEnabled, isFalse);
+  });
+
+  test('missing AI plan is a teaser pose', () {
+    final snap = AiPetActivitySnapshot.fromJson({
+      'pet_status': 'idle',
+      'has_subscription': false,
+    });
+    expect(snap.hasSubscription, isFalse);
+    expect(AiPetSprites.framesFor(AiPetStatus.teaser), contains('assets/images/pet/wave.png'));
   });
 
   test('every pet status has sprite frames', () {

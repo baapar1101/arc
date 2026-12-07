@@ -33094,6 +33094,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Leave on for OpenAI or vLLM with a tool parser. Turn off if the gateway rejects tool choice.';
 
   @override
+  String get aAiSettingsPagePetEnabled => 'AI companion on business panel';
+
+  @override
+  String get aAiSettingsPagePetEnabledHint =>
+      'When on, the companion is shown by default on every business workspace. Users can still hide it with /pet.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return '$p0 official skills added';
   }
@@ -55342,4 +55349,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiPetSendFailed => 'Could not send the message.';
+
+  @override
+  String get aiPetTeaserBubble =>
+      'Activate an AI plan and I\'ll help with your books!';
+
+  @override
+  String get aiPetTeaserCta => 'Try AI';
+
+  @override
+  String get aiPetTeaserTooltip => 'Your AI companion is waiting';
 }

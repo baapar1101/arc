@@ -10,6 +10,8 @@ class AIConfig {
   final bool isActive;
   /// اگر false: tools به provider نمی‌رود (gateway بدون tool calling)
   final bool functionCallingEnabled;
+  /// مدیر سیستم: نمایش پیش‌فرض همراه روی پنل همه کسب‌وکارها
+  final bool petEnabled;
   final int maxTokens;
   final double temperature;
   final DateTime? createdAt;
@@ -22,6 +24,7 @@ class AIConfig {
     this.apiBaseUrl,
     this.isActive = false,
     this.functionCallingEnabled = true,
+    this.petEnabled = true,
     this.maxTokens = 2000,
     this.temperature = 0.7,
     this.createdAt,
@@ -36,6 +39,7 @@ class AIConfig {
       apiBaseUrl: json['api_base_url'] as String?,
       isActive: json['is_active'] as bool? ?? false,
       functionCallingEnabled: json['function_calling_enabled'] as bool? ?? true,
+      petEnabled: json['pet_enabled'] as bool? ?? true,
       maxTokens: json['max_tokens'] as int? ?? 2000,
       temperature: (json['temperature'] as num?)?.toDouble() ?? 0.7,
       createdAt: json['created_at'] != null
@@ -55,6 +59,7 @@ class AIConfig {
       if (apiBaseUrl != null) 'api_base_url': apiBaseUrl,
       'is_active': isActive,
       'function_calling_enabled': functionCallingEnabled,
+      'pet_enabled': petEnabled,
       'max_tokens': maxTokens,
       'temperature': temperature,
     };

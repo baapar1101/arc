@@ -181,6 +181,20 @@ def support_tickets_public_config_dict(db: Session) -> Dict[str, Any]:
 	}
 
 
+AI_PET_ENABLED_FOR_ALL_KEY = "ai_pet_enabled_for_all_businesses"
+
+
+def is_ai_pet_enabled_for_all(db: Session) -> bool:
+	"""همراه شناور AI روی پنل همه کسب‌وکارها؛ پیش‌فرض روشن."""
+	raw = _get_setting_bool(db, AI_PET_ENABLED_FOR_ALL_KEY)
+	return True if raw is None else raw
+
+
+def set_ai_pet_enabled_for_all(db: Session, enabled: bool) -> bool:
+	_upsert_setting_bool(db, AI_PET_ENABLED_FOR_ALL_KEY, bool(enabled))
+	return bool(enabled)
+
+
 def is_legacy_api_import_enabled(db: Session) -> bool:
 	"""انتقال از حسابیکس قبلی (API)؛ پیش‌فرض روشن تا استقرارهای موجود قطع نشوند."""
 	raw = _get_setting_bool(db, SYSTEM_CONFIG_LEGACY_API_IMPORT_ENABLED)

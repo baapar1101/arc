@@ -4,6 +4,7 @@ enum AiPetStatus {
   needsInput,
   ready,
   blocked,
+  teaser,
 }
 
 AiPetStatus aiPetStatusFromRun({
@@ -37,6 +38,8 @@ AiPetStatus aiPetStatusFromApi(String? raw) {
       return AiPetStatus.ready;
     case 'running':
       return AiPetStatus.running;
+    case 'teaser':
+      return AiPetStatus.teaser;
     default:
       return AiPetStatus.idle;
   }
@@ -54,6 +57,8 @@ String aiPetStatusApiValue(AiPetStatus status) {
       return 'running';
     case AiPetStatus.idle:
       return 'idle';
+    case AiPetStatus.teaser:
+      return 'teaser';
   }
 }
 
@@ -69,6 +74,8 @@ int aiPetStatusPriority(AiPetStatus status) {
       return 3;
     case AiPetStatus.idle:
       return 4;
+    case AiPetStatus.teaser:
+      return 5;
   }
 }
 

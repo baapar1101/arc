@@ -164,5 +164,10 @@
   "aiPetTaskReady": "Bitti — incelemek için dokunun",
   "aiPetTaskBlocked": "Bir sorun oluştu",
   "aiPetApproveFailed": "Bu işlem onaylanamadı. Devam için sohbeti açın.",
-  "aiPetSendFailed": "İleti gönderilemedi."
+  "aiPetSendFailed": "İleti gönderilemedi.",
+  "aAiSettingsPagePetEnabled": "İş panelinde YZ arkadaşı",
+  "aAiSettingsPagePetEnabledHint": "Açıkken arkadaş tüm iş alanlarında varsayılan olarak görünür. Kullanıcılar /pet ile gizleyebilir.",
+  "aiPetTeaserBubble": "Bir YZ planı aç, defterinde yardımcı olayım!",
+  "aiPetTeaserCta": "Dene",
+  "aiPetTeaserTooltip": "YZ arkadaşın seni bekliyor"
 }

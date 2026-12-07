@@ -33096,6 +33096,13 @@ class AppLocalizationsCkb extends AppLocalizations {
       'Leave on for OpenAI or vLLM with a tool parser. Turn off if the gateway rejects tool choice.';
 
   @override
+  String get aAiSettingsPagePetEnabled => 'نمایش همراه هوشمند در پنل کسب‌وکار';
+
+  @override
+  String get aAiSettingsPagePetEnabledHint =>
+      'با روشن بودن، همراه به‌صورت پیش‌فرض روی صفحهٔ همه کسب‌وکارها دیده می‌شود. کاربران می‌توانند با /pet آن را مخفی کنند.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return '$p0 official skills added';
   }
@@ -55342,4 +55349,13 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
+
+  @override
+  String get aiPetTeaserBubble => 'یه پلن هوش مصنوعی فعال کن تا کمکت کنم!';
+
+  @override
+  String get aiPetTeaserCta => 'امتحانش کن';
+
+  @override
+  String get aiPetTeaserTooltip => 'همراه هوشمند منتظرته';
 }
