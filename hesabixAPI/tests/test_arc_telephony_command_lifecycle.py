@@ -1492,8 +1492,17 @@ def test_edge_dtmf_reservation_and_poll_current_fence(store,monkeypatch,directio
             for field,bad in (("edge_control_version",True),("edge_key_id",92),
                               ("edge_key_id",91.0),("call_id",302),("call_id",301.0)):
                 with store.factory.begin() as db:
-                    db.get(TelephonyCommand,1).payload={**original,field:bad}
-                assert enqueue(request)[0]==409
+                    # Python considers True == 1 and 91.0 == 91. Force
+                    # SQLAlchemy to persist the intentionally different JSON
+                    # type, rather than silently skipping an equal-value update.
+                    from sqlalchemy.orm.attributes import flag_modified
+                    source=db.get(TelephonyCommand,1)
+                    source.payload={**original,field:bad}
+                    flag_modified(source,"payload")
+                with store.factory() as db:
+                    persisted=db.get(TelephonyCommand,1).payload[field]
+                    assert type(persisted) is type(bad) and persisted==bad, field
+                assert enqueue(request)[0]==409, field
             with store.factory.begin() as db:
                 db.get(TelephonyCommand,1).payload=original
             # Recheck the same source binding at poll, after a reservation.
