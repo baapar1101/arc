@@ -1,7 +1,7 @@
 import unittest
 from arc_release_ci import (REQUIRED, REPO, BASE, BRANCH, qualify as qualify_runs,
                             confirm_pr, EXPECTED_JOB_COUNTS, SHA_STEP,
-                            OPERATOR_WORKFLOW_ID, OPERATOR_INSPECT_STEP)
+                            OPERATOR_WORKFLOW_ID, OPERATOR_INSPECT_STEP, HYBRID_REQUIRED_STEPS)
 
 SHA = "a" * 40
 OLD = "b" * 40
@@ -24,7 +24,8 @@ def jobs(run):
                 dict(common, id=1001, name="bootstrap", conclusion="skipped", steps=[])]
     return [dict(id=1000+i, run_id=run["id"], run_attempt=run["run_attempt"],
                  head_sha=run["head_sha"], status="completed", conclusion="success",
-                 steps=[dict(name=SHA_STEP, status="completed", conclusion="success")])
+                 steps=[dict(name=name, status="completed", conclusion="success")
+                        for name in (SHA_STEP, *HYBRID_REQUIRED_STEPS.get(run["workflow_id"], ()))])
             for i in range(EXPECTED_JOB_COUNTS.get(run["workflow_id"], 1))]
 
 
@@ -67,6 +68,25 @@ class ReleaseGateTest(unittest.TestCase):
             self.assertFalse(qualify_runs(SHA, fixture(), bad)["ci_qualified"], patch)
         self.assertFalse(qualify_runs(SHA, fixture(), lambda run: [])["ci_qualified"])
         self.assertFalse(qualify_runs(SHA, fixture(), lambda run: jobs(run)[:1])["ci_qualified"])
+
+    def test_hybrid_required_steps_cannot_be_missing_skipped_or_duplicated(self):
+        for wid, names in HYBRID_REQUIRED_STEPS.items():
+            for name in names:
+                for mode in ("missing", "skipped", "failure", "duplicate"):
+                    def bad(run):
+                        result = jobs(run)
+                        if run["workflow_id"] == wid:
+                            steps = result[0]["steps"]
+                            step = next(s for s in steps if s["name"] == name)
+                            if mode == "missing":
+                                steps.remove(step)
+                            elif mode == "duplicate":
+                                steps.append(dict(step))
+                            else:
+                                step["conclusion"] = mode
+                        return result
+                    with self.subTest(workflow=wid, step=name, mode=mode):
+                        self.assertFalse(qualify_runs(SHA, fixture(), bad)["ci_qualified"])
 
     def test_operator_is_required_but_not_checkout_or_live_database_proof(self):
         result = qualify(SHA, fixture())
