@@ -1,0 +1,39 @@
+name: ARC live CORS probe qualification
+on:
+  pull_request:
+    branches: [feature/vercel-backend, master, integration/reconcile-master-20261125]
+    paths:
+      - 'scripts/arc_live_cors_probe.py'
+      - 'scripts/test_arc_live_cors_probe.py'
+      - '.github/workflows/validate-arc-live-cors-probe.yml'
+      - 'docs/arc-live-cors-probe.md'
+permissions:
+  contents: read
+jobs:
+  synthetic-probe-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/arc_live_cors_probe.py
+            scripts/test_arc_live_cors_probe.py
+          sparse-checkout-cone-mode: false
+      - name: Verify exact source and synthetic-only tests
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          unset VERCEL_AUTOMATION_BYPASS_SECRET ARC_LIVE_CORS_APPROVED
+          python3 -m unittest discover -s scripts -p test_arc_live_cors_probe.py -v
+          if python3 scripts/arc_live_cors_probe.py; then
+            echo "Unexpected live execution permission"
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
+          echo ARC_LIVE_CORS_SYNTHETIC_QUALIFICATION=PASS
