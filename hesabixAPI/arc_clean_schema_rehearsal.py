@@ -2672,7 +2672,7 @@ def rehearse_account_reference_overlay(fixture, marker, tables, receipt):
 
             reject("UPDATE public.accounts SET code='CI-missing-parent' WHERE code='101'",
                    "Required global parent account missing")
-            reject("UPDATE public.accounts SET code='101' WHERE code='104'",
+            reject("UPDATE public.accounts SET code='104' WHERE code='205'",
                    "Ambiguous global account code")
             if apply_account_reference_overlay(conn,marker)!=21:
                 raise RuntimeError("Unexpected account reference insert count")
