@@ -4060,6 +4060,155 @@ def rehearse_api_routes(fixture, marker, tables, receipt):
     receipt["api_router_smoke_verified"] = True
 
 
+def rehearse_restricted_api_routes(fixture,marker,tables,receipt):
+    """Qualify a narrow API workload with actual authentication and restricted login."""
+    import sqlalchemy as sa
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from secrets import token_hex
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from adapters.db.session import get_db
+    from adapters.db.models.user import User
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.ping_pong_score import PingPongScore
+    from adapters.api.v1 import currencies,ping_pong
+    from app.core.security import hash_api_key
+    from app.core.cache import get_cache
+    from adapters.db.activity_log_hooks import ActivityLogContext
+
+    receipt["phase"]="restricted_api_contract"
+    if get_cache().enabled:
+        raise RuntimeError("Restricted API rehearsal requires disabled cache")
+    login="arc_clean_login"
+    url=sa.URL.create("postgresql+psycopg2",username=login,
+        password="arc-clean-runtime-fixture-only",host=HOST,port=PORT,database=DATABASE)
+    runtime=sa.create_engine(url,poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
+    grants=(
+        ("SELECT","TABLE","public.currencies"),
+        ("SELECT","TABLE","public.users"),
+        ("SELECT","TABLE","public.api_keys"),
+        ("UPDATE (last_used_at)","TABLE","public.api_keys"),
+        ("SELECT, INSERT","TABLE","public.ping_pong_scores"),
+        ("USAGE","SEQUENCE","public.ping_pong_scores_id_seq"),
+    )
+    committed=False
+    key=token_hex(32)
+    uid=None
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            before=check_reference_rows(owner,tables)
+            security_before=security_manifest(owner,marker)
+            uid=owner.execute(sa.insert(User.__table__).values(
+                first_name="CI",last_name="Restricted API",email="arc-restricted-api@example.invalid",
+                password_hash="not-a-login-hash",referral_code="arc-restricted-api"
+            ).returning(User.__table__.c.id)).scalar_one()
+            owner.execute(sa.insert(ApiKey.__table__).values(
+                user_id=uid,key_hash=hash_api_key(key),key_type="session"))
+            for privilege,kind,target in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON {kind} {target} TO arc_clean_runtime")
+        committed=True
+        with runtime.connect() as conn:
+            identity=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
+                pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database'),
+                pg_has_role(current_user,'arc_clean_owner','MEMBER')
+                FROM pg_database d WHERE d.datname=current_database()""")).one()
+            if tuple(identity)!=(DATABASE,login,login,OWNER,marker,False):
+                raise RuntimeError("Restricted API login identity mismatch")
+            matrix=runtime_permission_matrix(conn)
+            expected=sorted([["currencies","SELECT"],["users","SELECT"],["api_keys","SELECT"],
+                             ["ping_pong_scores","SELECT"],["ping_pong_scores","INSERT"]])
+            if matrix["tables"]!=expected or matrix["sequences"]!=[["ping_pong_scores_id_seq","USAGE"]] or matrix["grant_options"]:
+                raise RuntimeError("Restricted API table grant mismatch")
+            conn.rollback()
+            outer=conn.begin()
+            def fixture_db():
+                with Session(bind=conn,join_transaction_mode="create_savepoint") as session:
+                    try:
+                        yield session
+                        session.commit()
+                    except Exception:
+                        session.rollback()
+                        raise
+                    finally:
+                        ActivityLogContext.clear_context(session)
+            app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+            app.include_router(currencies.router,prefix="/api/v1")
+            app.include_router(ping_pong.router,prefix="/api/v1")
+            app.dependency_overrides[get_db]=fixture_db
+            auth={"Authorization":"ApiKey "+key,"Accept-Language":"fa","X-Calendar-Type":"gregorian"}
+            prefix="/api/v1/ping-pong/scores"
+            cases=0
+            def expect(response,status):
+                nonlocal cases
+                if response.status_code!=status:
+                    receipt["restricted_api_unexpected_http_status"]=response.status_code
+                    receipt["restricted_api_expected_http_status"]=status
+                    raise RuntimeError("Restricted API response mismatch")
+                cases+=1
+                return response.json()
+            try:
+                with TestClient(app) as client:
+                    if expect(client.get("/api/v1/currencies"),200)["data"][0]["code"]!="IRR":
+                        raise RuntimeError("Restricted currency response mismatch")
+                    expect(client.get(prefix+"/best"),401)
+                    expect(client.get(prefix+"/best",headers=auth),404)
+                    for score in (100,200):
+                        data=expect(client.post(prefix,headers=auth,json={"score":score,"survival_time":10}),200)["data"]
+                        if data["score"]!=score or data["user_id"]!=uid:
+                            raise RuntimeError("Restricted score insert mismatch")
+                    if expect(client.get(prefix+"/best",headers=auth),200)["data"]["score"]!=200:
+                        raise RuntimeError("Restricted best score mismatch")
+                    if expect(client.get(prefix+"/stats",headers=auth),200)["data"]["total_games"]!=2:
+                        raise RuntimeError("Restricted stats mismatch")
+                    if [r["score"] for r in expect(client.get(prefix+"/leaderboard",headers=auth),200)["data"]]!=[200,100]:
+                        raise RuntimeError("Restricted leaderboard mismatch")
+                if conn.scalar(sa.select(ApiKey.last_used_at).where(ApiKey.user_id==uid)) is None:
+                    raise RuntimeError("Authentication last_used_at was not updated")
+                for sql in ("UPDATE public.api_keys SET revoked_at=NOW() WHERE false",
+                            "UPDATE public.users SET is_active=false WHERE false",
+                            "DELETE FROM public.ping_pong_scores WHERE false",
+                            "SELECT id FROM public.accounts LIMIT 1",
+                            "CREATE TABLE public.arc_ci_api_forbidden(id integer)",
+                            "SET ROLE arc_clean_owner"):
+                    try:
+                        with conn.begin_nested():
+                            conn.exec_driver_sql(sql)
+                    except DBAPIError as exc:
+                        if getattr(exc.orig,"pgcode",None)!="42501":
+                            raise
+                    else:
+                        raise RuntimeError("Restricted API operation unexpectedly allowed")
+                if not outer.is_active:
+                    raise RuntimeError("Restricted API committed outer transaction")
+                receipt["restricted_api_http_scenarios_verified"]=cases
+                receipt["restricted_api_denials_verified"]=6
+                receipt["restricted_api_auth_usage_update_verified"]=True
+            finally:
+                if outer.is_active:
+                    outer.rollback()
+    finally:
+        runtime.dispose()
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                if owner.scalar(sa.select(sa.func.count()).select_from(PingPongScore.__table__))!=0:
+                    raise RuntimeError("Restricted API score rollback leaked rows")
+                if owner.scalar(sa.select(ApiKey.last_used_at).where(ApiKey.user_id==uid)) is not None:
+                    raise RuntimeError("Restricted API authentication rollback leaked update")
+                owner.execute(sa.delete(ApiKey.__table__).where(ApiKey.user_id==uid))
+                owner.execute(sa.delete(User.__table__).where(User.id==uid))
+                for privilege,kind,target in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON {kind} {target} FROM arc_clean_runtime")
+                if check_reference_rows(owner,tables)!=before or security_manifest(owner,marker)!=security_before:
+                    raise RuntimeError("Restricted API fixture cleanup mismatch")
+    receipt["restricted_api_contract_verified"]=True
+    receipt["restricted_api_cleanup_verified"]=True
+    receipt["restricted_api_full_backend_role_verified"]=False
+    receipt["restricted_worker_role_verified"]=False
+
+
 def rehearse_tenant_routes(fixture, marker, tables, receipt):
     """Use real independent app sessions on the disposable DB; no shared transaction."""
     receipt["phase"] = "tenant_router_import"
@@ -4774,6 +4923,7 @@ def run(receipt, marker):
         rehearse_unified_reference_overlay(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
+        rehearse_restricted_api_routes(fixture, marker, tables, receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
         receipt["phase"] = "final_schema_manifest"
         with fixture.connect() as conn:
