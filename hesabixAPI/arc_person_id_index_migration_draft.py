@@ -123,13 +123,8 @@ def _candidate_contract(conn):
         raise RuntimeError("Candidate index or routine contract mismatch")
 
 
-def review_release_preflight(conn, *, migration_role, runtime_role, grant_role):
-    """Read-only research contract; does not authorize or perform migration.
-
-    Role names are explicit inputs, not inferred from connection URLs.
-    Caller must authenticate runtime separately and repeat checks under
-    migration locks immediately before any future approved DDL.
-    """
+def _review_release_roles(conn, *, migration_role, runtime_role, grant_role):
+    """Shared read-only identity and effective privilege checks."""
     if conn.dialect.name != "postgresql" or not conn.in_transaction():
         raise RuntimeError("Transactional PostgreSQL connection required")
     if conn.get_isolation_level() != "READ COMMITTED":
@@ -169,6 +164,17 @@ def review_release_preflight(conn, *, migration_role, runtime_role, grant_role):
     """), {"migration":migration_role,"runtime":runtime_role,"grant_role":grant_role}).one()
     if tuple(grants)!=(True,False,False,True,False,True,True,True,True):
         raise RuntimeError("Runtime membership or document privileges mismatch")
+
+
+def review_release_preflight(conn, *, migration_role, runtime_role, grant_role):
+    """Read-only research contract; does not authorize or perform migration.
+
+    Role names are explicit inputs, not inferred from connection URLs.
+    Caller must authenticate runtime separately and repeat checks under
+    migration locks immediately before any future approved DDL.
+    """
+    _review_release_roles(conn, migration_role=migration_role,
+                          runtime_role=runtime_role, grant_role=grant_role)
     if state(conn)!=(True,False,False):
         raise RuntimeError("Preflight requires exact historical index state")
     _legacy_contract(conn)
@@ -184,9 +190,18 @@ def review_release_preflight(conn, *, migration_role, runtime_role, grant_role):
             "live_migration_authorized":False}
 
 
+def _check_fixture_mapping(mapping):
+    # The actual DDL grants the fixed fixture role, so a different
+    # reviewed mapping must never be accepted by this CI-only draft.
+    if mapping != {"migration_role":"arc_clean_owner",
+                   "runtime_role":"arc_clean_login","grant_role":RUNTIME}:
+        raise RuntimeError("Explicit fixture release role mapping required")
+
+
 def upgrade_candidate(op, *, release_role_mapping=None):
     conn = _fixture(op)
     if release_role_mapping is not None:
+        _check_fixture_mapping(release_role_mapping)
         # _fixture has acquired the exclusive advisory lock and the
         # write-blocking table lock. Revalidate inside this transaction,
         # not from a previously issued preflight receipt.
@@ -216,11 +231,21 @@ def upgrade_candidate(op, *, release_role_mapping=None):
         raise RuntimeError("Unexpected cutover state")
 
 
-def downgrade_candidate(op):
+def downgrade_candidate(op, *, release_role_mapping=None):
     conn = _fixture(op)
+    if release_role_mapping is not None:
+        _check_fixture_mapping(release_role_mapping)
+        _review_release_roles(conn, **release_role_mapping)
     if state(conn) != (False,True,True):
         raise RuntimeError("Expected exact candidate baseline")
     _candidate_contract(conn)
+    if release_role_mapping is not None:
+        allowed = conn.scalar(sa.text("""
+            SELECT has_function_privilege(:runtime,
+                'public.arc_person_id_int4_v1_candidate(text)','EXECUTE')
+        """), {"runtime":release_role_mapping["runtime_role"]})
+        if allowed is not True:
+            raise RuntimeError("Runtime candidate EXECUTE permission mismatch")
     if conn.scalar(sa.text("""
         SELECT EXISTS (SELECT 1 FROM public.documents
           WHERE pg_catalog.pg_input_is_valid(extra_info::jsonb->>'person_id',
