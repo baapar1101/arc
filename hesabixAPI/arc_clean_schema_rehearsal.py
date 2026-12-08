@@ -1906,11 +1906,12 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
                 upgrade_candidate(operations(migration))
                 if state(migration)!=(False,True,True):
                     raise RuntimeError("Candidate installation mismatch")
-                parents, references = seed_direct_runtime_login(migration)
+                pending_parents, references = seed_direct_runtime_login(migration)
                 migration.exec_driver_sql("GRANT SELECT, INSERT, UPDATE ON public.documents TO arc_clean_runtime")
                 if migration.scalar(sa.text("SELECT pg_get_serial_sequence('public.documents','id')"))!="public.documents_id_seq":
                     raise RuntimeError("Unexpected fixture document sequence")
                 migration.exec_driver_sql("GRANT USAGE ON SEQUENCE public.documents_id_seq TO arc_clean_runtime")
+            parents = pending_parents  # Cleanup only rows whose transaction committed.
             receipt["phase"] = "committed_schema_direct_runtime_login"
             rehearse_direct_runtime_login(marker, receipt, references)
             with migration.begin():
