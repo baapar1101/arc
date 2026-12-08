@@ -2,7 +2,7 @@ import copy
 import unittest
 
 from arc_compare_manifests import (
-    SCHEMA_CATEGORIES, REFERENCE_TABLES, compare, digest, validate, unique_object,
+    SCHEMA_CATEGORIES, SECURITY_CATEGORIES, REFERENCE_TABLES, compare, digest, validate, unique_object,
 )
 
 
@@ -36,7 +36,53 @@ def rehash_reference(m):
     r["sha256"]=digest({"format":r["format"],"tables":r["tables"]})
 
 
+def add_security(m):
+    objects={k:[] for k in SECURITY_CATEGORIES}
+    objects["relation_acl"]=[["accounts","r","owner","runtime","SELECT",False]]
+    security={"format":"arc-fixture-security-manifest-v1","objects":objects}
+    security["sha256"]=digest(security)
+    security["counts"]={k:len(v) for k,v in objects.items()}
+    security["category_sha256"]={k:digest(v) for k,v in objects.items()}
+    m["security"]=security
+    return m
+
+
 class ManifestTests(unittest.TestCase):
+    def test_security_scope_match(self):
+        a=add_security(example())
+        r=compare(a,copy.deepcopy(a))
+        self.assertTrue(r["security_scope_compared"])
+        self.assertTrue(r["matching_reviewed_scope"])
+        self.assertFalse(r["effective_runtime_access_verified"])
+
+    def test_security_scope_mismatch(self):
+        with self.assertRaises(ValueError):
+            compare(example(),add_security(example()))
+
+    def test_security_acl_drift(self):
+        a=add_security(example())
+        b=copy.deepcopy(a)
+        s=b["security"]
+        s["objects"]["relation_acl"][0][-1]=True
+        s["category_sha256"]={k:digest(v) for k,v in s["objects"].items()}
+        s["sha256"]=digest({"format":s["format"],"objects":s["objects"]})
+        r=compare(a,b)
+        self.assertFalse(r["matching_reviewed_scope"])
+        self.assertEqual(r["security_differences"]["relation_acl"],
+                         {"before":1,"after":1,"removed_rows":1,"added_rows":1})
+
+    def test_security_tamper(self):
+        a=add_security(example())
+        a["security"]["objects"]["relation_acl"][0][-1]=True
+        with self.assertRaises(ValueError):
+            validate(a)
+
+    def test_legacy_scope_not_security_qualified(self):
+        a=example()
+        r=compare(a,a)
+        self.assertFalse(r["security_scope_compared"])
+        self.assertFalse(r["effective_runtime_access_verified"])
+
     def test_identical_scope_different_commit(self):
         a=example()
         b=copy.deepcopy(a)
