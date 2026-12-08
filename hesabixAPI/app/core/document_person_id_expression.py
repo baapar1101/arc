@@ -109,3 +109,16 @@ def transaction_safe_document_person_id(connection, extra_info_column):
     if locked is not True:
         return guarded_document_person_id(extra_info_column)
     return compatible_document_person_id(connection, extra_info_column)
+
+
+def application_document_person_id(session, extra_info_column):
+    """Default-off entry point; no database probe while disabled.
+
+    Execute the returned expression on the same session connection and
+    within the same transaction as the capability probe.
+    """
+    from app.core.settings import get_settings
+
+    if not get_settings().arc_person_index_enabled:
+        return guarded_document_person_id(extra_info_column)
+    return transaction_safe_document_person_id(session.connection(), extra_info_column)
