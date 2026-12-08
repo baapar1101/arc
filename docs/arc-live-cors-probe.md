@@ -37,3 +37,27 @@ the real browser at the approved frontend origin under normal protection
 and verify backend source identity before proposing an alias change.
 Do not weaken deployment protection or expose bypass credentials to the
 frontend. Production and business API remain outside the probe scope.
+
+## Interactive launcher
+
+On a trusted operator computer, copy the three Python scripts from the
+same reviewed commit to a private directory. Run these commands from that
+directory (on Windows use `py -3` instead of `python3`):
+
+```sh
+python3 run_arc_live_cors.py
+python3 run_arc_live_cors.py --run
+```
+
+The default command runs only the synthetic fixtures. Live mode requires
+an interactive terminal, working DNS, confirmation of the approved
+Preview target and existing credential, and hidden credential entry.
+It refuses to overwrite an existing result. The child process receives
+the secret in its environment; sufficiently privileged local processes
+may access it. Do not run on an untrusted or shared machine. On Windows,
+protect the directory using NTFS permissions. Send only the redacted
+`arc-live-cors-result.json` for review. Do not send the credential.
+The launcher validates basic receipt identity and count, not independent
+authenticity or the actual scope of the credential. No live/browser
+qualification is implied by offline tests. Windows runtime remains
+unverified.
