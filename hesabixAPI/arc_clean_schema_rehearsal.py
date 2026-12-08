@@ -1677,6 +1677,95 @@ with context.begin_transaction():
     receipt["alembic_candidate_revision_verified"] = True
 
 
+def rehearse_schema_coordination(fixture, marker, receipt):
+    """Exercise cooperative reader/migration locks on independent CI sessions."""
+    import time
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+    from app.core.document_person_id_expression import (
+        PERSON_INDEX_LOCK_NAMESPACE, PERSON_INDEX_LOCK_RESOURCE,
+        transaction_safe_document_person_id,
+    )
+    from arc_person_id_index_migration_draft import upgrade_candidate, downgrade_candidate, state
+    key = {"namespace":PERSON_INDEX_LOCK_NAMESPACE,"resource":PERSON_INDEX_LOCK_RESOURCE}
+    extra = sa.column("extra_info", sa.dialects.postgresql.JSONB())
+    def select_mode(connection, indexed):
+        expression = transaction_safe_document_person_id(connection, extra)
+        if ("arc_person_id_int4_v1_candidate" in str(expression.compile(
+                dialect=connection.dialect))) != indexed:
+            raise RuntimeError("Unexpected coordinated expression mode")
+    def holds(connection, pid, mode):
+        return connection.scalar(sa.text("""
+            SELECT EXISTS (SELECT 1 FROM pg_locks
+                WHERE locktype='advisory' AND pid=:pid AND mode=:mode AND granted
+                  AND classid=CAST(:namespace AS oid) AND objid=CAST(:resource AS oid)
+                  AND objsubid=2)
+        """), {**key,"pid":pid,"mode":mode}) is True
+
+    receipt["phase"] = "schema_coordination_shared_reader"
+    with fixture.connect() as reader, fixture.connect() as migration:
+        check_fixture(reader, marker, require_empty=False)
+        check_fixture(migration, marker, require_empty=False)
+        reader_pid = reader.scalar(sa.text("SELECT pg_backend_pid()"))
+        migration_pid = migration.scalar(sa.text("SELECT pg_backend_pid()"))
+        if reader_pid==migration_pid or state(migration)!=(False,False,False):
+            raise RuntimeError("Unexpected coordination baseline")
+        try:
+            select_mode(reader, False)
+            if not holds(migration, reader_pid, "ShareLock"):
+                raise RuntimeError("Reader did not retain transaction shared lock")
+            migration.exec_driver_sql("SET LOCAL statement_timeout = '20s'")
+            migration.exec_driver_sql(PERFORMANCE_INDEX_DDL["ix_documents_extra_info_person_id"])
+            op = Operations(MigrationContext.configure(migration))
+            started = time.monotonic()
+            try:
+                with migration.begin_nested():
+                    upgrade_candidate(op)
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="55P03":
+                    raise
+                receipt["schema_coordination_migration_wait_ms"] = round((time.monotonic()-started)*1000)
+                receipt["schema_coordination_migration_sqlstate"] = "55P03"
+            else:
+                raise RuntimeError("Migration bypassed shared advisory lock")
+            if state(migration)!=(True,False,False) or holds(migration,migration_pid,"ExclusiveLock"):
+                raise RuntimeError("Timed-out coordination changed migration baseline")
+            receipt["schema_coordination_shared_reader_verified"] = True
+            reader.rollback()
+
+            receipt["phase"] = "schema_coordination_exclusive_migration"
+            upgrade_candidate(op)
+            if state(migration)!=(False,True,True) or not holds(migration,migration_pid,"ExclusiveLock"):
+                raise RuntimeError("Migration did not hold exclusive advisory lock")
+            check_fixture(reader, marker, require_empty=False)
+            # Selection must immediately fall back without probing candidate
+            # catalog objects or acquiring a shared lock behind the writer.
+            select_mode(reader, False)
+            if holds(migration,reader_pid,"ShareLock"):
+                raise RuntimeError("Reader unexpectedly acquired lock during migration")
+            receipt["schema_coordination_busy_fallback_verified"] = True
+            reader.rollback()
+            downgrade_candidate(op)
+            if state(migration)!=(True,False,False):
+                raise RuntimeError("Coordinated roundtrip failed")
+            receipt["schema_coordination_exclusive_migration_verified"] = True
+        finally:
+            reader.rollback()
+            migration.rollback()
+        check_fixture(reader, marker, require_empty=False)
+        select_mode(reader, False)
+        if state(reader)!=(False,False,False) or not holds(reader,reader_pid,"ShareLock"):
+            raise RuntimeError("Coordination did not recover after rollback")
+        reader.rollback()
+        check_fixture(migration, marker, require_empty=False)
+        if holds(migration,reader_pid,"ShareLock") or holds(migration,migration_pid,"ExclusiveLock"):
+            raise RuntimeError("Transaction advisory locks leaked")
+        receipt["schema_coordination_lock_release_verified"] = True
+    receipt["schema_coordination_verified"] = True
+
+
 def rehearse_alembic_lock_contention(fixture, marker, receipt):
     """Use independent local sessions and a real incompatible table lock."""
     import time
@@ -2517,6 +2606,7 @@ def run(receipt, marker):
         receipt["phase"] = "performance_overlay_preflight"
         rehearse_performance_objects(fixture, marker, receipt)
         rehearse_alembic_lock_contention(fixture, marker, receipt)
+        rehearse_schema_coordination(fixture, marker, receipt)
         rehearse_candidate_revision_graph(fixture, marker, receipt)
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
