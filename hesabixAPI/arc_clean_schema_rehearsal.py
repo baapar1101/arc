@@ -3527,6 +3527,98 @@ def rehearse_firewall_fx_reference_overlay(fixture,marker,tables,receipt):
     receipt["firewall_reference_live_enforcement_qualified"]=False
 
 
+def reference_value_manifest(conn,marker,tables):
+    """Hash only reviewed global fixture rows; no raw values are exported."""
+    import sqlalchemy as sa
+    from hashlib import sha256
+    from decimal import Decimal
+    check_fixture(conn,marker,require_empty=False)
+    keys={
+        "accounts":("code",),"currencies":("code",),
+        "notification_event_types":("code",),
+        "notification_templates":("event_key","channel","locale"),
+        "ai_prompts":("prompt_key",),"ai_eval_schedule":("id",),
+        "ai_skill_packages":("skill_slug",),"ai_models":("code",),
+        "support_priorities":("order",),"support_sla_policies":("priority_id",),
+        "support_plans":("code",),"marketplace_plugins":("code",),
+        "marketplace_plugin_plans":("plugin_id","period"),
+        "firewall_rate_policies":("path_prefix","http_methods"),
+        "fx_rate_providers":("code",),
+    }
+    references={
+        "accounts":{"parent_id":("accounts","code")},
+        "support_sla_policies":{"priority_id":("support_priorities","order")},
+        "support_plans":{"currency_id":("currencies","code"),
+                         "sla_policy_id":("support_sla_policies","priority_id")},
+        "marketplace_plugin_plans":{"plugin_id":("marketplace_plugins","code"),
+                                   "currency_id":("currencies","code")},
+        "ai_skill_packages":{"currency_id":("currencies","code")},
+    }
+    rows={name:[dict(row) for row in conn.execute(sa.select(tables[name])).mappings()]
+          for name in keys}
+    by_id={name:{row["id"]:row for row in values} for name,values in rows.items()}
+    def resolve(name,column,value):
+        if value is None:
+            return None
+        target=references.get(name,{}).get(column)
+        if target is None:
+            raise RuntimeError("Unexpected operational reference in fixture manifest")
+        table,key=target
+        if value not in by_id[table]:
+            raise RuntimeError("Reference manifest dependency missing")
+        result=by_id[table][value][key]
+        if key in references.get(table,{}):
+            return resolve(table,key,result)
+        return result
+    def normalize(value):
+        if isinstance(value,Decimal):
+            return {"decimal":format(value.normalize(),"f")}
+        if isinstance(value,dict):
+            return {k:normalize(v) for k,v in value.items()}
+        if isinstance(value,(list,tuple)):
+            return [normalize(v) for v in value]
+        if value is None or isinstance(value,(str,int,float,bool)):
+            return value
+        raise RuntimeError("Unsupported reference manifest value")
+    def canonical(value):
+        return json.dumps(normalize(value),ensure_ascii=True,sort_keys=True,
+                          separators=(",",":"),allow_nan=False)
+    def digest(value):
+        return sha256(canonical(value).encode("utf-8")).hexdigest()
+    manifests={}
+    for name,values in sorted(rows.items()):
+        fk_columns={fk.parent.name for fk in tables[name].foreign_keys}
+        projected=[]
+        seen=set()
+        for row in values:
+            clean={}
+            for column,value in row.items():
+                if column=="api_key_encrypted" and value is not None:
+                    raise RuntimeError("Credential present in reference manifest")
+                if column in ("created_at","updated_at"):
+                    continue
+                if column=="published_at":
+                    clean["published"]=value is not None
+                    continue
+                if column=="id" and name!="ai_eval_schedule":
+                    continue
+                if column in fk_columns:
+                    clean[column]=resolve(name,column,value)
+                elif name=="fx_rate_providers" and column=="config_json" and value is not None:
+                    clean[column]=json.loads(value)
+                else:
+                    clean[column]=value
+            identity=canonical([clean[k] for k in keys[name]])
+            if identity in seen:
+                raise RuntimeError("Duplicate natural key in reference manifest")
+            seen.add(identity)
+            projected.append(clean)
+        projected.sort(key=canonical)
+        manifests[name]={"count":len(projected),"sha256":digest(projected)}
+    payload={"format":"arc-fixture-reference-values-v1","tables":manifests}
+    return {**payload,"sha256":digest(payload)}
+
+
 def rehearse_unified_reference_overlay(fixture,marker,tables,receipt):
     """One disposable transaction for all reference modules, never a live seed."""
     import sqlalchemy as sa
