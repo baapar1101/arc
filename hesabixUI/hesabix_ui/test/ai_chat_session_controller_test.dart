@@ -76,6 +76,32 @@ void main() {
     expect(thread.messages.single.content, 'فروش ماه');
   });
 
+  test('adoptCreatedSession inserts the session into the list', () {
+    final thread = AIChatSessionController();
+    final created = _session(id: 7, updatedAt: DateTime(2026, 12, 8));
+    thread.replaceSessions([
+      _session(id: 1, updatedAt: DateTime(2026, 1, 1)),
+    ]);
+    thread.adoptCreatedSession(created);
+    expect(thread.current?.id, 7);
+    expect(thread.sessionById(7)?.title, 's7');
+    expect(thread.sessions.first.id, 7);
+    expect(thread.sessions.map((s) => s.id), [7, 1]);
+  });
+
+  test('beginSelectSession upserts a session missing from the list', () {
+    final thread = AIChatSessionController()
+      ..replaceSessions([
+        _session(id: 1, updatedAt: DateTime(2026, 1, 1)),
+      ]);
+    thread.beginSelectSession(
+      _session(id: 12, updatedAt: DateTime(2026, 12, 8)),
+    );
+    expect(thread.sessionById(12), isNotNull);
+    expect(thread.current?.id, 12);
+    expect(thread.messagesLoading, isTrue);
+  });
+
   test('sessionById finds loaded session after replaceSessions', () {
     final thread = AIChatSessionController();
     thread.replaceSessions([

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import '../../../core/auth_store.dart';
+import '../desktop/ai_chat_host.dart';
 import 'ai_pet_character.dart';
 import 'ai_pet_controller.dart';
 import 'ai_pet_layout.dart';
@@ -41,6 +42,7 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   Offset? _dragPointerOrigin;
   Size? _dragViewport;
   VoidCallback? _unlistenRouter;
+  VoidCallback? _unlistenHost;
 
   @override
   void initState() {
@@ -67,6 +69,7 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _listenRouter();
+    _listenHost();
     _syncFollowedSession();
   }
 
@@ -86,6 +89,8 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
   void dispose() {
     _unlistenRouter?.call();
     _unlistenRouter = null;
+    _unlistenHost?.call();
+    _unlistenHost = null;
     _hoverOff?.cancel();
     _bubbleOff?.cancel();
     _controller.removeListener(_onTick);
@@ -102,14 +107,29 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     _unlistenRouter = () => delegate.removeListener(_syncFollowedSession);
   }
 
+  void _listenHost() {
+    final host = AiChatHostController.instance;
+    _unlistenHost?.call();
+    host.addListener(_syncFollowedSession);
+    _unlistenHost = () => host.removeListener(_syncFollowedSession);
+  }
+
   void _syncFollowedSession() {
-    int? sessionId;
+    if (!mounted) return;
+    int? pathId;
     try {
-      sessionId = aiPetSessionIdFromPath(GoRouterState.of(context).uri.path);
+      pathId = aiPetSessionIdFromPath(GoRouterState.of(context).uri.path);
     } catch (_) {
-      sessionId = null;
+      pathId = null;
     }
-    _controller.setFollowSessionId(sessionId);
+    final host = AiChatHostController.instance;
+    _controller.setFollowSessionId(
+      aiPetFollowSessionId(
+        pathSessionId: pathId,
+        chatVisible: host.shellAttached && host.isSurfaceVisible,
+        hostSessionId: host.openSessionId,
+      ),
+    );
   }
 
   void _setHover(bool inside) {
@@ -124,7 +144,13 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     });
   }
 
-  bool get _onChatRoute => _controller.followingOpenChat;
+  bool get _chatSurfaceOpen {
+    final host = AiChatHostController.instance;
+    return host.shellAttached && host.isSurfaceVisible;
+  }
+
+  bool get _shrinkForChat =>
+      _controller.followingOpenChat || _chatSurfaceOpen;
 
   bool get _attention {
     final status = _controller.status;
@@ -259,8 +285,8 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
           }
 
           final reduced = MediaQuery.disableAnimationsOf(context);
-          final mini = _controller.mini || _onChatRoute;
-          final petSize = _controller.displayedSize(routeMini: _onChatRoute);
+          final mini = _controller.mini || _shrinkForChat;
+          final petSize = _controller.displayedSize(routeMini: _shrinkForChat);
           final badgeH = mini ? 0.0 : 22.0;
           final layoutSize = petSize + badgeH;
           final offset = _controller.resolvedOffset(
@@ -434,7 +460,7 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                     child: _bubble(context),
                   ),
                 ),
-              if (_composeOpen && !mini && !teaser)
+              if (_composeOpen && !teaser)
                 Positioned(
                   left: _clampLeft(offset.dx, 240, work.width),
                   top: (offset.dy + petSize + 8)
@@ -444,7 +470,7 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                     child: _composeBar(context),
                   ),
                 ),
-              if (_trayOpen && !mini && !teaser)
+              if (_trayOpen && !teaser)
                 Positioned(
                   left: _clampLeft(offset.dx, 260, work.width),
                   top: (offset.dy +
@@ -588,26 +614,29 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
               tooltip: t.aiPetCompose,
               style: _dockButtonStyle,
               icon: const Icon(Icons.edit_outlined, size: 18),
-              onPressed: _onChatRoute
-                  ? null
-                  : () => setState(() {
-                        _composeOpen = !_composeOpen;
-                        _trayOpen = false;
-                        _dockOpen = true;
-                      }),
+              onPressed: () => setState(() {
+                _composeOpen = !_composeOpen;
+                _trayOpen = false;
+                _dockOpen = true;
+              }),
             ),
             IconButton(
               tooltip: t.aiPetActivity,
               style: _dockButtonStyle,
               icon: const Icon(Icons.notifications_none_rounded, size: 18),
-              onPressed: _onChatRoute
-                  ? null
-                  : () => setState(() {
-                        _trayOpen = !_trayOpen;
-                        _composeOpen = false;
-                        _dockOpen = true;
-                      }),
+              onPressed: () => setState(() {
+                _trayOpen = !_trayOpen;
+                _composeOpen = false;
+                _dockOpen = true;
+              }),
             ),
+            if (_controller.sending)
+              IconButton(
+                tooltip: appL10n().aiChatStop,
+                style: _dockButtonStyle,
+                icon: const Icon(Icons.stop_circle_outlined, size: 18),
+                onPressed: _controller.cancelSend,
+              ),
             if (_controller.status == AiPetStatus.blocked &&
                 (_controller.focused?.canContinue ?? false))
               IconButton(
@@ -636,6 +665,15 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
     );
   }
 
+  Future<void> _submitCompose(String value) async {
+    final ok = await _controller.sendPrompt(value);
+    if (!mounted) return;
+    if (ok) {
+      _compose.clear();
+      setState(() => _composeOpen = false);
+    }
+  }
+
   Widget _composeBar(BuildContext context) {
     final t = appL10n();
     return SizedBox(
@@ -657,31 +695,23 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                     border: InputBorder.none,
                     hintText: t.aiPetSendHint,
                   ),
-                  onSubmitted: (value) async {
-                    await _controller.sendPrompt(value);
-                    _compose.clear();
-                    setState(() => _composeOpen = false);
-                  },
+                  onSubmitted: _controller.sending ? null : _submitCompose,
                 ),
               ),
-              IconButton(
-                tooltip: t.aiPetSend,
-                style: _dockButtonStyle,
-                icon: _controller.sending
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send_rounded, size: 18),
-                onPressed: _controller.sending
-                    ? null
-                    : () async {
-                        await _controller.sendPrompt(_compose.text);
-                        _compose.clear();
-                        setState(() => _composeOpen = false);
-                      },
-              ),
+              if (_controller.sending)
+                IconButton(
+                  tooltip: appL10n().aiChatStop,
+                  style: _dockButtonStyle,
+                  icon: const Icon(Icons.stop_circle_outlined, size: 18),
+                  onPressed: _controller.cancelSend,
+                )
+              else
+                IconButton(
+                  tooltip: t.aiPetSend,
+                  style: _dockButtonStyle,
+                  icon: const Icon(Icons.send_rounded, size: 18),
+                  onPressed: () => _submitCompose(_compose.text),
+                ),
             ],
           ),
         ),

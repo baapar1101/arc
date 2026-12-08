@@ -213,6 +213,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   Timer? _dictateLimitTimer;
   VoidCallback? _unregDesktopStop;
   int _seenHostGeneration = 0;
+  int _seenSessionsEpoch = 0;
 
   bool get _isJalali => widget.calendarController?.isJalali ?? true;
   bool get _isGenerating => _sending && _stream.isActive;
@@ -324,6 +325,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         },
       );
       _seenHostGeneration = AiChatHostController.instance.openGeneration;
+      _seenSessionsEpoch = AiChatHostController.instance.sessionsEpoch;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _isHomeMode && _isChatSurfaceInteractive) {
@@ -336,14 +338,36 @@ class _AIChatDialogState extends State<AIChatDialog> {
   void _onHostChanged() {
     if (!mounted || !widget.hostedInShell) return;
     final host = AiChatHostController.instance;
+    if (host.sessionsEpoch != _seenSessionsEpoch) {
+      _seenSessionsEpoch = host.sessionsEpoch;
+      unawaited(_adoptExternalSession(host));
+    }
     if (host.openGeneration == _seenHostGeneration) return;
     _seenHostGeneration = host.openGeneration;
     unawaited(_applyHostOpen(host));
   }
 
+  Future<void> _adoptExternalSession(AiChatHostController host) async {
+    await _loadSessions();
+    if (!mounted) return;
+    final id = host.mutatedSessionId;
+    if (id == null || id <= 0) return;
+    if (_currentSession != null && _currentSession!.id != id) {
+      return;
+    }
+    var session = _thread.sessionById(id);
+    session ??= await _aiService.getChatSession(sessionId: id);
+    if (session != null && mounted) {
+      await _selectSession(session, resumeActiveRun: true);
+    }
+  }
+
   Future<void> _applyHostOpen(AiChatHostController host) async {
     final sessionId = host.openSessionId;
     if (sessionId != null && sessionId != _currentSession?.id) {
+      if (_sending || _isGenerating) {
+        _stopGenerating(showNotice: false, cancelServerRun: false);
+      }
       var session = _thread.sessionById(sessionId);
       session ??= await _aiService.getChatSession(sessionId: sessionId);
       if (session != null && mounted) {
@@ -352,6 +376,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
     }
     final prompt = host.openPrompt?.trim();
     if (prompt == null || prompt.isEmpty || !mounted) return;
+    if (_sending || _isGenerating) return;
+    host.openPrompt = null;
     if (host.autoSendPrompt) {
       await _sendMessage(contentOverride: prompt);
     } else {

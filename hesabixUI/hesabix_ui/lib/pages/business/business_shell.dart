@@ -3799,14 +3799,14 @@ class _BusinessShellState extends State<BusinessShell> {
       fit: StackFit.expand,
       children: [
         body,
-        AiPetOverlay(
-          businessId: widget.businessId,
-          authStore: widget.authStore,
-        ),
         AiChatHostOverlay(
           businessId: widget.businessId,
           authStore: widget.authStore,
           calendarController: widget.calendarController,
+        ),
+        AiPetOverlay(
+          businessId: widget.businessId,
+          authStore: widget.authStore,
         ),
         const AiDesktopCoachOverlay(),
       ],

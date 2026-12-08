@@ -57,6 +57,36 @@ def test_ai_pet_enabled_for_all_defaults_true():
     assert is_ai_pet_enabled_for_all(db) is True
 
 
+def test_activity_sort_keeps_attention_then_recency():
+    from app.services.ai.ai_pet_activity import sort_pet_activity_items
+
+    items = [
+        {"session_id": 1, "pet_status": PET_STATUS_IDLE, "updated_at": "2026-12-08T12:00:00"},
+        {"session_id": 2, "pet_status": PET_STATUS_RUNNING, "updated_at": "2026-12-08T11:00:00"},
+        {"session_id": 3, "pet_status": PET_STATUS_NEEDS_INPUT, "updated_at": "2026-12-08T10:00:00"},
+        {"session_id": 4, "pet_status": PET_STATUS_IDLE, "updated_at": "2026-12-08T13:00:00"},
+    ]
+    ranked = sort_pet_activity_items(items)
+    assert [item["session_id"] for item in ranked] == [3, 2, 4, 1]
+
+
+def test_idle_item_from_session_uses_title():
+    from types import SimpleNamespace
+
+    from app.services.ai.ai_pet_activity import PET_STATUS_IDLE, _item_from_session
+
+    session = SimpleNamespace(
+        id=15,
+        title="گزارش فروش",
+        updated_at=None,
+    )
+    item = _item_from_session(session)
+    assert item["session_id"] == 15
+    assert item["title"] == "گزارش فروش"
+    assert item["pet_status"] == PET_STATUS_IDLE
+    assert item["headline"] == "گزارش فروش"
+
+
 def test_localize_pet_phase_uses_translator():
     from app.services.ai.ai_pet_activity import localize_pet_phase
 

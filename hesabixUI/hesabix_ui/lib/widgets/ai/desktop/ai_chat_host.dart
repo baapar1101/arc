@@ -14,7 +14,9 @@ class AiChatHostController extends ChangeNotifier {
   bool mountedChat = false;
   bool busyKeepAlive = false;
   int openGeneration = 0;
+  int sessionsEpoch = 0;
   int? openSessionId;
+  int? mutatedSessionId;
   String? openPrompt;
   bool autoSendPrompt = true;
   String? openModelCode;
@@ -24,6 +26,10 @@ class AiChatHostController extends ChangeNotifier {
   bool get isVisible =>
       presentation != AiChatHostPresentation.hidden ||
       (mountedChat && busyKeepAlive);
+
+  /// چت روی صفحه است (نه Offstage نگه‌داشته‌شده).
+  bool get isSurfaceVisible =>
+      mountedChat && presentation != AiChatHostPresentation.hidden;
 
   void setSidebarExtent(double value) {
     if ((sidebarExtent - value).abs() < 0.5) return;
@@ -59,6 +65,34 @@ class AiChatHostController extends ChangeNotifier {
     if (!mountedChat) return;
     if (busyKeepAlive) return;
     presentation = AiChatHostPresentation.page;
+    notifyListeners();
+  }
+
+  /// ارسال از پت به چتِ باز، بدون عوض کردن حالت نمایش.
+  bool ingestPrompt({
+    int? sessionId,
+    required String prompt,
+    bool autoSend = true,
+  }) {
+    final text = prompt.trim();
+    if (text.isEmpty || !isSurfaceVisible) return false;
+    openGeneration++;
+    if (sessionId != null && sessionId > 0) {
+      openSessionId = sessionId;
+    }
+    openPrompt = text;
+    autoSendPrompt = autoSend;
+    notifyListeners();
+    return true;
+  }
+
+  /// جلسه از بیرون (پت) ساخته یا به‌روز شد — سایدبار باید reload شود.
+  void notifySessionMutated({int? sessionId}) {
+    if (sessionId != null && sessionId > 0) {
+      mutatedSessionId = sessionId;
+      openSessionId = sessionId;
+    }
+    sessionsEpoch++;
     notifyListeners();
   }
 

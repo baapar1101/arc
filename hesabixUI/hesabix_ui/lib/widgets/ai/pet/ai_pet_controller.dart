@@ -12,6 +12,7 @@ import '../../../main.dart' show navigatorKey;
 import '../../../services/ai_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
+import '../../ai/ai_chat_execution_mode_store.dart';
 import '../../ai/ai_chat_last_session_store.dart';
 import '../../ai/desktop/ai_chat_host.dart';
 import '../../ai/desktop/ai_desktop_session.dart';
@@ -47,6 +48,7 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
   String? _liveRunId;
   int? _liveSessionId;
   int? _composeSessionId;
+  int? _pinnedSessionId;
   bool _alive = true;
   bool _hydrated = false;
   bool _foreground = true;
@@ -65,14 +67,27 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
   AiPetStatus get status {
     if (needsPlan) return AiPetStatus.teaser;
     if (sending) return AiPetStatus.running;
+    final follow = followSessionId;
+    if (follow != null && follow > 0) {
+      return snapshot.statusForFollow(follow);
+    }
+    if (follow != null && follow <= 0) return AiPetStatus.idle;
+    final pin = _pinnedSessionId;
+    if (pin != null && pin > 0) {
+      return snapshot.itemForSession(pin)?.petStatus ?? snapshot.petStatus;
+    }
     return snapshot.statusForFollow(followSessionId);
   }
 
   AiPetActivityItem? get focused {
     final follow = followSessionId;
-    if (follow != null) {
-      if (follow <= 0) return null;
+    if (follow != null && follow > 0) {
       return snapshot.itemForSession(follow);
+    }
+    if (follow != null && follow <= 0) return null;
+    final pin = _pinnedSessionId;
+    if (pin != null && pin > 0) {
+      return snapshot.itemForSession(pin) ?? snapshot.focused;
     }
     return snapshot.focused;
   }
@@ -309,11 +324,10 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
       openSubscription();
       return;
     }
-    final id = sessionId ?? focused?.sessionId;
-    if (sessionId == null && followSessionId == 0) return;
-    if (sessionId == null && followSessionId != null && followSessionId == id) {
-      return;
-    }
+    final id = sessionId ??
+        aiPetComposeSessionId(followSessionId) ??
+        _pinnedSessionId ??
+        focused?.sessionId;
     final host = AiChatHostController.instance;
     if (host.shellAttached) {
       if (id != null && id > 0) {
@@ -339,12 +353,21 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
         raw.contains('session not found');
   }
 
-  Future<void> _streamIntoSession(int sessionId, String text) async {
-    if (followSessionId == 0) {
-      followSessionId = sessionId;
-    }
+  void _pinSession(int sessionId) {
+    if (sessionId <= 0) return;
     _composeSessionId = sessionId;
+    _pinnedSessionId = sessionId;
+  }
+
+  void _notifyChatSession(int sessionId) {
+    _pinSession(sessionId);
+    AiChatHostController.instance.notifySessionMutated(sessionId: sessionId);
+  }
+
+  Future<void> _streamIntoSession(int sessionId, String text) async {
+    _pinSession(sessionId);
     await AIChatLastSessionStore.save(businessId, sessionId);
+    _notifyChatSession(sessionId);
     _liveSessionId = sessionId;
     _liveRunId = null;
     await for (final chunk in _ai.sendMessageStream(
@@ -373,46 +396,63 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<int?> _resolveComposeSessionId() async {
-    if (followSessionId != null && followSessionId! > 0) {
-      return followSessionId;
-    }
-    if (_composeSessionId != null && _composeSessionId! > 0) {
-      return _composeSessionId;
-    }
-    final stored = await AIChatLastSessionStore.load(businessId);
-    if (stored != null && stored > 0) return stored;
-    return null;
+    return aiPetComposeSessionId(followSessionId);
   }
 
-  Future<void> sendPrompt(String raw) async {
+  Future<int> _createSession() async {
+    final mode = await AIChatExecutionModeStore.load(businessId);
+    final session = await _ai.createChatSession(
+      businessId: businessId,
+      executionMode: mode,
+    );
+    final id = session.id;
+    if (id == null || id <= 0) {
+      throw StateError(appL10n().aiPetSendFailed);
+    }
+    _notifyChatSession(id);
+    await AIChatLastSessionStore.save(businessId, id);
+    return id;
+  }
+
+  void cancelSend() {
+    _streamCancel?.cancel('user_cancel');
+  }
+
+  Future<bool> sendPrompt(String raw) async {
     if (needsPlan) {
       openSubscription();
-      return;
+      return false;
     }
     final text = raw.trim();
-    if (text.isEmpty || sending) return;
+    if (text.isEmpty || sending) return false;
+    final host = AiChatHostController.instance;
+    if (host.ingestPrompt(
+      sessionId: aiPetComposeSessionId(followSessionId),
+      prompt: text,
+    )) {
+      return true;
+    }
     sending = true;
     lastError = null;
     _emit();
     _syncPoll();
     _streamCancel?.cancel();
     _streamCancel = CancelToken();
+    var ok = false;
     try {
       var sessionId = await _resolveComposeSessionId();
-      sessionId ??= (await _ai.createChatSession(businessId: businessId)).id;
-      if (sessionId == null) {
-        throw StateError(appL10n().aiPetSendFailed);
-      }
+      sessionId ??= await _createSession();
       try {
         await _streamIntoSession(sessionId, text);
       } catch (e) {
         if (_isCancel(e) || !_looksLikeMissingSession(e)) rethrow;
         _composeSessionId = null;
+        _pinnedSessionId = null;
         await AIChatLastSessionStore.clear(businessId);
-        sessionId = (await _ai.createChatSession(businessId: businessId)).id;
-        if (sessionId == null) rethrow;
+        sessionId = await _createSession();
         await _streamIntoSession(sessionId, text);
       }
+      ok = lastError == null;
     } catch (e) {
       if (!_isCancel(e)) {
         lastError = ErrorExtractor.userMessage(e);
@@ -426,6 +466,7 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
       _syncPoll();
       if (_alive) await refresh();
     }
+    return ok;
   }
 
   Future<void> continueFocused() async {

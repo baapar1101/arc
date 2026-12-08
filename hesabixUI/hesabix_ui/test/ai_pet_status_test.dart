@@ -127,6 +127,47 @@ void main() {
     expect(AiPetSprites.framesFor(AiPetStatus.teaser), contains('assets/images/pet/wave.png'));
   });
 
+  test('direct pet question starts a new session unless chat is followed', () {
+    expect(aiPetComposeSessionId(null), isNull);
+    expect(aiPetComposeSessionId(0), isNull);
+    expect(aiPetComposeSessionId(42), 42);
+  });
+
+  test('follow prefers visible host session over the URL', () {
+    expect(
+      aiPetFollowSessionId(
+        pathSessionId: null,
+        chatVisible: true,
+        hostSessionId: 9,
+      ),
+      9,
+    );
+    expect(
+      aiPetFollowSessionId(
+        pathSessionId: 4,
+        chatVisible: false,
+        hostSessionId: 9,
+      ),
+      4,
+    );
+    expect(
+      aiPetFollowSessionId(
+        pathSessionId: 0,
+        chatVisible: true,
+        hostSessionId: null,
+      ),
+      0,
+    );
+    expect(
+      aiPetFollowSessionId(
+        pathSessionId: null,
+        chatVisible: false,
+        hostSessionId: 9,
+      ),
+      isNull,
+    );
+  });
+
   test('open chat path pins pet to that session not the inbox', () {
     expect(aiPetSessionIdFromPath('/business/1/tab0/ai/chat'), 0);
     expect(aiPetSessionIdFromPath('/business/1/tab0/ai/chat/42'), 42);

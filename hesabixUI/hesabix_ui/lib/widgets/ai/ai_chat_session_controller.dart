@@ -54,8 +54,26 @@ class AIChatSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void upsertSession(AIChatSession session, {bool select = false}) {
+    final id = session.id;
+    final next = <AIChatSession>[];
+    var found = false;
+    for (final item in sessions) {
+      if (id != null && item.id == id) {
+        next.add(session);
+        found = true;
+      } else {
+        next.add(item);
+      }
+    }
+    if (!found) next.add(session);
+    sessions = sortChatSessionsByRecency(next);
+    sessionsLoading = false;
+    if (select) current = session;
+  }
+
   void adoptCreatedSession(AIChatSession session) {
-    current = session;
+    upsertSession(session, select: true);
     notifyListeners();
   }
 
@@ -69,7 +87,7 @@ class AIChatSessionController extends ChangeNotifier {
   }
 
   void beginSelectSession(AIChatSession session) {
-    current = session;
+    upsertSession(session, select: true);
     messages = [];
     messagesLoading = true;
     notifyListeners();

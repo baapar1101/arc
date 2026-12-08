@@ -211,6 +211,33 @@ def _item_from_row(
     }
 
 
+def _item_from_session(session: AIChatSession) -> dict[str, Any]:
+    title = session.title or ""
+    return {
+        "session_id": session.id,
+        "title": title,
+        "run_id": None,
+        "status": "",
+        "pet_status": PET_STATUS_IDLE,
+        "live": False,
+        "can_continue": False,
+        "phase": None,
+        "phase_label": "",
+        "headline": title,
+        "stop_message_fa": None,
+        "updated_at": session.updated_at.isoformat() if session.updated_at else None,
+        "approval_ops": [],
+    }
+
+
+def sort_pet_activity_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """اول توجه (needs_input …)، داخل هر وضعیت تازه‌ترین."""
+    ranked = list(items)
+    ranked.sort(key=lambda item: str(item.get("updated_at") or ""), reverse=True)
+    ranked.sort(key=lambda item: _PET_PRIORITY.get(str(item.get("pet_status") or PET_STATUS_IDLE), 9))
+    return ranked
+
+
 def list_pet_activity(
     db: Session,
     *,
@@ -278,7 +305,26 @@ def list_pet_activity(
             )
         )
 
-    items.sort(key=lambda item: _PET_PRIORITY.get(item["pet_status"], 9))
+    seen_ids = {int(item["session_id"]) for item in items if item.get("session_id")}
+    recent_sessions = (
+        db.query(AIChatSession)
+        .filter(
+            AIChatSession.user_id == user_id,
+            AIChatSession.business_id == business_id,
+        )
+        .order_by(AIChatSession.updated_at.desc(), AIChatSession.id.desc())
+        .limit(limit)
+        .all()
+    )
+    for session in recent_sessions:
+        if int(session.id) in seen_ids:
+            continue
+        items.append(_item_from_session(session))
+        seen_ids.add(int(session.id))
+        if len(items) >= limit:
+            break
+
+    items = sort_pet_activity_items(items)
     aggregate = pick_aggregate_pet_status(
         [str(item.get("pet_status") or PET_STATUS_IDLE) for item in items]
     )

@@ -10,6 +10,26 @@ int? aiPetSessionIdFromPath(String path) {
   return int.tryParse(raw) ?? 0;
 }
 
+/// جلسهٔ باز را از هاست چت می‌خواند، نه فقط از URL.
+int? aiPetFollowSessionId({
+  required int? pathSessionId,
+  required bool chatVisible,
+  int? hostSessionId,
+}) {
+  if (chatVisible) {
+    if (hostSessionId != null && hostSessionId > 0) return hostSessionId;
+    if (pathSessionId != null && pathSessionId > 0) return pathSessionId;
+    return 0;
+  }
+  return pathSessionId;
+}
+
+/// سؤال مستقیم جلسهٔ تازه می‌سازد مگر اینکه پت همان گفت‌وگوی باز را follow کند.
+int? aiPetComposeSessionId(int? followSessionId) {
+  if (followSessionId != null && followSessionId > 0) return followSessionId;
+  return null;
+}
+
 double aiPetDisplayedSize({required bool mini, required double size}) {
   return mini ? 72.0 : size;
 }
