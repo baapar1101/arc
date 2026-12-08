@@ -191,3 +191,25 @@ the 11-row synthetic reference subset is incomplete. Candidate inventory
 is informational within the research test; historical equivalence and
 live authorization remain false regardless of its output. No historical
 archive or external database is accessed.
+
+## Rollback-only reviewed performance overlay
+
+Run 13 (48023166164) scanned 246 migration files, reporting 167 candidate
+files and all ten reviewed performance indexes plus pg_trgm absent.
+The next experiment checks the exact reviewed migration Git blob
+15757ea1ddb470c609f1bbeccfe372fa83631fa8, reports literal mentions of
+those object names elsewhere in the migration source, and reproduces
+only the reviewed extension and ten index definitions in a separate
+transaction on the same disposable database. Descending indexes use
+explicit PostgreSQL DESC syntax. Check index inventory, table, method,
+ordered keys, descending flags, validity, uniqueness, expression,
+predicate and GIN operator class, and run a trivial pg_trgm similarity
+check. Roll back and verify the original index and extension inventory
+before continuing the previous ORM and API checks. This is not a
+permanent overlay, full migration replay, workload benchmark, or proof
+of effective historical head. The JSON-to-integer expression must also
+be separately tested with representative data before real use.
+The optional vector migration 20260626_000002 is distinct: report
+availability, installed state and embedding_vector column presence;
+do not install pgvector or claim its JSON fallback is qualified.
+No live database, archive, migration stamp or production action.

@@ -272,6 +272,149 @@ def inspect_known_migration_gaps(conn, receipt):
     receipt["historical_object_review_required"] = True
 
 
+# Reviewed, deliberately limited DDL from 20260622_000002. No migration replay.
+PERFORMANCE_INDEX_DDL = {
+    "ix_documents_business_fiscal_type_date": "CREATE INDEX ix_documents_business_fiscal_type_date ON public.documents (business_id, fiscal_year_id, document_type, document_date DESC)",
+    "ix_documents_business_type_date": "CREATE INDEX ix_documents_business_type_date ON public.documents (business_id, document_type, document_date DESC)",
+    "ix_documents_document_type": "CREATE INDEX ix_documents_document_type ON public.documents (document_type)",
+    "ix_documents_document_date": "CREATE INDEX ix_documents_document_date ON public.documents (document_date)",
+    "ix_documents_extra_info_person_id": "CREATE INDEX ix_documents_extra_info_person_id ON public.documents ((CAST(extra_info::jsonb->>'person_id' AS integer))) WHERE extra_info IS NOT NULL",
+    "ix_documents_code_trgm": "CREATE INDEX ix_documents_code_trgm ON public.documents USING gin (code gin_trgm_ops)",
+    "ix_products_name_trgm": "CREATE INDEX ix_products_name_trgm ON public.products USING gin (name gin_trgm_ops)",
+    "ix_products_code_trgm": "CREATE INDEX ix_products_code_trgm ON public.products USING gin (code gin_trgm_ops)",
+    "ix_persons_alias_name_trgm": "CREATE INDEX ix_persons_alias_name_trgm ON public.persons USING gin (alias_name gin_trgm_ops)",
+    "ix_persons_company_name_trgm": "CREATE INDEX ix_persons_company_name_trgm ON public.persons USING gin (company_name gin_trgm_ops) WHERE company_name IS NOT NULL",
+}
+
+# Table, access method, ordered key columns (empty string means expression),
+# descending flags, required predicate, required operator class.
+PERFORMANCE_INDEX_CONTRACT = {
+    "ix_documents_business_fiscal_type_date": ("documents", "btree", ["business_id","fiscal_year_id","document_type","document_date"], [False,False,False,True], None, None),
+    "ix_documents_business_type_date": ("documents", "btree", ["business_id","document_type","document_date"], [False,False,True], None, None),
+    "ix_documents_document_type": ("documents", "btree", ["document_type"], [False], None, None),
+    "ix_documents_document_date": ("documents", "btree", ["document_date"], [False], None, None),
+    "ix_documents_extra_info_person_id": ("documents", "btree", [""], [False], "extra_infoISNOTNULL", None),
+    "ix_documents_code_trgm": ("documents", "gin", ["code"], None, None, "gin_trgm_ops"),
+    "ix_products_name_trgm": ("products", "gin", ["name"], None, None, "gin_trgm_ops"),
+    "ix_products_code_trgm": ("products", "gin", ["code"], None, None, "gin_trgm_ops"),
+    "ix_persons_alias_name_trgm": ("persons", "gin", ["alias_name"], None, None, "gin_trgm_ops"),
+    "ix_persons_company_name_trgm": ("persons", "gin", ["company_name"], None, "company_nameISNOTNULL", "gin_trgm_ops"),
+}
+
+
+def rehearse_performance_objects(fixture, marker, receipt):
+    import sqlalchemy as sa
+    from pathlib import Path
+    from hashlib import sha1
+    directory = Path(__file__).resolve().parent / "migrations" / "versions"
+    reviewed = directory / "20260622_000002_documents_performance_indexes.py"
+    data = reviewed.read_bytes()
+    if sha1(b"blob " + str(len(data)).encode("ascii") + b"\x00" + data).hexdigest() != "15757ea1ddb470c609f1bbeccfe372fa83631fa8":
+        raise RuntimeError("Reviewed performance migration changed")
+    # Literal mentions elsewhere are review candidates, not a complete history proof.
+    mentions = []
+    for file in sorted(directory.glob("*.py")):
+        if file == reviewed:
+            continue
+        source = file.read_text(encoding="utf-8")
+        hits = sorted(name for name in [*PERFORMANCE_INDEX_DDL, "pg_trgm"] if name in source)
+        if hits:
+            mentions.append({"file":file.name,"identifiers":hits})
+    receipt["performance_migration_other_literal_mentions"] = mentions
+    receipt["phase"] = "performance_overlay_preflight"
+
+    def inventory(conn):
+        indexes = set(conn.execute(sa.text(
+            "SELECT indexname FROM pg_indexes WHERE schemaname='public'"
+        )).scalars())
+        extensions = set(conn.execute(sa.text("SELECT extname FROM pg_extension")).scalars())
+        return indexes, extensions
+
+    with fixture.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+        before_indexes, before_extensions = inventory(conn)
+        receipt["optional_vector_available"] = conn.scalar(sa.text(
+            "SELECT EXISTS (SELECT 1 FROM pg_available_extensions WHERE name='vector')"
+        )) is True
+        receipt["optional_vector_installed"] = "vector" in before_extensions
+        receipt["optional_vector_column_present"] = conn.scalar(sa.text("""
+            SELECT EXISTS (SELECT 1 FROM information_schema.columns
+             WHERE table_schema='public' AND table_name='ai_knowledge_chunks'
+               AND column_name='embedding_vector')
+        """)) is True
+        if set(PERFORMANCE_INDEX_DDL) & before_indexes or "pg_trgm" in before_extensions:
+            raise RuntimeError("Unexpected existing performance overlay")
+        conn.rollback()
+        transaction = conn.begin()
+        try:
+            check_fixture(conn, marker, require_empty=False)
+            receipt["phase"] = "performance_overlay_extension"
+            conn.exec_driver_sql("CREATE EXTENSION pg_trgm WITH SCHEMA public")
+            receipt["phase"] = "performance_overlay_indexes"
+            for name, ddl in PERFORMANCE_INDEX_DDL.items():
+                receipt["performance_overlay_current_index"] = name
+                conn.exec_driver_sql(ddl)
+            receipt.pop("performance_overlay_current_index", None)
+            receipt["phase"] = "performance_overlay_catalog"
+            after_indexes, after_extensions = inventory(conn)
+            if after_indexes != before_indexes | set(PERFORMANCE_INDEX_DDL) or after_extensions != before_extensions | {"pg_trgm"}:
+                raise RuntimeError("Unexpected performance overlay inventory")
+            rows = conn.execute(sa.text("""
+                SELECT idx.relname AS name, t.relname AS table_name, am.amname AS method,
+                       i.indisvalid AND i.indisready AND NOT i.indisunique AS valid,
+                       i.indnatts=i.indnkeyatts AS no_include,
+                       ARRAY(SELECT COALESCE(a.attname::text,'')
+                             FROM unnest(i.indkey) WITH ORDINALITY k(attnum,ord)
+                             LEFT JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum=k.attnum
+                             ORDER BY k.ord) AS columns,
+                       ARRAY(SELECT (f.flag & 1)=1
+                             FROM unnest(i.indoption) WITH ORDINALITY f(flag,ord)
+                             ORDER BY f.ord) AS descending,
+                       ARRAY(SELECT oc.opcname::text
+                             FROM unnest(i.indclass) WITH ORDINALITY k(opcoid,ord)
+                             JOIN pg_opclass oc ON oc.oid=k.opcoid ORDER BY k.ord) AS opclasses,
+                       pg_get_expr(i.indpred,i.indrelid) AS predicate,
+                       pg_get_expr(i.indexprs,i.indrelid) AS expression
+                  FROM pg_index i JOIN pg_class idx ON idx.oid=i.indexrelid
+                  JOIN pg_class t ON t.oid=i.indrelid
+                  JOIN pg_namespace n ON n.oid=t.relnamespace
+                  JOIN pg_am am ON am.oid=idx.relam
+                 WHERE n.nspname='public' AND idx.relname::text = ANY(:names)
+            """), {"names":list(PERFORMANCE_INDEX_DDL)}).mappings().all()
+            def compact(value):
+                return re.sub(r"[\s()]", "", value) if value is not None else None
+            mismatches = []
+            for row in rows:
+                name = row["name"]
+                table, method, columns, descending, predicate, opclass = PERFORMANCE_INDEX_CONTRACT[name]
+                expression = compact(row["expression"])
+                expected_expression = "extra_info::jsonb->>'person_id'::text::integer"
+                if (row["table_name"] != table or row["method"] != method or not row["valid"]
+                        or not row["no_include"] or row["columns"] != columns
+                        or (descending is not None and row["descending"] != descending)
+                        or compact(row["predicate"]) != predicate
+                        or (opclass is not None and row["opclasses"] != [opclass])
+                        or (name == "ix_documents_extra_info_person_id" and expression != expected_expression)
+                        or (name != "ix_documents_extra_info_person_id" and expression is not None)):
+                    mismatches.append(name)
+            receipt["performance_overlay_index_mismatches"] = sorted(mismatches)
+            receipt["performance_overlay_catalog_count"] = len(rows)
+            if len(rows) != len(PERFORMANCE_INDEX_DDL) or mismatches:
+                raise RuntimeError("Performance index catalog mismatch")
+            if conn.scalar(sa.text("SELECT public.similarity('arc synthetic', 'arc synthetic')")) != 1:
+                raise RuntimeError("pg_trgm functional check failed")
+            receipt["performance_overlay_trgm_verified"] = True
+        finally:
+            if transaction.is_active:
+                transaction.rollback()
+        receipt["phase"] = "performance_overlay_rollback"
+        check_fixture(conn, marker, require_empty=False)
+        if inventory(conn) != (before_indexes, before_extensions):
+            raise RuntimeError("Performance overlay rollback did not restore baseline")
+    receipt["performance_overlay_rolled_back"] = True
+    receipt["performance_overlay_verified"] = True
+
+
 def index_diff_details(diffs):
     """Report safe catalog identifiers for index diffs, never SQL expressions."""
     def identifier(value):
@@ -910,6 +1053,8 @@ def run(receipt, marker):
             receipt["server_default_roundtrip_verified"] = not diffs
             if diffs:
                 raise RuntimeError("Metadata roundtrip differences require review")
+        receipt["phase"] = "performance_overlay_preflight"
+        rehearse_performance_objects(fixture, marker, receipt)
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
@@ -930,6 +1075,7 @@ def main():
                "orm_smoke_verified":False,"orm_mappers_configured":False,
                "api_router_smoke_verified":False,"tenant_router_smoke_verified":False,"catalog_fk_contract_verified":False,
                "server_defaults_compared":False,"server_default_roundtrip_verified":False,
+               "performance_overlay_verified":False,
                "live_bootstrap_authorized":False,"production_ready":False}
     try:
         marker, commit = validate_environment(os.environ)
