@@ -404,6 +404,110 @@ def rehearse_performance_data_contract(conn, receipt):
     receipt["performance_data_contract_verified"] = True
     receipt["performance_expression_requires_data_review"] = True
 
+    # Research-only replacement candidate: preserve the native integer cast
+    # for valid values, return NULL only for the two known conversion errors.
+    # Nested rollback restores the historical index and original documents.
+    receipt["phase"] = "safe_expression_candidate"
+    candidate = conn.begin_nested()
+    try:
+        conn.exec_driver_sql("DROP INDEX public.ix_documents_extra_info_person_id")
+        for label, (extra, _) in invalid.items():
+            insert_document("CI-candidate-"+label, extra)
+        conn.exec_driver_sql("""
+            CREATE FUNCTION public.arc_rehearsal_try_int4(value text)
+            RETURNS integer
+            LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL UNSAFE
+            SET search_path = pg_catalog
+            AS $function$
+            BEGIN
+                RETURN value::integer;
+            EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range THEN
+                RETURN NULL;
+            END;
+            $function$
+        """)
+        conn.exec_driver_sql("""
+            CREATE INDEX ix_documents_person_id_safe_candidate
+            ON public.documents (public.arc_rehearsal_try_int4(extra_info::jsonb->>'person_id'))
+            WHERE extra_info IS NOT NULL
+        """)
+        # Compare valid strings with PostgreSQL's original cast, not a
+        # hand-written regex that could change whitespace or sign semantics.
+        inputs = ["42", "+42", "00042", " 42 ", "-42", "0",
+                  "-2147483648", "2147483647", "00000000000000000000042", None]
+        for value in inputs:
+            row = conn.execute(sa.text("""
+                SELECT CAST(:value AS integer) AS native,
+                       public.arc_rehearsal_try_int4(CAST(:value AS text)) AS candidate
+            """), {"value":value}).one()
+            if row.native != row.candidate:
+                raise RuntimeError("Candidate changed native integer semantics")
+        receipt["safe_expression_native_cast_parity_cases"] = len(inputs)
+        for label, (extra, _) in invalid.items():
+            value = conn.scalar(sa.select(docs.c.extra_info).where(docs.c.code=="CI-candidate-"+label))
+            if value != extra:
+                raise RuntimeError("Candidate changed stored JSON")
+        def lookup(value):
+            return set(conn.execute(sa.text("""
+                SELECT code FROM public.documents
+                 WHERE extra_info IS NOT NULL
+                   AND public.arc_rehearsal_try_int4(extra_info::jsonb->>'person_id')=:value
+            """), {"value":value}).scalars())
+        if lookup(42) != {"CI-integer","CI-numeric-string"} or lookup(43) != {"CI-other-integer"}:
+            raise RuntimeError("Candidate lookup mismatch")
+        bad_count = conn.scalar(sa.text("""
+            SELECT count(*) FROM public.documents
+             WHERE code LIKE 'CI-candidate-%'
+               AND public.arc_rehearsal_try_int4(extra_info::jsonb->>'person_id') IS NULL
+        """))
+        if bad_count != len(invalid):
+            raise RuntimeError("Candidate did not isolate invalid values")
+        # Verify the index also handles writes and updates after creation.
+        insert_document("CI-candidate-after-build", {"person_id":"invalid"})
+        conn.execute(sa.update(docs).where(docs.c.code=="CI-candidate-after-build").values(extra_info={"person_id":"42"}))
+        if lookup(42) != {"CI-integer","CI-numeric-string","CI-candidate-after-build"}:
+            raise RuntimeError("Candidate update lookup mismatch")
+        conn.execute(sa.update(docs).where(docs.c.code=="CI-candidate-after-build").values(extra_info={"person_id":2147483648}))
+        if lookup(42) != {"CI-integer","CI-numeric-string"}:
+            raise RuntimeError("Candidate stale index entry")
+        # The old raw cast query is NOT made safe by changing the index.
+        try:
+            with conn.begin_nested():
+                conn.execute(sa.text("""
+                    SELECT CAST(extra_info::jsonb->>'person_id' AS integer)
+                      FROM public.documents WHERE code='CI-candidate-non_numeric_string'
+                """)).all()
+        except DBAPIError as exc:
+            if getattr(exc.orig,"pgcode",None) != "22P02":
+                raise
+        else:
+            raise RuntimeError("Expected original query incompatibility")
+        receipt["safe_expression_legacy_query_rewrite_required"] = True
+        index_ok = conn.scalar(sa.text("""
+            SELECT i.indisvalid AND i.indisready AND NOT i.indisunique
+                   AND i.indexprs IS NOT NULL AND i.indpred IS NOT NULL
+              FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+              JOIN pg_namespace n ON n.oid=c.relnamespace
+             WHERE n.nspname='public' AND c.relname='ix_documents_person_id_safe_candidate'
+        """))
+        if index_ok is not True:
+            raise RuntimeError("Candidate index not valid")
+        receipt["safe_expression_invalid_values_retained"] = len(invalid)
+        receipt["safe_expression_update_verified"] = True
+        receipt["safe_expression_candidate_verified"] = True
+    finally:
+        if candidate.is_active:
+            candidate.rollback()
+    if conn.scalar(sa.text("""
+        SELECT to_regclass('public.ix_documents_extra_info_person_id') IS NOT NULL
+           AND to_regclass('public.ix_documents_person_id_safe_candidate') IS NULL
+           AND to_regprocedure('public.arc_rehearsal_try_int4(text)') IS NULL
+    """)) is not True:
+        raise RuntimeError("Candidate rollback left schema changes")
+    if conn.scalar(sa.select(sa.func.count()).select_from(docs)) != len(valid):
+        raise RuntimeError("Candidate rollback left synthetic documents")
+    receipt["safe_expression_candidate_rolled_back"] = True
+
 
 def rehearse_performance_objects(fixture, marker, receipt):
     import sqlalchemy as sa
@@ -1186,6 +1290,7 @@ def main():
                "api_router_smoke_verified":False,"tenant_router_smoke_verified":False,"catalog_fk_contract_verified":False,
                "server_defaults_compared":False,"server_default_roundtrip_verified":False,
                "performance_overlay_verified":False,"performance_data_contract_verified":False,
+               "safe_expression_candidate_verified":False,
                "live_bootstrap_authorized":False,"production_ready":False}
     try:
         marker, commit = validate_environment(os.environ)

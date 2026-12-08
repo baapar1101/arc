@@ -233,3 +233,24 @@ rows. A successful test documents a compatibility risk, not approval to
 deploy that index or evidence that historical data is clean. No index
 definition is weakened and no application validation is modified.
 No query-plan or workload performance claim, live database or stamp.
+
+## Safe integer expression candidate (not a deployment change)
+
+Run 15 (48024088984) confirmed seven accepted document cases, five
+rejections (22P02/22003), failed index build over incompatible data,
+and full outer rollback. The next experiment uses a nested savepoint
+to replace the historical expression index temporarily with a candidate
+calling a schema-qualified, strict, immutable, security-invoker PL/pgSQL
+function. It uses the native int4 cast and catches only invalid text
+and numeric overflow, returning NULL. It is deliberately parallel
+unsafe because exception handling uses subtransactions. Test native
+cast parity for signs, whitespace, padding, bounds and null, building
+the candidate over five incompatible rows, preserving stored JSON,
+subsequent insertion/update, and matching valid keys. The old raw-cast
+query must still fail on incompatible data, demonstrating that application
+query changes and a policy for malformed IDs are required before adopting
+the candidate. Nested rollback removes the candidate routine, index
+and rows and restores the historical index. No permanent migration,
+application query rewrite, performance or parallel execution claim.
+The candidate ignores invalid values for numeric lookup; this is a
+semantic decision requiring review, not data remediation.
