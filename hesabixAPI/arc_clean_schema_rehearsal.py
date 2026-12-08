@@ -323,6 +323,137 @@ def rehearse_orm_operations(fixture, marker, tables, receipt):
     receipt["orm_smoke_verified"] = True
 
 
+def rehearse_api_routes(fixture, marker, tables, receipt):
+    """Exercise real routers and authentication in-process, without a live server."""
+    import sqlalchemy as sa
+    from datetime import datetime, timedelta
+    from secrets import token_hex
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from sqlalchemy.orm import Session
+    from adapters.db.session import Base, get_db
+    from adapters.db.models.user import User
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.ping_pong_score import PingPongScore
+    from adapters.api.v1 import currencies, ping_pong
+    from app.core.security import hash_api_key
+    from app.core.cache import get_cache
+
+    receipt["phase"] = "api_router_import"
+    if set(tables) != {t.name for t in Base.metadata.tables.values()}:
+        raise RuntimeError("Router imports changed qualified model inventory")
+    if get_cache().enabled:
+        raise RuntimeError("Redis must remain disabled in API rehearsal")
+    with fixture.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+        before = check_reference_rows(conn, tables)
+        conn.rollback()
+        outer = conn.begin()
+        try:
+            receipt["phase"] = "api_synthetic_credentials"
+            keys = {name: token_hex(32) for name in ("active", "revoked", "expired", "inactive", "unknown")}
+            now = datetime.utcnow()
+            with Session(bind=conn, join_transaction_mode="create_savepoint") as seed:
+                user = User(first_name="CI", last_name="API", email="arc-api@example.invalid",
+                            password_hash="not-a-login-hash", referral_code="arc-clean-api")
+                inactive = User(email="arc-inactive@example.invalid", is_active=False,
+                                password_hash="not-a-login-hash", referral_code="arc-clean-inactive")
+                seed.add_all([user, inactive])
+                seed.flush()
+                user_id = user.id
+                seed.add_all([
+                    ApiKey(user_id=user.id, key_hash=hash_api_key(keys["active"]), key_type="session"),
+                    ApiKey(user_id=user.id, key_hash=hash_api_key(keys["revoked"]), key_type="session", revoked_at=now),
+                    ApiKey(user_id=user.id, key_hash=hash_api_key(keys["expired"]), key_type="personal",
+                           expires_at=now-timedelta(days=1)),
+                    ApiKey(user_id=inactive.id, key_hash=hash_api_key(keys["inactive"]), key_type="session"),
+                ])
+                seed.commit()
+
+            def fixture_db():
+                # Only session binding is overridden. Real authentication, router,
+                # Pydantic validation, SQL queries and response code remain intact.
+                with Session(bind=conn, join_transaction_mode="create_savepoint") as session:
+                    try:
+                        yield session
+                        session.commit()
+                    except Exception:
+                        session.rollback()
+                        raise
+
+            app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+            app.include_router(currencies.router, prefix="/api/v1")
+            app.include_router(ping_pong.router, prefix="/api/v1")
+            app.dependency_overrides[get_db] = fixture_db
+            count = 0
+
+            def require_status(response, status):
+                nonlocal count
+                if response.status_code != status:
+                    receipt["unexpected_http_status"] = response.status_code
+                    receipt["expected_http_status"] = status
+                    raise RuntimeError("API response status mismatch")
+                count += 1
+                return response.json()
+
+            def headers(key):
+                return {"Authorization": "ApiKey "+keys[key],
+                        "Accept-Language": "fa", "X-Calendar-Type": "gregorian"}
+
+            prefix = "/api/v1/ping-pong/scores"
+            with TestClient(app) as client:
+                receipt["phase"] = "api_reference_read"
+                data = require_status(client.get("/api/v1/currencies"), 200)
+                if (data.get("success") is not True or len(data["data"]) != 1
+                        or data["data"][0]["code"] != "IRR"
+                        or data["data"][0]["decimal_places"] != 0):
+                    raise RuntimeError("Currency API response mismatch")
+                receipt["api_currency_read_verified"] = True
+                receipt["phase"] = "api_authentication_rejections"
+                require_status(client.get(prefix+"/best"), 401)
+                for key in ("unknown", "revoked", "expired", "inactive"):
+                    require_status(client.get(prefix+"/best", headers=headers(key)), 401)
+                receipt["api_authentication_rejections_verified"] = True
+
+                receipt["phase"] = "api_score_validation"
+                auth = headers("active")
+                require_status(client.get(prefix+"/best", headers=auth), 404)
+                require_status(client.post(prefix, headers=auth, json={"score":-1,"survival_time":10}), 422)
+                receipt["phase"] = "api_score_roundtrip"
+                for score, duration in ((100,10),(200,20)):
+                    data = require_status(client.post(prefix, headers=auth, json={
+                        "score":score, "survival_time":duration, "hero_mode_uses":1, "difficulty_level":1.0
+                    }),200)
+                    if data.get("success") is not True or data["data"]["score"] != score or data["data"]["user_id"] != user_id:
+                        raise RuntimeError("Score API write mismatch")
+                best = require_status(client.get(prefix+"/best", headers=auth),200)["data"]
+                stats = require_status(client.get(prefix+"/stats", headers=auth),200)["data"]
+                board = require_status(client.get(prefix+"/leaderboard?limit=2", headers=auth),200)["data"]
+                if (best["score"] != 200 or best["user_id"] != user_id
+                        or stats["total_games"] != 2 or stats["best_score"] != 200
+                        or stats["average_score"] != 150 or stats["total_playtime"] != 30
+                        or [row["score"] for row in board] != [200,100]
+                        or [row["rank"] for row in board] != [1,2]):
+                    raise RuntimeError("Score API read mismatch")
+                receipt["api_score_roundtrip_verified"] = True
+            with Session(bind=conn, join_transaction_mode="create_savepoint") as session:
+                if session.scalar(sa.select(sa.func.count(PingPongScore.id))) != 2:
+                    raise RuntimeError("Rejected request wrote an unexpected score")
+            if not outer.is_active:
+                raise RuntimeError("API committed outer transaction")
+            receipt["api_http_scenarios_passed"] = count
+        finally:
+            if outer.is_active:
+                outer.rollback()
+    receipt["phase"] = "api_rollback_verification"
+    with fixture.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+        if check_reference_rows(conn, tables) != before:
+            raise RuntimeError("API rehearsal changed persistent reference rows")
+    receipt["api_fixture_rows_rolled_back"] = True
+    receipt["api_router_smoke_verified"] = True
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -440,6 +571,7 @@ def run(receipt, marker):
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
+        rehearse_api_routes(fixture, marker, tables, receipt)
         receipt["phase"] = "complete"
         receipt["rehearsal_passed"] = True
     finally:
@@ -453,6 +585,7 @@ def main():
                "historical_schema_equivalence_verified":False,
                "reference_seed_verified":False,"migration_history_verified":False,
                "orm_smoke_verified":False,"orm_mappers_configured":False,
+               "api_router_smoke_verified":False,
                "live_bootstrap_authorized":False,"production_ready":False}
     try:
         marker, commit = validate_environment(os.environ)

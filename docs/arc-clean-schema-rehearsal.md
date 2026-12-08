@@ -81,3 +81,22 @@ and no migration stamp. PostgreSQL sequences may advance on rolled-back
 inserts; the disposable fixture is removed, not reused. This is a narrow
 ORM smoke, not HTTP API, auth, tenancy isolation, full accounting, or
 production readiness qualification. No application server is started.
+
+## Selected authenticated API router rehearsal
+
+Run 7 (48020440641) confirmed 440 configured mappers, relationship and
+repository operations, and rollback of all synthetic non-reference rows.
+The next gate mounts the real currencies and ping-pong routers in a
+minimal in-process FastAPI TestClient with only the database dependency
+overridden to join a guarded disposable fixture transaction. The actual
+API key hash lookup and authentication dependency, request validation,
+repository, and response serialization are used. Redis must be disabled.
+Four randomly generated synthetic keys are inserted for active, revoked,
+expired and inactive cases, plus one unknown key used only for rejection;
+no live keys or passwords are used. Test currency read, missing/unknown/
+revoked/expired/inactive authentication failures, no-score 404, invalid
+payload 422, two writes, best score, stats and leaderboard. Verify exactly
+two score rows, then roll back and compare committed reference rows from
+a fresh connection. No public listener, full application startup, real
+Redis, deployment middleware, tenant authorization or full CRM API
+qualification is implied. No migration stamp.
