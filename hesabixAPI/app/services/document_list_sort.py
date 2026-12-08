@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Tuple
 
 from sqlalchemy import Numeric, and_, cast, func
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Query
+from sqlalchemy.orm import Query, aliased
 
 from adapters.api.v1.schemas import QueryInfo
 from adapters.db.models.document import Document
@@ -49,21 +49,24 @@ def apply_invoice_search_ordering(q: Query, query_info: QueryInfo) -> Query:
 	person_id_expr = guarded_document_person_id(Document.extra_info)
 
 	needs_person = any(name == "counterparty" for name, _ in specs)
+	# Search may already join Person. A distinct ORM alias avoids an
+	# ambiguous duplicate FROM entry while retaining tenant scoping.
+	counterparty = aliased(Person)
 	if needs_person:
 		q = q.outerjoin(
-			Person,
-			and_(Person.id == person_id_expr, Person.business_id == Document.business_id),
+			counterparty,
+			and_(counterparty.id == person_id_expr, counterparty.business_id == Document.business_id),
 		)
 
 	clauses: List[Any] = []
 	for name, desc in specs:
 		if name == "counterparty":
 			# نزدیک به ترتیب نمایش _add_counterparty_to_invoice_item (شرکت / نام / نام مستعار)
-			full_name = func.nullif(func.trim(func.concat_ws(" ", Person.first_name, Person.last_name)), "")
+			full_name = func.nullif(func.trim(func.concat_ws(" ", counterparty.first_name, counterparty.last_name)), "")
 			expr = func.coalesce(
-				func.nullif(func.trim(Person.company_name), ""),
+				func.nullif(func.trim(counterparty.company_name), ""),
 				full_name,
-				Person.alias_name,
+				counterparty.alias_name,
 			)
 			ord_expr = expr.desc() if desc else expr.asc()
 			clauses.append(ord_expr.nulls_last())

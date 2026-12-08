@@ -640,6 +640,44 @@ def rehearse_performance_data_contract(conn, receipt):
                 raise RuntimeError("Warehouse search crossed tenant boundary")
             if set(_invoice_ids_matching_warehouse_party_search(session,other_business,"Foreign ARCfixture")) != {other_doc}:
                 raise RuntimeError("Warehouse authorized tenant result mismatch")
+            receipt["phase"] = "guarded_expression_combined_search_sort"
+            # Use the same composition as the invoice endpoint, including
+            # count, ordered results and offset/limit. The text search
+            # joins Person; sorting must use its own scoped alias.
+            def combined(search, descending, search_fields=None):
+                query = _apply_invoice_list_text_search(
+                    base(), business_id=business_id, search=search,
+                    search_fields=search_fields, extra_info_person_id_expr=guarded_person
+                )
+                return apply_invoice_search_ordering_from_body(
+                    query, {"sort_by":"counterparty","sort_desc":descending}
+                )
+            asc_prefix = ["CI-wired-alpha-string","CI-wired-alpha","CI-wired-zulu"]
+            desc_prefix = ["CI-wired-zulu","CI-wired-alpha-string","CI-wired-alpha"]
+            nulls = sorted((code for code in sample if code not in asc_prefix),
+                           key=lambda code: wired_ids[code], reverse=True)
+            for descending, expected in ((False,asc_prefix),(True,desc_prefix)):
+                query = combined("ARCfixture", descending, ["counterparty"])
+                if query.count() != len(expected) or [doc.code for doc in query.all()] != expected:
+                    raise RuntimeError("Combined counterparty search/order mismatch")
+            # Default search also matches document codes, retaining
+            # malformed, missing and foreign IDs as NULL counterparties.
+            query = combined("CI-wired", False)
+            expected = asc_prefix + nulls
+            if query.count() != len(expected) or [doc.code for doc in query.all()] != expected:
+                raise RuntimeError("Combined default search lost documents")
+            pages = []
+            for offset in range(0,len(expected),2):
+                pages.extend(doc.code for doc in query.offset(offset).limit(2).all())
+            if pages != expected or len(set(pages)) != len(expected):
+                raise RuntimeError("Combined search pagination unstable")
+            if combined("Foreign ARCfixture", False, ["counterparty"]).count() != 0:
+                raise RuntimeError("Combined search crossed tenant boundary")
+            filtered = combined("CI-wired",False).filter(guarded_person == alpha)
+            if filtered.count() != 2 or [doc.code for doc in filtered.all()] != asc_prefix[:2]:
+                raise RuntimeError("Combined search/filter/order mismatch")
+            receipt["guarded_expression_combined_scenarios_passed"] = 6
+            receipt["guarded_expression_combined_search_sort_verified"] = True
         receipt["guarded_expression_application_wiring_verified"] = True
         receipt["guarded_expression_consumer_scenarios_passed"] = 10
         receipt["guarded_expression_consumer_fixture_documents"] = len(sample)+1

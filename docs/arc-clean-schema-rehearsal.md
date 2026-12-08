@@ -358,3 +358,22 @@ PostgreSQL 16+ is required for these changed queries. Do not merge or
 deploy without explicit malformed-data policy, supported-version review,
 coordinated index migration and application regression evidence.
 No live database or migration stamp.
+
+## Combined invoice search, sorting and pagination
+
+Run 21 (48026846569) verified all ten selected consumer scenarios,
+eight synthetic documents, 24 unit tests and 27 HTTP cases on the
+447-table fixture. Source review found that counterparty search and
+counterparty ordering each join the same unaliased Person entity.
+Their combination risks duplicate FROM names. Use a separate
+SQLAlchemy alias for the ordering join, retaining both tenant predicates
+and the existing name precedence, NULLS LAST and descending document-ID
+tie breaker. Six additional scenarios exercise the real search and
+ordering helpers together: ascending and descending party search,
+default search retaining malformed/foreign IDs, count and paginated
+results, foreign-tenant rejection and a combined person filter.
+The extra join is a correctness-first choice, not a query-plan
+optimization. The tests use synthetic rows in the existing rollback
+fixture, not the complete HTTP invoice endpoint or export rendering.
+The historical expression index still requires a coordinated rollout.
+No database migration, live writes, production deployment or stamp.
