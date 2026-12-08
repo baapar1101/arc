@@ -48,6 +48,49 @@ storage location with documented access and retention. Do not publish a
 replacement archive before independent review; schema-only SQL can itself
 contain sensitive definitions or executable objects.
 
+## Verified dependency inventory (2026-12-08)
+
+Review baseline: master `d4e2da60b5606686d3fc61d242078c3f577a2755`;
+platform release candidate `6695d527e974f1e15223c32a049af2c99ebfd6a9`.
+This is a bounded inventory, not an exhaustive history or image scan.
+
+| Path | Observed dependency | Required replacement qualification |
+| --- | --- | --- |
+| docker/paas/postgres.Dockerfile | Copies the historical dump into the initialization image | Remove embedded archive; review operator-supplied approved seed or a reviewed synthetic initialization image |
+| .dockerignore | Allows the historical dump into Docker build context | Deny archives after dependent builds are migrated |
+| docker/backend/bootstrap-seed.sh | Restores the entire supplied dump into an empty database | Explicit approved data scope, immutable digest and guarded schema/reference bootstrap |
+| deploy.sh | Historical full seed restore and revision extraction | Qualify replacement installer and existing-install compatibility |
+| .github/workflows/validate-arc-managed-postgresql.yml (RC) | Historical archive schema bootstrap; synthetic post-migration backup/restore | Re-run exact-source PostgreSQL TLS, baseline, migration, reader and restore qualification |
+| .github/workflows/validate-distribution-schema-rehearsal.yml (RC) | Schema-only and Alembic version restore from historical archive | Re-run distribution schema and restore qualification |
+| PostgreSQL operator PR #11 | Pins historical seed and separately guarded operations | Independently review new immutable source and backup evidence before changing the pin |
+
+Do not infer that any historical image was published or that customer data
+is present solely from the Dockerfile. Inventory existing image registries,
+build caches and artifact retention privately if exposure is confirmed.
+
+## Replacement acceptance criteria
+
+1. In an authorized offline environment, derive a candidate schema-only
+   export and independently inspect every definition, including functions,
+   extensions, views, triggers, comments and grants. Never classify this
+   as sanitized solely because table rows were excluded.
+2. Retain only the reviewed baseline revision and explicit synthetic
+   reference data; reconcile all required reference migrations. The RC
+   reference seed file is `hesabixAPI/scripts/arc_staging_reference_seed.sql`.
+   It contains synthetic global currency and account fixtures; it is not
+   a complete schema or a replacement for the full historical dump.
+3. Verify the candidate in a disposable database: empty business/user
+   data, required schema, exact migration head, restricted reader privileges,
+   distribution regressions and backup/restore into a separate database.
+   Record exact source, artifact SHA-256 and redacted verification.
+4. Qualify Docker PaaS, Compose and installer paths separately before
+   changing defaults. Do not publish an initialization image containing
+   an unreviewed archive.
+5. After independent approval of the replacement, update the operator and
+   CI pins together, enforce archive exclusion from build contexts and
+   plan removal of the tracked archive. Historical Git objects and remote
+   caches require a separate, explicitly authorized remediation plan.
+
 No existing archive is removed and no live database changes are performed
 by this policy. Its purpose is to reduce new exposure while an authorized
 operator decides the containment and migration plan.
