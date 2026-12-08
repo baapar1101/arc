@@ -12,6 +12,19 @@ LEGACY = "ix_documents_extra_info_person_id"
 CANDIDATE = "ix_documents_business_person_v1_candidate"
 ROUTINE = "arc_person_id_int4_v1_candidate"
 RUNTIME = "arc_clean_runtime"
+ROUTINE_BODY = """
+        BEGIN
+            RETURN value::integer;
+        EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range THEN
+            RETURN NULL;
+        END;
+        """
+
+
+def _compact_expression(value):
+    # Preserve SQL string literals: whitespace inside a JSON key is significant.
+    return "".join(part if i % 2 else re.sub(r"[\s()]", "", part)
+                   for i, part in enumerate(re.split(r"(\x27(?:\x27\x27|[^\x27])*\x27)", value or "")))
 
 
 def _fixture(op):
@@ -57,7 +70,7 @@ def _legacy_contract(conn):
          WHERE i.indexrelid=to_regclass('public.ix_documents_extra_info_person_id')
            AND i.indrelid=to_regclass('public.documents')
     """)).one()
-    compact = lambda value: re.sub(r"[\s()]", "", value or "")
+    compact = _compact_expression
     if (row[0] is not True or
             compact(row[1]) != "extra_info::jsonb->>'person_id'::text::integer" or
             compact(row[2]) != "extra_infoISNOTNULL"):
@@ -70,26 +83,36 @@ def _candidate_contract(conn):
                AND i.indnkeyatts=2 AND i.indnatts=2
                AND i.indkey[0]=a.attnum AND i.indkey[1]=0
                AND i.indpred IS NULL AND am.amname='btree'
-               AND i.indexprs IS NOT NULL
+               AND i.indexprs IS NOT NULL,
+               pg_get_expr(i.indexprs,i.indrelid),
+               EXISTS (SELECT 1 FROM pg_depend d
+                       WHERE d.classid='pg_class'::regclass AND d.objid=i.indexrelid
+                         AND d.refclassid='pg_proc'::regclass
+                         AND d.refobjid=to_regprocedure('public.arc_person_id_int4_v1_candidate(text)'))
           FROM pg_index i JOIN pg_class idx ON idx.oid=i.indexrelid
           JOIN pg_am am ON am.oid=idx.relam
           JOIN pg_attribute a ON a.attrelid=i.indrelid AND a.attname='business_id'
          WHERE i.indexrelid=to_regclass('public.ix_documents_business_person_v1_candidate')
            AND i.indrelid=to_regclass('public.documents')
-    """)).scalar_one()
-    routine = conn.scalar(sa.text("""
+    """)).one()
+    routine = conn.execute(sa.text("""
         SELECT p.provolatile='i' AND p.proisstrict AND NOT p.prosecdef
-               AND p.proparallel='u'
+               AND p.proparallel='u' AND p.prorettype='pg_catalog.int4'::regtype
+               AND p.prokind='f' AND p.prolang=(SELECT oid FROM pg_language WHERE lanname='plpgsql')
                AND p.proconfig @> ARRAY['search_path=pg_catalog']::text[]
                AND has_function_privilege('arc_clean_runtime',p.oid,'EXECUTE')
                AND NOT EXISTS (
                    SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
                     WHERE a.grantee=0 AND a.privilege_type='EXECUTE'
-               )
+               ), p.prosrc
           FROM pg_proc p
          WHERE p.oid=to_regprocedure('public.arc_person_id_int4_v1_candidate(text)')
-    """))
-    if row is not True or routine is not True:
+    """)).one()
+    expression = _compact_expression(row[1])
+    expected = "arc_person_id_int4_v1_candidateextra_info::jsonb->>'person_id'::text"
+    if (row[0] is not True or row[2] is not True or
+            expression not in (expected, "public." + expected) or
+            routine[0] is not True or routine[1] != ROUTINE_BODY):
         raise RuntimeError("Candidate index or routine contract mismatch")
 
 
@@ -98,18 +121,12 @@ def upgrade_candidate(op):
     if state(conn) != (True,False,False):
         raise RuntimeError("Expected exact historical baseline")
     _legacy_contract(conn)
-    op.execute("""
+    op.execute(f"""
         CREATE FUNCTION public.arc_person_id_int4_v1_candidate(value text)
         RETURNS integer
         LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL UNSAFE SECURITY INVOKER
         SET search_path = pg_catalog
-        AS $function$
-        BEGIN
-            RETURN value::integer;
-        EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range THEN
-            RETURN NULL;
-        END;
-        $function$
+        AS $function${ROUTINE_BODY}$function$
     """)
     op.execute("REVOKE ALL ON FUNCTION public.arc_person_id_int4_v1_candidate(text) FROM PUBLIC")
     op.execute("GRANT EXECUTE ON FUNCTION public.arc_person_id_int4_v1_candidate(text) TO arc_clean_runtime")
