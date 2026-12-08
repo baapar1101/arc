@@ -442,3 +442,17 @@ from .procurement import (  # noqa: F401
 	ProcSupplierDocument,
 	ProcSupplierProfile,
 )
+
+# Register notification tables in the canonical metadata used by Alembic.
+from .business_notification import (  # noqa: F401
+    NotificationEventType,
+    BusinessNotificationTemplate,
+    NotificationModerationQueue,
+    NotificationSendLog,
+    NotificationDailyStat,
+)
+from .notification_config import (  # noqa: F401
+    NotificationTemplate,
+    UserNotificationSetting,
+    UserInappAlertPreference,
+)
