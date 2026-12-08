@@ -14,6 +14,13 @@ REQUIRED = {
     "users": {"id"},
     "businesses": {"id", "deleted_at"},
     "documents": {"id"},
+    "business_credit_settings": {"id", "business_id"},
+    "business_document_numbering_settings": {"id", "business_id", "document_type"},
+    "document_code_reservations": {"id", "business_id", "code"},
+    "document_number_counters": {"id", "business_id", "last_number"},
+    "installment_plan_templates": {"id", "business_id"},
+    "quick_sales_settings": {"id", "business_id"},
+    "system_settings": {"id", "key"},
     "document_lines": {"id"},
     "telephony_pbx_connections": {"id", "business_id", "is_active", "connector_token_hash"},
 }
@@ -639,6 +646,15 @@ def run(receipt, marker):
         if not all(name in tables and cols <= set(tables[name].c.keys()) for name, cols in REQUIRED.items()):
             raise RuntimeError("Required application model contract missing")
         receipt["model_tables"] = len(tables)
+        receipt["phase"] = "router_registry_preflight"
+        # Import the exercised routers before DDL, but do not use their side
+        # effects to fill gaps in the canonical registry.
+        from adapters.api.v1 import accounts, crm, currencies, ping_pong
+        added = set(t.name for t in metadata.tables.values()) - set(tables)
+        receipt["router_import_extra_models"] = sorted(added)
+        if added:
+            raise RuntimeError("Router imports added unregistered model tables")
+        receipt["router_registry_preflight_verified"] = True
         receipt["phase"] = "foreign_key_resolution"
         issues = foreign_key_issues(metadata)
         receipt["foreign_key_count"] = sum(len(t.foreign_keys) for t in tables.values())

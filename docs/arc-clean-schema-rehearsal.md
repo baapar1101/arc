@@ -119,3 +119,17 @@ trap disposes the whole synthetic database. Never reuse it. No real
 tenants, external API, live credentials, deployment middleware, full
 accounting posting or general authorization proof. Router imports that
 change the qualified metadata inventory fail closed before fixture writes.
+
+Run 9 (48021435140) preserved the previous schema/ORM/authentication
+passes but stopped before tenant fixture writes. Importing the selected
+CRM and account routers registered seven additional tables from four
+existing model modules: credit, document_numbering, quick_sales_settings,
+system_setting. Register those existing classes centrally and require
+their core columns. Import the selected routers before any DDL and
+fail if their import changes the canonical table inventory; retain the
+late tenant gate as a second check. Do not silently allow late tables.
+The next run must requalify the expanded schema, relationships and all
+previous and new API checks. This is not a full application model
+inventory proof. Alembic emitted a table-cycle warning in run 9; its
+zero-diff result is not exhaustive foreign-key or historical equivalence
+evidence. Server defaults remain outside the comparison.

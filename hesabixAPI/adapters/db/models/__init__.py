@@ -61,6 +61,13 @@ from .report_template import ReportTemplate  # noqa: F401
 from .report_template_status_event import ReportTemplateStatusEvent  # noqa: F401
 from .document_line import DocumentLine  # noqa: F401
 from .invoice_item_line import InvoiceItemLine  # noqa: F401
+# Models used by accounting, CRM and system configuration services.
+from .credit import BusinessCreditSetting, InstallmentPlanTemplate  # noqa: F401
+from .document_numbering import (  # noqa: F401
+    BusinessDocumentNumberingSetting, DocumentNumberCounter, DocumentCodeReservation,
+)
+from .quick_sales_settings import QuickSalesSetting  # noqa: F401
+from .system_setting import SystemSetting  # noqa: F401
 from .account import Account  # noqa: F401
 from .category import BusinessCategory  # noqa: F401
 from .product_attribute import ProductAttribute  # noqa: F401
