@@ -215,6 +215,114 @@ def rehearse_reference_seed(fixture, marker, tables, receipt):
     receipt["reference_seed_verified"] = True
 
 
+def rehearse_orm_operations(fixture, marker, tables, receipt):
+    """Exercise real ORM mapping and a committing repository in a rolled-back fixture."""
+    import sqlalchemy as sa
+    from sqlalchemy.orm import Session, configure_mappers
+    from sqlalchemy.exc import IntegrityError
+    from adapters.db.models.user import User
+    from adapters.db.models.business import Business, BusinessType, BusinessField
+    from adapters.db.models.account import Account
+    from adapters.db.models.currency import Currency
+    from adapters.db.models.business_permission import BusinessPermission
+    from adapters.db.models.ping_pong_score import PingPongScore
+    from adapters.db.repositories.ping_pong_repository import PingPongRepository
+    from adapters.db.session import Base
+
+    receipt["phase"] = "orm_mapper_configuration"
+    configure_mappers()
+    receipt["configured_mapper_count"] = len(Base.registry.mappers)
+    receipt["orm_mappers_configured"] = True
+    with fixture.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+        before = check_reference_rows(conn, tables)
+        conn.rollback()
+        outer = conn.begin()
+        try:
+            # Repository commits release savepoints, not the outer transaction.
+            with Session(bind=conn, join_transaction_mode="create_savepoint") as session:
+                receipt["phase"] = "orm_reference_relationships"
+                currency = session.scalars(sa.select(Currency).where(Currency.code == "IRR")).one()
+                account = session.scalars(sa.select(Account).where(Account.code == "20501")).one()
+                if currency.decimal_places != 0 or account.parent.code != "205":
+                    raise RuntimeError("ORM reference relationship mismatch")
+                receipt["orm_reference_relationships_verified"] = True
+
+                receipt["phase"] = "orm_user_business_roundtrip"
+                user = User(first_name="CI", last_name="Synthetic", email="arc-fixture@example.invalid",
+                            password_hash="not-a-login-hash", referral_code="arc-clean-fixture")
+                session.add(user)
+                session.flush()
+                user_id = user.id
+                business = Business(name="CI synthetic business", business_type=BusinessType.COMPANY,
+                                    business_field=BusinessField.SERVICE, owner_id=user_id,
+                                    default_currency_id=currency.id)
+                session.add(business)
+                session.flush()
+                business_id = business.id
+                permission = BusinessPermission(business_id=business_id, user_id=user_id,
+                                                business_permissions={"fixture_only": True})
+                session.add(permission)
+                session.commit()
+                session.expire_all()
+                restored = session.get(Business, business_id)
+                if (restored.owner_id != user_id or restored.default_currency.code != "IRR"
+                        or restored.business_type != BusinessType.COMPANY
+                        or restored.business_field != BusinessField.SERVICE):
+                    raise RuntimeError("ORM business roundtrip mismatch")
+                membership = session.scalars(sa.select(BusinessPermission).where(
+                    BusinessPermission.business_id == business_id,
+                    BusinessPermission.user_id == user_id)).one()
+                if membership.business_permissions != {"fixture_only": True}:
+                    raise RuntimeError("ORM JSON roundtrip mismatch")
+                receipt["orm_user_business_roundtrip_verified"] = True
+
+                receipt["phase"] = "orm_unique_constraint"
+                try:
+                    with session.begin_nested():
+                        session.add(User(email="arc-fixture@example.invalid",
+                                         password_hash="not-a-login-hash",
+                                         referral_code="arc-clean-duplicate"))
+                        session.flush()
+                except IntegrityError as exc:
+                    if getattr(exc.orig, "pgcode", None) != "23505":
+                        raise
+                else:
+                    raise RuntimeError("Duplicate user email was accepted")
+                receipt["orm_unique_constraint_verified"] = True
+
+                receipt["phase"] = "orm_repository_roundtrip"
+                repo = PingPongRepository(session)
+                repo.create_score(user_id, 100, 10, 1, 1.0)
+                repo.create_score(user_id, 200, 20, 2, 1.0)
+                best = repo.get_best_score(user_id)
+                stats = repo.get_user_stats(user_id)
+                leaderboard = repo.get_leaderboard(limit=2)
+                if (best is None or best.score != 200
+                        or stats != {"total_games": 2, "best_score": 200,
+                                     "best_survival_time": 20, "average_score": 150.0,
+                                     "total_playtime": 30, "hero_mode_uses_total": 3}
+                        or [entry["score"] for entry in leaderboard] != [200, 100]
+                        or [entry["rank"] for entry in leaderboard] != [1, 2]
+                        or any(entry["user_id"] != user_id for entry in leaderboard)):
+                    raise RuntimeError("Repository query contract mismatch")
+                if session.scalar(sa.select(sa.func.count(PingPongScore.id))) != 2:
+                    raise RuntimeError("Unexpected score count")
+                receipt["orm_repository_roundtrip_verified"] = True
+            if not outer.is_active:
+                raise RuntimeError("Repository committed outer transaction")
+        finally:
+            if outer.is_active:
+                outer.rollback()
+    receipt["phase"] = "orm_rollback_verification"
+    with fixture.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+        if check_reference_rows(conn, tables) != before:
+            raise RuntimeError("ORM rehearsal changed persistent reference rows")
+    receipt["orm_fixture_rows_rolled_back"] = True
+    receipt["orm_smoke_verified"] = True
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -331,6 +439,7 @@ def run(receipt, marker):
                 raise RuntimeError("Metadata roundtrip differences require review")
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
+        rehearse_orm_operations(fixture, marker, tables, receipt)
         receipt["phase"] = "complete"
         receipt["rehearsal_passed"] = True
     finally:
@@ -343,6 +452,7 @@ def main():
                "metadata_roundtrip_matches":False,"rehearsal_passed":False,
                "historical_schema_equivalence_verified":False,
                "reference_seed_verified":False,"migration_history_verified":False,
+               "orm_smoke_verified":False,"orm_mappers_configured":False,
                "live_bootstrap_authorized":False,"production_ready":False}
     try:
         marker, commit = validate_environment(os.environ)

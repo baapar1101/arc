@@ -64,3 +64,20 @@ enabled, ten global accounts with the expected codes and parent link,
 and no data in any other model table. No revision is stamped.
 This is a subset/idempotency test, not complete reference-data coverage,
 concurrency safety, business readiness, or migration equivalence.
+
+## ORM transactional smoke
+
+Run 6 (48019963913) verified the synthetic reference subset and two-run
+idempotency. The next rehearsal configures every registered SQLAlchemy
+mapper and exercises selected user, business, permission, currency and
+account ORM paths on the same isolated fixture. It verifies a duplicate
+email rejection (SQLSTATE 23505), JSON and enum roundtrip, relationship
+loading, and the real PingPongRepository insert/commit/query/statistics
+paths. Repository commits use SQLAlchemy create_savepoint join mode inside
+an externally controlled transaction; an outer rollback removes all
+synthetic business/user/score rows. A fresh connection verifies that only
+the original reference subset remains, with identical values/identities
+and no migration stamp. PostgreSQL sequences may advance on rolled-back
+inserts; the disposable fixture is removed, not reused. This is a narrow
+ORM smoke, not HTTP API, auth, tenancy isolation, full accounting, or
+production readiness qualification. No application server is started.
