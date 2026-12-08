@@ -4,6 +4,7 @@ on:
     branches: [feature/vercel-backend]
     paths:
       - 'hesabixAPI/arc_clean_schema_rehearsal.py'
+      - 'hesabixAPI/arc_crm_reminder_recovery_draft.py'
       - 'hesabixAPI/arc_compare_manifests.py'
       - 'hesabixAPI/test_arc_compare_manifests.py'
       - 'hesabixAPI/arc_person_id_index_migration_draft.py'
@@ -37,6 +38,7 @@ jobs:
             hesabixAPI/pyproject.toml
             hesabixAPI/README.md
             hesabixAPI/arc_clean_schema_rehearsal.py
+            hesabixAPI/arc_crm_reminder_recovery_draft.py
             hesabixAPI/arc_compare_manifests.py
             hesabixAPI/test_arc_compare_manifests.py
             hesabixAPI/arc_person_id_index_migration_draft.py
