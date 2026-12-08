@@ -6,6 +6,7 @@ on:
       - 'scripts/arc_live_cors_probe.py'
       - 'scripts/test_arc_live_cors_probe.py'
       - 'scripts/run_arc_live_cors.py'
+      - 'scripts/package_arc_live_cors_operator.py'
       - '.github/workflows/validate-arc-live-cors-probe.yml'
       - 'docs/arc-live-cors-probe.md'
 permissions:
@@ -47,3 +48,69 @@ jobs:
             test "$?" -eq 1
           fi
           echo ARC_LIVE_CORS_SYNTHETIC_QUALIFICATION=PASS
+  windows-offline-launcher:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/arc_live_cors_probe.py
+            scripts/test_arc_live_cors_probe.py
+            scripts/run_arc_live_cors.py
+          sparse-checkout-cone-mode: false
+      - name: Test Windows offline launcher and refusal
+        shell: pwsh
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          if ((git rev-parse HEAD) -ne $env:EXPECTED_SHA) { throw 'Commit mismatch' }
+          Remove-Item Env:VERCEL_AUTOMATION_BYPASS_SECRET -ErrorAction SilentlyContinue
+          Remove-Item Env:ARC_LIVE_CORS_APPROVED -ErrorAction SilentlyContinue
+          python scripts/run_arc_live_cors.py
+          if ($LASTEXITCODE -ne 0) { throw 'Offline test failure' }
+          cmd /c "python scripts/run_arc_live_cors.py --run < NUL"
+          if ($LASTEXITCODE -ne 1) { throw 'Unexpected live-mode result' }
+          if (Test-Path arc-live-cors-result.json) { throw 'Unexpected receipt' }
+          Write-Output 'ARC_CORS_WINDOWS_OFFLINE=PASS'
+  package-operator:
+    needs: [synthetic-probe-tests, windows-offline-launcher]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/arc_live_cors_probe.py
+            scripts/test_arc_live_cors_probe.py
+            scripts/run_arc_live_cors.py
+            scripts/package_arc_live_cors_operator.py
+            docs/arc-live-cors-probe.md
+          sparse-checkout-cone-mode: false
+      - name: Build twice and qualify exact package
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/arc-cors-dist"
+          out="$RUNNER_TEMP/arc-cors-dist/arc-live-cors-operator.zip"
+          python3 scripts/package_arc_live_cors_operator.py "$EXPECTED_SHA" "$out"
+          python3 scripts/package_arc_live_cors_operator.py "$EXPECTED_SHA" "$RUNNER_TEMP/repeat.zip"
+          cmp "$out" "$RUNNER_TEMP/repeat.zip"
+          python3 -m zipfile -e "$out" "$RUNNER_TEMP/arc-cors-check"
+          cd "$RUNNER_TEMP/arc-cors-check"
+          unset VERCEL_AUTOMATION_BYPASS_SECRET ARC_LIVE_CORS_APPROVED
+          python3 run_arc_live_cors.py
+          echo ARC_CORS_PACKAGE_REPRODUCIBLE=PASS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arc-live-cors-operator-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/arc-cors-dist/arc-live-cors-operator.zip
+          if-no-files-found: error
+          retention-days: 7
