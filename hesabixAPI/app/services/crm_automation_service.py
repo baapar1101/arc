@@ -640,6 +640,120 @@ def _execute_sequence_step(db: Session, enrollment: CrmSequenceEnrollment, step:
                 )
 
 
+def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int) -> str:
+    """Opt-in research path for one due lead notification step.
+
+    Uses a dedicated clean worker session, never called by the existing
+    scheduler. A durable natural-key claim plus processing state precedes
+    dispatch. An unconfirmed outcome is not automatically retried. Only
+    business-owner recipients are qualified here; other actions and recipient
+    policies need independent review. No provider delivery guarantee.
+    """
+    from sqlalchemy import select, update
+    from sqlalchemy.dialects.postgresql import insert
+
+    if db.new or db.dirty or db.deleted:
+        raise RuntimeError("Sequence claim requires a clean worker session")
+    if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
+        raise ValueError("Explicit sequence business and enrollment identity required")
+    now = datetime.utcnow()
+    try:
+        enr = db.execute(select(CrmSequenceEnrollment).where(
+            CrmSequenceEnrollment.id == enrollment_id,
+            CrmSequenceEnrollment.business_id == business_id,
+            CrmSequenceEnrollment.status == "active",
+            CrmSequenceEnrollment.next_run_at <= now,
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
+        if enr is None:
+            db.rollback()
+            return "not_due_or_locked"
+        sequence = db.get(CrmSequence, enr.sequence_id)
+        business = db.get(Business, business_id)
+        lead = db.execute(select(Lead).where(
+            Lead.id == enr.entity_id, Lead.business_id == business_id,
+        )).scalar_one_or_none() if enr.entity_type == "lead" else None
+        if (sequence is None or sequence.business_id != business_id or not sequence.is_active
+                or business is None or business.deleted_at is not None or not business.owner_id
+                or lead is None or lead.person_id is not None
+                or lead.assigned_to_user_id not in (None, business.owner_id)
+                or not _follow_up_enabled(db, business_id)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        steps = db.execute(select(CrmSequenceStep).where(
+            CrmSequenceStep.sequence_id == sequence.id,
+            CrmSequenceStep.step_order > enr.current_step_order,
+        ).order_by(CrmSequenceStep.step_order, CrmSequenceStep.id).limit(3)).scalars().all()
+        if (not steps or steps[0].action_type != "notify_assignee"
+                or (len(steps)>1 and steps[0].step_order == steps[1].step_order)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        step = steps[0]
+        prior_order = enr.current_step_order
+        next_order = step.step_order
+        following_delay = max(0,int(steps[1].delay_hours or 0)) if len(steps)>1 else None
+        seq_id = sequence.id
+        entity_id = lead.id
+        config = step.action_config or {}
+        notification = dict(user_id=business.owner_id,event_key="crm.follow_up_due",
+            title=config.get("title") or "یادآوری توالی CRM",
+            message=config.get("message") or "گام توالی خودکار برای پیگیری فرا رسید.",
+            business_id=business_id,entity_type="lead",entity_id=entity_id,
+            deep_link=f"/business/{business_id}/crm/leads/{entity_id}")
+        # Stable for the enrollment and logical step order, even if a
+        # definition's physical step ID is replaced.
+        claim_key = f"seq_notify:{enrollment_id}:{next_order}"
+        claim = db.execute(insert(CrmReminderDedup).values(
+            business_id=business_id,entity_type="lead",entity_id=entity_id,
+            reminder_key=claim_key,
+        ).on_conflict_do_nothing(index_elements=[
+            "business_id","entity_type","entity_id","reminder_key",
+        ]).returning(CrmReminderDedup.id)).scalar_one_or_none()
+        if claim is None:
+            db.rollback()
+            return "already_claimed"
+        enr.status = "processing"
+        enr.next_run_at = None
+        enr.last_error = None
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    # A crash or result-write failure after the commit leaves processing,
+    # which neither this candidate nor the ordinary active-only scheduler
+    # will reclaim. Cancellation and rollout semantics require review.
+    try:
+        ok = _notify(db, **notification) is True
+    except Exception:
+        logger.warning("Sequence notification result unconfirmed")
+        ok = False
+    db.rollback()
+    finished = datetime.utcnow()
+    values = {"status":"review_required","last_error":"notification_outcome_unconfirmed"}
+    if ok:
+        values = {"status":"completed" if following_delay is None else "active",
+                  "current_step_order":next_order,"last_error":None,
+                  "completed_at":finished if following_delay is None else None,
+                  "next_run_at":None if following_delay is None else finished+timedelta(hours=following_delay)}
+    try:
+        result = db.execute(update(CrmSequenceEnrollment).where(
+            CrmSequenceEnrollment.id == enrollment_id,
+            CrmSequenceEnrollment.business_id == business_id,
+            CrmSequenceEnrollment.sequence_id == seq_id,
+            CrmSequenceEnrollment.entity_type == "lead",
+            CrmSequenceEnrollment.entity_id == entity_id,
+            CrmSequenceEnrollment.status == "processing",
+            CrmSequenceEnrollment.current_step_order == prior_order,
+        ).values(**values))
+        if result.rowcount != 1:
+            raise RuntimeError("Sequence outcome compare-and-set refused")
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return "reported_success" if ok else "review_required"
+
+
 def tick_sequences(db: Session) -> Dict[str, int]:
     """پردازش ثبت‌نام‌های سررسیده در توالی‌ها."""
     now = datetime.utcnow()
