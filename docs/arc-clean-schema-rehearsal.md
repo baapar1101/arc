@@ -334,3 +334,27 @@ No application consumer is changed. A green compilation test alone
 does not qualify this correction, and the STABLE validator still does
 not qualify as an immutable index expression. Re-run all existing
 gates before considering integration.
+
+## Selected application consumer wiring
+
+Run 20 (48026322843) passed the corrected operand-guard expression:
+21 parameterized inputs, 21 literal inputs, 13 document cases, 24
+unit tests and 27 HTTP cases. This commit replaces the four confirmed
+raw casts in invoices.py (search and filter), document_list_sort.py
+and warehouse_service.py with the shared guarded expression in the
+research branch. The existing business join conditions remain intact.
+Pre-DDL router inventory checks also import invoices and the two
+services and refuse unexpected model registrations. The existing
+candidate savepoint now tests real invoice text-search helpers with
+both default and explicit expressions, ORM equality filtering, ascending
+and descending counterparty sorting with NULLS LAST, and real warehouse
+party search including JSON name fallback and tenant boundaries.
+Synthetic rows include a second tenant, valid numeric/string IDs,
+malformed and overflowing IDs, missing IDs and foreign references.
+No full invoice endpoint, simultaneous search+sort, posting, cache,
+or performance regression qualification is implied. The historical
+index still rejects invalid writes outside the temporary overlay.
+PostgreSQL 16+ is required for these changed queries. Do not merge or
+deploy without explicit malformed-data policy, supported-version review,
+coordinated index migration and application regression evidence.
+No live database or migration stamp.

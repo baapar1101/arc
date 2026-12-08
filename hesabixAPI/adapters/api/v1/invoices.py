@@ -2,7 +2,7 @@ from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, Depends, Request, Body, UploadFile, File, Form, HTTPException, Query
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
-from sqlalchemy import and_, or_, cast, Integer
+from sqlalchemy import and_, or_, cast
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import IntegrityError
 from decimal import Decimal
@@ -30,6 +30,7 @@ from app.core.permissions import (
 )
 from app.core.responses import success_response, format_datetime_fields
 from app.core.cache import get_cache
+from app.core.document_person_id_expression import guarded_document_person_id
 from app.core.transaction_lock import acquire_transaction_lock
 from adapters.api.v1.schemas import QueryInfo, InvoiceListQuery
 from adapters.api.v1.list_query_common import model_to_legacy_body
@@ -2796,8 +2797,7 @@ def _apply_invoice_list_text_search(
     if "counterparty" in sf_set:
         pid_expr = extra_info_person_id_expr
         if pid_expr is None:
-            _jb = cast(Document.extra_info, JSONB)
-            pid_expr = cast(_jb["person_id"].astext, Integer)
+            pid_expr = guarded_document_person_id(Document.extra_info)
         q = q.outerjoin(
             Person,
             and_(
@@ -2949,9 +2949,8 @@ async def search_invoices_endpoint(
 			Document.document_type.in_(allowed_doc_types),
 		)
 	)
-	# extra_info نوع JSON عمومی SQLAlchemy است؛ astext فقط روی JSONB است — برای PG ابتدا cast به JSONB
-	_extra_info_jb = cast(Document.extra_info, JSONB)
-	extra_info_person_id_int = cast(_extra_info_jb["person_id"].astext, Integer)
+	# Guard stored JSON before integer conversion (PostgreSQL 16+).
+	extra_info_person_id_int = guarded_document_person_id(Document.extra_info)
 
 	search: Optional[str] = getattr(query_info, 'search', None)
 	search_fields: Optional[List[Any]] = getattr(query_info, 'search_fields', None)

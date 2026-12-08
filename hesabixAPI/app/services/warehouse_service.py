@@ -8,7 +8,7 @@ import logging
 from collections import defaultdict
 
 from sqlalchemy.orm import Session, aliased, joinedload
-from sqlalchemy import Integer, String, and_, cast, exists, func, or_
+from sqlalchemy import String, and_, cast, exists, func, or_
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.exc import IntegrityError
 
@@ -22,6 +22,7 @@ from adapters.db.models.product import Product
 from adapters.db.models.account import Account
 from adapters.db.models.fiscal_year import FiscalYear
 from app.core.responses import ApiError
+from app.core.document_person_id_expression import guarded_document_person_id
 from adapters.db.models.warehouse import Warehouse
 from adapters.db.models.user import User
 from adapters.db.models.person import Person
@@ -303,7 +304,7 @@ def _invoice_ids_matching_warehouse_party_search(
 	"""فاکتورهایی که نام طرف حساب (person_name یا Person) با عبارت جستجو match می‌شود."""
 	s = f"%{search.strip()}%"
 	_jb = cast(Document.extra_info, JSONB)
-	pid_expr = cast(_jb["person_id"].astext, Integer)
+	pid_expr = guarded_document_person_id(Document.extra_info)
 	person_name_expr = _jb["person_name"].astext
 	q = db.query(Document.id).filter(Document.business_id == business_id)
 	q = q.outerjoin(

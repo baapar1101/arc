@@ -566,9 +566,83 @@ def rehearse_performance_data_contract(conn, receipt):
         receipt["guarded_expression_document_parity_cases"] = len(rows)
         receipt["guarded_expression_filter_verified"] = True
         receipt["guarded_expression_verified"] = True
-        # The real application callers are unchanged; the query expression
-        # does not prevent the historical index from rejecting writes.
-        receipt["guarded_expression_application_wiring_verified"] = False
+        receipt["phase"] = "guarded_expression_application_consumers"
+        from sqlalchemy.orm import Session
+        from adapters.db.models.person import Person
+        from adapters.api.v1.invoices import _apply_invoice_list_text_search
+        from app.services.document_list_sort import apply_invoice_search_ordering_from_body
+        from app.services.warehouse_service import _invoice_ids_matching_warehouse_party_search
+
+        # Additional rows are confined to the existing candidate savepoint.
+        other_user = insert_id(User, first_name="CI", email="arc-overlay-other@example.invalid",
+                               password_hash="not-a-login-hash", referral_code="arc-overlay-other")
+        other_business = insert_id(Business, name="CI other tenant", owner_id=other_user,
+                                   business_type=BusinessType.COMPANY, business_field=BusinessField.SERVICE,
+                                   default_currency_id=currency_id)
+        other_fiscal = insert_id(FiscalYear, business_id=other_business, title="CI other year",
+                                 start_date=date(2026,1,1), end_date=date(2026,12,31))
+        alpha = insert_id(Person, business_id=business_id, alias_name="Alpha ARCfixture", person_types="[]")
+        zulu = insert_id(Person, business_id=business_id, alias_name="Zulu ARCfixture", person_types="[]")
+        foreign = insert_id(Person, business_id=other_business, alias_name="Foreign ARCfixture", person_types="[]")
+        sample = {
+            "CI-wired-alpha": {"person_id":alpha},
+            "CI-wired-alpha-string": {"person_id":str(alpha)},
+            "CI-wired-zulu": {"person_id":zulu},
+            "CI-wired-invalid": {"person_id":"malformed","person_name":"Fallback ARCfixture"},
+            "CI-wired-overflow": {"person_id":2147483648},
+            "CI-wired-missing": {},
+            "CI-wired-foreign": {"person_id":foreign},
+        }
+        wired_ids = {code: insert_document(code, extra) for code, extra in sample.items()}
+        other_doc = insert_id(Document, code="CI-other-tenant", business_id=other_business,
+                              fiscal_year_id=other_fiscal, currency_id=currency_id,
+                              created_by_user_id=other_user, document_date=date(2026,1,1),
+                              document_type="CI", extra_info={"person_id":foreign})
+        with Session(bind=conn, join_transaction_mode="create_savepoint") as session:
+            def base():
+                return session.query(Document).filter(
+                    Document.business_id == business_id, Document.id.in_(list(wired_ids.values()))
+                )
+            def codes(query):
+                return {doc.code for doc in query.all()}
+            expected_alpha = {"CI-wired-alpha","CI-wired-alpha-string"}
+            guarded_person = guarded_document_person_id(Document.extra_info)
+            if codes(base().filter(guarded_person == alpha)) != expected_alpha:
+                raise RuntimeError("Guarded ORM person filter mismatch")
+            for expression in (None, guarded_person):
+                found = _apply_invoice_list_text_search(
+                    base(), business_id=business_id, search="Alpha ARCfixture",
+                    search_fields=["counterparty"], extra_info_person_id_expr=expression
+                )
+                if codes(found) != expected_alpha:
+                    raise RuntimeError("Invoice counterparty search mismatch")
+            foreign_search = _apply_invoice_list_text_search(
+                base(), business_id=business_id, search="Foreign ARCfixture",
+                search_fields=["counterparty"]
+            )
+            if foreign_search.count() != 0:
+                raise RuntimeError("Invoice search crossed tenant boundary")
+            for descending in (False, True):
+                ordered = [doc.code for doc in apply_invoice_search_ordering_from_body(
+                    base(), {"sort_by":"counterparty","sort_desc":descending}
+                ).all()]
+                alpha_order = ["CI-wired-alpha-string","CI-wired-alpha"]
+                prefix = ["CI-wired-zulu"] + alpha_order if descending else alpha_order + ["CI-wired-zulu"]
+                nulls = sorted((code for code in sample if code not in prefix),
+                               key=lambda code: wired_ids[code], reverse=True)
+                if ordered != prefix + nulls:
+                    raise RuntimeError("Counterparty sorting or NULLS LAST mismatch")
+            if set(_invoice_ids_matching_warehouse_party_search(session,business_id,"Alpha ARCfixture")) != {wired_ids[x] for x in expected_alpha}:
+                raise RuntimeError("Warehouse counterparty search mismatch")
+            if set(_invoice_ids_matching_warehouse_party_search(session,business_id,"Fallback ARCfixture")) != {wired_ids["CI-wired-invalid"]}:
+                raise RuntimeError("Warehouse fallback search mismatch")
+            if _invoice_ids_matching_warehouse_party_search(session,business_id,"Foreign ARCfixture"):
+                raise RuntimeError("Warehouse search crossed tenant boundary")
+            if set(_invoice_ids_matching_warehouse_party_search(session,other_business,"Foreign ARCfixture")) != {other_doc}:
+                raise RuntimeError("Warehouse authorized tenant result mismatch")
+        receipt["guarded_expression_application_wiring_verified"] = True
+        receipt["guarded_expression_consumer_scenarios_passed"] = 10
+        receipt["guarded_expression_consumer_fixture_documents"] = len(sample)+1
     finally:
         if candidate.is_active:
             candidate.rollback()
@@ -694,7 +768,7 @@ def rehearse_performance_objects(fixture, marker, receipt):
         check_fixture(conn, marker, require_empty=False)
         if inventory(conn) != (before_indexes, before_extensions):
             raise RuntimeError("Performance overlay rollback did not restore baseline")
-        for table_name in ("users","businesses","currencies","fiscal_years","documents"):
+        for table_name in ("users","businesses","currencies","fiscal_years","documents","persons"):
             # Fixed identifiers only, no row data in receipts.
             if conn.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM public."+table_name+")")):
                 raise RuntimeError("Performance overlay rollback left synthetic rows")
@@ -1244,7 +1318,8 @@ def run(receipt, marker):
         receipt["phase"] = "router_registry_preflight"
         # Import the exercised routers before DDL, but do not use their side
         # effects to fill gaps in the canonical registry.
-        from adapters.api.v1 import accounts, crm, currencies, ping_pong
+        from adapters.api.v1 import accounts, crm, currencies, ping_pong, invoices
+        from app.services import warehouse_service, document_list_sort
         added = set(t.name for t in metadata.tables.values()) - set(tables)
         receipt["router_import_extra_models"] = sorted(added)
         if added:

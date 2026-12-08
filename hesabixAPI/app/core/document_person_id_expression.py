@@ -1,7 +1,7 @@
-"""Research-only PostgreSQL 16+ query expression; not an index definition.
+"""PostgreSQL 16+ guarded query expression; not an index definition.
 
-Do not wire into application routes until the database version, malformed-ID
-policy, historical index write behavior and query plans are reviewed.
+Integrated in the research branch only. Deployment requires database version,
+malformed-ID policy, historical index write behavior and query plan review.
 """
 from sqlalchemy import Integer, case, cast, func, null
 from sqlalchemy.dialects.postgresql import JSONB

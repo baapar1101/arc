@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Tuple
 
-from sqlalchemy import Integer, Numeric, and_, cast, func
+from sqlalchemy import Numeric, and_, cast, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Query
 
 from adapters.api.v1.schemas import QueryInfo
 from adapters.db.models.document import Document
 from adapters.db.models.person import Person
+from app.core.document_person_id_expression import guarded_document_person_id
 from app.services.sort_resolution import effective_sort_specs, query_info_for_sort
 
 # فیلدهای مجاز برای لیست/جستجوی فاکتورها (UI: طرف حساب / مبلغ کل و ستون‌های سند)
@@ -45,7 +46,7 @@ def invoice_search_sort_specs(query_info: QueryInfo) -> List[Tuple[str, bool]]:
 def apply_invoice_search_ordering(q: Query, query_info: QueryInfo) -> Query:
 	specs = invoice_search_sort_specs(query_info)
 	_extra_info_jb = cast(Document.extra_info, JSONB)
-	person_id_expr = cast(_extra_info_jb["person_id"].astext, Integer)
+	person_id_expr = guarded_document_person_id(Document.extra_info)
 
 	needs_person = any(name == "counterparty" for name, _ in specs)
 	if needs_person:
