@@ -842,6 +842,50 @@ def rehearse_versioned_application_consumers(session, receipt, business_id, othe
     receipt["versioned_application_warehouse_scenarios_passed"] = len(cases)
     receipt["versioned_application_consumers_verified"] = True
 
+    # Exercise normal service entry points without injected expressions.
+    from unittest.mock import patch
+    from app.core.settings import get_settings
+    from app.core.document_person_id_expression import application_document_person_id
+    settings = get_settings()
+    receipt["phase"] = "application_person_index_feature_flag"
+    with patch.object(settings, "arc_person_index_enabled", False):
+        # Disabled mode must not require even a session/connection.
+        disabled = application_document_person_id(None, Document.extra_info)
+        if "arc_person_id_int4_v1_candidate" in str(disabled):
+            raise RuntimeError("Disabled flag selected candidate")
+        fallback = combined("CI-wired", False, None, None)
+        if "arc_person_id_int4_v1_candidate" in str(fallback.statement):
+            raise RuntimeError("Disabled service query selected candidate")
+        expected = [doc.id for doc in fallback.all()]
+        warehouse_expected = [
+            set(_invoice_ids_matching_warehouse_party_search(session,tenant,search))
+            for tenant,search,_ in cases
+        ]
+        receipt["application_person_index_disabled_verified"] = True
+    with patch.object(settings, "arc_person_index_enabled", True):
+        for search, descending, fields, count in scenarios:
+            automatic = combined(search, descending, fields, None)
+            explicit = combined(search, descending, fields, expression)
+            sql = str(automatic.statement)
+            if sql.count("arc_person_id_int4_v1_candidate") < 2:
+                raise RuntimeError("Automatic search and sort did not select candidate")
+            if automatic.count()!=count or [doc.id for doc in automatic.all()] != [
+                doc.id for doc in explicit.all()
+            ]:
+                raise RuntimeError("Automatic service query parity mismatch")
+        if [doc.id for doc in combined("CI-wired", False, None, None).all()] != expected:
+            raise RuntimeError("Feature flag changed results")
+        for (tenant,search,_), expected_ids in zip(cases,warehouse_expected):
+            actual = set(_invoice_ids_matching_warehouse_party_search(session,tenant,search))
+            if actual != expected_ids:
+                raise RuntimeError("Automatic warehouse query parity mismatch")
+        receipt["application_person_index_enabled_verified"] = True
+    receipt["application_person_index_flag_restoration_verified"] = (
+        settings.arc_person_index_enabled is False)
+    if not receipt["application_person_index_flag_restoration_verified"]:
+        raise RuntimeError("CI requires default disabled feature flag")
+    receipt["application_person_index_cutover_verified"] = True
+
 
 def rehearse_versioned_query_plans(session, receipt, docs, business_id, person_id, expected_plan_ids, other_business):
     """Qualify the actual selector's SQL in custom and generic PostgreSQL plans."""
@@ -860,6 +904,18 @@ def rehearse_versioned_query_plans(session, receipt, docs, business_id, person_i
         try:
             if candidate_person_id_available(conn):
                 raise RuntimeError("Unexpected versioned candidate before plan rehearsal")
+            from unittest.mock import patch
+            from app.core.settings import get_settings
+            from app.core.document_person_id_expression import application_document_person_id
+            with patch.object(get_settings(), "arc_person_index_enabled", True):
+                fallback = application_document_person_id(session, docs.c.extra_info)
+                if "arc_person_id_int4_v1_candidate" in str(fallback):
+                    raise RuntimeError("Enabled flag ignored missing candidate")
+                reference = guarded_document_person_id(docs.c.extra_info)
+                rows = session.execute(sa.select(docs.c.id, fallback, reference)).all()
+                if any(row[1]!=row[2] for row in rows):
+                    raise RuntimeError("Enabled flag fallback changed query results")
+                receipt["application_person_index_missing_schema_fallback_verified"] = True
             # Historical index cannot coexist with this deliberately malformed
             # workload. Install the exact candidate objects without a revision.
             conn.exec_driver_sql("DROP INDEX public.ix_documents_business_person_safe_candidate")
