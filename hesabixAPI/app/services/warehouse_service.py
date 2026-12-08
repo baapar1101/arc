@@ -22,7 +22,7 @@ from adapters.db.models.product import Product
 from adapters.db.models.account import Account
 from adapters.db.models.fiscal_year import FiscalYear
 from app.core.responses import ApiError
-from app.core.document_person_id_expression import guarded_document_person_id
+from app.core.document_person_id_expression import application_document_person_id
 from adapters.db.models.warehouse import Warehouse
 from adapters.db.models.user import User
 from adapters.db.models.person import Person
@@ -308,7 +308,7 @@ def _invoice_ids_matching_warehouse_party_search(
 	_jb = cast(Document.extra_info, JSONB)
 	pid_expr = extra_info_person_id_expr
 	if pid_expr is None:
-		pid_expr = guarded_document_person_id(Document.extra_info)
+		pid_expr = application_document_person_id(db, Document.extra_info)
 	person_name_expr = _jb["person_name"].astext
 	q = db.query(Document.id).filter(Document.business_id == business_id)
 	q = q.outerjoin(
