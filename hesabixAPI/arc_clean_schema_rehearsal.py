@@ -1593,8 +1593,13 @@ def rehearse_candidate_revision_graph(fixture, marker, receipt):
         f'down_revision = {parent!r}\n'
         'branch_labels = None\n'
         'depends_on = None\n'
-        'def upgrade():\n    upgrade_candidate(op)\n'
-        'def downgrade():\n    downgrade_candidate(op)\n'
+        'def _reviewed_mapping():\n'
+        '    mapping = op.get_context().config.attributes.get("arc_release_role_mapping")\n'
+        '    if mapping != {"migration_role":"arc_clean_owner", "runtime_role":"arc_clean_login", "grant_role":"arc_clean_runtime"}:\n'
+        '        raise RuntimeError("Explicit fixture release role mapping required")\n'
+        '    return mapping\n'
+        'def upgrade():\n    upgrade_candidate(op, release_role_mapping=_reviewed_mapping())\n'
+        'def downgrade():\n    _reviewed_mapping()\n    downgrade_candidate(op)\n'
     )
     compile(revision_source, "candidate_revision.py", "exec")
     with TemporaryDirectory(prefix="arc-revision-") as directory:
@@ -1652,6 +1657,34 @@ with context.begin_transaction():
                 command.upgrade(config, parent)
                 if heads() != (parent,) or state(conn) != (True,False,False):
                     raise RuntimeError("Synthetic parent revision mismatch")
+                receipt["phase"] = "alembic_candidate_mandatory_role_mapping"
+                mapping = {"migration_role":OWNER,"runtime_role":"arc_clean_login",
+                           "grant_role":"arc_clean_runtime"}
+
+                def reject_revision(invoke, expected, target_head, target_state):
+                    try:
+                        with conn.begin_nested():
+                            invoke()
+                    except RuntimeError as exc:
+                        if str(exc)!=expected:
+                            raise
+                    else:
+                        raise RuntimeError("Candidate revision bypassed release guard")
+                    if heads()!=target_head or state(conn)!=target_state:
+                        raise RuntimeError("Refused revision changed version or catalog")
+
+                reject_revision(lambda: command.upgrade(config,candidate),
+                    "Explicit fixture release role mapping required",(parent,),(True,False,False))
+                config.attributes["arc_release_role_mapping"] = {**mapping,"grant_role":OWNER}
+                reject_revision(lambda: command.upgrade(config,candidate),
+                    "Explicit fixture release role mapping required",(parent,),(True,False,False))
+                config.attributes["arc_release_role_mapping"] = mapping
+                reject_revision(lambda: command.upgrade(config,candidate),
+                    "Runtime membership or document privileges mismatch",(parent,),(True,False,False))
+                conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE ON public.documents TO arc_clean_runtime")
+                conn.exec_driver_sql("GRANT USAGE ON SEQUENCE public.documents_id_seq TO arc_clean_runtime")
+                receipt["alembic_candidate_release_guard_upgrade_refusals"] = 3
+
                 class InjectedRevisionFailure(RuntimeError):
                     pass
 
@@ -1685,6 +1718,12 @@ with context.begin_transaction():
                 command.upgrade(config, candidate)
                 if heads() != (candidate,) or state(conn) != (False,True,True):
                     raise RuntimeError("Candidate revision upgrade mismatch")
+                receipt["phase"] = "alembic_candidate_mandatory_downgrade_mapping"
+                config.attributes.pop("arc_release_role_mapping")
+                reject_revision(lambda: command.downgrade(config,parent),
+                    "Explicit fixture release role mapping required",(candidate,),(False,True,True))
+                config.attributes["arc_release_role_mapping"] = mapping
+                receipt["alembic_candidate_release_guard_downgrade_refusal_verified"] = True
                 receipt["phase"] = "alembic_candidate_failed_downgrade"
                 # Exercise a real catalog refusal in addition to the injected late failure.
                 with conn.begin_nested() as drift:
@@ -1718,6 +1757,7 @@ with context.begin_transaction():
                 if conn.scalar(sa.text("SELECT to_regclass('public.alembic_version') IS NULL")) is not True:
                     raise RuntimeError("Public migration version table unexpectedly created")
                 receipt["alembic_candidate_version_roundtrip_verified"] = True
+                receipt["alembic_candidate_release_guard_verified"] = True
             finally:
                 conn.rollback()
             check_fixture(conn, marker, require_empty=False)
@@ -1726,6 +1766,15 @@ with context.begin_transaction():
                    AND to_regclass('public.alembic_version') IS NULL
             """)) is not True:
                 raise RuntimeError("Revision rehearsal left database artifacts")
+            grants = conn.execute(sa.text("""
+                SELECT has_table_privilege('arc_clean_login','public.documents','SELECT'),
+                       has_table_privilege('arc_clean_login','public.documents','INSERT'),
+                       has_table_privilege('arc_clean_login','public.documents','UPDATE'),
+                       has_sequence_privilege('arc_clean_login','public.documents_id_seq','USAGE')
+            """)).one()
+            if tuple(grants)!=(False,False,False,False):
+                raise RuntimeError("Candidate revision rehearsal leaked grants")
+            receipt["alembic_candidate_release_guard_grant_rollback_verified"] = True
             receipt["alembic_candidate_revision_rollback_verified"] = True
     if ScriptDirectory(str(source)).get_heads() != [parent]:
         raise RuntimeError("Active Alembic graph changed")
