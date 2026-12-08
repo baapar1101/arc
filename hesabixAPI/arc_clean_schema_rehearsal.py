@@ -302,6 +302,32 @@ PERFORMANCE_INDEX_CONTRACT = {
 }
 
 
+def summarize_explain(conn, statement):
+    """Return bounded plan metrics, never expressions, filters or row values."""
+    compiled = statement.compile(dialect=conn.dialect, compile_kwargs={"render_postcompile": True})
+    result = conn.exec_driver_sql(
+        "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON, TIMING OFF) "+str(compiled),
+        compiled.params,
+    ).scalar_one()
+    if isinstance(result, str):
+        result = json.loads(result)
+    report = result[0]
+    root = report["Plan"]
+    nodes, indexes = [], set()
+    def visit(node):
+        nodes.append(node["Node Type"])
+        if "Index Name" in node:
+            indexes.add(node["Index Name"])
+        for child in node.get("Plans", []):
+            visit(child)
+    visit(root)
+    return {"nodes":nodes, "indexes":sorted(indexes),
+            "actual_rows":root["Actual Rows"], "total_cost":root["Total Cost"],
+            "shared_hit_blocks":root.get("Shared Hit Blocks",0),
+            "shared_read_blocks":root.get("Shared Read Blocks",0),
+            "planning_ms":report["Planning Time"], "execution_ms":report["Execution Time"]}
+
+
 def rehearse_performance_data_contract(conn, receipt):
     """Exercise actual document writes under the historical expression index."""
     import sqlalchemy as sa
@@ -678,6 +704,75 @@ def rehearse_performance_data_contract(conn, receipt):
                 raise RuntimeError("Combined search/filter/order mismatch")
             receipt["guarded_expression_combined_scenarios_passed"] = 6
             receipt["guarded_expression_combined_search_sort_verified"] = True
+
+            receipt["phase"] = "guarded_expression_plan_fixture"
+            # Fixed synthetic workload, 3000 documents per tenant.
+            # Every 100th document matches the tenant's selected person;
+            # every 17th remaining document has an incompatible JSON ID.
+            session.execute(sa.text("""
+                INSERT INTO public.documents
+                    (code,business_id,fiscal_year_id,currency_id,created_by_user_id,
+                     registered_at,document_date,document_type,is_proforma,extra_info,created_at,updated_at)
+                SELECT 'CI-plan-' || n::text,
+                       CASE WHEN n <= 3000 THEN :business ELSE :other_business END,
+                       CASE WHEN n <= 3000 THEN :fiscal ELSE :other_fiscal END,
+                       :currency,
+                       CASE WHEN n <= 3000 THEN :owner ELSE :other_owner END,
+                       CURRENT_TIMESTAMP,DATE '2026-01-01','CI',false,
+                       json_build_object('person_id',
+                           CASE WHEN n % 100 = 0 THEN
+                               CASE WHEN n <= 3000 THEN CAST(:alpha AS text) ELSE CAST(:foreign AS text) END
+                           WHEN n % 17 = 0 THEN 'invalid'
+                           ELSE CAST(:zulu AS text) END),
+                       CURRENT_TIMESTAMP,CURRENT_TIMESTAMP
+                  FROM generate_series(1,6000) AS series(n)
+            """), {"business":business_id,"other_business":other_business,
+                   "fiscal":fiscal_id,"other_fiscal":other_fiscal,"currency":currency_id,
+                   "owner":user_id,"other_owner":other_user,"alpha":alpha,
+                   "foreign":foreign,"zulu":zulu})
+            session.execute(sa.text("ANALYZE public.documents"))
+            session.execute(sa.text("ANALYZE public.persons"))
+            plan_scope = sa.and_(docs.c.business_id==business_id,
+                                 docs.c.code.like("CI-plan-%"),docs.c.extra_info.is_not(None))
+            guarded_filter = sa.select(docs.c.id).where(
+                plan_scope, guarded_document_person_id(docs.c.extra_info)==alpha
+            )
+            indexed_filter = sa.select(docs.c.id).where(
+                plan_scope, sa.func.public.arc_rehearsal_try_int4(
+                    sa.cast(docs.c.extra_info, sa.dialects.postgresql.JSONB)["person_id"].astext
+                )==alpha
+            )
+            a_ids = set(session.scalars(guarded_filter))
+            b_ids = set(session.scalars(indexed_filter))
+            if len(a_ids)!=30 or a_ids!=b_ids:
+                raise RuntimeError("Synthetic plan filter result parity mismatch")
+            receipt["phase"] = "guarded_expression_plan_comparison"
+            plan_conn = session.connection()
+            plans = {"guarded_filter":summarize_explain(plan_conn, guarded_filter),
+                     "function_index_filter":summarize_explain(plan_conn, indexed_filter)}
+            if any(plan["actual_rows"]!=30 for plan in plans.values()):
+                raise RuntimeError("Filter plan row count mismatch")
+            combined_plan_query = _apply_invoice_list_text_search(
+                session.query(Document).filter(plan_scope),
+                business_id=business_id,search="CI-plan-",
+                extra_info_person_id_expr=guarded_person,
+            )
+            combined_plan_query = apply_invoice_search_ordering_from_body(
+                combined_plan_query, {"sort_by":"counterparty","sort_desc":False}
+            ).limit(25)
+            page = combined_plan_query.all()
+            if len(page)!=25 or len({doc.id for doc in page})!=25 or any(
+                doc.business_id!=business_id or doc.id not in a_ids for doc in page
+            ):
+                raise RuntimeError("Synthetic combined plan page mismatch")
+            plans["combined_search_sort_page"] = summarize_explain(plan_conn,combined_plan_query.statement)
+            if plans["combined_search_sort_page"]["actual_rows"]!=25:
+                raise RuntimeError("Combined plan page row count mismatch")
+            receipt["guarded_expression_plan_fixture_rows"] = 6000
+            receipt["guarded_expression_plan_filter_matches"] = 30
+            receipt["guarded_expression_plan_summary"] = plans
+            receipt["guarded_expression_plan_parity_verified"] = True
+            receipt["guarded_expression_production_performance_verified"] = False
         receipt["guarded_expression_application_wiring_verified"] = True
         receipt["guarded_expression_consumer_scenarios_passed"] = 10
         receipt["guarded_expression_consumer_fixture_documents"] = len(sample)+1

@@ -377,3 +377,24 @@ optimization. The tests use synthetic rows in the existing rollback
 fixture, not the complete HTTP invoice endpoint or export rendering.
 The historical expression index still requires a coordinated rollout.
 No database migration, live writes, production deployment or stamp.
+
+## Synthetic query plan comparison
+
+Run 22 (48027259254) passed six combined search/sort/filter/pagination
+scenarios, ten earlier consumer scenarios, 24 unit tests and 27 HTTP
+cases. Distribution run 48027259466 passed both jobs.
+The next experiment creates 6000 synthetic document rows in the
+existing rollback-only candidate savepoint, 3000 per tenant, with
+selective valid IDs and malformed values. ANALYZE the disposable
+tables and compare the actual guarded SQLAlchemy equality query with
+the previously qualified function-index expression. Verify exact
+matching row IDs and 30 results for both, then verify the actual
+combined search/order helper's first 25 rows are unique and scoped
+to the expected tenant/person. Capture EXPLAIN ANALYZE BUFFERS JSON
+summaries (node types, index names, rows, costs, shared blocks,
+planning/execution times), never SQL expressions or document values.
+No forced plan or timing threshold: this is a small synthetic
+diagnostic with warm caches and no production statistics, not a
+benchmark or proof of performance. The existing savepoint/outer
+rollback removes all synthetic rows and objects. No migration,
+live credentials, database change or stamp is authorized.
