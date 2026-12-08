@@ -123,6 +123,67 @@ def _candidate_contract(conn):
         raise RuntimeError("Candidate index or routine contract mismatch")
 
 
+def review_release_preflight(conn, *, migration_role, runtime_role, grant_role):
+    """Read-only research contract; does not authorize or perform migration.
+
+    Role names are explicit inputs, not inferred from connection URLs.
+    Caller must authenticate runtime separately and repeat checks under
+    migration locks immediately before any future approved DDL.
+    """
+    if conn.dialect.name != "postgresql" or not conn.in_transaction():
+        raise RuntimeError("Transactional PostgreSQL connection required")
+    if conn.get_isolation_level() != "READ COMMITTED":
+        raise RuntimeError("Preflight requires READ COMMITTED")
+    if int(conn.scalar(sa.text("SHOW server_version_num"))) < 160000:
+        raise RuntimeError("PostgreSQL 16+ required")
+    if len({migration_role, runtime_role, grant_role}) != 3:
+        raise RuntimeError("Separate migration, runtime login and grant roles required")
+    identity = conn.execute(sa.text("""
+        SELECT current_user, session_user, pg_is_in_recovery(),
+               pg_get_userbyid(c.relowner), c.relkind
+          FROM pg_class c WHERE c.oid=to_regclass('public.documents')
+    """)).one()
+    if tuple(identity)!=(migration_role,migration_role,False,migration_role,"r"):
+        raise RuntimeError("Migration identity or document ownership mismatch")
+    role_rows = conn.execute(sa.text("""
+        SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
+               rolreplication, rolbypassrls
+          FROM pg_roles WHERE rolname IN (:migration,:runtime,:grant_role)
+    """), {"migration":migration_role,"runtime":runtime_role,"grant_role":grant_role}).all()
+    roles = {r[0]:tuple(r[1:]) for r in role_rows}
+    if roles != {migration_role:(True,False,False,False,False,False),
+                 runtime_role:(True,False,False,False,False,False),
+                 grant_role:(False,False,False,False,False,False)}:
+        raise RuntimeError("Role attributes do not meet release contract")
+    grants = conn.execute(sa.text("""
+        SELECT pg_has_role(:runtime,:grant_role,'USAGE'),
+               pg_has_role(:runtime,:migration,'MEMBER'),
+               pg_has_role(:grant_role,:migration,'MEMBER'),
+               has_schema_privilege(:runtime,'public','USAGE'),
+               has_schema_privilege(:runtime,'public','CREATE'),
+               has_table_privilege(:runtime,'public.documents','SELECT'),
+               has_table_privilege(:runtime,'public.documents','INSERT'),
+               has_table_privilege(:runtime,'public.documents','UPDATE'),
+               has_sequence_privilege(:runtime,
+                   pg_get_serial_sequence('public.documents','id'),'USAGE')
+    """), {"migration":migration_role,"runtime":runtime_role,"grant_role":grant_role}).one()
+    if tuple(grants)!=(True,False,False,True,False,True,True,True,True):
+        raise RuntimeError("Runtime membership or document privileges mismatch")
+    if state(conn)!=(True,False,False):
+        raise RuntimeError("Preflight requires exact historical index state")
+    _legacy_contract(conn)
+    incompatible = conn.scalar(sa.text("""
+        SELECT EXISTS (SELECT 1 FROM public.documents
+         WHERE pg_catalog.pg_input_is_valid(extra_info::jsonb->>'person_id',
+                                             'pg_catalog.int4') IS FALSE)
+    """))
+    if incompatible is not False:
+        raise RuntimeError("Incompatible historical person IDs")
+    return {"identity_verified":True,"role_mapping_verified":True,
+            "legacy_index_verified":True,"visible_data_compatible":True,
+            "live_migration_authorized":False}
+
+
 def upgrade_candidate(op):
     conn = _fixture(op)
     if state(conn) != (True,False,False):
