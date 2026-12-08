@@ -4330,6 +4330,146 @@ def rehearse_schema_manifest(fixture,marker,receipt):
         return baseline
 
 
+def security_manifest(conn,marker):
+    """Fixture-scoped ownership and ACL snapshot, not a live access proof.
+
+    Expand implicit PostgreSQL ACL defaults to avoid false drift after a
+    grant/revoke round trip. Never read password hashes or connection strings.
+    Role names are deliberately not mapped across environments.
+    """
+    import sqlalchemy as sa
+    from hashlib import sha256
+    check_fixture(conn,marker,require_empty=False)
+    queries={
+        "database_owners":"""SELECT datname,pg_get_userbyid(datdba)
+            FROM pg_database WHERE datname=current_database()""",
+        "schema_owners":"""SELECT nspname,pg_get_userbyid(nspowner)
+            FROM pg_namespace WHERE nspname='public'""",
+        "relation_owners":"""SELECT c.relname,c.relkind,pg_get_userbyid(c.relowner)
+            FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S','i','I')""",
+        "routine_owners":"""SELECT p.proname,pg_get_function_identity_arguments(p.oid),
+            pg_get_userbyid(p.proowner),p.prosecdef
+            FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+            WHERE n.nspname='public'""",
+        "type_owners":"""SELECT t.typname,t.typtype,pg_get_userbyid(t.typowner)
+            FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace
+            WHERE n.nspname='public'""",
+        "database_acl":"""SELECT d.datname,pg_get_userbyid(a.grantor),
+            CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,
+            a.privilege_type,a.is_grantable
+            FROM pg_database d CROSS JOIN LATERAL aclexplode(coalesce(d.datacl,acldefault('d',d.datdba))) a
+            WHERE d.datname=current_database()""",
+        "schema_acl":"""SELECT n.nspname,pg_get_userbyid(a.grantor),
+            CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,
+            a.privilege_type,a.is_grantable
+            FROM pg_namespace n CROSS JOIN LATERAL aclexplode(coalesce(n.nspacl,acldefault('n',n.nspowner))) a
+            WHERE n.nspname='public'""",
+        "relation_acl":"""SELECT c.relname,c.relkind,pg_get_userbyid(a.grantor),
+            CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,
+            a.privilege_type,a.is_grantable
+            FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault(
+                CASE WHEN c.relkind='S' THEN 's'::"char" ELSE 'r'::"char" END,c.relowner))) a
+            WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f','S')""",
+        "column_acl":"""SELECT c.relname,b.attname,pg_get_userbyid(a.grantor),
+            CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,
+            a.privilege_type,a.is_grantable
+            FROM pg_attribute b JOIN pg_class c ON c.oid=b.attrelid
+            JOIN pg_namespace n ON n.oid=c.relnamespace
+            CROSS JOIN LATERAL aclexplode(b.attacl) a
+            WHERE n.nspname='public' AND b.attnum>0 AND NOT b.attisdropped""",
+        "routine_acl":"""SELECT p.proname,pg_get_function_identity_arguments(p.oid),
+            pg_get_userbyid(a.grantor),CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,
+            a.privilege_type,a.is_grantable
+            FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+            CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+            WHERE n.nspname='public'""",
+        "type_acl":"""SELECT t.typname,pg_get_userbyid(a.grantor),
+            CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,
+            a.privilege_type,a.is_grantable
+            FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace
+            CROSS JOIN LATERAL aclexplode(coalesce(t.typacl,acldefault('T',t.typowner))) a
+            WHERE n.nspname='public'""",
+        "default_acl":"""SELECT pg_get_userbyid(d.defaclrole),n.nspname,d.defaclobjtype,
+            pg_get_userbyid(a.grantor),CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,
+            a.privilege_type,a.is_grantable
+            FROM pg_default_acl d LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace
+            LEFT JOIN LATERAL aclexplode(d.defaclacl) a ON true
+            WHERE d.defaclnamespace=0 OR n.nspname='public'""",
+        "roles":"""SELECT rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,
+            rolcanlogin,rolreplication,rolbypassrls,rolconnlimit
+            FROM pg_roles WHERE rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login')""",
+        "memberships":"""SELECT r.rolname,m.rolname,pg_get_userbyid(a.grantor),
+            a.admin_option,a.inherit_option,a.set_option
+            FROM pg_auth_members a JOIN pg_roles r ON r.oid=a.roleid
+            JOIN pg_roles m ON m.oid=a.member
+            WHERE r.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login')
+               OR m.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login')""",
+    }
+    def canonical(value):
+        return json.dumps(value,ensure_ascii=True,sort_keys=True,separators=(",",":"))
+    def digest(value):
+        return sha256(canonical(value).encode("utf-8")).hexdigest()
+    previous=conn.scalar(sa.text("SHOW search_path"))
+    conn.execute(sa.text("SELECT set_config('search_path','pg_catalog',true)"))
+    try:
+        objects={name:sorted([list(row) for row in conn.execute(sa.text(sql))],key=canonical)
+                 for name,sql in sorted(queries.items())}
+    finally:
+        conn.execute(sa.text("SELECT set_config('search_path',:path,true)"),{"path":previous})
+    payload={"format":"arc-fixture-security-manifest-v1","objects":objects}
+    return {**payload,"sha256":digest(payload),
+            "category_sha256":{k:digest(v) for k,v in objects.items()},
+            "counts":{k:len(v) for k,v in objects.items()}}
+
+
+def rehearse_security_manifest(fixture,marker,receipt):
+    receipt["phase"]="security_manifest"
+    with fixture.connect() as conn, fixture.connect() as observer:
+        baseline=security_manifest(conn,marker)
+        if security_manifest(observer,marker)!=baseline:
+            raise RuntimeError("Independent security manifest differs")
+        cases=(
+            ("GRANT SELECT ON public.accounts TO arc_clean_runtime","relation_acl"),
+            ("GRANT UPDATE (name) ON public.accounts TO arc_clean_runtime","column_acl"),
+            ("GRANT USAGE ON SEQUENCE public.documents_id_seq TO arc_clean_runtime","relation_acl"),
+            ("GRANT CREATE ON SCHEMA public TO arc_clean_runtime","schema_acl"),
+            ("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO arc_clean_runtime","default_acl"),
+        )
+        for sql,category in cases:
+            with conn.begin_nested() as drift:
+                try:
+                    conn.exec_driver_sql(sql)
+                    changed=security_manifest(conn,marker)
+                    if changed["sha256"]==baseline["sha256"] or changed["category_sha256"][category]==baseline["category_sha256"][category]:
+                        raise RuntimeError("Security manifest missed ACL drift")
+                finally:
+                    if drift.is_active:
+                        drift.rollback()
+            if security_manifest(conn,marker)!=baseline:
+                raise RuntimeError("Security manifest drift rollback mismatch")
+        with conn.begin_nested() as drift:
+            try:
+                conn.exec_driver_sql("CREATE FUNCTION public.arc_ci_acl_probe() RETURNS integer LANGUAGE sql AS 'SELECT 1'")
+                with_public=security_manifest(conn,marker)
+                conn.exec_driver_sql("REVOKE EXECUTE ON FUNCTION public.arc_ci_acl_probe() FROM PUBLIC")
+                restricted=security_manifest(conn,marker)
+                if with_public["category_sha256"]["routine_acl"]==restricted["category_sha256"]["routine_acl"]:
+                    raise RuntimeError("Function execute ACL drift not detected")
+            finally:
+                if drift.is_active:
+                    drift.rollback()
+        if security_manifest(conn,marker)!=baseline:
+            raise RuntimeError("Routine ACL rollback mismatch")
+        receipt["security_manifest_sha256"]=baseline["sha256"]
+        receipt["security_manifest_counts"]=baseline["counts"]
+        receipt["security_manifest_drift_cases_verified"]=6
+        receipt["security_manifest_independent_read_verified"]=True
+        receipt["security_manifest_verified"]=True
+        return baseline
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -4464,6 +4604,7 @@ def run(receipt, marker):
             if diffs:
                 raise RuntimeError("Metadata roundtrip differences require review")
         baseline_manifest = rehearse_schema_manifest(fixture, marker, receipt)
+        baseline_security = rehearse_security_manifest(fixture, marker, receipt)
         receipt["phase"] = "performance_overlay_preflight"
         rehearse_performance_objects(fixture, marker, receipt)
         rehearse_alembic_lock_contention(fixture, marker, receipt)
@@ -4488,11 +4629,15 @@ def run(receipt, marker):
             check_fixture(conn,marker,require_empty=False)
             if schema_manifest(conn)!=baseline_manifest:
                 raise RuntimeError("Final structural manifest differs from clean baseline")
+            if security_manifest(conn,marker)!=baseline_security:
+                raise RuntimeError("Final security manifest differs from clean baseline")
+        receipt["security_manifest_final_parity_verified"]=True
         receipt["schema_manifest_final_parity_verified"] = True
         if os.environ.get("ARC_CLEAN_EXPORT_MANIFEST")=="1":
             from pathlib import Path
             export={"source_sha":receipt["source_sha"],"schema":baseline_manifest,
                     "reference_values":receipt["reference_value_manifest"],
+                    "security":baseline_security,
                     "unified_reference_table_counts":receipt["unified_reference_table_counts"],
                     "unified_reference_candidate_rows":receipt["unified_reference_candidate_rows"],
                     "unified_reference_synthetic_dependency_rows":receipt["unified_reference_synthetic_dependency_rows"],
