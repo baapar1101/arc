@@ -26,6 +26,33 @@ c = Document.extra_info["person_id"].as_integer()
     def test_unrelated_columns_not_classified_as_json(self):
         self.assertEqual(classify_source("value = int(document.person_id)"), [])
 
+    def test_alias_jsonb_cast_matches_real_consumer_pattern(self):
+        source = """
+def search():
+    _jb = cast(Document.extra_info, JSONB)
+    alias = _jb
+    pid_expr = cast(alias["person_id"].astext, Integer)
+"""
+        self.assertIn("alias_orm_conversion_candidate", self.categories(source))
+
+    def test_alias_python_conversion_and_fixed_point(self):
+        source = """
+def read():
+    pid = extra.get("person_id")
+    extra = document.extra_info
+    value = int(pid)
+"""
+        self.assertIn("alias_python_int_candidate", self.categories(source))
+
+    def test_alias_does_not_leak_between_functions(self):
+        source = """
+def first():
+    payload = Document.extra_info
+def second(payload):
+    return cast(payload["person_id"].astext, Integer)
+"""
+        self.assertNotIn("alias_orm_conversion_candidate", self.categories(source))
+
     def test_scope_and_unparsed_reporting(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

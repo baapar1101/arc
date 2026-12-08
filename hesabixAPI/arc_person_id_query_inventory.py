@@ -15,9 +15,79 @@ JSON_SQL = re.compile(r"->>?|#>>?|jsonb?_extract_path(?:_text)?\s*\(", re.I)
 INTEGER_CALLS = {"cast", "try_cast", "as_integer", "as_numeric", "int", "to_number"}
 
 
+def alias_conversion_hits(tree):
+    """Conservative scope-local alias propagation for JSON conversion candidates.
+
+    Union assignments across branches; no cross-function flow, ordering,
+    rebinding or imported helper resolution. Report candidates, not proof.
+    """
+    scope_types = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+    result = set()
+
+    def scope_nodes(root):
+        for child in ast.iter_child_nodes(root):
+            if isinstance(child, scope_types):
+                visit_scope(child)
+            else:
+                yield child
+                yield from scope_nodes(child)
+
+    def visit_scope(root):
+        nodes = list(scope_nodes(root))
+        assignments = []
+        for node in nodes:
+            if isinstance(node, ast.Assign):
+                targets = node.targets
+            elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+                targets = [node.target]
+            else:
+                continue
+            for target in targets:
+                if isinstance(target, ast.Name):
+                    assignments.append((target.id, node.value))
+
+        extra_aliases, person_aliases = set(), set()
+
+        def flags(node):
+            children = list(ast.walk(node))
+            names = {n.id for n in children if isinstance(n, ast.Name)}
+            attrs = {n.attr for n in children if isinstance(n, ast.Attribute)}
+            strings = {n.value for n in children if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+            extra = ("extra_info" in names or "extra_info" in attrs or "extra_info" in strings
+                     or bool(names & extra_aliases))
+            person = (("person_id" in strings and extra) or bool(names & person_aliases))
+            return extra or person, person
+
+        # At most two flags per assigned name; fixed point terminates.
+        changed = True
+        while changed:
+            previous = (len(extra_aliases), len(person_aliases))
+            for name, value in assignments:
+                extra, person = flags(value)
+                if extra:
+                    extra_aliases.add(name)
+                if person:
+                    person_aliases.add(name)
+            changed = previous != (len(extra_aliases), len(person_aliases))
+
+        for node in nodes:
+            if not isinstance(node, ast.Call):
+                continue
+            name = node.func.attr if isinstance(node.func, ast.Attribute) else (
+                node.func.id if isinstance(node.func, ast.Name) else "")
+            if name not in INTEGER_CALLS:
+                continue
+            if flags(node)[1]:
+                category = "alias_python_int_candidate" if name == "int" else "alias_orm_conversion_candidate"
+                result.add((category, node.lineno))
+
+    visit_scope(tree)
+    return result
+
+
 def classify_source(source):
     tree = ast.parse(source)
-    hits = set()
+    hits = alias_conversion_hits(tree)
     def add(node, category):
         hits.add((category, node.lineno))
 

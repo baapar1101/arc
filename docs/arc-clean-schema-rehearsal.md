@@ -274,3 +274,23 @@ is not proof of an unsafe query. Review consumers individually before
 choosing a production data policy or rewriting queries. CI triggers
 also cover app/adapters source changes. No application code or historical
 migration is changed, no live access or deployment is authorized.
+
+## Alias-aware application dependency review
+
+Run 17 (48024877703) parsed 1358/1358 backend Python files, found
+22 candidate files and 66 category/line hits, and passed 19 unit tests
+and 27 HTTP cases. Zero direct ORM conversion hits was a detector
+limitation, not evidence of safe application queries. Manual review
+of the emitted candidates confirmed direct SQLAlchemy integer casts
+through JSONB aliases at adapters/api/v1/invoices.py:2800 and :2954
+(invoice search/filter), app/services/document_list_sort.py:48
+(counterparty ordering), and app/services/warehouse_service.py
+(counterparty lookup). The revised scanner propagates scope-local
+simple assignment aliases to a fixed point and emits explicit
+alias conversion categories. Three tests cover real JSONB alias
+patterns, indirect Python conversion, and function scope isolation.
+Assignments are conservatively unioned across branches; this is
+not sound data-flow analysis and cannot prove absence of other
+consumers. No application query changed. A coordinated query/index
+migration and explicit malformed-value policy remain required before
+adopting the candidate. Historical equivalence remains false.
