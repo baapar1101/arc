@@ -377,3 +377,13 @@ def test_receipt_payment_person_lines_get_invoice_id():
         pl.setdefault("extra_info", {})
         pl["extra_info"]["invoice_id"] = int(linked_id)
     assert person_lines[0]["extra_info"]["invoice_id"] == 7001
+
+
+def test_shareholder_opening_row_accepts_plugin_or_ref_data():
+    from app.services.legacy_import.opening_balance_importer import is_shareholder_opening_row
+
+    assert is_shareholder_opening_row({"plugin": "shareholder"})
+    assert is_shareholder_opening_row({"ref_data": "shareholder"})
+    assert is_shareholder_opening_row({"refData": "plugin:shareholder"})
+    assert not is_shareholder_opening_row({"plugin": "bank"})
+    assert not is_shareholder_opening_row({})
