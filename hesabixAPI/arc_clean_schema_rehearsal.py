@@ -1936,7 +1936,28 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
                     raise RuntimeError("Release preflight contract mismatch")
                 receipt["release_preflight_refusals_verified"] = 3
                 receipt["release_preflight_contract_verified"] = True
-                upgrade_candidate(operations(migration))
+                receipt["phase"] = "release_preflight_locked_revalidation"
+                # A previously successful review is not sufficient: simulate
+                # permission drift before the actual migration acquires locks.
+                with migration.begin_nested() as drift:
+                    try:
+                        migration.exec_driver_sql("REVOKE INSERT ON public.documents FROM arc_clean_runtime")
+                        try:
+                            with migration.begin_nested():
+                                upgrade_candidate(operations(migration), release_role_mapping=role_mapping)
+                        except RuntimeError as exc:
+                            if str(exc)!="Runtime membership or document privileges mismatch":
+                                raise
+                        else:
+                            raise RuntimeError("Locked migration accepted stale preflight")
+                        if state(migration)!=(True,False,False):
+                            raise RuntimeError("Locked preflight rejection changed schema")
+                        receipt["release_preflight_stale_receipt_rejected"] = True
+                    finally:
+                        if drift.is_active:
+                            drift.rollback()
+                upgrade_candidate(operations(migration), release_role_mapping=role_mapping)
+                receipt["release_preflight_locked_revalidation_verified"] = True
                 if state(migration)!=(False,True,True):
                     raise RuntimeError("Candidate installation mismatch")
             parents = pending_parents  # Cleanup only rows whose transaction committed.
