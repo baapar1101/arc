@@ -1903,14 +1903,42 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
             with migration.begin():
                 check_fixture(migration, marker, require_empty=False)
                 migration.exec_driver_sql(PERFORMANCE_INDEX_DDL["ix_documents_extra_info_person_id"])
-                upgrade_candidate(operations(migration))
-                if state(migration)!=(False,True,True):
-                    raise RuntimeError("Candidate installation mismatch")
+                from arc_person_id_index_migration_draft import review_release_preflight
+                receipt["phase"] = "release_preflight_role_mapping"
+                role_mapping = {"migration_role":OWNER,"runtime_role":"arc_clean_login",
+                                "grant_role":"arc_clean_runtime"}
+
+                def reject_preflight(mapping, reason):
+                    try:
+                        review_release_preflight(migration, **mapping)
+                    except RuntimeError as exc:
+                        if str(exc)!=reason:
+                            raise
+                    else:
+                        raise RuntimeError("Release preflight unexpectedly accepted unsafe configuration")
+                    if state(migration)!=(True,False,False):
+                        raise RuntimeError("Rejected preflight changed historical state")
+
+                reject_preflight(role_mapping, "Runtime membership or document privileges mismatch")
+                reject_preflight({**role_mapping,"runtime_role":OWNER},
+                                 "Separate migration, runtime login and grant roles required")
+                reject_preflight({**role_mapping,"migration_role":"arc_wrong_owner"},
+                                 "Migration identity or document ownership mismatch")
                 pending_parents, references = seed_direct_runtime_login(migration)
                 migration.exec_driver_sql("GRANT SELECT, INSERT, UPDATE ON public.documents TO arc_clean_runtime")
                 if migration.scalar(sa.text("SELECT pg_get_serial_sequence('public.documents','id')"))!="public.documents_id_seq":
                     raise RuntimeError("Unexpected fixture document sequence")
                 migration.exec_driver_sql("GRANT USAGE ON SEQUENCE public.documents_id_seq TO arc_clean_runtime")
+                result = review_release_preflight(migration, **role_mapping)
+                if result!={"identity_verified":True,"role_mapping_verified":True,
+                           "legacy_index_verified":True,"visible_data_compatible":True,
+                           "live_migration_authorized":False} or state(migration)!=(True,False,False):
+                    raise RuntimeError("Release preflight contract mismatch")
+                receipt["release_preflight_refusals_verified"] = 3
+                receipt["release_preflight_contract_verified"] = True
+                upgrade_candidate(operations(migration))
+                if state(migration)!=(False,True,True):
+                    raise RuntimeError("Candidate installation mismatch")
             parents = pending_parents  # Cleanup only rows whose transaction committed.
             receipt["phase"] = "committed_schema_direct_runtime_login"
             rehearse_direct_runtime_login(marker, receipt, references)
