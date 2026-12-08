@@ -13,6 +13,10 @@ PASSWORD = "arc-clean-fixture-only"
 REQUIRED = {
     "users": {"id"},
     "notification_event_types": {"code", "requires_approval", "available_variables"},
+    "notification_outbox": {"id", "status", "next_attempt_at", "payload", "retry_count"},
+    "notification_delivery_attempts": {"id", "outbox_id", "success"},
+    "crm_reminder_dedup": {"business_id", "entity_type", "entity_id", "reminder_key"},
+    "crm_sequence_enrollments": {"id", "status", "next_run_at", "completed_at"},
     "notification_templates": {"event_key", "channel", "locale", "body"},
     "business_notification_templates": {"id", "business_id"},
     "notification_moderation_queue": {"id", "business_id"},
