@@ -3527,6 +3527,136 @@ def rehearse_firewall_fx_reference_overlay(fixture,marker,tables,receipt):
     receipt["firewall_reference_live_enforcement_qualified"]=False
 
 
+def rehearse_unified_reference_overlay(fixture,marker,tables,receipt):
+    """One disposable transaction for all reference modules, never a live seed."""
+    import sqlalchemy as sa
+    from adapters.db.models.support import Priority
+
+    events,templates=notification_reference_rows()
+    prompts,schedule=ai_reference_rows()
+    skills,models=ai_catalog_reference_rows()
+    plugins=support_marketplace_reference_rows()
+    policies,providers=firewall_fx_reference_rows()
+    expected={
+        "accounts":31,"currencies":1,"notification_event_types":36,
+        "notification_templates":74,"ai_prompts":46,"ai_eval_schedule":1,
+        "ai_skill_packages":7,"ai_models":6,"support_priorities":4,
+        "support_sla_policies":4,"support_plans":4,"marketplace_plugins":23,
+        "marketplace_plugin_plans":41,"firewall_rate_policies":4,"fx_rate_providers":2,
+    }
+    first_counts={"accounting":21,"notification":110,"ai_prompts_schedule":47,
+                  "ai_catalog":13,"commercial":72,"firewall_fx":6}
+    receipt["phase"]="unified_reference_overlay"
+    with fixture.connect() as conn, fixture.connect() as observer:
+        check_fixture(conn,marker,require_empty=False)
+        check_fixture(observer,marker,require_empty=False)
+        before=check_reference_rows(conn,tables)
+        if check_reference_rows(observer,tables)!=before:
+            raise RuntimeError("Unified reference observer baseline mismatch")
+
+        def add_priorities():
+            for i in range(4):
+                conn.execute(sa.insert(Priority.__table__).values(
+                    name=f"CI priority {i+1}",order=i+1))
+
+        def apply_all(*,late_failure=False):
+            counts={}
+            counts["accounting"]=apply_account_reference_overlay(conn,marker)
+            counts["notification"]=apply_notification_reference_overlay(conn,marker,events,templates)
+            counts["ai_prompts_schedule"]=apply_ai_reference_overlay(conn,marker,prompts,schedule)
+            counts["ai_catalog"]=apply_ai_catalog_reference_overlay(conn,marker,skills,models)
+            commercial=apply_support_marketplace_overlay(conn,marker,plugins)
+            counts["commercial"]=sum(commercial.values())
+            counts["firewall_fx"]=apply_firewall_fx_reference_overlay(conn,marker,policies,providers)
+            if late_failure:
+                if counts!=first_counts:
+                    raise RuntimeError("Injected failure did not reach all modules")
+                raise InjectedLateFailure("CI late unified reference failure")
+            return counts
+
+        def snapshot():
+            return {name:conn.execute(sa.select(tables[name]).order_by(tables[name].c.id)).all()
+                    for name in sorted(expected)}
+
+        class InjectedLateFailure(RuntimeError):
+            pass
+
+        try:
+            # Failure after the final module must roll back earlier modules too.
+            # The exception escapes the savepoint before the caller handles it.
+            try:
+                with conn.begin_nested():
+                    add_priorities()
+                    apply_all(late_failure=True)
+            except InjectedLateFailure:
+                pass
+            else:
+                raise RuntimeError("Unified failure injection did not run")
+            if check_reference_rows(conn,tables)!=before:
+                raise RuntimeError("Unified late failure leaked earlier reference rows")
+            receipt["unified_reference_late_failure_rollback_verified"]=True
+
+            add_priorities()
+            counts=apply_all()
+            if counts!=first_counts or sum(counts.values())!=269:
+                raise RuntimeError("Unified reference insert counts mismatch")
+            first=snapshot()
+            actual={name:len(rows) for name,rows in first.items()}
+            if actual!=expected or sum(actual.values())!=284:
+                raise RuntimeError("Unified reference inventory mismatch")
+            if any(apply_all().values()) or snapshot()!=first:
+                raise RuntimeError("Unified reference seed not idempotent")
+            for name,table in tables.items():
+                if name not in expected and conn.scalar(sa.select(sa.literal(1)).select_from(table).limit(1)) is not None:
+                    raise RuntimeError("Unexpected operational table populated")
+            # Dependencies across modules must resolve to the correct global
+            # reference rows, not merely to an existing foreign-key target.
+            checks=conn.execute(sa.text("""
+                SELECT
+                  (SELECT count(*) FROM public.accounts a JOIN public.accounts p ON p.id=a.parent_id
+                    WHERE a.business_id IS NULL AND p.business_id IS NULL)=22,
+                  (SELECT count(*) FROM public.support_sla_policies s
+                    JOIN public.support_priorities p ON p.id=s.priority_id)=4,
+                  (SELECT count(*) FROM public.support_plans s
+                    JOIN public.currencies c ON c.id=s.currency_id
+                    WHERE c.code='IRR' AND c.decimal_places=0 AND NOT s.is_active)=4,
+                  (SELECT count(*) FROM public.marketplace_plugin_plans s
+                    JOIN public.currencies c ON c.id=s.currency_id
+                    JOIN public.marketplace_plugins p ON p.id=s.plugin_id
+                    WHERE c.code='IRR' AND c.decimal_places=0 AND NOT s.is_active
+                      AND NOT p.is_active AND NOT p.enabled_for_all_businesses)=41,
+                  NOT EXISTS (SELECT 1 FROM public.ai_models WHERE is_active),
+                  NOT EXISTS (SELECT 1 FROM public.fx_rate_providers
+                              WHERE is_active OR api_key_encrypted IS NOT NULL),
+                  NOT EXISTS (SELECT 1 FROM public.ai_eval_schedule WHERE enabled),
+                  to_regclass('public.alembic_version') IS NULL
+            """)).one()
+            if tuple(checks)!=(True,)*8:
+                raise RuntimeError("Unified reference cross-module contract mismatch")
+            if check_reference_rows(observer,tables)!=before:
+                raise RuntimeError("Uncommitted unified reference rows visible to observer")
+            receipt["unified_reference_observer_isolation_verified"]=True
+            receipt["unified_reference_cross_module_checks_verified"]=8
+            receipt["unified_reference_insert_counts"]=counts
+            receipt["unified_reference_table_counts"]=actual
+            receipt["unified_reference_candidate_rows"]=269
+            receipt["unified_reference_synthetic_dependency_rows"]=15
+            receipt["unified_reference_total_rows"]=284
+            receipt["unified_reference_operational_tables_empty"]=True
+            receipt["unified_reference_idempotency_verified"]=True
+        finally:
+            conn.rollback()
+            observer.rollback()
+        check_fixture(conn,marker,require_empty=False)
+        check_fixture(observer,marker,require_empty=False)
+        if check_reference_rows(conn,tables)!=before or check_reference_rows(observer,tables)!=before:
+            raise RuntimeError("Unified reference rollback changed base rows")
+    receipt["unified_reference_rollback_verified"]=True
+    receipt["unified_reference_overlay_verified"]=True
+    receipt["unified_reference_complete"]=False
+    receipt["unified_reference_live_bootstrap_authorized"]=False
+
+
 def rehearse_reference_seed(fixture, marker, tables, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -4101,6 +4231,7 @@ def run(receipt, marker):
         rehearse_ai_catalog_reference_overlay(fixture, marker, tables, receipt)
         rehearse_support_marketplace_overlay(fixture, marker, tables, receipt)
         rehearse_firewall_fx_reference_overlay(fixture, marker, tables, receipt)
+        rehearse_unified_reference_overlay(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
