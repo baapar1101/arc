@@ -52,8 +52,21 @@ restore is harmless; review executable schema objects and dependencies.
 ## Dispatch bootstrap only after all gates and explicit authorization
 
 Merge the reviewed operator workflow into master only after the protected
-environment is verified. Use the workflow's **Run workflow** action on
-master. First run `operation=inspect` and confirm source and digest.
+environment is verified and archive handling is independently approved.
+Ordinary pull-request CI now tests only the evidence guard; it asserts
+that the historical archive is not present in its checkout. This is a
+working-tree check, not proof that no historical Git objects were transferred.
+Historical archive inspection is no longer a PR job. All manual operations
+(including inspect) share the protected environment and concurrency gate.
+Before releasing any manual job, independently approve transfer of the exact
+archive to the GitHub-hosted runner; if the content is sensitive or that
+transfer is not approved, stop and use a separately reviewed private operator
+path. Protection alone does not make a public repository or hosted runner private.
+
+Use the workflow's **Run workflow** action on master. For separately approved
+`operation=inspect`, supply the exact target confirmation and independently
+reviewed archive digest. It verifies the digest before parsing the archive
+and does not install application dependencies or use database credentials.
 For the separately authorized bootstrap, enter:
 
 - `operation`: `bootstrap`
@@ -65,9 +78,10 @@ For the separately authorized bootstrap, enter:
 - `approved_backup_receipt_sha256`: SHA-256 of the independently reviewed
   backup/restore evidence record held outside Git.
 
-The inspect job must succeed; the protected operator job must require
-the designated reviewer. If no approval is requested, cancel before
-execution and investigate. Never bypass or weaken the gate. Reviewers
+The backup guard job must succeed; the protected operator job must require
+the designated reviewer for each operation. If no approval is requested,
+cancel before execution and investigate. The protected job verifies the
+archive identity and inventory again before any bootstrap or migration. Never bypass or weaken the gate. Reviewers
 must confirm the backup is still valid and the target unchanged.
 
 The bootstrap operation restores historical schema and only the Alembic
