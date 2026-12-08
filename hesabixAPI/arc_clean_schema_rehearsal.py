@@ -77,6 +77,30 @@ def check_fixture(conn, marker, *, require_empty):
             raise RuntimeError("Fixture is not empty; never overwrite")
 
 
+def foreign_key_issues(metadata):
+    """Resolve every declared reference before DDL, reporting code identifiers only."""
+    from sqlalchemy.exc import NoReferencedTableError, NoReferencedColumnError
+
+    def identifier(value):
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]{0,255}", value):
+            return value
+        return "<unavailable>"
+
+    issues = []
+    for table in sorted(metadata.tables.values(), key=lambda item: item.key):
+        for fk in sorted(table.foreign_keys, key=lambda item: (item.parent.key, item.target_fullname)):
+            try:
+                fk.column
+            except (NoReferencedTableError, NoReferencedColumnError) as exc:
+                issues.append({
+                    "source_table": identifier(table.key),
+                    "source_column": identifier(fk.parent.key),
+                    "target": identifier(fk.target_fullname),
+                    "error": type(exc).__name__,
+                })
+    return issues
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -109,6 +133,13 @@ def run(receipt, marker):
         if not all(name in tables and cols <= set(tables[name].c.keys()) for name, cols in REQUIRED.items()):
             raise RuntimeError("Required application model contract missing")
         receipt["model_tables"] = len(tables)
+        receipt["phase"] = "foreign_key_resolution"
+        issues = foreign_key_issues(metadata)
+        receipt["foreign_key_count"] = sum(len(t.foreign_keys) for t in tables.values())
+        receipt["unresolved_foreign_key_count"] = len(issues)
+        receipt["unresolved_foreign_keys"] = issues
+        if issues:
+            raise RuntimeError("Unresolved model foreign keys; DDL refused")
         receipt["phase"] = "create_metadata"
         with fixture.begin() as conn:
             check_fixture(conn, marker, require_empty=True)

@@ -26,7 +26,9 @@ defaults, permissions, application behavior, and future upgrade semantics
 require separate review. Never stamp the current head or substitute this
 script for an approved bootstrap. No live operation is authorized. A
 passing research job does not satisfy the protected PostgreSQL operator
-gates. The postgres:17 test image and application dependency ranges are
-not fully pinned; record exact versions before treating results as release
-qualification. Sparse checkout excludes the archive from the working tree,
+gates. The PostgreSQL test image is pinned to the digest observed in run 1; application dependency ranges remain unlocked. Record exact versions before release qualification. Sparse checkout excludes the archive from the working tree,
 not necessarily all historical Git object transfers.
+
+## Foreign-key diagnostic
+
+Run 1 (48018291378) registered 439 tables and reached the disposable database, but failed with NoReferencedTableError during create_all. Before DDL the research tool now attempts to resolve every declared foreign key and reports source table, source column and target identifier for every missing table or column. It refuses DDL if any reference is unresolved. It does not create placeholder tables, remove foreign keys, or alter model imports to hide failures. Three synthetic tests cover resolved references, missing tables, and missing columns without connecting to a database.
