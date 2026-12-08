@@ -30,7 +30,7 @@ from app.core.permissions import (
 )
 from app.core.responses import success_response, format_datetime_fields
 from app.core.cache import get_cache
-from app.core.document_person_id_expression import guarded_document_person_id
+from app.core.document_person_id_expression import application_document_person_id
 from app.core.transaction_lock import acquire_transaction_lock
 from adapters.api.v1.schemas import QueryInfo, InvoiceListQuery
 from adapters.api.v1.list_query_common import model_to_legacy_body
@@ -2797,7 +2797,7 @@ def _apply_invoice_list_text_search(
     if "counterparty" in sf_set:
         pid_expr = extra_info_person_id_expr
         if pid_expr is None:
-            pid_expr = guarded_document_person_id(Document.extra_info)
+            pid_expr = application_document_person_id(q.session, Document.extra_info)
         q = q.outerjoin(
             Person,
             and_(
@@ -2950,7 +2950,7 @@ async def search_invoices_endpoint(
 		)
 	)
 	# Guard stored JSON before integer conversion (PostgreSQL 16+).
-	extra_info_person_id_int = guarded_document_person_id(Document.extra_info)
+	extra_info_person_id_int = application_document_person_id(db, Document.extra_info)
 
 	search: Optional[str] = getattr(query_info, 'search', None)
 	search_fields: Optional[List[Any]] = getattr(query_info, 'search_fields', None)
@@ -3067,7 +3067,7 @@ async def search_invoices_endpoint(
 		q = q.filter(Document.document_type == "invoice_sales")
 		q = q.filter(Document.extra_info["installment_plan"].isnot(None))
 
-	q = apply_invoice_search_ordering(q, query_info)
+	q = apply_invoice_search_ordering(q, query_info, extra_info_person_id_expr=extra_info_person_id_int)
 
 	# Pagination
 	take = int(getattr(query_info, 'take', 20) or 20)
