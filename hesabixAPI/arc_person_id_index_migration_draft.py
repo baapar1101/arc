@@ -45,7 +45,14 @@ def _fixture(op):
     """)).one()
     if tuple(role) != (False, False, False, False, False, False, False):
         raise RuntimeError("Unexpected fixture runtime role")
+    from app.core.document_person_id_expression import (
+        PERSON_INDEX_LOCK_NAMESPACE, PERSON_INDEX_LOCK_RESOURCE,
+    )
     op.execute("SET LOCAL lock_timeout = '5s'")
+    # Acquire the cooperative schema lock before any documents table lock.
+    conn.execute(sa.text("""
+        SELECT pg_catalog.pg_advisory_xact_lock(:namespace,:resource)
+    """), {"namespace":PERSON_INDEX_LOCK_NAMESPACE,"resource":PERSON_INDEX_LOCK_RESOURCE})
     op.execute("LOCK TABLE public.documents IN SHARE ROW EXCLUSIVE MODE")
     return conn
 
