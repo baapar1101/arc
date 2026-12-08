@@ -68,7 +68,7 @@ def export_candidate(archive, destination, *, expected_sha=ARCHIVE_SHA, restore_
             file = result / name
             with file.open("xb") as out:
                 os.fchmod(out.fileno(), 0o600)
-                subprocess.run([executable, "--no-owner", "--no-acl", *flags, str(frozen)],
+                subprocess.run([executable, "--file=-", "--no-owner", "--no-acl", *flags, str(frozen)],
                                env=env, stdin=subprocess.DEVNULL, stdout=out,
                                stderr=subprocess.DEVNULL, check=True, timeout=300)
             if file.stat().st_size == 0:
