@@ -5021,7 +5021,7 @@ def rehearse_notification_worker_contract(fixture,marker,tables,receipt):
 
 
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
-    """Sequential CRM reminders and empty-sequence completion; no provider delivery."""
+    """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
     from datetime import datetime,timedelta
     from sqlalchemy.orm import Session
@@ -5063,13 +5063,14 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
                 ident=owner.execute(sa.insert(t).values(**values).returning(key)).scalar_one()
                 parents.append((t,key,ident))
                 return ident
-            for label,enabled in (("enabled",True),("disabled",False)):
+            for label,enabled in (("enabled",True),("disabled",False),("missing",None)):
                 uid=seed(User,first_name="CI",email=f"arc-crm-worker-{label}@example.invalid",
                     password_hash="not-a-login-hash",referral_code=f"arc-crm-worker-{label}")
                 bid=seed(Business,name="CI worker "+label,owner_id=uid,
                     business_type=BusinessType.COMPANY,business_field=BusinessField.SERVICE,
                     default_currency_id=currency)
-                seed(BusinessCrmSettings,business_id=bid,follow_up_notify_enabled=enabled)
+                if enabled is not None:
+                    seed(BusinessCrmSettings,business_id=bid,follow_up_notify_enabled=enabled)
                 proc=seed(CrmProcessDefinition,business_id=bid,process_type="lead_funnel",
                     code="CI-worker-funnel",name="CI worker funnel",created_by_user_id=uid,
                     is_default=False,is_active=True)
@@ -5132,11 +5133,57 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
 
         # Mock only the external notification boundary. Queries, business
         # settings, dedup records, and commits are the real service code.
-        with patch.object(service,"_notify",return_value=True) as notify:
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event,Lock
+        entered=Event()
+        release=Event()
+        counter_lock=Lock()
+        calls=[]
+        def simulated_notify(db,**kwargs):
+            # Confirm the claim is visible on a separate owner connection
+            # before any simulated delivery. No external service is called.
+            with fixture.connect() as observer:
+                check_fixture(observer,marker,require_empty=False)
+                count=observer.scalar(sa.select(sa.func.count()).select_from(CrmReminderDedup).where(
+                    CrmReminderDedup.business_id==kwargs["business_id"],
+                    CrmReminderDedup.entity_type==kwargs["entity_type"],
+                    CrmReminderDedup.entity_id==kwargs["entity_id"],
+                    CrmReminderDedup.reminder_key.like({
+                        "crm.follow_up_due":"follow_up:%",
+                        "crm.task_overdue":"task_overdue:%",
+                        "crm.lead_sla_breach":"sla_breach:%",
+                    }[kwargs["event_key"]])))
+                if count!=1:
+                    raise RuntimeError("CRM reminder not committed before dispatch")
+            with counter_lock:
+                calls.append(kwargs)
+                first=len(calls)==1
+            if first:
+                entered.set()
+                if not release.wait(15):
+                    raise RuntimeError("CRM concurrent worker release timed out")
+            # Treat one result as ambiguous: the durable reservation must
+            # remain, so a subsequent tick cannot silently resend it.
+            return kwargs["event_key"]!="crm.task_overdue"
+
+        def tick():
             with Session(worker,autoflush=False,expire_on_commit=False) as session:
-                stats=service.process_follow_up_reminders(session)
-                if stats!={"follow_up":1,"task_overdue":1,"sla_breach":1}:
-                    raise RuntimeError("CRM worker reminder stats mismatch")
+                return service.process_follow_up_reminders(session)
+
+        with patch.object(service,"_notify",side_effect=simulated_notify) as notify:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first=pool.submit(tick)
+                try:
+                    if not entered.wait(15):
+                        raise RuntimeError("CRM first worker did not enter dispatch")
+                    second=pool.submit(tick)
+                    second_stats=second.result(timeout=15)
+                finally:
+                    release.set()
+                first_stats=first.result(timeout=15)
+            stats={k:first_stats[k]+second_stats[k] for k in first_stats}
+            if stats!={"follow_up":1,"task_overdue":0,"sla_breach":1}:
+                raise RuntimeError("CRM concurrent reminder stats mismatch")
             bid,uid,lead,task=ids["enabled"]
             expected={(bid,uid,"lead",lead,"crm.follow_up_due"),
                       (bid,uid,"lead",lead,"crm.lead_sla_breach"),
@@ -5179,7 +5226,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
                 owner.execute(sa.delete(CrmReminderDedup.__table__).where(
-                    CrmReminderDedup.business_id.in_([ids["enabled"][0],ids["disabled"][0]])))
+                    CrmReminderDedup.business_id.in_([ids["enabled"][0],ids["disabled"][0],ids["missing"][0]])))
                 for table,key,ident in reversed(parents):
                     if owner.execute(sa.delete(table).where(key==ident)).rowcount!=1:
                         raise RuntimeError("CRM worker seed cleanup mismatch")
@@ -5189,7 +5236,10 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
                     raise RuntimeError("CRM worker grant or data cleanup mismatch")
     receipt["crm_worker_contract_verified"]=True
     receipt["crm_worker_cleanup_verified"]=True
-    receipt["crm_worker_concurrent_dedup_verified"]=False
+    receipt["crm_worker_concurrent_dedup_verified"]=True
+    receipt["crm_worker_claim_before_dispatch_verified"]=True
+    receipt["crm_worker_ambiguous_claim_retained_verified"]=True
+    receipt["crm_worker_missing_settings_exclusion_verified"]=True
     receipt["crm_worker_full_sequence_execution_verified"]=False
     receipt["crm_worker_external_delivery_qualified"]=False
 
