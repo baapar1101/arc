@@ -336,16 +336,39 @@ def rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid):
     from arc_person_id_index_migration_draft import (
         upgrade_candidate, downgrade_candidate, state,
     )
+    from app.core.document_person_id_expression import (
+        candidate_person_id_available, compatible_document_person_id,
+        guarded_document_person_id,
+    )
+    def verify_selection(expected_candidate):
+        if candidate_person_id_available(conn) is not expected_candidate:
+            raise RuntimeError("Unexpected schema capability")
+        selected = compatible_document_person_id(conn, docs.c.extra_info)
+        sql = str(selected.compile(dialect=conn.dialect))
+        if ("arc_person_id_int4_v1_candidate" in sql) != expected_candidate:
+            raise RuntimeError("Unexpected person expression selection")
+        guarded = guarded_document_person_id(docs.c.extra_info)
+        rows = conn.execute(sa.select(docs.c.id, selected, guarded)).all()
+        if any(row[1] != row[2] for row in rows):
+            raise RuntimeError("Compatible expression changed query results")
+        return selected
+
     context = MigrationContext.configure(conn)
     op = Operations(context)
     if not context.impl.transactional_ddl or state(conn)!=(True,False,False):
         raise RuntimeError("Draft requires transactional historical fixture")
+    receipt["phase"] = "schema_capability_legacy"
+    verify_selection(False)
+    receipt["schema_capability_legacy_fallback_verified"] = True
     receipt["phase"] = "alembic_index_draft_clean_roundtrip"
     with conn.begin_nested() as clean:
         try:
             upgrade_candidate(op)
             if state(conn)!=(False,True,True):
                 raise RuntimeError("Draft upgrade state mismatch")
+            receipt["phase"] = "schema_capability_candidate"
+            verify_selection(True)
+            receipt["schema_capability_candidate_selection_verified"] = True
             receipt["phase"] = "alembic_index_draft_catalog_drift"
             drift_cases = {
                 "wrong_json_key": (
@@ -370,6 +393,7 @@ def rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid):
                     try:
                         for statement in statements:
                             op.execute(statement)
+                        verify_selection(False)
                         try:
                             downgrade_candidate(op)
                         except RuntimeError as exc:
@@ -383,12 +407,15 @@ def rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid):
                     finally:
                         if drift.is_active:
                             drift.rollback()
+            receipt["schema_capability_catalog_drift_fallback_verified"] = True
             receipt["alembic_index_draft_catalog_drift_refused"] = refused
             receipt["alembic_index_draft_catalog_drift_verified"] = True
             receipt["phase"] = "alembic_index_draft_clean_roundtrip"
             downgrade_candidate(op)
             if state(conn)!=(True,False,False):
                 raise RuntimeError("Draft downgrade state mismatch")
+            verify_selection(False)
+            receipt["schema_capability_downgrade_fallback_verified"] = True
             receipt["alembic_index_draft_clean_roundtrip_verified"] = True
         finally:
             if clean.is_active:
@@ -398,6 +425,10 @@ def rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid):
         try:
             upgrade_candidate(op)
             bad = insert_document("CI-draft-invalid", {"person_id":"invalid"})
+            selected = verify_selection(True)
+            if conn.scalar(sa.select(selected).where(docs.c.id==bad)) is not None:
+                raise RuntimeError("Compatible expression failed malformed value handling")
+            receipt["schema_capability_malformed_parity_verified"] = True
             try:
                 with conn.begin_nested():
                     downgrade_candidate(op)
@@ -421,7 +452,10 @@ def rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid):
     if conn.scalar(sa.text("SELECT to_regclass('public.alembic_version') IS NULL")) is not True:
         raise RuntimeError("Unexpected migration stamp")
     receipt["alembic_index_draft_rollback_verified"] = True
+    verify_selection(False)
+    receipt["schema_capability_rollback_fallback_verified"] = True
     receipt["alembic_index_draft_verified"] = True
+    receipt["schema_capability_selection_verified"] = True
 
 
 def rehearse_index_runtime_role(conn, receipt, docs, insert_document):
@@ -467,6 +501,16 @@ def rehearse_index_runtime_role(conn, receipt, docs, insert_document):
         receipt["phase"] = "index_runtime_role_without_execute"
         expect_denied("SELECT public.arc_person_id_int4_v1_candidate('42')")
         receipt["index_runtime_role_execute_denial_verified"] = True
+        from app.core.document_person_id_expression import candidate_person_id_available
+        with conn.begin_nested() as probe:
+            try:
+                as_runtime()
+                if candidate_person_id_available(conn):
+                    raise RuntimeError("Capability probe ignored missing EXECUTE")
+                receipt["schema_capability_runtime_denial_verified"] = True
+            finally:
+                if probe.is_active:
+                    probe.rollback()
         # Index maintenance is an internal executor operation; do not
         # assume it performs the same ACL check as explicit SQL calls.
         without_execute = conn.begin_nested()
@@ -499,6 +543,9 @@ def rehearse_index_runtime_role(conn, receipt, docs, insert_document):
             """)).one()
             if tuple(acl)!=(True,False,False,False,False):
                 raise RuntimeError("Unexpected runtime permission contract")
+            if not candidate_person_id_available(conn):
+                raise RuntimeError("Capability probe missed authorized candidate")
+            receipt["schema_capability_runtime_grant_verified"] = True
             values = conn.execute(sa.text("""
                 SELECT public.arc_person_id_int4_v1_candidate('42'),
                        public.arc_person_id_int4_v1_candidate('invalid'),
