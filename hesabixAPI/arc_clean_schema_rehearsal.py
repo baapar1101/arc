@@ -4470,6 +4470,156 @@ def rehearse_security_manifest(fixture,marker,receipt):
         return baseline
 
 
+def runtime_permission_matrix(conn):
+    """Effective permissions including PUBLIC, column grants and inheritance."""
+    import sqlalchemy as sa
+    queries={
+        "tables":"""SELECT c.relname,v.privilege
+            FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),
+                ('TRUNCATE'),('REFERENCES'),('TRIGGER'),('MAINTAIN')) v(privilege)
+            WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f')
+              AND has_table_privilege(current_user,c.oid,v.privilege)""",
+        "columns":"""SELECT c.relname,a.attname,v.privilege
+            FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
+            CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),('REFERENCES')) v(privilege)
+            WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f')
+              AND has_column_privilege(current_user,c.oid,a.attnum,v.privilege)""",
+        "sequences":"""SELECT c.relname,v.privilege
+            FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            CROSS JOIN (VALUES ('USAGE'),('SELECT'),('UPDATE')) v(privilege)
+            WHERE n.nspname='public' AND c.relkind='S'
+              AND has_sequence_privilege(current_user,c.oid,v.privilege)""",
+        "routines":"""SELECT p.proname,pg_get_function_identity_arguments(p.oid)
+            FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+            WHERE n.nspname='public' AND has_function_privilege(current_user,p.oid,'EXECUTE')""",
+        "environment":"""SELECT has_database_privilege(current_user,current_database(),'CONNECT'),
+            has_database_privilege(current_user,current_database(),'CREATE'),
+            has_database_privilege(current_user,current_database(),'TEMP'),
+            has_schema_privilege(current_user,'public','USAGE'),
+            has_schema_privilege(current_user,'public','CREATE'),
+            pg_has_role(current_user,'arc_clean_runtime','USAGE'),
+            pg_has_role(current_user,'arc_clean_owner','MEMBER')""",
+        "grant_options":"""SELECT c.relname,v.privilege
+            FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),
+                ('TRUNCATE'),('REFERENCES'),('TRIGGER'),('MAINTAIN')) v(privilege)
+            WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f')
+              AND has_table_privilege(current_user,c.oid,v.privilege || ' WITH GRANT OPTION')""",
+    }
+    return {name:sorted([list(row) for row in conn.execute(sa.text(sql))])
+            for name,sql in queries.items()}
+
+
+def rehearse_effective_runtime_matrix(fixture,marker,receipt):
+    """Use a separate login against the clean fixture, never live credentials.
+
+    Temporary committed grants are bounded by a finally cleanup. This is
+    a minimal permission experiment, not the complete application role.
+    """
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+    login="arc_clean_login"
+    url=sa.URL.create("postgresql+psycopg2",username=login,
+        password="arc-clean-runtime-fixture-only",host=HOST,port=PORT,database=DATABASE)
+    engine=sa.create_engine(url,poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
+    receipt["phase"]="effective_runtime_matrix"
+    def identity(conn):
+        row=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
+            pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database'),
+            r.rolcanlogin,r.rolsuper,r.rolcreatedb,r.rolcreaterole,r.rolreplication,r.rolbypassrls
+            FROM pg_database d JOIN pg_roles r ON r.rolname=current_user
+            WHERE d.datname=current_database()""")).one()
+        if tuple(row)!=(DATABASE,login,login,OWNER,marker,True,False,False,False,False,False):
+            raise RuntimeError("Runtime permission matrix login mismatch")
+    def denied(conn,sql):
+        try:
+            with conn.begin_nested():
+                conn.exec_driver_sql(sql)
+        except DBAPIError as exc:
+            if getattr(exc.orig,"pgcode",None)!="42501":
+                raise
+        else:
+            raise RuntimeError("Runtime operation unexpectedly allowed")
+    try:
+        with fixture.connect() as owner:
+            baseline_security=security_manifest(owner,marker)
+        with engine.connect() as conn:
+            identity(conn)
+            baseline=runtime_permission_matrix(conn)
+            if any(baseline[k] for k in ("tables","columns","sequences","routines","grant_options")):
+                raise RuntimeError("Unexpected clean runtime privileges")
+            if baseline["environment"]!=[[True,False,True,True,False,True,False]]:
+                raise RuntimeError("Unexpected clean runtime environment")
+            for sql in ("SELECT id FROM public.accounts LIMIT 1",
+                        "SELECT id FROM public.users LIMIT 1",
+                        "CREATE TABLE public.arc_ci_runtime_denied(id integer)",
+                        "SET ROLE arc_clean_owner"):
+                denied(conn,sql)
+        grants_committed=False
+        try:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql("GRANT SELECT ON public.accounts TO arc_clean_runtime")
+                owner.exec_driver_sql("GRANT UPDATE (name) ON public.accounts TO arc_clean_runtime")
+                owner.exec_driver_sql("GRANT USAGE ON SEQUENCE public.documents_id_seq TO arc_clean_runtime")
+            grants_committed=True
+            with engine.connect() as conn:
+                identity(conn)
+                matrix=runtime_permission_matrix(conn)
+                if matrix["tables"]!=[["accounts","SELECT"]] or matrix["sequences"]!=[["documents_id_seq","USAGE"]]:
+                    raise RuntimeError("Runtime inherited table or sequence grant mismatch")
+                if matrix["routines"] or matrix["grant_options"] or matrix["environment"]!=baseline["environment"]:
+                    raise RuntimeError("Runtime grant widened unrelated access")
+                with fixture.connect() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    names=owner.execute(sa.text("""SELECT attname FROM pg_attribute
+                        WHERE attrelid='public.accounts'::regclass AND attnum>0 AND NOT attisdropped""")).scalars().all()
+                expected=sorted([["accounts",name,"SELECT"] for name in names]+[["accounts","name","UPDATE"]])
+                if matrix["columns"]!=expected:
+                    raise RuntimeError("Runtime effective column grant mismatch")
+                conn.exec_driver_sql("SELECT id,name FROM public.accounts LIMIT 1")
+                conn.exec_driver_sql("UPDATE public.accounts SET name=name WHERE false")
+                if conn.scalar(sa.text("SELECT nextval('public.documents_id_seq')")) is None:
+                    raise RuntimeError("Runtime sequence usage failed")
+                for sql in ("UPDATE public.accounts SET code=code WHERE false",
+                            "DELETE FROM public.accounts WHERE false",
+                            "SELECT id FROM public.users LIMIT 1",
+                            "ALTER TABLE public.accounts ADD COLUMN arc_ci_forbidden integer",
+                            "CREATE TABLE public.arc_ci_runtime_denied(id integer)",
+                            "SET ROLE arc_clean_owner"):
+                    denied(conn,sql)
+                receipt["runtime_matrix_granted_table_privileges"]=len(matrix["tables"])
+                receipt["runtime_matrix_granted_column_privileges"]=len(matrix["columns"])
+                receipt["runtime_matrix_granted_sequence_privileges"]=len(matrix["sequences"])
+                conn.rollback()
+        finally:
+            if grants_committed:
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.exec_driver_sql("REVOKE SELECT ON public.accounts FROM arc_clean_runtime")
+                    owner.exec_driver_sql("REVOKE UPDATE (name) ON public.accounts FROM arc_clean_runtime")
+                    owner.exec_driver_sql("REVOKE USAGE ON SEQUENCE public.documents_id_seq FROM arc_clean_runtime")
+        with engine.connect() as conn:
+            identity(conn)
+            if runtime_permission_matrix(conn)!=baseline:
+                raise RuntimeError("Runtime effective grant cleanup mismatch")
+            denied(conn,"SELECT id FROM public.accounts LIMIT 1")
+        with fixture.connect() as owner:
+            if security_manifest(owner,marker)!=baseline_security:
+                raise RuntimeError("Runtime matrix changed security manifest")
+    finally:
+        engine.dispose()
+    receipt["runtime_matrix_denials_verified"]=11
+    receipt["runtime_matrix_allowed_operations_verified"]=3
+    receipt["runtime_matrix_public_temp_allowed"]=True
+    receipt["runtime_matrix_cleanup_verified"]=True
+    receipt["runtime_matrix_verified"]=True
+    receipt["runtime_matrix_full_application_role_verified"]=False
+    receipt["runtime_matrix_live_neon_role_verified"]=False
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -4605,6 +4755,7 @@ def run(receipt, marker):
                 raise RuntimeError("Metadata roundtrip differences require review")
         baseline_manifest = rehearse_schema_manifest(fixture, marker, receipt)
         baseline_security = rehearse_security_manifest(fixture, marker, receipt)
+        rehearse_effective_runtime_matrix(fixture, marker, receipt)
         receipt["phase"] = "performance_overlay_preflight"
         rehearse_performance_objects(fixture, marker, receipt)
         rehearse_alembic_lock_contention(fixture, marker, receipt)
