@@ -48,8 +48,18 @@ jobs:
           seed="$(find backup -maxdepth 1 -type f -name 'hesabix_seed*.dump' | sort | tail -1)"
           test -n "$seed" && test -f "$seed" && test ! -L "$seed"
           pg_restore --version
-          pg_restore --list "$seed" >/dev/null
+          toc="$(mktemp)"
+          trap 'rm -f "$toc"' EXIT
+          pg_restore --list "$seed" > "$toc"
+          # Count archive metadata only; never log table names or records.
+          total_data="$(awk '/^[0-9]+;.* TABLE DATA / {n++} END {print n+0}' "$toc")"
+          version_data="$(awk '/^[0-9]+;.* TABLE DATA public alembic_version / {n++} END {print n+0}' "$toc")"
+          test "$version_data" -eq 1
           digest="$(sha256sum "$seed" | cut -d' ' -f1)"
+          printf 'ARC_SEED_SHA256=%s\n' "$digest"
+          printf 'ARC_SEED_TABLE_DATA_ENTRIES=%s\nARC_SEED_VERSION_DATA_ENTRIES=%s\n' "$total_data" "$version_data"
+          printf 'ARC_SEED_RESTORE_EXCLUDED_TABLE_DATA_ENTRIES=%s\n' "$((total_data-version_data))"
+          echo 'Identification and archive inventory only; not independent content approval.'
           printf 'sha256=%s\n' "$digest" >> "$GITHUB_OUTPUT"
           printf 'Seed path: %s\nSeed SHA-256: %s\n' "$seed" "$digest" >> "$GITHUB_STEP_SUMMARY"
           echo 'Archive digest is identification only, not content approval.' >> "$GITHUB_STEP_SUMMARY"
