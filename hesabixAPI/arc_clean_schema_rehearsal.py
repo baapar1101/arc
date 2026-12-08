@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Experimental CI-only clean schema rehearsal. Never a deployment operator."""
+import json
+import os
+import re
+import sys
+
+HOST = "127.0.0.1"
+PORT = 15432
+DATABASE = "arc_clean_rehearsal"
+OWNER = "arc_clean_owner"
+PASSWORD = "arc-clean-fixture-only"
+REQUIRED = {
+    "users": {"id"},
+    "businesses": {"id", "deleted_at"},
+    "documents": {"id"},
+    "document_lines": {"id"},
+    "telephony_pbx_connections": {"id", "business_id", "is_active", "connector_token_hash"},
+}
+EXPECTED_HEAD = "20261201_000001_ai_skills_repair"
+
+
+def validate_environment(env):
+    required = {
+        "GITHUB_ACTIONS": "true",
+        "ARC_CLEAN_SCHEMA_REHEARSAL": "1",
+        "HESABIX_ENV_FILE": "/dev/null",
+        "DB_HOST": HOST, "DB_PORT": str(PORT),
+        "DB_NAME": DATABASE, "DB_USER": OWNER, "DB_PASSWORD": PASSWORD,
+        "ENVIRONMENT": "development", "REDIS_ENABLED": "false",
+        "HESABIX_BACKGROUND_JOBS_ENABLED": "false",
+        "SQLALCHEMY_ECHO": "false",
+    }
+    if any(env.get(k) != v for k, v in required.items()):
+        raise ValueError("Explicit disposable CI environment required")
+    forbidden = ("ARC_DATABASE_URL", "ARC_MIGRATION_DATABASE_URL", "DATABASE_URL",
+                 "VERCEL", "VERCEL_ENV", "PGSERVICE", "PGSERVICEFILE")
+    if any(k in env for k in forbidden) or any(k.startswith("PG") for k in env):
+        raise ValueError("Ambient database configuration refused")
+    marker = env.get("ARC_CLEAN_FIXTURE_MARKER", "")
+    commit = env.get("ARC_CLEAN_REHEARSAL_COMMIT", "")
+    if not re.fullmatch(r"arc-clean-rehearsal:[0-9]+:[0-9]+", marker):
+        raise ValueError("Fixture marker required")
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Exact source commit required")
+    return marker, commit
+
+
+def check_fixture(conn, marker, *, require_empty):
+    import sqlalchemy as sa
+    row = conn.execute(sa.text("""
+        SELECT current_database(), current_user, session_user,
+               pg_get_userbyid(d.datdba), r.rolsuper, r.rolcreaterole,
+               r.rolcreatedb, r.rolreplication, r.rolbypassrls,
+               pg_is_in_recovery(), shobj_description(d.oid, 'pg_database')
+          FROM pg_database d JOIN pg_roles r ON r.rolname=current_user
+         WHERE d.datname=current_database()
+    """)).one()
+    if tuple(row) != (DATABASE, OWNER, OWNER, OWNER, False, False, False,
+                      False, False, False, marker):
+        raise RuntimeError("Disposable fixture identity not confirmed")
+    if require_empty:
+        row = conn.execute(sa.text("""
+            SELECT EXISTS (
+                SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+                  AND c.relkind IN ('r','p','v','m','f','S')
+            ), EXISTS (
+                SELECT 1 FROM pg_namespace
+                 WHERE nspname !~ '^pg_' AND nspname NOT IN ('public','information_schema')
+            ), EXISTS (
+                SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+                WHERE n.nspname='public'
+            )
+        """)).one()
+        if tuple(row) != (False, False, False):
+            raise RuntimeError("Fixture is not empty; never overwrite")
+
+
+def run(receipt, marker):
+    import sqlalchemy as sa
+    # Independent fixed local connection before importing application models.
+    url = sa.URL.create("postgresql+psycopg2", username=OWNER, password=PASSWORD,
+                        host=HOST, port=PORT, database=DATABASE)
+    fixture = sa.create_engine(url, poolclass=sa.pool.NullPool,
+                               connect_args={"connect_timeout": 5})
+    try:
+        receipt["phase"] = "fixture_identity"
+        with fixture.connect() as conn:
+            check_fixture(conn, marker, require_empty=True)
+        receipt["fixture_verified"] = True
+        receipt["phase"] = "model_import"
+        from adapters.db.session import Base, engine
+        import adapters.db.models
+        import adapters.db.models.crm_chat
+        import adapters.db.models.business_crm_settings
+        from alembic.script import ScriptDirectory
+        from alembic.migration import MigrationContext
+        from alembic.autogenerate import compare_metadata
+        if (engine.url.host, engine.url.port, engine.url.database,
+            engine.url.username, engine.url.password) != (HOST, PORT, DATABASE, OWNER, PASSWORD):
+            raise RuntimeError("Application settings diverge from local fixture")
+        if ScriptDirectory("migrations").get_heads() != [EXPECTED_HEAD]:
+            raise RuntimeError("Unexpected migration graph head")
+        metadata = Base.metadata
+        tables = {t.name: t for t in metadata.tables.values()}
+        if len(tables) != len(metadata.tables) or any(t.schema not in (None, "public") for t in tables.values()):
+            raise RuntimeError("Unexpected table namespace")
+        if not all(name in tables and cols <= set(tables[name].c.keys()) for name, cols in REQUIRED.items()):
+            raise RuntimeError("Required application model contract missing")
+        receipt["model_tables"] = len(tables)
+        receipt["phase"] = "create_metadata"
+        with fixture.begin() as conn:
+            check_fixture(conn, marker, require_empty=True)
+            metadata.create_all(conn, checkfirst=False)
+        receipt["metadata_created"] = True
+        receipt["phase"] = "inspect_schema"
+        with fixture.connect() as conn:
+            check_fixture(conn, marker, require_empty=False)
+            ins = sa.inspect(conn)
+            actual = set(ins.get_table_names(schema="public"))
+            missing = set(tables) - actual
+            extra = actual - set(tables)
+            receipt["database_tables"] = len(actual)
+            receipt["missing_table_count"] = len(missing)
+            receipt["extra_table_count"] = len(extra)
+            receipt["missing_tables"] = sorted(missing)
+            receipt["extra_tables"] = sorted(extra)
+            if missing or extra:
+                raise RuntimeError("Table inventory mismatch")
+            column_mismatch = []
+            nonempty = []
+            for name, table in sorted(tables.items()):
+                if set(table.c.keys()) != {c["name"] for c in ins.get_columns(name, schema="public")}:
+                    column_mismatch.append(name)
+                if conn.scalar(sa.select(sa.literal(1)).select_from(table).limit(1)) is not None:
+                    nonempty.append(name)
+            receipt["column_mismatch_tables"] = column_mismatch
+            receipt["all_model_tables_empty"] = not nonempty
+            receipt["alembic_version_absent"] = conn.scalar(sa.text("SELECT to_regclass('public.alembic_version') IS NULL")) is True
+            receipt["public_indexes"] = conn.scalar(sa.text("SELECT count(*) FROM pg_indexes WHERE schemaname='public'"))
+            receipt["public_constraints"] = conn.scalar(sa.text("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'"))
+            if column_mismatch or nonempty or not receipt["alembic_version_absent"]:
+                raise RuntimeError("Clean schema contract mismatch")
+            receipt["phase"] = "metadata_roundtrip"
+            context = MigrationContext.configure(conn, opts={"compare_type": True, "compare_server_default": False})
+            diffs = compare_metadata(context, metadata)
+            # No SQL is emitted from this diagnostic; report kinds, not values.
+            kinds = {}
+            def count_diff(diff):
+                if isinstance(diff, list):
+                    for item in diff:
+                        count_diff(item)
+                elif isinstance(diff, tuple) and diff and isinstance(diff[0], str):
+                    kinds[diff[0]] = kinds.get(diff[0], 0) + 1
+                else:
+                    kinds["unclassified"] = kinds.get("unclassified", 0) + 1
+            for diff in diffs:
+                count_diff(diff)
+            receipt["metadata_diff_kinds"] = kinds
+            receipt["metadata_diff_count"] = sum(kinds.values())
+            receipt["metadata_roundtrip_matches"] = not diffs
+            receipt["server_defaults_compared"] = False
+            if diffs:
+                raise RuntimeError("Metadata roundtrip differences require review")
+        receipt["phase"] = "complete"
+        receipt["rehearsal_passed"] = True
+    finally:
+        fixture.dispose()
+
+
+def main():
+    receipt = {"schema":"arc-clean-schema-rehearsal-v1", "phase":"environment_guard",
+               "fixture_verified":False,"metadata_created":False,
+               "metadata_roundtrip_matches":False,"rehearsal_passed":False,
+               "historical_schema_equivalence_verified":False,
+               "reference_seed_verified":False,"migration_history_verified":False,
+               "live_bootstrap_authorized":False,"production_ready":False}
+    try:
+        marker, commit = validate_environment(os.environ)
+        receipt["source_sha"] = commit
+        run(receipt, marker)
+    except Exception as exc:
+        receipt["error_type"] = type(exc).__name__
+        orig = getattr(exc, "orig", None)
+        code = getattr(orig, "pgcode", None)
+        if isinstance(code,str) and re.fullmatch(r"[0-9A-Z]{5}",code):
+            receipt["sqlstate"] = code
+        diag = getattr(orig,"diag",None)
+        for key in ("table_name","column_name","constraint_name"):
+            value = getattr(diag,key,None)
+            if isinstance(value,str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,62}",value):
+                receipt[key] = value
+        print(json.dumps(receipt,sort_keys=True))
+        return 1 if receipt["phase"]=="environment_guard" else 2
+    print(json.dumps(receipt,sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
