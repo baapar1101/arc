@@ -779,7 +779,71 @@ def rehearse_index_transition(conn, receipt, docs, insert_document, invalid, val
     receipt["index_transition_verified"] = True
 
 
-def rehearse_versioned_query_plans(session, receipt, docs, business_id, person_id, expected_plan_ids):
+def rehearse_versioned_application_consumers(session, receipt, business_id, other_business, expression):
+    """Exercise real service helpers with explicit expression injection."""
+    from adapters.db.models.document import Document
+    from adapters.api.v1.invoices import _apply_invoice_list_text_search
+    from app.services.document_list_sort import apply_invoice_search_ordering_from_body
+    from app.services.warehouse_service import _invoice_ids_matching_warehouse_party_search
+    receipt["phase"] = "versioned_application_consumers"
+
+    def combined(search, descending, fields, expr):
+        query = session.query(Document).filter(
+            Document.business_id==business_id, Document.code.like("CI-wired-%"))
+        query = _apply_invoice_list_text_search(
+            query, business_id=business_id, search=search,
+            search_fields=fields, extra_info_person_id_expr=expr)
+        return apply_invoice_search_ordering_from_body(
+            query, {"sort_by":"counterparty","sort_desc":descending},
+            extra_info_person_id_expr=expr)
+
+    scenarios = (
+        ("Alpha ARCfixture", False, ["counterparty"], 2),
+        ("ARCfixture", False, ["counterparty"], 3),
+        ("ARCfixture", True, ["counterparty"], 3),
+        ("CI-wired", False, None, 7),
+        ("CI-wired", True, None, 7),
+        ("Foreign ARCfixture", False, ["counterparty"], 0),
+    )
+    for search, descending, fields, count in scenarios:
+        fallback = combined(search, descending, fields, None)
+        indexed = combined(search, descending, fields, expression)
+        if "arc_person_id_int4_v1_candidate" not in str(indexed.statement):
+            raise RuntimeError("Versioned expression not propagated")
+        expected = [doc.id for doc in fallback.all()]
+        if len(expected)!=count or indexed.count()!=count or fallback.count()!=count:
+            raise RuntimeError("Versioned combined count mismatch")
+        if [doc.id for doc in indexed.all()]!=expected:
+            raise RuntimeError("Versioned combined ordering mismatch")
+        pages = []
+        for offset in range(0,count,2):
+            pages.extend(doc.id for doc in indexed.offset(offset).limit(2).all())
+        if pages!=expected or len(set(pages))!=count:
+            raise RuntimeError("Versioned combined pagination mismatch")
+    receipt["versioned_application_combined_scenarios_passed"] = len(scenarios)
+
+    cases = (
+        (business_id,"Alpha ARCfixture",None),
+        (business_id,"Fallback ARCfixture",1),
+        (business_id,"Foreign ARCfixture",0),
+        (other_business,"Foreign ARCfixture",1),
+    )
+    for tenant, search, count in cases:
+        fallback = set(_invoice_ids_matching_warehouse_party_search(session,tenant,search))
+        indexed = set(_invoice_ids_matching_warehouse_party_search(
+            session,tenant,search,extra_info_person_id_expr=expression))
+        if indexed!=fallback or (count is not None and len(indexed)!=count):
+            raise RuntimeError("Versioned warehouse search result mismatch")
+        if search=="Alpha ARCfixture" and not indexed:
+            raise RuntimeError("Expected local party matches")
+        if indexed and session.query(Document).filter(
+            Document.id.in_(indexed), Document.business_id!=tenant).count():
+            raise RuntimeError("Versioned warehouse crossed tenant boundary")
+    receipt["versioned_application_warehouse_scenarios_passed"] = len(cases)
+    receipt["versioned_application_consumers_verified"] = True
+
+
+def rehearse_versioned_query_plans(session, receipt, docs, business_id, person_id, expected_plan_ids, other_business):
     """Qualify the actual selector's SQL in custom and generic PostgreSQL plans."""
     import sqlalchemy as sa
     from app.core.document_person_id_expression import (
@@ -871,6 +935,7 @@ def rehearse_versioned_query_plans(session, receipt, docs, business_id, person_i
                 if index_name not in plans[mode]["indexes"]:
                     raise RuntimeError("Versioned composite index not selected: "+mode)
             receipt["versioned_query_index_usage_verified"] = True
+            rehearse_versioned_application_consumers(session, receipt, business_id, other_business, selected)
         finally:
             if strategy.is_active:
                 strategy.rollback()
@@ -1410,7 +1475,7 @@ def rehearse_performance_data_contract(conn, receipt):
                     receipt["tenant_composite_index_used_without_partial_predicate"] = composite_name in no_predicate["indexes"]
                     receipt["tenant_composite_index_catalog_verified"] = True
                     receipt["tenant_composite_index_parity_verified"] = True
-                    rehearse_versioned_query_plans(session, receipt, docs, business_id, alpha, a_ids)
+                    rehearse_versioned_query_plans(session, receipt, docs, business_id, alpha, a_ids, other_business)
                 finally:
                     if strategy.is_active:
                         strategy.rollback()
