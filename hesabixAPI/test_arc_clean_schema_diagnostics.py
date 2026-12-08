@@ -1,7 +1,7 @@
 import unittest
 
-from sqlalchemy import Column, ForeignKey, Index, Integer, MetaData, Table
-from arc_clean_schema_rehearsal import foreign_key_issues, index_diff_details, reviewed_seed_body
+from sqlalchemy import Column, ForeignKey, ForeignKeyConstraint, Index, Integer, MetaData, Table
+from arc_clean_schema_rehearsal import foreign_key_issues, index_diff_details, reviewed_seed_body, expected_fk_signatures, fk_signature_differences
 
 
 class ForeignKeyDiagnosticsTests(unittest.TestCase):
@@ -66,6 +66,37 @@ class ReferenceSeedTests(unittest.TestCase):
     def test_modified_seed_refused(self):
         with self.assertRaisesRegex(RuntimeError, "blob mismatch"):
             reviewed_seed_body(b"BEGIN;\nSELECT 1;\nCOMMIT;\n")
+
+
+class CatalogForeignKeyContractTests(unittest.TestCase):
+    def signatures(self):
+        metadata = MetaData()
+        Table("parent", metadata, Column("a", Integer, primary_key=True),
+              Column("b", Integer, primary_key=True))
+        Table("child", metadata, Column("x", Integer), Column("y", Integer),
+              ForeignKeyConstraint(["x", "y"], ["parent.a", "parent.b"],
+                                   ondelete="CASCADE", onupdate="RESTRICT",
+                                   match="FULL", deferrable=True, initially="DEFERRED"))
+        return expected_fk_signatures(metadata)
+
+    def test_composite_order_and_actions(self):
+        self.assertEqual(self.signatures(), [
+            ("public", "child", ("x", "y"), "public", "parent", ("a", "b"),
+             "RESTRICT", "CASCADE", "FULL", True, True, True),
+        ])
+
+    def test_exact_match_and_missing_duplicate(self):
+        sig = self.signatures()
+        self.assertEqual(fk_signature_differences(sig, sig), ([], []))
+        self.assertEqual(fk_signature_differences(sig, []), (sig, []))
+        self.assertEqual(fk_signature_differences(sig, sig + sig), ([], sig))
+
+    def test_reversed_composite_and_unvalidated_detected(self):
+        sig = self.signatures()[0]
+        changed = sig[:5] + (("b", "a"),) + sig[6:]
+        unvalidated = sig[:-1] + (False,)
+        for actual in (changed, unvalidated, sig[:7] + ("NO ACTION",) + sig[8:]):
+            self.assertEqual(fk_signature_differences([sig], [actual]), ([sig], [actual]))
 
 
 if __name__ == "__main__":

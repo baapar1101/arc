@@ -133,3 +133,20 @@ previous and new API checks. This is not a full application model
 inventory proof. Alembic emitted a table-cycle warning in run 9; its
 zero-diff result is not exhaustive foreign-key or historical equivalence
 evidence. Server defaults remain outside the comparison.
+
+## Independent foreign-key catalog contract
+
+Run 10 (48021798689) confirmed 447 tables/mappers, 1171 declared FK
+column references, 1866 indexes, 1878 constraints, zero reported Alembic
+differences, seven unit tests and all 27 selected HTTP scenarios.
+Alembic still warned about cyclic dependencies. Therefore the research
+gate now compares a multiset of every ORM foreign-key constraint
+against pg_constraint/pg_attribute, independent of table sorting.
+It preserves source/target schema, table, ordered composite columns,
+update/delete actions, match type, deferrability, initial deferral and
+validation state. Missing, extra, duplicate or changed definitions fail
+closed; generated constraint names are intentionally not compared.
+Three synthetic tests cover composite definitions, multiplicity and
+semantic changes. The catalog check does not establish equivalence with
+historical migrations, compare every non-FK constraint, or prove
+runtime behavior for all cyclic relationships. No live access or stamp.

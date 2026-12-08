@@ -108,6 +108,89 @@ def foreign_key_issues(metadata):
     return issues
 
 
+def expected_fk_signatures(metadata):
+    """Preserve composite column order and FK semantics, not generated names."""
+    def action(value):
+        return (value or "NO ACTION").upper()
+    result = []
+    for table in metadata.tables.values():
+        for fk in table.foreign_key_constraints:
+            result.append((
+                table.schema or "public", table.name,
+                tuple(element.parent.name for element in fk.elements),
+                fk.elements[0].column.table.schema or "public",
+                fk.elements[0].column.table.name,
+                tuple(element.column.name for element in fk.elements),
+                action(fk.onupdate), action(fk.ondelete),
+                (fk.match or "SIMPLE").upper(),
+                bool(fk.deferrable),
+                (fk.initially or "IMMEDIATE").upper() == "DEFERRED",
+                True,
+            ))
+    return result
+
+
+def fk_signature_differences(expected, actual):
+    """Multiset comparison catches missing, extra, duplicate and changed FKs."""
+    from collections import Counter
+    want, got = Counter(expected), Counter(actual)
+    return sorted((want - got).elements()), sorted((got - want).elements())
+
+
+def catalog_fk_signatures(conn):
+    import sqlalchemy as sa
+    actions = {"a":"NO ACTION", "r":"RESTRICT", "c":"CASCADE",
+               "n":"SET NULL", "d":"SET DEFAULT"}
+    matches = {"s":"SIMPLE", "f":"FULL", "p":"PARTIAL"}
+    rows = conn.execute(sa.text("""
+        SELECT sn.nspname AS source_schema, st.relname AS source_table,
+               ARRAY(SELECT a.attname::text
+                     FROM unnest(c.conkey) WITH ORDINALITY AS k(attnum, ord)
+                     JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k.attnum
+                     ORDER BY k.ord) AS source_columns,
+               tn.nspname AS target_schema, tt.relname AS target_table,
+               ARRAY(SELECT a.attname::text
+                     FROM unnest(c.confkey) WITH ORDINALITY AS k(attnum, ord)
+                     JOIN pg_attribute a ON a.attrelid=c.confrelid AND a.attnum=k.attnum
+                     ORDER BY k.ord) AS target_columns,
+               c.confupdtype AS update_action, c.confdeltype AS delete_action,
+               c.confmatchtype AS match_type, c.condeferrable AS deferrable,
+               c.condeferred AS initially_deferred, c.convalidated AS validated
+          FROM pg_constraint c
+          JOIN pg_class st ON st.oid=c.conrelid
+          JOIN pg_namespace sn ON sn.oid=st.relnamespace
+          JOIN pg_class tt ON tt.oid=c.confrelid
+          JOIN pg_namespace tn ON tn.oid=tt.relnamespace
+         WHERE c.contype='f' AND sn.nspname='public'
+    """)).mappings()
+    return [
+        (row["source_schema"], row["source_table"], tuple(row["source_columns"]),
+         row["target_schema"], row["target_table"], tuple(row["target_columns"]),
+         actions[row["update_action"]], actions[row["delete_action"]],
+         matches[row["match_type"]], row["deferrable"], row["initially_deferred"],
+         row["validated"])
+        for row in rows
+    ]
+
+
+def verify_catalog_foreign_keys(conn, metadata, receipt):
+    expected = expected_fk_signatures(metadata)
+    actual = catalog_fk_signatures(conn)
+    missing, extra = fk_signature_differences(expected, actual)
+    receipt["expected_fk_constraint_count"] = len(expected)
+    receipt["catalog_fk_constraint_count"] = len(actual)
+    receipt["catalog_fk_column_count"] = sum(len(item[2]) for item in actual)
+    receipt["catalog_fk_missing_count"] = len(missing)
+    receipt["catalog_fk_extra_count"] = len(extra)
+    receipt["catalog_fk_unvalidated_count"] = sum(not item[-1] for item in actual)
+    # Identifiers and fixed catalog semantics only, not SQL or row data.
+    receipt["catalog_fk_missing_sample"] = missing[:20]
+    receipt["catalog_fk_extra_sample"] = extra[:20]
+    receipt["catalog_fk_contract_verified"] = not missing and not extra
+    if missing or extra:
+        raise RuntimeError("PostgreSQL foreign key catalog differs from model contract")
+
+
 def index_diff_details(diffs):
     """Report safe catalog identifiers for index diffs, never SQL expressions."""
     def identifier(value):
@@ -695,6 +778,8 @@ def run(receipt, marker):
             receipt["public_constraints"] = conn.scalar(sa.text("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'"))
             if column_mismatch or nonempty or not receipt["alembic_version_absent"]:
                 raise RuntimeError("Clean schema contract mismatch")
+            receipt["phase"] = "foreign_key_catalog_contract"
+            verify_catalog_foreign_keys(conn, metadata, receipt)
             receipt["phase"] = "descending_index_contract"
             # Check actual PostgreSQL catalog ordering independently of Alembic.
             index_ok = conn.execute(sa.text("""
@@ -755,7 +840,7 @@ def main():
                "historical_schema_equivalence_verified":False,
                "reference_seed_verified":False,"migration_history_verified":False,
                "orm_smoke_verified":False,"orm_mappers_configured":False,
-               "api_router_smoke_verified":False,"tenant_router_smoke_verified":False,
+               "api_router_smoke_verified":False,"tenant_router_smoke_verified":False,"catalog_fk_contract_verified":False,
                "live_bootstrap_authorized":False,"production_ready":False}
     try:
         marker, commit = validate_environment(os.environ)
