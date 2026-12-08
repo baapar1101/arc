@@ -300,11 +300,15 @@ def _invoice_ids_matching_warehouse_party_search(
 	db: Session,
 	business_id: int,
 	search: str,
+	*,
+	extra_info_person_id_expr=None,
 ) -> List[int]:
 	"""فاکتورهایی که نام طرف حساب (person_name یا Person) با عبارت جستجو match می‌شود."""
 	s = f"%{search.strip()}%"
 	_jb = cast(Document.extra_info, JSONB)
-	pid_expr = guarded_document_person_id(Document.extra_info)
+	pid_expr = extra_info_person_id_expr
+	if pid_expr is None:
+		pid_expr = guarded_document_person_id(Document.extra_info)
 	person_name_expr = _jb["person_name"].astext
 	q = db.query(Document.id).filter(Document.business_id == business_id)
 	q = q.outerjoin(
