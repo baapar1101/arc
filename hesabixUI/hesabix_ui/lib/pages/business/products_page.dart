@@ -22,6 +22,7 @@ import '../../widgets/product/bulk_default_warehouse_dialog.dart';
 import '../../widgets/product/product_import_dialog.dart';
 import '../../widgets/product/product_unique_instances_tab.dart';
 import '../../widgets/product/product_commercial_insights_tab.dart';
+import '../../widgets/product/product_suppliers_overview.dart';
 import '../../widgets/product/product_label_print_dialog.dart';
 import '../../widgets/barcode_label/label_print_job_dialog.dart';
 import '../../widgets/barcode_label/label_excel_print_dialog.dart';
@@ -943,6 +944,27 @@ class _ProductsPageState extends State<ProductsPage> {
               style: theme.textTheme.bodyMedium,
             ),
             layoutContext: dialogContext,
+          ),
+          SizedBox(height: sectionGap),
+          ProductDetailsHydrator(
+            businessId: widget.businessId,
+            initialProduct: product,
+            loadProduct: (id) => ProductService().getProduct(
+              businessId: widget.businessId,
+              productId: id,
+            ),
+            builder: (context, hydrated, hydrating) {
+              return _buildSectionCard(
+                theme,
+                t.productSuppliersTitle,
+                ProductSuppliersOverview(
+                  product: hydrated,
+                  hydrating: hydrating,
+                  showTitle: false,
+                ),
+                layoutContext: dialogContext,
+              );
+            },
           ),
         ],
       ),

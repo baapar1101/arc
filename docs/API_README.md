@@ -56,7 +56,7 @@ curl -X POST http://localhost:8000/api/v1/auth/register \
 تمام endpoint های محافظت شده نیاز به کلید API دارند:
 
 ```bash
-Authorization: Bearer sk_your_api_key_here
+Authorization: ApiKey ak_live_your_api_key_here
 ```
 
 ### نحوه دریافت کلید
@@ -85,7 +85,7 @@ curl -X POST http://localhost:8000/api/v1/auth/login \
 
 # 3. استفاده از API
 curl -X GET http://localhost:8000/api/v1/auth/me \
-  -H "Authorization: Bearer sk_1234567890abcdef" \
+  -H "Authorization: ApiKey ak_live_1234567890abcdef" \
   -H "Accept-Language: fa" \
   -H "X-Calendar-Type: jalali"
 ```
@@ -193,13 +193,13 @@ curl -X POST http://localhost:8000/api/v1/auth/captcha
 ```bash
 # لیست کاربران (نیاز به مجوز usermanager)
 curl -X GET http://localhost:8000/api/v1/users \
-  -H "Authorization: Bearer sk_your_api_key" \
+  -H "Authorization: ApiKey ak_live_your_api_key" \
   -H "Accept-Language: fa" \
   -H "X-Calendar-Type: jalali"
 
 # جستجوی پیشرفته کاربران
 curl -X POST http://localhost:8000/api/v1/users/search \
-  -H "Authorization: Bearer sk_your_api_key" \
+  -H "Authorization: ApiKey ak_live_your_api_key" \
   -H "Content-Type: application/json" \
   -H "Accept-Language: fa" \
   -H "X-Calendar-Type: jalali" \
@@ -219,13 +219,13 @@ curl -X POST http://localhost:8000/api/v1/users/search \
 
 # دریافت اطلاعات یک کاربر
 curl -X GET http://localhost:8000/api/v1/users/1 \
-  -H "Authorization: Bearer sk_your_api_key" \
+  -H "Authorization: ApiKey ak_live_your_api_key" \
   -H "Accept-Language: fa" \
   -H "X-Calendar-Type: jalali"
 
 # آمار کاربران
 curl -X GET http://localhost:8000/api/v1/users/stats/summary \
-  -H "Authorization: Bearer sk_your_api_key" \
+  -H "Authorization: ApiKey ak_live_your_api_key" \
   -H "Accept-Language: fa" \
   -H "X-Calendar-Type: jalali"
 ```
@@ -235,13 +235,13 @@ curl -X GET http://localhost:8000/api/v1/users/stats/summary \
 ```bash
 # آمار معرفی‌ها
 curl -X GET "http://localhost:8000/api/v1/auth/referrals/stats?start=2024-01-01&end=2024-12-31" \
-  -H "Authorization: Bearer sk_your_api_key" \
+  -H "Authorization: ApiKey ak_live_your_api_key" \
   -H "Accept-Language: fa" \
   -H "X-Calendar-Type: jalali"
 
 # لیست معرفی‌ها
 curl -X POST http://localhost:8000/api/v1/auth/referrals/list \
-  -H "Authorization: Bearer sk_your_api_key" \
+  -H "Authorization: ApiKey ak_live_your_api_key" \
   -H "Content-Type: application/json" \
   -H "Accept-Language: fa" \
   -H "X-Calendar-Type: jalali" \
@@ -254,7 +254,7 @@ curl -X POST http://localhost:8000/api/v1/auth/referrals/list \
 
 # خروجی PDF
 curl -X POST http://localhost:8000/api/v1/auth/referrals/export/pdf \
-  -H "Authorization: Bearer sk_your_api_key" \
+  -H "Authorization: ApiKey ak_live_your_api_key" \
   -H "Content-Type: application/json" \
   -H "Accept-Language: fa" \
   -H "X-Calendar-Type: jalali" \
@@ -266,7 +266,7 @@ curl -X POST http://localhost:8000/api/v1/auth/referrals/export/pdf \
 
 # خروجی Excel
 curl -X POST http://localhost:8000/api/v1/auth/referrals/export/excel \
-  -H "Authorization: Bearer sk_your_api_key" \
+  -H "Authorization: ApiKey ak_live_your_api_key" \
   -H "Content-Type: application/json" \
   -H "Accept-Language: fa" \
   -H "X-Calendar-Type: jalali" \

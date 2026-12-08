@@ -95,6 +95,23 @@ def _resolve_closing_period_end(
     return original_end, closing_fiscal_end_date
 
 
+def _resolve_new_fiscal_year_dates(
+    effective_end: date,
+    new_fiscal_year_start_date: Optional[date],
+    new_fiscal_year_end_date: Optional[date],
+) -> Tuple[date, date]:
+    """تاریخ سال جدید را قبل از صدور سند اختتامیه اعتبارسنجی می‌کند."""
+    if new_fiscal_year_start_date and new_fiscal_year_end_date:
+        if new_fiscal_year_start_date >= new_fiscal_year_end_date:
+            raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
+        if new_fiscal_year_start_date <= effective_end:
+            raise ApiError("INVALID_START_DATE", "INVALID_START_DATE", http_status=400)
+        return new_fiscal_year_start_date, new_fiscal_year_end_date
+    new_start_date = effective_end + timedelta(days=1)
+    new_end_date = _fiscal_year_end_inclusive_from_start_gregorian(new_start_date)
+    return new_start_date, new_end_date
+
+
 def _post_cutoff_document_predicate(effective_end: date, document_relocation_basis: str):
     """شرط «سند بعد از پایان دورهٔ بستن» برای انتقال به سال جدید."""
     basis = _normalize_relocation_basis(document_relocation_basis)
@@ -696,6 +713,11 @@ async def close_fiscal_year(
         raise ApiError("FISCAL_YEAR_NOT_FOUND", "FISCAL_YEAR_NOT_FOUND", http_status=404)
 
     original_fy_calendar_end, effective_end = _resolve_closing_period_end(fiscal_year, closing_fiscal_end_date)
+    new_start_date, new_end_date = _resolve_new_fiscal_year_dates(
+        effective_end,
+        new_fiscal_year_start_date,
+        new_fiscal_year_end_date,
+    )
 
     preview_data = preview_year_end_closing(
         db,
@@ -1057,20 +1079,8 @@ async def close_fiscal_year(
             import logging
             logging.error(f"خطا در ایجاد سند توازن اشخاص: {str(e)}")
     
-    # ایجاد سال مالی جدید
-    if new_fiscal_year_start_date and new_fiscal_year_end_date:
-        new_start_date = new_fiscal_year_start_date
-        new_end_date = new_fiscal_year_end_date
-        # بررسی اعتبار تاریخ‌ها
-        if new_start_date >= new_end_date:
-            raise ApiError("INVALID_DATE_RANGE", "INVALID_DATE_RANGE", http_status=400)
-        if new_start_date <= effective_end:
-            raise ApiError("INVALID_START_DATE", "INVALID_START_DATE", http_status=400)
-    else:
-        # استفاده از منطق خودکار در صورت عدم ارسال تاریخ
-        new_start_date = effective_end + timedelta(days=1)
-        new_end_date = _fiscal_year_end_inclusive_from_start_gregorian(new_start_date)
-    
+    # تاریخ سال جدید قبلاً با _resolve_new_fiscal_year_dates اعتبارسنجی شده است.
+
     # به‌روزرسانی پایان تقویمی سال جاری به پایان دورهٔ بستن؛ سپس غیرفعال کردن به‌عنوان سال جاری
     fiscal_year.end_date = effective_end
     fiscal_year.is_last = False
