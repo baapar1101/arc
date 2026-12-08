@@ -1,0 +1,549 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hesabix_ui/core/api_client.dart';
+import 'package:hesabix_ui/l10n/app_localizations.dart';
+import 'package:hesabix_ui/theme/app_theme.dart';
+import 'package:hesabix_ui/widgets/document_studio/document_studio_page.dart';
+import 'package:hesabix_ui/widgets/document_studio/studio_catalog.dart';
+import 'package:hesabix_ui/widgets/document_studio/studio_document.dart';
+import 'package:hesabix_ui/widgets/document_studio/studio_output.dart';
+
+const _schema = <String, dynamic>{
+  'keys': [
+    {'name': 'invoice'},
+    {'name': 'buyer'},
+    {'name': 'seller'},
+    {'name': 'lines'},
+    {'name': 'business_logo_data_uri'},
+  ],
+  'sample_context': {
+    'invoice': {'code': 'INV-1001'},
+    'buyer': {'name': 'Sample buyer'},
+    'seller': {'name': 'Sample seller'},
+    'lines': [
+      {'product_name': 'Sample item', 'quantity': 2},
+    ],
+    'business_logo_data_uri': '',
+  },
+};
+
+const _documentSchema = <String, dynamic>{
+  'keys': [
+    {'name': 'title_text'},
+  ],
+  'sample_context': {'title_text': 'Sample accounting document'},
+};
+
+class _Api implements ApiClient {
+  @override
+  Future<Response<T>> get<T>(
+    String path, {
+    Map<String, dynamic>? query,
+    Options? options,
+    CancelToken? cancelToken,
+    ResponseType? responseType,
+  }) async => Response<T>(
+    requestOptions: RequestOptions(path: path),
+    data:
+        (path.endsWith('/schema')
+                ? (query?['module_key'] == 'documents'
+                      ? _documentSchema
+                      : _schema)
+                : <String, dynamic>{
+                    'items': [
+                      {
+                        'scope_id': 'invoices:detail',
+                        'module_key': 'invoices',
+                        'subtype': 'detail',
+                        'label_fa': 'جزئیات فاکتور',
+                        'label_en': 'Invoice detail',
+                      },
+                      {
+                        'scope_id': 'documents:detail',
+                        'module_key': 'documents',
+                        'subtype': 'detail',
+                        'label_fa': 'جزئیات سند',
+                        'label_en': 'Document detail',
+                      },
+                    ],
+                  })
+            as T,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  testWidgets('keeps the canvas and undo history scoped to the report', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 960));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final t = lookupAppLocalizations(const Locale('en'));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DocumentStudioPage(businessId: 7, api: _Api()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip(t.docStudioSampleLimitations), findsOneWidget);
+    await tester.tap(find.byTooltip(t.docStudioSuggested));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsIdentifier('studio-tree-1'), findsOneWidget);
+
+    Future<void> switchScope(String current, String target) async {
+      await tester.tap(find.text(current));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(target).last);
+      await tester.pumpAndSettle();
+    }
+
+    await switchScope('Invoice detail', 'Document detail');
+    expect(find.bySemanticsIdentifier('studio-tree-1'), findsNothing);
+    expect(
+      tester
+          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
+          .onPressed,
+      isNull,
+    );
+    await switchScope('Document detail', 'Invoice detail');
+    expect(find.bySemanticsIdentifier('studio-tree-1'), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
+          .onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets('renders the Persian studio and variable picker in RTL', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 960));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('fa'),
+        theme: AppTheme.buildFromSeed(
+          isDark: false,
+          locale: const Locale('fa'),
+          seed: const Color(0xff126f72),
+        ),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DocumentStudioPage(businessId: 7, api: _Api()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final title = find.text('استودیوی طراحی سند');
+    expect(title, findsOneWidget);
+    expect(tester.widget<Text>(title).style!.color, Colors.white);
+    expect(Directionality.of(tester.element(title)), TextDirection.rtl);
+    await tester.tap(find.byKey(const ValueKey('studio-slot-0-0')));
+    await tester.pumpAndSettle();
+    final t = AppLocalizations.of(tester.element(title));
+    await tester.tap(find.text(t.docStudioVariables));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('studio-picker-search')),
+      'نام خریدار',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('نام خریدار'), findsWidgets);
+    expect(
+      find.byKey(const ValueKey('studio-field-buyer.name')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('studio-field-buyer.name')));
+    await tester.pumpAndSettle();
+    expect(find.text('تایپوگرافی'), findsOneWidget);
+    final mouse = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+      buttons: kSecondaryMouseButton,
+    );
+    await mouse.down(
+      tester.getCenter(find.bySemanticsIdentifier('studio-tree-1')),
+    );
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(find.text('کپی المان'), findsOneWidget);
+  });
+
+  test(
+    'moves and duplicates subtrees transactionally with stable identifiers',
+    () {
+      final doc = StudioDocument();
+      final span = doc.insert((
+        parent: 0,
+        index: 0,
+      ), StudioNode(0, StudioKind.row))!;
+      final left = doc.insert((
+        parent: span,
+        index: 0,
+      ), StudioNode(0, StudioKind.column))!;
+      final right = doc.insert((
+        parent: span,
+        index: 1,
+      ), StudioNode(0, StudioKind.grid))!;
+      final first = doc.insert((
+        parent: left,
+        index: 0,
+      ), StudioNode(0, StudioKind.image))!;
+      final second = doc.insert((
+        parent: left,
+        index: 1,
+      ), StudioNode(0, StudioKind.text))!;
+      expect(doc.move(span, (parent: left, index: 0)), isFalse);
+      expect(doc.move(first, (parent: left, index: 1)), isFalse);
+      expect(doc.move(first, (parent: left, index: 2)), isTrue);
+      expect(doc.current.nodes[left]!.children, [second, first]);
+      expect(doc.move(first, (parent: right, index: 0)), isTrue);
+      expect(doc.current.selection, first);
+      expect(doc.current.nodes[right]!.children, [first]);
+
+      doc.undo();
+      expect(doc.current.nodes[left]!.children, [second, first]);
+      doc.redo();
+      final cloned = doc.duplicate(right)!;
+      final duplicate = doc.current.nodes[cloned]!.children.single;
+      expect(duplicate, isNot(first));
+      expect(doc.current.root.children, [span]);
+      expect(doc.current.nodes[span]!.children, [left, right, cloned]);
+      doc.remove(right);
+      expect(doc.current.nodes[first], isNull);
+      expect(doc.current.nodes[duplicate]!.kind, StudioKind.image);
+      doc.undo();
+      expect(doc.current.nodes[first]!.id, first);
+    },
+  );
+
+  test(
+    'dispatches catalog bindings and leaves user text literal in preview and PDF',
+    () {
+      final catalog = StudioCatalog.fromSchema(_schema);
+      expect(catalog.fields['lines[].quantity']!.collection, 'lines');
+      expect(
+        catalog.image('business_logo_data_uri'),
+        startsWith('data:image/png;base64,'),
+      );
+      final doc = StudioDocument();
+      final text = insertStudioToken('A: ! B: .', 3, 3, 'invoice.code');
+      expect(text, 'A: {{invoice.code}}! B: .');
+      doc.insert(
+        (parent: 0, index: 0),
+        StudioNode(
+          0,
+          StudioKind.text,
+          text: '$text {{buyer.name}} {{7*7}} <b>',
+        ),
+      );
+      doc.insert(
+        (parent: 0, index: 1),
+        StudioNode(
+          0,
+          StudioKind.table,
+          collection: 'lines',
+          columns: ['lines[].product_name'],
+        ),
+      );
+      final html = studioOutput(
+        design: doc.current,
+        catalog: catalog,
+        rtl: true,
+        title: 'Preview',
+        fieldLabel: (id) => id,
+        noRows: '',
+        noImage: '',
+        browser: true,
+      );
+      expect(html, contains('A: INV-1001! B: . Sample buyer'));
+      expect(html, contains('&#123;&#123;7*7&#125;&#125; &lt;b&gt;'));
+      expect(html, contains('<td>Sample item</td>'));
+      final tab = studioPreviewTab(
+        content: html,
+        title: 'Preview',
+        desktop: 'Desktop',
+        mobile: 'Mobile',
+        rtl: true,
+      );
+      expect(tab, contains('sandbox=""'));
+      expect(tab, contains('390px'));
+    },
+  );
+
+  test('resolves responsive values and commits paired widths together', () {
+    final doc = StudioDocument();
+    final row = doc.insert((
+      parent: 0,
+      index: 0,
+    ), StudioNode(0, StudioKind.row))!;
+    final a = doc.insert((
+      parent: row,
+      index: 0,
+    ), StudioNode(0, StudioKind.column))!;
+    final b = doc.insert((
+      parent: row,
+      index: 1,
+    ), StudioNode(0, StudioKind.column))!;
+    doc.resizePair(a, b, StudioViewport.tablet, 68);
+    expect(doc.current.nodes[a]!.style(StudioViewport.mobile).width, 68);
+    expect(doc.current.nodes[b]!.style(StudioViewport.desktop).width, 100);
+    expect(doc.current.nodes[b]!.style(StudioViewport.tablet).width, 32);
+    doc.undo();
+    expect(doc.current.nodes[a]!.style(StudioViewport.tablet).width, 100);
+    expect(doc.current.nodes[b]!.style(StudioViewport.tablet).width, 100);
+    doc.redo();
+    final section = doc.current.nodes[row]!
+        .withSetting(StudioViewport.tablet, StudioProperty.gap, 18)
+        .withSetting(
+          StudioViewport.mobile,
+          StudioProperty.layout,
+          StudioKind.column,
+        )
+        .withSetting(StudioViewport.mobile, StudioProperty.gap, 4);
+    expect(section.style(StudioViewport.desktop).layout, StudioKind.row);
+    expect(section.style(StudioViewport.mobile).layout, StudioKind.column);
+    expect(
+      section.source(StudioViewport.mobile, StudioProperty.gap),
+      StudioViewport.mobile,
+    );
+    final inherited = section.withSetting(
+      StudioViewport.mobile,
+      StudioProperty.gap,
+      null,
+    );
+    expect(inherited.style(StudioViewport.mobile).gap, 18);
+    expect(
+      inherited.source(StudioViewport.mobile, StudioProperty.gap),
+      StudioViewport.tablet,
+    );
+    expect(inherited.style(StudioViewport.mobile).layout, StudioKind.column);
+    doc.update(inherited);
+    String output({required bool browser}) => studioOutput(
+      design: doc.current,
+      catalog: StudioCatalog.fromSchema(_schema),
+      rtl: false,
+      title: '',
+      fieldLabel: (id) => id,
+      noRows: '',
+      noImage: '',
+      browser: browser,
+    );
+    expect(output(browser: true), contains('--mobile-axis:column;'));
+    expect(output(browser: true), contains('--mobile-gap:18;'));
+    expect(output(browser: false), contains('studio-layout studio-row'));
+    expect(output(browser: false), isNot(contains('--mobile-axis')));
+  });
+
+  testWidgets(
+    'a two-column invoice shares picker, canvas, drag and tree selection',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1500, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final t = lookupAppLocalizations(const Locale('en'));
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DocumentStudioPage(businessId: 7, api: _Api()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Finder at(String key) => find.byKey(ValueKey(key));
+      Future<void> tap(Finder finder) async {
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> add(String slot, String kind) async {
+        await tap(at('studio-slot-$slot'));
+        await tap(at('studio-add-$kind'));
+      }
+
+      Future<void> field(String path, {String? slot}) async {
+        if (slot != null) {
+          await tap(at('studio-slot-$slot'));
+          await tap(find.text(t.docStudioVariables));
+        }
+        await tester.enterText(at('studio-picker-search'), path);
+        await tester.pumpAndSettle();
+        await tap(at('studio-field-$path'));
+      }
+
+      expect(find.text(t.docStudioEmptyCanvas), findsOneWidget);
+      await tap(at('studio-slot-0-0'));
+      await tap(find.byTooltip(t.docStudioClose));
+      expect(find.text(t.docStudioEmptyCanvas), findsOneWidget);
+      await add('0-0', 'row');
+      await add('1-0', 'column');
+      await add('1-1', 'column');
+      await field('business_logo_data_uri', slot: '2-0');
+      await field('seller.name', slot: '2-1');
+      await field('invoice.code', slot: '3-0');
+      await field('buyer.name', slot: '3-1');
+      expect(
+        find.descendant(of: at('studio-node-2'), matching: at('studio-node-4')),
+        findsOneWidget,
+      );
+
+      await tap(at('studio-tree-2'));
+      final oldWidth = tester.getSize(at('studio-node-2')).width;
+      expect(find.text('50'), findsOneWidget);
+      final boundary = tester.getCenter(at('studio-resize-1'));
+      final resize = await tester.startGesture(
+        boundary,
+        kind: PointerDeviceKind.mouse,
+      );
+      await resize.moveBy(const Offset(90, 0));
+      await tester.pump();
+      final currentWidth = tester.getSize(at('studio-node-2')).width;
+      final otherWidth = tester.getSize(at('studio-node-3')).width;
+      expect(currentWidth, greaterThan(oldWidth));
+      final percentage = (100 * currentWidth / (currentWidth + otherWidth))
+          .round();
+      expect(find.text('$percentage'), findsOneWidget);
+      await resize.up();
+      await tester.pumpAndSettle();
+      final resizedWidth = tester.getSize(at('studio-node-2')).width;
+      await tap(find.byTooltip(t.docStudioUndo));
+      expect(tester.getSize(at('studio-node-2')).width, oldWidth);
+      await tap(find.byTooltip(t.docStudioRedo));
+      expect(tester.getSize(at('studio-node-2')).width, resizedWidth);
+
+      await tap(at('studio-tree-4'));
+
+      final drag = await tester.startGesture(
+        tester.getCenter(at('studio-drag-4')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await drag.moveBy(const Offset(30, 0));
+      await tester.pump();
+      await drag.moveTo(tester.getCenter(at('studio-slot-3-0')));
+      await tester.pump(const Duration(milliseconds: 150));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: at('studio-node-3'), matching: at('studio-node-4')),
+        findsOneWidget,
+      );
+      await tap(at('studio-tree-4'));
+      expect(tester.widget<ListTile>(at('studio-tree-4')).selected, isTrue);
+      await tap(find.byTooltip(t.docStudioUndo));
+      expect(
+        find.descendant(of: at('studio-node-2'), matching: at('studio-node-4')),
+        findsOneWidget,
+      );
+      expect(tester.widget<ListTile>(at('studio-tree-4')).selected, isTrue);
+      await tap(find.byTooltip(t.docStudioRedo));
+      expect(
+        find.descendant(of: at('studio-node-3'), matching: at('studio-node-4')),
+        findsOneWidget,
+      );
+      await tap(find.byTooltip(t.docStudioUndo));
+
+      await add('3-1', 'text');
+      expect(tester.widget<ListTile>(at('studio-tree-8')).selected, isTrue);
+      final editButton = at('studio-edit-8');
+      await tester.ensureVisible(editButton);
+      await tester.pumpAndSettle();
+      expect(editButton.hitTestable(), findsOneWidget);
+      await tester.tap(editButton, kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(tester.widget<ListTile>(at('studio-tree-8')).selected, isTrue);
+      final edit = at('studio-text-8');
+      expect(edit, findsOneWidget);
+      await tester.enterText(edit, 'Ref:  / ');
+      final controller = tester.widget<TextField>(edit).controller!;
+      controller.selection = const TextSelection.collapsed(offset: 5);
+      await tap(find.text(t.docStudioInsertVariable));
+      expect(
+        tester.widget<TextField>(edit).focusNode!.canRequestFocus,
+        isFalse,
+      );
+      expect(
+        tester
+            .widget<TextField>(at('studio-picker-search'))
+            .focusNode!
+            .hasFocus,
+        isTrue,
+      );
+      await tap(find.byTooltip(t.docStudioClose));
+      expect(controller.selection, const TextSelection.collapsed(offset: 5));
+      expect(tester.widget<TextField>(edit).focusNode!.hasFocus, isTrue);
+      await tap(find.text(t.docStudioInsertVariable));
+      await field('invoice.code');
+      expect(controller.text, 'Ref: {{invoice.code}} / ');
+      controller.selection = TextSelection.collapsed(
+        offset: controller.text.length,
+      );
+      await tap(find.text(t.docStudioInsertVariable));
+      await field('buyer.name');
+      await tap(find.text(t.docStudioDone));
+      expect(find.text('Ref: INV-1001 / Sample buyer'), findsWidgets);
+
+      final selectedText = find.text(t.studioDesignSelection);
+      await tester.ensureVisible(selectedText);
+      await tap(selectedText);
+      final inlineTarget = at('studio-inline-target');
+      await tester.ensureVisible(inlineTarget);
+      await tap(inlineTarget);
+      await tap(find.text('1. ${t.docStudioInvoiceNumber}').last);
+      expect(tester.takeException(), isNull);
+      expect(at('studio-style-weight'), findsOneWidget);
+
+      await tap(find.byTooltip(t.docStudioUndo));
+      expect(find.text('Ref: INV-1001 / Sample buyer'), findsNothing);
+      await tap(find.byTooltip(t.docStudioRedo));
+      expect(find.text('Ref: INV-1001 / Sample buyer'), findsWidgets);
+
+      await tap(at('studio-tree-1'));
+      await tap(at('studio-viewport-mobile'));
+      expect(find.text(t.docStudioSource(t.docStudioDesktop)), findsWidgets);
+      await tap(at('studio-layout'));
+      await tap(find.text(t.docStudioColumn).last);
+      expect(
+        tester.getTopLeft(at('studio-node-3')).dy,
+        greaterThan(tester.getTopLeft(at('studio-node-2')).dy),
+      );
+      expect(at('studio-reset-layout'), findsOneWidget);
+      await tap(at('studio-reset-layout'));
+      expect(
+        tester.getTopLeft(at('studio-node-3')).dy,
+        tester.getTopLeft(at('studio-node-2')).dy,
+      );
+
+      await tap(at('studio-viewport-desktop'));
+      await tester.tap(
+        at('studio-tree-4'),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pumpAndSettle();
+      await tap(find.text(t.studioDesignCopy));
+      await tester.tap(
+        at('studio-tree-3'),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pumpAndSettle();
+      await tap(find.text(t.studioDesignPasteInside));
+      expect(
+        find.descendant(of: at('studio-node-3'), matching: at('studio-node-9')),
+        findsOneWidget,
+      );
+      await tap(find.byTooltip(t.docStudioUndo));
+      expect(at('studio-node-9'), findsNothing);
+
+      await tap(find.byTooltip(t.docStudioToggleStructure).first);
+      expect(find.text(t.docStudioStructure), findsNothing);
+      await tap(find.byTooltip(t.docStudioToggleProperties).first);
+      expect(find.text(t.docStudioProperties), findsNothing);
+    },
+  );
+}

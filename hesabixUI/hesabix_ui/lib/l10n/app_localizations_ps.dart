@@ -55348,7 +55348,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
 
   @override
-  String get aiPetTeaserBubble => 'د مصنوعي ذهانت پلان فعال کړئ چې په حسابونو کې درسره مرسته وکړم.';
+  String get aiPetTeaserBubble =>
+      'د مصنوعي ذهانت پلان فعال کړئ چې په حسابونو کې درسره مرسته وکړم.';
 
   @override
   String get aiPetTeaserCta => 'و ازموئ';
@@ -55358,13 +55359,6 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get aiPetOtherAttention => 'بله خبره ستاسو په تمه ده';
-
-  @override
-  String get aiPetDismissTeaser => 'دا یادونه پټه کړئ';
-  @override
-  String get aiPetResetPosition => 'ځای بېرته تنظیم کړئ';
-  @override
-  String get aiPetTapHint => 'د چارو لپاره کلیک، د خوځولو لپاره راکښه، د تنظیماتو لپاره اوږد فشار. تایید په خبرو کې کېږي.';
 
   @override
   String get aSystemConfigurationPageShowUnverifiedContactReminder =>
@@ -55397,4 +55391,765 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get aiToolGuideUser => 'راهنمای روی صفحه';
+
+  @override
+  String get aiPetDismissTeaser => 'دا یادونه پټه کړئ';
+
+  @override
+  String get aiPetResetPosition => 'ځای بېرته تنظیم کړئ';
+
+  @override
+  String get aiPetTapHint =>
+      'د چارو لپاره کلیک، د خوځولو لپاره راکښه، د تنظیماتو لپاره اوږد فشار. تایید په خبرو کې کېږي.';
+
+  @override
+  String get docStudioTitle => 'Document design studio';
+
+  @override
+  String get docStudioOpen => 'Open document studio';
+
+  @override
+  String get docStudioCanvas => 'Canvas';
+
+  @override
+  String get docStudioStructure => 'Structure';
+
+  @override
+  String get docStudioProperties => 'Properties';
+
+  @override
+  String get docStudioElements => 'Elements';
+
+  @override
+  String get docStudioVariables => 'Variables for this report';
+
+  @override
+  String get docStudioAddHere => 'Add here';
+
+  @override
+  String get docStudioSearch => 'Search elements or fields';
+
+  @override
+  String get docStudioRow => 'Flex row';
+
+  @override
+  String get docStudioColumn => 'Flex column';
+
+  @override
+  String get docStudioGrid => 'Grid';
+
+  @override
+  String get docStudioText => 'Text';
+
+  @override
+  String get docStudioImage => 'Image';
+
+  @override
+  String get docStudioTable => 'Table';
+
+  @override
+  String get docStudioInsertVariable => 'Insert variable at cursor';
+
+  @override
+  String get docStudioUndo => 'Undo';
+
+  @override
+  String get docStudioRedo => 'Redo';
+
+  @override
+  String get docStudioDuplicate => 'Duplicate';
+
+  @override
+  String get docStudioDelete => 'Delete element';
+
+  @override
+  String get docStudioDrag => 'Drag element';
+
+  @override
+  String get docStudioEditText => 'Edit text on canvas';
+
+  @override
+  String get docStudioClose => 'Close';
+
+  @override
+  String get docStudioPreview => 'Preview';
+
+  @override
+  String get docStudioPdf => 'Download PDF';
+
+  @override
+  String get docStudioSample => 'Sample data';
+
+  @override
+  String get docStudioSampleLimitations =>
+      'The experimental studio uses sample data. Each design stays in this session while the studio is open. Permanent saving, live records, and multipage layout are unavailable in this version.';
+
+  @override
+  String get docStudioDesktop => 'Desktop';
+
+  @override
+  String get docStudioMobile => 'Mobile';
+
+  @override
+  String get docStudioWidth => 'Width (%)';
+
+  @override
+  String get docStudioGap => 'Gap (px)';
+
+  @override
+  String get docStudioFont => 'Font size (px)';
+
+  @override
+  String get docStudioAlignment => 'Alignment';
+
+  @override
+  String get docStudioStart => 'Start';
+
+  @override
+  String get docStudioCenter => 'Center';
+
+  @override
+  String get docStudioEnd => 'End';
+
+  @override
+  String get docStudioScope => 'Report type';
+
+  @override
+  String get docStudioRowFields => 'Current row';
+
+  @override
+  String get docStudioDocumentFields => 'Document or report';
+
+  @override
+  String get docStudioEmptyProperties =>
+      'Select an element to edit its properties.';
+
+  @override
+  String get docStudioNoMatches => 'No matching results.';
+
+  @override
+  String get docStudioDesktopOnly => 'Open the studio in a desktop browser.';
+
+  @override
+  String get docStudioRetry => 'Try again';
+
+  @override
+  String get docStudioBuyer => 'Buyer';
+
+  @override
+  String get docStudioSeller => 'Seller';
+
+  @override
+  String get docStudioInvoice => 'Invoice';
+
+  @override
+  String get docStudioItems => 'Items';
+
+  @override
+  String get docStudioLogo => 'Business logo';
+
+  @override
+  String get docStudioBuyerName => 'Buyer name';
+
+  @override
+  String get docStudioSellerName => 'Seller name';
+
+  @override
+  String get docStudioInvoiceNumber => 'Invoice number';
+
+  @override
+  String get docStudioItemName => 'Item name';
+
+  @override
+  String get docStudioQuantity => 'Quantity';
+
+  @override
+  String get docStudioLineTotal => 'Line amount';
+
+  @override
+  String get docStudioAddColumn => 'Add a table column';
+
+  @override
+  String get docStudioNoImage => 'Select an image field.';
+
+  @override
+  String get docStudioNoRows => 'Select a row field for the table.';
+
+  @override
+  String get docStudioEmptyCanvas => 'Add a container or element to start.';
+
+  @override
+  String get docStudioDone => 'Done';
+
+  @override
+  String get docStudioLayout => 'Layout';
+
+  @override
+  String get docStudioToggleStructure => 'Toggle structure panel';
+
+  @override
+  String get docStudioToggleProperties => 'Toggle properties panel';
+
+  @override
+  String get docStudioSuggested => 'Insert suggested layout';
+
+  @override
+  String get docStudioEmptyStructure => 'Elements appear here as you add them.';
+
+  @override
+  String get docStudioNewText => 'New text';
+
+  @override
+  String get docStudioChooseImage => 'Image field';
+
+  @override
+  String get docStudioCollection => 'Row collection';
+
+  @override
+  String get docStudioMoveUp => 'Move earlier';
+
+  @override
+  String get docStudioMoveDown => 'Move later';
+
+  @override
+  String get docStudioTablet => 'Tablet';
+
+  @override
+  String get docStudioViewport => 'Design viewport';
+
+  @override
+  String docStudioSource(String profile) {
+    return 'From $profile';
+  }
+
+  @override
+  String get docStudioLocalValue => 'Set for this viewport';
+
+  @override
+  String get docStudioInherit => 'Use inherited value';
+
+  @override
+  String get docStudioFontFamily => 'Font family';
+
+  @override
+  String get docStudioDefaultFont => 'Document default';
+
+  @override
+  String get docStudioFontVazirmatn => 'Vazirmatn';
+
+  @override
+  String get docStudioFontYekan => 'Yekan Bakh';
+
+  @override
+  String get docStudioDropInside => 'Inside container';
+
+  @override
+  String get docStudioDropBefore => 'Before element';
+
+  @override
+  String get docStudioDropAfter => 'After element';
+
+  @override
+  String get docStudioResizeColumns => 'Drag to resize columns';
+
+  @override
+  String get docStudioEmptyHint =>
+      'Use the plus button to add your first section, text, image, or table.';
+
+  @override
+  String get studioDesignCopy => 'Copy element';
+
+  @override
+  String get studioDesignPasteInside => 'Paste inside';
+
+  @override
+  String get studioDesignPasteBefore => 'Paste before';
+
+  @override
+  String get studioDesignPasteAfter => 'Paste after';
+
+  @override
+  String get studioDesignPasteStyle => 'Paste style';
+
+  @override
+  String get studioDesignStyle => 'Appearance';
+
+  @override
+  String get studioDesignBox => 'Size and spacing';
+
+  @override
+  String get studioDesignBackgroundGroup => 'Background and effects';
+
+  @override
+  String get studioDesignBorderGroup => 'Border and corners';
+
+  @override
+  String get studioDesignTypography => 'Typography';
+
+  @override
+  String get studioDesignSelection => 'Selected text';
+
+  @override
+  String get studioDesignSelectionHint =>
+      'Select a word or a variable in the canvas to style it.';
+
+  @override
+  String get studioDesignClearAppearance => 'Clear appearance';
+
+  @override
+  String get studioDesignDataFormat => 'Data format';
+
+  @override
+  String get studioDesignTableStyle => 'Table design';
+
+  @override
+  String get studioDesignCommon => 'Table defaults';
+
+  @override
+  String get studioDesignHeader => 'Header';
+
+  @override
+  String get studioDesignBody => 'Body';
+
+  @override
+  String get studioDesignStripe => 'Alternate rows';
+
+  @override
+  String get studioDesignRowRegion => 'Sample row';
+
+  @override
+  String get studioDesignColumnRegion => 'Column';
+
+  @override
+  String get studioDesignCellRegion => 'Cell pattern';
+
+  @override
+  String get studioDesignFooter => 'Totals footer';
+
+  @override
+  String get studioDesignFooterLabel => 'Total label';
+
+  @override
+  String get studioDesignFooterValue => 'Total value';
+
+  @override
+  String get studioDesignEmpty => 'Empty table';
+
+  @override
+  String get studioDesignRegion => 'Style target';
+
+  @override
+  String get studioDesignField => 'Variable';
+
+  @override
+  String get studioDesignFieldInText => 'Variable in text';
+
+  @override
+  String get studioDesignFooterField => 'Total source';
+
+  @override
+  String get studioDesignCellPattern => 'Cell text and variables';
+
+  @override
+  String get studioDesignCellInsert => 'Insert at end of cell pattern';
+
+  @override
+  String get studioDesignDatePattern => 'Date format';
+
+  @override
+  String get studioDesignCalendar => 'Calendar';
+
+  @override
+  String get studioDesignDecimals => 'Decimal places';
+
+  @override
+  String get studioDesignGrouped => 'Thousands separator';
+
+  @override
+  String get studioDesignPersianDigits => 'Persian digits';
+
+  @override
+  String get studioDesignCurrency => 'Record currency';
+
+  @override
+  String get studioDesignPrefix => 'Prefix';
+
+  @override
+  String get studioDesignSuffix => 'Suffix';
+
+  @override
+  String get studioDesignEmptyValue => 'Empty value text';
+
+  @override
+  String get studioDesignEmptyHide => 'Hide empty value';
+
+  @override
+  String get studioDesignTruth => 'True text';
+
+  @override
+  String get studioDesignFalsity => 'False text';
+
+  @override
+  String get studioDesignInherit => 'Inherited';
+
+  @override
+  String get studioDesignLocal => 'Custom values';
+
+  @override
+  String get studioDesignAllSides => 'All sides';
+
+  @override
+  String get studioDesignAllCorners => 'All corners';
+
+  @override
+  String get studioDesignHeight => 'Height';
+
+  @override
+  String get studioDesignMinWidth => 'Minimum width';
+
+  @override
+  String get studioDesignMaxWidth => 'Maximum width';
+
+  @override
+  String get studioDesignMinHeight => 'Minimum height';
+
+  @override
+  String get studioDesignMaxHeight => 'Maximum height';
+
+  @override
+  String get studioDesignSelf => 'Alignment in container';
+
+  @override
+  String get studioDesignJustify => 'Space distribution';
+
+  @override
+  String get studioDesignMarginTop => 'Top margin';
+
+  @override
+  String get studioDesignMarginRight => 'Right margin';
+
+  @override
+  String get studioDesignMarginBottom => 'Bottom margin';
+
+  @override
+  String get studioDesignMarginLeft => 'Left margin';
+
+  @override
+  String get studioDesignPaddingTop => 'Top padding';
+
+  @override
+  String get studioDesignPaddingRight => 'Right padding';
+
+  @override
+  String get studioDesignPaddingBottom => 'Bottom padding';
+
+  @override
+  String get studioDesignPaddingLeft => 'Left padding';
+
+  @override
+  String get studioDesignBackground => 'Background color';
+
+  @override
+  String get studioDesignBackgroundImage => 'Background image';
+
+  @override
+  String get studioDesignBackgroundSize => 'Image size';
+
+  @override
+  String get studioDesignBackgroundPosition => 'Image position';
+
+  @override
+  String get studioDesignBackgroundRepeat => 'Image repetition';
+
+  @override
+  String get studioDesignBorderStyle => 'Border type';
+
+  @override
+  String get studioDesignBorderColor => 'Border color';
+
+  @override
+  String get studioDesignBorderTop => 'Top border width';
+
+  @override
+  String get studioDesignBorderRight => 'Right border width';
+
+  @override
+  String get studioDesignBorderBottom => 'Bottom border width';
+
+  @override
+  String get studioDesignBorderLeft => 'Left border width';
+
+  @override
+  String get studioDesignRadiusTopLeft => 'Top-left radius';
+
+  @override
+  String get studioDesignRadiusTopRight => 'Top-right radius';
+
+  @override
+  String get studioDesignRadiusBottomRight => 'Bottom-right radius';
+
+  @override
+  String get studioDesignRadiusBottomLeft => 'Bottom-left radius';
+
+  @override
+  String get studioDesignOpacity => 'Opacity';
+
+  @override
+  String get studioDesignShadow => 'Box shadow';
+
+  @override
+  String get studioDesignFamily => 'Font family';
+
+  @override
+  String get studioDesignFallback => 'Fallback font';
+
+  @override
+  String get studioDesignSize => 'Font size';
+
+  @override
+  String get studioDesignWeight => 'Font weight';
+
+  @override
+  String get studioDesignItalic => 'Italic';
+
+  @override
+  String get studioDesignUnderline => 'Underline';
+
+  @override
+  String get studioDesignStrike => 'Strikethrough';
+
+  @override
+  String get studioDesignColor => 'Text color';
+
+  @override
+  String get studioDesignHighlight => 'Text highlight';
+
+  @override
+  String get studioDesignLineHeight => 'Line height';
+
+  @override
+  String get studioDesignLetterSpacing => 'Letter spacing';
+
+  @override
+  String get studioDesignWordSpacing => 'Word spacing';
+
+  @override
+  String get studioDesignParagraphBefore => 'Space before paragraph';
+
+  @override
+  String get studioDesignParagraphAfter => 'Space after paragraph';
+
+  @override
+  String get studioDesignIndent => 'Paragraph indent';
+
+  @override
+  String get studioDesignAlign => 'Text alignment';
+
+  @override
+  String get studioDesignDirection => 'Text direction';
+
+  @override
+  String get studioDesignWrap => 'Line wrapping';
+
+  @override
+  String get studioDesignBlock => 'Paragraph structure';
+
+  @override
+  String get studioDesignTransform => 'Letter case for Latin text';
+
+  @override
+  String get studioDesignTextShadow => 'Text shadow';
+
+  @override
+  String get studioDesignImageFit => 'Image fit';
+
+  @override
+  String get studioDesignTableLayout => 'Table width algorithm';
+
+  @override
+  String get studioDesignCollapse => 'Merge adjacent grid lines';
+
+  @override
+  String get studioDesignVertical => 'Vertical alignment';
+
+  @override
+  String get studioDesignTabular => 'Equal-width digits';
+
+  @override
+  String get studioDesignNegative => 'Negative text color';
+
+  @override
+  String get studioDesignColumnWidth => 'Column width or share';
+
+  @override
+  String get studioDesignColumnMode => 'Column width unit';
+
+  @override
+  String get studioDesignPrintShadow =>
+      'Shadows are shown on screen. The current PDF engine omits them.';
+
+  @override
+  String get studioDesignPreviewRegion => 'Selected table area';
+
+  @override
+  String get studioDesignSource => 'Record value';
+
+  @override
+  String get studioDesignJalali => 'Solar Hijri';
+
+  @override
+  String get studioDesignGregorian => 'Gregorian';
+
+  @override
+  String get studioDesignSlash => 'Year / month / day';
+
+  @override
+  String get studioDesignIso => 'Year-month-day';
+
+  @override
+  String get studioDesignStart => 'Start';
+
+  @override
+  String get studioDesignCenter => 'Center';
+
+  @override
+  String get studioDesignEnd => 'End';
+
+  @override
+  String get studioDesignStretch => 'Stretch';
+
+  @override
+  String get studioDesignBetween => 'Space between';
+
+  @override
+  String get studioDesignAround => 'Space around';
+
+  @override
+  String get studioDesignEvenly => 'Even spacing';
+
+  @override
+  String get studioDesignLeft => 'Left';
+
+  @override
+  String get studioDesignRight => 'Right';
+
+  @override
+  String get studioDesignTop => 'Top';
+
+  @override
+  String get studioDesignMiddle => 'Middle';
+
+  @override
+  String get studioDesignBottom => 'Bottom';
+
+  @override
+  String get studioDesignNone => 'None';
+
+  @override
+  String get studioDesignAuto => 'Automatic';
+
+  @override
+  String get studioDesignCover => 'Cover';
+
+  @override
+  String get studioDesignContain => 'Contain';
+
+  @override
+  String get studioDesignFill => 'Fill';
+
+  @override
+  String get studioDesignNoRepeat => 'No repeat';
+
+  @override
+  String get studioDesignRepeat => 'Repeat';
+
+  @override
+  String get studioDesignRepeatX => 'Repeat horizontally';
+
+  @override
+  String get studioDesignRepeatY => 'Repeat vertically';
+
+  @override
+  String get studioDesignSolid => 'Solid';
+
+  @override
+  String get studioDesignDashed => 'Dashed';
+
+  @override
+  String get studioDesignDotted => 'Dotted';
+
+  @override
+  String get studioDesignYekan => 'Yekan Bakh';
+
+  @override
+  String get studioDesignVazirmatn => 'Vazirmatn';
+
+  @override
+  String get studioDesignLatin => 'Latin default';
+
+  @override
+  String get studioDesignRtl => 'Right to left';
+
+  @override
+  String get studioDesignLtr => 'Left to right';
+
+  @override
+  String get studioDesignJustifyText => 'Justify';
+
+  @override
+  String get studioDesignNormal => 'Natural wrap';
+
+  @override
+  String get studioDesignPreserve => 'Preserve spaces and lines';
+
+  @override
+  String get studioDesignBreak => 'Wrap long words';
+
+  @override
+  String get studioDesignSingle => 'Single line';
+
+  @override
+  String get studioDesignEllipsis => 'Single line with ellipsis';
+
+  @override
+  String get studioDesignHeading => 'Heading';
+
+  @override
+  String get studioDesignParagraph => 'Paragraph';
+
+  @override
+  String get studioDesignNumbered => 'Numbered list';
+
+  @override
+  String get studioDesignBulleted => 'Bulleted list';
+
+  @override
+  String get studioDesignUppercase => 'Uppercase';
+
+  @override
+  String get studioDesignLowercase => 'Lowercase';
+
+  @override
+  String get studioDesignFixed => 'Fixed pixels';
+
+  @override
+  String get studioDesignRatio => 'Relative share';
+
+  @override
+  String get studioDesignColorHint => 'Hex color';
+
+  @override
+  String get studioDesignNumberHint => 'Enter a valid value';
+
+  @override
+  String get studioDesignOn => 'On';
+
+  @override
+  String get studioDesignOff => 'Off';
+
+  @override
+  String get studioDesignMoveEarlier => 'Move column earlier';
+
+  @override
+  String get studioDesignMoveLater => 'Move column later';
 }
