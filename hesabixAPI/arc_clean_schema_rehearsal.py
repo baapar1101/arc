@@ -346,6 +346,46 @@ def rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid):
             upgrade_candidate(op)
             if state(conn)!=(False,True,True):
                 raise RuntimeError("Draft upgrade state mismatch")
+            receipt["phase"] = "alembic_index_draft_catalog_drift"
+            drift_cases = {
+                "wrong_json_key": (
+                    "DROP INDEX public.ix_documents_business_person_v1_candidate",
+                    """CREATE INDEX ix_documents_business_person_v1_candidate
+                       ON public.documents (business_id,
+                         public.arc_person_id_int4_v1_candidate(extra_info::jsonb->>'person_ id'))""",
+                ),
+                "changed_function_body": (
+                    """CREATE OR REPLACE FUNCTION public.arc_person_id_int4_v1_candidate(value text)
+                       RETURNS integer LANGUAGE plpgsql IMMUTABLE STRICT
+                       PARALLEL UNSAFE SECURITY INVOKER SET search_path = pg_catalog
+                       AS $function$ BEGIN RETURN NULL; END; $function$""",
+                ),
+                "unexpected_public_execute": (
+                    "GRANT EXECUTE ON FUNCTION public.arc_person_id_int4_v1_candidate(text) TO PUBLIC",
+                ),
+            }
+            refused = []
+            for label, statements in drift_cases.items():
+                with conn.begin_nested() as drift:
+                    try:
+                        for statement in statements:
+                            op.execute(statement)
+                        try:
+                            downgrade_candidate(op)
+                        except RuntimeError as exc:
+                            if str(exc)!="Candidate index or routine contract mismatch":
+                                raise
+                        else:
+                            raise RuntimeError(f"Draft accepted catalog drift: {label}")
+                        if state(conn)!=(False,True,True):
+                            raise RuntimeError(f"Draft refusal changed catalog: {label}")
+                        refused.append(label)
+                    finally:
+                        if drift.is_active:
+                            drift.rollback()
+            receipt["alembic_index_draft_catalog_drift_refused"] = refused
+            receipt["alembic_index_draft_catalog_drift_verified"] = True
+            receipt["phase"] = "alembic_index_draft_clean_roundtrip"
             downgrade_candidate(op)
             if state(conn)!=(True,False,False):
                 raise RuntimeError("Draft downgrade state mismatch")
