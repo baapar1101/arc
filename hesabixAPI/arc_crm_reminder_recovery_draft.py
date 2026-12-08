@@ -119,3 +119,137 @@ def review_candidates(conn, business_id, stale_before, *, limit=100):
          ORDER BY r.claimed_at,d.id
          LIMIT :limit
     """), dict(business_id=business_id,stale_before=stale_before,limit=limit)).mappings().all()
+
+
+# CI-only Alembic Operations entrypoints. No revision is registered in the
+# active graph. The fingerprint is a rehearsal receipt, not a live approval.
+FIXTURE_ROLE_MAPPING = {
+    "migration_role": "arc_clean_owner",
+    "runtime_role": "arc_clean_worker_login",
+    "grant_role": "arc_clean_worker",
+}
+
+
+def _migration_fixture(op, mapping):
+    import os
+    from arc_clean_schema_rehearsal import check_fixture, validate_environment
+    if mapping != FIXTURE_ROLE_MAPPING:
+        raise RuntimeError("Explicit fixture recovery role mapping required")
+    marker, _ = validate_environment(os.environ)
+    conn = op.get_bind()
+    if conn.dialect.name != "postgresql" or not conn.in_transaction():
+        raise RuntimeError("Transactional PostgreSQL fixture required")
+    check_fixture(conn, marker, require_empty=False)
+    if conn.get_isolation_level() != "READ COMMITTED":
+        raise RuntimeError("READ COMMITTED required")
+    if int(conn.scalar(text("SHOW server_version_num"))) < 160000:
+        raise RuntimeError("PostgreSQL 16+ required")
+    op.execute("SET LOCAL lock_timeout = '5s'")
+    # Always lock the parent before the ledger. Ordinary claims insert into
+    # the parent first, so use the same order for lifecycle operations.
+    op.execute("LOCK TABLE public.crm_reminder_dedup IN SHARE ROW EXCLUSIVE MODE")
+    rows = conn.execute(text("""
+        SELECT rolname,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,
+               rolreplication,rolbypassrls
+          FROM pg_roles WHERE rolname IN (:owner,:login,:grant_role)
+    """), {"owner":mapping["migration_role"],"login":mapping["runtime_role"],
+           "grant_role":mapping["grant_role"]}).all()
+    if {r[0]:tuple(r[1:]) for r in rows} != {
+        mapping["migration_role"]:(True,False,False,False,False,False),
+        mapping["runtime_role"]:(True,False,False,False,False,False),
+        mapping["grant_role"]:(False,False,False,False,False,False),
+    }:
+        raise RuntimeError("Unexpected recovery role attributes")
+    role = conn.execute(text("""
+        SELECT pg_has_role(:login,:grant_role,'USAGE'),
+               pg_has_role(:login,:owner,'MEMBER'),
+               pg_has_role(:grant_role,:owner,'MEMBER'),
+               has_schema_privilege(:login,'public','USAGE'),
+               has_schema_privilege(:login,'public','CREATE'),
+               has_table_privilege(:login,'public.crm_reminder_dedup','SELECT'),
+               has_table_privilege(:login,'public.crm_reminder_dedup','INSERT'),
+               has_table_privilege(:login,'public.crm_reminder_dedup','UPDATE'),
+               has_table_privilege(:login,'public.crm_reminder_dedup','DELETE'),
+               has_sequence_privilege(:login,pg_get_serial_sequence(
+                   'public.crm_reminder_dedup','id'),'USAGE')
+    """), {"owner":mapping["migration_role"],"login":mapping["runtime_role"],
+           "grant_role":mapping["grant_role"]}).one()
+    if tuple(role)!=(True,False,False,True,False,True,True,False,False,True):
+        raise RuntimeError("Unexpected recovery runtime privileges")
+    parent = conn.execute(text("""
+        SELECT pg_get_userbyid(c.relowner),c.relkind,
+               EXISTS (SELECT 1 FROM pg_constraint k WHERE k.conrelid=c.oid
+                   AND k.contype='u' AND k.convalidated AND NOT k.condeferrable
+                   AND pg_get_constraintdef(k.oid)=
+                       'UNIQUE (business_id, entity_type, entity_id, reminder_key)')
+          FROM pg_class c WHERE c.oid=to_regclass('public.crm_reminder_dedup')
+    """)).one()
+    if tuple(parent)!=(mapping["migration_role"],"r",True):
+        raise RuntimeError("Recovery parent contract mismatch")
+    return conn, marker
+
+
+def _migration_state(conn):
+    return tuple(conn.execute(text("""
+        SELECT to_regclass(:table) IS NOT NULL,
+               to_regprocedure(:routine) IS NOT NULL
+    """), {"table":TABLE,"routine":GUARD_FUNCTION}).one())
+
+
+def _migration_fingerprint(conn, marker):
+    from arc_clean_schema_rehearsal import schema_manifest, security_manifest
+    # Conservative whole-fixture comparison: unrelated schema/ACL changes
+    # also refuse downgrade. No row data is exported in this receipt.
+    return {"schema_sha256":schema_manifest(conn)["sha256"],
+            "security_sha256":security_manifest(conn,marker)["sha256"]}
+
+
+def upgrade_recovery_candidate(op, *, release_role_mapping):
+    conn, marker = _migration_fixture(op, release_role_mapping)
+    if _migration_state(conn)!=(False,False):
+        raise RuntimeError("Recovery candidate objects must be absent")
+    baseline = _migration_fingerprint(conn, marker)
+    op.execute(CREATE_LEDGER)
+    op.execute(CREATE_TRANSITION_FUNCTION)
+    op.execute(CREATE_TRANSITION_TRIGGER)
+    op.execute(f"REVOKE ALL ON FUNCTION {GUARD_FUNCTION} FROM PUBLIC")
+    op.execute(f"GRANT SELECT,INSERT (dedup_id) ON {TABLE} TO arc_clean_worker")
+    op.execute(f"GRANT UPDATE (state) ON {TABLE} TO arc_clean_worker")
+    if _migration_state(conn)!=(True,True):
+        raise RuntimeError("Recovery candidate installation incomplete")
+    # Verify effective column ACL, trigger binding and restricted execution.
+    role = conn.execute(text("""
+        SELECT has_table_privilege('arc_clean_worker_login',:table,'SELECT'),
+               has_table_privilege('arc_clean_worker_login',:table,'INSERT'),
+               has_table_privilege('arc_clean_worker_login',:table,'UPDATE'),
+               has_table_privilege('arc_clean_worker_login',:table,'DELETE'),
+               has_column_privilege('arc_clean_worker_login',:table,'dedup_id','INSERT'),
+               has_column_privilege('arc_clean_worker_login',:table,'state','UPDATE'),
+               has_column_privilege('arc_clean_worker_login',:table,'resolved_at','UPDATE'),
+               has_function_privilege('arc_clean_worker_login',:routine,'EXECUTE'),
+               EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgrelid=to_regclass(:table)
+                   AND t.tgfoid=to_regprocedure(:routine) AND NOT t.tgisinternal
+                   AND t.tgenabled='O' AND t.tgtype=23)
+    """), {"table":TABLE,"routine":GUARD_FUNCTION}).one()
+    if tuple(role)!=(True,False,False,False,True,True,False,False,True):
+        raise RuntimeError("Recovery trigger or runtime ACL contract mismatch")
+    return {"before":baseline,"installed":_migration_fingerprint(conn,marker),
+            "live_migration_authorized":False}
+
+
+def downgrade_recovery_candidate(op, *, release_role_mapping, upgrade_receipt):
+    conn, marker = _migration_fixture(op, release_role_mapping)
+    if _migration_state(conn)!=(True,True):
+        raise RuntimeError("Expected complete recovery candidate")
+    op.execute(f"LOCK TABLE {TABLE} IN ACCESS EXCLUSIVE MODE")
+    if (not isinstance(upgrade_receipt,dict)
+            or upgrade_receipt.get("live_migration_authorized") is not False
+            or _migration_fingerprint(conn,marker)!=upgrade_receipt.get("installed")):
+        raise RuntimeError("Recovery candidate catalog or ACL drift")
+    if conn.scalar(text(f"SELECT EXISTS (SELECT 1 FROM {TABLE})")):
+        raise RuntimeError("Recovery history exists; destructive downgrade refused")
+    op.execute(f"DROP TABLE {TABLE}")
+    op.execute(f"DROP FUNCTION {GUARD_FUNCTION}")
+    if (_migration_state(conn)!=(False,False)
+            or _migration_fingerprint(conn,marker)!=upgrade_receipt.get("before")):
+        raise RuntimeError("Recovery downgrade baseline mismatch")
