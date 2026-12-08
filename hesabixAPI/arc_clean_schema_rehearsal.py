@@ -454,6 +454,159 @@ def rehearse_api_routes(fixture, marker, tables, receipt):
     receipt["api_router_smoke_verified"] = True
 
 
+def rehearse_tenant_routes(fixture, marker, tables, receipt):
+    """Use real independent app sessions on the disposable DB; no shared transaction."""
+    receipt["phase"] = "tenant_router_import"
+    import sqlalchemy as sa
+    from secrets import token_hex
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from sqlalchemy.orm import Session
+    from adapters.db.session import Base, engine
+    from adapters.db.models.user import User
+    from adapters.db.models.business import Business, BusinessType, BusinessField
+    from adapters.db.models.business_permission import BusinessPermission
+    from adapters.db.models.currency import Currency
+    from adapters.db.models.account import Account
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.crm import CrmProcessDefinition, CrmProcessStage, Lead
+    from adapters.api.v1 import accounts, crm
+    from app.core.security import hash_api_key
+    from app.core.cache import get_cache
+
+    if set(tables) != {t.name for t in Base.metadata.tables.values()}:
+        receipt["tenant_router_extra_models"] = sorted({t.name for t in Base.metadata.tables.values()} - set(tables))
+        raise RuntimeError("Tenant router imports changed qualified model inventory")
+    if (engine.url.host, engine.url.port, engine.url.database,
+        engine.url.username, engine.url.password) != (HOST, PORT, DATABASE, OWNER, PASSWORD):
+        raise RuntimeError("Application engine target mismatch")
+    with fixture.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+        check_reference_rows(conn, tables)
+    with engine.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+    if get_cache().enabled:
+        raise RuntimeError("Redis must remain disabled")
+    receipt["phase"] = "tenant_fixture_seed"
+    keys = {role: token_hex(32) for role in ("owner_a", "owner_b", "reader_a")}
+    ids = {}
+    with Session(fixture) as session:
+        currency = session.scalars(sa.select(Currency).where(Currency.code == "IRR")).one()
+        for role in keys:
+            user = User(first_name="CI", last_name=role, email=role+"@example.invalid",
+                        password_hash="not-a-login-hash", referral_code="arc-"+role)
+            session.add(user)
+            session.flush()
+            ids[role] = user.id
+            session.add(ApiKey(user_id=user.id, key_hash=hash_api_key(keys[role]), key_type="session"))
+        for suffix in ("a", "b"):
+            owner = ids["owner_"+suffix]
+            business = Business(name="CI tenant "+suffix, business_type=BusinessType.COMPANY,
+                                business_field=BusinessField.SERVICE, owner_id=owner,
+                                default_currency_id=currency.id)
+            session.add(business)
+            session.flush()
+            ids["business_"+suffix] = business.id
+            session.add(Account(name="CI tenant private "+suffix, code="CI-private-"+suffix,
+                                account_type="0", business_id=business.id))
+            proc = CrmProcessDefinition(business_id=business.id, process_type="lead_funnel",
+                                        code="CI-funnel", name="CI funnel "+suffix,
+                                        is_default=False, is_active=True, created_by_user_id=owner)
+            session.add(proc)
+            session.flush()
+            stage = CrmProcessStage(process_definition_id=proc.id, stage_code="new",
+                                    name="CI new", order_index=0, is_win=False, is_lost=False)
+            session.add(stage)
+            session.flush()
+            ids["proc_"+suffix] = proc.id
+            ids["stage_"+suffix] = stage.id
+            session.add(Lead(business_id=business.id, process_definition_id=proc.id,
+                             stage_id=stage.id, code="CI-lead-"+suffix, name="CI lead "+suffix,
+                             created_by_user_id=owner))
+        session.add(BusinessPermission(business_id=ids["business_a"], user_id=ids["reader_a"],
+                                       business_permissions={"join":True,"crm":{"view":True},
+                                                             "chart_of_accounts":{"view":True}}))
+        session.commit()
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.include_router(accounts.router, prefix="/api/v1")
+    app.include_router(crm.router, prefix="/api/v1")
+    # No dependency overrides: decorators open independent real app sessions.
+    count = 0
+    def expect(response, status):
+        nonlocal count
+        if response.status_code != status:
+            receipt["unexpected_http_status"] = response.status_code
+            receipt["expected_http_status"] = status
+            raise RuntimeError("Tenant API status mismatch")
+        count += 1
+        body = response.json()
+        if status == 200 and body.get("success") is not True:
+            raise RuntimeError("Tenant API success envelope mismatch")
+        return body.get("data")
+
+    def headers(role, business=None):
+        h = {"Authorization":"ApiKey "+keys[role], "Accept-Language":"fa", "X-Calendar-Type":"gregorian"}
+        if business is not None:
+            h["X-Business-ID"] = str(business)
+        return h
+
+    a, b = ids["business_a"], ids["business_b"]
+    def crm_path(bid, path):
+        return f"/api/v1/crm/businesses/{bid}/{path}"
+    def account_path(bid):
+        return f"/api/v1/accounts/business/{bid}"
+
+    with TestClient(app) as client:
+        receipt["phase"] = "tenant_account_visibility"
+        for role, bid, suffix in (("owner_a",a,"a"),("owner_b",b,"b"),("reader_a",a,"a")):
+            rows = expect(client.get(account_path(bid),headers=headers(role,bid)),200)["items"]
+            private = [row for row in rows if row["business_id"] is not None]
+            if len(rows)!=11 or len(private)!=1 or private[0]["code"]!="CI-private-"+suffix or private[0]["business_id"]!=bid:
+                raise RuntimeError("Cross-tenant account visibility mismatch")
+        expect(client.get(account_path(b),headers=headers("owner_a",b)),403)
+        expect(client.get(account_path(b),headers=headers("reader_a",a)),403)
+        receipt["tenant_account_visibility_verified"] = True
+
+        receipt["phase"] = "tenant_crm_visibility"
+        for role,bid,suffix in (("owner_a",a,"a"),("owner_b",b,"b"),("reader_a",a,"a")):
+            result = expect(client.get(crm_path(bid,"leads"),headers=headers(role,bid)),200)
+            if result["total"]!=1 or len(result["items"])!=1 or result["items"][0]["code"]!="CI-lead-"+suffix:
+                raise RuntimeError("Cross-tenant CRM lead visibility mismatch")
+        expect(client.get(crm_path(b,"leads"),headers=headers("owner_a",b)),403)
+        summary = expect(client.get(crm_path(a,"summary"),headers=headers("owner_a",a)),200)
+        if summary["total_leads"]!=1 or summary["total_deals"]!=0:
+            raise RuntimeError("Tenant CRM summary mismatch")
+        receipt["tenant_crm_visibility_verified"] = True
+
+        receipt["phase"] = "tenant_crm_write_permissions"
+        payload = {"process_type":"sales_pipeline","code":"CI-new-pipeline","name":"CI new pipeline",
+                   "stages":[{"stage_code":"new","name":"CI new"}]}
+        expect(client.post(crm_path(a,"process-definitions"),headers=headers("reader_a",a),json=payload),403)
+        expect(client.post(crm_path(b,"process-definitions"),headers=headers("owner_a",b),json=payload),403)
+        created = expect(client.post(crm_path(a,"process-definitions"),headers=headers("owner_a",a),json=payload),200)
+        if created["business_id"]!=a or created["code"]!="CI-new-pipeline" or len(created["stages"])!=1:
+            raise RuntimeError("CRM process write response mismatch")
+        expect(client.get(crm_path(b,f"process-definitions/{created['id']}/stages"),headers=headers("owner_b",b)),404)
+        receipt["tenant_crm_write_permissions_verified"] = True
+
+    receipt["phase"] = "tenant_committed_scope_verification"
+    with fixture.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+        processes = conn.execute(sa.select(CrmProcessDefinition.business_id,CrmProcessDefinition.code)
+                                 .order_by(CrmProcessDefinition.business_id,CrmProcessDefinition.code)).all()
+        if set(map(tuple,processes))!={(a,"CI-funnel"),(b,"CI-funnel"),(a,"CI-new-pipeline")} or len(processes)!=3:
+            raise RuntimeError("Unexpected committed CRM process writes")
+        if conn.scalar(sa.select(sa.func.count(Lead.id)))!=2:
+            raise RuntimeError("Unexpected CRM lead count")
+        if conn.scalar(sa.text("SELECT to_regclass('public.alembic_version') IS NULL")) is not True:
+            raise RuntimeError("Unexpected migration stamp")
+    engine.dispose()
+    receipt["tenant_http_scenarios_passed"] = count
+    receipt["tenant_router_smoke_verified"] = True
+    receipt["tenant_fixture_disposal_required"] = True
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -572,6 +725,7 @@ def run(receipt, marker):
         rehearse_reference_seed(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
+        rehearse_tenant_routes(fixture, marker, tables, receipt)
         receipt["phase"] = "complete"
         receipt["rehearsal_passed"] = True
     finally:
@@ -585,7 +739,7 @@ def main():
                "historical_schema_equivalence_verified":False,
                "reference_seed_verified":False,"migration_history_verified":False,
                "orm_smoke_verified":False,"orm_mappers_configured":False,
-               "api_router_smoke_verified":False,
+               "api_router_smoke_verified":False,"tenant_router_smoke_verified":False,
                "live_bootstrap_authorized":False,"production_ready":False}
     try:
         marker, commit = validate_environment(os.environ)

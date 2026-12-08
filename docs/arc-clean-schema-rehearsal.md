@@ -100,3 +100,22 @@ two score rows, then roll back and compare committed reference rows from
 a fresh connection. No public listener, full application startup, real
 Redis, deployment middleware, tenant authorization or full CRM API
 qualification is implied. No migration stamp.
+
+## Two-tenant CRM and accounting rehearsal
+
+Run 8 (48020946127) verified all 13 selected authenticated API scenarios.
+This additional final experiment uses actual application sessions, including
+the independent connections opened by the business-access decorators.
+Two synthetic tenants with separate owners and a read-only member of A are
+committed to the marked disposable fixture after the previous rollback
+tests. Selected real account list and CRM lead list/summary routes must
+return only the requested authorized tenant's private records plus global
+accounts where appropriate. Forged cross-tenant headers/paths and member
+writes must be rejected. An owner creates one CRM process and stage;
+another tenant's stage lookup must return 404. Verify committed process
+and lead counts and absence of migration stamp. This experiment does NOT
+roll back the committed fixture data: the existing CI container removal
+trap disposes the whole synthetic database. Never reuse it. No real
+tenants, external API, live credentials, deployment middleware, full
+accounting posting or general authorization proof. Router imports that
+change the qualified metadata inventory fail closed before fixture writes.
