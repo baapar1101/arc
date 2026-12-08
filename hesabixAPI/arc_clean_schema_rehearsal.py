@@ -2870,6 +2870,144 @@ def rehearse_notification_reference_overlay(fixture, marker, tables, receipt):
     receipt["notification_reference_historical_policy_equivalence_verified"] = False
 
 
+def ai_reference_rows():
+    """Pinned global prompts and disabled evaluation schedule; no credentials."""
+    from pathlib import Path
+    from hashlib import sha1
+    root = Path(__file__).resolve().parent
+    sources = {
+        "adapters/db/seed_data/ai_default_prompts.py":"74db7e25f4d1b9d9761c49f362ca7940158cf8f0",
+        "app/services/ai/ai_accounting_domain_prompt.py":"5544d53d5b18130d7fad7ce8279708841575b788",
+        "app/services/ai/ai_query_filter_prompt.py":"5f135e40246f6f451743a23ac292b9911e13f62c",
+        "app/services/ai/ai_role_security_prompt.py":"2a2dfee6e69cd1312cc154337324a1cf3ed63d46",
+        "app/services/ai/ai_tool_routing_prompt.py":"ef51a37efb74d46287178eba7a1d1bee2cc41839",
+        "app/services/ai/ai_visualization_prompt.py":"0f988a748d3fbae7b9be443e3f161b40f8e7d1da",
+        "app/services/ai/ai_workflow_prompt.py":"457ad8bc4eb2d28e873826ea9ba7511a3c73d7ef",
+        "migrations/versions/20260714_000001_ai_prompts_language_policy.py":"bf703368f3567139edc4ac5daa2e21e2790ec0ff",
+        "migrations/versions/20260819_000001_ai_memory_identity_prompt.py":"74e1c2c6322c331db1525b968cb484896753acd1",
+        "migrations/versions/20260627_000001_ai_phase7_schedule.py":"901b7afeb95648517c3c89e467b27ac038d8fbd3",
+    }
+    for path,expected in sources.items():
+        data = (root/path).read_bytes()
+        if sha1(b"blob "+str(len(data)).encode("ascii")+b"\x00"+data).hexdigest()!=expected:
+            raise RuntimeError("Reviewed AI reference source changed")
+    from adapters.db.seed_data.ai_default_prompts import AI_DEFAULT_PROMPT_ROWS, SCHEDULED_TASK_PROMPT_KEYS
+    from collections import Counter
+    prompts = [dict(row,user_id=None,is_default=True,is_active=True)
+               for row in AI_DEFAULT_PROMPT_ROWS]
+    keys = {row["prompt_key"] for row in prompts}
+    if len(prompts)!=46 or len(keys)!=46 or not set(SCHEDULED_TASK_PROMPT_KEYS.values())<=keys:
+        raise RuntimeError("AI prompt inventory mismatch")
+    if Counter(row["role"] for row in prompts)!={"user":39,"operator":4,"admin":3}:
+        raise RuntimeError("AI prompt role inventory mismatch")
+    if any(not row["content"].strip() for row in prompts):
+        raise RuntimeError("Empty AI prompt definition")
+    schedule = dict(id=1,enabled=False,cron_expression="0 3 * * *",
+        timezone="Asia/Tehran",business_id=None,min_pass_rate=70,
+        last_run_id=None,last_run_at=None,last_pass_rate=None)
+    return prompts,schedule
+
+
+def apply_ai_reference_overlay(conn, marker, prompts, schedule):
+    """Fixture-only, non-overwriting global reference inserts."""
+    import sqlalchemy as sa
+    from adapters.db.models.ai_prompt import AIPrompt
+    from adapters.db.models.ai_eval_schedule import AIEvalSchedule
+    check_fixture(conn,marker,require_empty=False)
+    conn.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
+    conn.exec_driver_sql("LOCK TABLE public.ai_prompts, public.ai_eval_schedule IN SHARE ROW EXCLUSIVE MODE")
+    pending = []
+    for model,rows,key in ((AIPrompt,prompts,"prompt_key"),(AIEvalSchedule,[schedule],"id")):
+        table = model.__table__
+        for row in rows:
+            matches = conn.execute(sa.select(table).where(table.c[key]==row[key])).mappings().all()
+            if len(matches)>1:
+                raise RuntimeError("Ambiguous AI reference key")
+            if not matches:
+                pending.append((table,row))
+            elif any(matches[0][k]!=v for k,v in row.items()):
+                raise RuntimeError("Existing AI reference conflicts")
+    for table,row in pending:
+        conn.execute(sa.insert(table).values(**row))
+    return len(pending)
+
+
+def rehearse_ai_reference_overlay(fixture, marker, tables, receipt):
+    """Verify prompt scope and disabled schedule without invoking AI or jobs."""
+    import sqlalchemy as sa
+    from collections import Counter
+    from adapters.db.models.ai_prompt import AIPrompt
+    from adapters.db.models.ai_eval_schedule import AIEvalSchedule
+    from adapters.db.models.user import User
+    prompts,schedule = ai_reference_rows()
+    receipt["phase"] = "ai_reference_overlay"
+    with fixture.connect() as conn:
+        check_fixture(conn,marker,require_empty=False)
+        before = check_reference_rows(conn,tables)
+        def snapshot():
+            return [conn.execute(sa.select(m.__table__).order_by(m.__table__.c.id)).all()
+                    for m in (AIPrompt,AIEvalSchedule)]
+        try:
+            if apply_ai_reference_overlay(conn,marker,prompts,schedule)!=47:
+                raise RuntimeError("AI reference insert count mismatch")
+            first = snapshot()
+            if [len(rows) for rows in first]!=[46,1]:
+                raise RuntimeError("AI reference catalog mismatch")
+            if apply_ai_reference_overlay(conn,marker,prompts,schedule)!=0 or snapshot()!=first:
+                raise RuntimeError("AI reference overlay not idempotent")
+
+            def reject(change):
+                with conn.begin_nested() as drift:
+                    try:
+                        change()
+                        prior=snapshot()
+                        try:
+                            with conn.begin_nested():
+                                apply_ai_reference_overlay(conn,marker,prompts,schedule)
+                        except RuntimeError as exc:
+                            if str(exc)!="Existing AI reference conflicts":
+                                raise
+                        else:
+                            raise RuntimeError("Unsafe AI reference overlay accepted")
+                        if snapshot()!=prior:
+                            raise RuntimeError("Refused AI overlay changed rows")
+                    finally:
+                        if drift.is_active:
+                            drift.rollback()
+
+            reject(lambda:conn.exec_driver_sql("UPDATE public.ai_prompts SET content='CI modified' WHERE prompt_key='chat.user.base'"))
+            reject(lambda:conn.exec_driver_sql("UPDATE public.ai_eval_schedule SET enabled=true WHERE id=1"))
+
+            def user_owned_prompt():
+                user_id=conn.execute(sa.insert(User.__table__).values(
+                    first_name="CI",email="arc-ai-reference@example.invalid",
+                    password_hash="not-a-login-hash",referral_code="arc-ai-reference"
+                ).returning(User.__table__.c.id)).scalar_one()
+                conn.execute(sa.update(AIPrompt.__table__).where(
+                    AIPrompt.__table__.c.prompt_key=="chat.user.base"
+                ).values(user_id=user_id,is_default=False))
+            reject(user_owned_prompt)
+            if snapshot()!=first:
+                raise RuntimeError("AI reference drift tests did not restore rows")
+            for table_name in ("ai_provider_credentials","ai_configs","ai_eval_runs"):
+                if conn.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM public."+table_name+")")):
+                    raise RuntimeError("Unexpected AI credential, config or run rows")
+            receipt["ai_reference_prompt_count"] = len(prompts)
+            receipt["ai_reference_role_counts"] = dict(Counter(row["role"] for row in prompts))
+            receipt["ai_reference_schedule_disabled_verified"] = True
+            receipt["ai_reference_refusals_verified"] = 3
+            receipt["ai_reference_no_credentials_or_runs_verified"] = True
+            receipt["ai_reference_idempotency_verified"] = True
+        finally:
+            conn.rollback()
+        check_fixture(conn,marker,require_empty=False)
+        if check_reference_rows(conn,tables)!=before:
+            raise RuntimeError("AI reference overlay rollback changed base rows")
+    receipt["ai_reference_rollback_verified"] = True
+    receipt["ai_reference_overlay_verified"] = True
+    receipt["ai_reference_complete"] = False
+
+
 def rehearse_reference_seed(fixture, marker, tables, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -3440,6 +3578,7 @@ def run(receipt, marker):
         rehearse_reference_seed(fixture, marker, tables, receipt)
         rehearse_account_reference_overlay(fixture, marker, tables, receipt)
         rehearse_notification_reference_overlay(fixture, marker, tables, receipt)
+        rehearse_ai_reference_overlay(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
