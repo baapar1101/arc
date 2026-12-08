@@ -1,0 +1,151 @@
+"""CI-only Alembic Operations draft; deliberately outside migrations/versions.
+
+Never import into the active migration graph or run on a live database.
+The eventual revision needs independently reviewed role mapping, rollout,
+lock duration and historical-schema equivalence.
+"""
+import re
+
+import sqlalchemy as sa
+
+LEGACY = "ix_documents_extra_info_person_id"
+CANDIDATE = "ix_documents_business_person_v1_candidate"
+ROUTINE = "arc_person_id_int4_v1_candidate"
+RUNTIME = "arc_clean_runtime"
+
+
+def _fixture(op):
+    import os
+    from arc_clean_schema_rehearsal import check_fixture, validate_environment
+    marker, _ = validate_environment(os.environ)
+    conn = op.get_bind()
+    if conn.dialect.name != "postgresql" or not conn.in_transaction():
+        raise RuntimeError("Transactional PostgreSQL fixture required")
+    check_fixture(conn, marker, require_empty=False)
+    if int(conn.scalar(sa.text("SHOW server_version_num"))) < 160000:
+        raise RuntimeError("PostgreSQL 16+ required")
+    role = conn.execute(sa.text("""
+        SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
+               rolreplication, rolbypassrls,
+               pg_has_role('arc_clean_runtime','arc_clean_owner','MEMBER')
+          FROM pg_roles WHERE rolname='arc_clean_runtime'
+    """)).one()
+    if tuple(role) != (False, False, False, False, False, False, False):
+        raise RuntimeError("Unexpected fixture runtime role")
+    op.execute("SET LOCAL lock_timeout = '5s'")
+    op.execute("LOCK TABLE public.documents IN SHARE ROW EXCLUSIVE MODE")
+    return conn
+
+
+def state(conn):
+    return tuple(conn.execute(sa.text("""
+        SELECT to_regclass('public.ix_documents_extra_info_person_id') IS NOT NULL,
+               to_regclass('public.ix_documents_business_person_v1_candidate') IS NOT NULL,
+               to_regprocedure('public.arc_person_id_int4_v1_candidate(text)') IS NOT NULL
+    """)).one())
+
+
+def _legacy_contract(conn):
+    row = conn.execute(sa.text("""
+        SELECT i.indisvalid AND i.indisready AND NOT i.indisunique
+               AND i.indnkeyatts=1 AND i.indnatts=1
+               AND i.indkey[0]=0 AND am.amname='btree',
+               pg_get_expr(i.indexprs,i.indrelid),
+               pg_get_expr(i.indpred,i.indrelid)
+          FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+          JOIN pg_am am ON am.oid=c.relam
+         WHERE i.indexrelid=to_regclass('public.ix_documents_extra_info_person_id')
+           AND i.indrelid=to_regclass('public.documents')
+    """)).one()
+    compact = lambda value: re.sub(r"[\s()]", "", value or "")
+    if (row[0] is not True or
+            compact(row[1]) != "extra_info::jsonb->>'person_id'::text::integer" or
+            compact(row[2]) != "extra_infoISNOTNULL"):
+        raise RuntimeError("Historical index definition mismatch")
+
+
+def _candidate_contract(conn):
+    row = conn.execute(sa.text("""
+        SELECT i.indisvalid AND i.indisready AND NOT i.indisunique
+               AND i.indnkeyatts=2 AND i.indnatts=2
+               AND i.indkey[0]=a.attnum AND i.indkey[1]=0
+               AND i.indpred IS NULL AND am.amname='btree'
+               AND i.indexprs IS NOT NULL
+          FROM pg_index i JOIN pg_class idx ON idx.oid=i.indexrelid
+          JOIN pg_am am ON am.oid=idx.relam
+          JOIN pg_attribute a ON a.attrelid=i.indrelid AND a.attname='business_id'
+         WHERE i.indexrelid=to_regclass('public.ix_documents_business_person_v1_candidate')
+           AND i.indrelid=to_regclass('public.documents')
+    """)).scalar_one()
+    routine = conn.scalar(sa.text("""
+        SELECT p.provolatile='i' AND p.proisstrict AND NOT p.prosecdef
+               AND p.proparallel='u'
+               AND p.proconfig @> ARRAY['search_path=pg_catalog']::text[]
+               AND has_function_privilege('arc_clean_runtime',p.oid,'EXECUTE')
+               AND NOT EXISTS (
+                   SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+                    WHERE a.grantee=0 AND a.privilege_type='EXECUTE'
+               )
+          FROM pg_proc p
+         WHERE p.oid=to_regprocedure('public.arc_person_id_int4_v1_candidate(text)')
+    """))
+    if row is not True or routine is not True:
+        raise RuntimeError("Candidate index or routine contract mismatch")
+
+
+def upgrade_candidate(op):
+    conn = _fixture(op)
+    if state(conn) != (True,False,False):
+        raise RuntimeError("Expected exact historical baseline")
+    _legacy_contract(conn)
+    op.execute("""
+        CREATE FUNCTION public.arc_person_id_int4_v1_candidate(value text)
+        RETURNS integer
+        LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL UNSAFE SECURITY INVOKER
+        SET search_path = pg_catalog
+        AS $function$
+        BEGIN
+            RETURN value::integer;
+        EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range THEN
+            RETURN NULL;
+        END;
+        $function$
+    """)
+    op.execute("REVOKE ALL ON FUNCTION public.arc_person_id_int4_v1_candidate(text) FROM PUBLIC")
+    op.execute("GRANT EXECUTE ON FUNCTION public.arc_person_id_int4_v1_candidate(text) TO arc_clean_runtime")
+    op.execute("""
+        CREATE INDEX ix_documents_business_person_v1_candidate
+            ON public.documents (business_id,
+                public.arc_person_id_int4_v1_candidate(extra_info::jsonb->>'person_id'))
+    """)
+    _candidate_contract(conn)
+    if state(conn) != (True,True,True):
+        raise RuntimeError("Candidate not ready before cutover")
+    op.drop_index(LEGACY, table_name="documents", schema="public")
+    if state(conn) != (False,True,True):
+        raise RuntimeError("Unexpected cutover state")
+
+
+def downgrade_candidate(op):
+    conn = _fixture(op)
+    if state(conn) != (False,True,True):
+        raise RuntimeError("Expected exact candidate baseline")
+    _candidate_contract(conn)
+    if conn.scalar(sa.text("""
+        SELECT EXISTS (SELECT 1 FROM public.documents
+          WHERE pg_catalog.pg_input_is_valid(extra_info::jsonb->>'person_id',
+                                            'pg_catalog.int4') IS FALSE)
+    """)):
+        raise ValueError("Legacy restore blocked by incompatible JSON")
+    # Even zero visible incompatible rows is not a guarantee that CREATE
+    # INDEX will succeed. Leave any DDL failure to the outer transaction.
+    op.execute("""
+        CREATE INDEX ix_documents_extra_info_person_id
+        ON public.documents ((CAST(extra_info::jsonb->>'person_id' AS integer)))
+        WHERE extra_info IS NOT NULL
+    """)
+    _legacy_contract(conn)
+    op.drop_index(CANDIDATE, table_name="documents", schema="public")
+    op.execute("DROP FUNCTION public.arc_person_id_int4_v1_candidate(text)")
+    if state(conn) != (True,False,False):
+        raise RuntimeError("Unexpected downgrade state")

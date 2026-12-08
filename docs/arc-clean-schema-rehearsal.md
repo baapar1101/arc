@@ -499,3 +499,28 @@ from these table grants; application tenant predicates remain
 necessary. The NOLOGIN role exists only in the disposable container.
 No actual application role is selected or modified, no live access,
 migration revision, historical equivalence or deployment approval.
+
+## CI-only Alembic Operations draft
+
+Run 27 (48029831963) verified the restricted role: explicit function
+calls and document INSERT without EXECUTE were denied (42501);
+after grant, reads/writes/updates succeeded, all four prohibited
+operations were rejected, and identity/grants/rows rolled back.
+Both Distribution jobs (48029832288) passed.
+The new arc_person_id_index_migration_draft.py is intentionally outside
+migrations/versions. It calls the actual Alembic Operations API in the
+same disposable transaction, rechecks the fixture identity, requires
+PostgreSQL 16+ and a fixed NOLOGIN role, sets a five-second lock timeout,
+checks historical index expression/predicate/catalog, creates the
+versioned function, revokes PUBLIC and grants runtime EXECUTE before
+creating the composite index, checks readiness then drops the old index.
+Downgrade refuses malformed visible values under a write-blocking lock
+and must create the historical index before removing candidate objects.
+An independent clean upgrade/downgrade and dirty refusal run within
+savepoints; final schema/row inventory and absence of alembic_version
+must hold. This is not an Alembic revision, graph upgrade or stamp.
+No automatic retry after a failed legacy CREATE INDEX, no online
+migration or lock-duration benchmark, no actual runtime role mapping.
+The previous 42501 test establishes the importance of EXECUTE even
+for index maintenance. The active Alembic head and query wiring remain
+unchanged. No live access, approval, archive restore or deployment.

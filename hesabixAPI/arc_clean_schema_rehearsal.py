@@ -328,6 +328,62 @@ def summarize_explain(conn, statement):
             "planning_ms":report["Planning Time"], "execution_ms":report["Execution Time"]}
 
 
+def rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid):
+    """Run the CI-only draft through real Alembic Operations, not stamping."""
+    import sqlalchemy as sa
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+    from arc_person_id_index_migration_draft import (
+        upgrade_candidate, downgrade_candidate, state,
+    )
+    context = MigrationContext.configure(conn)
+    op = Operations(context)
+    if not context.impl.transactional_ddl or state(conn)!=(True,False,False):
+        raise RuntimeError("Draft requires transactional historical fixture")
+    receipt["phase"] = "alembic_index_draft_clean_roundtrip"
+    with conn.begin_nested() as clean:
+        try:
+            upgrade_candidate(op)
+            if state(conn)!=(False,True,True):
+                raise RuntimeError("Draft upgrade state mismatch")
+            downgrade_candidate(op)
+            if state(conn)!=(True,False,False):
+                raise RuntimeError("Draft downgrade state mismatch")
+            receipt["alembic_index_draft_clean_roundtrip_verified"] = True
+        finally:
+            if clean.is_active:
+                clean.rollback()
+    receipt["phase"] = "alembic_index_draft_refusal"
+    with conn.begin_nested() as dirty:
+        try:
+            upgrade_candidate(op)
+            bad = insert_document("CI-draft-invalid", {"person_id":"invalid"})
+            try:
+                with conn.begin_nested():
+                    downgrade_candidate(op)
+            except ValueError as exc:
+                if str(exc)!="Legacy restore blocked by incompatible JSON":
+                    raise
+            else:
+                raise RuntimeError("Draft allowed unsafe downgrade")
+            if state(conn)!=(False,True,True) or conn.scalar(
+                sa.select(sa.func.count()).select_from(docs).where(docs.c.id==bad)
+            )!=1:
+                raise RuntimeError("Draft refusal changed data or schema")
+            receipt["alembic_index_draft_refusal_verified"] = True
+        finally:
+            if dirty.is_active:
+                dirty.rollback()
+    if state(conn)!=(True,False,False) or conn.scalar(
+        sa.select(sa.func.count()).select_from(docs)
+    )!=len(valid):
+        raise RuntimeError("Draft rollback changed baseline")
+    if conn.scalar(sa.text("SELECT to_regclass('public.alembic_version') IS NULL")) is not True:
+        raise RuntimeError("Unexpected migration stamp")
+    receipt["alembic_index_draft_rollback_verified"] = True
+    receipt["alembic_index_draft_verified"] = True
+
+
 def rehearse_index_runtime_role(conn, receipt, docs, insert_document):
     """Exercise a restricted NOLOGIN role using SET LOCAL ROLE in CI only."""
     import sqlalchemy as sa
@@ -1192,6 +1248,7 @@ def rehearse_performance_data_contract(conn, receipt):
     receipt["safe_expression_candidate_rolled_back"] = True
 
     rehearse_index_transition(conn, receipt, docs, insert_document, invalid, valid)
+    rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid)
 
 
 def rehearse_performance_objects(fixture, marker, receipt):
