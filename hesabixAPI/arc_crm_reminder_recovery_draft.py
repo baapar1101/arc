@@ -23,6 +23,44 @@ CREATE TABLE public.arc_crm_reminder_recovery_candidate (
 
 TABLE = "public.arc_crm_reminder_recovery_candidate"
 
+# Candidate DDL, deliberately not installed by importing this module.
+# The owner installs these statements in the same transaction as CREATE_LEDGER.
+# Runtime can insert only dedup_id and update only state. Server timestamps
+# and one-way transitions are enforced even for direct SQL.
+GUARD_FUNCTION = "public.arc_crm_recovery_transition_candidate()"
+CREATE_TRANSITION_FUNCTION = """
+CREATE FUNCTION public.arc_crm_recovery_transition_candidate()
+RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER
+SET search_path = pg_catalog
+AS $guard$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF NEW.state IS DISTINCT FROM 'claimed' OR NEW.resolved_at IS NOT NULL THEN
+            RAISE EXCEPTION 'Recovery insert must start claimed' USING ERRCODE='23514';
+        END IF;
+        NEW.claimed_at := statement_timestamp() AT TIME ZONE 'UTC';
+        RETURN NEW;
+    END IF;
+    IF OLD.state IS DISTINCT FROM 'claimed'
+       OR NEW.state IS NULL
+       OR NEW.state NOT IN ('reported_success','review_required')
+       OR NEW.dedup_id IS DISTINCT FROM OLD.dedup_id
+       OR NEW.claimed_at IS DISTINCT FROM OLD.claimed_at
+       OR NEW.resolved_at IS DISTINCT FROM OLD.resolved_at THEN
+        RAISE EXCEPTION 'Invalid recovery transition' USING ERRCODE='23514';
+    END IF;
+    NEW.resolved_at := statement_timestamp() AT TIME ZONE 'UTC';
+    RETURN NEW;
+END;
+$guard$
+"""
+CREATE_TRANSITION_TRIGGER = """
+CREATE TRIGGER arc_crm_recovery_transition_guard
+BEFORE INSERT OR UPDATE ON public.arc_crm_reminder_recovery_candidate
+FOR EACH ROW EXECUTE FUNCTION public.arc_crm_recovery_transition_candidate()
+"""
+
+
 
 def reserve(conn, business_id, entity_type, entity_id, reminder_key):
     """Atomically create a dedup reservation and ledger row in caller's transaction.
@@ -54,7 +92,7 @@ def record_report(conn, dedup_id, *, reported_success):
     state = "reported_success" if reported_success else "review_required"
     result = conn.execute(text("""
         UPDATE public.arc_crm_reminder_recovery_candidate
-           SET state=:state,resolved_at=now() AT TIME ZONE 'UTC'
+           SET state=:state
          WHERE dedup_id=:id AND state='claimed'
     """), {"id":dedup_id,"state":state})
     return result.rowcount == 1
