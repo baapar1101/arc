@@ -169,3 +169,25 @@ database. This is ORM roundtrip coverage, not proof of equivalence to
 historical defaults, exhaustive expression semantics, or sequence
 state. Implicit serial defaults are not counted as explicit modeled
 defaults. The existing CI fixture is destroyed after each run.
+
+## Migration-only object review inventory
+
+Run 12 (48022644690) verified 241 explicit modeled server defaults with
+zero catalog presence or Alembic default differences, 12 unit tests and
+all 27 HTTP cases. The source tree contains 246 migration Python files.
+A static AST inventory now scans migration sources without importing or
+executing them. It reports candidate file names, categories, Alembic call
+counts and dynamic call counts, never SQL literal contents. It excludes
+downgrade bodies, but can over-report docstrings and unused helpers and
+miss dynamic/indirect SQL or unusual syntax. It is not a SQL parser,
+migration graph replay, or reconstruction of final head.
+Revision 20260622_000002 explicitly creates pg_trgm and ten performance
+indexes. The disposable database now reports presence of the extension
+and missing candidate index names, without altering the schema or
+claiming that an index name proves identical semantics. Later migrations
+may remove or replace these objects; review the effective history.
+The year-end account seed and loan facility seed also demonstrate that
+the 11-row synthetic reference subset is incomplete. Candidate inventory
+is informational within the research test; historical equivalence and
+live authorization remain false regardless of its output. No historical
+archive or external database is accessed.

@@ -248,6 +248,30 @@ def verify_explicit_default_presence(conn, metadata, receipt):
         raise RuntimeError("Explicit server-default catalog contract mismatch")
 
 
+def inspect_known_migration_gaps(conn, receipt):
+    """Inventory reviewed migration objects; absence is an explicit research blocker."""
+    import sqlalchemy as sa
+    # Revision 20260622_000002 creates these objects; later history still
+    # needs review before calling any absence a final-head discrepancy.
+    names = {
+        "ix_documents_business_fiscal_type_date", "ix_documents_business_type_date",
+        "ix_documents_document_type", "ix_documents_document_date",
+        "ix_documents_extra_info_person_id", "ix_documents_code_trgm",
+        "ix_products_name_trgm", "ix_products_code_trgm",
+        "ix_persons_alias_name_trgm", "ix_persons_company_name_trgm",
+    }
+    present = set(conn.execute(sa.text(
+        "SELECT indexname FROM pg_indexes WHERE schemaname='public'"
+    )).scalars())
+    extension = conn.scalar(sa.text(
+        "SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname='pg_trgm')"
+    )) is True
+    receipt["reviewed_migration_index_candidates"] = len(names)
+    receipt["reviewed_migration_index_candidates_absent"] = sorted(names - present)
+    receipt["reviewed_migration_pg_trgm_present"] = extension
+    receipt["historical_object_review_required"] = True
+
+
 def index_diff_details(diffs):
     """Report safe catalog identifiers for index diffs, never SQL expressions."""
     def identifier(value):
@@ -857,6 +881,8 @@ def run(receipt, marker):
             receipt["ping_pong_score_descending_index_verified"] = index_ok is True
             if index_ok is not True:
                 raise RuntimeError("Descending score index contract not confirmed")
+            receipt["phase"] = "migration_object_inventory"
+            inspect_known_migration_gaps(conn, receipt)
             receipt["phase"] = "server_default_catalog_presence"
             verify_explicit_default_presence(conn, metadata, receipt)
             receipt["phase"] = "metadata_roundtrip"
