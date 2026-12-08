@@ -59,5 +59,27 @@ protect the directory using NTFS permissions. Send only the redacted
 `arc-live-cors-result.json` for review. Do not send the credential.
 The launcher validates basic receipt identity and count, not independent
 authenticity or the actual scope of the credential. No live/browser
-qualification is implied by offline tests. Windows runtime remains
-unverified.
+qualification is implied by offline tests. Interactive Windows live execution remains unverified.
+
+## CI-generated operator package
+
+After both Linux and Windows offline jobs pass, the package job reads
+only the four allowlisted regular Git blobs from the exact PR head:
+the probe, fixture tests, launcher, and this runbook (README.md).
+It includes a manifest recording both the pinned backend source and
+the actual operator commit, plus individual SHA-256 values. It builds
+the ZIP twice, compares the bytes, and runs the extracted offline tests
+before uploading a seven-day GitHub Actions artifact. The artifact has
+no credential, response data or historical database archive.
+
+Download the artifact only from a successful run of the independently
+reviewed commit. The downloaded Actions wrapper may contain a nested
+operator ZIP. Verify the inner ZIP SHA-256 against the package job log,
+then independently verify its manifest and file hashes. A digest and CI
+receipt establish reproducibility and integrity, not approval, signature,
+or trustworthy code in an unreviewed PR. No live credentials are passed
+to CI. Windows CI exercises offline startup and noninteractive refusal,
+not the hidden-input path or actual authenticated traffic.
+
+The command line examples above remain unchanged after extracting the
+inner ZIP to a trusted private directory.
