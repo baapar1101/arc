@@ -21,6 +21,8 @@ REQUIRED = {
     "user_notification_settings": {"id", "user_id"},
     "user_inapp_alert_preferences": {"user_id"},
     "ai_prompts": {"prompt_key", "user_id", "is_default", "content"},
+    "ai_skill_packages": {"skill_slug", "is_official", "owner_business_id", "allowed_tool_names"},
+    "ai_models": {"code", "provider", "model_id", "is_active"},
     "ai_eval_schedule": {"id", "enabled", "business_id"},
     "ai_provider_credentials": {"id"},
     "ai_configs": {"id"},
@@ -3021,6 +3023,169 @@ def rehearse_ai_reference_overlay(fixture, marker, tables, receipt):
     receipt["ai_reference_complete"] = False
 
 
+def ai_catalog_reference_rows():
+    """Pinned official skill definitions and project presets, not live offers."""
+    from pathlib import Path
+    from hashlib import sha1
+    root=Path(__file__).resolve().parent
+    sources={
+        "adapters/db/seed_data/ai_official_skills_seed.py":"729dd1f938d3a276233a69dfa6f2b428883d2349",
+        "app/services/ai/ai_model_seed_service.py":"3ef9dfb01bdd24a38613610fc72c46a636a35539",
+        "migrations/versions/20260702_000003_ai_skills_phase4.py":"213f08e19a8190566b3ba50e083597d208b66890",
+        "migrations/versions/20260629_000001_ai_provider_credentials.py":"f312d93586f97a4ef8349171b130e54d984c498d",
+    }
+    for path,expected in sources.items():
+        data=(root/path).read_bytes()
+        if sha1(b"blob "+str(len(data)).encode("ascii")+b"\x00"+data).hexdigest()!=expected:
+            raise RuntimeError("Reviewed AI catalog source changed")
+    from adapters.db.seed_data.ai_official_skills_seed import OFFICIAL_ERP_SKILLS
+    from app.services.ai.ai_model_seed_service import _PROVIDER_PRESETS
+    skills=[]
+    for row in OFFICIAL_ERP_SKILLS:
+        skills.append(dict(skill_slug=row["skill_slug"],title=row["title"],
+            description=row["description"],skill_body=row["skill_body"],
+            allowed_tool_names=row.get("allowed_tool_names") or [],
+            tags=row.get("tags") or [],source_type="hesabix_native",
+            visibility="published",version_label="1.0.0",is_official=True,
+            has_scripts=False,bundle_files=None,anthropic_skill_id=None,
+            publisher_user_id=None,publisher_business_id=None,owner_business_id=None,
+            price_amount=None,currency_id=None,install_count=0,source_repo_url=None))
+    models=[]
+    for provider,presets in _PROVIDER_PRESETS.items():
+        for row in presets:
+            # Conservative bootstrap candidate: catalogue metadata only.
+            # Unlike the historical service, do not activate unverified presets.
+            models.append(dict(code=row["code"],display_name=row["display_name"],
+                model_id=row["model_id"],provider=provider,tier=row.get("tier"),
+                sort_order=row.get("sort_order",0),supports_tools=row.get("supports_tools",True),
+                max_tokens_default=4000,supports_reasoning=False,reasoning_effort=None,
+                description=None,is_active=False,reference_input_cost_per_1k=None,
+                reference_output_cost_per_1k=None))
+    if len(skills)!=7 or len({r["skill_slug"] for r in skills})!=7:
+        raise RuntimeError("Official skill reference inventory mismatch")
+    if any(not r["skill_body"].strip() or not r["allowed_tool_names"]
+           or len(set(r["allowed_tool_names"]))!=len(r["allowed_tool_names"]) for r in skills):
+        raise RuntimeError("Invalid official skill reference definition")
+    if len(models)!=6 or len({r["code"] for r in models})!=6:
+        raise RuntimeError("AI preset inventory mismatch")
+    return skills,models
+
+
+def apply_ai_catalog_reference_overlay(conn,marker,skills,models):
+    import sqlalchemy as sa
+    from adapters.db.models.ai_skill import AISkillPackage
+    from adapters.db.models.ai_model import AIModel
+    check_fixture(conn,marker,require_empty=False)
+    conn.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
+    conn.exec_driver_sql("LOCK TABLE public.ai_skill_packages, public.ai_models IN SHARE ROW EXCLUSIVE MODE")
+    pending=[]
+    for model,rows,key in ((AISkillPackage,skills,"skill_slug"),(AIModel,models,"code")):
+        table=model.__table__
+        for row in rows:
+            predicate=table.c[key]==row[key]
+            if model is AISkillPackage:
+                predicate=sa.and_(predicate,table.c.is_official.is_(True))
+            matches=conn.execute(sa.select(table).where(predicate)).mappings().all()
+            if len(matches)>1:
+                raise RuntimeError("Ambiguous official AI catalog key")
+            if not matches:
+                pending.append((table,row))
+            elif (any(matches[0][k]!=v for k,v in row.items()) or
+                  (model is AISkillPackage and matches[0]["published_at"] is None)):
+                raise RuntimeError("Existing AI catalog reference conflicts")
+    for table,row in pending:
+        values=dict(row)
+        if table is AISkillPackage.__table__:
+            values["published_at"]=sa.func.now()
+        conn.execute(sa.insert(table).values(**values))
+    return len(pending)
+
+
+def rehearse_ai_catalog_reference_overlay(fixture,marker,tables,receipt):
+    import sqlalchemy as sa
+    from collections import Counter
+    from adapters.db.models.ai_skill import AISkillPackage
+    from adapters.db.models.ai_model import AIModel
+    skills,models=ai_catalog_reference_rows()
+    receipt["phase"]="ai_catalog_reference_overlay"
+    with fixture.connect() as conn:
+        check_fixture(conn,marker,require_empty=False)
+        before=check_reference_rows(conn,tables)
+        def snapshot():
+            return [conn.execute(sa.select(m.__table__).order_by(m.__table__.c.id)).all()
+                    for m in (AISkillPackage,AIModel)]
+        try:
+            # An unofficial package sharing an official slug is not a seed row.
+            table=AISkillPackage.__table__
+            private_id=conn.execute(sa.insert(table).values(
+                skill_slug=skills[0]["skill_slug"],title="CI unofficial",
+                description="CI only",skill_body="CI only",is_official=False,
+                visibility="draft").returning(table.c.id)).scalar_one()
+            private_before=conn.execute(sa.select(table).where(table.c.id==private_id)).one()
+            if apply_ai_catalog_reference_overlay(conn,marker,skills,models)!=13:
+                raise RuntimeError("AI catalog insert count mismatch")
+            first=snapshot()
+            if [len(rows) for rows in first]!=[8,6]:
+                raise RuntimeError("AI catalog row count mismatch")
+            if apply_ai_catalog_reference_overlay(conn,marker,skills,models)!=0 or snapshot()!=first:
+                raise RuntimeError("AI catalog overlay not idempotent")
+            if conn.execute(sa.select(table).where(table.c.id==private_id)).one()!=private_before:
+                raise RuntimeError("Unofficial package changed")
+            if conn.scalar(sa.select(sa.func.count()).select_from(AIModel.__table__)
+                           .where(AIModel.is_active.is_(True)))!=0:
+                raise RuntimeError("Unverified model activated")
+            def reject(sql,expected):
+                with conn.begin_nested() as drift:
+                    try:
+                        conn.exec_driver_sql(sql)
+                        prior=snapshot()
+                        try:
+                            with conn.begin_nested():
+                                apply_ai_catalog_reference_overlay(conn,marker,skills,models)
+                        except RuntimeError as exc:
+                            if str(exc)!=expected:
+                                raise
+                        else:
+                            raise RuntimeError("Unsafe AI catalog overlay accepted")
+                        if snapshot()!=prior:
+                            raise RuntimeError("Refused AI catalog overlay changed rows")
+                    finally:
+                        if drift.is_active:
+                            drift.rollback()
+            reject("UPDATE public.ai_skill_packages SET has_scripts=true WHERE is_official AND skill_slug='fiscal-year-close'",
+                   "Existing AI catalog reference conflicts")
+            reject("UPDATE public.ai_models SET is_active=true WHERE code='gpt-4o-mini'",
+                   "Existing AI catalog reference conflicts")
+            reject("""INSERT INTO public.ai_skill_packages
+                (skill_slug,title,description,skill_body,source_type,visibility,
+                 version_label,is_official,has_scripts,install_count,created_at,updated_at)
+                SELECT skill_slug,title,description,skill_body,source_type,visibility,
+                       version_label,is_official,has_scripts,install_count,created_at,updated_at
+                  FROM public.ai_skill_packages WHERE is_official AND skill_slug='fiscal-year-close'""",
+                   "Ambiguous official AI catalog key")
+            if snapshot()!=first:
+                raise RuntimeError("AI catalog drift rollback mismatch")
+            for name in ("ai_provider_credentials","ai_configs","ai_skill_purchases"):
+                if conn.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM public."+name+")")):
+                    raise RuntimeError("AI catalog unexpectedly created operational rows")
+            receipt["ai_catalog_reference_skills"]=len(skills)
+            receipt["ai_catalog_reference_presets"]=len(models)
+            receipt["ai_catalog_reference_provider_counts"]=dict(Counter(r["provider"] for r in models))
+            receipt["ai_catalog_reference_unofficial_preserved"]=True
+            receipt["ai_catalog_reference_models_inactive"]=True
+            receipt["ai_catalog_reference_refusals_verified"]=3
+            receipt["ai_catalog_reference_idempotency_verified"]=True
+        finally:
+            conn.rollback()
+        check_fixture(conn,marker,require_empty=False)
+        if check_reference_rows(conn,tables)!=before:
+            raise RuntimeError("AI catalog overlay rollback changed base rows")
+    receipt["ai_catalog_reference_rollback_verified"]=True
+    receipt["ai_catalog_reference_overlay_verified"]=True
+    receipt["ai_catalog_provider_availability_verified"]=False
+    receipt["ai_catalog_skill_runtime_qualified"]=False
+
+
 def rehearse_reference_seed(fixture, marker, tables, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -3592,6 +3757,7 @@ def run(receipt, marker):
         rehearse_account_reference_overlay(fixture, marker, tables, receipt)
         rehearse_notification_reference_overlay(fixture, marker, tables, receipt)
         rehearse_ai_reference_overlay(fixture, marker, tables, receipt)
+        rehearse_ai_catalog_reference_overlay(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
