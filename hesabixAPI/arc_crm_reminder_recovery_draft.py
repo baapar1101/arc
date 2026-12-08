@@ -25,7 +25,7 @@ TABLE = "public.arc_crm_reminder_recovery_candidate"
 
 # Candidate DDL, deliberately not installed by importing this module.
 # The owner installs these statements in the same transaction as CREATE_LEDGER.
-# Runtime can insert only dedup_id and update only state. Server timestamps
+# Runtime inserts through the restricted reservation routine and updates only state. Server timestamps
 # and one-way transitions are enforced even for direct SQL.
 GUARD_FUNCTION = "public.arc_crm_recovery_transition_candidate()"
 CREATE_TRANSITION_FUNCTION = """
@@ -62,27 +62,51 @@ FOR EACH ROW EXECUTE FUNCTION public.arc_crm_recovery_transition_candidate()
 
 
 
-def reserve(conn, business_id, entity_type, entity_id, reminder_key):
-    """Atomically create a dedup reservation and ledger row in caller's transaction.
+RESERVE_FUNCTION = "public.arc_crm_recovery_reserve_candidate(integer,text,integer,text)"
+CREATE_RESERVE_FUNCTION = """
+CREATE FUNCTION public.arc_crm_recovery_reserve_candidate(
+    p_business_id integer, p_entity_type text, p_entity_id integer, p_reminder_key text
+) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = pg_catalog, pg_temp
+AS $reserve$
+DECLARE
+    new_id integer;
+BEGIN
+    IF p_business_id IS NULL OR p_business_id <= 0
+       OR p_entity_id IS NULL OR p_entity_id <= 0
+       OR p_entity_type IS NULL OR p_entity_type NOT IN ('lead','deal','activity')
+       OR p_reminder_key IS NULL OR length(btrim(p_reminder_key))=0
+       OR length(p_reminder_key)>255 THEN
+        RAISE EXCEPTION 'Invalid recovery reservation identity' USING ERRCODE='22023';
+    END IF;
+    INSERT INTO public.crm_reminder_dedup
+        (business_id,entity_type,entity_id,reminder_key,sent_at)
+    VALUES (p_business_id,p_entity_type,p_entity_id,p_reminder_key,now() AT TIME ZONE 'UTC')
+    ON CONFLICT (business_id,entity_type,entity_id,reminder_key) DO NOTHING
+    RETURNING id INTO new_id;
+    IF new_id IS NULL THEN
+        RETURN NULL;
+    END IF;
+    INSERT INTO public.arc_crm_reminder_recovery_candidate (dedup_id)
+    VALUES (new_id);
+    RETURN new_id;
+END;
+$reserve$
+"""
 
-    None means a preexisting claim, including legacy claims with unknown
-    outcomes. Never overwrite or automatically reclaim those records.
+
+def reserve(conn, business_id, entity_type, entity_id, reminder_key):
+    """Reserve only a newly inserted natural-key claim through restricted SQL.
+
+    Existing dedup IDs are never accepted by the reservation routine.
+    The caller still owns the transaction and must commit before dispatch.
+    This is not a tenant authorization boundary; the worker is cross-tenant.
     """
-    dedup_id = conn.execute(text("""
-        INSERT INTO public.crm_reminder_dedup
-            (business_id,entity_type,entity_id,reminder_key,sent_at)
-        VALUES (:business_id,:entity_type,:entity_id,:reminder_key,now() AT TIME ZONE 'UTC')
-        ON CONFLICT (business_id,entity_type,entity_id,reminder_key) DO NOTHING
-        RETURNING id
+    return conn.execute(text("""
+        SELECT public.arc_crm_recovery_reserve_candidate(
+            :business_id,:entity_type,:entity_id,:reminder_key)
     """), dict(business_id=business_id,entity_type=entity_type,
-               entity_id=entity_id,reminder_key=reminder_key)).scalar_one_or_none()
-    if dedup_id is None:
-        return None
-    conn.execute(text("""
-        INSERT INTO public.arc_crm_reminder_recovery_candidate (dedup_id)
-        VALUES (:id)
-    """), {"id":dedup_id})
-    return dedup_id
+               entity_id=entity_id,reminder_key=reminder_key)).scalar_one()
 
 
 def record_report(conn, dedup_id, *, reported_success):
@@ -192,8 +216,9 @@ def _migration_fixture(op, mapping):
 def _migration_state(conn):
     return tuple(conn.execute(text("""
         SELECT to_regclass(:table) IS NOT NULL,
-               to_regprocedure(:routine) IS NOT NULL
-    """), {"table":TABLE,"routine":GUARD_FUNCTION}).one())
+               to_regprocedure(:routine) IS NOT NULL,
+               to_regprocedure(:reserve) IS NOT NULL
+    """), {"table":TABLE,"routine":GUARD_FUNCTION,"reserve":RESERVE_FUNCTION}).one())
 
 
 def _migration_fingerprint(conn, marker):
@@ -206,16 +231,19 @@ def _migration_fingerprint(conn, marker):
 
 def upgrade_recovery_candidate(op, *, release_role_mapping):
     conn, marker = _migration_fixture(op, release_role_mapping)
-    if _migration_state(conn)!=(False,False):
+    if _migration_state(conn)!=(False,False,False):
         raise RuntimeError("Recovery candidate objects must be absent")
     baseline = _migration_fingerprint(conn, marker)
     op.execute(CREATE_LEDGER)
     op.execute(CREATE_TRANSITION_FUNCTION)
     op.execute(CREATE_TRANSITION_TRIGGER)
     op.execute(f"REVOKE ALL ON FUNCTION {GUARD_FUNCTION} FROM PUBLIC")
-    op.execute(f"GRANT SELECT,INSERT (dedup_id) ON {TABLE} TO arc_clean_worker")
+    op.execute(CREATE_RESERVE_FUNCTION)
+    op.execute(f"REVOKE ALL ON FUNCTION {RESERVE_FUNCTION} FROM PUBLIC")
+    op.execute(f"GRANT EXECUTE ON FUNCTION {RESERVE_FUNCTION} TO arc_clean_worker")
+    op.execute(f"GRANT SELECT ON {TABLE} TO arc_clean_worker")
     op.execute(f"GRANT UPDATE (state) ON {TABLE} TO arc_clean_worker")
-    if _migration_state(conn)!=(True,True):
+    if _migration_state(conn)!=(True,True,True):
         raise RuntimeError("Recovery candidate installation incomplete")
     # Verify effective column ACL, trigger binding and restricted execution.
     role = conn.execute(text("""
@@ -227,11 +255,18 @@ def upgrade_recovery_candidate(op, *, release_role_mapping):
                has_column_privilege('arc_clean_worker_login',:table,'state','UPDATE'),
                has_column_privilege('arc_clean_worker_login',:table,'resolved_at','UPDATE'),
                has_function_privilege('arc_clean_worker_login',:routine,'EXECUTE'),
+               has_function_privilege('arc_clean_worker_login',:reserve,'EXECUTE'),
+               has_function_privilege('arc_clean_login',:reserve,'EXECUTE'),
+               EXISTS (SELECT 1 FROM pg_proc p WHERE p.oid=to_regprocedure(:reserve)
+                   AND p.prosecdef AND pg_get_userbyid(p.proowner)='arc_clean_owner'
+                   AND p.proconfig=ARRAY['search_path=pg_catalog, pg_temp']
+                   AND NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+                       WHERE a.grantee=0 AND a.privilege_type='EXECUTE')),
                EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgrelid=to_regclass(:table)
                    AND t.tgfoid=to_regprocedure(:routine) AND NOT t.tgisinternal
                    AND t.tgenabled='O' AND t.tgtype=23)
-    """), {"table":TABLE,"routine":GUARD_FUNCTION}).one()
-    if tuple(role)!=(True,False,False,False,True,True,False,False,True):
+    """), {"table":TABLE,"routine":GUARD_FUNCTION,"reserve":RESERVE_FUNCTION}).one()
+    if tuple(role)!=(True,False,False,False,False,True,False,False,True,False,True,True):
         raise RuntimeError("Recovery trigger or runtime ACL contract mismatch")
     return {"before":baseline,"installed":_migration_fingerprint(conn,marker),
             "live_migration_authorized":False}
@@ -239,7 +274,7 @@ def upgrade_recovery_candidate(op, *, release_role_mapping):
 
 def downgrade_recovery_candidate(op, *, release_role_mapping, upgrade_receipt):
     conn, marker = _migration_fixture(op, release_role_mapping)
-    if _migration_state(conn)!=(True,True):
+    if _migration_state(conn)!=(True,True,True):
         raise RuntimeError("Expected complete recovery candidate")
     op.execute(f"LOCK TABLE {TABLE} IN ACCESS EXCLUSIVE MODE")
     if (not isinstance(upgrade_receipt,dict)
@@ -248,8 +283,9 @@ def downgrade_recovery_candidate(op, *, release_role_mapping, upgrade_receipt):
         raise RuntimeError("Recovery candidate catalog or ACL drift")
     if conn.scalar(text(f"SELECT EXISTS (SELECT 1 FROM {TABLE})")):
         raise RuntimeError("Recovery history exists; destructive downgrade refused")
+    op.execute(f"DROP FUNCTION {RESERVE_FUNCTION}")
     op.execute(f"DROP TABLE {TABLE}")
     op.execute(f"DROP FUNCTION {GUARD_FUNCTION}")
-    if (_migration_state(conn)!=(False,False)
+    if (_migration_state(conn)!=(False,False,False)
             or _migration_fingerprint(conn,marker)!=upgrade_receipt.get("before")):
         raise RuntimeError("Recovery downgrade baseline mismatch")
