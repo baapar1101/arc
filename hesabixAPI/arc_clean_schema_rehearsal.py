@@ -2571,6 +2571,147 @@ def check_reference_rows(conn, tables):
     return (currencies, accounts)
 
 
+# Exact leaf definitions from five reviewed migrations; the ten existing
+# synthetic parent rows are NOT the authoritative historical chart.
+ACCOUNT_REFERENCE_LEAVES = (
+    ("13101","بدهکاران تجاری","104","accounting_document"),
+    ("21101","بستانکاران تجاری","202","accounting_document"),
+    ("12101","موجودی کالا","101","accounting_document"),
+    ("50101","مالیات بر درآمد","708","accounting_document"),
+    ("20505","تسهیلات دریافتی ـ اصل","20501","0"),
+    ("20506","ذخیره بهره تسهیلات دریافتی پرداختنی","20501","0"),
+    ("20507","وجه التزام (جرایم) تسهیلات دریافتی پرداختنی","20501","0"),
+    ("10107","کالای خریداری‌شده در انتظار رسید انبار","101","accounting_document"),
+    ("10701","زمین","107",None),
+    ("10702","ساختمان","107",None),
+    ("10703","وسایل نقلیه","107",None),
+    ("10704","اثاثیه","107",None),
+    ("10802","استهلاک انباشته ساختمان","108",None),
+    ("10803","استهلاک انباشته وسایل نقلیه","108",None),
+    ("10804","استهلاک انباشته اثاثیه","108",None),
+    ("70409","هزینه استهلاک ساختمان","704",None),
+    ("70410","هزینه استهلاک وسایل نقلیه","704",None),
+    ("70411","هزینه استهلاک اثاثیه","704",None),
+    ("60206","سود واگذاری دارایی ثابت","602",None),
+    ("70804","زیان واگذاری دارایی ثابت","708",None),
+    ("70404","تعمیر و نگهداری","704",None),
+)
+
+
+def apply_account_reference_overlay(conn, marker):
+    """Fixture-only leaf overlay; refuse missing, ambiguous or conflicting rows."""
+    import sqlalchemy as sa
+    check_fixture(conn,marker,require_empty=False)
+    if not conn.in_transaction():
+        raise RuntimeError("Transactional fixture required")
+    conn.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
+    conn.exec_driver_sql("LOCK TABLE public.accounts IN SHARE ROW EXCLUSIVE MODE")
+
+    def find(code):
+        rows = conn.execute(sa.text("""
+            SELECT id,name,account_type,parent_id FROM public.accounts
+             WHERE business_id IS NULL AND code=:code
+        """), {"code":code}).all()
+        if len(rows)>1:
+            raise RuntimeError("Ambiguous global account code")
+        return rows[0] if rows else None
+
+    pending = []
+    for code,name,parent_code,account_type in ACCOUNT_REFERENCE_LEAVES:
+        parent = find(parent_code)
+        if parent is None:
+            raise RuntimeError("Required global parent account missing")
+        expected = (name,account_type if account_type is not None else parent[2],parent[0])
+        existing = find(code)
+        if existing is None:
+            pending.append((code,*expected))
+        elif tuple(existing[1:])!=expected:
+            raise RuntimeError("Existing global account conflicts with reviewed leaf")
+
+    for code,name,account_type,parent_id in pending:
+        conn.execute(sa.text("""
+            INSERT INTO public.accounts
+                (code,name,account_type,parent_id,business_id,created_at,updated_at)
+            VALUES (:code,:name,:type,:parent,NULL,NOW(),NOW())
+        """), {"code":code,"name":name,"type":account_type,"parent":parent_id})
+    return len(pending)
+
+
+def rehearse_account_reference_overlay(fixture, marker, tables, receipt):
+    """Rehearse 21 migration-derived leaves above the synthetic parent subset."""
+    import sqlalchemy as sa
+    receipt["phase"] = "account_reference_overlay"
+    with fixture.connect() as conn:
+        check_fixture(conn,marker,require_empty=False)
+        before = check_reference_rows(conn,tables)
+        try:
+            def snapshot():
+                return conn.execute(sa.text("""
+                    SELECT id,code,name,account_type,parent_id,business_id,created_at,updated_at
+                      FROM public.accounts ORDER BY id
+                """)).all()
+
+            def reject(sql, expected):
+                with conn.begin_nested() as drift:
+                    try:
+                        conn.exec_driver_sql(sql)
+                        prior = snapshot()
+                        try:
+                            with conn.begin_nested():
+                                apply_account_reference_overlay(conn,marker)
+                        except RuntimeError as exc:
+                            if str(exc)!=expected:
+                                raise
+                        else:
+                            raise RuntimeError("Unsafe accounting overlay accepted")
+                        if snapshot()!=prior:
+                            raise RuntimeError("Refused overlay changed existing accounts")
+                    finally:
+                        if drift.is_active:
+                            drift.rollback()
+
+            reject("UPDATE public.accounts SET code='CI-missing-parent' WHERE code='101'",
+                   "Required global parent account missing")
+            reject("UPDATE public.accounts SET code='101' WHERE code='104'",
+                   "Ambiguous global account code")
+            if apply_account_reference_overlay(conn,marker)!=21:
+                raise RuntimeError("Unexpected account reference insert count")
+            first = snapshot()
+            if len(first)!=31 or apply_account_reference_overlay(conn,marker)!=0 or snapshot()!=first:
+                raise RuntimeError("Account reference overlay not idempotent")
+            for code,name,parent_code,account_type in ACCOUNT_REFERENCE_LEAVES:
+                rows = conn.execute(sa.text("""
+                    SELECT a.name,a.account_type,p.code,p.account_type,
+                           a.business_id IS NULL AND p.business_id IS NULL
+                      FROM public.accounts a JOIN public.accounts p ON p.id=a.parent_id
+                     WHERE a.code=:code AND a.business_id IS NULL
+                """), {"code":code}).all()
+                if len(rows)!=1:
+                    raise RuntimeError("Account leaf relationship missing")
+                row=rows[0]
+                if tuple(row[:3])!=(name,account_type if account_type is not None else row[3],parent_code) or row[4] is not True:
+                    raise RuntimeError("Account leaf contract mismatch")
+            reject("UPDATE public.accounts SET name='CI conflicting name' WHERE code='13101'",
+                   "Existing global account conflicts with reviewed leaf")
+            reject("UPDATE public.accounts SET parent_id=NULL WHERE code='20505'",
+                   "Existing global account conflicts with reviewed leaf")
+            if snapshot()!=first:
+                raise RuntimeError("Account drift test failed to restore rows")
+            receipt["account_reference_overlay_leaf_count"] = 21
+            receipt["account_reference_overlay_parent_count"] = len({r[2] for r in ACCOUNT_REFERENCE_LEAVES})
+            receipt["account_reference_overlay_refusals_verified"] = 4
+            receipt["account_reference_overlay_idempotent"] = True
+            receipt["account_reference_overlay_relationships_verified"] = True
+        finally:
+            conn.rollback()
+        check_fixture(conn,marker,require_empty=False)
+        if check_reference_rows(conn,tables)!=before:
+            raise RuntimeError("Account overlay rollback changed base reference rows")
+    receipt["account_reference_overlay_rollback_verified"] = True
+    receipt["account_reference_overlay_verified"] = True
+    receipt["account_reference_full_chart_verified"] = False
+
+
 def rehearse_reference_seed(fixture, marker, tables, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -3139,6 +3280,7 @@ def run(receipt, marker):
         rehearse_json_embedding_fallback(fixture, marker, receipt)
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
+        rehearse_account_reference_overlay(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
