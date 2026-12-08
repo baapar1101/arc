@@ -1322,6 +1322,7 @@ def rehearse_candidate_revision_graph(fixture, marker, receipt):
         'def upgrade():\n    upgrade_candidate(op)\n'
         'def downgrade():\n    downgrade_candidate(op)\n'
     )
+    compile(revision_source, "candidate_revision.py", "exec")
     with TemporaryDirectory(prefix="arc-revision-") as directory:
         root = Path(directory)
         copied = root / "full_graph"
@@ -1346,14 +1347,19 @@ def rehearse_candidate_revision_graph(fixture, marker, receipt):
             'branch_labels = None\ndepends_on = None\n'
             'def upgrade(): pass\ndef downgrade(): pass\n', encoding="utf-8")
         (versions / "candidate.py").write_text(revision_source, encoding="utf-8")
-        (isolated / "env.py").write_text(
-            'from alembic import context\n'
-            'connection = context.config.attributes["connection"]\n'
-            'context.configure(connection=connection, transactional_ddl=True, '
-            'version_table_schema="arc_ci_revision_rehearsal", '\n'
-            'on_version_apply=context.config.attributes.get("on_version_apply", ()))\n'
-            'with context.begin_transaction():\n    context.run_migrations()\n',
-            encoding="utf-8")
+        env_source = """from alembic import context
+connection = context.config.attributes["connection"]
+context.configure(
+    connection=connection,
+    transactional_ddl=True,
+    version_table_schema="arc_ci_revision_rehearsal",
+    on_version_apply=context.config.attributes.get("on_version_apply", ()),
+)
+with context.begin_transaction():
+    context.run_migrations()
+"""
+        compile(env_source, "isolated/env.py", "exec")
+        (isolated / "env.py").write_text(env_source, encoding="utf-8")
         config = Config()
         config.set_main_option("script_location", str(isolated))
         receipt["phase"] = "alembic_candidate_revision_roundtrip"
