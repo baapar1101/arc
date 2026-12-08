@@ -127,6 +127,94 @@ def index_diff_details(diffs):
     return sorted(details, key=lambda item: (item["table"], item["index"], item["kind"]))
 
 
+# Existing historical pre-migration synthetic fixture, not customer data.
+REFERENCE_SEED_BLOB = "6512521b5a11a6546de125f4e37df3dceb085f7c"
+ACCOUNT_CODES = {"101", "104", "107", "108", "202", "205", "602", "704", "708", "20501"}
+
+
+def reviewed_seed_body(data):
+    """Accept only the reviewed Git blob and use the caller's transaction."""
+    from hashlib import sha1
+    blob = b"blob " + str(len(data)).encode("ascii") + b"\x00" + data
+    if sha1(blob).hexdigest() != REFERENCE_SEED_BLOB:
+        raise RuntimeError("Reference seed blob mismatch")
+    sql = data.decode("utf-8")
+    if sql.count("\nBEGIN;\n") != 1 or not sql.endswith("COMMIT;\n"):
+        raise RuntimeError("Unexpected seed transaction boundaries")
+    return sql.replace("\nBEGIN;\n", "\n", 1).removesuffix("COMMIT;\n")
+
+
+def check_reference_rows(conn, tables):
+    import sqlalchemy as sa
+    currencies = conn.execute(sa.text("""
+        SELECT id, name, title, symbol, code, decimal_places,
+               round_monetary_amounts, created_at, updated_at
+          FROM public.currencies ORDER BY id
+    """)).all()
+    accounts = conn.execute(sa.text("""
+        SELECT a.id, a.code, a.name, a.business_id, a.account_type,
+               a.parent_id, p.code AS parent_code, a.created_at, a.updated_at
+          FROM public.accounts a
+          LEFT JOIN public.accounts p ON p.id = a.parent_id
+         ORDER BY a.code, a.id
+    """)).all()
+    if len(currencies) != 1 or tuple(currencies[0][1:7]) != (
+        "CI Iranian rial", "Iranian rial", "IRR", "IRR", 0, True
+    ):
+        raise RuntimeError("Synthetic IRR reference contract mismatch")
+    if len(accounts) != len(ACCOUNT_CODES) or {a.code for a in accounts} != ACCOUNT_CODES:
+        raise RuntimeError("Synthetic global account code contract mismatch")
+    for a in accounts:
+        if a.business_id is not None or a.account_type != "0" or not a.name.startswith("CI "):
+            raise RuntimeError("Non-synthetic or business-specific account")
+        if a.code == "20501":
+            if a.parent_code != "205" or a.parent_id is None:
+                raise RuntimeError("Synthetic account parent mismatch")
+        elif a.parent_id is not None or a.parent_code is not None:
+            raise RuntimeError("Unexpected account parent")
+    for name, table in sorted(tables.items()):
+        if name not in ("accounts", "currencies"):
+            if conn.scalar(sa.select(sa.literal(1)).select_from(table).limit(1)) is not None:
+                raise RuntimeError("Unexpected populated model table")
+    if conn.scalar(sa.text("SELECT to_regclass('public.alembic_version') IS NULL")) is not True:
+        raise RuntimeError("Unexpected migration stamp")
+    return (currencies, accounts)
+
+
+def rehearse_reference_seed(fixture, marker, tables, receipt):
+    import sqlalchemy as sa
+    from pathlib import Path
+    body = reviewed_seed_body(
+        (Path(__file__).resolve().parent / "scripts" / "arc_staging_reference_seed.sql").read_bytes()
+    )
+    previous = None
+    for attempt in range(2):
+        receipt["phase"] = "reference_seed_" + str(attempt + 1)
+        with fixture.begin() as conn:
+            check_fixture(conn, marker, require_empty=False)
+            conn.exec_driver_sql(body)
+            # The reviewed fixture predates the decimal-places migration.
+            # Reproduce only its explicit IRR precision adjustment in this test.
+            conn.execute(sa.text("""
+                UPDATE public.currencies SET decimal_places = 0
+                 WHERE code = 'IRR' AND decimal_places <> 0
+            """))
+            snapshot = check_reference_rows(conn, tables)
+            if previous is not None and snapshot != previous:
+                raise RuntimeError("Synthetic seed is not idempotent")
+            previous = snapshot
+    with fixture.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+        if check_reference_rows(conn, tables) != previous:
+            raise RuntimeError("Committed reference seed differs from verified rows")
+    receipt["reference_seed_currency_rows"] = 1
+    receipt["reference_seed_account_rows"] = 10
+    receipt["reference_seed_other_model_tables_empty"] = True
+    receipt["reference_seed_irr_decimal_places"] = 0
+    receipt["reference_seed_idempotent"] = True
+    receipt["reference_seed_verified"] = True
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -241,6 +329,8 @@ def run(receipt, marker):
             receipt["server_defaults_compared"] = False
             if diffs:
                 raise RuntimeError("Metadata roundtrip differences require review")
+        receipt["phase"] = "reference_seed_preflight"
+        rehearse_reference_seed(fixture, marker, tables, receipt)
         receipt["phase"] = "complete"
         receipt["rehearsal_passed"] = True
     finally:

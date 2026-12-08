@@ -49,3 +49,18 @@ catalog shows a valid, ready, nonunique, nonpartial single-key B-tree
 index on score with the descending option set. No migration or existing
 database index is modified. CI must confirm both the catalog check and
 zero metadata differences; this remains a research-only change.
+
+## Synthetic reference subset
+
+Run 5 (48019548028) confirmed zero ORM metadata differences and a valid
+descending score index. The next experiment applies the exact existing
+synthetic pre-migration reference seed (Git blob 6512521b5a11a6546de125f4e37df3dceb085f7c)
+inside the verified disposable fixture only. It reproduces the explicit
+IRR decimal precision adjustment from revision 20260425_000001, not the
+whole migration. The transaction-boundary wrapper refuses a changed seed.
+Two committed sequential runs must leave identical row identities and
+values: one synthetic IRR currency with zero decimal places and rounding
+enabled, ten global accounts with the expected codes and parent link,
+and no data in any other model table. No revision is stamped.
+This is a subset/idempotency test, not complete reference-data coverage,
+concurrency safety, business readiness, or migration equivalence.

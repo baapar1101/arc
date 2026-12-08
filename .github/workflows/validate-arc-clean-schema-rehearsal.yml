@@ -5,6 +5,8 @@ on:
     paths:
       - 'hesabixAPI/arc_clean_schema_rehearsal.py'
       - 'hesabixAPI/test_arc_clean_schema_diagnostics.py'
+      - 'hesabixAPI/scripts/arc_staging_reference_seed.sql'
+      - 'hesabixAPI/adapters/db/models/**'
       - '.github/workflows/validate-arc-clean-schema-rehearsal.yml'
       - 'docs/arc-clean-schema-rehearsal.md'
 permissions:
@@ -27,6 +29,7 @@ jobs:
             hesabixAPI/README.md
             hesabixAPI/arc_clean_schema_rehearsal.py
             hesabixAPI/test_arc_clean_schema_diagnostics.py
+            hesabixAPI/scripts/arc_staging_reference_seed.sql
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:

@@ -1,7 +1,7 @@
 import unittest
 
 from sqlalchemy import Column, ForeignKey, Index, Integer, MetaData, Table
-from arc_clean_schema_rehearsal import foreign_key_issues, index_diff_details
+from arc_clean_schema_rehearsal import foreign_key_issues, index_diff_details, reviewed_seed_body
 
 
 class ForeignKeyDiagnosticsTests(unittest.TestCase):
@@ -51,6 +51,21 @@ class IndexDiagnosticsTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["index"], "<unavailable>")
         self.assertEqual(result[0]["kind"], "remove_index")
+
+
+class ReferenceSeedTests(unittest.TestCase):
+    def test_reviewed_seed_transaction_wrapping(self):
+        from pathlib import Path
+        data = (Path(__file__).resolve().parent / "scripts" / "arc_staging_reference_seed.sql").read_bytes()
+        body = reviewed_seed_body(data)
+        self.assertNotIn("BEGIN;", body)
+        self.assertNotIn("COMMIT;", body)
+        self.assertIn("INSERT INTO currencies", body)
+        self.assertIn("INSERT INTO accounts", body)
+
+    def test_modified_seed_refused(self):
+        with self.assertRaisesRegex(RuntimeError, "blob mismatch"):
+            reviewed_seed_body(b"BEGIN;\nSELECT 1;\nCOMMIT;\n")
 
 
 if __name__ == "__main__":
