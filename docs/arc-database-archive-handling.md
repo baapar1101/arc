@@ -68,6 +68,30 @@ Do not infer that any historical image was published or that customer data
 is present solely from the Dockerfile. Inventory existing image registries,
 build caches and artifact retention privately if exposure is confirmed.
 
+## Private candidate extraction tool
+
+Use `scripts/arc_private_schema_export.py` only on an independently
+approved, isolated POSIX operator machine with Python 3.11+ and a trusted
+local pg_restore executable compatible with the archive. Disable network
+access and external synchronization at the host level. The tool itself is
+not a network sandbox. Place an authorized copy of the exact historical
+archive in an operator-owned private directory (0700, archive 0600), outside
+all Git worktrees. Use a separate existing private output directory.
+
+```sh
+ARC_PRIVATE_SCHEMA_REVIEW_CONFIRMED=1 python3 scripts/arc_private_schema_export.py \
+  /absolute/private-input/reviewed-source.dump /absolute/private-output
+```
+
+The tool verifies the pinned SHA-256 against a private copy, extracts schema
+and Alembic version SQL separately without a database connection, and
+writes a digest manifest with all approval flags false. It prints only a
+status marker. The new arc-schema-review-* directory contains potentially
+sensitive and executable SQL; keep it private. The tool does not guarantee
+secure erasure of temporary copies, content classification or SQL safety.
+Never run or publish the SQL until independently reviewed. A synthetic
+unit-test job mocks pg_restore; it is not actual archive qualification.
+
 ## Replacement acceptance criteria
 
 1. In an authorized offline environment, derive a candidate schema-only
