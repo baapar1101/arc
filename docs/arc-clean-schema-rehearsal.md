@@ -398,3 +398,27 @@ diagnostic with warm caches and no production statistics, not a
 benchmark or proof of performance. The existing savepoint/outer
 rollback removes all synthetic rows and objects. No migration,
 live credentials, database change or stamp is authorized.
+
+## Tenant composite index strategy
+
+Run 23 (48027774294) passed the 6000-row workload, exact 30-row
+filter parity and 25-row page. Guarded CASE used ix_documents_business_id
+(1.836 ms, cost 209.35, 54 shared hits), the single-column function index
+used ix_documents_person_id_safe_candidate (0.020 ms, cost 11.13,
+33 shared hits), and combined search/sort took 10.584 ms with two
+hash joins. These are single warm-fixture measurements, not production
+benchmarks. Distribution run 48027774279 passed both jobs.
+The new nested savepoint changes all 3000 other-tenant workload rows
+to contain the same person ID as the selected tenant's 30 matches,
+without changing the selected tenant's data. Compare the original
+partial function index to a full B-tree (business_id, safe int4
+expression) after replacing the original candidate index temporarily.
+Validate the composite catalog, exact scoped results, plans and
+relation size, including a query without the partial predicate.
+Report actual index usage without forcing the planner. Restore the
+original index and the other tenant's data by nested rollback.
+This compares both key structure and partial/full coverage, not an
+isolated causal measurement of key order. No data policy, production
+index selection, routine migration or application wiring is approved.
+The existing STABLE guarded query is still independent of the
+research-only function. No live writes or historical equivalence.

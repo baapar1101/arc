@@ -773,6 +773,100 @@ def rehearse_performance_data_contract(conn, receipt):
             receipt["guarded_expression_plan_summary"] = plans
             receipt["guarded_expression_plan_parity_verified"] = True
             receipt["guarded_expression_production_performance_verified"] = False
+
+            receipt["phase"] = "tenant_composite_index_comparison"
+            # Stress tenant selectivity: all 3000 documents belonging to
+            # the other tenant now contain the selected tenant's person ID.
+            # Keep the original workload evidence separate.
+            with session.begin_nested() as strategy:
+                try:
+                    changed = session.execute(sa.text("""
+                        UPDATE public.documents
+                           SET extra_info=json_build_object('person_id',CAST(:alpha AS text))
+                         WHERE business_id=:other AND code LIKE 'CI-plan-%'
+                    """), {"alpha":alpha,"other":other_business}).rowcount
+                    if changed != 3000:
+                        raise RuntimeError("Unexpected tenant-skew workload size")
+                    session.execute(sa.text("ANALYZE public.documents"))
+                    expr = sa.func.public.arc_rehearsal_try_int4(
+                        sa.cast(docs.c.extra_info, sa.dialects.postgresql.JSONB)["person_id"].astext
+                    )
+                    # Same scoped filter for both index strategies.
+                    if set(session.scalars(indexed_filter)) != a_ids or set(session.scalars(guarded_filter)) != a_ids:
+                        raise RuntimeError("Skew changed tenant-scoped query results")
+                    foreign_count = session.scalar(sa.select(sa.func.count()).select_from(docs).where(
+                        docs.c.business_id==other_business,docs.c.code.like("CI-plan-%"),expr==alpha
+                    ))
+                    if foreign_count!=3000:
+                        raise RuntimeError("Tenant skew did not reproduce shared lookup value")
+                    def index_size(name):
+                        return session.scalar(sa.text("SELECT pg_relation_size(to_regclass(:name))"),
+                                              {"name":"public."+name})
+                    single_name = "ix_documents_person_id_safe_candidate"
+                    composite_name = "ix_documents_business_person_safe_candidate"
+                    single = summarize_explain(plan_conn,indexed_filter)
+                    single["index_bytes"] = index_size(single_name)
+                    session.execute(sa.text("DROP INDEX public."+single_name))
+                    # Full composite index intentionally has no partial
+                    # predicate: callers need not add an explicit JSON
+                    # IS NOT NULL condition to make it eligible.
+                    session.execute(sa.text("""
+                        CREATE INDEX ix_documents_business_person_safe_candidate
+                            ON public.documents
+                            (business_id, public.arc_rehearsal_try_int4(extra_info::jsonb->>'person_id'))
+                    """))
+                    session.execute(sa.text("ANALYZE public.documents"))
+                    catalog_ok = session.scalar(sa.text("""
+                        SELECT i.indisvalid AND i.indisready AND NOT i.indisunique
+                               AND i.indnkeyatts=2 AND i.indnatts=2
+                               AND i.indkey[0]=a.attnum AND i.indkey[1]=0
+                               AND i.indexprs IS NOT NULL AND i.indpred IS NULL
+                               AND am.amname='btree'
+                          FROM pg_index i
+                          JOIN pg_class idx ON idx.oid=i.indexrelid
+                          JOIN pg_class t ON t.oid=i.indrelid
+                          JOIN pg_namespace n ON n.oid=t.relnamespace
+                          JOIN pg_am am ON am.oid=idx.relam
+                          JOIN pg_attribute a ON a.attrelid=t.oid AND a.attname='business_id'
+                         WHERE n.nspname='public' AND t.relname='documents'
+                           AND idx.relname='ix_documents_business_person_safe_candidate'
+                    """))
+                    if catalog_ok is not True:
+                        raise RuntimeError("Composite candidate catalog mismatch")
+                    without_partial_predicate = sa.select(docs.c.id).where(
+                        docs.c.business_id==business_id,docs.c.code.like("CI-plan-%"),expr==alpha
+                    )
+                    for stmt in (indexed_filter,without_partial_predicate):
+                        if set(session.scalars(stmt)) != a_ids:
+                            raise RuntimeError("Composite index changed scoped results")
+                    composite = summarize_explain(plan_conn,indexed_filter)
+                    composite["index_bytes"] = index_size(composite_name)
+                    no_predicate = summarize_explain(plan_conn,without_partial_predicate)
+                    if any(x["actual_rows"]!=30 for x in (single,composite,no_predicate)):
+                        raise RuntimeError("Tenant skew explain result count mismatch")
+                    receipt["tenant_composite_index_skew_rows"] = changed
+                    receipt["tenant_composite_index_other_tenant_matches"] = foreign_count
+                    receipt["tenant_composite_index_plan_summary"] = {
+                        "single_partial":single, "composite_full":composite,
+                        "composite_without_partial_predicate":no_predicate,
+                    }
+                    receipt["tenant_composite_index_used"] = composite_name in composite["indexes"]
+                    receipt["tenant_composite_index_used_without_partial_predicate"] = composite_name in no_predicate["indexes"]
+                    receipt["tenant_composite_index_catalog_verified"] = True
+                    receipt["tenant_composite_index_parity_verified"] = True
+                finally:
+                    if strategy.is_active:
+                        strategy.rollback()
+            if session.scalar(sa.text("""
+                SELECT to_regclass('public.ix_documents_person_id_safe_candidate') IS NOT NULL
+                   AND to_regclass('public.ix_documents_business_person_safe_candidate') IS NULL
+            """)) is not True:
+                raise RuntimeError("Index strategy rollback failed")
+            if session.scalar(sa.select(sa.func.count()).select_from(docs).where(
+                docs.c.business_id==other_business,docs.c.code.like("CI-plan-%"),expr==alpha
+            )) != 0:
+                raise RuntimeError("Tenant skew rollback failed")
+            receipt["tenant_composite_index_rollback_verified"] = True
         receipt["guarded_expression_application_wiring_verified"] = True
         receipt["guarded_expression_consumer_scenarios_passed"] = 10
         receipt["guarded_expression_consumer_fixture_documents"] = len(sample)+1
