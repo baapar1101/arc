@@ -1,0 +1,26 @@
+name: ARC Redis host inventory offline
+on:
+  pull_request:
+    branches: [feature/vercel-backend, integration/reconcile-master-20261125]
+    paths:
+      - 'docker/redis-staging/host_inventory.py'
+      - 'docker/redis-staging/test_host_inventory.py'
+      - '.github/workflows/validate-arc-redis-host-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify source and test synthetic local inventories
+        env:
+          ARC_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$ARC_SOURCE_SHA"
+          python3 -m unittest discover -s docker/redis-staging -p test_host_inventory.py -v
