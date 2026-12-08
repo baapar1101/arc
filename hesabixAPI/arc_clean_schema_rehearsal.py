@@ -2293,6 +2293,84 @@ def rehearse_alembic_lock_contention(fixture, marker, receipt):
     receipt["alembic_lock_contention_verified"] = True
 
 
+def rehearse_json_embedding_fallback(fixture, marker, receipt):
+    """Qualify real embedding service without external API calls or pgvector."""
+    import sqlalchemy as sa
+    from sqlalchemy.orm import Session
+    from unittest.mock import patch
+    from adapters.db.models.ai_knowledge_chunk import AIKnowledgeChunk
+    from adapters.db.models.ai_knowledge_document import AIKnowledgeDocument
+    from adapters.db.models.business import Business, BusinessType, BusinessField
+    from app.services.ai import ai_embedding_service as service
+
+    receipt["phase"] = "json_embedding_fallback"
+    with fixture.connect() as conn:
+        check_fixture(conn, marker, require_empty=False)
+        try:
+            _, refs = seed_direct_runtime_login(conn)
+            other = conn.execute(sa.insert(Business.__table__).values(
+                name="CI embedding other tenant",owner_id=refs["created_by_user_id"],
+                business_type=BusinessType.COMPANY,business_field=BusinessField.SERVICE,
+                default_currency_id=refs["currency_id"]
+            ).returning(Business.__table__.c.id)).scalar_one()
+            with Session(bind=conn, join_transaction_mode="create_savepoint") as db:
+                def document(tenant, title, active=True):
+                    doc = AIKnowledgeDocument(
+                        business_id=tenant,user_id=refs["created_by_user_id"],
+                        title=title,content=title,is_active=active)
+                    db.add(doc)
+                    db.flush()
+                    return doc
+                local = document(refs["business_id"],"CI local embedding")
+                foreign = document(other,"CI foreign embedding")
+                inactive = document(refs["business_id"],"CI inactive embedding",False)
+                ids = (local.id,foreign.id,inactive.id)
+                if service._pgvector_available(db):
+                    raise RuntimeError("JSON fallback requires absent vector column")
+                with patch.object(service,"get_ai_embedding_credentials",
+                                  return_value=("synthetic-ci-no-network",None)), patch.object(
+                    service,"embed_texts",side_effect=lambda texts,*args,**kwargs:
+                        [[1.0,0.0] for _ in texts]
+                ):
+                    for doc in (local,foreign,inactive,local):
+                        if service.index_document(db,doc)!=1:
+                            raise RuntimeError("JSON embedding chunk count mismatch")
+                    rows = db.query(AIKnowledgeChunk).all()
+                    if len(rows)!=3 or {r.document_id for r in rows}!=set(ids) or any(
+                        json.loads(r.embedding_json)!=[1.0,0.0] for r in rows
+                    ):
+                        raise RuntimeError("JSON fallback lost chunks during indexing")
+                    # A malformed stored vector must not poison other search results.
+                    db.add(AIKnowledgeChunk(document_id=ids[0],chunk_index=1,
+                           content="CI malformed vector",embedding_json='["bad",0]'))
+                    db.flush()
+                    hits = service.semantic_search_chunks(db,refs["business_id"],"CI query")
+                    if len(hits)!=1 or hits[0]["document_id"]!=ids[0] or (
+                        hits[0]["search_mode"],hits[0]["score"])!=("semantic",1.0):
+                        raise RuntimeError("JSON fallback scope or ranking mismatch")
+                    hits = service.semantic_search_chunks(db,other,"CI query")
+                    if len(hits)!=1 or hits[0]["document_id"]!=ids[1]:
+                        raise RuntimeError("JSON fallback foreign tenant mismatch")
+                    # Deliberately execute the optional search on the missing
+                    # column/type; its savepoint must preserve prior writes.
+                    if service._semantic_search_pgvector(db,refs["business_id"],[1.0,0.0],5):
+                        raise RuntimeError("Unexpected pgvector result without extension")
+                    if db.query(AIKnowledgeChunk).count()!=4 or db.scalar(sa.text("SELECT 1"))!=1:
+                        raise RuntimeError("Optional pgvector error rolled back outer writes")
+                    receipt["json_embedding_optional_error_savepoint_verified"] = True
+                receipt["json_embedding_indexing_verified"] = True
+                receipt["json_embedding_tenant_scope_verified"] = True
+                receipt["json_embedding_invalid_vector_verified"] = True
+        finally:
+            conn.rollback()
+        check_fixture(conn,marker,require_empty=False)
+        for model in (AIKnowledgeChunk,AIKnowledgeDocument,Business):
+            if conn.scalar(sa.select(sa.func.count()).select_from(model.__table__))!=0:
+                raise RuntimeError("JSON embedding rehearsal left fixture rows")
+    receipt["json_embedding_rollback_verified"] = True
+    receipt["json_embedding_fallback_verified"] = True
+
+
 def rehearse_performance_objects(fixture, marker, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -3058,6 +3136,7 @@ def run(receipt, marker):
         rehearse_schema_coordination(fixture, marker, receipt)
         rehearse_committed_schema_coordination(fixture, marker, receipt)
         rehearse_candidate_revision_graph(fixture, marker, receipt)
+        rehearse_json_embedding_fallback(fixture, marker, receipt)
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
