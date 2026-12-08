@@ -43,10 +43,12 @@ def invoice_search_sort_specs(query_info: QueryInfo) -> List[Tuple[str, bool]]:
 	)
 
 
-def apply_invoice_search_ordering(q: Query, query_info: QueryInfo) -> Query:
+def apply_invoice_search_ordering(q: Query, query_info: QueryInfo, *, extra_info_person_id_expr=None) -> Query:
 	specs = invoice_search_sort_specs(query_info)
 	_extra_info_jb = cast(Document.extra_info, JSONB)
-	person_id_expr = guarded_document_person_id(Document.extra_info)
+	person_id_expr = extra_info_person_id_expr
+	if person_id_expr is None:
+		person_id_expr = guarded_document_person_id(Document.extra_info)
 
 	needs_person = any(name == "counterparty" for name, _ in specs)
 	# Search may already join Person. A distinct ORM alias avoids an
@@ -88,8 +90,9 @@ def query_info_from_body_for_sort(body: Dict[str, Any]) -> QueryInfo:
 	return query_info_for_sort(body, default_sort_desc=True)
 
 
-def apply_invoice_search_ordering_from_body(q: Query, body: Dict[str, Any]) -> Query:
-	return apply_invoice_search_ordering(q, query_info_from_body_for_sort(body))
+def apply_invoice_search_ordering_from_body(q: Query, body: Dict[str, Any], *, extra_info_person_id_expr=None) -> Query:
+	return apply_invoice_search_ordering(q, query_info_from_body_for_sort(body),
+		extra_info_person_id_expr=extra_info_person_id_expr)
 
 
 def apply_document_dynamic_ordering(q: Query, query_info: QueryInfo) -> Query:
