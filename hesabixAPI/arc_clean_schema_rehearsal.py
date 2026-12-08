@@ -1733,6 +1733,65 @@ with context.begin_transaction():
     receipt["alembic_candidate_revision_verified"] = True
 
 
+def rehearse_direct_runtime_login(marker, receipt):
+    """Connect with separate CI-only credentials, never SET ROLE or live DSNs."""
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+    from app.core.document_person_id_expression import (
+        candidate_person_id_available, transaction_safe_document_person_id,
+    )
+    login = "arc_clean_login"
+    url = sa.URL.create("postgresql+psycopg2", username=login,
+        password="arc-clean-runtime-fixture-only", host=HOST, port=PORT, database=DATABASE)
+    engine = sa.create_engine(url, poolclass=sa.pool.NullPool,
+                              connect_args={"connect_timeout":5})
+    try:
+        with engine.connect() as conn:
+            identity = conn.execute(sa.text("""
+                SELECT current_database(), current_user, session_user,
+                       pg_get_userbyid(d.datdba), shobj_description(d.oid,'pg_database'),
+                       r.rolcanlogin, r.rolsuper, r.rolcreatedb, r.rolcreaterole,
+                       r.rolreplication, r.rolbypassrls,
+                       pg_has_role(current_user,'arc_clean_runtime','USAGE'),
+                       pg_has_role(current_user,'arc_clean_owner','MEMBER')
+                  FROM pg_database d JOIN pg_roles r ON r.rolname=current_user
+                 WHERE d.datname=current_database()
+            """)).one()
+            if tuple(identity)!=(DATABASE,login,login,OWNER,marker,
+                                 True,False,False,False,False,False,True,False):
+                raise RuntimeError("Independent runtime login identity mismatch")
+            if not candidate_person_id_available(conn):
+                raise RuntimeError("Direct runtime login lacks candidate capability")
+            docs = sa.table("documents", sa.column("extra_info",sa.dialects.postgresql.JSONB()),
+                            schema="public")
+            selected = transaction_safe_document_person_id(conn, docs.c.extra_info)
+            if "arc_person_id_int4_v1_candidate" not in str(selected):
+                raise RuntimeError("Direct login did not select versioned expression")
+            if conn.execute(sa.select(selected).select_from(docs)).all():
+                raise RuntimeError("Unexpected fixture document rows")
+            for value, expected in (("42",42),("invalid",None),("2147483648",None)):
+                literal = sa.literal({"person_id":value},type_=sa.dialects.postgresql.JSONB())
+                if conn.scalar(sa.select(transaction_safe_document_person_id(conn,literal)))!=expected:
+                    raise RuntimeError("Direct login scalar query mismatch")
+            for sql in ("SELECT id FROM public.users LIMIT 1",
+                        "DELETE FROM public.documents WHERE false",
+                        "CREATE TABLE public.arc_runtime_forbidden_login(id integer)",
+                        "DROP INDEX public.ix_documents_business_person_v1_candidate"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Direct runtime login unexpectedly privileged")
+            receipt["direct_runtime_login_denials_verified"] = 4
+            conn.rollback()
+    finally:
+        engine.dispose()
+    receipt["direct_runtime_login_verified"] = True
+
+
 def rehearse_committed_schema_coordination(fixture, marker, receipt):
     """Observe a committed candidate across sessions in the disposable CI database."""
     import sqlalchemy as sa
@@ -1778,6 +1837,9 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
                 upgrade_candidate(operations(migration))
                 if state(migration)!=(False,True,True):
                     raise RuntimeError("Candidate installation mismatch")
+                migration.exec_driver_sql("GRANT SELECT ON public.documents TO arc_clean_runtime")
+            receipt["phase"] = "committed_schema_direct_runtime_login"
+            rehearse_direct_runtime_login(marker, receipt)
             receipt["phase"] = "committed_schema_independent_readers"
             with fixture.connect() as reader, fixture.connect() as second:
                 try:
@@ -1831,6 +1893,7 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
             migration.rollback()
             with migration.begin():
                 check_fixture(migration, marker, require_empty=False)
+                migration.exec_driver_sql("REVOKE SELECT ON public.documents FROM arc_clean_runtime")
                 current = state(migration)
                 if current==(False,True,True):
                     downgrade_candidate(operations(migration))
@@ -1845,6 +1908,11 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
                 "SELECT to_regclass('public.alembic_version') IS NULL"
             )) is not True:
                 raise RuntimeError("Committed rehearsal cleanup incomplete")
+            if observer.scalar(sa.text("""
+                SELECT has_table_privilege('arc_clean_login','public.documents','SELECT')
+            """)) is not False:
+                raise RuntimeError("Direct login fixture grant leaked")
+        receipt["direct_runtime_login_grant_cleanup_verified"] = True
         receipt["committed_schema_cleanup_verified"] = True
     receipt["committed_schema_coordination_verified"] = True
 
