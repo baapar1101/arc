@@ -1,0 +1,64 @@
+name: ARC database archive guard
+on:
+  pull_request:
+    branches: [master, feature/vercel-backend, integration/reconcile-master-20261125]
+permissions:
+  contents: read
+jobs:
+  archive-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          # Inspect Git tree paths only; do not materialize historical dumps.
+          sparse-checkout: .github
+      - name: Refuse newly added or modified database archives
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+
+          def blocked(path):
+              path = path.lower()
+              return (
+                  path.startswith(b"backup/")
+                  or b"/backup/" in path
+                  or path.endswith((b".dump", b".pgdump", b".sql.gz",
+                                    b".sql.zip", b".sql.bz2", b".sql.xz",
+                                    b".sqlite", b".sqlite3", b".db"))
+              )
+
+          # Synthetic path-only assertions; never open archive contents.
+          for p in (b"backup/seed.dump", b"Backup/new.sql",
+                    b"data/customer.SQL.GZ", b"sub/backup/file",
+                    b"data/live.sqlite3", b"data/archive.pgdump"):
+              assert blocked(p)
+          for p in (b"hesabixAPI/migrations/version.py",
+                    b"hesabixAPI/scripts/arc_staging_reference_seed.sql",
+                    b"docs/backup-policy.md"):
+              assert not blocked(p)
+
+          base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
+          if not all(re.fullmatch(r"[0-9a-f]{40}", x) for x in (base, head)):
+              raise ValueError("Exact commit identities required")
+          if subprocess.check_output(["git", "rev-parse", "HEAD"]).strip().decode() != head:
+              raise RuntimeError("Head mismatch")
+          paths = subprocess.check_output([
+              "git", "diff", "--no-renames", "--name-only", "-z",
+              "--diff-filter=ACMRT", base + "..." + head, "--"
+          ]).split(b"\0")
+          count = sum(blocked(p) for p in paths if p)
+          print(f"ARC_DATABASE_ARCHIVE_PATH_POLICY_MATCHES={count}")
+          if count:
+              raise SystemExit("Database archive path policy refused; review privately.")
+          print("Path-only policy passed; not a secret scan or content approval.")
+          PY
