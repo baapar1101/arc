@@ -5150,6 +5150,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                               {"due":due,"id":lead})
                 owner.execute(sa.text("UPDATE public.crm_activities SET due_at=:due WHERE id=:id"),
                               {"due":due,"id":task})
+            observed_claims=[]
             def sender(db,**kwargs):
                 prefix="task_overdue:" if kwargs["entity_type"]=="activity" else "follow_up:"
                 with fixture.connect() as observer:
@@ -5162,6 +5163,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                          "key":prefix+due.isoformat()})
                     if state!="claimed":
                         raise RuntimeError("Dispatch preceded committed recovery claim")
+                observed_claims.append(kwargs["entity_type"])
                 return kwargs["entity_type"]=="lead"
             with patch.object(service,"_notify",side_effect=sender) as notify:
                 with Session(worker,autoflush=False,expire_on_commit=False) as session:
@@ -5169,8 +5171,8 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                         raise RuntimeError("Recovery integrated reminder stats mismatch")
                     if service.process_follow_up_reminders(session,recovery=recovery)!={"follow_up":0,"task_overdue":0,"sla_breach":0}:
                         raise RuntimeError("Integrated recovery repeated dispatch")
-                if notify.call_count!=2:
-                    raise RuntimeError("Unexpected integrated recovery dispatch count")
+                if notify.call_count!=2 or sorted(observed_claims)!=["activity","lead"]:
+                    raise RuntimeError("Unexpected integrated recovery dispatch or missing committed claim")
             # Simulate a sender success followed by a failed outcome write.
             def fail_report(*args,**kwargs):
                 raise RuntimeError("CI outcome write failure")
