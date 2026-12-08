@@ -2712,6 +2712,164 @@ def rehearse_account_reference_overlay(fixture, marker, tables, receipt):
     receipt["account_reference_full_chart_verified"] = False
 
 
+def notification_reference_rows():
+    """Load pinned seed definitions, not historical upgrade functions."""
+    from pathlib import Path
+    from hashlib import sha1
+    from runpy import run_path
+    root = Path(__file__).resolve().parent
+    sources = {
+        "adapters/db/seed_data/notification_event_types_seed.py":"83f0723c77f9334905d9256da0d6c6691138c24c",
+        "migrations/versions/20260411_000002_seed_notification_templates_all_channels.py":"2bc029af58ae52570f348ec65d605f4fc3b7a200",
+        "migrations/versions/20260731_000001_crm_sales_automation_upgrade.py":"edfa237b08e149c642c6a4bd704f616c70108ab5",
+    }
+    for path, expected in sources.items():
+        data = (root / path).read_bytes()
+        if sha1(b"blob "+str(len(data)).encode("ascii")+b"\x00"+data).hexdigest()!=expected:
+            raise RuntimeError("Reviewed notification source changed")
+    from adapters.db.seed_data.notification_event_types_seed import NOTIFICATION_EVENT_TYPES_ROWS
+    events = [dict(row) for row in NOTIFICATION_EVENT_TYPES_ROWS]
+    # Explicit CRM subset from the pinned 20260731 migration. Do not run
+    # its schema DDL or its catch-all exception handler.
+    crm = (
+        ("crm.follow_up_due","یادآوری پیگیری CRM","زمان پیگیری سرنخ یا فرصت فروش فرا رسیده است."),
+        ("crm.task_overdue","وظیفه CRM سررسید گذشته","یک وظیفه CRM از موعد گذشته و هنوز انجام نشده است."),
+        ("crm.lead_sla_breach","نقض SLA سرنخ","مهلت اولین تماس با سرنخ نقض شده است."),
+        ("crm.deal_stale","فرصت فروش راکد","فرصت فروش مدت طولانی در یک مرحله باقی مانده است."),
+    )
+    variables = [
+        {"key":"entity_type","type":"string","description":"نوع موجودیت (lead|deal|task)"},
+        {"key":"entity_id","type":"number","description":"شناسه موجودیت"},
+        {"key":"title","type":"string","description":"عنوان"},
+        {"key":"message","type":"string","description":"متن پیام"},
+        {"key":"business_id","type":"number","description":"شناسه کسب‌وکار"},
+    ]
+    for code,name,description in crm:
+        events.append(dict(code=code,name=name,description=description,category="crm",
+            available_variables=variables,default_sms_template="{{ message }}",
+            default_email_template="{{ message }}",default_email_subject="{{ title }}",
+            is_active=True,requires_approval=False))
+    # Evaluate only pinned pure template helper functions; never call upgrade.
+    namespace = run_path(str(root / "migrations/versions/20260411_000002_seed_notification_templates_all_channels.py"))
+    templates = [dict(row,is_active=True) for row in namespace["_auth_otp_templates"]()]
+    for code in namespace["EVENT_KEYS_DEFAULT_LOCALE"]:
+        per_channel = namespace["_templates_for_event"](code)
+        for channel in namespace["CHANNELS"]:
+            templates.append(dict(event_key=code,channel=channel,locale=None,
+                **per_channel[channel],is_active=True))
+    for code,name,_ in crm:
+        templates.append(dict(event_key=code,channel="inapp",locale="fa",
+            subject=name,body="{{ message }}",is_active=True))
+    if len(events)!=36 or len({r["code"] for r in events})!=36:
+        raise RuntimeError("Notification event inventory mismatch")
+    keys = {(r["event_key"],r["channel"],r["locale"]) for r in templates}
+    if len(templates)!=74 or len(keys)!=74:
+        raise RuntimeError("Notification template inventory mismatch")
+    return events,templates
+
+
+def apply_notification_reference_overlay(conn, marker, events, templates):
+    """Guarded research-only insert; NULL locale is compared explicitly."""
+    import sqlalchemy as sa
+    from adapters.db.models.business_notification import NotificationEventType
+    from adapters.db.models.notification_config import NotificationTemplate
+    check_fixture(conn,marker,require_empty=False)
+    conn.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
+    conn.exec_driver_sql("LOCK TABLE public.notification_event_types, public.notification_templates IN SHARE ROW EXCLUSIVE MODE")
+    pending = []
+    for model,rows,keys in (
+        (NotificationEventType,events,("code",)),
+        (NotificationTemplate,templates,("event_key","channel","locale")),
+    ):
+        table = model.__table__
+        for row in rows:
+            matches = conn.execute(sa.select(table).where(*[
+                table.c[k].is_not_distinct_from(row[k]) for k in keys
+            ])).mappings().all()
+            if len(matches)>1:
+                raise RuntimeError("Ambiguous notification reference key")
+            if not matches:
+                pending.append((table,row))
+            elif any(matches[0][k]!=v for k,v in row.items()):
+                raise RuntimeError("Existing notification reference conflicts")
+    for table,row in pending:
+        conn.execute(sa.insert(table).values(**row))
+    return len(pending)
+
+
+def rehearse_notification_reference_overlay(fixture, marker, tables, receipt):
+    """Validate the seed values and natural keys without delivering messages."""
+    import sqlalchemy as sa
+    from collections import Counter
+    from adapters.db.models.business_notification import NotificationEventType
+    from adapters.db.models.notification_config import NotificationTemplate
+    events,templates = notification_reference_rows()
+    receipt["phase"] = "notification_reference_overlay"
+    with fixture.connect() as conn:
+        check_fixture(conn,marker,require_empty=False)
+        before = check_reference_rows(conn,tables)
+        def snapshot():
+            return [conn.execute(sa.select(m.__table__).order_by(m.__table__.c.id)).all()
+                    for m in (NotificationEventType,NotificationTemplate)]
+        try:
+            if apply_notification_reference_overlay(conn,marker,events,templates)!=110:
+                raise RuntimeError("Notification overlay count mismatch")
+            first = snapshot()
+            if [len(rows) for rows in first]!=[36,74]:
+                raise RuntimeError("Notification overlay catalog mismatch")
+            if apply_notification_reference_overlay(conn,marker,events,templates)!=0 or snapshot()!=first:
+                raise RuntimeError("Notification overlay not idempotent")
+            if conn.scalar(sa.select(sa.func.count()).select_from(NotificationEventType.__table__)
+                           .where(NotificationEventType.requires_approval.is_(False)))!=15:
+                raise RuntimeError("Notification approval policy mismatch")
+
+            def reject(sql, expected):
+                with conn.begin_nested() as drift:
+                    try:
+                        conn.exec_driver_sql(sql)
+                        prior = snapshot()
+                        try:
+                            with conn.begin_nested():
+                                apply_notification_reference_overlay(conn,marker,events,templates)
+                        except RuntimeError as exc:
+                            if str(exc)!=expected:
+                                raise
+                        else:
+                            raise RuntimeError("Unsafe notification overlay accepted")
+                        if snapshot()!=prior:
+                            raise RuntimeError("Refused notification overlay changed rows")
+                    finally:
+                        if drift.is_active:
+                            drift.rollback()
+
+            reject("UPDATE public.notification_event_types SET requires_approval=false WHERE code='invoice.created'",
+                   "Existing notification reference conflicts")
+            reject("UPDATE public.notification_templates SET body='CI conflicting template' WHERE event_key='auth.otp_login' AND channel='sms'",
+                   "Existing notification reference conflicts")
+            reject("""INSERT INTO public.notification_templates
+                (event_key,channel,locale,subject,body,is_active,created_at,updated_at)
+                SELECT event_key,channel,locale,subject,body,is_active,created_at,updated_at
+                FROM public.notification_templates
+                WHERE event_key='system.test' AND channel='sms' AND locale IS NULL""",
+                   "Ambiguous notification reference key")
+            if snapshot()!=first:
+                raise RuntimeError("Notification drift tests did not restore rows")
+            receipt["notification_reference_event_count"] = len(events)
+            receipt["notification_reference_template_count"] = len(templates)
+            receipt["notification_reference_channel_counts"] = dict(Counter(r["channel"] for r in templates))
+            receipt["notification_reference_approval_required_count"] = sum(r["requires_approval"] for r in events)
+            receipt["notification_reference_refusals_verified"] = 3
+            receipt["notification_reference_idempotency_verified"] = True
+        finally:
+            conn.rollback()
+        check_fixture(conn,marker,require_empty=False)
+        if check_reference_rows(conn,tables)!=before:
+            raise RuntimeError("Notification overlay rollback changed base reference rows")
+    receipt["notification_reference_rollback_verified"] = True
+    receipt["notification_reference_overlay_verified"] = True
+    receipt["notification_reference_historical_policy_equivalence_verified"] = False
+
+
 def rehearse_reference_seed(fixture, marker, tables, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -3281,6 +3439,7 @@ def run(receipt, marker):
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
         rehearse_account_reference_overlay(fixture, marker, tables, receipt)
+        rehearse_notification_reference_overlay(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
