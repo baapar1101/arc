@@ -104,5 +104,13 @@ jobs:
             HESABIX_ENV_FILE=/dev/null DB_HOST=127.0.0.1 DB_PORT=15432 \
             DB_NAME=arc_clean_rehearsal DB_USER=arc_clean_owner DB_PASSWORD=arc-clean-fixture-only \
             ENVIRONMENT=development REDIS_ENABLED=false HESABIX_BACKGROUND_JOBS_ENABLED=false \
-            SQLALCHEMY_ECHO=false python arc_clean_schema_rehearsal.py
+            ARC_CLEAN_EXPORT_MANIFEST=1 SQLALCHEMY_ECHO=false python arc_clean_schema_rehearsal.py
+          test -s arc-clean-schema-manifest.json
           echo ARC_CLEAN_SCHEMA_REHEARSAL=PASS
+      - name: Upload qualified structural manifest
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arc-clean-schema-manifest
+          path: hesabixAPI/arc-clean-schema-manifest.json
+          if-no-files-found: error
+          retention-days: 14
