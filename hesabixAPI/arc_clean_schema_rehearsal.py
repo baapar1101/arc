@@ -4662,13 +4662,13 @@ def security_manifest(conn,marker):
             WHERE d.defaclnamespace=0 OR n.nspname='public'""",
         "roles":"""SELECT rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,
             rolcanlogin,rolreplication,rolbypassrls,rolconnlimit
-            FROM pg_roles WHERE rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login')""",
+            FROM pg_roles WHERE rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login','arc_clean_worker','arc_clean_worker_login')""",
         "memberships":"""SELECT r.rolname,m.rolname,pg_get_userbyid(a.grantor),
             a.admin_option,a.inherit_option,a.set_option
             FROM pg_auth_members a JOIN pg_roles r ON r.oid=a.roleid
             JOIN pg_roles m ON m.oid=a.member
-            WHERE r.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login')
-               OR m.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login')""",
+            WHERE r.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login','arc_clean_worker','arc_clean_worker_login')
+               OR m.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login','arc_clean_worker','arc_clean_worker_login')""",
     }
     def canonical(value):
         return json.dumps(value,ensure_ascii=True,sort_keys=True,separators=(",",":"))
@@ -4883,6 +4883,139 @@ def rehearse_effective_runtime_matrix(fixture,marker,receipt):
     receipt["runtime_matrix_live_neon_role_verified"]=False
 
 
+def rehearse_notification_worker_contract(fixture,marker,tables,receipt):
+    """Actual retry claim/recovery logic with a separate worker login; no delivery."""
+    import sqlalchemy as sa
+    from datetime import datetime,timedelta
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from unittest.mock import patch
+    from adapters.db.models.user import User
+    from adapters.db.models.notification import NotificationOutbox
+    from app.services.notification_processor import NotificationProcessor
+    receipt["phase"]="notification_worker_contract"
+    table=NotificationOutbox.__table__
+    url=sa.URL.create("postgresql+psycopg2",username="arc_clean_worker_login",
+        password="arc-clean-worker-fixture-only",host=HOST,port=PORT,database=DATABASE)
+    worker=sa.create_engine(url,poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
+    committed=False
+    ids={}
+    grants=("SELECT","UPDATE (status,next_attempt_at,error_message,updated_at)")
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            before=check_reference_rows(owner,tables)
+            uid=owner.execute(sa.insert(User.__table__).values(
+                first_name="CI",email="arc-worker@example.invalid",
+                password_hash="not-a-login-hash",referral_code="arc-worker"
+            ).returning(User.id)).scalar_one()
+            now=datetime.utcnow()
+            for name,status,due in (
+                ("first","failed",now-timedelta(minutes=10)),
+                ("second","failed",now-timedelta(minutes=5)),
+                ("future","failed",now+timedelta(days=1)),
+                ("pending","pending",None),
+                ("interrupted","retrying",None),
+            ):
+                ids[name]=owner.execute(sa.insert(table).values(
+                    user_id=uid,channel="inapp",event_key="ci.worker.fixture",
+                    payload={"fixture":name},status=status,next_attempt_at=due
+                ).returning(table.c.id)).scalar_one()
+            for privilege in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON public.notification_outbox TO arc_clean_worker")
+        committed=True
+        with worker.connect() as conn:
+            identity=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
+                pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database'),
+                pg_has_role(current_user,'arc_clean_worker','USAGE'),
+                pg_has_role(current_user,'arc_clean_owner','MEMBER'),
+                pg_has_role(current_user,'arc_clean_runtime','MEMBER'),
+                r.rolcanlogin,r.rolsuper,r.rolcreaterole,r.rolcreatedb,r.rolreplication,r.rolbypassrls
+                FROM pg_database d JOIN pg_roles r ON r.rolname=current_user
+                WHERE d.datname=current_database()""")).one()
+            if tuple(identity)!=(DATABASE,"arc_clean_worker_login","arc_clean_worker_login",
+                                 OWNER,marker,True,False,False,True,False,False,False,False,False):
+                raise RuntimeError("Worker login identity mismatch")
+            matrix=runtime_permission_matrix(conn)
+            if matrix["tables"]!=[["notification_outbox","SELECT"]] or matrix["sequences"] or matrix["grant_options"] or matrix["routines"]:
+                raise RuntimeError("Unexpected worker table privileges")
+            if [r for r in matrix["columns"] if r[-1]=="UPDATE"]!=sorted(
+                [["notification_outbox",c,"UPDATE"] for c in ("status","next_attempt_at","error_message","updated_at")]
+            ):
+                raise RuntimeError("Unexpected worker column privileges")
+            for sql in ("SELECT id FROM public.users LIMIT 1",
+                        "SELECT id FROM public.api_keys LIMIT 1",
+                        "UPDATE public.notification_outbox SET payload=payload WHERE false",
+                        "DELETE FROM public.notification_outbox WHERE false",
+                        "INSERT INTO public.notification_outbox (id) VALUES (0)",
+                        "CREATE TABLE public.arc_ci_worker_forbidden(id integer)",
+                        "SET ROLE arc_clean_runtime",
+                        "SET ROLE arc_clean_owner"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Forbidden worker operation allowed")
+        # Block the earliest row using an independent owner session. The real
+        # worker must skip it, commit the second claim, then see no due work.
+        with patch("app.services.notification_processor.NotificationService") as mock_service:
+            mock_service.return_value.send.side_effect=RuntimeError("CI ambiguous delivery")
+            with fixture.connect() as blocker:
+                check_fixture(blocker,marker,require_empty=False)
+                blocker.execute(sa.select(table.c.id).where(table.c.id==ids["first"]).with_for_update()).one()
+                with Session(worker,expire_on_commit=False) as session:
+                    processor=NotificationProcessor(session)
+                    claimed=processor.claim_due()
+                    if claimed is None or claimed.id!=ids["second"] or claimed.status!="retrying":
+                        raise RuntimeError("Worker SKIP LOCKED claim mismatch")
+                    if processor.claim_due() is not None:
+                        raise RuntimeError("Worker reclaimed interrupted or future item")
+                with fixture.connect() as observer:
+                    check_fixture(observer,marker,require_empty=False)
+                    row=observer.execute(sa.select(table.c.status,table.c.next_attempt_at).where(table.c.id==ids["second"])).one()
+                    if tuple(row)!=("retrying",None):
+                        raise RuntimeError("Worker claim not committed before delivery")
+                blocker.rollback()
+            with Session(worker,expire_on_commit=False) as session:
+                processor=NotificationProcessor(session)
+                if processor.process_once()!=0 or processor.claim_due() is not None:
+                    raise RuntimeError("Ambiguous worker retry unexpectedly reclaimed")
+            if mock_service.return_value.send.call_count!=1:
+                raise RuntimeError("Unexpected simulated delivery count")
+        with fixture.connect() as observer:
+            check_fixture(observer,marker,require_empty=False)
+            rows={row.id:(row.status,row.next_attempt_at,row.error_message)
+                  for row in observer.execute(sa.select(table.c.id,table.c.status,table.c.next_attempt_at,table.c.error_message))}
+            if rows[ids["first"]]!=("review_required",None,"retry_delivery_unconfirmed") or rows[ids["second"]][0]!="retrying" or rows[ids["interrupted"]][0]!="retrying" or rows[ids["future"]][0]!="failed" or rows[ids["pending"]][0]!="pending":
+                raise RuntimeError("Worker final state mismatch")
+        receipt["worker_claim_skip_locked_verified"]=True
+        receipt["worker_claim_committed_verified"]=True
+        receipt["worker_ambiguous_delivery_review_verified"]=True
+        receipt["worker_no_automatic_reclaim_verified"]=True
+        receipt["worker_sql_denials_verified"]=8
+        receipt["worker_simulated_send_calls"]=1
+    finally:
+        worker.dispose()
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.execute(sa.delete(table).where(table.c.id.in_(ids.values())))
+                owner.execute(sa.delete(User.__table__).where(User.id==uid))
+                for privilege in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON public.notification_outbox FROM arc_clean_worker")
+                if check_reference_rows(owner,tables)!=before or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Worker fixture cleanup mismatch")
+    receipt["worker_notification_claim_contract_verified"]=True
+    receipt["worker_distinct_login_verified"]=True
+    receipt["worker_grant_cleanup_verified"]=True
+    receipt["worker_external_delivery_qualified"]=False
+    receipt["worker_full_runtime_role_verified"]=False
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -5038,6 +5171,7 @@ def run(receipt, marker):
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_restricted_api_routes(fixture, marker, tables, receipt)
+        rehearse_notification_worker_contract(fixture,marker,tables,receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
         receipt["phase"] = "final_schema_manifest"
         with fixture.connect() as conn:
