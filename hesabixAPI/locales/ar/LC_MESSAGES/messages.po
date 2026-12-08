@@ -8859,7 +8859,7 @@ msgid "BALE_LINK_INVALID"
 msgstr "⛔ هذا الرابط غير صالح أو منتهٍ. أنشئ رابطًا جديدًا من التطبيق."
 
 msgid "BALE_LINKED_OK"
-msgstr "✅ تم ربط حساب Bale الخاص بك."
+msgstr "✅ تم ربط حساب Bale الخاص بك.\n\n👋 مرحباً! أنا مساعدك للذكاء الاصطناعي.\n\nاستخدم القائمة الرئيسية للبدء:"
 
 msgid "BALE_USER_NOT_FOUND_UNLINK"
 msgstr "لم يُعثر على مستخدم لهذا الاتصال."

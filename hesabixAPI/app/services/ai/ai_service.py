@@ -1772,6 +1772,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 session_id=session_id,
                 history_messages=messages,
                 schema_max_total=cap,
+                channel=getattr(self, "_request_channel", "chat"),
             )
             return expanded, bool(expanded)
         if state is not None:
@@ -1951,6 +1952,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         request_model: Optional[str] = None,
         execution_mode: Optional[str] = None,
         iteration_cap: Optional[int] = None,
+        channel: str = "chat",
     ) -> Dict[str, Any]:
         """پاسخ غیر استریم — همان حلقهٔ chat_completion_stream، فقط تجمیع‌شده.
 
@@ -1975,6 +1977,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 request_model=request_model,
                 execution_mode=execution_mode,
                 iteration_cap=iteration_cap,
+                channel=channel,
             )
         )
 
@@ -2037,6 +2040,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         prebuilt_system_prompt: Optional[Union[str, StructuredSystemPrompt]] = None,
         resume_from_run: Optional[Dict[str, Any]] = None,
         iteration_cap: Optional[int] = None,
+        channel: str = "chat",
     ) -> AsyncGenerator[Dict[str, Any], None]:
         """ارسال streaming با چند نوبت tool calling (مثل chat_completion).
 
@@ -2047,6 +2051,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
          - session caching در handle_function_calls_async
         """
         self._validate_messages(messages)
+        self._request_channel = channel or "chat"
         self._turn_started = time.perf_counter()
         if request_model:
             self.set_request_model(request_model)
@@ -2491,6 +2496,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     execution_mode=effective_execution_mode,
                     session_id=session_id,
                     history_messages=messages,
+                    channel=getattr(self, "_request_channel", "chat"),
                 )
                 eff_tools = bool(tools)
 

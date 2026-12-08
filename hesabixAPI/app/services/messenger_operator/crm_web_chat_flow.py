@@ -118,7 +118,12 @@ class CrmWebChatMessengerFlow:
 			sess.flow_key = self.flow_key
 			touch_session(db, sess)
 
-		if not text and raw_message and (raw_message.get("photo") or raw_message.get("document")):
+		if not text and raw_message and (
+			raw_message.get("photo")
+			or raw_message.get("document")
+			or raw_message.get("voice")
+			or raw_message.get("audio")
+		):
 			if sess.mode == MODE_IN_CONVERSATION:
 				_chunk_send(
 					send,

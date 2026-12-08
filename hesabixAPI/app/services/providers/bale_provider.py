@@ -65,6 +65,28 @@ class BaleProvider:
 			)
 			return False
 
+	def send_chat_action(self, chat_id: int, action: str = "typing") -> bool:
+		"""وضعیت «در حال نوشتن»؛ API بله مشابه تلگرام است."""
+		if not self.is_configured():
+			return False
+		token = self.bot_token
+		assert token
+		url = f"{BALE_API_BASE}/bot{token}/sendChatAction"
+		body = json.dumps(
+			{"chat_id": chat_id, "action": action},
+			ensure_ascii=False,
+		).encode("utf-8")
+		req = request.Request(url, data=body, method="POST")
+		req.add_header("Content-Type", "application/json")
+		try:
+			with request.urlopen(req, timeout=5) as resp:
+				if resp.status != 200:
+					return False
+				raw = resp.read().decode("utf-8")
+				return bool(json.loads(raw).get("ok"))
+		except Exception:
+			return False
+
 	def answer_callback_query(
 		self,
 		callback_query_id: str,
@@ -187,3 +209,42 @@ class BaleProvider:
 				exception_message=str(exc),
 			)
 			return False, str(exc)
+
+	def get_file(self, file_id: str) -> Dict[str, Any]:
+		if not self.is_configured():
+			return {}
+		token = self.bot_token
+		assert token
+		url = f"{BALE_API_BASE}/bot{token}/getFile"
+		body = json.dumps({"file_id": str(file_id)}, ensure_ascii=False).encode("utf-8")
+		req = request.Request(url, data=body, method="POST")
+		req.add_header("Content-Type", "application/json")
+		try:
+			with request.urlopen(req, timeout=15) as resp:
+				j = json.loads(resp.read().decode("utf-8"))
+			if j.get("ok") is not True:
+				logger.warning("bale_get_file_failed", response=j)
+				return {}
+			result = j.get("result") or {}
+			return result if isinstance(result, dict) else {}
+		except Exception as exc:
+			logger.error("bale_get_file_exception", error=str(exc))
+			return {}
+
+	def download_file(self, file_path: str) -> bytes:
+		path = str(file_path or "").lstrip("/")
+		if not self.is_configured() or not path or ".." in path:
+			return b""
+		token = self.bot_token
+		assert token
+		url = f"{BALE_API_BASE}/file/bot{token}/{path}"
+		try:
+			with httpx.Client(timeout=30.0) as client:
+				resp = client.get(url)
+			if resp.status_code != 200:
+				logger.warning("bale_download_file_http", status=resp.status_code)
+				return b""
+			return resp.content or b""
+		except Exception as exc:
+			logger.error("bale_download_file_exception", error=str(exc))
+			return b""

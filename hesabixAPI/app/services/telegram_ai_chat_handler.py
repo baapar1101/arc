@@ -1,12 +1,16 @@
 from __future__ import annotations
 
-from typing import Dict, Any
+from typing import Any, Dict
 from datetime import datetime
 from sqlalchemy.orm import Session
 import logging
 
-from app.services.telegram_ai_chat_service import TelegramAIChatService
-from app.services.providers.telegram_provider import TelegramProvider
+from app.services.messenger_ai_channel import (
+	channel_for_platform,
+	messenger_bot_command,
+	session_repo_for_platform,
+)
+from app.services.telegram_ai_chat_service import MessengerAIChatService, TelegramAIChatService
 from adapters.db.repositories.user_repo import UserRepository
 from adapters.db.repositories.support.ticket_repository import TicketRepository
 from adapters.db.repositories.support.message_repository import MessageRepository
@@ -23,38 +27,50 @@ logger = logging.getLogger(__name__)
 async def handle_telegram_message(
 	message: Dict[str, Any],
 	db: Session,
-	telegram_provider: TelegramProvider
+	telegram_provider: Any,
+	*,
+	session_repo: Any = None,
+	chat_id_field: str = "telegram_chat_id",
+	platform: str = "telegram",
 ) -> bool:
-	"""پردازش پیام متنی از تلگرام"""
+	"""پردازش پیام متنی از تلگرام یا بله."""
 	chat = message.get("chat", {})
 	chat_id = chat.get("id")
-	text: str = message.get("text", "").strip()
+	text: str = (message.get("text") or message.get("caption") or "").strip()
+	from app.services.messenger_ai_media import extract_messenger_media
+
+	media = extract_messenger_media(message)
 	
-	logger.info(f"Processing telegram message: chat_id={chat_id}, text={text[:50] if text else 'empty'}")
+	logger.info(f"Processing {platform} message: chat_id={chat_id}, text={text[:50] if text else 'empty'}")
 	
-	if not chat_id or not text:
+	if not chat_id or (not text and media is None):
 		logger.warning(f"Invalid message: chat_id={chat_id}, text={text[:50] if text else 'empty'}")
 		return False
 
 	locale = telegram_locale_from(message)
 	tr = get_translator(locale)
 	
-	# پیدا کردن کاربر از chat_id
-	user = get_user_by_telegram_chat_id(db, chat_id)
+	cfg = channel_for_platform(platform)
+	user = get_user_by_messenger_chat_id(db, chat_id, chat_id_field or cfg.chat_id_field)
 	if not user:
-		logger.warning(f"User not found for chat_id: {chat_id}")
+		logger.warning(f"User not found for chat_id: {chat_id} ({platform})")
 		telegram_provider.send_text(
 			chat_id=chat_id,
-			text=tr.t(
-				"TG_NOT_LINKED",
-				default="❌ Your Telegram is not linked.\n\nCreate a Telegram link from the app and try again.",
-			),
+			text=tr.t(cfg.not_linked_key, default=cfg.not_linked_default),
 		)
 		return False
 	
 	# ایجاد service
 	try:
-		service = TelegramAIChatService(db, user.id, chat_id, telegram_provider, locale=locale)
+		service = MessengerAIChatService(
+			db,
+			user.id,
+			chat_id,
+			telegram_provider,
+			locale=locale,
+			session_repo=session_repo or session_repo_for_platform(db, platform),
+			platform=platform,
+		)
 		user_context = service._create_auth_context()
 		logger.info(f"Service created for user_id={user.id}, chat_id={chat_id}")
 	except Exception as e:
@@ -66,15 +82,11 @@ async def handle_telegram_message(
 			)
 		return False
 	
-	# بررسی دستورات
-	if text == "/start":
-		# اگر لینک شده، منوی اصلی را نمایش بده
-		logger.info(f"Handling /start command for chat_id={chat_id}")
+	cmd = messenger_bot_command(text)
+	if cmd in ("/start", "/menu"):
+		logger.info(f"Handling {cmd} command for chat_id={chat_id}")
 		return service.send_main_menu(user_context)
-	elif text == "/menu":
-		logger.info(f"Handling /menu command for chat_id={chat_id}")
-		return service.send_main_menu(user_context)
-	elif text == "/help":
+	if cmd == "/help":
 		logger.info(f"Handling /help command for chat_id={chat_id}")
 		help_text = tr.t(
 			"TG_HELP",
@@ -82,6 +94,11 @@ async def handle_telegram_message(
 		)
 		return telegram_provider.send_text(chat_id=chat_id, text=help_text)
 	
+	if media is not None and media.kind in ("voice", "audio"):
+		return await handle_voice_message(service, user_context, media, tr)
+	if media is not None and media.kind in ("photo", "document_image"):
+		return await handle_invoice_photo(service, user_context, media, tr)
+
 	# پردازش پیام متنی به عنوان سوال از AI
 	logger.info(f"Processing AI message for chat_id={chat_id}, text={text[:50]}")
 	try:
@@ -101,7 +118,11 @@ async def handle_telegram_message(
 async def handle_telegram_callback_query(
 	callback_query: Dict[str, Any],
 	db: Session,
-	telegram_provider: TelegramProvider
+	telegram_provider: Any,
+	*,
+	session_repo: Any = None,
+	chat_id_field: str = "telegram_chat_id",
+	platform: str = "telegram",
 ) -> bool:
 	"""پردازش Callback Query از دکمه‌ها"""
 	msg = callback_query.get("message") or {}
@@ -128,14 +149,21 @@ async def handle_telegram_callback_query(
 	# پاسخ به callback query (برای حذف loading)
 	telegram_provider.answer_callback_query(query_id)
 	
-	# پیدا کردن کاربر از chat_id
-	user = get_user_by_telegram_chat_id(db, chat_id)
+	cfg = channel_for_platform(platform)
+	user = get_user_by_messenger_chat_id(db, chat_id, chat_id_field or cfg.chat_id_field)
 	if not user:
-		logger.warning(f"User not found for chat_id: {chat_id}")
+		logger.warning(f"User not found for chat_id: {chat_id} ({platform})")
 		return False
 	
-	# ایجاد service
-	service = TelegramAIChatService(db, user.id, chat_id, telegram_provider, locale=locale)
+	service = MessengerAIChatService(
+		db,
+		user.id,
+		chat_id,
+		telegram_provider,
+		locale=locale,
+		session_repo=session_repo or session_repo_for_platform(db, platform),
+		platform=platform,
+	)
 	user_context = service._create_auth_context()
 	
 	# تجزیه callback_data
@@ -158,7 +186,7 @@ async def handle_telegram_callback_query(
 			return bool(
 				dispatch_operator_messenger_message(
 					db,
-					platform="telegram",
+					platform=platform,
 					message={"chat": {"id": chat_id}, "text": cmd, "from": callback_query.get("from")},
 					send=_crm_send,
 				)
@@ -180,6 +208,10 @@ async def handle_telegram_callback_query(
 			return await handle_menu_callback(service, user_context, parts[1:])
 		elif parts[0] == "chat":
 			return await handle_chat_callback(service, user_context, parts[1:])
+		elif parts[0] == "plan":
+			return await handle_plan_callback(service, user_context, parts[1:])
+		elif parts[0] == "report":
+			return await handle_report_callback(service, user_context, parts[1:])
 		elif parts[0] == "ticket":
 			return await handle_ticket_callback(service, user_context, parts[1:], db)
 		elif parts[0] == "admin":
@@ -230,6 +262,10 @@ async def handle_menu_callback(
 				text=user_context.get_translator().t("TG_NO_ACCESS", default="❌ You do not have access to this section.")
 			)
 		return send_admin_menu(service, user_context)
+	elif menu_type == "reports":
+		return service.send_reports_menu(user_context)
+	elif menu_type == "plans":
+		return service.send_plans_menu(user_context)
 	
 	return False
 
@@ -338,12 +374,130 @@ async def handle_back_callback(
 		return await send_tickets_menu(service, user_context)
 	elif back_to == "admin":
 		return await send_admin_menu(service, user_context)
+	elif back_to == "reports":
+		return service.send_reports_menu(user_context)
+	elif back_to == "plans":
+		return service.send_plans_menu(user_context)
 	
 	return False
 
 
-def get_user_by_telegram_chat_id(db: Session, chat_id: int | None):
-	"""پیدا کردن کاربر از chat_id تلگرام"""
+async def handle_plan_callback(
+	service: TelegramAIChatService,
+	user_context: AuthContext,
+	parts: list[str],
+) -> bool:
+	from app.services.messenger_ai_plans import period_from_token
+
+	if not parts:
+		return service.send_plans_menu(user_context)
+	try:
+		plan_id = int(parts[0])
+	except (TypeError, ValueError):
+		return False
+	if len(parts) == 1:
+		return service.send_plan_periods(user_context, plan_id)
+	period = period_from_token(parts[1])
+	if not period:
+		return False
+	return service.confirm_plan_subscribe(user_context, plan_id, period)
+
+
+async def handle_report_callback(
+	service: TelegramAIChatService,
+	user_context: AuthContext,
+	parts: list[str],
+) -> bool:
+	if not parts:
+		return service.send_reports_menu(user_context)
+	return service.send_period_report(user_context, parts[0])
+
+
+async def handle_voice_message(
+	service: TelegramAIChatService,
+	user_context: AuthContext,
+	media: Any,
+	tr,
+) -> bool:
+	from app.services.messenger_ai_media import download_bot_file
+	from app.services.messenger_ai_voice import transcribe_messenger_audio
+
+	active = service._require_active_session(user_context)
+	if active is None:
+		return True
+	try:
+		data, _path = download_bot_file(service.telegram_provider, media.file_id)
+		result = await transcribe_messenger_audio(
+			service.db,
+			int(active.business_id),
+			data,
+			language=service.locale,
+		)
+	except Exception as e:
+		logger.error("messenger voice failed: %s", e, exc_info=True)
+		return service.telegram_provider.send_text(
+			chat_id=service.chat_id,
+			text=tr.t("TG_VOICE_FAILED", default="❌ Could not transcribe the voice message. Please type instead."),
+		)
+	text = (result.text or "").strip()
+	if media.caption:
+		text = f"{media.caption}\n{text}".strip() if text else media.caption
+	if not text:
+		return service.telegram_provider.send_text(
+			chat_id=service.chat_id,
+			text=tr.t("TG_VOICE_EMPTY", default="❌ I could not hear any words in that voice message."),
+		)
+	return await service.process_message(text, user_context)
+
+
+async def handle_invoice_photo(
+	service: TelegramAIChatService,
+	user_context: AuthContext,
+	media: Any,
+	tr,
+) -> bool:
+	import base64
+
+	from app.services.messenger_ai_media import download_bot_file, guess_image_mime
+
+	active = service._require_active_session(user_context)
+	if active is None:
+		return True
+	try:
+		data, _path = download_bot_file(service.telegram_provider, media.file_id)
+	except Exception as e:
+		logger.error("messenger photo download failed: %s", e, exc_info=True)
+		return service.telegram_provider.send_text(
+			chat_id=service.chat_id,
+			text=tr.t("TG_MEDIA_FAILED", default="❌ Could not download the file. Please try again."),
+		)
+	caption = (media.caption or "").strip() or "—"
+	prompt = tg_t(
+		tr,
+		"TG_PHOTO_HINT",
+		"The user sent a photo of an invoice or receipt.\n"
+		"Caption: {caption}\n\n"
+		"Read the image and extract counterparty, date, line items (name, qty, unit price), "
+		"totals, and sales vs purchase. Then use invoice tools to create a draft. "
+		"Do not finalize without approval buttons.",
+		caption=caption,
+	)
+	mime = guess_image_mime(media)
+	b64 = base64.b64encode(data).decode("ascii")
+	llm_content = [
+		{"type": "text", "text": prompt},
+		{"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+	]
+	return await service.process_message(
+		prompt,
+		user_context,
+		llm_content=llm_content,
+		estimated_tokens=2500,
+	)
+
+
+def get_user_by_messenger_chat_id(db: Session, chat_id: int | None, chat_id_field: str = "telegram_chat_id"):
+	"""پیدا کردن کاربر از chat_id تلگرام یا بله."""
 	from sqlalchemy import select
 	from adapters.db.models.user import User
 
@@ -354,11 +508,57 @@ def get_user_by_telegram_chat_id(db: Session, chat_id: int | None):
 	except (TypeError, ValueError):
 		return None
 
-	user = db.execute(
-		select(User).where(User.telegram_chat_id == cid)
-	).scalars().first()
-	
-	return user
+	column = getattr(User, chat_id_field, None)
+	if column is None:
+		return None
+	return db.execute(select(User).where(column == cid)).scalars().first()
+
+
+def get_user_by_telegram_chat_id(db: Session, chat_id: int | None):
+	"""پیدا کردن کاربر از chat_id تلگرام"""
+	return get_user_by_messenger_chat_id(db, chat_id, "telegram_chat_id")
+
+
+async def handle_messenger_message(
+	message: Dict[str, Any],
+	db: Session,
+	provider: Any,
+	*,
+	platform: str = "telegram",
+) -> bool:
+	cfg = channel_for_platform(platform)
+	return await handle_telegram_message(
+		message,
+		db,
+		provider,
+		chat_id_field=cfg.chat_id_field,
+		platform=platform,
+	)
+
+
+async def handle_messenger_callback_query(
+	callback_query: Dict[str, Any],
+	db: Session,
+	provider: Any,
+	*,
+	platform: str = "telegram",
+) -> bool:
+	cfg = channel_for_platform(platform)
+	return await handle_telegram_callback_query(
+		callback_query,
+		db,
+		provider,
+		chat_id_field=cfg.chat_id_field,
+		platform=platform,
+	)
+
+
+async def handle_bale_message(message: Dict[str, Any], db: Session, provider: Any) -> bool:
+	return await handle_messenger_message(message, db, provider, platform="bale")
+
+
+async def handle_bale_callback_query(callback_query: Dict[str, Any], db: Session, provider: Any) -> bool:
+	return await handle_messenger_callback_query(callback_query, db, provider, platform="bale")
 
 
 async def send_tickets_menu(

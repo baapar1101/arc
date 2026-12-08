@@ -15,6 +15,12 @@ from adapters.db.repositories.user_repo import UserRepository
 from app.services.providers.telegram_provider import TelegramProvider
 from app.services.system_settings_service import get_effective_notifications_settings
 from app.core.i18n import get_translator
+from app.services.messenger_ai_webhook import route_messenger_inbound
+from app.services.messenger_operator.dispatch import dispatch_operator_messenger_message
+from app.services.telegram_ai_chat_handler import (
+	handle_telegram_callback_query,
+	handle_telegram_message,
+)
 from app.services.telegram_ai_chat_text import telegram_locale_from
 
 logger = logging.getLogger(__name__)
@@ -129,7 +135,7 @@ def telegram_webhook(
 	)
 
 	message = payload.get("message") or {}
-	text: str = message.get("text") or ""
+	text: str = (message.get("text") or "").strip()
 	chat = message.get("chat") or {}
 	chat_id = chat.get("id")
 
@@ -138,7 +144,6 @@ def telegram_webhook(
 		if len(_start_parts) == 2 and _start_parts[1].strip().lower() == "crm":
 			from sqlalchemy import select
 			from adapters.db.models.user import User
-			from app.services.messenger_operator.dispatch import dispatch_operator_messenger_message
 
 			if chat_id:
 				u_crm = db.execute(select(User).where(User.telegram_chat_id == int(chat_id))).scalars().first()
@@ -208,99 +213,14 @@ def telegram_webhook(
 		provider.send_text(chat_id=int(chat_id), text=get_translator(telegram_locale_from(message)).t("TG_UNLINKED", default="Your Telegram has been disconnected."))
 		return {"ok": True}
 
-	# پردازش پیام‌های AI Chat
-	if "message" in payload:
-		message = payload["message"]
-		chat = message.get("chat", {})
-		chat_id_inner = chat.get("id")
-		# پل اپراتور (چت وب CRM و فلوهای بعدی)
-		if chat_id_inner:
-			from app.services.messenger_operator.dispatch import dispatch_operator_messenger_message
-
-			def _operator_send(msg: str, inline_keyboard: Any = None) -> Any:
-				rm = {"inline_keyboard": inline_keyboard} if inline_keyboard else None
-				return provider.send_text(int(chat_id_inner), msg, parse_mode=None, reply_markup=rm)
-
-			if dispatch_operator_messenger_message(
-				db,
-				platform="telegram",
-				message=message,
-				send=_operator_send,
-			):
-				pass
-			else:
-				# فقط پیام‌های متنی را به AI بفرست (نه دستورات /)
-				text_ai = message.get("text", "").strip()
-				if text_ai and not text_ai.startswith("/"):
-					from app.services.telegram_ai_chat_handler import handle_telegram_message
-					import asyncio
-
-					chat_id = chat_id_inner
-					try:
-						result = asyncio.run(handle_telegram_message(message, db, provider))
-						if not result and chat_id:
-							logger.warning(f"handle_telegram_message returned False for chat_id: {chat_id}")
-					except RuntimeError:
-						try:
-							loop = asyncio.get_event_loop()
-							if loop.is_running():
-								import concurrent.futures
-
-								with concurrent.futures.ThreadPoolExecutor() as executor:
-									future = executor.submit(asyncio.run, handle_telegram_message(message, db, provider))
-									result = future.result(timeout=60)
-									if not result and chat_id:
-										logger.warning(f"handle_telegram_message returned False for chat_id: {chat_id}")
-							else:
-								result = loop.run_until_complete(handle_telegram_message(message, db, provider))
-								if not result and chat_id:
-									logger.warning(f"handle_telegram_message returned False for chat_id: {chat_id}")
-						except Exception as e:
-							logger.error(f"Error handling telegram message: {e}", exc_info=True)
-							if chat_id:
-								try:
-									provider.send_text(
-										chat_id=chat_id,
-										text=get_translator(telegram_locale_from(message)).t("TG_MESSAGE_PROCESS_ERROR", default="❌ Error processing your message. Please try again."),
-									)
-								except Exception as send_error:
-									logger.error(f"Error sending error message to user: {send_error}", exc_info=True)
-					except Exception as e:
-						logger.error(f"Error handling telegram message: {e}", exc_info=True)
-						if chat_id:
-							try:
-								provider.send_text(
-									chat_id=chat_id,
-									text=get_translator(telegram_locale_from(message)).t("TG_MESSAGE_PROCESS_ERROR", default="❌ Error processing your message. Please try again."),
-								)
-							except Exception as send_error:
-								logger.error(f"Error sending error message to user: {send_error}", exc_info=True)
-	
-	# پردازش Callback Query (فشار دادن دکمه)
-	if "callback_query" in payload:
-		callback_query = payload["callback_query"]
-		from app.services.telegram_ai_chat_handler import handle_telegram_callback_query
-		import asyncio
-		try:
-			# استفاده از asyncio.run برای ایجاد event loop جدید
-			asyncio.run(handle_telegram_callback_query(callback_query, db, provider))
-		except RuntimeError:
-			# اگر event loop از قبل وجود دارد، از get_event_loop استفاده می‌کنیم
-			try:
-				loop = asyncio.get_event_loop()
-				if loop.is_running():
-					# اگر loop در حال اجرا است، از create_task استفاده می‌کنیم
-					import concurrent.futures
-					with concurrent.futures.ThreadPoolExecutor() as executor:
-						future = executor.submit(asyncio.run, handle_telegram_callback_query(callback_query, db, provider))
-						future.result(timeout=60)
-				else:
-					loop.run_until_complete(handle_telegram_callback_query(callback_query, db, provider))
-			except Exception as e:
-				logger.error(f"Error handling callback query: {e}", exc_info=True)
-		except Exception as e:
-			logger.error(f"Error handling callback query: {e}", exc_info=True)
-	
-	return {"ok": True}
+	return route_messenger_inbound(
+		platform="telegram",
+		payload=payload,
+		db=db,
+		provider=provider,
+		handle_message=handle_telegram_message,
+		handle_callback=handle_telegram_callback_query,
+		dispatch=dispatch_operator_messenger_message,
+	)
 
 

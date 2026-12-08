@@ -80,6 +80,7 @@ $TG_PROXY_ALLOWED_METHODS = [
 	'setMyCommands',
 	'getWebhookInfo',
 	'getMe',
+	'getFile',
 ];
 
 // بررسی internal_webhook_url
@@ -718,6 +719,47 @@ if ($path === '/telegram/webhook' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 		]);
 		echo json_encode(['ok' => true]);
 	}
+	return;
+}
+
+if ($path === '/telegram/file' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+	if (!requireAuth($proxyKey)) {
+		return;
+	}
+	$body = readJsonBody();
+	$filePath = is_string($body['file_path'] ?? null) ? $body['file_path'] : '';
+	$filePath = ltrim($filePath, '/');
+	if ($filePath === '' || strpos($filePath, '..') !== false) {
+		http_response_code(400);
+		echo json_encode(['ok' => false, 'error' => 'INVALID_FILE_PATH']);
+		return;
+	}
+	$url = sprintf('%s/file/bot%s/%s', $telegramBase, $botToken, $filePath);
+	$ch = curl_init($url);
+	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+	curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+	curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+	curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+	$bin = curl_exec($ch);
+	$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+	$contentType = curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+	$curlError = curl_error($ch);
+	curl_close($ch);
+	if ($bin === false || $httpCode !== 200) {
+		TelegramProxyLogger::error("Telegram file download failed", [
+			'http_code' => $httpCode,
+			'error' => $curlError,
+			'file_path' => $filePath,
+		]);
+		http_response_code($httpCode >= 400 ? $httpCode : 502);
+		echo json_encode(['ok' => false, 'error' => 'FILE_DOWNLOAD_FAILED']);
+		return;
+	}
+	header('Content-Type: ' . ($contentType ?: 'application/octet-stream'));
+	http_response_code(200);
+	echo $bin;
 	return;
 }
 

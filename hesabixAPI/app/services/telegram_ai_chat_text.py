@@ -11,11 +11,16 @@ TELEGRAM_NEW_CHAT_TITLE_TOKEN = "گفت‌وگوی جدید"
 TELEGRAM_LEGACY_CHAT_TITLE_TOKEN = "جلسه چت جدید"
 TELEGRAM_APPROVE_PREFIX = "ai:approve:"
 TELEGRAM_REJECT_PREFIX = "ai:reject:"
+MESSENGER_MESSAGE_LIMIT = TELEGRAM_MESSAGE_LIMIT
+MESSENGER_CALLBACK_DATA_LIMIT = TELEGRAM_CALLBACK_DATA_LIMIT
 
 
 def telegram_locale_from(obj: dict | None) -> str:
     from_user = (obj or {}).get("from") or {}
     return negotiate_locale(from_user.get("language_code"))
+
+
+messenger_locale_from = telegram_locale_from
 
 
 def tg_t(tr: Translator, key: str, default: str, **kwargs: Any) -> str:
@@ -88,3 +93,8 @@ def telegram_approval_inline_rows(
             ]
         )
     return rows
+
+
+split_messenger_text = split_telegram_text
+messenger_approval_inline_rows = telegram_approval_inline_rows
+messenger_approval_hint = telegram_approval_hint
