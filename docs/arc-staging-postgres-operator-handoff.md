@@ -49,7 +49,7 @@ restore is harmless; review executable schema objects and dependencies.
    explicit staging change authorization outside the repository. Do not
    infer approval from a passing PR or merely setting an input value.
 
-## Dispatch only after all gates and explicit authorization
+## Dispatch bootstrap only after all gates and explicit authorization
 
 Merge the reviewed operator workflow into master only after the protected
 environment is verified. Use the workflow's **Run workflow** action on
@@ -60,15 +60,47 @@ For the separately authorized bootstrap, enter:
 - `confirm_target`: `arc_staging@sweet-snow-07074826`
 - `approved_seed_sha256`: the independently approved archive digest
   (do not copy the inspection hash as a substitute for review).
+- `backup_snapshot_id`: the independently reviewed pre-bootstrap snapshot ID.
+- `restore_branch_id`: the separate verified restore rehearsal branch ID.
+- `approved_backup_receipt_sha256`: SHA-256 of the independently reviewed
+  backup/restore evidence record held outside Git.
 
-The inspect job must succeed; the protected bootstrap job must require
+The inspect job must succeed; the protected operator job must require
 the designated reviewer. If no approval is requested, cancel before
 execution and investigate. Never bypass or weaken the gate. Reviewers
 must confirm the backup is still valid and the target unchanged.
 
-The guarded workflow restores historical schema and only the Alembic
-version table data, inserts reviewed synthetic reference rows, then runs
-the pinned Alembic upgrade. These phases are not one atomic transaction.
+The bootstrap operation restores historical schema and only the Alembic
+version table data, and inserts reviewed synthetic reference rows. It does
+not execute Alembic upgrade. These restore phases are not atomic together.
+Verify the resulting baseline and empty businesses using approved read-only
+checks. Stop after bootstrap.
+
+## Separate pre-migration backup and approval
+
+After successful bootstrap, obtain a new backup of that exact bootstrapped
+state and rehearse restoring it to a separate branch. Verify the source,
+snapshot freshness/expiry, restored schema, baseline revision and reference
+data, and absence of customer records. Record the source SHA, target identity,
+bootstrap run ID, snapshot ID, restore branch ID, timestamps and redacted
+read-only verification in an independently reviewed evidence record outside
+Git; retain its SHA-256. The old empty-state snapshot and restore branch do
+not qualify this stage.
+
+Only after separate explicit migration authorization, dispatch a new run on
+master with operation `migrate`, the same exact target confirmation and
+approved seed digest, and the new snapshot ID, separate restore branch ID
+and approved backup receipt SHA-256. The protected environment reviewer
+must verify the evidence and unchanged baseline before releasing the job.
+The workflow checks identifier syntax and rejects the known old snapshot
+and restore branch; it does NOT query the provider or verify evidence
+content, timestamps, signatures or provenance. A syntactically valid input
+is not proof of approval. Do not release the job if those independent checks
+are unavailable.
+
+Migration invokes the pinned guarded Alembic script with baseline `base`.
+If a failed bootstrap or migration leaves uncertain state, do not dispatch
+another operation until recovery is separately approved.
 
 ## After execution
 
