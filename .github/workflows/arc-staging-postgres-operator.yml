@@ -1,22 +1,35 @@
-name: ARC dedicated PostgreSQL operator bootstrap
+name: ARC dedicated PostgreSQL operator bootstrap and migration
 on:
   pull_request:
     branches: [master, integration/reconcile-master-20261125]
     paths:
       - '.github/workflows/arc-staging-postgres-operator.yml'
+      - 'docs/arc-staging-postgres-operator-handoff.md'
   workflow_dispatch:
     inputs:
       operation:
-        description: 'Inspect seed only, or bootstrap the dedicated empty database'
+        description: 'Inspect seed, bootstrap schema only, or separately migrate'
         type: choice
-        options: [inspect, bootstrap]
+        options: [inspect, bootstrap, migrate]
         default: inspect
       approved_seed_sha256:
-        description: 'Independently reviewed seed archive SHA-256 (bootstrap only)'
+        description: 'Independently reviewed seed archive SHA-256 (bootstrap and migrate)'
         type: string
         required: false
       confirm_target:
-        description: 'Type arc_staging@sweet-snow-07074826 to authorize bootstrap'
+        description: 'Type arc_staging@sweet-snow-07074826 for the reviewed operation'
+        type: string
+        required: false
+      backup_snapshot_id:
+        description: 'Independently approved backup of the exact current staging state'
+        type: string
+        required: false
+      restore_branch_id:
+        description: 'Separate branch used to rehearse the current backup'
+        type: string
+        required: false
+      approved_backup_receipt_sha256:
+        description: 'Digest of independently reviewed backup/restore evidence'
         type: string
         required: false
 
@@ -45,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$ARC_OPERATOR_SOURCE_SHA"
-          seed="$(find backup -maxdepth 1 -type f -name 'hesabix_seed*.dump' | sort | tail -1)"
+          seed="backup/hesabix_seed_20260215_134738.dump"
           test -n "$seed" && test -f "$seed" && test ! -L "$seed"
           pg_restore --version
           toc="$(mktemp)"
@@ -64,11 +77,11 @@ jobs:
           printf 'Seed path: %s\nSeed SHA-256: %s\n' "$seed" "$digest" >> "$GITHUB_STEP_SUMMARY"
           echo 'Archive digest is identification only, not content approval.' >> "$GITHUB_STEP_SUMMARY"
 
-  bootstrap:
+  operator:
     # PRs can never reach this job. The protected environment must be
     # configured by the operator with required reviewers and master-only
     # deployment branches before enabling live execution.
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.operation == 'bootstrap' && inputs.confirm_target == 'arc_staging@sweet-snow-07074826'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.operation == 'bootstrap' || inputs.operation == 'migrate') && inputs.confirm_target == 'arc_staging@sweet-snow-07074826'
     needs: inspect
     environment: arc-staging-db-operator
     concurrency:
@@ -95,15 +108,36 @@ jobs:
           test "$(git rev-parse HEAD)" = "$ARC_OPERATOR_SOURCE_SHA"
           [[ "$APPROVED_SHA" =~ ^[a-f0-9]{64}$ ]]
           test "$APPROVED_SHA" = "$INSPECTED_SHA"
-          seed="$(find ../backup -maxdepth 1 -type f -name 'hesabix_seed*.dump' | sort | tail -1)"
+          seed="../backup/hesabix_seed_20260215_134738.dump"
           test -n "$seed" && test -f "$seed" && test ! -L "$seed"
           test "$(sha256sum "$seed" | cut -d' ' -f1)" = "$APPROVED_SHA"
           pg_restore --version
           psql --version
+      - name: Require independent backup and restore evidence identifiers
+        shell: bash
+        env:
+          OPERATION: ${{ inputs.operation }}
+          SNAPSHOT: ${{ inputs.backup_snapshot_id }}
+          RESTORE_BRANCH: ${{ inputs.restore_branch_id }}
+          RECEIPT_SHA: ${{ inputs.approved_backup_receipt_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$SNAPSHOT" =~ ^snap-[a-z0-9-]{8,100}$ ]]
+          [[ "$RESTORE_BRANCH" =~ ^br-[a-z0-9-]{8,100}$ ]]
+          [[ "$RECEIPT_SHA" =~ ^[a-f0-9]{64}$ ]]
+          test "$RESTORE_BRANCH" != "br-calm-hall-bc5gmmtt"
+          if [[ "$OPERATION" == migrate ]]; then
+            # The known empty-state backup cannot qualify the migrated baseline.
+            test "$SNAPSHOT" != "snap-quiet-hat-bc2d27m5"
+            test "$RESTORE_BRANCH" != "br-late-surf-bc7fvhyx"
+          fi
+          printf 'Operation: %s\nReviewed backup: %s\nSeparate restore branch: %s\nEvidence digest: %s\n' "$OPERATION" "$SNAPSHOT" "$RESTORE_BRANCH" "$RECEIPT_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Identifiers are syntactic checks only; provider identity, freshness, content and restore success require independent protected-environment review.' >> "$GITHUB_STEP_SUMMARY"
       - name: Install reviewed source dependencies without database credentials
         working-directory: hesabixAPI
         run: python -m pip install -e ".[dev,vercel]"
-      - name: Bootstrap and migrate only the independent staging database
+      - name: Bootstrap only the independent empty staging database
+        if: inputs.operation == 'bootstrap'
         working-directory: hesabixAPI
         shell: bash
         env:
@@ -118,8 +152,25 @@ jobs:
           set -euo pipefail
           test -n "$ARC_MIGRATION_DATABASE_URL"
           unset ARC_DATABASE_URL VERCEL_ENV
-          seed="$(find ../backup -maxdepth 1 -type f -name 'hesabix_seed*.dump' | sort | tail -1)"
+          seed="../backup/hesabix_seed_20260215_134738.dump"
           ARC_STAGING_SCHEMA_BOOTSTRAP=1 python arc_staging_schema_bootstrap.py --archive "$seed"
-          ARC_STAGING_MIGRATE=1 ARC_STAGING_EXPECTED_BASE_REVISION=base python arc_staging_migrate.py
-          echo 'Schema and migration verified. Reader provisioning remains separate.'
+          echo 'Schema bootstrap only. Stop for a fresh backup and separate restore rehearsal before migration.'
           echo 'Do not retry a partially completed bootstrap.'
+      - name: Migrate only the independently reviewed bootstrapped database
+        if: inputs.operation == 'migrate'
+        working-directory: hesabixAPI
+        shell: bash
+        env:
+          ARC_MIGRATION_DATABASE_URL: ${{ secrets.ARC_MIGRATION_DATABASE_URL }}
+          ARC_STAGING_EXPECTED_DB_HOST: ep-bitter-hill-bcgurl6l.c-16.us-east-1.aws.neon.tech
+          ARC_STAGING_EXPECTED_DB_NAME: arc_staging
+          ARC_STAGING_EXPECTED_DB_PORT: '5432'
+          ARC_DB_SSL_ROOT_CERT: /etc/ssl/certs/ca-certificates.crt
+          HESABIX_ENV_FILE: /dev/null
+        run: |
+          set -euo pipefail
+          test -n "$ARC_MIGRATION_DATABASE_URL"
+          unset ARC_DATABASE_URL VERCEL_ENV
+          ARC_STAGING_MIGRATE=1 ARC_STAGING_EXPECTED_BASE_REVISION=base python arc_staging_migrate.py
+          echo 'Migration verified. Reader provisioning remains separate.'
+          echo 'Do not retry a partially completed migration.'
