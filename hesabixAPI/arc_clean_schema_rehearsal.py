@@ -302,6 +302,109 @@ PERFORMANCE_INDEX_CONTRACT = {
 }
 
 
+def rehearse_performance_data_contract(conn, receipt):
+    """Exercise actual document writes under the historical expression index."""
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+    from datetime import date
+    from adapters.db.models.user import User
+    from adapters.db.models.business import Business, BusinessType, BusinessField
+    from adapters.db.models.currency import Currency
+    from adapters.db.models.fiscal_year import FiscalYear
+    from adapters.db.models.document import Document
+
+    def insert_id(model, **values):
+        table = model.__table__
+        return conn.execute(sa.insert(table).values(**values).returning(table.c.id)).scalar_one()
+
+    user_id = insert_id(User, first_name="CI", email="arc-overlay@example.invalid",
+                        password_hash="not-a-login-hash", referral_code="arc-overlay")
+    currency_id = insert_id(Currency, name="CI overlay", title="CI overlay",
+                            symbol="CI", code="CI", decimal_places=0)
+    business_id = insert_id(Business, name="CI overlay", owner_id=user_id,
+                            business_type=BusinessType.COMPANY, business_field=BusinessField.SERVICE,
+                            default_currency_id=currency_id)
+    fiscal_id = insert_id(FiscalYear, business_id=business_id, title="CI year",
+                          start_date=date(2026,1,1), end_date=date(2026,12,31))
+    docs = Document.__table__
+
+    def insert_document(code, extra):
+        return insert_id(Document, code=code, business_id=business_id, fiscal_year_id=fiscal_id,
+                         currency_id=currency_id, created_by_user_id=user_id,
+                         document_date=date(2026,1,1), document_type="CI",
+                         extra_info=extra)
+
+    valid = {
+        "CI-integer": {"person_id":42},
+        "CI-numeric-string": {"person_id":"42"},
+        "CI-absent": {},
+        "CI-json-null-key": {"person_id":None},
+        "CI-json-null": sa.JSON.NULL,
+        "CI-sql-null": sa.null(),
+        "CI-other-integer": {"person_id":43},
+    }
+    for code, extra in valid.items():
+        insert_document(code, extra)
+
+    selected = set(conn.execute(sa.text("""
+        SELECT code FROM public.documents
+         WHERE extra_info IS NOT NULL
+           AND CAST(extra_info::jsonb->>'person_id' AS integer)=42
+    """)).scalars())
+    if selected != {"CI-integer","CI-numeric-string"}:
+        raise RuntimeError("Expression index query results mismatch")
+    matched = set(conn.execute(sa.text("""
+        SELECT code FROM public.documents WHERE code ILIKE '%numeric%'
+    """)).scalars())
+    if matched != {"CI-numeric-string"}:
+        raise RuntimeError("Trigram search query results mismatch")
+    receipt["performance_valid_document_cases"] = len(valid)
+
+    # A database error is the expected observed contract, not evidence
+    # that the historical index is safe for arbitrary application data.
+    invalid = {
+        "non_numeric_string": ({"person_id":"not-a-number"}, "22P02"),
+        "boolean": ({"person_id":True}, "22P02"),
+        "fraction": ({"person_id":1.5}, "22P02"),
+        "object": ({"person_id":{"id":42}}, "22P02"),
+        "overflow": ({"person_id":2147483648}, "22003"),
+    }
+    rejected = []
+    for label, (extra, expected_code) in invalid.items():
+        try:
+            with conn.begin_nested():
+                insert_document("CI-invalid-"+label, extra)
+        except DBAPIError as exc:
+            if getattr(exc.orig, "pgcode", None) != expected_code:
+                raise
+            rejected.append({"case":label,"sqlstate":expected_code})
+        else:
+            raise RuntimeError("Expected historical expression rejection")
+    receipt["performance_invalid_document_cases_rejected"] = rejected
+    if conn.scalar(sa.select(sa.func.count()).select_from(docs)) != len(valid):
+        raise RuntimeError("Failed insert changed document inventory")
+
+    # Reproduce index creation over a pre-existing incompatible JSON value.
+    # Savepoint rollback restores the dropped index and discards the bad row.
+    try:
+        with conn.begin_nested():
+            conn.exec_driver_sql("DROP INDEX public.ix_documents_extra_info_person_id")
+            insert_document("CI-legacy-bad", {"person_id":"legacy-invalid"})
+            conn.exec_driver_sql(PERFORMANCE_INDEX_DDL["ix_documents_extra_info_person_id"])
+    except DBAPIError as exc:
+        if getattr(exc.orig, "pgcode", None) != "22P02":
+            raise
+    else:
+        raise RuntimeError("Expected historical index build rejection")
+    if conn.scalar(sa.text("SELECT to_regclass('public.ix_documents_extra_info_person_id') IS NOT NULL")) is not True:
+        raise RuntimeError("Index build savepoint rollback did not restore index")
+    if conn.scalar(sa.select(sa.func.count()).select_from(docs)) != len(valid):
+        raise RuntimeError("Index build savepoint rollback left incompatible data")
+    receipt["performance_legacy_index_build_rejection_verified"] = True
+    receipt["performance_data_contract_verified"] = True
+    receipt["performance_expression_requires_data_review"] = True
+
+
 def rehearse_performance_objects(fixture, marker, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -404,6 +507,8 @@ def rehearse_performance_objects(fixture, marker, receipt):
             if conn.scalar(sa.text("SELECT public.similarity('arc synthetic', 'arc synthetic')")) != 1:
                 raise RuntimeError("pg_trgm functional check failed")
             receipt["performance_overlay_trgm_verified"] = True
+            receipt["phase"] = "performance_overlay_data_contract"
+            rehearse_performance_data_contract(conn, receipt)
         finally:
             if transaction.is_active:
                 transaction.rollback()
@@ -411,6 +516,11 @@ def rehearse_performance_objects(fixture, marker, receipt):
         check_fixture(conn, marker, require_empty=False)
         if inventory(conn) != (before_indexes, before_extensions):
             raise RuntimeError("Performance overlay rollback did not restore baseline")
+        for table_name in ("users","businesses","currencies","fiscal_years","documents"):
+            # Fixed identifiers only, no row data in receipts.
+            if conn.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM public."+table_name+")")):
+                raise RuntimeError("Performance overlay rollback left synthetic rows")
+    receipt["performance_overlay_data_rolled_back"] = True
     receipt["performance_overlay_rolled_back"] = True
     receipt["performance_overlay_verified"] = True
 
@@ -1075,7 +1185,7 @@ def main():
                "orm_smoke_verified":False,"orm_mappers_configured":False,
                "api_router_smoke_verified":False,"tenant_router_smoke_verified":False,"catalog_fk_contract_verified":False,
                "server_defaults_compared":False,"server_default_roundtrip_verified":False,
-               "performance_overlay_verified":False,
+               "performance_overlay_verified":False,"performance_data_contract_verified":False,
                "live_bootstrap_authorized":False,"production_ready":False}
     try:
         marker, commit = validate_environment(os.environ)

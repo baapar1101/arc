@@ -213,3 +213,23 @@ The optional vector migration 20260626_000002 is distinct: report
 availability, installed state and embedding_vector column presence;
 do not install pgvector or claim its JSON fallback is qualified.
 No live database, archive, migration stamp or production action.
+
+## Historical expression index data contract
+
+Run 14 (48023654706) successfully installed pg_trgm, validated ten
+index definitions, checked similarity and restored the original catalog
+after rollback. No other literal mentions of these names were found
+in migration sources. The pinned fixture did not provide pgvector.
+The next test inserts a synthetic owner, business, currency, fiscal
+year and documents within the same rollback-only overlay. It checks
+integer and numeric-string person_id lookup, absent and null values,
+and search result correctness. Five invalid cases must reproduce the
+historical index's SQLSTATE 22P02/22003 rejection in nested savepoints.
+It also drops and attempts to recreate the expression index within a
+savepoint over a deliberately incompatible existing document: the
+expected build failure must roll back both the drop and the bad row.
+The outer rollback must remove the extension, indexes and all synthetic
+rows. A successful test documents a compatibility risk, not approval to
+deploy that index or evidence that historical data is clean. No index
+definition is weakened and no application validation is modified.
+No query-plan or workload performance claim, live database or stamp.
