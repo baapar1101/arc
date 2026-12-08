@@ -125,9 +125,10 @@ class GuardedPersonIdExpressionTests(unittest.TestCase):
         compiled = expr.compile(dialect=postgresql.dialect())
         sql = str(compiled)
         self.assertIsInstance(expr.type, Integer)
-        self.assertIn("CASE WHEN pg_catalog.pg_input_is_valid", sql)
-        self.assertIn("THEN CAST", sql)
-        self.assertIn("ELSE NULL END", sql)
+        self.assertIn("CAST(CASE WHEN pg_catalog.pg_input_is_valid", sql)
+        self.assertIn("THEN candidate", sql)
+        self.assertIn("ELSE NULL END AS INTEGER)", sql)
+        self.assertNotIn("THEN CAST", sql)
         self.assertIn("pg_catalog.int4", compiled.params.values())
         self.assertNotIn("arc_rehearsal_try_int4", sql)
 

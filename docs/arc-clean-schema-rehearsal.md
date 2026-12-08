@@ -316,3 +316,21 @@ rejection is not resolved, and index matching, query plans, PostgreSQL
 version compatibility, tenant-aware joins, sorting, application policy
 and coordinated rollout still need qualification. No migration or
 live database change; historical equivalence remains false.
+
+## Guard the cast operand, not the cast branch
+
+Run 19 (48025874769) passed 24 unit tests and the schema, FK, default
+and historical/candidate index checks, but failed in the guarded SQL
+expression phase with SQLSTATE 22P02. The validator was present on
+PostgreSQL 17 and reported STABLE (s) volatility. The suspected cause
+is planning-time constant folding of the integer cast inside a CASE
+arm; the previous receipt did not distinguish the exact failing case.
+Move the integer cast outside CASE so the cast operand is validated
+text or NULL, rather than placing a potentially invalid constant cast
+inside the branch. Retain the original native reference and scalar,
+document and filter assertions. Add explicit literal-rendered parity
+checks for all 21 synthetic values and safe numbered case diagnostics.
+No application consumer is changed. A green compilation test alone
+does not qualify this correction, and the STABLE validator still does
+not qualify as an immutable index expression. Re-run all existing
+gates before considering integration.

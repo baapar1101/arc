@@ -9,11 +9,14 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 def guarded_int4_expression(text_expression):
     """Return native int4 for valid input, otherwise SQL NULL."""
-    return case(
+    # Guard the text before casting. A CAST inside a CASE arm can be
+    # constant-folded during planning even when that arm is not selected.
+    validated_text = case(
         (func.pg_catalog.pg_input_is_valid(text_expression, "pg_catalog.int4"),
-         cast(text_expression, Integer)),
+         text_expression),
         else_=null(),
     )
+    return cast(validated_text, Integer)
 
 
 def guarded_document_person_id(extra_info_column):

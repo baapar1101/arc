@@ -518,7 +518,9 @@ def rehearse_performance_data_contract(conn, receipt):
         # including odd syntax and nulls, without creating another routine.
         cases = inputs + ["", " ", "invalid", "true", "1.5", "2147483648",
                           "-2147483649", "0x2a", "1_000", "1e2", "NaN"]
-        for value in cases:
+        receipt["phase"] = "guarded_expression_scalar_parity"
+        for case_number, value in enumerate(cases, start=1):
+            receipt["guarded_expression_current_case"] = case_number
             bound = sa.bindparam("candidate_input", value=value, type_=sa.Text())
             stmt = sa.select(
                 guarded_int4_expression(bound).label("guarded"),
@@ -527,8 +529,26 @@ def rehearse_performance_data_contract(conn, receipt):
             row = conn.execute(stmt).one()
             if row.guarded != row.reference:
                 raise RuntimeError("Guarded expression differs from native-cast reference")
+        receipt.pop("guarded_expression_current_case", None)
         receipt["guarded_expression_input_parity_cases"] = len(cases)
 
+        # Literal-bound queries also must survive planning. SQLAlchemy
+        # renders only fixed synthetic test values using its dialect.
+        receipt["phase"] = "guarded_expression_literal_planning"
+        for case_number, value in enumerate(cases, start=1):
+            receipt["guarded_expression_current_case"] = case_number
+            literal = sa.literal(value, type_=sa.Text())
+            stmt = sa.select(
+                guarded_int4_expression(literal).label("guarded"),
+                sa.func.public.arc_rehearsal_try_int4(literal).label("reference"),
+            )
+            sql = str(stmt.compile(dialect=conn.dialect, compile_kwargs={"literal_binds": True}))
+            row = conn.exec_driver_sql(sql).one()
+            if row.guarded != row.reference:
+                raise RuntimeError("Literal guarded expression differs from reference")
+        receipt.pop("guarded_expression_current_case", None)
+        receipt["guarded_expression_literal_parity_cases"] = len(cases)
+        receipt["phase"] = "guarded_expression_document_parity"
         guarded = guarded_document_person_id(docs.c.extra_info)
         rows = conn.execute(sa.select(
             docs.c.code, guarded.label("guarded"),
