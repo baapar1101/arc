@@ -788,10 +788,11 @@ def rehearse_versioned_query_plans(session, receipt, docs, business_id, person_i
     )
     from arc_person_id_index_migration_draft import ROUTINE_BODY
     receipt["phase"] = "versioned_query_plan_preflight"
-    conn = session.connection()
     index_name = "ix_documents_business_person_v1_candidate"
     prepared = "arc_ci_versioned_person_lookup"
     with session.begin_nested() as strategy:
+        # Materialize the ORM savepoint before issuing DDL through the connection.
+        conn = session.connection()
         try:
             if candidate_person_id_available(conn):
                 raise RuntimeError("Unexpected versioned candidate before plan rehearsal")
