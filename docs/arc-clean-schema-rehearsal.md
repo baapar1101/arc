@@ -294,3 +294,25 @@ not sound data-flow analysis and cannot prove absence of other
 consumers. No application query changed. A coordinated query/index
 migration and explicit malformed-value policy remain required before
 adopting the candidate. Historical equivalence remains false.
+
+## Shared guarded SQLAlchemy query expression
+
+Run 18 (48025399004) identified all four confirmed alias ORM conversion
+sites, 53 Python conversion candidates in the expanded inventory,
+30 candidate files, all 1358 parsed files, 22 unit tests and 27 HTTP
+scenarios. The new research-only app/core/document_person_id_expression.py
+helper uses a CASE guarded by pg_catalog.pg_input_is_valid(text,
+'pg_catalog.int4'), which requires PostgreSQL 16+. It preserves native
+int4 conversion for valid inputs and returns NULL for invalid values.
+Two compilation tests verify the SQL structure and JSON extraction.
+The existing rollback fixture tests 21 scalar inputs and 13 actual
+document rows against the separately tested native-cast wrapper,
+including nulls, unusual integer syntax, overflow, and equality filters.
+The wrapper is a test oracle only; the new expression does not call it.
+Actual validator volatility and server major version are reported.
+This is a query candidate, not an immutable index expression. No
+application caller is wired to it yet. Existing historical index write
+rejection is not resolved, and index matching, query plans, PostgreSQL
+version compatibility, tenant-aware joins, sorting, application policy
+and coordinated rollout still need qualification. No migration or
+live database change; historical equivalence remains false.

@@ -495,6 +495,60 @@ def rehearse_performance_data_contract(conn, receipt):
         receipt["safe_expression_invalid_values_retained"] = len(invalid)
         receipt["safe_expression_update_verified"] = True
         receipt["safe_expression_candidate_verified"] = True
+
+        receipt["phase"] = "guarded_sqlalchemy_expression"
+        from app.core.document_person_id_expression import (
+            guarded_int4_expression, guarded_document_person_id,
+        )
+        # Report actual availability/volatility from this fixture, not a
+        # promise that the query expression is eligible for an index.
+        routine = conn.execute(sa.text("""
+            SELECT p.provolatile
+              FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+             WHERE n.nspname='pg_catalog'
+               AND p.oid=to_regprocedure('pg_catalog.pg_input_is_valid(text,text)')
+        """)).scalar_one()
+        receipt["guarded_expression_validator_volatility"] = routine
+        version = int(conn.scalar(sa.text("SHOW server_version_num")))
+        if version < 160000:
+            raise RuntimeError("Guarded expression requires PostgreSQL 16 or newer")
+        receipt["guarded_expression_server_major"] = version // 10000
+
+        # Compare against the separately qualified native-cast wrapper,
+        # including odd syntax and nulls, without creating another routine.
+        cases = inputs + ["", " ", "invalid", "true", "1.5", "2147483648",
+                          "-2147483649", "0x2a", "1_000", "1e2", "NaN"]
+        for value in cases:
+            bound = sa.bindparam("candidate_input", value=value, type_=sa.Text())
+            stmt = sa.select(
+                guarded_int4_expression(bound).label("guarded"),
+                sa.func.public.arc_rehearsal_try_int4(bound).label("reference"),
+            )
+            row = conn.execute(stmt).one()
+            if row.guarded != row.reference:
+                raise RuntimeError("Guarded expression differs from native-cast reference")
+        receipt["guarded_expression_input_parity_cases"] = len(cases)
+
+        guarded = guarded_document_person_id(docs.c.extra_info)
+        rows = conn.execute(sa.select(
+            docs.c.code, guarded.label("guarded"),
+            sa.func.public.arc_rehearsal_try_int4(
+                sa.cast(docs.c.extra_info, sa.dialects.postgresql.JSONB)["person_id"].astext
+            ).label("reference"),
+        )).all()
+        if len(rows) != len(valid)+len(invalid)+1 or any(row.guarded != row.reference for row in rows):
+            raise RuntimeError("Guarded document expression parity mismatch")
+        for value, expected in ((42, {"CI-integer","CI-numeric-string"}),
+                                (43, {"CI-other-integer"})):
+            found = set(conn.execute(sa.select(docs.c.code).where(guarded == value)).scalars())
+            if found != expected:
+                raise RuntimeError("Guarded document filter mismatch")
+        receipt["guarded_expression_document_parity_cases"] = len(rows)
+        receipt["guarded_expression_filter_verified"] = True
+        receipt["guarded_expression_verified"] = True
+        # The real application callers are unchanged; the query expression
+        # does not prevent the historical index from rejecting writes.
+        receipt["guarded_expression_application_wiring_verified"] = False
     finally:
         if candidate.is_active:
             candidate.rollback()
@@ -1290,7 +1344,7 @@ def main():
                "api_router_smoke_verified":False,"tenant_router_smoke_verified":False,"catalog_fk_contract_verified":False,
                "server_defaults_compared":False,"server_default_roundtrip_verified":False,
                "performance_overlay_verified":False,"performance_data_contract_verified":False,
-               "safe_expression_candidate_verified":False,
+               "safe_expression_candidate_verified":False,"guarded_expression_verified":False,
                "live_bootstrap_authorized":False,"production_ready":False}
     try:
         marker, commit = validate_environment(os.environ)

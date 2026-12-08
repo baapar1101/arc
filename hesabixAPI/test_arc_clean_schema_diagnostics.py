@@ -116,5 +116,32 @@ class ServerDefaultDiagnosticsTests(unittest.TestCase):
         ])
 
 
+class GuardedPersonIdExpressionTests(unittest.TestCase):
+    def test_postgresql_expression_uses_guarded_case(self):
+        from sqlalchemy import Integer, Text, column
+        from sqlalchemy.dialects import postgresql
+        from app.core.document_person_id_expression import guarded_int4_expression
+        expr = guarded_int4_expression(column("candidate", Text()))
+        compiled = expr.compile(dialect=postgresql.dialect())
+        sql = str(compiled)
+        self.assertIsInstance(expr.type, Integer)
+        self.assertIn("CASE WHEN pg_catalog.pg_input_is_valid", sql)
+        self.assertIn("THEN CAST", sql)
+        self.assertIn("ELSE NULL END", sql)
+        self.assertIn("pg_catalog.int4", compiled.params.values())
+        self.assertNotIn("arc_rehearsal_try_int4", sql)
+
+    def test_json_extraction_compiles_without_custom_routine(self):
+        from sqlalchemy import JSON, column
+        from sqlalchemy.dialects import postgresql
+        from app.core.document_person_id_expression import guarded_document_person_id
+        expr = guarded_document_person_id(column("extra_info", JSON()))
+        compiled = expr.compile(dialect=postgresql.dialect())
+        self.assertIn("JSONB", str(compiled))
+        self.assertIn("->>", str(compiled))
+        self.assertIn("person_id", compiled.params.values())
+        self.assertNotIn("arc_rehearsal_try_int4", str(compiled))
+
+
 if __name__ == "__main__":
     unittest.main()
