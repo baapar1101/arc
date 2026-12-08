@@ -254,3 +254,23 @@ and rows and restores the historical index. No permanent migration,
 application query rewrite, performance or parallel execution claim.
 The candidate ignores invalid values for numeric lookup; this is a
 semantic decision requiring review, not data remediation.
+
+## Application query dependency inventory
+
+Run 16 (48024473455) confirmed all ten native cast parity cases, five
+preserved malformed values, successful candidate writes/updates and
+rollback. The legacy raw cast query still fails over incompatible JSON.
+The next step inventories all Python files under app and adapters using
+AST and a bounded lexical window. It identifies raw SQL casts and JSON
+access, SQLAlchemy conversion candidates, Python int conversion and JSON
+access candidates, and nearby conversion references. Reports only relative
+file names, line numbers and fixed categories. Syntax/encoding failures
+are explicitly listed and fail the inventory step. Four synthetic tests
+cover SQL, ORM and Python patterns, unrelated fields and scan coverage.
+This is not a complete call graph: aliases, constructed SQL, imported
+helpers, other languages and indirect flows may evade detection, while
+comments and unrelated nearby expressions may over-report. A candidate
+is not proof of an unsafe query. Review consumers individually before
+choosing a production data policy or rewriting queries. CI triggers
+also cover app/adapters source changes. No application code or historical
+migration is changed, no live access or deployment is authorized.
