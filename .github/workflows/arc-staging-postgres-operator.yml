@@ -1,0 +1,178 @@
+name: ARC dedicated PostgreSQL operator bootstrap and migration
+on:
+  pull_request:
+    branches: [master, integration/reconcile-master-20261125]
+    paths:
+      - '.github/workflows/arc-staging-postgres-operator.yml'
+      - 'docs/arc-staging-postgres-operator-handoff.md'
+      - '.github/scripts/arc-postgres-backup-evidence.sh'
+      - '.github/scripts/test-arc-postgres-backup-evidence.sh'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Inspect seed, bootstrap schema only, or separately migrate'
+        type: choice
+        options: [inspect, bootstrap, migrate]
+        default: inspect
+      approved_seed_sha256:
+        description: 'Independently reviewed seed archive SHA-256 (all operations)'
+        type: string
+        required: false
+      confirm_target:
+        description: 'Type arc_staging@sweet-snow-07074826 for the reviewed operation'
+        type: string
+        required: false
+      backup_snapshot_id:
+        description: 'Independently approved backup of the exact current staging state'
+        type: string
+        required: false
+      restore_branch_id:
+        description: 'Separate branch used to rehearse the current backup'
+        type: string
+        required: false
+      approved_backup_receipt_sha256:
+        description: 'Digest of independently reviewed backup/restore evidence'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# Immutable source whose PostgreSQL rehearsal succeeded. Update only after
+# reviewing a newer commit and its exact-source successful qualification.
+env:
+  ARC_OPERATOR_SOURCE_SHA: 6695d527e974f1e15223c32a049af2c99ebfd6a9
+
+jobs:
+  backup_guard_tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Test backup evidence guard without secrets or database access
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test ! -e backup/hesabix_seed_20260215_134738.dump
+          bash .github/scripts/test-arc-postgres-backup-evidence.sh
+          echo ARC_POSTGRES_PR_ARCHIVE_NOT_CHECKED_OUT=PASS
+
+  operator:
+    # No historical archive checkout or parsing in the PR test job.
+    # All manual operations, including inspect, require the protected environment.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.operation == 'inspect' || inputs.operation == 'bootstrap' || inputs.operation == 'migrate') && inputs.confirm_target == 'arc_staging@sweet-snow-07074826'
+    needs: [backup_guard_tests]
+    environment: arc-staging-db-operator
+    concurrency:
+      group: arc-staging-db-operator
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Require independently reviewed archive identity before checkout
+        shell: bash
+        env:
+          APPROVED_SHA: ${{ inputs.approved_seed_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$APPROVED_SHA" =~ ^[a-f0-9]{64}$ ]]
+          test "$APPROVED_SHA" = "1e5f5033565cfd44fbce7e0c5e460a97dce3f267fb5f0958fda76a0af51fac82"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6695d527e974f1e15223c32a049af2c99ebfd6a9
+          persist-credentials: false
+      - name: Verify immutable reviewed archive before parsing
+        shell: bash
+        env:
+          APPROVED_SHA: ${{ inputs.approved_seed_sha256 }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$ARC_OPERATOR_SOURCE_SHA"
+          seed="backup/hesabix_seed_20260215_134738.dump"
+          test -f "$seed" && test ! -L "$seed"
+          digest="$(sha256sum "$seed" | cut -d' ' -f1)"
+          test "$digest" = "$APPROVED_SHA"
+          pg_restore --version
+          toc="$(mktemp)"
+          trap 'rm -f "$toc"' EXIT
+          pg_restore --list "$seed" > "$toc"
+          total_data="$(awk '/^[0-9]+;.* TABLE DATA / {n++} END {print n+0}' "$toc")"
+          version_data="$(awk '/^[0-9]+;.* TABLE DATA public alembic_version / {n++} END {print n+0}' "$toc")"
+          test "$total_data" -eq 126
+          test "$version_data" -eq 1
+          printf 'ARC_SEED_SHA256=%s\n' "$digest"
+          printf 'ARC_SEED_TABLE_DATA_ENTRIES=%s\nARC_SEED_VERSION_DATA_ENTRIES=%s\n' "$total_data" "$version_data"
+          printf 'ARC_SEED_RESTORE_EXCLUDED_TABLE_DATA_ENTRIES=%s\n' "$((total_data-version_data))"
+          echo 'Archive identity and inventory only; not independent content approval.'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        if: inputs.operation != 'inspect'
+        with:
+          python-version: '3.12'
+      - name: Check out reviewed operator controls from this master workflow commit
+        if: inputs.operation != 'inspect'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: .arc-operator-controls
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Require independent backup and restore evidence identifiers
+        if: inputs.operation != 'inspect'
+        shell: bash
+        env:
+          OPERATION: ${{ inputs.operation }}
+          SNAPSHOT: ${{ inputs.backup_snapshot_id }}
+          RESTORE_BRANCH: ${{ inputs.restore_branch_id }}
+          RECEIPT_SHA: ${{ inputs.approved_backup_receipt_sha256 }}
+        run: |
+          set -euo pipefail
+          test "$(git -C .arc-operator-controls rev-parse HEAD)" = "$GITHUB_SHA"
+          bash .arc-operator-controls/.github/scripts/arc-postgres-backup-evidence.sh
+      - name: Install reviewed source dependencies without database credentials
+        if: inputs.operation != 'inspect'
+        working-directory: hesabixAPI
+        run: python -m pip install -e ".[dev,vercel]"
+      - name: Bootstrap only the independent empty staging database
+        if: inputs.operation == 'bootstrap'
+        working-directory: hesabixAPI
+        shell: bash
+        env:
+          ARC_MIGRATION_DATABASE_URL: ${{ secrets.ARC_MIGRATION_DATABASE_URL }}
+          ARC_STAGING_SEED_SHA256: ${{ inputs.approved_seed_sha256 }}
+          ARC_STAGING_EXPECTED_DB_HOST: ep-bitter-hill-bcgurl6l.c-16.us-east-1.aws.neon.tech
+          ARC_STAGING_EXPECTED_DB_NAME: arc_staging
+          ARC_STAGING_EXPECTED_DB_PORT: '5432'
+          ARC_DB_SSL_ROOT_CERT: /etc/ssl/certs/ca-certificates.crt
+          HESABIX_ENV_FILE: /dev/null
+        run: |
+          set -euo pipefail
+          test -n "$ARC_MIGRATION_DATABASE_URL"
+          unset ARC_DATABASE_URL VERCEL_ENV
+          seed="../backup/hesabix_seed_20260215_134738.dump"
+          ARC_STAGING_SCHEMA_BOOTSTRAP=1 python arc_staging_schema_bootstrap.py --archive "$seed"
+          echo 'Schema bootstrap only. Stop for a fresh backup and separate restore rehearsal before migration.'
+          echo 'Do not retry a partially completed bootstrap.'
+      - name: Migrate only the independently reviewed bootstrapped database
+        if: inputs.operation == 'migrate'
+        working-directory: hesabixAPI
+        shell: bash
+        env:
+          ARC_MIGRATION_DATABASE_URL: ${{ secrets.ARC_MIGRATION_DATABASE_URL }}
+          ARC_STAGING_EXPECTED_DB_HOST: ep-bitter-hill-bcgurl6l.c-16.us-east-1.aws.neon.tech
+          ARC_STAGING_EXPECTED_DB_NAME: arc_staging
+          ARC_STAGING_EXPECTED_DB_PORT: '5432'
+          ARC_DB_SSL_ROOT_CERT: /etc/ssl/certs/ca-certificates.crt
+          HESABIX_ENV_FILE: /dev/null
+        run: |
+          set -euo pipefail
+          test -n "$ARC_MIGRATION_DATABASE_URL"
+          unset ARC_DATABASE_URL VERCEL_ENV
+          ARC_STAGING_MIGRATE=1 ARC_STAGING_EXPECTED_BASE_REVISION=base python arc_staging_migrate.py
+          echo 'Migration verified. Reader provisioning remains separate.'
+          echo 'Do not retry a partially completed migration.'

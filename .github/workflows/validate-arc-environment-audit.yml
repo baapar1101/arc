@@ -1,0 +1,49 @@
+name: ARC environment audit offline qualification
+on:
+  pull_request:
+    branches: [master, integration/reconcile-master-20261125]
+    paths:
+      - 'scripts/arc_environment_audit.py'
+      - 'scripts/test_arc_environment_audit.py'
+      - 'docs/arc-environment-audit.md'
+      - '.github/workflows/validate-arc-environment-audit.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/arc_environment_audit.py
+            scripts/test_arc_environment_audit.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Check exact commit and run synthetic tests
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test ! -e backup/hesabix_seed_20260215_134738.dump
+          unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN
+          python -m unittest discover -s scripts -p test_arc_environment_audit.py -v
+          if python scripts/arc_environment_audit.py --audit; then
+            echo 'Unexpected audit execution in CI'
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
+          test ! -e arc-github-environment-audit.json
+          echo ARC_ENVIRONMENT_AUDIT_OFFLINE=PASS
