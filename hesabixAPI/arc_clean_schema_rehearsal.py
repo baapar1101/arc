@@ -1599,7 +1599,7 @@ def rehearse_candidate_revision_graph(fixture, marker, receipt):
         '        raise RuntimeError("Explicit fixture release role mapping required")\n'
         '    return mapping\n'
         'def upgrade():\n    upgrade_candidate(op, release_role_mapping=_reviewed_mapping())\n'
-        'def downgrade():\n    _reviewed_mapping()\n    downgrade_candidate(op)\n'
+        'def downgrade():\n    downgrade_candidate(op, release_role_mapping=_reviewed_mapping())\n'
     )
     compile(revision_source, "candidate_revision.py", "exec")
     with TemporaryDirectory(prefix="arc-revision-") as directory:
@@ -1724,6 +1724,23 @@ with context.begin_transaction():
                     "Explicit fixture release role mapping required",(candidate,),(False,True,True))
                 config.attributes["arc_release_role_mapping"] = mapping
                 receipt["alembic_candidate_release_guard_downgrade_refusal_verified"] = True
+                receipt["phase"] = "alembic_candidate_downgrade_role_revalidation"
+                for sql, expected in (
+                    ("REVOKE UPDATE ON public.documents FROM arc_clean_runtime",
+                     "Runtime membership or document privileges mismatch"),
+                    ("REVOKE EXECUTE ON FUNCTION public.arc_person_id_int4_v1_candidate(text) FROM arc_clean_runtime",
+                     "Candidate index or routine contract mismatch"),
+                ):
+                    with conn.begin_nested() as drift:
+                        try:
+                            conn.exec_driver_sql(sql)
+                            reject_revision(lambda: command.downgrade(config,parent),
+                                expected,(candidate,),(False,True,True))
+                        finally:
+                            if drift.is_active:
+                                drift.rollback()
+                receipt["alembic_candidate_downgrade_role_drift_refusals"] = 2
+                receipt["alembic_candidate_downgrade_role_revalidation_verified"] = True
                 receipt["phase"] = "alembic_candidate_failed_downgrade"
                 # Exercise a real catalog refusal in addition to the injected late failure.
                 with conn.begin_nested() as drift:
