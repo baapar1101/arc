@@ -60,6 +60,7 @@ from .document_invoice_tag import DocumentInvoiceTag, DocumentInvoiceTagLink  # 
 from .report_template import ReportTemplate  # noqa: F401
 from .report_template_status_event import ReportTemplateStatusEvent  # noqa: F401
 from .document_line import DocumentLine  # noqa: F401
+from .invoice_item_line import InvoiceItemLine  # noqa: F401
 from .account import Account  # noqa: F401
 from .category import BusinessCategory  # noqa: F401
 from .product_attribute import ProductAttribute  # noqa: F401
