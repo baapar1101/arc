@@ -81,3 +81,31 @@ def compatible_document_person_id(connection, extra_info_column):
     key = literal_column("'person_id'", type_=Text())
     extracted = cast(extra_info_column, JSONB).op("->>", return_type=Text())(key)
     return func.public.arc_person_id_int4_v1_candidate(extracted, type_=Integer())
+
+
+# Database-local, transaction-level advisory lock namespace for cooperating
+# person-index readers and migrations. Never reuse for unrelated operations.
+PERSON_INDEX_LOCK_NAMESPACE = 4280899
+PERSON_INDEX_LOCK_RESOURCE = 1701
+
+
+def transaction_safe_document_person_id(connection, extra_info_column):
+    """Opt-in selector for one explicit READ COMMITTED transaction.
+
+    All versioned queries must execute on this same connection before its
+    transaction ends. The lock protocol protects only cooperating migrations,
+    not arbitrary DDL or changes made by an external database administrator.
+    """
+    if connection.dialect.name != "postgresql" or not connection.in_transaction():
+        raise RuntimeError("Explicit PostgreSQL transaction required")
+    if (connection.get_execution_options().get("isolation_level") == "AUTOCOMMIT"
+            or getattr(connection.connection.driver_connection, "autocommit", False)):
+        raise RuntimeError("Autocommit is incompatible with transaction lock")
+    if connection.get_isolation_level() != "READ COMMITTED":
+        return guarded_document_person_id(extra_info_column)
+    locked = connection.scalar(text("""
+        SELECT pg_catalog.pg_try_advisory_xact_lock_shared(:namespace,:resource)
+    """), {"namespace":PERSON_INDEX_LOCK_NAMESPACE,"resource":PERSON_INDEX_LOCK_RESOURCE})
+    if locked is not True:
+        return guarded_document_person_id(extra_info_column)
+    return compatible_document_person_id(connection, extra_info_column)
