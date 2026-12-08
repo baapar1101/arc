@@ -3186,6 +3186,185 @@ def rehearse_ai_catalog_reference_overlay(fixture,marker,tables,receipt):
     receipt["ai_catalog_skill_runtime_qualified"]=False
 
 
+def support_marketplace_reference_rows():
+    """Pinned project definitions; commercial prices are not release-approved."""
+    from pathlib import Path
+    from hashlib import sha1
+    root=Path(__file__).resolve().parent
+    sources={
+        "migrations/versions/20260705_000002_support_phase3_sla_realtime.py":"3e760d450cb383383710da1bc7d0bcbe421fef4d",
+        "migrations/versions/20260721_000001_support_billing.py":"87fe30b8e9d4c4161519010ec591c012510d41fb",
+        "migrations/versions/20261023_000004_advanced_addons.py":"77c04fa397ee890b1d474cc09529b577dce48e79",
+        "adapters/db/seed_data/marketplace_plugins_seed.py":"2c79fba138468536cfb51fcb31c299ee9abf8bc4",
+        "app/services/advanced_plugin_catalog.py":"56ff6fde1df0ef295e3c21e44f669e83858b4491",
+    }
+    for path,expected in sources.items():
+        data=(root/path).read_bytes()
+        if sha1(b"blob "+str(len(data)).encode("ascii")+b"\x00"+data).hexdigest()!=expected:
+            raise RuntimeError("Reviewed commercial reference source changed")
+    from adapters.db.seed_data.marketplace_plugins_seed import _DEFAULT_PLUGINS
+    from app.services.advanced_plugin_catalog import MODULES
+    plugins=list(_DEFAULT_PLUGINS)
+    if len(plugins)!=23 or len({p.code for p in plugins})!=23:
+        raise RuntimeError("Marketplace plugin inventory mismatch")
+    if sum(len(p.plans) for p in plugins)!=41 or any(
+        p.plans or p.trial_allowed for p in plugins if p.code in MODULES
+    ):
+        raise RuntimeError("Marketplace specialist tariff contract mismatch")
+    return plugins
+
+
+def apply_support_marketplace_overlay(conn,marker,plugins):
+    """Non-overwriting fixture-only seed; no sync, license grants or checkout."""
+    import sqlalchemy as sa
+    from adapters.db.models.support import Priority,SlaPolicy,SupportPlan
+    from adapters.db.models.marketplace import MarketplacePlugin,MarketplacePluginPlan
+    check_fixture(conn,marker,require_empty=False)
+    conn.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
+    conn.exec_driver_sql("""LOCK TABLE public.currencies, public.support_priorities,
+        public.support_sla_policies, public.support_plans, public.marketplace_plugins,
+        public.marketplace_plugin_plans IN SHARE ROW EXCLUSIVE MODE""")
+    currency=conn.execute(sa.text("SELECT id,decimal_places FROM public.currencies WHERE code='IRR'")).all()
+    if len(currency)!=1 or currency[0][1]!=0:
+        raise RuntimeError("Exact IRR currency required")
+    currency_id=currency[0][0]
+    priorities=conn.execute(sa.select(Priority.__table__).order_by(Priority.order,Priority.id)).mappings().all()
+    # The migration derives SLA from existing priorities, not a canonical list.
+    if not priorities or len({p["order"] for p in priorities})!=len(priorities):
+        raise RuntimeError("Unambiguous support priority order required")
+
+    def ensure(table,row,keys):
+        matches=conn.execute(sa.select(table).where(*[
+            table.c[k].is_not_distinct_from(row[k]) for k in keys
+        ])).mappings().all()
+        if len(matches)>1:
+            raise RuntimeError("Ambiguous commercial reference key")
+        if matches:
+            if any(matches[0][k]!=v for k,v in row.items()):
+                raise RuntimeError("Existing commercial reference conflicts")
+            return matches[0]["id"],0
+        return conn.execute(sa.insert(table).values(**row).returning(table.c.id)).scalar_one(),1
+
+    counts={"sla":0,"support_plans":0,"plugins":0,"plugin_plans":0}
+    sla_defaults=((15,240),(60,480),(240,1440),(480,4320))
+    for i,p in enumerate(priorities):
+        fr,res=sla_defaults[min(i,3)]
+        _,n=ensure(SlaPolicy.__table__,dict(name="SLA — "+p["name"],
+            priority_id=p["id"],first_response_minutes=fr,resolution_minutes=res,is_active=True),
+            ("priority_id",))
+        counts["sla"]+=n
+    for name,code,months,order in (
+        ("پشتیبانی ۱ ماهه","support_1m",1,10),
+        ("پشتیبانی ۳ ماهه","support_3m",3,20),
+        ("پشتیبانی ۶ ماهه","support_6m",6,30),
+        ("پشتیبانی ۱۲ ماهه","support_12m",12,40),
+    ):
+        _,n=ensure(SupportPlan.__table__,dict(name=name,code=code,period_months=months,
+            price=0,currency_id=currency_id,is_free=False,is_active=False,sort_order=order,
+            description=f"اشتراک پشتیبانی به مدت {months} ماه",priority_weight=0,
+            includes_priority_support=False,trial_days=0,features_json=None,
+            max_open_tickets=None,sla_policy_id=None),("code",))
+        counts["support_plans"]+=n
+    for p in plugins:
+        # Preserve source metadata and tariff candidates without activation.
+        pid,n=ensure(MarketplacePlugin.__table__,dict(code=p.code,name=p.name,
+            description=p.description,category=p.category,icon_url=p.icon_url,
+            trial_days=p.trial_days,trial_allowed=p.trial_allowed,is_active=False,
+            listed_in_marketplace=False,enabled_for_all_businesses=False),("code",))
+        counts["plugins"]+=n
+        for period,price in p.plans:
+            _,n=ensure(MarketplacePluginPlan.__table__,dict(plugin_id=pid,period=period,
+                price=price,currency_id=currency_id,is_active=False),("plugin_id","period"))
+            counts["plugin_plans"]+=n
+    return counts
+
+
+def rehearse_support_marketplace_overlay(fixture,marker,tables,receipt):
+    import sqlalchemy as sa
+    from adapters.db.models.support import Priority,SlaPolicy,SupportPlan
+    from adapters.db.models.marketplace import MarketplacePlugin,MarketplacePluginPlan
+    plugins=support_marketplace_reference_rows()
+    receipt["phase"]="support_marketplace_reference_overlay"
+    with fixture.connect() as conn:
+        check_fixture(conn,marker,require_empty=False)
+        before=check_reference_rows(conn,tables)
+        def snapshot():
+            return [conn.execute(sa.select(m.__table__).order_by(m.__table__.c.id)).all()
+                    for m in (Priority,SlaPolicy,SupportPlan,MarketplacePlugin,MarketplacePluginPlan)]
+        def reject(sql,expected):
+            with conn.begin_nested() as drift:
+                try:
+                    if sql:
+                        conn.exec_driver_sql(sql)
+                    prior=snapshot()
+                    try:
+                        with conn.begin_nested():
+                            apply_support_marketplace_overlay(conn,marker,plugins)
+                    except RuntimeError as exc:
+                        if str(exc)!=expected:
+                            raise
+                    else:
+                        raise RuntimeError("Unsafe commercial reference overlay accepted")
+                    if snapshot()!=prior:
+                        raise RuntimeError("Refused commercial overlay changed rows")
+                finally:
+                    if drift.is_active:
+                        drift.rollback()
+        try:
+            reject(None,"Unambiguous support priority order required")
+            # Synthetic priority names only: source SLA timing is authoritative
+            # for this experiment, not the full production priority taxonomy.
+            for i in range(4):
+                conn.execute(sa.insert(Priority.__table__).values(name=f"CI priority {i+1}",order=i+1))
+            expected={"sla":4,"support_plans":4,"plugins":23,"plugin_plans":41}
+            if apply_support_marketplace_overlay(conn,marker,plugins)!=expected:
+                raise RuntimeError("Commercial reference insert count mismatch")
+            first=snapshot()
+            if [len(rows) for rows in first]!=[4,4,4,23,41]:
+                raise RuntimeError("Commercial reference row count mismatch")
+            if any(apply_support_marketplace_overlay(conn,marker,plugins).values()) or snapshot()!=first:
+                raise RuntimeError("Commercial reference overlay not idempotent")
+            timings=conn.execute(sa.text("""SELECT s.first_response_minutes,s.resolution_minutes
+                FROM public.support_sla_policies s JOIN public.support_priorities p ON p.id=s.priority_id
+                ORDER BY p."order" """)).all()
+            if timings!=[(15,240),(60,480),(240,1440),(480,4320)]:
+                raise RuntimeError("Support SLA timing mismatch")
+            for name in ("support_plans","marketplace_plugins","marketplace_plugin_plans"):
+                if conn.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM public."+name+" WHERE is_active)")):
+                    raise RuntimeError("Unapproved commercial offering activated")
+            reject("UPDATE public.support_plans SET is_active=true WHERE code='support_1m'",
+                   "Existing commercial reference conflicts")
+            reject("UPDATE public.marketplace_plugins SET enabled_for_all_businesses=true WHERE code='fixed_assets'",
+                   "Existing commercial reference conflicts")
+            reject("""INSERT INTO public.marketplace_plugin_plans
+                (plugin_id,period,price,currency_id,is_active,created_at,updated_at)
+                SELECT plugin_id,period,price,currency_id,is_active,created_at,updated_at
+                FROM public.marketplace_plugin_plans ORDER BY id LIMIT 1""",
+                   "Ambiguous commercial reference key")
+            reject("UPDATE public.currencies SET code='CI-IRR' WHERE code='IRR'",
+                   "Exact IRR currency required")
+            if snapshot()!=first:
+                raise RuntimeError("Commercial drift rollback mismatch")
+            for name in ("support_subscriptions","support_invoices","marketplace_orders",
+                         "marketplace_invoices","business_plugins","support_tickets"):
+                if conn.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM public."+name+")")):
+                    raise RuntimeError("Commercial overlay created operational rows")
+            receipt["commercial_reference_counts"]=expected
+            receipt["commercial_reference_refusals_verified"]=5
+            receipt["commercial_reference_offerings_inactive"]=True
+            receipt["commercial_reference_no_operational_rows_verified"]=True
+            receipt["commercial_reference_idempotency_verified"]=True
+        finally:
+            conn.rollback()
+        check_fixture(conn,marker,require_empty=False)
+        if check_reference_rows(conn,tables)!=before:
+            raise RuntimeError("Commercial reference rollback changed base rows")
+    receipt["commercial_reference_rollback_verified"]=True
+    receipt["commercial_reference_overlay_verified"]=True
+    receipt["commercial_reference_prices_approved"]=False
+    receipt["support_reference_priority_taxonomy_verified"]=False
+
+
 def rehearse_reference_seed(fixture, marker, tables, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -3758,6 +3937,7 @@ def run(receipt, marker):
         rehearse_notification_reference_overlay(fixture, marker, tables, receipt)
         rehearse_ai_reference_overlay(fixture, marker, tables, receipt)
         rehearse_ai_catalog_reference_overlay(fixture, marker, tables, receipt)
+        rehearse_support_marketplace_overlay(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
