@@ -126,3 +126,26 @@ jobs:
           set -eu
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           python3 -m unittest discover -s scripts -p test_arc_private_schema_export.py -v
+  private-export-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/arc_private_schema_export.py
+            scripts/test_arc_private_schema_export_integration.py
+          sparse-checkout-cone-mode: false
+      - name: Round-trip synthetic schema using local PostgreSQL tools
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          initdb="$(find /usr/lib/postgresql -type f -name initdb | sort -V | tail -1)"
+          test -n "$initdb" && test -x "$initdb"
+          export ARC_TEST_PG_BINDIR="$(dirname "$initdb")"
+          "$ARC_TEST_PG_BINDIR/pg_restore" --version
+          python3 -m unittest discover -s scripts -p test_arc_private_schema_export_integration.py -v
