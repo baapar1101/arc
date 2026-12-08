@@ -199,6 +199,26 @@ def run(receipt, marker):
             receipt["public_constraints"] = conn.scalar(sa.text("SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace WHERE n.nspname='public'"))
             if column_mismatch or nonempty or not receipt["alembic_version_absent"]:
                 raise RuntimeError("Clean schema contract mismatch")
+            receipt["phase"] = "descending_index_contract"
+            # Check actual PostgreSQL catalog ordering independently of Alembic.
+            index_ok = conn.execute(sa.text("""
+                SELECT i.indisvalid AND i.indisready AND NOT i.indisunique
+                       AND i.indnkeyatts = 1 AND i.indnatts = 1
+                       AND i.indpred IS NULL AND i.indexprs IS NULL
+                       AND a.attname = 'score' AND am.amname = 'btree'
+                       AND (i.indoption[0] & 1) = 1
+                  FROM pg_index i
+                  JOIN pg_class t ON t.oid = i.indrelid
+                  JOIN pg_namespace n ON n.oid = t.relnamespace
+                  JOIN pg_class idx ON idx.oid = i.indexrelid
+                  JOIN pg_am am ON am.oid = idx.relam
+                  JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = i.indkey[0]
+                 WHERE n.nspname = 'public' AND t.relname = 'ping_pong_scores'
+                   AND idx.relname = 'idx_ping_pong_score'
+            """)).scalar_one_or_none()
+            receipt["ping_pong_score_descending_index_verified"] = index_ok is True
+            if index_ok is not True:
+                raise RuntimeError("Descending score index contract not confirmed")
             receipt["phase"] = "metadata_roundtrip"
             context = MigrationContext.configure(conn, opts={"compare_type": True, "compare_server_default": False})
             diffs = compare_metadata(context, metadata)

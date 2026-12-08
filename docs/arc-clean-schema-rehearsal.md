@@ -36,3 +36,16 @@ Run 1 (48018291378) registered 439 tables and reached the disposable database, b
 ## Clean schema and index roundtrip
 
 Run 3 (48018881872), after registration of InvoiceItemLine, resolved all 1158 foreign keys and created 440 empty tables, 1841 indexes and 1852 constraints. No table or column inventory mismatch was reported. The Alembic roundtrip still failed on one add_index and one remove_index. The diagnostic now records the affected index/table names, column identifiers, uniqueness and expression count. It never emits SQL expressions or changes an index to silence a difference. The research gate remains failed until the differences are understood and corrected.
+
+## Descending score index
+
+Run 4 (48019190998) identified both index differences as the same nonunique
+single-column index, ping_pong_scores.idx_ping_pong_score. The ORM used
+postgresql_ops={'score': 'DESC'}, although postgresql_ops is for operator
+classes. Replace it with an explicit descending SQLAlchemy expression
+on the mapped score column, retaining its name and intended order. Before
+the unchanged Alembic comparison, independently verify the PostgreSQL
+catalog shows a valid, ready, nonunique, nonpartial single-key B-tree
+index on score with the descending option set. No migration or existing
+database index is modified. CI must confirm both the catalog check and
+zero metadata differences; this remains a research-only change.

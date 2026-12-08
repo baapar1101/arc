@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import Integer, DateTime, ForeignKey, Float, Index
+from sqlalchemy import Integer, DateTime, ForeignKey, Float, Index, desc
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from adapters.db.session import Base
@@ -25,7 +25,7 @@ class PingPongScore(Base):
     
     # Indexes for performance
     __table_args__ = (
-        Index('idx_ping_pong_score', 'score', postgresql_ops={'score': 'DESC'}),
+        Index('idx_ping_pong_score', desc(score)),
         Index('idx_ping_pong_user_score', 'user_id', 'score'),
     )
 
