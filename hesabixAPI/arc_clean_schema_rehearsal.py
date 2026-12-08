@@ -1291,6 +1291,84 @@ def rehearse_performance_data_contract(conn, receipt):
     rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid)
 
 
+def rehearse_alembic_lock_contention(fixture, marker, receipt):
+    """Use independent local sessions and a real incompatible table lock."""
+    import time
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+    from arc_person_id_index_migration_draft import (
+        upgrade_candidate, downgrade_candidate, state, _legacy_contract,
+    )
+    receipt["phase"] = "alembic_lock_contention"
+    with fixture.connect() as blocker, fixture.connect() as worker:
+        check_fixture(blocker, marker, require_empty=False)
+        check_fixture(worker, marker, require_empty=False)
+        blocker_pid = blocker.scalar(sa.text("SELECT pg_backend_pid()"))
+        worker_pid = worker.scalar(sa.text("SELECT pg_backend_pid()"))
+        if blocker_pid == worker_pid:
+            raise RuntimeError("Independent PostgreSQL sessions required")
+        if state(worker) != (False,False,False):
+            raise RuntimeError("Unexpected lock rehearsal baseline")
+        worker.exec_driver_sql("SET LOCAL statement_timeout = '20s'")
+        blocker.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
+        # SHARE permits the worker's ordinary CREATE INDEX (SHARE) but
+        # conflicts with the draft's SHARE ROW EXCLUSIVE upgrade lock.
+        blocker.exec_driver_sql("LOCK TABLE public.documents IN SHARE MODE")
+        try:
+            worker.exec_driver_sql(PERFORMANCE_INDEX_DDL["ix_documents_extra_info_person_id"])
+            _legacy_contract(worker)
+            if state(worker) != (True,False,False):
+                raise RuntimeError("Historical index fixture missing")
+            if worker.scalar(sa.text("""
+                SELECT EXISTS (SELECT 1 FROM pg_locks
+                 WHERE pid=:pid AND relation='public.documents'::regclass
+                   AND mode='ShareLock' AND granted)
+            """), {"pid": blocker_pid}) is not True:
+                raise RuntimeError("Independent blocker lock not confirmed")
+            op = Operations(MigrationContext.configure(worker))
+            before_timeout = worker.scalar(sa.text("SHOW lock_timeout"))
+            started = time.monotonic()
+            try:
+                with worker.begin_nested():
+                    upgrade_candidate(op)
+            except DBAPIError as exc:
+                code = getattr(exc.orig, "pgcode", None)
+                if code != "55P03":
+                    raise
+                receipt["alembic_lock_timeout_sqlstate"] = code
+                receipt["alembic_lock_wait_ms"] = round((time.monotonic()-started)*1000)
+            else:
+                raise RuntimeError("Migration did not honor conflicting lock")
+            if state(worker) != (True,False,False):
+                raise RuntimeError("Timed-out migration changed catalog")
+            _legacy_contract(worker)
+            if worker.scalar(sa.text("SHOW lock_timeout")) != before_timeout:
+                raise RuntimeError("Savepoint did not restore lock timeout")
+            receipt["alembic_lock_timeout_rollback_verified"] = True
+            blocker.rollback()
+            receipt["phase"] = "alembic_lock_retry_after_release"
+            upgrade_candidate(op)
+            if state(worker) != (False,True,True):
+                raise RuntimeError("Upgrade after blocker release failed")
+            downgrade_candidate(op)
+            if state(worker) != (True,False,False):
+                raise RuntimeError("Downgrade after blocker release failed")
+            receipt["alembic_lock_release_roundtrip_verified"] = True
+        finally:
+            blocker.rollback()
+            worker.rollback()
+        check_fixture(worker, marker, require_empty=False)
+        if state(worker) != (False,False,False) or worker.scalar(sa.text(
+            "SELECT EXISTS (SELECT 1 FROM public.documents)"
+        )) or worker.scalar(sa.text(
+            "SELECT to_regclass('public.alembic_version') IS NULL"
+        )) is not True:
+            raise RuntimeError("Lock rehearsal left schema or data changes")
+    receipt["alembic_lock_contention_verified"] = True
+
+
 def rehearse_performance_objects(fixture, marker, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -2052,6 +2130,7 @@ def run(receipt, marker):
                 raise RuntimeError("Metadata roundtrip differences require review")
         receipt["phase"] = "performance_overlay_preflight"
         rehearse_performance_objects(fixture, marker, receipt)
+        rehearse_alembic_lock_contention(fixture, marker, receipt)
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
