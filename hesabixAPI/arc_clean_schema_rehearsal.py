@@ -1291,6 +1291,113 @@ def rehearse_performance_data_contract(conn, receipt):
     rehearse_alembic_index_draft(conn, receipt, docs, insert_document, valid)
 
 
+def rehearse_candidate_revision_graph(fixture, marker, receipt):
+    """Validate a prospective revision in a copied graph and an isolated test graph."""
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    import shutil
+    import sqlalchemy as sa
+    from alembic import command
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+    from alembic.migration import MigrationContext
+    from arc_person_id_index_migration_draft import state
+
+    receipt["phase"] = "alembic_candidate_revision_graph"
+    source = Path(__file__).resolve().parent / "migrations"
+    original = ScriptDirectory(str(source))
+    parent = EXPECTED_HEAD
+    candidate = "arc_person_id_index_v1_candidate"
+    if original.get_heads() != [parent]:
+        raise RuntimeError("Unexpected active migration graph")
+    # This source is intentionally generated only in a temporary directory.
+    revision_source = (
+        '"""Disposable revision candidate; not approved for live use."""\n'
+        'from alembic import op\n'
+        'from arc_person_id_index_migration_draft import upgrade_candidate, downgrade_candidate\n'
+        f'revision = {candidate!r}\n'
+        f'down_revision = {parent!r}\n'
+        'branch_labels = None\n'
+        'depends_on = None\n'
+        'def upgrade():\n    upgrade_candidate(op)\n'
+        'def downgrade():\n    downgrade_candidate(op)\n'
+    )
+    with TemporaryDirectory(prefix="arc-revision-") as directory:
+        root = Path(directory)
+        copied = root / "full_graph"
+        shutil.copytree(source, copied, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        (copied / "versions" / "arc_person_id_index_v1_candidate.py").write_text(
+            revision_source, encoding="utf-8")
+        graph = ScriptDirectory(str(copied))
+        if graph.get_heads() != [candidate] or graph.get_revision(candidate).down_revision != parent:
+            raise RuntimeError("Candidate revision graph mismatch")
+        if [r.revision for r in graph.iterate_revisions(candidate, parent)] != [candidate]:
+            raise RuntimeError("Candidate revision path mismatch")
+        receipt["alembic_candidate_parent_revision"] = parent
+        receipt["alembic_candidate_revision_id"] = candidate
+        receipt["alembic_candidate_full_graph_verified"] = True
+
+        # Execute only a two-revision synthetic graph; do not replay history.
+        isolated = root / "isolated"
+        versions = isolated / "versions"
+        versions.mkdir(parents=True)
+        (versions / "parent.py").write_text(
+            f'revision = {parent!r}\ndown_revision = None\n'
+            'branch_labels = None\ndepends_on = None\n'
+            'def upgrade(): pass\ndef downgrade(): pass\n', encoding="utf-8")
+        (versions / "candidate.py").write_text(revision_source, encoding="utf-8")
+        (isolated / "env.py").write_text(
+            'from alembic import context\n'
+            'connection = context.config.attributes["connection"]\n'
+            'context.configure(connection=connection, transactional_ddl=True, '
+            'version_table_schema="arc_ci_revision_rehearsal")\n'
+            'with context.begin_transaction():\n    context.run_migrations()\n',
+            encoding="utf-8")
+        config = Config()
+        config.set_main_option("script_location", str(isolated))
+        receipt["phase"] = "alembic_candidate_revision_roundtrip"
+        with fixture.connect() as conn:
+            check_fixture(conn, marker, require_empty=False)
+            if state(conn) != (False,False,False):
+                raise RuntimeError("Unexpected revision rehearsal baseline")
+            try:
+                conn.exec_driver_sql("CREATE SCHEMA arc_ci_revision_rehearsal")
+                conn.exec_driver_sql(PERFORMANCE_INDEX_DDL["ix_documents_extra_info_person_id"])
+                config.attributes["connection"] = conn
+                def heads():
+                    return MigrationContext.configure(conn, opts={
+                        "version_table_schema": "arc_ci_revision_rehearsal"
+                    }).get_current_heads()
+                command.upgrade(config, parent)
+                if heads() != (parent,) or state(conn) != (True,False,False):
+                    raise RuntimeError("Synthetic parent revision mismatch")
+                command.upgrade(config, candidate)
+                if heads() != (candidate,) or state(conn) != (False,True,True):
+                    raise RuntimeError("Candidate revision upgrade mismatch")
+                command.downgrade(config, parent)
+                if heads() != (parent,) or state(conn) != (True,False,False):
+                    raise RuntimeError("Candidate revision downgrade mismatch")
+                command.downgrade(config, "base")
+                if heads() != ():
+                    raise RuntimeError("Synthetic graph failed to return to base")
+                if conn.scalar(sa.text("SELECT to_regclass('public.alembic_version') IS NULL")) is not True:
+                    raise RuntimeError("Public migration version table unexpectedly created")
+                receipt["alembic_candidate_version_roundtrip_verified"] = True
+            finally:
+                conn.rollback()
+            check_fixture(conn, marker, require_empty=False)
+            if state(conn) != (False,False,False) or conn.scalar(sa.text("""
+                SELECT to_regnamespace('arc_ci_revision_rehearsal') IS NULL
+                   AND to_regclass('public.alembic_version') IS NULL
+            """)) is not True:
+                raise RuntimeError("Revision rehearsal left database artifacts")
+            receipt["alembic_candidate_revision_rollback_verified"] = True
+    if ScriptDirectory(str(source)).get_heads() != [parent]:
+        raise RuntimeError("Active Alembic graph changed")
+    receipt["alembic_candidate_active_graph_unchanged"] = True
+    receipt["alembic_candidate_revision_verified"] = True
+
+
 def rehearse_alembic_lock_contention(fixture, marker, receipt):
     """Use independent local sessions and a real incompatible table lock."""
     import time
@@ -2131,6 +2238,7 @@ def run(receipt, marker):
         receipt["phase"] = "performance_overlay_preflight"
         rehearse_performance_objects(fixture, marker, receipt)
         rehearse_alembic_lock_contention(fixture, marker, receipt)
+        rehearse_candidate_revision_graph(fixture, marker, receipt)
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
