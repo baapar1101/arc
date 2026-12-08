@@ -23,10 +23,42 @@ durability, replay safety, failover or high availability. Before any restart,
 reconcile queued commands and media ownership using the approved ARC recovery
 procedure. Never wipe data to make a test pass.
 
+## Standalone operator artifact
+
+Download the artifact from the successful workflow for the independently
+reviewed full source commit. Obtain its archive SHA-256 from GitHub Actions
+through a trusted channel. A checksum in the same untrusted archive is not
+an independent trust anchor. Before extraction, compare the archive digest
+using `sha256sum`; do not extract a mismatched archive. Review the ZIP
+inventory for exactly the five allowed regular files (README.md, compose.yml,
+redis.conf, host_inventory.py, test_host_inventory.py) and manifest.json.
+Reject duplicate names, nested paths, symlinks and unexpected entries.
+Extract into a new private directory, never over an existing installation.
+Verify every file SHA-256 against manifest.json and confirm source_sha equals
+the independently reviewed full commit. All three flags host_qualified,
+deployment_authorized and production_ready must remain false.
+
+From the verified extracted directory, the offline tests can be run with:
+
+```sh
+python3 -m unittest discover -s . -p test_host_inventory.py -v
+```
+
+After independent approval of the actual host, use the extracted tool:
+
+```sh
+ARC_REDIS_HOST_INVENTORY_CONFIRMED=1 python3 ./host_inventory.py /absolute/approved/staging-directory --profile hybrid
+```
+
+The full-repository invocation below is an alternative. The bundle is not
+a complete Hybrid release: obtain the reviewed Hybrid deployment runbook
+and Redis role preflight from the exact source commit separately. Never
+substitute a moving branch for that reviewed commit.
+
 ## Read-only host screening
 
 After independent approval of the exact Linux staging host, run the inventory
-from the reviewed checkout. Use the canonical absolute path of an existing
+from the reviewed checkout (or use the standalone invocation above). Use the canonical absolute path of an existing
 operator-owned staging work directory on the intended filesystem:
 
 ```sh
