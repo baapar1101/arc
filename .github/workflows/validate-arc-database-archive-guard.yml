@@ -26,6 +26,8 @@ jobs:
           import os
           import re
           import subprocess
+          import tempfile
+          from pathlib import Path
 
           def blocked(path):
               path = path.lower()
@@ -47,16 +49,59 @@ jobs:
                     b"docs/backup-policy.md"):
               assert not blocked(p)
 
+          def changed_paths(base, head, *, cwd=None):
+              return set(p for p in subprocess.check_output([
+                  "git", "diff", "--no-renames", "--name-only", "-z",
+                  "--diff-filter=ACMRT", base + "..." + head, "--"
+              ], cwd=cwd).split(b"\0") if p)
+
+          # Exercise the actual Git diff semantics with disposable dummy files.
+          # No historical dump is read, restored, or included in artifacts.
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp)
+              def git(*args):
+                  return subprocess.check_output(
+                      ["git", "-c", "user.name=ARC fixture",
+                       "-c", "user.email=fixture@example.invalid",
+                       "-c", "commit.gpgsign=false", *args],
+                      cwd=root, stderr=subprocess.DEVNULL).strip()
+              def put(name, content="synthetic"):
+                  target = root / name
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_text(content)
+              git("init")
+              put("backup/delete.dump")
+              put("backup/modify.dump")
+              put("safe.txt")
+              put("ordinary.txt")
+              git("add", "-A")
+              git("commit", "-m", "fixture baseline")
+              old = git("rev-parse", "HEAD").decode()
+              (root / "backup/delete.dump").unlink()
+              put("backup/modify.dump", "changed synthetic")
+              put("nested/backup/new.dump")
+              put("data/UPPER.SQL.GZ")
+              put("data/line\nbreak.db")
+              put("scripts/reference.sql")
+              (root / "safe.txt").rename(root / "renamed.dump")
+              put("ordinary.txt", "safe edit")
+              git("add", "-A")
+              git("commit", "-m", "fixture changes")
+              new = git("rev-parse", "HEAD").decode()
+              matches = {p for p in changed_paths(old, new, cwd=root) if blocked(p)}
+              expected = {b"backup/modify.dump", b"nested/backup/new.dump",
+                          b"data/UPPER.SQL.GZ", b"data/line\nbreak.db",
+                          b"renamed.dump"}
+              if matches != expected:
+                  raise RuntimeError("Synthetic Git diff policy mismatch")
+              print("ARC_ARCHIVE_GIT_DIFF_FIXTURE=PASS")
+
           base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
           if not all(re.fullmatch(r"[0-9a-f]{40}", x) for x in (base, head)):
               raise ValueError("Exact commit identities required")
           if subprocess.check_output(["git", "rev-parse", "HEAD"]).strip().decode() != head:
               raise RuntimeError("Head mismatch")
-          paths = subprocess.check_output([
-              "git", "diff", "--no-renames", "--name-only", "-z",
-              "--diff-filter=ACMRT", base + "..." + head, "--"
-          ]).split(b"\0")
-          count = sum(blocked(p) for p in paths if p)
+          count = sum(blocked(p) for p in changed_paths(base, head))
           print(f"ARC_DATABASE_ARCHIVE_PATH_POLICY_MATCHES={count}")
           if count:
               raise SystemExit("Database archive path policy refused; review privately.")
