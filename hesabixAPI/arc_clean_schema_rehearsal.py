@@ -1677,6 +1677,122 @@ with context.begin_transaction():
     receipt["alembic_candidate_revision_verified"] = True
 
 
+def rehearse_committed_schema_coordination(fixture, marker, receipt):
+    """Observe a committed candidate across sessions in the disposable CI database."""
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+    from app.core.document_person_id_expression import (
+        transaction_safe_document_person_id,
+        PERSON_INDEX_LOCK_NAMESPACE, PERSON_INDEX_LOCK_RESOURCE,
+    )
+    from arc_person_id_index_migration_draft import upgrade_candidate, downgrade_candidate, state
+
+    def operations(conn):
+        return Operations(MigrationContext.configure(conn))
+
+    def verify_reader(conn, indexed):
+        docs = sa.table("documents", sa.column("extra_info", sa.dialects.postgresql.JSONB()),
+                        schema="public")
+        expr = transaction_safe_document_person_id(conn, docs.c.extra_info)
+        if ("arc_person_id_int4_v1_candidate" in str(expr.compile(
+                dialect=conn.dialect))) != indexed:
+            raise RuntimeError("Committed schema expression selection mismatch")
+        if conn.execute(sa.select(expr).select_from(docs)).all():
+            raise RuntimeError("Expected empty committed fixture documents")
+        for value, expected in (("42",42),("invalid",None),("2147483648",None)):
+            literal = sa.literal({"person_id":value}, type_=sa.dialects.postgresql.JSONB())
+            selected = transaction_safe_document_person_id(conn, literal)
+            if conn.scalar(sa.select(selected)) != expected:
+                raise RuntimeError("Committed schema scalar query mismatch")
+
+    receipt["phase"] = "committed_schema_preflight"
+    with fixture.connect() as migration:
+        check_fixture(migration, marker, require_empty=False)
+        if state(migration)!=(False,False,False) or migration.scalar(sa.text(
+            "SELECT EXISTS (SELECT 1 FROM public.documents)"
+        )):
+            raise RuntimeError("Unexpected committed rehearsal baseline")
+        migration.rollback()
+        try:
+            with migration.begin():
+                check_fixture(migration, marker, require_empty=False)
+                migration.exec_driver_sql(PERFORMANCE_INDEX_DDL["ix_documents_extra_info_person_id"])
+                upgrade_candidate(operations(migration))
+                if state(migration)!=(False,True,True):
+                    raise RuntimeError("Candidate installation mismatch")
+            receipt["phase"] = "committed_schema_independent_readers"
+            with fixture.connect() as reader, fixture.connect() as second:
+                try:
+                    check_fixture(reader, marker, require_empty=False)
+                    check_fixture(second, marker, require_empty=False)
+                    pids = {c.scalar(sa.text("SELECT pg_backend_pid()")) for c in (reader,second,migration)}
+                    if len(pids)!=3 or state(reader)!=(False,True,True) or state(second)!=(False,True,True):
+                        raise RuntimeError("Candidate not visible to independent readers")
+                    verify_reader(reader, True)
+                    verify_reader(second, True)
+                    receipt["committed_schema_independent_readers_verified"] = True
+                    migration.rollback()
+                    try:
+                        with migration.begin():
+                            downgrade_candidate(operations(migration))
+                    except DBAPIError as exc:
+                        if getattr(exc.orig,"pgcode",None)!="55P03":
+                            raise
+                        receipt["committed_schema_downgrade_sqlstate"] = "55P03"
+                    else:
+                        raise RuntimeError("Downgrade bypassed active readers")
+                    if state(migration)!=(False,True,True):
+                        raise RuntimeError("Failed downgrade changed committed candidate")
+                    migration.rollback()
+                    reader.commit()
+                    with migration.begin():
+                        locked = migration.scalar(sa.text("""
+                            SELECT pg_catalog.pg_try_advisory_xact_lock(:namespace,:resource)
+                        """), {"namespace":PERSON_INDEX_LOCK_NAMESPACE,
+                               "resource":PERSON_INDEX_LOCK_RESOURCE})
+                        if locked is not False:
+                            raise RuntimeError("Second reader no longer protected candidate")
+                    verify_reader(second, True)
+                    second.rollback()
+                    receipt["committed_schema_reader_protection_verified"] = True
+                finally:
+                    reader.rollback()
+                    second.rollback()
+            receipt["phase"] = "committed_schema_downgrade"
+            with migration.begin():
+                downgrade_candidate(operations(migration))
+                if state(migration)!=(True,False,False):
+                    raise RuntimeError("Committed downgrade mismatch")
+            with fixture.connect() as reader:
+                check_fixture(reader, marker, require_empty=False)
+                if state(reader)!=(True,False,False):
+                    raise RuntimeError("Downgrade not visible to fresh reader")
+                verify_reader(reader, False)
+            receipt["committed_schema_fallback_verified"] = True
+        finally:
+            migration.rollback()
+            with migration.begin():
+                check_fixture(migration, marker, require_empty=False)
+                current = state(migration)
+                if current==(False,True,True):
+                    downgrade_candidate(operations(migration))
+                    current = state(migration)
+                if current==(True,False,False):
+                    migration.exec_driver_sql("DROP INDEX public.ix_documents_extra_info_person_id")
+                elif current!=(False,False,False):
+                    raise RuntimeError("Unexpected committed cleanup state")
+        with fixture.connect() as observer:
+            check_fixture(observer, marker, require_empty=False)
+            if state(observer)!=(False,False,False) or observer.scalar(sa.text(
+                "SELECT to_regclass('public.alembic_version') IS NULL"
+            )) is not True:
+                raise RuntimeError("Committed rehearsal cleanup incomplete")
+        receipt["committed_schema_cleanup_verified"] = True
+    receipt["committed_schema_coordination_verified"] = True
+
+
 def rehearse_schema_coordination(fixture, marker, receipt):
     """Exercise cooperative reader/migration locks on independent CI sessions."""
     import time
@@ -2607,6 +2723,7 @@ def run(receipt, marker):
         rehearse_performance_objects(fixture, marker, receipt)
         rehearse_alembic_lock_contention(fixture, marker, receipt)
         rehearse_schema_coordination(fixture, marker, receipt)
+        rehearse_committed_schema_coordination(fixture, marker, receipt)
         rehearse_candidate_revision_graph(fixture, marker, receipt)
         receipt["phase"] = "reference_seed_preflight"
         rehearse_reference_seed(fixture, marker, tables, receipt)
