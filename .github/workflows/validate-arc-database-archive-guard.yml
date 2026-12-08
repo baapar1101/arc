@@ -1,0 +1,151 @@
+name: ARC database archive guard
+on:
+  pull_request:
+    branches: [master, feature/vercel-backend, integration/reconcile-master-20261125]
+permissions:
+  contents: read
+jobs:
+  archive-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          # Inspect Git tree paths only; do not materialize historical dumps.
+          sparse-checkout: .github
+      - name: Refuse newly added or modified database archives
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          import tempfile
+          from pathlib import Path
+
+          def blocked(path):
+              path = path.lower()
+              return (
+                  path.startswith(b"backup/")
+                  or b"/backup/" in path
+                  or path.endswith((b".dump", b".pgdump", b".sql.gz",
+                                    b".sql.zip", b".sql.bz2", b".sql.xz",
+                                    b".sqlite", b".sqlite3", b".db"))
+              )
+
+          # Synthetic path-only assertions; never open archive contents.
+          for p in (b"backup/seed.dump", b"Backup/new.sql",
+                    b"data/customer.SQL.GZ", b"sub/backup/file",
+                    b"data/live.sqlite3", b"data/archive.pgdump"):
+              assert blocked(p)
+          for p in (b"hesabixAPI/migrations/version.py",
+                    b"hesabixAPI/scripts/arc_staging_reference_seed.sql",
+                    b"docs/backup-policy.md"):
+              assert not blocked(p)
+
+          def changed_paths(base, head, *, cwd=None):
+              return set(p for p in subprocess.check_output([
+                  "git", "diff", "--no-renames", "--name-only", "-z",
+                  "--diff-filter=ACMRT", base + "..." + head, "--"
+              ], cwd=cwd).split(b"\0") if p)
+
+          # Exercise the actual Git diff semantics with disposable dummy files.
+          # No historical dump is read, restored, or included in artifacts.
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp)
+              def git(*args):
+                  return subprocess.check_output(
+                      ["git", "-c", "user.name=ARC fixture",
+                       "-c", "user.email=fixture@example.invalid",
+                       "-c", "commit.gpgsign=false", *args],
+                      cwd=root, stderr=subprocess.DEVNULL).strip()
+              def put(name, content="synthetic"):
+                  target = root / name
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_text(content)
+              git("init")
+              put("backup/delete.dump")
+              put("backup/modify.dump")
+              put("safe.txt")
+              put("ordinary.txt")
+              git("add", "-A")
+              git("commit", "-m", "fixture baseline")
+              old = git("rev-parse", "HEAD").decode()
+              (root / "backup/delete.dump").unlink()
+              put("backup/modify.dump", "changed synthetic")
+              put("nested/backup/new.dump")
+              put("data/UPPER.SQL.GZ")
+              put("data/line\nbreak.db")
+              put("scripts/reference.sql")
+              (root / "safe.txt").rename(root / "renamed.dump")
+              put("ordinary.txt", "safe edit")
+              git("add", "-A")
+              git("commit", "-m", "fixture changes")
+              new = git("rev-parse", "HEAD").decode()
+              matches = {p for p in changed_paths(old, new, cwd=root) if blocked(p)}
+              expected = {b"backup/modify.dump", b"nested/backup/new.dump",
+                          b"data/UPPER.SQL.GZ", b"data/line\nbreak.db",
+                          b"renamed.dump"}
+              if matches != expected:
+                  raise RuntimeError("Synthetic Git diff policy mismatch")
+              print("ARC_ARCHIVE_GIT_DIFF_FIXTURE=PASS")
+
+          base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
+          if not all(re.fullmatch(r"[0-9a-f]{40}", x) for x in (base, head)):
+              raise ValueError("Exact commit identities required")
+          if subprocess.check_output(["git", "rev-parse", "HEAD"]).strip().decode() != head:
+              raise RuntimeError("Head mismatch")
+          count = sum(blocked(p) for p in changed_paths(base, head))
+          print(f"ARC_DATABASE_ARCHIVE_PATH_POLICY_MATCHES={count}")
+          if count:
+              raise SystemExit("Database archive path policy refused; review privately.")
+          print("Path-only policy passed; not a secret scan or content approval.")
+          PY
+  private-export-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/arc_private_schema_export.py
+            scripts/test_arc_private_schema_export.py
+          sparse-checkout-cone-mode: false
+      - name: Verify synthetic private export controls without database or real archive
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          python3 -m unittest discover -s scripts -p test_arc_private_schema_export.py -v
+  private-export-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/arc_private_schema_export.py
+            scripts/test_arc_private_schema_export_integration.py
+          sparse-checkout-cone-mode: false
+      - name: Round-trip synthetic schema using local PostgreSQL tools
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          initdb="$(find /usr/lib/postgresql -type f -name initdb | sort -V | tail -1)"
+          test -n "$initdb" && test -x "$initdb"
+          export ARC_TEST_PG_BINDIR="$(dirname "$initdb")"
+          "$ARC_TEST_PG_BINDIR/pg_restore" --version
+          python3 -m unittest discover -s scripts -p test_arc_private_schema_export_integration.py -v
