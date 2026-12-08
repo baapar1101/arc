@@ -779,6 +779,110 @@ def rehearse_index_transition(conn, receipt, docs, insert_document, invalid, val
     receipt["index_transition_verified"] = True
 
 
+def rehearse_versioned_query_plans(session, receipt, docs, business_id, person_id, expected_plan_ids):
+    """Qualify the actual selector's SQL in custom and generic PostgreSQL plans."""
+    import sqlalchemy as sa
+    from app.core.document_person_id_expression import (
+        candidate_person_id_available, compatible_document_person_id,
+        guarded_document_person_id,
+    )
+    from arc_person_id_index_migration_draft import ROUTINE_BODY
+    receipt["phase"] = "versioned_query_plan_preflight"
+    conn = session.connection()
+    index_name = "ix_documents_business_person_v1_candidate"
+    prepared = "arc_ci_versioned_person_lookup"
+    with session.begin_nested() as strategy:
+        try:
+            if candidate_person_id_available(conn):
+                raise RuntimeError("Unexpected versioned candidate before plan rehearsal")
+            # Historical index cannot coexist with this deliberately malformed
+            # workload. Install the exact candidate objects without a revision.
+            conn.exec_driver_sql("DROP INDEX public.ix_documents_business_person_safe_candidate")
+            conn.exec_driver_sql(f"""
+                CREATE FUNCTION public.arc_person_id_int4_v1_candidate(value text)
+                RETURNS integer LANGUAGE plpgsql IMMUTABLE STRICT
+                PARALLEL UNSAFE SECURITY INVOKER SET search_path = pg_catalog
+                AS $function${ROUTINE_BODY}$function$
+            """)
+            conn.exec_driver_sql(
+                "REVOKE ALL ON FUNCTION public.arc_person_id_int4_v1_candidate(text) FROM PUBLIC")
+            conn.exec_driver_sql(
+                "GRANT EXECUTE ON FUNCTION public.arc_person_id_int4_v1_candidate(text) TO arc_clean_runtime")
+            conn.exec_driver_sql("""
+                CREATE INDEX ix_documents_business_person_v1_candidate
+                    ON public.documents (business_id,
+                      public.arc_person_id_int4_v1_candidate(extra_info::jsonb->>'person_id'))
+            """)
+            conn.exec_driver_sql("ANALYZE public.documents")
+            selected = compatible_document_person_id(conn, docs.c.extra_info)
+            if not candidate_person_id_available(conn):
+                raise RuntimeError("Versioned plan capability not available")
+            guarded = guarded_document_person_id(docs.c.extra_info)
+            def lookup(expr, tenant, person):
+                return sa.select(docs.c.id).where(
+                    docs.c.business_id==tenant, expr==person)
+            baseline = lookup(guarded, business_id, person_id)
+            ordinary = lookup(selected, business_id, person_id)
+            expected = set(session.scalars(baseline))
+            if not expected_plan_ids <= expected or set(session.scalars(ordinary)) != expected:
+                raise RuntimeError("Versioned ordinary query parity mismatch")
+            receipt["phase"] = "versioned_query_plan_ordinary"
+            plans = {"guarded": summarize_explain(conn, baseline),
+                     "ordinary": summarize_explain(conn, ordinary)}
+            # Compile the same SQLAlchemy selector, replacing only tenant
+            # and person parameters with PostgreSQL's fixed $1/$2 markers.
+            prepared_stmt = lookup(selected,
+                sa.literal_column("$1", type_=sa.Integer()),
+                sa.literal_column("$2", type_=sa.Integer()))
+            compiled = prepared_stmt.compile(dialect=conn.dialect)
+            if compiled.params:
+                raise RuntimeError("Prepared index expression contains unexpected bind parameters")
+            conn.exec_driver_sql(f"PREPARE {prepared}(integer,integer) AS {compiled}")
+            receipt["phase"] = "versioned_query_plan_prepared"
+            try:
+                execute = sa.text("EXECUTE arc_ci_versioned_person_lookup(:tenant,:person)").bindparams(
+                    tenant=business_id, person=person_id)
+                for mode in ("force_custom_plan", "force_generic_plan"):
+                    conn.exec_driver_sql("SET LOCAL plan_cache_mode = '"+mode+"'")
+                    if set(session.scalars(execute)) != expected:
+                        raise RuntimeError("Prepared query result parity mismatch")
+                    plans[mode] = summarize_explain(conn, execute)
+                counts = conn.execute(sa.text("""
+                    SELECT generic_plans, custom_plans
+                      FROM pg_prepared_statements WHERE name='arc_ci_versioned_person_lookup'
+                """)).one()
+                if min(counts) < 1:
+                    raise RuntimeError("Both prepared plan modes must execute")
+                receipt["versioned_query_prepared_plan_counts"] = {
+                    "generic":counts[0], "custom":counts[1]}
+            finally:
+                if conn.in_transaction() and not conn.invalidated:
+                    # Do not mask a failed SQL statement with a second SQL error.
+                    # On DBAPI failure the fixture connection is disposed anyway.
+                    if conn.connection.driver_connection.get_transaction_status() != 3:
+                        conn.exec_driver_sql("DEALLOCATE arc_ci_versioned_person_lookup")
+            receipt["versioned_query_plan_summary"] = plans
+            receipt["versioned_query_matched_rows"] = len(expected)
+            receipt["versioned_query_result_parity_verified"] = True
+            if any(plan["actual_rows"] != len(expected) for plan in plans.values()):
+                raise RuntimeError("Versioned query plan actual row count mismatch")
+            for mode in ("ordinary", "force_custom_plan", "force_generic_plan"):
+                if index_name not in plans[mode]["indexes"]:
+                    raise RuntimeError("Versioned composite index not selected: "+mode)
+            receipt["versioned_query_index_usage_verified"] = True
+        finally:
+            if strategy.is_active:
+                strategy.rollback()
+    if candidate_person_id_available(conn) or conn.scalar(sa.text("""
+        SELECT to_regclass('public.ix_documents_business_person_safe_candidate') IS NOT NULL
+           AND to_regclass('public.ix_documents_business_person_v1_candidate') IS NULL
+           AND to_regprocedure('public.arc_person_id_int4_v1_candidate(text)') IS NULL
+    """)) is not True:
+        raise RuntimeError("Versioned plan rehearsal rollback changed baseline")
+    receipt["versioned_query_plan_rollback_verified"] = True
+    receipt["versioned_query_plan_verified"] = True
+
+
 def rehearse_performance_data_contract(conn, receipt):
     """Exercise actual document writes under the historical expression index."""
     import sqlalchemy as sa
@@ -1305,6 +1409,7 @@ def rehearse_performance_data_contract(conn, receipt):
                     receipt["tenant_composite_index_used_without_partial_predicate"] = composite_name in no_predicate["indexes"]
                     receipt["tenant_composite_index_catalog_verified"] = True
                     receipt["tenant_composite_index_parity_verified"] = True
+                    rehearse_versioned_query_plans(session, receipt, docs, business_id, alpha, a_ids)
                 finally:
                     if strategy.is_active:
                         strategy.rollback()
