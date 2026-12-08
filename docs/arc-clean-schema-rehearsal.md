@@ -150,3 +150,22 @@ Three synthetic tests cover composite definitions, multiplicity and
 semantic changes. The catalog check does not establish equivalence with
 historical migrations, compare every non-FK constraint, or prove
 runtime behavior for all cyclic relationships. No live access or stamp.
+
+## Server-default qualification
+
+Run 11 (48022179410) passed ten unit tests and all 27 selected HTTP
+scenarios. The independent catalog comparison found exactly 1171 FK
+constraints and 1171 FK column references, with no missing, extra or
+unvalidated constraints. Alembic's cycle warning remains visible.
+The next gate independently checks that each explicit modeled
+server default, identity or generated column has the corresponding
+kind in pg_attribute/pg_attrdef, then enables Alembic's PostgreSQL
+server-default comparison on the same disposable fixture. All earlier
+type, index and FK checks remain active. Default differences are
+reported by schema/table/column only; no expressions or values are
+printed. PostgreSQL's Alembic comparator may evaluate expressions
+when comparing defaults, so this must never be run against a live
+database. This is ORM roundtrip coverage, not proof of equivalence to
+historical defaults, exhaustive expression semantics, or sequence
+state. Implicit serial defaults are not counted as explicit modeled
+defaults. The existing CI fixture is destroyed after each run.

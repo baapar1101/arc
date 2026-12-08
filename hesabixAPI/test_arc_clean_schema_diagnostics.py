@@ -1,7 +1,7 @@
 import unittest
 
 from sqlalchemy import Column, ForeignKey, ForeignKeyConstraint, Index, Integer, MetaData, Table
-from arc_clean_schema_rehearsal import foreign_key_issues, index_diff_details, reviewed_seed_body, expected_fk_signatures, fk_signature_differences
+from arc_clean_schema_rehearsal import foreign_key_issues, index_diff_details, reviewed_seed_body, expected_fk_signatures, fk_signature_differences, server_default_diff_details
 
 
 class ForeignKeyDiagnosticsTests(unittest.TestCase):
@@ -97,6 +97,23 @@ class CatalogForeignKeyContractTests(unittest.TestCase):
         unvalidated = sig[:-1] + (False,)
         for actual in (changed, unvalidated, sig[:7] + ("NO ACTION",) + sig[8:]):
             self.assertEqual(fk_signature_differences([sig], [actual]), ([sig], [actual]))
+
+
+class ServerDefaultDiagnosticsTests(unittest.TestCase):
+    def test_nested_default_diff_identifiers_only(self):
+        diffs = [[("modify_default", None, "items", "created_at", {},
+                   "old-expression", "new-expression")],
+                 ("add_index", object())]
+        self.assertEqual(server_default_diff_details(diffs), [
+            {"schema": "public", "table": "items", "column": "created_at"},
+        ])
+
+    def test_redacts_non_identifier_and_empty_results(self):
+        self.assertEqual(server_default_diff_details([]), [])
+        diffs = [("modify_default", "public", "not safe", "value", {}, "old", "new")]
+        self.assertEqual(server_default_diff_details(diffs), [
+            {"schema": "public", "table": "<unavailable>", "column": "value"},
+        ])
 
 
 if __name__ == "__main__":

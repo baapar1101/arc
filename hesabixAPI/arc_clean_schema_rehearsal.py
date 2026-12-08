@@ -191,6 +191,63 @@ def verify_catalog_foreign_keys(conn, metadata, receipt):
         raise RuntimeError("PostgreSQL foreign key catalog differs from model contract")
 
 
+def server_default_diff_details(diffs):
+    """Identify default differences without logging expressions or literal values."""
+    def identifier(value):
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]{0,255}", value):
+            return value
+        return "<unavailable>"
+
+    result = []
+    def walk(items):
+        if isinstance(items, list):
+            for item in items:
+                walk(item)
+        elif isinstance(items, tuple) and len(items) >= 4 and items[0] == "modify_default":
+            result.append({
+                "schema": identifier(items[1] or "public"),
+                "table": identifier(items[2]),
+                "column": identifier(items[3]),
+            })
+    walk(diffs)
+    return sorted(result, key=lambda item: (item["schema"], item["table"], item["column"]))
+
+
+def verify_explicit_default_presence(conn, metadata, receipt):
+    """Check modeled server defaults exist in the actual PostgreSQL catalog."""
+    import sqlalchemy as sa
+    from sqlalchemy.schema import Computed, Identity
+    expected = {}
+    for table in metadata.tables.values():
+        for col in table.columns:
+            if col.server_default is None and col.identity is None and col.computed is None:
+                continue
+            kind = ("identity" if isinstance(col.identity, Identity) else
+                    "generated" if isinstance(col.computed, Computed) else "default")
+            expected[(table.schema or "public", table.name, col.name)] = kind
+    rows = conn.execute(sa.text("""
+        SELECT n.nspname, c.relname, a.attname,
+               CASE WHEN a.attidentity <> '' THEN 'identity'
+                    WHEN a.attgenerated <> '' THEN 'generated'
+                    WHEN d.oid IS NOT NULL THEN 'default'
+                    ELSE 'none' END AS default_kind
+          FROM pg_attribute a
+          JOIN pg_class c ON c.oid = a.attrelid
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+         WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+           AND a.attnum > 0 AND NOT a.attisdropped
+    """)).all()
+    actual = {(row[0], row[1], row[2]): row[3] for row in rows}
+    missing = sorted(key for key, kind in expected.items() if actual.get(key) != kind)
+    receipt["modeled_server_default_count"] = len(expected)
+    receipt["catalog_explicit_default_missing_or_wrong_kind_count"] = len(missing)
+    receipt["catalog_explicit_default_missing_sample"] = missing[:20]
+    receipt["catalog_explicit_default_presence_verified"] = not missing
+    if missing:
+        raise RuntimeError("Explicit server-default catalog contract mismatch")
+
+
 def index_diff_details(diffs):
     """Report safe catalog identifiers for index diffs, never SQL expressions."""
     def identifier(value):
@@ -800,8 +857,10 @@ def run(receipt, marker):
             receipt["ping_pong_score_descending_index_verified"] = index_ok is True
             if index_ok is not True:
                 raise RuntimeError("Descending score index contract not confirmed")
+            receipt["phase"] = "server_default_catalog_presence"
+            verify_explicit_default_presence(conn, metadata, receipt)
             receipt["phase"] = "metadata_roundtrip"
-            context = MigrationContext.configure(conn, opts={"compare_type": True, "compare_server_default": False})
+            context = MigrationContext.configure(conn, opts={"compare_type": True, "compare_server_default": True})
             diffs = compare_metadata(context, metadata)
             # No SQL is emitted; report kinds and safe catalog identifiers.
             kinds = {}
@@ -819,7 +878,10 @@ def run(receipt, marker):
             receipt["metadata_diff_kinds"] = kinds
             receipt["metadata_diff_count"] = sum(kinds.values())
             receipt["metadata_roundtrip_matches"] = not diffs
-            receipt["server_defaults_compared"] = False
+            receipt["server_defaults_compared"] = True
+            receipt["server_default_diff_details"] = server_default_diff_details(diffs)
+            receipt["server_default_diff_count"] = kinds.get("modify_default", 0)
+            receipt["server_default_roundtrip_verified"] = not diffs
             if diffs:
                 raise RuntimeError("Metadata roundtrip differences require review")
         receipt["phase"] = "reference_seed_preflight"
@@ -841,6 +903,7 @@ def main():
                "reference_seed_verified":False,"migration_history_verified":False,
                "orm_smoke_verified":False,"orm_mappers_configured":False,
                "api_router_smoke_verified":False,"tenant_router_smoke_verified":False,"catalog_fk_contract_verified":False,
+               "server_defaults_compared":False,"server_default_roundtrip_verified":False,
                "live_bootstrap_authorized":False,"production_ready":False}
     try:
         marker, commit = validate_environment(os.environ)
