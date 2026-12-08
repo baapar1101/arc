@@ -460,3 +460,6 @@ from .notification_config import (  # noqa: F401
     UserNotificationSetting,
     UserInappAlertPreference,
 )
+
+# Register announcement models before worker and router imports.
+from .announcement import Announcement, UserAnnouncement  # noqa: F401
