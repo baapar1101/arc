@@ -1,0 +1,77 @@
+name: ARC Redis host inventory offline
+on:
+  pull_request:
+    branches: [feature/vercel-backend, integration/reconcile-master-20261125]
+    paths:
+      - 'docker/redis-staging/host_inventory.py'
+      - 'docker/redis-staging/test_host_inventory.py'
+      - 'docker/redis-staging/README.md'
+      - 'docker/redis-staging/compose.yml'
+      - 'docker/redis-staging/redis.conf'
+      - '.github/workflows/validate-arc-redis-host-inventory.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Verify source and test synthetic local inventories
+        env:
+          ARC_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$ARC_SOURCE_SHA"
+          python3 -m unittest discover -s docker/redis-staging -p test_host_inventory.py -v
+      - name: Build restricted operator package from exact Git bytes
+        env:
+          ARC_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$ARC_SOURCE_SHA"
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          sha = os.environ["ARC_SOURCE_SHA"]
+          if not re.fullmatch(r"[0-9a-f]{40}", sha):
+              raise ValueError("Exact source required")
+          out = Path(os.environ["RUNNER_TEMP"]) / "arc-redis-operator"
+          out.mkdir(exist_ok=False)
+          names = ("README.md", "compose.yml", "redis.conf",
+                   "host_inventory.py", "test_host_inventory.py")
+          digests = {}
+          for name in names:
+              path = "docker/redis-staging/" + name
+              mode = subprocess.check_output(["git", "ls-tree", sha, "--", path]).split()[0]
+              if mode not in (b"100644", b"100755"):
+                  raise ValueError("Regular source file required")
+              data = subprocess.check_output(["git", "show", sha + ":" + path])
+              if not data or len(data) > 1024 * 1024:
+                  raise ValueError("Unexpected source size")
+              (out / name).write_bytes(data)
+              digests[name] = hashlib.sha256(data).hexdigest()
+          receipt = {"schema": "arc-redis-operator-package-v1",
+                     "source_sha": sha, "files_sha256": digests,
+                     "host_qualified": False, "deployment_authorized": False,
+                     "production_ready": False}
+          (out / "manifest.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
+          assert set(p.name for p in out.iterdir()) == set(names) | {"manifest.json"}
+          assert all(hashlib.sha256((out / n).read_bytes()).hexdigest() == h
+                     for n, h in digests.items())
+          print("ARC_REDIS_OPERATOR_PACKAGE_VERIFIED", sha, len(digests))
+          PY
+      - name: Upload restricted operator package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arc-redis-operator-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/arc-redis-operator/
+          if-no-files-found: error
+          retention-days: 7

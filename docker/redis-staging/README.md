@@ -23,6 +23,72 @@ durability, replay safety, failover or high availability. Before any restart,
 reconcile queued commands and media ownership using the approved ARC recovery
 procedure. Never wipe data to make a test pass.
 
+## Standalone operator artifact
+
+Download the artifact from the successful workflow for the independently
+reviewed full source commit. Obtain its archive SHA-256 from GitHub Actions
+through a trusted channel. A checksum in the same untrusted archive is not
+an independent trust anchor. Before extraction, compare the archive digest
+using `sha256sum`; do not extract a mismatched archive. Review the ZIP
+inventory for exactly the five allowed regular files (README.md, compose.yml,
+redis.conf, host_inventory.py, test_host_inventory.py) and manifest.json.
+Reject duplicate names, nested paths, symlinks and unexpected entries.
+Extract into a new private directory, never over an existing installation.
+Verify every file SHA-256 against manifest.json and confirm source_sha equals
+the independently reviewed full commit. All three flags host_qualified,
+deployment_authorized and production_ready must remain false.
+
+From the verified extracted directory, the offline tests can be run with:
+
+```sh
+python3 -m unittest discover -s . -p test_host_inventory.py -v
+```
+
+After independent approval of the actual host, use the extracted tool:
+
+```sh
+ARC_REDIS_HOST_INVENTORY_CONFIRMED=1 python3 ./host_inventory.py /absolute/approved/staging-directory --profile hybrid
+```
+
+The full-repository invocation below is an alternative. The bundle is not
+a complete Hybrid release: obtain the reviewed Hybrid deployment runbook
+and Redis role preflight from the exact source commit separately. Never
+substitute a moving branch for that reviewed commit.
+
+## Read-only host screening
+
+After independent approval of the exact Linux staging host, run the inventory
+from the reviewed checkout (or use the standalone invocation above). Use the canonical absolute path of an existing
+operator-owned staging work directory on the intended filesystem:
+
+```sh
+ARC_REDIS_HOST_INVENTORY_CONFIRMED=1 python3 docker/redis-staging/host_inventory.py /absolute/approved/staging-directory --profile hybrid
+```
+
+Use `--profile redis` only for Redis-only screening. The Redis profile
+requires at least 2 logical CPUs, 2 GiB available memory and 4 GiB free disk;
+the hybrid profile requires 2 logical CPUs, 4 GiB available memory and
+8 GiB free disk. The hybrid profile checks ports 8000, 9444, 16379, 16380,
+16381, 8443 and 9092, and requires AMI port 5038 to listen only on IPv4
+loopback. The Redis-only profile checks its three Redis ports. Both profiles
+check IPv4 and IPv6 TCP listeners, Docker CLI and OpenSSL availability.
+
+Exit 0 means the preliminary local checks passed, 2 means one or more
+checks failed, and 1 means the inventory was refused or incomplete.
+Run before starting the relevant services. The work directory's free space
+does not establish the Docker storage filesystem's capacity. CPU count and
+available memory do not establish cgroup limits or load headroom. A free
+port is a point-in-time observation, not a reservation. The confirmation
+environment variable records an external operator decision; setting it
+does not itself authorize access.
+
+Retain the redacted JSON with the exact source SHA, host inventory timestamp
+and independent approval record outside the repository. Do not commit
+private host evidence or credentials. Even a passing screen deliberately
+reports capacity qualification, Docker daemon, firewall, resource isolation
+and deployment authorization as false. Complete those independent gates in
+the hybrid deployment runbook before provisioning or startup.
+
 ## Operator preparation
 
 Review the exact release and CI results. Copy compose.yml and redis.conf
