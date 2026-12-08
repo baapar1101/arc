@@ -32,3 +32,7 @@ not necessarily all historical Git object transfers.
 ## Foreign-key diagnostic
 
 Run 1 (48018291378) registered 439 tables and reached the disposable database, but failed with NoReferencedTableError during create_all. Before DDL the research tool now attempts to resolve every declared foreign key and reports source table, source column and target identifier for every missing table or column. It refuses DDL if any reference is unresolved. It does not create placeholder tables, remove foreign keys, or alter model imports to hide failures. Three synthetic tests cover resolved references, missing tables, and missing columns without connecting to a database.
+
+## Clean schema and index roundtrip
+
+Run 3 (48018881872), after registration of InvoiceItemLine, resolved all 1158 foreign keys and created 440 empty tables, 1841 indexes and 1852 constraints. No table or column inventory mismatch was reported. The Alembic roundtrip still failed on one add_index and one remove_index. The diagnostic now records the affected index/table names, column identifiers, uniqueness and expression count. It never emits SQL expressions or changes an index to silence a difference. The research gate remains failed until the differences are understood and corrected.

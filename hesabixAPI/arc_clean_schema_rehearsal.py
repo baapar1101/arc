@@ -101,6 +101,32 @@ def foreign_key_issues(metadata):
     return issues
 
 
+def index_diff_details(diffs):
+    """Report safe catalog identifiers for index diffs, never SQL expressions."""
+    def identifier(value):
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]{0,255}", value):
+            return value
+        return "<unavailable>"
+
+    details = []
+    def walk(diff):
+        if isinstance(diff, list):
+            for item in diff:
+                walk(item)
+        elif isinstance(diff, tuple) and len(diff) == 2 and diff[0] in ("add_index", "remove_index"):
+            index = diff[1]
+            details.append({
+                "kind": diff[0],
+                "table": identifier(index.table.name),
+                "index": identifier(index.name),
+                "columns": [identifier(column.name) for column in index.columns],
+                "unique": bool(index.unique),
+                "expression_count": len(index.expressions),
+            })
+    walk(diffs)
+    return sorted(details, key=lambda item: (item["table"], item["index"], item["kind"]))
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -176,7 +202,7 @@ def run(receipt, marker):
             receipt["phase"] = "metadata_roundtrip"
             context = MigrationContext.configure(conn, opts={"compare_type": True, "compare_server_default": False})
             diffs = compare_metadata(context, metadata)
-            # No SQL is emitted from this diagnostic; report kinds, not values.
+            # No SQL is emitted; report kinds and safe catalog identifiers.
             kinds = {}
             def count_diff(diff):
                 if isinstance(diff, list):
@@ -188,6 +214,7 @@ def run(receipt, marker):
                     kinds["unclassified"] = kinds.get("unclassified", 0) + 1
             for diff in diffs:
                 count_diff(diff)
+            receipt["index_diff_details"] = index_diff_details(diffs)
             receipt["metadata_diff_kinds"] = kinds
             receipt["metadata_diff_count"] = sum(kinds.values())
             receipt["metadata_roundtrip_matches"] = not diffs
