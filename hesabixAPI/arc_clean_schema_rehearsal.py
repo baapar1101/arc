@@ -3643,6 +3643,9 @@ def rehearse_unified_reference_overlay(fixture,marker,tables,receipt):
         check_fixture(conn,marker,require_empty=False)
         check_fixture(observer,marker,require_empty=False)
         before=check_reference_rows(conn,tables)
+        base_values=reference_value_manifest(conn,marker,tables)
+        if reference_value_manifest(observer,marker,tables)!=base_values:
+            raise RuntimeError("Reference manifest observer baseline mismatch")
         if check_reference_rows(observer,tables)!=before:
             raise RuntimeError("Unified reference observer baseline mismatch")
 
@@ -3651,7 +3654,11 @@ def rehearse_unified_reference_overlay(fixture,marker,tables,receipt):
                 conn.execute(sa.insert(Priority.__table__).values(
                     name=f"CI priority {i+1}",order=i+1))
 
+        failed_values=None
+        failed_ids=None
+
         def apply_all(*,late_failure=False):
+            nonlocal failed_values,failed_ids
             counts={}
             counts["accounting"]=apply_account_reference_overlay(conn,marker)
             counts["notification"]=apply_notification_reference_overlay(conn,marker,events,templates)
@@ -3663,6 +3670,8 @@ def rehearse_unified_reference_overlay(fixture,marker,tables,receipt):
             if late_failure:
                 if counts!=first_counts:
                     raise RuntimeError("Injected failure did not reach all modules")
+                failed_values=reference_value_manifest(conn,marker,tables)
+                failed_ids=conn.execute(sa.text("SELECT id FROM public.notification_event_types ORDER BY id")).scalars().all()
                 raise InjectedLateFailure("CI late unified reference failure")
             return counts
 
@@ -3693,11 +3702,36 @@ def rehearse_unified_reference_overlay(fixture,marker,tables,receipt):
             if counts!=first_counts or sum(counts.values())!=269:
                 raise RuntimeError("Unified reference insert counts mismatch")
             first=snapshot()
+            value_manifest=reference_value_manifest(conn,marker,tables)
+            ids=conn.execute(sa.text("SELECT id FROM public.notification_event_types ORDER BY id")).scalars().all()
+            if ids==failed_ids or failed_values!=value_manifest:
+                raise RuntimeError("Reference fingerprint not stable across regenerated IDs")
+            receipt["reference_manifest_regenerated_ids_verified"]=True
             actual={name:len(rows) for name,rows in first.items()}
             if actual!=expected or sum(actual.values())!=284:
                 raise RuntimeError("Unified reference inventory mismatch")
             if any(apply_all().values()) or snapshot()!=first:
                 raise RuntimeError("Unified reference seed not idempotent")
+            if reference_value_manifest(conn,marker,tables)!=value_manifest:
+                raise RuntimeError("Reference manifest changed on repeat seed")
+            for sql,category in (
+                ("UPDATE public.ai_prompts SET content=content || ' CI drift' WHERE prompt_key='chat.user.base'","ai_prompts"),
+                ("UPDATE public.accounts SET parent_id=(SELECT id FROM public.accounts WHERE code='104') WHERE code='12101'","accounts"),
+                ("UPDATE public.support_plans SET price=1 WHERE code='support_1m'","support_plans"),
+            ):
+                with conn.begin_nested() as drift:
+                    try:
+                        conn.exec_driver_sql(sql)
+                        changed=reference_value_manifest(conn,marker,tables)
+                        if changed["sha256"]==value_manifest["sha256"] or changed["tables"][category]["sha256"]==value_manifest["tables"][category]["sha256"] or any(changed["tables"][n]["count"]!=v["count"] for n,v in value_manifest["tables"].items()):
+                            raise RuntimeError("Reference manifest missed same-count content drift")
+                    finally:
+                        if drift.is_active:
+                            drift.rollback()
+                if reference_value_manifest(conn,marker,tables)!=value_manifest:
+                    raise RuntimeError("Reference manifest rollback mismatch")
+            receipt["reference_manifest_drift_cases_verified"]=3
+            receipt["reference_value_manifest"]=value_manifest
             for name,table in tables.items():
                 if name not in expected and conn.scalar(sa.select(sa.literal(1)).select_from(table).limit(1)) is not None:
                     raise RuntimeError("Unexpected operational table populated")
@@ -3743,6 +3777,10 @@ def rehearse_unified_reference_overlay(fixture,marker,tables,receipt):
         check_fixture(observer,marker,require_empty=False)
         if check_reference_rows(conn,tables)!=before or check_reference_rows(observer,tables)!=before:
             raise RuntimeError("Unified reference rollback changed base rows")
+        if reference_value_manifest(conn,marker,tables)!=base_values or reference_value_manifest(observer,marker,tables)!=base_values:
+            raise RuntimeError("Reference manifest final rollback mismatch")
+    receipt["reference_manifest_rollback_verified"]=True
+    receipt["reference_manifest_verified"]=True
     receipt["unified_reference_rollback_verified"]=True
     receipt["unified_reference_overlay_verified"]=True
     receipt["unified_reference_complete"]=False
@@ -4454,6 +4492,7 @@ def run(receipt, marker):
         if os.environ.get("ARC_CLEAN_EXPORT_MANIFEST")=="1":
             from pathlib import Path
             export={"source_sha":receipt["source_sha"],"schema":baseline_manifest,
+                    "reference_values":receipt["reference_value_manifest"],
                     "unified_reference_table_counts":receipt["unified_reference_table_counts"],
                     "unified_reference_candidate_rows":receipt["unified_reference_candidate_rows"],
                     "unified_reference_synthetic_dependency_rows":receipt["unified_reference_synthetic_dependency_rows"],
