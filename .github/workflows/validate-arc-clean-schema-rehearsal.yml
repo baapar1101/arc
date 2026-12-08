@@ -100,6 +100,9 @@ jobs:
             -c 'GRANT arc_clean_runtime TO arc_clean_owner WITH INHERIT FALSE' \
             -c "CREATE ROLE arc_clean_login LOGIN INHERIT PASSWORD 'arc-clean-runtime-fixture-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS" \
             -c 'GRANT arc_clean_runtime TO arc_clean_login WITH INHERIT TRUE' \
+            -c 'CREATE ROLE arc_clean_worker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS' \
+            -c "CREATE ROLE arc_clean_worker_login LOGIN INHERIT PASSWORD 'arc-clean-worker-fixture-only' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS" \
+            -c 'GRANT arc_clean_worker TO arc_clean_worker_login WITH INHERIT TRUE' \
             -c 'CREATE DATABASE arc_clean_rehearsal OWNER arc_clean_owner' \
             -c "COMMENT ON DATABASE arc_clean_rehearsal IS '$marker'"
           mkdir -p "$RUNNER_TEMP/arc-clean-home"
