@@ -7,6 +7,17 @@ enum AiPetStatus {
   teaser,
 }
 
+/// Poll cadence for the floating AI pet. Failures back off so a down API
+/// is not stampeded by every open tab.
+Duration aiPetPollInterval({required bool busy, required int failStreak}) {
+  if (failStreak > 0) {
+    final shift = (failStreak - 1).clamp(0, 3);
+    final secs = (6 * (1 << shift)).clamp(6, 60).toInt();
+    return Duration(seconds: secs);
+  }
+  return busy ? const Duration(seconds: 3) : const Duration(seconds: 6);
+}
+
 AiPetStatus aiPetStatusFromRun({
   required String status,
   bool live = false,

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from sqlalchemy.orm import Session
 
@@ -56,7 +58,7 @@ async def notifications_ws(websocket: WebSocket):
 		await close_ws_safe(websocket, e.close_code)
 		return
 
-	user_id = _authenticate_api_key(api_key)
+	user_id = await asyncio.to_thread(_authenticate_api_key, api_key)
 	if user_id is None:
 		await close_ws_safe(websocket, 4401)
 		return

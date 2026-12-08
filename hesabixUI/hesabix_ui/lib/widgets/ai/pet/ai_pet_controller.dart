@@ -30,8 +30,6 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
   static AiPetController? _active;
   static AiPetController? get active => _active;
 
-  static const _activityInterval = Duration(seconds: 6);
-  static const _busyInterval = Duration(seconds: 3);
   static const _alertsInterval = Duration(seconds: 90);
 
   final int businessId;
@@ -43,6 +41,7 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
   bool sending = false;
   String? lastError;
   Timer? _poll;
+  int _failStreak = 0;
   CancelToken? _streamCancel;
   VoidCallback? _unregDesktopStop;
   String? _liveRunId;
@@ -152,9 +151,12 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
     _poll = null;
     if (!_alive || !_foreground || !visible) return;
     final busy = sending || status == AiPetStatus.running;
-    _poll = Timer.periodic(busy ? _busyInterval : _activityInterval, (_) {
-      unawaited(refresh(silent: true));
-    });
+    _poll = Timer.periodic(
+      aiPetPollInterval(busy: busy, failStreak: _failStreak),
+      (_) {
+        unawaited(refresh(silent: true));
+      },
+    );
   }
 
   Offset defaultOffset(
@@ -213,12 +215,16 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
       systemEnabled = snapshot.petEnabled;
       _hydrated = true;
       lastError = null;
+      _failStreak = 0;
       await AiPetStore.saveSystemEnabled(systemEnabled);
       if (!_alive) return;
       _emit();
       _syncPoll();
     } catch (e) {
-      if (!_alive || silent || _isCancel(e)) return;
+      if (!_alive || _isCancel(e)) return;
+      _failStreak = _failStreak >= 8 ? 8 : _failStreak + 1;
+      _syncPoll();
+      if (silent) return;
       lastError = ErrorExtractor.userMessage(e);
       _emit();
     }

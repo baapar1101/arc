@@ -6,6 +6,33 @@ import 'package:hesabix_ui/widgets/ai/pet/ai_pet_sprites.dart';
 import 'package:hesabix_ui/widgets/ai/pet/ai_pet_status.dart';
 
 void main() {
+  test('pet poll backs off when the API is failing', () {
+    expect(
+      aiPetPollInterval(busy: false, failStreak: 0),
+      const Duration(seconds: 6),
+    );
+    expect(
+      aiPetPollInterval(busy: true, failStreak: 0),
+      const Duration(seconds: 3),
+    );
+    expect(
+      aiPetPollInterval(busy: true, failStreak: 1),
+      const Duration(seconds: 6),
+    );
+    expect(
+      aiPetPollInterval(busy: false, failStreak: 2),
+      const Duration(seconds: 12),
+    );
+    expect(
+      aiPetPollInterval(busy: false, failStreak: 4),
+      const Duration(seconds: 48),
+    );
+    expect(
+      aiPetPollInterval(busy: false, failStreak: 9),
+      const Duration(seconds: 48),
+    );
+  });
+
   test('run statuses map to Codex-like pet states', () {
     expect(
       aiPetStatusFromRun(status: 'awaiting_approval'),

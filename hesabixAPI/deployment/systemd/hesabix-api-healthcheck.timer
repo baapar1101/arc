@@ -1,0 +1,12 @@
+[Unit]
+Description=Run Hesabix API healthcheck every 30s
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30s
+AccuracySec=5s
+Persistent=true
+Unit=hesabix-api-healthcheck.service
+
+[Install]
+WantedBy=timers.target
