@@ -3365,6 +3365,168 @@ def rehearse_support_marketplace_overlay(fixture,marker,tables,receipt):
     receipt["support_reference_priority_taxonomy_verified"]=False
 
 
+def firewall_fx_reference_rows():
+    """Pinned historical policy definitions and inactive FX provider candidates."""
+    from pathlib import Path
+    from hashlib import sha1
+    import json
+    root=Path(__file__).resolve().parent
+    sources={
+        "migrations/versions/20260528_000001_firewall_rate_policies.py":"3964bc88cada4cf0089090be381720846602872d",
+        "migrations/versions/20260718_000001_fx_rate_providers_global_rates.py":"385edb576fdefbf368cc38220ae6b031fb14008c",
+    }
+    for path,expected in sources.items():
+        data=(root/path).read_bytes()
+        if sha1(b"blob "+str(len(data)).encode("ascii")+b"\x00"+data).hexdigest()!=expected:
+            raise RuntimeError("Reviewed firewall or FX source changed")
+    base="/api/v1/public/crm-chat/"
+    policies=[
+        dict(enabled=True,priority=priority,path_prefix=base+path,http_methods=method,
+             max_requests=limit,window_seconds=60,note=note)
+        for priority,path,method,limit,note in (
+            (5,"conversations/start","POST",30,"شروع مکالمه چت CRM"),
+            (8,"messages","POST",90,"ارسال پیام توسط بازدیدکننده"),
+            (6,"messages/file","POST",20,"آپلود فایل چت"),
+            (10,"conversations/","GET",150,"لیست پیام / دانلود (GET)"),
+        )
+    ]
+    config=dict(quote_unit="IRT",endpoint_path="/Market/Gold_Currency.php",sections=["currency"],
+        symbol_map={**{x:x for x in ("USD","EUR","AED","GBP","AUD","CAD","CNY","TRY",
+            "CHF","INR","IQD","AFN")},"USDT_IRT":"USDT","JPY":"JPY"},
+        symbol_divisors={"JPY":100},notes="قیمت API به تومان است؛ price_irr = (price/divisor)*10")
+    providers=[]
+    for code,name,url,cfg in (
+        ("brsapi","BRS API (brsapi.ir)","https://Api.BrsApi.ir",config),
+        ("mesghal","مثقال (به‌زودی)",None,
+         dict(quote_unit="IRT",endpoint_path="",notes="جایگاه آینده — هنوز پیاده‌سازی نشده")),
+    ):
+        providers.append(dict(code=code,display_name=name,api_base_url=url,api_key_encrypted=None,
+            is_active=False,fetch_interval_seconds=900,config_json=json.dumps(cfg,ensure_ascii=False),
+            last_fetch_at=None,last_fetch_status=None,last_fetch_error=None,last_fetch_http_status=None))
+    return policies,providers
+
+
+def apply_firewall_fx_reference_overlay(conn,marker,policies,providers):
+    """Fixture only; preserve conflicts and avoid live credentials or network calls."""
+    import sqlalchemy as sa
+    from adapters.db.models.firewall_rate_policy import FirewallRatePolicy
+    from adapters.db.models.fx_rate_provider import FxRateProvider
+    check_fixture(conn,marker,require_empty=False)
+    conn.exec_driver_sql("SET LOCAL lock_timeout = '5s'")
+    conn.exec_driver_sql("LOCK TABLE public.firewall_rate_policies, public.fx_rate_providers IN SHARE ROW EXCLUSIVE MODE")
+    pending=[]
+    for model,rows,keys in (
+        (FirewallRatePolicy,policies,("path_prefix","http_methods")),
+        (FxRateProvider,providers,("code",)),
+    ):
+        table=model.__table__
+        for row in rows:
+            matches=conn.execute(sa.select(table).where(*[
+                table.c[k].is_not_distinct_from(row[k]) for k in keys
+            ])).mappings().all()
+            if len(matches)>1:
+                raise RuntimeError("Ambiguous firewall or FX reference key")
+            if not matches:
+                pending.append((table,row))
+            elif any(matches[0][k]!=v for k,v in row.items()):
+                raise RuntimeError("Existing firewall or FX reference conflicts")
+    for table,row in pending:
+        values=dict(row)
+        if table is FxRateProvider.__table__:
+            values.update(created_at=sa.func.now(),updated_at=sa.func.now())
+        conn.execute(sa.insert(table).values(**values))
+    return len(pending)
+
+
+def rehearse_firewall_fx_reference_overlay(fixture,marker,tables,receipt):
+    import sqlalchemy as sa
+    from sqlalchemy.orm import Session
+    from unittest.mock import patch
+    from adapters.db.models.firewall_rate_policy import FirewallRatePolicy
+    from adapters.db.models.fx_rate_provider import FxRateProvider
+    from app.services import firewall_service
+    policies,providers=firewall_fx_reference_rows()
+    receipt["phase"]="firewall_fx_reference_overlay"
+    with fixture.connect() as conn:
+        check_fixture(conn,marker,require_empty=False)
+        before=check_reference_rows(conn,tables)
+        def snapshot():
+            return [conn.execute(sa.select(m.__table__).order_by(m.__table__.c.id)).all()
+                    for m in (FirewallRatePolicy,FxRateProvider)]
+        try:
+            if apply_firewall_fx_reference_overlay(conn,marker,policies,providers)!=6:
+                raise RuntimeError("Firewall or FX reference insert count mismatch")
+            first=snapshot()
+            if [len(rows) for rows in first]!=[4,2]:
+                raise RuntimeError("Firewall or FX reference row count mismatch")
+            if apply_firewall_fx_reference_overlay(conn,marker,policies,providers)!=0 or snapshot()!=first:
+                raise RuntimeError("Firewall or FX overlay not idempotent")
+            # Exercise the actual selector, with only fixture rows in the cache.
+            with Session(bind=conn,join_transaction_mode="create_savepoint") as db:
+                rows=db.scalars(sa.select(FirewallRatePolicy).where(FirewallRatePolicy.enabled.is_(True))).all()
+                with patch.dict(firewall_service._rate_policies_cache,{"items":rows}):
+                    for p in policies:
+                        result=firewall_service.find_applicable_rate_policy(p["path_prefix"],p["http_methods"])
+                        if result is None or (result["max_requests"],result["window_seconds"],result["note"])!=(
+                            p["max_requests"],p["window_seconds"],p["note"]):
+                            raise RuntimeError("Firewall selection contract mismatch")
+                    if firewall_service.find_applicable_rate_policy("/api/v1/health","GET") is not None:
+                        raise RuntimeError("Unrelated route matched firewall policy")
+                    if firewall_service.find_applicable_rate_policy(policies[1]["path_prefix"],"DELETE") is not None:
+                        raise RuntimeError("Unrelated method matched firewall policy")
+            receipt["firewall_reference_selector_cases_verified"]=6
+
+            def reject(sql,expected):
+                with conn.begin_nested() as drift:
+                    try:
+                        conn.exec_driver_sql(sql)
+                        prior=snapshot()
+                        try:
+                            with conn.begin_nested():
+                                apply_firewall_fx_reference_overlay(conn,marker,policies,providers)
+                        except RuntimeError as exc:
+                            if str(exc)!=expected:
+                                raise
+                        else:
+                            raise RuntimeError("Unsafe firewall or FX overlay accepted")
+                        if snapshot()!=prior:
+                            raise RuntimeError("Refused firewall or FX overlay changed rows")
+                    finally:
+                        if drift.is_active:
+                            drift.rollback()
+            reject("UPDATE public.firewall_rate_policies SET enabled=false WHERE priority=5",
+                   "Existing firewall or FX reference conflicts")
+            reject("UPDATE public.fx_rate_providers SET is_active=true WHERE code='brsapi'",
+                   "Existing firewall or FX reference conflicts")
+            reject("""INSERT INTO public.firewall_rate_policies
+                (enabled,priority,path_prefix,http_methods,max_requests,window_seconds,note,created_at,updated_at)
+                SELECT enabled,priority,path_prefix,http_methods,max_requests,window_seconds,note,created_at,updated_at
+                FROM public.firewall_rate_policies WHERE priority=5""",
+                   "Ambiguous firewall or FX reference key")
+            if snapshot()!=first:
+                raise RuntimeError("Firewall or FX drift rollback mismatch")
+            if conn.scalar(sa.text("""SELECT EXISTS(SELECT 1 FROM public.fx_rate_providers
+                WHERE is_active OR api_key_encrypted IS NOT NULL OR last_fetch_at IS NOT NULL)""")):
+                raise RuntimeError("FX provider operational configuration created")
+            for name in ("fx_global_rates","firewall_rules","firewall_request_logs","firewall_audit_logs"):
+                if conn.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM public."+name+")")):
+                    raise RuntimeError("Firewall or FX overlay created operational rows")
+            receipt["firewall_reference_policy_count"]=4
+            receipt["fx_reference_provider_count"]=2
+            receipt["fx_reference_no_credentials_or_rates_verified"]=True
+            receipt["firewall_fx_reference_refusals_verified"]=3
+            receipt["firewall_fx_reference_idempotency_verified"]=True
+        finally:
+            conn.rollback()
+        check_fixture(conn,marker,require_empty=False)
+        if check_reference_rows(conn,tables)!=before:
+            raise RuntimeError("Firewall or FX overlay rollback changed base rows")
+    receipt["firewall_fx_reference_rollback_verified"]=True
+    receipt["firewall_fx_reference_overlay_verified"]=True
+    receipt["fx_reference_live_provider_qualified"]=False
+    receipt["firewall_reference_live_enforcement_qualified"]=False
+
+
 def rehearse_reference_seed(fixture, marker, tables, receipt):
     import sqlalchemy as sa
     from pathlib import Path
@@ -3938,6 +4100,7 @@ def run(receipt, marker):
         rehearse_ai_reference_overlay(fixture, marker, tables, receipt)
         rehearse_ai_catalog_reference_overlay(fixture, marker, tables, receipt)
         rehearse_support_marketplace_overlay(fixture, marker, tables, receipt)
+        rehearse_firewall_fx_reference_overlay(fixture, marker, tables, receipt)
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
