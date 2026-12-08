@@ -36447,6 +36447,29 @@ class AppLocalizationsFa extends AppLocalizations {
       'برای ثبت موجودی، انتخاب انبار الزامی است';
 
   @override
+  String get openingBalWarehouseDocsTitle => 'اسناد انبار';
+
+  @override
+  String get openingBalWarehouseDocsQuestion =>
+      'آیا برای کالاهای تراز افتتاحیه اسناد انبار نیز ثبت یا به‌روزرسانی شود؟';
+
+  @override
+  String get openingBalWarehouseDocsDraft => 'پیش‌نویس';
+
+  @override
+  String get openingBalWarehouseDocsPosted => 'قطعی';
+
+  @override
+  String get openingBalWarehouseDocsSkip => 'خیر';
+
+  @override
+  String get openingBalWarehouseDocsConfirm => 'بله، ثبت شود';
+
+  @override
+  String get openingBalSavedWithWarehouseDocs =>
+      'ذخیره شد و اسناد انبار به‌روز شد';
+
+  @override
   String get openingBalSaved => 'ذخیره شد';
 
   @override
@@ -92221,6 +92244,29 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get openingBalAWarehouseIsRequiredToRecord =>
       'برای ثبت موجودی، انتخاب گدام ضروری است';
+
+  @override
+  String get openingBalWarehouseDocsTitle => 'اسناد گدام';
+
+  @override
+  String get openingBalWarehouseDocsQuestion =>
+      'آیا برای کالاهای تراز افتتاحیه اسناد گدام نیز ثبت یا به‌روزرسانی شود؟';
+
+  @override
+  String get openingBalWarehouseDocsDraft => 'پیش‌نویس';
+
+  @override
+  String get openingBalWarehouseDocsPosted => 'قطعی';
+
+  @override
+  String get openingBalWarehouseDocsSkip => 'نخیر';
+
+  @override
+  String get openingBalWarehouseDocsConfirm => 'بله، ثبت شود';
+
+  @override
+  String get openingBalSavedWithWarehouseDocs =>
+      'ذخیره شد و اسناد گدام به‌روز شد';
 
   @override
   String get openingBalSaved => 'ذخیره شد';

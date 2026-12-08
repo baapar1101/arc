@@ -128,6 +128,11 @@ def test_treasury_tools_are_registered_with_strict_schemas():
     assert parsed["unpost_opening_balance"]["risk_level"] == "high"
     assert OPENING_BALANCE_WRITE_SCHEMA["additionalProperties"] is False
     assert "extra_info" not in OPENING_BALANCE_WRITE_SCHEMA["properties"]
+    assert OPENING_BALANCE_WRITE_SCHEMA["properties"]["sync_warehouse_documents"]["type"] == "boolean"
+    assert OPENING_BALANCE_WRITE_SCHEMA["properties"]["warehouse_documents_status"]["enum"] == [
+        "draft",
+        "posted",
+    ]
     inventory = OPENING_BALANCE_WRITE_SCHEMA["properties"]["inventory_lines"]["items"]
     assert inventory["additionalProperties"] is False
     assert "extra_info" not in inventory["properties"]

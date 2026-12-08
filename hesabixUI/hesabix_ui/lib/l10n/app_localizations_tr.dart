@@ -36645,6 +36645,29 @@ class AppLocalizationsTr extends AppLocalizations {
       'A warehouse is required to record inventory';
 
   @override
+  String get openingBalWarehouseDocsTitle => 'Warehouse documents';
+
+  @override
+  String get openingBalWarehouseDocsQuestion =>
+      'Should warehouse documents also be created or updated for these products?';
+
+  @override
+  String get openingBalWarehouseDocsDraft => 'Draft';
+
+  @override
+  String get openingBalWarehouseDocsPosted => 'Posted';
+
+  @override
+  String get openingBalWarehouseDocsSkip => 'No';
+
+  @override
+  String get openingBalWarehouseDocsConfirm => 'Yes, save documents';
+
+  @override
+  String get openingBalSavedWithWarehouseDocs =>
+      'Saved and warehouse documents were updated';
+
+  @override
   String get openingBalSaved => 'Saved';
 
   @override

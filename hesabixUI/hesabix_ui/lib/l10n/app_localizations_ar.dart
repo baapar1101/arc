@@ -36330,6 +36330,29 @@ class AppLocalizationsAr extends AppLocalizations {
       'يلزم مستودع لتسجيل المخزون';
 
   @override
+  String get openingBalWarehouseDocsTitle => 'مستندات المستودع';
+
+  @override
+  String get openingBalWarehouseDocsQuestion =>
+      'هل يجب إنشاء أو تحديث مستندات المستودع لهذه السلع أيضاً؟';
+
+  @override
+  String get openingBalWarehouseDocsDraft => 'مسودة';
+
+  @override
+  String get openingBalWarehouseDocsPosted => 'نهائي';
+
+  @override
+  String get openingBalWarehouseDocsSkip => 'لا';
+
+  @override
+  String get openingBalWarehouseDocsConfirm => 'نعم، حفظ المستندات';
+
+  @override
+  String get openingBalSavedWithWarehouseDocs =>
+      'تم الحفظ وتحديث مستندات المستودع';
+
+  @override
   String get openingBalSaved => 'تم الحفظ';
 
   @override

@@ -66051,6 +66051,48 @@ abstract class AppLocalizations {
   /// **'A warehouse is required to record inventory'**
   String get openingBalAWarehouseIsRequiredToRecord;
 
+  /// No description provided for @openingBalWarehouseDocsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse documents'**
+  String get openingBalWarehouseDocsTitle;
+
+  /// No description provided for @openingBalWarehouseDocsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Should warehouse documents also be created or updated for these products?'**
+  String get openingBalWarehouseDocsQuestion;
+
+  /// No description provided for @openingBalWarehouseDocsDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get openingBalWarehouseDocsDraft;
+
+  /// No description provided for @openingBalWarehouseDocsPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get openingBalWarehouseDocsPosted;
+
+  /// No description provided for @openingBalWarehouseDocsSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get openingBalWarehouseDocsSkip;
+
+  /// No description provided for @openingBalWarehouseDocsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, save documents'**
+  String get openingBalWarehouseDocsConfirm;
+
+  /// No description provided for @openingBalSavedWithWarehouseDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved and warehouse documents were updated'**
+  String get openingBalSavedWithWarehouseDocs;
+
   /// No description provided for @openingBalSaved.
   ///
   /// In en, this message translates to:

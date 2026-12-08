@@ -15912,6 +15912,13 @@
   "openingBalAReceivableOrPayableAccountIs": "برای ثبت اشخاص، انتخاب حساب دریافتنی یا پرداختنی ضروری است",
   "openingBalProductIdIsInvalid": "شناسه جنس نامعتبر است",
   "openingBalAWarehouseIsRequiredToRecord": "برای ثبت موجودی، انتخاب گدام ضروری است",
+  "openingBalWarehouseDocsTitle": "اسناد گدام",
+  "openingBalWarehouseDocsQuestion": "آیا برای کالاهای تراز افتتاحیه اسناد گدام نیز ثبت یا به‌روزرسانی شود؟",
+  "openingBalWarehouseDocsDraft": "پیش‌نویس",
+  "openingBalWarehouseDocsPosted": "قطعی",
+  "openingBalWarehouseDocsSkip": "نخیر",
+  "openingBalWarehouseDocsConfirm": "بله، ثبت شود",
+  "openingBalSavedWithWarehouseDocs": "ذخیره شد و اسناد گدام به‌روز شد",
   "openingBalSaved": "ذخیره شد",
   "openingBalCouldNotSaveP0": "خطا در ذخیره: {p0}",
   "@openingBalCouldNotSaveP0": {

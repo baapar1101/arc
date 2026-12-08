@@ -104,7 +104,7 @@ async def get_product_opening_balance_eligibility_endpoint(
 @router.put(
     "/businesses/{business_id}/opening-balance",
     summary="ذخیره/به‌روزرسانی تراز افتتاحیه",
-    description="ایجاد یا بروزرسانی سند تراز افتتاحیه. ابزار MCP: `upsert_opening_balance` (نیازمند تأیید).",
+    description="ایجاد یا بروزرسانی سند تراز افتتاحیه. با `sync_warehouse_documents` می‌توان رسید/حواله انبار کالاها را هم ساخت یا به‌روز کرد (`warehouse_documents_status`: draft یا posted). ابزار MCP: `upsert_opening_balance` (نیازمند تأیید).",
 )
 async def upsert_opening_balance_endpoint(
     request: Request,

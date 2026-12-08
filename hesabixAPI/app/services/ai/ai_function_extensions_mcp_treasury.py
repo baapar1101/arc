@@ -140,6 +140,15 @@ OPENING_BALANCE_WRITE_SCHEMA = _schema(
         "inventory_account_id": {"type": ["integer", "null"], "minimum": 1},
         "auto_balance_to_equity": {"type": "boolean"},
         "equity_account_id": {"type": ["integer", "null"], "minimum": 1},
+        "sync_warehouse_documents": {
+            "type": "boolean",
+            "description": "اگر true باشد رسید/حواله انبار کالاهای افتتاحیه ساخته یا به‌روز می‌شود",
+        },
+        "warehouse_documents_status": {
+            "type": "string",
+            "enum": ["draft", "posted"],
+            "description": "وضعیت اسناد انبار: پیش‌نویس یا قطعی. پیش‌فرض posted",
+        },
     },
     ["currency_id"],
 )
@@ -193,7 +202,7 @@ def _opening_payload(args: Dict[str, Any]) -> Dict[str, Any]:
                 "extra_info": info,
             }
         )
-    return {
+    payload = {
         "fiscal_year_id": args.get("fiscal_year_id"),
         "document_date": args.get("document_date"),
         "currency_id": args.get("currency_id"),
@@ -204,6 +213,11 @@ def _opening_payload(args: Dict[str, Any]) -> Dict[str, Any]:
         "auto_balance_to_equity": bool(args.get("auto_balance_to_equity", False)),
         "equity_account_id": args.get("equity_account_id"),
     }
+    if "sync_warehouse_documents" in args:
+        payload["sync_warehouse_documents"] = bool(args.get("sync_warehouse_documents"))
+    if args.get("warehouse_documents_status"):
+        payload["warehouse_documents_status"] = args.get("warehouse_documents_status")
+    return payload
 
 
 def get_bank_account_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:

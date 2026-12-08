@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy.orm import Session
 
 from adapters.db.models.document import Document
+from adapters.db.models.document_line import DocumentLine
 from adapters.db.models.product import Product
 from adapters.db.repositories.document_repository import DocumentRepository
 from adapters.db.repositories.fiscal_year_repo import FiscalYearRepository
@@ -152,6 +153,47 @@ def _find_existing_ob_document(
     return query.first()
 
 
+def _parse_warehouse_sync_request(data: Dict[str, Any]) -> Tuple[bool, str]:
+    raw = data.get("sync_warehouse_documents")
+    if raw is True:
+        wants_sync = True
+    elif isinstance(raw, str) and raw.strip().lower() in {"1", "true", "yes"}:
+        wants_sync = True
+    else:
+        wants_sync = False
+    status = str(data.get("warehouse_documents_status") or "posted").strip().lower()
+    if status not in {"draft", "posted"}:
+        raise ApiError(
+            "INVALID_WAREHOUSE_DOCUMENT_STATUS",
+            "INVALID_WAREHOUSE_DOCUMENT_STATUS",
+            http_status=400,
+        )
+    return wants_sync, status
+
+
+def _attach_opening_warehouse_documents(
+    db: Session,
+    business_id: int,
+    result: Optional[Dict[str, Any]],
+    warehouse_sync: Optional[Dict[str, Any]] = None,
+) -> Optional[Dict[str, Any]]:
+    if not result:
+        return result
+    doc_id = result.get("id")
+    if doc_id is None:
+        return result
+    from app.services.opening_balance_warehouse_sync_service import (
+        list_linked_opening_warehouse_documents,
+    )
+
+    result["warehouse_documents"] = list_linked_opening_warehouse_documents(
+        db, business_id, int(doc_id)
+    )
+    if warehouse_sync is not None:
+        result["warehouse_sync"] = warehouse_sync
+    return result
+
+
 def get_opening_balance(
     db: Session,
     business_id: int,
@@ -162,7 +204,9 @@ def get_opening_balance(
     if not existing:
         return None
     repo = DocumentRepository(db)
-    return repo.to_dict_with_lines(existing)
+    return _attach_opening_warehouse_documents(
+        db, business_id, repo.to_dict_with_lines(existing)
+    )
 
 
 def _merge_opening_balance_extra_info(
@@ -367,18 +411,60 @@ def upsert_opening_balance(
         "lines": lines,
     }
 
+    sync_warehouse, warehouse_status = _parse_warehouse_sync_request(data)
+    previous_product_ids: set[int] = set()
+    if existing is not None:
+        previous_product_ids = {
+            int(row.product_id)
+            for row in db.query(DocumentLine.product_id).filter(
+                DocumentLine.document_id == int(existing.id),
+                DocumentLine.product_id.isnot(None),
+            )
+        }
+
     if existing:
-        updated = repo.update_document(existing.id, document_payload, auto_commit=auto_commit)
-        if not updated:
+        saved = repo.update_document(existing.id, document_payload, auto_commit=False)
+        if not saved:
             raise ApiError("UPDATE_FAILED", "UPDATE_FAILED", http_status=500)
-        if return_details:
-            return repo.get_document_details(updated.id) or {}
-        return {"id": int(updated.id)}
     else:
-        created = repo.create_document(document_payload, auto_commit=auto_commit)
-        if return_details:
-            return repo.get_document_details(created.id) or {}
-        return {"id": int(created.id)}
+        saved = repo.create_document(document_payload, auto_commit=False)
+
+    warehouse_sync: Optional[Dict[str, Any]] = None
+    if sync_warehouse:
+        from app.services.opening_balance_warehouse_sync_service import (
+            eligible_product_ids_for_opening_warehouse_sync,
+            sync_opening_balance_warehouse_documents,
+        )
+
+        new_product_ids = {
+            int(inv.get("product_id"))
+            for inv in inventory_lines
+            if inv.get("product_id") is not None
+        }
+        affected = previous_product_ids | new_product_ids
+        eligible = eligible_product_ids_for_opening_warehouse_sync(db, business_id, affected)
+        if eligible:
+            warehouse_sync = sync_opening_balance_warehouse_documents(
+                db,
+                business_id,
+                user_id,
+                int(saved.id),
+                eligible,
+                post_documents=(warehouse_status == "posted"),
+            )
+
+    if auto_commit:
+        db.commit()
+        db.refresh(saved)
+
+    if return_details:
+        return _attach_opening_warehouse_documents(
+            db, business_id, repo.get_document_details(saved.id) or {}, warehouse_sync
+        )
+    result: Dict[str, Any] = {"id": int(saved.id)}
+    if warehouse_sync is not None:
+        result["warehouse_sync"] = warehouse_sync
+    return result
 
 
 def preview_opening_balance(

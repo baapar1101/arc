@@ -33,6 +33,13 @@ import '../../widgets/business_subpage_back_leading.dart';
 /// اقدامات سروری که تا پایان درخواست دکمه‌ها را در حالت بارگذاری نگه می‌دارند.
 enum _OpeningBalanceSubmitting { save, finalize, unpost }
 
+class _OpeningWarehouseSyncChoice {
+  final bool sync;
+  final String status;
+
+  const _OpeningWarehouseSyncChoice({required this.sync, required this.status});
+}
+
 class OpeningBalancePage extends StatefulWidget {
   final int businessId;
   final AuthStore authStore;
@@ -1737,6 +1744,86 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
     );
   }
 
+  bool _hasLinkedWarehouseDocuments() {
+    final docs = _document?['warehouse_documents'];
+    return docs is List && docs.isNotEmpty;
+  }
+
+  String _defaultWarehouseDocumentStatus() {
+    final docs = _document?['warehouse_documents'];
+    if (docs is List) {
+      var hasPosted = false;
+      var hasDraft = false;
+      for (final raw in docs) {
+        if (raw is! Map) continue;
+        final status = '${raw['status'] ?? ''}'.toLowerCase();
+        if (status == 'posted') hasPosted = true;
+        if (status == 'draft') hasDraft = true;
+      }
+      if (hasPosted) return 'posted';
+      if (hasDraft) return 'draft';
+    }
+    return 'posted';
+  }
+
+  Future<_OpeningWarehouseSyncChoice?> _askWarehouseDocuments() async {
+    var status = _defaultWarehouseDocumentStatus();
+    return showDialog<_OpeningWarehouseSyncChoice>(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setLocal) {
+            return AlertDialog(
+              title: Text(appL10n().openingBalWarehouseDocsTitle),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(appL10n().openingBalWarehouseDocsQuestion),
+                  const SizedBox(height: 12),
+                  RadioListTile<String>(
+                    value: 'draft',
+                    groupValue: status,
+                    dense: true,
+                    title: Text(appL10n().openingBalWarehouseDocsDraft),
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setLocal(() => status = value);
+                    },
+                  ),
+                  RadioListTile<String>(
+                    value: 'posted',
+                    groupValue: status,
+                    dense: true,
+                    title: Text(appL10n().openingBalWarehouseDocsPosted),
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setLocal(() => status = value);
+                    },
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(
+                    const _OpeningWarehouseSyncChoice(sync: false, status: 'draft'),
+                  ),
+                  child: Text(appL10n().openingBalWarehouseDocsSkip),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop(
+                    _OpeningWarehouseSyncChoice(sync: true, status: status),
+                  ),
+                  child: Text(appL10n().openingBalWarehouseDocsConfirm),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   Future<void> _save() async {
     if (_submitting != null) return;
 
@@ -1844,15 +1931,26 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       if (_equityAccountId != null) 'equity_account_id': _equityAccountId,
     };
 
+    if (inventoryLines.isNotEmpty || _hasLinkedWarehouseDocuments()) {
+      final choice = await _askWarehouseDocuments();
+      if (!mounted) return;
+      if (choice == null) return;
+      payload['sync_warehouse_documents'] = choice.sync;
+      if (choice.sync) {
+        payload['warehouse_documents_status'] = choice.status;
+      }
+    }
+
     setState(() => _submitting = _OpeningBalanceSubmitting.save);
     try {
       final saved = await _service.save(businessId: widget.businessId, payload: payload);
       if (!mounted) return;
       setState(() => _document = saved);
       await _clearDraft();
+      final synced = saved['warehouse_sync'] is Map;
       SnackBarHelper.show(
         context,
-        message: appL10n().openingBalSaved,
+        message: synced ? appL10n().openingBalSavedWithWarehouseDocs : appL10n().openingBalSaved,
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       );
     } catch (e) {

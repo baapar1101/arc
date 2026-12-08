@@ -139,3 +139,72 @@ def test_changed_stock_cost_is_rejected_without_choosing_current_or_last_cost(op
     assert (error.value.code, error.value.status_code) == ("OPENING_VARIANT_COST_AMBIGUOUS", 409)
     db.rollback()
     assert physical(db) == {1: 8, 2: 12} and gl(db) == before_gl
+
+
+def test_upsert_rejects_invalid_warehouse_document_status(opening_db):
+    db = opening_db
+    data = payload()
+    data["sync_warehouse_documents"] = True
+    data["warehouse_documents_status"] = "locked"
+    with pytest.raises(ApiError) as error:
+        upsert_opening_balance(db, 1, 1, data, auto_commit=False)
+    assert error.value.code == "INVALID_WAREHOUSE_DOCUMENT_STATUS"
+    db.rollback()
+    assert db.query(models.Document).count() == db.query(models.WarehouseDocument).count() == 0
+
+
+def test_upsert_without_warehouse_flag_does_not_create_warehouse_docs(opening_db):
+    db = opening_db
+    save(db, payload())
+    assert db.query(models.WarehouseDocument).count() == 0
+
+
+def test_upsert_creates_and_replaces_draft_warehouse_docs(opening_db):
+    db = opening_db
+    data = payload()
+    data["sync_warehouse_documents"] = True
+    data["warehouse_documents_status"] = "draft"
+    result = upsert_opening_balance(db, 1, 1, data, auto_commit=False)
+    db.flush()
+    docs = db.query(models.WarehouseDocument).all()
+    assert len(docs) == 1
+    assert docs[0].status == "draft"
+    assert docs[0].source_type == "opening_balance"
+    assert docs[0].id in {row["id"] for row in result["warehouse_documents"]}
+    line_qty = sum(row.quantity for row in db.query(models.WarehouseDocumentLine))
+    assert line_qty == 20
+    assert physical(db) == {}
+
+    edited = payload((7, 13))
+    edited["sync_warehouse_documents"] = True
+    edited["warehouse_documents_status"] = "draft"
+    upsert_opening_balance(db, 1, 1, edited, auto_commit=False)
+    db.flush()
+    docs = db.query(models.WarehouseDocument).all()
+    assert len(docs) == 1 and docs[0].status == "draft"
+    assert {(row.variant_id, row.quantity) for row in db.query(WarehouseLineVariantAllocation)} == {
+        (1, 7),
+        (2, 13),
+    }
+    assert physical(db) == {}
+
+
+def test_upsert_posted_sync_then_quantity_edit_creates_delta(opening_db):
+    db = opening_db
+    data = payload()
+    data["sync_warehouse_documents"] = True
+    data["warehouse_documents_status"] = "posted"
+    upsert_opening_balance(db, 1, 1, data, auto_commit=False)
+    db.commit()
+    assert physical(db) == {1: 8, 2: 12}
+    assert db.query(models.WarehouseDocument).count() == 1
+
+    edited = payload((10, 12))
+    edited["sync_warehouse_documents"] = True
+    edited["warehouse_documents_status"] = "posted"
+    result = upsert_opening_balance(db, 1, 1, edited, auto_commit=False)
+    db.commit()
+    assert result["warehouse_sync"]["receipts_created"] == 1
+    assert result["warehouse_sync"]["issues_created"] == 0
+    assert physical(db) == {1: 10, 2: 12}
+    assert db.query(models.WarehouseDocument).count() == 2
