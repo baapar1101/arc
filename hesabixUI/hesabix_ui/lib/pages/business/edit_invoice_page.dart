@@ -447,17 +447,33 @@ class _EditInvoicePageState extends State<EditInvoicePage> with SingleTickerProv
 
     final commission = _originalExtraInfo['commission'];
     if (commission is Map) {
-      final ts = commission['type']?.toString();
+      final ts = commission['type']?.toString().toLowerCase();
       final rawVal = commission['value'];
       final val = rawVal is num
           ? rawVal.toDouble()
           : double.tryParse(rawVal?.toString() ?? '');
-      if (ts == 'percentage') {
+      if (ts == 'percentage' || ts == 'percent') {
         _commissionType = CommissionType.percentage;
         _commissionPercentage = val;
       } else if (ts == 'amount') {
         _commissionType = CommissionType.amount;
         _commissionAmount = val;
+      }
+    }
+    if (_selectedSeller != null && _commissionType == null) {
+      final seller = _selectedSeller!;
+      final percent = _selectedInvoiceType == InvoiceType.salesReturn
+          ? seller.commissionSalesReturnPercent
+          : seller.commissionSalePercent;
+      final amount = _selectedInvoiceType == InvoiceType.salesReturn
+          ? seller.commissionSalesReturnAmount
+          : seller.commissionSalesAmount;
+      if (percent != null) {
+        _commissionType = CommissionType.percentage;
+        _commissionPercentage = percent;
+      } else if (amount != null) {
+        _commissionType = CommissionType.amount;
+        _commissionAmount = amount;
       }
     }
     _sellerCommissionHydrated = true;

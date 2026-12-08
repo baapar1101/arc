@@ -193,49 +193,66 @@ class _WalletPageState extends State<WalletPage> {
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) {
-        return AlertDialog(
-          title: Text(t.walletPayoutRequestTitle),
-          content: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BankAccountComboboxWidget(
-                  businessId: widget.businessId,
-                  selectedAccountId: bankId?.toString(),
-                  onChanged: (opt) => bankId = int.tryParse(opt?.id ?? ''),
-                  hintText: t.walletSelectBankAccountHint,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: amountCtrl,
-                  decoration: InputDecoration(labelText: t.moneyAmount),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    EnglishDigitsFormatter(),
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              title: Text(t.walletPayoutRequestTitle),
+              content: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    BankAccountComboboxWidget(
+                      businessId: widget.businessId,
+                      selectedAccountId: bankId?.toString(),
+                      isRequired: true,
+                      dense: true,
+                      onChanged: (opt) {
+                        setDialogState(() {
+                          bankId = int.tryParse(opt?.id ?? '');
+                        });
+                      },
+                      hintText: t.walletSelectBankAccountHint,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: amountCtrl,
+                      decoration: InputDecoration(labelText: t.moneyAmount),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        EnglishDigitsFormatter(),
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                      ],
+                      validator: (v) => (v == null || v.isEmpty) ? t.required : null,
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: descCtrl,
+                      decoration: InputDecoration(labelText: t.descriptionOptional),
+                    ),
                   ],
-                  validator: (v) => (v == null || v.isEmpty) ? t.required : null,
                 ),
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: descCtrl,
-                  decoration: InputDecoration(labelText: t.descriptionOptional),
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
+                FilledButton(
+                  onPressed: () {
+                    final formOk = formKey.currentState?.validate() == true;
+                    if (!formOk) return;
+                    if (bankId == null) {
+                      SnackBarHelper.showError(
+                        ctx,
+                        message: t.walletSelectBankAccountHint,
+                      );
+                      return;
+                    }
+                    Navigator.pop(ctx, true);
+                  },
+                  child: Text(t.confirm),
                 ),
               ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.cancel)),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState?.validate() == true && bankId != null) {
-                  Navigator.pop(ctx, true);
-                }
-              },
-              child: Text(t.confirm),
-            ),
-          ],
+            );
+          },
         );
       },
     );
