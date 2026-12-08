@@ -5025,11 +5025,36 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
     import sqlalchemy as sa
     from sqlalchemy.exc import DBAPIError
     from datetime import datetime,timedelta,timezone
+    from sqlalchemy.orm import Session
+    from unittest.mock import patch
+    from types import SimpleNamespace
+    import arc_crm_reminder_recovery_draft as recovery
     from arc_crm_reminder_recovery_draft import CREATE_LEDGER,TABLE,reserve,record_report,review_candidates
+    from app.services import crm_automation_service as service
     receipt["phase"]="crm_recovery_candidate"
-    bid,_,lead,_=ids["enabled"]
+    bid,uid,lead,task=ids["enabled"]
     other_bid,_,other_lead,_=ids["disabled"]
     created=False
+    message=dict(user_id=uid,event_key="crm.follow_up_due",title="CI",message="CI",
+                 business_id=bid,entity_type="lead",entity_id=lead)
+    with Session(worker,autoflush=False,expire_on_commit=False) as session:
+        with patch.object(service,"_notify") as notify:
+            try:
+                service._dispatch_reminder(session,reminder_key="ci_recovery:missing_schema",
+                                           recovery=recovery,**message)
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="42P01":
+                    raise
+            else:
+                raise RuntimeError("Missing ledger did not fail closed")
+            if notify.called:
+                raise RuntimeError("Dispatch occurred without recovery ledger")
+    with fixture.connect() as observer:
+        check_fixture(observer,marker,require_empty=False)
+        if observer.scalar(sa.text("""SELECT count(*) FROM public.crm_reminder_dedup
+                WHERE business_id=:bid AND reminder_key='ci_recovery:missing_schema'"""),{"bid":bid}):
+            raise RuntimeError("Missing ledger left orphan claim")
+    receipt["crm_recovery_missing_schema_fail_closed_verified"]=True
     try:
         with fixture.begin() as owner:
             check_fixture(owner,marker,require_empty=False)
@@ -5116,6 +5141,68 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                 check_fixture(observer,marker,require_empty=False)
                 if observer.scalar(sa.text("SELECT count(*) FROM public.crm_reminder_dedup WHERE id=:id"),{"id":rolled}) or observer.scalar(sa.text(f"SELECT count(*) FROM {TABLE} WHERE dedup_id=:id"),{"id":rolled}):
                     raise RuntimeError("Partial reservation survived rollback")
+            # Exercise the real reminder job, not just the ledger helpers.
+            # Advance fixture due timestamps to create distinct reminder keys.
+            due=datetime.now(timezone.utc).replace(tzinfo=None)-timedelta(minutes=2)
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.execute(sa.text("UPDATE public.crm_leads SET next_follow_up_at=:due WHERE id=:id"),
+                              {"due":due,"id":lead})
+                owner.execute(sa.text("UPDATE public.crm_activities SET due_at=:due WHERE id=:id"),
+                              {"due":due,"id":task})
+            def sender(db,**kwargs):
+                prefix="task_overdue:" if kwargs["entity_type"]=="activity" else "follow_up:"
+                with fixture.connect() as observer:
+                    check_fixture(observer,marker,require_empty=False)
+                    state=observer.scalar(sa.text(f"""SELECT r.state FROM {TABLE} r
+                        JOIN public.crm_reminder_dedup d ON d.id=r.dedup_id
+                        WHERE d.business_id=:bid AND d.entity_type=:kind AND
+                        d.entity_id=:id AND d.reminder_key=:key"""),
+                        {"bid":bid,"kind":kwargs["entity_type"],"id":kwargs["entity_id"],
+                         "key":prefix+due.isoformat()})
+                    if state!="claimed":
+                        raise RuntimeError("Dispatch preceded committed recovery claim")
+                return kwargs["entity_type"]=="lead"
+            with patch.object(service,"_notify",side_effect=sender) as notify:
+                with Session(worker,autoflush=False,expire_on_commit=False) as session:
+                    if service.process_follow_up_reminders(session,recovery=recovery)!={"follow_up":1,"task_overdue":0,"sla_breach":0}:
+                        raise RuntimeError("Recovery integrated reminder stats mismatch")
+                    if service.process_follow_up_reminders(session,recovery=recovery)!={"follow_up":0,"task_overdue":0,"sla_breach":0}:
+                        raise RuntimeError("Integrated recovery repeated dispatch")
+                if notify.call_count!=2:
+                    raise RuntimeError("Unexpected integrated recovery dispatch count")
+            # Simulate a sender success followed by a failed outcome write.
+            def fail_report(*args,**kwargs):
+                raise RuntimeError("CI outcome write failure")
+            failing=SimpleNamespace(reserve=reserve,record_report=fail_report)
+            with patch.object(service,"_notify",return_value=True) as notify:
+                with Session(worker,autoflush=False,expire_on_commit=False) as session:
+                    try:
+                        service._dispatch_reminder(session,reminder_key="ci_recovery:report_failure",
+                                                   recovery=failing,**message)
+                    except RuntimeError as exc:
+                        if str(exc)!="CI outcome write failure":
+                            raise
+                    else:
+                        raise RuntimeError("Outcome failure not surfaced")
+                    if service._dispatch_reminder(session,reminder_key="ci_recovery:report_failure",
+                                                  recovery=recovery,**message):
+                        raise RuntimeError("Failed outcome triggered redispatch")
+                if notify.call_count!=1:
+                    raise RuntimeError("Outcome failure dispatch count mismatch")
+            with fixture.connect() as observer:
+                check_fixture(observer,marker,require_empty=False)
+                outcomes=dict(observer.execute(sa.text(f"""SELECT d.reminder_key,r.state FROM {TABLE} r
+                    JOIN public.crm_reminder_dedup d ON d.id=r.dedup_id
+                    WHERE d.business_id=:bid"""),{"bid":bid}).all())
+                for key,state in (("follow_up:"+due.isoformat(),"reported_success"),
+                                  ("task_overdue:"+due.isoformat(),"review_required"),
+                                  ("ci_recovery:report_failure","claimed")):
+                    if outcomes.get(key)!=state:
+                        raise RuntimeError("Integrated recovery persisted outcome mismatch")
+            receipt["crm_recovery_application_dispatch_cases_verified"]=3
+            receipt["crm_recovery_application_no_redispatch_verified"]=True
+            receipt["crm_recovery_report_failure_retained_verified"]=True
             # A failed ledger insert must also roll back its dedup reservation.
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
@@ -5148,13 +5235,16 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                 check_fixture(owner,marker,require_empty=False)
                 owner.exec_driver_sql(f"DROP TABLE {TABLE}")
                 owner.execute(sa.text("""DELETE FROM public.crm_reminder_dedup
-                    WHERE business_id IN (:bid,:other) AND reminder_key LIKE 'ci_recovery:%'"""),
-                    {"bid":bid,"other":other_bid})
+                    WHERE business_id IN (:bid,:other) AND (reminder_key LIKE 'ci_recovery:%'
+                        OR reminder_key IN (:follow,:task))"""),
+                    {"bid":bid,"other":other_bid,"follow":"follow_up:"+due.isoformat() if "due" in locals() else "",
+                     "task":"task_overdue:"+due.isoformat() if "due" in locals() else ""})
                 if schema_manifest(owner)!=schema_before or security_manifest(owner,marker)!=security_before:
                     raise RuntimeError("Recovery draft schema or privilege cleanup mismatch")
     receipt["crm_recovery_candidate_verified"]=True
     receipt["crm_recovery_candidate_cleanup_verified"]=True
-    receipt["crm_recovery_application_wired"]=False
+    receipt["crm_recovery_application_wired"]=True
+    receipt["crm_recovery_default_activation"]=False
     receipt["crm_recovery_live_delivery_verified"]=False
     receipt["crm_recovery_automatic_retry_authorized"]=False
 
