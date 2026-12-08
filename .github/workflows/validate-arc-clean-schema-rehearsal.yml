@@ -4,6 +4,8 @@ on:
     branches: [feature/vercel-backend]
     paths:
       - 'hesabixAPI/arc_clean_schema_rehearsal.py'
+      - 'hesabixAPI/arc_compare_manifests.py'
+      - 'hesabixAPI/test_arc_compare_manifests.py'
       - 'hesabixAPI/arc_person_id_index_migration_draft.py'
       - 'hesabixAPI/test_arc_clean_schema_diagnostics.py'
       - 'hesabixAPI/arc_migration_review_inventory.py'
@@ -35,6 +37,8 @@ jobs:
             hesabixAPI/pyproject.toml
             hesabixAPI/README.md
             hesabixAPI/arc_clean_schema_rehearsal.py
+            hesabixAPI/arc_compare_manifests.py
+            hesabixAPI/test_arc_compare_manifests.py
             hesabixAPI/arc_person_id_index_migration_draft.py
             hesabixAPI/test_arc_clean_schema_diagnostics.py
             hesabixAPI/arc_migration_review_inventory.py
@@ -56,6 +60,7 @@ jobs:
           test ! -e hesabixAPI/.env
           python -m pip install -e 'hesabixAPI[dev,vercel]'
           python -m unittest discover -s hesabixAPI -p test_arc_clean_schema_diagnostics.py -v
+          python -m unittest discover -s hesabixAPI -p test_arc_compare_manifests.py -v
           python -m unittest discover -s hesabixAPI -p test_arc_migration_review_inventory.py -v
           python hesabixAPI/arc_migration_review_inventory.py
           python -m unittest discover -s hesabixAPI -p test_arc_person_id_query_inventory.py -v
@@ -106,6 +111,7 @@ jobs:
             ENVIRONMENT=development REDIS_ENABLED=false HESABIX_BACKGROUND_JOBS_ENABLED=false \
             ARC_CLEAN_EXPORT_MANIFEST=1 SQLALCHEMY_ECHO=false python arc_clean_schema_rehearsal.py
           test -s arc-clean-schema-manifest.json
+          python arc_compare_manifests.py arc-clean-schema-manifest.json arc-clean-schema-manifest.json
           echo ARC_CLEAN_SCHEMA_REHEARSAL=PASS
       - name: Upload qualified structural manifest
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
