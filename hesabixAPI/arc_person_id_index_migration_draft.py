@@ -184,8 +184,13 @@ def review_release_preflight(conn, *, migration_role, runtime_role, grant_role):
             "live_migration_authorized":False}
 
 
-def upgrade_candidate(op):
+def upgrade_candidate(op, *, release_role_mapping=None):
     conn = _fixture(op)
+    if release_role_mapping is not None:
+        # _fixture has acquired the exclusive advisory lock and the
+        # write-blocking table lock. Revalidate inside this transaction,
+        # not from a previously issued preflight receipt.
+        review_release_preflight(conn, **release_role_mapping)
     if state(conn) != (True,False,False):
         raise RuntimeError("Expected exact historical baseline")
     _legacy_contract(conn)
