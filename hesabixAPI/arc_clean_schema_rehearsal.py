@@ -5029,7 +5029,8 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
     from unittest.mock import patch
     from types import SimpleNamespace
     import arc_crm_reminder_recovery_draft as recovery
-    from arc_crm_reminder_recovery_draft import CREATE_LEDGER,TABLE,reserve,record_report,review_candidates
+    from arc_crm_reminder_recovery_draft import (CREATE_LEDGER,TABLE,reserve,record_report,
+        review_candidates,CREATE_TRANSITION_FUNCTION,CREATE_TRANSITION_TRIGGER,GUARD_FUNCTION)
     from app.services import crm_automation_service as service
     receipt["phase"]="crm_recovery_candidate"
     bid,uid,lead,task=ids["enabled"]
@@ -5066,8 +5067,11 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
             if owner.scalar(sa.text("SELECT to_regclass(:name)"),{"name":TABLE}) is not None:
                 raise RuntimeError("Unexpected recovery candidate table")
             owner.exec_driver_sql(CREATE_LEDGER)
-            owner.exec_driver_sql(f"GRANT SELECT,INSERT ON {TABLE} TO arc_clean_worker")
-            owner.exec_driver_sql(f"GRANT UPDATE (state,resolved_at) ON {TABLE} TO arc_clean_worker")
+            owner.exec_driver_sql(CREATE_TRANSITION_FUNCTION)
+            owner.exec_driver_sql(CREATE_TRANSITION_TRIGGER)
+            owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {GUARD_FUNCTION} FROM PUBLIC")
+            owner.exec_driver_sql(f"GRANT SELECT,INSERT (dedup_id) ON {TABLE} TO arc_clean_worker")
+            owner.exec_driver_sql(f"GRANT UPDATE (state) ON {TABLE} TO arc_clean_worker")
         created=True
         with worker.connect() as conn:
             identity=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
@@ -5075,6 +5079,9 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                 FROM pg_database d WHERE d.datname=current_database()""")).one()
             if tuple(identity)!=(DATABASE,"arc_clean_worker_login","arc_clean_worker_login",OWNER,marker):
                 raise RuntimeError("Unexpected recovery worker identity")
+            if conn.scalar(sa.text("SELECT has_function_privilege(current_user,:name,'EXECUTE')"),
+                           {"name":GUARD_FUNCTION}) is not False:
+                raise RuntimeError("Worker can directly execute recovery trigger function")
             conn.rollback()
             with conn.begin():
                 if reserve(conn,bid,legacy.entity_type,legacy.entity_id,legacy.reminder_key) is not None:
@@ -5106,6 +5113,52 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                     raise RuntimeError("Terminal success report overwritten")
                 if record_report(conn,keys["uncertain"],reported_success=True):
                     raise RuntimeError("Review report overwritten")
+                # These statements deliberately bypass the Python transition helper.
+                probes=(
+                    (f"UPDATE {TABLE} SET state='review_required' WHERE dedup_id=:id",keys["success"],"23514"),
+                    (f"UPDATE {TABLE} SET state='reported_success' WHERE dedup_id=:id",keys["uncertain"],"23514"),
+                    (f"UPDATE {TABLE} SET state='claimed' WHERE dedup_id=:id",keys["success"],"23514"),
+                    (f"UPDATE {TABLE} SET state='claimed' WHERE dedup_id=:id",keys["interrupted"],"23514"),
+                    (f"UPDATE {TABLE} SET state='invalid' WHERE dedup_id=:id",keys["interrupted"],"23514"),
+                    (f"UPDATE {TABLE} SET state=NULL WHERE dedup_id=:id",keys["interrupted"],"23514"),
+                    (f"UPDATE {TABLE} SET resolved_at=now() WHERE dedup_id=:id",keys["success"],"42501"),
+                    (f"INSERT INTO {TABLE} (dedup_id,state) VALUES (:id,'reported_success')",legacy.id,"42501"),
+                    (f"ALTER TABLE {TABLE} DISABLE TRIGGER arc_crm_recovery_transition_guard",None,"42501"),
+                )
+                for sql,ident,code in probes:
+                    try:
+                        with conn.begin_nested():
+                            conn.execute(sa.text(sql),{"id":ident} if ident is not None else {})
+                    except DBAPIError as exc:
+                        if getattr(exc.orig,"pgcode",None)!=code:
+                            raise
+                    else:
+                        raise RuntimeError("Direct SQL recovery guard bypassed")
+                states={r.dedup_id:(r.state,r.claimed_at,r.resolved_at) for r in conn.execute(
+                    sa.text(f"SELECT dedup_id,state,claimed_at,resolved_at FROM {TABLE}"))}
+                for key,state in (("success","reported_success"),("uncertain","review_required"),
+                                  ("interrupted","claimed")):
+                    actual,claimed,resolved=states[keys[key]]
+                    if actual!=state or (state=="claimed")!=(resolved is None) or (
+                        resolved is not None and resolved<claimed
+                    ):
+                        raise RuntimeError("Database guard state or timestamp mismatch")
+            with fixture.connect() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                # Even the owner cannot insert an initially terminal row
+                # through ordinary DML while the trigger remains installed.
+                try:
+                    with owner.begin_nested():
+                        owner.execute(sa.text(f"""INSERT INTO {TABLE} (dedup_id,state,resolved_at)
+                            VALUES (:id,'reported_success',now())"""),{"id":legacy.id})
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="23514":
+                        raise
+                else:
+                    raise RuntimeError("Initial terminal recovery insert was accepted")
+            receipt["crm_recovery_database_transition_refusals_verified"]=10
+            receipt["crm_recovery_server_timestamps_verified"]=True
+            receipt["crm_recovery_trigger_execute_denied_verified"]=True
             with conn.begin():
                 now=datetime.now(timezone.utc).replace(tzinfo=None)
                 review=review_candidates(conn,bid,now+timedelta(minutes=1))
@@ -5208,7 +5261,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
             # A failed ledger insert must also roll back its dedup reservation.
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
-                owner.exec_driver_sql(f"REVOKE INSERT ON {TABLE} FROM arc_clean_worker")
+                owner.exec_driver_sql(f"REVOKE INSERT (dedup_id) ON {TABLE} FROM arc_clean_worker")
             try:
                 with conn.begin():
                     reserve(conn,bid,"lead",lead,"ci_recovery:ledger_failure")
@@ -5236,6 +5289,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
                 owner.exec_driver_sql(f"DROP TABLE {TABLE}")
+                owner.exec_driver_sql(f"DROP FUNCTION {GUARD_FUNCTION}")
                 owner.execute(sa.text("""DELETE FROM public.crm_reminder_dedup
                     WHERE business_id IN (:bid,:other) AND (reminder_key LIKE 'ci_recovery:%'
                         OR reminder_key IN (:follow,:task))"""),
@@ -5244,6 +5298,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                 if schema_manifest(owner)!=schema_before or security_manifest(owner,marker)!=security_before:
                     raise RuntimeError("Recovery draft schema or privilege cleanup mismatch")
     receipt["crm_recovery_candidate_verified"]=True
+    receipt["crm_recovery_database_transition_guard_verified"]=True
     receipt["crm_recovery_candidate_cleanup_verified"]=True
     receipt["crm_recovery_application_wired"]=True
     receipt["crm_recovery_default_activation"]=False
