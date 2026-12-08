@@ -18840,7 +18840,7 @@
   "@catCompleteContactBeforePublishP0": {"placeholders": {"p0": {"type": "String"}}},
   "bizInvalidMobileExample": "Invalid mobile number. Example: 09123456789",
   "bizInvalidPhoneExample": "Invalid landline number. Example: 02112345678",
-  "bizInvalidNationalIdExample": "Invalid national ID. Example: 1234567890",
+  "bizInvalidNationalIdExample": "Invalid national/company ID. Natural: 10 digits, legal: 11 digits.",
   "supportStatusActive": "Active",
   "supportStatusGrace": "Grace period",
   "supportStatusExpired": "Expired",

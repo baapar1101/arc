@@ -254,30 +254,26 @@ class BusinessData {
     return finalPhone.length >= 8 && finalPhone.length <= 11;
   }
 
-  // اعتبارسنجی کد ملی ایرانی
+  // اعتبارسنجی کد ملی حقیقی (۱۰ رقم) یا شناسه ملی حقوقی (۱۱ رقم)
   bool _isValidNationalId(String nationalId) {
-    // حذف فاصله‌ها و کاراکترهای اضافی
-    String cleanId = toEnglishDigits(nationalId).replaceAll(RegExp(r'[\s\-]'), '');
-    
-    // بررسی طول (باید 10 رقم باشد)
-    if (cleanId.length != 10) {
-      return false;
+    final cleanId = toEnglishDigits(nationalId).replaceAll(RegExp(r'[\s\-]'), '');
+
+    if (RegExp(r'^\d{11}$').hasMatch(cleanId)) {
+      return true;
     }
-    
-    // بررسی اینکه همه کاراکترها عدد باشند
+
     if (!RegExp(r'^\d{10}$').hasMatch(cleanId)) {
       return false;
     }
-    
-    // بررسی الگوریتم کد ملی
+
     int sum = 0;
     for (int i = 0; i < 9; i++) {
       sum += int.parse(cleanId[i]) * (10 - i);
     }
-    
-    int remainder = sum % 11;
-    int checkDigit = remainder < 2 ? remainder : 11 - remainder;
-    
+
+    final remainder = sum % 11;
+    final checkDigit = remainder < 2 ? remainder : 11 - remainder;
+
     return checkDigit == int.parse(cleanId[9]);
   }
 

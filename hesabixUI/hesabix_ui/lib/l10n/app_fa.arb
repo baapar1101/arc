@@ -18829,7 +18829,7 @@
   "@catCompleteContactBeforePublishP0": {"placeholders": {"p0": {"type": "String"}}},
   "bizInvalidMobileExample": "شماره موبایل نامعتبر است. مثال: 09123456789",
   "bizInvalidPhoneExample": "شماره تلفن ثابت نامعتبر است. مثال: 02112345678",
-  "bizInvalidNationalIdExample": "کد ملی نامعتبر است. مثال: 1234567890",
+  "bizInvalidNationalIdExample": "کد/شناسه ملی نامعتبر است. حقیقی ۱۰ رقم، حقوقی ۱۱ رقم.",
   "supportStatusActive": "فعال",
   "supportStatusGrace": "مهلت انقضا",
   "supportStatusExpired": "منقضی",

@@ -54165,7 +54165,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get bizInvalidNationalIdExample =>
-      'کد ملی نامعتبر است. مثال: 1234567890';
+      'کد/شناسه ملی نامعتبر است. حقیقی ۱۰ رقم، حقوقی ۱۱ رقم.';
 
   @override
   String get supportStatusActive => 'فعال';

@@ -54499,7 +54499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bizInvalidNationalIdExample =>
-      'Invalid national ID. Example: 1234567890';
+      'Invalid national/company ID. Natural: 10 digits, legal: 11 digits.';
 
   @override
   String get supportStatusActive => 'Active';
