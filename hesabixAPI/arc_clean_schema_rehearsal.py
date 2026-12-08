@@ -4083,6 +4083,123 @@ def rehearse_tenant_routes(fixture, marker, tables, receipt):
     receipt["tenant_fixture_disposal_required"] = True
 
 
+def schema_manifest(conn):
+    """Portable structural catalog snapshot, not a dump or privilege proof.
+
+    OIDs, sequence current values and row data are excluded. Compare
+    deparsed SQL only on matching PostgreSQL major and manifest format.
+    Owners, grants, external dependencies and data parity need separate review.
+    """
+    import sqlalchemy as sa
+    from hashlib import sha256
+    queries={
+        "relations": """SELECT c.relname,c.relkind,c.relpersistence,c.relrowsecurity,
+            c.relforcerowsecurity,c.relispartition,c.relreplident,c.reloptions,
+            pg_get_partkeydef(c.oid)
+            FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f')""",
+        "columns": """SELECT c.relname,a.attnum,a.attname,format_type(a.atttypid,a.atttypmod),
+            a.attnotnull,a.attidentity,a.attgenerated,cn.nspname,co.collname,
+            pg_get_expr(d.adbin,d.adrelid)
+            FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
+            LEFT JOIN pg_attrdef d ON d.adrelid=c.oid AND d.adnum=a.attnum
+            LEFT JOIN pg_collation co ON co.oid=a.attcollation
+            LEFT JOIN pg_namespace cn ON cn.oid=co.collnamespace
+            WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f')""",
+        "constraints": """SELECT c.relname,k.conname,k.contype,k.convalidated,
+            k.condeferrable,k.condeferred,pg_get_constraintdef(k.oid)
+            FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid
+            JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public'""",
+        "indexes": """SELECT t.relname,c.relname,i.indisvalid,i.indisready,i.indislive,
+            i.indisunique,i.indisprimary,i.indnullsnotdistinct,i.indisreplident,
+            pg_get_indexdef(c.oid),c.reloptions
+            FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+            JOIN pg_class t ON t.oid=i.indrelid
+            JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname='public'""",
+        "sequences": """SELECT c.relname,format_type(s.seqtypid,NULL),s.seqstart,
+            s.seqincrement,s.seqmax,s.seqmin,s.seqcache,s.seqcycle,t.relname,a.attname,d.deptype
+            FROM pg_sequence s JOIN pg_class c ON c.oid=s.seqrelid
+            JOIN pg_namespace n ON n.oid=c.relnamespace
+            LEFT JOIN pg_depend d ON d.classid='pg_class'::regclass AND d.objid=c.oid
+                AND d.refclassid='pg_class'::regclass AND d.deptype IN ('a','i')
+            LEFT JOIN pg_class t ON t.oid=d.refobjid
+            LEFT JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum=d.refobjsubid
+            WHERE n.nspname='public'""",
+        "enums": """SELECT t.typname,e.enumsortorder,e.enumlabel
+            FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace
+            JOIN pg_enum e ON e.enumtypid=t.oid WHERE n.nspname='public'""",
+        "routines": """SELECT p.proname,pg_get_function_identity_arguments(p.oid),p.prokind,
+            pg_get_functiondef(p.oid) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+            WHERE n.nspname='public' AND p.prokind IN ('f','p','w')""",
+        "triggers": """SELECT c.relname,t.tgname,t.tgenabled,pg_get_triggerdef(t.oid)
+            FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+            JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname='public' AND NOT t.tgisinternal""",
+        "views": """SELECT c.relname,pg_get_viewdef(c.oid)
+            FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname='public' AND c.relkind IN ('v','m')""",
+        "policies": """SELECT tablename,policyname,permissive,roles,cmd,qual,with_check
+            FROM pg_policies WHERE schemaname='public'""",
+        "extensions": """SELECT e.extname,e.extversion,n.nspname
+            FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace""",
+    }
+    def canonical(value):
+        return json.dumps(value,ensure_ascii=True,sort_keys=True,separators=(",",":"))
+    previous=conn.scalar(sa.text("SHOW search_path"))
+    conn.execute(sa.text("SELECT set_config('search_path','pg_catalog',true)"))
+    try:
+        objects={}
+        for name,sql in sorted(queries.items()):
+            rows=[list(row) for row in conn.execute(sa.text(sql))]
+            objects[name]=sorted(rows,key=canonical)
+        major=int(conn.scalar(sa.text("SHOW server_version_num")))//10000
+    finally:
+        conn.execute(sa.text("SELECT set_config('search_path',:path,true)"),{"path":previous})
+    payload={"format":"arc-public-structural-manifest-v1","postgres_major":major,
+             "objects":objects}
+    return {**payload,"sha256":sha256(canonical(payload).encode("utf-8")).hexdigest(),
+            "category_sha256":{name:sha256(canonical(rows).encode("utf-8")).hexdigest()
+                               for name,rows in objects.items()},
+            "counts":{name:len(rows) for name,rows in objects.items()}}
+
+
+def rehearse_schema_manifest(fixture,marker,receipt):
+    """Detect same-count structural drift and verify independent reads."""
+    receipt["phase"]="schema_manifest"
+    with fixture.connect() as conn, fixture.connect() as observer:
+        check_fixture(conn,marker,require_empty=False)
+        check_fixture(observer,marker,require_empty=False)
+        baseline=schema_manifest(conn)
+        if schema_manifest(observer)!=baseline:
+            raise RuntimeError("Independent schema manifest differs")
+        for sql,category in (
+            ("ALTER TABLE public.accounts ALTER COLUMN name DROP NOT NULL","columns"),
+            ("ALTER TABLE public.accounts ALTER COLUMN name SET DEFAULT 'CI drift'","columns"),
+            ("ALTER TABLE public.accounts ADD CONSTRAINT arc_ci_manifest_check CHECK (name <> '')","constraints"),
+        ):
+            with conn.begin_nested() as drift:
+                try:
+                    conn.exec_driver_sql(sql)
+                    changed=schema_manifest(conn)
+                    if changed["sha256"]==baseline["sha256"] or changed["category_sha256"][category]==baseline["category_sha256"][category]:
+                        raise RuntimeError("Schema manifest missed structural drift")
+                    if category=="columns" and changed["counts"]!=baseline["counts"]:
+                        raise RuntimeError("Column drift unexpectedly changed catalog counts")
+                finally:
+                    if drift.is_active:
+                        drift.rollback()
+            if schema_manifest(conn)!=baseline:
+                raise RuntimeError("Schema manifest drift rollback mismatch")
+        receipt["schema_manifest_sha256"]=baseline["sha256"]
+        receipt["schema_manifest_category_sha256"]=baseline["category_sha256"]
+        receipt["schema_manifest_counts"]=baseline["counts"]
+        receipt["schema_manifest_drift_cases_verified"]=3
+        receipt["schema_manifest_independent_read_verified"]=True
+        receipt["schema_manifest_verified"]=True
+        return baseline
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -4216,6 +4333,7 @@ def run(receipt, marker):
             receipt["server_default_roundtrip_verified"] = not diffs
             if diffs:
                 raise RuntimeError("Metadata roundtrip differences require review")
+        baseline_manifest = rehearse_schema_manifest(fixture, marker, receipt)
         receipt["phase"] = "performance_overlay_preflight"
         rehearse_performance_objects(fixture, marker, receipt)
         rehearse_alembic_lock_contention(fixture, marker, receipt)
@@ -4235,6 +4353,22 @@ def run(receipt, marker):
         rehearse_orm_operations(fixture, marker, tables, receipt)
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
+        receipt["phase"] = "final_schema_manifest"
+        with fixture.connect() as conn:
+            check_fixture(conn,marker,require_empty=False)
+            if schema_manifest(conn)!=baseline_manifest:
+                raise RuntimeError("Final structural manifest differs from clean baseline")
+        receipt["schema_manifest_final_parity_verified"] = True
+        if os.environ.get("ARC_CLEAN_EXPORT_MANIFEST")=="1":
+            from pathlib import Path
+            export={"source_sha":receipt["source_sha"],"schema":baseline_manifest,
+                    "unified_reference_table_counts":receipt["unified_reference_table_counts"],
+                    "unified_reference_candidate_rows":receipt["unified_reference_candidate_rows"],
+                    "unified_reference_synthetic_dependency_rows":receipt["unified_reference_synthetic_dependency_rows"],
+                    "historical_schema_equivalence_verified":False,
+                    "reference_data_complete":False,"live_bootstrap_authorized":False}
+            with Path("arc-clean-schema-manifest.json").open("x",encoding="utf-8") as output:
+                json.dump(export,output,ensure_ascii=True,sort_keys=True,indent=2)
         receipt["phase"] = "complete"
         receipt["rehearsal_passed"] = True
     finally:
