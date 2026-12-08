@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/arc-staging-postgres-operator.yml'
       - 'docs/arc-staging-postgres-operator-handoff.md'
+      - '.github/scripts/arc-postgres-backup-evidence.sh'
+      - '.github/scripts/test-arc-postgres-backup-evidence.sh'
   workflow_dispatch:
     inputs:
       operation:
@@ -42,6 +44,23 @@ env:
   ARC_OPERATOR_SOURCE_SHA: 6695d527e974f1e15223c32a049af2c99ebfd6a9
 
 jobs:
+  backup_guard_tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Test backup evidence guard without secrets or database access
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          bash .github/scripts/test-arc-postgres-backup-evidence.sh
+
   inspect:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -82,7 +101,7 @@ jobs:
     # configured by the operator with required reviewers and master-only
     # deployment branches before enabling live execution.
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && (inputs.operation == 'bootstrap' || inputs.operation == 'migrate') && inputs.confirm_target == 'arc_staging@sweet-snow-07074826'
-    needs: inspect
+    needs: [inspect, backup_guard_tests]
     environment: arc-staging-db-operator
     concurrency:
       group: arc-staging-db-operator
@@ -113,6 +132,13 @@ jobs:
           test "$(sha256sum "$seed" | cut -d' ' -f1)" = "$APPROVED_SHA"
           pg_restore --version
           psql --version
+      - name: Check out reviewed operator controls from this master workflow commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: .arc-operator-controls
+          persist-credentials: false
+          sparse-checkout: .github/scripts
       - name: Require independent backup and restore evidence identifiers
         shell: bash
         env:
@@ -122,17 +148,8 @@ jobs:
           RECEIPT_SHA: ${{ inputs.approved_backup_receipt_sha256 }}
         run: |
           set -euo pipefail
-          [[ "$SNAPSHOT" =~ ^snap-[a-z0-9-]{8,100}$ ]]
-          [[ "$RESTORE_BRANCH" =~ ^br-[a-z0-9-]{8,100}$ ]]
-          [[ "$RECEIPT_SHA" =~ ^[a-f0-9]{64}$ ]]
-          test "$RESTORE_BRANCH" != "br-calm-hall-bc5gmmtt"
-          if [[ "$OPERATION" == migrate ]]; then
-            # The known empty-state backup cannot qualify the migrated baseline.
-            test "$SNAPSHOT" != "snap-quiet-hat-bc2d27m5"
-            test "$RESTORE_BRANCH" != "br-late-surf-bc7fvhyx"
-          fi
-          printf 'Operation: %s\nReviewed backup: %s\nSeparate restore branch: %s\nEvidence digest: %s\n' "$OPERATION" "$SNAPSHOT" "$RESTORE_BRANCH" "$RECEIPT_SHA" >> "$GITHUB_STEP_SUMMARY"
-          echo 'Identifiers are syntactic checks only; provider identity, freshness, content and restore success require independent protected-environment review.' >> "$GITHUB_STEP_SUMMARY"
+          test "$(git -C .arc-operator-controls rev-parse HEAD)" = "$GITHUB_SHA"
+          bash .arc-operator-controls/.github/scripts/arc-postgres-backup-evidence.sh
       - name: Install reviewed source dependencies without database credentials
         working-directory: hesabixAPI
         run: python -m pip install -e ".[dev,vercel]"
