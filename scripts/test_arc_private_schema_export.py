@@ -31,6 +31,7 @@ class PrivateSchemaExportTest(unittest.TestCase):
     @staticmethod
     def fake_restore(args, **kwargs):
         assert "--dbname" not in args and "-d" not in args
+        assert "--file=-" in args
         assert not any(k.startswith("PG") for k in kwargs["env"])
         assert "--no-owner" in args and "--no-acl" in args
         if "--schema-only" in args:
