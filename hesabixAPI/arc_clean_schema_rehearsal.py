@@ -1350,7 +1350,8 @@ def rehearse_candidate_revision_graph(fixture, marker, receipt):
             'from alembic import context\n'
             'connection = context.config.attributes["connection"]\n'
             'context.configure(connection=connection, transactional_ddl=True, '
-            'version_table_schema="arc_ci_revision_rehearsal")\n'
+            'version_table_schema="arc_ci_revision_rehearsal", '\n'
+            'on_version_apply=context.config.attributes.get("on_version_apply", ()))\n'
             'with context.begin_transaction():\n    context.run_migrations()\n',
             encoding="utf-8")
         config = Config()
@@ -1371,9 +1372,63 @@ def rehearse_candidate_revision_graph(fixture, marker, receipt):
                 command.upgrade(config, parent)
                 if heads() != (parent,) or state(conn) != (True,False,False):
                     raise RuntimeError("Synthetic parent revision mismatch")
+                class InjectedRevisionFailure(RuntimeError):
+                    pass
+
+                def fail_after_version_apply(direction, target, expected_state, invoke):
+                    before_heads, before_state = heads(), state(conn)
+                    observed = []
+                    def after_apply(**kwargs):
+                        if heads() != (target,) or state(conn) != expected_state:
+                            raise RuntimeError("Unexpected state at version-apply callback")
+                        observed.append(direction)
+                        raise InjectedRevisionFailure(direction)
+                    config.attributes["on_version_apply"] = (after_apply,)
+                    try:
+                        try:
+                            with conn.begin_nested():
+                                invoke()
+                        except InjectedRevisionFailure as exc:
+                            if str(exc) != direction:
+                                raise
+                        else:
+                            raise RuntimeError("Injected revision failure was not propagated")
+                    finally:
+                        config.attributes.pop("on_version_apply", None)
+                    if observed != [direction] or heads() != before_heads or state(conn) != before_state:
+                        raise RuntimeError("Failed revision changed version or catalog")
+                    receipt["alembic_candidate_" + direction + "_atomicity_verified"] = True
+
+                receipt["phase"] = "alembic_candidate_failed_upgrade"
+                fail_after_version_apply("upgrade_failure", candidate, (False,True,True),
+                                         lambda: command.upgrade(config, candidate))
                 command.upgrade(config, candidate)
                 if heads() != (candidate,) or state(conn) != (False,True,True):
                     raise RuntimeError("Candidate revision upgrade mismatch")
+                receipt["phase"] = "alembic_candidate_failed_downgrade"
+                # Exercise a real catalog refusal in addition to the injected late failure.
+                with conn.begin_nested() as drift:
+                    try:
+                        conn.exec_driver_sql(
+                            "GRANT EXECUTE ON FUNCTION public.arc_person_id_int4_v1_candidate(text) TO PUBLIC")
+                        try:
+                            with conn.begin_nested():
+                                command.downgrade(config, parent)
+                        except RuntimeError as exc:
+                            if str(exc) != "Candidate index or routine contract mismatch":
+                                raise
+                        else:
+                            raise RuntimeError("Revision accepted unexpected PUBLIC EXECUTE")
+                        if heads() != (candidate,) or state(conn) != (False,True,True):
+                            raise RuntimeError("Refused downgrade changed version or catalog")
+                        receipt["alembic_candidate_downgrade_refusal_version_verified"] = True
+                    finally:
+                        if drift.is_active:
+                            drift.rollback()
+                fail_after_version_apply("downgrade_failure", parent, (True,False,False),
+                                         lambda: command.downgrade(config, parent))
+                receipt["alembic_candidate_failure_atomicity_verified"] = True
+                receipt["phase"] = "alembic_candidate_revision_roundtrip"
                 command.downgrade(config, parent)
                 if heads() != (parent,) or state(conn) != (True,False,False):
                     raise RuntimeError("Candidate revision downgrade mismatch")
