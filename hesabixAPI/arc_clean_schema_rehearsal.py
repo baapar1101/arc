@@ -5030,7 +5030,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
     from types import SimpleNamespace
     import arc_crm_reminder_recovery_draft as recovery
     from arc_crm_reminder_recovery_draft import (TABLE,reserve,record_report,
-        review_candidates,GUARD_FUNCTION,FIXTURE_ROLE_MAPPING,upgrade_recovery_candidate,
+        review_candidates,GUARD_FUNCTION,RESERVE_FUNCTION,FIXTURE_ROLE_MAPPING,upgrade_recovery_candidate,
         downgrade_recovery_candidate)
     from alembic.operations import Operations
     from alembic.migration import MigrationContext
@@ -5058,7 +5058,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                 service._dispatch_reminder(session,reminder_key="ci_recovery:missing_schema",
                                            recovery=recovery,**message)
             except DBAPIError as exc:
-                if getattr(exc.orig,"pgcode",None)!="42P01":
+                if getattr(exc.orig,"pgcode",None)!="42883":
                     raise
             else:
                 raise RuntimeError("Missing ledger did not fail closed")
@@ -5095,7 +5095,8 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                            "objects must be absent")
             # Mutate actual catalog state without changing the expected receipt.
             for sql in (f"ALTER TABLE {TABLE} DISABLE TRIGGER arc_crm_recovery_transition_guard",
-                        f"GRANT UPDATE (resolved_at) ON {TABLE} TO arc_clean_worker"):
+                        f"GRANT UPDATE (resolved_at) ON {TABLE} TO arc_clean_worker",
+                        f"GRANT EXECUTE ON FUNCTION {RESERVE_FUNCTION} TO PUBLIC"):
                 with owner.begin_nested() as drift:
                     owner.exec_driver_sql(sql)
                     expect_refusal(owner,lambda:downgrade_recovery_candidate(op,
@@ -5117,7 +5118,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
             receipt["crm_recovery_migration_empty_roundtrip_verified"]=True
             receipt["crm_recovery_migration_upgrade_rollback_verified"]=True
             receipt["crm_recovery_migration_downgrade_rollback_verified"]=True
-            receipt["crm_recovery_migration_drift_refusals_verified"]=2
+            receipt["crm_recovery_migration_drift_refusals_verified"]=3
             receipt["crm_recovery_migration_preflight_refusals_verified"]=2
         created=True
         with worker.connect() as conn:
@@ -5130,6 +5131,31 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                            {"name":GUARD_FUNCTION}) is not False:
                 raise RuntimeError("Worker can directly execute recovery trigger function")
             conn.rollback()
+            with conn.begin():
+                try:
+                    with conn.begin_nested():
+                        conn.execute(sa.text(f"INSERT INTO {TABLE} (dedup_id) VALUES (:id)"),
+                                     {"id":legacy.id})
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Worker attached recovery ledger to historical claim")
+                for bad in ((0,"lead",lead,"ci_recovery:bad"),
+                            (bid,"unknown",lead,"ci_recovery:bad"),
+                            (bid,"lead",0,"ci_recovery:bad"),
+                            (bid,"lead",lead," "),
+                            (bid,"lead",lead,"x"*256)):
+                    try:
+                        with conn.begin_nested():
+                            reserve(conn,*bad)
+                    except DBAPIError as exc:
+                        if getattr(exc.orig,"pgcode",None)!="22023":
+                            raise
+                    else:
+                        raise RuntimeError("Invalid reservation identity accepted")
+            receipt["crm_recovery_direct_legacy_attachment_denied_verified"]=True
+            receipt["crm_recovery_invalid_reservations_refused"]=5
             with conn.begin():
                 if reserve(conn,bid,legacy.entity_type,legacy.entity_id,legacy.reminder_key) is not None:
                     raise RuntimeError("Historical claim reclaimed")
@@ -5316,15 +5342,15 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
             # A failed ledger insert must also roll back its dedup reservation.
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
-                owner.exec_driver_sql(f"REVOKE INSERT (dedup_id) ON {TABLE} FROM arc_clean_worker")
+                owner.exec_driver_sql(f"ALTER TABLE {TABLE} ADD CONSTRAINT arc_ci_recovery_insert_failure CHECK (false) NOT VALID")
             try:
                 with conn.begin():
                     reserve(conn,bid,"lead",lead,"ci_recovery:ledger_failure")
             except DBAPIError as exc:
-                if getattr(exc.orig,"pgcode",None)!="42501":
+                if getattr(exc.orig,"pgcode",None)!="23514":
                     raise
             else:
-                raise RuntimeError("Reservation succeeded without ledger insert permission")
+                raise RuntimeError("Reservation succeeded despite ledger constraint failure")
             with fixture.connect() as observer:
                 check_fixture(observer,marker,require_empty=False)
                 if observer.scalar(sa.text("""SELECT count(*) FROM public.crm_reminder_dedup
@@ -5343,6 +5369,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
         if created:
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP FUNCTION {RESERVE_FUNCTION}")
                 owner.exec_driver_sql(f"DROP TABLE {TABLE}")
                 owner.exec_driver_sql(f"DROP FUNCTION {GUARD_FUNCTION}")
                 owner.execute(sa.text("""DELETE FROM public.crm_reminder_dedup
@@ -5353,6 +5380,8 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                 if schema_manifest(owner)!=schema_before or security_manifest(owner,marker)!=security_before:
                     raise RuntimeError("Recovery draft schema or privilege cleanup mismatch")
     receipt["crm_recovery_candidate_verified"]=True
+    receipt["crm_recovery_restricted_reservation_verified"]=True
+    receipt["crm_recovery_database_tenant_authorization_verified"]=False
     receipt["crm_recovery_migration_rehearsal_verified"]=True
     receipt["crm_recovery_migration_active_graph_unchanged"]=True
     receipt["crm_recovery_migration_live_authorized"]=False
