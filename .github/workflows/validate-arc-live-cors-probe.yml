@@ -77,6 +77,8 @@ jobs:
           if ($LASTEXITCODE -ne 1) { throw 'Unexpected live-mode result' }
           if (Test-Path arc-live-cors-result.json) { throw 'Unexpected receipt' }
           Write-Output 'ARC_CORS_WINDOWS_OFFLINE=PASS'
+          # The intentional refusal above returns 1; all assertions passed.
+          exit 0
   package-operator:
     needs: [synthetic-probe-tests, windows-offline-launcher]
     runs-on: ubuntu-latest
