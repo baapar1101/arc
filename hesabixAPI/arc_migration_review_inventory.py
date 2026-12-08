@@ -72,7 +72,7 @@ def reference_review(directory, candidates):
     for name in sorted(detected & reviewed):
         disposition, tables, expected = REFERENCE_REVIEW[name]
         data = (directory / name).read_bytes()
-        actual = sha1(b"blob " + str(len(data)).encode("ascii") + b"\\x00" + data).hexdigest()
+        actual = sha1(b"blob " + str(len(data)).encode("ascii") + b"\x00" + data).hexdigest()
         if actual != expected:
             changed.append(name)
         entries.append({"file":name,"disposition":disposition,
