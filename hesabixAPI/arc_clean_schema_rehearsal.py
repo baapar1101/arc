@@ -5560,6 +5560,183 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
     receipt["crm_recovery_automatic_retry_authorized"]=False
 
 
+def rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt):
+    """Exercise only the opt-in lead notification action, with real committed claims."""
+    import sqlalchemy as sa
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from datetime import datetime,timedelta
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from unittest.mock import patch
+    from adapters.db.models.crm import CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,CrmReminderDedup
+    from app.services import crm_automation_service as service
+    receipt["phase"]="crm_notification_sequence_candidate"
+    bid,uid,lead,_=ids["enabled"]
+    other_bid,_,_,_=ids["disabled"]
+    seq=CrmSequence.__table__
+    step=CrmSequenceStep.__table__
+    enr=CrmSequenceEnrollment.__table__
+    dedup=CrmReminderDedup.__table__
+    grants=[("SELECT","public.crm_sequences"),
+            ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments")]
+    seq_ids=[]
+    enrollments={}
+    committed=False
+    now=datetime.utcnow()
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            structure=schema_manifest(owner)
+            for label,action,second,due in (
+                ("success","notify_assignee",True,now-timedelta(minutes=1)),
+                ("uncertain","notify_assignee",False,now-timedelta(minutes=1)),
+                ("write_failure","notify_assignee",False,now-timedelta(minutes=1)),
+                ("unsupported","send_sms",False,now-timedelta(minutes=1)),
+                ("future","notify_assignee",False,now+timedelta(days=1)),
+            ):
+                sid=owner.execute(sa.insert(seq).values(business_id=bid,name="CI sequence "+label,
+                    is_active=True).returning(seq.c.id)).scalar_one()
+                seq_ids.append(sid)
+                owner.execute(sa.insert(step).values(sequence_id=sid,step_order=1,delay_hours=0,
+                    action_type=action,action_config={"title":"CI "+label,"message":"CI"}))
+                if second:
+                    owner.execute(sa.insert(step).values(sequence_id=sid,step_order=2,delay_hours=24,
+                        action_type="notify_assignee",action_config={"title":"CI next","message":"CI"}))
+                enrollments[label]=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
+                    entity_type="lead",entity_id=lead,status="active",current_step_order=0,
+                    next_run_at=due).returning(enr.c.id)).scalar_one()
+            for privilege,target in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON {target} TO arc_clean_worker")
+        committed=True
+        def tick(label,business=bid):
+            with Session(worker,autoflush=False,expire_on_commit=False) as db:
+                return service.tick_notification_sequence_candidate(db,business_id=business,
+                    enrollment_id=enrollments[label])
+        def snapshot(label):
+            with fixture.connect() as observer:
+                check_fixture(observer,marker,require_empty=False)
+                row=observer.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at,
+                    enr.c.last_error).where(enr.c.id==enrollments[label])).one()
+                claims=observer.scalar(sa.select(sa.func.count()).select_from(dedup).where(
+                    dedup.c.business_id==bid,dedup.c.entity_type=="lead",dedup.c.entity_id==lead,
+                    dedup.c.reminder_key==f"seq_notify:{enrollments[label]}:1"))
+                return row,claims
+        with worker.connect() as conn:
+            if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_worker_login":
+                raise RuntimeError("Sequence candidate worker login mismatch")
+            for sql in ("UPDATE public.crm_sequence_enrollments SET entity_id=0 WHERE false",
+                        "UPDATE public.crm_sequence_steps SET action_type='send_sms' WHERE false",
+                        "DELETE FROM public.crm_reminder_dedup WHERE false"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Sequence candidate unauthorized write allowed")
+        with patch.object(service,"_notify") as notify:
+            with fixture.connect() as blocker:
+                check_fixture(blocker,marker,require_empty=False)
+                blocker.execute(sa.select(enr.c.id).where(enr.c.id==enrollments["success"]).with_for_update()).one()
+                if tick("success")!="not_due_or_locked":
+                    raise RuntimeError("Sequence candidate did not skip locked enrollment")
+                blocker.rollback()
+            if tick("success",other_bid)!="not_due_or_locked" or tick("future")!="not_due_or_locked":
+                raise RuntimeError("Sequence candidate ignored tenant or due scope")
+            if tick("unsupported")!="unsupported_or_ineligible" or notify.called:
+                raise RuntimeError("Unsupported action dispatched")
+        entered=Event()
+        release=Event()
+        def sender(db,**kw):
+            row,claims=snapshot("success")
+            if row.status!="processing" or row.current_step_order!=0 or row.next_run_at is not None or claims!=1:
+                raise RuntimeError("Sequence claim not committed before dispatch")
+            if kw["business_id"]!=bid or kw["user_id"]!=uid or kw["entity_id"]!=lead:
+                raise RuntimeError("Sequence recipient scope mismatch")
+            entered.set()
+            if not release.wait(15):
+                raise RuntimeError("Sequence test release timeout")
+            return True
+        with patch.object(service,"_notify",side_effect=sender) as notify:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first=pool.submit(tick,"success")
+                try:
+                    if not entered.wait(15):
+                        raise RuntimeError("First sequence worker did not enter sender")
+                    if pool.submit(tick,"success").result(timeout=15)!="not_due_or_locked":
+                        raise RuntimeError("Second worker reclaimed sequence")
+                finally:
+                    release.set()
+                if first.result(timeout=15)!="reported_success":
+                    raise RuntimeError("Sequence success outcome mismatch")
+            if notify.call_count!=1 or tick("success")!="not_due_or_locked":
+                raise RuntimeError("Sequence duplicate or early dispatch")
+        row,claims=snapshot("success")
+        if row.status!="active" or row.current_step_order!=1 or row.next_run_at<=now+timedelta(hours=23) or claims!=1:
+            raise RuntimeError("Sequence next step scheduling mismatch")
+        with patch.object(service,"_notify",return_value=False) as notify:
+            if tick("uncertain")!="review_required" or tick("uncertain")!="not_due_or_locked" or notify.call_count!=1:
+                raise RuntimeError("Ambiguous sequence was redispatched")
+        row,claims=snapshot("uncertain")
+        if row.status!="review_required" or row.current_step_order!=0 or row.next_run_at is not None or claims!=1:
+            raise RuntimeError("Ambiguous sequence state mismatch")
+        # Fail only the final write, after the claim and simulated successful
+        # sender have committed. A durable processing row must survive.
+        def fail_outcome(db,**kw):
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                    ADD CONSTRAINT arc_ci_sequence_outcome_failure CHECK (status<>'completed') NOT VALID""")
+            return True
+        try:
+            with patch.object(service,"_notify",side_effect=fail_outcome) as notify:
+                try:
+                    tick("write_failure")
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="23514":
+                        raise
+                else:
+                    raise RuntimeError("Sequence outcome failure not surfaced")
+                if tick("write_failure")!="not_due_or_locked" or notify.call_count!=1:
+                    raise RuntimeError("Sequence outcome failure caused redispatch")
+        finally:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                    DROP CONSTRAINT IF EXISTS arc_ci_sequence_outcome_failure""")
+        row,claims=snapshot("write_failure")
+        if row.status!="processing" or row.current_step_order!=0 or row.next_run_at is not None or claims!=1:
+            raise RuntimeError("Sequence durable claim lost after outcome failure")
+        receipt["crm_sequence_candidate_concurrent_claim_verified"]=True
+        receipt["crm_sequence_candidate_skip_locked_verified"]=True
+        receipt["crm_sequence_candidate_next_step_verified"]=True
+        receipt["crm_sequence_candidate_uncertain_no_redispatch_verified"]=True
+        receipt["crm_sequence_candidate_outcome_failure_retained_verified"]=True
+        receipt["crm_sequence_candidate_scope_and_unsupported_verified"]=True
+        receipt["crm_sequence_candidate_sql_denials_verified"]=3
+        receipt["crm_sequence_candidate_simulated_dispatches"]=3
+    finally:
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_id==lead,
+                    dedup.c.reminder_key.in_([f"seq_notify:{i}:1" for i in enrollments.values()])))
+                owner.execute(sa.delete(enr).where(enr.c.id.in_(list(enrollments.values()))))
+                owner.execute(sa.delete(step).where(step.c.sequence_id.in_(seq_ids)))
+                owner.execute(sa.delete(seq).where(seq.c.id.in_(seq_ids)))
+                for privilege,target in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON {target} FROM arc_clean_worker")
+                if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Sequence candidate schema or ACL cleanup mismatch")
+    receipt["crm_sequence_notification_candidate_verified"]=True
+    receipt["crm_sequence_candidate_default_scheduler_wired"]=False
+    receipt["crm_sequence_candidate_all_actions_verified"]=False
+    receipt["crm_sequence_candidate_external_delivery_verified"]=False
+
+
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
@@ -5756,6 +5933,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
             if rows[ids["due_enrollment"]][0]!="completed" or rows[ids["due_enrollment"]][1] is None or rows[ids["future_enrollment"]][0]!="active" or rows[ids["future_enrollment"]][1] is not None:
                 raise RuntimeError("CRM committed enrollment state mismatch")
         rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt)
+        rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt)
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
