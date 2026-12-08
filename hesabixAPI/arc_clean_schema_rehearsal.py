@@ -328,6 +328,133 @@ def summarize_explain(conn, statement):
             "planning_ms":report["Planning Time"], "execution_ms":report["Execution Time"]}
 
 
+def rehearse_index_runtime_role(conn, receipt, docs, insert_document):
+    """Exercise a restricted NOLOGIN role using SET LOCAL ROLE in CI only."""
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+
+    receipt["phase"] = "index_runtime_role_preflight"
+    role = conn.execute(sa.text("""
+        SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole,
+               rolreplication, rolbypassrls,
+               pg_has_role('arc_clean_runtime','arc_clean_owner','MEMBER')
+          FROM pg_roles WHERE rolname='arc_clean_runtime'
+    """)).one()
+    if tuple(role)!=(False,False,False,False,False,False,False):
+        raise RuntimeError("Unexpected fixture runtime role attributes")
+    baseline = conn.scalar(sa.select(sa.func.count()).select_from(docs))
+    grants = conn.begin_nested()
+    try:
+        conn.exec_driver_sql("GRANT USAGE ON SCHEMA public TO arc_clean_runtime")
+        conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE ON public.documents TO arc_clean_runtime")
+        if conn.scalar(sa.text("SELECT pg_get_serial_sequence('public.documents','id')"))!="public.documents_id_seq":
+            raise RuntimeError("Unexpected fixture sequence")
+        conn.exec_driver_sql("GRANT USAGE ON SEQUENCE public.documents_id_seq TO arc_clean_runtime")
+
+        def as_runtime():
+            conn.exec_driver_sql("SET LOCAL ROLE arc_clean_runtime")
+            identity = conn.execute(sa.text("SELECT current_user, session_user")).one()
+            if tuple(identity)!=("arc_clean_runtime","arc_clean_owner"):
+                raise RuntimeError("Fixture role switch failed")
+
+        def expect_denied(sql):
+            try:
+                with conn.begin_nested():
+                    as_runtime()
+                    conn.exec_driver_sql(sql)
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="42501":
+                    raise
+            else:
+                raise RuntimeError("Expected restricted-role permission rejection")
+
+        receipt["phase"] = "index_runtime_role_without_execute"
+        expect_denied("SELECT public.arc_person_id_int4_v1_candidate('42')")
+        receipt["index_runtime_role_execute_denial_verified"] = True
+        # Index maintenance is an internal executor operation; do not
+        # assume it performs the same ACL check as explicit SQL calls.
+        without_execute = conn.begin_nested()
+        try:
+            as_runtime()
+            insert_document("CI-runtime-before-grant", {"person_id":42})
+            receipt["index_runtime_role_write_without_execute"] = "accepted"
+        except DBAPIError as exc:
+            if getattr(exc.orig,"pgcode",None)!="42501":
+                raise
+            receipt["index_runtime_role_write_without_execute"] = "permission_denied"
+        finally:
+            if without_execute.is_active:
+                without_execute.rollback()
+        if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_owner":
+            raise RuntimeError("Runtime role leaked after savepoint")
+        conn.exec_driver_sql("GRANT EXECUTE ON FUNCTION public.arc_person_id_int4_v1_candidate(text) TO arc_clean_runtime")
+
+        receipt["phase"] = "index_runtime_role_with_execute"
+        writes = conn.begin_nested()
+        try:
+            as_runtime()
+            acl = conn.execute(sa.text("""
+                SELECT has_function_privilege(current_user,
+                           'public.arc_person_id_int4_v1_candidate(text)','EXECUTE'),
+                       has_table_privilege(current_user,'public.documents','DELETE'),
+                       has_table_privilege(current_user,'public.users','SELECT'),
+                       has_schema_privilege(current_user,'public','CREATE'),
+                       pg_has_role(current_user,'arc_clean_owner','MEMBER')
+            """)).one()
+            if tuple(acl)!=(True,False,False,False,False):
+                raise RuntimeError("Unexpected runtime permission contract")
+            values = conn.execute(sa.text("""
+                SELECT public.arc_person_id_int4_v1_candidate('42'),
+                       public.arc_person_id_int4_v1_candidate('invalid'),
+                       public.arc_person_id_int4_v1_candidate('2147483648')
+            """)).one()
+            if tuple(values)!=(42,None,None):
+                raise RuntimeError("Runtime function result mismatch")
+            good = insert_document("CI-runtime-good", {"person_id":"42"})
+            bad = insert_document("CI-runtime-bad", {"person_id":"invalid"})
+            def lookup():
+                return set(conn.execute(sa.text("""
+                    SELECT id FROM public.documents
+                     WHERE id IN (:good,:bad)
+                       AND public.arc_person_id_int4_v1_candidate(extra_info::jsonb->>'person_id')=42
+                """), {"good":good,"bad":bad}).scalars())
+            if lookup()!={good}:
+                raise RuntimeError("Runtime indexed lookup mismatch")
+            conn.execute(sa.update(docs).where(docs.c.id==bad).values(extra_info={"person_id":42}))
+            if lookup()!={good,bad}:
+                raise RuntimeError("Runtime index update mismatch")
+            conn.execute(sa.update(docs).where(docs.c.id==good).values(extra_info={"person_id":2147483648}))
+            if lookup()!={bad}:
+                raise RuntimeError("Runtime invalid update mismatch")
+            receipt["index_runtime_role_read_write_verified"] = True
+        finally:
+            if writes.is_active:
+                writes.rollback()
+        if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_owner":
+            raise RuntimeError("Runtime role leaked after write rollback")
+        for statement in ("SELECT id FROM public.users LIMIT 1",
+                          "DELETE FROM public.documents WHERE false",
+                          "CREATE TABLE public.arc_runtime_forbidden(id integer)",
+                          "DROP INDEX public.ix_documents_business_person_v1_candidate"):
+            expect_denied(statement)
+        receipt["index_runtime_role_forbidden_operations_verified"] = 4
+    finally:
+        if grants.is_active:
+            grants.rollback()
+    if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_owner" or conn.scalar(sa.select(sa.func.count()).select_from(docs))!=baseline:
+        raise RuntimeError("Role rehearsal rollback changed owner or rows")
+    acl = conn.execute(sa.text("""
+        SELECT has_function_privilege('arc_clean_runtime',
+                   'public.arc_person_id_int4_v1_candidate(text)','EXECUTE'),
+               has_table_privilege('arc_clean_runtime','public.documents','SELECT'),
+               has_sequence_privilege('arc_clean_runtime','public.documents_id_seq','USAGE')
+    """)).one()
+    if tuple(acl)!=(False,False,False):
+        raise RuntimeError("Runtime role grants leaked")
+    receipt["index_runtime_role_rollback_verified"] = True
+    receipt["index_runtime_role_verified"] = True
+
+
 def rehearse_index_transition(conn, receipt, docs, insert_document, invalid, valid):
     """Research-only atomic transition and downgrade safety gate."""
     import sqlalchemy as sa
@@ -455,6 +582,8 @@ def rehearse_index_transition(conn, receipt, docs, insert_document, invalid, val
         if result!={"CI-integer","CI-numeric-string"}:
             raise RuntimeError("Cutover lookup mismatch")
         receipt["index_transition_malformed_writes_verified"] = len(invalid)
+
+        rehearse_index_runtime_role(conn, receipt, docs, insert_document)
 
         receipt["phase"] = "index_transition_downgrade_guard"
         try:

@@ -473,3 +473,29 @@ This does not establish that a committed cleanup or VACUUM would
 make downgrade safe, nor approve either operation. No live cleanup,
 routine role change, Alembic revision or deployment. Runtime role
 qualification remains deferred until the transition gate passes.
+
+## Restricted runtime-role qualification
+
+Run 26 (48029314520) passed the transition and clean downgrade.
+The delete/rebuild diagnostic confirmed zero visible incompatible
+rows but SQLSTATE 22P02 at create_legacy_index; savepoint rollback
+preserved all candidate objects and rows. Both Distribution jobs
+(48029314585) passed. The next fixture provisions a fixed NOLOGIN
+arc_clean_runtime role through the local container administrator,
+with no administrative attributes and no membership in the owner.
+Only the fixture owner can SET ROLE to it; the owner retains its
+existing non-superuser guard. The role test temporarily grants
+schema USAGE, document SELECT/INSERT/UPDATE and document sequence
+USAGE. Verify explicit function call denial before EXECUTE grant;
+record actual insert/index maintenance behavior without EXECUTE
+rather than assume the result. After explicit EXECUTE grant, verify
+function results, valid and malformed inserts, indexed lookup and
+updates under the restricted role. Verify denial of user table read,
+document DELETE, schema CREATE and candidate DROP INDEX. Roll back
+all grants and writes and assert original identity and permissions.
+This is a SET LOCAL ROLE simulation, not a login test or full
+application privilege audit. No RLS or tenant isolation is claimed
+from these table grants; application tenant predicates remain
+necessary. The NOLOGIN role exists only in the disposable container.
+No actual application role is selected or modified, no live access,
+migration revision, historical equivalence or deployment approval.
