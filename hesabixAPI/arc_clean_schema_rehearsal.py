@@ -5020,6 +5020,145 @@ def rehearse_notification_worker_contract(fixture,marker,tables,receipt):
     receipt["worker_full_runtime_role_verified"]=False
 
 
+def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
+    """Exercise the separate draft ledger with committed restricted sessions."""
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+    from datetime import datetime,timedelta,timezone
+    from arc_crm_reminder_recovery_draft import CREATE_LEDGER,TABLE,reserve,record_report,review_candidates
+    receipt["phase"]="crm_recovery_candidate"
+    bid,_,lead,_=ids["enabled"]
+    other_bid,_,other_lead,_=ids["disabled"]
+    created=False
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            schema_before=schema_manifest(owner)
+            security_before=security_manifest(owner,marker)
+            legacy=owner.execute(sa.text("""SELECT id,entity_type,entity_id,reminder_key
+                FROM public.crm_reminder_dedup WHERE business_id=:bid ORDER BY id LIMIT 1"""),
+                {"bid":bid}).one()
+            if owner.scalar(sa.text("SELECT to_regclass(:name)"),{"name":TABLE}) is not None:
+                raise RuntimeError("Unexpected recovery candidate table")
+            owner.exec_driver_sql(CREATE_LEDGER)
+            owner.exec_driver_sql(f"GRANT SELECT,INSERT ON {TABLE} TO arc_clean_worker")
+            owner.exec_driver_sql(f"GRANT UPDATE (state,resolved_at) ON {TABLE} TO arc_clean_worker")
+        created=True
+        with worker.connect() as conn:
+            identity=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
+                pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database')
+                FROM pg_database d WHERE d.datname=current_database()""")).one()
+            if tuple(identity)!=(DATABASE,"arc_clean_worker_login","arc_clean_worker_login",OWNER,marker):
+                raise RuntimeError("Unexpected recovery worker identity")
+            conn.rollback()
+            with conn.begin():
+                if reserve(conn,bid,legacy.entity_type,legacy.entity_id,legacy.reminder_key) is not None:
+                    raise RuntimeError("Historical claim reclaimed")
+                keys={}
+                for key in ("success","uncertain","interrupted"):
+                    keys[key]=reserve(conn,bid,"lead",lead,"ci_recovery:"+key)
+                    if keys[key] is None:
+                        raise RuntimeError("New recovery reservation refused")
+                other=reserve(conn,other_bid,"lead",other_lead,"ci_recovery:other")
+                if other is None:
+                    raise RuntimeError("Second business reservation refused")
+            # Independent observation of the committed claims before reporting.
+            with fixture.connect() as observer:
+                check_fixture(observer,marker,require_empty=False)
+                rows=observer.execute(sa.text(f"SELECT dedup_id,state FROM {TABLE} ORDER BY dedup_id")).all()
+                if dict(rows)!={i:"claimed" for i in [*keys.values(),other]}:
+                    raise RuntimeError("Committed recovery reservations not visible")
+            with conn.begin():
+                if reserve(conn,bid,"lead",lead,"ci_recovery:success") is not None:
+                    raise RuntimeError("Duplicate recovery claim acquired")
+                if not record_report(conn,keys["success"],reported_success=True):
+                    raise RuntimeError("Success report refused")
+                if not record_report(conn,keys["uncertain"],reported_success=False):
+                    raise RuntimeError("Uncertain report refused")
+                if not record_report(conn,other,reported_success=False):
+                    raise RuntimeError("Other business report refused")
+                if record_report(conn,keys["success"],reported_success=False):
+                    raise RuntimeError("Terminal success report overwritten")
+                if record_report(conn,keys["uncertain"],reported_success=True):
+                    raise RuntimeError("Review report overwritten")
+            with conn.begin():
+                now=datetime.now(timezone.utc).replace(tzinfo=None)
+                review=review_candidates(conn,bid,now+timedelta(minutes=1))
+                if {r["dedup_id"]:r["state"] for r in review}!={
+                    keys["uncertain"]:"review_required",keys["interrupted"]:"claimed"
+                }:
+                    raise RuntimeError("Recovery review inventory mismatch")
+                fresh=review_candidates(conn,bid,now-timedelta(days=1))
+                if [r["dedup_id"] for r in fresh]!=[keys["uncertain"]]:
+                    raise RuntimeError("Fresh claim incorrectly classified as stale")
+                if [r["dedup_id"] for r in review_candidates(conn,other_bid,now)]!=[other]:
+                    raise RuntimeError("Recovery review business scope mismatch")
+                if len(review_candidates(conn,bid,now+timedelta(minutes=1),limit=1))!=1:
+                    raise RuntimeError("Recovery review limit ignored")
+                for sql in (f"DELETE FROM {TABLE} WHERE false",
+                            f"UPDATE {TABLE} SET claimed_at=now() WHERE false",
+                            "DELETE FROM public.crm_reminder_dedup WHERE false"):
+                    try:
+                        with conn.begin_nested():
+                            conn.exec_driver_sql(sql)
+                    except DBAPIError as exc:
+                        if getattr(exc.orig,"pgcode",None)!="42501":
+                            raise
+                    else:
+                        raise RuntimeError("Recovery worker unauthorized write allowed")
+            # Simulate transaction interruption between reserve and commit.
+            tx=conn.begin()
+            rolled=reserve(conn,bid,"lead",lead,"ci_recovery:rollback")
+            if rolled is None:
+                raise RuntimeError("Rollback probe claim refused")
+            tx.rollback()
+            with fixture.connect() as observer:
+                check_fixture(observer,marker,require_empty=False)
+                if observer.scalar(sa.text("SELECT count(*) FROM public.crm_reminder_dedup WHERE id=:id"),{"id":rolled}) or observer.scalar(sa.text(f"SELECT count(*) FROM {TABLE} WHERE dedup_id=:id"),{"id":rolled}):
+                    raise RuntimeError("Partial reservation survived rollback")
+            # A failed ledger insert must also roll back its dedup reservation.
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"REVOKE INSERT ON {TABLE} FROM arc_clean_worker")
+            try:
+                with conn.begin():
+                    reserve(conn,bid,"lead",lead,"ci_recovery:ledger_failure")
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="42501":
+                    raise
+            else:
+                raise RuntimeError("Reservation succeeded without ledger insert permission")
+            with fixture.connect() as observer:
+                check_fixture(observer,marker,require_empty=False)
+                if observer.scalar(sa.text("""SELECT count(*) FROM public.crm_reminder_dedup
+                    WHERE business_id=:bid AND reminder_key='ci_recovery:ledger_failure'"""),{"bid":bid}):
+                    raise RuntimeError("Orphan reservation survived ledger failure")
+        receipt["crm_recovery_committed_claims_verified"]=4
+        receipt["crm_recovery_legacy_claim_preserved_verified"]=True
+        receipt["crm_recovery_duplicate_claim_refused_verified"]=True
+        receipt["crm_recovery_terminal_report_immutable_verified"]=True
+        receipt["crm_recovery_stale_and_uncertain_review_verified"]=True
+        receipt["crm_recovery_business_filter_verified"]=True
+        receipt["crm_recovery_rollback_verified"]=True
+        receipt["crm_recovery_ledger_failure_rollback_verified"]=True
+        receipt["crm_recovery_sql_denials_verified"]=3
+    finally:
+        if created:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP TABLE {TABLE}")
+                owner.execute(sa.text("""DELETE FROM public.crm_reminder_dedup
+                    WHERE business_id IN (:bid,:other) AND reminder_key LIKE 'ci_recovery:%'"""),
+                    {"bid":bid,"other":other_bid})
+                if schema_manifest(owner)!=schema_before or security_manifest(owner,marker)!=security_before:
+                    raise RuntimeError("Recovery draft schema or privilege cleanup mismatch")
+    receipt["crm_recovery_candidate_verified"]=True
+    receipt["crm_recovery_candidate_cleanup_verified"]=True
+    receipt["crm_recovery_application_wired"]=False
+    receipt["crm_recovery_live_delivery_verified"]=False
+    receipt["crm_recovery_automatic_retry_authorized"]=False
+
+
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
@@ -5215,6 +5354,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
                     CrmSequenceEnrollment.completed_at,CrmSequenceEnrollment.next_run_at))}
             if rows[ids["due_enrollment"]][0]!="completed" or rows[ids["due_enrollment"]][1] is None or rows[ids["future_enrollment"]][0]!="active" or rows[ids["future_enrollment"]][1] is not None:
                 raise RuntimeError("CRM committed enrollment state mismatch")
+        rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt)
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
