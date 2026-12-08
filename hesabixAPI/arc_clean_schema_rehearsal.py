@@ -5029,8 +5029,22 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
     from unittest.mock import patch
     from types import SimpleNamespace
     import arc_crm_reminder_recovery_draft as recovery
-    from arc_crm_reminder_recovery_draft import (CREATE_LEDGER,TABLE,reserve,record_report,
-        review_candidates,CREATE_TRANSITION_FUNCTION,CREATE_TRANSITION_TRIGGER,GUARD_FUNCTION)
+    from arc_crm_reminder_recovery_draft import (TABLE,reserve,record_report,
+        review_candidates,GUARD_FUNCTION,FIXTURE_ROLE_MAPPING,upgrade_recovery_candidate,
+        downgrade_recovery_candidate)
+    from alembic.operations import Operations
+    from alembic.migration import MigrationContext
+    def operations(conn):
+        return Operations(MigrationContext.configure(conn))
+    def expect_refusal(conn, action, reason):
+        try:
+            with conn.begin_nested():
+                action()
+        except RuntimeError as exc:
+            if reason not in str(exc):
+                raise
+        else:
+            raise RuntimeError("Recovery migration refusal not enforced: "+reason)
     from app.services import crm_automation_service as service
     receipt["phase"]="crm_recovery_candidate"
     bid,uid,lead,task=ids["enabled"]
@@ -5066,12 +5080,45 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                 {"bid":bid}).one()
             if owner.scalar(sa.text("SELECT to_regclass(:name)"),{"name":TABLE}) is not None:
                 raise RuntimeError("Unexpected recovery candidate table")
-            owner.exec_driver_sql(CREATE_LEDGER)
-            owner.exec_driver_sql(CREATE_TRANSITION_FUNCTION)
-            owner.exec_driver_sql(CREATE_TRANSITION_TRIGGER)
-            owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {GUARD_FUNCTION} FROM PUBLIC")
-            owner.exec_driver_sql(f"GRANT SELECT,INSERT (dedup_id) ON {TABLE} TO arc_clean_worker")
-            owner.exec_driver_sql(f"GRANT UPDATE (state) ON {TABLE} TO arc_clean_worker")
+            op=operations(owner)
+            expect_refusal(owner,lambda:upgrade_recovery_candidate(op,release_role_mapping={}),
+                           "Explicit fixture recovery role mapping")
+            # Inject a failure after successful installation, then roll back
+            # the entire savepoint, including trigger and column grants.
+            with owner.begin_nested() as tx:
+                upgrade_recovery_candidate(op,release_role_mapping=FIXTURE_ROLE_MAPPING)
+                tx.rollback()
+            if schema_manifest(owner)!=schema_before or security_manifest(owner,marker)!=security_before:
+                raise RuntimeError("Recovery upgrade rollback mismatch")
+            empty_receipt=upgrade_recovery_candidate(op,release_role_mapping=FIXTURE_ROLE_MAPPING)
+            expect_refusal(owner,lambda:upgrade_recovery_candidate(op,release_role_mapping=FIXTURE_ROLE_MAPPING),
+                           "objects must be absent")
+            # Mutate actual catalog state without changing the expected receipt.
+            for sql in (f"ALTER TABLE {TABLE} DISABLE TRIGGER arc_crm_recovery_transition_guard",
+                        f"GRANT UPDATE (resolved_at) ON {TABLE} TO arc_clean_worker"):
+                with owner.begin_nested() as drift:
+                    owner.exec_driver_sql(sql)
+                    expect_refusal(owner,lambda:downgrade_recovery_candidate(op,
+                        release_role_mapping=FIXTURE_ROLE_MAPPING,upgrade_receipt=empty_receipt),
+                        "catalog or ACL drift")
+                    drift.rollback()
+            # Test rollback of successful downgrade, then a true round trip.
+            with owner.begin_nested() as tx:
+                downgrade_recovery_candidate(op,release_role_mapping=FIXTURE_ROLE_MAPPING,
+                                             upgrade_receipt=empty_receipt)
+                tx.rollback()
+            if owner.scalar(sa.text("SELECT to_regclass(:name)"),{"name":TABLE}) is None:
+                raise RuntimeError("Recovery downgrade rollback lost table")
+            downgrade_recovery_candidate(op,release_role_mapping=FIXTURE_ROLE_MAPPING,
+                                         upgrade_receipt=empty_receipt)
+            if schema_manifest(owner)!=schema_before or security_manifest(owner,marker)!=security_before:
+                raise RuntimeError("Recovery empty downgrade baseline mismatch")
+            upgrade_receipt=upgrade_recovery_candidate(op,release_role_mapping=FIXTURE_ROLE_MAPPING)
+            receipt["crm_recovery_migration_empty_roundtrip_verified"]=True
+            receipt["crm_recovery_migration_upgrade_rollback_verified"]=True
+            receipt["crm_recovery_migration_downgrade_rollback_verified"]=True
+            receipt["crm_recovery_migration_drift_refusals_verified"]=2
+            receipt["crm_recovery_migration_preflight_refusals_verified"]=2
         created=True
         with worker.connect() as conn:
             identity=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
@@ -5100,6 +5147,14 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                 rows=observer.execute(sa.text(f"SELECT dedup_id,state FROM {TABLE} ORDER BY dedup_id")).all()
                 if dict(rows)!={i:"claimed" for i in [*keys.values(),other]}:
                     raise RuntimeError("Committed recovery reservations not visible")
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                expect_refusal(owner,lambda:downgrade_recovery_candidate(operations(owner),
+                    release_role_mapping=FIXTURE_ROLE_MAPPING,upgrade_receipt=upgrade_receipt),
+                    "history exists")
+                if owner.scalar(sa.text(f"SELECT count(*) FROM {TABLE}"))!=4:
+                    raise RuntimeError("Refused downgrade changed recovery history")
+            receipt["crm_recovery_migration_nonempty_refusal_verified"]=True
             with conn.begin():
                 if reserve(conn,bid,"lead",lead,"ci_recovery:success") is not None:
                     raise RuntimeError("Duplicate recovery claim acquired")
@@ -5298,6 +5353,9 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
                 if schema_manifest(owner)!=schema_before or security_manifest(owner,marker)!=security_before:
                     raise RuntimeError("Recovery draft schema or privilege cleanup mismatch")
     receipt["crm_recovery_candidate_verified"]=True
+    receipt["crm_recovery_migration_rehearsal_verified"]=True
+    receipt["crm_recovery_migration_active_graph_unchanged"]=True
+    receipt["crm_recovery_migration_live_authorized"]=False
     receipt["crm_recovery_database_transition_guard_verified"]=True
     receipt["crm_recovery_candidate_cleanup_verified"]=True
     receipt["crm_recovery_application_wired"]=True
