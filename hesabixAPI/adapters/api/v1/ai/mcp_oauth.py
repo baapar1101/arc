@@ -223,15 +223,21 @@ def _valid_redirect_uri(uri: str) -> bool:
 
 
 def _trusted_redirect_uri(uri: str) -> bool:
+    native = {
+        item.strip()
+        for item in get_settings().mcp_oauth_trusted_native_redirect_uris
+        if isinstance(item, str) and item.strip()
+    }
+    if uri in native:
+        return True
     if not _valid_redirect_uri(uri):
         return False
     parsed = urlsplit(uri)
+    if parsed.scheme == "http":
+        # RFC 8252 loopback for native MCP clients (Cursor desktop / Grok Build).
+        return parsed.hostname in {"localhost", "127.0.0.1", "::1"}
     if parsed.scheme != "https":
-        return (
-            not _is_production()
-            and parsed.scheme == "http"
-            and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
-        )
+        return False
     host = (parsed.hostname or "").lower()
     allowed = {item.lower().strip(".") for item in get_settings().mcp_oauth_trusted_redirect_hosts}
     return host in allowed or any(host.endswith("." + domain) for domain in allowed)
