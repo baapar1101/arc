@@ -452,3 +452,24 @@ any application cutover. Application callers still use guarded CASE,
 not the versioned candidate. No Alembic revision or stamp, no production
 approval, no live credentials. Further rollout and complete reference
 data/historical schema qualification remain required.
+
+## Separate clean downgrade from delete/rebuild diagnostic
+
+Run 25 (48028855470) verified create-before-drop, function ACL,
+historical write rejection, five malformed inserts and the unsafe
+downgrade refusal. It failed at index_transition_compatible_restore
+with 22P02 after the fixture rows were deleted inside the same
+transaction. The precise failing DDL step was not recorded; MVCC
+tuple visibility during index creation is a hypothesis, not proven.
+Qualify a genuinely clean downgrade before inserting incompatible
+rows, in a separate savepoint, and assert the candidate state is
+restored afterward. Keep refusal with incompatible rows mandatory.
+Reproduce deletion/rebuild in another savepoint, first asserting
+zero visible incompatible rows, then recording success or the
+specific conversion rejection and DDL step; unexpected errors
+still fail. Always roll back this diagnostic and require all five
+malformed synthetic rows and candidate objects to remain intact.
+This does not establish that a committed cleanup or VACUUM would
+make downgrade safe, nor approve either operation. No live cleanup,
+routine role change, Alembic revision or deployment. Runtime role
+qualification remains deferred until the transition gate passes.

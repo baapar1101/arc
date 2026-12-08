@@ -356,9 +356,13 @@ def rehearse_index_transition(conn, receipt, docs, insert_document, invalid, val
         conn.exec_driver_sql("LOCK TABLE public.documents IN SHARE ROW EXCLUSIVE MODE")
         if incompatible_count():
             raise ValueError("Legacy restore blocked by incompatible JSON")
+        receipt["index_transition_restore_step"] = "create_legacy_index"
         conn.exec_driver_sql(PERFORMANCE_INDEX_DDL["ix_documents_extra_info_person_id"])
+        receipt["index_transition_restore_step"] = "drop_candidate_index"
         conn.exec_driver_sql("DROP INDEX public.ix_documents_business_person_v1_candidate")
+        receipt["index_transition_restore_step"] = "drop_candidate_function"
         conn.exec_driver_sql("DROP FUNCTION public.arc_person_id_int4_v1_candidate(text)")
+        receipt.pop("index_transition_restore_step", None)
 
     receipt["phase"] = "index_transition_preflight"
     if state() != (True,False,False) or document_count()!=len(valid) or incompatible_count()!=0:
@@ -424,6 +428,21 @@ def rehearse_index_transition(conn, receipt, docs, insert_document, invalid, val
         conn.exec_driver_sql("DROP INDEX public.ix_documents_extra_info_person_id")
         if state()!=(False,True,True):
             raise RuntimeError("Index cutover state mismatch")
+        # Qualify the compatible restore BEFORE introducing malformed
+        # tuples. Roll back this successful restore to exercise cutover
+        # and refusal separately, without relying on DELETE visibility.
+        receipt["phase"] = "index_transition_clean_compatible_restore"
+        clean_restore = conn.begin_nested()
+        try:
+            restore_legacy()
+            if state()!=(True,False,False) or document_count()!=len(valid):
+                raise RuntimeError("Clean compatible restore failed")
+            receipt["index_transition_compatible_restore_verified"] = True
+        finally:
+            if clean_restore.is_active:
+                clean_restore.rollback()
+        if state()!=(False,True,True) or document_count()!=len(valid):
+            raise RuntimeError("Clean restore savepoint changed candidate baseline")
         inserted = []
         for label,(extra,_) in invalid.items():
             inserted.append(insert_document("CI-transition-"+label,extra))
@@ -450,14 +469,35 @@ def rehearse_index_transition(conn, receipt, docs, insert_document, invalid, val
             raise RuntimeError("Refused downgrade changed schema or data")
         receipt["index_transition_downgrade_refusal_verified"] = True
 
-        # Remove ONLY the newly inserted, synthetic fixture rows to
-        # exercise the compatible downgrade. Never remediate live rows.
-        conn.execute(sa.delete(docs).where(docs.c.id.in_(inserted)))
-        receipt["phase"] = "index_transition_compatible_restore"
-        restore_legacy()
-        if state()!=(True,False,False) or document_count()!=len(valid):
-            raise RuntimeError("Compatible legacy restore failed")
-        receipt["index_transition_compatible_restore_verified"] = True
+        # Reproduce the prior failing DELETE + rebuild sequence in its
+        # own savepoint. Zero visible invalid rows is not sufficient
+        # proof that a physical index build will succeed. Record actual
+        # behavior without weakening the clean restore assertion.
+        receipt["phase"] = "index_transition_delete_rebuild_diagnostic"
+        deletion_probe = conn.begin_nested()
+        try:
+            conn.execute(sa.delete(docs).where(docs.c.id.in_(inserted)))
+            if incompatible_count()!=0 or document_count()!=len(valid):
+                raise RuntimeError("Synthetic deletion did not clear visible invalid rows")
+            receipt["index_transition_delete_probe_visible_invalid_rows"] = 0
+            receipt["index_transition_delete_probe_phase"] = "restore_legacy"
+            restore_legacy()
+            if state()!=(True,False,False):
+                raise RuntimeError("Unexpected restore state after fixture deletion")
+            receipt["index_transition_delete_probe_rebuild_outcome"] = "success"
+        except DBAPIError as exc:
+            sqlstate = getattr(exc.orig,"pgcode",None)
+            if sqlstate not in ("22P02","22003"):
+                raise
+            receipt["index_transition_delete_probe_rebuild_outcome"] = "conversion_rejected"
+            receipt["index_transition_delete_probe_sqlstate"] = sqlstate
+            receipt["index_transition_delete_probe_failed_step"] = receipt.pop("index_transition_restore_step", None)
+        finally:
+            if deletion_probe.is_active:
+                deletion_probe.rollback()
+        if state()!=(False,True,True) or incompatible_count()!=len(invalid) or document_count()!=len(valid)+len(invalid):
+            raise RuntimeError("Deletion probe rollback lost candidate data or objects")
+        receipt["index_transition_delete_probe_rollback_verified"] = True
     finally:
         if transition.is_active:
             transition.rollback()
