@@ -1733,7 +1733,38 @@ with context.begin_transaction():
     receipt["alembic_candidate_revision_verified"] = True
 
 
-def rehearse_direct_runtime_login(marker, receipt):
+def seed_direct_runtime_login(conn):
+    """Commit only synthetic FK parents for the independent runtime connection."""
+    import sqlalchemy as sa
+    from datetime import date
+    from adapters.db.models.user import User
+    from adapters.db.models.business import Business, BusinessType, BusinessField
+    from adapters.db.models.currency import Currency
+    from adapters.db.models.fiscal_year import FiscalYear
+
+    parents = []
+    def insert(model, **values):
+        table = model.__table__
+        if conn.scalar(sa.select(sa.func.count()).select_from(table)) != 0:
+            raise RuntimeError("Direct login seed requires empty parent table")
+        value = conn.execute(sa.insert(table).values(**values).returning(table.c.id)).scalar_one()
+        parents.append((table, value))
+        return value
+
+    user = insert(User, first_name="CI", email="arc-direct-login@example.invalid",
+                  password_hash="not-a-login-hash", referral_code="arc-direct-login")
+    currency = insert(Currency, name="CI direct login", title="CI direct login",
+                      symbol="CI", code="CI", decimal_places=0)
+    business = insert(Business, name="CI direct login", owner_id=user,
+                      business_type=BusinessType.COMPANY, business_field=BusinessField.SERVICE,
+                      default_currency_id=currency)
+    fiscal = insert(FiscalYear, business_id=business, title="CI direct login year",
+                    start_date=date(2026,1,1), end_date=date(2026,12,31))
+    return parents, {"business_id":business,"fiscal_year_id":fiscal,
+                     "currency_id":currency,"created_by_user_id":user}
+
+
+def rehearse_direct_runtime_login(marker, receipt, references):
     """Connect with separate CI-only credentials, never SET ROLE or live DSNs."""
     import sqlalchemy as sa
     from sqlalchemy.exc import DBAPIError
@@ -1786,6 +1817,43 @@ def rehearse_direct_runtime_login(marker, receipt):
                 else:
                     raise RuntimeError("Direct runtime login unexpectedly privileged")
             receipt["direct_runtime_login_denials_verified"] = 4
+
+            receipt["phase"] = "direct_runtime_login_writes"
+            from datetime import date
+            from adapters.db.models.document import Document
+            table = Document.__table__
+            person_expr = transaction_safe_document_person_id(conn, table.c.extra_info)
+            def write(code, extra):
+                return conn.execute(sa.insert(table).values(
+                    **references, code=code, document_date=date(2026,1,1),
+                    document_type="CI", extra_info=extra
+                ).returning(table.c.id)).scalar_one()
+
+            valid = write("CI-direct-valid", {"person_id":"42"})
+            malformed = write("CI-direct-malformed", {"person_id":"invalid"})
+            overflow = write("CI-direct-overflow", {"person_id":2147483648})
+            def lookup():
+                return set(conn.scalars(sa.select(table.c.id).where(
+                    table.c.business_id==references["business_id"], person_expr==42)))
+            if lookup()!={valid}:
+                raise RuntimeError("Direct login indexed insert mismatch")
+            if conn.execute(sa.update(table).where(table.c.id==malformed)
+                    .values(extra_info={"person_id":42})).rowcount!=1:
+                raise RuntimeError("Direct login valid update failed")
+            if lookup()!={valid,malformed}:
+                raise RuntimeError("Direct login indexed valid update mismatch")
+            if conn.execute(sa.update(table).where(table.c.id==valid)
+                    .values(extra_info={"person_id":2147483648})).rowcount!=1:
+                raise RuntimeError("Direct login malformed update failed")
+            if lookup()!={malformed}:
+                raise RuntimeError("Direct login indexed malformed update mismatch")
+            rows = dict(conn.execute(sa.select(table.c.id, person_expr).where(
+                table.c.id.in_([valid,malformed,overflow]))).all())
+            if rows!={valid:None,malformed:42,overflow:None}:
+                raise RuntimeError("Direct login conversion result mismatch")
+            receipt["direct_runtime_login_insert_cases_verified"] = 3
+            receipt["direct_runtime_login_update_cases_verified"] = 2
+            receipt["direct_runtime_login_write_verified"] = True
             conn.rollback()
     finally:
         engine.dispose()
@@ -1830,6 +1898,7 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
         )):
             raise RuntimeError("Unexpected committed rehearsal baseline")
         migration.rollback()
+        parents = []
         try:
             with migration.begin():
                 check_fixture(migration, marker, require_empty=False)
@@ -1837,9 +1906,17 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
                 upgrade_candidate(operations(migration))
                 if state(migration)!=(False,True,True):
                     raise RuntimeError("Candidate installation mismatch")
-                migration.exec_driver_sql("GRANT SELECT ON public.documents TO arc_clean_runtime")
+                parents, references = seed_direct_runtime_login(migration)
+                migration.exec_driver_sql("GRANT SELECT, INSERT, UPDATE ON public.documents TO arc_clean_runtime")
+                if migration.scalar(sa.text("SELECT pg_get_serial_sequence('public.documents','id')"))!="public.documents_id_seq":
+                    raise RuntimeError("Unexpected fixture document sequence")
+                migration.exec_driver_sql("GRANT USAGE ON SEQUENCE public.documents_id_seq TO arc_clean_runtime")
             receipt["phase"] = "committed_schema_direct_runtime_login"
-            rehearse_direct_runtime_login(marker, receipt)
+            rehearse_direct_runtime_login(marker, receipt, references)
+            with migration.begin():
+                if migration.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM public.documents)")):
+                    raise RuntimeError("Direct runtime login rollback left documents")
+            receipt["direct_runtime_login_write_rollback_verified"] = True
             receipt["phase"] = "committed_schema_independent_readers"
             with fixture.connect() as reader, fixture.connect() as second:
                 try:
@@ -1893,7 +1970,15 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
             migration.rollback()
             with migration.begin():
                 check_fixture(migration, marker, require_empty=False)
-                migration.exec_driver_sql("REVOKE SELECT ON public.documents FROM arc_clean_runtime")
+                migration.exec_driver_sql("REVOKE SELECT, INSERT, UPDATE ON public.documents FROM arc_clean_runtime")
+                migration.exec_driver_sql("REVOKE USAGE ON SEQUENCE public.documents_id_seq FROM arc_clean_runtime")
+                if migration.scalar(sa.text("SELECT EXISTS (SELECT 1 FROM public.documents)")):
+                    raise RuntimeError("Refusing cleanup while runtime documents remain")
+                for table, value in reversed(parents):
+                    if migration.execute(sa.delete(table).where(table.c.id==value)).rowcount!=1:
+                        raise RuntimeError("Direct runtime seed cleanup mismatch")
+                    if migration.scalar(sa.select(sa.func.count()).select_from(table))!=0:
+                        raise RuntimeError("Direct runtime seed cleanup left rows")
                 current = state(migration)
                 if current==(False,True,True):
                     downgrade_candidate(operations(migration))
@@ -1908,10 +1993,18 @@ def rehearse_committed_schema_coordination(fixture, marker, receipt):
                 "SELECT to_regclass('public.alembic_version') IS NULL"
             )) is not True:
                 raise RuntimeError("Committed rehearsal cleanup incomplete")
-            if observer.scalar(sa.text("""
-                SELECT has_table_privilege('arc_clean_login','public.documents','SELECT')
-            """)) is not False:
+            grants = observer.execute(sa.text("""
+                SELECT has_table_privilege('arc_clean_login','public.documents','SELECT'),
+                       has_table_privilege('arc_clean_login','public.documents','INSERT'),
+                       has_table_privilege('arc_clean_login','public.documents','UPDATE'),
+                       has_sequence_privilege('arc_clean_login','public.documents_id_seq','USAGE')
+            """)).one()
+            if tuple(grants)!=(False,False,False,False):
                 raise RuntimeError("Direct login fixture grant leaked")
+            if any(observer.scalar(sa.select(sa.func.count()).select_from(table))!=0
+                   for table,_ in parents):
+                raise RuntimeError("Direct login seed rows visible after cleanup")
+        receipt["direct_runtime_login_seed_cleanup_verified"] = True
         receipt["direct_runtime_login_grant_cleanup_verified"] = True
         receipt["committed_schema_cleanup_verified"] = True
     receipt["committed_schema_coordination_verified"] = True
