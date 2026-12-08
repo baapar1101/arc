@@ -9,7 +9,7 @@ from sqlalchemy.orm import Query, aliased
 from adapters.api.v1.schemas import QueryInfo
 from adapters.db.models.document import Document
 from adapters.db.models.person import Person
-from app.core.document_person_id_expression import guarded_document_person_id
+from app.core.document_person_id_expression import application_document_person_id
 from app.services.sort_resolution import effective_sort_specs, query_info_for_sort
 
 # فیلدهای مجاز برای لیست/جستجوی فاکتورها (UI: طرف حساب / مبلغ کل و ستون‌های سند)
@@ -46,11 +46,10 @@ def invoice_search_sort_specs(query_info: QueryInfo) -> List[Tuple[str, bool]]:
 def apply_invoice_search_ordering(q: Query, query_info: QueryInfo, *, extra_info_person_id_expr=None) -> Query:
 	specs = invoice_search_sort_specs(query_info)
 	_extra_info_jb = cast(Document.extra_info, JSONB)
-	person_id_expr = extra_info_person_id_expr
-	if person_id_expr is None:
-		person_id_expr = guarded_document_person_id(Document.extra_info)
-
 	needs_person = any(name == "counterparty" for name, _ in specs)
+	person_id_expr = extra_info_person_id_expr
+	if needs_person and person_id_expr is None:
+		person_id_expr = application_document_person_id(q.session, Document.extra_info)
 	# Search may already join Person. A distinct ORM alias avoids an
 	# ambiguous duplicate FROM entry while retaining tenant scoping.
 	counterparty = aliased(Person)
