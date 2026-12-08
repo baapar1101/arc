@@ -524,3 +524,63 @@ migration or lock-duration benchmark, no actual runtime role mapping.
 The previous 42501 test establishes the importance of EXECUTE even
 for index maintenance. The active Alembic head and query wiring remain
 unchanged. No live access, approval, archive restore or deployment.
+
+
+## Managed staging readiness audit (2026-12-08)
+
+The direct-runtime login/write gates, mandatory isolated revision mapping,
+locked preflight and downgrade privilege revalidation passed in clean-schema
+runs 53, 55, 57, 59, 60 and 62. Run 62 (48091789603) verified two downgrade
+role-drift refusals; Distribution 301 (48091789311) passed.
+
+Read-only Neon catalog inspection on project arc-staging-postgres showed
+both staging and arc-restore-rehearsal-6695d52-20261208 ready on PostgreSQL
+17.12. Both arc_staging databases reported zero public ordinary/partitioned
+tables, no documents table, no alembic_version, no legacy/candidate person
+index and no candidate function. The only listed PostgreSQL login is
+arc_staging_owner; its current/session identity matches and it has CREATEDB,
+CREATEROLE, REPLICATION and BYPASSRLS, but not SUPERUSER. It is NOT the
+restricted runtime role from CI. The restore branch reports vector 0.8.7
+available but not installed, along with pgcrypto and uuid-ossp available
+but not installed. Availability is not proof of installation permission,
+extension behavior or application compatibility. No credentials, user data,
+role creation, extension installation, schema changes or stamps were used.
+
+### Release decision: empty target, not historical index cutover
+
+Do not apply the isolated candidate revision to either empty branch.
+The historical root assumes existing tables; neither a full upgrade from
+base nor stamping a model-created schema at head is an approved bootstrap.
+The clean-model rehearsal is evidence of internal consistency, not of
+historical equivalence. Keep the active graph unchanged and the
+ARC_PERSON_INDEX_ENABLED flag false until the baseline is qualified.
+
+The following gates are required in sequence:
+1. Establish a reviewed empty-database baseline definition, including
+   effective migration-only objects, complete approved reference data,
+   extension requirements and future revision semantics. Do not reuse
+   synthetic CI reference names as production seed values.
+2. Qualify the baseline in disposable PostgreSQL; compare against an
+   independently authenticated historical schema source if available.
+   Account for extension and function privileges, catalog definitions,
+   constraints, triggers, views, sequences, defaults and indexes.
+3. Choose an explicit migration identity, restricted application login
+   and grant role for the managed provider. Verify effective privileges and
+   provider-specific inherited roles through separately authenticated
+   sessions; do not assume the CI role attributes fit Neon.
+4. Rehearse extension installation and embedding behavior in a disposable
+   target. Select pgvector or a qualified JSON fallback based on actual
+   capabilities and application parity, not an absent extension alone.
+5. Obtain approval for a specific disposable managed branch and reviewed
+   bootstrap artifact; confirm target identity and emptiness immediately
+   before writes. Verify full schema, reference data, ACLs, version
+   semantics and runtime operations; no stamp by assumption.
+6. Only after these gates pass, prepare the staging migration/deployment
+   plan, recovery checkpoint, lock budget, backend feature flag and
+   end-to-end smoke tests. The historical person-index transition remains
+   a separate conditional operation for a database that actually has its
+   exact historical baseline.
+
+The audit is a point-in-time observation, not authorization or a deployment
+receipt. No Neon or Vercel resources were modified. No official Alembic
+revision was added to the active graph.
