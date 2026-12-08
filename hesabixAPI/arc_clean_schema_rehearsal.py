@@ -328,6 +328,145 @@ def summarize_explain(conn, statement):
             "planning_ms":report["Planning Time"], "execution_ms":report["Execution Time"]}
 
 
+def rehearse_index_transition(conn, receipt, docs, insert_document, invalid, valid):
+    """Research-only atomic transition and downgrade safety gate."""
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+
+    def state():
+        return tuple(conn.execute(sa.text("""
+            SELECT to_regclass('public.ix_documents_extra_info_person_id') IS NOT NULL,
+                   to_regclass('public.ix_documents_business_person_v1_candidate') IS NOT NULL,
+                   to_regprocedure('public.arc_person_id_int4_v1_candidate(text)') IS NOT NULL
+        """)).one())
+
+    def document_count():
+        return conn.scalar(sa.select(sa.func.count()).select_from(docs))
+
+    def incompatible_count():
+        return conn.scalar(sa.text("""
+            SELECT count(*) FROM public.documents
+             WHERE pg_catalog.pg_input_is_valid(extra_info::jsonb->>'person_id',
+                                                 'pg_catalog.int4') IS FALSE
+        """))
+
+    def restore_legacy():
+        # Prevent new incompatible writes between check and recreation.
+        # This is a blocking transactional rehearsal, not online DDL.
+        conn.exec_driver_sql("LOCK TABLE public.documents IN SHARE ROW EXCLUSIVE MODE")
+        if incompatible_count():
+            raise ValueError("Legacy restore blocked by incompatible JSON")
+        conn.exec_driver_sql(PERFORMANCE_INDEX_DDL["ix_documents_extra_info_person_id"])
+        conn.exec_driver_sql("DROP INDEX public.ix_documents_business_person_v1_candidate")
+        conn.exec_driver_sql("DROP FUNCTION public.arc_person_id_int4_v1_candidate(text)")
+
+    receipt["phase"] = "index_transition_preflight"
+    if state() != (True,False,False) or document_count()!=len(valid) or incompatible_count()!=0:
+        raise RuntimeError("Unexpected index transition baseline")
+    transition = conn.begin_nested()
+    try:
+        conn.exec_driver_sql("LOCK TABLE public.documents IN SHARE ROW EXCLUSIVE MODE")
+        receipt["phase"] = "index_transition_install"
+        conn.exec_driver_sql("""
+            CREATE FUNCTION public.arc_person_id_int4_v1_candidate(value text)
+            RETURNS integer
+            LANGUAGE plpgsql IMMUTABLE STRICT PARALLEL UNSAFE SECURITY INVOKER
+            SET search_path = pg_catalog
+            AS $function$
+            BEGIN
+                RETURN value::integer;
+            EXCEPTION WHEN invalid_text_representation OR numeric_value_out_of_range THEN
+                RETURN NULL;
+            END;
+            $function$
+        """)
+        conn.exec_driver_sql("REVOKE ALL ON FUNCTION public.arc_person_id_int4_v1_candidate(text) FROM PUBLIC")
+        conn.exec_driver_sql("""
+            CREATE INDEX ix_documents_business_person_v1_candidate
+              ON public.documents
+              (business_id, public.arc_person_id_int4_v1_candidate(extra_info::jsonb->>'person_id'))
+        """)
+        routine_ok = conn.scalar(sa.text("""
+            SELECT p.provolatile='i' AND p.proisstrict AND NOT p.prosecdef
+                   AND p.proparallel='u'
+                   AND p.proconfig @> ARRAY['search_path=pg_catalog']::text[]
+                   AND NOT EXISTS (
+                       SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+                        WHERE a.grantee=0 AND a.privilege_type='EXECUTE'
+                   )
+              FROM pg_proc p
+             WHERE p.oid=to_regprocedure('public.arc_person_id_int4_v1_candidate(text)')
+        """))
+        index_ok = conn.scalar(sa.text("""
+            SELECT i.indisvalid AND i.indisready AND NOT i.indisunique
+                   AND i.indnkeyatts=2 AND i.indnatts=2
+                   AND i.indpred IS NULL AND i.indexprs IS NOT NULL
+              FROM pg_index i
+             WHERE i.indexrelid=to_regclass('public.ix_documents_business_person_v1_candidate')
+               AND i.indrelid=to_regclass('public.documents')
+        """))
+        if routine_ok is not True or index_ok is not True or state()!=(True,True,True):
+            raise RuntimeError("New index/function contract not satisfied")
+        receipt["index_transition_create_before_drop_verified"] = True
+        receipt["index_transition_routine_acl_verified"] = True
+        # The old expression still rejects malformed writes while both
+        # indexes coexist. Demonstrate the required cutover ordering.
+        try:
+            with conn.begin_nested():
+                insert_document("CI-transition-before", {"person_id":"invalid"})
+        except DBAPIError as exc:
+            if getattr(exc.orig,"pgcode",None)!="22P02":
+                raise
+        else:
+            raise RuntimeError("Expected historical index write rejection")
+        receipt["index_transition_old_index_blocks_writes_verified"] = True
+        receipt["phase"] = "index_transition_cutover"
+        conn.exec_driver_sql("DROP INDEX public.ix_documents_extra_info_person_id")
+        if state()!=(False,True,True):
+            raise RuntimeError("Index cutover state mismatch")
+        inserted = []
+        for label,(extra,_) in invalid.items():
+            inserted.append(insert_document("CI-transition-"+label,extra))
+        if incompatible_count()!=len(invalid) or document_count()!=len(valid)+len(invalid):
+            raise RuntimeError("Cutover data contract mismatch")
+        result = set(conn.execute(sa.text("""
+            SELECT code FROM public.documents
+             WHERE public.arc_person_id_int4_v1_candidate(extra_info::jsonb->>'person_id')=42
+        """)).scalars())
+        if result!={"CI-integer","CI-numeric-string"}:
+            raise RuntimeError("Cutover lookup mismatch")
+        receipt["index_transition_malformed_writes_verified"] = len(invalid)
+
+        receipt["phase"] = "index_transition_downgrade_guard"
+        try:
+            with conn.begin_nested():
+                restore_legacy()
+        except ValueError as exc:
+            if str(exc)!="Legacy restore blocked by incompatible JSON":
+                raise
+        else:
+            raise RuntimeError("Unsafe legacy restore was allowed")
+        if state()!=(False,True,True) or incompatible_count()!=len(invalid):
+            raise RuntimeError("Refused downgrade changed schema or data")
+        receipt["index_transition_downgrade_refusal_verified"] = True
+
+        # Remove ONLY the newly inserted, synthetic fixture rows to
+        # exercise the compatible downgrade. Never remediate live rows.
+        conn.execute(sa.delete(docs).where(docs.c.id.in_(inserted)))
+        receipt["phase"] = "index_transition_compatible_restore"
+        restore_legacy()
+        if state()!=(True,False,False) or document_count()!=len(valid):
+            raise RuntimeError("Compatible legacy restore failed")
+        receipt["index_transition_compatible_restore_verified"] = True
+    finally:
+        if transition.is_active:
+            transition.rollback()
+    if state()!=(True,False,False) or document_count()!=len(valid):
+        raise RuntimeError("Transition rollback changed baseline")
+    receipt["index_transition_rollback_verified"] = True
+    receipt["index_transition_verified"] = True
+
+
 def rehearse_performance_data_contract(conn, receipt):
     """Exercise actual document writes under the historical expression index."""
     import sqlalchemy as sa
@@ -882,6 +1021,8 @@ def rehearse_performance_data_contract(conn, receipt):
     if conn.scalar(sa.select(sa.func.count()).select_from(docs)) != len(valid):
         raise RuntimeError("Candidate rollback left synthetic documents")
     receipt["safe_expression_candidate_rolled_back"] = True
+
+    rehearse_index_transition(conn, receipt, docs, insert_document, invalid, valid)
 
 
 def rehearse_performance_objects(fixture, marker, receipt):

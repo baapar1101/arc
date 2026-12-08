@@ -422,3 +422,33 @@ isolated causal measurement of key order. No data policy, production
 index selection, routine migration or application wiring is approved.
 The existing STABLE guarded query is still independent of the
 research-only function. No live writes or historical equivalence.
+
+## Atomic index transition and downgrade design
+
+Run 24 (48028277837) verified the tenant-skew composite strategy:
+30 identical scoped results despite 3000 other-tenant matching IDs;
+single partial index 0.369 ms / 90112 bytes / 86 shared hits, full
+composite 0.028 ms / 81920 bytes / 33 shared hits, with the composite
+also used without the partial predicate. Estimated costs were 88.22
+and 328.72 respectively; single warm measurements and the updated
+versus freshly built index sizes are not controlled benchmarks.
+Distribution 48028277820 passed both jobs. Prefer the full composite
+as the next research candidate, not as an approved production index.
+The new rollback-only rehearsal starts with the historical index.
+It acquires a write-blocking table lock, creates a separately named
+versioned candidate routine and index, verifies routine semantics
+flags, revocation of PUBLIC EXECUTE, and valid index before dropping
+the old index. Demonstrate that old-index coexistence still rejects
+malformed values; after cutover all five synthetic invalid cases
+can be stored and valid lookups are unchanged. Downgrade checks for
+incompatible IDs under a write-blocking lock and refuses without
+changing schema or data. Only the five newly inserted fixture rows
+are removed to test a compatible downgrade, then the entire experiment
+rolls back. No live cleanup or automatic downgrade. This is blocking
+transactional DDL, not concurrent index creation or a lock-duration
+test. Runtime application-role EXECUTE grants and cross-role writes
+are not qualified; an explicit least-privilege grant must precede
+any application cutover. Application callers still use guarded CASE,
+not the versioned candidate. No Alembic revision or stamp, no production
+approval, no live credentials. Further rollout and complete reference
+data/historical schema qualification remain required.
