@@ -55351,16 +55351,17 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
 
   @override
-  String get aiPetTeaserBubble => 'یه پلن هوش مصنوعی فعال کن تا کمکت کنم!';
+  String get aiPetTeaserBubble =>
+      'پلانێکی زیرەکی دەستکرد چالاک بکە تا لە حسابەکان یارمەتیت بدەم.';
 
   @override
-  String get aiPetTeaserCta => 'امتحانش کن';
+  String get aiPetTeaserCta => 'تاقیکردنەوە';
 
   @override
-  String get aiPetTeaserTooltip => 'همراه هوشمند منتظرته';
+  String get aiPetTeaserTooltip => 'هاوڕێی زیرەک چاوەڕێی تۆیە';
 
   @override
-  String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+  String get aiPetOtherAttention => 'گفتوگۆیەکی تر چاوەڕێی تۆیە';
 
   @override
   String get aSystemConfigurationPageShowUnverifiedContactReminder =>
@@ -55381,6 +55382,28 @@ class AppLocalizationsCkb extends AppLocalizations {
   @override
   String get unverifiedContactBannerMobile =>
       'تکایە ژمارەی مۆبایلت پشتڕاست بکەرەوە. بۆ بەردەوامبوون کرتە بکە.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
+
+  @override
+  String get aiPetDismissTeaser => 'شاردنەوەی ئەم بیرخستنەوەیە';
+
+  @override
+  String get aiPetResetPosition => 'گەڕاندنەوەی شوێن';
+
+  @override
+  String get aiPetTapHint =>
+      'کرتە بۆ کردارەکان، ڕاکێشان بۆ گواستنەوە، پەنجەدانان بۆ ڕێکخستن. پەسەندکردن لە گفتوگۆ دەکرێت.';
 
   @override
   String get docStudioTitle => 'Document design studio';

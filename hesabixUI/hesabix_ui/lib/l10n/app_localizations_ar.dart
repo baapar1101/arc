@@ -54853,6 +54853,28 @@ class AppLocalizationsAr extends AppLocalizations {
       'يرجى تأكيد رقم جوالك. اضغط هنا للمتابعة.';
 
   @override
+  String get aiDesktopWorkingBanner => 'الذكاء الاصطناعي يعمل على سطح المكتب';
+
+  @override
+  String get aiDesktopStop => 'إيقاف';
+
+  @override
+  String get aiToolSearchUiLocations => 'البحث في التطبيق';
+
+  @override
+  String get aiToolGuideUser => 'إرشاد على الشاشة';
+
+  @override
+  String get aiPetDismissTeaser => 'إخفاء هذا التذكير';
+
+  @override
+  String get aiPetResetPosition => 'إعادة الموضع';
+
+  @override
+  String get aiPetTapHint =>
+      'انقر لفتح الإجراءات، اسحب للنقل، اضغط مطولاً للإعدادات. الموافقات تُفتح في المحادثة.';
+
+  @override
   String get docStudioTitle => 'Document design studio';
 
   @override

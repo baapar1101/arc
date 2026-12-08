@@ -12,6 +12,7 @@ import '../../services/marketplace_service.dart';
 import '../../widgets/marketplace/plugin_marketplace_utils.dart';
 import '../../widgets/permission/access_denied_page.dart';
 import '../../theme/tokens/extensions.dart';
+import '../../widgets/ai/desktop/ai_ui_registry.dart';
 
 /// شناسهٔ سکشن «گزارش‌های ووکامرس» در فهرست گزارش‌ها؛ با `?section=` در مسیر `reports` هماهنگ است.
 const String kReportsSectionWooCommerce = 'woocommerce_reports';
@@ -574,7 +575,9 @@ class _ReportsPageState extends State<ReportsPage> {
     final disabledFg = cs.onSurfaceVariant.withValues(alpha: 0.75);
     final fg = canOpen ? cs.onSurface : disabledFg;
     final iconColor = canOpen ? cs.primary : disabledFg;
-    return InkWell(
+    return AiUiAnchor(
+      id: 'report.${item.key}',
+      child: InkWell(
       borderRadius: BorderRadius.circular(catalog.itemRadius),
       onTap: canOpen
           ? () => _openReport(context, item)
@@ -633,6 +636,7 @@ class _ReportsPageState extends State<ReportsPage> {
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -651,7 +655,9 @@ class _ReportsPageState extends State<ReportsPage> {
     final titleColor = canOpen
         ? cs.onSurface
         : cs.onSurfaceVariant.withValues(alpha: 0.9);
-    final tile = ListTile(
+    final tile = AiUiAnchor(
+      id: 'report.${item.key}',
+      child: ListTile(
       enabled: canOpen,
       dense: true,
       visualDensity: VisualDensity.compact,
@@ -705,6 +711,7 @@ class _ReportsPageState extends State<ReportsPage> {
       onTap: canOpen
           ? () => _openReport(context, item)
           : () => _showAccessDenied(context, t),
+    ),
     );
 
     if (!wrapInCard) return tile;

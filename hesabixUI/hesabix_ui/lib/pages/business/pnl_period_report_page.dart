@@ -16,6 +16,7 @@ import '../../utils/snackbar_helper.dart';
 import 'package:hesabix_ui/services/bytes_export/bytes_export_service.dart';
 import 'package:hesabix_ui/core/hesabix_back.dart';
 import 'package:hesabix_ui/theme/semantic_color_resolver.dart';
+import 'package:hesabix_ui/widgets/ai/desktop/ai_ui_registry.dart';
 
 class PnlPeriodReportPage extends StatefulWidget {
   final int businessId;
@@ -240,19 +241,22 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
       backgroundColor: cs.surface,
       appBar: AppBar(
         leading: hesabixBackAppBarLeading(context, businessId: widget.businessId),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(t.reportsPnlPeriodTitle, style: TextStyle(fontSize: 18)),
-            Text(
-              t.reportsPnlPeriodSubtitle,
-              style: TextStyle(
-                fontSize: 12,
-                color: cs.onSurface.withValues(alpha: 0.65),
-                fontWeight: FontWeight.w400,
+        title: AiUiAnchor(
+          id: 'report.pnl_period',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.reportsPnlPeriodTitle, style: TextStyle(fontSize: 18)),
+              Text(
+                t.reportsPnlPeriodSubtitle,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: cs.onSurface.withValues(alpha: 0.65),
+                  fontWeight: FontWeight.w400,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           PopupMenuButton<String>(

@@ -1,10 +1,10 @@
 """وضعیت همراه شناور AI از روی runهای فعال کاربر."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta
-from typing import Any, Optional
+from datetime import datetime, timedelta, timezone
+from typing import Any, Optional, Protocol
 
-from sqlalchemy import and_, or_
+from sqlalchemy import and_, func, or_
 from sqlalchemy.orm import Session
 
 from adapters.db.models.ai_agent_run import AIAgentRun, AIAgentRunStatus
@@ -43,6 +43,24 @@ _READY_WINDOW = timedelta(minutes=20)
 _ACTIVITY_LIMIT = 20
 _STALE_APPROVAL_STOP = "stale_approval"
 
+_PHASE_KEYS = {
+    "gather_context": ("PET_PHASE_GATHER_CONTEXT", "Reading your books"),
+    "agent_loop": ("PET_PHASE_AGENT_LOOP", "Working on it"),
+    "synthesize": ("PET_PHASE_SYNTHESIZE", "Writing the answer"),
+    "persist": ("PET_PHASE_PERSIST", "Saving"),
+    "done": ("PET_PHASE_DONE", "Done"),
+    "error": ("PET_PHASE_ERROR", "Stopped"),
+    "interrupted": ("PET_PHASE_INTERRUPTED", "Paused"),
+}
+
+
+class _Translator(Protocol):
+    def t(self, key: str, default: str | None = None) -> str: ...
+
+
+def _utc_naive_now() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
 
 def pet_status_for_run(
     *,
@@ -79,6 +97,16 @@ def pick_aggregate_pet_status(statuses: list[str]) -> str:
     return best
 
 
+def localize_pet_phase(phase: Optional[str], translator: Optional[_Translator]) -> str:
+    raw = (phase or "").strip()
+    if not raw:
+        return ""
+    key, default = _PHASE_KEYS.get(raw, (None, raw))
+    if translator is None or key is None:
+        return default
+    return translator.t(key, default=default)
+
+
 def _headline_for_item(
     *,
     pet_status: str,
@@ -86,6 +114,7 @@ def _headline_for_item(
     phase: Optional[str],
     approval_ops: list[dict[str, Any]],
     stop_message: Optional[str],
+    translator: Optional[_Translator] = None,
 ) -> str:
     if pet_status == PET_STATUS_NEEDS_INPUT:
         for op in approval_ops:
@@ -96,7 +125,10 @@ def _headline_for_item(
     if pet_status == PET_STATUS_BLOCKED and stop_message:
         return stop_message
     if phase and pet_status == PET_STATUS_RUNNING:
-        return f"{title} · {phase}"
+        label = localize_pet_phase(phase, translator)
+        if title and label:
+            return f"{title} · {label}"
+        return label or title
     return title
 
 
@@ -111,41 +143,50 @@ def _stop_message_from_row(row: AIAgentRun) -> Optional[str]:
         return None
     if not isinstance(budget, dict):
         return None
-    message = budget.get("stop_message_fa")
+    message = budget.get("stop_message_fa") or budget.get("stop_message")
     return str(message) if message else None
 
 
-def _latest_approval_ops(db: Session, session_id: int) -> list[dict[str, Any]]:
-    msg = (
-        db.query(AIChatMessage)
+def _approval_ops_by_session(db: Session, session_ids: list[int]) -> dict[int, list[dict[str, Any]]]:
+    if not session_ids:
+        return {}
+    latest_ids = (
+        db.query(func.max(AIChatMessage.id))
         .filter(
-            AIChatMessage.session_id == session_id,
+            AIChatMessage.session_id.in_(session_ids),
             AIChatMessage.role == MessageRole.ASSISTANT.value,
         )
-        .order_by(AIChatMessage.id.desc())
-        .first()
+        .group_by(AIChatMessage.session_id)
     )
-    if msg is None:
-        return []
-    return extract_pending_approval_ops(parse_json_field(msg.function_results))
+    rows = (
+        db.query(AIChatMessage)
+        .filter(AIChatMessage.id.in_(latest_ids))
+        .all()
+    )
+    out: dict[int, list[dict[str, Any]]] = {}
+    for msg in rows:
+        out[int(msg.session_id)] = extract_pending_approval_ops(
+            parse_json_field(msg.function_results)
+        )
+    return out
 
 
 def _item_from_row(
-    db: Session,
     row: AIAgentRun,
     session: AIChatSession,
+    *,
+    approval_ops: list[dict[str, Any]],
+    translator: Optional[_Translator] = None,
 ) -> dict[str, Any]:
     live = agent_run_hub.is_live(row.run_id)
     fresh = is_running_row_fresh(row.updated_at)
     pet_status = pet_status_for_run(status=row.status, live=live, fresh=fresh)
-    approval_ops: list[dict[str, Any]] = []
-    if pet_status == PET_STATUS_NEEDS_INPUT:
-        approval_ops = _latest_approval_ops(db, session.id)
     can_continue = row.status in AIAgentRunStatus.RESUMABLE or (
         row.status == AIAgentRunStatus.RUNNING and not live and not fresh
     )
     stop_message = _stop_message_from_row(row)
     title = session.title or ""
+    phase_label = localize_pet_phase(row.phase, translator)
     return {
         "session_id": session.id,
         "title": title,
@@ -155,12 +196,14 @@ def _item_from_row(
         "live": live,
         "can_continue": bool(can_continue),
         "phase": row.phase,
+        "phase_label": phase_label,
         "headline": _headline_for_item(
             pet_status=pet_status,
             title=title,
             phase=row.phase,
             approval_ops=approval_ops,
             stop_message=stop_message,
+            translator=translator,
         ),
         "stop_message_fa": stop_message,
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
@@ -174,8 +217,9 @@ def list_pet_activity(
     user_id: int,
     business_id: int,
     limit: int = _ACTIVITY_LIMIT,
+    translator: Optional[_Translator] = None,
 ) -> dict[str, Any]:
-    cutoff = datetime.utcnow() - _READY_WINDOW
+    cutoff = _utc_naive_now() - _READY_WINDOW
     rows = (
         db.query(AIAgentRun, AIChatSession)
         .join(AIChatSession, AIChatSession.id == AIAgentRun.session_id)
@@ -195,8 +239,9 @@ def list_pet_activity(
         .all()
     )
 
+    pending_session_ids: list[int] = []
+    prelim: list[tuple[AIAgentRun, AIChatSession, str]] = []
     seen_sessions: set[int] = set()
-    items: list[dict[str, Any]] = []
     for row, session in rows:
         if session.id in seen_sessions:
             continue
@@ -205,16 +250,33 @@ def list_pet_activity(
             and (row.stop_reason or "") == _STALE_APPROVAL_STOP
         ):
             continue
-        item = _item_from_row(db, row, session)
-        if item["pet_status"] == PET_STATUS_NEEDS_INPUT:
-            if not item.get("approval_ops"):
+        live = agent_run_hub.is_live(row.run_id)
+        fresh = is_running_row_fresh(row.updated_at)
+        pet_status = pet_status_for_run(status=row.status, live=live, fresh=fresh)
+        if pet_status == PET_STATUS_NEEDS_INPUT:
+            pending_session_ids.append(int(session.id))
+        prelim.append((row, session, pet_status))
+        seen_sessions.add(session.id)
+        if len(prelim) >= limit:
+            break
+
+    ops_map = _approval_ops_by_session(db, pending_session_ids)
+    items: list[dict[str, Any]] = []
+    for row, session, pet_status in prelim:
+        ops = ops_map.get(int(session.id), []) if pet_status == PET_STATUS_NEEDS_INPUT else []
+        if pet_status == PET_STATUS_NEEDS_INPUT:
+            if not ops:
                 continue
             if is_stale_approval_timestamp(row.updated_at):
                 continue
-        seen_sessions.add(session.id)
-        items.append(item)
-        if len(items) >= limit:
-            break
+        items.append(
+            _item_from_row(
+                row,
+                session,
+                approval_ops=ops,
+                translator=translator,
+            )
+        )
 
     items.sort(key=lambda item: _PET_PRIORITY.get(item["pet_status"], 9))
     aggregate = pick_aggregate_pet_status(

@@ -55384,6 +55384,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please verify your mobile number. Tap here to continue.';
 
   @override
+  String get aiDesktopWorkingBanner => 'AI is working with your desktop';
+
+  @override
+  String get aiDesktopStop => 'Stop';
+
+  @override
+  String get aiToolSearchUiLocations => 'Find in the app';
+
+  @override
+  String get aiToolGuideUser => 'On-screen guide';
+
+  @override
+  String get aiPetDismissTeaser => 'Hide this reminder';
+
+  @override
+  String get aiPetResetPosition => 'Reset position';
+
+  @override
+  String get aiPetTapHint =>
+      'Tap to open actions, drag to move, long-press for settings. Approvals open in chat.';
+
+  @override
   String get docStudioTitle => 'Document design studio';
 
   @override

@@ -457,12 +457,21 @@ def get_proactive_alerts(
     db: Session,
     business_id: int,
     ctx: AuthContext,
+    translator: Any = None,
 ) -> List[Dict[str, Any]]:
     """
     هشدارهای ساخت‌یافته برای بنر UI (بدون نیاز به ارسال پیام).
     """
+    from app.core.i18n import apply_format, get_translator
+
+    tr = translator or get_translator("en")
+
+    def _t(key: str, default: str, **kwargs: Any) -> str:
+        text = tr.t(key, default=default)
+        return apply_format(text, **kwargs) if kwargs else text
+
     try:
-        insights = get_business_insights(db, business_id, ctx)
+        insights = get_business_insights_cached(db, business_id, ctx)
     except Exception as exc:
         logger.warning("proactive alerts failed: %s", exc)
         return []
@@ -471,17 +480,6 @@ def get_proactive_alerts(
         return []
 
     alerts: List[Dict[str, Any]] = []
-    for a in insights.get("alerts") or []:
-        alerts.append(
-            {
-                "id": f"insight_{len(alerts)}",
-                "level": a.get("level", "info"),
-                "title": a.get("message", ""),
-                "message": a.get("message", ""),
-                "action_prompt": None,
-            }
-        )
-
     kpis = insights.get("kpis") or {}
     sales_today = kpis.get("sales_today") or {}
     sales_week = kpis.get("sales_last_7_days") or {}
@@ -493,30 +491,52 @@ def get_proactive_alerts(
             {
                 "id": "no_sales_today",
                 "level": "info",
-                "title": "امروز هنوز فاکتور فروشی ثبت نشده",
-                "message": "در ۷ روز اخیر فروش داشته‌اید؛ وضعیت امروز را بررسی کنید.",
+                "title": _t(
+                    "PET_ALERT_NO_SALES_TODAY_TITLE",
+                    "No sales invoices recorded today yet",
+                ),
+                "message": _t(
+                    "PET_ALERT_NO_SALES_TODAY_MSG",
+                    "You had sales in the last 7 days; check today's status.",
+                ),
                 "action_prompt": get_prompt_by_key(db, "insight.proactive.no_sales_today"),
             }
         )
 
     if debtors.get("total_debt", 0) > 50_000_000:
+        amount = f"{debtors.get('total_debt', 0):,.0f}"
         alerts.append(
             {
                 "id": "high_receivables",
                 "level": "warning",
-                "title": "بدهی مشتریان بالا است",
-                "message": f"مجموع بدهی: {debtors.get('total_debt', 0):,.0f}",
+                "title": _t(
+                    "PET_ALERT_HIGH_RECEIVABLES_TITLE",
+                    "Customer receivables are high",
+                ),
+                "message": _t(
+                    "PET_ALERT_HIGH_RECEIVABLES_MSG",
+                    "Total outstanding: {amount}",
+                    amount=amount,
+                ),
                 "action_prompt": get_prompt_by_key(db, "insight.proactive.high_receivables"),
             }
         )
 
     if inventory.get("count", 0) >= 3:
+        count = str(inventory["count"])
         alerts.append(
             {
                 "id": "critical_stock",
                 "level": "warning",
-                "title": f"{inventory['count']} کالا نیاز به تأمین دارد",
-                "message": "موجودی چند کالا به نقطه سفارش رسیده یا تمام شده.",
+                "title": _t(
+                    "PET_ALERT_CRITICAL_STOCK_TITLE",
+                    "{count} items need restocking",
+                    count=count,
+                ),
+                "message": _t(
+                    "PET_ALERT_CRITICAL_STOCK_MSG",
+                    "Several products have reached reorder point or ran out.",
+                ),
                 "action_prompt": get_prompt_by_key(db, "insight.proactive.critical_stock"),
             }
         )
@@ -527,8 +547,15 @@ def get_proactive_alerts(
             {
                 "id": "sales_surge",
                 "level": "success",
-                "title": "رشد قوی فروش هفتگی",
-                "message": f"فروش هفتگی {wow}% نسبت به هفته قبل رشد کرده.",
+                "title": _t(
+                    "PET_ALERT_SALES_SURGE_TITLE",
+                    "Strong weekly sales growth",
+                ),
+                "message": _t(
+                    "PET_ALERT_SALES_SURGE_MSG",
+                    "Weekly sales grew {percent}% versus last week.",
+                    percent=str(wow),
+                ),
                 "action_prompt": get_prompt_by_key(db, "insight.proactive.sales_surge"),
             }
         )

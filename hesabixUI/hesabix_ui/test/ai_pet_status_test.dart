@@ -136,16 +136,28 @@ void main() {
     const view = Size(1200, 800);
     final ltr = aiPetDefaultOffset(
       viewport: view,
-      petSize: 128,
+      petSize: 96,
       textDirection: TextDirection.ltr,
     );
     final rtl = aiPetDefaultOffset(
       viewport: view,
-      petSize: 128,
+      petSize: 96,
       textDirection: TextDirection.rtl,
     );
     expect(ltr.dx, greaterThan(900));
     expect(rtl.dx, 24);
+  });
+
+  test('displayed size and clamp use the on-screen pet size', () {
+    expect(aiPetDisplayedSize(mini: true, size: 160), 72);
+    expect(aiPetDisplayedSize(mini: false, size: 96), 96);
+    final clamped = aiPetClampOffset(
+      offset: const Offset(5000, 5000),
+      viewport: const Size(400, 300),
+      petSize: 72,
+    );
+    expect(clamped.dx, lessThanOrEqualTo(400 - 72));
+    expect(clamped.dy, lessThanOrEqualTo(300 - 72));
   });
 
   test('every pet status has sprite frames', () {
@@ -160,8 +172,14 @@ void main() {
     expect(clips.length, greaterThan(1));
     expect(clips.first.hold.inMilliseconds, greaterThanOrEqualTo(4000));
     expect(clips.every((c) => c.hold.inMilliseconds >= 250), isTrue);
+    expect(clips.map((c) => c.asset).toSet(), isNot(contains(AiPetSprites.sleep)));
+    final sleepy = AiPetSprites.clipsFor(AiPetStatus.idle, sleepy: true);
+    expect(sleepy.map((c) => c.asset).toSet(), equals({AiPetSprites.sleep}));
     final running = AiPetSprites.clipsFor(AiPetStatus.running);
     expect(running.map((c) => c.asset).toSet(), isNot(contains(AiPetSprites.sleep)));
-    expect(running.map((c) => c.asset).toSet(), isNot(contains(AiPetSprites.calculator)));
+    expect(
+      running.map((c) => c.asset).toSet(),
+      equals({AiPetSprites.laptop, AiPetSprites.typing2}),
+    );
   });
 }

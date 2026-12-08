@@ -17,9 +17,9 @@ CELL_NAMES = [
     "reading",
     "celebrate",
     "sleep",
-    "calculator",
+    None,  # calculator unused
     "question",
-    "desktop",
+    None,  # desktop unused
 ]
 SIZE = 384
 COLS, ROWS = 4, 2
@@ -188,6 +188,8 @@ def main() -> None:
     grouped = assign_blobs_to_cells(blobs, arr.shape[1], arr.shape[0])
     sprites: dict[str, Image.Image] = {}
     for i, name in enumerate(CELL_NAMES):
+        if not name:
+            continue
         cell_blobs = grouped.get(i, [])
         cropped = crop_cell(arr, labeled, cell_blobs)
         sprite = to_square(cropped)
@@ -198,7 +200,6 @@ def main() -> None:
 
     extras = {
         "blocked": GEN_DIR / "cat_blocked.jpg",
-        "waiting": GEN_DIR / "cat_waiting.jpg",
         "wave2": GEN_DIR / "cat_wave2.jpg",
         "typing2": GEN_DIR / "cat_typing2.jpg",
     }
@@ -213,38 +214,7 @@ def main() -> None:
         sprites["blocked"] = sad
         save_png(sad, "blocked")
 
-    idle = [
-        sprites["wave"],
-        bounce(sprites["wave"], -6),
-        sprites["reading"],
-        sprites["sleep"],
-    ]
-    running = [
-        sprites["laptop"],
-        bounce(sprites["laptop"], -4),
-        sprites["calculator"],
-        sprites["desktop"],
-    ]
-    ready = [
-        sprites["celebrate"],
-        bounce(sprites["celebrate"], -8),
-        sprites["wave"],
-    ]
-    needs = [
-        sprites.get("waiting", sprites["question"]),
-        sprites["question"],
-        bounce(sprites["question"], -5),
-    ]
-    blocked = [
-        sprites["blocked"],
-        bounce(sprites["blocked"], 3),
-    ]
-    gif_from(idle, "idle", 640)
-    gif_from(running, "running", 320)
-    gif_from(ready, "ready", 360)
-    gif_from(needs, "needs_input", 440)
-    gif_from(blocked, "blocked", 500)
-    print("wrote", OUT)
+    print("wrote", OUT, "png poses; looping gifs are unused")
 
 
 if __name__ == "__main__":

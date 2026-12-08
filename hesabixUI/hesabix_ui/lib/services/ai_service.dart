@@ -6,6 +6,7 @@ import '../utils/error_extractor.dart';
 import '../models/ai_models.dart';
 import '../models/ai_voice_models.dart';
 import '../models/ai_stream_event.dart';
+import '../models/ai_ui_coach_plan.dart';
 import '../widgets/ai/ai_subagent_restore.dart';
 import 'ai_sse_client.dart';
 
@@ -687,9 +688,13 @@ class AIService {
     return body['data'] as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> getChatActivity({int? businessId}) async {
+  Future<Map<String, dynamic>> getChatActivity({
+    int? businessId,
+    bool includeAlerts = true,
+  }) async {
     final query = <String, dynamic>{
       if (businessId != null) 'business_id': businessId.toString(),
+      'include_alerts': includeAlerts ? '1' : '0',
     };
     final res = await _api.get<Map<String, dynamic>>(
       '/api/v1/ai/chat/activity',
@@ -1040,6 +1045,11 @@ class AIService {
           approvalRequired: data['approval_required'] as bool? ?? false,
           approvalDetail: data['approval_detail'] is Map
               ? Map<String, dynamic>.from(data['approval_detail'] as Map)
+              : null,
+          uiCoach: data['ui_coach'] is Map
+              ? AiUiCoachPlan.fromJson(
+                  Map<String, dynamic>.from(data['ui_coach'] as Map),
+                )
               : null,
         ),
       );

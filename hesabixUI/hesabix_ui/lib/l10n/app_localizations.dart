@@ -97779,6 +97779,48 @@ abstract class AppLocalizations {
   /// **'Please verify your mobile number. Tap here to continue.'**
   String get unverifiedContactBannerMobile;
 
+  /// No description provided for @aiDesktopWorkingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is working with your desktop'**
+  String get aiDesktopWorkingBanner;
+
+  /// No description provided for @aiDesktopStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get aiDesktopStop;
+
+  /// No description provided for @aiToolSearchUiLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Find in the app'**
+  String get aiToolSearchUiLocations;
+
+  /// No description provided for @aiToolGuideUser.
+  ///
+  /// In en, this message translates to:
+  /// **'On-screen guide'**
+  String get aiToolGuideUser;
+
+  /// No description provided for @aiPetDismissTeaser.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this reminder'**
+  String get aiPetDismissTeaser;
+
+  /// No description provided for @aiPetResetPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset position'**
+  String get aiPetResetPosition;
+
+  /// No description provided for @aiPetTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open actions, drag to move, long-press for settings. Approvals open in chat.'**
+  String get aiPetTapHint;
+
   /// No description provided for @docStudioTitle.
   ///
   /// In en, this message translates to:

@@ -643,7 +643,13 @@ TOOL_MANIFEST: Dict[str, Dict[str, Any]] = {
     'get_report': {
         'domains': ('reports_meta',),
         'aliases': ('گزارش یکپارچه', 'get_report'),
-        'companion_tools': ('list_available_reports', 'list_mcp_categories', 'search_mcp_tools'),
+        'companion_tools': (
+            'list_available_reports',
+            'list_mcp_categories',
+            'search_mcp_tools',
+            'search_ui_locations',
+            'guide_user',
+        ),
         'is_core': True,
     },
     'get_report_template': {
@@ -949,6 +955,25 @@ TOOL_MANIFEST: Dict[str, Dict[str, Any]] = {
     'search_business_knowledge': {
         'domains': ('memory',),
         'aliases': ('دانشنامه', 'سیاست', 'رویه', 'دستورالعمل', 'knowledge base'),
+    },
+    'search_ui_locations': {
+        'domains': ('ui',),
+        'is_core': True,
+        'aliases': ('کجاست', 'کجا است', 'منو', 'مسیر صفحه', 'where is'),
+        'companion_tools': ('guide_user',),
+    },
+    'guide_user': {
+        'domains': ('ui',),
+        'is_core': True,
+        'aliases': (
+            'نشان بده',
+            'راهنمای صفحه',
+            'باز کردن منو',
+            'هایلایت',
+            'show me',
+            'computer use',
+        ),
+        'companion_tools': ('search_ui_locations',),
     },
     'search_categories': {
         'domains': ('products_write',),

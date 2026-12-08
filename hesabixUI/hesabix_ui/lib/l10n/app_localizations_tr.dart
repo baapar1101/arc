@@ -55385,6 +55385,28 @@ class AppLocalizationsTr extends AppLocalizations {
       'Lütfen cep numaranızı doğrulayın. Devam için dokunun.';
 
   @override
+  String get aiDesktopWorkingBanner => 'Yapay zeka masaüstünüzle çalışıyor';
+
+  @override
+  String get aiDesktopStop => 'Durdur';
+
+  @override
+  String get aiToolSearchUiLocations => 'Uygulamada yer bul';
+
+  @override
+  String get aiToolGuideUser => 'Ekran rehberi';
+
+  @override
+  String get aiPetDismissTeaser => 'Bu hatırlatmayı gizle';
+
+  @override
+  String get aiPetResetPosition => 'Konumu sıfırla';
+
+  @override
+  String get aiPetTapHint =>
+      'İşlemler için dokun, taşımak için sürükle, ayarlar için basılı tut. Onaylar sohbette açılır.';
+
+  @override
   String get docStudioTitle => 'Document design studio';
 
   @override

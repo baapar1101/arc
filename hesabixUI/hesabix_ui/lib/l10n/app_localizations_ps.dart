@@ -55348,16 +55348,17 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
 
   @override
-  String get aiPetTeaserBubble => 'یه پلن هوش مصنوعی فعال کن تا کمکت کنم!';
+  String get aiPetTeaserBubble =>
+      'د مصنوعي ذهانت پلان فعال کړئ چې په حسابونو کې درسره مرسته وکړم.';
 
   @override
-  String get aiPetTeaserCta => 'امتحانش کن';
+  String get aiPetTeaserCta => 'و ازموئ';
 
   @override
-  String get aiPetTeaserTooltip => 'همراه هوشمند منتظرته';
+  String get aiPetTeaserTooltip => 'هوښیار ملګری ستاسو په تمه دی';
 
   @override
-  String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
+  String get aiPetOtherAttention => 'بله خبره ستاسو په تمه ده';
 
   @override
   String get aSystemConfigurationPageShowUnverifiedContactReminder =>
@@ -55378,6 +55379,28 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get unverifiedContactBannerMobile =>
       'مهرباني وکړئ خپل موبایل تایید کړئ. د دوام لپاره دلته کلیک وکړئ.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
+
+  @override
+  String get aiPetDismissTeaser => 'دا یادونه پټه کړئ';
+
+  @override
+  String get aiPetResetPosition => 'ځای بېرته تنظیم کړئ';
+
+  @override
+  String get aiPetTapHint =>
+      'د چارو لپاره کلیک، د خوځولو لپاره راکښه، د تنظیماتو لپاره اوږد فشار. تایید په خبرو کې کېږي.';
 
   @override
   String get docStudioTitle => 'Document design studio';

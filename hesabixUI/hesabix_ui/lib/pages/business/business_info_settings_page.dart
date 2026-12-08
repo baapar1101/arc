@@ -21,6 +21,7 @@ import '../../widgets/business_subpage_back_leading.dart';
 import '../../widgets/invoice/account_tree_combobox_widget.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
 import '../../widgets/profile/new_business/new_business_labels.dart';
+import '../../widgets/ai/desktop/ai_ui_registry.dart';
 
 class BusinessInfoSettingsPage extends StatefulWidget {
   final int businessId;
@@ -1343,7 +1344,9 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
   }
 
   Widget _buildProfitCalculationSettings(ColorScheme cs) {
-    return Card(
+    return AiUiAnchor(
+      id: 'settings.invoice_profit_method',
+      child: Card(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -1708,6 +1711,7 @@ class _BusinessInfoSettingsPageState extends State<BusinessInfoSettingsPage> {
           ],
         ),
       ),
+    ),
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 
 import 'ai_pet_controller.dart';
+import 'ai_pet_store.dart';
 
 Future<void> showAiPetSettingsSheet({
   required BuildContext context,
@@ -25,6 +26,11 @@ Future<void> showAiPetSettingsSheet({
                   t.aiPetSettingsTitle,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
+                const SizedBox(height: 4),
+                Text(
+                  t.aiPetTapHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(t.aiPetVisible),
@@ -40,10 +46,21 @@ Future<void> showAiPetSettingsSheet({
                 const SizedBox(height: 8),
                 Text(t.aiPetSize),
                 Slider(
-                  min: 88,
-                  max: 196,
-                  value: controller.size,
+                  min: AiPetStore.minSize,
+                  max: AiPetStore.maxSize,
+                  value: controller.size.clamp(
+                    AiPetStore.minSize,
+                    AiPetStore.maxSize,
+                  ),
                   onChanged: (v) => controller.setSize(v),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: controller.resetPosition,
+                    icon: const Icon(Icons.my_location_outlined, size: 18),
+                    label: Text(t.aiPetResetPosition),
+                  ),
                 ),
               ],
             ),

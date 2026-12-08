@@ -55010,13 +55010,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
 
   @override
-  String get aiPetTeaserBubble => 'یه پلن هوش مصنوعی فعال کن تا کمکت کنم!';
+  String get aiPetTeaserBubble =>
+      'یک طرح هوش مصنوعی فعال کنید تا در حساب‌ها کمکتان کنم.';
 
   @override
-  String get aiPetTeaserCta => 'امتحانش کن';
+  String get aiPetTeaserCta => 'امتحان کنید';
 
   @override
-  String get aiPetTeaserTooltip => 'همراه هوشمند منتظرته';
+  String get aiPetTeaserTooltip => 'همراه هوشمند منتظر شماست';
 
   @override
   String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
@@ -55040,6 +55041,28 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get unverifiedContactBannerMobile =>
       'شماره موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
+
+  @override
+  String get aiPetDismissTeaser => 'مخفی‌کردن این یادآوری';
+
+  @override
+  String get aiPetResetPosition => 'بازگشت به جای پیش‌فرض';
+
+  @override
+  String get aiPetTapHint =>
+      'ضربه برای منوی کارها، کشیدن برای جابه‌جایی، نگه‌داشتن برای تنظیمات. تأیید نوشتن در گفتگو انجام می‌شود.';
 
   @override
   String get docStudioTitle => 'استودیوی طراحی سند';
@@ -110740,13 +110763,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiPetSendFailed => 'ارسال پیام ممکن نشد.';
 
   @override
-  String get aiPetTeaserBubble => 'یه پلن هوش مصنوعی فعال کن تا کمکت کنم!';
+  String get aiPetTeaserBubble =>
+      'یک طرح هوش مصنوعی فعال کنید تا در حساب‌ها کمکتان کنم.';
 
   @override
-  String get aiPetTeaserCta => 'امتحانش کن';
+  String get aiPetTeaserCta => 'امتحان کنید';
 
   @override
-  String get aiPetTeaserTooltip => 'همراه هوشمند منتظرته';
+  String get aiPetTeaserTooltip => 'همراه هوشمند منتظر شماست';
 
   @override
   String get aiPetOtherAttention => 'گفتگوی دیگری منتظر شماست';
@@ -110770,6 +110794,28 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get unverifiedContactBannerMobile =>
       'نمبر موبایل شما تأیید نشده است. برای تأیید اینجا را بزنید.';
+
+  @override
+  String get aiDesktopWorkingBanner => 'هوش مصنوعی در حال کار با دسکتاپ شماست';
+
+  @override
+  String get aiDesktopStop => 'توقف';
+
+  @override
+  String get aiToolSearchUiLocations => 'جستجوی محل در برنامه';
+
+  @override
+  String get aiToolGuideUser => 'راهنمای روی صفحه';
+
+  @override
+  String get aiPetDismissTeaser => 'مخفی‌کردن این یادآوری';
+
+  @override
+  String get aiPetResetPosition => 'بازگشت به جای پیش‌فرض';
+
+  @override
+  String get aiPetTapHint =>
+      'ضربه برای منوی کارها، کشیدن برای جابه‌جایی، نگه‌داشتن برای تنظیمات. تأیید نوشتن در گفتگو انجام می‌شود.';
 
   @override
   String get docStudioTitle => 'Document design studio';

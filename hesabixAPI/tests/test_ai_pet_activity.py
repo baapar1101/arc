@@ -55,3 +55,15 @@ def test_ai_pet_enabled_for_all_defaults_true():
     db = MagicMock()
     db.execute.return_value.scalars.return_value.first.return_value = None
     assert is_ai_pet_enabled_for_all(db) is True
+
+
+def test_localize_pet_phase_uses_translator():
+    from app.services.ai.ai_pet_activity import localize_pet_phase
+
+    class _Tr:
+        def t(self, key, default=None):
+            return {"PET_PHASE_AGENT_LOOP": "در حال کار"}.get(key, default)
+
+    assert localize_pet_phase("agent_loop", _Tr()) == "در حال کار"
+    assert localize_pet_phase("agent_loop", None) == "Working on it"
+    assert localize_pet_phase("unknown", None) == "unknown"
