@@ -5020,6 +5020,172 @@ def rehearse_notification_worker_contract(fixture,marker,tables,receipt):
     receipt["worker_full_runtime_role_verified"]=False
 
 
+def rehearse_crm_recovery_review_api(fixture,marker,ids,receipt):
+    """Real auth and HTTP against a read-only recovery contract on a separate login."""
+    import sqlalchemy as sa
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.exc import DBAPIError
+    from unittest.mock import patch
+    from secrets import token_hex
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from adapters.api.v1.arc_crm_recovery_candidate import router
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.business_permission import BusinessPermission
+    from app.core.security import hash_api_key
+    import adapters.db.session as db_session
+    from arc_crm_reminder_recovery_draft import TABLE,RESERVE_FUNCTION
+
+    receipt["phase"]="crm_recovery_review_api"
+    bid,uid,_,_=ids["enabled"]
+    other,other_uid,_,_=ids["disabled"]
+    _,reader_uid,_,_=ids["missing"]
+    keys={u:token_hex(32) for u in (uid,other_uid,reader_uid)}
+    grants=[("SELECT","public."+n) for n in ("users","api_keys","businesses",
+              "business_permissions","crm_reminder_dedup")]+[
+              ("SELECT",TABLE),("UPDATE (last_used_at)","public.api_keys")]
+    runtime=sa.create_engine(sa.URL.create("postgresql+psycopg2",username="arc_clean_login",
+        password="arc-clean-runtime-fixture-only",host=HOST,port=PORT,database=DATABASE),
+        poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
+    factory=sessionmaker(bind=runtime,autoflush=False,expire_on_commit=False)
+    committed=False
+    count=0
+    connections=[]
+    @sa.event.listens_for(runtime,"connect")
+    def identity(raw,_):
+        with raw.cursor() as cur:
+            cur.execute("""SELECT current_database(),current_user,session_user,
+                pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database')
+                FROM pg_database d WHERE d.datname=current_database()""")
+            if tuple(cur.fetchone())!=(DATABASE,"arc_clean_login","arc_clean_login",OWNER,marker):
+                raise RuntimeError("Recovery review login mismatch")
+        raw.rollback()
+        connections.append(True)
+    def reject_owner(*args):
+        raise RuntimeError("Recovery review attempted owner SQL")
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            for u,key in keys.items():
+                owner.execute(sa.insert(ApiKey.__table__).values(user_id=u,key_hash=hash_api_key(key),key_type="session"))
+            owner.execute(sa.insert(BusinessPermission.__table__).values(
+                business_id=bid,user_id=reader_uid,business_permissions={"join":True,"crm":{"view":True}}))
+            # Age one interrupted claim without changing production behavior:
+            # fixture owner disables only the disposable transition guard
+            # within this transaction, then restores it before any HTTP read.
+            owner.exec_driver_sql(f"ALTER TABLE {TABLE} DISABLE TRIGGER arc_crm_recovery_transition_guard")
+            owner.execute(sa.text(f"""UPDATE {TABLE} r SET claimed_at=now() AT TIME ZONE 'UTC'-interval '2 hours'
+                FROM public.crm_reminder_dedup d WHERE d.id=r.dedup_id
+                  AND d.business_id=:bid AND d.reminder_key='ci_recovery:interrupted'"""),{"bid":bid})
+            owner.exec_driver_sql(f"ALTER TABLE {TABLE} ENABLE TRIGGER arc_crm_recovery_transition_guard")
+            for privilege,target in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON {target} TO arc_clean_runtime")
+            expected=owner.execute(sa.text(f"""SELECT d.id,r.state FROM {TABLE} r
+                JOIN public.crm_reminder_dedup d ON d.id=r.dedup_id
+                WHERE d.business_id=:bid AND d.reminder_key IN ('ci_recovery:uncertain','ci_recovery:interrupted')
+                ORDER BY d.id"""),{"bid":bid}).all()
+            other_expected=owner.scalar(sa.text(f"""SELECT d.id FROM {TABLE} r
+                JOIN public.crm_reminder_dedup d ON d.id=r.dedup_id
+                WHERE d.business_id=:bid AND d.reminder_key='ci_recovery:other'"""),{"bid":other})
+        committed=True
+        with runtime.connect() as conn:
+            for sql in (f"UPDATE {TABLE} SET state='review_required' WHERE false",
+                        f"DELETE FROM {TABLE} WHERE false",
+                        f"INSERT INTO {TABLE} (dedup_id) VALUES (0)",
+                        "SELECT public.arc_crm_recovery_reserve_candidate(0,'lead',0,'ci')",
+                        "INSERT INTO public.crm_reminder_dedup (id) VALUES (0)",
+                        "SET ROLE arc_clean_worker"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Recovery API unauthorized SQL allowed")
+        app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+        app.include_router(router,prefix="/api/v1")
+        def url(b):
+            return f"/api/v1/crm/businesses/{b}/automation/recovery"
+        def headers(u):
+            return {"Authorization":"ApiKey "+keys[u],"Accept-Language":"fa","X-Calendar-Type":"gregorian"}
+        def expect(response,status):
+            nonlocal count
+            if response.status_code!=status:
+                receipt["crm_recovery_review_unexpected_http_status"]=response.status_code
+                receipt["crm_recovery_review_expected_http_status"]=status
+                raise RuntimeError("Recovery review HTTP mismatch")
+            count+=1
+            return response.json().get("data") if status==200 else None
+        sa.event.listen(db_session.engine,"before_cursor_execute",reject_owner)
+        try:
+            with patch.object(db_session,"SessionLocal",factory),TestClient(app) as client:
+                expect(client.get(url(bid)),401)
+                expect(client.get(url(bid),headers=headers(reader_uid)),403)
+                expect(client.get(url(other),headers=headers(uid)),403)
+                expect(client.get(url(bid),headers=headers(other_uid)),403)
+                all_rows=expect(client.get(url(bid),headers=headers(uid)),200)
+                # More review-required rows may have been added by the
+                # integrated delivery tests; require the two known cases.
+                seen={r["dedup_id"]:r["status"] for r in all_rows["items"]}
+                for ident,state in expected:
+                    if seen.get(ident)!=("stale_claim" if state=="claimed" else state):
+                        raise RuntimeError("Recovery review status or tenant filter mismatch")
+                if other_expected in seen or any(set(r)!={"dedup_id","entity_type","entity_id","status","claimed_at","resolved_at"} for r in all_rows["items"]):
+                    raise RuntimeError("Recovery review exposed unexpected data")
+                data=expect(client.get(url(other),headers=headers(other_uid)),200)
+                if [r["dedup_id"] for r in data["items"]]!=[other_expected]:
+                    raise RuntimeError("Second business review mismatch")
+                stale=expect(client.get(url(bid),headers=headers(uid),params={"status":"stale_claim"}),200)
+                if [r["dedup_id"] for r in stale["items"]]!=[ident for ident,state in expected if state=="claimed"]:
+                    raise RuntimeError("Stale claim filter mismatch")
+                review=expect(client.get(url(bid),headers=headers(uid),params={"status":"review_required"}),200)
+                if not review["items"] or any(r["status"]!="review_required" for r in review["items"]):
+                    raise RuntimeError("Review-required filter mismatch")
+                page=expect(client.get(url(bid),headers=headers(uid),params={"limit":1}),200)
+                if not page["has_more"] or page["next_after_id"]!=page["items"][0]["dedup_id"]:
+                    raise RuntimeError("Recovery cursor missing")
+                next_page=expect(client.get(url(bid),headers=headers(uid),
+                    params={"after_id":page["next_after_id"],"limit":100}),200)
+                if [r["dedup_id"] for r in page["items"]+next_page["items"]]!=list(seen):
+                    raise RuntimeError("Recovery pagination mismatch")
+                for params in ({"limit":101},{"stale_minutes":0},{"status":"reported_success"},{"after_id":-1}):
+                    expect(client.get(url(bid),headers=headers(uid),params=params),422)
+                expect(client.post(url(bid),headers=headers(uid)),405)
+        finally:
+            sa.event.remove(db_session.engine,"before_cursor_execute",reject_owner)
+        # Fail closed when read access is revoked; unauthorized callers
+        # continue to receive 403 instead of schema availability details.
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            owner.exec_driver_sql(f"REVOKE SELECT ON {TABLE} FROM arc_clean_runtime")
+        with patch.object(db_session,"SessionLocal",factory),TestClient(app) as client:
+            expect(client.get(url(bid),headers=headers(uid)),503)
+            expect(client.get(url(bid),headers=headers(reader_uid)),403)
+        receipt["crm_recovery_review_http_cases_verified"]=count
+        receipt["crm_recovery_review_sql_denials_verified"]=6
+        receipt["crm_recovery_review_independent_connections"]=len(connections)
+        receipt["crm_recovery_review_owner_only_verified"]=True
+        receipt["crm_recovery_review_pagination_verified"]=True
+        receipt["crm_recovery_review_redaction_verified"]=True
+    finally:
+        runtime.dispose()
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.execute(sa.delete(ApiKey.__table__).where(ApiKey.user_id.in_(list(keys))))
+                owner.execute(sa.delete(BusinessPermission.__table__).where(
+                    BusinessPermission.business_id==bid,BusinessPermission.user_id==reader_uid))
+                for privilege,target in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON {target} FROM arc_clean_runtime")
+                if security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Recovery API privilege cleanup mismatch")
+    receipt["crm_recovery_review_api_verified"]=True
+    receipt["crm_recovery_review_production_router_mounted"]=False
+    receipt["crm_recovery_review_database_rls_verified"]=False
+
+
 def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
     """Exercise the separate draft ledger with committed restricted sessions."""
     import sqlalchemy as sa
@@ -5339,6 +5505,7 @@ def rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt):
             receipt["crm_recovery_application_dispatch_cases_verified"]=3
             receipt["crm_recovery_application_no_redispatch_verified"]=True
             receipt["crm_recovery_report_failure_retained_verified"]=True
+            rehearse_crm_recovery_review_api(fixture,marker,ids,receipt)
             # A failed ledger insert must also roll back its dedup reservation.
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
