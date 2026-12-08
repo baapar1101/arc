@@ -4209,6 +4209,119 @@ def rehearse_restricted_api_routes(fixture,marker,tables,receipt):
     receipt["restricted_worker_role_verified"]=False
 
 
+def restricted_tenant_sessions(fixture,marker,receipt):
+    """Bounded CRM/account read and pipeline-create role, not an application-wide grant."""
+    from contextlib import contextmanager
+    from unittest.mock import patch
+    import sqlalchemy as sa
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.exc import DBAPIError
+    import adapters.db.session as db_session
+
+    reads=("users","api_keys","businesses","business_permissions","accounts",
+           "crm_leads","crm_deals","crm_process_definitions","crm_process_stages",
+           "business_crm_settings")
+    inserts=("crm_process_definitions","crm_process_stages")
+    sequences=("crm_process_definitions_id_seq","crm_process_stages_id_seq")
+    grants=(
+        [("SELECT","TABLE","public."+name) for name in reads]
+        +[("UPDATE (last_used_at)","TABLE","public.api_keys")]
+        +[("INSERT","TABLE","public."+name) for name in inserts]
+        +[("USAGE","SEQUENCE","public."+name) for name in sequences]
+    )
+
+    @contextmanager
+    def scope():
+        receipt["phase"]="restricted_tenant_contract"
+        login="arc_clean_login"
+        url=sa.URL.create("postgresql+psycopg2",username=login,
+            password="arc-clean-runtime-fixture-only",host=HOST,port=PORT,database=DATABASE)
+        runtime=sa.create_engine(url,poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
+        factory=sessionmaker(bind=runtime,autoflush=False,autocommit=False,expire_on_commit=False)
+        verified_connections=[]
+        committed=False
+
+        @sa.event.listens_for(runtime,"connect")
+        def verify_login(raw,_record):
+            with raw.cursor() as cursor:
+                cursor.execute("""SELECT current_database(),current_user,session_user,
+                    pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database'),
+                    pg_has_role(current_user,'arc_clean_owner','MEMBER')
+                    FROM pg_database d WHERE d.datname=current_database()""")
+                if tuple(cursor.fetchone())!=(DATABASE,login,login,OWNER,marker,False):
+                    raise RuntimeError("Restricted tenant connection identity mismatch")
+            raw.rollback()
+            verified_connections.append(True)
+
+        def refuse_owner_sql(*args):
+            raise RuntimeError("Tenant route attempted owner engine SQL")
+
+        try:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                baseline=security_manifest(owner,marker)
+                for privilege,kind,target in grants:
+                    owner.exec_driver_sql(f"GRANT {privilege} ON {kind} {target} TO arc_clean_runtime")
+            committed=True
+            with runtime.connect() as conn:
+                matrix=runtime_permission_matrix(conn)
+                expected=sorted([[n,"SELECT"] for n in reads]+[[n,"INSERT"] for n in inserts])
+                if matrix["tables"]!=expected or matrix["sequences"]!=sorted([[n,"USAGE"] for n in sequences]):
+                    raise RuntimeError("Restricted tenant privilege matrix mismatch")
+                if matrix["grant_options"] or matrix["routines"] or [
+                    row for row in matrix["columns"] if row[-1]=="UPDATE"
+                ]!=[["api_keys","last_used_at","UPDATE"]]:
+                    raise RuntimeError("Restricted tenant unexpected write or grant option")
+                for sql in ("UPDATE public.users SET is_active=false WHERE false",
+                            "UPDATE public.api_keys SET revoked_at=NOW() WHERE false",
+                            "DELETE FROM public.crm_leads WHERE false",
+                            "UPDATE public.accounts SET name=name WHERE false",
+                            "CREATE TABLE public.arc_ci_tenant_forbidden(id integer)",
+                            "SET ROLE arc_clean_owner"):
+                    try:
+                        with conn.begin_nested():
+                            conn.exec_driver_sql(sql)
+                    except DBAPIError as exc:
+                        if getattr(exc.orig,"pgcode",None)!="42501":
+                            raise
+                    else:
+                        raise RuntimeError("Restricted tenant operation unexpectedly allowed")
+                # A shared runtime login can read both tenants by design here.
+                # HTTP isolation is NOT evidence of database-level RLS.
+                if conn.scalar(sa.text("SELECT count(*) FROM public.accounts WHERE business_id IS NOT NULL"))!=2:
+                    raise RuntimeError("Shared runtime tenant fixture mismatch")
+            receipt["restricted_tenant_sql_denials_verified"]=6
+            receipt["restricted_tenant_table_read_grants"]=len(reads)
+            receipt["restricted_tenant_table_insert_grants"]=len(inserts)
+            receipt["restricted_tenant_sequence_grants"]=len(sequences)
+            sa.event.listen(db_session.engine,"before_cursor_execute",refuse_owner_sql)
+            try:
+                # Real get_db/get_db_session and authorization decorators remain
+                # intact; replace only their session factory for this fixture.
+                with patch.object(db_session,"SessionLocal",factory):
+                    yield
+            finally:
+                sa.event.remove(db_session.engine,"before_cursor_execute",refuse_owner_sql)
+            if len(verified_connections)<2:
+                raise RuntimeError("Tenant routes did not open independent runtime connections")
+            receipt["restricted_tenant_runtime_connections_verified"]=len(verified_connections)
+            receipt["restricted_tenant_no_owner_engine_sql_verified"]=True
+        finally:
+            runtime.dispose()
+            if committed:
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    for privilege,kind,target in reversed(grants):
+                        owner.exec_driver_sql(f"REVOKE {privilege} ON {kind} {target} FROM arc_clean_runtime")
+                    if security_manifest(owner,marker)!=baseline:
+                        raise RuntimeError("Restricted tenant security cleanup mismatch")
+        receipt["restricted_tenant_grant_cleanup_verified"]=True
+        receipt["restricted_tenant_database_rls_verified"]=False
+        receipt["restricted_tenant_full_backend_role_verified"]=False
+        receipt["restricted_tenant_contract_verified"]=True
+    return scope()
+
+
 def rehearse_tenant_routes(fixture, marker, tables, receipt):
     """Use real independent app sessions on the disposable DB; no shared transaction."""
     receipt["phase"] = "tenant_router_import"
@@ -4312,7 +4425,7 @@ def rehearse_tenant_routes(fixture, marker, tables, receipt):
     def account_path(bid):
         return f"/api/v1/accounts/business/{bid}"
 
-    with TestClient(app) as client:
+    with restricted_tenant_sessions(fixture,marker,receipt), TestClient(app) as client:
         receipt["phase"] = "tenant_account_visibility"
         for role, bid, suffix in (("owner_a",a,"a"),("owner_b",b,"b"),("reader_a",a,"a")):
             rows = expect(client.get(account_path(bid),headers=headers(role,bid)),200)["items"]
@@ -4358,6 +4471,7 @@ def rehearse_tenant_routes(fixture, marker, tables, receipt):
             raise RuntimeError("Unexpected migration stamp")
     engine.dispose()
     receipt["tenant_http_scenarios_passed"] = count
+    receipt["restricted_tenant_http_scenarios_verified"] = count
     receipt["tenant_router_smoke_verified"] = True
     receipt["tenant_fixture_disposal_required"] = True
 
