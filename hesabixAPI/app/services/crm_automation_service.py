@@ -266,6 +266,57 @@ def _claim_reminder(db: Session, business_id: int, entity_type: str, entity_id: 
         raise
 
 
+def _dispatch_reminder(db: Session, *, reminder_key: str, recovery=None, **notification) -> bool:
+    """Opt-in recovery adapter; default worker path remains unchanged.
+
+    The adapter must provide reserve and record_report on a SQLAlchemy
+    connection. No auto-provisioning, automatic retry or fallback to the
+    legacy path is allowed when an explicitly supplied adapter fails.
+    """
+    if not notification.get("user_id"):
+        return False
+    identity = (notification["business_id"], notification["entity_type"],
+                notification["entity_id"], reminder_key)
+    if recovery is None:
+        if not _claim_reminder(db, *identity):
+            return False
+        ok = _notify(db, **notification)
+        if not ok:
+            logger.warning("CRM reminder delivery unconfirmed; claim retained for review")
+        return bool(ok)
+
+    if db.new or db.dirty or db.deleted:
+        raise RuntimeError("CRM recovery requires a clean worker session")
+    try:
+        claim = recovery.reserve(db.connection(), *identity)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    if claim is None:
+        return False
+
+    # The reservation is already durable. Even an unexpected sender error
+    # must not erase it or cause a second dispatch.
+    try:
+        ok = _notify(db, **notification) is True
+    except Exception:
+        logger.warning("CRM reminder sender raised; outcome unconfirmed")
+        ok = False
+    # NotificationService commits its own durable writes. Never commit
+    # incidental pending work as part of reporting the result.
+    db.rollback()
+    try:
+        if not recovery.record_report(db.connection(), claim, reported_success=ok):
+            raise RuntimeError("CRM recovery report transition refused")
+        db.commit()
+    except Exception:
+        db.rollback()
+        logger.warning("CRM reminder outcome not recorded; durable claim retained")
+        raise
+    return ok
+
+
 def _mark_sent(db: Session, business_id: int, entity_type: str, entity_id: int, reminder_key: str) -> None:
     db.add(
         CrmReminderDedup(
@@ -680,7 +731,7 @@ def _follow_up_enabled(db: Session, business_id: int) -> bool:
     ).scalar_one_or_none() is True
 
 
-def process_follow_up_reminders(db: Session) -> Dict[str, int]:
+def process_follow_up_reminders(db: Session, *, recovery=None) -> Dict[str, int]:
     """یادآوری پیگیری سرنخ/فرصت، وظایف سررسید گذشته و نقض SLA سرنخ."""
     now = datetime.utcnow()
     horizon = now + timedelta(hours=1)
@@ -702,10 +753,8 @@ def process_follow_up_reminders(db: Session) -> Dict[str, int]:
             continue
         key = f"follow_up:{lead.next_follow_up_at.isoformat()}"
         target = _resolve_target_user_id(db, lead.business_id, lead.assigned_to_user_id)
-        if not target or not _claim_reminder(db, lead.business_id, "lead", lead.id, key):
-            continue
-        ok = _notify(
-            db,
+        ok = _dispatch_reminder(
+            db, reminder_key=key, recovery=recovery,
             user_id=target,
             event_key="crm.follow_up_due",
             title="یادآوری پیگیری سرنخ",
@@ -715,8 +764,6 @@ def process_follow_up_reminders(db: Session) -> Dict[str, int]:
             entity_id=lead.id,
             deep_link=f"/business/{lead.business_id}/crm/leads/{lead.id}",
         )
-        if not ok:
-            logger.warning("CRM reminder delivery unconfirmed; claim retained for review")
         if ok:
             stats["follow_up"] += 1
 
@@ -736,10 +783,8 @@ def process_follow_up_reminders(db: Session) -> Dict[str, int]:
             continue
         key = f"follow_up:{deal.next_follow_up_at.isoformat()}"
         target = _resolve_target_user_id(db, deal.business_id, deal.assigned_to_user_id)
-        if not target or not _claim_reminder(db, deal.business_id, "deal", deal.id, key):
-            continue
-        ok = _notify(
-            db,
+        ok = _dispatch_reminder(
+            db, reminder_key=key, recovery=recovery,
             user_id=target,
             event_key="crm.follow_up_due",
             title="یادآوری پیگیری فرصت فروش",
@@ -749,8 +794,6 @@ def process_follow_up_reminders(db: Session) -> Dict[str, int]:
             entity_id=deal.id,
             deep_link=f"/business/{deal.business_id}/crm/deals/{deal.id}",
         )
-        if not ok:
-            logger.warning("CRM reminder delivery unconfirmed; claim retained for review")
         if ok:
             stats["task_overdue"] += 0
             stats["follow_up"] += 1
@@ -772,10 +815,8 @@ def process_follow_up_reminders(db: Session) -> Dict[str, int]:
             continue
         key = f"task_overdue:{task.due_at.isoformat()}"
         target = _resolve_target_user_id(db, task.business_id, task.assigned_to_user_id or task.created_by_user_id)
-        if not target or not _claim_reminder(db, task.business_id, "activity", task.id, key):
-            continue
-        ok = _notify(
-            db,
+        ok = _dispatch_reminder(
+            db, reminder_key=key, recovery=recovery,
             user_id=target,
             event_key="crm.task_overdue",
             title="وظیفه سررسید گذشته",
@@ -791,8 +832,6 @@ def process_follow_up_reminders(db: Session) -> Dict[str, int]:
                 else f"/business/{task.business_id}/crm/tasks"
             ),
         )
-        if not ok:
-            logger.warning("CRM reminder delivery unconfirmed; claim retained for review")
         if ok:
             stats["task_overdue"] += 1
 
@@ -813,10 +852,8 @@ def process_follow_up_reminders(db: Session) -> Dict[str, int]:
             continue
         key = f"sla_breach:{lead.sla_due_at.isoformat()}"
         target = _resolve_target_user_id(db, lead.business_id, lead.assigned_to_user_id)
-        if not target or not _claim_reminder(db, lead.business_id, "lead", lead.id, key):
-            continue
-        ok = _notify(
-            db,
+        ok = _dispatch_reminder(
+            db, reminder_key=key, recovery=recovery,
             user_id=target,
             event_key="crm.lead_sla_breach",
             title="نقض SLA سرنخ",
@@ -826,8 +863,6 @@ def process_follow_up_reminders(db: Session) -> Dict[str, int]:
             entity_id=lead.id,
             deep_link=f"/business/{lead.business_id}/crm/leads/{lead.id}",
         )
-        if not ok:
-            logger.warning("CRM reminder delivery unconfirmed; claim retained for review")
         if ok:
             stats["sla_breach"] += 1
 
@@ -838,7 +873,7 @@ def process_follow_up_reminders(db: Session) -> Dict[str, int]:
     return stats
 
 
-def flag_stale_deals(db: Session) -> Dict[str, int]:
+def flag_stale_deals(db: Session, *, recovery=None) -> Dict[str, int]:
     """اعلان فرصت‌های راکد، جدا برای هر کسب‌وکاری که اعلان پیگیری را روشن کرده است."""
     now = datetime.utcnow()
     stats = {"stale": 0}
@@ -867,10 +902,8 @@ def flag_stale_deals(db: Session) -> Dict[str, int]:
                     continue
                 key = f"deal_stale:{deal.stage_id}"
                 target = _resolve_target_user_id(db, deal.business_id, deal.assigned_to_user_id)
-                if not target or not _claim_reminder(db, deal.business_id, "deal", deal.id, key):
-                    continue
-                ok = _notify(
-                    db,
+                ok = _dispatch_reminder(
+                    db, reminder_key=key, recovery=recovery,
                     user_id=target,
                     event_key="crm.deal_stale",
                     title="فرصت فروش راکد",
@@ -880,8 +913,6 @@ def flag_stale_deals(db: Session) -> Dict[str, int]:
                     entity_id=deal.id,
                     deep_link=f"/business/{deal.business_id}/crm/deals/{deal.id}",
                 )
-                if not ok:
-                    logger.warning("CRM reminder delivery unconfirmed; claim retained for review")
                 if ok:
                     stats["stale"] += 1
             except Exception:
