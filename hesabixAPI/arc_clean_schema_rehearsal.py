@@ -5016,6 +5016,180 @@ def rehearse_notification_worker_contract(fixture,marker,tables,receipt):
     receipt["worker_full_runtime_role_verified"]=False
 
 
+def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
+    """Sequential CRM reminders and empty-sequence completion; no provider delivery."""
+    import sqlalchemy as sa
+    from datetime import datetime,timedelta
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from unittest.mock import patch
+    from adapters.db.models.user import User
+    from adapters.db.models.business import Business,BusinessType,BusinessField
+    from adapters.db.models.business_crm_settings import BusinessCrmSettings
+    from adapters.db.models.crm import (CrmProcessDefinition,CrmProcessStage,Lead,
+        CrmActivity,CrmReminderDedup,CrmSequence,CrmSequenceEnrollment)
+    from app.services import crm_automation_service as service
+
+    receipt["phase"]="crm_worker_contract"
+    reads=("businesses","business_crm_settings","crm_leads","crm_deals","crm_activities",
+           "crm_reminder_dedup","crm_sequence_enrollments","crm_sequence_steps")
+    updates=("completed_at","status")
+    grants=([("SELECT","TABLE","public."+n) for n in reads]+[
+        ("INSERT","TABLE","public.crm_reminder_dedup"),
+        ("UPDATE ("+",".join(updates)+")","TABLE","public.crm_sequence_enrollments"),
+        ("USAGE","SEQUENCE","public.crm_reminder_dedup_id_seq"),
+    ])
+    login="arc_clean_worker_login"
+    url=sa.URL.create("postgresql+psycopg2",username=login,
+        password="arc-clean-worker-fixture-only",host=HOST,port=PORT,database=DATABASE)
+    worker=sa.create_engine(url,poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
+    parents=[]
+    committed=False
+    ids={}
+    now=datetime.utcnow()
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            before=check_reference_rows(owner,tables)
+            baseline=security_manifest(owner,marker)
+            currency=owner.scalar(sa.text("SELECT id FROM public.currencies WHERE code='IRR'"))
+            def seed(model,**values):
+                t=model.__table__
+                key=list(t.primary_key.columns)[0]
+                ident=owner.execute(sa.insert(t).values(**values).returning(key)).scalar_one()
+                parents.append((t,key,ident))
+                return ident
+            for label,enabled in (("enabled",True),("disabled",False)):
+                uid=seed(User,first_name="CI",email=f"arc-crm-worker-{label}@example.invalid",
+                    password_hash="not-a-login-hash",referral_code=f"arc-crm-worker-{label}")
+                bid=seed(Business,name="CI worker "+label,owner_id=uid,
+                    business_type=BusinessType.COMPANY,business_field=BusinessField.SERVICE,
+                    default_currency_id=currency)
+                seed(BusinessCrmSettings,business_id=bid,follow_up_notify_enabled=enabled)
+                proc=seed(CrmProcessDefinition,business_id=bid,process_type="lead_funnel",
+                    code="CI-worker-funnel",name="CI worker funnel",created_by_user_id=uid,
+                    is_default=False,is_active=True)
+                stage=seed(CrmProcessStage,process_definition_id=proc,stage_code="new",
+                    name="CI new",order_index=0,is_win=False,is_lost=False)
+                lead=seed(Lead,business_id=bid,process_definition_id=proc,stage_id=stage,
+                    code="CI-due",name="CI due",created_by_user_id=uid,
+                    next_follow_up_at=now-timedelta(minutes=10),sla_due_at=now-timedelta(hours=2))
+                task=seed(CrmActivity,business_id=bid,lead_id=lead,code="CI-task",
+                    activity_type="call",activity_date=now,is_task=True,status="open",
+                    due_at=now-timedelta(hours=1),created_by_user_id=uid)
+                ids[label]=(bid,uid,lead,task)
+                if enabled:
+                    future=seed(Lead,business_id=bid,process_definition_id=proc,stage_id=stage,
+                        code="CI-future",name="CI future",created_by_user_id=uid,
+                        next_follow_up_at=now+timedelta(days=2),sla_due_at=now+timedelta(days=2))
+                    seq=seed(CrmSequence,business_id=bid,name="CI empty sequence",is_active=True)
+                    for label2,due in (("due_enrollment",now-timedelta(minutes=1)),
+                                       ("future_enrollment",now+timedelta(days=2))):
+                        ids[label2]=seed(CrmSequenceEnrollment,business_id=bid,sequence_id=seq,
+                            entity_type="lead",entity_id=lead if label2=="due_enrollment" else future,
+                            status="active",next_run_at=due,current_step_order=0)
+            for privilege,kind,target in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON {kind} {target} TO arc_clean_worker")
+        committed=True
+        with worker.connect() as conn:
+            identity=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
+                pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database'),
+                pg_has_role(current_user,'arc_clean_worker','USAGE'),
+                pg_has_role(current_user,'arc_clean_owner','MEMBER'),
+                pg_has_role(current_user,'arc_clean_runtime','MEMBER')
+                FROM pg_database d WHERE d.datname=current_database()""")).one()
+            if tuple(identity)!=(DATABASE,login,login,OWNER,marker,True,False,False):
+                raise RuntimeError("CRM worker identity mismatch")
+            matrix=runtime_permission_matrix(conn)
+            if matrix["tables"]!=sorted([[n,"SELECT"] for n in reads]+[["crm_reminder_dedup","INSERT"]]):
+                raise RuntimeError("CRM worker table access mismatch")
+            if matrix["sequences"]!=[["crm_reminder_dedup_id_seq","USAGE"]] or matrix["grant_options"] or matrix["routines"]:
+                raise RuntimeError("CRM worker extra privileges")
+            if [r for r in matrix["columns"] if r[-1]=="UPDATE"]!=sorted(
+                [["crm_sequence_enrollments",c,"UPDATE"] for c in updates]
+            ):
+                raise RuntimeError("CRM worker update scope mismatch")
+            for sql in ("SELECT id FROM public.users LIMIT 1",
+                        "SELECT id FROM public.api_keys LIMIT 1",
+                        "UPDATE public.crm_leads SET score=0 WHERE false",
+                        "UPDATE public.business_crm_settings SET follow_up_notify_enabled=true WHERE false",
+                        "DELETE FROM public.crm_reminder_dedup WHERE false",
+                        "UPDATE public.crm_sequence_enrollments SET entity_id=0 WHERE false",
+                        "CREATE TABLE public.arc_ci_crm_worker_forbidden(id integer)",
+                        "SET ROLE arc_clean_runtime"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Forbidden CRM worker operation allowed")
+
+        # Mock only the external notification boundary. Queries, business
+        # settings, dedup records, and commits are the real service code.
+        with patch.object(service,"_notify",return_value=True) as notify:
+            with Session(worker,autoflush=False,expire_on_commit=False) as session:
+                stats=service.process_follow_up_reminders(session)
+                if stats!={"follow_up":1,"task_overdue":1,"sla_breach":1}:
+                    raise RuntimeError("CRM worker reminder stats mismatch")
+            bid,uid,lead,task=ids["enabled"]
+            expected={(bid,uid,"lead",lead,"crm.follow_up_due"),
+                      (bid,uid,"lead",lead,"crm.lead_sla_breach"),
+                      (bid,uid,"activity",task,"crm.task_overdue")}
+            actual={(c.kwargs["business_id"],c.kwargs["user_id"],c.kwargs["entity_type"],
+                     c.kwargs["entity_id"],c.kwargs["event_key"]) for c in notify.call_args_list}
+            if actual!=expected or notify.call_count!=3:
+                raise RuntimeError("CRM worker recipient or disabled-business mismatch")
+            with Session(worker,autoflush=False,expire_on_commit=False) as session:
+                if service.process_follow_up_reminders(session)!={"follow_up":0,"task_overdue":0,"sla_breach":0}:
+                    raise RuntimeError("CRM sequential reminder dedup failed")
+                if service.tick_sequences(session)!={"processed":0,"completed":1,"errors":0}:
+                    raise RuntimeError("CRM empty sequence completion mismatch")
+                if service.tick_sequences(session)!={"processed":0,"completed":0,"errors":0}:
+                    raise RuntimeError("CRM sequence completion repeated")
+            if notify.call_count!=3:
+                raise RuntimeError("Unexpected repeated CRM delivery")
+        with fixture.connect() as observer:
+            check_fixture(observer,marker,require_empty=False)
+            dedup=observer.execute(sa.select(CrmReminderDedup.business_id,
+                CrmReminderDedup.entity_type,CrmReminderDedup.entity_id,
+                CrmReminderDedup.reminder_key)).all()
+            if len(dedup)!=3 or {(r.business_id,r.entity_type,r.entity_id) for r in dedup}!={
+                (bid,"lead",lead),(bid,"activity",task)
+            } or {r.reminder_key.split(":",1)[0] for r in dedup}!={"follow_up","task_overdue","sla_breach"}:
+                raise RuntimeError("CRM committed dedup inventory mismatch")
+            rows={r.id:(r.status,r.completed_at,r.next_run_at) for r in observer.execute(
+                sa.select(CrmSequenceEnrollment.id,CrmSequenceEnrollment.status,
+                    CrmSequenceEnrollment.completed_at,CrmSequenceEnrollment.next_run_at))}
+            if rows[ids["due_enrollment"]][0]!="completed" or rows[ids["due_enrollment"]][1] is None or rows[ids["future_enrollment"]][0]!="active" or rows[ids["future_enrollment"]][1] is not None:
+                raise RuntimeError("CRM committed enrollment state mismatch")
+        receipt["crm_worker_reminder_cases_verified"]=3
+        receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
+        receipt["crm_worker_sequential_dedup_verified"]=True
+        receipt["crm_worker_empty_sequence_completion_verified"]=True
+        receipt["crm_worker_sql_denials_verified"]=8
+    finally:
+        worker.dispose()
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.execute(sa.delete(CrmReminderDedup.__table__).where(
+                    CrmReminderDedup.business_id.in_([ids["enabled"][0],ids["disabled"][0]])))
+                for table,key,ident in reversed(parents):
+                    if owner.execute(sa.delete(table).where(key==ident)).rowcount!=1:
+                        raise RuntimeError("CRM worker seed cleanup mismatch")
+                for privilege,kind,target in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON {kind} {target} FROM arc_clean_worker")
+                if check_reference_rows(owner,tables)!=before or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("CRM worker grant or data cleanup mismatch")
+    receipt["crm_worker_contract_verified"]=True
+    receipt["crm_worker_cleanup_verified"]=True
+    receipt["crm_worker_concurrent_dedup_verified"]=False
+    receipt["crm_worker_full_sequence_execution_verified"]=False
+    receipt["crm_worker_external_delivery_qualified"]=False
+
+
 def run(receipt, marker):
     import sqlalchemy as sa
     # Independent fixed local connection before importing application models.
@@ -5172,6 +5346,7 @@ def run(receipt, marker):
         rehearse_api_routes(fixture, marker, tables, receipt)
         rehearse_restricted_api_routes(fixture, marker, tables, receipt)
         rehearse_notification_worker_contract(fixture,marker,tables,receipt)
+        rehearse_crm_worker_contract(fixture,marker,tables,receipt)
         rehearse_tenant_routes(fixture, marker, tables, receipt)
         receipt["phase"] = "final_schema_manifest"
         with fixture.connect() as conn:
