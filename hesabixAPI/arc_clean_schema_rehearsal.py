@@ -5737,6 +5737,228 @@ def rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt):
     receipt["crm_sequence_candidate_external_delivery_verified"]=False
 
 
+
+def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
+    """Real PostgreSQL task/claim/progress atomicity under restricted worker ACL."""
+    import sqlalchemy as sa
+    from datetime import datetime,timedelta
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
+        CrmReminderDedup,CrmActivity)
+    from app.services import crm_automation_service as service
+
+    receipt["phase"]="crm_task_sequence_candidate"
+    bid,uid,lead,_=ids["enabled"]
+    other_bid,_,_,_=ids["disabled"]
+    seq=CrmSequence.__table__
+    step=CrmSequenceStep.__table__
+    enr=CrmSequenceEnrollment.__table__
+    dedup=CrmReminderDedup.__table__
+    activity=CrmActivity.__table__
+    grants=[
+        ("SELECT","TABLE","public.crm_sequences"),
+        ("UPDATE (next_run_at,last_error,current_step_order)","TABLE","public.crm_sequence_enrollments"),
+        ("INSERT","TABLE","public.crm_activities"),
+        ("USAGE","SEQUENCE","public.crm_activities_id_seq"),
+    ]
+    seq_ids=[]
+    enrollments={}
+    committed=False
+    now=datetime.utcnow()
+    def key(label):
+        return f"seq_task:{enrollments[label]}:1"
+    def code(label):
+        return f"SEQ-TASK-{enrollments[label]}-1"
+    def tick(label,business=bid,session_class=Session):
+        with session_class(worker,autoflush=False,expire_on_commit=False) as db:
+            return service.tick_task_sequence_candidate(db,business_id=business,
+                enrollment_id=enrollments[label])
+    def snapshot(label):
+        with fixture.connect() as observer:
+            check_fixture(observer,marker,require_empty=False)
+            row=observer.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at,
+                enr.c.completed_at).where(enr.c.id==enrollments[label])).one()
+            claims=observer.scalar(sa.select(sa.func.count()).select_from(dedup).where(
+                dedup.c.business_id==bid,dedup.c.entity_type=="lead",dedup.c.entity_id==lead,
+                dedup.c.reminder_key==key(label)))
+            tasks=observer.execute(sa.select(activity.c.business_id,activity.c.lead_id,
+                activity.c.created_by_user_id,activity.c.subject,activity.c.priority,activity.c.due_at,
+                activity.c.is_task,activity.c.status,activity.c.person_id,activity.c.deal_id).where(
+                activity.c.business_id==bid,activity.c.code==code(label))).all()
+            return row,claims,tasks
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            structure=schema_manifest(owner)
+            for label,action,second,due,config in (
+                ("concurrent","create_task",True,now-timedelta(minutes=1),{"subject":"CI atomic task","priority":"high","due_in_hours":2}),
+                ("rollback","create_task",False,now-timedelta(minutes=1),{}),
+                ("collision","create_task",False,now-timedelta(minutes=1),{}),
+                ("claimed","create_task",False,now-timedelta(minutes=1),{}),
+                ("invalid","create_task",False,now-timedelta(minutes=1),{"due_in_hours":-1}),
+                ("unsupported","notify_assignee",False,now-timedelta(minutes=1),{}),
+                ("future","create_task",False,now+timedelta(days=1),{}),
+            ):
+                sid=owner.execute(sa.insert(seq).values(business_id=bid,name="CI task sequence "+label,
+                    is_active=True).returning(seq.c.id)).scalar_one()
+                seq_ids.append(sid)
+                owner.execute(sa.insert(step).values(sequence_id=sid,step_order=1,delay_hours=0,
+                    action_type=action,action_config=config))
+                if second:
+                    owner.execute(sa.insert(step).values(sequence_id=sid,step_order=2,delay_hours=24,
+                        action_type="create_task",action_config={}))
+                enrollments[label]=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
+                    entity_type="lead",entity_id=lead,status="active",current_step_order=0,
+                    next_run_at=due).returning(enr.c.id)).scalar_one()
+            owner.execute(sa.insert(activity).values(business_id=bid,lead_id=lead,
+                code=code("collision"),activity_type="task",activity_date=now,
+                created_by_user_id=uid,subject="CI historical collision",is_task=True,status="open"))
+            owner.execute(sa.insert(dedup).values(business_id=bid,entity_type="lead",
+                entity_id=lead,reminder_key=key("claimed")))
+            for privilege,kind,target in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON {kind} {target} TO arc_clean_worker")
+        committed=True
+        with worker.connect() as conn:
+            if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_worker_login":
+                raise RuntimeError("Task candidate worker login mismatch")
+            for sql in ("UPDATE public.crm_activities SET subject='forbidden' WHERE false",
+                        "DELETE FROM public.crm_activities WHERE false",
+                        "UPDATE public.crm_sequence_enrollments SET entity_id=0 WHERE false",
+                        "UPDATE public.crm_sequence_steps SET action_type='create_task' WHERE false",
+                        "DELETE FROM public.crm_reminder_dedup WHERE false"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Task candidate unauthorized write allowed")
+        if tick("concurrent",other_bid)!="not_due_or_locked" or tick("future")!="not_due_or_locked":
+            raise RuntimeError("Task sequence ignored tenant or due scope")
+        if tick("unsupported")!="unsupported_or_ineligible" or tick("invalid")!="invalid_config":
+            raise RuntimeError("Task sequence unsupported or invalid config accepted")
+        if tick("claimed")!="already_claimed":
+            raise RuntimeError("Existing task claim adopted or ignored")
+        row,claims,tasks=snapshot("claimed")
+        if row.status!="active" or row.current_step_order!=0 or claims!=1 or tasks:
+            raise RuntimeError("Existing task claim mutated")
+        for label in ("future","unsupported","invalid"):
+            row,claims,tasks=snapshot(label)
+            if row.status!="active" or row.current_step_order!=0 or claims or tasks:
+                raise RuntimeError("Ineligible task enrollment mutated")
+
+        # Hold the first worker after INSERT/flush but before progress update.
+        # A second independent session must skip the lock, and an independent
+        # observer must see neither the uncommitted task nor the claim.
+        entered=Event()
+        release=Event()
+        class PausingSession(Session):
+            def flush(self,objects=None):
+                super().flush(objects)
+                if not entered.is_set():
+                    entered.set()
+                    if not release.wait(15):
+                        raise RuntimeError("Task worker release timeout")
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first=pool.submit(tick,"concurrent",bid,PausingSession)
+            try:
+                if not entered.wait(15):
+                    raise RuntimeError("First task worker did not flush")
+                row,claims,tasks=snapshot("concurrent")
+                if row.status!="active" or row.current_step_order!=0 or claims or tasks:
+                    raise RuntimeError("Uncommitted task sequence state became visible")
+                if pool.submit(tick,"concurrent").result(timeout=15)!="not_due_or_locked":
+                    raise RuntimeError("Second task worker acquired locked enrollment")
+            finally:
+                release.set()
+            if first.result(timeout=15)!="task_created":
+                raise RuntimeError("Task sequence outcome mismatch")
+        row,claims,tasks=snapshot("concurrent")
+        if (row.status!="active" or row.current_step_order!=1 or row.completed_at is not None
+                or row.next_run_at<=now+timedelta(hours=23) or claims!=1 or len(tasks)!=1):
+            raise RuntimeError("Task sequence next step not committed atomically")
+        task=tasks[0]
+        if (tuple(task[:5])!=(bid,lead,uid,"CI atomic task","high")
+                or task.due_at<now+timedelta(hours=2) or not task.is_task or task.status!="open"
+                or task.person_id is not None or task.deal_id is not None):
+            raise RuntimeError("Task sequence scope or configuration mismatch")
+        if tick("concurrent")!="not_due_or_locked":
+            raise RuntimeError("Task sequence dispatched future step early")
+
+        try:
+            tick("collision")
+        except DBAPIError as exc:
+            if getattr(exc.orig,"pgcode",None)!="23505":
+                raise
+        else:
+            raise RuntimeError("Historical task code collision accepted")
+        row,claims,tasks=snapshot("collision")
+        if (row.status!="active" or row.current_step_order!=0 or claims or len(tasks)!=1
+                or tasks[0].subject!="CI historical collision"):
+            raise RuntimeError("Historical task collision was attached or mutated")
+
+        # The task and claim are already flushed when the enrollment update
+        # fails. All three writes must roll back, so a clean retry is safe.
+        try:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                    ADD CONSTRAINT arc_ci_task_progress_failure CHECK (status<>'completed') NOT VALID""")
+            try:
+                tick("rollback")
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="23514":
+                    raise
+            else:
+                raise RuntimeError("Task progress failure did not surface")
+            row,claims,tasks=snapshot("rollback")
+            if row.status!="active" or row.current_step_order!=0 or claims or tasks:
+                raise RuntimeError("Task/claim/progress transaction partially committed")
+        finally:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                    DROP CONSTRAINT IF EXISTS arc_ci_task_progress_failure""")
+        if tick("rollback")!="task_created" or tick("rollback")!="not_due_or_locked":
+            raise RuntimeError("Task sequence retry or duplicate guard mismatch")
+        row,claims,tasks=snapshot("rollback")
+        if row.status!="completed" or row.current_step_order!=1 or row.completed_at is None or row.next_run_at is not None or claims!=1 or len(tasks)!=1:
+            raise RuntimeError("Task retry completion not atomic")
+        receipt["crm_task_sequence_concurrent_claim_verified"]=True
+        receipt["crm_task_sequence_uncommitted_visibility_verified"]=True
+        receipt["crm_task_sequence_atomic_rollback_retry_verified"]=True
+        receipt["crm_task_sequence_historical_collision_refused"]=True
+        receipt["crm_task_sequence_existing_claim_refused"]=True
+        receipt["crm_task_sequence_scope_config_and_due_verified"]=True
+        receipt["crm_task_sequence_sql_denials_verified"]=5
+        receipt["crm_task_sequence_fixtures_verified"]=7
+        receipt["crm_task_sequence_new_tasks_verified"]=2
+    finally:
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.execute(sa.delete(activity).where(activity.c.business_id==bid,
+                    activity.c.code.in_([code(label) for label in enrollments])))
+                owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_id==lead,
+                    dedup.c.reminder_key.in_([key(label) for label in enrollments])))
+                owner.execute(sa.delete(enr).where(enr.c.id.in_(list(enrollments.values()))))
+                owner.execute(sa.delete(step).where(step.c.sequence_id.in_(seq_ids)))
+                owner.execute(sa.delete(seq).where(seq.c.id.in_(seq_ids)))
+                for privilege,kind,target in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON {kind} {target} FROM arc_clean_worker")
+                if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Task candidate schema or ACL cleanup mismatch")
+    receipt["crm_task_sequence_candidate_verified"]=True
+    receipt["crm_task_sequence_candidate_default_scheduler_wired"]=False
+    receipt["crm_task_sequence_candidate_document_numbering_verified"]=False
+
+
+
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
@@ -5934,6 +6156,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
                 raise RuntimeError("CRM committed enrollment state mismatch")
         rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt)
         rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt)
+        rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt)
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
