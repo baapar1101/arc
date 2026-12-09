@@ -45,3 +45,60 @@ Run #187 job clean-schema: success, including exact source/archive exclusion/dep
 2. Verify the documentation commit/readback and query pull_request and push CI for the current HEAD. If queued/in progress, record actual status; if failed, inspect job/step evidence without changing other files until a permitted next change is established.
 3. For the code baseline, inspect run #187 structural manifest/receipt if available via GitHub and reconcile extended RLS counters (5 related tables, 8 denied inserts, 5 denied mutations, scope revocation) against actual artifact evidence; distinguish code assertions from observed receipt values. Review PR #15 research scope and any unresolved gates. Record evidence and propose a precise next research step if no approved step can be established.
 4. Only after an independently authorized next implementation step is identified, act within the specified branch/path scope. No merge, deploy, staging/production changes or live database operations without separate approval. Update this handoff with real identifiers, actual test/CI outcomes, limits and next actions, then commit and reread it.
+
+---
+
+## Checkpoint 2 — RLS receipt reconciliation (2026-12-09 UTC; exact checkpoint time in GitHub commit metadata)
+
+**Current handoff; supersedes earlier pending verification items, retaining original reconstruction above.**
+
+- Scope: read-only research evidence reconciliation and update of this handoff only. Repository pull/push/admin permissions reconfirmed, not archived; file read successfully at blob `d0555ef50acfd76840dced0198314b7a4a1b3c4a`.
+- Previous handoff creation commit [8b3d28813b69c3062590281f272f0e1ea79bc4d6](https://github.com/baapar1101/arc/commit/8b3d28813b69c3062590281f272f0e1ea79bc4d6) was confirmed as branch HEAD, created at 2026-12-09T15:03:36Z; only this file changed. Previous exact content readback succeeded, confirmed again in this session.
+- PR #15 verified open, draft, unmerged, mergeable, head matching the previous handoff commit; base `feature/vercel-backend`. Mergeable is not permission to merge.
+- Prior code baseline remains `a00e860c8f5b1ee5b8aaadc2abee9320ad74e843`; its four successful CI runs remain historical evidence specific to that SHA.
+
+### Documentation commit CI (latest observed before this checkpoint)
+| Event | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| pull_request | ARC CRM recovery UI research | [#22](https://github.com/baapar1101/arc/actions/runs/48331525529) | in_progress | not yet available |
+| pull_request | ARC clean schema research rehearsal | [#188](https://github.com/baapar1101/arc/actions/runs/48331525256) | in_progress | not yet available |
+| pull_request | Distribution Flutter regression | [#418](https://github.com/baapar1101/arc/actions/runs/48331525301) | in_progress | not yet available |
+| pull_request | Distribution reconciliation | [#427](https://github.com/baapar1101/arc/actions/runs/48331525243) | completed | success |
+
+No push runs returned on latest query (or see query errors below).
+
+
+Initial observation: all four pull_request runs in progress. Do not attribute previous successful CI to this documentation SHA. CI of the new checkpoint commit is not yet verified; avoid a self-triggering CI/checkpoint loop by tracking the last code SHA and its qualification separately from docs-only commits.
+
+### Observed RLS execution evidence
+Source: [workflow #187](https://github.com/baapar1101/arc/actions/runs/48258508851), job [148146118598](https://github.com/baapar1101/arc/actions/runs/48258508851/job/148146118598), success. Fetched decoded job logs directly from GitHub; parsed the JSON receipt emitted at 2026-12-09T08:13:44.0575068Z, rather than inferring values from test source. Log explicitly reports `ARC_CLEAN_SCHEMA_REHEARSAL=PASS` at 08:13:45.8849253Z.
+
+| Receipt field | Actual observed value |
+|---|---:|
+| crm_extended_rls_related_tables_verified | 5 |
+| crm_extended_rls_activity_insert_denials_verified | 8 |
+| crm_extended_rls_metadata_mutation_denials_verified | 5 |
+| crm_extended_rls_scope_revocation_verified | true |
+| crm_full_rls_scheduler_actions_verified | 5 |
+| crm_full_rls_dispatcher_intents_verified | 2 |
+| crm_full_rls_foreign_batch_refused_verified | true |
+| crm_full_rls_no_replay_verified | true |
+| fixture_verified | true |
+
+All four targeted extended-RLS receipt values match the previously inspected code assertions. Logs also contain successful unit-test groups of 14, 16, 4 and 7 tests (not asserted to be the full suite).
+
+Artifact metadata: `arc-clean-schema-manifest`, ID 16262221025, size 179348 bytes, expired=false, reported digest `sha256:c9dca77591af9e1b122dbfc37cfc67afc2f794c5e586cc9406337af904ec4c46`. Upload success independently visible in job logs. ZIP contents and digest have not been independently downloaded/validated; receipt evidence is from job logs, not an assertion of ZIP inspection.
+
+### Remaining gates and environment
+The same successful receipt explicitly reports:
+- `crm_full_rls_scheduler_provider_delivery_verified=false` (no live provider-delivery qualification).
+- `historical_schema_equivalence_verified=false`, `migration_history_verified=false`.
+- `live_bootstrap_authorized=false`, `unified_reference_live_bootstrap_authorized=false`.
+- `crm_candidate_migration_production_applied=false`; lead/deal candidate outbox and deal-admission live policy migration-applied flags are false.
+These are research limitations/authorization boundaries, not evidence of CI failure. No new local tests, app/schema/CI changes, PR changes, deployment, live DB access, merge or production operations were performed. Staging, Neon, Redis and Vercel runtime state remain unverified. Only this Markdown file is updated. No secrets recorded.
+
+### Next permitted action
+1. Read this file and confirm pull/push access and current branch HEAD before action. Verify this checkpoint commit and readback; monitor the previous documentation SHA's four runs if still pending and distinguish their results from code baseline CI. Inspect failures if any.
+2. If needed, retrieve manifest ZIP via GitHub artifact ID 16262221025 and independently verify contents/digest against the observed log receipt; if no permitted ZIP inspection capability, record limitation rather than claiming it was verified. The RLS receipt reconciliation itself is complete from job logs.
+3. Review remaining provider-delivery, historical schema equivalence and migration-history gaps within the disposable research scope. No independently approved application-code change is yet established. Recommend a concrete next isolated research test plan (e.g. fake provider adapter delivery/idempotency with no external sends, or offline manifest comparison), and obtain explicit scope approval before changing code outside this file. Do not interpret a fake-provider test as live provider qualification.
+4. Preserve draft PR; no merge, deployment, live bootstrap, migration on real data, or staging/production changes without independent approval. Append actual findings, errors, identifiers, environment state and next step to this file, commit and verify exact readback.
