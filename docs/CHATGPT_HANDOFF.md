@@ -1882,3 +1882,35 @@ No latest query errors.
 - **BLOCKED_BY_SCOPE:** current instruction specifies only `docs/CHATGPT_HANDOFF.md`. Explicit authorization to also modify `hesabixAPI/arc_clean_schema_rehearsal.py` remains absent. After approval, inspect actual callback and fixture coverage; implement only demonstrably absent integrated restricted-role tests for truthy non-boolean refusal, revoked-scope fresh eligible rows with zero callbacks/mutations, or simulated lost acknowledgment. Preserve cleanup, dedup, no-replay and live qualification flags; verify actual CI and receipts. No service, schema, migration or workflow changes.
 - Environment: disposable PostgreSQL research evidence only. Actual provider delivery, historical equivalence, migration history, reference completeness and live bootstrap unresolved; operational Neon/Redis/Vercel unverified. No PR modification, live provider calls, live DB access, merge, deployment or staging/production changes. Only this Markdown changed; no secrets recorded.
 - Next turn: read exact Handoff, confirm access and HEAD, act only within approved scope, record genuinely new evidence, commit required Handoff and verify readback. Documentation-only checkpoints cannot resolve the implementation blocker. New commit SHA and exact timestamp recorded in GitHub history.
+
+
+---
+
+## Checkpoint 72 — new-chat continuity, CI reconciliation and explicit scope blocker (2026-12-09 UTC; exact time in GitHub commit metadata)
+
+**Current handoff. Supersedes checkpoint 71's pending CI; preserves all prior valid records.**
+
+- Objective: continue only the authorized research stage after exact Handoff read and permission verification. Repository pull/push/admin=true, not archived; branch protection reported false. Exact file read at blob `b2b15237480f04129ff92bea666635811d10ca70`. Branch HEAD [3a9a07bfa941786ade1c71c895900f340ade5e24](https://github.com/baapar1101/arc/commit/3a9a07bfa941786ade1c71c895900f340ade5e24) verified; commit changed only `docs/CHATGPT_HANDOFF.md`. PR #15 open, draft, unmerged, mergeable, base `feature/vercel-backend`, head matched this SHA. No merge authorization.
+- Initial branch API query with URL-encoded slash was rejected HTTP 400; retry with exact literal branch path succeeded. No file read or permission failures. No new application changes from this chat to backfill.
+- Last application code baseline remains `a00e860c8f5b1ee5b8aaadc2abee9320ad74e843` as recorded in prior checkpoints; latest HEAD verified docs-only. Prior evidence through checkpoint 68: 276 successful workflows. All 12 outstanding/new pull_request runs for checkpoints 69–71 now completed success (288 cumulative successful runs including docs-only repeats, not 288 independent application qualifications). No push runs returned for these three SHAs.
+
+| SHA | Workflow | Run | Conclusion |
+|---|---|---|---|
+| 0cceb32 | Distribution reconciliation | [#495](https://github.com/baapar1101/arc/actions/runs/48359692967) | success |
+| 0cceb32 | ARC CRM recovery UI research | [#90](https://github.com/baapar1101/arc/actions/runs/48359693061) | success |
+| 0cceb32 | ARC clean schema research rehearsal | [#256](https://github.com/baapar1101/arc/actions/runs/48359693199) | success |
+| 0cceb32 | Distribution Flutter regression | [#486](https://github.com/baapar1101/arc/actions/runs/48359693073) | success |
+| 218f85f | Distribution Flutter regression | [#487](https://github.com/baapar1101/arc/actions/runs/48360120232) | success |
+| 218f85f | ARC clean schema research rehearsal | [#257](https://github.com/baapar1101/arc/actions/runs/48360120124) | success |
+| 218f85f | ARC CRM recovery UI research | [#91](https://github.com/baapar1101/arc/actions/runs/48360120244) | success |
+| 218f85f | Distribution reconciliation | [#496](https://github.com/baapar1101/arc/actions/runs/48360120106) | success |
+| 3a9a07b | Distribution Flutter regression | [#488](https://github.com/baapar1101/arc/actions/runs/48360603862) | success |
+| 3a9a07b | ARC CRM recovery UI research | [#92](https://github.com/baapar1101/arc/actions/runs/48360603923) | success |
+| 3a9a07b | ARC clean schema research rehearsal | [#258](https://github.com/baapar1101/arc/actions/runs/48360604012) | success |
+| 3a9a07b | Distribution reconciliation | [#497](https://github.com/baapar1101/arc/actions/runs/48360604075) | success |
+
+- Results are workflow-level observations; no new job receipt audit or local tests. CI for this new documentation commit is unverified at recording. Only this Markdown is changed. No application coverage is added by this checkpoint.
+- **BLOCKED_BY_SCOPE:** new-chat instruction explicitly limits work to the specified repository, branch and path and requires an approved next step. Prior checkpoint requires express permission to additionally edit `hesabixAPI/arc_clean_schema_rehearsal.py`; generic continue does not resolve that recorded restriction. Do not start implementation. Request narrow approval for that test file, in addition to Handoff. After approval, recheck actual callback/fixture coverage; add only demonstrably absent restricted-role integrated tests for truthy non-boolean refusal, revoked-scope fresh eligible rows with zero callbacks/mutations, and/or simulated lost acknowledgment. Preserve cleanup, deduplication, no-replay, synthetic fixture scope and live qualification flags; inspect real CI and receipt values. No service, migration, workflow or schema changes.
+- Environment: disposable PostgreSQL research only; actual provider delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified. Operational Neon, Redis, Vercel, staging and production unverified. No PR state change, merge, deployment, live DB/provider calls or production operation. No secrets recorded.
+- Next permitted step: verify exact Handoff/HEAD and access, obtain the explicit additional file authorization before implementing. Repeated docs-only CI cannot remove this blocker; avoid representing checkpoint churn as development. Required Handoff commits must retain history and be reread from GitHub; this checkpoint's SHA and timestamp are in GitHub history.
+
