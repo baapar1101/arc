@@ -1,4 +1,6 @@
 // Isolated research page. No route is registered in the application.
+// Keep the same Material API as the existing application until its SDK migration.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
 import 'package:hesabix_ui/services/crm_recovery_service.dart';
@@ -185,7 +187,9 @@ class _CrmRecoveryCenterPageState extends State<CrmRecoveryCenterPage> {
         ),
       );
       if (confirmed != true || !checked || !_current(generation) ||
-          !item.canQuarantine(_state ?? '')) return;
+          !item.canQuarantine(_state ?? '')) {
+        return;
+      }
       submitted = true;
       await gateway.quarantine(business, item, attested: true);
       if (_current(generation)) {
