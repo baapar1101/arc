@@ -460,33 +460,11 @@ function hesabix2_fp_hero_ab_cookie_name() {
 }
 
 /**
- * واریانت فعال برای بازدیدکننده (a|b)
+ * واریانت HTML سمت سرور همیشه a است تا صفحهٔ نخست قابل کش باشد.
+ * انتخاب a/b و کوکی فقط در JS انجام می‌شود.
  */
 function hesabix2_fp_hero_ab_variant() {
-    if (!hesabix2_fp_hero_ab_enabled()) {
-        return 'a';
-    }
-
-    $cookie = hesabix2_fp_hero_ab_cookie_name();
-    if (isset($_COOKIE[ $cookie ]) && in_array($_COOKIE[ $cookie ], array('a', 'b'), true)) {
-        return (string) $_COOKIE[ $cookie ];
-    }
-
-    $variant = (wp_rand(0, 1) === 0) ? 'a' : 'b';
-
-    if (!headers_sent()) {
-        setcookie(
-            $cookie,
-            $variant,
-            time() + (30 * DAY_IN_SECONDS),
-            COOKIEPATH ? COOKIEPATH : '/',
-            COOKIE_DOMAIN,
-            is_ssl(),
-            true
-        );
-    }
-
-    return $variant;
+    return 'a';
 }
 
 /**
@@ -495,9 +473,8 @@ function hesabix2_fp_hero_ab_variant() {
 function hesabix2_fp_hero_title() {
     if (hesabix2_fp_hero_ab_enabled()) {
         $variants = hesabix2_fp_hero_ab_variants();
-        $key      = hesabix2_fp_hero_ab_variant();
-        if (!empty($variants[ $key ]['title'])) {
-            $title = $variants[ $key ]['title'];
+        if (!empty($variants['a']['title'])) {
+            $title = $variants['a']['title'];
             return apply_filters('hesabix2_fp_hero_display_title', $title);
         }
     }
@@ -515,9 +492,8 @@ function hesabix2_fp_hero_title() {
 function hesabix2_fp_hero_subtitle_for_visitor() {
     if (hesabix2_fp_hero_ab_enabled()) {
         $variants = hesabix2_fp_hero_ab_variants();
-        $key      = hesabix2_fp_hero_ab_variant();
-        if (!empty($variants[ $key ]['subtitle'])) {
-            return apply_filters('hesabix2_fp_hero_subtitle', $variants[ $key ]['subtitle']);
+        if (!empty($variants['a']['subtitle'])) {
+            return apply_filters('hesabix2_fp_hero_subtitle', $variants['a']['subtitle']);
         }
     }
     return hesabix2_fp_hero_subtitle();
@@ -859,8 +835,15 @@ function hesabix2_front_page_dequeue_heavy_assets() {
     if (!is_customize_preview()) {
         wp_dequeue_script('jquery-migrate');
     }
+
+    wp_dequeue_script('image_zoooom');
+    wp_dequeue_script('image_zoooom-init');
+    wp_dequeue_script('prettyPhoto');
+    wp_dequeue_script('prettyPhoto-init');
+    wp_dequeue_style('image_zoooom');
 }
 add_action('wp_enqueue_scripts', 'hesabix2_front_page_dequeue_heavy_assets', 999);
+add_action('wp_print_scripts', 'hesabix2_front_page_dequeue_heavy_assets', 1);
 
 /**
  * آمار A/B تست Hero

@@ -152,16 +152,20 @@ function hesabix2_bbpress_disable_default_pack_styles() {
 add_action( 'bbp_enqueue_scripts', 'hesabix2_bbpress_disable_default_pack_styles', 1 );
 
 /**
- * حذف CSS پیش‌فرض bbPress (پشتیبان)
+ * حذف CSS/JS پیش‌فرض bbPress از همهٔ صفحات.
+ * استایل اختصاصی قالب فقط روی صفحات انجمن enqueue می‌شود.
  */
 function hesabix2_bbpress_dequeue_default_styles() {
-	if ( ! hesabix2_is_bbpress_page() ) {
-		return;
-	}
 	wp_dequeue_style( 'bbp-default' );
 	wp_deregister_style( 'bbp-default' );
 	wp_dequeue_style( 'bbp-default-rtl' );
 	wp_deregister_style( 'bbp-default-rtl' );
+
+	if ( hesabix2_is_bbpress_page() ) {
+		return;
+	}
+	wp_dequeue_style( 'gdatt-attachments' );
+	wp_dequeue_script( 'gdatt-attachments' );
 }
 add_action( 'wp_enqueue_scripts', 'hesabix2_bbpress_dequeue_default_styles', 999 );
 
