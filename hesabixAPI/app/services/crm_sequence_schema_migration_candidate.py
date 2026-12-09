@@ -80,7 +80,15 @@ STRICT_TRANSITION_DDL=lifecycle.TRANSITION_DDL.replace(
                 RETURN 'unavailable';
             END IF;""")
 
+DISPATCHER_SCOPE_TABLE="public.crm_sequence_candidate_dispatcher_scope"
+DISPATCHER_SCOPE_DDL="""CREATE TABLE public.crm_sequence_candidate_dispatcher_scope (
+    login_oid oid NOT NULL,
+    business_id integer NOT NULL REFERENCES public.businesses(id),
+    PRIMARY KEY (login_oid,business_id)
+)"""
+
 TABLES=(
+    (DISPATCHER_SCOPE_TABLE,DISPATCHER_SCOPE_DDL),
     (lifecycle.LIFECYCLE_TABLE,lifecycle.LIFECYCLE_DDL),
     (admission.POLICY_TABLE,admission.POLICY_DDL),
     (LEAD_TABLE,LEAD_DDL),(DEAL_TABLE,DEAL_DDL),
@@ -94,7 +102,7 @@ ROUTINES=(
     (lifecycle.TRANSITION_SIGNATURE,STRICT_TRANSITION_DDL,None),
     (admission.ADMISSION_SIGNATURE,admission.ADMISSION_DDL,"arc_clean_worker"),
     *((sig,ddl,"arc_clean_dispatcher") for kind in ("lead","deal")
-      for sig,ddl in stage_outbox_routine_specs(kind)),
+      for sig,ddl in stage_outbox_routine_specs(kind,scoped_dispatcher=True)),
     (processing.RESOLVE_SIGNATURE,processing.RESOLVE_DDL,"arc_clean_runtime"),
     (admin.READ_SIGNATURE,admin.READ_DDL,"arc_clean_runtime"),
     (admin.WRITE_SIGNATURE,admin.WRITE_DDL,"arc_clean_runtime"),
