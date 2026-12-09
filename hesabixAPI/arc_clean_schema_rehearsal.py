@@ -6675,6 +6675,259 @@ def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
 
 
 
+
+def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
+    """Real authenticated HTTP, restricted SQL routines and atomic audit writes."""
+    import sqlalchemy as sa
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.exc import DBAPIError
+    from unittest.mock import patch
+    from secrets import token_hex
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from adapters.api.v1.arc_crm_lifecycle_candidate import router
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.business_permission import BusinessPermission
+    from app.core.security import hash_api_key
+    import adapters.db.session as db_session
+    from app.services.crm_sequence_lifecycle_admin_candidate import (
+        AUDIT_TABLE,AUDIT_DDL,READ_DDL,WRITE_DDL,READ_SIGNATURE,WRITE_SIGNATURE)
+    from app.services.crm_sequence_lifecycle_candidate import LIFECYCLE_TABLE,TRANSITION_SIGNATURE
+    receipt["phase"]="crm_lifecycle_admin_api"
+    bid,uid,_,_=ids["enabled"]
+    other,other_uid,_,_=ids["disabled"]
+    _,reader_uid,_,_=ids["missing"]
+    keys={u:token_hex(32) for u in (uid,other_uid,reader_uid)}
+    lead_table="public.crm_sequence_stage_outbox"
+    deal_table="public.crm_sequence_deal_stage_outbox"
+    grants=[("SELECT","public."+n) for n in ("users","api_keys","businesses",
+        "business_permissions")]+[("UPDATE (last_used_at)","public.api_keys")]
+    runtime=sa.create_engine(sa.URL.create("postgresql+psycopg2",username="arc_clean_login",
+        password="arc-clean-runtime-fixture-only",host=HOST,port=PORT,database=DATABASE),
+        poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
+    factory=sessionmaker(bind=runtime,autoflush=False,expire_on_commit=False)
+    committed=False
+    count=0
+    connections=[]
+    @sa.event.listens_for(runtime,"connect")
+    def identity(raw,_):
+        with raw.cursor() as cur:
+            cur.execute("""SELECT current_database(),current_user,session_user,
+                pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database')
+                FROM pg_database d WHERE d.datname=current_database()""")
+            if tuple(cur.fetchone())!=(DATABASE,"arc_clean_login","arc_clean_login",OWNER,marker):
+                raise RuntimeError("Lifecycle admin login mismatch")
+        raw.rollback()
+        connections.append(True)
+    def reject_owner(*args):
+        raise RuntimeError("Lifecycle admin attempted owner SQL")
+    def state_and_audit():
+        with fixture.connect() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            state=owner.scalar(sa.text(f"SELECT state FROM {LIFECYCLE_TABLE} WHERE business_id=:bid"),dict(bid=bid))
+            rows=owner.execute(sa.text(f"""SELECT business_id,actor_user_id,previous_state,new_state
+                FROM {AUDIT_TABLE} ORDER BY id""")).all()
+            return state,[tuple(row) for row in rows]
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            structure=schema_manifest(owner)
+            owner.exec_driver_sql(f"""CREATE TABLE {lead_table} (
+                business_id integer NOT NULL REFERENCES public.businesses(id),
+                enrollment_id integer NOT NULL REFERENCES public.crm_sequence_enrollments(id),
+                step_order integer NOT NULL CHECK (step_order>0),
+                lead_id integer NOT NULL REFERENCES public.crm_leads(id),
+                old_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                new_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                status varchar(20) NOT NULL DEFAULT 'pending',
+                claim_token varchar(32), claimed_at timestamp without time zone,
+                finished_at timestamp without time zone, error_code varchar(50),
+                CHECK (
+                    (status='pending' AND claim_token IS NULL AND claimed_at IS NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='claimed' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='reported_success' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NULL)
+                    OR (status='review_required' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NOT NULL
+                        AND error_code='dispatch_outcome_unconfirmed')
+                ),
+                created_at timestamp without time zone NOT NULL,
+                PRIMARY KEY (business_id,enrollment_id,step_order),
+                CHECK (old_stage_id<>new_stage_id)
+            )""")
+            owner.exec_driver_sql(AUDIT_DDL)
+            owner.exec_driver_sql(READ_DDL)
+            owner.exec_driver_sql(WRITE_DDL)
+            for sig in (READ_SIGNATURE,WRITE_SIGNATURE):
+                owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {sig} FROM PUBLIC")
+                owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {sig} TO arc_clean_runtime")
+                flags=owner.execute(sa.text("""SELECT p.prosecdef,p.proconfig,
+                    NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+                        WHERE a.grantee=0 AND a.privilege_type='EXECUTE'),
+                    has_function_privilege('arc_clean_runtime',p.oid,'EXECUTE'),
+                    has_function_privilege('arc_clean_worker',p.oid,'EXECUTE')
+                    FROM pg_proc p WHERE p.oid=CAST(:sig AS regprocedure)"""),dict(sig=sig)).one()
+                if not flags[0] or flags[1]!=["search_path=pg_catalog, pg_temp"] or tuple(flags[2:])!=(True,True,False):
+                    raise RuntimeError("Lifecycle admin SQL routine ACL mismatch")
+            for u,key in keys.items():
+                owner.execute(sa.insert(ApiKey.__table__).values(user_id=u,key_hash=hash_api_key(key),key_type="session"))
+            owner.execute(sa.insert(BusinessPermission.__table__).values(
+                business_id=bid,user_id=reader_uid,business_permissions={"join":True,"crm":{"view":True}}))
+            for privilege,table in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON {table} TO arc_clean_runtime")
+            # Synthetic claimed event to exercise HTTP drain protection.
+            owner.execute(sa.text(f"""INSERT INTO {deal_table}
+                (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,
+                 closure_kind,reason_code,created_at,status,claim_token,claimed_at)
+                SELECT business_id,enrollment_id,105,deal_id,old_stage_id,new_stage_id,
+                    closure_kind,reason_code,created_at,'claimed','0123456789abcdef0123456789abcdef',
+                    pg_catalog.clock_timestamp() AT TIME ZONE 'UTC'
+                FROM {deal_table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
+                dict(bid=bid,eid=open_eid))
+            pending=owner.scalar(sa.text(f"SELECT count(*) FROM {deal_table} WHERE business_id=:bid AND status='pending'"),dict(bid=bid))
+        committed=True
+        with runtime.connect() as conn:
+            for sql in (f"SELECT * FROM {AUDIT_TABLE}",
+                        f"INSERT INTO {AUDIT_TABLE} (business_id) VALUES (0)",
+                        f"UPDATE {AUDIT_TABLE} SET new_state='running' WHERE false",
+                        f"DELETE FROM {AUDIT_TABLE} WHERE false",
+                        f"UPDATE {LIFECYCLE_TABLE} SET state='running' WHERE false",
+                        f"SELECT * FROM {deal_table}",
+                        "SELECT public.arc_sequence_candidate_transition(0,'disabled','running')",
+                        "SET ROLE arc_clean_worker"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Lifecycle admin unauthorized SQL allowed")
+            if conn.scalar(sa.text("SELECT public.arc_sequence_candidate_admin_status(:bid,:actor)"),
+                    dict(bid=bid,actor=other_uid))!={"status":"forbidden"}:
+                raise RuntimeError("SQL lifecycle read ignored actor scope")
+            if conn.scalar(sa.text("SELECT public.arc_sequence_candidate_admin_transition(:bid,:actor,'running','draining')"),
+                    dict(bid=bid,actor=other_uid))!="forbidden":
+                raise RuntimeError("SQL lifecycle write ignored actor scope")
+        app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+        app.include_router(router,prefix="/api/v1")
+        def url(b=bid):
+            return f"/api/v1/crm/businesses/{b}/automation/lifecycle"
+        def headers(u):
+            return {"Authorization":"ApiKey "+keys[u],"Accept-Language":"fa","X-Calendar-Type":"gregorian"}
+        def expect(response,status):
+            nonlocal count
+            if response.status_code!=status:
+                receipt["crm_lifecycle_admin_unexpected_http_status"]=response.status_code
+                receipt["crm_lifecycle_admin_expected_http_status"]=status
+                raise RuntimeError("Lifecycle admin HTTP mismatch")
+            count+=1
+            return response.json().get("data") if status==200 else None
+        def change(client,old,new,u=uid,b=bid):
+            return client.post(url(b)+"/transition",headers=headers(u),
+                json={"expected_state":old,"target_state":new})
+        sa.event.listen(db_session.engine,"before_cursor_execute",reject_owner)
+        try:
+            with patch.object(db_session,"SessionLocal",factory),TestClient(app) as client:
+                expect(client.get(url()),401)
+                expect(client.get(url(),headers=headers(reader_uid)),403)
+                expect(client.get(url(),headers=headers(other_uid)),403)
+                expect(client.get(url(other),headers=headers(uid)),403)
+                expect(change(client,"running","draining",reader_uid),403)
+                expect(change(client,"running","draining",other_uid),403)
+                expect(change(client,"running","draining",uid,other),403)
+                data=expect(client.get(url(),headers=headers(uid)),200)
+                expected_keys={"state","admission_enabled","ready_enrollments","processing_enrollments",
+                    "review_enrollments","lead_pending","lead_claimed","lead_review","deal_pending",
+                    "deal_claimed","deal_review","can_pause"}
+                if (set(data)!=expected_keys or data["state"]!="running" or data["admission_enabled"]
+                        or data["deal_claimed"]!=1 or data["deal_pending"]!=pending
+                        or data["lead_claimed"]!=0 or data["processing_enrollments"]!=0 or data["can_pause"]):
+                    raise RuntimeError("Lifecycle status counts or redaction mismatch")
+                expect(change(client,"disabled","admission_enabled"),409)
+                expect(change(client,"running","paused"),409)
+                expect(change(client,"running","invalid"),422)
+                expect(client.post(url()+"/transition",headers=headers(uid),json={
+                    "expected_state":"running","target_state":"draining","actor_user_id":other_uid}),422)
+                if state_and_audit()!=("running",[]):
+                    raise RuntimeError("Rejected transition changed lifecycle or audit")
+                expect(change(client,"running","draining"),200)
+                expect(change(client,"running","draining"),409)
+                expect(change(client,"draining","paused"),409)
+                data=expect(client.get(url(),headers=headers(uid)),200)
+                if data["state"]!="draining" or data["can_pause"]:
+                    raise RuntimeError("Outbox blocker not visible")
+                audit=[(bid,uid,"running","draining")]
+                if state_and_audit()!=("draining",audit):
+                    raise RuntimeError("Drain audit mismatch")
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    # Fixture-only removal, not an operational recovery path.
+                    owner.execute(sa.text(f"DELETE FROM {deal_table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=105"),
+                        dict(bid=bid,eid=open_eid))
+                    owner.exec_driver_sql(f"""ALTER TABLE {AUDIT_TABLE} ADD CONSTRAINT
+                        arc_ci_lifecycle_audit_fault CHECK (new_state<>'paused') NOT VALID""")
+                data=expect(client.get(url(),headers=headers(uid)),200)
+                if not data["can_pause"]:
+                    raise RuntimeError("Settled lifecycle status did not allow pause")
+                try:
+                    expect(change(client,"draining","paused"),503)
+                    if state_and_audit()!=("draining",audit):
+                        raise RuntimeError("Audit fault did not roll back lifecycle")
+                finally:
+                    with fixture.begin() as owner:
+                        check_fixture(owner,marker,require_empty=False)
+                        owner.exec_driver_sql(f"ALTER TABLE {AUDIT_TABLE} DROP CONSTRAINT IF EXISTS arc_ci_lifecycle_audit_fault")
+                expect(change(client,"draining","paused"),200)
+                expect(change(client,"paused","running"),200)
+                audit.extend([(bid,uid,"draining","paused"),(bid,uid,"paused","running")])
+                if state_and_audit()!=("running",audit):
+                    raise RuntimeError("Lifecycle successful audit inventory mismatch")
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.exec_driver_sql(f"DROP TABLE {lead_table}")
+                expect(client.get(url(),headers=headers(uid)),503)
+                expect(change(client,"running","draining"),503)
+                expect(client.get(url(),headers=headers(reader_uid)),403)
+                if state_and_audit()!=("running",audit):
+                    raise RuntimeError("Missing schema allowed transition")
+        finally:
+            sa.event.remove(db_session.engine,"before_cursor_execute",reject_owner)
+        receipt["crm_lifecycle_admin_http_cases_verified"]=count
+        receipt["crm_lifecycle_admin_sql_denials_verified"]=8
+        receipt["crm_lifecycle_admin_independent_connections"]=len(connections)
+        receipt["crm_lifecycle_admin_owner_only_verified"]=True
+        receipt["crm_lifecycle_admin_audit_rollback_verified"]=True
+        receipt["crm_lifecycle_admin_both_outboxes_required_verified"]=True
+        receipt["crm_lifecycle_admin_status_redaction_verified"]=True
+        receipt["crm_lifecycle_admin_success_audits_verified"]=3
+    finally:
+        runtime.dispose()
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP FUNCTION {WRITE_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP FUNCTION {READ_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP TABLE {AUDIT_TABLE}")
+                owner.exec_driver_sql(f"DROP TABLE IF EXISTS {lead_table}")
+                owner.execute(sa.text(f"DELETE FROM {deal_table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=105"),
+                    dict(bid=bid,eid=open_eid))
+                owner.execute(sa.delete(ApiKey.__table__).where(ApiKey.user_id.in_(list(keys))))
+                owner.execute(sa.delete(BusinessPermission.__table__).where(
+                    BusinessPermission.business_id==bid,BusinessPermission.user_id==reader_uid))
+                for privilege,table in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON {table} FROM arc_clean_runtime")
+                if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Lifecycle admin schema or ACL cleanup mismatch")
+    receipt["crm_lifecycle_admin_api_verified"]=True
+    receipt["crm_lifecycle_admin_production_router_mounted"]=False
+    receipt["crm_lifecycle_admin_database_rls_verified"]=False
+
+
+
 def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
     """Exercise isolated deal transitions, terminal closure and durable intents."""
     import sqlalchemy as sa
@@ -7202,8 +7455,16 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_deal_sibling_scope_and_policy_verified"]=True
         receipt["crm_deal_sibling_processing_claim_preserved_verified"]=True
         receipt["crm_deal_sibling_atomic_rollback_retry_verified"]=True
+        # These processing siblings are synthetic cancellation fixtures. Their
+        # durable state has already been checked; remove only those fixtures
+        # before testing the independent outbox-only drain blocker.
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            owner.execute(sa.delete(enr).where(enr.c.id.in_(
+                [peers[label] for label in ("processing","prior_cancel","rollback_processing")])))
         rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid,"deal",
             cases["concurrent"][0],cases["lost"][0],receipt)
+        rehearse_lifecycle_admin_api(fixture,marker,ids,cases["open"][0],receipt)
     finally:
         if committed:
             with fixture.begin() as owner:
