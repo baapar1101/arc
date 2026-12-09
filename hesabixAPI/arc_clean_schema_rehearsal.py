@@ -4666,13 +4666,13 @@ def security_manifest(conn,marker):
             WHERE d.defaclnamespace=0 OR n.nspname='public'""",
         "roles":"""SELECT rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,
             rolcanlogin,rolreplication,rolbypassrls,rolconnlimit
-            FROM pg_roles WHERE rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login','arc_clean_worker','arc_clean_worker_login')""",
+            FROM pg_roles WHERE rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login','arc_clean_worker','arc_clean_worker_login','arc_clean_dispatcher','arc_clean_dispatcher_login')""",
         "memberships":"""SELECT r.rolname,m.rolname,pg_get_userbyid(a.grantor),
             a.admin_option,a.inherit_option,a.set_option
             FROM pg_auth_members a JOIN pg_roles r ON r.oid=a.roleid
             JOIN pg_roles m ON m.oid=a.member
-            WHERE r.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login','arc_clean_worker','arc_clean_worker_login')
-               OR m.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login','arc_clean_worker','arc_clean_worker_login')""",
+            WHERE r.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login','arc_clean_worker','arc_clean_worker_login','arc_clean_dispatcher','arc_clean_dispatcher_login')
+               OR m.rolname IN ('arc_clean_owner','arc_clean_runtime','arc_clean_login','arc_clean_worker','arc_clean_worker_login','arc_clean_dispatcher','arc_clean_dispatcher_login')""",
     }
     def canonical(value):
         return json.dumps(value,ensure_ascii=True,sort_keys=True,separators=(",",":"))
@@ -8774,9 +8774,10 @@ def rehearse_candidate_schema_migration(fixture,marker,ids,receipt):
                     WHERE a.grantee=0 AND a.privilege_type='EXECUTE'),
                 has_function_privilege('arc_clean_worker',p.oid,'EXECUTE'),
                 has_function_privilege('arc_clean_runtime',p.oid,'EXECUTE'),
+                has_function_privilege('arc_clean_dispatcher',p.oid,'EXECUTE'),
                 p.proconfig
                 FROM pg_proc p WHERE p.oid=CAST(:sig AS regprocedure)"""),dict(sig=sig)).one()
-            if tuple(flags[:3])!=(True,role=="arc_clean_worker",role=="arc_clean_runtime") or flags[3]!=["search_path=pg_catalog, pg_temp"]:
+            if tuple(flags[:4])!=(True,role=="arc_clean_worker",role=="arc_clean_runtime",role=="arc_clean_dispatcher") or flags[4]!=["search_path=pg_catalog, pg_temp"]:
                 raise RuntimeError("Candidate migration routine ACL mismatch")
         if any(owner.exec_driver_sql(f"SELECT EXISTS (SELECT 1 FROM {name})").scalar_one()
                for name,_ in TABLES):
@@ -8856,6 +8857,149 @@ def rehearse_candidate_schema_migration(fixture,marker,ids,receipt):
     receipt["crm_candidate_migration_default_disabled_verified"]=True
     receipt["crm_candidate_migration_production_applied"]=False
     receipt["crm_candidate_migration_alembic_head_changed"]=False
+
+
+
+
+def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
+    """Independent login, effective ACLs and actual synthetic outbox settlement."""
+    import sqlalchemy as sa
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from app.services.crm_sequence_schema_migration_candidate import (
+        TABLES,ROUTINES,LEAD_TABLE,DEAL_TABLE,install_candidate_schema,remove_empty_candidate_schema)
+    from app.services.crm_sequence_lifecycle_candidate import LIFECYCLE_TABLE
+    from app.services.crm_stage_outbox_candidate import dispatch_stage_intent_candidate
+    from adapters.db.models.crm import CrmProcessStage,Lead
+    receipt["phase"]="crm_candidate_dispatcher_role"
+    bid,_,lid,_=ids["enabled"]
+    eid=ids["due_enrollment"]
+    login="arc_clean_dispatcher_login"
+    dispatcher=sa.create_engine(sa.URL.create("postgresql+psycopg2",username=login,
+        password="arc-clean-dispatcher-fixture-only",host=HOST,port=PORT,database=DATABASE),
+        poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
+    committed=False
+    calls=[]
+    def assert_denials(conn,statements):
+        for sql in statements:
+            try:
+                with conn.begin_nested():
+                    conn.exec_driver_sql(sql)
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="42501":
+                    raise
+            else:
+                raise RuntimeError("Candidate role boundary allowed forbidden SQL")
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=schema_manifest(owner)
+            security=security_manifest(owner,marker)
+            install_candidate_schema(owner)
+            owner.execute(sa.text(f"INSERT INTO {LIFECYCLE_TABLE}(business_id,state) VALUES (:bid,'running')"),
+                dict(bid=bid))
+            base=owner.execute(sa.select(Lead.process_definition_id,Lead.stage_id)
+                .where(Lead.id==lid)).one()
+            stage=CrmProcessStage.__table__
+            new_stage=owner.execute(sa.insert(stage).values(process_definition_id=base[0],
+                stage_code="ci_dispatcher",name="CI dispatcher",order_index=1,is_win=False,is_lost=False)
+                .returning(stage.c.id)).scalar_one()
+        committed=True
+        with worker.begin() as conn:
+            assert_denials(conn,(
+                "SELECT public.arc_lead_stage_claim_candidate(0,0,0)",
+                "SELECT public.arc_deal_stage_claim_candidate(0,0,0)",
+                "SELECT public.arc_lead_stage_finish_candidate(0,0,0,'',false)",
+                "SELECT public.arc_deal_stage_finish_candidate(0,0,0,'',false)",
+                "SET ROLE arc_clean_dispatcher",
+            ))
+            conn.execute(sa.text(f"""INSERT INTO {LEAD_TABLE}
+                (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at)
+                VALUES (:bid,:eid,1,:lid,:old,:new,pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')"""),
+                dict(bid=bid,eid=eid,lid=lid,old=base[1],new=new_stage))
+        with dispatcher.connect() as conn:
+            identity=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
+                pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database'),
+                pg_has_role(current_user,'arc_clean_dispatcher','USAGE'),
+                pg_has_role(current_user,'arc_clean_worker','MEMBER'),
+                pg_has_role(current_user,'arc_clean_runtime','MEMBER'),
+                pg_has_role(current_user,'arc_clean_owner','MEMBER')
+                FROM pg_database d WHERE d.datname=current_database()""")).one()
+            if tuple(identity)!=(DATABASE,login,login,OWNER,marker,True,False,False,False):
+                raise RuntimeError("Dispatcher identity or membership mismatch")
+            matrix=runtime_permission_matrix(conn)
+            expected_names=sorted(sig.split(".")[1].split("(")[0] for sig,_,role in ROUTINES
+                if role=="arc_clean_dispatcher")
+            if (sorted(r[0] for r in matrix["routines"])!=expected_names
+                    or matrix["tables"] or matrix["columns"] or matrix["sequences"]
+                    or matrix["grant_options"]):
+                raise RuntimeError("Dispatcher has unexpected effective permissions")
+            assert_denials(conn,(
+                f"SELECT claim_token FROM {LEAD_TABLE}",
+                f"SELECT * FROM {DEAL_TABLE}",
+                f"INSERT INTO {LEAD_TABLE} (business_id) SELECT 0 WHERE false",
+                f"INSERT INTO {DEAL_TABLE} (business_id) SELECT 0 WHERE false",
+                f"UPDATE {LEAD_TABLE} SET status='pending' WHERE false",
+                f"DELETE FROM {LEAD_TABLE} WHERE false",
+                "SELECT id FROM public.crm_sequence_enrollments WHERE false",
+                "UPDATE public.crm_sequence_enrollments SET status='active' WHERE false",
+                "INSERT INTO public.crm_reminder_dedup (business_id) SELECT 0 WHERE false",
+                "SELECT public.arc_sequence_candidate_can_run(0)",
+                "SELECT public.arc_admit_deal_sequence_candidate(0,0,0)",
+                "SELECT public.arc_sequence_candidate_admin_transition(0,0,'disabled','running')",
+                "SET ROLE arc_clean_worker",
+                "SET ROLE arc_clean_runtime",
+                "SET ROLE arc_clean_owner",
+                "CREATE TABLE public.arc_ci_dispatcher_forbidden(id integer)",
+            ))
+        def callback(event):
+            if ("claim_token" in event or event["business_id"]!=bid or event["enrollment_id"]!=eid
+                    or event["entity_id"]!=lid or event["new_stage_id"]!=new_stage):
+                raise RuntimeError("Dispatcher synthetic callback payload mismatch")
+            with fixture.connect() as observer:
+                check_fixture(observer,marker,require_empty=False)
+                if observer.scalar(sa.text(f"""SELECT status FROM {LEAD_TABLE}
+                    WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
+                    dict(bid=bid,eid=eid))!="claimed":
+                    raise RuntimeError("Dispatcher claim was not committed")
+            calls.append(True)
+            return True
+        def tick(kind="lead"):
+            with Session(dispatcher,autoflush=False,expire_on_commit=False) as db:
+                return dispatch_stage_intent_candidate(db,business_id=bid,entity_type=kind,
+                    enrollment_id=eid,step_order=1,dispatch=callback)
+        if tick()!="reported_success" or tick()!="not_pending_or_locked" or tick("deal")!="not_pending_or_locked":
+            raise RuntimeError("Separated dispatcher outcome or replay refusal mismatch")
+        with fixture.connect() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            row=owner.execute(sa.text(f"""SELECT status,claimed_at,finished_at FROM {LEAD_TABLE}
+                WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
+                dict(bid=bid,eid=eid)).one()
+            if row.status!="reported_success" or row.claimed_at is None or row.finished_at is None or calls!=[True]:
+                raise RuntimeError("Separated dispatcher did not settle durable intent")
+        receipt["crm_candidate_dispatcher_effective_acl_verified"]=True
+        receipt["crm_candidate_dispatcher_real_login_verified"]=True
+        receipt["crm_candidate_scheduler_dispatch_denials_verified"]=5
+        receipt["crm_candidate_dispatcher_sql_denials_verified"]=16
+        receipt["crm_candidate_dispatcher_synthetic_lead_dispatch_verified"]=True
+        receipt["crm_candidate_dispatcher_deal_missing_claim_verified"]=True
+    finally:
+        dispatcher.dispose()
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                # Explicit fixture cleanup only; this is not an approved
+                # production history purge or a populated-schema downgrade.
+                owner.execute(sa.text(f"DELETE FROM {LEAD_TABLE} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"),
+                    dict(bid=bid,eid=eid))
+                owner.execute(sa.text(f"DELETE FROM {LIFECYCLE_TABLE} WHERE business_id=:bid"),dict(bid=bid))
+                owner.execute(sa.delete(CrmProcessStage.__table__).where(CrmProcessStage.__table__.c.id==new_stage))
+                remove_empty_candidate_schema(owner)
+                if schema_manifest(owner)!=baseline or security_manifest(owner,marker)!=security:
+                    raise RuntimeError("Separated dispatcher fixture cleanup mismatch")
+    receipt["crm_candidate_dispatcher_role_verified"]=True
+    receipt["crm_candidate_dispatcher_production_role_applied"]=False
+    receipt["crm_candidate_dispatcher_actual_delivery_verified"]=False
 
 
 
@@ -9094,6 +9238,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
                 if schema_manifest(owner)!=lifecycle_structure or security_manifest(owner,marker)!=lifecycle_security:
                     raise RuntimeError("Lifecycle gate cleanup mismatch")
         rehearse_candidate_schema_migration(fixture,marker,ids,receipt)
+        rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt)
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
