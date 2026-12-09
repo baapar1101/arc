@@ -204,3 +204,60 @@ The earlier proposal to test retryable/terminal provider outcomes must respect t
 
 ### Environment and limits
 Only `docs/CHATGPT_HANDOFF.md` updated; prior valid notes preserved. No PR state change, local application test, provider call, live database access, merge, deployment, staging or production operations. Disposable PostgreSQL 17 research evidence only; Neon, Redis and Vercel live state unverified. No secrets recorded. Historical schema equivalence, migration history and reference completeness remain separate unresolved gates. Next turn read Handoff and reconfirm permissions/HEAD, follow explicitly approved scope, reconcile CI evidence by SHA, commit and verify exact readback.
+
+---
+
+## Checkpoint 5 — existing negative-case coverage audit (2026-12-09 UTC; exact recording time in GitHub commit metadata)
+
+**Current handoff. Supersedes checkpoint 4's provisional gap list with an evidence-backed coverage inventory; earlier checkpoints are historical.**
+
+### Scope and continuity
+- Read exact handoff at blob `7283a46cca56b3bf5fa47d9657c7755ae9983a1e`; pull/push/admin true; repository not archived; previous HEAD [77e7daec6a02082849f278b139580788eb10452b](https://github.com/baapar1101/arc/commit/77e7daec6a02082849f278b139580788eb10452b) at 2026-12-09T15:11:11Z, only Handoff changed. PR #15 remains open, draft, unmerged and mergeable; head matched checkpoint 4, base `feature/vercel-backend`. No independent merge approval.
+- Application baseline `a00e860c8f5b1ee5b8aaadc2abee9320ad74e843` unchanged per observed docs-only checkpoints. Read-only audit of rehearsal source and CI receipts; write only this file.
+
+### Actual CI
+Checkpoint 3 `9f0628d55dcaadb6b3f35300ff53331e15d0a370`: all four pull_request workflows now completed successfully: [Clean Schema #190](https://github.com/baapar1101/arc/actions/runs/48332513265), [Reconciliation #429](https://github.com/baapar1101/arc/actions/runs/48332513280), [Flutter #420](https://github.com/baapar1101/arc/actions/runs/48332513337), [Recovery UI #24](https://github.com/baapar1101/arc/actions/runs/48332513502). No push runs returned. Code baseline and checkpoints 1–3 each have 4/4 successful workflows. Checkpoint 4 latest observation:
+| Event | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| pull_request | Distribution Flutter regression | [#421](https://github.com/baapar1101/arc/actions/runs/48333122123) | in_progress | pending |
+| pull_request | Distribution reconciliation | [#430](https://github.com/baapar1101/arc/actions/runs/48333122105) | completed | success |
+| pull_request | ARC clean schema research rehearsal | [#191](https://github.com/baapar1101/arc/actions/runs/48333122072) | completed | success |
+| pull_request | ARC CRM recovery UI research | [#25](https://github.com/baapar1101/arc/actions/runs/48333122260) | completed | success |
+No query errors.
+No push runs returned for checkpoint 4.
+New checkpoint CI not yet observed. No new local application tests.
+
+### Existing negative-case coverage — source inventory
+Read `hesabixAPI/arc_clean_schema_rehearsal.py` on this branch (blob `ff2044d7509833dddb1d2e812770090acb68ddd7`, 10084 lines). Inspected function and assertion inventories; not an exhaustive control-flow audit.
+| Function / lines | Existing source assertions |
+|---|---|
+| rehearse_notification_sequence_candidate, 5563–5849 | concurrent claim exclusion, committed before callback, ambiguous no redispatch, durable claim on final outcome failure, cancellation in flight/interruption, scope refusal |
+| rehearse_stage_outbox_dispatch_candidate, 6093–6386 | False report, raised exception, redaction, simulated interruption, final write fault, no replay, lifecycle gates, concurrent claims, claim-token authorization |
+| rehearse_sms_sequence_candidate, 7647–7926 | ambiguous False, retained quota, concurrent cap, historical-day replay refusal, cancellation, final write failure |
+| rehearse_unified_sequence_batch, 7927–8115 | uncertain action no replay, historical claim/error quarantine, cohort separation, scope refusal, known no-effect scheduling backoff |
+| rehearse_full_scheduler_under_rls, 8905–9178 | successful synthetic actions, foreign batch refusal, replay refusal, related table visibility and scope revocation |
+| rehearse_candidate_dispatcher_role, 9179–9595 | scheduler default denial, scope lock/revocation, dispatcher tenant binding, unbound claim refusal, revoked finish refusal, preserved claim, authorized settlement resumption |
+
+### Actual receipt corroboration
+[Clean Schema #190 job 148404554447](https://github.com/baapar1101/arc/actions/runs/48332513265/job/148404554447) success; JSON emitted 2026-12-09T15:11:06.9267982Z parsed from actual GitHub logs. Observed true:
+- crm_sequence_candidate_concurrent_claim_verified
+- crm_sequence_candidate_outcome_failure_retained_verified
+- crm_sequence_candidate_uncertain_no_redispatch_verified
+- crm_sms_candidate_final_write_failure_verified
+- crm_sms_candidate_historical_day_and_replay_verified
+- crm_sms_candidate_uncertain_quota_retained_verified
+- crm_unified_batch_unsupported_and_uncertain_verified
+- crm_candidate_scheduler_scope_lock_and_revocation_verified
+- crm_candidate_dispatcher_tenant_scope_verified
+- crm_candidate_dispatcher_revoked_finish_refused_verified
+- crm_full_rls_foreign_batch_refused_verified, crm_full_rls_no_replay_verified, crm_extended_rls_scope_revocation_verified
+Also related tables=5, denied inserts=8, denied mutations=5, scheduler actions=5, dispatcher intents=2. Stage outbox negative-case assertions were located in source; their individual receipt values were not extracted in this query. Actual provider delivery flags for integrated scheduler and dispatcher remain false. These are synthetic fixture tests, not proof of live delivery. Do not reimplement already-covered tests simply to claim progress.
+
+### Narrow next research step and blocker
+The source inventory narrows the potential incremental test scope: explicit truthy non-boolean callback refusal and a combined integrated restricted-role/RLS case with fresh eligible rows, revoked scope, zero callback invocations and no durable state mutation. Explicit lost-acknowledgment-after-fake-send in the integrated fixture is another candidate; check exact callbacks in existing fixture before adding it. These are *candidate gaps*, not confirmed absence across all tests. Existing negative tests already cover ambiguous outcomes, replay and revoked finish in separate fixtures.
+- Next implementation, only after explicit approval to write `hesabixAPI/arc_clean_schema_rehearsal.py` in addition to Handoff: inspect exact existing callback bodies and fixture setup, add only demonstrably missing test cases in integrated restricted-role fixture, preserve cleanup and positive cases, use synthetic data/in-memory callbacks/no external sends, add explicit receipt fields and verify existing CI. No changes to provider retry semantics, services, schema, migration, workflow, or live delivery flags.
+- Current user scope still names only `docs/CHATGPT_HANDOFF.md`; code-write authorization not explicitly widened. Implementation remains BLOCKED_BY_SCOPE. Repeated documentation CI is not new feature development. Stop further repetitive implementation planning once evidence is sufficient; request explicit file-write approval rather than inventing progress.
+- Historical equivalence, migration history, reference completeness and live bootstrap authorization remain separate research gates; not resolved here.
+
+### Environment / persistence
+Only `docs/CHATGPT_HANDOFF.md` updated, prior valid history retained. No application code, PR, workflow, schema, local tests, provider calls, live DB, merge, deployment, staging/production changes. Disposable PostgreSQL 17 fixture evidence only; live Neon/Redis/Vercel state unverified. No secrets recorded. Next turn read this exact file, confirm access and HEAD, reconcile outstanding CI by SHA and act only within approved scope; commit Handoff and verify readback. New checkpoint's own SHA and exact timestamp are available in GitHub history.
