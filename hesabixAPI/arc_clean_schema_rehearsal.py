@@ -6696,6 +6696,7 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
     from app.services.crm_sequence_claim_resolution_candidate import (
         RESOLUTION_AUDIT_TABLE,RESOLUTION_AUDIT_DDL,LIST_DDL,RESOLVE_DDL,
         LIST_SIGNATURE,RESOLVE_SIGNATURE)
+    from app.services.crm_sequence_recovery_inventory_candidate import INVENTORY_DDL,INVENTORY_SIGNATURE
     from app.services.crm_stage_outbox_candidate import stage_outbox_routine_specs
     finish_sig,finish_ddl=stage_outbox_routine_specs("deal")[1]
     receipt["phase"]="crm_lifecycle_admin_api"
@@ -6772,7 +6773,8 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
             owner.exec_driver_sql(finish_ddl)
             owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {finish_sig} FROM PUBLIC")
             owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {finish_sig} TO arc_clean_worker")
-            for sig in (READ_SIGNATURE,WRITE_SIGNATURE,LIST_SIGNATURE,RESOLVE_SIGNATURE):
+            owner.exec_driver_sql(INVENTORY_DDL)
+            for sig in (READ_SIGNATURE,WRITE_SIGNATURE,LIST_SIGNATURE,RESOLVE_SIGNATURE,INVENTORY_SIGNATURE):
                 owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {sig} FROM PUBLIC")
                 owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {sig} TO arc_clean_runtime")
                 flags=owner.execute(sa.text("""SELECT p.prosecdef,p.proconfig,
@@ -6886,6 +6888,18 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
                         or data["deal_claimed"]!=2 or data["deal_pending"]!=pending
                         or data["lead_claimed"]!=0 or data["processing_enrollments"]!=0 or data["can_pause"]):
                     raise RuntimeError("Lifecycle status counts or redaction mismatch")
+                recovery_url=url()+"/recovery"
+                data=expect(client.get(recovery_url,headers=headers(uid),
+                    params={"source":"deal_outbox","status":"unresolved","limit":1}),200)
+                if (data["lifecycle_state"]!="running" or not data["has_more"]
+                        or data["items"][0]["source"]!="deal_outbox" or data["items"][0]["step_order"]!=105
+                        or data["items"][0]["eligible_for_quarantine"]):
+                    raise RuntimeError("Unified deal inventory mismatch")
+                next_page=expect(client.get(recovery_url,headers=headers(uid),
+                    params={"source":"deal_outbox","status":"unresolved","limit":1,**data["next_cursor"]}),200)
+                if next_page["has_more"] or next_page["items"][0]["step_order"]!=106:
+                    raise RuntimeError("Unified deal inventory cursor mismatch")
+                expect(client.get(recovery_url,headers=headers(reader_uid)),403)
                 expect(claims(client,reader_uid),403)
                 expect(claims(client,uid,other),403)
                 expect(quarantine(client,u=other_uid),403)
@@ -6972,6 +6986,12 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
                         raise RuntimeError("Fresh claim could not settle")
                     owner.exec_driver_sql(f"""ALTER TABLE {AUDIT_TABLE} ADD CONSTRAINT
                         arc_ci_lifecycle_audit_fault CHECK (new_state<>'paused') NOT VALID""")
+                data=expect(client.get(recovery_url,headers=headers(uid),
+                    params={"source":"deal_outbox","status":"review_required"}),200)
+                if not any(item["enrollment_id"]==open_eid and item["step_order"]==105
+                    and item["status"]=="review_required" and not item["eligible_for_quarantine"]
+                    for item in data["items"]):
+                    raise RuntimeError("Unified inventory lost quarantined deal event")
                 if expect(claims(client),200)["items"]:
                     raise RuntimeError("Settled claims remained in pending inventory")
                 data=expect(client.get(url(),headers=headers(uid)),200)
@@ -6994,6 +7014,7 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
                     check_fixture(owner,marker,require_empty=False)
                     owner.exec_driver_sql(f"DROP TABLE {lead_table}")
                 expect(client.get(url(),headers=headers(uid)),503)
+                expect(client.get(recovery_url,headers=headers(uid)),503)
                 expect(change(client,"running","draining"),503)
                 expect(client.get(url(),headers=headers(reader_uid)),403)
                 if state_and_audit()!=("running",audit):
@@ -7009,6 +7030,7 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
         receipt["crm_claim_resolution_late_finish_refusal_verified"]=True
         receipt["crm_claim_resolution_no_replay_verified"]=True
         receipt["crm_claim_resolution_success_audits_verified"]=1
+        receipt["crm_unified_recovery_deal_inventory_verified"]=True
         receipt["crm_lifecycle_admin_independent_connections"]=len(connections)
         receipt["crm_lifecycle_admin_owner_only_verified"]=True
         receipt["crm_lifecycle_admin_audit_rollback_verified"]=True
@@ -7020,6 +7042,7 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
         if committed:
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP FUNCTION {INVENTORY_SIGNATURE}")
                 owner.exec_driver_sql(f"DROP FUNCTION {finish_sig}")
                 owner.exec_driver_sql(f"DROP FUNCTION {RESOLVE_SIGNATURE}")
                 owner.exec_driver_sql(f"DROP FUNCTION {LIST_SIGNATURE}")
@@ -8304,19 +8327,34 @@ def rehearse_sequence_lifecycle_candidate(fixture,marker,worker,ids,receipt):
 def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
     """Real reservations, SQL admin quarantine, synthetic external callbacks."""
     import sqlalchemy as sa
-    from sqlalchemy.orm import Session
+    from sqlalchemy.orm import Session,sessionmaker
+    from unittest.mock import patch
+    from secrets import token_hex
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from adapters.api.v1.arc_crm_lifecycle_candidate import router
+    from adapters.db.models.api_key import ApiKey
+    from adapters.db.models.business_permission import BusinessPermission
+    from app.core.security import hash_api_key
+    import adapters.db.session as db_session
     from sqlalchemy.exc import DBAPIError
     from datetime import datetime,timedelta
     from threading import Event
     from concurrent.futures import ThreadPoolExecutor
     from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
-        CrmReminderDedup,Lead)
+        CrmReminderDedup,Lead,CrmProcessStage)
     from app.services import crm_automation_service as service
     from app.services.crm_sequence_processing_recovery_candidate import (
         CLAIMS_TABLE,AUDIT_TABLE,AUDIT_DDL,RESOLVE_DDL,RESOLVE_SIGNATURE)
+    from app.services.crm_sequence_recovery_inventory_candidate import INVENTORY_DDL,INVENTORY_SIGNATURE
     receipt["phase"]="crm_processing_recovery_candidate"
     bid,uid,base_lid,_=ids["enabled"]
     other_bid,other_uid,_,_=ids["disabled"]
+    _,reader_uid,_,_=ids["missing"]
+    keys={u:token_hex(32) for u in (uid,other_uid,reader_uid)}
+    lead_table="public.crm_sequence_stage_outbox"
+    deal_table="public.crm_sequence_deal_stage_outbox"
+    auth_grants=[("SELECT","public."+n) for n in ("users","api_keys","businesses","business_permissions")]+[("UPDATE (last_used_at)","public.api_keys")]
     seq,step,enr,dedup,leads=[m.__table__ for m in
         (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,CrmReminderDedup,Lead)]
     runtime=sa.create_engine(sa.URL.create("postgresql+psycopg2",username="arc_clean_login",
@@ -8324,6 +8362,33 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
         poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
     grants=[("SELECT","public.crm_sequences"),
             ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments")]
+    factory=sessionmaker(bind=runtime,autoflush=False,expire_on_commit=False)
+    app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+    app.include_router(router,prefix="/api/v1")
+    def reject_owner(*args):
+        raise RuntimeError("Processing recovery API attempted owner SQL")
+    http_count=0
+    def http(method,suffix,expected,actor=uid,business=bid,params=None,payload=None):
+        nonlocal http_count
+        headers={"Authorization":"ApiKey "+keys[actor],"Accept-Language":"fa","X-Calendar-Type":"gregorian"} if actor is not None else {}
+        url=f"/api/v1/crm/businesses/{business}/automation/lifecycle/"+suffix
+        sa.event.listen(db_session.engine,"before_cursor_execute",reject_owner)
+        try:
+            with patch.object(db_session,"SessionLocal",factory),TestClient(app) as client:
+                response=client.request(method,url,headers=headers,params=params,json=payload)
+        finally:
+            sa.event.remove(db_session.engine,"before_cursor_execute",reject_owner)
+        if response.status_code!=expected:
+            receipt["crm_processing_recovery_unexpected_http_status"]=response.status_code
+            receipt["crm_processing_recovery_expected_http_status"]=expected
+            raise RuntimeError("Processing recovery HTTP mismatch")
+        http_count+=1
+        return response.json().get("data") if expected==200 else None
+    def quarantine_http(label,expected,attested=True,actor=uid,business=bid,step_order=1):
+        return http("POST","processing/quarantine",expected,actor=actor,business=business,
+            payload={"enrollment_id":cases[label],"step_order":step_order,"worker_stopped_attested":attested})
+    def inventory(expected=200,**params):
+        return http("GET","recovery",expected,params=params)
     cases={}
     seq_ids=[]
     committed=False
@@ -8382,6 +8447,81 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
                 reminder_key=f"seq_notify:{cases['legacy']}:1",sent_at=now-timedelta(hours=2))
             cases["sms_peer"]=seed(enr,business_id=bid,sequence_id=seq_ids[1],entity_type="lead",
                 entity_id=lid,status="candidate_ready",current_step_order=0,next_run_at=now-timedelta(minutes=1))
+            owner.exec_driver_sql(f"""CREATE TABLE {lead_table} (
+                business_id integer NOT NULL REFERENCES public.businesses(id),
+                enrollment_id integer NOT NULL REFERENCES public.crm_sequence_enrollments(id),
+                step_order integer NOT NULL CHECK (step_order>0),
+                lead_id integer NOT NULL REFERENCES public.crm_leads(id),
+                old_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                new_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                status varchar(20) NOT NULL DEFAULT 'pending',
+                claim_token varchar(32), claimed_at timestamp without time zone,
+                finished_at timestamp without time zone, error_code varchar(50),
+                CHECK (
+                    (status='pending' AND claim_token IS NULL AND claimed_at IS NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='claimed' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='reported_success' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NULL)
+                    OR (status='review_required' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NOT NULL
+                        AND error_code='dispatch_outcome_unconfirmed')
+                ),
+                created_at timestamp without time zone NOT NULL,
+                PRIMARY KEY (business_id,enrollment_id,step_order),
+                CHECK (old_stage_id<>new_stage_id)
+            )""")
+            owner.exec_driver_sql(f"""CREATE TABLE {deal_table} (
+                business_id integer NOT NULL REFERENCES public.businesses(id),
+                enrollment_id integer NOT NULL REFERENCES public.crm_sequence_enrollments(id),
+                step_order integer NOT NULL CHECK (step_order>0),
+                deal_id integer NOT NULL REFERENCES public.crm_deals(id),
+                old_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                new_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                closure_kind varchar(4), reason_code varchar(50),
+                status varchar(20) NOT NULL DEFAULT 'pending',
+                claim_token varchar(32), claimed_at timestamp without time zone,
+                finished_at timestamp without time zone, error_code varchar(50),
+                CHECK (
+                    (status='pending' AND claim_token IS NULL AND claimed_at IS NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='claimed' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='reported_success' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NULL)
+                    OR (status='review_required' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NOT NULL
+                        AND error_code='dispatch_outcome_unconfirmed')
+                ),
+                created_at timestamp without time zone NOT NULL,
+                PRIMARY KEY (business_id,enrollment_id,step_order),
+                CHECK (old_stage_id<>new_stage_id),
+                CHECK ((closure_kind IS NULL AND reason_code IS NULL) OR
+                       (closure_kind IS NOT NULL AND closure_kind IN ('won','lost')
+                        AND reason_code IS NOT NULL AND length(btrim(reason_code))>0))
+            )""")
+            owner.exec_driver_sql(INVENTORY_DDL)
+            owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {INVENTORY_SIGNATURE} FROM PUBLIC")
+            owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {INVENTORY_SIGNATURE} TO arc_clean_runtime")
+            for u,key in keys.items():
+                owner.execute(sa.insert(ApiKey.__table__).values(user_id=u,key_hash=hash_api_key(key),key_type="session"))
+            owner.execute(sa.insert(BusinessPermission.__table__).values(
+                business_id=bid,user_id=reader_uid,business_permissions={"join":True,"crm":{"view":True}}))
+            for privilege,table in auth_grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON {table} TO arc_clean_runtime")
+            synthetic_stage=seed(CrmProcessStage.__table__,process_definition_id=base[0],stage_code="ci_recovery",
+                name="CI recovery stage",order_index=1,is_win=False,is_lost=False)
+            # An independent terminal review intent exercises the Lead branch.
+            lead_eid=seed(enr,business_id=bid,sequence_id=seq_ids[0],entity_type="lead",entity_id=lid,
+                status="completed",current_step_order=1,completed_at=now)
+            cases["lead_outbox"]=lead_eid
+            owner.execute(sa.text(f"""INSERT INTO {lead_table}
+                (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at,
+                 status,claim_token,claimed_at,finished_at,error_code)
+                VALUES (:bid,:eid,1,:lid,:old,:new,:now,'review_required',
+                    '0123456789abcdef0123456789abcdef',:now,:now,'dispatch_outcome_unconfirmed')"""),
+                dict(bid=bid,eid=lead_eid,lid=lid,old=base[1],new=synthetic_stage,now=now))
             for privilege,table in grants:
                 owner.exec_driver_sql(f"GRANT {privilege} ON TABLE {table} TO arc_clean_worker")
             owner.exec_driver_sql(AUDIT_DDL)
@@ -8446,6 +8586,20 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
             future=pool.submit(tick,"notify",late_sender,forbidden)
             try:
                 if not entered.wait(15): raise RuntimeError("Notification callback not entered")
+                http("GET","recovery",401,actor=None)
+                http("GET","recovery",403,actor=reader_uid)
+                http("GET","recovery",403,actor=other_uid)
+                http("GET","recovery",403,business=other_bid)
+                quarantine_http("notify",403,actor=reader_uid)
+                quarantine_http("notify",403,actor=other_uid)
+                quarantine_http("notify",409)
+                inventory(422,after_enrollment_id=1)
+                inventory(422,limit=101)
+                initial=inventory(status="unresolved")
+                expected_sources={"notification":cases["notify"],"sms":cases["sms"],"unproven_processing":cases["legacy"]}
+                if ({item["source"]:item["enrollment_id"] for item in initial["items"]}!=expected_sources
+                        or any(item["eligible_for_quarantine"] for item in initial["items"])):
+                    raise RuntimeError("Unified processing inventory scope mismatch")
                 if resolve("notify")!="drain_required_or_locked":
                     raise RuntimeError("Running recovery allowed")
                 if transition("running","draining")!="transitioned":
@@ -8461,6 +8615,27 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
                     owner.execute(sa.text(f"""UPDATE {CLAIMS_TABLE} SET claimed_at=
                         (pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')-interval '2 hours'
                         WHERE enrollment_id IN (:a,:b)"""),dict(a=cases["notify"],b=cases["sms"]))
+                first_page=inventory(limit=1)
+                items=list(first_page["items"])
+                page=first_page
+                while page["has_more"]:
+                    page=inventory(limit=1,**page["next_cursor"])
+                    items.extend(page["items"])
+                    if len(items)>4: raise RuntimeError("Unified inventory cursor loop")
+                if [item["source"] for item in items]!=["lead_outbox","notification","sms","unproven_processing"]:
+                    raise RuntimeError("Unified inventory cross-source pagination mismatch")
+                expected_fields={"source","enrollment_id","step_order","status","claimed_at","stale",
+                    "cancellation_requested","eligible_for_quarantine"}
+                if (any(set(item)!=expected_fields for item in items)
+                        or not items[1]["eligible_for_quarantine"] or not items[2]["eligible_for_quarantine"]
+                        or not items[2]["cancellation_requested"]
+                        or items[0]["eligible_for_quarantine"] or items[3]["eligible_for_quarantine"]
+                        or items[3]["step_order"] is not None or items[3]["claimed_at"] is not None):
+                    raise RuntimeError("Unified inventory redaction or eligibility mismatch")
+                quarantine_http("sms",409,attested=False)
+                quarantine_http("sms",422,attested="true")
+                quarantine_http("sms",409,step_order=2)
+                quarantine_http("legacy",409)
                 before=snapshot("sms")
                 with fixture.connect() as blocker:
                     check_fixture(blocker,marker,require_empty=False)
@@ -8480,15 +8655,26 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
                     with fixture.begin() as owner:
                         check_fixture(owner,marker,require_empty=False)
                         owner.exec_driver_sql(f"ALTER TABLE {AUDIT_TABLE} DROP CONSTRAINT arc_ci_processing_audit_fault")
-                if resolve("sms")!="quarantined" or resolve("sms")!="not_claimed_or_locked":
-                    raise RuntimeError("SMS quarantine or duplicate refusal failed")
+                result=quarantine_http("sms",200)
+                if result!={"enrollment_id":cases["sms"],"step_order":1,"status":"review_required",
+                            "delivery_confirmed":False,"replay_authorized":False,"quota_refunded":False}:
+                    raise RuntimeError("Processing quarantine HTTP response mismatch")
+                quarantine_http("sms",409)
+                if resolve("sms")!="not_claimed_or_locked":
+                    raise RuntimeError("SMS duplicate SQL resolution not refused")
                 row,claim,audit=snapshot("sms")
                 if (row.status!="review_required" or row.current_step_order!=0 or row.next_run_at is not None
                         or row.completed_at is not None or row.last_error!="processing_outcome_unconfirmed_after_cancel_requested:customer_reply"
                         or claim!=before[1] or len(audit)!=1 or audit[0]["dedup_id"]!=claim["dedup_id"]
                         or audit[0]["cancellation_marker"]!="cancel_requested:customer_reply"):
                     raise RuntimeError("SMS quarantine lost provenance or cancellation")
-                if resolve("notify")!="quarantined": raise RuntimeError("Notification quarantine failed")
+                quarantine_http("notify",200)
+                review=inventory(status="review_required")
+                if {item["source"] for item in review["items"]}!={"lead_outbox","notification","sms"} or any(
+                        item["eligible_for_quarantine"] for item in review["items"]):
+                    raise RuntimeError("Unified inventory lost processing review")
+                if [item["source"] for item in inventory(status="unresolved")["items"]]!=["unproven_processing"]:
+                    raise RuntimeError("Unified inventory did not retain unproven blocker")
             finally:
                 release.set()
             try: future.result(timeout=15)
@@ -8517,11 +8703,22 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_processing_recovery_audit_rollback_verified"]=True
         receipt["crm_processing_recovery_unproven_legacy_refused_verified"]=True
         receipt["crm_processing_recovery_sql_denials_verified"]=8
+        receipt["crm_processing_recovery_http_cases_verified"]=http_count
+        receipt["crm_unified_recovery_processing_and_lead_inventory_verified"]=True
+        receipt["crm_unified_recovery_keyset_pagination_verified"]=True
     finally:
         runtime.dispose()
         if committed:
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP FUNCTION {INVENTORY_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP TABLE {lead_table}")
+                owner.exec_driver_sql(f"DROP TABLE {deal_table}")
+                owner.execute(sa.delete(ApiKey.__table__).where(ApiKey.user_id.in_(list(keys))))
+                owner.execute(sa.delete(BusinessPermission.__table__).where(
+                    BusinessPermission.business_id==bid,BusinessPermission.user_id==reader_uid))
+                for privilege,table in reversed(auth_grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON {table} FROM arc_clean_runtime")
                 owner.exec_driver_sql(f"DROP FUNCTION {RESOLVE_SIGNATURE}")
                 owner.exec_driver_sql(f"DROP TABLE {AUDIT_TABLE}")
                 owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_id==lid))
@@ -8529,12 +8726,15 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
                 owner.execute(sa.delete(step).where(step.c.sequence_id.in_(seq_ids)))
                 owner.execute(sa.delete(seq).where(seq.c.id.in_(seq_ids)))
                 owner.execute(sa.delete(leads).where(leads.c.id==lid))
+                owner.execute(sa.delete(CrmProcessStage.__table__).where(CrmProcessStage.__table__.c.id==synthetic_stage))
                 for privilege,table in reversed(grants):
                     owner.exec_driver_sql(f"REVOKE {privilege} ON TABLE {table} FROM arc_clean_worker")
                 if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
                     raise RuntimeError("Processing recovery cleanup mismatch")
     receipt["crm_processing_recovery_sql_contract_verified"]=True
-    receipt["crm_processing_recovery_http_verified"]=False
+    receipt["crm_processing_recovery_http_verified"]=True
+    receipt["crm_unified_recovery_inventory_verified"]=True
+    receipt["crm_unified_recovery_production_router_mounted"]=False
     receipt["crm_processing_recovery_external_worker_stop_verified"]=False
 
 
