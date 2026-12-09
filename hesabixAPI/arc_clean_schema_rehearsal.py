@@ -6646,6 +6646,8 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
     person_ids=[]
     reason_ids=[]
     cases={}
+    peers={}
+    peer_claim_ids=[]
     committed=False
     now=datetime.utcnow()
     def key(label):
@@ -6673,6 +6675,12 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 closure_kind,reason_code,status FROM {outbox}
                 WHERE business_id=:bid AND enrollment_id=:eid"""),dict(bid=bid,eid=eid)).all()
             return row,record,claims,[tuple(x) for x in intents]
+    def peer_snapshot(label):
+        with fixture.connect() as observer:
+            check_fixture(observer,marker,require_empty=False)
+            return observer.execute(sa.select(enr.c.status,enr.c.current_step_order,
+                enr.c.next_run_at,enr.c.completed_at,enr.c.last_error)
+                .where(enr.c.id==peers[label])).one()
     def unchanged(label):
         row,record,claims,intents=snapshot(label)
         if (row.status!="active" or row.current_step_order!=0 or record.stage_id!=source
@@ -6767,6 +6775,31 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 eid=seed(enr,business_id=bid,sequence_id=sid,entity_type="deal",entity_id=did,
                     status="candidate_ready" if label=="open" else "active",current_step_order=0,next_run_at=now-timedelta(minutes=1))
                 cases[label]=(eid,did)
+            for label,parent,state,stop,marker_value,tenant,kind in (
+                ("ready","concurrent","candidate_ready",True,None,bid,"deal"),
+                ("legacy","concurrent","active",True,None,bid,"deal"),
+                ("processing","concurrent","processing",True,None,bid,"deal"),
+                ("prior_cancel","concurrent","processing",True,"cancel_requested:customer_reply",bid,"deal"),
+                ("optout","concurrent","candidate_ready",False,None,bid,"deal"),
+                ("terminal","concurrent","completed",True,None,bid,"deal"),
+                ("review","concurrent","review_required",True,"notification_outcome_unconfirmed",bid,"deal"),
+                ("foreign","concurrent","candidate_ready",True,None,other_bid,"deal"),
+                ("other_type","concurrent","candidate_ready",True,None,bid,"lead"),
+                ("rollback_ready","rollback","candidate_ready",True,None,bid,"deal"),
+                ("rollback_processing","rollback","processing",True,None,bid,"deal"),
+            ):
+                sid=seed(seq,business_id=tenant,name="CI closure peer "+label,
+                    is_active=True,stop_on_close=stop)
+                seq_ids.append(sid)
+                did=cases[parent][1]
+                eid=seed(enr,business_id=tenant,sequence_id=sid,entity_type=kind,entity_id=did,
+                    status=state,current_step_order=1,
+                    next_run_at=now+timedelta(days=1) if state in ("active","candidate_ready") else None,
+                    completed_at=now if state=="completed" else None,last_error=marker_value)
+                peers[label]=eid
+                if state=="processing":
+                    peer_claim_ids.append(seed(dedup,business_id=tenant,entity_type=kind,entity_id=did,
+                        reminder_key=f"ci_closure_peer:{eid}:2"))
             eid,did=cases["collision"]
             owner.execute(sa.text(f"""INSERT INTO {outbox}
                 (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,created_at)
@@ -6824,6 +6857,29 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                     raise RuntimeError("Locked deal not skipped")
                 blocker.rollback()
 
+            unchanged("concurrent")
+            peer_before={label:peer_snapshot(label) for label in peers}
+            if tick("concurrent")!="closure_cohort_conflict":
+                raise RuntimeError("Deal closure adopted legacy active sibling")
+            unchanged("concurrent")
+            if any(peer_snapshot(label)!=before for label,before in peer_before.items()):
+                raise RuntimeError("Legacy cohort refusal mutated sibling")
+            # Synthetic fixture transition, not a production adoption path.
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.execute(sa.update(enr).where(enr.c.id==peers["legacy"])
+                    .values(status="candidate_ready"))
+            peer_before["legacy"]=peer_snapshot("legacy")
+            with fixture.connect() as blocker:
+                check_fixture(blocker,marker,require_empty=False)
+                blocker.execute(sa.select(enr.c.id).where(enr.c.id==peers["ready"])
+                    .with_for_update()).one()
+                if tick("concurrent")!="closure_busy":
+                    raise RuntimeError("Deal closure ignored locked stop-on-close sibling")
+                unchanged("concurrent")
+                if any(peer_snapshot(label)!=before for label,before in peer_before.items()):
+                    raise RuntimeError("Locked sibling caused partial cancellation")
+                blocker.rollback()
             entered=Event()
             release=Event()
             class PausingSession(Session):
@@ -6839,12 +6895,29 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                     if not entered.wait(15):
                         raise RuntimeError("Deal stage worker did not flush")
                     unchanged("concurrent")
+                    if any(peer_snapshot(label)!=before for label,before in peer_before.items()):
+                        raise RuntimeError("Uncommitted group cancellation became visible")
                     if pool.submit(tick,"concurrent").result(timeout=15)!="not_due_or_locked":
                         raise RuntimeError("Concurrent deal enrollment double claim")
                 finally:
                     release.set()
                 if first.result(timeout=15)!="deal_closed":
                     raise RuntimeError("Won closure failed")
+            for label in ("ready","legacy"):
+                row=peer_snapshot(label)
+                if (row.status!="cancelled" or row.current_step_order!=1
+                        or row.next_run_at is not None or row.completed_at is None
+                        or row.last_error!="deal_closed"):
+                    raise RuntimeError("Eligible deal sibling not cancelled: "+label)
+            processing=peer_snapshot("processing")
+            if (processing.status!="processing" or processing.current_step_order!=1
+                    or processing.next_run_at is not None or processing.completed_at is not None
+                    or processing.last_error!="cancel_requested:deal_closed"):
+                raise RuntimeError("In-flight sibling claim discarded")
+            for label in ("prior_cancel","optout","terminal","review","foreign","other_type",
+                          "rollback_ready","rollback_processing"):
+                if peer_snapshot(label)!=peer_before[label]:
+                    raise RuntimeError("Unrelated or protected sibling mutated: "+label)
             if tick("lost")!="deal_closed":
                 raise RuntimeError("Lost closure failed")
             for label,dest,kind,reason_code in (
@@ -6895,6 +6968,9 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 else:
                     raise RuntimeError("Deal progress fault did not surface")
                 unchanged("rollback")
+                for label in ("rollback_ready","rollback_processing"):
+                    if peer_snapshot(label)!=peer_before[label]:
+                        raise RuntimeError("Deal closure rollback lost sibling state")
             finally:
                 with fixture.begin() as owner:
                     check_fixture(owner,marker,require_empty=False)
@@ -6907,6 +6983,20 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                     or record.won_reason_code!="ci-won" or claims!=1
                     or intents!=[(cases["rollback"][1],source,won,"won","ci-won","pending")]):
                 raise RuntimeError("Deal closure retry not atomic")
+            ready=peer_snapshot("rollback_ready")
+            processing=peer_snapshot("rollback_processing")
+            if (ready.status!="cancelled" or ready.current_step_order!=1
+                    or ready.last_error!="deal_closed" or ready.next_run_at is not None
+                    or ready.completed_at is None
+                    or processing.status!="processing"
+                    or processing.last_error!="cancel_requested:deal_closed"
+                    or processing.current_step_order!=1 or processing.next_run_at is not None):
+                raise RuntimeError("Deal closure retry did not atomically cancel siblings")
+            with fixture.connect() as observer:
+                check_fixture(observer,marker,require_empty=False)
+                if observer.scalar(sa.select(sa.func.count()).select_from(dedup)
+                        .where(dedup.c.id.in_(peer_claim_ids)))!=len(peer_claim_ids):
+                    raise RuntimeError("Deal closure discarded in-flight dedup claims")
             if dispatch.called or close_dispatch.called:
                 raise RuntimeError("Workflow directly invoked during deal transaction")
         with fixture.connect() as observer:
@@ -6921,6 +7011,12 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_deal_stage_candidate_sql_denials_verified"]=9
         receipt["crm_unified_deal_stage_route_verified"]=True
         receipt["crm_deal_stage_candidate_fixtures_verified"]=15
+        receipt["crm_deal_sibling_cancellation_fixtures_verified"]=11
+        receipt["crm_deal_sibling_legacy_conflict_verified"]=True
+        receipt["crm_deal_sibling_lock_refusal_verified"]=True
+        receipt["crm_deal_sibling_scope_and_policy_verified"]=True
+        receipt["crm_deal_sibling_processing_claim_preserved_verified"]=True
+        receipt["crm_deal_sibling_atomic_rollback_retry_verified"]=True
         rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid,"deal",
             cases["concurrent"][0],cases["lost"][0],receipt)
     finally:
@@ -6931,7 +7027,9 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_type=="deal",
                     dedup.c.entity_id.in_([did for _,did in cases.values()]),
                     dedup.c.reminder_key.in_([key(label) for label in cases])))
-                owner.execute(sa.delete(enr).where(enr.c.id.in_([eid for eid,_ in cases.values()])))
+                owner.execute(sa.delete(dedup).where(dedup.c.id.in_(peer_claim_ids)))
+                owner.execute(sa.delete(enr).where(enr.c.id.in_(
+                    [eid for eid,_ in cases.values()]+list(peers.values()))))
                 owner.execute(sa.delete(step).where(step.c.sequence_id.in_(seq_ids)))
                 owner.execute(sa.delete(seq).where(seq.c.id.in_(seq_ids)))
                 owner.execute(sa.delete(deal).where(deal.c.id.in_([did for _,did in cases.values()])))
@@ -6947,7 +7045,9 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
     receipt["crm_deal_stage_candidate_verified"]=True
     receipt["crm_deal_stage_candidate_outbox_migration_applied"]=False
     receipt["crm_deal_stage_candidate_workflow_dispatch_verified"]=False
-    receipt["crm_deal_stage_candidate_cross_enrollment_cancel_verified"]=False
+    receipt["crm_deal_stage_candidate_cross_enrollment_cancel_verified"]=True
+    receipt["crm_deal_sibling_concurrent_admission_fence_verified"]=False
+    receipt["crm_deal_sibling_live_legacy_coordination_verified"]=False
     receipt["crm_deal_stage_candidate_default_scheduler_wired"]=False
 
 
