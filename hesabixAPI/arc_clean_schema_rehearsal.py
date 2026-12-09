@@ -8867,12 +8867,16 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
     from sqlalchemy.orm import Session
     from sqlalchemy.exc import DBAPIError
     from app.services.crm_sequence_schema_migration_candidate import (
-        TABLES,ROUTINES,LEAD_TABLE,DEAL_TABLE,install_candidate_schema,remove_empty_candidate_schema)
+        TABLES,ROUTINES,LEAD_TABLE,DEAL_TABLE,DISPATCHER_SCOPE_TABLE,
+        install_candidate_schema,remove_empty_candidate_schema)
     from app.services.crm_sequence_lifecycle_candidate import LIFECYCLE_TABLE
     from app.services.crm_stage_outbox_candidate import dispatch_stage_intent_candidate
-    from adapters.db.models.crm import CrmProcessStage,Lead
+    from adapters.db.models.crm import (CrmProcessStage,CrmProcessDefinition,CrmSequence,
+        CrmSequenceEnrollment,Lead,Deal)
+    from adapters.db.models.person import Person
     receipt["phase"]="crm_candidate_dispatcher_role"
-    bid,_,lid,_=ids["enabled"]
+    bid,uid,lid,_=ids["enabled"]
+    other_bid,other_uid,other_lid,_=ids["disabled"]
     eid=ids["due_enrollment"]
     login="arc_clean_dispatcher_login"
     dispatcher=sa.create_engine(sa.URL.create("postgresql+psycopg2",username=login,
@@ -8880,6 +8884,17 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
         poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
     committed=False
     calls=[]
+    parents=[]
+    def bind(business,enabled=True):
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            if enabled:
+                owner.execute(sa.text(f"""INSERT INTO {DISPATCHER_SCOPE_TABLE}(login_oid,business_id)
+                    SELECT oid,:bid FROM pg_roles WHERE rolname=:login"""),dict(bid=business,login=login))
+            else:
+                owner.execute(sa.text(f"""DELETE FROM {DISPATCHER_SCOPE_TABLE}
+                    WHERE business_id=:bid AND login_oid=(SELECT oid FROM pg_roles WHERE rolname=:login)"""),
+                    dict(bid=business,login=login))
     def assert_denials(conn,statements):
         for sql in statements:
             try:
@@ -8898,12 +8913,39 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
             install_candidate_schema(owner)
             owner.execute(sa.text(f"INSERT INTO {LIFECYCLE_TABLE}(business_id,state) VALUES (:bid,'running')"),
                 dict(bid=bid))
+            owner.execute(sa.text(f"INSERT INTO {LIFECYCLE_TABLE}(business_id,state) VALUES (:bid,'running')"),
+                dict(bid=other_bid))
+            def seed(model,**values):
+                t=model.__table__
+                ident=owner.execute(sa.insert(t).values(**values).returning(t.c.id)).scalar_one()
+                parents.append((t,ident))
+                return ident
             base=owner.execute(sa.select(Lead.process_definition_id,Lead.stage_id)
                 .where(Lead.id==lid)).one()
             stage=CrmProcessStage.__table__
             new_stage=owner.execute(sa.insert(stage).values(process_definition_id=base[0],
                 stage_code="ci_dispatcher",name="CI dispatcher",order_index=1,is_win=False,is_lost=False)
                 .returning(stage.c.id)).scalar_one()
+            other_base=owner.execute(sa.select(Lead.process_definition_id,Lead.stage_id)
+                .where(Lead.id==other_lid)).one()
+            other_stage=seed(CrmProcessStage,process_definition_id=other_base[0],
+                stage_code="ci_dispatcher_foreign",name="CI foreign",order_index=1,is_win=False,is_lost=False)
+            other_seq=seed(CrmSequence,business_id=other_bid,name="CI foreign dispatcher",is_active=True)
+            other_eid=seed(CrmSequenceEnrollment,business_id=other_bid,sequence_id=other_seq,
+                entity_type="lead",entity_id=other_lid,status="completed",current_step_order=1)
+            proc=seed(CrmProcessDefinition,business_id=bid,process_type="sales_pipeline",
+                code="CI-dispatcher-deal",name="CI dispatcher deal",created_by_user_id=uid,is_active=True)
+            person=seed(Person,business_id=bid,alias_name="CI dispatcher person",person_types="[]")
+            deal_old=seed(CrmProcessStage,process_definition_id=proc,stage_code="ci_open",
+                name="CI open",order_index=0,is_win=False,is_lost=False)
+            deal_new=seed(CrmProcessStage,process_definition_id=proc,stage_code="ci_won",
+                name="CI won",order_index=1,is_win=True,is_lost=False)
+            did=seed(Deal,business_id=bid,person_id=person,process_definition_id=proc,
+                stage_id=deal_new,code="CI-dispatcher-deal",title="CI dispatcher deal",
+                amount=0,created_by_user_id=uid)
+            deal_seq=seed(CrmSequence,business_id=bid,name="CI dispatcher deal",is_active=True)
+            deal_eid=seed(CrmSequenceEnrollment,business_id=bid,sequence_id=deal_seq,
+                entity_type="deal",entity_id=did,status="completed",current_step_order=1)
         committed=True
         with worker.begin() as conn:
             assert_denials(conn,(
@@ -8917,6 +8959,14 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at)
                 VALUES (:bid,:eid,1,:lid,:old,:new,pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')"""),
                 dict(bid=bid,eid=eid,lid=lid,old=base[1],new=new_stage))
+            conn.execute(sa.text(f"""INSERT INTO {LEAD_TABLE}
+                (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at)
+                VALUES (:bid,:eid,1,:lid,:old,:new,pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')"""),
+                dict(bid=other_bid,eid=other_eid,lid=other_lid,old=other_base[1],new=other_stage))
+            conn.execute(sa.text(f"""INSERT INTO {DEAL_TABLE}
+                (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,closure_kind,reason_code,created_at)
+                VALUES (:bid,:eid,1,:did,:old,:new,'won','ci-won',pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')"""),
+                dict(bid=bid,eid=deal_eid,did=did,old=deal_old,new=deal_new))
         with dispatcher.connect() as conn:
             identity=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
                 pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database'),
@@ -8936,6 +8986,9 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 raise RuntimeError("Dispatcher has unexpected effective permissions")
             assert_denials(conn,(
                 f"SELECT claim_token FROM {LEAD_TABLE}",
+                f"SELECT * FROM {DISPATCHER_SCOPE_TABLE}",
+                f"INSERT INTO {DISPATCHER_SCOPE_TABLE} (business_id,login_oid) SELECT 0,0::oid WHERE false",
+                f"DELETE FROM {DISPATCHER_SCOPE_TABLE} WHERE false",
                 f"SELECT * FROM {DEAL_TABLE}",
                 f"INSERT INTO {LEAD_TABLE} (business_id) SELECT 0 WHERE false",
                 f"INSERT INTO {DEAL_TABLE} (business_id) SELECT 0 WHERE false",
@@ -8953,34 +9006,94 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 "CREATE TABLE public.arc_ci_dispatcher_forbidden(id integer)",
             ))
         def callback(event):
-            if ("claim_token" in event or event["business_id"]!=bid or event["enrollment_id"]!=eid
-                    or event["entity_id"]!=lid or event["new_stage_id"]!=new_stage):
+            kind=event["entity_type"]
+            target_table,target_eid,target_entity,target_stage=(
+                (LEAD_TABLE,eid,lid,new_stage) if kind=="lead" else
+                (DEAL_TABLE,deal_eid,did,deal_new))
+            if ("claim_token" in event or event["business_id"]!=bid or event["enrollment_id"]!=target_eid
+                    or event["entity_id"]!=target_entity or event["new_stage_id"]!=target_stage
+                    or (kind=="deal" and (event["closure_kind"]!="won" or event["reason_code"]!="ci-won"))):
                 raise RuntimeError("Dispatcher synthetic callback payload mismatch")
             with fixture.connect() as observer:
                 check_fixture(observer,marker,require_empty=False)
-                if observer.scalar(sa.text(f"""SELECT status FROM {LEAD_TABLE}
+                if observer.scalar(sa.text(f"""SELECT status FROM {target_table}
                     WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
-                    dict(bid=bid,eid=eid))!="claimed":
+                    dict(bid=bid,eid=target_eid))!="claimed":
                     raise RuntimeError("Dispatcher claim was not committed")
-            calls.append(True)
+            calls.append(kind)
             return True
-        def tick(kind="lead"):
+        def tick(kind="lead",business=bid,enrollment=None):
+            target=eid if kind=="lead" else deal_eid
+            if enrollment is not None:
+                target=enrollment
             with Session(dispatcher,autoflush=False,expire_on_commit=False) as db:
-                return dispatch_stage_intent_candidate(db,business_id=bid,entity_type=kind,
-                    enrollment_id=eid,step_order=1,dispatch=callback)
-        if tick()!="reported_success" or tick()!="not_pending_or_locked" or tick("deal")!="not_pending_or_locked":
+                return dispatch_stage_intent_candidate(db,business_id=business,entity_type=kind,
+                    enrollment_id=target,step_order=1,dispatch=callback)
+        # Both tenants are running and have real pending intents. No mapping
+        # is installed by default, and a caller-set GUC cannot grant access.
+        if tick()!="not_pending_or_locked" or tick("deal")!="not_pending_or_locked" or calls:
+            raise RuntimeError("Unbound dispatcher accepted an intent")
+        bind(bid)
+        with dispatcher.begin() as conn:
+            conn.execute(sa.text("SELECT set_config('arc.business_id',:bid,true)"),dict(bid=str(other_bid)))
+            if conn.scalar(sa.text("SELECT public.arc_lead_stage_claim_candidate(:bid,:eid,1)"),
+                    dict(bid=other_bid,eid=other_eid)) is not None:
+                raise RuntimeError("Dispatcher tenant GUC spoof allowed")
+        if tick(business=other_bid,enrollment=other_eid)!="not_pending_or_locked" or calls:
+            raise RuntimeError("Dispatcher crossed tenant binding")
+        with fixture.connect() as blocker:
+            check_fixture(blocker,marker,require_empty=False)
+            blocker.execute(sa.text(f"SELECT business_id FROM {DISPATCHER_SCOPE_TABLE} WHERE business_id=:bid FOR UPDATE"),
+                dict(bid=bid)).one()
+            if tick()!="not_pending_or_locked":
+                raise RuntimeError("Dispatcher bypassed locked binding")
+            blocker.rollback()
+        if (tick()!="reported_success" or tick()!="not_pending_or_locked"
+                or tick("deal")!="reported_success" or tick("deal")!="not_pending_or_locked"
+                or tick("deal",enrollment=eid)!="not_pending_or_locked"):
             raise RuntimeError("Separated dispatcher outcome or replay refusal mismatch")
+        # Test FINISH authorization with a real token acquired while explicitly
+        # bound to the other tenant. Revocation must prevent even a valid token.
+        bind(other_bid)
+        with dispatcher.begin() as conn:
+            claimed=conn.scalar(sa.text("SELECT public.arc_lead_stage_claim_candidate(:bid,:eid,1)"),
+                dict(bid=other_bid,eid=other_eid))
+            if claimed is None:
+                raise RuntimeError("Explicit second tenant binding failed")
+            token=claimed["claim_token"]
+        bind(other_bid,False)
+        with dispatcher.begin() as conn:
+            if conn.scalar(sa.text("SELECT public.arc_lead_stage_finish_candidate(:bid,:eid,1,:token,true)"),
+                    dict(bid=other_bid,eid=other_eid,token=token)) is not False:
+                raise RuntimeError("Revoked tenant binding accepted finish")
+        with fixture.connect() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            if owner.scalar(sa.text(f"SELECT status FROM {LEAD_TABLE} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"),
+                    dict(bid=other_bid,eid=other_eid))!="claimed":
+                raise RuntimeError("Revoked finish mutated claim")
+        bind(other_bid)
+        with dispatcher.begin() as conn:
+            if conn.scalar(sa.text("SELECT public.arc_lead_stage_finish_candidate(:bid,:eid,1,:token,false)"),
+                    dict(bid=other_bid,eid=other_eid,token=token)) is not True:
+                raise RuntimeError("Authorized settlement could not resume")
+        bind(other_bid,False)
         with fixture.connect() as owner:
             check_fixture(owner,marker,require_empty=False)
             row=owner.execute(sa.text(f"""SELECT status,claimed_at,finished_at FROM {LEAD_TABLE}
                 WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
                 dict(bid=bid,eid=eid)).one()
-            if row.status!="reported_success" or row.claimed_at is None or row.finished_at is None or calls!=[True]:
+            deal_row=owner.execute(sa.text(f"SELECT status,claimed_at,finished_at FROM {DEAL_TABLE} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"),dict(bid=bid,eid=deal_eid)).one()
+            if (row.status!="reported_success" or row.claimed_at is None or row.finished_at is None
+                    or deal_row.status!="reported_success" or deal_row.claimed_at is None
+                    or deal_row.finished_at is None or calls!=["lead","deal"]):
                 raise RuntimeError("Separated dispatcher did not settle durable intent")
         receipt["crm_candidate_dispatcher_effective_acl_verified"]=True
         receipt["crm_candidate_dispatcher_real_login_verified"]=True
         receipt["crm_candidate_scheduler_dispatch_denials_verified"]=5
-        receipt["crm_candidate_dispatcher_sql_denials_verified"]=16
+        receipt["crm_candidate_dispatcher_sql_denials_verified"]=19
+        receipt["crm_candidate_dispatcher_tenant_scope_verified"]=True
+        receipt["crm_candidate_dispatcher_revoked_finish_refused_verified"]=True
+        receipt["crm_candidate_dispatcher_synthetic_deal_dispatch_verified"]=True
         receipt["crm_candidate_dispatcher_synthetic_lead_dispatch_verified"]=True
         receipt["crm_candidate_dispatcher_deal_missing_claim_verified"]=True
     finally:
@@ -8992,7 +9105,12 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 # production history purge or a populated-schema downgrade.
                 owner.execute(sa.text(f"DELETE FROM {LEAD_TABLE} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"),
                     dict(bid=bid,eid=eid))
-                owner.execute(sa.text(f"DELETE FROM {LIFECYCLE_TABLE} WHERE business_id=:bid"),dict(bid=bid))
+                owner.execute(sa.text(f"DELETE FROM {LEAD_TABLE} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"),dict(bid=other_bid,eid=other_eid))
+                owner.execute(sa.text(f"DELETE FROM {DEAL_TABLE} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"),dict(bid=bid,eid=deal_eid))
+                owner.execute(sa.text(f"DELETE FROM {DISPATCHER_SCOPE_TABLE} WHERE business_id IN (:bid,:other)"),dict(bid=bid,other=other_bid))
+                owner.execute(sa.text(f"DELETE FROM {LIFECYCLE_TABLE} WHERE business_id IN (:bid,:other)"),dict(bid=bid,other=other_bid))
+                for table,ident in reversed(parents):
+                    owner.execute(sa.delete(table).where(table.c.id==ident))
                 owner.execute(sa.delete(CrmProcessStage.__table__).where(CrmProcessStage.__table__.c.id==new_stage))
                 remove_empty_candidate_schema(owner)
                 if schema_manifest(owner)!=baseline or security_manifest(owner,marker)!=security:
