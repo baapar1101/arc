@@ -5959,6 +5959,277 @@ def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
 
 
 
+
+def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
+    """Qualify local stage mutation and durable intent, never actual workflow dispatch."""
+    import sqlalchemy as sa
+    from datetime import datetime,timedelta
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from unittest.mock import patch
+    from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
+        CrmReminderDedup,CrmProcessStage,Lead)
+    from app.services import crm_automation_service as service
+    from app.services.workflow import workflow_trigger_service as triggers
+
+    receipt["phase"]="crm_lead_stage_sequence_candidate"
+    bid,uid,base_lead,_=ids["enabled"]
+    other_bid,_,other_lead,_=ids["disabled"]
+    seq=CrmSequence.__table__
+    step=CrmSequenceStep.__table__
+    enr=CrmSequenceEnrollment.__table__
+    dedup=CrmReminderDedup.__table__
+    leads=Lead.__table__
+    stage=CrmProcessStage.__table__
+    outbox="public.crm_sequence_stage_outbox"
+    grants=[
+        ("SELECT","public.crm_sequences"),
+        ("SELECT","public.crm_process_definitions"),
+        ("SELECT","public.crm_process_stages"),
+        ("UPDATE (stage_id,updated_at)","public.crm_leads"),
+        ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments"),
+        ("INSERT",outbox),
+    ]
+    sequence_ids=[]
+    stage_ids=[]
+    cases={}
+    committed=False
+    now=datetime.utcnow()
+    def key(label):
+        return f"seq_stage:{cases[label][0]}:1"
+    def tick(label,business=bid,session_class=Session):
+        with session_class(worker,autoflush=False,expire_on_commit=False) as db:
+            return service.tick_lead_stage_sequence_candidate(db,business_id=business,
+                enrollment_id=cases[label][0])
+    def snapshot(label):
+        eid,lid=cases[label]
+        with fixture.connect() as observer:
+            check_fixture(observer,marker,require_empty=False)
+            row=observer.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at,
+                enr.c.completed_at).where(enr.c.id==eid)).one()
+            current=observer.scalar(sa.select(leads.c.stage_id).where(leads.c.id==lid))
+            claims=observer.scalar(sa.select(sa.func.count()).select_from(dedup).where(
+                dedup.c.business_id==bid,dedup.c.entity_type=="lead",dedup.c.entity_id==lid,
+                dedup.c.reminder_key==key(label)))
+            intents=observer.execute(sa.text(f"""SELECT lead_id,old_stage_id,new_stage_id,status
+                FROM {outbox} WHERE business_id=:bid AND enrollment_id=:eid"""),
+                {"bid":bid,"eid":eid}).all()
+            return row,current,claims,intents
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            structure=schema_manifest(owner)
+            process=owner.scalar(sa.select(leads.c.process_definition_id).where(leads.c.id==base_lead))
+            foreign_stage=owner.scalar(sa.select(leads.c.stage_id).where(leads.c.id==other_lead))
+            for label,allowed,terminal in (
+                ("source",["ci-stage-target"],False),
+                ("target",None,False),
+                ("denied",None,False),
+                ("terminal",None,True),
+            ):
+                sid=owner.execute(sa.insert(stage).values(process_definition_id=process,
+                    stage_code="ci-stage-"+label,name="CI stage "+label,order_index=10+len(stage_ids),
+                    allow_transition_to=allowed,is_win=terminal,is_lost=False).returning(stage.c.id)).scalar_one()
+                stage_ids.append(sid)
+            source,target,denied,terminal=stage_ids
+            owner.exec_driver_sql(f"""CREATE TABLE {outbox} (
+                business_id integer NOT NULL REFERENCES public.businesses(id),
+                enrollment_id integer NOT NULL REFERENCES public.crm_sequence_enrollments(id),
+                step_order integer NOT NULL CHECK (step_order>0),
+                lead_id integer NOT NULL REFERENCES public.crm_leads(id),
+                old_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                new_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                status varchar(20) NOT NULL DEFAULT 'pending' CHECK (status='pending'),
+                created_at timestamp without time zone NOT NULL,
+                PRIMARY KEY (business_id,enrollment_id,step_order),
+                CHECK (old_stage_id<>new_stage_id)
+            )""")
+            for label,action,target_id,second in (
+                ("concurrent","update_lead_stage",target,True),
+                ("rollback","update_lead_stage",target,False),
+                ("noop","update_lead_stage",source,False),
+                ("foreign","update_lead_stage",foreign_stage,False),
+                ("denied","update_lead_stage",denied,False),
+                ("terminal","update_lead_stage",terminal,False),
+                ("invalid","update_lead_stage","bad",False),
+                ("collision","update_lead_stage",target,False),
+                ("unsupported","update_deal_stage",target,False),
+            ):
+                lid=owner.execute(sa.insert(leads).values(business_id=bid,process_definition_id=process,
+                    stage_id=source,code="CI-stage-"+label,name="CI stage "+label,
+                    created_by_user_id=uid).returning(leads.c.id)).scalar_one()
+                sid=owner.execute(sa.insert(seq).values(business_id=bid,name="CI stage sequence "+label,
+                    is_active=True).returning(seq.c.id)).scalar_one()
+                sequence_ids.append(sid)
+                owner.execute(sa.insert(step).values(sequence_id=sid,step_order=1,delay_hours=0,
+                    action_type=action,action_config={"stage_id":target_id}))
+                if second:
+                    owner.execute(sa.insert(step).values(sequence_id=sid,step_order=2,delay_hours=24,
+                        action_type="update_lead_stage",action_config={"stage_id":target}))
+                eid=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
+                    entity_type="lead",entity_id=lid,status="active",current_step_order=0,
+                    next_run_at=now-timedelta(minutes=1)).returning(enr.c.id)).scalar_one()
+                cases[label]=(eid,lid)
+            eid,lid=cases["collision"]
+            owner.execute(sa.text(f"""INSERT INTO {outbox}
+                (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at)
+                VALUES (:bid,:eid,1,:lid,:old,:new,:now)"""),
+                dict(bid=bid,eid=eid,lid=lid,old=source,new=denied,now=now))
+            for privilege,table in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON TABLE {table} TO arc_clean_worker")
+        committed=True
+        with worker.connect() as conn:
+            if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_worker_login":
+                raise RuntimeError("Stage worker login mismatch")
+            for sql in (f"SELECT * FROM {outbox} WHERE false",
+                        f"UPDATE {outbox} SET status='pending' WHERE false",
+                        f"DELETE FROM {outbox} WHERE false",
+                        "UPDATE public.crm_leads SET score=0 WHERE false",
+                        "UPDATE public.crm_deals SET stage_id=0 WHERE false",
+                        "UPDATE public.crm_process_stages SET name='forbidden' WHERE false"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Stage candidate unauthorized access allowed")
+
+        with patch.object(triggers,"trigger_lead_stage_changed") as dispatch:
+            if tick("concurrent",other_bid)!="not_due_or_locked":
+                raise RuntimeError("Stage enrollment tenant scope bypass")
+            for label,expected in (
+                ("foreign","unsupported_or_ineligible"),("denied","transition_denied"),
+                ("terminal","unsupported_or_ineligible"),("invalid","invalid_config"),
+                ("unsupported","unsupported_or_ineligible"),
+            ):
+                if tick(label)!=expected:
+                    raise RuntimeError("Stage candidate accepted invalid transition: "+label)
+                row,current,claims,intents=snapshot(label)
+                if row.status!="active" or row.current_step_order!=0 or current!=source or claims or intents:
+                    raise RuntimeError("Rejected stage transition mutated state")
+            with fixture.connect() as blocker:
+                check_fixture(blocker,marker,require_empty=False)
+                blocker.execute(sa.select(leads.c.id).where(leads.c.id==cases["concurrent"][1]).with_for_update()).one()
+                if tick("concurrent")!="unsupported_or_ineligible":
+                    raise RuntimeError("Stage candidate did not skip locked lead")
+                blocker.rollback()
+
+            entered=Event()
+            release=Event()
+            class PausingSession(Session):
+                def flush(self,objects=None):
+                    super().flush(objects)
+                    if not entered.is_set():
+                        entered.set()
+                        if not release.wait(15):
+                            raise RuntimeError("Stage worker release timeout")
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first=pool.submit(tick,"concurrent",bid,PausingSession)
+                try:
+                    if not entered.wait(15):
+                        raise RuntimeError("Stage worker did not flush")
+                    row,current,claims,intents=snapshot("concurrent")
+                    if row.current_step_order!=0 or current!=source or claims or intents:
+                        raise RuntimeError("Uncommitted stage change became visible")
+                    if pool.submit(tick,"concurrent").result(timeout=15)!="not_due_or_locked":
+                        raise RuntimeError("Stage enrollment double claim")
+                finally:
+                    release.set()
+                if first.result(timeout=15)!="stage_changed":
+                    raise RuntimeError("Stage transition failed")
+            row,current,claims,intents=snapshot("concurrent")
+            if (row.status!="active" or row.current_step_order!=1 or row.next_run_at<=now+timedelta(hours=23)
+                    or current!=target or claims!=1 or [tuple(x) for x in intents]!=[
+                        (cases["concurrent"][1],source,target,"pending")]):
+                raise RuntimeError("Stage transition and intent not committed atomically")
+            if tick("concurrent")!="not_due_or_locked":
+                raise RuntimeError("Stage candidate repeated or ran future step")
+
+            if tick("noop")!="no_change" or tick("noop")!="not_due_or_locked":
+                raise RuntimeError("Stage no-op handling mismatch")
+            row,current,claims,intents=snapshot("noop")
+            if row.status!="completed" or row.current_step_order!=1 or current!=source or claims!=1 or intents:
+                raise RuntimeError("No-op transition emitted a workflow intent")
+            try:
+                tick("collision")
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="23505":
+                    raise
+            else:
+                raise RuntimeError("Existing outbox collision adopted")
+            row,current,claims,intents=snapshot("collision")
+            if (row.status!="active" or row.current_step_order!=0 or current!=source or claims
+                    or [tuple(x) for x in intents]!=[(cases["collision"][1],source,denied,"pending")]):
+                raise RuntimeError("Existing workflow intent changed or stage partially committed")
+
+            try:
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                        ADD CONSTRAINT arc_ci_stage_progress_failure CHECK (status<>'completed') NOT VALID""")
+                try:
+                    tick("rollback")
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="23514":
+                        raise
+                else:
+                    raise RuntimeError("Stage progress fault did not surface")
+                row,current,claims,intents=snapshot("rollback")
+                if row.status!="active" or row.current_step_order!=0 or current!=source or claims or intents:
+                    raise RuntimeError("Stage/outbox/claim/progress rollback failed")
+            finally:
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                        DROP CONSTRAINT IF EXISTS arc_ci_stage_progress_failure""")
+            if tick("rollback")!="stage_changed" or tick("rollback")!="not_due_or_locked":
+                raise RuntimeError("Stage retry not safe")
+            row,current,claims,intents=snapshot("rollback")
+            if (row.status!="completed" or row.current_step_order!=1 or current!=target or claims!=1
+                    or [tuple(x) for x in intents]!=[(cases["rollback"][1],source,target,"pending")]):
+                raise RuntimeError("Stage retry did not commit exactly one intent")
+            if dispatch.called:
+                raise RuntimeError("Workflow engine called inside stage transaction")
+
+        receipt["crm_lead_stage_candidate_concurrent_verified"]=True
+        receipt["crm_lead_stage_candidate_atomic_outbox_verified"]=True
+        receipt["crm_lead_stage_candidate_rollback_retry_verified"]=True
+        receipt["crm_lead_stage_candidate_noop_verified"]=True
+        receipt["crm_lead_stage_candidate_scope_and_policy_verified"]=True
+        receipt["crm_lead_stage_candidate_collision_refused"]=True
+        receipt["crm_lead_stage_candidate_sql_denials_verified"]=6
+        receipt["crm_lead_stage_candidate_fixtures_verified"]=9
+    finally:
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP TABLE {outbox}")
+                owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,
+                    dedup.c.entity_id.in_([lid for _,lid in cases.values()]),
+                    dedup.c.reminder_key.in_([key(label) for label in cases])))
+                owner.execute(sa.delete(enr).where(enr.c.id.in_([eid for eid,_ in cases.values()])))
+                owner.execute(sa.delete(step).where(step.c.sequence_id.in_(sequence_ids)))
+                owner.execute(sa.delete(seq).where(seq.c.id.in_(sequence_ids)))
+                owner.execute(sa.delete(leads).where(leads.c.id.in_([lid for _,lid in cases.values()])))
+                owner.execute(sa.delete(stage).where(stage.c.id.in_(stage_ids)))
+                for privilege,table in reversed(grants):
+                    if table!=outbox:
+                        owner.exec_driver_sql(f"REVOKE {privilege} ON TABLE {table} FROM arc_clean_worker")
+                if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Stage candidate schema or ACL cleanup mismatch")
+    receipt["crm_lead_stage_candidate_verified"]=True
+    receipt["crm_lead_stage_candidate_outbox_migration_applied"]=False
+    receipt["crm_lead_stage_candidate_workflow_dispatch_verified"]=False
+    receipt["crm_lead_stage_candidate_default_scheduler_wired"]=False
+    receipt["crm_lead_stage_candidate_deal_closure_verified"]=False
+
+
+
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
@@ -6157,6 +6428,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
         rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt)
         rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt)
         rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt)
+        rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
