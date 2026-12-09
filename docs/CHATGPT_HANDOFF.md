@@ -442,3 +442,27 @@ No latest query errors.
 - **BLOCKED_BY_SCOPE:** no explicit authorization to write `hesabixAPI/arc_clean_schema_rehearsal.py` in addition to Handoff. Next implementation after approval of that path: inspect exact callback/fixture coverage and add only demonstrably missing integrated restricted-role cases for truthy non-boolean refusal, fresh eligible rows under revoked scope with zero callbacks and mutations, or simulated lost acknowledgment; preserve cleanup, dedup, no-replay and live qualification flags; inspect actual CI/receipt. No changes to services, schemas, migrations or workflows. Do not treat continuing CI polling as resolving this blocker.
 - Environment: disposable PostgreSQL research only. Actual provider delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unresolved; Neon/Redis/Vercel operational state unverified. No PR changes, live provider calls, live DB access, merge, deployment or staging/production operations. Only this file changed; no secrets recorded.
 - Next turn: read exact Handoff, confirm access and HEAD, act only within approved scope, record genuinely new evidence, commit required Handoff and verify readback. New commit SHA and timestamp recorded in GitHub history.
+
+---
+
+## Checkpoint 13 — CI reconciliation; code-write scope still blocked (2026-12-09 UTC; exact timestamp in GitHub commit metadata)
+
+**Current handoff. Supersedes checkpoint 12's CI snapshot; earlier valid evidence retained.**
+
+- Objective: reconcile new CI results and verify durable continuity within the authorized Markdown-only write scope. Read blob `74f6270fc6f270d1fdef5717a7e38db1c4d0b446`; repository pull/push/admin true, not archived. Previous HEAD [1e18a425697028eef7a067077e80f4d883e43f55](https://github.com/baapar1101/arc/commit/1e18a425697028eef7a067077e80f4d883e43f55) at 2026-12-09T15:30:39Z changed only this file. Previous first readback returned stale content; second attempt confirmed exact content, blob and HEAD, independently reconfirmed now. PR #15 open, draft, unmerged, mergeable; head matched checkpoint 12, base `feature/vercel-backend`. No independent merge approval.
+- Last code baseline `a00e860c8f5b1ee5b8aaadc2abee9320ad74e843` and checkpoints 1–9 retain 40 previously verified successful workflow runs. Checkpoint 10 now all four successful: [Reconciliation #436](https://github.com/baapar1101/arc/actions/runs/48336348117), [Recovery UI #31](https://github.com/baapar1101/arc/actions/runs/48336347930), [Clean Schema #197](https://github.com/baapar1101/arc/actions/runs/48336348119), [Flutter #427](https://github.com/baapar1101/arc/actions/runs/48336348138). No push runs returned for checkpoints 10–12. Initial query: checkpoint 11 three successes and Flutter #428 running; checkpoint 12 Reconciliation #438 success and three running. Latest pull_request recheck:
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| dbee3ec | Distribution reconciliation | [#437](https://github.com/baapar1101/arc/actions/runs/48336730602) | completed | success |
+| dbee3ec | ARC CRM recovery UI research | [#32](https://github.com/baapar1101/arc/actions/runs/48336730912) | completed | success |
+| dbee3ec | Distribution Flutter regression | [#428](https://github.com/baapar1101/arc/actions/runs/48336730605) | in_progress | pending |
+| dbee3ec | ARC clean schema research rehearsal | [#198](https://github.com/baapar1101/arc/actions/runs/48336730713) | completed | success |
+| 1e18a42 | ARC clean schema research rehearsal | [#199](https://github.com/baapar1101/arc/actions/runs/48337246871) | in_progress | pending |
+| 1e18a42 | ARC CRM recovery UI research | [#33](https://github.com/baapar1101/arc/actions/runs/48337247004) | in_progress | pending |
+| 1e18a42 | Distribution reconciliation | [#438](https://github.com/baapar1101/arc/actions/runs/48337246977) | completed | success |
+| 1e18a42 | Distribution Flutter regression | [#429](https://github.com/baapar1101/arc/actions/runs/48337246906) | in_progress | pending |
+No latest query errors.
+- New checkpoint CI not yet observed. No new code, local tests or receipt audits; docs-only CI repetitions are not additional application coverage.
+- **BLOCKED_BY_SCOPE:** current instruction names only `docs/CHATGPT_HANDOFF.md`. Explicit approval to also modify `hesabixAPI/arc_clean_schema_rehearsal.py` has not been supplied. Once authorized, inspect exact existing callback/fixture coverage; add only demonstrably absent integrated restricted-role tests (truthy non-boolean refusal, fresh eligible rows under revoked scope with zero callbacks/mutations, simulated lost acknowledgment if absent); preserve cleanup, dedup, no-replay semantics and live flags; verify actual CI and receipt. No service, schema, migration or workflow changes. Further documentation-only commits cannot resolve this blocker.
+- Environment: disposable PostgreSQL research evidence only. Actual provider delivery, historical equivalence, migration history, reference completeness and live bootstrap unresolved; operational Neon/Redis/Vercel unverified. No PR modification, live provider calls, live DB access, merge, deployment or staging/production changes. Only this Markdown changed; no secrets recorded.
+- Next turn: read exact Handoff, verify access and HEAD, act only within approved scope, record genuinely new evidence, commit required Handoff and verify readback. New commit SHA and exact timestamp recorded in GitHub history.
