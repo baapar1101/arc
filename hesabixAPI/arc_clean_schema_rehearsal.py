@@ -8907,6 +8907,7 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
     import sqlalchemy as sa
     from datetime import datetime,timedelta
     from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
     from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
         CrmReminderDedup,CrmActivity,CrmProcessDefinition,CrmProcessStage,CrmCloseReason,Lead,Deal)
     from adapters.db.models.person import Person
@@ -8917,7 +8918,7 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
     from app.services.crm_sequence_processing_recovery_candidate import CLAIMS_TABLE
     receipt["phase"]="crm_full_scheduler_under_rls"
     bid,uid,base_lid,_=ids["enabled"]
-    other_bid,_,other_lid,_=ids["disabled"]
+    other_bid,other_uid,other_lid,_=ids["disabled"]
     parents=[]
     cases={}
     now=datetime.utcnow()
@@ -8992,8 +8993,16 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
             did=seed(Deal,business_id=bid,person_id=person,process_definition_id=proc,
                 stage_id=source,code="CI-rls-deal",title="CI RLS deal",amount=0,
                 created_by_user_id=uid,stage_entered_at=now)
-            seed(CrmCloseReason,business_id=bid,reason_type="won",code="ci-rls-won",
+            own_reason=seed(CrmCloseReason,business_id=bid,reason_type="won",code="ci-rls-won",
                 name="CI RLS won",is_active=True)
+            foreign_proc,foreign_stage=owner.execute(sa.select(Lead.process_definition_id,Lead.stage_id)
+                .where(Lead.id==other_lid)).one()
+            foreign_reason=seed(CrmCloseReason,business_id=other_bid,reason_type="won",
+                code="ci-rls-foreign-won",name="CI foreign",is_active=True)
+            foreign_person=seed(Person,business_id=other_bid,alias_name="CI foreign person",person_types="[]")
+            foreign_activity=seed(CrmActivity,business_id=other_bid,lead_id=other_lid,
+                code="CI-rls-foreign-task",activity_type="task",subject="CI foreign",
+                activity_date=now,is_task=True,status="open",created_by_user_id=other_uid)
             for label,action,config in (
                 ("notify","notify_assignee",{"title":"CI RLS notify","message":"CI"}),
                 ("sms","send_sms",{"message":"CI RLS SMS"}),
@@ -9017,6 +9026,56 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
             owner.execute(sa.text(f"""INSERT INTO {SCHEDULER_SCOPE_TABLE}(login_oid,business_id)
                 SELECT oid,:bid FROM pg_roles WHERE rolname='arc_clean_worker_login'"""),dict(bid=bid))
         committed=True
+        pairs=(("crm_process_definitions",lead_proc,foreign_proc),
+            ("crm_process_stages",lead_target,foreign_stage),
+            ("crm_close_reasons",own_reason,foreign_reason),
+            ("persons",person,foreign_person))
+        def check_related(conn,authorized):
+            for table,own,foreign in pairs:
+                rows=conn.execute(sa.text(f"""SELECT id FROM public.{table}
+                    WHERE id IN (:own,:foreign) ORDER BY id"""),
+                    dict(own=own,foreign=foreign)).scalars().all()
+                if rows!=([own] if authorized else []):
+                    raise RuntimeError("Related table RLS visibility mismatch: "+table)
+            if conn.scalar(sa.text("SELECT count(*) FROM public.crm_activities WHERE id=:id"),
+                    dict(id=foreign_activity))!=0:
+                raise RuntimeError("Foreign activity visible to scheduler")
+        with worker.begin() as conn:
+            check_related(conn,True)
+            valid_task=dict(business_id=bid,lead_id=lid,code="CI-rls-rejected-task",
+                activity_type="task",subject="CI reject",activity_date=now,is_task=True,
+                status="open",created_by_user_id=uid)
+            # Test direct SQL in addition to the actual ORM task action below.
+            changes=(
+                dict(business_id=other_bid,lead_id=other_lid,created_by_user_id=other_uid),
+                dict(lead_id=other_lid),
+                dict(created_by_user_id=other_uid),
+                dict(assigned_to_user_id=other_uid),
+                dict(person_id=foreign_person),
+                dict(deal_id=did),
+                dict(activity_type="note",is_task=False),
+                dict(status="done"),
+            )
+            for change in changes:
+                try:
+                    with conn.begin_nested():
+                        conn.execute(sa.insert(CrmActivity.__table__).values(**{**valid_task,**change}))
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501": raise
+                else: raise RuntimeError("Invalid related activity insert escaped RLS")
+            # Keep positive insert as an actual ORM scheduler action, not a
+            # direct owner mutation. Check metadata privileges stay read-only.
+            for sql in ("UPDATE public.crm_process_definitions SET name='forbidden' WHERE false",
+                        "UPDATE public.crm_process_stages SET name='forbidden' WHERE false",
+                        "DELETE FROM public.crm_close_reasons WHERE false",
+                        "UPDATE public.persons SET business_id=0 WHERE false",
+                        "UPDATE public.crm_activities SET subject='forbidden' WHERE false"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501": raise
+                else: raise RuntimeError("Related metadata mutation unexpectedly granted")
         if batch(other_bid)!={"selected":0,"outcomes":{},"scheduling":{}}:
             raise RuntimeError("Integrated scheduler selected unauthorized tenant")
         result=batch()
@@ -9069,6 +9128,23 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
                 if owner.scalar(sa.text(f"SELECT status FROM {table} WHERE business_id=:bid AND enrollment_id=:eid"),
                         dict(bid=bid,eid=cases[label]))!="reported_success":
                     raise RuntimeError("Integrated outbox terminal status mismatch")
+        with worker.begin() as conn:
+            if conn.scalar(sa.text("""SELECT count(*) FROM public.crm_activities
+                WHERE business_id=:bid AND lead_id=:lid AND code=:code"""),
+                dict(bid=bid,lid=lid,code=f"SEQ-TASK-{cases['task']}-1"))!=1:
+                raise RuntimeError("Authorized task not visible under RLS")
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            owner.execute(sa.text(f"DELETE FROM {SCHEDULER_SCOPE_TABLE} WHERE business_id=:bid"),dict(bid=bid))
+        with worker.begin() as conn:
+            check_related(conn,False)
+            if conn.scalar(sa.text("SELECT count(*) FROM public.crm_activities WHERE business_id=:bid AND lead_id=:lid"),
+                    dict(bid=bid,lid=lid))!=0:
+                raise RuntimeError("Revoked related activity visibility retained")
+        receipt["crm_extended_rls_related_tables_verified"]=5
+        receipt["crm_extended_rls_activity_insert_denials_verified"]=8
+        receipt["crm_extended_rls_metadata_mutation_denials_verified"]=5
+        receipt["crm_extended_rls_scope_revocation_verified"]=True
         receipt["crm_full_rls_scheduler_actions_verified"]=5
         receipt["crm_full_rls_dispatcher_intents_verified"]=2
         receipt["crm_full_rls_foreign_batch_refused_verified"]=True
