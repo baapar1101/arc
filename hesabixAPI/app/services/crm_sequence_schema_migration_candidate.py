@@ -93,7 +93,7 @@ ROUTINES=(
     (lifecycle.RUN_SIGNATURE,lifecycle.RUN_DDL,"arc_clean_worker"),
     (lifecycle.TRANSITION_SIGNATURE,STRICT_TRANSITION_DDL,None),
     (admission.ADMISSION_SIGNATURE,admission.ADMISSION_DDL,"arc_clean_worker"),
-    *((sig,ddl,"arc_clean_worker") for kind in ("lead","deal")
+    *((sig,ddl,"arc_clean_dispatcher") for kind in ("lead","deal")
       for sig,ddl in stage_outbox_routine_specs(kind)),
     (processing.RESOLVE_SIGNATURE,processing.RESOLVE_DDL,"arc_clean_runtime"),
     (admin.READ_SIGNATURE,admin.READ_DDL,"arc_clean_runtime"),
@@ -118,6 +118,11 @@ def install_candidate_schema(conn):
         raise RuntimeError("Processing history retention transformation mismatch")
     if STRICT_TRANSITION_DDL==lifecycle.TRANSITION_DDL:
         raise RuntimeError("Strict lifecycle schema guard missing")
+    # Only fixture roles are accepted. The deployment role provisioning
+    # and inherited privilege review are not part of this rehearsal.
+    for role in ("arc_clean_worker","arc_clean_runtime","arc_clean_dispatcher"):
+        if not conn.exec_driver_sql(f"SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='{role}' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND NOT rolbypassrls)").scalar_one():
+            raise RuntimeError("Missing or elevated candidate capability role")
     for table,ddl in TABLES:
         conn.exec_driver_sql(ddl)
         conn.exec_driver_sql(f"REVOKE ALL ON TABLE {table} FROM PUBLIC")
