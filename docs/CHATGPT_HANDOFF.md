@@ -102,3 +102,55 @@ These are research limitations/authorization boundaries, not evidence of CI fail
 2. If needed, retrieve manifest ZIP via GitHub artifact ID 16262221025 and independently verify contents/digest against the observed log receipt; if no permitted ZIP inspection capability, record limitation rather than claiming it was verified. The RLS receipt reconciliation itself is complete from job logs.
 3. Review remaining provider-delivery, historical schema equivalence and migration-history gaps within the disposable research scope. No independently approved application-code change is yet established. Recommend a concrete next isolated research test plan (e.g. fake provider adapter delivery/idempotency with no external sends, or offline manifest comparison), and obtain explicit scope approval before changing code outside this file. Do not interpret a fake-provider test as live provider qualification.
 4. Preserve draft PR; no merge, deployment, live bootstrap, migration on real data, or staging/production changes without independent approval. Append actual findings, errors, identifiers, environment state and next step to this file, commit and verify exact readback.
+
+---
+
+## Checkpoint 3 — independent manifest integrity and repeated RLS evidence (2026-12-09 UTC; exact recording time in GitHub commit metadata)
+
+**Current handoff. Supersedes checkpoint 2's pending ZIP inspection; prior checkpoints retained as history.**
+
+### Scope/access and continuity
+- Read this exact file successfully (blob `86930572b8cd08ed7f89e46bae27917dc0b76b98`); repository not archived, pull/push/admin true. Verified branch HEAD [8f3564568a2a4e735a23d8aabd435ab919b285cb](https://github.com/baapar1101/arc/commit/8f3564568a2a4e735a23d8aabd435ab919b285cb), created 2026-12-09T15:05:51Z; only this Markdown file changed in that commit. Previous readback and HEAD match confirmed.
+- PR #15 open, draft, unmerged, mergeable, base `feature/vercel-backend`, head matched checkpoint 2 at inspection; no merge authorization.
+- Last verified application-code SHA remains `a00e860c8f5b1ee5b8aaadc2abee9320ad74e843`. This session performs evidence inspection and documentation only.
+
+### Independent inspection of original structural artifact
+Downloaded through GitHub Actions artifact API, artifact ID 16262221025 from successful [run #187](https://github.com/baapar1101/arc/actions/runs/48258508851). Inspected the returned local copy read-only; no external repository or environment accessed.
+- ZIP byte length: 179348 (matches GitHub).
+- Computed SHA-256: `c9dca77591af9e1b122dbfc37cfc67afc2f794c5e586cc9406337af904ec4c46` (exact match to GitHub-reported digest).
+- ZIP CRC check passed; single member `arc-clean-schema-manifest.json`, uncompressed 3996163 bytes, valid JSON.
+- Manifest `source_sha` equals the original code baseline SHA exactly.
+- Top-level fields include schema, security, reference values/counts and qualification flags. Manifest reports `historical_schema_equivalence_verified=false`, `live_bootstrap_authorized=false`, `reference_data_complete=false`.
+- Targeted RLS receipt counters and provider delivery/migration history flags are not present in this manifest (recursive key inspection). They are verified separately in CI job receipts, not claimed to be embedded in the ZIP. Integrity check is not an independent validation of every schema/security object or historical equivalence.
+
+### Repeated runtime evidence
+Checkpoint 1's [Clean Schema #188](https://github.com/baapar1101/arc/actions/runs/48331525256), [job 148401045255](https://github.com/baapar1101/arc/actions/runs/48331525256/job/148401045255), completed success. Parsed actual JSON log receipt emitted 2026-12-09T15:06:03.4777314Z; PASS marker at 15:06:05.2023226Z.
+- Related RLS tables=5, denied activity inserts=8, denied metadata mutations=5, scope revocation=true.
+- Scheduler actions=5, dispatcher intents=2, foreign batch refused=true, no replay=true, fixture verified=true.
+- Provider delivery=false, historical equivalence=false, migration history=false, live bootstrap authorization=false.
+- All targeted receipt values match the earlier run #187; repeated success on documentation SHA `8b3d28813b69c3062590281f272f0e1ea79bc4d6` is not live deployment qualification. No new locally executed application tests.
+
+### Documentation CI — latest observed before checkpoint
+| SHA | Event | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|---|
+| 8b3d288 | pull_request | Distribution Flutter regression | [#418](https://github.com/baapar1101/arc/actions/runs/48331525301) | in_progress | pending |
+| 8b3d288 | pull_request | Distribution reconciliation | [#427](https://github.com/baapar1101/arc/actions/runs/48331525243) | completed | success |
+| 8b3d288 | pull_request | ARC clean schema research rehearsal | [#188](https://github.com/baapar1101/arc/actions/runs/48331525256) | completed | success |
+| 8b3d288 | pull_request | ARC CRM recovery UI research | [#22](https://github.com/baapar1101/arc/actions/runs/48331525529) | completed | success |
+
+No push runs returned for either documentation SHA.
+
+Query errors: 8f35645 pull_request: UNKNOWN: Error code: UNKNOWN; Error: Action failed
+
+### Next research proposal — awaiting explicit scope approval before code edits
+Isolated fake-provider delivery and idempotency qualification, confined to disposable PostgreSQL 17 loopback / synthetic fixtures:
+1. Review the existing scheduler, dispatcher/outbox and provider abstraction against the RLS scope and existing no-replay test; locate the actual adapter seam and current delivery contract before proposing exact implementation files.
+2. Inject an in-memory fake adapter with outbound network disabled and synthetic recipient identifiers. Assert authorized intent dispatch and successful provider acknowledgment with expected durable state transitions.
+3. Exercise deterministic duplicate/replay, retryable failure, terminal failure and ambiguous acknowledgment scenarios; distinguish local deduplication from external exactly-once guarantees. Verify stable idempotency keys and state/retry invariants according to the actual provider contract, not assumptions.
+4. Test foreign-tenant and revoked-scope refusal before any fake adapter invocation; assert no duplicate invocation after a confirmed success. Keep negative cases and atomicity checks inside isolated fixtures.
+5. Add explicit synthetic-provider receipt fields and run the existing research CI only after approval of code paths/scope. Do not set live provider delivery, historical equivalence or bootstrap authorization flags true based on mock tests.
+6. Separately, historical equivalence/migration history/reference completeness remain unresolved. No historical archive access, migrations on live data, or reference-data substitution authorized.
+
+### Environment and checkpoint requirements
+Only `docs/CHATGPT_HANDOFF.md` is changed. No PR modification, app/schema/workflow change, local application test, live provider call, live DB connection, merge, staging/production change or deployment. Neon, Redis, Vercel and live runtime remain unverified. No secrets recorded.
+Next turn: read exact file and confirm access/HEAD; track outstanding documentation CI by SHA and investigate any actual failure. New checkpoint CI is unverified at recording time. Original manifest integrity task is complete; do not repeatedly download it without a new reason. Obtain explicit approval to widen the single-file write scope before implementation. If approval is absent, restrict work to relevant read-only evidence and documentation. Append material results, commit and verify exact readback.
