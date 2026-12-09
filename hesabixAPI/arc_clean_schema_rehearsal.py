@@ -6230,6 +6230,336 @@ def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
 
 
 
+
+def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
+    """Exercise isolated deal transitions, terminal closure and durable intents."""
+    import sqlalchemy as sa
+    from datetime import datetime,timedelta
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from unittest.mock import patch
+    from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
+        CrmReminderDedup,CrmProcessDefinition,CrmProcessStage,CrmCloseReason,Deal)
+    from adapters.db.models.person import Person
+    from app.services import crm_automation_service as service
+    from app.services.workflow import workflow_trigger_service as triggers
+
+    receipt["phase"]="crm_deal_stage_sequence_candidate"
+    bid,uid,_,_=ids["enabled"]
+    other_bid,other_uid,_,_=ids["disabled"]
+    seq=CrmSequence.__table__
+    step=CrmSequenceStep.__table__
+    enr=CrmSequenceEnrollment.__table__
+    dedup=CrmReminderDedup.__table__
+    proc=CrmProcessDefinition.__table__
+    stage=CrmProcessStage.__table__
+    reason=CrmCloseReason.__table__
+    deal=Deal.__table__
+    person=Person.__table__
+    outbox="public.crm_sequence_deal_stage_outbox"
+    grants=[
+        ("SELECT","public.crm_sequences"),
+        ("SELECT","public.crm_process_definitions"),
+        ("SELECT","public.crm_process_stages"),
+        ("SELECT","public.crm_close_reasons"),
+        ("SELECT (id,business_id)","public.persons"),
+        ("UPDATE (stage_id,stage_entered_at,closed_at,won_reason_code,lost_reason_code,updated_at)","public.crm_deals"),
+        ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments"),
+        ("INSERT",outbox),
+    ]
+    seq_ids=[]
+    proc_ids=[]
+    person_ids=[]
+    reason_ids=[]
+    cases={}
+    committed=False
+    now=datetime.utcnow()
+    def key(label):
+        return f"seq_deal_stage:{cases[label][0]}:1"
+    def tick(label,business=bid,session_class=Session):
+        with session_class(worker,autoflush=False,expire_on_commit=False) as db:
+            return service.tick_deal_stage_sequence_candidate(db,business_id=business,
+                enrollment_id=cases[label][0])
+    def snapshot(label):
+        eid,did=cases[label]
+        with fixture.connect() as observer:
+            check_fixture(observer,marker,require_empty=False)
+            row=observer.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at,
+                enr.c.completed_at).where(enr.c.id==eid)).one()
+            record=observer.execute(sa.select(deal.c.stage_id,deal.c.closed_at,deal.c.won_reason_code,
+                deal.c.lost_reason_code,deal.c.stage_entered_at,deal.c.document_id).where(deal.c.id==did)).one()
+            claims=observer.scalar(sa.select(sa.func.count()).select_from(dedup).where(
+                dedup.c.business_id==bid,dedup.c.entity_type=="deal",dedup.c.entity_id==did,
+                dedup.c.reminder_key==key(label)))
+            intents=observer.execute(sa.text(f"""SELECT deal_id,old_stage_id,new_stage_id,
+                closure_kind,reason_code,status FROM {outbox}
+                WHERE business_id=:bid AND enrollment_id=:eid"""),dict(bid=bid,eid=eid)).all()
+            return row,record,claims,[tuple(x) for x in intents]
+    def unchanged(label):
+        row,record,claims,intents=snapshot(label)
+        if (row.status!="active" or row.current_step_order!=0 or record.stage_id!=source
+                or record.closed_at is not None or record.won_reason_code is not None
+                or record.lost_reason_code is not None or record.stage_entered_at!=now
+                or record.document_id is not None or claims or intents):
+            raise RuntimeError("Rejected deal transition mutated state: "+label)
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            structure=schema_manifest(owner)
+            def seed(table,**values):
+                return owner.execute(sa.insert(table).values(**values).returning(table.c.id)).scalar_one()
+            for business,user in ((bid,uid),(other_bid,other_uid)):
+                proc_ids.append(seed(proc,business_id=business,process_type="sales_pipeline",
+                    code="CI-deal-pipeline",name="CI deal pipeline",created_by_user_id=user,is_active=True))
+                person_ids.append(seed(person,business_id=business,alias_name="CI deal person",
+                    person_types="[]"))
+            for business,kind,code,active in (
+                (bid,"won","ci-won",True),(bid,"lost","ci-lost",True),
+                (bid,"won","ci-inactive",False),(other_bid,"won","ci-foreign",True),
+            ):
+                reason_ids.append(seed(reason,business_id=business,reason_type=kind,code=code,
+                    name="CI reason "+code,is_active=active))
+            def make_stage(process,code,win=False,lost=False,allowed=None):
+                return seed(stage,process_definition_id=process,stage_code=code,name=code,
+                    order_index=0,is_win=win,is_lost=lost,allow_transition_to=allowed)
+            source=make_stage(proc_ids[0],"ci-open",allowed=["ci-next","ci-won","ci-lost"])
+            target=make_stage(proc_ids[0],"ci-next")
+            won=make_stage(proc_ids[0],"ci-won",win=True)
+            lost=make_stage(proc_ids[0],"ci-lost",lost=True)
+            denied=make_stage(proc_ids[0],"ci-denied")
+            foreign=make_stage(proc_ids[1],"ci-next")
+            owner.exec_driver_sql(f"""CREATE TABLE {outbox} (
+                business_id integer NOT NULL REFERENCES public.businesses(id),
+                enrollment_id integer NOT NULL REFERENCES public.crm_sequence_enrollments(id),
+                step_order integer NOT NULL CHECK (step_order>0),
+                deal_id integer NOT NULL REFERENCES public.crm_deals(id),
+                old_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                new_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
+                closure_kind varchar(4), reason_code varchar(50),
+                status varchar(20) NOT NULL DEFAULT 'pending' CHECK (status='pending'),
+                created_at timestamp without time zone NOT NULL,
+                PRIMARY KEY (business_id,enrollment_id,step_order),
+                CHECK (old_stage_id<>new_stage_id),
+                CHECK ((closure_kind IS NULL AND reason_code IS NULL) OR
+                       (closure_kind IS NOT NULL AND closure_kind IN ('won','lost')
+                        AND reason_code IS NOT NULL AND length(btrim(reason_code))>0))
+            )""")
+            for label,dest,config,second,pid in (
+                ("concurrent",won,{"won_reason_code":"ci-won"},True,person_ids[0]),
+                ("lost",lost,{"lost_reason_code":"ci-lost"},True,person_ids[0]),
+                ("open",target,{},True,person_ids[0]),
+                ("noop",source,{},False,person_ids[0]),
+                ("rollback",won,{"won_reason_code":"ci-won"},False,person_ids[0]),
+                ("missing",won,{},False,person_ids[0]),
+                ("inactive",won,{"won_reason_code":"ci-inactive"},False,person_ids[0]),
+                ("foreign_reason",won,{"won_reason_code":"ci-foreign"},False,person_ids[0]),
+                ("wrong_kind",won,{"won_reason_code":"ci-lost"},False,person_ids[0]),
+                ("both",won,{"won_reason_code":"ci-won","lost_reason_code":"ci-lost"},False,person_ids[0]),
+                ("foreign_stage",foreign,{},False,person_ids[0]),
+                ("foreign_person",won,{"won_reason_code":"ci-won"},False,person_ids[1]),
+                ("denied",denied,{},False,person_ids[0]),
+                ("collision",won,{"won_reason_code":"ci-won"},False,person_ids[0]),
+                ("closed",won,{"won_reason_code":"ci-won"},False,person_ids[0]),
+            ):
+                did=seed(deal,business_id=bid,person_id=pid,process_definition_id=proc_ids[0],
+                    stage_id=source,code="CI-deal-"+label,title="CI deal "+label,amount=0,
+                    created_by_user_id=uid,stage_entered_at=now,
+                    closed_at=now if label=="closed" else None)
+                sid=seed(seq,business_id=bid,name="CI deal sequence "+label,is_active=True)
+                seq_ids.append(sid)
+                owner.execute(sa.insert(step).values(sequence_id=sid,step_order=1,delay_hours=0,
+                    action_type="update_deal_stage",action_config={"stage_id":dest,**config}))
+                if second:
+                    owner.execute(sa.insert(step).values(sequence_id=sid,step_order=2,delay_hours=24,
+                        action_type="update_deal_stage",action_config={"stage_id":target}))
+                eid=seed(enr,business_id=bid,sequence_id=sid,entity_type="deal",entity_id=did,
+                    status="active",current_step_order=0,next_run_at=now-timedelta(minutes=1))
+                cases[label]=(eid,did)
+            eid,did=cases["collision"]
+            owner.execute(sa.text(f"""INSERT INTO {outbox}
+                (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,created_at)
+                VALUES (:bid,:eid,1,:did,:old,:new,:now)"""),
+                dict(bid=bid,eid=eid,did=did,old=source,new=target,now=now))
+            reason_count=owner.scalar(sa.select(sa.func.count()).select_from(reason))
+            for privilege,table in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON TABLE {table} TO arc_clean_worker")
+        committed=True
+        with worker.connect() as conn:
+            if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_worker_login":
+                raise RuntimeError("Deal stage worker login mismatch")
+            for sql in (
+                "SELECT mobile FROM public.persons WHERE false",
+                "UPDATE public.crm_close_reasons SET is_active=true WHERE false",
+                "INSERT INTO public.crm_close_reasons (business_id,reason_type,code,name) SELECT 0,'won','x','x' WHERE false",
+                "UPDATE public.crm_deals SET amount=0 WHERE false",
+                "UPDATE public.crm_deals SET document_id=NULL WHERE false",
+                "UPDATE public.crm_leads SET stage_id=0 WHERE false",
+                f"UPDATE {outbox} SET status='pending' WHERE false",
+                f"SELECT * FROM {outbox} WHERE false",
+                f"DELETE FROM {outbox} WHERE false",
+            ):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Deal stage unauthorized SQL allowed")
+        with patch.object(triggers,"trigger_deal_stage_changed") as dispatch, \
+                patch.object(triggers,"trigger_deal_closed") as close_dispatch:
+            if tick("concurrent",other_bid)!="not_due_or_locked":
+                raise RuntimeError("Deal enrollment tenant scope bypass")
+            for label,expected in (
+                ("missing","invalid_close_reason"),("inactive","invalid_close_reason"),
+                ("foreign_reason","invalid_close_reason"),("wrong_kind","invalid_close_reason"),
+                ("both","invalid_close_reason"),("foreign_stage","unsupported_or_ineligible"),
+                ("foreign_person","unsupported_or_ineligible"),("denied","transition_denied"),
+            ):
+                if tick(label)!=expected:
+                    raise RuntimeError("Invalid deal transition accepted: "+label)
+                unchanged(label)
+            if tick("closed")!="unsupported_or_ineligible":
+                raise RuntimeError("Closed deal reopened")
+            row,record,claims,intents=snapshot("closed")
+            if row.current_step_order!=0 or record.closed_at!=now or record.stage_id!=source or claims or intents:
+                raise RuntimeError("Closed deal modified")
+
+            with fixture.connect() as blocker:
+                check_fixture(blocker,marker,require_empty=False)
+                blocker.execute(sa.select(deal.c.id).where(deal.c.id==cases["concurrent"][1]).with_for_update()).one()
+                if tick("concurrent")!="unsupported_or_ineligible":
+                    raise RuntimeError("Locked deal not skipped")
+                blocker.rollback()
+
+            entered=Event()
+            release=Event()
+            class PausingSession(Session):
+                def flush(self,objects=None):
+                    super().flush(objects)
+                    if not entered.is_set():
+                        entered.set()
+                        if not release.wait(15):
+                            raise RuntimeError("Deal stage worker release timeout")
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first=pool.submit(tick,"concurrent",bid,PausingSession)
+                try:
+                    if not entered.wait(15):
+                        raise RuntimeError("Deal stage worker did not flush")
+                    unchanged("concurrent")
+                    if pool.submit(tick,"concurrent").result(timeout=15)!="not_due_or_locked":
+                        raise RuntimeError("Concurrent deal enrollment double claim")
+                finally:
+                    release.set()
+                if first.result(timeout=15)!="deal_closed":
+                    raise RuntimeError("Won closure failed")
+            if tick("lost")!="deal_closed":
+                raise RuntimeError("Lost closure failed")
+            for label,dest,kind,reason_code in (
+                ("concurrent",won,"won","ci-won"),("lost",lost,"lost","ci-lost"),
+            ):
+                row,record,claims,intents=snapshot(label)
+                if (row.status!="completed" or row.current_step_order!=1 or row.next_run_at is not None
+                        or row.completed_at is None or record.stage_id!=dest or record.closed_at is None
+                        or record.stage_entered_at!=record.closed_at or record.document_id is not None
+                        or record.won_reason_code!=(reason_code if kind=="won" else None)
+                        or record.lost_reason_code!=(reason_code if kind=="lost" else None)
+                        or claims!=1 or intents!=[(cases[label][1],source,dest,kind,reason_code,"pending")]
+                        or tick(label)!="not_due_or_locked"):
+                    raise RuntimeError("Terminal deal state or outbox mismatch: "+label)
+            if tick("open")!="stage_changed":
+                raise RuntimeError("Nonterminal stage transition failed")
+            row,record,claims,intents=snapshot("open")
+            if (row.status!="active" or row.current_step_order!=1 or row.next_run_at<=now+timedelta(hours=23)
+                    or record.stage_id!=target or record.closed_at is not None or claims!=1
+                    or intents!=[(cases["open"][1],source,target,None,None,"pending")]):
+                raise RuntimeError("Nonterminal stage state mismatch")
+            if tick("noop")!="no_change":
+                raise RuntimeError("Deal no-op failed")
+            row,record,claims,intents=snapshot("noop")
+            if row.status!="completed" or record.stage_id!=source or record.stage_entered_at!=now or claims!=1 or intents:
+                raise RuntimeError("Deal no-op emitted an event")
+            try:
+                tick("collision")
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="23505":
+                    raise
+            else:
+                raise RuntimeError("Historical deal intent adopted")
+            row,record,claims,intents=snapshot("collision")
+            if (row.current_step_order!=0 or record.stage_id!=source or record.closed_at is not None or claims
+                    or intents!=[(cases["collision"][1],source,target,None,None,"pending")]):
+                raise RuntimeError("Historical deal intent or closure mutated")
+            try:
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                        ADD CONSTRAINT arc_ci_deal_progress_failure CHECK (status<>'completed') NOT VALID""")
+                try:
+                    tick("rollback")
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="23514":
+                        raise
+                else:
+                    raise RuntimeError("Deal progress fault did not surface")
+                unchanged("rollback")
+            finally:
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                        DROP CONSTRAINT IF EXISTS arc_ci_deal_progress_failure""")
+            if tick("rollback")!="deal_closed" or tick("rollback")!="not_due_or_locked":
+                raise RuntimeError("Deal closure retry failed")
+            row,record,claims,intents=snapshot("rollback")
+            if (row.status!="completed" or record.stage_id!=won or record.closed_at is None
+                    or record.won_reason_code!="ci-won" or claims!=1
+                    or intents!=[(cases["rollback"][1],source,won,"won","ci-won","pending")]):
+                raise RuntimeError("Deal closure retry not atomic")
+            if dispatch.called or close_dispatch.called:
+                raise RuntimeError("Workflow directly invoked during deal transaction")
+        with fixture.connect() as observer:
+            if observer.scalar(sa.select(sa.func.count()).select_from(reason))!=reason_count:
+                raise RuntimeError("Close reason validation seeded data")
+        receipt["crm_deal_stage_candidate_concurrent_verified"]=True
+        receipt["crm_deal_stage_candidate_won_lost_verified"]=True
+        receipt["crm_deal_stage_candidate_readonly_reasons_verified"]=True
+        receipt["crm_deal_stage_candidate_atomic_outbox_verified"]=True
+        receipt["crm_deal_stage_candidate_rollback_retry_verified"]=True
+        receipt["crm_deal_stage_candidate_scope_verified"]=True
+        receipt["crm_deal_stage_candidate_sql_denials_verified"]=9
+        receipt["crm_deal_stage_candidate_fixtures_verified"]=15
+    finally:
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP TABLE {outbox}")
+                owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_type=="deal",
+                    dedup.c.entity_id.in_([did for _,did in cases.values()]),
+                    dedup.c.reminder_key.in_([key(label) for label in cases])))
+                owner.execute(sa.delete(enr).where(enr.c.id.in_([eid for eid,_ in cases.values()])))
+                owner.execute(sa.delete(step).where(step.c.sequence_id.in_(seq_ids)))
+                owner.execute(sa.delete(seq).where(seq.c.id.in_(seq_ids)))
+                owner.execute(sa.delete(deal).where(deal.c.id.in_([did for _,did in cases.values()])))
+                owner.execute(sa.delete(stage).where(stage.c.process_definition_id.in_(proc_ids)))
+                owner.execute(sa.delete(proc).where(proc.c.id.in_(proc_ids)))
+                owner.execute(sa.delete(person).where(person.c.id.in_(person_ids)))
+                owner.execute(sa.delete(reason).where(reason.c.id.in_(reason_ids)))
+                for privilege,table in reversed(grants):
+                    if table!=outbox:
+                        owner.exec_driver_sql(f"REVOKE {privilege} ON TABLE {table} FROM arc_clean_worker")
+                if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Deal stage candidate schema or ACL cleanup mismatch")
+    receipt["crm_deal_stage_candidate_verified"]=True
+    receipt["crm_deal_stage_candidate_outbox_migration_applied"]=False
+    receipt["crm_deal_stage_candidate_workflow_dispatch_verified"]=False
+    receipt["crm_deal_stage_candidate_cross_enrollment_cancel_verified"]=False
+    receipt["crm_deal_stage_candidate_default_scheduler_wired"]=False
+
+
+
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
@@ -6429,6 +6759,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
         rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt)
         rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt)
         rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
+        rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
