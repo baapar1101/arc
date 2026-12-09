@@ -1123,6 +1123,18 @@ def get_invoice_endpoint(
         raise ApiError("DOCUMENT_NOT_FOUND", "Invoice document not found", http_status=404)
     if not has_invoice_type_permission_for_business(ctx, db, business_id, doc.document_type, "view"):
         raise ApiError("FORBIDDEN", f"Missing invoice type permission for {doc.document_type}", http_status=403)
+    # سود تحلیلی زنده است؛ سطرهای حساب و بهای تمام‌شده ذخیره‌شده را با همان محاسبه هم‌رسانی کن
+    if not bool(getattr(doc, "is_proforma", False)):
+        try:
+            from app.services.invoice_profit_ledger_service import heal_invoice_cogs_from_live_profit
+
+            heal_invoice_cogs_from_live_profit(db, int(doc.id))
+        except Exception:
+            logger.warning(
+                "invoice cogs heal on get failed invoice_id=%s",
+                invoice_id,
+                exc_info=True,
+            )
     # پاک‌سازی لینک‌های مرده در invoice_document_to_dict انجام می‌شود
     result = invoice_document_to_dict(db, doc)
     if ctx.has_business_permission("crm", "view"):

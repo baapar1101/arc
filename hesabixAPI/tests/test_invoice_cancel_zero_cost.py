@@ -69,7 +69,7 @@ def test_cancel_only_issue_clears_snapshot_and_gl(sale):
     assert item.ledger_unit_cogs == item.ledger_line_cogs == 0
     assert _existing_cogs_gl_amount(db.query(models.DocumentLine).all()) == 0
     assert _calculate_invoice_cogs_amount_for_gl(db, 1, 1) == 0
-    assert sync_ledger_profit_from_analytical_for_document(db, 1, 1)
+    sync_ledger_profit_from_analytical_for_document(db, 1, 1)
     assert item.ledger_unit_cogs == item.ledger_line_cogs == 0
     assert item.purchase_price_snapshot_unit_cost_base == 100
 

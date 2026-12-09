@@ -92,6 +92,12 @@ def apply_cancelled_issue_cost(profit_data: dict[str, Any], cancelled_ids: set[i
             profit_data.pop("total_cost", None)
 
 
+def _decimal_close(a: Any, b: Any, *, tolerance: Decimal = Decimal("0.01")) -> bool:
+    if a is None or b is None:
+        return a is None and b is None
+    return abs(Decimal(str(a)) - Decimal(str(b))) <= tolerance
+
+
 def _write_profit_snapshot(row: Any, line: dict[str, Any]) -> bool:
     unit_cost, total_cost, gross_profit = (line.get(key) for key in ("cost_per_unit", "total_cost", "gross_profit"))
     if unit_cost is None or total_cost is None:
@@ -100,6 +106,19 @@ def _write_profit_snapshot(row: Any, line: dict[str, Any]) -> bool:
     row.ledger_line_cogs = Decimal(str(total_cost))
     row.ledger_line_gross_profit = Decimal(str(gross_profit)) if gross_profit is not None else None
     return True
+
+
+def _profit_snapshot_needs_write(row: Any, line: dict[str, Any]) -> bool:
+    unit_cost, total_cost, gross_profit = (line.get(key) for key in ("cost_per_unit", "total_cost", "gross_profit"))
+    if unit_cost is None or total_cost is None:
+        return False
+    if getattr(row, "ledger_unit_cogs", None) is None or getattr(row, "ledger_line_cogs", None) is None:
+        return True
+    if not _decimal_close(row.ledger_unit_cogs, unit_cost):
+        return True
+    if not _decimal_close(row.ledger_line_cogs, total_cost):
+        return True
+    return not _decimal_close(getattr(row, "ledger_line_gross_profit", None), gross_profit)
 
 
 def apply_recognized_profit_to_invoice_lines(
@@ -238,6 +257,7 @@ def sync_ledger_profit_from_analytical_for_document(
         return False
 
     recognized_at = None
+    wrote_any = False
 
     for lp in line_profits:
         lid = lp.get("line_id")
@@ -247,14 +267,20 @@ def sync_ledger_profit_from_analytical_for_document(
             InvoiceItemLine.id == int(lid),
             InvoiceItemLine.document_id == int(document_id),
         ).first()
-        if not row or not _write_profit_snapshot(row, lp):
+        if not row or not _profit_snapshot_needs_write(row, lp):
             continue
-        recognized_at = recognized_at or datetime.utcnow()
-        row.ledger_recognized_at = recognized_at
-        row.ledger_recognition_event = LEDGER_EVENT_INVENTORY_CHAIN_REFRESH
+        if not _write_profit_snapshot(row, lp):
+            continue
+        wrote_any = True
+        if row.ledger_recognized_at is None:
+            recognized_at = recognized_at or datetime.utcnow()
+            row.ledger_recognized_at = recognized_at
+        if not row.ledger_recognition_event:
+            row.ledger_recognition_event = LEDGER_EVENT_INVENTORY_CHAIN_REFRESH
 
-    db.flush()
-    return recognized_at is not None
+    if wrote_any:
+        db.flush()
+    return wrote_any
 
 
 def refresh_sales_ledgers_after_inventory_invoice_change(
@@ -345,8 +371,59 @@ def on_warehouse_document_posted(db: Session, warehouse_document_id: int) -> Non
     on_warehouse_invoice_cogs_gl_sync(db, int(warehouse_document_id))
 
 
+def heal_invoice_cogs_from_live_profit(db: Session, invoice_document_id: int) -> bool:
+    """هم‌رسانی دفتر سود و سطرهای بهای تمام‌شده با محاسبهٔ زندهٔ WMA.
+
+    سود تحلیلی روی GET زنده است، اما سطرهای حساب و ``ledger_line_cogs`` فقط در
+    شناسایی اولیه نوشته می‌شوند. پس از اصلاح لایهٔ موجودی افتتاحیه، باز کردن یا
+    ذخیرهٔ فاکتور باید همان مبلغ زنده را در دفتر کل و ستون بهای تمام‌شده بنویسد.
+    """
+    from adapters.db.models.document import Document
+    from app.services.invoice_cogs_gl_service import (
+        _evaluate_should_have_cogs_gl,
+        resync_invoice_cogs_gl_lines,
+    )
+
+    doc = db.query(Document).filter(Document.id == int(invoice_document_id)).first()
+    if not doc:
+        return False
+    if bool(getattr(doc, "is_proforma", False)):
+        return False
+    if str(doc.document_type or "") not in PROFIT_RECOGNITION_DOCUMENT_TYPES:
+        return False
+
+    mutated = False
+    try:
+        if _evaluate_should_have_cogs_gl(db, doc):
+            mutated = bool(
+                sync_ledger_profit_from_analytical_for_document(
+                    db,
+                    int(doc.business_id),
+                    int(doc.id),
+                )
+            )
+    except Exception as exc:
+        logger.warning(
+            "heal invoice ledger snapshot failed doc_id=%s err=%s",
+            invoice_document_id,
+            exc,
+            exc_info=True,
+        )
+
+    try:
+        resync_invoice_cogs_gl_lines(db, int(invoice_document_id))
+    except Exception as exc:
+        logger.warning(
+            "heal invoice cogs gl failed doc_id=%s err=%s",
+            invoice_document_id,
+            exc,
+            exc_info=True,
+        )
+    return mutated
+
+
 def on_sales_invoice_document_finalized(db: Session, invoice_document_id: int) -> None:
-    """پس از ذخیرهٔ فاکتور قطعی وقتی مبنای شناسایی «فاکتور» است."""
+    """پس از ذخیرهٔ فاکتور قطعی: شناسایی اولیه (در صورت هم‌خوانی مبنا) و هم‌رسانی COGS."""
     from adapters.db.models.document import Document
 
     doc = db.query(Document).filter(Document.id == int(invoice_document_id)).first()
@@ -367,9 +444,7 @@ def on_sales_invoice_document_finalized(db: Session, invoice_document_id: int) -
             exc_info=True,
         )
 
-    from app.services.invoice_cogs_gl_service import on_sales_invoice_cogs_gl_sync
-
-    on_sales_invoice_cogs_gl_sync(db, int(invoice_document_id))
+    heal_invoice_cogs_from_live_profit(db, int(invoice_document_id))
 
 
 def build_recognized_profit_summary(db: Session, *, document_id: int) -> Optional[Dict[str, Any]]:
@@ -494,6 +569,17 @@ def backfill_recognized_profit_for_business(
                 )
             if ok:
                 processed += 1
+                try:
+                    from app.services.invoice_cogs_gl_service import resync_invoice_cogs_gl_lines
+
+                    resync_invoice_cogs_gl_lines(db, int(doc.id))
+                except Exception as cogs_exc:
+                    logger.warning(
+                        "backfill invoice cogs gl failed doc_id=%s err=%s",
+                        doc.id,
+                        cogs_exc,
+                        exc_info=True,
+                    )
             else:
                 skipped += 1
         except Exception as e:
