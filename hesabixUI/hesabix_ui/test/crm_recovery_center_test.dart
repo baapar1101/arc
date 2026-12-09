@@ -1,4 +1,6 @@
 import 'dart:async';
+// Keep the same Material API as the existing application until its SDK migration.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hesabix_ui/core/auth_store.dart';
