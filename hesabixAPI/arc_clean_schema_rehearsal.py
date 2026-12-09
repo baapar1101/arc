@@ -5611,13 +5611,18 @@ def rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt):
                     owner.execute(sa.insert(step).values(sequence_id=sid,step_order=2,delay_hours=24,
                         action_type="notify_assignee",action_config={"title":"CI next","message":"CI"}))
                 enrollments[label]=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
-                    entity_type="lead",entity_id=lead,status="active",current_step_order=0,
+                    entity_type="lead",entity_id=lead,status="candidate_ready" if label=="success" else "active",current_step_order=0,
                     next_run_at=due).returning(enr.c.id)).scalar_one()
             for privilege,target in grants:
                 owner.exec_driver_sql(f"GRANT {privilege} ON {target} TO arc_clean_worker")
         committed=True
         def tick(label,business=bid):
             with Session(worker,autoflush=False,expire_on_commit=False) as db:
+                if label=="success":
+                    return service.tick_one_sequence_candidate(db,business_id=business,
+                        enrollment_id=enrollments[label],
+                        notify_dispatch=lambda payload: service._notify(db,**payload),
+                        sms_dispatch=lambda *_: False)
                 return service.tick_notification_sequence_candidate(db,business_id=business,
                     enrollment_id=enrollments[label])
         def cancel(label,when="manual",business=bid,entity=lead):
@@ -5685,7 +5690,7 @@ def rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt):
             if notify.call_count!=1 or tick("success")!="not_due_or_locked":
                 raise RuntimeError("Sequence duplicate or early dispatch")
         row,claims=snapshot("success")
-        if row.status!="active" or row.current_step_order!=1 or row.next_run_at<=now+timedelta(hours=23) or claims!=1:
+        if row.status!="candidate_ready" or row.current_step_order!=1 or row.next_run_at<=now+timedelta(hours=23) or claims!=1:
             raise RuntimeError("Sequence next step scheduling mismatch")
         with patch.object(service,"_notify",return_value=False) as notify:
             if tick("uncertain")!="review_required" or tick("uncertain")!="not_due_or_locked" or notify.call_count!=1:
@@ -5813,6 +5818,7 @@ def rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_sequence_cancellation_interruption_verified"]=True
         receipt["crm_sequence_cancellation_scope_policy_verified"]=True
         receipt["crm_sequence_cancellation_fixtures_verified"]=6
+        receipt["crm_unified_notification_route_verified"]=True
         receipt["crm_sequence_candidate_concurrent_claim_verified"]=True
         receipt["crm_sequence_candidate_skip_locked_verified"]=True
         receipt["crm_sequence_candidate_next_step_verified"]=True
@@ -5877,6 +5883,10 @@ def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
         return f"SEQ-TASK-{enrollments[label]}-1"
     def tick(label,business=bid,session_class=Session):
         with session_class(worker,autoflush=False,expire_on_commit=False) as db:
+            if label=="concurrent":
+                return service.tick_one_sequence_candidate(db,business_id=business,
+                    enrollment_id=enrollments[label],notify_dispatch=lambda *_: False,
+                    sms_dispatch=lambda *_: False)
             return service.tick_task_sequence_candidate(db,business_id=business,
                 enrollment_id=enrollments[label])
     def snapshot(label):
@@ -5915,7 +5925,7 @@ def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
                     owner.execute(sa.insert(step).values(sequence_id=sid,step_order=2,delay_hours=24,
                         action_type="create_task",action_config={}))
                 enrollments[label]=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
-                    entity_type="lead",entity_id=lead,status="active",current_step_order=0,
+                    entity_type="lead",entity_id=lead,status="candidate_ready" if label=="concurrent" else "active",current_step_order=0,
                     next_run_at=due).returning(enr.c.id)).scalar_one()
             owner.execute(sa.insert(activity).values(business_id=bid,lead_id=lead,
                 code=code("collision"),activity_type="task",activity_date=now,
@@ -5973,7 +5983,7 @@ def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
                 if not entered.wait(15):
                     raise RuntimeError("First task worker did not flush")
                 row,claims,tasks=snapshot("concurrent")
-                if row.status!="active" or row.current_step_order!=0 or claims or tasks:
+                if row.status!="candidate_ready" or row.current_step_order!=0 or claims or tasks:
                     raise RuntimeError("Uncommitted task sequence state became visible")
                 if pool.submit(tick,"concurrent").result(timeout=15)!="not_due_or_locked":
                     raise RuntimeError("Second task worker acquired locked enrollment")
@@ -5987,7 +5997,7 @@ def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
             if first.result(timeout=15)!="task_created":
                 raise RuntimeError("Task sequence outcome mismatch")
         row,claims,tasks=snapshot("concurrent")
-        if (row.status!="active" or row.current_step_order!=1 or row.completed_at is not None
+        if (row.status!="candidate_ready" or row.current_step_order!=1 or row.completed_at is not None
                 or row.next_run_at<=now+timedelta(hours=23) or claims!=1 or len(tasks)!=1):
             raise RuntimeError("Task sequence next step not committed atomically")
         task=tasks[0]
@@ -6006,6 +6016,7 @@ def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
         if (row.status!="cancelled" or row.current_step_order!=1 or row.next_run_at is not None
                 or row.completed_at is None or claims!=1 or len(tasks)!=1):
             raise RuntimeError("Cancellation undid a committed task")
+        receipt["crm_unified_task_route_verified"]=True
         receipt["crm_task_sequence_cancellation_lock_and_retry_verified"]=True
 
         try:
@@ -6342,6 +6353,10 @@ def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         return f"seq_stage:{cases[label][0]}:1"
     def tick(label,business=bid,session_class=Session):
         with session_class(worker,autoflush=False,expire_on_commit=False) as db:
+            if label=="concurrent":
+                return service.tick_one_sequence_candidate(db,business_id=business,
+                    enrollment_id=cases[label][0],notify_dispatch=lambda *_: False,
+                    sms_dispatch=lambda *_: False)
             return service.tick_lead_stage_sequence_candidate(db,business_id=business,
                 enrollment_id=cases[label][0])
     def snapshot(label):
@@ -6424,7 +6439,7 @@ def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                     owner.execute(sa.insert(step).values(sequence_id=sid,step_order=2,delay_hours=24,
                         action_type="update_lead_stage",action_config={"stage_id":target}))
                 eid=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
-                    entity_type="lead",entity_id=lid,status="active",current_step_order=0,
+                    entity_type="lead",entity_id=lid,status="candidate_ready" if label=="concurrent" else "active",current_step_order=0,
                     next_run_at=now-timedelta(minutes=1)).returning(enr.c.id)).scalar_one()
                 cases[label]=(eid,lid)
             eid,lid=cases["collision"]
@@ -6497,7 +6512,7 @@ def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 if first.result(timeout=15)!="stage_changed":
                     raise RuntimeError("Stage transition failed")
             row,current,claims,intents=snapshot("concurrent")
-            if (row.status!="active" or row.current_step_order!=1 or row.next_run_at<=now+timedelta(hours=23)
+            if (row.status!="candidate_ready" or row.current_step_order!=1 or row.next_run_at<=now+timedelta(hours=23)
                     or current!=target or claims!=1 or [tuple(x) for x in intents]!=[
                         (cases["concurrent"][1],source,target,"pending")]):
                 raise RuntimeError("Stage transition and intent not committed atomically")
@@ -6557,6 +6572,7 @@ def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_lead_stage_candidate_scope_and_policy_verified"]=True
         receipt["crm_lead_stage_candidate_collision_refused"]=True
         receipt["crm_lead_stage_candidate_sql_denials_verified"]=6
+        receipt["crm_unified_lead_stage_route_verified"]=True
         receipt["crm_lead_stage_candidate_fixtures_verified"]=9
         rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid,"lead",
             cases["concurrent"][0],cases["rollback"][0],receipt)
@@ -6636,6 +6652,10 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         return f"seq_deal_stage:{cases[label][0]}:1"
     def tick(label,business=bid,session_class=Session):
         with session_class(worker,autoflush=False,expire_on_commit=False) as db:
+            if label=="open":
+                return service.tick_one_sequence_candidate(db,business_id=business,
+                    enrollment_id=cases[label][0],notify_dispatch=lambda *_: False,
+                    sms_dispatch=lambda *_: False)
             return service.tick_deal_stage_sequence_candidate(db,business_id=business,
                 enrollment_id=cases[label][0])
     def snapshot(label):
@@ -6745,7 +6765,7 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                     owner.execute(sa.insert(step).values(sequence_id=sid,step_order=2,delay_hours=24,
                         action_type="update_deal_stage",action_config={"stage_id":target}))
                 eid=seed(enr,business_id=bid,sequence_id=sid,entity_type="deal",entity_id=did,
-                    status="active",current_step_order=0,next_run_at=now-timedelta(minutes=1))
+                    status="candidate_ready" if label=="open" else "active",current_step_order=0,next_run_at=now-timedelta(minutes=1))
                 cases[label]=(eid,did)
             eid,did=cases["collision"]
             owner.execute(sa.text(f"""INSERT INTO {outbox}
@@ -6842,7 +6862,7 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
             if tick("open")!="stage_changed":
                 raise RuntimeError("Nonterminal stage transition failed")
             row,record,claims,intents=snapshot("open")
-            if (row.status!="active" or row.current_step_order!=1 or row.next_run_at<=now+timedelta(hours=23)
+            if (row.status!="candidate_ready" or row.current_step_order!=1 or row.next_run_at<=now+timedelta(hours=23)
                     or record.stage_id!=target or record.closed_at is not None or claims!=1
                     or intents!=[(cases["open"][1],source,target,None,None,"pending")]):
                 raise RuntimeError("Nonterminal stage state mismatch")
@@ -6899,6 +6919,7 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_deal_stage_candidate_rollback_retry_verified"]=True
         receipt["crm_deal_stage_candidate_scope_verified"]=True
         receipt["crm_deal_stage_candidate_sql_denials_verified"]=9
+        receipt["crm_unified_deal_stage_route_verified"]=True
         receipt["crm_deal_stage_candidate_fixtures_verified"]=15
         rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid,"deal",
             cases["concurrent"][0],cases["lost"][0],receipt)
@@ -6963,6 +6984,10 @@ def rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt):
         return f"seq_sms_candidate:{sid}:{eid}:1"
     def tick(label,dispatch,business=bid):
         with Session(worker,autoflush=False,expire_on_commit=False) as db:
+            if label in ("first","second","independent"):
+                return service.tick_one_sequence_candidate(db,business_id=business,
+                    enrollment_id=cases[label][0],notify_dispatch=lambda *_: False,
+                    sms_dispatch=dispatch)
             return service.tick_sms_sequence_candidate(db,business_id=business,
                 enrollment_id=cases[label][0],dispatch=dispatch)
     def cancel(label):
@@ -6980,7 +7005,7 @@ def rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt):
             return row,claims
     def untouched(label):
         row,claims=snapshot(label)
-        if row.status!="active" or row.current_step_order!=0 or row.next_run_at is None or claims:
+        if row.status!=("candidate_ready" if label in ("first","second","independent") else "active") or row.current_step_order!=0 or row.next_run_at is None or claims:
             raise RuntimeError("SMS rejected enrollment changed: "+label)
     calls=[]
     rejected=[]
@@ -7028,7 +7053,7 @@ def rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt):
             ):
                 sid=seqs[group]
                 eid=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
-                    entity_type="lead",entity_id=lid,status="active",current_step_order=0,
+                    entity_type="lead",entity_id=lid,status="candidate_ready" if label in ("first","second","independent") else "active",current_step_order=0,
                     next_run_at=now-timedelta(minutes=1)).returning(enr.c.id)).scalar_one()
                 cases[label]=(eid,sid)
             owner.execute(sa.insert(dedup).values(business_id=bid,entity_type="lead",entity_id=lid,
@@ -7144,6 +7169,7 @@ def rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt):
                     DROP CONSTRAINT IF EXISTS arc_ci_sms_outcome_fault""")
         if rejected or len(calls)!=5:
             raise RuntimeError("SMS callback count mismatch")
+        receipt["crm_unified_sms_route_verified"]=True
         receipt["crm_sms_candidate_concurrent_cap_verified"]=True
         receipt["crm_sms_candidate_committed_reservation_verified"]=True
         receipt["crm_sms_candidate_uncertain_quota_retained_verified"]=True
@@ -7172,6 +7198,129 @@ def rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt):
     receipt["crm_sms_candidate_real_provider_verified"]=False
     receipt["crm_sms_candidate_default_scheduler_wired"]=False
     receipt["crm_sms_candidate_mixed_mode_qualified"]=False
+
+
+
+
+def rehearse_unified_sequence_batch(fixture,marker,worker,ids,receipt):
+    """Verify cohort separation and bounded batch behavior with real SQL."""
+    import sqlalchemy as sa
+    from datetime import datetime,timedelta
+    from sqlalchemy.orm import Session
+    from unittest.mock import patch
+    from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
+        CrmReminderDedup)
+    from app.services import crm_automation_service as service
+    receipt["phase"]="crm_unified_sequence_batch"
+    bid,uid,lid,_=ids["enabled"]
+    other_bid,_,_,_=ids["disabled"]
+    seq=CrmSequence.__table__
+    step=CrmSequenceStep.__table__
+    enr=CrmSequenceEnrollment.__table__
+    dedup=CrmReminderDedup.__table__
+    grants=[("SELECT","public.crm_sequences"),
+            ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments")]
+    cases={}
+    seq_ids=[]
+    committed=False
+    now=datetime.utcnow()
+    def session_factory():
+        return Session(worker,autoflush=False,expire_on_commit=False)
+    def snapshot(label):
+        with fixture.connect() as observer:
+            check_fixture(observer,marker,require_empty=False)
+            return observer.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at)
+                .where(enr.c.id==cases[label])).one()
+    sent=[]
+    rejected=[]
+    def notify(payload):
+        sent.append(payload["title"])
+        if payload["business_id"]!=bid or payload["user_id"]!=uid or payload["entity_id"]!=lid:
+            raise RuntimeError("Unified batch payload scope mismatch")
+        return payload["title"]=="batch-success"
+    def sms(*args):
+        rejected.append(True)
+        return False
+    def batch(limit=100,business=bid):
+        return service.tick_sequence_batch_candidate(session_factory,business_id=business,limit=limit,
+            notify_dispatch=notify,sms_dispatch=sms)
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            structure=schema_manifest(owner)
+            for label,state,due,action in (
+                ("success","candidate_ready",now-timedelta(minutes=5),"notify_assignee"),
+                ("unsupported","candidate_ready",now-timedelta(minutes=4),"unknown_action"),
+                ("uncertain","candidate_ready",now-timedelta(minutes=3),"notify_assignee"),
+                ("future","candidate_ready",now+timedelta(days=1),"notify_assignee"),
+                ("legacy","active",now-timedelta(minutes=2),None),
+            ):
+                sid=owner.execute(sa.insert(seq).values(business_id=bid,name="CI unified "+label,
+                    is_active=True).returning(seq.c.id)).scalar_one()
+                seq_ids.append(sid)
+                if action:
+                    owner.execute(sa.insert(step).values(sequence_id=sid,step_order=1,delay_hours=0,
+                        action_type=action,action_config={"title":"batch-"+label,"message":"CI"}))
+                cases[label]=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
+                    entity_type="lead",entity_id=lid,status=state,current_step_order=0,
+                    next_run_at=due).returning(enr.c.id)).scalar_one()
+            for privilege,table in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON TABLE {table} TO arc_clean_worker")
+        committed=True
+        with session_factory() as db:
+            if service.tick_one_sequence_candidate(db,business_id=bid,enrollment_id=cases["legacy"],
+                    notify_dispatch=notify,sms_dispatch=sms)!="not_due_or_locked":
+                raise RuntimeError("Unified scheduler adopted legacy enrollment")
+        with session_factory() as db:
+            if service.tick_notification_sequence_candidate(db,business_id=bid,
+                    enrollment_id=cases["success"])!="not_due_or_locked":
+                raise RuntimeError("Default notification candidate adopted isolated enrollment")
+        with patch.object(service,"_execute_sequence_step") as legacy_dispatch:
+            with session_factory() as db:
+                if service.tick_sequences(db)!={"processed":0,"completed":1,"errors":0}:
+                    raise RuntimeError("Legacy scheduler processed isolated cohort")
+            if legacy_dispatch.called:
+                raise RuntimeError("Legacy scheduler dispatched candidate action")
+        if snapshot("legacy").status!="completed" or snapshot("success").status!="candidate_ready":
+            raise RuntimeError("Legacy scheduler changed wrong cohort")
+        if batch(business=other_bid)!={"selected":0,"outcomes":{}}:
+            raise RuntimeError("Unified batch tenant scope bypass")
+        if batch(limit=1)!={"selected":1,"outcomes":{"reported_success":1}}:
+            raise RuntimeError("Unified batch ordering or bound mismatch")
+        if sent!=["batch-success"] or snapshot("success").status!="completed":
+            raise RuntimeError("Unified batch success mismatch")
+        if batch(limit=2)!={"selected":2,"outcomes":{"unsupported_or_ineligible":1,"review_required":1}}:
+            raise RuntimeError("Unified batch unsupported outcome blocked later item")
+        if (snapshot("unsupported").status!="candidate_ready"
+                or snapshot("uncertain").status!="review_required"
+                or snapshot("future").status!="candidate_ready"
+                or sent!=["batch-success","batch-uncertain"] or rejected):
+            raise RuntimeError("Unified batch status or dispatch mismatch")
+        if batch()!= {"selected":1,"outcomes":{"unsupported_or_ineligible":1}}:
+            raise RuntimeError("Unified batch replayed terminal or uncertain action")
+        if sent!=["batch-success","batch-uncertain"]:
+            raise RuntimeError("Unified batch dispatched duplicate")
+        receipt["crm_unified_batch_cohort_separation_verified"]=True
+        receipt["crm_unified_batch_limit_order_scope_verified"]=True
+        receipt["crm_unified_batch_unsupported_and_uncertain_verified"]=True
+        receipt["crm_unified_batch_fixtures_verified"]=5
+    finally:
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_id==lid,
+                    dedup.c.reminder_key.in_([f"seq_notify:{eid}:1" for eid in cases.values()])))
+                owner.execute(sa.delete(enr).where(enr.c.id.in_(list(cases.values()))))
+                owner.execute(sa.delete(step).where(step.c.sequence_id.in_(seq_ids)))
+                owner.execute(sa.delete(seq).where(seq.c.id.in_(seq_ids)))
+                for privilege,table in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON TABLE {table} FROM arc_clean_worker")
+                if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Unified batch schema or ACL cleanup mismatch")
+    receipt["crm_unified_batch_verified"]=True
+    receipt["crm_unified_default_scheduler_wired"]=False
+    receipt["crm_unified_live_enrollment_adoption_verified"]=False
 
 
 
@@ -7376,6 +7525,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
         rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
         rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
         rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt)
+        rehearse_unified_sequence_batch(fixture,marker,worker,ids,receipt)
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
