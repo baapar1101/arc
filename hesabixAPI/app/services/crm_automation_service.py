@@ -1135,6 +1135,8 @@ def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
         raise ValueError("Explicit sequence business and enrollment identity required")
     now = datetime.utcnow()
     try:
+        if db.execute(text("SHOW transaction_isolation")).scalar_one()!="read committed":
+            raise RuntimeError("Deal closure candidate requires READ COMMITTED")
         enr = db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id == enrollment_id,
             CrmSequenceEnrollment.business_id == business_id,
