@@ -130,6 +130,65 @@ SCOPED_ADMISSION_DDL=admission.ADMISSION_DDL.replace(
 # These policies constrain direct producer inserts; the existing CRM tables
 # and the worker's pre-existing CRUD grants are deliberately not changed.
 PRODUCER_POLICIES=(LEAD_TABLE,DEAL_TABLE,processing.CLAIMS_TABLE)
+OUTBOX_IDENTITY_SIGNATURE="public.arc_sequence_candidate_validate_intent(integer,integer,text,integer,integer,integer)"
+OUTBOX_IDENTITY_DDL="""CREATE FUNCTION public.arc_sequence_candidate_validate_intent(
+    p_business integer,p_enrollment integer,p_kind text,p_entity integer,
+    p_old integer,p_new integer)
+    RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path=pg_catalog,pg_temp AS $fn$
+    BEGIN
+        IF public.arc_sequence_candidate_scheduler_scope(p_business) IS DISTINCT FROM true THEN
+            RETURN false;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM public.crm_sequence_enrollments e
+            JOIN public.crm_sequences q ON q.id=e.sequence_id AND q.business_id=e.business_id
+            WHERE e.id=p_enrollment AND e.business_id=p_business
+                AND e.entity_type=p_kind AND e.entity_id=p_entity) THEN
+            RETURN false;
+        END IF;
+        IF p_kind='lead' THEN
+            RETURN EXISTS (SELECT 1 FROM public.crm_leads l
+                JOIN public.crm_process_definitions p ON p.id=l.process_definition_id AND p.business_id=l.business_id
+                JOIN public.crm_process_stages a ON a.id=p_old AND a.process_definition_id=p.id
+                JOIN public.crm_process_stages b ON b.id=p_new AND b.process_definition_id=p.id
+                WHERE l.id=p_entity AND l.business_id=p_business);
+        ELSIF p_kind='deal' THEN
+            RETURN EXISTS (SELECT 1 FROM public.crm_deals d
+                JOIN public.crm_process_definitions p ON p.id=d.process_definition_id AND p.business_id=d.business_id
+                JOIN public.crm_process_stages a ON a.id=p_old AND a.process_definition_id=p.id
+                JOIN public.crm_process_stages b ON b.id=p_new AND b.process_definition_id=p.id
+                WHERE d.id=p_entity AND d.business_id=p_business);
+        END IF;
+        RETURN false;
+    END;
+    $fn$"""
+PROVENANCE_IDENTITY_SIGNATURE="public.arc_sequence_candidate_validate_provenance(integer,integer,integer,integer,integer,integer,integer,text)"
+PROVENANCE_IDENTITY_DDL="""CREATE FUNCTION public.arc_sequence_candidate_validate_provenance(
+    p_business integer,p_enrollment integer,p_sequence integer,p_entity integer,
+    p_prior integer,p_step integer,p_dedup integer,p_action text)
+    RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path=pg_catalog,pg_temp AS $fn$
+    BEGIN
+        IF public.arc_sequence_candidate_scheduler_scope(p_business) IS DISTINCT FROM true THEN
+            RETURN false;
+        END IF;
+        RETURN EXISTS (SELECT 1 FROM public.crm_sequence_enrollments e
+            JOIN public.crm_sequences q ON q.id=e.sequence_id AND q.business_id=e.business_id
+            JOIN public.crm_leads l ON l.id=e.entity_id AND l.business_id=e.business_id
+            JOIN public.crm_reminder_dedup d ON d.id=p_dedup
+                AND d.business_id=e.business_id AND d.entity_type=e.entity_type AND d.entity_id=e.entity_id
+            WHERE e.id=p_enrollment AND e.business_id=p_business AND e.sequence_id=p_sequence
+                AND e.entity_type='lead' AND e.entity_id=p_entity AND e.current_step_order=p_prior
+                AND d.reminder_key=CASE p_action
+                    WHEN 'notify_assignee' THEN 'seq_notify:'||e.id||':'||p_step
+                    WHEN 'send_sms' THEN 'seq_sms_candidate:'||e.sequence_id||':'||e.id||':'||p_step END);
+    END;
+    $fn$"""
+PRODUCER_CHECKS={
+    LEAD_TABLE: "public.arc_sequence_candidate_validate_intent(business_id,enrollment_id,'lead',lead_id,old_stage_id,new_stage_id)",
+    DEAL_TABLE: "public.arc_sequence_candidate_validate_intent(business_id,enrollment_id,'deal',deal_id,old_stage_id,new_stage_id)",
+    processing.CLAIMS_TABLE: "public.arc_sequence_candidate_validate_provenance(business_id,enrollment_id,sequence_id,entity_id,prior_order,step_order,dedup_id,action_type)",
+}
 
 TABLES=(
     (SCHEDULER_SCOPE_TABLE,SCHEDULER_SCOPE_DDL),
@@ -144,6 +203,8 @@ TABLES=(
 )
 ROUTINES=(
     (SCHEDULER_SCOPE_SIGNATURE,SCHEDULER_GUARD_DDL,"arc_clean_worker"),
+    (OUTBOX_IDENTITY_SIGNATURE,OUTBOX_IDENTITY_DDL,"arc_clean_worker"),
+    (PROVENANCE_IDENTITY_SIGNATURE,PROVENANCE_IDENTITY_DDL,"arc_clean_worker"),
     (INTERNAL_RUN_SIGNATURE,INTERNAL_RUN_DDL,None),
     (lifecycle.RUN_SIGNATURE,SCOPED_RUN_DDL,"arc_clean_worker"),
     (lifecycle.TRANSITION_SIGNATURE,STRICT_TRANSITION_DDL,None),
@@ -193,7 +254,7 @@ def install_candidate_schema(conn):
         conn.exec_driver_sql(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
         conn.exec_driver_sql(f"""CREATE POLICY arc_candidate_producer_insert ON {table}
             FOR INSERT TO arc_clean_worker
-            WITH CHECK (public.arc_sequence_candidate_scheduler_scope(business_id))""")
+            WITH CHECK ({PRODUCER_CHECKS[table]})""")
     conn.exec_driver_sql(f"""GRANT INSERT (business_id,enrollment_id,sequence_id,entity_id,
         prior_order,step_order,dedup_id,action_type) ON {processing.CLAIMS_TABLE} TO arc_clean_worker""")
     conn.exec_driver_sql(f"""GRANT INSERT (business_id,enrollment_id,step_order,lead_id,
