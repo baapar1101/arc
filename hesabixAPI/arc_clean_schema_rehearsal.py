@@ -6108,6 +6108,16 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
     extra="" if kind=="lead" else ",closure_kind,reason_code"
     routines=stage_outbox_routine_specs(kind)
     finish=f"public.arc_{kind}_stage_finish_candidate"
+    claim=f"public.arc_{kind}_stage_claim_candidate"
+    def transition(expected,target):
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            return owner.execute(sa.text("SELECT public.arc_sequence_candidate_transition(:bid,:old,:new)"),
+                dict(bid=bid,old=expected,new=target)).scalar_one()
+    def claim_direct(eid,order=1):
+        with worker.begin() as conn:
+            return conn.execute(sa.text(f"SELECT {claim}(:bid,:eid,:ord)"),
+                dict(bid=bid,eid=eid,ord=order)).scalar_one()
     def snapshot(eid,order=1):
         with fixture.connect() as owner:
             check_fixture(owner,marker,require_empty=False)
@@ -6143,7 +6153,7 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
                 FROM pg_proc p WHERE p.oid=CAST(:sig AS regprocedure)"""),dict(sig=signature)).one()
             if not flags[0] or flags[1]!=["search_path=pg_catalog, pg_temp"] or tuple(flags[2:])!=(True,True,False):
                 raise RuntimeError("Outbox routine ACL or search_path mismatch")
-        for order in (101,102,103):
+        for order in (101,102,103,104):
             owner.execute(sa.text(f"""INSERT INTO {table}
                 (business_id,enrollment_id,step_order,{column},old_stage_id,new_stage_id,created_at{extra})
                 SELECT business_id,enrollment_id,:ord,{column},old_stage_id,new_stage_id,created_at{extra}
@@ -6194,6 +6204,19 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
             if tick(success_eid,forbidden_callback)!="not_pending_or_locked":
                 raise RuntimeError("Outbox locked row not skipped")
             blocker.rollback()
+        # Direct SQL claim holds the lifecycle share lock until rollback.
+        with worker.connect() as holder:
+            result=holder.execute(sa.text(f"SELECT {claim}(:bid,:eid,104)"),
+                dict(bid=bid,eid=success_eid)).scalar_one()
+            if result is None or transition("running","draining")!="missing_or_locked":
+                raise RuntimeError("Outbox claim transaction did not fence drain")
+            holder.rollback()
+        if snapshot(success_eid,104)["status"]!="pending":
+            raise RuntimeError("Rolled-back outbox claim was retained")
+        with worker.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
+            if conn.execute(sa.text(f"SELECT {claim}(:bid,:eid,104)"),
+                    dict(bid=bid,eid=success_eid)).scalar_one() is not None:
+                raise RuntimeError("Outbox claim bypassed lifecycle isolation")
         entered=Event()
         release=Event()
         dispatched=[]
@@ -6230,6 +6253,13 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
                     raise RuntimeError("Outbox callback not entered")
                 if pool.submit(tick,success_eid,forbidden_callback).result(timeout=15)!="not_pending_or_locked":
                     raise RuntimeError("Concurrent outbox double dispatch")
+                if transition("running","draining")!="transitioned":
+                    raise RuntimeError("Committed outbox claim prevented drain")
+                if (transition("draining","paused")!="outbox_claims_unresolved"
+                        or claim_direct(success_eid,104) is not None
+                        or tick(success_eid,forbidden_callback,104)!="not_pending_or_locked"
+                        or snapshot(success_eid,104)["status"]!="pending"):
+                    raise RuntimeError("Drain did not protect pending or claimed outbox state")
             finally:
                 release.set()
             if first.result(timeout=15)!="reported_success":
@@ -6240,6 +6270,24 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
                 or tick(success_eid,forbidden_callback)!="not_pending_or_locked"
                 or finish_direct(success_eid,row["claim_token"],success=False) is not False):
             raise RuntimeError("Successful outbox event replayed or rewritten")
+        if transition("draining","paused")!="transitioned":
+            raise RuntimeError("Settled outbox could not pause")
+        if (claim_direct(success_eid,104) is not None
+                or tick(success_eid,forbidden_callback,104)!="not_pending_or_locked"):
+            raise RuntimeError("Paused outbox accepted a new claim")
+        if transition("paused","disabled")!="transitioned":
+            raise RuntimeError("Pending outbox prevented safe disable")
+        if (claim_direct(success_eid,104) is not None
+                or snapshot(success_eid,104)["status"]!="pending"):
+            raise RuntimeError("Disabled lifecycle lost pending intent")
+        if transition("disabled","admission_enabled")!="transitioned":
+            raise RuntimeError("Outbox admission-only transition failed")
+        if claim_direct(success_eid,104) is not None:
+            raise RuntimeError("Admission-only lifecycle allowed outbox claim")
+        if transition("admission_enabled","running")!="transitioned":
+            raise RuntimeError("Outbox lifecycle restart failed")
+        if tick(success_eid,lambda event: True,104)!="reported_success":
+            raise RuntimeError("Resumed lifecycle did not dispatch retained intent")
         if tick(uncertain_eid,lambda event: False)!="review_required":
             raise RuntimeError("False report treated as success")
         row=snapshot(uncertain_eid)
@@ -6288,6 +6336,25 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
                 owner.exec_driver_sql(f"ALTER TABLE {table} DROP CONSTRAINT IF EXISTS arc_ci_dispatch_outcome_fault")
+        if transition("running","draining")!="transitioned":
+            raise RuntimeError("Outbox fault drain failed")
+        if transition("draining","paused")!="outbox_claims_unresolved":
+            raise RuntimeError("Interrupted or failed final write did not block pause")
+        for order in (102,103):
+            row=snapshot(success_eid,order)
+            if row["status"]!="claimed" or row["finished_at"] is not None:
+                raise RuntimeError("Drain discarded unresolved outbox claim")
+        # Disposable fixture-only cleanup of synthetic crash/fault records.
+        # Never treat this as recovery or proof of external delivery.
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            owner.execute(sa.text(f"""DELETE FROM {table}
+                WHERE business_id=:bid AND enrollment_id=:eid AND step_order IN (102,103)"""),
+                dict(bid=bid,eid=success_eid))
+        if transition("draining","paused")!="transitioned":
+            raise RuntimeError("Terminal review state incorrectly blocked pause")
+        if transition("paused","running")!="transitioned":
+            raise RuntimeError("Fixture lifecycle restore failed")
         if rejected_calls:
             raise RuntimeError("Ineligible event reached callback")
         prefix="crm_"+kind+"_stage_dispatch_candidate_"
@@ -6301,6 +6368,11 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
         receipt[prefix+"public_execute_revoked_verified"]=True
         receipt[prefix+"wrong_token_and_terminal_rewrite_refused"]=True
         receipt[prefix+"claim_token_redaction_verified"]=True
+        receipt[prefix+"lifecycle_claim_lock_verified"]=True
+        receipt[prefix+"lifecycle_drain_and_settle_verified"]=True
+        receipt[prefix+"lifecycle_direct_sql_gate_verified"]=True
+        receipt[prefix+"lifecycle_pending_resume_verified"]=True
+        receipt[prefix+"lifecycle_unresolved_pause_refusal_verified"]=True
         receipt[prefix+"actual_workflow_delivery_verified"]=False
     finally:
         with fixture.begin() as owner:
@@ -7844,7 +7916,8 @@ def rehearse_sequence_lifecycle_candidate(fixture,marker,worker,ids,receipt):
                     raise RuntimeError("Lifecycle schema or ACL cleanup mismatch")
     receipt["crm_candidate_lifecycle_verified"]=True
     receipt["crm_candidate_lifecycle_production_wired"]=False
-    receipt["crm_candidate_lifecycle_outbox_dispatch_gated"]=False
+    receipt["crm_candidate_lifecycle_outbox_dispatch_gated"]=True
+    receipt["crm_candidate_lifecycle_outbox_production_schema_verified"]=False
 
 
 
