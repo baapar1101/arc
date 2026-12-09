@@ -40,6 +40,7 @@ class _CrmRecoveryCenterPageState extends State<CrmRecoveryCenterPage> {
   String? _notice;
   bool _busy = false;
   bool _mutating = false;
+  bool _submitting = false;
   int _generation = 0;
   String? _sessionKey;
   bool get _authorized => widget.researchEnabled &&
@@ -191,6 +192,7 @@ class _CrmRecoveryCenterPageState extends State<CrmRecoveryCenterPage> {
         return;
       }
       submitted = true;
+      setState(() => _submitting = true);
       await gateway.quarantine(business, item, attested: true);
       if (_current(generation)) {
         setState(() => _notice = 'قرنطینه ثبت شد؛ تحویل پیام همچنان نامشخص است.');
@@ -201,7 +203,10 @@ class _CrmRecoveryCenterPageState extends State<CrmRecoveryCenterPage> {
       }
     } finally {
       if (mounted) {
-        setState(() => _mutating = false);
+        setState(() {
+          _mutating = false;
+          _submitting = false;
+        });
         // Reload authoritative counts and inventory even after an ambiguous
         // response. Never re-submit the POST automatically.
         if (_authorized && (submitted || !_current(generation))) await _load();
@@ -239,7 +244,7 @@ class _CrmRecoveryCenterPageState extends State<CrmRecoveryCenterPage> {
               OutlinedButton.icon(key: const Key('recovery-refresh'),
                 onPressed: _busy || _mutating ? null : () => _load(),
                 icon: const Icon(Icons.refresh), label: const Text('تازه‌سازی')),
-              if (_busy || _mutating) const LinearProgressIndicator(),
+              if (_busy || _submitting) const LinearProgressIndicator(),
               if (_notice != null) Text(_notice!),
               if (_error != null) Text(_error!),
               if (!_busy && _error == null && _state != null && _items.isEmpty)
