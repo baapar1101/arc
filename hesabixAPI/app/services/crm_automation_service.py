@@ -1197,6 +1197,170 @@ def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
     return "deal_closed" if closure else "stage_changed" if changed else "no_change"
 
 
+
+def tick_sms_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int,
+                                dispatch) -> str:
+    """Research-only lead SMS reservation with an explicitly supplied adapter.
+
+    Counts attempts reserved in a UTC day, including uncertain outcomes.
+    Only positive finite caps are supported. All cooperating candidate workers
+    serialize quota reads and inserts by sequence under READ COMMITTED.
+    This is not a provider delivery cap, consent check, or mixed-mode rollout.
+    """
+    from sqlalchemy import select, update, text, func
+    from sqlalchemy.dialects.postgresql import insert
+    from app.services.crm_sequence_runtime import render_sequence_sms
+
+    if db.in_transaction() or db.new or db.dirty or db.deleted:
+        raise RuntimeError("SMS sequence requires a fresh dedicated worker session")
+    if any(type(v) is not int or v<=0 for v in (business_id,enrollment_id)):
+        raise ValueError("Explicit positive SMS sequence identity required")
+    if not callable(dispatch):
+        raise TypeError("Explicit SMS dispatch adapter required")
+    try:
+        if db.execute(text("SHOW transaction_isolation")).scalar_one()!="read committed":
+            raise RuntimeError("SMS quota candidate requires READ COMMITTED")
+        now=datetime.utcnow()
+        enr=db.execute(select(CrmSequenceEnrollment).where(
+            CrmSequenceEnrollment.id==enrollment_id,
+            CrmSequenceEnrollment.business_id==business_id,
+            CrmSequenceEnrollment.status=="active",
+            CrmSequenceEnrollment.next_run_at<=now,
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
+        if enr is None:
+            db.rollback()
+            return "not_due_or_locked"
+        seq_id=enr.sequence_id
+        # Fixed namespace plus globally unique integer sequence ID. Transaction
+        # lock ends at commit/rollback, before any external callback.
+        if db.execute(text("SELECT pg_catalog.pg_try_advisory_xact_lock(1095910227,:sid)"),
+                      {"sid":seq_id}).scalar_one() is not True:
+            db.rollback()
+            return "quota_busy"
+        sequence=db.get(CrmSequence,seq_id)
+        business=db.get(Business,business_id)
+        lead=db.execute(select(Lead).where(
+            Lead.id==enr.entity_id,Lead.business_id==business_id,
+        )).scalar_one_or_none() if enr.entity_type=="lead" else None
+        if (sequence is None or sequence.business_id!=business_id or not sequence.is_active
+                or business is None or business.deleted_at is not None or not business.owner_id
+                or lead is None or lead.person_id is not None
+                or lead.assigned_to_user_id not in (None,business.owner_id)
+                or not isinstance(lead.mobile,str) or not lead.mobile.strip()
+                or not _follow_up_enabled(db,business_id)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        cap=sequence.sms_daily_cap
+        if type(cap) is not int or cap<=0:
+            db.rollback()
+            return "invalid_cap"
+        steps=db.execute(select(CrmSequenceStep).where(
+            CrmSequenceStep.sequence_id==seq_id,
+            CrmSequenceStep.step_order>enr.current_step_order,
+        ).order_by(CrmSequenceStep.step_order,CrmSequenceStep.id).limit(2)).scalars().all()
+        if (not steps or steps[0].action_type!="send_sms"
+                or (len(steps)>1 and steps[0].step_order==steps[1].step_order)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        step=steps[0]
+        config=step.action_config
+        template=(config.get("message") or config.get("text")) if isinstance(config,dict) else None
+        if not isinstance(template,str) or not template.strip() or len(template)>1000:
+            db.rollback()
+            return "invalid_config"
+        message=render_sequence_sms(template,{"name":lead.name,"company":lead.company_name,
+                                             "mobile":lead.mobile,"code":lead.code})
+        if not message or len(message)>1000:
+            db.rollback()
+            return "invalid_config"
+        mobile=lead.mobile
+        prior_order=enr.current_step_order
+        next_order=step.step_order
+        entity_id=lead.id
+        following_delay=max(0,int(steps[1].delay_hours or 0)) if len(steps)>1 else None
+        # Stable across day changes; day is recorded in sent_at at reservation.
+        prefix=f"seq_sms_candidate:{seq_id}:"
+        claim_key=f"{prefix}{enrollment_id}:{next_order}"
+        existing=db.execute(select(CrmReminderDedup.id).where(
+            CrmReminderDedup.business_id==business_id,CrmReminderDedup.entity_type=="lead",
+            CrmReminderDedup.entity_id==entity_id,CrmReminderDedup.reminder_key==claim_key,
+        )).scalar_one_or_none()
+        if existing is not None:
+            db.rollback()
+            return "already_claimed"
+        reserved_at=db.execute(text("SELECT pg_catalog.clock_timestamp() AT TIME ZONE 'UTC'")).scalar_one()
+        day_start=reserved_at.replace(hour=0,minute=0,second=0,microsecond=0)
+        reserved=db.scalar(select(func.count()).select_from(CrmReminderDedup).where(
+            CrmReminderDedup.business_id==business_id,
+            CrmReminderDedup.reminder_key.startswith(prefix,autoescape=True),
+            CrmReminderDedup.sent_at>=day_start,
+            CrmReminderDedup.sent_at<day_start+timedelta(days=1),
+        ))
+        if reserved>=cap:
+            db.rollback()
+            return "quota_exhausted"
+        claim=db.execute(insert(CrmReminderDedup).values(
+            business_id=business_id,entity_type="lead",entity_id=entity_id,
+            reminder_key=claim_key,sent_at=reserved_at,
+        ).on_conflict_do_nothing(index_elements=[
+            "business_id","entity_type","entity_id","reminder_key",
+        ]).returning(CrmReminderDedup.id)).scalar_one_or_none()
+        if claim is None:
+            db.rollback()
+            return "already_claimed"
+        enr.status="processing"
+        enr.next_run_at=None
+        enr.last_error=None
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    try:
+        ok=dispatch(mobile,message) is True
+    except Exception:
+        ok=False
+    finished=datetime.utcnow()
+    values=dict(status="review_required",last_error="sms_outcome_unconfirmed")
+    if ok:
+        values=dict(status="completed" if following_delay is None else "active",
+                    current_step_order=next_order,last_error=None,
+                    completed_at=finished if following_delay is None else None,
+                    next_run_at=None if following_delay is None else finished+timedelta(hours=following_delay))
+    try:
+        scope=(CrmSequenceEnrollment.id==enrollment_id,
+               CrmSequenceEnrollment.business_id==business_id,
+               CrmSequenceEnrollment.sequence_id==seq_id,
+               CrmSequenceEnrollment.entity_type=="lead",
+               CrmSequenceEnrollment.entity_id==entity_id,
+               CrmSequenceEnrollment.status=="processing",
+               CrmSequenceEnrollment.current_step_order==prior_order)
+        current=db.execute(select(CrmSequenceEnrollment).where(*scope)
+            .with_for_update().execution_options(populate_existing=True)).scalar_one_or_none()
+        if current is None:
+            raise RuntimeError("SMS outcome compare-and-set refused")
+        marker=current.last_error
+        requested=marker in {"cancel_requested:"+r for r in _SEQUENCE_CANCEL_REASONS.values()}
+        if marker is not None and not requested:
+            raise RuntimeError("Unknown SMS processing marker; outcome refused")
+        if requested:
+            reason=marker.split(":",1)[1]
+            if ok:
+                values=dict(status="cancelled",current_step_order=next_order,
+                            completed_at=finished,next_run_at=None,last_error=reason)
+            else:
+                values=dict(status="review_required",next_run_at=None,
+                            last_error="sms_outcome_unconfirmed_after_cancel:"+reason)
+        result=db.execute(update(CrmSequenceEnrollment).where(*scope).values(**values))
+        if result.rowcount!=1:
+            raise RuntimeError("SMS outcome compare-and-set refused")
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return ("cancelled_after_dispatch" if requested and ok else
+            "reported_success" if ok else "review_required")
+
+
 def tick_sequences(db: Session) -> Dict[str, int]:
     """پردازش ثبت‌نام‌های سررسیده در توالی‌ها."""
     now = datetime.utcnow()
