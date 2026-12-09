@@ -1069,13 +1069,59 @@ def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
 
 
 
+
+def _lock_deal_close_siblings_candidate(db: Session, *, business_id: int,
+                                         deal_id: int, closing_enrollment_id: int):
+    """Lock existing stop-on-close siblings without waiting on another worker.
+
+    Caller holds the closing enrollment and deal locks. Any missing lock
+    aborts the entire closure transaction. Legacy active siblings are not
+    adopted: the legacy scheduler may already hold a stale ORM snapshot.
+    Enrollment creation and configuration edits must be coordinated before
+    rollout; this helper does not install a database-wide admission fence.
+    """
+    from sqlalchemy import select
+
+    scope=(CrmSequenceEnrollment.business_id==business_id,
+           CrmSequenceEnrollment.entity_type=="deal",
+           CrmSequenceEnrollment.entity_id==deal_id,
+           CrmSequenceEnrollment.id!=closing_enrollment_id,
+           CrmSequenceEnrollment.status.in_(("active","candidate_ready","processing")),
+           CrmSequence.business_id==business_id,
+           CrmSequence.stop_on_close.is_(True))
+    query=select(CrmSequenceEnrollment.id).join(
+        CrmSequence,CrmSequence.id==CrmSequenceEnrollment.sequence_id).where(*scope)
+    ids=list(db.execute(query.order_by(CrmSequenceEnrollment.id)).scalars())
+    if not ids:
+        return None,[]
+    siblings=db.execute(select(CrmSequenceEnrollment).join(
+        CrmSequence,CrmSequence.id==CrmSequenceEnrollment.sequence_id).where(
+        *scope,CrmSequenceEnrollment.id.in_(ids)
+    ).order_by(CrmSequenceEnrollment.id).with_for_update(
+        of=CrmSequenceEnrollment,skip_locked=True
+    ).execution_options(populate_existing=True)).scalars().all()
+    if [row.id for row in siblings]!=ids:
+        return "closure_busy",[]
+    if any(row.status=="active" for row in siblings):
+        return "closure_cohort_conflict",[]
+    markers={"cancel_requested:"+r for r in _SEQUENCE_CANCEL_REASONS.values()}
+    for row in siblings:
+        if row.status=="processing" and (
+                row.next_run_at is not None or row.completed_at is not None
+                or (row.last_error is not None and row.last_error not in markers)):
+            return "closure_cohort_conflict",[]
+    return None,siblings
+
+
+
 def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int,
                                 ready_status: str = "active") -> str:
     """Research-only deal transition/closure with durable workflow intent.
 
     Closed, invoiced, or already-terminal deals are excluded. No invoice,
-    workflow execution, reason seeding, or cross-enrollment cancellation.
-    Terminal transitions complete this enrollment, irrespective of later steps.
+    workflow execution, or reason seeding. Terminal transitions complete this
+    enrollment and cancel existing isolated stop-on-close siblings atomically.
+    In-flight claims retain their status and any prior cancellation marker.
     """
     from sqlalchemy import select, text
     from sqlalchemy.dialects.postgresql import insert
@@ -1171,6 +1217,13 @@ def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
         elif config.get("won_reason_code") is not None or config.get("lost_reason_code") is not None:
             db.rollback()
             return "invalid_config"
+        siblings=[]
+        if closure:
+            refusal,siblings=_lock_deal_close_siblings_candidate(db,business_id=business_id,
+                deal_id=deal.id,closing_enrollment_id=enrollment_id)
+            if refusal is not None:
+                db.rollback()
+                return refusal
         next_order = step.step_order
         following_delay = (max(0, int(steps[1].delay_hours or 0))
                            if len(steps) > 1 and closure is None else None)
@@ -1199,6 +1252,15 @@ def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
                 dict(business_id=business_id,enrollment_id=enrollment_id,step_order=next_order,
                      deal_id=deal.id,old_stage_id=old.id,new_stage_id=target.id,
                      closure_kind=closure,reason_code=reason,created_at=now))
+        for sibling in siblings:
+            if sibling.status=="processing":
+                if sibling.last_error is None:
+                    sibling.last_error="cancel_requested:deal_closed"
+            else:
+                sibling.status="cancelled"
+                sibling.completed_at=now
+                sibling.next_run_at=None
+                sibling.last_error="deal_closed"
         enr.current_step_order = next_order
         enr.last_error = None
         enr.status = "completed" if following_delay is None else ready_status
@@ -1434,7 +1496,8 @@ def _schedule_sequence_refusal_candidate(db: Session, *, business_id: int,
 
     if db.in_transaction() or db.new or db.dirty or db.deleted:
         raise RuntimeError("Sequence scheduling requires a fresh session")
-    delays={"quota_busy":30,"unsupported_or_ineligible":900,
+    delays={"quota_busy":30,"closure_busy":30,"closure_cohort_conflict":900,
+            "unsupported_or_ineligible":900,
             "invalid_config":1800,"invalid_cap":1800,
             "invalid_close_reason":1800,"transition_denied":1800}
     if outcome not in delays and outcome not in ("quota_exhausted","already_claimed","error"):
