@@ -79,7 +79,6 @@ def classify_cfs_section(
         "invoice_direct_consumption",
         "invoice_waste",
         "invoice_production",
-        "opening_balance",
     }:
         return "operating"
 

@@ -11,6 +11,8 @@ from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
 from adapters.db.models.fiscal_year import FiscalYear
 from app.core.responses import ApiError
+from app.services.account_balance_core import OPENING_BALANCE_DOCUMENT_TYPE
+from app.services.opening_balance_service import _find_existing_ob_document
 
 
 def create_bank_account(
@@ -518,7 +520,8 @@ def get_bank_accounts_turnover_report(
     ).filter(
         Document.business_id == business_id,
         Document.is_proforma == False,  # فقط اسناد قطعی
-        DocumentLine.bank_account_id.isnot(None)  # فقط خطوط با bank_account_id
+        DocumentLine.bank_account_id.isnot(None),  # فقط خطوط با bank_account_id
+        Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE,
     )
     
     # فیلتر سال مالی
@@ -566,28 +569,6 @@ def get_bank_accounts_turnover_report(
     
     # دریافت همه نتایج برای محاسبه running balance
     all_results = query.all()
-    
-    if not all_results:
-        return {
-            'items': [],
-            'summary': {
-                'total_count': 0,
-                'total_deposit': 0.0,
-                'total_withdrawal': 0.0,
-            },
-            'pagination': {
-                'total': 0,
-                'page': 1,
-                'per_page': take,
-                'total_pages': 0,
-                'has_next': False,
-                'has_prev': False,
-            },
-            'meta': {
-                'currency_id': currency_id,
-                'amounts_in_base': amounts_in_base,
-            },
-        }
     
     # تابع برای تبدیل document_type به نام فارسی
     def _get_document_type_name(doc_type: str | None) -> str:
@@ -642,6 +623,7 @@ def get_bank_accounts_turnover_report(
                 ).filter(
                     Document.business_id == business_id,
                     Document.is_proforma == False,
+                    Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE,
                     DocumentLine.bank_account_id == ba_id,
                     Document.document_date <= date_before_from
                 )
@@ -661,6 +643,31 @@ def get_bank_accounts_turnover_report(
         except Exception:
             # در صورت خطا، مانده ابتدا را صفر در نظر بگیر
             pass
+
+    if fiscal_year_id:
+        ob_doc = _find_existing_ob_document(db, business_id, int(fiscal_year_id))
+        if ob_doc and (currency_id is None or ob_doc.currency_id == currency_id):
+            ob_lines_q = db.query(DocumentLine).filter(
+                DocumentLine.document_id == ob_doc.id,
+                DocumentLine.bank_account_id.isnot(None),
+            )
+            if bank_account_ids:
+                ob_lines_q = ob_lines_q.filter(DocumentLine.bank_account_id.in_(bank_account_ids))
+            for ob_line in ob_lines_q.all():
+                ba_id = ob_line.bank_account_id
+                if ba_id is None:
+                    continue
+                deposit = Decimal(str(
+                    (ob_line.debit_base if ob_line.debit_base is not None else ob_line.debit)
+                    if amounts_in_base else ob_line.debit
+                ) or 0)
+                withdrawal = Decimal(str(
+                    (ob_line.credit_base if ob_line.credit_base is not None else ob_line.credit)
+                    if amounts_in_base else ob_line.credit
+                ) or 0)
+                balance_by_account[ba_id] = balance_by_account.get(ba_id, Decimal(0)) + deposit - withdrawal
+
+    total_opening_balance = sum(balance_by_account.values(), Decimal(0))
     
     total_deposit = Decimal(0)
     total_withdrawal = Decimal(0)
@@ -714,24 +721,7 @@ def get_bank_accounts_turnover_report(
     total_pages = (total + take - 1) // take if take > 0 else 0
     current_page = (skip // take) + 1 if take > 0 else 1
     
-    # محاسبه موجودی فعلی (مجموع مانده آخرین تراکنش هر حساب بانکی)
-    # برای محاسبه دقیق، مانده آخرین تراکنش هر حساب را پیدا می‌کنیم
-    current_balance_by_account = {}  # {bank_account_id: last_balance}
-    
-    # مانده آخرین تراکنش هر حساب را از لیست کامل items پیدا می‌کنیم
-    # (قبل از pagination)
-    for item in items:
-        ba_id = item.get('bank_account_id')
-        balance = item.get('balance')
-        if ba_id is not None and balance is not None:
-            # همیشه آخرین مانده برای هر حساب را نگه می‌داریم
-            try:
-                current_balance_by_account[ba_id] = float(balance)
-            except (ValueError, TypeError):
-                pass
-    
-    # مجموع موجودی فعلی همه حساب‌ها
-    total_current_balance = sum(current_balance_by_account.values())
+    total_current_balance = float(sum(balance_by_account.values(), Decimal(0)))
     
     return {
         'items': paginated_items,
@@ -739,6 +729,7 @@ def get_bank_accounts_turnover_report(
             'total_count': total,
             'total_deposit': float(total_deposit),
             'total_withdrawal': float(total_withdrawal),
+            'opening_balance': float(total_opening_balance),
             'current_balance': float(total_current_balance),
         },
         'pagination': {

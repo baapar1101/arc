@@ -1358,6 +1358,7 @@ def _iter_product_movements(
                 "quantity": qty,
                 "cost_price": cost_price,
                 "invoice_item_line_id": int(line.id),
+                "document_type": doc.document_type or "",
             }
         )
 
@@ -1437,6 +1438,7 @@ def _iter_product_movements(
                 "quantity": qty,
                 "cost_price": cost_price,
                 "invoice_item_line_id": 0,
+                "document_type": doc.document_type or "",
             }
         )
 

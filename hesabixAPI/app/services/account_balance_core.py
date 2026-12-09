@@ -19,6 +19,11 @@ COLUMN_MODES = frozenset({2, 4, 6, 8})
 DISPLAY_MODES = frozenset({"flat", "tree"})
 ACCOUNT_LEVELS = frozenset({1, 2, 3, 4})
 BALANCE_TOLERANCE = Decimal("0.01")
+OPENING_BALANCE_DOCUMENT_TYPE = "opening_balance"
+
+
+def is_opening_balance_document_type(doc_type: Optional[str]) -> bool:
+    return str(doc_type or "").strip().lower() == OPENING_BALANCE_DOCUMENT_TYPE
 
 # نگاشت نوع حساب UI/API به مقادیر ممکن در دیتابیس (رشته‌ای یا عددی از seed قدیمی)
 ACCOUNT_TYPE_FILTER_ALIASES: Dict[str, tuple[str, ...]] = {

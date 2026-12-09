@@ -4574,6 +4574,9 @@ msgstr ""
 "نېټه لاسوند ترله افتتاحیه باید په بازهٔ مالیه کال (له نېټه شروع تا پایان)"
 " وي"
 
+msgid "OPENING_BALANCE_TEMPORARY_ACCOUNT"
+msgstr "د عاید او لګښت موقتي حسابونه په پرانیستونکي تراز کې اجازه نه لري"
+
 msgid "OPENING_BALANCE_NOT_FOR_SERVICE"
 msgstr "ثبت شمېر اولیه فقط لپاره توکی مجله دی"
 

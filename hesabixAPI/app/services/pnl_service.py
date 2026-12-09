@@ -11,6 +11,7 @@ from adapters.db.models.account import Account
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
 from adapters.db.models.fiscal_year import FiscalYear
+from app.services.account_balance_core import OPENING_BALANCE_DOCUMENT_TYPE
 from app.services.opening_balance_service import _ensure_fiscal_year
 from app.services.pnl_account_classification import (
     is_pnl_cogs_account,
@@ -94,6 +95,7 @@ def _turnover_by_account_in_base_currency(
                 DocumentLine.account_id.in_(account_ids),
                 Document.document_date >= date_from_obj,
                 Document.document_date <= date_to_obj,
+                Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE,
             )
         )
     )
@@ -164,6 +166,7 @@ def _turnover_by_account_native(
                 DocumentLine.account_id.in_(account_ids),
                 Document.document_date >= date_from_obj,
                 Document.document_date <= date_to_obj,
+                Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE,
             )
         )
     )

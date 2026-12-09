@@ -1777,6 +1777,12 @@ def get_item_movements_report(
             
             qty = Decimal(str(mv.get("quantity") or 0))
             movement = mv.get("movement")
+            if str(mv.get("document_type") or "") == "opening_balance":
+                if movement == "in":
+                    opening_balance += qty
+                elif movement == "out":
+                    opening_balance -= qty
+                continue
             
             if movement == "in":
                 total_in += qty

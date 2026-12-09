@@ -1249,6 +1249,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
               width: 320,
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: _inventoryAccount,
                 onChanged: (acc) {
                   if (!allowEditInventory) return;
@@ -1351,6 +1352,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
               width: 320,
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: null,
                 onChanged: (acc) {
                   if (!allowEdit) return;
@@ -1367,6 +1369,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
               width: 320,
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: _equityAccount,
                 onChanged: (acc) {
                   if (!allowEdit) return;
@@ -1609,6 +1612,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
             Expanded(
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: _inventoryAccount,
                 onChanged: (acc) {
                   if (isPosted) return;
@@ -1626,6 +1630,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
             Expanded(
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: _equityAccount,
                 onChanged: (acc) {
                   if (isPosted) return;
@@ -1647,6 +1652,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
             Expanded(
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: _bankControlAccount,
                 onChanged: (acc) {
                   if (isPosted) return;
@@ -1664,6 +1670,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
             Expanded(
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: _cashControlAccount,
                 onChanged: (acc) {
                   if (isPosted) return;
@@ -1685,6 +1692,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
             Expanded(
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: _pettyControlAccount,
                 onChanged: (acc) {
                   if (isPosted) return;
@@ -1702,6 +1710,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
             Expanded(
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: _personReceivableAccount,
                 onChanged: (acc) {
                   if (isPosted) return;
@@ -1723,6 +1732,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
             Expanded(
               child: AccountTreeComboboxWidget(
                 businessId: widget.businessId,
+                permanentAccountsOnly: true,
                 selectedAccount: _personPayableAccount,
                 onChanged: (acc) {
                   if (isPosted) return;

@@ -4400,6 +4400,9 @@ msgstr "ایجاد سند تراز افتتاحیه ناکام بود"
 msgid "OPENING_BALANCE_DATE_OUTSIDE_FISCAL_YEAR"
 msgstr "تاریخ سند تراز افتتاحیه باید در بازهٔ سال مالی (از تاریخ شروع تا پایان) باشد"
 
+msgid "OPENING_BALANCE_TEMPORARY_ACCOUNT"
+msgstr "حساب‌های موقت درآمد و هزینه در تراز افتتاحیه مجاز نیستند"
+
 msgid "OPENING_BALANCE_NOT_FOR_SERVICE"
 msgstr "ثبت تعداد اولیه فقط برای جنس مجاز است"
 

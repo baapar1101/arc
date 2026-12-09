@@ -12,6 +12,11 @@ from adapters.db.models.business import Business
 from adapters.db.models.fiscal_year import FiscalYear
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
+from app.services.account_balance_core import (
+    OPENING_BALANCE_DOCUMENT_TYPE,
+    is_opening_balance_document_type,
+)
+from app.services.opening_balance_service import _find_existing_ob_document
 from adapters.api.v1.schema_models.person import (
     PersonCreateRequest,
     PersonUpdateRequest,
@@ -2410,7 +2415,7 @@ def get_people_transactions_report(
     ).filter(
         Document.business_id == business_id,
         Document.is_proforma == False,  # فقط اسناد قطعی
-        DocumentLine.person_id.isnot(None)  # فقط خطوط با person_id
+        DocumentLine.person_id.isnot(None),  # فقط خطوط با person_id
     )
 
     # فیلتر سال مالی
@@ -2422,6 +2427,8 @@ def get_people_transactions_report(
         query = query.filter(Document.currency_id == currency_id)
 
     # فیلتر تاریخ
+    date_from_obj = None
+    date_to_obj = None
     if date_from:
         try:
             date_from_obj = datetime.strptime(date_from, '%Y-%m-%d').date()
@@ -2443,6 +2450,8 @@ def get_people_transactions_report(
     # فیلتر نوع سند - پشتیبانی از همه انواع اسناد
     if document_type:
         query = query.filter(Document.document_type == document_type)
+    else:
+        query = query.filter(Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE)
 
     # فیلتر جستجو
     if search and search.strip():
@@ -2463,29 +2472,6 @@ def get_people_transactions_report(
     )
 
     all_results = query.all()
-
-    if not all_results:
-        return {
-            'items': [],
-            'summary': {
-                'total_count': 0,
-                'total_debit': 0.0,
-                'total_credit': 0.0,
-                'detail_level': detail_level_norm,
-            },
-            'pagination': {
-                'total': 0,
-                'page': 1,
-                'per_page': take,
-                'total_pages': 0,
-                'has_next': False,
-                'has_prev': False,
-            },
-            'meta': {
-                'currency_id': currency_id,
-                'amounts_in_base': amounts_in_base,
-            },
-        }
 
     from adapters.db.models.currency import Currency
 
@@ -2594,7 +2580,104 @@ def get_people_transactions_report(
     else:
         items = base_items
 
-    running_balance = 0.0
+    opening_debit = 0.0
+    opening_credit = 0.0
+    if not is_opening_balance_document_type(document_type):
+        opening_q = (
+            db.query(DocumentLine, Document)
+            .join(Document, DocumentLine.document_id == Document.id)
+            .filter(
+                Document.business_id == business_id,
+                Document.is_proforma == False,  # noqa: E712
+                DocumentLine.person_id.isnot(None),
+            )
+        )
+        if fiscal_year_id:
+            opening_q = opening_q.filter(Document.fiscal_year_id == fiscal_year_id)
+        if currency_id:
+            opening_q = opening_q.filter(Document.currency_id == currency_id)
+        if person_ids:
+            opening_q = opening_q.filter(DocumentLine.person_id.in_(person_ids))
+        ob_id = None
+        if date_from_obj:
+            opening_q = opening_q.filter(Document.document_date < date_from_obj)
+            if fiscal_year_id:
+                opening_q = opening_q.filter(
+                    Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE
+                )
+                ob_doc = _find_existing_ob_document(db, business_id, int(fiscal_year_id))
+                ob_id = ob_doc.id if ob_doc else None
+        else:
+            opening_q = opening_q.filter(Document.document_type == OPENING_BALANCE_DOCUMENT_TYPE)
+        for line, doc in opening_q.all():
+            opening_debit += float(
+                _person_line_amount_to_base(
+                    db,
+                    doc,
+                    line.debit,
+                    rate_cache=rate_cache,
+                    base_currency_by_business=base_currency_by_business,
+                    line=line,
+                    side="debit",
+                )
+                if amounts_in_base
+                else (line.debit or 0)
+            )
+            opening_credit += float(
+                _person_line_amount_to_base(
+                    db,
+                    doc,
+                    line.credit,
+                    rate_cache=rate_cache,
+                    base_currency_by_business=base_currency_by_business,
+                    line=line,
+                    side="credit",
+                )
+                if amounts_in_base
+                else (line.credit or 0)
+            )
+        if ob_id is not None:
+            for line, doc in (
+                db.query(DocumentLine, Document)
+                .join(Document, DocumentLine.document_id == Document.id)
+                .filter(
+                    Document.id == ob_id,
+                    DocumentLine.person_id.isnot(None),
+                )
+                .all()
+            ):
+                if person_ids and line.person_id not in person_ids:
+                    continue
+                if currency_id and doc.currency_id != currency_id:
+                    continue
+                opening_debit += float(
+                    _person_line_amount_to_base(
+                        db,
+                        doc,
+                        line.debit,
+                        rate_cache=rate_cache,
+                        base_currency_by_business=base_currency_by_business,
+                        line=line,
+                        side="debit",
+                    )
+                    if amounts_in_base
+                    else (line.debit or 0)
+                )
+                opening_credit += float(
+                    _person_line_amount_to_base(
+                        db,
+                        doc,
+                        line.credit,
+                        rate_cache=rate_cache,
+                        base_currency_by_business=base_currency_by_business,
+                        line=line,
+                        side="credit",
+                    )
+                    if amounts_in_base
+                    else (line.credit or 0)
+                )
+
+    running_balance = opening_credit - opening_debit
     for item in items:
         debit = float(item.get('debit') or 0)
         credit = float(item.get('credit') or 0)
@@ -2621,6 +2704,8 @@ def get_people_transactions_report(
             'total_count': total_count,
             'total_debit': total_debit,
             'total_credit': total_credit,
+            'opening_debit': opening_debit,
+            'opening_credit': opening_credit,
             'detail_level': detail_level_norm,
         },
         'pagination': {
