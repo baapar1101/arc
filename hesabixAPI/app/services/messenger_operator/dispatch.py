@@ -56,7 +56,7 @@ def dispatch_operator_messenger_message(
 	flow_key = sess_row.flow_key if sess_row else CrmWebChatMessengerFlow.flow_key
 	handler = FLOW_HANDLERS.get(flow_key) or FLOW_HANDLERS[CrmWebChatMessengerFlow.flow_key]
 
-	token = bind_messenger_locale(message)
+	token = bind_messenger_locale(message, getattr(user, "messenger_locale", None))
 	try:
 		return bool(
 			handler.handle(

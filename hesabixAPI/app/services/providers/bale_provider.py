@@ -210,6 +210,38 @@ class BaleProvider:
 			)
 			return False, str(exc)
 
+	def set_my_commands(
+		self,
+		commands: list[dict[str, str]],
+		language_code: str | None = None,
+		scope: dict[str, Any] | None = None,
+	) -> bool:
+		"""ثبت دستورات منوی / در بله (API مشابه تلگرام)."""
+		if not self.is_configured():
+			return False
+		token = self.bot_token
+		assert token
+		url = f"{BALE_API_BASE}/bot{token}/setMyCommands"
+		payload: Dict[str, Any] = {"commands": commands}
+		if language_code:
+			payload["language_code"] = language_code
+		if scope:
+			payload["scope"] = scope
+		body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+		req = request.Request(url, data=body, method="POST")
+		req.add_header("Content-Type", "application/json")
+		try:
+			with request.urlopen(req, timeout=10) as resp:
+				raw = resp.read().decode("utf-8")
+				j = json.loads(raw)
+				ok = bool(j.get("ok"))
+				if not ok:
+					logger.warning("bale_set_my_commands_failed", response=j)
+				return ok
+		except Exception as exc:
+			logger.error("bale_set_my_commands_exception", error=str(exc))
+			return False
+
 	def get_file(self, file_id: str) -> Dict[str, Any]:
 		if not self.is_configured():
 			return {}

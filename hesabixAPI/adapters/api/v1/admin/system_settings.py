@@ -424,15 +424,9 @@ def register_telegram_webhook_endpoint(
 	
 	if ok:
 		logger.info("telegram_webhook_register_success", webhook_url=webhook_url)
-		cmd_ok = provider.set_my_commands(
-			[
-				{"command": "menu", "description": "منوی اصلی"},
-				{"command": "crmchat", "description": "چت وب CRM (اپراتور ویجت)"},
-				{"command": "bizpick", "description": "فهرست انتخاب کسب‌وکار"},
-				{"command": "crmhelp", "description": "راهنما و دکمه\u200cهای چت وب"},
-				{"command": "help", "description": "راهنمای ربات"},
-			]
-		)
+		from app.services.messenger_bot_ux import register_messenger_bot_commands
+
+		cmd_ok = register_messenger_bot_commands(provider)
 		logger.info("telegram_bot_commands_registered", ok=cmd_ok)
 	else:
 		logger.error("telegram_webhook_register_failed", 
@@ -488,6 +482,11 @@ def register_bale_webhook_endpoint(
 
 	provider = BaleProvider(bot_token=bot_token)
 	ok, description = provider.set_webhook(url=webhook_url)
+	if ok:
+		from app.services.messenger_bot_ux import register_messenger_bot_commands
+
+		cmd_ok = register_messenger_bot_commands(provider)
+		logger.info("bale_bot_commands_registered", ok=cmd_ok)
 
 	data = {
 		"ok": ok,

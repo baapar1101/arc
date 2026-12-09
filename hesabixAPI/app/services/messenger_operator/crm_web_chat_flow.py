@@ -29,6 +29,8 @@ from app.services.messenger_operator.session_store import (
 	reset_session,
 	touch_session,
 )
+from app.services.messenger_ai_channel import messenger_bot_command
+from app.services.messenger_bot_ux import action_from_command, home_action_from_text
 from app.services.messenger_operator.i18n import bind_messenger_locale, reset_messenger_locale, t
 
 logger = logging.getLogger(__name__)
@@ -97,7 +99,7 @@ class CrmWebChatMessengerFlow:
 		send: MessengerSend,
 		raw_message: Optional[Dict[str, Any]] = None,
 	) -> bool:
-		token = bind_messenger_locale(raw_message)
+		token = bind_messenger_locale(raw_message, getattr(user, "messenger_locale", None))
 		try:
 			return self._handle_bound(db, user, platform, text_raw, send, raw_message)
 		finally:
@@ -133,6 +135,20 @@ class CrmWebChatMessengerFlow:
 				return True
 			return False
 
+		home_action = action_from_command(messenger_bot_command(text)) or home_action_from_text(text)
+		if home_action:
+			if sess.mode == MODE_IN_CONVERSATION:
+				_chunk_send(
+					send,
+					t(
+						"CRM_UNKNOWN_CMD_IN_CHAT",
+						"Unknown command. To reply to the visitor, send text only (no /).\nUse the button or /cancel to leave the conversation.",
+					),
+					inline_keyboard=_kb_in_conversation(),
+				)
+				return True
+			return False
+
 		# میانبر عددی: در حالت انتخاب کسب‌وکار = /biz؛ در آماده/مرور = /open
 		if text and text.isdigit() and not text.startswith("/"):
 			if sess.mode == MODE_SELECT_BUSINESS:
@@ -157,13 +173,13 @@ class CrmWebChatMessengerFlow:
 		send: MessengerSend,
 	) -> bool:
 		parts = text.split(maxsplit=1)
-		cmd = parts[0].lower()
+		cmd = messenger_bot_command(text) or parts[0].lower()
 		arg = parts[1].strip() if len(parts) > 1 else ""
 
 		if cmd in ("/crmhelp", "/چت_وب", "/crm_chat_help"):
 			self._help(send)
 			return True
-		if cmd == "/crmchat":
+		if cmd in ("/crmchat", "/crm"):
 			self._cmd_crmchat(db, user, sess, send)
 			return True
 		if cmd == "/bizpick":

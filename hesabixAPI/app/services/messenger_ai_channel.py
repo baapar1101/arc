@@ -8,8 +8,9 @@ from sqlalchemy.orm import Session
 
 from app.services.ai.ai_channel_policy import CHANNEL_BALE, CHANNEL_TELEGRAM
 from app.services.async_isolated import run_coroutine_isolated
+from app.services.messenger_bot_ux import MESSENGER_HOME_COMMANDS
 
-MESSENGER_AI_COMMANDS = frozenset({"/start", "/menu", "/help"})
+MESSENGER_AI_COMMANDS = MESSENGER_HOME_COMMANDS
 MESSENGER_PLATFORMS = frozenset({"telegram", "bale"})
 
 T = TypeVar("T")

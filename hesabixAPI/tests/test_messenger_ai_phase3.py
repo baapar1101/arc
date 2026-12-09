@@ -197,9 +197,16 @@ def test_main_menu_includes_reports_and_plans(monkeypatch):
 		platform="telegram",
 	)
 	svc.send_main_menu(ctx)  # type: ignore[arg-type]
-	buttons = [b["callback_data"] for row in sent[0]["inline_keyboard"] for b in row]
+	inline = next(m for m in sent if m and "inline_keyboard" in m)
+	buttons = [b["callback_data"] for row in inline["inline_keyboard"] for b in row]
 	assert "menu:reports" in buttons
 	assert "menu:plans" in buttons
+	assert "menu:settings" in buttons
+	assert "menu:help" in buttons
+	bar = next(m for m in sent if m and "keyboard" in m)
+	labels = [b["text"] for row in bar["keyboard"] for b in row]
+	assert any("reports" in t.lower() or "گزارش" in t for t in labels)
+	assert any("plan" in t.lower() or "پلن" in t for t in labels)
 
 
 def test_plan_callback_dispatches_period():

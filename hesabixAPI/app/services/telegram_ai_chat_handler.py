@@ -10,6 +10,11 @@ from app.services.messenger_ai_channel import (
 	messenger_bot_command,
 	session_repo_for_platform,
 )
+from app.services.messenger_bot_ux import (
+	action_from_command,
+	home_action_from_text,
+	persist_messenger_locale,
+)
 from app.services.telegram_ai_chat_service import MessengerAIChatService, TelegramAIChatService
 from adapters.db.repositories.user_repo import UserRepository
 from adapters.db.repositories.support.ticket_repository import TicketRepository
@@ -47,11 +52,10 @@ async def handle_telegram_message(
 		logger.warning(f"Invalid message: chat_id={chat_id}, text={text[:50] if text else 'empty'}")
 		return False
 
-	locale = telegram_locale_from(message)
-	tr = get_translator(locale)
-	
 	cfg = channel_for_platform(platform)
 	user = get_user_by_messenger_chat_id(db, chat_id, chat_id_field or cfg.chat_id_field)
+	locale = telegram_locale_from(message, user=user)
+	tr = get_translator(locale)
 	if not user:
 		logger.warning(f"User not found for chat_id: {chat_id} ({platform})")
 		telegram_provider.send_text(
@@ -83,16 +87,10 @@ async def handle_telegram_message(
 		return False
 	
 	cmd = messenger_bot_command(text)
-	if cmd in ("/start", "/menu"):
-		logger.info(f"Handling {cmd} command for chat_id={chat_id}")
-		return service.send_main_menu(user_context)
-	if cmd == "/help":
-		logger.info(f"Handling /help command for chat_id={chat_id}")
-		help_text = tr.t(
-			"TG_HELP",
-			default="🤖 Hesabix AI assistant\n\nCommands:\n/menu - Main menu\n/help - Help\n\nUse the main menu to start chatting with AI.",
-		)
-		return telegram_provider.send_text(chat_id=chat_id, text=help_text)
+	action = action_from_command(cmd) or home_action_from_text(text, locale)
+	if action:
+		logger.info(f"Handling home action {action} for chat_id={chat_id}")
+		return await dispatch_home_action(service, user_context, action, from_user=message.get("from"))
 	
 	if media is not None and media.kind in ("voice", "audio"):
 		return await handle_voice_message(service, user_context, media, tr)
@@ -143,14 +141,14 @@ async def handle_telegram_callback_query(
 	except (TypeError, ValueError):
 		return False
 
-	locale = telegram_locale_from(callback_query)
+	cfg = channel_for_platform(platform)
+	user = get_user_by_messenger_chat_id(db, chat_id, chat_id_field or cfg.chat_id_field)
+	locale = telegram_locale_from(callback_query, user=user)
 	tr = get_translator(locale)
 	
 	# پاسخ به callback query (برای حذف loading)
 	telegram_provider.answer_callback_query(query_id)
 	
-	cfg = channel_for_platform(platform)
-	user = get_user_by_messenger_chat_id(db, chat_id, chat_id_field or cfg.chat_id_field)
 	if not user:
 		logger.warning(f"User not found for chat_id: {chat_id} ({platform})")
 		return False
@@ -218,6 +216,8 @@ async def handle_telegram_callback_query(
 			return await handle_admin_callback(service, user_context, parts[1:], db)
 		elif parts[0] == "back":
 			return await handle_back_callback(service, user_context, parts[1:])
+		elif parts[0] == "lang":
+			return await handle_lang_callback(service, user_context, parts[1:], db)
 		else:
 			logger.warning(f"Unknown callback_data: {callback_data}")
 			return False
@@ -227,6 +227,93 @@ async def handle_telegram_callback_query(
 			chat_id=chat_id,
 			text=tg_t(tr, "TG_REQUEST_ERROR", "❌ Error processing the request: {error}", error=str(e))
 		)
+
+
+async def dispatch_home_action(
+	service: TelegramAIChatService,
+	user_context: AuthContext,
+	action: str,
+	*,
+	from_user: Any = None,
+) -> bool:
+	"""دستور اسلاش یا دکمهٔ پایین صفحه را به همان منوی اینلاین می‌برد."""
+	if action in ("menu", "start"):
+		return service.send_main_menu(user_context)
+	if action == "help":
+		return service.send_help(user_context)
+	if action == "chat":
+		return service.send_chat_menu(user_context)
+	if action == "reports":
+		return service.send_reports_menu(user_context)
+	if action == "plans":
+		return service.send_plans_menu(user_context)
+	if action == "sessions":
+		return service.send_sessions_menu(user_context)
+	if action == "tickets":
+		return await handle_menu_callback(service, user_context, ["tickets"])
+	if action == "admin":
+		return await handle_menu_callback(service, user_context, ["admin"])
+	if action == "settings":
+		return service.send_language_menu(user_context)
+	if action == "crm":
+		from app.services.messenger_operator.crm_web_chat_access import (
+			user_has_crm_web_chat_messenger_access,
+		)
+
+		u = user_context.user
+		if u is None or not user_has_crm_web_chat_messenger_access(service.db, u):
+			return bool(
+				service.telegram_provider.send_text(
+					chat_id=service.chat_id,
+					text=user_context.get_translator().t(
+						"TG_NO_ACCESS",
+						default="❌ You do not have access to this section.",
+					),
+				)
+			)
+
+		def _crm_send(msg: str, inline_keyboard: Any = None) -> Any:
+			rm = {"inline_keyboard": inline_keyboard} if inline_keyboard else None
+			return service.telegram_provider.send_text(
+				service.chat_id, msg, parse_mode=None, reply_markup=rm
+			)
+
+		return bool(
+			dispatch_operator_messenger_message(
+				service.db,
+				platform=service.platform,
+				message={
+					"chat": {"id": service.chat_id},
+					"text": "/crmchat",
+					"from": from_user or {},
+				},
+				send=_crm_send,
+			)
+		)
+	return False
+
+
+async def handle_lang_callback(
+	service: TelegramAIChatService,
+	user_context: AuthContext,
+	parts: list[str],
+	db: Session,
+) -> bool:
+	if not parts:
+		return service.send_language_menu(user_context)
+	loc = persist_messenger_locale(user_context.user, parts[0])
+	try:
+		db.add(user_context.user)
+		db.commit()
+	except Exception:
+		logger.exception("persist messenger_locale failed")
+	service.locale = loc
+	user_context = service._create_auth_context()
+	service.telegram_provider.send_text(
+		chat_id=service.chat_id,
+		text=user_context.get_translator().t("TG_LANG_SET", default="✅ Language updated."),
+	)
+	return service.send_main_menu(user_context)
 
 
 async def handle_menu_callback(
@@ -266,6 +353,10 @@ async def handle_menu_callback(
 		return service.send_reports_menu(user_context)
 	elif menu_type == "plans":
 		return service.send_plans_menu(user_context)
+	elif menu_type == "settings":
+		return service.send_language_menu(user_context)
+	elif menu_type == "help":
+		return service.send_help(user_context)
 	
 	return False
 
@@ -378,6 +469,8 @@ async def handle_back_callback(
 		return service.send_reports_menu(user_context)
 	elif back_to == "plans":
 		return service.send_plans_menu(user_context)
+	elif back_to == "settings":
+		return service.send_language_menu(user_context)
 	
 	return False
 

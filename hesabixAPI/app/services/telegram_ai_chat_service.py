@@ -15,7 +15,12 @@ from adapters.db.repositories.business_permission_repo import BusinessPermission
 from app.services.business_service import get_user_businesses
 from app.services.messenger_operator.crm_web_chat_access import user_has_crm_web_chat_messenger_access
 
-from app.core.i18n import DEFAULT_LOCALE, canonical_locale, get_translator
+from app.core.i18n import canonical_locale, get_translator
+from app.services.messenger_bot_ux import (
+	MESSENGER_DEFAULT_LOCALE,
+	home_reply_keyboard,
+	language_inline_keyboard,
+)
 from app.services.messenger_ai_channel import (
 	channel_for_platform,
 	send_messenger_typing,
@@ -53,7 +58,7 @@ class MessengerAIChatService:
 		self.platform = platform or "telegram"
 		self.telegram_provider = telegram_provider
 		self.provider = telegram_provider
-		self.locale = canonical_locale(locale) or DEFAULT_LOCALE
+		self.locale = canonical_locale(locale) or MESSENGER_DEFAULT_LOCALE
 		self.ai_channel = channel_for_platform(self.platform).ai_channel
 		self.session_repo = session_repo or session_repo_for_platform(db, self.platform)
 		self.ai_chat_repo = AIChatSessionRepository(db)
@@ -87,7 +92,7 @@ class MessengerAIChatService:
 		return {"inline_keyboard": buttons}
 	
 	def send_main_menu(self, user_context: AuthContext) -> bool:
-		"""ارسال منوی اصلی بر اساس دسترسی کاربر"""
+		"""ارسال منوی اصلی: اینلاین برای انتخاب + کیبورد پایین به‌عنوان میانبر پایدار."""
 		buttons: List[List[Dict[str, str]]] = []
 		
 		# دکمه‌های عمومی
@@ -99,7 +104,8 @@ class MessengerAIChatService:
 
 		# چت وب CRM (ویجت) — کاربران با مجوز پاسخ
 		u = user_context.user
-		if u is not None and user_has_crm_web_chat_messenger_access(self.db, u):
+		has_crm = u is not None and user_has_crm_web_chat_messenger_access(self.db, u)
+		if has_crm:
 			buttons.append([{"text": self._t("TG_MENU_CRM_WEB", "🖥 CRM web chat"), "callback_data": "crm:start"}])
 
 		# دکمه مدیریت (فقط برای SuperAdmin)
@@ -110,12 +116,55 @@ class MessengerAIChatService:
 		buttons.append([{"text": self._t("TG_MENU_PLANS", "💳 AI plans"), "callback_data": "menu:plans"}])
 		# دکمه جلسات
 		buttons.append([{"text": self._t("TG_MENU_SESSIONS", "📋 My sessions"), "callback_data": "menu:sessions"}])
+		buttons.append(
+			[
+				{"text": self._t("TG_MENU_SETTINGS", "🌐 Language"), "callback_data": "menu:settings"},
+				{"text": self._t("TG_MENU_HELP", "❓ Help"), "callback_data": "menu:help"},
+			]
+		)
 		
 		keyboard = self._build_inline_keyboard(buttons)
-		return self.telegram_provider.send_text(
-			chat_id=self.chat_id,
-			text=self._t("TG_MAIN_MENU", "Main menu:"),
-			reply_markup=keyboard
+		ok_inline = bool(
+			self.telegram_provider.send_text(
+				chat_id=self.chat_id,
+				text=self._t(
+					"TG_MAIN_MENU",
+					"Main menu:\n\nUse the buttons, the bar below, or /help.",
+				),
+				reply_markup=keyboard,
+			)
+		)
+		ok_bar = bool(
+			self.telegram_provider.send_text(
+				chat_id=self.chat_id,
+				text=self._t("TG_HOME_BAR", "Shortcuts:"),
+				reply_markup=home_reply_keyboard(
+					self.locale,
+					has_crm=has_crm,
+					has_tickets=bool(user_context.can_access_support_operator()),
+					has_admin=bool(user_context.is_superadmin()),
+				),
+			)
+		)
+		return ok_inline or ok_bar
+
+	def send_language_menu(self, user_context: AuthContext) -> bool:
+		return bool(
+			self.telegram_provider.send_text(
+				chat_id=self.chat_id,
+				text=self._t("TG_LANG_PICK", "Choose the bot language:"),
+				reply_markup=language_inline_keyboard(self.locale),
+			)
+		)
+
+	def send_help(self, user_context: AuthContext) -> bool:
+		from app.services.messenger_bot_ux import help_text
+
+		return bool(
+			self.telegram_provider.send_text(
+				chat_id=self.chat_id,
+				text=help_text(self.locale),
+			)
 		)
 	
 	def send_chat_menu(self, user_context: AuthContext) -> bool:

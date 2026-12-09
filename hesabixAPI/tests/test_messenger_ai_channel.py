@@ -36,7 +36,13 @@ def test_should_route_ai_commands_and_plain_text():
 	assert should_route_text_to_ai("/menu") is True
 	assert should_route_text_to_ai("/help@Bot") is True
 	assert should_route_text_to_ai("/start") is True
+	assert should_route_text_to_ai("/chat") is True
+	assert should_route_text_to_ai("/reports") is True
+	assert should_route_text_to_ai("/plans") is True
+	assert should_route_text_to_ai("/sessions") is True
+	assert should_route_text_to_ai("/settings") is True
 	assert should_route_text_to_ai("/crmchat") is False
+	assert should_route_text_to_ai("/crm") is False
 	assert should_route_text_to_ai("/unlink") is False
 	assert should_route_text_to_ai("/list") is False
 	assert should_route_text_to_ai("") is False
