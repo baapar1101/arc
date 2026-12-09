@@ -190,6 +190,67 @@ PRODUCER_CHECKS={
     processing.CLAIMS_TABLE: "public.arc_sequence_candidate_validate_provenance(business_id,enrollment_id,sequence_id,entity_id,prior_order,step_order,dedup_id,action_type)",
 }
 
+# Research-only core RLS: policies do not grant any new table privileges.
+# Existing owner routines bypass RLS deliberately and must validate identities.
+# Other non-owner roles have no direct policy in this isolated candidate.
+CORE_SCOPE_TABLES={
+    "public.crm_sequence_enrollments":("SELECT","UPDATE"),
+    "public.crm_sequences":("SELECT",),
+    "public.crm_sequence_steps":("SELECT",),
+    "public.crm_reminder_dedup":("SELECT","INSERT"),
+    "public.crm_leads":("SELECT","UPDATE"),
+    "public.crm_deals":("SELECT","UPDATE"),
+}
+STEP_SCOPE_SIGNATURE="public.arc_sequence_candidate_step_scope(integer)"
+STEP_SCOPE_DDL="""CREATE FUNCTION public.arc_sequence_candidate_step_scope(p_sequence integer)
+    RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path=pg_catalog,pg_temp AS $fn$
+    DECLARE v_business integer;
+    BEGIN
+        SELECT business_id INTO v_business FROM public.crm_sequences WHERE id=p_sequence;
+        IF NOT FOUND THEN RETURN false; END IF;
+        RETURN public.arc_sequence_candidate_scheduler_scope(v_business);
+    END;
+    $fn$"""
+
+
+def _preflight_core_rls(conn):
+    for table in sorted(CORE_SCOPE_TABLES):
+        conn.exec_driver_sql(f"LOCK TABLE {table} IN ACCESS EXCLUSIVE MODE NOWAIT")
+        row=conn.exec_driver_sql(f"""SELECT c.relrowsecurity,c.relforcerowsecurity,
+            EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid=c.oid)
+            FROM pg_class c WHERE c.oid='{table}'::regclass""").one()
+        if any(row):
+            raise RuntimeError("Candidate core RLS refused: existing policies or RLS flags")
+
+
+def _install_core_rls(conn):
+    for table,commands in CORE_SCOPE_TABLES.items():
+        expr=("public.arc_sequence_candidate_step_scope(sequence_id)" if table.endswith(".crm_sequence_steps")
+            else "public.arc_sequence_candidate_scheduler_scope(business_id)")
+        conn.exec_driver_sql(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
+        for command in commands:
+            clauses=(f"WITH CHECK ({expr})" if command=="INSERT" else
+                f"USING ({expr})"+(f" WITH CHECK ({expr})" if command=="UPDATE" else ""))
+            conn.exec_driver_sql(f"""CREATE POLICY arc_candidate_core_{command.lower()}
+                ON {table} FOR {command} TO arc_clean_worker {clauses}""")
+
+
+def _remove_core_rls(conn):
+    # Refuse if the expected policy inventory changed; never remove unrelated policies.
+    for table,commands in CORE_SCOPE_TABLES.items():
+        row=conn.exec_driver_sql(f"""SELECT c.relrowsecurity,c.relforcerowsecurity,
+            ARRAY(SELECT p.polname::text FROM pg_policy p WHERE p.polrelid=c.oid ORDER BY p.polname)
+            FROM pg_class c WHERE c.oid='{table}'::regclass""").one()
+        if tuple(row[:2])!=(True,False) or sorted(row[2])!=sorted(
+                "arc_candidate_core_"+cmd.lower() for cmd in commands):
+            raise RuntimeError("Candidate core RLS downgrade refused: policy inventory changed")
+    for table,commands in CORE_SCOPE_TABLES.items():
+        for command in commands:
+            conn.exec_driver_sql(f"DROP POLICY arc_candidate_core_{command.lower()} ON {table}")
+        conn.exec_driver_sql(f"ALTER TABLE {table} DISABLE ROW LEVEL SECURITY")
+
+
 TABLES=(
     (SCHEDULER_SCOPE_TABLE,SCHEDULER_SCOPE_DDL),
     (DISPATCHER_SCOPE_TABLE,DISPATCHER_SCOPE_DDL),
@@ -203,6 +264,7 @@ TABLES=(
 )
 ROUTINES=(
     (SCHEDULER_SCOPE_SIGNATURE,SCHEDULER_GUARD_DDL,"arc_clean_worker"),
+    (STEP_SCOPE_SIGNATURE,STEP_SCOPE_DDL,"arc_clean_worker"),
     (OUTBOX_IDENTITY_SIGNATURE,OUTBOX_IDENTITY_DDL,"arc_clean_worker"),
     (PROVENANCE_IDENTITY_SIGNATURE,PROVENANCE_IDENTITY_DDL,"arc_clean_worker"),
     (INTERNAL_RUN_SIGNATURE,INTERNAL_RUN_DDL,None),
@@ -242,6 +304,7 @@ def install_candidate_schema(conn):
             raise RuntimeError("Missing or elevated candidate capability role")
     if SCOPED_ADMISSION_DDL==admission.ADMISSION_DDL or INTERNAL_RUN_DDL==lifecycle.RUN_DDL:
         raise RuntimeError("Scheduler scope transformation mismatch")
+    _preflight_core_rls(conn)
     for table,ddl in TABLES:
         conn.exec_driver_sql(ddl)
         conn.exec_driver_sql(f"REVOKE ALL ON TABLE {table} FROM PUBLIC")
@@ -250,6 +313,7 @@ def install_candidate_schema(conn):
         conn.exec_driver_sql(f"REVOKE ALL ON FUNCTION {sig} FROM PUBLIC")
         if role is not None:
             conn.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {sig} TO {role}")
+    _install_core_rls(conn)
     for table in PRODUCER_POLICIES:
         conn.exec_driver_sql(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
         conn.exec_driver_sql(f"""CREATE POLICY arc_candidate_producer_insert ON {table}
@@ -271,8 +335,7 @@ def remove_empty_candidate_schema(conn):
     The caller must stop all writers before even attempting a real cutover.
     """
     _require_transaction(conn)
-    names=sorted([name for name,_ in TABLES]+[
-        "public.crm_sequence_enrollments","public.crm_reminder_dedup"])
+    names=sorted([name for name,_ in TABLES]+list(CORE_SCOPE_TABLES))
     for name in names:
         conn.exec_driver_sql(f"LOCK TABLE {name} IN ACCESS EXCLUSIVE MODE NOWAIT")
     for name,_ in TABLES:
@@ -287,6 +350,7 @@ def remove_empty_candidate_schema(conn):
         WHERE left(reminder_key,18)='seq_sms_candidate:'
            OR left(reminder_key,11)='seq_notify:')""").scalar_one():
         raise RuntimeError("Candidate downgrade refused: potential dispatch history")
+    _remove_core_rls(conn)
     for table in PRODUCER_POLICIES:
         conn.exec_driver_sql(f"DROP POLICY arc_candidate_producer_insert ON {table}")
     for sig,_,_ in reversed(ROUTINES):
