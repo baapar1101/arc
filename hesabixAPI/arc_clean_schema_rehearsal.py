@@ -8901,6 +8901,205 @@ def rehearse_candidate_schema_migration(fixture,marker,ids,receipt):
 
 
 
+
+def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,receipt):
+    """Run all five candidate actions through the installed integrated schema."""
+    import sqlalchemy as sa
+    from datetime import datetime,timedelta
+    from sqlalchemy.orm import Session
+    from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
+        CrmReminderDedup,CrmActivity,CrmProcessDefinition,CrmProcessStage,CrmCloseReason,Lead,Deal)
+    from adapters.db.models.person import Person
+    from app.services import crm_automation_service as service
+    from app.services.crm_stage_outbox_candidate import dispatch_stage_intent_candidate
+    from app.services.crm_sequence_schema_migration_candidate import (
+        SCHEDULER_SCOPE_TABLE,LEAD_TABLE,DEAL_TABLE)
+    from app.services.crm_sequence_processing_recovery_candidate import CLAIMS_TABLE
+    receipt["phase"]="crm_full_scheduler_under_rls"
+    bid,uid,base_lid,_=ids["enabled"]
+    other_bid,_,other_lid,_=ids["disabled"]
+    parents=[]
+    cases={}
+    now=datetime.utcnow()
+    grants=[
+        ("UPDATE (next_run_at,last_error,current_step_order)","TABLE","public.crm_sequence_enrollments"),
+        ("INSERT","TABLE","public.crm_activities"),
+        ("USAGE","SEQUENCE","public.crm_activities_id_seq"),
+        ("SELECT","TABLE","public.crm_process_definitions"),
+        ("SELECT","TABLE","public.crm_process_stages"),
+        ("SELECT","TABLE","public.crm_close_reasons"),
+        ("SELECT (id,business_id)","TABLE","public.persons"),
+        ("UPDATE (stage_id,updated_at)","TABLE","public.crm_leads"),
+        ("UPDATE (stage_id,stage_entered_at,closed_at,won_reason_code,lost_reason_code,updated_at)","TABLE","public.crm_deals"),
+    ]
+    committed=False
+    notifications=[]
+    messages=[]
+    events=[]
+    def session_factory():
+        return Session(worker,autoflush=False,expire_on_commit=False)
+    def notify(payload):
+        if (payload["business_id"]!=bid or payload["user_id"]!=uid
+                or payload["entity_id"]!=lid or payload["title"]!="CI RLS notify"):
+            raise RuntimeError("Integrated notification payload mismatch")
+        notifications.append(True)
+        return True
+    def sms(mobile,message):
+        if mobile!="0000000000" or message!="CI RLS SMS":
+            raise RuntimeError("Integrated SMS payload mismatch")
+        messages.append(True)
+        return True
+    def batch(business=bid):
+        return service.tick_sequence_batch_candidate(session_factory,business_id=business,
+            limit=10,notify_dispatch=notify,sms_dispatch=sms)
+    def dispatch(kind):
+        label="lead_stage" if kind=="lead" else "deal_stage"
+        def callback(event):
+            if ("claim_token" in event or event["business_id"]!=bid
+                    or event["enrollment_id"]!=cases[label] or event["entity_type"]!=kind
+                    or event["entity_id"]!=(lid if kind=="lead" else did)
+                    or event["new_stage_id"]!=(lead_target if kind=="lead" else won)
+                    or (kind=="deal" and (event["closure_kind"]!="won" or event["reason_code"]!="ci-rls-won"))):
+                raise RuntimeError("Integrated outbox payload mismatch")
+            events.append(kind)
+            return True
+        with Session(dispatcher,autoflush=False,expire_on_commit=False) as db:
+            return dispatch_stage_intent_candidate(db,business_id=bid,entity_type=kind,
+                enrollment_id=cases[label],step_order=1,dispatch=callback)
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=schema_manifest(owner)
+            security=security_manifest(owner,marker)
+            def seed(model,**values):
+                t=model.__table__
+                ident=owner.execute(sa.insert(t).values(**values).returning(t.c.id)).scalar_one()
+                parents.append((t,ident))
+                return ident
+            lead_proc,lead_old=owner.execute(sa.select(Lead.process_definition_id,Lead.stage_id)
+                .where(Lead.id==base_lid)).one()
+            lid=seed(Lead,business_id=bid,process_definition_id=lead_proc,stage_id=lead_old,
+                code="CI-rls-five-actions",name="CI RLS",mobile="0000000000",created_by_user_id=uid)
+            lead_target=seed(CrmProcessStage,process_definition_id=lead_proc,stage_code="ci_rls_next",
+                name="CI RLS next",order_index=1,is_win=False,is_lost=False)
+            proc=seed(CrmProcessDefinition,business_id=bid,process_type="sales_pipeline",
+                code="CI-rls-sales",name="CI RLS sales",created_by_user_id=uid,is_active=True)
+            source=seed(CrmProcessStage,process_definition_id=proc,stage_code="ci_rls_open",
+                name="CI RLS open",order_index=0,is_win=False,is_lost=False)
+            won=seed(CrmProcessStage,process_definition_id=proc,stage_code="ci_rls_won",
+                name="CI RLS won",order_index=1,is_win=True,is_lost=False)
+            person=seed(Person,business_id=bid,alias_name="CI RLS person",person_types="[]")
+            did=seed(Deal,business_id=bid,person_id=person,process_definition_id=proc,
+                stage_id=source,code="CI-rls-deal",title="CI RLS deal",amount=0,
+                created_by_user_id=uid,stage_entered_at=now)
+            seed(CrmCloseReason,business_id=bid,reason_type="won",code="ci-rls-won",
+                name="CI RLS won",is_active=True)
+            for label,action,config in (
+                ("notify","notify_assignee",{"title":"CI RLS notify","message":"CI"}),
+                ("sms","send_sms",{"message":"CI RLS SMS"}),
+                ("task","create_task",{"subject":"CI RLS task","due_in_hours":2,"priority":"normal"}),
+                ("lead_stage","update_lead_stage",{"stage_id":lead_target}),
+                ("deal_stage","update_deal_stage",{"stage_id":won,"won_reason_code":"ci-rls-won"}),
+                ("foreign","notify_assignee",{"title":"CI foreign","message":"CI"}),
+            ):
+                tenant=other_bid if label=="foreign" else bid
+                kind="deal" if label=="deal_stage" else "lead"
+                entity=did if kind=="deal" else other_lid if label=="foreign" else lid
+                sid=seed(CrmSequence,business_id=tenant,name="CI RLS "+label,is_active=True,
+                    stop_on_close=True,sms_daily_cap=1)
+                seed(CrmSequenceStep,sequence_id=sid,step_order=1,delay_hours=0,
+                    action_type=action,action_config=config)
+                cases[label]=seed(CrmSequenceEnrollment,business_id=tenant,sequence_id=sid,
+                    entity_type=kind,entity_id=entity,status="candidate_ready",
+                    current_step_order=0,next_run_at=now-timedelta(minutes=1))
+            for privilege,kind,table in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON {kind} {table} TO arc_clean_worker")
+            owner.execute(sa.text(f"""INSERT INTO {SCHEDULER_SCOPE_TABLE}(login_oid,business_id)
+                SELECT oid,:bid FROM pg_roles WHERE rolname='arc_clean_worker_login'"""),dict(bid=bid))
+        committed=True
+        if batch(other_bid)!={"selected":0,"outcomes":{},"scheduling":{}}:
+            raise RuntimeError("Integrated scheduler selected unauthorized tenant")
+        result=batch()
+        expected={"reported_success":2,"task_created":1,"stage_changed":1,"deal_closed":1}
+        if result!={"selected":5,"outcomes":expected,"scheduling":{}}:
+            receipt["crm_full_rls_batch_selected"]=result["selected"]
+            receipt["crm_full_rls_batch_outcomes"]=result["outcomes"]
+            receipt["crm_full_rls_batch_scheduling"]=result["scheduling"]
+            raise RuntimeError("Integrated RLS batch outcome mismatch")
+        if batch()!={"selected":0,"outcomes":{},"scheduling":{}}:
+            raise RuntimeError("Integrated scheduler replayed completed actions")
+        if dispatch("lead")!="reported_success" or dispatch("deal")!="reported_success":
+            raise RuntimeError("Integrated produced intent did not settle")
+        if dispatch("lead")!="not_pending_or_locked" or dispatch("deal")!="not_pending_or_locked":
+            raise RuntimeError("Integrated dispatcher replayed completed intent")
+        with fixture.connect() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            for label,eid in cases.items():
+                row=owner.execute(sa.select(CrmSequenceEnrollment.status,CrmSequenceEnrollment.current_step_order,
+                    CrmSequenceEnrollment.completed_at,CrmSequenceEnrollment.next_run_at)
+                    .where(CrmSequenceEnrollment.id==eid)).one()
+                if label=="foreign":
+                    if row.status!="candidate_ready" or row.current_step_order!=0 or row.completed_at is not None:
+                        raise RuntimeError("Integrated scheduler changed unauthorized enrollment")
+                elif row.status!="completed" or row.current_step_order!=1 or row.completed_at is None or row.next_run_at is not None:
+                    raise RuntimeError("Integrated completed enrollment state mismatch")
+            if owner.scalar(sa.select(Lead.stage_id).where(Lead.id==lid))!=lead_target:
+                raise RuntimeError("Integrated lead stage not committed")
+            deal=owner.execute(sa.select(Deal.stage_id,Deal.closed_at,Deal.won_reason_code,Deal.document_id)
+                .where(Deal.id==did)).one()
+            if deal.stage_id!=won or deal.closed_at is None or deal.won_reason_code!="ci-rls-won" or deal.document_id is not None:
+                raise RuntimeError("Integrated deal closure mismatch")
+            task=owner.execute(sa.select(CrmActivity.subject,CrmActivity.is_task,CrmActivity.status)
+                .where(CrmActivity.business_id==bid,CrmActivity.lead_id==lid,
+                    CrmActivity.code==f"SEQ-TASK-{cases['task']}-1")).one()
+            if tuple(task)!=("CI RLS task",True,"open"):
+                raise RuntimeError("Integrated task persistence mismatch")
+            provenance=owner.execute(sa.text(f"""SELECT action_type FROM {CLAIMS_TABLE}
+                WHERE enrollment_id IN (:notify,:sms) ORDER BY action_type"""),
+                dict(notify=cases["notify"],sms=cases["sms"])).scalars().all()
+            if provenance!=["notify_assignee","send_sms"]:
+                raise RuntimeError("Integrated provenance missing")
+            dedup=owner.execute(sa.select(CrmReminderDedup.reminder_key)
+                .where(CrmReminderDedup.business_id==bid,sa.or_(
+                    sa.and_(CrmReminderDedup.entity_type=="lead",CrmReminderDedup.entity_id==lid),
+                    sa.and_(CrmReminderDedup.entity_type=="deal",CrmReminderDedup.entity_id==did)))).scalars().all()
+            if len(dedup)!=5 or notifications!=[True] or messages!=[True] or events!=["lead","deal"]:
+                raise RuntimeError("Integrated reservation or callback inventory mismatch")
+            for table,label in ((LEAD_TABLE,"lead_stage"),(DEAL_TABLE,"deal_stage")):
+                if owner.scalar(sa.text(f"SELECT status FROM {table} WHERE business_id=:bid AND enrollment_id=:eid"),
+                        dict(bid=bid,eid=cases[label]))!="reported_success":
+                    raise RuntimeError("Integrated outbox terminal status mismatch")
+        receipt["crm_full_rls_scheduler_actions_verified"]=5
+        receipt["crm_full_rls_dispatcher_intents_verified"]=2
+        receipt["crm_full_rls_foreign_batch_refused_verified"]=True
+        receipt["crm_full_rls_no_replay_verified"]=True
+    finally:
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                # Synthetic data only: delete fixture children before retained parents.
+                for table,label in ((LEAD_TABLE,"lead_stage"),(DEAL_TABLE,"deal_stage")):
+                    owner.execute(sa.text(f"DELETE FROM {table} WHERE business_id=:bid AND enrollment_id=:eid"),
+                        dict(bid=bid,eid=cases[label]))
+                owner.execute(sa.text(f"DELETE FROM {CLAIMS_TABLE} WHERE enrollment_id IN (:notify,:sms)"),
+                    dict(notify=cases["notify"],sms=cases["sms"]))
+                owner.execute(sa.delete(CrmActivity.__table__).where(
+                    CrmActivity.business_id==bid,CrmActivity.lead_id==lid))
+                owner.execute(sa.delete(CrmReminderDedup.__table__).where(
+                    CrmReminderDedup.business_id==bid,sa.or_(
+                        sa.and_(CrmReminderDedup.entity_type=="lead",CrmReminderDedup.entity_id==lid),
+                        sa.and_(CrmReminderDedup.entity_type=="deal",CrmReminderDedup.entity_id==did))))
+                owner.execute(sa.text(f"DELETE FROM {SCHEDULER_SCOPE_TABLE} WHERE business_id=:bid"),dict(bid=bid))
+                for table,ident in reversed(parents):
+                    owner.execute(sa.delete(table).where(table.c.id==ident))
+                for privilege,kind,table in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON {kind} {table} FROM arc_clean_worker")
+                if schema_manifest(owner)!=baseline or security_manifest(owner,marker)!=security:
+                    raise RuntimeError("Integrated scheduler fixture cleanup mismatch")
+    receipt["crm_full_rls_scheduler_provider_delivery_verified"]=False
+
+
+
 def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
     """Independent login, effective ACLs and actual synthetic outbox settlement."""
     import sqlalchemy as sa
@@ -9279,9 +9478,10 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
         receipt["crm_candidate_scheduler_producer_insert_rls_verified"]=True
         receipt["crm_candidate_scheduler_mixed_parent_denials_verified"]=7
         receipt["crm_candidate_scheduler_scope_lock_and_revocation_verified"]=True
+        rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,receipt)
         receipt["crm_candidate_scheduler_base_table_rls_verified"]=True
         receipt["crm_candidate_core_rls_read_write_and_revocation_verified"]=True
-        receipt["crm_candidate_core_rls_full_scheduler_action_execution_verified"]=False
+        receipt["crm_candidate_core_rls_full_scheduler_action_execution_verified"]=True
         receipt["crm_candidate_dispatcher_effective_acl_verified"]=True
         receipt["crm_candidate_dispatcher_real_login_verified"]=True
         receipt["crm_candidate_scheduler_dispatch_denials_verified"]=5
