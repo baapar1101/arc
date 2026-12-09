@@ -7638,6 +7638,216 @@ def rehearse_unified_sequence_batch(fixture,marker,worker,ids,receipt):
 
 
 
+
+def rehearse_sequence_lifecycle_candidate(fixture,marker,worker,ids,receipt):
+    """Exercise actual candidate claims during owner-controlled lifecycle transitions."""
+    import sqlalchemy as sa
+    from datetime import datetime,timedelta
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
+        CrmReminderDedup)
+    from app.services import crm_automation_service as service
+    from app.services.crm_sequence_lifecycle_candidate import (LIFECYCLE_TABLE,
+        RUN_SIGNATURE,TRANSITION_SIGNATURE,candidate_can_run)
+    from app.services.crm_sequence_admission_candidate import (POLICY_DDL,ADMISSION_DDL,
+        POLICY_TABLE,ADMISSION_SIGNATURE,admit_deal_sequence_candidate)
+
+    receipt["phase"]="crm_sequence_lifecycle_candidate"
+    bid,uid,lid,_=ids["enabled"]
+    missing_bid,_,_,_=ids["missing"]
+    seq=CrmSequence.__table__
+    step=CrmSequenceStep.__table__
+    enr=CrmSequenceEnrollment.__table__
+    dedup=CrmReminderDedup.__table__
+    grants=[("SELECT","public.crm_sequences"),
+            ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments")]
+    cases={}
+    seq_ids=[]
+    committed=False
+    now=datetime.utcnow()
+    def factory():
+        return Session(worker,autoflush=False,expire_on_commit=False)
+    def transition(expected,target,business=bid):
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            return owner.execute(sa.text("SELECT public.arc_sequence_candidate_transition(:bid,:old,:new)"),
+                dict(bid=business,old=expected,new=target)).scalar_one()
+    def snapshot(label):
+        with fixture.connect() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            return owner.execute(sa.select(enr.c.status,enr.c.current_step_order,
+                enr.c.next_run_at,enr.c.last_error).where(enr.c.id==cases[label])).one()
+    calls=[]
+    def forbidden(*args):
+        calls.append("forbidden")
+        return False
+    def tick(label,notify=forbidden):
+        with factory() as db:
+            return service.tick_one_sequence_candidate(db,business_id=bid,enrollment_id=cases[label],
+                notify_dispatch=notify,sms_dispatch=forbidden)
+    def batch():
+        return service.tick_sequence_batch_candidate(factory,business_id=bid,
+            notify_dispatch=forbidden,sms_dispatch=forbidden)
+    def admit():
+        with factory() as db:
+            return admit_deal_sequence_candidate(db,business_id=bid,sequence_id=2147483647,
+                deal_id=2147483647)
+    empty=dict(selected=0,outcomes={},scheduling={})
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            structure=schema_manifest(owner)
+            for label in ("first","peer"):
+                sid=owner.execute(sa.insert(seq).values(business_id=bid,name="CI lifecycle "+label,
+                    is_active=True).returning(seq.c.id)).scalar_one()
+                seq_ids.append(sid)
+                for order,delay in ((1,0),(2,24)):
+                    owner.execute(sa.insert(step).values(sequence_id=sid,step_order=order,delay_hours=delay,
+                        action_type="notify_assignee",action_config={"title":"CI "+label,"message":"CI"}))
+                cases[label]=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
+                    entity_type="lead",entity_id=lid,status="candidate_ready",current_step_order=0,
+                    next_run_at=now-timedelta(minutes=1)).returning(enr.c.id)).scalar_one()
+            for privilege,table in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON TABLE {table} TO arc_clean_worker")
+            owner.exec_driver_sql(POLICY_DDL)
+            owner.exec_driver_sql(ADMISSION_DDL)
+            owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {ADMISSION_SIGNATURE} FROM PUBLIC")
+            owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {ADMISSION_SIGNATURE} TO arc_clean_worker")
+            owner.execute(sa.text(f"INSERT INTO {POLICY_TABLE}(business_id,enabled) VALUES (:bid,true)"),
+                dict(bid=bid))
+        committed=True
+        with worker.connect() as conn:
+            for sql in (f"SELECT state FROM {LIFECYCLE_TABLE} WHERE false",
+                        f"UPDATE {LIFECYCLE_TABLE} SET state='running' WHERE false",
+                        f"INSERT INTO {LIFECYCLE_TABLE}(business_id) SELECT 0 WHERE false",
+                        "SELECT public.arc_sequence_candidate_transition(0,'disabled','running')"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Unauthorized lifecycle operation allowed")
+            if conn.scalar(sa.text("SELECT public.arc_sequence_candidate_can_run(:bid)"),
+                    dict(bid=missing_bid)) is not False:
+                raise RuntimeError("Missing lifecycle policy enabled execution")
+        with worker.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
+            if conn.scalar(sa.text("SELECT public.arc_sequence_candidate_can_run(:bid)"),
+                    dict(bid=bid)) is not False:
+                raise RuntimeError("Lifecycle accepted stale isolation")
+        with factory() as holder:
+            if not candidate_can_run(holder,bid):
+                raise RuntimeError("Running lifecycle denied shared claim lock")
+            if transition("running","draining")!="missing_or_locked":
+                raise RuntimeError("Drain bypassed claim transaction lock")
+            holder.rollback()
+        if (transition("disabled","running")!="stale_state"
+                or transition("running","paused")!="invalid_transition"
+                or transition("running","draining")!="transitioned"):
+            raise RuntimeError("Lifecycle transition checks failed")
+        if (tick("first")!="scheduler_disabled_or_locked" or batch()!=empty
+                or admit()!={"status":"admission_disabled_or_locked"}):
+            raise RuntimeError("Draining lifecycle admitted new work")
+        if (transition("draining","paused")!="transitioned"
+                or transition("paused","disabled")!="transitioned"):
+            raise RuntimeError("Quiescent lifecycle could not pause and disable")
+        if tick("first")!="scheduler_disabled_or_locked" or batch()!=empty:
+            raise RuntimeError("Disabled lifecycle executed action")
+        if transition("disabled","admission_enabled")!="transitioned":
+            raise RuntimeError("Explicit admission lifecycle activation failed")
+        if (tick("first")!="scheduler_disabled_or_locked" or batch()!=empty
+                or admit()!={"status":"deal_unavailable_or_locked"}):
+            raise RuntimeError("Admission-only lifecycle mixed admission and execution")
+        if transition("admission_enabled","running")!="transitioned":
+            raise RuntimeError("Lifecycle start failed")
+        entered=Event()
+        release=Event()
+        def sender(payload):
+            row=snapshot("first")
+            if row.status!="processing" or row.next_run_at is not None or row.current_step_order!=0:
+                raise RuntimeError("Lifecycle claim not committed before callback")
+            if payload["business_id"]!=bid or payload["user_id"]!=uid:
+                raise RuntimeError("Lifecycle callback scope mismatch")
+            calls.append("first")
+            entered.set()
+            if not release.wait(15):
+                raise RuntimeError("Lifecycle callback release timeout")
+            return True
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first=pool.submit(tick,"first",sender)
+            try:
+                if not entered.wait(15):
+                    raise RuntimeError("Lifecycle callback not entered")
+                if transition("running","draining")!="transitioned":
+                    raise RuntimeError("Committed claim prevented drain")
+                if (transition("draining","paused")!="processing_unresolved"
+                        or tick("peer")!="scheduler_disabled_or_locked"
+                        or batch()!=empty or admit()!={"status":"admission_disabled_or_locked"}):
+                    raise RuntimeError("Drain did not block new work or preserve processing")
+            finally:
+                release.set()
+            if first.result(timeout=15)!="reported_success":
+                raise RuntimeError("In-flight claim could not settle during drain")
+        row=snapshot("first")
+        if row.status!="candidate_ready" or row.current_step_order!=1 or row.next_run_at is None:
+            raise RuntimeError("Drain lost successful next-step state")
+        if transition("draining","paused")!="transitioned":
+            raise RuntimeError("Settled drain could not pause")
+        with factory() as db:
+            if service.tick_notification_sequence_candidate(db,business_id=bid,
+                    enrollment_id=cases["peer"],ready_status="candidate_ready",
+                    dispatch=forbidden)!="scheduler_disabled_or_locked":
+                raise RuntimeError("Direct action bypassed paused lifecycle")
+        if batch()!=empty or calls!=["first"] or snapshot("peer").status!="candidate_ready":
+            raise RuntimeError("Paused lifecycle changed ready cohort")
+        if transition("paused","running")!="transitioned":
+            raise RuntimeError("Lifecycle resume failed")
+        def uncertain(payload):
+            calls.append("peer")
+            return False
+        if tick("peer",uncertain)!="review_required":
+            raise RuntimeError("Resumed lifecycle did not preserve uncertain result")
+        if (transition("running","draining")!="transitioned"
+                or transition("draining","paused")!="transitioned"
+                or transition("paused","disabled")!="transitioned"):
+            raise RuntimeError("Uncertain terminal review prevented safe pause")
+        if (snapshot("peer").status!="review_required" or snapshot("first").status!="candidate_ready"
+                or batch()!=empty or calls!=["first","peer"]):
+            raise RuntimeError("Disabled lifecycle reopened or adopted candidate work")
+        receipt["crm_candidate_lifecycle_default_denied_verified"]=True
+        receipt["crm_candidate_lifecycle_owner_transitions_verified"]=True
+        receipt["crm_candidate_lifecycle_claim_lock_verified"]=True
+        receipt["crm_candidate_lifecycle_admission_only_verified"]=True
+        receipt["crm_candidate_lifecycle_drain_and_settle_verified"]=True
+        receipt["crm_candidate_lifecycle_pause_resume_verified"]=True
+        receipt["crm_candidate_lifecycle_review_and_cohort_preserved_verified"]=True
+        receipt["crm_candidate_lifecycle_sql_denials_verified"]=4
+    finally:
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP FUNCTION {ADMISSION_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP TABLE {POLICY_TABLE}")
+                owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_id==lid,
+                    dedup.c.reminder_key.in_([f"seq_notify:{eid}:1" for eid in cases.values()])))
+                owner.execute(sa.delete(enr).where(enr.c.id.in_(list(cases.values()))))
+                owner.execute(sa.delete(step).where(step.c.sequence_id.in_(seq_ids)))
+                owner.execute(sa.delete(seq).where(seq.c.id.in_(seq_ids)))
+                for privilege,table in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON TABLE {table} FROM arc_clean_worker")
+                if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Lifecycle schema or ACL cleanup mismatch")
+    receipt["crm_candidate_lifecycle_verified"]=True
+    receipt["crm_candidate_lifecycle_production_wired"]=False
+    receipt["crm_candidate_lifecycle_outbox_dispatch_gated"]=False
+
+
+
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
@@ -7651,6 +7861,8 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     from adapters.db.models.crm import (CrmProcessDefinition,CrmProcessStage,Lead,
         CrmActivity,CrmReminderDedup,CrmSequence,CrmSequenceEnrollment)
     from app.services import crm_automation_service as service
+    from app.services.crm_sequence_lifecycle_candidate import (LIFECYCLE_DDL,RUN_DDL,
+        TRANSITION_DDL,LIFECYCLE_TABLE,RUN_SIGNATURE,TRANSITION_SIGNATURE)
 
     receipt["phase"]="crm_worker_contract"
     reads=("businesses","business_crm_settings","crm_leads","crm_deals","crm_activities",
@@ -7834,12 +8046,36 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
             if rows[ids["due_enrollment"]][0]!="completed" or rows[ids["due_enrollment"]][1] is None or rows[ids["future_enrollment"]][0]!="active" or rows[ids["future_enrollment"]][1] is not None:
                 raise RuntimeError("CRM committed enrollment state mismatch")
         rehearse_crm_recovery_candidate(fixture,marker,worker,ids,receipt)
-        rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt)
-        rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt)
-        rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
-        rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
-        rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt)
-        rehearse_unified_sequence_batch(fixture,marker,worker,ids,receipt)
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            lifecycle_structure=schema_manifest(owner)
+            lifecycle_security=security_manifest(owner,marker)
+            owner.exec_driver_sql(LIFECYCLE_DDL)
+            owner.exec_driver_sql(RUN_DDL)
+            owner.exec_driver_sql(TRANSITION_DDL)
+            for sig in (RUN_SIGNATURE,TRANSITION_SIGNATURE):
+                owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {sig} FROM PUBLIC")
+            owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {RUN_SIGNATURE} TO arc_clean_worker")
+            # Explicit fixture activation for previously qualified isolated routes.
+            for label in ("enabled","disabled"):
+                owner.execute(sa.text(f"INSERT INTO {LIFECYCLE_TABLE}(business_id,state) VALUES (:bid,'running')"),
+                    dict(bid=ids[label][0]))
+        try:
+            rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt)
+            rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt)
+            rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
+            rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
+            rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt)
+            rehearse_unified_sequence_batch(fixture,marker,worker,ids,receipt)
+            rehearse_sequence_lifecycle_candidate(fixture,marker,worker,ids,receipt)
+        finally:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP FUNCTION {TRANSITION_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP FUNCTION {RUN_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP TABLE {LIFECYCLE_TABLE}")
+                if schema_manifest(owner)!=lifecycle_structure or security_manifest(owner,marker)!=lifecycle_security:
+                    raise RuntimeError("Lifecycle gate cleanup mismatch")
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
