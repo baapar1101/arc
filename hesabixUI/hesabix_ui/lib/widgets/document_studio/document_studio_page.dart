@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, mapEquals;
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/api_client.dart';
 import '../../l10n/app_localizations.dart';
@@ -19,10 +21,12 @@ import 'studio_document.dart';
 import 'studio_output.dart';
 import 'studio_paint_widget.dart';
 import 'studio_render_style.dart';
+import 'studio_snapshot_codec.dart';
 import 'studio_style_labels.dart';
 
 part 'studio_inspector.dart';
 part 'studio_canvas_appearance.dart';
+part 'studio_persistence.dart';
 
 typedef _Json = Map<String, dynamic>;
 
@@ -68,8 +72,9 @@ class DocumentStudioPage extends StatefulWidget {
 
 class _DocumentStudioPageState extends State<DocumentStudioPage> {
   late final _api = widget.api ?? ApiClient();
-  final _drafts = <String, StudioDocument>{};
-  StudioDocument _document = StudioDocument();
+  final _drafts = <String, _StudioDraft>{};
+  _StudioDraft _draft = _StudioDraft();
+  StudioDocument get _document => _draft.document;
   final _search = TextEditingController();
   final _text = _StudioTextController();
   final _searchFocus = FocusNode();
@@ -98,6 +103,10 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
   bool _showTree = true;
   bool _showProperties = true;
   bool _pdfBusy = false;
+  bool _persistenceBusy = false;
+  bool _persistenceLoading = false;
+  bool _confirmingLeave = false;
+  bool _allowLeaving = false;
   int _loadVersion = 0;
 
   AppLocalizations get _t => AppLocalizations.of(context);
@@ -161,17 +170,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
     setState(() {
       _error = null;
       _catalog = null;
-      _editing = null;
-      _pick = null;
-      _clipboard = null;
-      _pasteHint = null;
-      _pasteEdge = null;
-      _styleSelection = null;
-      _tableRegion = 'common';
-      _formatField = null;
-      _hovered = null;
-      _dragging = null;
-      _resize = null;
+      _clearCanvasInteraction();
       _scope = scope;
     });
     try {
@@ -204,12 +203,26 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
       setState(() {
         _scope = active;
         _catalog = catalog;
-        _document = _drafts.putIfAbsent(active.id, StudioDocument.new);
+        _draft = _drafts.putIfAbsent(active.id, _StudioDraft.new);
       });
     } catch (error) {
       if (!mounted || version != _loadVersion) return;
       setState(() => _error = ErrorExtractor.userMessage(error, _t));
     }
+  }
+
+  void _clearCanvasInteraction() {
+    _editing = null;
+    _pick = null;
+    _clipboard = null;
+    _pasteHint = null;
+    _pasteEdge = null;
+    _styleSelection = null;
+    _tableRegion = 'common';
+    _formatField = null;
+    _hovered = null;
+    _dragging = null;
+    _resize = null;
   }
 
   String _kind(StudioKind kind) => switch (kind) {
@@ -568,7 +581,9 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
   }
 
   KeyEventResult _studioKey(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent || _pick != null) return KeyEventResult.ignored;
+    if (event is! KeyDownEvent || _pick != null || _persistenceBusy) {
+      return KeyEventResult.ignored;
+    }
     final focused = FocusManager.instance.primaryFocus?.context;
     if (_textFocus.hasFocus ||
         _searchFocus.hasFocus ||
@@ -793,7 +808,7 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
               ),
             ),
             Tooltip(
-              message: _t.docStudioSampleLimitations,
+              message: _t.docStudioPersistenceLimitations,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: _studioSelected,
@@ -2194,8 +2209,16 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
       children: [
         if (catalog != null)
           ExcludeFocus(excluding: pick != null, child: _toolbar()),
+        if (catalog != null)
+          ExcludeFocus(
+            excluding: pick != null,
+            child: IgnorePointer(
+              ignoring: pick != null,
+              child: _persistenceToolbar(),
+            ),
+          ),
         if (catalog != null) const Divider(height: 1, color: _studioBorder),
-        if (_pdfBusy) const LinearProgressIndicator(),
+        if (_pdfBusy || _persistenceLoading) const LinearProgressIndicator(),
         Expanded(
           child: catalog == null
               ? Center(
@@ -2271,64 +2294,78 @@ class _DocumentStudioPageState extends State<DocumentStudioPage> {
       ],
     );
     final theme = Theme.of(context);
-    return Theme(
-      data: theme.copyWith(
-        brightness: Brightness.light,
-        colorScheme: const ColorScheme.light(
-          primary: _studioAccent,
-          onPrimary: Colors.white,
-          primaryContainer: _studioSelected,
-          onPrimaryContainer: _studioInk,
-          surface: Colors.white,
-          onSurface: _studioInk,
-          outline: _studioBorder,
-        ),
-        textTheme: theme.textTheme.apply(
-          bodyColor: _studioInk,
-          displayColor: _studioInk,
-        ),
-        visualDensity: VisualDensity.compact,
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        iconButtonTheme: IconButtonThemeData(
-          style: IconButton.styleFrom(
-            iconSize: 17,
-            minimumSize: const Size(32, 32),
-            padding: const EdgeInsets.all(4),
+    return PopScope<void>(
+      canPop:
+          _allowLeaving ||
+          !_persistenceBusy && !_drafts.values.any((draft) => draft.dirty),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_leaveStudio());
+      },
+      child: Theme(
+        data: theme.copyWith(
+          brightness: Brightness.light,
+          colorScheme: const ColorScheme.light(
+            primary: _studioAccent,
+            onPrimary: Colors.white,
+            primaryContainer: _studioSelected,
+            onPrimaryContainer: _studioInk,
+            surface: Colors.white,
+            onSurface: _studioInk,
+            outline: _studioBorder,
+          ),
+          textTheme: theme.textTheme.apply(
+            bodyColor: _studioInk,
+            displayColor: _studioInk,
+          ),
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          iconButtonTheme: IconButtonThemeData(
+            style: IconButton.styleFrom(
+              iconSize: 17,
+              minimumSize: const Size(32, 32),
+              padding: const EdgeInsets.all(4),
+            ),
           ),
         ),
-      ),
-      child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): () {
-            if (_pick != null) {
-              _closePicker();
-            } else if (_editing != null) {
-              setState(() => _editing = null);
-            }
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): () {
+              if (_pick != null) {
+                _closePicker();
+              } else if (_editing != null) {
+                setState(() => _editing = null);
+              }
+            },
           },
-        },
-        child: Focus(
-          autofocus: true,
-          onKeyEvent: _studioKey,
-          child: Scaffold(
-            backgroundColor: const Color(0xffe9eef1),
-            appBar: AppBar(
-              title: Text(
-                _t.docStudioTitle,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+          child: Focus(
+            autofocus: true,
+            onKeyEvent: _studioKey,
+            child: Scaffold(
+              backgroundColor: const Color(0xffe9eef1),
+              appBar: AppBar(
+                title: Text(
+                  _t.docStudioTitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
+                toolbarHeight: 46,
+                backgroundColor: _studioInk,
+                foregroundColor: Colors.white,
               ),
-              toolbarHeight: 46,
-              backgroundColor: _studioInk,
-              foregroundColor: Colors.white,
-            ),
-            body: LayoutBuilder(
-              builder: (context, size) => size.maxWidth < 850
-                  ? Center(child: Text(_t.docStudioDesktopOnly))
-                  : editor,
+              body: LayoutBuilder(
+                builder: (context, size) => size.maxWidth < 850
+                    ? Center(child: Text(_t.docStudioDesktopOnly))
+                    : ExcludeFocus(
+                        excluding: _persistenceBusy,
+                        child: IgnorePointer(
+                          ignoring: _persistenceBusy,
+                          child: editor,
+                        ),
+                      ),
+              ),
             ),
           ),
         ),

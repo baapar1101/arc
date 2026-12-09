@@ -76,7 +76,148 @@ class _Api implements ApiClient {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _DraftApi extends _Api {
+  Map<String, dynamic>? stored;
+  final requestIds = <String>[];
+  bool failFirst = true;
+
+  Response<T> _response<T>(String path, Object body) => Response(
+    requestOptions: RequestOptions(path: path),
+    data: body as T,
+  );
+
+  @override
+  Future<Response<T>> get<T>(
+    String path, {
+    Map<String, dynamic>? query,
+    Options? options,
+    CancelToken? cancelToken,
+    ResponseType? responseType,
+  }) async {
+    if (path.endsWith('/document-studio/designs')) {
+      return _response(path, {
+        'items': [?stored],
+      });
+    }
+    if (path.endsWith('/document-studio/designs/17')) {
+      return _response(path, stored!);
+    }
+    return super.get<T>(path, query: query);
+  }
+
+  @override
+  Future<Response<T>> post<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    Options? options,
+    CancelToken? cancelToken,
+    ResponseType? responseType,
+    ProgressCallback? onSendProgress,
+  }) async {
+    expect(options?.extra?[ApiClient.preserveRequestText], isTrue);
+    final request = data as Map;
+    requestIds.add(request['request_id'] as String);
+    if (failFirst) {
+      failFirst = false;
+      throw DioException.connectionError(
+        requestOptions: RequestOptions(path: path),
+        reason: 'fixture offline',
+      );
+    }
+    return _response(
+      path,
+      stored = {
+        'id': 17,
+        'version': 1,
+        'name': request['name'],
+        'design': request['design'],
+      },
+    );
+  }
+
+  @override
+  Future<Response<T>> put<T>(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+    Options? options,
+    CancelToken? cancelToken,
+  }) async {
+    expect(options?.extra?[ApiClient.preserveRequestText], isTrue);
+    expect(path, endsWith('/document-studio/designs/17'));
+    expect((data as Map)['expected_version'], 1);
+    final request = RequestOptions(path: path);
+    throw DioException.badResponse(
+      statusCode: 409,
+      requestOptions: request,
+      response: Response(requestOptions: request, statusCode: 409),
+    );
+  }
+}
+
 void main() {
+  testWidgets(
+    'keeps unsaved work on failed and stale saves and opens a saved design',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1400, 960));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final t = lookupAppLocalizations(const Locale('en'));
+      final api = _DraftApi();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DocumentStudioPage(businessId: 7, api: api),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder finder) async {
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.byTooltip(t.docStudioSuggested));
+      final node = find.bySemanticsIdentifier('studio-tree-1');
+      final save = find.text(t.docStudioSaveDesign);
+      Future<void> saveNamed({required bool fill}) async {
+        await tap(save);
+        final name = find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextFormField),
+        );
+        if (fill) {
+          await tester.enterText(name, 'نمونهٔ ذخیرهٔ ۳');
+          await tester.pump();
+        } else {
+          expect(find.text('نمونهٔ ذخیرهٔ ۳'), findsOneWidget);
+        }
+        await tap(save.last);
+      }
+
+      await saveNamed(fill: true);
+      expect(find.text(t.docStudioSaveFailed), findsOneWidget);
+      expect(node, findsOneWidget);
+      await saveNamed(fill: false);
+      expect(api.requestIds.length, 2);
+      expect(api.requestIds.toSet(), hasLength(1));
+      await tap(find.text(t.docStudioNewDesign));
+      expect(node, findsNothing);
+      await tap(find.text(t.docStudioOpenSaved));
+      await tap(find.text('نمونهٔ ذخیرهٔ ۳'));
+      expect(node, findsOneWidget);
+      await tap(find.byTooltip(t.docStudioSuggested));
+      await tap(save);
+      expect(find.text(t.docStudioSaveConflict), findsOneWidget);
+      expect(find.bySemanticsIdentifier('studio-tree-8'), findsOneWidget);
+      await tap(find.text(t.docStudioOpenSaved));
+      await tap(find.text('نمونهٔ ذخیرهٔ ۳').last);
+      expect(find.text(t.docStudioDiscardQuestion), findsOneWidget);
+      await tap(find.text(t.cancel));
+      expect(find.bySemanticsIdentifier('studio-tree-8'), findsOneWidget);
+    },
+  );
+
   testWidgets('keeps the canvas and undo history scoped to the report', (
     tester,
   ) async {
@@ -91,7 +232,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byTooltip(t.docStudioSampleLimitations), findsOneWidget);
+    expect(find.byTooltip(t.docStudioPersistenceLimitations), findsOneWidget);
     await tester.tap(find.byTooltip(t.docStudioSuggested));
     await tester.pumpAndSettle();
     expect(find.bySemanticsIdentifier('studio-tree-1'), findsOneWidget);

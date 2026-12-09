@@ -99350,6 +99350,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move column later'**
   String get studioDesignMoveLater;
+
+  /// No description provided for @docStudioPersistenceLimitations.
+  ///
+  /// In en, this message translates to:
+  /// **'The studio uses sample data. Saved designs open in this business and document type. Live records, default printing, and multipage layout are unavailable in this version.'**
+  String get docStudioPersistenceLimitations;
+
+  /// No description provided for @docStudioUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled design'**
+  String get docStudioUntitled;
+
+  /// No description provided for @docStudioNewDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'New design'**
+  String get docStudioNewDesign;
+
+  /// No description provided for @docStudioOpenSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Open saved design'**
+  String get docStudioOpenSaved;
+
+  /// No description provided for @docStudioSaveDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Save design'**
+  String get docStudioSaveDesign;
+
+  /// No description provided for @docStudioDesignName.
+  ///
+  /// In en, this message translates to:
+  /// **'Design name'**
+  String get docStudioDesignName;
+
+  /// No description provided for @docStudioNoSavedDesigns.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no saved designs for this document type.'**
+  String get docStudioNoSavedDesigns;
+
+  /// No description provided for @docStudioUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get docStudioUnsaved;
+
+  /// No description provided for @docStudioDiscardQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'This design has unsaved changes. Discard them?'**
+  String get docStudioDiscardQuestion;
+
+  /// No description provided for @docStudioDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get docStudioDiscard;
+
+  /// No description provided for @docStudioSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Design saved.'**
+  String get docStudioSaved;
+
+  /// No description provided for @docStudioRetryNewerChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'The design was recovered. Save again to store your latest changes.'**
+  String get docStudioRetryNewerChanges;
+
+  /// No description provided for @docStudioSaveConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version was saved. Your edits are still on the canvas. Open the design again to see the latest version.'**
+  String get docStudioSaveConflict;
+
+  /// No description provided for @docStudioSaveForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You need permission to edit report templates to access studio designs.'**
+  String get docStudioSaveForbidden;
+
+  /// No description provided for @docStudioSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.'**
+  String get docStudioSaveFailed;
+
+  /// No description provided for @docStudioOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved designs could not be opened. The current design remains on the canvas.'**
+  String get docStudioOpenFailed;
+
+  /// No description provided for @docStudioUnsupportedDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'This design version is unsupported. The saved design has been preserved.'**
+  String get docStudioUnsupportedDesign;
+
+  /// No description provided for @docStudioInvalidDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'The design has an invalid structure. The saved design has been preserved.'**
+  String get docStudioInvalidDesign;
 }
 
 class _AppLocalizationsDelegate
