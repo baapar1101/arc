@@ -8868,7 +8868,9 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
     from sqlalchemy.exc import DBAPIError
     from app.services.crm_sequence_schema_migration_candidate import (
         TABLES,ROUTINES,LEAD_TABLE,DEAL_TABLE,DISPATCHER_SCOPE_TABLE,
-        install_candidate_schema,remove_empty_candidate_schema)
+        SCHEDULER_SCOPE_TABLE,PRODUCER_POLICIES,install_candidate_schema,remove_empty_candidate_schema)
+    from app.services.crm_sequence_processing_recovery_candidate import CLAIMS_TABLE
+    from app.services.crm_sequence_admission_candidate import POLICY_TABLE
     from app.services.crm_sequence_lifecycle_candidate import LIFECYCLE_TABLE
     from app.services.crm_stage_outbox_candidate import dispatch_stage_intent_candidate
     from adapters.db.models.crm import (CrmProcessStage,CrmProcessDefinition,CrmSequence,
@@ -8895,6 +8897,21 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 owner.execute(sa.text(f"""DELETE FROM {DISPATCHER_SCOPE_TABLE}
                     WHERE business_id=:bid AND login_oid=(SELECT oid FROM pg_roles WHERE rolname=:login)"""),
                     dict(bid=business,login=login))
+    def scheduler_bind(business,enabled=True):
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            if enabled:
+                owner.execute(sa.text(f"""INSERT INTO {SCHEDULER_SCOPE_TABLE}(login_oid,business_id)
+                    SELECT oid,:bid FROM pg_roles WHERE rolname='arc_clean_worker_login'"""),dict(bid=business))
+            else:
+                owner.execute(sa.text(f"""DELETE FROM {SCHEDULER_SCOPE_TABLE} WHERE business_id=:bid
+                    AND login_oid=(SELECT oid FROM pg_roles WHERE rolname='arc_clean_worker_login')"""),dict(bid=business))
+    def can_run(business):
+        with worker.begin() as conn:
+            return conn.scalar(sa.text("SELECT public.arc_sequence_candidate_can_run(:bid)"),dict(bid=business))
+    def admit(business):
+        with worker.begin() as conn:
+            return conn.scalar(sa.text("SELECT public.arc_admit_deal_sequence_candidate(:bid,2147483647,2147483647)"),dict(bid=business))
     def assert_denials(conn,statements):
         for sql in statements:
             try:
@@ -8911,6 +8928,14 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
             baseline=schema_manifest(owner)
             security=security_manifest(owner,marker)
             install_candidate_schema(owner)
+            for table in PRODUCER_POLICIES:
+                row=owner.execute(sa.text("""SELECT c.relrowsecurity,c.relforcerowsecurity,
+                    (SELECT count(*) FROM pg_policy p WHERE p.polrelid=c.oid AND p.polcmd='a')
+                    FROM pg_class c WHERE c.oid=CAST(:table AS regclass)"""),dict(table=table)).one()
+                if tuple(row)!=(True,False,1):
+                    raise RuntimeError("Producer INSERT policy missing")
+            for business in (bid,other_bid):
+                owner.execute(sa.text(f"INSERT INTO {POLICY_TABLE}(business_id,enabled) VALUES (:bid,true)"),dict(bid=business))
             owner.execute(sa.text(f"INSERT INTO {LIFECYCLE_TABLE}(business_id,state) VALUES (:bid,'running')"),
                 dict(bid=bid))
             owner.execute(sa.text(f"INSERT INTO {LIFECYCLE_TABLE}(business_id,state) VALUES (:bid,'running')"),
@@ -8946,7 +8971,59 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
             deal_seq=seed(CrmSequence,business_id=bid,name="CI dispatcher deal",is_active=True)
             deal_eid=seed(CrmSequenceEnrollment,business_id=bid,sequence_id=deal_seq,
                 entity_type="deal",entity_id=did,status="completed",current_step_order=1)
+            seq_id=owner.scalar(sa.text("SELECT sequence_id FROM public.crm_sequence_enrollments WHERE id=:eid"),dict(eid=eid))
+            from adapters.db.models.crm import CrmReminderDedup
+            dedup_id=seed(CrmReminderDedup,business_id=bid,entity_type="lead",entity_id=lid,
+                reminder_key=f"seq_notify:{eid}:1")
         committed=True
+        lead_insert=sa.text(f"""INSERT INTO {LEAD_TABLE}
+            (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at)
+            VALUES (:bid,:eid,:ord,:lid,:old,:new,pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')""")
+        deal_insert=sa.text(f"""INSERT INTO {DEAL_TABLE}
+            (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,closure_kind,reason_code,created_at)
+            VALUES (:bid,:eid,:ord,:did,:old,:new,'won','ci-won',pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')""")
+        claim_insert=sa.text(f"""INSERT INTO {CLAIMS_TABLE}
+            (business_id,enrollment_id,sequence_id,entity_id,prior_order,step_order,dedup_id,action_type)
+            VALUES (:bid,:eid,:sid,:lid,0,1,:dedup,'notify_assignee')""")
+        own_lead=dict(bid=bid,eid=eid,ord=2,lid=lid,old=base[1],new=new_stage)
+        foreign_lead=dict(bid=other_bid,eid=other_eid,ord=2,lid=other_lid,old=other_base[1],new=other_stage)
+        own_deal=dict(bid=bid,eid=deal_eid,ord=2,did=did,old=deal_old,new=deal_new)
+        own_claim=dict(bid=bid,eid=eid,sid=seq_id,lid=lid,dedup=dedup_id)
+        def refuse_insert(conn,statement,params):
+            try:
+                with conn.begin_nested():
+                    conn.execute(statement,params)
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="42501": raise
+            else: raise RuntimeError("Unbound scheduler producer insert succeeded")
+        if can_run(bid) is not False or admit(bid)!={"status":"admission_disabled_or_locked"}:
+            raise RuntimeError("Unbound scheduler passed lifecycle or admission")
+        with worker.begin() as conn:
+            for statement,params in ((lead_insert,own_lead),(deal_insert,own_deal),(claim_insert,own_claim)):
+                refuse_insert(conn,statement,params)
+            assert_denials(conn,(f"SELECT * FROM {SCHEDULER_SCOPE_TABLE}",
+                f"DELETE FROM {SCHEDULER_SCOPE_TABLE} WHERE false",
+                "SELECT public.arc_sequence_candidate_lifecycle_running(0)"))
+        scheduler_bind(bid)
+        if can_run(bid) is not True or can_run(other_bid) is not False:
+            raise RuntimeError("Scheduler tenant binding lifecycle mismatch")
+        if admit(bid)!={"status":"deal_unavailable_or_locked"} or admit(other_bid)!={"status":"admission_disabled_or_locked"}:
+            raise RuntimeError("Scheduler admission scope mismatch")
+        with worker.begin() as conn:
+            conn.execute(sa.text("SELECT set_config('arc.business_id',:bid,true)"),dict(bid=str(other_bid)))
+            refuse_insert(conn,lead_insert,foreign_lead)
+            if conn.scalar(sa.text("SELECT public.arc_sequence_candidate_can_run(:bid)"),dict(bid=other_bid)) is not False:
+                raise RuntimeError("Scheduler tenant GUC spoof allowed")
+            conn.execute(claim_insert,own_claim)
+        with fixture.connect() as blocker:
+            check_fixture(blocker,marker,require_empty=False)
+            blocker.execute(sa.text(f"SELECT business_id FROM {SCHEDULER_SCOPE_TABLE} WHERE business_id=:bid FOR UPDATE"),
+                dict(bid=bid)).one()
+            if can_run(bid) is not False: raise RuntimeError("Scheduler bypassed locked scope")
+            with worker.begin() as conn:
+                refuse_insert(conn,lead_insert,own_lead)
+            blocker.rollback()
+        scheduler_bind(other_bid)
         with worker.begin() as conn:
             assert_denials(conn,(
                 "SELECT public.arc_lead_stage_claim_candidate(0,0,0)",
@@ -8967,6 +9044,13 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,closure_kind,reason_code,created_at)
                 VALUES (:bid,:eid,1,:did,:old,:new,'won','ci-won',pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')"""),
                 dict(bid=bid,eid=deal_eid,did=did,old=deal_old,new=deal_new))
+        scheduler_bind(other_bid,False)
+        scheduler_bind(bid,False)
+        if can_run(bid) is not False or can_run(other_bid) is not False:
+            raise RuntimeError("Revoked scheduler scope retained access")
+        with worker.begin() as conn:
+            refuse_insert(conn,lead_insert,own_lead)
+            refuse_insert(conn,deal_insert,own_deal)
         with dispatcher.connect() as conn:
             identity=conn.execute(sa.text("""SELECT current_database(),current_user,session_user,
                 pg_get_userbyid(d.datdba),shobj_description(d.oid,'pg_database'),
@@ -9087,6 +9171,11 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                     or deal_row.status!="reported_success" or deal_row.claimed_at is None
                     or deal_row.finished_at is None or calls!=["lead","deal"]):
                 raise RuntimeError("Separated dispatcher did not settle durable intent")
+        receipt["crm_candidate_scheduler_scope_default_denied_verified"]=True
+        receipt["crm_candidate_scheduler_scope_admission_and_run_verified"]=True
+        receipt["crm_candidate_scheduler_producer_insert_rls_verified"]=True
+        receipt["crm_candidate_scheduler_scope_lock_and_revocation_verified"]=True
+        receipt["crm_candidate_scheduler_base_table_rls_verified"]=False
         receipt["crm_candidate_dispatcher_effective_acl_verified"]=True
         receipt["crm_candidate_dispatcher_real_login_verified"]=True
         receipt["crm_candidate_scheduler_dispatch_denials_verified"]=5
@@ -9109,6 +9198,9 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 owner.execute(sa.text(f"DELETE FROM {DEAL_TABLE} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"),dict(bid=bid,eid=deal_eid))
                 owner.execute(sa.text(f"DELETE FROM {DISPATCHER_SCOPE_TABLE} WHERE business_id IN (:bid,:other)"),dict(bid=bid,other=other_bid))
                 owner.execute(sa.text(f"DELETE FROM {LIFECYCLE_TABLE} WHERE business_id IN (:bid,:other)"),dict(bid=bid,other=other_bid))
+                owner.execute(sa.text(f"DELETE FROM {CLAIMS_TABLE} WHERE enrollment_id=:eid"),dict(eid=eid))
+                owner.execute(sa.text(f"DELETE FROM {SCHEDULER_SCOPE_TABLE} WHERE business_id IN (:bid,:other)"),dict(bid=bid,other=other_bid))
+                owner.execute(sa.text(f"DELETE FROM {POLICY_TABLE} WHERE business_id IN (:bid,:other)"),dict(bid=bid,other=other_bid))
                 for table,ident in reversed(parents):
                     owner.execute(sa.delete(table).where(table.c.id==ident))
                 owner.execute(sa.delete(CrmProcessStage.__table__).where(CrmProcessStage.__table__.c.id==new_stage))
