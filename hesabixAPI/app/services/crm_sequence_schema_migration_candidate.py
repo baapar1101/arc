@@ -87,7 +87,52 @@ DISPATCHER_SCOPE_DDL="""CREATE TABLE public.crm_sequence_candidate_dispatcher_sc
     PRIMARY KEY (login_oid,business_id)
 )"""
 
+SCHEDULER_SCOPE_TABLE="public.crm_sequence_candidate_scheduler_scope"
+SCHEDULER_SCOPE_DDL="""CREATE TABLE public.crm_sequence_candidate_scheduler_scope (
+    login_oid oid NOT NULL,
+    business_id integer NOT NULL REFERENCES public.businesses(id),
+    PRIMARY KEY (login_oid,business_id)
+)"""
+SCHEDULER_SCOPE_SIGNATURE="public.arc_sequence_candidate_scheduler_scope(integer)"
+SCHEDULER_GUARD_DDL="""CREATE FUNCTION public.arc_sequence_candidate_scheduler_scope(p_business integer)
+    RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path=pg_catalog,pg_temp AS $fn$
+    BEGIN
+        IF pg_catalog.current_setting('transaction_isolation')<>'read committed' THEN
+            RETURN false;
+        END IF;
+        PERFORM 1 FROM public.crm_sequence_candidate_scheduler_scope s
+            JOIN pg_catalog.pg_roles r ON r.oid=s.login_oid
+            WHERE s.business_id=p_business AND r.rolname=SESSION_USER AND r.rolcanlogin
+            FOR SHARE OF s SKIP LOCKED;
+        RETURN FOUND;
+    END;
+    $fn$"""
+INTERNAL_RUN_SIGNATURE="public.arc_sequence_candidate_lifecycle_running(integer)"
+INTERNAL_RUN_DDL=lifecycle.RUN_DDL.replace(
+    "public.arc_sequence_candidate_can_run(", "public.arc_sequence_candidate_lifecycle_running(")
+SCOPED_RUN_DDL="""CREATE FUNCTION public.arc_sequence_candidate_can_run(p_business integer)
+    RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path=pg_catalog,pg_temp AS $fn$
+    BEGIN
+        IF public.arc_sequence_candidate_scheduler_scope(p_business) IS DISTINCT FROM true THEN
+            RETURN false;
+        END IF;
+        RETURN public.arc_sequence_candidate_lifecycle_running(p_business);
+    END;
+    $fn$"""
+SCOPED_ADMISSION_DDL=admission.ADMISSION_DDL.replace(
+    "        SELECT state INTO v_state",
+    """        IF public.arc_sequence_candidate_scheduler_scope(p_business) IS DISTINCT FROM true THEN
+            RETURN pg_catalog.jsonb_build_object('status','admission_disabled_or_locked');
+        END IF;
+        SELECT state INTO v_state""")
+# These policies constrain direct producer inserts; the existing CRM tables
+# and the worker's pre-existing CRUD grants are deliberately not changed.
+PRODUCER_POLICIES=(LEAD_TABLE,DEAL_TABLE,processing.CLAIMS_TABLE)
+
 TABLES=(
+    (SCHEDULER_SCOPE_TABLE,SCHEDULER_SCOPE_DDL),
     (DISPATCHER_SCOPE_TABLE,DISPATCHER_SCOPE_DDL),
     (lifecycle.LIFECYCLE_TABLE,lifecycle.LIFECYCLE_DDL),
     (admission.POLICY_TABLE,admission.POLICY_DDL),
@@ -98,10 +143,13 @@ TABLES=(
     (resolution.RESOLUTION_AUDIT_TABLE,resolution.RESOLUTION_AUDIT_DDL),
 )
 ROUTINES=(
-    (lifecycle.RUN_SIGNATURE,lifecycle.RUN_DDL,"arc_clean_worker"),
+    (SCHEDULER_SCOPE_SIGNATURE,SCHEDULER_GUARD_DDL,"arc_clean_worker"),
+    (INTERNAL_RUN_SIGNATURE,INTERNAL_RUN_DDL,None),
+    (lifecycle.RUN_SIGNATURE,SCOPED_RUN_DDL,"arc_clean_worker"),
     (lifecycle.TRANSITION_SIGNATURE,STRICT_TRANSITION_DDL,None),
-    (admission.ADMISSION_SIGNATURE,admission.ADMISSION_DDL,"arc_clean_worker"),
-    *((sig,ddl,"arc_clean_dispatcher") for kind in ("lead","deal")
+    (admission.ADMISSION_SIGNATURE,SCOPED_ADMISSION_DDL,"arc_clean_worker"),
+    *((sig,ddl.replace("public.arc_sequence_candidate_can_run(",
+        "public.arc_sequence_candidate_lifecycle_running("),"arc_clean_dispatcher") for kind in ("lead","deal")
       for sig,ddl in stage_outbox_routine_specs(kind,scoped_dispatcher=True)),
     (processing.RESOLVE_SIGNATURE,processing.RESOLVE_DDL,"arc_clean_runtime"),
     (admin.READ_SIGNATURE,admin.READ_DDL,"arc_clean_runtime"),
@@ -131,6 +179,8 @@ def install_candidate_schema(conn):
     for role in ("arc_clean_worker","arc_clean_runtime","arc_clean_dispatcher"):
         if not conn.exec_driver_sql(f"SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='{role}' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND NOT rolbypassrls)").scalar_one():
             raise RuntimeError("Missing or elevated candidate capability role")
+    if SCOPED_ADMISSION_DDL==admission.ADMISSION_DDL or INTERNAL_RUN_DDL==lifecycle.RUN_DDL:
+        raise RuntimeError("Scheduler scope transformation mismatch")
     for table,ddl in TABLES:
         conn.exec_driver_sql(ddl)
         conn.exec_driver_sql(f"REVOKE ALL ON TABLE {table} FROM PUBLIC")
@@ -139,6 +189,11 @@ def install_candidate_schema(conn):
         conn.exec_driver_sql(f"REVOKE ALL ON FUNCTION {sig} FROM PUBLIC")
         if role is not None:
             conn.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {sig} TO {role}")
+    for table in PRODUCER_POLICIES:
+        conn.exec_driver_sql(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
+        conn.exec_driver_sql(f"""CREATE POLICY arc_candidate_producer_insert ON {table}
+            FOR INSERT TO arc_clean_worker
+            WITH CHECK (public.arc_sequence_candidate_scheduler_scope(business_id))""")
     conn.exec_driver_sql(f"""GRANT INSERT (business_id,enrollment_id,sequence_id,entity_id,
         prior_order,step_order,dedup_id,action_type) ON {processing.CLAIMS_TABLE} TO arc_clean_worker""")
     conn.exec_driver_sql(f"""GRANT INSERT (business_id,enrollment_id,step_order,lead_id,
@@ -171,6 +226,8 @@ def remove_empty_candidate_schema(conn):
         WHERE left(reminder_key,18)='seq_sms_candidate:'
            OR left(reminder_key,11)='seq_notify:')""").scalar_one():
         raise RuntimeError("Candidate downgrade refused: potential dispatch history")
+    for table in PRODUCER_POLICIES:
+        conn.exec_driver_sql(f"DROP POLICY arc_candidate_producer_insert ON {table}")
     for sig,_,_ in reversed(ROUTINES):
         conn.exec_driver_sql(f"DROP FUNCTION {sig}")
     for name,_ in reversed(TABLES):
