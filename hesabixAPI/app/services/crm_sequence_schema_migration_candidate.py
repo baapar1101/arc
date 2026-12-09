@@ -200,6 +200,12 @@ CORE_SCOPE_TABLES={
     "public.crm_reminder_dedup":("SELECT","INSERT"),
     "public.crm_leads":("SELECT","UPDATE"),
     "public.crm_deals":("SELECT","UPDATE"),
+    "public.crm_activities":("SELECT","INSERT"),
+    "public.crm_process_definitions":("SELECT",),
+    "public.crm_process_stages":("SELECT",),
+    "public.crm_close_reasons":("SELECT",),
+    # Only existing person read ACLs are usable; no new grants.
+    "public.persons":("SELECT",),
 }
 STEP_SCOPE_SIGNATURE="public.arc_sequence_candidate_step_scope(integer)"
 STEP_SCOPE_DDL="""CREATE FUNCTION public.arc_sequence_candidate_step_scope(p_sequence integer)
@@ -214,6 +220,41 @@ STEP_SCOPE_DDL="""CREATE FUNCTION public.arc_sequence_candidate_step_scope(p_seq
     $fn$"""
 
 
+PROCESS_SCOPE_SIGNATURE="public.arc_sequence_candidate_process_scope(integer)"
+PROCESS_SCOPE_DDL="""CREATE FUNCTION public.arc_sequence_candidate_process_scope(p_process integer)
+    RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path=pg_catalog,pg_temp AS $fn$
+    DECLARE v_business integer;
+    BEGIN
+        SELECT business_id INTO v_business FROM public.crm_process_definitions WHERE id=p_process;
+        IF NOT FOUND THEN RETURN false; END IF;
+        RETURN public.arc_sequence_candidate_scheduler_scope(v_business);
+    END;
+    $fn$"""
+ACTIVITY_SCOPE_SIGNATURE="public.arc_sequence_candidate_validate_task(integer,integer,integer,integer)"
+ACTIVITY_SCOPE_DDL="""CREATE FUNCTION public.arc_sequence_candidate_validate_task(
+    p_business integer,p_lead integer,p_actor integer,p_assignee integer)
+    RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path=pg_catalog,pg_temp AS $fn$
+    BEGIN
+        IF public.arc_sequence_candidate_scheduler_scope(p_business) IS DISTINCT FROM true THEN
+            RETURN false;
+        END IF;
+        RETURN EXISTS (SELECT 1 FROM public.crm_leads l
+            JOIN public.businesses b ON b.id=l.business_id
+            WHERE l.id=p_lead AND l.business_id=p_business AND l.person_id IS NULL
+              AND b.deleted_at IS NULL AND b.owner_id=p_actor
+              AND (l.assigned_to_user_id IS NULL OR l.assigned_to_user_id=b.owner_id)
+              AND p_assignee IS NOT DISTINCT FROM l.assigned_to_user_id);
+    END;
+    $fn$"""
+ACTIVITY_INSERT_CHECK="""public.arc_sequence_candidate_validate_task(
+    business_id,lead_id,created_by_user_id,assigned_to_user_id)
+    AND person_id IS NULL AND deal_id IS NULL AND telephony_call_id IS NULL
+    AND activity_type='task' AND is_task IS TRUE AND status='open'
+    AND completed_at IS NULL"""
+
+
 def _preflight_core_rls(conn):
     for table in sorted(CORE_SCOPE_TABLES):
         conn.exec_driver_sql(f"LOCK TABLE {table} IN ACCESS EXCLUSIVE MODE NOWAIT")
@@ -226,11 +267,14 @@ def _preflight_core_rls(conn):
 
 def _install_core_rls(conn):
     for table,commands in CORE_SCOPE_TABLES.items():
-        expr=("public.arc_sequence_candidate_step_scope(sequence_id)" if table.endswith(".crm_sequence_steps")
-            else "public.arc_sequence_candidate_scheduler_scope(business_id)")
+        expr={
+            "public.crm_sequence_steps":"public.arc_sequence_candidate_step_scope(sequence_id)",
+            "public.crm_process_stages":"public.arc_sequence_candidate_process_scope(process_definition_id)",
+        }.get(table,"public.arc_sequence_candidate_scheduler_scope(business_id)")
         conn.exec_driver_sql(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
         for command in commands:
-            clauses=(f"WITH CHECK ({expr})" if command=="INSERT" else
+            check=(ACTIVITY_INSERT_CHECK if table=="public.crm_activities" and command=="INSERT" else expr)
+            clauses=(f"WITH CHECK ({check})" if command=="INSERT" else
                 f"USING ({expr})"+(f" WITH CHECK ({expr})" if command=="UPDATE" else ""))
             conn.exec_driver_sql(f"""CREATE POLICY arc_candidate_core_{command.lower()}
                 ON {table} FOR {command} TO arc_clean_worker {clauses}""")
@@ -265,6 +309,8 @@ TABLES=(
 ROUTINES=(
     (SCHEDULER_SCOPE_SIGNATURE,SCHEDULER_GUARD_DDL,"arc_clean_worker"),
     (STEP_SCOPE_SIGNATURE,STEP_SCOPE_DDL,"arc_clean_worker"),
+    (PROCESS_SCOPE_SIGNATURE,PROCESS_SCOPE_DDL,"arc_clean_worker"),
+    (ACTIVITY_SCOPE_SIGNATURE,ACTIVITY_SCOPE_DDL,"arc_clean_worker"),
     (OUTBOX_IDENTITY_SIGNATURE,OUTBOX_IDENTITY_DDL,"arc_clean_worker"),
     (PROVENANCE_IDENTITY_SIGNATURE,PROVENANCE_IDENTITY_DDL,"arc_clean_worker"),
     (INTERNAL_RUN_SIGNATURE,INTERNAL_RUN_DDL,None),
