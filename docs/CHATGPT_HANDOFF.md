@@ -154,3 +154,53 @@ Isolated fake-provider delivery and idempotency qualification, confined to dispo
 ### Environment and checkpoint requirements
 Only `docs/CHATGPT_HANDOFF.md` is changed. No PR modification, app/schema/workflow change, local application test, live provider call, live DB connection, merge, staging/production change or deployment. Neon, Redis, Vercel and live runtime remain unverified. No secrets recorded.
 Next turn: read exact file and confirm access/HEAD; track outstanding documentation CI by SHA and investigate any actual failure. New checkpoint CI is unverified at recording time. Original manifest integrity task is complete; do not repeatedly download it without a new reason. Obtain explicit approval to widen the single-file write scope before implementation. If approval is absent, restrict work to relevant read-only evidence and documentation. Append material results, commit and verify exact readback.
+
+---
+
+## Checkpoint 4 — provider contract review and CI reconciliation (2026-12-09 UTC; exact timestamp in GitHub commit metadata)
+
+**Current handoff; supersedes the generic fake-provider proposal in checkpoint 3 with a source-grounded, fail-closed test plan. Earlier checkpoints retained.**
+
+### Scope and continuity
+- Read exact file at blob `1740c3d2575ac4ff50a63fbbcf9f305ef17678e3`; pull/push/admin true; repository not archived. Verified previous HEAD [9f0628d55dcaadb6b3f35300ff53331e15d0a370](https://github.com/baapar1101/arc/commit/9f0628d55dcaadb6b3f35300ff53331e15d0a370) at 2026-12-09T15:08:16Z; only the handoff changed. PR #15 open, draft, unmerged, mergeable, head matched checkpoint 3 and base remains `feature/vercel-backend`. No authorization to merge.
+- Application baseline remains `a00e860c8f5b1ee5b8aaadc2abee9320ad74e843`, four successful code-baseline workflows. Read-only inspection of code in the exact research branch, and write only this Markdown. No new application tests or code edits.
+
+### CI status before this checkpoint
+Initial successful GitHub queries: checkpoint 1 all four succeeded; checkpoint 2 three succeeded, Flutter #419 running; checkpoint 3 four running. Prior checkpoint 2 query error did not recur in initial query. No push runs returned for any of the three SHAs. Latest pull_request recheck:
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| 8b3d288 | Distribution reconciliation | [#427](https://github.com/baapar1101/arc/actions/runs/48331525243) | completed | success |
+| 8b3d288 | ARC clean schema research rehearsal | [#188](https://github.com/baapar1101/arc/actions/runs/48331525256) | completed | success |
+| 8b3d288 | ARC CRM recovery UI research | [#22](https://github.com/baapar1101/arc/actions/runs/48331525529) | completed | success |
+| 8b3d288 | Distribution Flutter regression | [#418](https://github.com/baapar1101/arc/actions/runs/48331525301) | completed | success |
+| 8f35645 | ARC clean schema research rehearsal | [#189](https://github.com/baapar1101/arc/actions/runs/48332004115) | completed | success |
+| 8f35645 | Distribution reconciliation | [#428](https://github.com/baapar1101/arc/actions/runs/48332004359) | completed | success |
+| 8f35645 | ARC CRM recovery UI research | [#23](https://github.com/baapar1101/arc/actions/runs/48332004251) | completed | success |
+| 8f35645 | Distribution Flutter regression | [#419](https://github.com/baapar1101/arc/actions/runs/48332004350) | completed | success |
+| 9f0628d | ARC clean schema research rehearsal | [#190](https://github.com/baapar1101/arc/actions/runs/48332513265) | in_progress | pending |
+| 9f0628d | ARC CRM recovery UI research | [#24](https://github.com/baapar1101/arc/actions/runs/48332513502) | in_progress | pending |
+| 9f0628d | Distribution reconciliation | [#429](https://github.com/baapar1101/arc/actions/runs/48332513280) | completed | success |
+| 9f0628d | Distribution Flutter regression | [#420](https://github.com/baapar1101/arc/actions/runs/48332513337) | in_progress | pending |
+
+New checkpoint CI not yet observed; distinguish docs-only CI from code qualification. Do not treat a pending or inaccessible status as failure or success.
+
+### Third repeated RLS receipt
+[Clean Schema #189](https://github.com/baapar1101/arc/actions/runs/48332004115) on checkpoint 2, [job 148402746608](https://github.com/baapar1101/arc/actions/runs/48332004115/job/148402746608), completed success. Actual log JSON at 2026-12-09T15:07:57.0589079Z; PASS marker at 15:07:59.1041400Z. Related tables=5, denied inserts=8, denied mutations=5, scope revocation=true; scheduler actions=5, dispatcher intents=2, foreign batch refused=true, no replay=true, fixture verified=true. Matches #187 and #188. Provider delivery, historical equivalence, migration history and live bootstrap authorization remain false. Prior manifest integrity checkpoint retained; no new artifact download or inspection.
+
+### Source-grounded provider contract (read-only)
+Inspected the following files on the specified branch:
+- `hesabixAPI/arc_clean_schema_rehearsal.py`, lines 8900–9165, `rehearse_full_scheduler_under_rls`: already injects explicit in-memory notification and SMS callbacks that validate payloads and return True; stage outbox callback validates tenant/entity/stage and excludes claim token. Existing assertions check exactly one notification, one SMS, lead/deal callbacks, five dedup reservations, two processing provenance rows, completed enrollments and terminal stage intents. Foreign batch and replay are refused; after scope removal existing test checks related table/activity visibility. This is existing synthetic success coverage, not a missing fake success adapter or actual provider delivery.
+- `hesabixAPI/app/services/crm_automation_service.py` (blob `81497dca9e3f7162b359a018ca4f96a3b659373a`), lines 690–870 and 1370–1645: `tick_sequence_batch_candidate` requires callable notify_dispatch and sms_dispatch and fresh sessions; routes candidate_ready rows through `tick_one_sequence_candidate`. Notification and SMS handlers reserve stable local dedup keys (notification enrollment/step, SMS sequence/enrollment/step), persist claim/processing before invoking callback, accept only literal True as success, and use compare-and-set settlement. False or exception is unconfirmed and moves to review_required; unknown errors and existing claims are quarantined rather than replayed. Only known no-effect pre-dispatch refusals receive bounded scheduling backoff. The candidate SMS callback takes (mobile,message), not an external idempotency key; local dedup does not prove provider exactly-once.
+- `hesabixAPI/app/services/crm_stage_outbox_candidate.py` (blob `b6396c2681f562a4590e62fe695d2ca5e765daae`): `dispatch_stage_intent_candidate` uses explicit injected callback, scope-bound claim routine, lifecycle gate, pending-to-claimed transition and commit before callback; token removed from event; finish routine uses scoped compare-and-set and maps non-True/exception to review_required. Replay returns not_pending_or_locked. Claimed-but-unsettled events require recovery review; no blind replay. Authorization scope is bound to database SESSION_USER.
+- Source review is focused, not exhaustive; no claim that other existing tests lack these cases without reviewing their coverage. No vulnerability or regression established by this inspection.
+
+### Proposed next implementation — specific scope approval required
+The earlier proposal to test retryable/terminal provider outcomes must respect the existing conservative bool callback contract. Do not implement automatic provider retries, a new provider protocol, or an external idempotency key as part of this test-only step.
+1. If authorized to edit `hesabixAPI/arc_clean_schema_rehearsal.py` in this branch in addition to Handoff, first inspect existing adjacent negative-case fixture functions to avoid redundant coverage. Extend only missing cases in integrated restricted-role research fixture, with synthetic recipients and in-memory callbacks; no network calls.
+2. Cover False return, raised exception (including simulated lost acknowledgment after recording a fake send), non-boolean truthy return and repeated scheduler/dispatcher invocation. Assert exactly one callback per committed claim, durable provenance/dedup, review_required or claimed/processing as dictated by the actual settlement failure, no automatic replay, no step advancement on unconfirmed outcome.
+3. Cover pre-claim foreign tenant and revoked scheduler/dispatcher scope using fresh eligible fixture rows; assert zero callbacks, no claim/dedup mutations and unchanged enrollment/outbox. Keep scheduler and dispatcher scope checks distinct. Test revocation after claim separately if authorized; distinguish refusal to settle from proof of no delivery. Preserve existing positive cases and fixture cleanup.
+4. Add explicitly named synthetic negative-case receipt fields only for exercised assertions; run existing research CI and inspect actual receipt. Do not turn live-provider/historical/bootstrap flags true. No edits to service contracts, schema, migrations or workflows without separate scope.
+5. If the user continues to restrict writes to Handoff, perform relevant read-only qualification and record it; implementation remains awaiting explicit approval of the rehearsal-file write path. Avoid repeated CI-only checkpoints as a substitute for development; however honor required handoff update at each response.
+
+### Environment and limits
+Only `docs/CHATGPT_HANDOFF.md` updated; prior valid notes preserved. No PR state change, local application test, provider call, live database access, merge, deployment, staging or production operations. Disposable PostgreSQL 17 research evidence only; Neon, Redis and Vercel live state unverified. No secrets recorded. Historical schema equivalence, migration history and reference completeness remain separate unresolved gates. Next turn read Handoff and reconfirm permissions/HEAD, follow explicitly approved scope, reconcile CI evidence by SHA, commit and verify exact readback.
