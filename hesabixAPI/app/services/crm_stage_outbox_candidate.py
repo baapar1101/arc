@@ -49,7 +49,7 @@ def stage_outbox_routine_specs(kind: str):
                 'step_order',v_row.step_order,'entity_id',v_row.{column},
                 'old_stage_id',v_row.old_stage_id,'new_stage_id',v_row.new_stage_id,
                 'claim_token',v_token{closure});
-        END
+        END;
         $fn$"""
     finish_sql = f"""CREATE FUNCTION {finish}(p_business integer,p_enrollment integer,
         p_step integer,p_token text,p_success boolean)
@@ -67,7 +67,7 @@ def stage_outbox_routine_specs(kind: str):
             WHERE t.business_id=p_business AND t.enrollment_id=p_enrollment
               AND t.step_order=p_step AND t.status='claimed' AND t.claim_token=p_token;
             RETURN FOUND;
-        END
+        END;
         $fn$"""
     return ((claim_sig,claim_sql),(finish_sig,finish_sql))
 
