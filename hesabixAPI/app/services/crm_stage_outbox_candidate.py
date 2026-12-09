@@ -33,6 +33,11 @@ def stage_outbox_routine_specs(kind: str):
                OR p_business<=0 OR p_enrollment<=0 OR p_step<=0 THEN
                 RETURN NULL;
             END IF;
+            -- Hold the same lifecycle share lock as sequence claims until commit.
+            -- The restricted SQL entry point itself must enforce the gate.
+            IF public.arc_sequence_candidate_can_run(p_business) IS DISTINCT FROM true THEN
+                RETURN NULL;
+            END IF;
             SELECT t.* INTO v_row FROM {table} AS t
             WHERE t.business_id=p_business AND t.enrollment_id=p_enrollment
               AND t.step_order=p_step AND t.status='pending'
@@ -76,7 +81,7 @@ def dispatch_stage_intent_candidate(
     db: Session, *, business_id: int, entity_type: str, enrollment_id: int,
     step_order: int, dispatch,
 ) -> str:
-    """Claim once via restricted SQL functions; commit before dispatch."""
+    """Claim once while running; commit before dispatch. Settle in any lifecycle state."""
     if db.in_transaction() or db.new or db.dirty or db.deleted:
         raise RuntimeError("Outbox dispatch requires a fresh dedicated worker session")
     if any(type(value) is not int or value <= 0
