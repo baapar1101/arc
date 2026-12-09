@@ -8,6 +8,7 @@ from app.services.invoice_profit_costing import (
     stamp_sales_return_in_layer_costs,
 )
 from app.services.invoice_service import (
+    warehouse_inbound_layer_unit_cost_raw,
     _allocate_global_discount_to_lines,
     _build_cost_layers_from_movements,
     _consume_cost_layers_for_quantity,
@@ -472,3 +473,9 @@ def test_fifo_after_fx_purchase_and_piece_sale() -> None:
     ]
     layers = _build_cost_layers_from_movements(movements, reverse=False)
     assert _consume_cost_layers_for_quantity(layers, Decimal("1")) == Decimal("1500000")
+
+
+def test_warehouse_inbound_layer_uses_opening_cost_price() -> None:
+    assert warehouse_inbound_layer_unit_cost_raw({"cost_price": 1320000.0}) == 1320000.0
+    assert warehouse_inbound_layer_unit_cost_raw({"unit_cost": 218750.0, "cost_price": 1}) == 218750.0
+    assert warehouse_inbound_layer_unit_cost_raw({}) == 0

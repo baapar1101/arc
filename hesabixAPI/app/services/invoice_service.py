@@ -5037,6 +5037,12 @@ def _calculate_average_purchase_cost(
     return Decimal(0)
 
 
+def warehouse_inbound_layer_unit_cost_raw(info: Dict[str, Any]) -> Any:
+    """بهای ورود انبار: خرید متفرقه ``unit_cost`` دارد، موجودی افتتاحیه ``cost_price``."""
+    extra = extra_info_dict(info)
+    return extra.get("unit_cost") or extra.get("cost_price") or 0
+
+
 def _iter_profit_movements_from_invoice_lines(
     db: Session,
     business_id: int,
@@ -5168,7 +5174,10 @@ def _iter_profit_movements_from_invoice_lines(
                 "movement": "in",
                 "quantity": qty_main,
                 "cost_price": inventory_price_to_main(
-                    info.get("unit_cost") or 0, movement_product, info, strict=False
+                    warehouse_inbound_layer_unit_cost_raw(info),
+                    movement_product,
+                    info,
+                    strict=False,
                 ),
                 "invoice_item_line_id": -int(line.id),
             }

@@ -1567,6 +1567,20 @@ def create_from_invoice(
 				warehouse_id = warehouse_id_from
 			elif mv == "in":
 				warehouse_id = warehouse_id_to
+
+		# فاکتورهای قدیمی بدون انبار ردیف/سند: انبار پیش‌فرض کالا
+		if not warehouse_id:
+			try:
+				warehouse_id = int(getattr(product, "default_warehouse_id", None) or 0) or None
+			except (TypeError, ValueError):
+				warehouse_id = None
+			if warehouse_id:
+				if mv == "out" and not warehouse_id_from:
+					warehouse_id_from = warehouse_id
+					wh.warehouse_id_from = warehouse_id
+				elif mv == "in" and not warehouse_id_to:
+					warehouse_id_to = warehouse_id
+					wh.warehouse_id_to = warehouse_id
 		
 		# برای اقلام انبارداری، warehouse_id الزامی است
 		if not warehouse_id:

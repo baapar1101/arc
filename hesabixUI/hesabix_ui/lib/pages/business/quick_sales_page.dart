@@ -423,19 +423,26 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (failed.isNotEmpty && mounted) {
         for (final job in failed) {
           final requestId = job['request_id']?.toString();
-          if (requestId != null && requestId.isNotEmpty) {
-            final shortages = quickSalesStockShortages(job['error_code'], job['error_details']);
-            final saleId = _markQueuedSaleFailed(
-              requestId, notify: false, keepRequestId: shortages.isNotEmpty,
-            );
-            if (saleId != null && shortages.isNotEmpty) {
-              await _handleQueuedStockShortage(
-                saleId: saleId,
-                job: job,
-                shouldPrint: false,
+          if (requestId == null || requestId.isEmpty) continue;
+          final restoredId = await _restoreFailedQuickSaleJob(job);
+          final saleId = restoredId ??
+              _markQueuedSaleFailed(
+                requestId,
+                notify: false,
+                keepRequestId: true,
               );
-            }
+          final shortages = quickSalesStockShortages(
+            job['error_code'],
+            job['error_details'],
+          );
+          if (saleId != null && shortages.isNotEmpty) {
+            await _handleQueuedStockShortage(
+              saleId: saleId,
+              job: job,
+              shouldPrint: false,
+            );
           }
+          unawaited(_dismissFailedQuickSaleJob(requestId));
         }
         final message = failed.first['error_message']?.toString().trim();
         SnackBarHelper.show(
@@ -1232,6 +1239,98 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       );
     });
     unawaited(_persistParkedSalesNow());
+  }
+
+  Future<String?> _restoreFailedQuickSaleJob(Map<String, dynamic> job) async {
+    final requestId = job['request_id']?.toString();
+    if (requestId == null || requestId.isEmpty) return null;
+    final existing = _sales.where((sale) => sale.id == requestId);
+    if (existing.isNotEmpty) return requestId;
+    if (_activeSaleId == requestId) return requestId;
+
+    final payloadRaw = job['payload'];
+    if (payloadRaw is! Map) return null;
+    final restored = QuickSalesParkedSale.fromInvoiceJobPayload(
+      requestId: requestId,
+      payload: Map<String, dynamic>.from(payloadRaw),
+    );
+    if (restored == null) return null;
+
+    if (!mounted) return null;
+    setState(() {
+      _sales.removeWhere((sale) => sale.id == restored.id);
+      final activeIsBlank = _cartItems.isEmpty;
+      if (activeIsBlank) {
+        _applySaleState(restored);
+      } else {
+        _sales.add(restored);
+      }
+    });
+    unawaited(_persistParkedSalesNow());
+    unawaited(_enrichRestoredQuickSaleNames(restored.id));
+    return restored.id;
+  }
+
+  Future<void> _enrichRestoredQuickSaleNames(String saleId) async {
+    QuickSalesParkedSale? sale;
+    if (_activeSaleId == saleId) {
+      sale = _snapshotActiveSale();
+    } else {
+      for (final item in _sales) {
+        if (item.id == saleId) {
+          sale = item;
+          break;
+        }
+      }
+    }
+    if (sale == null) return;
+    final updated = <InvoiceLineItem>[];
+    var changed = false;
+    for (final line in sale.cartItems) {
+      final productId = line.productId;
+      if (productId == null ||
+          (line.productName != null && line.productName!.trim().isNotEmpty)) {
+        updated.add(line);
+        continue;
+      }
+      try {
+        final product = await _productService.getProduct(
+          businessId: widget.businessId,
+          productId: productId,
+        );
+        changed = true;
+        updated.add(
+          line.copyWith(
+            productName: product['name']?.toString() ?? line.productName,
+            productCode: product['code']?.toString() ?? line.productCode,
+            trackInventory: product['track_inventory'] == true,
+          ),
+        );
+      } catch (_) {
+        updated.add(line);
+      }
+    }
+    if (!changed || !mounted) return;
+    setState(() {
+      if (_activeSaleId == saleId) {
+        _cartItems = updated;
+      } else {
+        final index = _sales.indexWhere((item) => item.id == saleId);
+        if (index >= 0) {
+          _sales[index] = _sales[index].copyWith(cartItems: updated);
+        }
+      }
+    });
+    unawaited(_persistParkedSalesNow());
+  }
+
+  Future<void> _dismissFailedQuickSaleJob(String requestId) async {
+    try {
+      await _invoiceService.dismissQuickSaleInvoiceJob(
+        businessId: widget.businessId,
+        requestId: requestId,
+      );
+    } catch (_) {}
   }
 
   String? _markQueuedSaleFailed(

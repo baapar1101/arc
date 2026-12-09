@@ -84,6 +84,15 @@ class InvoiceService {
         .toList();
   }
 
+  Future<void> dismissQuickSaleInvoiceJob({
+    required int businessId,
+    required String requestId,
+  }) async {
+    await _api.post<Map<String, dynamic>>(
+      '/api/v1/businesses/$businessId/quick-sales/invoices/jobs/$requestId/dismiss',
+    );
+  }
+
   Future<Map<String, dynamic>> updateInvoice({
     required int businessId,
     required int invoiceId,

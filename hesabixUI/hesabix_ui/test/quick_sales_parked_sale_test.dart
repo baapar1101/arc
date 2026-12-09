@@ -217,4 +217,46 @@ void main() {
     expect(resolution.bankCommission, 20000);
     expect(resolution.isValidFor(1000000, 0.5), isTrue);
   });
+
+  test('failed quick-sale job payload restores cart lines', () {
+    final sale = QuickSalesParkedSale.fromInvoiceJobPayload(
+      requestId: '8d6b5978-d455-49f1-905a-82bb07051d62',
+      payload: {
+        'document_date': '2026-12-09',
+        'extra_info': {
+          'warehouse_id': 9907,
+          'totals': {'net': 1150000},
+        },
+        'lines': [
+          {
+            'product_id': 808772,
+            'quantity': 1,
+            'unit_price': 450000,
+            'extra_info': {'warehouse_id': 9907, 'unit_price_source': 'base'},
+          },
+          {
+            'product_id': 808954,
+            'quantity': 2,
+            'unit_price': 350000,
+          },
+        ],
+        'payments': [
+          {
+            'type': 'cash_register',
+            'amount': 500000,
+            'cash_register_id': 2589,
+            'cash_register_name': 'سامان',
+            'transaction_date': '2026-12-09T18:16:33.608',
+          },
+        ],
+      },
+    );
+    expect(sale, isNotNull);
+    expect(sale!.cartItems.length, 2);
+    expect(sale.cartItems.first.productId, 808772);
+    expect(sale.cartItems.last.quantity, 2);
+    expect(sale.warehouseId, 9907);
+    expect(sale.payments.single.amount, 500000);
+    expect(sale.totalAmount, 1150000);
+  });
 }
