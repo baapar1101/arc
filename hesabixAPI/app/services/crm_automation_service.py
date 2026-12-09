@@ -754,6 +754,104 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
     return "reported_success" if ok else "review_required"
 
 
+
+def tick_task_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int) -> str:
+    """Research-only, transactional lead task action; no external side effects.
+
+    One transaction owns the enrollment lock, natural-key claim, task insert,
+    and step advancement. Existing claims or task-code collisions are never
+    adopted as proof of success. The ordinary scheduler is not wired here.
+    """
+    from sqlalchemy import select
+    from sqlalchemy.dialects.postgresql import insert
+
+    if db.in_transaction() or db.new or db.dirty or db.deleted:
+        raise RuntimeError("Task sequence requires a fresh dedicated worker session")
+    if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
+        raise ValueError("Explicit sequence business and enrollment identity required")
+    now = datetime.utcnow()
+    try:
+        enr = db.execute(select(CrmSequenceEnrollment).where(
+            CrmSequenceEnrollment.id == enrollment_id,
+            CrmSequenceEnrollment.business_id == business_id,
+            CrmSequenceEnrollment.status == "active",
+            CrmSequenceEnrollment.next_run_at <= now,
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
+        if enr is None:
+            db.rollback()
+            return "not_due_or_locked"
+        sequence = db.get(CrmSequence, enr.sequence_id)
+        business = db.get(Business, business_id)
+        lead = db.execute(select(Lead).where(
+            Lead.id == enr.entity_id, Lead.business_id == business_id,
+        )).scalar_one_or_none() if enr.entity_type == "lead" else None
+        if (sequence is None or sequence.business_id != business_id or not sequence.is_active
+                or business is None or business.deleted_at is not None or not business.owner_id
+                or lead is None or lead.person_id is not None
+                or lead.assigned_to_user_id not in (None, business.owner_id)
+                or not _follow_up_enabled(db, business_id)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        steps = db.execute(select(CrmSequenceStep).where(
+            CrmSequenceStep.sequence_id == sequence.id,
+            CrmSequenceStep.step_order > enr.current_step_order,
+        ).order_by(CrmSequenceStep.step_order, CrmSequenceStep.id).limit(2)).scalars().all()
+        if (not steps or steps[0].action_type != "create_task"
+                or (len(steps) > 1 and steps[0].step_order == steps[1].step_order)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        step = steps[0]
+        config = step.action_config if step.action_config is not None else {}
+        if not isinstance(config, dict):
+            db.rollback()
+            return "invalid_config"
+        subject = config.get("subject") or "پیگیری توالی خودکار"
+        description = config.get("description")
+        due_hours = config.get("due_in_hours", 24)
+        priority = config.get("priority", "normal")
+        if (not isinstance(subject, str) or not subject.strip() or len(subject) > 255
+                or (description is not None and not isinstance(description, str))
+                or type(due_hours) is not int or not 0 <= due_hours <= 8760
+                or priority not in ("low", "normal", "high", "urgent")):
+            db.rollback()
+            return "invalid_config"
+        next_order = step.step_order
+        following_delay = max(0, int(steps[1].delay_hours or 0)) if len(steps) > 1 else None
+        claim_key = f"seq_task:{enrollment_id}:{next_order}"
+        claim = db.execute(insert(CrmReminderDedup).values(
+            business_id=business_id, entity_type="lead", entity_id=lead.id,
+            reminder_key=claim_key,
+        ).on_conflict_do_nothing(index_elements=[
+            "business_id", "entity_type", "entity_id", "reminder_key",
+        ]).returning(CrmReminderDedup.id)).scalar_one_or_none()
+        if claim is None:
+            db.rollback()
+            return "already_claimed"
+        # Research-only stable code; deliberately does not call the legacy
+        # document numbering helper or attach a pre-existing activity.
+        task = CrmActivity(
+            business_id=business_id, lead_id=lead.id,
+            code=f"SEQ-TASK-{enrollment_id}-{next_order}",
+            activity_type="task", subject=subject, description=description,
+            activity_date=now, is_task=True, status="open",
+            due_at=now + timedelta(hours=due_hours),
+            assigned_to_user_id=lead.assigned_to_user_id,
+            priority=priority, created_by_user_id=business.owner_id,
+        )
+        db.add(task)
+        db.flush()
+        enr.current_step_order = next_order
+        enr.last_error = None
+        enr.status = "completed" if following_delay is None else "active"
+        enr.completed_at = now if following_delay is None else None
+        enr.next_run_at = None if following_delay is None else now + timedelta(hours=following_delay)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return "task_created"
+
+
 def tick_sequences(db: Session) -> Dict[str, int]:
     """پردازش ثبت‌نام‌های سررسیده در توالی‌ها."""
     now = datetime.utcnow()
