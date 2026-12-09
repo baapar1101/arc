@@ -7086,6 +7086,26 @@ def rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt):
                 raise RuntimeError("SMS quota lock not enforced")
             blocker.rollback()
         untouched("first")
+        def batch(limit=100):
+            return service.tick_sequence_batch_candidate(
+                lambda: Session(worker,autoflush=False,expire_on_commit=False),
+                business_id=bid,limit=limit,notify_dispatch=lambda *_: False,
+                sms_dispatch=forbidden)
+        with fixture.connect() as blocker:
+            check_fixture(blocker,marker,require_empty=False)
+            blocker.execute(sa.text("SELECT pg_advisory_xact_lock(1095910227,:sid)"),
+                dict(sid=seqs["limited"]))
+            if batch(limit=1)!={"selected":1,"outcomes":{"quota_busy":1},"scheduling":{"rescheduled":1}}:
+                raise RuntimeError("SMS quota contention backoff mismatch")
+            row,claims=snapshot("first")
+            if row.next_run_at<now+timedelta(seconds=29) or row.last_error!="scheduler_quota_busy" or claims:
+                raise RuntimeError("SMS busy backoff changed claim")
+            blocker.rollback()
+        # Fixture owner restores the due timestamp to continue existing race tests.
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            owner.execute(sa.update(enr).where(enr.c.id==cases["first"][0]).values(
+                next_run_at=now-timedelta(minutes=1),last_error=None))
         for label,expected in (("invalid","invalid_cap"),("blank","invalid_config"),
                                ("unsupported","unsupported_or_ineligible")):
             if tick(label,forbidden)!=expected:
@@ -7167,6 +7187,17 @@ def rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt):
                 check_fixture(owner,marker,require_empty=False)
                 owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
                     DROP CONSTRAINT IF EXISTS arc_ci_sms_outcome_fault""")
+        if batch()!= {"selected":1,"outcomes":{"quota_exhausted":1},"scheduling":{"rescheduled":1}}:
+            raise RuntimeError("SMS exhausted quota scheduling mismatch")
+        row,claims=snapshot("second")
+        if (row.status!="candidate_ready" or row.current_step_order!=0 or claims
+                or row.next_run_at<=datetime.utcnow()
+                or row.last_error!="scheduler_quota_exhausted"):
+            raise RuntimeError("SMS quota defer altered enrollment claim")
+        if batch()!= {"selected":0,"outcomes":{},"scheduling":{}}:
+            raise RuntimeError("SMS quota-deferred enrollment repeatedly selected")
+        receipt["crm_scheduler_sms_quota_busy_backoff_verified"]=True
+        receipt["crm_scheduler_sms_quota_exhaustion_backoff_verified"]=True
         if rejected or len(calls)!=5:
             raise RuntimeError("SMS callback count mismatch")
         receipt["crm_unified_sms_route_verified"]=True
@@ -7229,7 +7260,7 @@ def rehearse_unified_sequence_batch(fixture,marker,worker,ids,receipt):
     def snapshot(label):
         with fixture.connect() as observer:
             check_fixture(observer,marker,require_empty=False)
-            return observer.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at)
+            return observer.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at,enr.c.last_error)
                 .where(enr.c.id==cases[label])).one()
     sent=[]
     rejected=[]
@@ -7255,6 +7286,11 @@ def rehearse_unified_sequence_batch(fixture,marker,worker,ids,receipt):
                 ("uncertain","candidate_ready",now-timedelta(minutes=3),"notify_assignee"),
                 ("future","candidate_ready",now+timedelta(days=1),"notify_assignee"),
                 ("legacy","active",now-timedelta(minutes=2),None),
+                ("locked","candidate_ready",now+timedelta(days=2),"unknown_action"),
+                ("peer","candidate_ready",now+timedelta(days=2),"unknown_action"),
+                ("historical","candidate_ready",now+timedelta(days=2),"notify_assignee"),
+                ("error","candidate_ready",now+timedelta(days=2),"notify_assignee"),
+                ("stale","candidate_ready",now+timedelta(days=2),"notify_assignee"),
             ):
                 sid=owner.execute(sa.insert(seq).values(business_id=bid,name="CI unified "+label,
                     is_active=True).returning(seq.c.id)).scalar_one()
@@ -7284,27 +7320,88 @@ def rehearse_unified_sequence_batch(fixture,marker,worker,ids,receipt):
                 raise RuntimeError("Legacy scheduler dispatched candidate action")
         if snapshot("legacy").status!="completed" or snapshot("success").status!="candidate_ready":
             raise RuntimeError("Legacy scheduler changed wrong cohort")
-        if batch(business=other_bid)!={"selected":0,"outcomes":{}}:
+        if batch(business=other_bid)!={"selected":0,"outcomes":{},"scheduling":{}}:
             raise RuntimeError("Unified batch tenant scope bypass")
-        if batch(limit=1)!={"selected":1,"outcomes":{"reported_success":1}}:
+        if batch(limit=1)!={"selected":1,"outcomes":{"reported_success":1},"scheduling":{}}:
             raise RuntimeError("Unified batch ordering or bound mismatch")
         if sent!=["batch-success"] or snapshot("success").status!="completed":
             raise RuntimeError("Unified batch success mismatch")
-        if batch(limit=2)!={"selected":2,"outcomes":{"unsupported_or_ineligible":1,"review_required":1}}:
+        if batch(limit=2)!={"selected":2,"outcomes":{"unsupported_or_ineligible":1,"review_required":1},"scheduling":{"rescheduled":1}}:
             raise RuntimeError("Unified batch unsupported outcome blocked later item")
         if (snapshot("unsupported").status!="candidate_ready"
+                or snapshot("unsupported").next_run_at<now+timedelta(minutes=14)
+                or snapshot("unsupported").last_error!="scheduler_unsupported_or_ineligible"
                 or snapshot("uncertain").status!="review_required"
                 or snapshot("future").status!="candidate_ready"
                 or sent!=["batch-success","batch-uncertain"] or rejected):
             raise RuntimeError("Unified batch status or dispatch mismatch")
-        if batch()!= {"selected":1,"outcomes":{"unsupported_or_ineligible":1}}:
+        if batch()!= {"selected":0,"outcomes":{},"scheduling":{}}:
             raise RuntimeError("Unified batch replayed terminal or uncertain action")
         if sent!=["batch-success","batch-uncertain"]:
             raise RuntimeError("Unified batch dispatched duplicate")
+        # Activate a second cohort only after the first bounded pass is complete.
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            for offset,label in enumerate(("locked","peer","historical","error")):
+                owner.execute(sa.update(enr).where(enr.c.id==cases[label]).values(
+                    next_run_at=now-timedelta(minutes=10-offset)))
+            owner.execute(sa.insert(dedup).values(business_id=bid,entity_type="lead",entity_id=lid,
+                reminder_key=f"seq_notify:{cases['historical']}:1",sent_at=now-timedelta(days=1)))
+        with fixture.connect() as blocker:
+            check_fixture(blocker,marker,require_empty=False)
+            blocker.execute(sa.select(enr.c.id).where(enr.c.id==cases["locked"]).with_for_update()).one()
+            if batch(limit=1)!={"selected":1,"outcomes":{"unsupported_or_ineligible":1},
+                                "scheduling":{"rescheduled":1}}:
+                raise RuntimeError("Locked oldest row blocked a later enrollment")
+            if (snapshot("locked").next_run_at!=now-timedelta(minutes=10)
+                    or snapshot("peer").next_run_at<now+timedelta(minutes=14)):
+                raise RuntimeError("Locked or deferred peer changed incorrectly")
+            blocker.rollback()
+        original_tick=service.tick_one_sequence_candidate
+        def fault_tick(db,**kwargs):
+            if kwargs["enrollment_id"]==cases["error"]:
+                raise RuntimeError("CI synthetic scheduler fault")
+            return original_tick(db,**kwargs)
+        with patch.object(service,"tick_one_sequence_candidate",side_effect=fault_tick):
+            if batch(limit=3)!={"selected":3,"outcomes":{"unsupported_or_ineligible":1,
+                    "already_claimed":1,"error":1},"scheduling":{"rescheduled":1,"quarantined":2}}:
+                raise RuntimeError("Scheduler refusal quarantine mismatch")
+        for label,reason in (("historical","scheduler_already_claimed"),("error","scheduler_error")):
+            row=snapshot(label)
+            if (row.status!="review_required" or row.current_step_order!=0
+                    or row.next_run_at is not None or row.last_error!=reason):
+                raise RuntimeError("Unsafe scheduler retry state: "+label)
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            owner.execute(sa.update(enr).where(enr.c.id==cases["stale"]).values(
+                next_run_at=now-timedelta(minutes=1)))
+        def cancel_then_refuse(db,**kwargs):
+            if kwargs["enrollment_id"]!=cases["stale"]:
+                raise RuntimeError("Unexpected stale fixture")
+            with session_factory() as canceller:
+                if service.cancel_sequence_candidate(canceller,business_id=bid,
+                        enrollment_id=cases["stale"],entity_type="lead",entity_id=lid,
+                        when="manual")!="cancelled":
+                    raise RuntimeError("Stale fixture cancellation failed")
+            return "unsupported_or_ineligible"
+        with patch.object(service,"tick_one_sequence_candidate",side_effect=cancel_then_refuse):
+            if batch()!= {"selected":1,"outcomes":{"unsupported_or_ineligible":1},
+                          "scheduling":{"stale_or_locked":1}}:
+                raise RuntimeError("Scheduler stale refusal overwrote cancellation")
+        row=snapshot("stale")
+        if row.status!="cancelled" or row.last_error!="manual_stop" or row.next_run_at is not None:
+            raise RuntimeError("Stale scheduler maintenance corrupted cancellation")
+        if batch()!={"selected":0,"outcomes":{},"scheduling":{}} or sent!=["batch-success","batch-uncertain"] or rejected:
+            raise RuntimeError("Scheduler deferred or quarantined enrollment replayed")
+        receipt["crm_scheduler_locked_head_skip_verified"]=True
+        receipt["crm_scheduler_invalid_action_backoff_verified"]=True
+        receipt["crm_scheduler_historical_claim_quarantine_verified"]=True
+        receipt["crm_scheduler_error_quarantine_verified"]=True
+        receipt["crm_scheduler_stale_cancellation_preserved_verified"]=True
         receipt["crm_unified_batch_cohort_separation_verified"]=True
         receipt["crm_unified_batch_limit_order_scope_verified"]=True
         receipt["crm_unified_batch_unsupported_and_uncertain_verified"]=True
-        receipt["crm_unified_batch_fixtures_verified"]=5
+        receipt["crm_unified_batch_fixtures_verified"]=10
     finally:
         if committed:
             with fixture.begin() as owner:
