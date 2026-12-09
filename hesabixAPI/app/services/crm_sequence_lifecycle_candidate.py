@@ -2,7 +2,8 @@
 
 The owner controls transitions; worker execution needs only the shared-lock
 check. Draining stops new claims, not already committed external dispatches.
-No legacy adoption, outbox dispatch gate, or production scheduler wiring.
+No legacy adoption or production scheduler wiring. Pausing preserves pending
+outbox intents and refuses unresolved claims in installed rehearsal outboxes.
 """
 from sqlalchemy import text
 
@@ -51,6 +52,22 @@ TRANSITION_DDL="""CREATE FUNCTION public.arc_sequence_candidate_transition(
             SELECT 1 FROM public.crm_sequence_enrollments
             WHERE business_id=p_business AND status='processing'
         ) THEN RETURN 'processing_unresolved'; END IF;
+        -- Research fixture installs each outbox independently. Only existing
+        -- tables are inspected here; production must require both schemas.
+        IF p_target IN ('paused','disabled') THEN
+            IF pg_catalog.to_regclass('public.crm_sequence_stage_outbox') IS NOT NULL THEN
+                IF EXISTS (SELECT 1 FROM public.crm_sequence_stage_outbox
+                           WHERE business_id=p_business AND status='claimed') THEN
+                    RETURN 'outbox_claims_unresolved';
+                END IF;
+            END IF;
+            IF pg_catalog.to_regclass('public.crm_sequence_deal_stage_outbox') IS NOT NULL THEN
+                IF EXISTS (SELECT 1 FROM public.crm_sequence_deal_stage_outbox
+                           WHERE business_id=p_business AND status='claimed') THEN
+                    RETURN 'outbox_claims_unresolved';
+                END IF;
+            END IF;
+        END IF;
         -- Disabled/paused retain all candidate rows; no conversion to active.
         UPDATE public.crm_sequence_candidate_lifecycle SET state=p_target
             WHERE business_id=p_business AND state=p_expected;
