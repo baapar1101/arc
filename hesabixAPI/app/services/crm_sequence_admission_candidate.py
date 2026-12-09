@@ -25,6 +25,9 @@ ADMISSION_DDL = """CREATE FUNCTION public.arc_admit_deal_sequence_candidate(
             OR p_business<=0 OR p_sequence<=0 OR p_deal<=0 THEN
             RETURN pg_catalog.jsonb_build_object('status','invalid_identity');
         END IF;
+        IF pg_catalog.current_setting('transaction_isolation')<>'read committed' THEN
+            RETURN pg_catalog.jsonb_build_object('status','unsupported_isolation');
+        END IF;
         SELECT enabled INTO v_enabled
             FROM public.crm_sequence_candidate_admission_policy
             WHERE business_id=p_business FOR SHARE SKIP LOCKED;
