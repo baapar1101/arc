@@ -795,6 +795,11 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
         if claim is None:
             db.rollback()
             return "already_claimed"
+        if ready_status=="candidate_ready":
+            from app.services.crm_sequence_processing_recovery_candidate import record_processing_claim
+            record_processing_claim(db,business_id=business_id,enrollment_id=enrollment_id,
+                sequence_id=seq_id,entity_id=entity_id,prior_order=prior_order,
+                step_order=next_order,dedup_id=claim,action_type="notify_assignee")
         enr.status = "processing"
         enr.next_run_at = None
         enr.last_error = None
@@ -1413,6 +1418,11 @@ def tick_sms_sequence_candidate(db: Session, *, business_id: int, enrollment_id:
         if claim is None:
             db.rollback()
             return "already_claimed"
+        if ready_status=="candidate_ready":
+            from app.services.crm_sequence_processing_recovery_candidate import record_processing_claim
+            record_processing_claim(db,business_id=business_id,enrollment_id=enrollment_id,
+                sequence_id=seq_id,entity_id=entity_id,prior_order=prior_order,
+                step_order=next_order,dedup_id=claim,action_type="send_sms")
         enr.status="processing"
         enr.next_run_at=None
         enr.last_error=None
