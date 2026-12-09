@@ -1,25 +1,82 @@
-"""Research-only dispatcher for durable CRM stage intents.
+"""Research-only stage outbox authorization and dispatcher.
 
-Requires the rehearsal outbox schema and an explicitly supplied dispatcher.
-No default workflow engine, scheduler, recovery retry, or production wiring.
+DDL is installed only by the disposable fixture, never by the dispatcher.
+The worker is trusted to report its callback result; a claim token is not
+independent proof of provider delivery or database-level tenant isolation.
 """
-from datetime import datetime
-from uuid import uuid4
-
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
+
+def stage_outbox_routine_specs(kind: str):
+    """Fixed identifier allowlist; no caller-controlled SQL identifiers."""
+    if kind == "lead":
+        table = "public.crm_sequence_stage_outbox"
+        column = "lead_id"
+        closure = ""
+    elif kind == "deal":
+        table = "public.crm_sequence_deal_stage_outbox"
+        column = "deal_id"
+        closure = ",'closure_kind',v_row.closure_kind,'reason_code',v_row.reason_code"
+    else:
+        raise ValueError("Unsupported outbox entity type")
+    claim = f"public.arc_{kind}_stage_claim_candidate"
+    finish = f"public.arc_{kind}_stage_finish_candidate"
+    claim_sig = claim + "(integer,integer,integer)"
+    finish_sig = finish + "(integer,integer,integer,text,boolean)"
+    claim_sql = f"""CREATE FUNCTION {claim}(p_business integer,p_enrollment integer,p_step integer)
+        RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+        SET search_path=pg_catalog,pg_temp AS $fn$
+        DECLARE v_row {table}%ROWTYPE; v_token text;
+        BEGIN
+            IF p_business IS NULL OR p_enrollment IS NULL OR p_step IS NULL
+               OR p_business<=0 OR p_enrollment<=0 OR p_step<=0 THEN
+                RETURN NULL;
+            END IF;
+            SELECT t.* INTO v_row FROM {table} AS t
+            WHERE t.business_id=p_business AND t.enrollment_id=p_enrollment
+              AND t.step_order=p_step AND t.status='pending'
+            FOR UPDATE SKIP LOCKED;
+            IF NOT FOUND THEN RETURN NULL; END IF;
+            v_token := pg_catalog.replace(pg_catalog.gen_random_uuid()::text,'-','');
+            UPDATE {table} AS t SET status='claimed',claim_token=v_token,
+                claimed_at=pg_catalog.clock_timestamp() AT TIME ZONE 'UTC'
+            WHERE t.business_id=p_business AND t.enrollment_id=p_enrollment
+              AND t.step_order=p_step AND t.status='pending';
+            IF NOT FOUND THEN RAISE EXCEPTION 'Stage claim compare-and-set refused'; END IF;
+            RETURN pg_catalog.jsonb_build_object(
+                'business_id',v_row.business_id,'enrollment_id',v_row.enrollment_id,
+                'step_order',v_row.step_order,'entity_id',v_row.{column},
+                'old_stage_id',v_row.old_stage_id,'new_stage_id',v_row.new_stage_id,
+                'claim_token',v_token{closure});
+        END
+        $fn$"""
+    finish_sql = f"""CREATE FUNCTION {finish}(p_business integer,p_enrollment integer,
+        p_step integer,p_token text,p_success boolean)
+        RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+        SET search_path=pg_catalog,pg_temp AS $fn$
+        BEGIN
+            IF p_business IS NULL OR p_enrollment IS NULL OR p_step IS NULL
+               OR p_business<=0 OR p_enrollment<=0 OR p_step<=0
+               OR p_token IS NULL OR pg_catalog.length(p_token)<>32
+               OR p_success IS NULL THEN RETURN false; END IF;
+            UPDATE {table} AS t SET
+                status=CASE WHEN p_success THEN 'reported_success' ELSE 'review_required' END,
+                finished_at=pg_catalog.clock_timestamp() AT TIME ZONE 'UTC',
+                error_code=CASE WHEN p_success THEN NULL ELSE 'dispatch_outcome_unconfirmed' END
+            WHERE t.business_id=p_business AND t.enrollment_id=p_enrollment
+              AND t.step_order=p_step AND t.status='claimed' AND t.claim_token=p_token;
+            RETURN FOUND;
+        END
+        $fn$"""
+    return ((claim_sig,claim_sql),(finish_sig,finish_sql))
 
 
 def dispatch_stage_intent_candidate(
     db: Session, *, business_id: int, entity_type: str, enrollment_id: int,
     step_order: int, dispatch,
 ) -> str:
-    """Claim once, commit before dispatch, record only an explicit True report.
-
-    The callback receives a detached dictionary, never the worker session.
-    A failed final write leaves the committed claim intact. Claimed and
-    review_required events are deliberately not eligible for automatic replay.
-    """
+    """Claim once via restricted SQL functions; commit before dispatch."""
     if db.in_transaction() or db.new or db.dirty or db.deleted:
         raise RuntimeError("Outbox dispatch requires a fresh dedicated worker session")
     if any(type(value) is not int or value <= 0
@@ -27,37 +84,20 @@ def dispatch_stage_intent_candidate(
         raise ValueError("Explicit positive outbox identity required")
     if not callable(dispatch):
         raise TypeError("Explicit dispatch adapter required")
-    if entity_type == "lead":
-        table = "public.crm_sequence_stage_outbox"
-        entity_column = "lead_id"
-        closure_columns = ""
-    elif entity_type == "deal":
-        table = "public.crm_sequence_deal_stage_outbox"
-        entity_column = "deal_id"
-        closure_columns = ",closure_kind,reason_code"
-    else:
+    if entity_type not in ("lead","deal"):
         raise ValueError("Unsupported outbox entity type")
-
+    claim = f"public.arc_{entity_type}_stage_claim_candidate"
+    finish = f"public.arc_{entity_type}_stage_finish_candidate"
     identity = dict(business_id=business_id,enrollment_id=enrollment_id,step_order=step_order)
-    predicate = ("business_id=:business_id AND enrollment_id=:enrollment_id "
-                 "AND step_order=:step_order")
-    token = uuid4().hex
     try:
-        row = db.execute(text(f"""SELECT business_id,enrollment_id,step_order,
-                {entity_column} AS entity_id,old_stage_id,new_stage_id{closure_columns}
-            FROM {table} WHERE {predicate} AND status='pending'
-            FOR UPDATE SKIP LOCKED"""),identity).mappings().one_or_none()
+        row = db.execute(text(f"""SELECT {claim}(:business_id,:enrollment_id,:step_order)"""),
+                         identity).scalar_one()
         if row is None:
             db.rollback()
             return "not_pending_or_locked"
         event = dict(row)
+        token = event.pop("claim_token")
         event["entity_type"] = entity_type
-        result = db.execute(text(f"""UPDATE {table}
-            SET status='claimed',claim_token=:token,claimed_at=:now
-            WHERE {predicate} AND status='pending'"""),
-            dict(**identity,token=token,now=datetime.utcnow()))
-        if result.rowcount != 1:
-            raise RuntimeError("Outbox claim compare-and-set refused")
         db.commit()
     except Exception:
         db.rollback()
@@ -67,17 +107,13 @@ def dispatch_stage_intent_candidate(
         ok = dispatch(event) is True
     except Exception:
         ok = False
-    status = "reported_success" if ok else "review_required"
     try:
-        result = db.execute(text(f"""UPDATE {table}
-            SET status=:status,finished_at=:now,error_code=:error
-            WHERE {predicate} AND status='claimed' AND claim_token=:token"""),
-            dict(**identity,token=token,now=datetime.utcnow(),status=status,
-                 error=None if ok else "dispatch_outcome_unconfirmed"))
-        if result.rowcount != 1:
+        result = db.execute(text(f"""SELECT {finish}(:business_id,:enrollment_id,
+            :step_order,:token,:success)"""),dict(**identity,token=token,success=ok)).scalar_one()
+        if result is not True:
             raise RuntimeError("Outbox outcome compare-and-set refused")
         db.commit()
     except Exception:
         db.rollback()
         raise
-    return status
+    return "reported_success" if ok else "review_required"
