@@ -672,7 +672,7 @@ def cancel_sequence_candidate(db: Session, *, business_id: int, enrollment_id: i
             CrmSequenceEnrollment.business_id==business_id,
             CrmSequenceEnrollment.entity_type==entity_type,
             CrmSequenceEnrollment.entity_id==entity_id,
-            CrmSequenceEnrollment.status.in_(("active","processing")),
+            CrmSequenceEnrollment.status.in_(("active","candidate_ready","processing")),
         ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
         if enr is None:
             db.rollback()
@@ -714,7 +714,8 @@ def cancel_sequence_candidate(db: Session, *, business_id: int, enrollment_id: i
         raise
 
 
-def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int) -> str:
+def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int,
+                                ready_status: str = "active", dispatch=None) -> str:
     """Opt-in research path for one due lead notification step.
 
     Uses a dedicated clean worker session, never called by the existing
@@ -726,6 +727,10 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
     from sqlalchemy import select, update
     from sqlalchemy.dialects.postgresql import insert
 
+    if ready_status not in ("active","candidate_ready"):
+        raise ValueError("Unsupported sequence readiness state")
+    if ready_status=="candidate_ready" and not callable(dispatch):
+        raise TypeError("Explicit notification adapter required")
     if db.in_transaction() or db.new or db.dirty or db.deleted:
         raise RuntimeError("Sequence claim requires a fresh dedicated worker session")
     if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
@@ -735,7 +740,7 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
         enr = db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id == enrollment_id,
             CrmSequenceEnrollment.business_id == business_id,
-            CrmSequenceEnrollment.status == "active",
+            CrmSequenceEnrollment.status == ready_status,
             CrmSequenceEnrollment.next_run_at <= now,
         ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
         if enr is None:
@@ -798,7 +803,7 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
     # will reclaim. Cancellation can mark the in-flight claim but cannot
     # revoke dispatch after the claim has committed.
     try:
-        ok = _notify(db, **notification) is True
+        ok = (dispatch(dict(notification)) if dispatch is not None else _notify(db, **notification)) is True
     except Exception:
         logger.warning("Sequence notification result unconfirmed")
         ok = False
@@ -806,7 +811,7 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
     finished = datetime.utcnow()
     values = {"status":"review_required","last_error":"notification_outcome_unconfirmed"}
     if ok:
-        values = {"status":"completed" if following_delay is None else "active",
+        values = {"status":"completed" if following_delay is None else ready_status,
                   "current_step_order":next_order,"last_error":None,
                   "completed_at":finished if following_delay is None else None,
                   "next_run_at":None if following_delay is None else finished+timedelta(hours=following_delay)}
@@ -849,7 +854,8 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
 
 
 
-def tick_task_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int) -> str:
+def tick_task_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int,
+                                ready_status: str = "active") -> str:
     """Research-only, transactional lead task action; no external side effects.
 
     One transaction owns the enrollment lock, natural-key claim, task insert,
@@ -859,6 +865,8 @@ def tick_task_sequence_candidate(db: Session, *, business_id: int, enrollment_id
     from sqlalchemy import select
     from sqlalchemy.dialects.postgresql import insert
 
+    if ready_status not in ("active","candidate_ready"):
+        raise ValueError("Unsupported sequence readiness state")
     if db.in_transaction() or db.new or db.dirty or db.deleted:
         raise RuntimeError("Task sequence requires a fresh dedicated worker session")
     if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
@@ -868,7 +876,7 @@ def tick_task_sequence_candidate(db: Session, *, business_id: int, enrollment_id
         enr = db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id == enrollment_id,
             CrmSequenceEnrollment.business_id == business_id,
-            CrmSequenceEnrollment.status == "active",
+            CrmSequenceEnrollment.status == ready_status,
             CrmSequenceEnrollment.next_run_at <= now,
         ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
         if enr is None:
@@ -936,7 +944,7 @@ def tick_task_sequence_candidate(db: Session, *, business_id: int, enrollment_id
         db.flush()
         enr.current_step_order = next_order
         enr.last_error = None
-        enr.status = "completed" if following_delay is None else "active"
+        enr.status = "completed" if following_delay is None else ready_status
         enr.completed_at = now if following_delay is None else None
         enr.next_run_at = None if following_delay is None else now + timedelta(hours=following_delay)
         db.commit()
@@ -947,7 +955,8 @@ def tick_task_sequence_candidate(db: Session, *, business_id: int, enrollment_id
 
 
 
-def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int) -> str:
+def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int,
+                                ready_status: str = "active") -> str:
     """Research-only lead stage action with a transactional workflow intent.
 
     The rehearsal installs the candidate outbox separately. No workflow engine,
@@ -958,6 +967,8 @@ def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
     from sqlalchemy.dialects.postgresql import insert
     from adapters.db.models.crm import CrmProcessDefinition
 
+    if ready_status not in ("active","candidate_ready"):
+        raise ValueError("Unsupported sequence readiness state")
     if db.in_transaction() or db.new or db.dirty or db.deleted:
         raise RuntimeError("Stage sequence requires a fresh dedicated worker session")
     if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
@@ -967,7 +978,7 @@ def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
         enr = db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id == enrollment_id,
             CrmSequenceEnrollment.business_id == business_id,
-            CrmSequenceEnrollment.status == "active",
+            CrmSequenceEnrollment.status == ready_status,
             CrmSequenceEnrollment.next_run_at <= now,
         ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
         if enr is None:
@@ -1047,7 +1058,7 @@ def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
                      lead_id=lead.id,old_stage_id=old.id,new_stage_id=target.id,created_at=now))
         enr.current_step_order = next_order
         enr.last_error = None
-        enr.status = "completed" if following_delay is None else "active"
+        enr.status = "completed" if following_delay is None else ready_status
         enr.completed_at = now if following_delay is None else None
         enr.next_run_at = None if following_delay is None else now + timedelta(hours=following_delay)
         db.commit()
@@ -1058,7 +1069,8 @@ def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
 
 
 
-def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int) -> str:
+def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int,
+                                ready_status: str = "active") -> str:
     """Research-only deal transition/closure with durable workflow intent.
 
     Closed, invoiced, or already-terminal deals are excluded. No invoice,
@@ -1069,6 +1081,8 @@ def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
     from sqlalchemy.dialects.postgresql import insert
     from adapters.db.models.crm import CrmProcessDefinition, CrmCloseReason
 
+    if ready_status not in ("active","candidate_ready"):
+        raise ValueError("Unsupported sequence readiness state")
     if db.in_transaction() or db.new or db.dirty or db.deleted:
         raise RuntimeError("Deal sequence requires a fresh dedicated worker session")
     if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
@@ -1078,7 +1092,7 @@ def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
         enr = db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id == enrollment_id,
             CrmSequenceEnrollment.business_id == business_id,
-            CrmSequenceEnrollment.status == "active",
+            CrmSequenceEnrollment.status == ready_status,
             CrmSequenceEnrollment.next_run_at <= now,
         ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
         if enr is None:
@@ -1187,7 +1201,7 @@ def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
                      closure_kind=closure,reason_code=reason,created_at=now))
         enr.current_step_order = next_order
         enr.last_error = None
-        enr.status = "completed" if following_delay is None else "active"
+        enr.status = "completed" if following_delay is None else ready_status
         enr.completed_at = now if following_delay is None else None
         enr.next_run_at = None if following_delay is None else now + timedelta(hours=following_delay)
         db.commit()
@@ -1199,7 +1213,7 @@ def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
 
 
 def tick_sms_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int,
-                                dispatch) -> str:
+                                dispatch, ready_status: str = "active") -> str:
     """Research-only lead SMS reservation with an explicitly supplied adapter.
 
     Counts attempts reserved in a UTC day, including uncertain outcomes.
@@ -1211,6 +1225,8 @@ def tick_sms_sequence_candidate(db: Session, *, business_id: int, enrollment_id:
     from sqlalchemy.dialects.postgresql import insert
     from app.services.crm_sequence_runtime import render_sequence_sms
 
+    if ready_status not in ("active","candidate_ready"):
+        raise ValueError("Unsupported sequence readiness state")
     if db.in_transaction() or db.new or db.dirty or db.deleted:
         raise RuntimeError("SMS sequence requires a fresh dedicated worker session")
     if any(type(v) is not int or v<=0 for v in (business_id,enrollment_id)):
@@ -1224,7 +1240,7 @@ def tick_sms_sequence_candidate(db: Session, *, business_id: int, enrollment_id:
         enr=db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id==enrollment_id,
             CrmSequenceEnrollment.business_id==business_id,
-            CrmSequenceEnrollment.status=="active",
+            CrmSequenceEnrollment.status==ready_status,
             CrmSequenceEnrollment.next_run_at<=now,
         ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
         if enr is None:
@@ -1322,7 +1338,7 @@ def tick_sms_sequence_candidate(db: Session, *, business_id: int, enrollment_id:
     finished=datetime.utcnow()
     values=dict(status="review_required",last_error="sms_outcome_unconfirmed")
     if ok:
-        values=dict(status="completed" if following_delay is None else "active",
+        values=dict(status="completed" if following_delay is None else ready_status,
                     current_step_order=next_order,last_error=None,
                     completed_at=finished if following_delay is None else None,
                     next_run_at=None if following_delay is None else finished+timedelta(hours=following_delay))
@@ -1359,6 +1375,95 @@ def tick_sms_sequence_candidate(db: Session, *, business_id: int, enrollment_id:
         raise
     return ("cancelled_after_dispatch" if requested and ok else
             "reported_success" if ok else "review_required")
+
+
+
+def tick_one_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int,
+                                notify_dispatch, sms_dispatch) -> str:
+    """Route only an explicitly isolated, candidate_ready enrollment.
+
+    Discovery is read-only; the selected handler revalidates its own step
+    and locks the enrollment. Never adopt active legacy enrollments or
+    finalize a missing/unsupported action by guessing.
+    """
+    from sqlalchemy import select
+
+    if db.in_transaction() or db.new or db.dirty or db.deleted:
+        raise RuntimeError("Unified sequence scheduler requires a fresh session")
+    if any(type(v) is not int or v<=0 for v in (business_id,enrollment_id)):
+        raise ValueError("Explicit positive sequence identity required")
+    if not callable(notify_dispatch) or not callable(sms_dispatch):
+        raise TypeError("Explicit isolated dispatch adapters required")
+    try:
+        row=db.execute(select(CrmSequenceEnrollment.sequence_id,
+            CrmSequenceEnrollment.current_step_order).where(
+            CrmSequenceEnrollment.id==enrollment_id,
+            CrmSequenceEnrollment.business_id==business_id,
+            CrmSequenceEnrollment.status=="candidate_ready",
+            CrmSequenceEnrollment.next_run_at<=datetime.utcnow(),
+        )).one_or_none()
+        if row is None:
+            return "not_due_or_locked"
+        actions=db.execute(select(CrmSequenceStep.step_order,CrmSequenceStep.action_type)
+            .where(CrmSequenceStep.sequence_id==row.sequence_id,
+                   CrmSequenceStep.step_order>row.current_step_order)
+            .order_by(CrmSequenceStep.step_order,CrmSequenceStep.id).limit(2)).all()
+        if not actions or (len(actions)>1 and actions[0].step_order==actions[1].step_order):
+            return "unsupported_or_ineligible"
+        action=actions[0].action_type
+    finally:
+        db.rollback()
+    kwargs=dict(business_id=business_id,enrollment_id=enrollment_id,ready_status="candidate_ready")
+    if action=="notify_assignee":
+        return tick_notification_sequence_candidate(db,**kwargs,dispatch=notify_dispatch)
+    if action=="create_task":
+        return tick_task_sequence_candidate(db,**kwargs)
+    if action=="update_lead_stage":
+        return tick_lead_stage_sequence_candidate(db,**kwargs)
+    if action=="update_deal_stage":
+        return tick_deal_stage_sequence_candidate(db,**kwargs)
+    if action=="send_sms":
+        return tick_sms_sequence_candidate(db,**kwargs,dispatch=sms_dispatch)
+    return "unsupported_or_ineligible"
+
+
+def tick_sequence_batch_candidate(session_factory, *, business_id: int, limit: int=100,
+                                  notify_dispatch, sms_dispatch) -> dict:
+    """Bounded research batch; fresh transaction per enrollment.
+
+    Returns explicit outcome counts. Does not auto-retry, promote a legacy
+    enrollment, or install a recurring job. The oldest eligible IDs are read
+    once; a deferred row may need explicit operator scheduling/fairness policy.
+    """
+    from sqlalchemy import select
+
+    if type(business_id) is not int or business_id<=0 or type(limit) is not int or not 1<=limit<=500:
+        raise ValueError("Explicit business and bounded batch size required")
+    if not callable(notify_dispatch) or not callable(sms_dispatch):
+        raise TypeError("Explicit isolated dispatch adapters required")
+    with session_factory() as db:
+        if db.in_transaction() or db.new or db.dirty or db.deleted:
+            raise RuntimeError("Unified sequence scheduler requires a fresh session")
+        try:
+            ids=list(db.execute(select(CrmSequenceEnrollment.id).where(
+                CrmSequenceEnrollment.business_id==business_id,
+                CrmSequenceEnrollment.status=="candidate_ready",
+                CrmSequenceEnrollment.next_run_at<=datetime.utcnow(),
+            ).order_by(CrmSequenceEnrollment.next_run_at,CrmSequenceEnrollment.id).limit(limit)).scalars())
+        finally:
+            db.rollback()
+    outcomes={}
+    for eid in ids:
+        try:
+            with session_factory() as db:
+                result=tick_one_sequence_candidate(db,business_id=business_id,enrollment_id=eid,
+                    notify_dispatch=notify_dispatch,sms_dispatch=sms_dispatch)
+        except Exception:
+            # Do not replay a possibly committed dispatch, or expose provider errors.
+            result="error"
+        outcomes[result]=outcomes.get(result,0)+1
+    return dict(selected=len(ids),outcomes=outcomes)
+
 
 
 def tick_sequences(db: Session) -> Dict[str, int]:
