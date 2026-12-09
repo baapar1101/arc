@@ -6693,6 +6693,11 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
     from app.services.crm_sequence_lifecycle_admin_candidate import (
         AUDIT_TABLE,AUDIT_DDL,READ_DDL,WRITE_DDL,READ_SIGNATURE,WRITE_SIGNATURE)
     from app.services.crm_sequence_lifecycle_candidate import LIFECYCLE_TABLE,TRANSITION_SIGNATURE
+    from app.services.crm_sequence_claim_resolution_candidate import (
+        RESOLUTION_AUDIT_TABLE,RESOLUTION_AUDIT_DDL,LIST_DDL,RESOLVE_DDL,
+        LIST_SIGNATURE,RESOLVE_SIGNATURE)
+    from app.services.crm_stage_outbox_candidate import stage_outbox_routine_specs
+    finish_sig,finish_ddl=stage_outbox_routine_specs("deal")[1]
     receipt["phase"]="crm_lifecycle_admin_api"
     bid,uid,_,_=ids["enabled"]
     other,other_uid,_,_=ids["disabled"]
@@ -6761,7 +6766,13 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
             owner.exec_driver_sql(AUDIT_DDL)
             owner.exec_driver_sql(READ_DDL)
             owner.exec_driver_sql(WRITE_DDL)
-            for sig in (READ_SIGNATURE,WRITE_SIGNATURE):
+            owner.exec_driver_sql(RESOLUTION_AUDIT_DDL)
+            owner.exec_driver_sql(LIST_DDL)
+            owner.exec_driver_sql(RESOLVE_DDL)
+            owner.exec_driver_sql(finish_ddl)
+            owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {finish_sig} FROM PUBLIC")
+            owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {finish_sig} TO arc_clean_worker")
+            for sig in (READ_SIGNATURE,WRITE_SIGNATURE,LIST_SIGNATURE,RESOLVE_SIGNATURE):
                 owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {sig} FROM PUBLIC")
                 owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {sig} TO arc_clean_runtime")
                 flags=owner.execute(sa.text("""SELECT p.prosecdef,p.proconfig,
@@ -6784,6 +6795,14 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
                  closure_kind,reason_code,created_at,status,claim_token,claimed_at)
                 SELECT business_id,enrollment_id,105,deal_id,old_stage_id,new_stage_id,
                     closure_kind,reason_code,created_at,'claimed','0123456789abcdef0123456789abcdef',
+                    (pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')-interval '2 hours'
+                FROM {deal_table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
+                dict(bid=bid,eid=open_eid))
+            owner.execute(sa.text(f"""INSERT INTO {deal_table}
+                (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,
+                 closure_kind,reason_code,created_at,status,claim_token,claimed_at)
+                SELECT business_id,enrollment_id,106,deal_id,old_stage_id,new_stage_id,
+                    closure_kind,reason_code,created_at,'claimed','abcdef0123456789abcdef0123456789',
                     pg_catalog.clock_timestamp() AT TIME ZONE 'UTC'
                 FROM {deal_table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
                 dict(bid=bid,eid=open_eid))
@@ -6796,6 +6815,10 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
                         f"DELETE FROM {AUDIT_TABLE} WHERE false",
                         f"UPDATE {LIFECYCLE_TABLE} SET state='running' WHERE false",
                         f"SELECT * FROM {deal_table}",
+                        f"SELECT * FROM {RESOLUTION_AUDIT_TABLE}",
+                        f"INSERT INTO {RESOLUTION_AUDIT_TABLE} (business_id) VALUES (0)",
+                        f"UPDATE {RESOLUTION_AUDIT_TABLE} SET disposition='review_required' WHERE false",
+                        f"DELETE FROM {RESOLUTION_AUDIT_TABLE} WHERE false",
                         "SELECT public.arc_sequence_candidate_transition(0,'disabled','running')",
                         "SET ROLE arc_clean_worker"):
                 try:
@@ -6829,6 +6852,22 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
         def change(client,old,new,u=uid,b=bid):
             return client.post(url(b)+"/transition",headers=headers(u),
                 json={"expected_state":old,"target_state":new})
+        def claims(client,u=uid,b=bid,limit=50):
+            return client.get(url(b)+"/claims",headers=headers(u),params={"limit":limit})
+        def quarantine(client,order=105,attested=True,u=uid,b=bid,kind="deal",eid=open_eid):
+            return client.post(url(b)+"/claims/quarantine",headers=headers(u),json={
+                "entity_type":kind,"enrollment_id":eid,"step_order":order,
+                "worker_stopped_attested":attested})
+        def claim_snapshot(order=105):
+            with fixture.connect() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                row=owner.execute(sa.text(f"""SELECT status,claim_token,claimed_at,finished_at,error_code
+                    FROM {deal_table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=:ord"""),
+                    dict(bid=bid,eid=open_eid,ord=order)).one()
+                records=owner.execute(sa.text(f"""SELECT business_id,actor_user_id,entity_type,
+                    enrollment_id,step_order,claimed_at,resolved_at,disposition,worker_stopped_attested
+                    FROM {RESOLUTION_AUDIT_TABLE} ORDER BY id""")).all()
+                return row,records
         sa.event.listen(db_session.engine,"before_cursor_execute",reject_owner)
         try:
             with patch.object(db_session,"SessionLocal",factory),TestClient(app) as client:
@@ -6844,9 +6883,25 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
                     "review_enrollments","lead_pending","lead_claimed","lead_review","deal_pending",
                     "deal_claimed","deal_review","can_pause"}
                 if (set(data)!=expected_keys or data["state"]!="running" or data["admission_enabled"]
-                        or data["deal_claimed"]!=1 or data["deal_pending"]!=pending
+                        or data["deal_claimed"]!=2 or data["deal_pending"]!=pending
                         or data["lead_claimed"]!=0 or data["processing_enrollments"]!=0 or data["can_pause"]):
                     raise RuntimeError("Lifecycle status counts or redaction mismatch")
+                expect(claims(client,reader_uid),403)
+                expect(claims(client,uid,other),403)
+                expect(quarantine(client,u=other_uid),403)
+                expect(quarantine(client,u=reader_uid),403)
+                expect(claims(client,limit=101),422)
+                inventory=expect(claims(client,limit=1),200)
+                if (not inventory["has_more"] or inventory["minimum_age_minutes"]!=60
+                        or len(inventory["items"])!=1 or inventory["items"][0]["step_order"]!=105
+                        or not inventory["items"][0]["stale"]
+                        or set(inventory["items"][0])!={"entity_type","enrollment_id","step_order","claimed_at","stale"}):
+                    raise RuntimeError("Claim inventory bound or redaction mismatch")
+                inventory=expect(claims(client),200)
+                if ([item["step_order"] for item in inventory["items"]]!=[105,106]
+                        or [item["stale"] for item in inventory["items"]]!=[True,False]):
+                    raise RuntimeError("Claim age inventory mismatch")
+                expect(quarantine(client),409)
                 expect(change(client,"disabled","admission_enabled"),409)
                 expect(change(client,"running","paused"),409)
                 expect(change(client,"running","invalid"),422)
@@ -6863,13 +6918,62 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
                 audit=[(bid,uid,"running","draining")]
                 if state_and_audit()!=("draining",audit):
                     raise RuntimeError("Drain audit mismatch")
+                before_claim,before_audit=claim_snapshot()
+                if before_claim.status!="claimed" or before_audit:
+                    raise RuntimeError("Rejected quarantine mutated claim")
+                expect(quarantine(client,attested=False),409)
+                expect(quarantine(client,attested="true"),422)
+                expect(quarantine(client,order=106),409)
+                expect(quarantine(client,kind="lead"),409)
+                expect(quarantine(client,eid=2147483647),409)
+                with fixture.connect() as blocker:
+                    check_fixture(blocker,marker,require_empty=False)
+                    blocker.execute(sa.text(f"""SELECT step_order FROM {deal_table}
+                        WHERE business_id=:bid AND enrollment_id=:eid AND step_order=105 FOR UPDATE"""),
+                        dict(bid=bid,eid=open_eid)).one()
+                    expect(quarantine(client),409)
+                    blocker.rollback()
                 with fixture.begin() as owner:
                     check_fixture(owner,marker,require_empty=False)
-                    # Fixture-only removal, not an operational recovery path.
-                    owner.execute(sa.text(f"DELETE FROM {deal_table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=105"),
-                        dict(bid=bid,eid=open_eid))
+                    owner.exec_driver_sql(f"""ALTER TABLE {RESOLUTION_AUDIT_TABLE} ADD CONSTRAINT
+                        arc_ci_claim_resolution_fault CHECK (step_order<>105) NOT VALID""")
+                try:
+                    expect(quarantine(client),503)
+                    if claim_snapshot()!=(before_claim,before_audit):
+                        raise RuntimeError("Claim audit fault did not roll back quarantine")
+                finally:
+                    with fixture.begin() as owner:
+                        check_fixture(owner,marker,require_empty=False)
+                        owner.exec_driver_sql(f"ALTER TABLE {RESOLUTION_AUDIT_TABLE} DROP CONSTRAINT IF EXISTS arc_ci_claim_resolution_fault")
+                result=expect(quarantine(client),200)
+                if result!={"entity_type":"deal","enrollment_id":open_eid,"step_order":105,
+                            "status":"review_required","delivery_confirmed":False,"replay_authorized":False}:
+                    raise RuntimeError("Claim quarantine response mismatch")
+                after_claim,records=claim_snapshot()
+                if (after_claim.status!="review_required" or after_claim.claim_token!=before_claim.claim_token
+                        or after_claim.claimed_at!=before_claim.claimed_at or after_claim.finished_at is None
+                        or after_claim.error_code!="dispatch_outcome_unconfirmed" or len(records)!=1
+                        or tuple(records[0])!=(bid,uid,"deal",open_eid,105,before_claim.claimed_at,
+                            after_claim.finished_at,"review_required",True)):
+                    raise RuntimeError("Claim quarantine durable state or audit mismatch")
+                expect(quarantine(client),409)
+                if claim_snapshot()!=(after_claim,records):
+                    raise RuntimeError("Duplicate quarantine changed audit")
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    if owner.scalar(sa.text("""SELECT public.arc_deal_stage_finish_candidate(
+                        :bid,:eid,105,:token,true)"""),
+                        dict(bid=bid,eid=open_eid,token=before_claim.claim_token)) is not False:
+                        raise RuntimeError("Late callback rewrote quarantined outcome")
+                    # Fresh synthetic claim settles normally, without quarantine.
+                    if owner.scalar(sa.text("""SELECT public.arc_deal_stage_finish_candidate(
+                        :bid,:eid,106,'abcdef0123456789abcdef0123456789',true)"""),
+                        dict(bid=bid,eid=open_eid)) is not True:
+                        raise RuntimeError("Fresh claim could not settle")
                     owner.exec_driver_sql(f"""ALTER TABLE {AUDIT_TABLE} ADD CONSTRAINT
                         arc_ci_lifecycle_audit_fault CHECK (new_state<>'paused') NOT VALID""")
+                if expect(claims(client),200)["items"]:
+                    raise RuntimeError("Settled claims remained in pending inventory")
                 data=expect(client.get(url(),headers=headers(uid)),200)
                 if not data["can_pause"]:
                     raise RuntimeError("Settled lifecycle status did not allow pause")
@@ -6897,7 +7001,14 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
         finally:
             sa.event.remove(db_session.engine,"before_cursor_execute",reject_owner)
         receipt["crm_lifecycle_admin_http_cases_verified"]=count
-        receipt["crm_lifecycle_admin_sql_denials_verified"]=8
+        receipt["crm_lifecycle_admin_sql_denials_verified"]=12
+        receipt["crm_claim_resolution_inventory_redacted_verified"]=True
+        receipt["crm_claim_resolution_age_drain_attestation_verified"]=True
+        receipt["crm_claim_resolution_locked_row_refusal_verified"]=True
+        receipt["crm_claim_resolution_atomic_audit_rollback_verified"]=True
+        receipt["crm_claim_resolution_late_finish_refusal_verified"]=True
+        receipt["crm_claim_resolution_no_replay_verified"]=True
+        receipt["crm_claim_resolution_success_audits_verified"]=1
         receipt["crm_lifecycle_admin_independent_connections"]=len(connections)
         receipt["crm_lifecycle_admin_owner_only_verified"]=True
         receipt["crm_lifecycle_admin_audit_rollback_verified"]=True
@@ -6909,11 +7020,15 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
         if committed:
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP FUNCTION {finish_sig}")
+                owner.exec_driver_sql(f"DROP FUNCTION {RESOLVE_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP FUNCTION {LIST_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP TABLE {RESOLUTION_AUDIT_TABLE}")
                 owner.exec_driver_sql(f"DROP FUNCTION {WRITE_SIGNATURE}")
                 owner.exec_driver_sql(f"DROP FUNCTION {READ_SIGNATURE}")
                 owner.exec_driver_sql(f"DROP TABLE {AUDIT_TABLE}")
                 owner.exec_driver_sql(f"DROP TABLE IF EXISTS {lead_table}")
-                owner.execute(sa.text(f"DELETE FROM {deal_table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=105"),
+                owner.execute(sa.text(f"DELETE FROM {deal_table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order IN (105,106)"),
                     dict(bid=bid,eid=open_eid))
                 owner.execute(sa.delete(ApiKey.__table__).where(ApiKey.user_id.in_(list(keys))))
                 owner.execute(sa.delete(BusinessPermission.__table__).where(
@@ -6923,6 +7038,9 @@ def rehearse_lifecycle_admin_api(fixture,marker,ids,open_eid,receipt):
                 if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
                     raise RuntimeError("Lifecycle admin schema or ACL cleanup mismatch")
     receipt["crm_lifecycle_admin_api_verified"]=True
+    receipt["crm_claim_resolution_api_verified"]=True
+    receipt["crm_claim_resolution_worker_termination_independently_verified"]=False
+    receipt["crm_claim_resolution_enrollment_processing_supported"]=False
     receipt["crm_lifecycle_admin_production_router_mounted"]=False
     receipt["crm_lifecycle_admin_database_rls_verified"]=False
 
