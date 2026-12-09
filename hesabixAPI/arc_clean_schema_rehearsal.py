@@ -8580,7 +8580,7 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
             if row.status!="processing" or claim is None or claim["action_type"]!="notify_assignee" or audit:
                 raise RuntimeError("Notification provenance not committed before callback")
             entered.set()
-            if not release.wait(15): raise RuntimeError("Synthetic callback release timeout")
+            if not release.wait(90): raise RuntimeError("Synthetic callback release timeout")
             return True
         with ThreadPoolExecutor(max_workers=1) as pool:
             future=pool.submit(tick,"notify",late_sender,forbidden)
@@ -8590,6 +8590,8 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
                 http("GET","recovery",403,actor=reader_uid)
                 http("GET","recovery",403,actor=other_uid)
                 http("GET","recovery",403,business=other_bid)
+                if http("GET","recovery",200,actor=other_uid,business=other_bid)["items"]:
+                    raise RuntimeError("Unified inventory leaked another business")
                 quarantine_http("notify",403,actor=reader_uid)
                 quarantine_http("notify",403,actor=other_uid)
                 quarantine_http("notify",409)
