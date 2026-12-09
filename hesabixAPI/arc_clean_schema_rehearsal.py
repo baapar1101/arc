@@ -5960,6 +5960,189 @@ def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
 
 
 
+
+def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid,kind,
+                                              success_eid,uncertain_eid,receipt):
+    """Qualify durable claims against committed producer intents."""
+    import sqlalchemy as sa
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from app.services.crm_stage_outbox_candidate import dispatch_stage_intent_candidate
+
+    receipt["phase"]="crm_"+kind+"_stage_outbox_dispatch"
+    table=("public.crm_sequence_stage_outbox" if kind=="lead"
+           else "public.crm_sequence_deal_stage_outbox")
+    column="lead_id" if kind=="lead" else "deal_id"
+    extra="" if kind=="lead" else ",closure_kind,reason_code"
+    permissions=("SELECT","UPDATE (status,claim_token,claimed_at,finished_at,error_code)")
+    def snapshot(eid,order=1):
+        with fixture.connect() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            return owner.execute(sa.text(f"""SELECT status,claim_token,claimed_at,finished_at,error_code,
+                {column} AS entity_id,old_stage_id,new_stage_id{extra} FROM {table}
+                WHERE business_id=:bid AND enrollment_id=:eid AND step_order=:ord"""),
+                dict(bid=bid,eid=eid,ord=order)).mappings().one()
+    def tick(eid,dispatch,order=1,business=bid):
+        with Session(worker,autoflush=False,expire_on_commit=False) as db:
+            return dispatch_stage_intent_candidate(db,business_id=business,entity_type=kind,
+                enrollment_id=eid,step_order=order,dispatch=dispatch)
+    rejected_calls=[]
+    def forbidden_callback(event):
+        rejected_calls.append(event)
+        return False
+    with fixture.begin() as owner:
+        check_fixture(owner,marker,require_empty=False)
+        baseline=security_manifest(owner,marker)
+        structure=schema_manifest(owner)
+        for permission in permissions:
+            owner.exec_driver_sql(f"GRANT {permission} ON TABLE {table} TO arc_clean_worker")
+        for order in (101,102,103):
+            owner.execute(sa.text(f"""INSERT INTO {table}
+                (business_id,enrollment_id,step_order,{column},old_stage_id,new_stage_id,created_at{extra})
+                SELECT business_id,enrollment_id,:ord,{column},old_stage_id,new_stage_id,created_at{extra}
+                FROM {table} WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
+                dict(ord=order,bid=bid,eid=success_eid))
+    try:
+        with worker.connect() as conn:
+            if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_worker_login":
+                raise RuntimeError("Outbox dispatcher login mismatch")
+            for sql in (f"DELETE FROM {table} WHERE false",
+                        f"UPDATE {table} SET new_stage_id=0 WHERE false",
+                        f"UPDATE {table} SET business_id=0 WHERE false"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("Unauthorized outbox write allowed")
+            try:
+                with conn.begin_nested():
+                    conn.execute(sa.text(f"""UPDATE {table} SET status='reported_success'
+                        WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
+                        dict(bid=bid,eid=success_eid))
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="23514":
+                    raise
+            else:
+                raise RuntimeError("Incomplete success tuple accepted")
+        if tick(success_eid,forbidden_callback,business=other_bid)!="not_pending_or_locked":
+            raise RuntimeError("Outbox tenant scope bypass")
+        with fixture.connect() as blocker:
+            check_fixture(blocker,marker,require_empty=False)
+            blocker.execute(sa.text(f"""SELECT step_order FROM {table}
+                WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1 FOR UPDATE"""),
+                dict(bid=bid,eid=success_eid)).one()
+            if tick(success_eid,forbidden_callback)!="not_pending_or_locked":
+                raise RuntimeError("Outbox locked row not skipped")
+            blocker.rollback()
+        entered=Event()
+        release=Event()
+        dispatched=[]
+        def sender(event):
+            row=snapshot(success_eid)
+            if (row["status"]!="claimed" or not row["claim_token"] or row["claimed_at"] is None
+                    or row["finished_at"] is not None or row["error_code"] is not None):
+                raise RuntimeError("Claim not committed before callback")
+            if (event["business_id"]!=bid or event["entity_type"]!=kind
+                    or event["enrollment_id"]!=success_eid or event["step_order"]!=1
+                    or event["entity_id"]!=row["entity_id"] or event["old_stage_id"]!=row["old_stage_id"]
+                    or event["new_stage_id"]!=row["new_stage_id"]):
+                raise RuntimeError("Outbox callback payload mismatch")
+            if kind=="deal" and (event["closure_kind"]!=row["closure_kind"] or event["reason_code"]!=row["reason_code"]):
+                raise RuntimeError("Deal closure payload mismatch")
+            dispatched.append(event)
+            entered.set()
+            if not release.wait(15):
+                raise RuntimeError("Outbox callback release timeout")
+            return True
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first=pool.submit(tick,success_eid,sender)
+            try:
+                if not entered.wait(15):
+                    raise RuntimeError("Outbox callback not entered")
+                if pool.submit(tick,success_eid,forbidden_callback).result(timeout=15)!="not_pending_or_locked":
+                    raise RuntimeError("Concurrent outbox double dispatch")
+            finally:
+                release.set()
+            if first.result(timeout=15)!="reported_success":
+                raise RuntimeError("Outbox reported success mismatch")
+        row=snapshot(success_eid)
+        if (row["status"]!="reported_success" or row["finished_at"] is None
+                or row["error_code"] is not None or len(dispatched)!=1
+                or tick(success_eid,forbidden_callback)!="not_pending_or_locked"):
+            raise RuntimeError("Successful outbox event replayed")
+        if tick(uncertain_eid,lambda event: False)!="review_required":
+            raise RuntimeError("False report treated as success")
+        row=snapshot(uncertain_eid)
+        if (row["status"]!="review_required" or row["error_code"]!="dispatch_outcome_unconfirmed"
+                or row["finished_at"] is None or tick(uncertain_eid,forbidden_callback)!="not_pending_or_locked"):
+            raise RuntimeError("Uncertain outbox event replayed")
+        def raise_sender(event):
+            raise RuntimeError("CI synthetic private exception")
+        if tick(success_eid,raise_sender,101)!="review_required":
+            raise RuntimeError("Dispatch exception not retained")
+        if snapshot(success_eid,101)["error_code"]!="dispatch_outcome_unconfirmed":
+            raise RuntimeError("Raw dispatcher exception persisted")
+        class SimulatedCrash(BaseException):
+            pass
+        def crash(event):
+            raise SimulatedCrash()
+        try:
+            tick(success_eid,crash,102)
+        except SimulatedCrash:
+            pass
+        else:
+            raise RuntimeError("Simulated interruption suppressed")
+        row=snapshot(success_eid,102)
+        if (row["status"]!="claimed" or row["finished_at"] is not None
+                or tick(success_eid,forbidden_callback,102)!="not_pending_or_locked"):
+            raise RuntimeError("Interrupted event lost claim or replayed")
+        try:
+            def final_fault(event):
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.exec_driver_sql(f"""ALTER TABLE {table} ADD CONSTRAINT
+                        arc_ci_dispatch_outcome_fault CHECK (status<>'reported_success') NOT VALID""")
+                return True
+            try:
+                tick(success_eid,final_fault,103)
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="23514":
+                    raise
+            else:
+                raise RuntimeError("Final outcome fault not surfaced")
+            row=snapshot(success_eid,103)
+            if (row["status"]!="claimed" or row["finished_at"] is not None
+                    or tick(success_eid,forbidden_callback,103)!="not_pending_or_locked"):
+                raise RuntimeError("Final write fault lost claim or replayed")
+        finally:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"ALTER TABLE {table} DROP CONSTRAINT IF EXISTS arc_ci_dispatch_outcome_fault")
+        if rejected_calls:
+            raise RuntimeError("Ineligible event reached callback")
+        prefix="crm_"+kind+"_stage_dispatch_candidate_"
+        receipt[prefix+"concurrent_claim_verified"]=True
+        receipt[prefix+"committed_before_callback_verified"]=True
+        receipt[prefix+"ambiguous_and_interrupted_no_replay_verified"]=True
+        receipt[prefix+"final_write_failure_retained_verified"]=True
+        receipt[prefix+"state_constraint_verified"]=True
+        receipt[prefix+"sql_denials_verified"]=3
+        receipt[prefix+"actual_workflow_delivery_verified"]=False
+    finally:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            for permission in reversed(permissions):
+                owner.exec_driver_sql(f"REVOKE {permission} ON TABLE {table} FROM arc_clean_worker")
+            if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                raise RuntimeError("Outbox dispatcher temporary ACL or schema cleanup mismatch")
+
+
+
 def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
     """Qualify local stage mutation and durable intent, never actual workflow dispatch."""
     import sqlalchemy as sa
@@ -6042,7 +6225,20 @@ def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 lead_id integer NOT NULL REFERENCES public.crm_leads(id),
                 old_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
                 new_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
-                status varchar(20) NOT NULL DEFAULT 'pending' CHECK (status='pending'),
+                status varchar(20) NOT NULL DEFAULT 'pending',
+                claim_token varchar(32), claimed_at timestamp without time zone,
+                finished_at timestamp without time zone, error_code varchar(50),
+                CHECK (
+                    (status='pending' AND claim_token IS NULL AND claimed_at IS NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='claimed' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='reported_success' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NULL)
+                    OR (status='review_required' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NOT NULL
+                        AND error_code='dispatch_outcome_unconfirmed')
+                ),
                 created_at timestamp without time zone NOT NULL,
                 PRIMARY KEY (business_id,enrollment_id,step_order),
                 CHECK (old_stage_id<>new_stage_id)
@@ -6204,6 +6400,8 @@ def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_lead_stage_candidate_collision_refused"]=True
         receipt["crm_lead_stage_candidate_sql_denials_verified"]=6
         receipt["crm_lead_stage_candidate_fixtures_verified"]=9
+        rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid,"lead",
+            cases["concurrent"][0],cases["rollback"][0],receipt)
     finally:
         if committed:
             with fixture.begin() as owner:
@@ -6339,7 +6537,20 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 old_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
                 new_stage_id integer NOT NULL REFERENCES public.crm_process_stages(id),
                 closure_kind varchar(4), reason_code varchar(50),
-                status varchar(20) NOT NULL DEFAULT 'pending' CHECK (status='pending'),
+                status varchar(20) NOT NULL DEFAULT 'pending',
+                claim_token varchar(32), claimed_at timestamp without time zone,
+                finished_at timestamp without time zone, error_code varchar(50),
+                CHECK (
+                    (status='pending' AND claim_token IS NULL AND claimed_at IS NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='claimed' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NULL AND error_code IS NULL)
+                    OR (status='reported_success' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NULL)
+                    OR (status='review_required' AND claim_token IS NOT NULL AND claimed_at IS NOT NULL
+                        AND finished_at IS NOT NULL AND error_code IS NOT NULL
+                        AND error_code='dispatch_outcome_unconfirmed')
+                ),
                 created_at timestamp without time zone NOT NULL,
                 PRIMARY KEY (business_id,enrollment_id,step_order),
                 CHECK (old_stage_id<>new_stage_id),
@@ -6531,6 +6742,8 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_deal_stage_candidate_scope_verified"]=True
         receipt["crm_deal_stage_candidate_sql_denials_verified"]=9
         receipt["crm_deal_stage_candidate_fixtures_verified"]=15
+        rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid,"deal",
+            cases["concurrent"][0],cases["lost"][0],receipt)
     finally:
         if committed:
             with fixture.begin() as owner:
