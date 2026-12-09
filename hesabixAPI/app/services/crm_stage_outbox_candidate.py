@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 
-def stage_outbox_routine_specs(kind: str):
+def stage_outbox_routine_specs(kind: str, *, scoped_dispatcher: bool=False):
     """Fixed identifier allowlist; no caller-controlled SQL identifiers."""
     if kind == "lead":
         table = "public.crm_sequence_stage_outbox"
@@ -20,6 +20,24 @@ def stage_outbox_routine_specs(kind: str):
         closure = ",'closure_kind',v_row.closure_kind,'reason_code',v_row.reason_code"
     else:
         raise ValueError("Unsupported outbox entity type")
+    # The integrated migration binds dispatcher scope to the authenticated
+    # database login, not a caller-supplied tenant or session setting.
+    def scope_guard(refusal):
+        if not scoped_dispatcher:
+            return ""
+        return f"""
+            IF pg_catalog.current_setting('transaction_isolation')<>'read committed' THEN
+                RETURN {refusal};
+            END IF;
+            PERFORM 1 FROM public.crm_sequence_candidate_dispatcher_scope AS s
+                JOIN pg_catalog.pg_roles AS r ON r.oid=s.login_oid
+                WHERE s.business_id=p_business AND r.rolname=SESSION_USER
+                  AND r.rolcanlogin
+                FOR SHARE OF s SKIP LOCKED;
+            IF NOT FOUND THEN RETURN {refusal}; END IF;
+        """
+    claim_scope=scope_guard("NULL")
+    finish_scope=scope_guard("false")
     claim = f"public.arc_{kind}_stage_claim_candidate"
     finish = f"public.arc_{kind}_stage_finish_candidate"
     claim_sig = claim + "(integer,integer,integer)"
@@ -33,6 +51,7 @@ def stage_outbox_routine_specs(kind: str):
                OR p_business<=0 OR p_enrollment<=0 OR p_step<=0 THEN
                 RETURN NULL;
             END IF;
+            {claim_scope}
             -- Hold the same lifecycle share lock as sequence claims until commit.
             -- The restricted SQL entry point itself must enforce the gate.
             IF public.arc_sequence_candidate_can_run(p_business) IS DISTINCT FROM true THEN
@@ -65,6 +84,7 @@ def stage_outbox_routine_specs(kind: str):
                OR p_business<=0 OR p_enrollment<=0 OR p_step<=0
                OR p_token IS NULL OR pg_catalog.length(p_token)<>32
                OR p_success IS NULL THEN RETURN false; END IF;
+            {finish_scope}
             UPDATE {table} AS t SET
                 status=CASE WHEN p_success THEN 'reported_success' ELSE 'review_required' END,
                 finished_at=pg_catalog.clock_timestamp() AT TIME ZONE 'UTC',
