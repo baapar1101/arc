@@ -1,8 +1,8 @@
 """Research-only owner administrative API; not mounted in production."""
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Path, Request
-from pydantic import BaseModel, ConfigDict
+from fastapi import APIRouter, Depends, Path, Query, Request
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
@@ -35,7 +35,8 @@ def _refuse(status):
     if status=="forbidden":
         raise ApiError("FORBIDDEN","Lifecycle administration requires business ownership",http_status=403)
     if status in ("stale_state","invalid_transition","missing_or_locked","processing_unresolved",
-                  "outbox_claims_unresolved"):
+                  "outbox_claims_unresolved","drain_required_or_locked","not_claimed_or_locked",
+                  "claim_not_stale","attestation_required"):
         raise ApiError("CRM_LIFECYCLE_CONFLICT",status,http_status=409)
     raise ApiError("CRM_LIFECYCLE_UNAVAILABLE","Lifecycle administration unavailable",http_status=503)
 
@@ -80,4 +81,50 @@ def change_lifecycle(request: Request,body: LifecycleTransition,
     except DBAPIError as exc:
         _db_error(db,exc)
     return success_response(data={"previous_state":body.expected_state,"state":body.target_state},
+        request=request)
+
+
+class ClaimQuarantine(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    entity_type: Literal["lead","deal"]
+    enrollment_id: int=Field(gt=0,le=2147483647,strict=True)
+    step_order: int=Field(gt=0,le=2147483647,strict=True)
+    worker_stopped_attested: StrictBool
+
+
+@router.get("/businesses/{business_id}/automation/lifecycle/claims")
+def list_lifecycle_claims(request: Request,business_id: int=Path(...,gt=0,le=2147483647),
+                         limit: int=Query(50,ge=1,le=100),
+                         db: Session=Depends(get_db),ctx: AuthContext=Depends(get_current_user)):
+    actor=_owner(db,ctx,business_id)
+    try:
+        result=db.execute(text("SELECT public.arc_sequence_candidate_admin_claims(:bid,:actor,:limit)"),
+            dict(bid=business_id,actor=actor,limit=limit)).scalar_one()
+    except DBAPIError as exc:
+        _db_error(db,exc)
+    if result.get("status")!="ok":
+        _refuse(result.get("status"))
+    return success_response(data={key:value for key,value in result.items() if key!="status"},
+        request=request)
+
+
+@router.post("/businesses/{business_id}/automation/lifecycle/claims/quarantine")
+def quarantine_lifecycle_claim(request: Request,body: ClaimQuarantine,
+                               business_id: int=Path(...,gt=0,le=2147483647),
+                               db: Session=Depends(get_db),ctx: AuthContext=Depends(get_current_user)):
+    actor=_owner(db,ctx,business_id)
+    try:
+        result=db.execute(text("""SELECT public.arc_sequence_candidate_admin_quarantine(
+            :bid,:actor,:kind,:eid,:step,:attested)"""),dict(bid=business_id,actor=actor,
+            kind=body.entity_type,eid=body.enrollment_id,step=body.step_order,
+            attested=body.worker_stopped_attested)).scalar_one()
+        if result!="quarantined":
+            db.rollback()
+            _refuse(result)
+        db.commit()
+    except DBAPIError as exc:
+        _db_error(db,exc)
+    return success_response(data={"entity_type":body.entity_type,
+        "enrollment_id":body.enrollment_id,"step_order":body.step_order,
+        "status":"review_required","delivery_confirmed":False,"replay_authorized":False},
         request=request)
