@@ -2455,13 +2455,14 @@ def _apply_purchase_invoice_accounting(
         document_id=int(document_id),
         capital_net_by_class=split.capital_net_by_class,
     )
-    if split.purchase_discount_credit > 0:
+    purchase_disc = split.purchase_discount_gl_credit(header_extra)
+    if purchase_disc > 0:
         db.add(
             DocumentLine(
                 document_id=document_id,
                 account_id=accounts["purchase_discount"].id,
                 debit=Decimal(0),
-                credit=split.purchase_discount_credit,
+                credit=purchase_disc,
                 description="تخفیفات خرید",
             )
         )

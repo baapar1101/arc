@@ -20,10 +20,15 @@ DISPLAY_MODES = frozenset({"flat", "tree"})
 ACCOUNT_LEVELS = frozenset({1, 2, 3, 4})
 BALANCE_TOLERANCE = Decimal("0.01")
 OPENING_BALANCE_DOCUMENT_TYPE = "opening_balance"
+YEAR_END_CLOSING_DOCUMENT_TYPE = "year_end_closing"
 
 
 def is_opening_balance_document_type(doc_type: Optional[str]) -> bool:
     return str(doc_type or "").strip().lower() == OPENING_BALANCE_DOCUMENT_TYPE
+
+
+def is_year_end_closing_document_type(doc_type: Optional[str]) -> bool:
+    return str(doc_type or "").strip().lower() == YEAR_END_CLOSING_DOCUMENT_TYPE
 
 # نگاشت نوع حساب UI/API به مقادیر ممکن در دیتابیس (رشته‌ای یا عددی از seed قدیمی)
 ACCOUNT_TYPE_FILTER_ALIASES: Dict[str, tuple[str, ...]] = {
@@ -196,6 +201,7 @@ def compute_leaf_balances(
     project_id: Optional[int] = None,
     *,
     amounts_in_base: Optional[bool] = None,
+    exclude_year_end_closing: bool = False,
 ) -> Dict[int, AccountBalance]:
     """مانده هر حساب برگ (بدون جمع‌زدن فرزندان).
 
@@ -277,6 +283,10 @@ def compute_leaf_balances(
         opening_query = opening_query.filter(Document.currency_id == currency_id)
     if project_id:
         opening_query = opening_query.filter(Document.project_id == project_id)
+    if exclude_year_end_closing:
+        opening_query = opening_query.filter(
+            Document.document_type != YEAR_END_CLOSING_DOCUMENT_TYPE
+        )
 
     period_query = (
         db.query(
@@ -303,6 +313,10 @@ def compute_leaf_balances(
         period_query = period_query.filter(Document.currency_id == currency_id)
     if project_id:
         period_query = period_query.filter(Document.project_id == project_id)
+    if exclude_year_end_closing:
+        period_query = period_query.filter(
+            Document.document_type != YEAR_END_CLOSING_DOCUMENT_TYPE
+        )
 
     for acc_id in account_ids:
         if acc_id in opening_balance_data:

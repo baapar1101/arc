@@ -87,6 +87,46 @@ def test_item_to_electronic_row_skips_zero_amount_lines():
     ) == []
 
 
+def test_build_electronic_journal_rows_same_number_for_same_document():
+    items = [
+        {
+            "document_id": 10,
+            "document_date": date(2024, 3, 20),
+            "general_account_code": "11",
+            "general_account_name": "موجودی نقد",
+            "subsidiary_account_code": "1101",
+            "subsidiary_account_name": "صندوق",
+            "description": "بدهکار رویداد",
+            "debit_amount": 100,
+            "credit_amount": 0,
+        },
+        {
+            "document_id": 10,
+            "document_date": date(2024, 3, 20),
+            "general_account_code": "41",
+            "general_account_name": "فروش",
+            "subsidiary_account_code": "",
+            "subsidiary_account_name": "",
+            "description": "بستانکار همان رویداد",
+            "debit_amount": 0,
+            "credit_amount": 100,
+        },
+        {
+            "document_id": 11,
+            "document_date": date(2024, 3, 21),
+            "general_account_code": "11",
+            "general_account_name": "موجودی نقد",
+            "subsidiary_account_code": "1101",
+            "subsidiary_account_name": "صندوق",
+            "description": "رویداد بعد",
+            "debit_amount": 50,
+            "credit_amount": 0,
+        },
+    ]
+    rows = build_electronic_journal_rows(items)
+    assert [row[0] for row in rows] == [1, 1, 2]
+
+
 def test_build_electronic_journal_rows_sequential_numbering():
     items = [
         {

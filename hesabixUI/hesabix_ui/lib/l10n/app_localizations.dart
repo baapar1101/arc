@@ -75847,6 +75847,30 @@ abstract class AppLocalizations {
   /// **'Start new'**
   String get stCntStartNew;
 
+  /// No description provided for @invDraftUnfinishedInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished invoice'**
+  String get invDraftUnfinishedInvoice;
+
+  /// No description provided for @invDraftYouCanContinueTheSameInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue the same invoice or start over.'**
+  String get invDraftYouCanContinueTheSameInvoice;
+
+  /// No description provided for @invDraftLastAutosaveP0YouCanContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Last autosave: {p0}\nYou can continue the same invoice or start over.'**
+  String invDraftLastAutosaveP0YouCanContinue(String p0);
+
+  /// No description provided for @invDraftStartNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new'**
+  String get invDraftStartNew;
+
   /// No description provided for @stCntPleaseSelectTheCountDate.
   ///
   /// In en, this message translates to:
@@ -89127,6 +89151,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show accounts with no activity'**
   String get pnlShShowAccountsWithNoActivity;
+
+  /// No description provided for @rptExcludeYearEndClosingDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude year-end closing entries'**
+  String get rptExcludeYearEndClosingDocuments;
 
   /// No description provided for @pnlShPeriodComparison.
   ///

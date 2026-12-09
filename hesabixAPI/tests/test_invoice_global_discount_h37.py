@@ -123,3 +123,35 @@ def test_finalized_update_rejects_before_rebuilding_receivable(finalized_db):
     assert posted() == before
     assert _stored(db, did) == body_before
     print(f"persisted GL after rejected update: {posted()}")
+
+
+def test_purchase_invoice_global_discount_posts_40003_and_balances(finalized_db, monkeypatch):
+    """تخفیف کلی خرید باید بستانکار ۴۰۰۰۳ شود؛ وگرنه سند و دفتر روزنامه به اندازه تخفیف ناتراز می‌مانند."""
+    monkeypatch.setattr(
+        "app.services.fixed_asset_service.sync_capital_assets_from_purchase_invoice",
+        lambda *args, **kwargs: None,
+    )
+    db = finalized_db
+    item = line(1, 100, 110)
+    item["extra_info"].pop("unit")
+    item["extra_info"].update(tax_rate=10, tax_amount=10)
+    result = create_invoice(db, 1, 1, {
+        "invoice_type": "invoice_purchase",
+        "document_date": "2026-11-11",
+        "currency_id": 1,
+        "code": "H37-PUR-GD",
+        "global_discount_amount": 10,
+        "extra_info": {"person_id": 1, "post_inventory": False},
+        "lines": [item],
+    }, commit=False)
+    did = result["data"]["id"]
+    posted = [
+        (row.account.code, row.debit, row.credit)
+        for row in db.query(models.DocumentLine).filter_by(document_id=did).order_by(models.DocumentLine.id)
+    ]
+    debit = sum(d for _, d, _ in posted)
+    credit = sum(c for _, _, c in posted)
+    assert debit == credit
+    by_code = {code: (d, c) for code, d, c in posted}
+    assert by_code["40003"] == (0, 10)
+    assert by_code["20201"] == (0, 99)

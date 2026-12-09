@@ -118,15 +118,31 @@ def item_to_electronic_row(item: Dict[str, Any], row_number: int) -> List[Any]:
     ]
 
 
+def _electronic_event_key(item: Dict[str, Any]) -> Optional[Tuple[Any, ...]]:
+    """کلید رویداد برای یکسان‌سازی شماره ردیف خطوط یک سند."""
+    doc_id = item.get("document_id")
+    if doc_id is not None and str(doc_id).strip() != "":
+        return ("id", doc_id)
+    code = item.get("document_code")
+    if code is not None and str(code).strip() != "":
+        return ("code", str(code), str(item.get("document_date") or ""))
+    return None
+
+
 def build_electronic_journal_rows(items: List[Dict[str, Any]]) -> List[List[Any]]:
     rows: List[List[Any]] = []
-    row_number = 1
+    row_number = 0
+    last_key: Any = object()
     for item in items:
-        row = item_to_electronic_row(item, row_number)
+        row = item_to_electronic_row(item, 0)
         if not row:
             continue
+        key = _electronic_event_key(item)
+        if key is None or key != last_key:
+            row_number += 1
+            last_key = key if key is not None else object()
+        row[0] = row_number
         rows.append(row)
-        row_number += 1
     return rows
 
 

@@ -159,6 +159,10 @@ class PurchaseDebitSplit:
 	def purchase_discount_credit(self) -> Decimal:
 		return q2(self.inventory_discount + self.service_discount)
 
+	def purchase_discount_gl_credit(self, header_extra: Any = None) -> Decimal:
+		"""تخفیف ردیف کالا/خدمت به‌علاوه تخفیف کلی سربرگ — برای بستانکار ۴۰۰۰۳."""
+		return q2(self.purchase_discount_credit + header_global_discount_amount(header_extra))
+
 
 def split_purchase_debit_amounts(lines: Iterable[Mapping[str, Any]]) -> PurchaseDebitSplit:
 	from app.services.invoice_inventory_policy import invoice_line_posts_to_inventory
@@ -194,13 +198,26 @@ def split_purchase_debit_amounts(lines: Iterable[Mapping[str, Any]]) -> Purchase
 	return out
 
 
+def header_global_discount_amount(header_extra: Any) -> Decimal:
+	"""مبلغ تخفیف کلی فاکتور از extra_info.global_discount.amount."""
+	info = header_extra if isinstance(header_extra, Mapping) else {}
+	gd = info.get("global_discount")
+	if not isinstance(gd, Mapping):
+		return Decimal("0.00")
+	try:
+		return q2(gd.get("amount") or 0)
+	except Exception:
+		return Decimal("0.00")
+
+
 def purchase_gl_balances(
 	split: PurchaseDebitSplit,
 	*,
 	tax: Decimal,
 	payable: Decimal,
+	global_discount: Decimal = Decimal("0.00"),
 ) -> Tuple[Decimal, Decimal]:
 	"""بدهکار/بستانکار سمت خرید پس از تفکیک سرمایه‌ای و خدمت. برای تست توازن."""
 	debits = q2(split.inventory_gross + split.service_gross + split.capital_net + tax)
-	credits = q2(split.purchase_discount_credit + payable)
+	credits = q2(split.purchase_discount_credit + q2(global_discount) + payable)
 	return debits, credits

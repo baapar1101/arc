@@ -42054,6 +42054,21 @@ class AppLocalizationsFa extends AppLocalizations {
   String get stCntStartNew => 'شروع جدید';
 
   @override
+  String get invDraftUnfinishedInvoice => 'فاکتور ناتمام';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'می‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'آخرین ذخیرهٔ خودکار: $p0\nمی‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+  }
+
+  @override
+  String get invDraftStartNew => 'شروع جدید';
+
+  @override
   String get stCntPleaseSelectTheCountDate =>
       'لطفاً تاریخ شمارش را انتخاب کنید';
 
@@ -49907,6 +49922,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get pnlShShowAccountsWithNoActivity => 'نمایش حساب‌های بدون گردش';
+
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'نادیده گرفتن اسناد بستن حساب';
 
   @override
   String get pnlShPeriodComparison => 'مقایسه دوره‌ای';
@@ -97852,6 +97871,21 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get stCntStartNew => 'شروع جدید';
 
   @override
+  String get invDraftUnfinishedInvoice => 'فاکتور ناتمام';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'می‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'آخرین ذخیرهٔ خودکار: $p0\nمی‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+  }
+
+  @override
+  String get invDraftStartNew => 'شروع جدید';
+
+  @override
   String get stCntPleaseSelectTheCountDate =>
       'لطفاً تاریخ شمارش را انتخاب کنید';
 
@@ -105691,6 +105725,9 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get pnlShShowAccountsWithNoActivity => 'نمایش حساب‌های بدون گردش';
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'نادیده گرفتن اسناد بستن حساب';
 
   @override
   String get pnlShPeriodComparison => 'مقایسه دوره‌ای';

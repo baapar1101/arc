@@ -22,6 +22,7 @@ class PnlReportFilters extends StatelessWidget {
   final int businessId;
   final CalendarController calendarController;
   final bool includeZeroBalance;
+  final bool excludeYearEndClosing;
   final bool includeBaseEquivalent;
   final String? compareMode;
   final ValueChanged<int?> onFiscalYearChanged;
@@ -30,6 +31,7 @@ class PnlReportFilters extends StatelessWidget {
   final ValueChanged<int?> onCurrencyChanged;
   final ValueChanged<int?> onProjectChanged;
   final ValueChanged<bool> onIncludeZeroBalanceChanged;
+  final ValueChanged<bool>? onExcludeYearEndClosingChanged;
   final ValueChanged<bool>? onIncludeBaseEquivalentChanged;
   final ValueChanged<String?> onCompareModeChanged;
 
@@ -47,6 +49,7 @@ class PnlReportFilters extends StatelessWidget {
     required this.businessId,
     required this.calendarController,
     required this.includeZeroBalance,
+    this.excludeYearEndClosing = false,
     this.includeBaseEquivalent = false,
     required this.compareMode,
     required this.onFiscalYearChanged,
@@ -55,6 +58,7 @@ class PnlReportFilters extends StatelessWidget {
     required this.onCurrencyChanged,
     required this.onProjectChanged,
     required this.onIncludeZeroBalanceChanged,
+    this.onExcludeYearEndClosingChanged,
     this.onIncludeBaseEquivalentChanged,
     required this.onCompareModeChanged,
   });
@@ -244,6 +248,21 @@ class PnlReportFilters extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (onExcludeYearEndClosingChanged != null)
+                  SizedBox(
+                    width: isMobile ? double.infinity : 280,
+                    child: FilterChip(
+                      label: Text(appL10n().rptExcludeYearEndClosingDocuments),
+                      selected: excludeYearEndClosing,
+                      onSelected: onExcludeYearEndClosingChanged,
+                      avatar: Icon(
+                        excludeYearEndClosing
+                            ? Icons.check_circle
+                            : Icons.event_busy_outlined,
+                        size: 18,
+                      ),
+                    ),
+                  ),
                 SizedBox(
                   width: isMobile ? double.infinity : 240,
                   child: DropdownButtonFormField<String?>(

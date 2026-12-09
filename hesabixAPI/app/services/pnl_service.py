@@ -11,7 +11,10 @@ from adapters.db.models.account import Account
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
 from adapters.db.models.fiscal_year import FiscalYear
-from app.services.account_balance_core import OPENING_BALANCE_DOCUMENT_TYPE
+from app.services.account_balance_core import (
+    OPENING_BALANCE_DOCUMENT_TYPE,
+    YEAR_END_CLOSING_DOCUMENT_TYPE,
+)
 from app.services.opening_balance_service import _ensure_fiscal_year
 from app.services.pnl_account_classification import (
     is_pnl_cogs_account,
@@ -81,6 +84,7 @@ def _turnover_by_account_in_base_currency(
     currency_id: Optional[int],
     project_id: Optional[int],
     fiscal_year_id: Optional[int] = None,
+    exclude_year_end_closing: bool = False,
 ) -> Dict[int, Dict[str, Decimal]]:
     from app.services.person_service import _person_line_amount_to_base
 
@@ -105,6 +109,8 @@ def _turnover_by_account_in_base_currency(
         q = q.filter(Document.currency_id == currency_id)
     if fiscal_year_id:
         q = q.filter(Document.fiscal_year_id == fiscal_year_id)
+    if exclude_year_end_closing:
+        q = q.filter(Document.document_type != YEAR_END_CLOSING_DOCUMENT_TYPE)
 
     rows = q.all()
     rate_cache: Dict[int, Decimal] = {}
@@ -147,6 +153,7 @@ def _turnover_by_account_native(
     currency_id: Optional[int],
     project_id: Optional[int],
     fiscal_year_id: Optional[int] = None,
+    exclude_year_end_closing: bool = False,
 ) -> Dict[int, Dict[str, Decimal]]:
     """گردش بومی debit/credit (بدون تبدیل) — برای ستون ارز فیلترشده."""
     from sqlalchemy import func
@@ -176,6 +183,8 @@ def _turnover_by_account_native(
         q = q.filter(Document.currency_id == currency_id)
     if fiscal_year_id:
         q = q.filter(Document.fiscal_year_id == fiscal_year_id)
+    if exclude_year_end_closing:
+        q = q.filter(Document.document_type != YEAR_END_CLOSING_DOCUMENT_TYPE)
 
     out: Dict[int, Dict[str, Decimal]] = {}
     for row in q.group_by(DocumentLine.account_id).all():
@@ -535,6 +544,7 @@ def _build_pnl_report(
     prior_summary: Optional[Dict[str, float]] = None,
     prior_items_by_section: Optional[Dict[str, List[Dict[str, Any]]]] = None,
     include_base_equivalent: bool = False,
+    exclude_year_end_closing: bool = False,
 ) -> Dict[str, Any]:
     fy_id, _fy_start, _fy_end = _ensure_fiscal_year(db, business_id, fiscal_year_id)
     want_dual = bool(include_base_equivalent and currency_id is not None)
@@ -599,16 +609,19 @@ def _build_pnl_report(
     turnover_by_account = (
         _turnover_by_account_native(
             db, business_id, account_ids, date_from_obj, date_to_obj, currency_id, project_id, fiscal_year_id=fy_id,
+            exclude_year_end_closing=exclude_year_end_closing,
         )
         if want_dual
         else _turnover_by_account_in_base_currency(
             db, business_id, account_ids, date_from_obj, date_to_obj, currency_id, project_id, fiscal_year_id=fy_id,
+            exclude_year_end_closing=exclude_year_end_closing,
         )
     )
     base_turnover_by_account: Optional[Dict[int, Dict[str, Decimal]]] = None
     if want_dual:
         base_turnover_by_account = _turnover_by_account_in_base_currency(
             db, business_id, account_ids, date_from_obj, date_to_obj, currency_id, project_id, fiscal_year_id=fy_id,
+            exclude_year_end_closing=exclude_year_end_closing,
         )
 
     def collect_items(accounts: List[Account], section: str) -> List[Dict[str, Any]]:
@@ -790,6 +803,7 @@ def get_pnl_period_report(
     skip: int = 0,
     take: int = 100,
     include_base_equivalent: bool = False,
+    exclude_year_end_closing: bool = False,
 ) -> Dict[str, Any]:
     fy_id, fy_start_date, _fy_end = _ensure_fiscal_year(db, business_id, fiscal_year_id)
 
@@ -825,6 +839,7 @@ def get_pnl_period_report(
         skip=skip,
         take=take,
         include_base_equivalent=include_base_equivalent,
+        exclude_year_end_closing=exclude_year_end_closing,
         extra_summary={
             "date_from": date_from_obj.isoformat(),
             "date_to": date_to_obj.isoformat(),
@@ -857,6 +872,7 @@ def get_pnl_period_report(
             currency_id=currency_id,
             project_id=project_id,
             include_zero_balance=include_zero_balance,
+            exclude_year_end_closing=exclude_year_end_closing,
             extra_summary={
                 "date_from": prior_from.isoformat(),
                 "date_to": prior_to.isoformat(),
@@ -879,6 +895,7 @@ def get_pnl_cumulative_report(
     compare_mode: Optional[str] = None,
     skip: int = 0,
     take: int = 100,
+    exclude_year_end_closing: bool = False,
 ) -> Dict[str, Any]:
     fy_id, fy_start_date, _fy_end = _ensure_fiscal_year(db, business_id, fiscal_year_id)
 
@@ -903,6 +920,7 @@ def get_pnl_cumulative_report(
         include_zero_balance=include_zero_balance,
         skip=skip,
         take=take,
+        exclude_year_end_closing=exclude_year_end_closing,
         extra_summary={
             "date_from": fy_start_date.isoformat(),
             "date_to": date_to_obj.isoformat(),
@@ -923,6 +941,7 @@ def get_pnl_cumulative_report(
                 currency_id=currency_id,
                 project_id=project_id,
                 include_zero_balance=include_zero_balance,
+                exclude_year_end_closing=exclude_year_end_closing,
                 extra_summary={
                     "date_from": prior_from.isoformat(),
                     "date_to": prior_to.isoformat(),

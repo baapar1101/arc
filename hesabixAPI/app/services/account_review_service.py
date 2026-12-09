@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
 from app.services.account_balance_core import (
+    YEAR_END_CLOSING_DOCUMENT_TYPE,
     build_account_tree,
     build_tree_items,
     compute_leaf_balances,
@@ -69,6 +70,7 @@ def get_accounts_review_report(
     account_id: Optional[int] = None,
     skip: int = 0,
     take: int = 50,
+    exclude_year_end_closing: bool = False,
 ) -> Dict[str, Any]:
     """
     گزارش مرور حساب‌ها با همان قرارداد چندارزی تراز آزمایشی:
@@ -126,6 +128,7 @@ def get_accounts_review_report(
         date_to_obj,
         fy_id,
         currency_id,
+        exclude_year_end_closing=exclude_year_end_closing,
     )
     accounts_list = build_tree_items(
         account_tree,
@@ -167,6 +170,10 @@ def get_accounts_review_report(
         )
         if currency_id:
             details_query = details_query.filter(Document.currency_id == currency_id)
+        if exclude_year_end_closing:
+            details_query = details_query.filter(
+                Document.document_type != YEAR_END_CLOSING_DOCUMENT_TYPE
+            )
 
         total_details = details_query.count()
         details_lines = details_query.offset(skip).limit(take).all()

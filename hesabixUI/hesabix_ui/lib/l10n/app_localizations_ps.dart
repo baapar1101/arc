@@ -42280,6 +42280,21 @@ class AppLocalizationsPs extends AppLocalizations {
   String get stCntStartNew => 'شروع نوی';
 
   @override
+  String get invDraftUnfinishedInvoice => 'Unfinished invoice';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'You can continue the same invoice or start over.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'Last autosave: $p0\nYou can continue the same invoice or start over.';
+  }
+
+  @override
+  String get invDraftStartNew => 'Start new';
+
+  @override
   String get stCntPleaseSelectTheCountDate => 'مهرباني وکړئ نېټه شمارش ټاکل کړئ';
 
   @override
@@ -50196,6 +50211,10 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get pnlShShowAccountsWithNoActivity =>
       'ښودل حسابونه پرته له گردش';
+
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'Exclude year-end closing entries';
 
   @override
   String get pnlShPeriodComparison => 'مقایسه دوره‌ای';

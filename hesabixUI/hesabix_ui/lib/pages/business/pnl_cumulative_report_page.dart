@@ -37,6 +37,7 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
   int? _selectedCurrencyId;
   int? _selectedProjectId;
   bool _includeZeroBalance = false;
+  bool _excludeYearEndClosing = false;
   String? _compareMode;
 
   List<Map<String, dynamic>> _fiscalYears = [];
@@ -102,6 +103,7 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
         if (_selectedCurrencyId != null) 'currency_id': _selectedCurrencyId,
         if (_selectedProjectId != null) 'project_id': _selectedProjectId,
         'include_zero_balance': _includeZeroBalance,
+        'exclude_year_end_closing': _excludeYearEndClosing,
         if (_compareMode != null) 'compare_mode': _compareMode,
         'compare_prior_period': _compareMode != null,
       };
@@ -291,6 +293,7 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
                           businessId: widget.businessId,
                           calendarController: widget.calendarController,
                           includeZeroBalance: _includeZeroBalance,
+                          excludeYearEndClosing: _excludeYearEndClosing,
                           compareMode: _compareMode,
                           onFiscalYearChanged: (v) {
                             setState(() => _selectedFiscalYearId = v);
@@ -311,6 +314,10 @@ class _PnlCumulativeReportPageState extends State<PnlCumulativeReportPage> {
                           },
                           onIncludeZeroBalanceChanged: (v) {
                             setState(() => _includeZeroBalance = v);
+                            _fetchData();
+                          },
+                          onExcludeYearEndClosingChanged: (v) {
+                            setState(() => _excludeYearEndClosing = v);
                             _fetchData();
                           },
                           onCompareModeChanged: (v) {

@@ -16,6 +16,7 @@ from app.services.pnl_account_classification import (
     is_pnl_tax_expense_account,
     pnl_account_section,
 )
+from app.services.account_balance_core import is_year_end_closing_document_type
 from app.services.pnl_service import (
     _build_statement_lines,
     _prior_year_dates,
@@ -157,3 +158,10 @@ class TestPnlStatementLines:
         net = pbt - tax
         assert pbt == Decimal("330")
         assert net == Decimal("300")
+
+
+def test_year_end_closing_document_type_detection():
+    assert is_year_end_closing_document_type("year_end_closing")
+    assert is_year_end_closing_document_type("YEAR_END_CLOSING")
+    assert not is_year_end_closing_document_type("invoice_sales")
+    assert not is_year_end_closing_document_type("opening_balance")

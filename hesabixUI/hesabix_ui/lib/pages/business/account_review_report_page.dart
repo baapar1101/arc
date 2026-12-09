@@ -40,6 +40,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
   int? _selectedCurrencyId;
   String? _selectedAccountType;
   bool _includeZeroBalance = false;
+  bool _excludeYearEndClosing = false;
   int? _selectedAccountId;  // برای نمایش جزئیات حساب انتخاب شده
   
   // Data
@@ -169,6 +170,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
         if (_selectedCurrencyId != null) 'currency_id': _selectedCurrencyId,
         if (_selectedAccountType != null) 'account_type': _selectedAccountType,
         'include_zero_balance': _includeZeroBalance,
+        'exclude_year_end_closing': _excludeYearEndClosing,
         if (fetchDetails && _selectedAccountId != null) 'account_id': _selectedAccountId,
         if (fetchDetails && page != null) 'skip': (page - 1) * 50,
         if (fetchDetails) 'take': 50,
@@ -259,6 +261,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
         if (_selectedCurrencyId != null) 'currency_id': _selectedCurrencyId,
         if (_selectedAccountType != null) 'account_type': _selectedAccountType,
         'include_zero_balance': _includeZeroBalance,
+        'exclude_year_end_closing': _excludeYearEndClosing,
       };
 
       final bytes = await api.post<List<int>>(
@@ -298,6 +301,7 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
         if (_selectedCurrencyId != null) 'currency_id': _selectedCurrencyId,
         if (_selectedAccountType != null) 'account_type': _selectedAccountType,
         'include_zero_balance': _includeZeroBalance,
+        'exclude_year_end_closing': _excludeYearEndClosing,
       };
 
       final bytes = await api.post<List<int>>(
@@ -738,6 +742,21 @@ class _AccountReviewReportPageState extends State<AccountReviewReportPage> {
                           onChanged: (value) {
                             setState(() {
                               _includeZeroBalance = value ?? false;
+                            });
+                            _refreshData();
+                          },
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 260,
+                        child: CheckboxListTile(
+                          title: Text(appL10n().rptExcludeYearEndClosingDocuments),
+                          value: _excludeYearEndClosing,
+                          onChanged: (value) {
+                            setState(() {
+                              _excludeYearEndClosing = value ?? false;
                             });
                             _refreshData();
                           },

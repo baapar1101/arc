@@ -51,6 +51,7 @@ import 'invoices_list_page.dart';
 import '../../widgets/invoice/invoice_adjustments_form.dart';
 import '../../services/account_service.dart';
 import '../../utils/invoice_form_prefill.dart';
+import '../../utils/invoice_form_auto_save.dart';
 import '../../utils/invoice_adjustments_account_filter.dart';
 import 'business_shell_side_nav_scope.dart';
 import '../../widgets/business_subpage_back_leading.dart';
@@ -103,6 +104,10 @@ class _NewInvoicePageState extends State<NewInvoicePage>
   InvoiceType? _selectedInvoiceType;
   bool _isDraft = false;
   bool _isSaving = false;
+  Timer? _invoiceDraftAutoSaveTimer;
+  String? _lastInvoiceDraftSnapshot;
+  bool _invoiceDraftClearedAfterSave = false;
+  bool _invoiceDraftRestorePromptDone = false;
   String? _invoiceNumber;
   bool _autoGenerateInvoiceNumber = true;
   String? _codeReservationId;
@@ -395,19 +400,279 @@ class _NewInvoicePageState extends State<NewInvoicePage>
         _restoreDesktopRailAfterQuit = () => scope.setRailVisible(true);
       }
     });
+    _startInvoiceDraftAutoSave();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (widget.copyFromInvoiceId != null) {
         await _loadInvoiceCopyFrom(widget.copyFromInvoiceId!);
+        _invoiceDraftRestorePromptDone = true;
       } else if (widget.initialProductionOrderId != null) {
         await _applyInitialProductionOrder(widget.initialProductionOrderId!);
+        _invoiceDraftRestorePromptDone = true;
       } else if (widget.initialPersonId != null) {
         await _loadInitialPerson(widget.initialPersonId!);
+        _invoiceDraftRestorePromptDone = true;
+      } else {
+        await _promptRestoreInvoiceDraftIfNeeded();
       }
       await _applySavedInvoiceLineDiscountType();
       if (mounted) {
         await _syncReservedInvoiceCode();
       }
     });
+  }
+
+  String get _invoiceDraftStorageKey =>
+      InvoiceFormAutoSave.newInvoiceKey(widget.businessId);
+
+  void _startInvoiceDraftAutoSave() {
+    _invoiceDraftAutoSaveTimer?.cancel();
+    _invoiceDraftAutoSaveTimer = Timer.periodic(
+      InvoiceFormAutoSave.autoSaveInterval,
+      (_) async {
+        if (!mounted || _isSaving || _copyFromLoading) return;
+        await _persistInvoiceDraftIfChanged();
+      },
+    );
+  }
+
+  Map<String, dynamic> _buildInvoiceDraftPayload() {
+    return <String, dynamic>{
+      'v': InvoiceFormAutoSave.schemaVersion,
+      'saved_at': DateTime.now().toIso8601String(),
+      'invoice_type': _selectedInvoiceType?.value,
+      'is_proforma': _isDraft,
+      'auto_generate_number': _autoGenerateInvoiceNumber,
+      'invoice_number': _autoGenerateInvoiceNumber ? null : _invoiceNumber,
+      'customer': _selectedCustomer?.toJson(),
+      'seller': _selectedSeller?.toJson(),
+      'supplier': _selectedSupplier?.toJson(),
+      'invoice_date': _invoiceDate?.toIso8601String(),
+      'due_date': _dueDate?.toIso8601String(),
+      'currency_id': _selectedCurrencyId,
+      'fx_rate_id': _manualFxRateId,
+      'project_id': _selectedProjectId,
+      'tag_ids': _selectedTagIds,
+      'title': _invoiceTitleController.text,
+      'reference': _invoiceReference,
+      'commission_type': _commissionType?.name,
+      'commission_percentage': _commissionPercentage,
+      'commission_amount': _commissionAmount,
+      'ignore_credit': _ignoreCreditCheck,
+      'warehouse_release_mode': _invoiceWarehouseReleaseMode,
+      'document_warehouse_id': _documentWarehouseId,
+      'global_discount_type': _globalDiscountType,
+      'global_discount_value': _globalDiscountValueController.text,
+      'loyalty_points': _loyaltyPointsController.text,
+      'club_voucher': _clubVoucherCodeController.text,
+      'lines': _lineItems.map(InvoiceFormAutoSave.lineToDraft).toList(),
+      'transactions': _transactions.map((t) => t.toJson()).toList(),
+      'adjustments':
+          _adjustmentRows.map(InvoiceFormAutoSave.adjustmentToDraft).toList(),
+      'use_installments': _useInstallments,
+      'num_installments': _numInstallmentsController.text,
+      'down_payment': _downPaymentController.text,
+      'interest_rate': _interestRateController.text,
+      'first_installment_due_date':
+          _firstInstallmentDueDate?.toIso8601String(),
+      'installment_period': _installmentPeriod,
+      'installment_period_days': _installmentPeriodDaysController.text,
+      'installment_rows': _installmentRows,
+      'bom_ids': _bomIds.toList(),
+      'production_order_id': _productionOrderId,
+      'production_operations_total': _productionOperationsTotal,
+    };
+  }
+
+  Future<void> _persistInvoiceDraftIfChanged() async {
+    if (_invoiceDraftClearedAfterSave || !_invoiceDraftRestorePromptDone) return;
+    try {
+      final payload = _buildInvoiceDraftPayload();
+      if (!InvoiceFormAutoSave.hasMeaningfulContent(payload)) return;
+      final snapshot = jsonEncode(payload);
+      if (snapshot == _lastInvoiceDraftSnapshot) return;
+      await InvoiceFormAutoSave.persist(_invoiceDraftStorageKey, payload);
+      _lastInvoiceDraftSnapshot = snapshot;
+    } catch (_) {}
+  }
+
+  Future<void> _clearInvoiceDraft() async {
+    await InvoiceFormAutoSave.clear(_invoiceDraftStorageKey);
+    _lastInvoiceDraftSnapshot = null;
+  }
+
+  Future<void> _promptRestoreInvoiceDraftIfNeeded() async {
+    if (_invoiceDraftRestorePromptDone || !mounted) return;
+    try {
+      final choice = await InvoiceFormAutoSave.promptRestoreIfNeeded(
+        context: context,
+        storageKey: _invoiceDraftStorageKey,
+      );
+      if (!mounted || choice != true) return;
+      final decoded = await InvoiceFormAutoSave.load(_invoiceDraftStorageKey);
+      if (decoded == null || !mounted) return;
+      _applyInvoiceDraft(decoded);
+    } finally {
+      _invoiceDraftRestorePromptDone = true;
+    }
+  }
+
+  void _applyInvoiceDraft(Map<String, dynamic> decoded) {
+    final type = InvoiceType.fromValue(
+      (decoded['invoice_type'] ?? '').toString(),
+    );
+    final customer = InvoiceFormAutoSave.customerFromDraft(decoded['customer']);
+    final seller = InvoiceFormAutoSave.personFromDraft(decoded['seller']);
+    final supplier = InvoiceFormAutoSave.personFromDraft(decoded['supplier']);
+    final lines = InvoiceFormAutoSave.linesFromDraft(decoded['lines']);
+    final txs = InvoiceFormAutoSave.transactionsFromDraft(
+      decoded['transactions'],
+    );
+    disposeInvoiceAdjustmentRows(_adjustmentRows);
+    final adjustments = InvoiceFormAutoSave.adjustmentsFromDraft(
+      decoded['adjustments'],
+    );
+    final restoredLines = lines.isEmpty
+        ? <InvoiceLineItem>[
+            InvoiceLineItem(
+              quantity: 1,
+              unitPrice: 0,
+              unitPriceSource: 'manual',
+              discountValue: 0,
+              taxRate: 0,
+            ),
+          ]
+        : lines;
+    CommissionType? commissionType;
+    final rawCommission = decoded['commission_type']?.toString();
+    if (rawCommission == 'percentage') {
+      commissionType = CommissionType.percentage;
+    } else if (rawCommission == 'amount') {
+      commissionType = CommissionType.amount;
+    }
+    final tagIds = <int>[];
+    final rawTags = decoded['tag_ids'];
+    if (rawTags is List) {
+      for (final t in rawTags) {
+        final id = t is int ? t : int.tryParse(t.toString());
+        if (id != null) tagIds.add(id);
+      }
+    }
+    final bomIds = <int>{};
+    final rawBoms = decoded['bom_ids'];
+    if (rawBoms is List) {
+      for (final b in rawBoms) {
+        final id = b is int ? b : int.tryParse(b.toString());
+        if (id != null) bomIds.add(id);
+      }
+    }
+    final instRows = <Map<String, dynamic>>[];
+    final rawInst = decoded['installment_rows'];
+    if (rawInst is List) {
+      for (final r in rawInst) {
+        if (r is Map) instRows.add(Map<String, dynamic>.from(r));
+      }
+    }
+    setState(() {
+      if (type != null && _canAccessInvoiceType(type, action: 'add')) {
+        _selectedInvoiceType = type;
+      }
+      _isDraft = decoded['is_proforma'] == true;
+      _autoGenerateInvoiceNumber = decoded['auto_generate_number'] != false;
+      if (_autoGenerateInvoiceNumber == false) {
+        _invoiceNumber = decoded['invoice_number']?.toString();
+      }
+      _selectedCustomer = customer;
+      _selectedSeller = seller;
+      _selectedSupplier = supplier;
+      _invoiceDate =
+          InvoiceFormAutoSave.dateFromDraft(decoded['invoice_date']) ??
+          _invoiceDate;
+      _dueDate =
+          InvoiceFormAutoSave.dateFromDraft(decoded['due_date']) ?? _dueDate;
+      final cur = decoded['currency_id'];
+      if (cur != null) {
+        _selectedCurrencyId = cur is int ? cur : int.tryParse(cur.toString());
+      }
+      final fx = decoded['fx_rate_id'];
+      if (fx != null) {
+        _manualFxRateId = fx is int ? fx : int.tryParse(fx.toString());
+      }
+      final pid = decoded['project_id'];
+      if (pid != null) {
+        _selectedProjectId = pid is int ? pid : int.tryParse(pid.toString());
+      }
+      _selectedTagIds = tagIds;
+      _invoiceTitle = decoded['title']?.toString();
+      _invoiceTitleController.text = _invoiceTitle ?? '';
+      _invoiceReference = decoded['reference']?.toString();
+      _commissionType = commissionType;
+      final cp = decoded['commission_percentage'];
+      if (cp is num) _commissionPercentage = cp.toDouble();
+      final ca = decoded['commission_amount'];
+      if (ca is num) _commissionAmount = ca.toDouble();
+      _ignoreCreditCheck = decoded['ignore_credit'] == true;
+      final whMode = decoded['warehouse_release_mode']?.toString();
+      if (whMode == 'none' || whMode == 'draft' || whMode == 'posted') {
+        _invoiceWarehouseReleaseMode = whMode!;
+      }
+      final whId = decoded['document_warehouse_id'];
+      if (whId != null) {
+        _documentWarehouseId = whId is int
+            ? whId
+            : int.tryParse(whId.toString());
+      }
+      final gdt = decoded['global_discount_type']?.toString();
+      if (gdt == 'percent' || gdt == 'amount') _globalDiscountType = gdt!;
+      _globalDiscountValueController.text =
+          decoded['global_discount_value']?.toString() ?? '';
+      _loyaltyPointsController.text =
+          decoded['loyalty_points']?.toString() ?? '';
+      _clubVoucherCodeController.text =
+          decoded['club_voucher']?.toString() ?? '';
+      _lineItems = restoredLines;
+      _transactions = txs;
+      _adjustmentRows = adjustments;
+      _useInstallments = decoded['use_installments'] == true;
+      _numInstallmentsController.text =
+          decoded['num_installments']?.toString() ?? '';
+      _numInstallments = int.tryParse(
+        _numInstallmentsController.text.replaceAll(',', '').trim(),
+      );
+      _downPaymentController.text = decoded['down_payment']?.toString() ?? '';
+      _downPayment = double.tryParse(
+        _downPaymentController.text.replaceAll(',', '').trim(),
+      );
+      _interestRateController.text = decoded['interest_rate']?.toString() ?? '';
+      _interestRate = double.tryParse(
+        _interestRateController.text.replaceAll(',', '').trim(),
+      );
+      _firstInstallmentDueDate = InvoiceFormAutoSave.dateFromDraft(
+        decoded['first_installment_due_date'],
+      );
+      final period = decoded['installment_period']?.toString();
+      if (period == 'monthly' || period == 'days') {
+        _installmentPeriod = period!;
+      }
+      _installmentPeriodDaysController.text =
+          decoded['installment_period_days']?.toString() ?? '';
+      _installmentPeriodDays = int.tryParse(
+        _installmentPeriodDaysController.text.replaceAll(',', '').trim(),
+      );
+      _installmentRows = instRows;
+      _bomIds = bomIds;
+      final po = decoded['production_order_id'];
+      if (po != null) {
+        _productionOrderId = po is int ? po : int.tryParse(po.toString());
+      }
+      final pot = decoded['production_operations_total'];
+      if (pot is num) _productionOperationsTotal = pot.toDouble();
+      _recalculateTotalsFromLines();
+    });
+    _adjustTabBarLengthAfterPrefill();
+    _loadCustomerBalance();
+    try {
+      _lastInvoiceDraftSnapshot = jsonEncode(_buildInvoiceDraftPayload());
+    } catch (_) {}
   }
 
   Future<void> _loadProductionOrderOptions() async {
@@ -2562,6 +2827,10 @@ class _NewInvoicePageState extends State<NewInvoicePage>
 
   @override
   void dispose() {
+    _invoiceDraftAutoSaveTimer?.cancel();
+    if (!_invoiceDraftClearedAfterSave) {
+      unawaited(_persistInvoiceDraftIfChanged());
+    }
     final reservationId = _codeReservationId;
     if (reservationId != null) {
       DocumentNumberingApiService.cancelReservation(
@@ -3024,6 +3293,8 @@ class _NewInvoicePageState extends State<NewInvoicePage>
         final invoiceCode = result['code']?.toString();
 
         _codeReservationId = null;
+        _invoiceDraftClearedAfterSave = true;
+        await _clearInvoiceDraft();
 
         if (!mounted) {
           return;

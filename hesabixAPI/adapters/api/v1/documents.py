@@ -4833,6 +4833,7 @@ async def pnl_period_report_endpoint(
     currency_id = body.get('currency_id')
     project_id = body.get('project_id')  # 🆕 فیلتر پروژه
     include_zero_balance = bool(body.get('include_zero_balance', False))
+    exclude_year_end_closing = bool(body.get('exclude_year_end_closing', False))
     compare_prior_period = bool(body.get('compare_prior_period', False))
     compare_mode = body.get('compare_mode')
     if compare_mode is not None:
@@ -4881,6 +4882,7 @@ async def pnl_period_report_endpoint(
         skip=skip,
         take=take,
         include_base_equivalent=bool(body.get("include_base_equivalent", False)),
+        exclude_year_end_closing=exclude_year_end_closing,
     )
     
     locale = negotiate_locale(request.headers.get("Accept-Language"))
@@ -4927,6 +4929,7 @@ def _parse_pnl_period_export_params(request: Request, body: Dict[str, Any]) -> D
         "currency_id": currency_id,
         "project_id": project_id,
         "include_zero_balance": bool(body.get("include_zero_balance", False)),
+        "exclude_year_end_closing": bool(body.get("exclude_year_end_closing", False)),
         "compare_prior_period": bool(body.get("compare_prior_period", False)),
         "compare_mode": (str(body.get("compare_mode")).strip() or None) if body.get("compare_mode") is not None else None,
     }
@@ -4964,6 +4967,7 @@ async def export_pnl_period_report_excel(
         compare_mode=params.get("compare_mode"),
         skip=0,
         take=10000,
+        exclude_year_end_closing=params.get("exclude_year_end_closing", False),
     )
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return pnl_excel_response(
@@ -5009,6 +5013,7 @@ async def export_pnl_period_report_pdf(
         compare_mode=params.get("compare_mode"),
         skip=0,
         take=10000,
+        exclude_year_end_closing=params.get("exclude_year_end_closing", False),
     )
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     calendar_type = resolve_calendar_type_for_request(request)
@@ -5312,6 +5317,7 @@ async def pnl_cumulative_report_endpoint(
     currency_id = body.get('currency_id')
     project_id = body.get('project_id')  # 🆕 فیلتر پروژه
     include_zero_balance = bool(body.get('include_zero_balance', False))
+    exclude_year_end_closing = bool(body.get('exclude_year_end_closing', False))
     compare_prior_period = bool(body.get('compare_prior_period', False))
     compare_mode = body.get('compare_mode')
     if compare_mode is not None:
@@ -5358,6 +5364,7 @@ async def pnl_cumulative_report_endpoint(
         compare_mode=compare_mode,
         skip=skip,
         take=take,
+        exclude_year_end_closing=exclude_year_end_closing,
     )
     
     locale = negotiate_locale(request.headers.get("Accept-Language"))
@@ -5403,6 +5410,7 @@ def _parse_pnl_cumulative_export_params(request: Request, body: Dict[str, Any]) 
         "currency_id": currency_id,
         "project_id": project_id,
         "include_zero_balance": bool(body.get("include_zero_balance", False)),
+        "exclude_year_end_closing": bool(body.get("exclude_year_end_closing", False)),
         "compare_prior_period": bool(body.get("compare_prior_period", False)),
         "compare_mode": (str(body.get("compare_mode")).strip() or None) if body.get("compare_mode") is not None else None,
     }
@@ -5439,6 +5447,7 @@ async def export_pnl_cumulative_report_excel(
         compare_mode=params.get("compare_mode"),
         skip=0,
         take=10000,
+        exclude_year_end_closing=params.get("exclude_year_end_closing", False),
     )
     locale = negotiate_locale(request.headers.get("Accept-Language"))
     return pnl_excel_response(
@@ -5483,6 +5492,7 @@ async def export_pnl_cumulative_report_pdf(
         compare_mode=params.get("compare_mode"),
         skip=0,
         take=10000,
+        exclude_year_end_closing=params.get("exclude_year_end_closing", False),
     )
     summary = result.get("summary") or {}
     locale = negotiate_locale(request.headers.get("Accept-Language"))
@@ -5558,6 +5568,7 @@ async def accounts_review_report_endpoint(
     currency_id = body.get('currency_id')
     account_type = body.get('account_type')
     include_zero_balance = body.get('include_zero_balance', False)
+    exclude_year_end_closing = bool(body.get('exclude_year_end_closing', False))
     account_id = body.get('account_id')  # برای دریافت جزئیات یک حساب خاص
     
     if currency_id is not None:
@@ -5600,6 +5611,7 @@ async def accounts_review_report_endpoint(
         account_id=account_id,
         skip=skip,
         take=take,
+        exclude_year_end_closing=exclude_year_end_closing,
     )
     
     # Format datetime fields
@@ -5680,6 +5692,7 @@ async def export_accounts_review_report_excel(
     currency_id = body.get("currency_id")
     account_type = body.get("account_type")
     include_zero_balance = bool(body.get("include_zero_balance", False))
+    exclude_year_end_closing = bool(body.get("exclude_year_end_closing", False))
 
     if currency_id is not None:
         try:
@@ -5699,6 +5712,7 @@ async def export_accounts_review_report_excel(
         account_id=None,
         skip=0,
         take=50,
+        exclude_year_end_closing=exclude_year_end_closing,
     )
     accounts_tree = result.get("accounts", [])
     items = _flatten_accounts_review_tree(accounts_tree)
@@ -5849,6 +5863,7 @@ async def export_accounts_review_report_pdf(
     currency_id = body.get("currency_id")
     account_type = body.get("account_type")
     include_zero_balance = bool(body.get("include_zero_balance", False))
+    exclude_year_end_closing = bool(body.get("exclude_year_end_closing", False))
 
     if currency_id is not None:
         try:
@@ -5868,6 +5883,7 @@ async def export_accounts_review_report_pdf(
         account_id=None,
         skip=0,
         take=50,
+        exclude_year_end_closing=exclude_year_end_closing,
     )
     accounts_tree = result.get("accounts", [])
     items = _flatten_accounts_review_tree(accounts_tree)
