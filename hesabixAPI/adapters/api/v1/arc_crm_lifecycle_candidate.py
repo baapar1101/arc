@@ -36,7 +36,7 @@ def _refuse(status):
         raise ApiError("FORBIDDEN","Lifecycle administration requires business ownership",http_status=403)
     if status in ("stale_state","invalid_transition","missing_or_locked","processing_unresolved",
                   "outbox_claims_unresolved","drain_required_or_locked","not_claimed_or_locked",
-                  "claim_not_stale","attestation_required"):
+                  "claim_not_stale","attestation_required","processing_marker_invalid"):
         raise ApiError("CRM_LIFECYCLE_CONFLICT",status,http_status=409)
     raise ApiError("CRM_LIFECYCLE_UNAVAILABLE","Lifecycle administration unavailable",http_status=503)
 
@@ -127,4 +127,33 @@ def quarantine_lifecycle_claim(request: Request,body: ClaimQuarantine,
     return success_response(data={"entity_type":body.entity_type,
         "enrollment_id":body.enrollment_id,"step_order":body.step_order,
         "status":"review_required","delivery_confirmed":False,"replay_authorized":False},
+        request=request)
+
+
+class ProcessingQuarantine(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    enrollment_id: int=Field(gt=0,le=2147483647,strict=True)
+    step_order: int=Field(gt=0,le=2147483647,strict=True)
+    worker_stopped_attested: StrictBool
+
+
+@router.post("/businesses/{business_id}/automation/lifecycle/processing/quarantine")
+def quarantine_processing_enrollment(request: Request,body: ProcessingQuarantine,
+                                      business_id: int=Path(...,gt=0,le=2147483647),
+                                      db: Session=Depends(get_db),ctx: AuthContext=Depends(get_current_user)):
+    actor=_owner(db,ctx,business_id)
+    try:
+        result=db.execute(text("""SELECT public.arc_sequence_candidate_quarantine_processing(
+            :bid,:actor,:eid,:step,:attested)"""),dict(bid=business_id,actor=actor,
+            eid=body.enrollment_id,step=body.step_order,
+            attested=body.worker_stopped_attested)).scalar_one()
+        if result!="quarantined":
+            db.rollback()
+            _refuse(result)
+        db.commit()
+    except DBAPIError as exc:
+        _db_error(db,exc)
+    return success_response(data={"enrollment_id":body.enrollment_id,
+        "step_order":body.step_order,"status":"review_required",
+        "delivery_confirmed":False,"replay_authorized":False,"quota_refunded":False},
         request=request)
