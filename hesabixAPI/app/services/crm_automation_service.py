@@ -1427,13 +1427,66 @@ def tick_one_sequence_candidate(db: Session, *, business_id: int, enrollment_id:
     return "unsupported_or_ineligible"
 
 
+def _schedule_sequence_refusal_candidate(db: Session, *, business_id: int,
+                                         snapshot, outcome: str, selected_at: datetime) -> str:
+    """Reschedule only an unchanged ready row; never reopen a committed claim."""
+    from sqlalchemy import select
+
+    if db.in_transaction() or db.new or db.dirty or db.deleted:
+        raise RuntimeError("Sequence scheduling requires a fresh session")
+    delays={"quota_busy":30,"unsupported_or_ineligible":900,
+            "invalid_config":1800,"invalid_cap":1800,
+            "invalid_close_reason":1800,"transition_denied":1800}
+    if outcome not in delays and outcome not in ("quota_exhausted","already_claimed","error"):
+        return "not_applicable"
+    try:
+        enr=db.execute(select(CrmSequenceEnrollment).where(
+            CrmSequenceEnrollment.id==snapshot.id,
+            CrmSequenceEnrollment.business_id==business_id,
+            CrmSequenceEnrollment.sequence_id==snapshot.sequence_id,
+            CrmSequenceEnrollment.entity_type==snapshot.entity_type,
+            CrmSequenceEnrollment.entity_id==snapshot.entity_id,
+            CrmSequenceEnrollment.current_step_order==snapshot.current_step_order,
+            CrmSequenceEnrollment.next_run_at==snapshot.next_run_at,
+            CrmSequenceEnrollment.last_error==snapshot.last_error,
+            CrmSequenceEnrollment.status=="candidate_ready",
+            CrmSequenceEnrollment.next_run_at<=datetime.utcnow(),
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
+        if enr is None:
+            db.rollback()
+            return "stale_or_locked"
+        now=datetime.utcnow()
+        if outcome in ("already_claimed","error"):
+            # An existing claim or unknown exception must not become a retry.
+            enr.status="review_required"
+            enr.next_run_at=None
+            enr.last_error="scheduler_"+outcome
+            result="quarantined"
+        else:
+            if outcome=="quota_exhausted":
+                next_day=selected_at.replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=1)
+                # If midnight elapsed while processing the batch, avoid
+                # postponing an already eligible next-day attempt by a day.
+                enr.next_run_at=max(next_day,now+timedelta(seconds=30))
+            else:
+                enr.next_run_at=now+timedelta(seconds=delays[outcome])
+            enr.last_error="scheduler_"+outcome
+            result="rescheduled"
+        db.commit()
+        return result
+    except Exception:
+        db.rollback()
+        raise
+
+
 def tick_sequence_batch_candidate(session_factory, *, business_id: int, limit: int=100,
                                   notify_dispatch, sms_dispatch) -> dict:
     """Bounded research batch; fresh transaction per enrollment.
 
-    Returns explicit outcome counts. Does not auto-retry, promote a legacy
-    enrollment, or install a recurring job. The oldest eligible IDs are read
-    once; a deferred row may need explicit operator scheduling/fairness policy.
+    Skip currently locked rows during discovery. Known no-effect refusals
+    receive bounded backoff; historical claims and unexpected errors are
+    quarantined only if the original ready snapshot is unchanged.
+    No legacy adoption, actual provider integration, or recurring job.
     """
     from sqlalchemy import select
 
@@ -1441,29 +1494,42 @@ def tick_sequence_batch_candidate(session_factory, *, business_id: int, limit: i
         raise ValueError("Explicit business and bounded batch size required")
     if not callable(notify_dispatch) or not callable(sms_dispatch):
         raise TypeError("Explicit isolated dispatch adapters required")
+    selected_at=datetime.utcnow()
     with session_factory() as db:
         if db.in_transaction() or db.new or db.dirty or db.deleted:
             raise RuntimeError("Unified sequence scheduler requires a fresh session")
         try:
-            ids=list(db.execute(select(CrmSequenceEnrollment.id).where(
+            rows=db.execute(select(CrmSequenceEnrollment.id,CrmSequenceEnrollment.sequence_id,
+                CrmSequenceEnrollment.entity_type,CrmSequenceEnrollment.entity_id,
+                CrmSequenceEnrollment.current_step_order,CrmSequenceEnrollment.next_run_at,
+                CrmSequenceEnrollment.last_error).where(
                 CrmSequenceEnrollment.business_id==business_id,
                 CrmSequenceEnrollment.status=="candidate_ready",
-                CrmSequenceEnrollment.next_run_at<=datetime.utcnow(),
-            ).order_by(CrmSequenceEnrollment.next_run_at,CrmSequenceEnrollment.id).limit(limit)).scalars())
+                CrmSequenceEnrollment.next_run_at<=selected_at,
+            ).order_by(CrmSequenceEnrollment.next_run_at,CrmSequenceEnrollment.id)
+             .limit(limit).with_for_update(skip_locked=True)).all()
         finally:
             db.rollback()
     outcomes={}
-    for eid in ids:
+    scheduling={}
+    for row in rows:
         try:
             with session_factory() as db:
-                result=tick_one_sequence_candidate(db,business_id=business_id,enrollment_id=eid,
+                result=tick_one_sequence_candidate(db,business_id=business_id,enrollment_id=row.id,
                     notify_dispatch=notify_dispatch,sms_dispatch=sms_dispatch)
         except Exception:
-            # Do not replay a possibly committed dispatch, or expose provider errors.
+            # Do not replay a possibly committed dispatch or expose raw errors.
             result="error"
         outcomes[result]=outcomes.get(result,0)+1
-    return dict(selected=len(ids),outcomes=outcomes)
-
+        try:
+            with session_factory() as db:
+                disposition=_schedule_sequence_refusal_candidate(db,business_id=business_id,
+                    snapshot=row,outcome=result,selected_at=selected_at)
+        except Exception:
+            disposition="schedule_error"
+        if disposition!="not_applicable":
+            scheduling[disposition]=scheduling.get(disposition,0)+1
+    return dict(selected=len(rows),outcomes=outcomes,scheduling=scheduling)
 
 
 def tick_sequences(db: Session) -> Dict[str, int]:
