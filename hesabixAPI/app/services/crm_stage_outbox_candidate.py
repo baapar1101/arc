@@ -27,7 +27,7 @@ def stage_outbox_routine_specs(kind: str):
     claim_sql = f"""CREATE FUNCTION {claim}(p_business integer,p_enrollment integer,p_step integer)
         RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
         SET search_path=pg_catalog,pg_temp AS $fn$
-        DECLARE v_row {table}%ROWTYPE; v_token text;
+        DECLARE v_row record; v_token text;
         BEGIN
             IF p_business IS NULL OR p_enrollment IS NULL OR p_step IS NULL
                OR p_business<=0 OR p_enrollment<=0 OR p_step<=0 THEN
