@@ -424,8 +424,10 @@ String? _extraToolLabel(AppLocalizations l10n, String toolName) {
       return l10n.aiToolReadMemory;
     case 'search_business_knowledge':
       return l10n.aiToolSearchBusinessKnowledge;
-    case 'search_business_knowledge':
-      return l10n.aiToolSearchBusinessKnowledge;
+    case 'search_ui_locations':
+      return l10n.aiToolSearchUiLocations;
+    case 'guide_user':
+      return l10n.aiToolGuideUser;
     case 'upsert_memory_entry':
       return l10n.aiToolUpsertMemoryEntry;
     case 'delete_memory_entry':

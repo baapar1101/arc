@@ -55,7 +55,7 @@ pytestmark = pytest.mark.skipif(
     reason="requires the isolated marketplace PostgreSQL fixture",
 )
 ADMIN = "/admin/marketplace"
-REVISION = "20261207_000002_merge_revenue_posting"
+REVISION = "20261209_000003_merge_revenue_posting"
 
 
 @pytest.fixture(scope="module")
@@ -409,6 +409,18 @@ def test_year_end_closing_includes_revenue_and_respects_payment_date(market, cap
 
     monkeypatch.setattr(year_end_closing_service, "_create_backup_before_closing", backup_stub)
     closing_options = {"auto_create_opening_balance": False, "document_relocation_basis": "registered_at"}
+    with SessionLocal() as db:
+        with pytest.raises(ApiError) as invalid_dates:
+            asyncio.run(year_end_closing_service.close_fiscal_year(
+                db, recipient, fiscal_id, owner, "Invalid successor",
+                new_fiscal_year_start_date=today,
+                new_fiscal_year_end_date=today + timedelta(days=364),
+                **closing_options,
+            ))
+        assert invalid_dates.value.code == "INVALID_START_DATE"
+        assert not db.scalar(select(Document.id).where(
+            Document.fiscal_year_id == fiscal_id, Document.document_type == "year_end_closing",
+        ))
     with SessionLocal() as db:
         with pytest.raises(ApiError) as failure:
             asyncio.run(year_end_closing_service.close_fiscal_year(

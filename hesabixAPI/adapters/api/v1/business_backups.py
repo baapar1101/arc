@@ -253,6 +253,11 @@ def _sort_tables_for_insert_by_fks(engine, table_names: List[str]) -> List[str]:
     return out
 
 
+def _sort_tables_for_delete_by_fks(engine, table_names: List[str]) -> List[str]:
+    """ترتیب DELETE برعکس INSERT است تا وابسته قبل از والد پاک شود."""
+    return list(reversed(_sort_tables_for_insert_by_fks(engine, table_names)))
+
+
 def _build_insert_params_for_restore(
     schema_inspector,
     table: str,
@@ -1188,7 +1193,8 @@ async def restore_backup(
                             # فقط برای mode replace باید داده‌های قبلی را پاک کنیم
                             if mode == "replace":
                                 jm.update(job_id, 40, "Cleaning current data")
-                                for table in target_tables:
+                                delete_tables = _sort_tables_for_delete_by_fks(db.get_bind(), target_tables)
+                                for table in delete_tables:
                                     cols = tables_info[table]["columns"]
                                     if "business_id" in cols:
                                         conn.execute(text(f"DELETE FROM {table} WHERE business_id = :bid"), {"bid": new_business_id})

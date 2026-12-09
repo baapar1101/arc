@@ -50,6 +50,8 @@ USER_CONTEXT_PERMISSION_TOOLS = frozenset({
     "list_user_notifications",
     "get_business_info",
     "search_business_knowledge",
+    "search_ui_locations",
+    "guide_user",
 })
 
 

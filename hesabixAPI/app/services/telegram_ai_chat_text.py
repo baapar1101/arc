@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from app.core.i18n import Translator, apply_format, get_translator, negotiate_locale
+from app.core.i18n import Translator, apply_format, canonical_locale, get_translator
 
 TELEGRAM_MESSAGE_LIMIT = 3500
 TELEGRAM_CALLBACK_DATA_LIMIT = 64
@@ -11,11 +11,24 @@ TELEGRAM_NEW_CHAT_TITLE_TOKEN = "گفت‌وگوی جدید"
 TELEGRAM_LEGACY_CHAT_TITLE_TOKEN = "جلسه چت جدید"
 TELEGRAM_APPROVE_PREFIX = "ai:approve:"
 TELEGRAM_REJECT_PREFIX = "ai:reject:"
+MESSENGER_MESSAGE_LIMIT = TELEGRAM_MESSAGE_LIMIT
+MESSENGER_CALLBACK_DATA_LIMIT = TELEGRAM_CALLBACK_DATA_LIMIT
 
 
-def telegram_locale_from(obj: dict | None) -> str:
+def telegram_locale_from(obj: dict | None, user: Any = None, preferred: str | None = None) -> str:
+    from app.services.messenger_bot_ux import messenger_fallback_locale
+
+    stored = preferred if preferred is not None else (
+        getattr(user, "messenger_locale", None) if user is not None else None
+    )
+    loc = canonical_locale(stored)
+    if loc:
+        return loc
     from_user = (obj or {}).get("from") or {}
-    return negotiate_locale(from_user.get("language_code"))
+    return messenger_fallback_locale(from_user.get("language_code"))
+
+
+messenger_locale_from = telegram_locale_from
 
 
 def tg_t(tr: Translator, key: str, default: str, **kwargs: Any) -> str:
@@ -88,3 +101,8 @@ def telegram_approval_inline_rows(
             ]
         )
     return rows
+
+
+split_messenger_text = split_telegram_text
+messenger_approval_inline_rows = telegram_approval_inline_rows
+messenger_approval_hint = telegram_approval_hint

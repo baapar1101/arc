@@ -6501,7 +6501,10 @@ def _calculate_invoice_profit(
 
         profit_rows: List[Dict[str, Any]] = []
 
-        from app.services.invoice_inventory_policy import invoice_line_posts_to_inventory
+        from app.services.invoice_inventory_policy import (
+            invoice_line_posts_to_inventory,
+            _is_service_item_type,
+        )
 
         for item_line in item_lines:
             extra_info = item_line.extra_info or {}
@@ -6556,9 +6559,40 @@ def _calculate_invoice_profit(
                 )
 
                 if not posts_inventory:
-                    cost_per_unit = Decimal(0)
-                    total_line_cost = Decimal(0)
-                    line_gross_profit = sales_amount
+                    is_service = _is_service_item_type(extra_info.get("item_type")) or (
+                        _is_service_item_type(getattr(product, "item_type", None))
+                    )
+                    # کالای بدون کنترل موجودی به انبار نمی‌رود، ولی مبنای «قیمت خرید»
+                    # باید همان قیمت خرید کارت کالا را بخواند؛ وگرنه سود = کل فروش می‌شود.
+                    if normalized_basis == "purchase_price" and not is_service:
+                        cost_per_unit = _invoice_profit_line_sale_cost_per_unit(
+                            db,
+                            business_id,
+                            product,
+                            item_line,
+                            qty,
+                            normalized_basis,
+                            document.document_date,
+                            warehouse_id,
+                            int(document.id),
+                            fifo_sm,
+                            missing_purchase_price_policy=missing_purchase_price_policy,
+                            allow_current_purchase_price_preview=(
+                                bool(document.is_proforma)
+                                or getattr(item_line, "purchase_price_snapshot_unit_cost_base", None) is None
+                            ),
+                            expected_base_currency_id=int(business.default_currency_id),
+                            document_fx_rate=profit_fx_rate,
+                        )
+                        total_line_cost = qty * cost_per_unit
+                        if is_sales_return:
+                            line_gross_profit = sales_amount + total_line_cost
+                        else:
+                            line_gross_profit = sales_amount - total_line_cost
+                    else:
+                        cost_per_unit = Decimal(0)
+                        total_line_cost = Decimal(0)
+                        line_gross_profit = sales_amount
                 elif inbound_return_goods:
                     cp_raw = extra_info.get("cost_price")
                     if cp_raw is not None and normalized_basis != "purchase_price":

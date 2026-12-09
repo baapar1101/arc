@@ -161,6 +161,24 @@ def test_catalog_falls_back_to_fx_purchase_price_converted_to_base(monkeypatch):
     assert preview_fx == Decimal("75000")
 
 
+def test_purchase_price_preview_reads_catalog_without_snapshot():
+    """کالای بدون اسنپ‌شات باید قیمت خرید کارت کالا را برای سود برگرداند."""
+    product = SimpleNamespace(
+        base_purchase_price=Decimal("5000"),
+        purchase_price_fx=None,
+        price_fx_currency_id=None,
+        main_unit="عدد",
+        secondary_unit=None,
+        unit_conversion_factor=Decimal("1"),
+    )
+    cost = preview_purchase_price_unit_cost_base(
+        product,
+        SimpleNamespace(extra_info={"unit": "عدد"}),
+        missing_policy="zero_cost",
+    )
+    assert cost == Decimal("5000")
+
+
 def test_business_settings_validate_new_policies():
     payload = BusinessUpdateRequest(
         invoice_profit_missing_purchase_price_policy="block_calculation",

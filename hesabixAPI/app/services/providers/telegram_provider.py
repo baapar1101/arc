@@ -406,4 +406,80 @@ class TelegramProvider:
 			)
 			return False, str(exc)
 
+	def _proxy_headers(self) -> dict[str, str]:
+		headers = {"Content-Type": "application/json"}
+		api_key = self.proxy_config.get("api_key")
+		if api_key:
+			headers["X-Proxy-Key"] = str(api_key)
+		return headers
 
+	def _call_bot_api(self, method: str, payload: Dict[str, Any], *, timeout: int = 15) -> Dict[str, Any]:
+		if not self.is_configured():
+			return {"ok": False, "description": "bot_not_configured"}
+		if self._proxy_enabled():
+			base_url = str(self.proxy_config.get("base_url")).rstrip("/")
+			url = f"{base_url}/telegram/send"
+			body = json.dumps({"method": method, "payload": payload}, ensure_ascii=False).encode("utf-8")
+			req = request.Request(url, data=body, method="POST")
+			for key, value in self._proxy_headers().items():
+				req.add_header(key, value)
+			try:
+				with request.urlopen(req, timeout=timeout) as resp:
+					raw = resp.read().decode("utf-8")
+					return json.loads(raw)
+			except Exception as exc:
+				logger.error("telegram_bot_api_proxy_exception", method=method, error=str(exc))
+				return {"ok": False, "description": str(exc)}
+		token = self.bot_token
+		assert token
+		url = f"https://api.telegram.org/bot{token}/{method}"
+		body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+		req = request.Request(url, data=body, method="POST")
+		req.add_header("Content-Type", "application/json")
+		try:
+			with request.urlopen(req, timeout=timeout) as resp:
+				return json.loads(resp.read().decode("utf-8"))
+		except Exception as exc:
+			logger.error("telegram_bot_api_exception", method=method, error=str(exc))
+			return {"ok": False, "description": str(exc)}
+
+	def get_file(self, file_id: str) -> Dict[str, Any]:
+		"""متادیتای فایل تلگرام (file_path برای دانلود)."""
+		j = self._call_bot_api("getFile", {"file_id": str(file_id)})
+		if not j.get("ok"):
+			logger.error("telegram_get_file_failed", file_id=file_id, response=j)
+			return {}
+		result = j.get("result") or {}
+		return result if isinstance(result, dict) else {}
+
+	def download_file(self, file_path: str) -> bytes:
+		"""دانلود بایت فایل از file_path خروجی getFile."""
+		path = str(file_path or "").lstrip("/")
+		if not path or ".." in path:
+			return b""
+		if self._proxy_enabled():
+			base_url = str(self.proxy_config.get("base_url")).rstrip("/")
+			url = f"{base_url}/telegram/file"
+			body = json.dumps({"file_path": path}, ensure_ascii=False).encode("utf-8")
+			req = request.Request(url, data=body, method="POST")
+			for key, value in self._proxy_headers().items():
+				req.add_header(key, value)
+			try:
+				with request.urlopen(req, timeout=30) as resp:
+					if resp.status != 200:
+						return b""
+					return resp.read() or b""
+			except Exception as exc:
+				logger.error("telegram_download_proxy_exception", error=str(exc))
+				return b""
+		token = self.bot_token
+		assert token
+		url = f"https://api.telegram.org/file/bot{token}/{path}"
+		try:
+			with request.urlopen(url, timeout=30) as resp:
+				if resp.status != 200:
+					return b""
+				return resp.read() or b""
+		except Exception as exc:
+			logger.error("telegram_download_exception", error=str(exc))
+			return b""

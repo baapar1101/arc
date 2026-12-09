@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
+from adapters.db.models.inventory_lot import WarehouseLineLotAllocation
 from adapters.db.models.product import Product
 from adapters.db.models.product_variant_allocation import WarehouseLineVariantAllocation
 from adapters.db.models.warehouse_document import WarehouseDocument
@@ -254,11 +255,147 @@ def _assert_no_unrelated_posted_history(
         db, business_id, product_ids
     )
     if conflicts:
-        raise ApiError("OPENING_BALANCE_WAREHOUSE_HISTORY_EXISTS", "OPENING_BALANCE_WAREHOUSE_HISTORY_EXISTS"
+        raise ApiError(
+            "OPENING_BALANCE_WAREHOUSE_HISTORY_EXISTS",
             "تعداد افتتاحیه را تغییر ندهید و اختلاف را با رسید/حواله یا تعدیل انبار ثبت کنید",
             http_status=409,
             details={"product_ids": sorted(conflicts)},
         )
+
+
+def list_linked_opening_warehouse_documents(
+    db: Session,
+    business_id: int,
+    document_id: int,
+) -> List[Dict[str, Any]]:
+    rows = (
+        db.query(WarehouseDocument)
+        .filter(
+            WarehouseDocument.business_id == int(business_id),
+            func.lower(func.coalesce(WarehouseDocument.source_type, "")) == "opening_balance",
+            WarehouseDocument.source_document_id == int(document_id),
+            WarehouseDocument.status.in_(("draft", "posted")),
+        )
+        .order_by(WarehouseDocument.id.asc())
+        .all()
+    )
+    return [
+        {
+            "id": int(row.id),
+            "code": row.code,
+            "status": row.status,
+            "doc_type": row.doc_type,
+            "document_date": row.document_date.isoformat() if row.document_date else None,
+            "warehouse_id_from": int(row.warehouse_id_from) if row.warehouse_id_from is not None else None,
+            "warehouse_id_to": int(row.warehouse_id_to) if row.warehouse_id_to is not None else None,
+        }
+        for row in rows
+    ]
+
+
+def eligible_product_ids_for_opening_warehouse_sync(
+    db: Session,
+    business_id: int,
+    product_ids: Iterable[int],
+    *,
+    skip_unrelated_history: bool = True,
+) -> List[int]:
+    """کالاهای قابل همگام‌سازی انبار؛ یونیک و بدون ردیابی موجودی کنار گذاشته می‌شوند."""
+    ids = sorted({int(product_id) for product_id in product_ids if product_id})
+    if not ids:
+        return []
+    products = db.query(
+        Product.id,
+        Product.track_inventory,
+        Product.inventory_mode,
+    ).filter(
+        Product.business_id == int(business_id),
+        Product.id.in_(ids),
+    ).all()
+    by_id = {int(row.id): row for row in products}
+    eligible: List[int] = []
+    for product_id in ids:
+        product = by_id.get(int(product_id))
+        if product is None:
+            continue
+        if not bool(product.track_inventory):
+            continue
+        if str(product.inventory_mode or "bulk").strip().lower() == "unique":
+            continue
+        eligible.append(int(product_id))
+    if skip_unrelated_history and eligible:
+        conflicts = find_products_with_unrelated_posted_warehouse_history(db, business_id, eligible)
+        eligible = [product_id for product_id in eligible if product_id not in conflicts]
+    return eligible
+
+
+def _drop_draft_opening_lines_for_products(
+    db: Session,
+    business_id: int,
+    document_id: int,
+    product_ids: List[int],
+) -> int:
+    """خطوط پیش‌نویس متصل به افتتاحیه را برای کالاهای متأثر برمی‌دارد تا سند جدید جایگزین شود."""
+    if not product_ids:
+        return 0
+    docs = (
+        db.query(WarehouseDocument)
+        .filter(
+            WarehouseDocument.business_id == int(business_id),
+            func.lower(func.coalesce(WarehouseDocument.source_type, "")) == "opening_balance",
+            WarehouseDocument.source_document_id == int(document_id),
+            WarehouseDocument.status == "draft",
+        )
+        .all()
+    )
+    if not docs:
+        return 0
+
+    from app.services.warehouse_service import invalidate_warehouse_docs_cache
+
+    removed_docs = 0
+    for wh in docs:
+        lines = (
+            db.query(WarehouseDocumentLine)
+            .filter(
+                WarehouseDocumentLine.warehouse_document_id == int(wh.id),
+                WarehouseDocumentLine.product_id.in_(product_ids),
+            )
+            .all()
+        )
+        line_ids = [int(line.id) for line in lines]
+        if line_ids:
+            db.query(WarehouseLineVariantAllocation).filter(
+                WarehouseLineVariantAllocation.warehouse_document_line_id.in_(line_ids)
+            ).delete(synchronize_session=False)
+            db.query(WarehouseLineLotAllocation).filter(
+                WarehouseLineLotAllocation.warehouse_document_line_id.in_(line_ids)
+            ).delete(synchronize_session=False)
+            for line in lines:
+                db.delete(line)
+            db.flush()
+        remaining = (
+            db.query(WarehouseDocumentLine.id)
+            .filter(WarehouseDocumentLine.warehouse_document_id == int(wh.id))
+            .first()
+        )
+        if remaining is None:
+            fiscal_year_id = wh.fiscal_year_id
+            doc_type = wh.doc_type
+            warehouse_id_from = wh.warehouse_id_from
+            warehouse_id_to = wh.warehouse_id_to
+            db.delete(wh)
+            removed_docs += 1
+            invalidate_warehouse_docs_cache(
+                business_id=int(business_id),
+                fiscal_year_id=fiscal_year_id,
+                doc_type=doc_type,
+                warehouse_id=warehouse_id_from or warehouse_id_to,
+                status="draft",
+                document_id=int(wh.id),
+            )
+    db.flush()
+    return removed_docs
 
 
 def _group_delta_lines(
@@ -308,16 +445,22 @@ def sync_opening_balance_warehouse_documents(
     user_id: int,
     opening_balance_document_id: int,
     affected_product_ids: Iterable[int],
+    *,
+    post_documents: bool = True,
 ) -> Dict[str, Any]:
-    """رسید/حواله اختلافی ایجاد و قطعی می‌کند؛ commit بر عهده caller است."""
+    """رسید/حواله اختلافی ایجاد می‌کند؛ پیش‌نویس‌های قبلی همان کالاها جایگزین می‌شوند.
+
+    اگر ``post_documents`` درست باشد اسناد جدید قطعی می‌شوند. commit بر عهده caller است.
+    """
     product_ids = sorted({int(product_id) for product_id in affected_product_ids})
     empty_summary: Dict[str, Any] = {
         "receipts_created": 0,
         "issues_created": 0,
         "lines_created": 0,
         "unchanged_lines": 0,
-        "posted": True,
+        "posted": bool(post_documents),
         "document_ids": [],
+        "drafts_replaced": 0,
     }
     if not product_ids:
         return empty_summary
@@ -333,6 +476,10 @@ def sync_opening_balance_warehouse_documents(
     _assert_products_can_sync(db, business_id, product_ids)
     _assert_no_unrelated_posted_history(db, business_id, product_ids)
 
+    drafts_replaced = _drop_draft_opening_lines_for_products(
+        db, business_id, int(opening_document.id), product_ids
+    )
+
     desired, costs, lots = _desired_opening_inventory(db, business_id, int(opening_document.id), product_ids)
     linked, linked_costs = _linked_opening_inventory(db, business_id, int(opening_document.id), product_ids)
     for key, cost in linked_costs.items():
@@ -341,7 +488,7 @@ def sync_opening_balance_warehouse_documents(
     receipts, issues = _group_delta_lines(deltas, costs, lots)
 
     unchanged = sum(1 for key in set(desired) | set(linked) if key not in deltas)
-    summary = {**empty_summary, "unchanged_lines": unchanged}
+    summary = {**empty_summary, "unchanged_lines": unchanged, "drafts_replaced": drafts_replaced}
     if not deltas:
         return summary
 
@@ -353,7 +500,7 @@ def sync_opening_balance_warehouse_documents(
     batch_id = str(uuid4())
     created_ids: List[int] = []
     common_extra = {
-        "origin": "product_excel_import",
+        "origin": "opening_balance",
         "opening_balance_sync": True,
         "import_batch_id": batch_id,
         "opening_balance_document_id": int(opening_document.id),
@@ -371,9 +518,10 @@ def sync_opening_balance_warehouse_documents(
             lines=lines,
             source_type="opening_balance",
             source_document_id=int(opening_document.id),
-            extra_info={**common_extra, "description": "اصلاح خودکار موجودی افتتاحیه از ایمپورت اکسل"},
+            extra_info={**common_extra, "description": "اصلاح خودکار موجودی افتتاحیه"},
         )
-        post_warehouse_document(db, int(wh.id))
+        if post_documents:
+            post_warehouse_document(db, int(wh.id))
         created_ids.append(int(wh.id))
 
     for warehouse_id, lines in sorted(receipts.items()):
@@ -387,9 +535,10 @@ def sync_opening_balance_warehouse_documents(
             lines=lines,
             source_type="opening_balance",
             source_document_id=int(opening_document.id),
-            extra_info={**common_extra, "description": "رسید خودکار موجودی افتتاحیه از ایمپورت اکسل"},
+            extra_info={**common_extra, "description": "رسید خودکار موجودی افتتاحیه"},
         )
-        post_warehouse_document(db, int(wh.id))
+        if post_documents:
+            post_warehouse_document(db, int(wh.id))
         created_ids.append(int(wh.id))
 
     summary.update({
@@ -398,5 +547,6 @@ def sync_opening_balance_warehouse_documents(
         "lines_created": len(deltas),
         "document_ids": created_ids,
         "import_batch_id": batch_id,
+        "posted": bool(post_documents),
     })
     return summary

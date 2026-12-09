@@ -389,6 +389,11 @@ class AIFunctionRegistry:
         from app.services.ai.ai_function_extensions_knowledge import register_knowledge_functions
 
         register_knowledge_functions(self)
+        from app.services.ai.ai_function_extensions_ui_coach import (
+            register_ui_coach_functions,
+        )
+
+        register_ui_coach_functions(self)
         from app.services.ai.ai_function_extensions_session_todos import (
             register_session_todo_functions,
         )

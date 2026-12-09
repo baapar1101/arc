@@ -165,6 +165,35 @@ EOF
   log_info "Ensured systemd env: HESABIX_ALLOW_SUDO_JOURNALCTL=1 for hesabix-api."
 }
 
+ensure_api_resilience() {
+  local installer="${APP_ROOT}/app/hesabixAPI/deployment/systemd/install-api-resilience.sh"
+  if [[ ! -f "${installer}" ]]; then
+    log_info "install-api-resilience.sh not found; skipped."
+    return 0
+  fi
+  chmod +x "${installer}" 2>/dev/null || true
+  if bash "${installer}"; then
+    log_info "Ensured API listen hardening, MemoryMax, and healthcheck timer."
+  else
+    log_info "API resilience installer failed (non-fatal)."
+  fi
+}
+
+ensure_nginx_localhost_connect_timeout() {
+  local conf="$1"
+  [[ -f "$conf" ]] || return 0
+  python3 - "$conf" <<'PY'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+text = path.read_text()
+updated = text.replace("proxy_connect_timeout 60;", "proxy_connect_timeout 5;")
+updated = updated.replace("proxy_connect_timeout 60s;", "proxy_connect_timeout 5s;")
+if updated != text:
+    path.write_text(updated)
+PY
+}
+
 if [[ $EUID -ne 0 ]]; then
   log_err "Please run as root (e.g. sudo hesabix -update)"
   exit 1
@@ -348,6 +377,7 @@ if [[ -f "${ensure_secrets}" ]]; then
   fi
 fi
 chown -R www-data:www-data "${api_dir}"
+ensure_api_resilience
 systemctl daemon-reload
 # Softphone Media Edge holds media_hub in-memory (workers=1); restart with API when installed.
 _hesabix_restart_units=(hesabix-api hesabix-rq-worker hesabix-notification-moderation)
@@ -638,6 +668,9 @@ PY
 ensure_voice_ws_nginx /etc/nginx/sites-available/hesabix-api.conf
 ensure_voice_ws_nginx /etc/nginx/sites-available/hesabix-ui.conf
 log_info "Ensured WebSocket nginx location (/ws/ai/voice)."
+ensure_nginx_localhost_connect_timeout /etc/nginx/sites-available/hesabix-api.conf
+ensure_nginx_localhost_connect_timeout /etc/nginx/sites-available/hesabix-ui.conf
+log_info "Ensured nginx localhost upstream connect timeout is 5s."
 # UI: version.json، service worker، flutter_bootstrap.js و main.dart.js بدون کش یک‌سالهٔ immutable
 # اگر هر دو location ورودی JS از قبل باشد، اسکریپت بلافاصله خارج می‌شود و فایل nginx را دست نمی‌زند.
 ensure_ui_nginx="${app_dir}/scripts/ensure_nginx_ui_version_probe.sh"

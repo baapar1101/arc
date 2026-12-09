@@ -2523,6 +2523,7 @@ Wants=postgresql.service
 [Service]
 Type=simple
 TimeoutStartSec=300
+TimeoutStopSec=25
 User=www-data
 Group=www-data
 WorkingDirectory=${api_dir}
@@ -2533,7 +2534,8 @@ Environment=TZ=UTC
 ExecStartPre=!${api_dir}/deployment/systemd/hesabix-api-prestart.sh
 # Before start/restart: run migrations; prestart auto-merges multiple Alembic heads first
 ExecStartPre=${api_dir}/.venv/bin/python -m alembic -c ${api_dir}/alembic.ini upgrade head
-ExecStart=${api_dir}/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS}
+ExecStart=${api_dir}/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers ${UVICORN_WORKERS} --limit-concurrency 500 --backlog 512 --timeout-graceful-shutdown 15
+LimitNOFILE=65535
 Restart=always
 RestartSec=10
 StandardOutput=journal
@@ -2552,6 +2554,10 @@ UNIT
 
   systemctl enable hesabix-api
   systemctl start hesabix-api
+  if [[ -f "${api_dir}/deployment/systemd/install-api-resilience.sh" ]]; then
+    chmod +x "${api_dir}/deployment/systemd/install-api-resilience.sh" 2>/dev/null || true
+    bash "${api_dir}/deployment/systemd/install-api-resilience.sh" || log_warning "API resilience installer skipped."
+  fi
 
   # Wait for service to become active (startup with WeasyPrint can take 30-90s)
   log_info "Waiting for hesabix-api to become active (up to 120s)..."

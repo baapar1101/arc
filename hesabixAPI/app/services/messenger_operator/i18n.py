@@ -10,8 +10,8 @@ from app.services.telegram_ai_chat_text import telegram_locale_from, tg_t
 _crm_tr: ContextVar[Translator] = ContextVar("crm_operator_tr")
 
 
-def bind_messenger_locale(raw_message: dict | None) -> Token:
-    loc = telegram_locale_from(raw_message) if raw_message else DEFAULT_LOCALE
+def bind_messenger_locale(raw_message: dict | None, preferred: str | None = None) -> Token:
+    loc = telegram_locale_from(raw_message, preferred=preferred)
     return _crm_tr.set(get_translator(loc))
 
 

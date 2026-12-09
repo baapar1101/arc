@@ -159,6 +159,24 @@ class AiPetActivitySnapshot {
     );
   }
 
+  AiPetActivitySnapshot copyWith({
+    List<AiPetActivityItem>? items,
+    AiPetStatus? petStatus,
+    String? headline,
+    List<AiPetAlert>? alerts,
+    bool? petEnabled,
+    bool? hasSubscription,
+  }) {
+    return AiPetActivitySnapshot(
+      items: items ?? this.items,
+      petStatus: petStatus ?? this.petStatus,
+      headline: headline ?? this.headline,
+      alerts: alerts ?? this.alerts,
+      petEnabled: petEnabled ?? this.petEnabled,
+      hasSubscription: hasSubscription ?? this.hasSubscription,
+    );
+  }
+
   AiPetActivityItem? get focused {
     if (items.isEmpty) return null;
     return items.first;

@@ -170,7 +170,14 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
           payout: payout,
           statusLabelBuilder: (value) => _statusLabel(value, appL10n()),
           statusColorBuilder: (value) => _statusColor(value, Theme.of(context)),
-          onSettle: _canShowAdminSettle(st) ? () => _showSettleDialog(payout) : null,
+          onSettle: _canShowAdminSettle(st)
+              ? () async {
+                  Navigator.of(sheetCtx).pop();
+                  await Future<void>.delayed(Duration.zero);
+                  if (!mounted) return;
+                  await _showSettleDialog(payout);
+                }
+              : null,
           onAdminApprove: st == 'requested' ? () => _adminApprovePayout(payout['id'] as int, sheetCtx) : null,
           onRefresh: () {
             _loadStats();
@@ -230,11 +237,13 @@ class _WalletPayoutsAdminPageState extends State<WalletPayoutsAdminPage> {
               return Dialog(
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 child: Container(
-                  constraints: const BoxConstraints(maxWidth: 500),
+                  constraints: BoxConstraints(
+                    maxWidth: 500,
+                    maxHeight: MediaQuery.sizeOf(ctx).height * 0.9,
+                  ),
                   child: Form(
                     key: formKey,
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
                         // Header
                         Container(

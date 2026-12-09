@@ -991,7 +991,7 @@ class ProductFormController extends ChangeNotifier {
   String? get selectedImageFilename => _selectedImageFilename;
 
   Future<void> _saveDraftPriceItems({required int productId}) async {
-    // Group by price_list_id and call upsert for each draft row
+    Object? firstError;
     for (final it in _draftPriceItems) {
       final plId = (it['price_list_id'] as num?)?.toInt();
       if (plId == null) continue;
@@ -1009,9 +1009,12 @@ class ProductFormController extends ChangeNotifier {
           priceListId: plId,
           payload: payload,
         );
-      } catch (_) {
-        // keep going for other items; errors can be surfaced later
+      } catch (e) {
+        firstError ??= e;
       }
+    }
+    if (firstError != null) {
+      throw firstError;
     }
   }
 

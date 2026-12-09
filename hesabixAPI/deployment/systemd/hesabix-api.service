@@ -26,10 +26,12 @@ Environment="PYTHONHASHSEED=0"  # استفاده از hash randomization برا�
 # با 12 هسته CPU: 24 worker برای بهینه‌سازی عملکرد و کاهش تاخیر
 # ! = اجرا با root: postgresql-client + daemon-reload + در صورت نبود وابستگی، نصب از آینه
 TimeoutStartSec=300
+TimeoutStopSec=25
 ExecStartPre=!/var/www/arc/hesabixAPI/deployment/systemd/hesabix-api-prestart.sh
 # prestart auto-merges multiple Alembic heads before this upgrade
 ExecStartPre=/var/www/arc/hesabixAPI/.venv/bin/python -m alembic -c /var/www/arc/hesabixAPI/alembic.ini upgrade head
-ExecStart=/var/www/arc/hesabixAPI/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 24 --log-level warning
+ExecStart=/var/www/arc/hesabixAPI/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 24 --limit-concurrency 500 --backlog 512 --timeout-graceful-shutdown 15 --log-level warning
+LimitNOFILE=65535
 
 # Restart settings
 Restart=always
@@ -48,10 +50,7 @@ SyslogIdentifier=hesabix-api
 NoNewPrivileges=true
 PrivateTmp=true
 
-# Resource limits - حذف محدودیت‌ها برای استفاده حداکثری از منابع
-# MemoryMax: حذف شده - استفاده از تمام RAM موجود
-# CPUQuota: حذف شده - استفاده از تمام CPU cores
-# برای سرور با 22GB RAM و 12 CPU cores، این تنظیمات بهینه است
+# MemoryMax is applied per-host by install-api-resilience.sh (cgroup kill + Restart=always).
 
 [Install]
 WantedBy=multi-user.target

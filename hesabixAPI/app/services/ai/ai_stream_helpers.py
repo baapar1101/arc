@@ -299,6 +299,10 @@ def chunk_to_sse_data(chunk: Dict[str, Any]) -> List[Dict[str, Any]]:
             data["approval_required"] = chunk.get("approval_required", False)
             if chunk.get("approval_detail"):
                 data["approval_detail"] = chunk.get("approval_detail")
+            if chunk.get("client_action"):
+                data["client_action"] = chunk.get("client_action")
+            if chunk.get("ui_coach"):
+                data["ui_coach"] = chunk.get("ui_coach")
         return [data]
 
     delta = chunk.get("delta", {})

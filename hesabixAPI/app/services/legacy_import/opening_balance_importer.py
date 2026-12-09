@@ -16,6 +16,14 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def is_shareholder_opening_row(row: Dict[str, Any]) -> bool:
+    """سطر سرمایه سهامدار در آرشیو شادمان ممکن است plugin یا ref_data باشد."""
+    plugin = str(
+        row.get("plugin") or row.get("refData") or row.get("ref_data") or ""
+    ).lower()
+    return plugin == "shareholder" or "shareholder" in plugin
+
+
 class LegacyApiOpeningBalanceImporter:
     """انتقال open_balance از آرشیو API به سند تراز افتتاحیه."""
 
@@ -72,8 +80,7 @@ class LegacyApiOpeningBalanceImporter:
             if debit <= 0 and credit <= 0:
                 continue
 
-            ref_data = str(row.get("refData") or row.get("ref_data") or "").lower()
-            if ref_data == "shareholder" or "shareholder" in ref_data:
+            if is_shareholder_opening_row(row):
                 account_lines.append(
                     {
                         "account_id": int(equity_account.id),

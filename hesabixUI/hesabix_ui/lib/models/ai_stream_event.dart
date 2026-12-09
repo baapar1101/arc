@@ -1,3 +1,4 @@
+import 'package:hesabix_ui/models/ai_ui_coach_plan.dart';
 import 'package:hesabix_ui/utils/ai_content_sanitize.dart';
 
 /// کلید ذخیره trace در function_results (بک‌اند).
@@ -526,6 +527,7 @@ class AIStreamToolEvent {
   final bool? success;
   final bool approvalRequired;
   final Map<String, dynamic>? approvalDetail;
+  final AiUiCoachPlan? uiCoach;
 
   const AIStreamToolEvent({
     required this.type,
@@ -535,6 +537,7 @@ class AIStreamToolEvent {
     this.success,
     this.approvalRequired = false,
     this.approvalDetail,
+    this.uiCoach,
   });
 
   bool get isStart => type == 'tool_start';

@@ -26,10 +26,8 @@ class IoNotificationsWsClient implements NotificationsWsClient {
     if (_reconnectTimer?.isActive == true) return;
     final attempt = _reconnectAttempt;
     _reconnectAttempt = math.min(attempt + 1, 8);
-    // 2s, 4s, 8s ... capped ~60s with light jitter
-    final baseMs = math.min(60000, 2000 * (1 << math.min(attempt, 5)));
     final jitter = math.Random().nextInt(800);
-    _reconnectTimer = Timer(Duration(milliseconds: baseMs + jitter), () {
+    _reconnectTimer = Timer(notificationWsReconnectDelay(attempt, jitterMs: jitter), () {
       final key = _apiKey;
       if (key == null || key.isEmpty || _manualDisconnect) return;
       connect(apiKey: key, onMessage: _onMessage);

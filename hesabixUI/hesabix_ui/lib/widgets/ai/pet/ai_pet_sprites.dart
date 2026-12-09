@@ -25,65 +25,65 @@ abstract final class AiPetSprites {
   static const reading = '$prefix/reading.png';
   static const celebrate = '$prefix/celebrate.png';
   static const sleep = '$prefix/sleep.png';
-  static const calculator = '$prefix/calculator.png';
   static const question = '$prefix/question.png';
-  static const desktop = '$prefix/desktop.png';
-  static const waiting = '$prefix/waiting.png';
   static const blocked = '$prefix/blocked.png';
 
-  static const idleGif = '$prefix/idle.gif';
-  static const runningGif = '$prefix/running.gif';
-  static const readyGif = '$prefix/ready.gif';
-  static const needsInputGif = '$prefix/needs_input.gif';
-  static const blockedGif = '$prefix/blocked.gif';
+  static const idleSleepAfter = Duration(minutes: 2);
 
-  static List<AiPetClip> clipsFor(AiPetStatus status) {
+  static List<AiPetClip> clipsFor(
+    AiPetStatus status, {
+    bool sleepy = false,
+  }) {
     switch (status) {
       case AiPetStatus.idle:
+        if (sleepy) {
+          return const [
+            AiPetClip(sleep, Duration(seconds: 12), motion: AiPetMotion.breathe),
+          ];
+        }
         return const [
+          AiPetClip(wave, Duration(seconds: 6)),
+          AiPetClip(wave2, Duration(milliseconds: 420), motion: AiPetMotion.still),
           AiPetClip(wave, Duration(seconds: 5)),
-          AiPetClip(wave2, Duration(milliseconds: 280), motion: AiPetMotion.still),
-          AiPetClip(wave, Duration(seconds: 4)),
-          AiPetClip(reading, Duration(seconds: 8)),
-          AiPetClip(sleep, Duration(seconds: 10)),
+          AiPetClip(reading, Duration(seconds: 9)),
         ];
       case AiPetStatus.running:
         return const [
-          AiPetClip(laptop, Duration(milliseconds: 780), motion: AiPetMotion.bob),
-          AiPetClip(typing2, Duration(milliseconds: 780), motion: AiPetMotion.bob),
+          AiPetClip(laptop, Duration(milliseconds: 720), motion: AiPetMotion.bob),
+          AiPetClip(typing2, Duration(milliseconds: 720), motion: AiPetMotion.bob),
         ];
       case AiPetStatus.needsInput:
         return const [
-          AiPetClip(waiting, Duration(seconds: 4), motion: AiPetMotion.nod),
-          AiPetClip(question, Duration(milliseconds: 1600), motion: AiPetMotion.bob),
+          AiPetClip(question, Duration(seconds: 3), motion: AiPetMotion.nod),
+          AiPetClip(question, Duration(milliseconds: 1400), motion: AiPetMotion.bob),
         ];
       case AiPetStatus.ready:
         return const [
-          AiPetClip(celebrate, Duration(milliseconds: 1400), motion: AiPetMotion.bounce),
+          AiPetClip(celebrate, Duration(milliseconds: 1600), motion: AiPetMotion.bounce),
           AiPetClip(wave, Duration(seconds: 5)),
-          AiPetClip(wave2, Duration(milliseconds: 280), motion: AiPetMotion.still),
-          AiPetClip(wave, Duration(seconds: 4)),
+          AiPetClip(wave2, Duration(milliseconds: 420), motion: AiPetMotion.still),
         ];
       case AiPetStatus.blocked:
         return const [
-          AiPetClip(blocked, Duration(milliseconds: 900), motion: AiPetMotion.shake),
-          AiPetClip(blocked, Duration(seconds: 4), motion: AiPetMotion.still),
+          AiPetClip(blocked, Duration(milliseconds: 700), motion: AiPetMotion.shake),
+          AiPetClip(blocked, Duration(seconds: 5), motion: AiPetMotion.still),
         ];
       case AiPetStatus.teaser:
         return const [
+          AiPetClip(wave, Duration(seconds: 5)),
+          AiPetClip(wave2, Duration(milliseconds: 420), motion: AiPetMotion.still),
           AiPetClip(wave, Duration(seconds: 4)),
-          AiPetClip(wave2, Duration(milliseconds: 280), motion: AiPetMotion.still),
-          AiPetClip(wave, Duration(seconds: 3)),
-          AiPetClip(question, Duration(milliseconds: 1400), motion: AiPetMotion.bob),
+          AiPetClip(question, Duration(milliseconds: 1600), motion: AiPetMotion.bob),
         ];
     }
   }
 
-  static List<String> framesFor(AiPetStatus status) =>
-      clipsFor(status).map((clip) => clip.asset).toList();
+  static List<String> framesFor(AiPetStatus status, {bool sleepy = false}) =>
+      clipsFor(status, sleepy: sleepy).map((clip) => clip.asset).toList();
 
-  static String stillFor(AiPetStatus status) => clipsFor(status).first.asset;
+  static String stillFor(AiPetStatus status, {bool sleepy = false}) =>
+      clipsFor(status, sleepy: sleepy).first.asset;
 
-  static Duration frameDuration(AiPetStatus status) =>
-      clipsFor(status).first.hold;
+  static Duration frameDuration(AiPetStatus status, {bool sleepy = false}) =>
+      clipsFor(status, sleepy: sleepy).first.hold;
 }

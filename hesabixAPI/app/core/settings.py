@@ -75,6 +75,11 @@ class Settings(BaseSettings):
 		"www.cursor.com",
 		"cursor.sh",
 	]
+	# Exact native-app redirect URIs. Cursor / Grok Build DCR sends this
+	# custom scheme together with the https and loopback callbacks.
+	mcp_oauth_trusted_native_redirect_uris: list[str] = [
+		"cursor://anysphere.cursor-mcp/oauth/callback",
+	]
 
 	# CORS — پذیرش هر Origin (API باز برای کلاینت‌های وب/موبایل/ابزارها)
 	# نکته: با allow_origins=["*"] در Starlette باید allow_credentials=False بماند (در app/main.py).

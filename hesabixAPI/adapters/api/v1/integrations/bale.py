@@ -17,8 +17,10 @@ from adapters.db.models.user import User
 from app.services.providers.bale_provider import BaleProvider
 from app.services.system_settings_service import get_effective_notifications_settings
 from app.core.i18n import get_translator
-from app.services.messenger_operator.crm_callback_map import crm_callback_data_to_command
+from app.services.messenger_ai_webhook import route_messenger_inbound
 from app.services.messenger_operator.dispatch import dispatch_operator_messenger_message
+from app.services.telegram_ai_chat_handler import handle_bale_callback_query, handle_bale_message
+from app.services.telegram_ai_chat_service import MessengerAIChatService
 from app.services.telegram_ai_chat_text import telegram_locale_from
 
 logger = logging.getLogger(__name__)
@@ -104,77 +106,6 @@ def unlink(
 	return success_response({"unlinked": True}, request)
 
 
-def _handle_bale_callback_query(
-	db: Session,
-	provider: BaleProvider,
-	payload: Dict[str, Any],
-) -> bool:
-	"""کلیک دکمه‌های اینلاین (مثل crm:*)؛ True یعنی آپدیت مصرف شد."""
-	cq = payload.get("callback_query")
-	if not cq:
-		return False
-	data = (cq.get("data") or "").strip()
-	if not data:
-		return False
-	qid = cq.get("id") or ""
-	msg = cq.get("message") or {}
-	chat = msg.get("chat") or {}
-	cid = chat.get("id")
-	if cid is None:
-		from_cb = cq.get("from") or {}
-		cid = from_cb.get("id")
-	try:
-		cid = int(cid)
-	except (TypeError, ValueError):
-		return False
-
-	provider.answer_callback_query(str(qid))
-	user = db.execute(select(User).where(User.bale_chat_id == cid)).scalars().first()
-	if not user:
-		provider.send_text(
-			chat_id=cid,
-			text=get_translator(telegram_locale_from(cq)).t(
-				"BALE_USER_NOT_FOUND",
-				default="❌ No user was found for this Bale connection. Link it from the app first.",
-			),
-		)
-		return True
-
-	parts = data.split(":")
-	if parts[0] != "crm":
-		provider.send_text(
-			chat_id=cid,
-			text=get_translator(telegram_locale_from(cq)).t(
-				"BALE_BUTTON_UNSUPPORTED",
-				default="This button is not supported by the bot.",
-			),
-		)
-		return True
-
-	cmd = crm_callback_data_to_command(parts[1:])
-	if not cmd:
-		provider.send_text(
-			chat_id=cid,
-			text=get_translator(telegram_locale_from(cq)).t(
-				"BALE_BUTTON_INVALID",
-				default="This button is invalid.",
-			),
-		)
-		return True
-
-	def _send(msg: str, inline_keyboard: Any = None) -> Any:
-		rm = {"inline_keyboard": inline_keyboard} if inline_keyboard else None
-		return provider.send_text(cid, msg, reply_markup=rm)
-
-	dispatch_operator_messenger_message(
-		db,
-		platform="bale",
-		message={"chat": {"id": cid}, "text": cmd, "from": cq.get("from")},
-		send=_send,
-	)
-	return True
-
-
 @router.post("/webhook/{secret}", summary="وب‌هوک بله", name="bale_webhook", description="وب‌هوک عمومی است و در MCP ثبت نشده.")
 def bale_webhook(
 	secret: str,
@@ -192,11 +123,7 @@ def bale_webhook(
 
 	provider = BaleProvider(bot_token=settings.get("bale_bot_token"))
 
-	if _handle_bale_callback_query(db, provider, payload):
-		return {"ok": True}
-
-	# بله Update می‌فرستد: message یا edited_message
-	message = payload.get("message") or payload.get("edited_message") or {}
+	message = payload.get("message") or {}
 	text: str = (message.get("text") or "").strip()
 	logger.info(
 		"bale_webhook_received update_id=%s has_message=%s text_preview=%r",
@@ -259,13 +186,30 @@ def bale_webhook(
 			u_repo.db.commit()
 			b_repo.mark_used(link_obj)
 			if _chat_id_val is not None:
+				locale = telegram_locale_from(message)
 				provider.send_text(
 					chat_id=_chat_id_val,
-					text=get_translator(telegram_locale_from(message)).t(
+					text=get_translator(locale).t(
 						"BALE_LINKED_OK",
-						default="✅ Your Bale account is linked.",
+						default="✅ Your Bale account is linked.\n\n👋 Welcome! I am your AI assistant.\n\nUse the main menu to get started:",
 					),
 				)
+				service = MessengerAIChatService(
+					db,
+					user.id,
+					_chat_id_val,
+					provider,
+					locale=locale,
+					platform="bale",
+				)
+				user_context = AuthContext(
+					db=db,
+					user=user,
+					api_key_id=0,
+					language=locale,
+					calendar_type="gregorian",
+				)
+				service.send_main_menu(user_context)
 			return {"ok": True}
 
 	# /unlink
@@ -295,31 +239,12 @@ def bale_webhook(
 		)
 		return {"ok": True}
 
-	# پل اپراتور (چت وب CRM و فلوهای بعدی)
-	if _chat_id_val is not None and message:
-
-		def _bale_send(msg: str, inline_keyboard: Any = None) -> Any:
-			rm = {"inline_keyboard": inline_keyboard} if inline_keyboard else None
-			return provider.send_text(_chat_id_val, msg, reply_markup=rm)
-
-		if dispatch_operator_messenger_message(
-			db,
-			platform="bale",
-			message=message,
-			send=_bale_send,
-		):
-			return {"ok": True}
-
-		plain = (message.get("text") or message.get("caption") or "").strip()
-		if plain and not plain.startswith("/"):
-			user_linked = db.execute(select(User).where(User.bale_chat_id == _chat_id_val)).scalars().first()
-			if user_linked:
-				provider.send_text(
-					chat_id=_chat_id_val,
-					text=get_translator(telegram_locale_from(message)).t(
-						"BALE_CRM_HINT",
-						default="🖥 This message was not handled as CRM web chat.\n\nTo reply to widget visitors:\n/crmchat — start\n/crmhelp — help and buttons\n/list — conversations\n/open id — open a conversation\n\nIn a conversation, send plain text (no /).",
-					),
-				)
-
-	return {"ok": True}
+	return route_messenger_inbound(
+		platform="bale",
+		payload=payload,
+		db=db,
+		provider=provider,
+		handle_message=handle_bale_message,
+		handle_callback=handle_bale_callback_query,
+		dispatch=dispatch_operator_messenger_message,
+	)

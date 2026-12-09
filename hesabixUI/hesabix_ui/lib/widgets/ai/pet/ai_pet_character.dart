@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 
@@ -10,6 +12,7 @@ class AiPetCharacter extends StatefulWidget {
   final double size;
   final bool reducedMotion;
   final bool mini;
+  final bool allowSleep;
 
   const AiPetCharacter({
     super.key,
@@ -17,6 +20,7 @@ class AiPetCharacter extends StatefulWidget {
     required this.size,
     this.reducedMotion = false,
     this.mini = false,
+    this.allowSleep = true,
   });
 
   @override
@@ -25,16 +29,20 @@ class AiPetCharacter extends StatefulWidget {
 
 class _AiPetCharacterState extends State<AiPetCharacter>
     with TickerProviderStateMixin {
-  static const _crossfade = Duration(milliseconds: 240);
+  static const _crossfade = Duration(milliseconds: 180);
 
   late final AnimationController _hold;
   late final AnimationController _loop;
   late final AnimationController _fade;
   int _index = 0;
+  int _fadeGen = 0;
+  bool _sleepy = false;
+  Timer? _sleepTimer;
   String _shown = AiPetSprites.wave;
   String _incoming = AiPetSprites.wave;
 
-  List<AiPetClip> get _clips => AiPetSprites.clipsFor(widget.status);
+  List<AiPetClip> get _clips =>
+      AiPetSprites.clipsFor(widget.status, sleepy: _sleepy);
 
   AiPetClip get _clip => _clips[_index % _clips.length];
 
@@ -56,6 +64,31 @@ class _AiPetCharacterState extends State<AiPetCharacter>
       _armHold();
       _loop.repeat();
     }
+    _armSleepTimer();
+  }
+
+  void _armSleepTimer() {
+    _sleepTimer?.cancel();
+    final canSleep = widget.allowSleep &&
+        widget.status == AiPetStatus.idle &&
+        _shouldAnimate;
+    if (!canSleep) {
+      if (_sleepy) {
+        _sleepy = false;
+        _index = 0;
+      }
+      return;
+    }
+    _sleepTimer = Timer(AiPetSprites.idleSleepAfter, () {
+      if (!mounted || widget.status != AiPetStatus.idle || !widget.allowSleep) {
+        return;
+      }
+      setState(() {
+        _sleepy = true;
+        _index = 0;
+      });
+      _crossfadeTo(AiPetSprites.stillFor(widget.status, sleepy: true));
+    });
   }
 
   void _armHold() {
@@ -71,6 +104,19 @@ class _AiPetCharacterState extends State<AiPetCharacter>
     if (_shouldAnimate) _armHold();
   }
 
+  void _crossfadeTo(String asset) {
+    if (asset == _shown) {
+      if (_shouldAnimate) _armHold();
+      return;
+    }
+    final gen = ++_fadeGen;
+    setState(() => _incoming = asset);
+    _fade.forward(from: 0).whenComplete(() {
+      if (!mounted || gen != _fadeGen) return;
+      _finishFade();
+    });
+  }
+
   void _onHoldDone(AnimationStatus status) {
     if (status != AnimationStatus.completed || !mounted || !_shouldAnimate) {
       return;
@@ -83,25 +129,21 @@ class _AiPetCharacterState extends State<AiPetCharacter>
     final next = (_index + 1) % _clips.length;
     final nextAsset = _clips[next].asset;
     _index = next;
-    if (nextAsset == _shown) {
-      _armHold();
-      return;
-    }
-    setState(() => _incoming = nextAsset);
-    _fade.forward(from: 0).whenComplete(_finishFade);
+    _crossfadeTo(nextAsset);
   }
 
   @override
   void didUpdateWidget(covariant AiPetCharacter oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.status != widget.status) {
+    final statusChanged = oldWidget.status != widget.status;
+    final sleepChanged = oldWidget.allowSleep != widget.allowSleep;
+    if (statusChanged) {
+      _sleepy = false;
       _index = 0;
-      _incoming = AiPetSprites.stillFor(widget.status);
-      if (_incoming != _shown) {
-        _fade.forward(from: 0).whenComplete(_finishFade);
-      } else if (_shouldAnimate) {
-        _armHold();
-      }
+      _crossfadeTo(AiPetSprites.stillFor(widget.status));
+    }
+    if (statusChanged || sleepChanged) {
+      _armSleepTimer();
     }
     if (_shouldAnimate) {
       if (!_loop.isAnimating) _loop.repeat();
@@ -109,7 +151,9 @@ class _AiPetCharacterState extends State<AiPetCharacter>
     } else {
       _hold.stop();
       _loop.stop();
+      _sleepTimer?.cancel();
       _index = 0;
+      _sleepy = false;
       _shown = AiPetSprites.stillFor(widget.status);
       _incoming = _shown;
     }
@@ -117,6 +161,8 @@ class _AiPetCharacterState extends State<AiPetCharacter>
 
   @override
   void dispose() {
+    _sleepTimer?.cancel();
+    _fadeGen++;
     _hold.dispose();
     _loop.dispose();
     _fade.dispose();
@@ -129,7 +175,8 @@ class _AiPetCharacterState extends State<AiPetCharacter>
       width: widget.size,
       height: widget.size,
       fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
+      filterQuality: FilterQuality.none,
+      isAntiAlias: false,
       gaplessPlayback: true,
       errorBuilder: (context, error, stack) {
         return Icon(
@@ -141,35 +188,30 @@ class _AiPetCharacterState extends State<AiPetCharacter>
     );
   }
 
+  double _px(double value) => value.roundToDouble();
+
   Widget _withMotion(Widget child, double t) {
     final motion = _shouldAnimate ? _clip.motion : AiPetMotion.still;
     switch (motion) {
       case AiPetMotion.breathe:
-        final s = 1.0 + 0.016 * math.sin(t * math.pi * 2);
-        return Transform.scale(
-          scale: s,
-          alignment: Alignment.bottomCenter,
+        return Transform.translate(
+          offset: Offset(0, _px(math.sin(t * math.pi * 2))),
           child: child,
         );
       case AiPetMotion.bob:
         return Transform.translate(
-          offset: Offset(0, -3.6 * math.sin(t * math.pi * 2)),
+          offset: Offset(0, _px(-2 * math.sin(t * math.pi * 2))),
           child: child,
         );
       case AiPetMotion.nod:
-        final y = -2.4 * math.pow(math.sin(t * math.pi * 2), 2).toDouble();
-        return Transform.translate(offset: Offset(0, y), child: child);
+        final y = -2.0 * math.pow(math.sin(t * math.pi * 2), 2).toDouble();
+        return Transform.translate(offset: Offset(0, _px(y)), child: child);
       case AiPetMotion.bounce:
-        final s = 1.0 + 0.055 * math.sin(_hold.value * math.pi);
-        return Transform.scale(
-          scale: s,
-          alignment: Alignment.bottomCenter,
-          child: child,
-        );
+        final y = -2.0 * math.sin(_hold.value * math.pi);
+        return Transform.translate(offset: Offset(0, _px(y)), child: child);
       case AiPetMotion.shake:
-        return Transform.rotate(
-          angle: 0.035 * math.sin(t * math.pi * 8),
-          alignment: Alignment.bottomCenter,
+        return Transform.translate(
+          offset: Offset(_px(2 * math.sin(t * math.pi * 8)), 0),
           child: child,
         );
       case AiPetMotion.still:
@@ -191,7 +233,11 @@ class _AiPetCharacterState extends State<AiPetCharacter>
               alignment: Alignment.center,
               children: [
                 Opacity(opacity: 1.0 - fade, child: _frame(_shown)),
-                if (fade > 0) Opacity(opacity: fade, child: _frame(_incoming)),
+                if (fade > 0)
+                  Opacity(
+                    opacity: lerpDouble(0, 1, fade) ?? fade,
+                    child: _frame(_incoming),
+                  ),
               ],
             ),
           ),

@@ -12,13 +12,16 @@ import '../../../main.dart' show navigatorKey;
 import '../../../services/ai_service.dart';
 import '../../../utils/error_extractor.dart';
 import '../../../utils/snackbar_helper.dart';
+import '../../ai/ai_chat_execution_mode_store.dart';
 import '../../ai/ai_chat_last_session_store.dart';
+import '../../ai/desktop/ai_chat_host.dart';
+import '../../ai/desktop/ai_desktop_session.dart';
 import 'ai_pet_layout.dart';
 import 'ai_pet_models.dart';
 import 'ai_pet_status.dart';
 import 'ai_pet_store.dart';
 
-class AiPetController extends ChangeNotifier {
+class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
   AiPetController({
     required this.businessId,
     required this.authStore,
@@ -27,6 +30,8 @@ class AiPetController extends ChangeNotifier {
 
   static AiPetController? _active;
   static AiPetController? get active => _active;
+
+  static const _alertsInterval = Duration(seconds: 90);
 
   final int businessId;
   final AuthStore authStore;
@@ -37,33 +42,60 @@ class AiPetController extends ChangeNotifier {
   bool sending = false;
   String? lastError;
   Timer? _poll;
+  int _failStreak = 0;
   CancelToken? _streamCancel;
+  VoidCallback? _unregDesktopStop;
+  String? _liveRunId;
+  int? _liveSessionId;
+  int? _composeSessionId;
+  int? _pinnedSessionId;
   bool _alive = true;
+  bool _hydrated = false;
+  bool _foreground = true;
+  DateTime? _lastAlertsAt;
   bool systemEnabled = true;
+
   /// `null` صندوق همه جلسات، `0` چت جدید، در غیر این صورت جلسهٔ باز.
   int? followSessionId;
 
   bool get visible => systemEnabled && prefs.visible;
   bool get mini => prefs.mini;
   double get size => prefs.size;
-  bool get needsPlan => !snapshot.hasSubscription;
+  bool get teaserDismissed => prefs.teaserDismissed;
+  bool get needsPlan => _hydrated && !snapshot.hasSubscription;
   bool get followingOpenChat => followSessionId != null;
   AiPetStatus get status {
     if (needsPlan) return AiPetStatus.teaser;
     if (sending) return AiPetStatus.running;
+    final follow = followSessionId;
+    if (follow != null && follow > 0) {
+      return snapshot.statusForFollow(follow);
+    }
+    if (follow != null && follow <= 0) return AiPetStatus.idle;
+    final pin = _pinnedSessionId;
+    if (pin != null && pin > 0) {
+      return snapshot.itemForSession(pin)?.petStatus ?? snapshot.petStatus;
+    }
     return snapshot.statusForFollow(followSessionId);
   }
 
   AiPetActivityItem? get focused {
     final follow = followSessionId;
-    if (follow != null) {
-      if (follow <= 0) return null;
+    if (follow != null && follow > 0) {
       return snapshot.itemForSession(follow);
+    }
+    if (follow != null && follow <= 0) return null;
+    final pin = _pinnedSessionId;
+    if (pin != null && pin > 0) {
+      return snapshot.itemForSession(pin) ?? snapshot.focused;
     }
     return snapshot.focused;
   }
 
   bool get hasOtherAttention => snapshot.hasAttentionBesides(followSessionId);
+
+  double displayedSize({required bool routeMini}) =>
+      aiPetDisplayedSize(mini: mini || routeMini, size: size);
 
   void setFollowSessionId(int? sessionId) {
     if (followSessionId == sessionId) return;
@@ -73,24 +105,51 @@ class AiPetController extends ChangeNotifier {
 
   Future<void> attach() async {
     _active = this;
+    WidgetsBinding.instance.addObserver(this);
+    _foreground =
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
+            WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden &&
+            WidgetsBinding.instance.lifecycleState != AppLifecycleState.detached;
     systemEnabled = await AiPetStore.loadSystemEnabled();
     prefs = await AiPetStore.load(businessId);
     if (!_alive) return;
     _emit();
-    await refresh();
+    await refresh(includeAlerts: true);
     if (!_alive) return;
-    _poll?.cancel();
-    _poll = Timer.periodic(const Duration(seconds: 4), (_) {
-      unawaited(refresh(silent: true));
+    _syncPoll();
+    _unregDesktopStop = AiDesktopSession.instance.registerStopHandler(() async {
+      _streamCancel?.cancel('user_cancel');
+      final sessionId = _liveSessionId ?? followSessionId ?? focused?.sessionId;
+      final runId = _liveRunId ?? focused?.runId;
+      if (sessionId != null &&
+          sessionId > 0 &&
+          runId != null &&
+          runId.isNotEmpty) {
+        await _ai.cancelAgentRun(sessionId: sessionId, runId: runId);
+      }
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final next = state == AppLifecycleState.resumed;
+    if (_foreground == next) return;
+    _foreground = next;
+    if (next) {
+      unawaited(refresh(silent: true, includeAlerts: true));
+    }
+    _syncPoll();
   }
 
   Future<void> detach() async {
     _alive = false;
+    WidgetsBinding.instance.removeObserver(this);
     _poll?.cancel();
     _poll = null;
     _streamCancel?.cancel();
     _streamCancel = null;
+    _unregDesktopStop?.call();
+    _unregDesktopStop = null;
     if (identical(_active, this)) _active = null;
   }
 
@@ -102,46 +161,85 @@ class AiPetController extends ChangeNotifier {
     if (_alive) notifyListeners();
   }
 
-  double _clampD(double value, double min, double max) {
-    if (max < min) {
-      final swap = min;
-      min = max;
-      max = swap;
-    }
-    return value.clamp(min, max).toDouble();
+  void _syncPoll() {
+    _poll?.cancel();
+    _poll = null;
+    if (!_alive || !_foreground || !visible) return;
+    final busy = sending || status == AiPetStatus.running;
+    _poll = Timer.periodic(
+      aiPetPollInterval(busy: busy, failStreak: _failStreak),
+      (_) {
+        unawaited(refresh(silent: true));
+      },
+    );
   }
 
-  Offset defaultOffset(Size viewport, TextDirection textDirection) {
+  Offset defaultOffset(
+    Size viewport,
+    TextDirection textDirection, {
+    required double petSize,
+    double bottomInset = 0,
+  }) {
     return aiPetDefaultOffset(
       viewport: viewport,
-      petSize: size,
+      petSize: petSize,
       textDirection: textDirection,
+      bottomInset: bottomInset,
     );
   }
 
-  Offset resolvedOffset(Size viewport, TextDirection textDirection) {
-    if (!prefs.hasPosition) return defaultOffset(viewport, textDirection);
-    final maxX = _clampD(viewport.width - size, 0, viewport.width);
-    final maxY = _clampD(viewport.height - size, 0, viewport.height);
-    return Offset(
-      _clampD(prefs.dx, 0, maxX),
-      _clampD(prefs.dy, 0, maxY),
+  Offset resolvedOffset(
+    Size viewport,
+    TextDirection textDirection, {
+    required double petSize,
+    double bottomInset = 0,
+  }) {
+    if (!prefs.hasPosition) {
+      return defaultOffset(
+        viewport,
+        textDirection,
+        petSize: petSize,
+        bottomInset: bottomInset,
+      );
+    }
+    return aiPetClampOffset(
+      offset: Offset(prefs.dx, prefs.dy),
+      viewport: Size(viewport.width, viewport.height - bottomInset),
+      petSize: petSize,
     );
   }
 
-  Future<void> refresh({bool silent = false}) async {
+  Future<void> refresh({bool silent = false, bool? includeAlerts}) async {
     if (!_alive) return;
+    final staleAlerts = _lastAlertsAt == null ||
+        DateTime.now().difference(_lastAlertsAt!) >= _alertsInterval;
+    final wantAlerts = includeAlerts ?? staleAlerts;
     try {
-      final data = await _ai.getChatActivity(businessId: businessId);
+      final data = await _ai.getChatActivity(
+        businessId: businessId,
+        includeAlerts: wantAlerts,
+      );
       if (!_alive) return;
-      snapshot = AiPetActivitySnapshot.fromJson(data);
+      final next = AiPetActivitySnapshot.fromJson(data);
+      if (wantAlerts || !_hydrated) {
+        snapshot = next;
+        if (wantAlerts) _lastAlertsAt = DateTime.now();
+      } else {
+        snapshot = next.copyWith(alerts: snapshot.alerts);
+      }
       systemEnabled = snapshot.petEnabled;
+      _hydrated = true;
       lastError = null;
+      _failStreak = 0;
       await AiPetStore.saveSystemEnabled(systemEnabled);
       if (!_alive) return;
       _emit();
+      _syncPoll();
     } catch (e) {
-      if (!_alive || silent || _isCancel(e)) return;
+      if (!_alive || _isCancel(e)) return;
+      _failStreak = _failStreak >= 8 ? 8 : _failStreak + 1;
+      _syncPoll();
+      if (silent) return;
       lastError = ErrorExtractor.userMessage(e);
       _emit();
     }
@@ -153,6 +251,7 @@ class AiPetController extends ChangeNotifier {
     if (!systemEnabled) return;
     prefs = prefs.copyWith(visible: !prefs.visible);
     _emit();
+    _syncPoll();
     await _persist();
   }
 
@@ -160,6 +259,7 @@ class AiPetController extends ChangeNotifier {
     if (!systemEnabled || prefs.visible == value) return;
     prefs = prefs.copyWith(visible: value);
     _emit();
+    _syncPoll();
     await _persist();
   }
 
@@ -171,17 +271,35 @@ class AiPetController extends ChangeNotifier {
   }
 
   Future<void> setSize(double value) async {
-    prefs = prefs.copyWith(size: _clampD(value, 88, 196));
+    prefs = prefs.copyWith(
+      size: value.clamp(AiPetStore.minSize, AiPetStore.maxSize).toDouble(),
+    );
     _emit();
     await _persist();
   }
 
-  void moveOffset(Offset offset, Size viewport) {
-    final maxX = _clampD(viewport.width - size, 0, viewport.width);
-    final maxY = _clampD(viewport.height - size, 0, viewport.height);
+  Future<void> dismissTeaser() async {
+    if (prefs.teaserDismissed) return;
+    prefs = prefs.copyWith(teaserDismissed: true);
+    _emit();
+    await _persist();
+  }
+
+  Future<void> resetPosition() async {
+    prefs = prefs.copyWith(hasPosition: false, dx: 0, dy: 0);
+    _emit();
+    await _persist();
+  }
+
+  void moveOffset(Offset offset, Size viewport, {required double petSize}) {
+    final clamped = aiPetClampOffset(
+      offset: offset,
+      viewport: viewport,
+      petSize: petSize,
+    );
     prefs = prefs.copyWith(
-      dx: _clampD(offset.dx, 0, maxX),
-      dy: _clampD(offset.dy, 0, maxY),
+      dx: clamped.dx,
+      dy: clamped.dy,
       hasPosition: true,
     );
     _emit();
@@ -206,9 +324,16 @@ class AiPetController extends ChangeNotifier {
       openSubscription();
       return;
     }
-    final id = sessionId ?? focused?.sessionId;
-    if (sessionId == null && followSessionId == 0) return;
-    if (sessionId == null && followSessionId != null && followSessionId == id) {
+    final id = sessionId ??
+        aiPetComposeSessionId(followSessionId) ??
+        _pinnedSessionId ??
+        focused?.sessionId;
+    final host = AiChatHostController.instance;
+    if (host.shellAttached) {
+      if (id != null && id > 0) {
+        unawaited(AIChatLastSessionStore.save(businessId, id));
+      }
+      host.open(sessionId: id);
       return;
     }
     final ctx = navigatorKey.currentContext;
@@ -221,50 +346,113 @@ class AiPetController extends ChangeNotifier {
     GoRouter.of(ctx).go('/business/$businessId/ai/chat');
   }
 
-  Future<void> sendPrompt(String raw) async {
+  bool _looksLikeMissingSession(Object error) {
+    final raw = '${ErrorExtractor.userMessage(error)} $error'.toLowerCase();
+    return raw.contains('session_not_found') ||
+        raw.contains('chat_session_not_found') ||
+        raw.contains('session not found');
+  }
+
+  void _pinSession(int sessionId) {
+    if (sessionId <= 0) return;
+    _composeSessionId = sessionId;
+    _pinnedSessionId = sessionId;
+  }
+
+  void _notifyChatSession(int sessionId) {
+    _pinSession(sessionId);
+    AiChatHostController.instance.notifySessionMutated(sessionId: sessionId);
+  }
+
+  Future<void> _streamIntoSession(int sessionId, String text) async {
+    _pinSession(sessionId);
+    await AIChatLastSessionStore.save(businessId, sessionId);
+    _notifyChatSession(sessionId);
+    _liveSessionId = sessionId;
+    _liveRunId = null;
+    await for (final chunk in _ai.sendMessageStream(
+      sessionId: sessionId,
+      content: text,
+      cancelToken: _streamCancel,
+    )) {
+      if (!_alive) return;
+      if (chunk.runId != null && chunk.runId!.isNotEmpty) {
+        _liveRunId = chunk.runId;
+      }
+      if (chunk.toolEvent != null) {
+        AiDesktopSession.instance.handleToolEvent(chunk.toolEvent!);
+      }
+      if (chunk.awaitingApproval == true) {
+        sending = false;
+        await refresh();
+        return;
+      }
+      if (chunk.error != null && chunk.error!.isNotEmpty) {
+        lastError = chunk.error;
+        break;
+      }
+      if (chunk.done) break;
+    }
+  }
+
+  Future<int?> _resolveComposeSessionId() async {
+    return aiPetComposeSessionId(followSessionId);
+  }
+
+  Future<int> _createSession() async {
+    final mode = await AIChatExecutionModeStore.load(businessId);
+    final session = await _ai.createChatSession(
+      businessId: businessId,
+      executionMode: mode,
+    );
+    final id = session.id;
+    if (id == null || id <= 0) {
+      throw StateError(appL10n().aiPetSendFailed);
+    }
+    _notifyChatSession(id);
+    await AIChatLastSessionStore.save(businessId, id);
+    return id;
+  }
+
+  void cancelSend() {
+    _streamCancel?.cancel('user_cancel');
+  }
+
+  Future<bool> sendPrompt(String raw) async {
     if (needsPlan) {
       openSubscription();
-      return;
+      return false;
     }
     final text = raw.trim();
-    if (text.isEmpty || sending) return;
+    if (text.isEmpty || sending) return false;
+    final host = AiChatHostController.instance;
+    if (host.ingestPrompt(
+      sessionId: aiPetComposeSessionId(followSessionId),
+      prompt: text,
+    )) {
+      return true;
+    }
     sending = true;
     lastError = null;
     _emit();
+    _syncPoll();
     _streamCancel?.cancel();
     _streamCancel = CancelToken();
+    var ok = false;
     try {
-      var sessionId = followSessionId != null && followSessionId! > 0
-          ? followSessionId
-          : null;
-      if (sessionId == null) {
-        final session = await _ai.createChatSession(businessId: businessId);
-        sessionId = session.id;
-        if (sessionId != null && followSessionId == 0) {
-          followSessionId = sessionId;
-        }
+      var sessionId = await _resolveComposeSessionId();
+      sessionId ??= await _createSession();
+      try {
+        await _streamIntoSession(sessionId, text);
+      } catch (e) {
+        if (_isCancel(e) || !_looksLikeMissingSession(e)) rethrow;
+        _composeSessionId = null;
+        _pinnedSessionId = null;
+        await AIChatLastSessionStore.clear(businessId);
+        sessionId = await _createSession();
+        await _streamIntoSession(sessionId, text);
       }
-      if (sessionId == null) {
-        throw StateError(appL10n().aiPetSendFailed);
-      }
-      await AIChatLastSessionStore.save(businessId, sessionId);
-      await for (final chunk in _ai.sendMessageStream(
-        sessionId: sessionId,
-        content: text,
-        cancelToken: _streamCancel,
-      )) {
-        if (!_alive) return;
-        if (chunk.awaitingApproval == true) {
-          sending = false;
-          await refresh();
-          return;
-        }
-        if (chunk.error != null && chunk.error!.isNotEmpty) {
-          lastError = chunk.error;
-          break;
-        }
-        if (chunk.done) break;
-      }
+      ok = lastError == null;
     } catch (e) {
       if (!_isCancel(e)) {
         lastError = ErrorExtractor.userMessage(e);
@@ -272,83 +460,13 @@ class AiPetController extends ChangeNotifier {
       }
     } finally {
       sending = false;
+      _liveRunId = null;
+      _liveSessionId = null;
       _emit();
+      _syncPoll();
       if (_alive) await refresh();
     }
-  }
-
-  bool _isStaleApprovalError(Object error, [AiPetActivityItem? item]) {
-    final text = ErrorExtractor.userMessage(error).toLowerCase();
-    final raw = '${error.toString()} $text'.toLowerCase();
-    if (raw.contains('approval_not_found') ||
-        raw.contains('run_not_resumable') ||
-        raw.contains('stale_approval')) {
-      return true;
-    }
-    final updated = item?.updatedAt;
-    if (updated == null) return false;
-    final age = DateTime.now().toUtc().difference(updated.toUtc());
-    if (age < const Duration(hours: 2)) return false;
-    return raw.contains('internal_server') ||
-        raw.contains('internal server') ||
-        raw.contains('خطای داخلی');
-  }
-
-  Future<void> approveFocused() async {
-    if (needsPlan) {
-      openSubscription();
-      return;
-    }
-    final item = focused;
-    if (item == null) {
-      _toast(appL10n().aiPetApproveFailed);
-      return;
-    }
-    sending = true;
-    _emit();
-    _streamCancel?.cancel();
-    _streamCancel = CancelToken();
-    try {
-      final runId = item.runId;
-      final stream = (runId != null && runId.isNotEmpty)
-          ? _ai.continueAgentRunStream(
-              sessionId: item.sessionId,
-              runId: runId,
-              approveWrites: true,
-              cancelToken: _streamCancel,
-            )
-          : _ai.sendMessageStream(
-              sessionId: item.sessionId,
-              content: '',
-              approveWrites: true,
-              silent: true,
-              cancelToken: _streamCancel,
-            );
-      await for (final chunk in stream) {
-        if (!_alive) return;
-        if (chunk.error != null && chunk.error!.isNotEmpty) {
-          if (_isStaleApprovalError(chunk.error!, item)) {
-            lastError = null;
-          } else {
-            lastError = chunk.error;
-            _toast(lastError);
-          }
-          break;
-        }
-        if (chunk.done) break;
-      }
-    } catch (e) {
-      if (_isCancel(e) || _isStaleApprovalError(e, item)) {
-        lastError = null;
-      } else {
-        lastError = ErrorExtractor.userMessage(e);
-        _toast(lastError);
-      }
-    } finally {
-      sending = false;
-      _emit();
-      if (_alive) await refresh();
-    }
+    return ok;
   }
 
   Future<void> continueFocused() async {
@@ -357,11 +475,17 @@ class AiPetController extends ChangeNotifier {
       return;
     }
     final item = focused;
-    if (item == null || item.runId == null || item.runId!.isEmpty) return;
+    if (item == null || item.runId == null || item.runId!.isEmpty) {
+      openFocusedChat();
+      return;
+    }
     sending = true;
     _emit();
+    _syncPoll();
     _streamCancel?.cancel();
     _streamCancel = CancelToken();
+    _liveSessionId = item.sessionId;
+    _liveRunId = item.runId;
     try {
       await for (final chunk in _ai.continueAgentRunStream(
         sessionId: item.sessionId,
@@ -369,6 +493,12 @@ class AiPetController extends ChangeNotifier {
         cancelToken: _streamCancel,
       )) {
         if (!_alive) return;
+        if (chunk.runId != null && chunk.runId!.isNotEmpty) {
+          _liveRunId = chunk.runId;
+        }
+        if (chunk.toolEvent != null) {
+          AiDesktopSession.instance.handleToolEvent(chunk.toolEvent!);
+        }
         if (chunk.done) break;
       }
     } catch (e) {
@@ -378,7 +508,10 @@ class AiPetController extends ChangeNotifier {
       }
     } finally {
       sending = false;
+      _liveRunId = null;
+      _liveSessionId = null;
       _emit();
+      _syncPoll();
       if (_alive) await refresh();
     }
   }
