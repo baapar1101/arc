@@ -6931,6 +6931,250 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
 
 
 
+
+def rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt):
+    """Real PostgreSQL quota reservations; synthetic callbacks only."""
+    import sqlalchemy as sa
+    from datetime import datetime,timedelta
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
+        CrmReminderDedup,Lead)
+    from app.services import crm_automation_service as service
+
+    receipt["phase"]="crm_sms_sequence_candidate"
+    bid,uid,base_lead,_=ids["enabled"]
+    other_bid,_,_,_=ids["disabled"]
+    seq=CrmSequence.__table__
+    step=CrmSequenceStep.__table__
+    enr=CrmSequenceEnrollment.__table__
+    dedup=CrmReminderDedup.__table__
+    leads=Lead.__table__
+    grants=[("SELECT","public.crm_sequences"),
+            ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments")]
+    seqs={}
+    cases={}
+    committed=False
+    now=datetime.utcnow()
+    def key(label):
+        eid,sid=cases[label]
+        return f"seq_sms_candidate:{sid}:{eid}:1"
+    def tick(label,dispatch,business=bid):
+        with Session(worker,autoflush=False,expire_on_commit=False) as db:
+            return service.tick_sms_sequence_candidate(db,business_id=business,
+                enrollment_id=cases[label][0],dispatch=dispatch)
+    def cancel(label):
+        with Session(worker,autoflush=False,expire_on_commit=False) as db:
+            return service.cancel_sequence_candidate(db,business_id=bid,
+                enrollment_id=cases[label][0],entity_type="lead",entity_id=lid,when="reply")
+    def snapshot(label):
+        with fixture.connect() as observer:
+            check_fixture(observer,marker,require_empty=False)
+            row=observer.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at,
+                enr.c.completed_at,enr.c.last_error).where(enr.c.id==cases[label][0])).one()
+            claims=observer.execute(sa.select(dedup.c.sent_at).where(
+                dedup.c.business_id==bid,dedup.c.entity_type=="lead",dedup.c.entity_id==lid,
+                dedup.c.reminder_key==key(label))).scalars().all()
+            return row,claims
+    def untouched(label):
+        row,claims=snapshot(label)
+        if row.status!="active" or row.current_step_order!=0 or row.next_run_at is None or claims:
+            raise RuntimeError("SMS rejected enrollment changed: "+label)
+    calls=[]
+    rejected=[]
+    def forbidden(mobile,message):
+        rejected.append(True)
+        return False
+    def success(mobile,message):
+        if mobile!="0000000000" or message!="CI SMS Synthetic":
+            raise RuntimeError("SMS synthetic payload mismatch")
+        calls.append(True)
+        return True
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            structure=schema_manifest(owner)
+            base=owner.execute(sa.select(leads.c.process_definition_id,leads.c.stage_id)
+                .where(leads.c.id==base_lead)).one()
+            lid=owner.execute(sa.insert(leads).values(business_id=bid,process_definition_id=base[0],
+                stage_id=base[1],code="CI-sms-lead",name="Synthetic",mobile="0000000000",
+                created_by_user_id=uid).returning(leads.c.id)).scalar_one()
+            for group,cap,action,template in (
+                ("limited",1,"send_sms","CI SMS {{name}}"),
+                ("independent",1,"send_sms","CI SMS {{name}}"),
+                ("historical",1,"send_sms","CI SMS {{name}}"),
+                ("fault",1,"send_sms","CI SMS {{name}}"),
+                ("cancel",1,"send_sms","CI SMS {{name}}"),
+                ("invalid",0,"send_sms","CI SMS {{name}}"),
+                ("blank",1,"send_sms","{{missing}}"),
+                ("unsupported",1,"create_task","CI SMS {{name}}"),
+            ):
+                sid=owner.execute(sa.insert(seq).values(business_id=bid,name="CI SMS "+group,
+                    is_active=True,sms_daily_cap=cap,stop_on_reply=True).returning(seq.c.id)).scalar_one()
+                seqs[group]=sid
+                owner.execute(sa.insert(step).values(sequence_id=sid,step_order=1,delay_hours=0,
+                    action_type=action,action_config={"message":template}))
+                if group=="cancel":
+                    owner.execute(sa.insert(step).values(sequence_id=sid,step_order=2,delay_hours=24,
+                        action_type="send_sms",action_config={"message":template}))
+            for label,group in (
+                ("first","limited"),("second","limited"),("independent","independent"),
+                ("old_claim","historical"),("new_day","historical"),("fault","fault"),
+                ("fault_peer","fault"),("cancel","cancel"),("invalid","invalid"),
+                ("blank","blank"),("unsupported","unsupported"),
+            ):
+                sid=seqs[group]
+                eid=owner.execute(sa.insert(enr).values(business_id=bid,sequence_id=sid,
+                    entity_type="lead",entity_id=lid,status="active",current_step_order=0,
+                    next_run_at=now-timedelta(minutes=1)).returning(enr.c.id)).scalar_one()
+                cases[label]=(eid,sid)
+            owner.execute(sa.insert(dedup).values(business_id=bid,entity_type="lead",entity_id=lid,
+                reminder_key=key("old_claim"),sent_at=now-timedelta(days=2)))
+            for privilege,table in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON TABLE {table} TO arc_clean_worker")
+        committed=True
+        with worker.connect() as conn:
+            if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_worker_login":
+                raise RuntimeError("SMS worker login mismatch")
+            for sql in ("DELETE FROM public.crm_reminder_dedup WHERE false",
+                        "UPDATE public.crm_reminder_dedup SET sent_at=now() WHERE false",
+                        "UPDATE public.crm_sequences SET sms_daily_cap=100 WHERE false",
+                        "UPDATE public.crm_leads SET mobile='0' WHERE false"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501":
+                        raise
+                else:
+                    raise RuntimeError("SMS worker unauthorized write allowed")
+        if tick("first",forbidden,other_bid)!="not_due_or_locked":
+            raise RuntimeError("SMS business scope bypass")
+        with fixture.connect() as blocker:
+            check_fixture(blocker,marker,require_empty=False)
+            blocker.execute(sa.text("SELECT pg_advisory_xact_lock(1095910227,:sid)"),
+                dict(sid=seqs["limited"]))
+            if tick("first",forbidden)!="quota_busy":
+                raise RuntimeError("SMS quota lock not enforced")
+            blocker.rollback()
+        untouched("first")
+        for label,expected in (("invalid","invalid_cap"),("blank","invalid_config"),
+                               ("unsupported","unsupported_or_ineligible")):
+            if tick(label,forbidden)!=expected:
+                raise RuntimeError("Invalid SMS action accepted: "+label)
+            untouched(label)
+        entered=Event()
+        release=Event()
+        def uncertain(mobile,message):
+            row,claims=snapshot("first")
+            if (row.status!="processing" or row.current_step_order!=0 or row.next_run_at is not None
+                    or len(claims)!=1 or mobile!="0000000000" or message!="CI SMS Synthetic"):
+                raise RuntimeError("SMS reservation not committed before callback")
+            calls.append(True)
+            entered.set()
+            if not release.wait(15):
+                raise RuntimeError("SMS callback release timeout")
+            return False
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first=pool.submit(tick,"first",uncertain)
+            try:
+                if not entered.wait(15):
+                    raise RuntimeError("SMS first worker did not dispatch")
+                if pool.submit(tick,"second",forbidden).result(timeout=15)!="quota_exhausted":
+                    raise RuntimeError("Concurrent SMS cap exceeded")
+                untouched("second")
+                if tick("first",forbidden)!="not_due_or_locked":
+                    raise RuntimeError("SMS same enrollment reclaimed")
+                if tick("independent",success)!="reported_success":
+                    raise RuntimeError("Independent sequence quota incorrectly blocked")
+            finally:
+                release.set()
+            if first.result(timeout=15)!="review_required":
+                raise RuntimeError("Ambiguous SMS incorrectly confirmed")
+        row,claims=snapshot("first")
+        if row.status!="review_required" or row.last_error!="sms_outcome_unconfirmed" or len(claims)!=1:
+            raise RuntimeError("Uncertain SMS reservation not retained")
+        if tick("second",forbidden)!="quota_exhausted":
+            raise RuntimeError("Uncertain SMS freed quota")
+        if tick("old_claim",forbidden)!="already_claimed":
+            raise RuntimeError("Historical SMS claim replayed across day boundary")
+        if tick("new_day",success)!="reported_success":
+            raise RuntimeError("Historical day incorrectly charged to current quota")
+        row,claims=snapshot("new_day")
+        if row.status!="completed" or row.current_step_order!=1 or len(claims)!=1:
+            raise RuntimeError("New day SMS outcome mismatch")
+
+        def cancelled_sender(mobile,message):
+            if cancel("cancel")!="cancel_requested":
+                raise RuntimeError("SMS cancellation not recorded")
+            return success(mobile,message)
+        if tick("cancel",cancelled_sender)!="cancelled_after_dispatch":
+            raise RuntimeError("In-flight SMS cancellation ignored")
+        row,claims=snapshot("cancel")
+        if (row.status!="cancelled" or row.current_step_order!=1 or row.next_run_at is not None
+                or row.last_error!="customer_reply" or len(claims)!=1):
+            raise RuntimeError("SMS cancellation outcome mismatch")
+        try:
+            def final_fault(mobile,message):
+                success(mobile,message)
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                        ADD CONSTRAINT arc_ci_sms_outcome_fault CHECK (status<>'completed') NOT VALID""")
+                return True
+            try:
+                tick("fault",final_fault)
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="23514":
+                    raise
+            else:
+                raise RuntimeError("SMS outcome write fault not surfaced")
+            row,claims=snapshot("fault")
+            if (row.status!="processing" or row.current_step_order!=0 or len(claims)!=1
+                    or tick("fault",forbidden)!="not_due_or_locked"
+                    or tick("fault_peer",forbidden)!="quota_exhausted"):
+                raise RuntimeError("SMS final write fault lost reservation")
+        finally:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql("""ALTER TABLE public.crm_sequence_enrollments
+                    DROP CONSTRAINT IF EXISTS arc_ci_sms_outcome_fault""")
+        if rejected or len(calls)!=5:
+            raise RuntimeError("SMS callback count mismatch")
+        receipt["crm_sms_candidate_concurrent_cap_verified"]=True
+        receipt["crm_sms_candidate_committed_reservation_verified"]=True
+        receipt["crm_sms_candidate_uncertain_quota_retained_verified"]=True
+        receipt["crm_sms_candidate_independent_sequence_verified"]=True
+        receipt["crm_sms_candidate_historical_day_and_replay_verified"]=True
+        receipt["crm_sms_candidate_final_write_failure_verified"]=True
+        receipt["crm_sms_candidate_cancellation_verified"]=True
+        receipt["crm_sms_candidate_sql_denials_verified"]=4
+        receipt["crm_sms_candidate_enrollments_verified"]=11
+        receipt["crm_sms_candidate_simulated_dispatches"]=5
+    finally:
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_id==lid,
+                    dedup.c.reminder_key.in_([key(label) for label in cases])))
+                owner.execute(sa.delete(enr).where(enr.c.id.in_([eid for eid,_ in cases.values()])))
+                owner.execute(sa.delete(step).where(step.c.sequence_id.in_(list(seqs.values()))))
+                owner.execute(sa.delete(seq).where(seq.c.id.in_(list(seqs.values()))))
+                owner.execute(sa.delete(leads).where(leads.c.id==lid))
+                for privilege,table in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON TABLE {table} FROM arc_clean_worker")
+                if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("SMS quota schema or ACL cleanup mismatch")
+    receipt["crm_sms_candidate_verified"]=True
+    receipt["crm_sms_candidate_real_provider_verified"]=False
+    receipt["crm_sms_candidate_default_scheduler_wired"]=False
+    receipt["crm_sms_candidate_mixed_mode_qualified"]=False
+
+
+
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
@@ -7131,6 +7375,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
         rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt)
         rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
         rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt)
+        rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt)
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
