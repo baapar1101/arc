@@ -852,6 +852,117 @@ def tick_task_sequence_candidate(db: Session, *, business_id: int, enrollment_id
     return "task_created"
 
 
+
+def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int) -> str:
+    """Research-only lead stage action with a transactional workflow intent.
+
+    The rehearsal installs the candidate outbox separately. No workflow engine,
+    provider, scheduler, or migration is invoked. A missing outbox fails closed.
+    Only non-terminal lead transitions are qualified; deal closure is separate.
+    """
+    from sqlalchemy import select, text
+    from sqlalchemy.dialects.postgresql import insert
+    from adapters.db.models.crm import CrmProcessDefinition
+
+    if db.in_transaction() or db.new or db.dirty or db.deleted:
+        raise RuntimeError("Stage sequence requires a fresh dedicated worker session")
+    if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
+        raise ValueError("Explicit sequence business and enrollment identity required")
+    now = datetime.utcnow()
+    try:
+        enr = db.execute(select(CrmSequenceEnrollment).where(
+            CrmSequenceEnrollment.id == enrollment_id,
+            CrmSequenceEnrollment.business_id == business_id,
+            CrmSequenceEnrollment.status == "active",
+            CrmSequenceEnrollment.next_run_at <= now,
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
+        if enr is None:
+            db.rollback()
+            return "not_due_or_locked"
+        sequence = db.get(CrmSequence, enr.sequence_id)
+        business = db.get(Business, business_id)
+        if (sequence is None or sequence.business_id != business_id or not sequence.is_active
+                or business is None or business.deleted_at is not None or not business.owner_id
+                or enr.entity_type != "lead" or not _follow_up_enabled(db, business_id)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        lead = db.execute(select(Lead).where(
+            Lead.id == enr.entity_id, Lead.business_id == business_id,
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
+        if (lead is None or lead.person_id is not None
+                or lead.assigned_to_user_id not in (None, business.owner_id)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        process = db.execute(select(CrmProcessDefinition).where(
+            CrmProcessDefinition.id == lead.process_definition_id,
+            CrmProcessDefinition.business_id == business_id,
+            CrmProcessDefinition.process_type == "lead_funnel",
+            CrmProcessDefinition.is_active.is_(True),
+        )).scalar_one_or_none()
+        steps = db.execute(select(CrmSequenceStep).where(
+            CrmSequenceStep.sequence_id == sequence.id,
+            CrmSequenceStep.step_order > enr.current_step_order,
+        ).order_by(CrmSequenceStep.step_order, CrmSequenceStep.id).limit(2)).scalars().all()
+        if (process is None or not steps or steps[0].action_type != "update_lead_stage"
+                or (len(steps) > 1 and steps[0].step_order == steps[1].step_order)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        step = steps[0]
+        config = step.action_config
+        target_id = config.get("stage_id") if isinstance(config, dict) else None
+        if type(target_id) is not int or target_id <= 0:
+            db.rollback()
+            return "invalid_config"
+        stages = db.execute(select(CrmProcessStage).where(
+            CrmProcessStage.process_definition_id == process.id,
+            CrmProcessStage.id.in_([lead.stage_id, target_id]),
+        )).scalars().all()
+        by_id = {stage.id: stage for stage in stages}
+        old = by_id.get(lead.stage_id)
+        target = by_id.get(target_id)
+        if old is None or target is None or old.is_win or old.is_lost or target.is_win or target.is_lost:
+            db.rollback()
+            return "unsupported_or_ineligible"
+        allowed = old.allow_transition_to
+        if allowed is not None and (not isinstance(allowed, list)
+                or any(not isinstance(item, str) for item in allowed)):
+            db.rollback()
+            return "invalid_config"
+        changed = old.id != target.id
+        if changed and allowed and target.stage_code not in allowed:
+            db.rollback()
+            return "transition_denied"
+        next_order = step.step_order
+        following_delay = max(0, int(steps[1].delay_hours or 0)) if len(steps) > 1 else None
+        claim = db.execute(insert(CrmReminderDedup).values(
+            business_id=business_id, entity_type="lead", entity_id=lead.id,
+            reminder_key=f"seq_stage:{enrollment_id}:{next_order}",
+        ).on_conflict_do_nothing(index_elements=[
+            "business_id","entity_type","entity_id","reminder_key",
+        ]).returning(CrmReminderDedup.id)).scalar_one_or_none()
+        if claim is None:
+            db.rollback()
+            return "already_claimed"
+        if changed:
+            lead.stage_id = target.id
+            db.flush()
+            db.execute(text("""INSERT INTO public.crm_sequence_stage_outbox
+                (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at)
+                VALUES (:business_id,:enrollment_id,:step_order,:lead_id,:old_stage_id,:new_stage_id,:created_at)"""),
+                dict(business_id=business_id,enrollment_id=enrollment_id,step_order=next_order,
+                     lead_id=lead.id,old_stage_id=old.id,new_stage_id=target.id,created_at=now))
+        enr.current_step_order = next_order
+        enr.last_error = None
+        enr.status = "completed" if following_delay is None else "active"
+        enr.completed_at = now if following_delay is None else None
+        enr.next_run_at = None if following_delay is None else now + timedelta(hours=following_delay)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return "stage_changed" if changed else "no_change"
+
+
 def tick_sequences(db: Session) -> Dict[str, int]:
     """پردازش ثبت‌نام‌های سررسیده در توالی‌ها."""
     now = datetime.utcnow()
