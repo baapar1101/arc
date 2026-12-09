@@ -640,6 +640,80 @@ def _execute_sequence_step(db: Session, enrollment: CrmSequenceEnrollment, step:
                 )
 
 
+# Fixed, non-sensitive cancellation markers. A processing claim is never reset.
+_SEQUENCE_CANCEL_REASONS = {
+    "manual": "manual_stop",
+    "reply": "customer_reply",
+    "close": "deal_closed",
+}
+
+
+def cancel_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int,
+                              entity_type: str, entity_id: int, when: str) -> str:
+    """Research-only cancellation of one explicitly scoped enrollment.
+
+    The caller owns discovery/retry for locked rows. No legacy scheduler or
+    HTTP endpoint is wired to this candidate. After a dispatch claim commits,
+    cancellation cannot promise that an in-flight external action is stopped.
+    """
+    from sqlalchemy import select
+
+    if db.in_transaction() or db.new or db.dirty or db.deleted:
+        raise RuntimeError("Sequence cancellation requires a fresh dedicated session")
+    if any(type(v) is not int or v <= 0 for v in (business_id,enrollment_id,entity_id)):
+        raise ValueError("Explicit positive cancellation identity required")
+    if entity_type not in ("lead","deal") or when not in _SEQUENCE_CANCEL_REASONS:
+        raise ValueError("Unsupported cancellation scope")
+    if when == "close" and entity_type != "deal":
+        raise ValueError("Close cancellation requires a deal")
+    try:
+        enr=db.execute(select(CrmSequenceEnrollment).where(
+            CrmSequenceEnrollment.id==enrollment_id,
+            CrmSequenceEnrollment.business_id==business_id,
+            CrmSequenceEnrollment.entity_type==entity_type,
+            CrmSequenceEnrollment.entity_id==entity_id,
+            CrmSequenceEnrollment.status.in_(("active","processing")),
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
+        if enr is None:
+            db.rollback()
+            return "not_cancellable_or_locked"
+        sequence=db.get(CrmSequence,enr.sequence_id)
+        model=Lead if entity_type=="lead" else Deal
+        entity=db.execute(select(model.id).where(
+            model.id==entity_id,model.business_id==business_id,
+        )).scalar_one_or_none()
+        business=db.get(Business,business_id)
+        if (sequence is None or sequence.business_id!=business_id or entity is None
+                or business is None or business.deleted_at is not None):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        if ((when=="reply" and not sequence.stop_on_reply)
+                or (when=="close" and not sequence.stop_on_close)):
+            db.rollback()
+            return "policy_disabled"
+        reason=_SEQUENCE_CANCEL_REASONS[when]
+        if enr.status=="processing":
+            if enr.last_error in {"cancel_requested:"+r for r in _SEQUENCE_CANCEL_REASONS.values()}:
+                db.rollback()
+                return "already_requested"
+            if enr.last_error is not None or enr.next_run_at is not None:
+                db.rollback()
+                return "unsupported_or_ineligible"
+            enr.last_error="cancel_requested:"+reason
+            result="cancel_requested"
+        else:
+            enr.status="cancelled"
+            enr.completed_at=datetime.utcnow()
+            enr.next_run_at=None
+            enr.last_error=reason
+            result="cancelled"
+        db.commit()
+        return result
+    except Exception:
+        db.rollback()
+        raise
+
+
 def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int) -> str:
     """Opt-in research path for one due lead notification step.
 
@@ -652,8 +726,8 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
     from sqlalchemy import select, update
     from sqlalchemy.dialects.postgresql import insert
 
-    if db.new or db.dirty or db.deleted:
-        raise RuntimeError("Sequence claim requires a clean worker session")
+    if db.in_transaction() or db.new or db.dirty or db.deleted:
+        raise RuntimeError("Sequence claim requires a fresh dedicated worker session")
     if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
         raise ValueError("Explicit sequence business and enrollment identity required")
     now = datetime.utcnow()
@@ -721,7 +795,8 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
 
     # A crash or result-write failure after the commit leaves processing,
     # which neither this candidate nor the ordinary active-only scheduler
-    # will reclaim. Cancellation and rollout semantics require review.
+    # will reclaim. Cancellation can mark the in-flight claim but cannot
+    # revoke dispatch after the claim has committed.
     try:
         ok = _notify(db, **notification) is True
     except Exception:
@@ -736,7 +811,7 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
                   "completed_at":finished if following_delay is None else None,
                   "next_run_at":None if following_delay is None else finished+timedelta(hours=following_delay)}
     try:
-        result = db.execute(update(CrmSequenceEnrollment).where(
+        scope=(
             CrmSequenceEnrollment.id == enrollment_id,
             CrmSequenceEnrollment.business_id == business_id,
             CrmSequenceEnrollment.sequence_id == seq_id,
@@ -744,14 +819,33 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
             CrmSequenceEnrollment.entity_id == entity_id,
             CrmSequenceEnrollment.status == "processing",
             CrmSequenceEnrollment.current_step_order == prior_order,
-        ).values(**values))
+        )
+        # Serialize outcome recording against a concurrent cancellation.
+        current=db.execute(select(CrmSequenceEnrollment).where(*scope)
+            .with_for_update().execution_options(populate_existing=True)).scalar_one_or_none()
+        if current is None:
+            raise RuntimeError("Sequence outcome compare-and-set refused")
+        cancellation=current.last_error
+        requested=cancellation in {"cancel_requested:"+r for r in _SEQUENCE_CANCEL_REASONS.values()}
+        if cancellation is not None and not requested:
+            raise RuntimeError("Unknown processing marker; outcome refused")
+        if requested:
+            reason=cancellation.split(":",1)[1]
+            if ok:
+                values=dict(status="cancelled",current_step_order=next_order,
+                            completed_at=finished,next_run_at=None,last_error=reason)
+            else:
+                values=dict(status="review_required",next_run_at=None,
+                            last_error="notification_outcome_unconfirmed_after_cancel:"+reason)
+        result=db.execute(update(CrmSequenceEnrollment).where(*scope).values(**values))
         if result.rowcount != 1:
             raise RuntimeError("Sequence outcome compare-and-set refused")
         db.commit()
     except Exception:
         db.rollback()
         raise
-    return "reported_success" if ok else "review_required"
+    return ("cancelled_after_dispatch" if requested and ok else
+            "reported_success" if ok else "review_required")
 
 
 
