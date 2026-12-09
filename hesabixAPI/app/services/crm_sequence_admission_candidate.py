@@ -17,7 +17,7 @@ ADMISSION_DDL = """CREATE FUNCTION public.arc_admit_deal_sequence_candidate(
     p_business integer,p_sequence integer,p_deal integer)
     RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
     SET search_path=pg_catalog,pg_temp AS $fn$
-    DECLARE v_enabled boolean; v_deal record; v_seq record;
+    DECLARE v_enabled boolean; v_state text; v_deal record; v_seq record;
         v_first record; v_count integer; v_id integer;
         v_now timestamp without time zone;
     BEGIN
@@ -27,6 +27,11 @@ ADMISSION_DDL = """CREATE FUNCTION public.arc_admit_deal_sequence_candidate(
         END IF;
         IF pg_catalog.current_setting('transaction_isolation')<>'read committed' THEN
             RETURN pg_catalog.jsonb_build_object('status','unsupported_isolation');
+        END IF;
+        SELECT state INTO v_state FROM public.crm_sequence_candidate_lifecycle
+            WHERE business_id=p_business FOR SHARE SKIP LOCKED;
+        IF NOT FOUND OR v_state NOT IN ('admission_enabled','running') THEN
+            RETURN pg_catalog.jsonb_build_object('status','admission_disabled_or_locked');
         END IF;
         SELECT enabled INTO v_enabled
             FROM public.crm_sequence_candidate_admission_policy
