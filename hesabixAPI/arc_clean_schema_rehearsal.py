@@ -8975,6 +8975,8 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
             from adapters.db.models.crm import CrmReminderDedup
             dedup_id=seed(CrmReminderDedup,business_id=bid,entity_type="lead",entity_id=lid,
                 reminder_key=f"seq_notify:{eid}:1")
+            other_dedup=seed(CrmReminderDedup,business_id=other_bid,entity_type="lead",entity_id=other_lid,
+                reminder_key=f"seq_notify:{other_eid}:1")
         committed=True
         lead_insert=sa.text(f"""INSERT INTO {LEAD_TABLE}
             (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at)
@@ -9014,6 +9016,15 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
             refuse_insert(conn,lead_insert,foreign_lead)
             if conn.scalar(sa.text("SELECT public.arc_sequence_candidate_can_run(:bid)"),dict(bid=other_bid)) is not False:
                 raise RuntimeError("Scheduler tenant GUC spoof allowed")
+            # A permitted business ID cannot disguise a foreign parent,
+            # cross-process stage or unrelated dedup reservation.
+            refuse_insert(conn,lead_insert,dict(own_lead,eid=other_eid))
+            refuse_insert(conn,lead_insert,dict(own_lead,lid=other_lid))
+            refuse_insert(conn,lead_insert,dict(own_lead,new=other_stage))
+            refuse_insert(conn,deal_insert,dict(own_deal,eid=eid))
+            refuse_insert(conn,claim_insert,dict(own_claim,sid=other_seq))
+            refuse_insert(conn,claim_insert,dict(own_claim,lid=other_lid))
+            refuse_insert(conn,claim_insert,dict(own_claim,dedup=other_dedup))
             conn.execute(claim_insert,own_claim)
         with fixture.connect() as blocker:
             check_fixture(blocker,marker,require_empty=False)
@@ -9174,6 +9185,7 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
         receipt["crm_candidate_scheduler_scope_default_denied_verified"]=True
         receipt["crm_candidate_scheduler_scope_admission_and_run_verified"]=True
         receipt["crm_candidate_scheduler_producer_insert_rls_verified"]=True
+        receipt["crm_candidate_scheduler_mixed_parent_denials_verified"]=7
         receipt["crm_candidate_scheduler_scope_lock_and_revocation_verified"]=True
         receipt["crm_candidate_scheduler_base_table_rls_verified"]=False
         receipt["crm_candidate_dispatcher_effective_acl_verified"]=True
