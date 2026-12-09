@@ -1,0 +1,35 @@
+name: ARC CRM recovery UI research
+
+on:
+  pull_request:
+    branches: [feature/vercel-backend]
+    paths:
+      - 'hesabixUI/hesabix_ui/lib/services/crm_recovery_service.dart'
+      - 'hesabixUI/hesabix_ui/lib/pages/business/crm/crm_recovery_center_page.dart'
+      - 'hesabixUI/hesabix_ui/test/crm_recovery_center_test.dart'
+      - '.github/workflows/arc-crm-recovery-ui-research.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  recovery-ui:
+    if: github.head_ref == 'research/clean-schema-rehearsal-6695d52'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: hesabixUI/hesabix_ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Analyze recovery candidate
+        run: flutter analyze lib/services/crm_recovery_service.dart lib/pages/business/crm/crm_recovery_center_page.dart test/crm_recovery_center_test.dart
+      - name: Run recovery widget and contract tests
+        run: flutter test test/crm_recovery_center_test.dart
+      - name: Run recovery tests in Chrome
+        run: flutter test --platform chrome test/crm_recovery_center_test.dart

@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Tuple
 
-from sqlalchemy import Integer, Numeric, and_, cast, func
+from sqlalchemy import Numeric, and_, cast, func
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Query
+from sqlalchemy.orm import Query, aliased
 
 from adapters.api.v1.schemas import QueryInfo
 from adapters.db.models.document import Document
 from adapters.db.models.person import Person
+from app.core.document_person_id_expression import application_document_person_id
 from app.services.sort_resolution import effective_sort_specs, query_info_for_sort
 
 # فیلدهای مجاز برای لیست/جستجوی فاکتورها (UI: طرف حساب / مبلغ کل و ستون‌های سند)
@@ -42,27 +43,31 @@ def invoice_search_sort_specs(query_info: QueryInfo) -> List[Tuple[str, bool]]:
 	)
 
 
-def apply_invoice_search_ordering(q: Query, query_info: QueryInfo) -> Query:
+def apply_invoice_search_ordering(q: Query, query_info: QueryInfo, *, extra_info_person_id_expr=None) -> Query:
 	specs = invoice_search_sort_specs(query_info)
 	_extra_info_jb = cast(Document.extra_info, JSONB)
-	person_id_expr = cast(_extra_info_jb["person_id"].astext, Integer)
-
 	needs_person = any(name == "counterparty" for name, _ in specs)
+	person_id_expr = extra_info_person_id_expr
+	if needs_person and person_id_expr is None:
+		person_id_expr = application_document_person_id(q.session, Document.extra_info)
+	# Search may already join Person. A distinct ORM alias avoids an
+	# ambiguous duplicate FROM entry while retaining tenant scoping.
+	counterparty = aliased(Person)
 	if needs_person:
 		q = q.outerjoin(
-			Person,
-			and_(Person.id == person_id_expr, Person.business_id == Document.business_id),
+			counterparty,
+			and_(counterparty.id == person_id_expr, counterparty.business_id == Document.business_id),
 		)
 
 	clauses: List[Any] = []
 	for name, desc in specs:
 		if name == "counterparty":
 			# نزدیک به ترتیب نمایش _add_counterparty_to_invoice_item (شرکت / نام / نام مستعار)
-			full_name = func.nullif(func.trim(func.concat_ws(" ", Person.first_name, Person.last_name)), "")
+			full_name = func.nullif(func.trim(func.concat_ws(" ", counterparty.first_name, counterparty.last_name)), "")
 			expr = func.coalesce(
-				func.nullif(func.trim(Person.company_name), ""),
+				func.nullif(func.trim(counterparty.company_name), ""),
 				full_name,
-				Person.alias_name,
+				counterparty.alias_name,
 			)
 			ord_expr = expr.desc() if desc else expr.asc()
 			clauses.append(ord_expr.nulls_last())
@@ -84,8 +89,9 @@ def query_info_from_body_for_sort(body: Dict[str, Any]) -> QueryInfo:
 	return query_info_for_sort(body, default_sort_desc=True)
 
 
-def apply_invoice_search_ordering_from_body(q: Query, body: Dict[str, Any]) -> Query:
-	return apply_invoice_search_ordering(q, query_info_from_body_for_sort(body))
+def apply_invoice_search_ordering_from_body(q: Query, body: Dict[str, Any], *, extra_info_person_id_expr=None) -> Query:
+	return apply_invoice_search_ordering(q, query_info_from_body_for_sort(body),
+		extra_info_person_id_expr=extra_info_person_id_expr)
 
 
 def apply_document_dynamic_ordering(q: Query, query_info: QueryInfo) -> Query:

@@ -280,10 +280,22 @@ def test_team_map_masks_cross_tenant_legacy_visit_person_without_writes(db, monk
     scoped = phase3.get_team_map(db, 10, object(), DAY)
     assert {x["user_id"] for x in scoped["visitors"]} == {20}
     assert scoped["customers"] == []
-    assert "Tenant eleven SECRET" not in repr(result)
-    assert "36.5" not in repr(result)
-    assert "52.5" not in repr(result)
-    assert "808" not in repr(result)
+    # Compare scalar values structurally: generated ISO timestamps can
+    # contain these digit sequences without exposing another tenant's data.
+    def scalar_values(value):
+        if isinstance(value, dict):
+            for item in value.values():
+                yield from scalar_values(item)
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                yield from scalar_values(item)
+        else:
+            yield value
+
+    for payload in (result, scoped):
+        assert "Tenant eleven SECRET" not in repr(payload)
+        assert not any(value in (36.5, 52.5, 808, "36.5", "52.5", "808")
+                       for value in scalar_values(payload))
 
 
 def test_route_update_does_not_expose_foreign_territory_or_prevent_repair(db, monkeypatch):
