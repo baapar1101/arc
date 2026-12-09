@@ -5969,14 +5969,16 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
     from sqlalchemy.exc import DBAPIError
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
-    from app.services.crm_stage_outbox_candidate import dispatch_stage_intent_candidate
+    from app.services.crm_stage_outbox_candidate import (dispatch_stage_intent_candidate,
+        stage_outbox_routine_specs)
 
     receipt["phase"]="crm_"+kind+"_stage_outbox_dispatch"
     table=("public.crm_sequence_stage_outbox" if kind=="lead"
            else "public.crm_sequence_deal_stage_outbox")
     column="lead_id" if kind=="lead" else "deal_id"
     extra="" if kind=="lead" else ",closure_kind,reason_code"
-    permissions=("SELECT","UPDATE (status,claim_token,claimed_at,finished_at,error_code)")
+    routines=stage_outbox_routine_specs(kind)
+    finish=f"public.arc_{kind}_stage_finish_candidate"
     def snapshot(eid,order=1):
         with fixture.connect() as owner:
             check_fixture(owner,marker,require_empty=False)
@@ -5988,6 +5990,10 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
         with Session(worker,autoflush=False,expire_on_commit=False) as db:
             return dispatch_stage_intent_candidate(db,business_id=business,entity_type=kind,
                 enrollment_id=eid,step_order=order,dispatch=dispatch)
+    def finish_direct(eid,token,success=True,order=1,business=bid):
+        with worker.begin() as conn:
+            return conn.execute(sa.text(f"SELECT {finish}(:bid,:eid,:ord,:token,:ok)"),
+                dict(bid=business,eid=eid,ord=order,token=token,ok=success)).scalar_one()
     rejected_calls=[]
     def forbidden_callback(event):
         rejected_calls.append(event)
@@ -5996,8 +6002,18 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
         check_fixture(owner,marker,require_empty=False)
         baseline=security_manifest(owner,marker)
         structure=schema_manifest(owner)
-        for permission in permissions:
-            owner.exec_driver_sql(f"GRANT {permission} ON TABLE {table} TO arc_clean_worker")
+        for signature,ddl in routines:
+            owner.exec_driver_sql(ddl)
+            owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {signature} FROM PUBLIC")
+            owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {signature} TO arc_clean_worker")
+            flags=owner.execute(sa.text("""SELECT p.prosecdef,p.proconfig,
+                NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+                    WHERE a.grantee=0 AND a.privilege_type='EXECUTE'),
+                has_function_privilege('arc_clean_worker',p.oid,'EXECUTE'),
+                has_function_privilege('arc_clean_runtime',p.oid,'EXECUTE')
+                FROM pg_proc p WHERE p.oid=CAST(:sig AS regprocedure)"""),dict(sig=signature)).one()
+            if not flags[0] or flags[1]!=["search_path=pg_catalog, pg_temp"] or tuple(flags[2:])!=(True,True,False):
+                raise RuntimeError("Outbox routine ACL or search_path mismatch")
         for order in (101,102,103):
             owner.execute(sa.text(f"""INSERT INTO {table}
                 (business_id,enrollment_id,step_order,{column},old_stage_id,new_stage_id,created_at{extra})
@@ -6010,7 +6026,13 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
                 raise RuntimeError("Outbox dispatcher login mismatch")
             for sql in (f"DELETE FROM {table} WHERE false",
                         f"UPDATE {table} SET new_stage_id=0 WHERE false",
-                        f"UPDATE {table} SET business_id=0 WHERE false"):
+                        f"UPDATE {table} SET business_id=0 WHERE false",
+                        f"SELECT claim_token FROM {table} WHERE false",
+                        f"UPDATE {table} SET status='pending' WHERE false",
+                        f"UPDATE {table} SET status='reported_success' WHERE false",
+                        f"UPDATE {table} SET claim_token=NULL WHERE false",
+                        f"INSERT INTO {table} (status) VALUES ('claimed')",
+                        f"INSERT INTO {table} (claim_token) VALUES ('forbidden')"):
                 try:
                     with conn.begin_nested():
                         conn.exec_driver_sql(sql)
@@ -6019,9 +6041,11 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
                         raise
                 else:
                     raise RuntimeError("Unauthorized outbox write allowed")
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
             try:
-                with conn.begin_nested():
-                    conn.execute(sa.text(f"""UPDATE {table} SET status='reported_success'
+                with owner.begin_nested():
+                    owner.execute(sa.text(f"""UPDATE {table} SET status='reported_success'
                         WHERE business_id=:bid AND enrollment_id=:eid AND step_order=1"""),
                         dict(bid=bid,eid=success_eid))
             except DBAPIError as exc:
@@ -6029,6 +6053,8 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
                     raise
             else:
                 raise RuntimeError("Incomplete success tuple accepted")
+        if finish_direct(success_eid,"0"*32) is not False:
+            raise RuntimeError("Pending outbox event finalized without claim")
         if tick(success_eid,forbidden_callback,business=other_bid)!="not_pending_or_locked":
             raise RuntimeError("Outbox tenant scope bypass")
         with fixture.connect() as blocker:
@@ -6054,6 +6080,15 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
                 raise RuntimeError("Outbox callback payload mismatch")
             if kind=="deal" and (event["closure_kind"]!=row["closure_kind"] or event["reason_code"]!=row["reason_code"]):
                 raise RuntimeError("Deal closure payload mismatch")
+            if "claim_token" in event:
+                raise RuntimeError("Claim token leaked into callback")
+            token=row["claim_token"]
+            wrong=("0" if token[0]!="0" else "1")+token[1:]
+            if (finish_direct(success_eid,wrong) is not False
+                    or finish_direct(success_eid,token,business=other_bid) is not False
+                    or finish_direct(success_eid,token,success=None) is not False
+                    or finish_direct(success_eid,token,order=999) is not False):
+                raise RuntimeError("Outbox outcome authorization bypass")
             dispatched.append(event)
             entered.set()
             if not release.wait(15):
@@ -6073,8 +6108,9 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
         row=snapshot(success_eid)
         if (row["status"]!="reported_success" or row["finished_at"] is None
                 or row["error_code"] is not None or len(dispatched)!=1
-                or tick(success_eid,forbidden_callback)!="not_pending_or_locked"):
-            raise RuntimeError("Successful outbox event replayed")
+                or tick(success_eid,forbidden_callback)!="not_pending_or_locked"
+                or finish_direct(success_eid,row["claim_token"],success=False) is not False):
+            raise RuntimeError("Successful outbox event replayed or rewritten")
         if tick(uncertain_eid,lambda event: False)!="review_required":
             raise RuntimeError("False report treated as success")
         row=snapshot(uncertain_eid)
@@ -6131,13 +6167,17 @@ def rehearse_stage_outbox_dispatch_candidate(fixture,marker,worker,bid,other_bid
         receipt[prefix+"ambiguous_and_interrupted_no_replay_verified"]=True
         receipt[prefix+"final_write_failure_retained_verified"]=True
         receipt[prefix+"state_constraint_verified"]=True
-        receipt[prefix+"sql_denials_verified"]=3
+        receipt[prefix+"sql_denials_verified"]=9
+        receipt[prefix+"restricted_routines_verified"]=2
+        receipt[prefix+"public_execute_revoked_verified"]=True
+        receipt[prefix+"wrong_token_and_terminal_rewrite_refused"]=True
+        receipt[prefix+"claim_token_redaction_verified"]=True
         receipt[prefix+"actual_workflow_delivery_verified"]=False
     finally:
         with fixture.begin() as owner:
             check_fixture(owner,marker,require_empty=False)
-            for permission in reversed(permissions):
-                owner.exec_driver_sql(f"REVOKE {permission} ON TABLE {table} FROM arc_clean_worker")
+            for signature,_ in reversed(routines):
+                owner.exec_driver_sql(f"DROP FUNCTION {signature}")
             if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
                 raise RuntimeError("Outbox dispatcher temporary ACL or schema cleanup mismatch")
 
@@ -6173,7 +6213,7 @@ def rehearse_lead_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         ("SELECT","public.crm_process_stages"),
         ("UPDATE (stage_id,updated_at)","public.crm_leads"),
         ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments"),
-        ("INSERT",outbox),
+        ("INSERT (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at)",outbox),
     ]
     sequence_ids=[]
     stage_ids=[]
@@ -6465,7 +6505,7 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         ("SELECT (id,business_id)","public.persons"),
         ("UPDATE (stage_id,stage_entered_at,closed_at,won_reason_code,lost_reason_code,updated_at)","public.crm_deals"),
         ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments"),
-        ("INSERT",outbox),
+        ("INSERT (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,closure_kind,reason_code,created_at)",outbox),
     ]
     seq_ids=[]
     proc_ids=[]
