@@ -6616,6 +6616,8 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         CrmReminderDedup,CrmProcessDefinition,CrmProcessStage,CrmCloseReason,Deal)
     from adapters.db.models.person import Person
     from app.services import crm_automation_service as service
+    from app.services.crm_sequence_admission_candidate import (admit_deal_sequence_candidate,
+        POLICY_DDL,ADMISSION_DDL,POLICY_TABLE,ADMISSION_SIGNATURE)
     from app.services.workflow import workflow_trigger_service as triggers
 
     receipt["phase"]="crm_deal_stage_sequence_candidate"
@@ -6648,6 +6650,7 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
     cases={}
     peers={}
     peer_claim_ids=[]
+    admission_sequences={}
     committed=False
     now=datetime.utcnow()
     def key(label):
@@ -6675,6 +6678,10 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 closure_kind,reason_code,status FROM {outbox}
                 WHERE business_id=:bid AND enrollment_id=:eid"""),dict(bid=bid,eid=eid)).all()
             return row,record,claims,[tuple(x) for x in intents]
+    def admit(label,parent="concurrent",business=bid):
+        with Session(worker,autoflush=False,expire_on_commit=False) as db:
+            return admit_deal_sequence_candidate(db,business_id=business,
+                sequence_id=admission_sequences[label],deal_id=cases[parent][1])
     def peer_snapshot(label):
         with fixture.connect() as observer:
             check_fixture(observer,marker,require_empty=False)
@@ -6800,6 +6807,24 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 if state=="processing":
                     peer_claim_ids.append(seed(dedup,business_id=tenant,entity_type=kind,entity_id=did,
                         reminder_key=f"ci_closure_peer:{eid}:2"))
+            owner.exec_driver_sql(POLICY_DDL)
+            owner.exec_driver_sql(ADMISSION_DDL)
+            owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {ADMISSION_SIGNATURE} FROM PUBLIC")
+            owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {ADMISSION_SIGNATURE} TO arc_clean_worker")
+            for label,tenant,stop,action in (
+                ("allowed",bid,True,"update_deal_stage"),
+                ("second",bid,True,"update_deal_stage"),
+                ("empty",bid,True,None),
+                ("optout",bid,False,"update_deal_stage"),
+                ("foreign",other_bid,True,"update_deal_stage"),
+            ):
+                sid=seed(seq,business_id=tenant,name="CI admission "+label,
+                    is_active=True,stop_on_close=stop)
+                seq_ids.append(sid)
+                admission_sequences[label]=sid
+                if action is not None:
+                    owner.execute(sa.insert(step).values(sequence_id=sid,step_order=1,delay_hours=2,
+                        action_type=action,action_config={"stage_id":won,"won_reason_code":"ci-won"}))
             eid,did=cases["collision"]
             owner.execute(sa.text(f"""INSERT INTO {outbox}
                 (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,created_at)
@@ -6822,6 +6847,10 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 f"UPDATE {outbox} SET status='pending' WHERE false",
                 f"SELECT * FROM {outbox} WHERE false",
                 f"DELETE FROM {outbox} WHERE false",
+                f"SELECT * FROM {POLICY_TABLE} WHERE false",
+                f"UPDATE {POLICY_TABLE} SET enabled=true WHERE false",
+                f"INSERT INTO {POLICY_TABLE} (business_id,enabled) SELECT 0,true WHERE false",
+                "INSERT INTO public.crm_sequence_enrollments (business_id) SELECT 0 WHERE false",
             ):
                 try:
                     with conn.begin_nested():
@@ -6831,6 +6860,50 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                         raise
                 else:
                     raise RuntimeError("Deal stage unauthorized SQL allowed")
+        if admit("allowed")!={"status":"admission_disabled_or_locked"}:
+            raise RuntimeError("Missing admission policy did not fail closed")
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            owner.execute(sa.text(f"INSERT INTO {POLICY_TABLE}(business_id) VALUES (:bid)"),dict(bid=bid))
+            owner.execute(sa.text(f"INSERT INTO {POLICY_TABLE}(business_id,enabled) VALUES (:bid,false)"),
+                dict(bid=other_bid))
+            flags=owner.execute(sa.text("""SELECT p.prosecdef,p.proconfig,
+                NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+                    WHERE a.grantee=0 AND a.privilege_type='EXECUTE'),
+                has_function_privilege('arc_clean_worker',p.oid,'EXECUTE'),
+                has_function_privilege('arc_clean_runtime',p.oid,'EXECUTE')
+                FROM pg_proc p WHERE p.oid=CAST(:sig AS regprocedure)"""),dict(sig=ADMISSION_SIGNATURE)).one()
+            if not flags[0] or flags[1]!=["search_path=pg_catalog, pg_temp"] or tuple(flags[2:])!=(True,True,False):
+                raise RuntimeError("Admission function ACL or search_path mismatch")
+        if admit("allowed")!={"status":"admission_disabled_or_locked"}:
+            raise RuntimeError("Default admission policy allowed enrollment")
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            owner.execute(sa.text(f"UPDATE {POLICY_TABLE} SET enabled=true WHERE business_id=:bid"),dict(bid=bid))
+        if admit("allowed",business=other_bid)!={"status":"admission_disabled_or_locked"}:
+            raise RuntimeError("Admission ignored disabled business")
+        if admit("foreign")!={"status":"sequence_unavailable_or_locked"}:
+            raise RuntimeError("Admission accepted foreign sequence")
+        for label in ("empty","optout"):
+            if admit(label)!={"status":"sequence_unsupported"}:
+                raise RuntimeError("Admission accepted unsupported sequence: "+label)
+        if admit("allowed",parent="foreign_person")!={"status":"deal_ineligible"}:
+            raise RuntimeError("Admission accepted foreign customer")
+        if admit("allowed",parent="closed")!={"status":"deal_ineligible"}:
+            raise RuntimeError("Admission accepted closed deal")
+        with fixture.connect() as blocker:
+            check_fixture(blocker,marker,require_empty=False)
+            blocker.execute(sa.text(f"SELECT enabled FROM {POLICY_TABLE} WHERE business_id=:bid FOR UPDATE"),
+                dict(bid=bid)).one()
+            if admit("allowed")!={"status":"admission_disabled_or_locked"}:
+                raise RuntimeError("Admission bypassed locked business policy")
+            blocker.rollback()
+        with worker.connect().execution_options(isolation_level="REPEATABLE READ") as isolated:
+            result=isolated.execute(sa.text("SELECT public.arc_admit_deal_sequence_candidate(:bid,:sid,:did)"),
+                dict(bid=bid,sid=admission_sequences["allowed"],did=cases["concurrent"][1])).scalar_one()
+            if result!={"status":"unsupported_isolation"}:
+                raise RuntimeError("SQL admission accepted stale snapshot isolation")
+            isolated.rollback()
         with patch.object(triggers,"trigger_deal_stage_changed") as dispatch, \
                 patch.object(triggers,"trigger_deal_closed") as close_dispatch:
             if tick("concurrent",other_bid)!="not_due_or_locked":
@@ -6858,6 +6931,27 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                 blocker.rollback()
 
             unchanged("concurrent")
+            # Hold an actual admission transaction open to prove both competing
+            # admission and closure refuse the locked deal.
+            with worker.connect() as admitting:
+                result=admitting.execute(sa.text("SELECT public.arc_admit_deal_sequence_candidate(:bid,:sid,:did)"),
+                    dict(bid=bid,sid=admission_sequences["allowed"],did=cases["concurrent"][1])).scalar_one()
+                if result.get("status")!="admitted" or type(result.get("enrollment_id")) is not int:
+                    raise RuntimeError("Enabled candidate admission failed")
+                peers["admitted"]=result["enrollment_id"]
+                if admit("allowed")!={"status":"deal_unavailable_or_locked"}:
+                    raise RuntimeError("Concurrent admission bypassed deal lock")
+                if tick("concurrent")!="unsupported_or_ineligible":
+                    raise RuntimeError("Closure bypassed in-flight admission lock")
+                unchanged("concurrent")
+                admitting.commit()
+            row=peer_snapshot("admitted")
+            if (row.status!="candidate_ready" or row.current_step_order!=0
+                    or row.next_run_at<now+timedelta(hours=1,minutes=59)
+                    or row.completed_at is not None or row.last_error is not None):
+                raise RuntimeError("Admitted enrollment state mismatch")
+            if admit("allowed")!={"status":"enrollment_exists"}:
+                raise RuntimeError("Duplicate enrollment admitted")
             peer_before={label:peer_snapshot(label) for label in peers}
             if tick("concurrent")!="closure_cohort_conflict":
                 raise RuntimeError("Deal closure adopted legacy active sibling")
@@ -6897,6 +6991,8 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                     unchanged("concurrent")
                     if any(peer_snapshot(label)!=before for label,before in peer_before.items()):
                         raise RuntimeError("Uncommitted group cancellation became visible")
+                    if admit("second")!={"status":"deal_unavailable_or_locked"}:
+                        raise RuntimeError("Admission bypassed in-flight closure")
                     if pool.submit(tick,"concurrent").result(timeout=15)!="not_due_or_locked":
                         raise RuntimeError("Concurrent deal enrollment double claim")
                 finally:
@@ -6909,6 +7005,12 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
                         or row.next_run_at is not None or row.completed_at is None
                         or row.last_error!="deal_closed"):
                     raise RuntimeError("Eligible deal sibling not cancelled: "+label)
+            row=peer_snapshot("admitted")
+            if (row.status!="cancelled" or row.current_step_order!=0 or row.next_run_at is not None
+                    or row.completed_at is None or row.last_error!="deal_closed"):
+                raise RuntimeError("Admission committed before closure escaped sibling cancellation")
+            if admit("second")!={"status":"deal_ineligible"}:
+                raise RuntimeError("Admission accepted a committed closed deal")
             processing=peer_snapshot("processing")
             if (processing.status!="processing" or processing.current_step_order!=1
                     or processing.next_run_at is not None or processing.completed_at is not None
@@ -7008,10 +7110,21 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_deal_stage_candidate_atomic_outbox_verified"]=True
         receipt["crm_deal_stage_candidate_rollback_retry_verified"]=True
         receipt["crm_deal_stage_candidate_scope_verified"]=True
-        receipt["crm_deal_stage_candidate_sql_denials_verified"]=9
+        receipt["crm_deal_stage_candidate_sql_denials_verified"]=13
         receipt["crm_unified_deal_stage_route_verified"]=True
         receipt["crm_deal_stage_candidate_fixtures_verified"]=15
-        receipt["crm_deal_sibling_cancellation_fixtures_verified"]=11
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            owner.execute(sa.text(f"UPDATE {POLICY_TABLE} SET enabled=false WHERE business_id=:bid"),dict(bid=bid))
+        if admit("second",parent="open")!={"status":"admission_disabled_or_locked"}:
+            raise RuntimeError("Admission disable did not block new enrollment")
+        receipt["crm_deal_admission_default_disabled_verified"]=True
+        receipt["crm_deal_admission_duplicate_refusal_verified"]=True
+        receipt["crm_deal_admission_closure_lock_order_verified"]=True
+        receipt["crm_deal_admission_restricted_routine_verified"]=True
+        receipt["crm_deal_admission_read_committed_verified"]=True
+        receipt["crm_deal_admission_scope_and_policy_verified"]=True
+        receipt["crm_deal_sibling_cancellation_fixtures_verified"]=12
         receipt["crm_deal_sibling_legacy_conflict_verified"]=True
         receipt["crm_deal_sibling_lock_refusal_verified"]=True
         receipt["crm_deal_sibling_scope_and_policy_verified"]=True
@@ -7023,6 +7136,8 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
         if committed:
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP FUNCTION {ADMISSION_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP TABLE {POLICY_TABLE}")
                 owner.exec_driver_sql(f"DROP TABLE {outbox}")
                 owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_type=="deal",
                     dedup.c.entity_id.in_([did for _,did in cases.values()]),
@@ -7046,7 +7161,9 @@ def rehearse_deal_stage_sequence_candidate(fixture,marker,worker,ids,receipt):
     receipt["crm_deal_stage_candidate_outbox_migration_applied"]=False
     receipt["crm_deal_stage_candidate_workflow_dispatch_verified"]=False
     receipt["crm_deal_stage_candidate_cross_enrollment_cancel_verified"]=True
-    receipt["crm_deal_sibling_concurrent_admission_fence_verified"]=False
+    receipt["crm_deal_sibling_concurrent_admission_fence_verified"]=True
+    receipt["crm_deal_admission_database_wide_fence_verified"]=False
+    receipt["crm_deal_admission_live_policy_migration_applied"]=False
     receipt["crm_deal_sibling_live_legacy_coordination_verified"]=False
     receipt["crm_deal_stage_candidate_default_scheduler_wired"]=False
 
