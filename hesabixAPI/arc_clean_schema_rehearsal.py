@@ -8300,6 +8300,245 @@ def rehearse_sequence_lifecycle_candidate(fixture,marker,worker,ids,receipt):
 
 
 
+
+def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
+    """Real reservations, SQL admin quarantine, synthetic external callbacks."""
+    import sqlalchemy as sa
+    from sqlalchemy.orm import Session
+    from sqlalchemy.exc import DBAPIError
+    from datetime import datetime,timedelta
+    from threading import Event
+    from concurrent.futures import ThreadPoolExecutor
+    from adapters.db.models.crm import (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,
+        CrmReminderDedup,Lead)
+    from app.services import crm_automation_service as service
+    from app.services.crm_sequence_processing_recovery_candidate import (
+        CLAIMS_TABLE,AUDIT_TABLE,AUDIT_DDL,RESOLVE_DDL,RESOLVE_SIGNATURE)
+    receipt["phase"]="crm_processing_recovery_candidate"
+    bid,uid,base_lid,_=ids["enabled"]
+    other_bid,other_uid,_,_=ids["disabled"]
+    seq,step,enr,dedup,leads=[m.__table__ for m in
+        (CrmSequence,CrmSequenceStep,CrmSequenceEnrollment,CrmReminderDedup,Lead)]
+    runtime=sa.create_engine(sa.URL.create("postgresql+psycopg2",username="arc_clean_login",
+        password="arc-clean-runtime-fixture-only",host=HOST,port=PORT,database=DATABASE),
+        poolclass=sa.pool.NullPool,connect_args={"connect_timeout":5})
+    grants=[("SELECT","public.crm_sequences"),
+            ("UPDATE (next_run_at,last_error,current_step_order)","public.crm_sequence_enrollments")]
+    cases={}
+    seq_ids=[]
+    committed=False
+    now=datetime.utcnow()
+    def transition(old,new):
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            return owner.scalar(sa.text("SELECT public.arc_sequence_candidate_transition(:bid,:old,:new)"),
+                dict(bid=bid,old=old,new=new))
+    def resolve(label,actor=uid,attested=True,step_order=1,business=bid):
+        with runtime.begin() as conn:
+            return conn.scalar(sa.text("""SELECT public.arc_sequence_candidate_quarantine_processing(
+                :bid,:actor,:eid,:step,:attested)"""),dict(bid=business,actor=actor,
+                eid=cases[label],step=step_order,attested=attested))
+    def tick(label,notify,sms):
+        with Session(worker,autoflush=False,expire_on_commit=False) as db:
+            return service.tick_one_sequence_candidate(db,business_id=bid,enrollment_id=cases[label],
+                notify_dispatch=notify,sms_dispatch=sms)
+    def snapshot(label):
+        with fixture.connect() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            row=owner.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at,
+                enr.c.completed_at,enr.c.last_error).where(enr.c.id==cases[label])).one()
+            claim=owner.execute(sa.text(f"""SELECT c.*,d.sent_at,d.reminder_key
+                FROM {CLAIMS_TABLE} c JOIN public.crm_reminder_dedup d ON d.id=c.dedup_id
+                WHERE c.enrollment_id=:eid"""),dict(eid=cases[label])).mappings().one_or_none()
+            audit=owner.execute(sa.text(f"SELECT * FROM {AUDIT_TABLE} WHERE enrollment_id=:eid"),
+                dict(eid=cases[label])).mappings().all()
+            return row,dict(claim) if claim else None,[dict(a) for a in audit]
+    rejected=[]
+    def forbidden(*args):
+        rejected.append(True)
+        return False
+    try:
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            baseline=security_manifest(owner,marker)
+            structure=schema_manifest(owner)
+            def seed(table,**values):
+                return owner.execute(sa.insert(table).values(**values).returning(table.c.id)).scalar_one()
+            base=owner.execute(sa.select(leads.c.process_definition_id,leads.c.stage_id)
+                .where(leads.c.id==base_lid)).one()
+            lid=seed(leads,business_id=bid,process_definition_id=base[0],stage_id=base[1],
+                code="CI-processing-recovery",name="Synthetic",mobile="0000000000",created_by_user_id=uid)
+            for label,action in (("notify","notify_assignee"),("sms","send_sms"),("legacy","notify_assignee")):
+                sid=seed(seq,business_id=bid,name="CI processing "+label,is_active=True,
+                    sms_daily_cap=1,stop_on_reply=True)
+                seq_ids.append(sid)
+                owner.execute(sa.insert(step).values(sequence_id=sid,step_order=1,delay_hours=0,
+                    action_type=action,action_config={"message":"CI synthetic","title":"CI"}))
+                cases[label]=seed(enr,business_id=bid,sequence_id=sid,entity_type="lead",entity_id=lid,
+                    status="processing" if label=="legacy" else "candidate_ready",current_step_order=0,
+                    next_run_at=None if label=="legacy" else now-timedelta(minutes=1))
+            # Historical-looking reservation without isolated provenance.
+            seed(dedup,business_id=bid,entity_type="lead",entity_id=lid,
+                reminder_key=f"seq_notify:{cases['legacy']}:1",sent_at=now-timedelta(hours=2))
+            cases["sms_peer"]=seed(enr,business_id=bid,sequence_id=seq_ids[1],entity_type="lead",
+                entity_id=lid,status="candidate_ready",current_step_order=0,next_run_at=now-timedelta(minutes=1))
+            for privilege,table in grants:
+                owner.exec_driver_sql(f"GRANT {privilege} ON TABLE {table} TO arc_clean_worker")
+            owner.exec_driver_sql(AUDIT_DDL)
+            owner.exec_driver_sql(RESOLVE_DDL)
+            owner.exec_driver_sql(f"REVOKE ALL ON FUNCTION {RESOLVE_SIGNATURE} FROM PUBLIC")
+            owner.exec_driver_sql(f"GRANT EXECUTE ON FUNCTION {RESOLVE_SIGNATURE} TO arc_clean_runtime")
+        committed=True
+        with runtime.connect() as conn:
+            if conn.scalar(sa.text("SELECT current_user"))!="arc_clean_login":
+                raise RuntimeError("Processing admin login mismatch")
+            for sql in (f"SELECT * FROM {CLAIMS_TABLE}",f"SELECT * FROM {AUDIT_TABLE}",
+                        f"UPDATE {CLAIMS_TABLE} SET claimed_at=now() WHERE false",
+                        f"INSERT INTO {AUDIT_TABLE} (business_id) VALUES (0)",
+                        "UPDATE public.crm_sequence_enrollments SET status='review_required' WHERE false"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501": raise
+                else: raise RuntimeError("Processing admin unauthorized SQL allowed")
+        with worker.connect() as conn:
+            for sql in (f"UPDATE {CLAIMS_TABLE} SET claimed_at=now() WHERE false",
+                        f"DELETE FROM {CLAIMS_TABLE} WHERE false",
+                        "SELECT public.arc_sequence_candidate_quarantine_processing(0,0,0,0,true)"):
+                try:
+                    with conn.begin_nested():
+                        conn.exec_driver_sql(sql)
+                except DBAPIError as exc:
+                    if getattr(exc.orig,"pgcode",None)!="42501": raise
+                else: raise RuntimeError("Processing worker unauthorized SQL allowed")
+        # Previous lifecycle rehearsal ended disabled. Synthetic legacy row
+        # blocks disabling, but must never be adopted by the recovery routine.
+        if transition("disabled","admission_enabled")!="transitioned" or transition("admission_enabled","running")!="transitioned":
+            raise RuntimeError("Processing fixture lifecycle activation failed")
+        class SyntheticCrash(BaseException): pass
+        def crash(mobile,message):
+            if mobile!="0000000000" or message!="CI synthetic": raise RuntimeError("SMS fixture payload")
+            row,claim,audit=snapshot("sms")
+            if row.status!="processing" or claim is None or claim["action_type"]!="send_sms" or audit:
+                raise RuntimeError("SMS provenance not committed before callback")
+            raise SyntheticCrash()
+        try:
+            tick("sms",forbidden,crash)
+        except SyntheticCrash: pass
+        else: raise RuntimeError("Processing SMS crash not surfaced")
+        if tick("sms_peer",forbidden,forbidden)!="quota_exhausted":
+            raise RuntimeError("Interrupted SMS reservation did not consume quota")
+        with Session(worker,autoflush=False,expire_on_commit=False) as db:
+            if service.cancel_sequence_candidate(db,business_id=bid,enrollment_id=cases["sms"],
+                    entity_type="lead",entity_id=lid,when="reply")!="cancel_requested":
+                raise RuntimeError("SMS cancellation marker not recorded")
+        entered=Event()
+        release=Event()
+        def late_sender(payload):
+            row,claim,audit=snapshot("notify")
+            if row.status!="processing" or claim is None or claim["action_type"]!="notify_assignee" or audit:
+                raise RuntimeError("Notification provenance not committed before callback")
+            entered.set()
+            if not release.wait(15): raise RuntimeError("Synthetic callback release timeout")
+            return True
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future=pool.submit(tick,"notify",late_sender,forbidden)
+            try:
+                if not entered.wait(15): raise RuntimeError("Notification callback not entered")
+                if resolve("notify")!="drain_required_or_locked":
+                    raise RuntimeError("Running recovery allowed")
+                if transition("running","draining")!="transitioned":
+                    raise RuntimeError("Processing drain failed")
+                if (resolve("notify")!="claim_not_stale" or resolve("notify",attested=False)!="attestation_required"
+                        or resolve("notify",actor=other_uid)!="forbidden" or resolve("legacy")!="not_claimed_or_locked"
+                        or resolve("notify",step_order=2)!="not_claimed_or_locked"):
+                    raise RuntimeError("Processing recovery guards failed")
+                # Artificially age only provenance; no change to the actual
+                # dedup reservation timestamp or quota day.
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.execute(sa.text(f"""UPDATE {CLAIMS_TABLE} SET claimed_at=
+                        (pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')-interval '2 hours'
+                        WHERE enrollment_id IN (:a,:b)"""),dict(a=cases["notify"],b=cases["sms"]))
+                before=snapshot("sms")
+                with fixture.connect() as blocker:
+                    check_fixture(blocker,marker,require_empty=False)
+                    blocker.execute(sa.select(enr.c.id).where(enr.c.id==cases["sms"]).with_for_update()).one()
+                    if resolve("sms")!="not_claimed_or_locked": raise RuntimeError("Locked processing row adopted")
+                    blocker.rollback()
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    owner.exec_driver_sql(f"ALTER TABLE {AUDIT_TABLE} ADD CONSTRAINT arc_ci_processing_audit_fault CHECK (false) NOT VALID")
+                try:
+                    try: resolve("sms")
+                    except DBAPIError as exc:
+                        if getattr(exc.orig,"pgcode",None)!="23514": raise
+                    else: raise RuntimeError("Processing audit fault not surfaced")
+                    if snapshot("sms")!=before: raise RuntimeError("Processing audit fault lost reservation")
+                finally:
+                    with fixture.begin() as owner:
+                        check_fixture(owner,marker,require_empty=False)
+                        owner.exec_driver_sql(f"ALTER TABLE {AUDIT_TABLE} DROP CONSTRAINT arc_ci_processing_audit_fault")
+                if resolve("sms")!="quarantined" or resolve("sms")!="not_claimed_or_locked":
+                    raise RuntimeError("SMS quarantine or duplicate refusal failed")
+                row,claim,audit=snapshot("sms")
+                if (row.status!="review_required" or row.current_step_order!=0 or row.next_run_at is not None
+                        or row.completed_at is not None or row.last_error!="processing_outcome_unconfirmed_after_cancel_requested:customer_reply"
+                        or claim!=before[1] or len(audit)!=1 or audit[0]["dedup_id"]!=claim["dedup_id"]
+                        or audit[0]["cancellation_marker"]!="cancel_requested:customer_reply"):
+                    raise RuntimeError("SMS quarantine lost provenance or cancellation")
+                if resolve("notify")!="quarantined": raise RuntimeError("Notification quarantine failed")
+            finally:
+                release.set()
+            try: future.result(timeout=15)
+            except RuntimeError as exc:
+                if str(exc)!="Sequence outcome compare-and-set refused": raise
+            else: raise RuntimeError("Late notification outcome rewrote quarantine")
+        row,claim,audit=snapshot("notify")
+        if row.status!="review_required" or row.current_step_order!=0 or len(audit)!=1 or not claim:
+            raise RuntimeError("Notification quarantine not retained")
+        if transition("draining","paused")!="processing_unresolved":
+            raise RuntimeError("Unproven legacy processing was silently resolved")
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            # Only synthetic legacy fixture removal, not an operational recovery.
+            owner.execute(sa.delete(enr).where(enr.c.id==cases["legacy"]))
+        if transition("draining","paused")!="transitioned" or transition("paused","running")!="transitioned":
+            raise RuntimeError("Resolved candidate could not pause and resume")
+        if (tick("sms",forbidden,forbidden)!="not_due_or_locked"
+                or tick("notify",forbidden,forbidden)!="not_due_or_locked"
+                or tick("sms_peer",forbidden,forbidden)!="quota_exhausted" or rejected):
+            raise RuntimeError("Quarantine replayed or refunded SMS quota")
+        receipt["crm_processing_provenance_atomic_verified"]=True
+        receipt["crm_processing_recovery_sms_quota_retained_verified"]=True
+        receipt["crm_processing_recovery_cancellation_retained_verified"]=True
+        receipt["crm_processing_recovery_late_finish_refused_verified"]=True
+        receipt["crm_processing_recovery_audit_rollback_verified"]=True
+        receipt["crm_processing_recovery_unproven_legacy_refused_verified"]=True
+        receipt["crm_processing_recovery_sql_denials_verified"]=8
+    finally:
+        runtime.dispose()
+        if committed:
+            with fixture.begin() as owner:
+                check_fixture(owner,marker,require_empty=False)
+                owner.exec_driver_sql(f"DROP FUNCTION {RESOLVE_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP TABLE {AUDIT_TABLE}")
+                owner.execute(sa.delete(dedup).where(dedup.c.business_id==bid,dedup.c.entity_id==lid))
+                owner.execute(sa.delete(enr).where(enr.c.id.in_(list(cases.values()))))
+                owner.execute(sa.delete(step).where(step.c.sequence_id.in_(seq_ids)))
+                owner.execute(sa.delete(seq).where(seq.c.id.in_(seq_ids)))
+                owner.execute(sa.delete(leads).where(leads.c.id==lid))
+                for privilege,table in reversed(grants):
+                    owner.exec_driver_sql(f"REVOKE {privilege} ON TABLE {table} FROM arc_clean_worker")
+                if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=baseline:
+                    raise RuntimeError("Processing recovery cleanup mismatch")
+    receipt["crm_processing_recovery_sql_contract_verified"]=True
+    receipt["crm_processing_recovery_http_verified"]=False
+    receipt["crm_processing_recovery_external_worker_stop_verified"]=False
+
+
+
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
@@ -8315,6 +8554,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     from app.services import crm_automation_service as service
     from app.services.crm_sequence_lifecycle_candidate import (LIFECYCLE_DDL,RUN_DDL,
         TRANSITION_DDL,LIFECYCLE_TABLE,RUN_SIGNATURE,TRANSITION_SIGNATURE)
+    from app.services.crm_sequence_processing_recovery_candidate import CLAIMS_TABLE,CLAIMS_DDL
 
     receipt["phase"]="crm_worker_contract"
     reads=("businesses","business_crm_settings","crm_leads","crm_deals","crm_activities",
@@ -8503,6 +8743,9 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
             lifecycle_structure=schema_manifest(owner)
             lifecycle_security=security_manifest(owner,marker)
             owner.exec_driver_sql(LIFECYCLE_DDL)
+            owner.exec_driver_sql(CLAIMS_DDL)
+            owner.exec_driver_sql(f"""GRANT INSERT (business_id,enrollment_id,sequence_id,entity_id,
+                prior_order,step_order,dedup_id,action_type) ON {CLAIMS_TABLE} TO arc_clean_worker""")
             owner.exec_driver_sql(RUN_DDL)
             owner.exec_driver_sql(TRANSITION_DDL)
             for sig in (RUN_SIGNATURE,TRANSITION_SIGNATURE):
@@ -8520,11 +8763,13 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
             rehearse_sms_sequence_candidate(fixture,marker,worker,ids,receipt)
             rehearse_unified_sequence_batch(fixture,marker,worker,ids,receipt)
             rehearse_sequence_lifecycle_candidate(fixture,marker,worker,ids,receipt)
+            rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt)
         finally:
             with fixture.begin() as owner:
                 check_fixture(owner,marker,require_empty=False)
                 owner.exec_driver_sql(f"DROP FUNCTION {TRANSITION_SIGNATURE}")
                 owner.exec_driver_sql(f"DROP FUNCTION {RUN_SIGNATURE}")
+                owner.exec_driver_sql(f"DROP TABLE {CLAIMS_TABLE}")
                 owner.exec_driver_sql(f"DROP TABLE {LIFECYCLE_TABLE}")
                 if schema_manifest(owner)!=lifecycle_structure or security_manifest(owner,marker)!=lifecycle_security:
                     raise RuntimeError("Lifecycle gate cleanup mismatch")
