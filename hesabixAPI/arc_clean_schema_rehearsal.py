@@ -8747,7 +8747,7 @@ def rehearse_candidate_schema_migration(fixture,marker,ids,receipt):
     import sqlalchemy as sa
     from sqlalchemy.exc import DBAPIError
     from app.services.crm_sequence_schema_migration_candidate import (
-        TABLES,ROUTINES,install_candidate_schema,remove_empty_candidate_schema)
+        TABLES,ROUTINES,CORE_SCOPE_TABLES,install_candidate_schema,remove_empty_candidate_schema)
     from app.services.crm_sequence_lifecycle_candidate import LIFECYCLE_TABLE
     from app.services.crm_sequence_processing_recovery_candidate import CLAIMS_TABLE
     receipt["phase"]="crm_candidate_schema_migration"
@@ -8767,7 +8767,29 @@ def rehearse_candidate_schema_migration(fixture,marker,ids,receipt):
             pass
         if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=security:
             raise RuntimeError("Candidate installation rollback mismatch")
+        try:
+            with owner.begin_nested():
+                owner.exec_driver_sql("ALTER TABLE public.crm_leads ENABLE ROW LEVEL SECURITY")
+                owner.exec_driver_sql("CREATE POLICY arc_ci_existing ON public.crm_leads FOR SELECT USING (false)")
+                prior_structure=schema_manifest(owner)
+                try:
+                    with owner.begin_nested():
+                        install_candidate_schema(owner)
+                except RuntimeError as exc:
+                    if str(exc)!="Candidate core RLS refused: existing policies or RLS flags": raise
+                else: raise RuntimeError("Candidate install adopted preexisting RLS")
+                if schema_manifest(owner)!=prior_structure:
+                    raise RuntimeError("Candidate refusal changed preexisting RLS")
+                raise SyntheticMigrationFault()
+        except SyntheticMigrationFault:
+            pass
         install_candidate_schema(owner)
+        for table,commands in CORE_SCOPE_TABLES.items():
+            flags=owner.execute(sa.text("""SELECT c.relrowsecurity,c.relforcerowsecurity,
+                (SELECT count(*) FROM pg_policy p WHERE p.polrelid=c.oid)
+                FROM pg_class c WHERE c.oid=CAST(:table AS regclass)"""),dict(table=table)).one()
+            if tuple(flags)!=(True,False,len(commands)):
+                raise RuntimeError("Candidate core RLS inventory mismatch")
         for sig,_,role in ROUTINES:
             flags=owner.execute(sa.text("""SELECT
                 NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
@@ -8789,6 +8811,21 @@ def rehearse_candidate_schema_migration(fixture,marker,ids,receipt):
             dict(table=CLAIMS_TABLE)).scalars().all()
         if sorted(retained)!=["r","r"]:
             raise RuntimeError("Candidate provenance foreign keys allow deletion")
+        try:
+            with owner.begin_nested():
+                owner.exec_driver_sql("CREATE POLICY arc_ci_unrelated ON public.crm_leads FOR SELECT USING (false)")
+                prior_structure=schema_manifest(owner)
+                try:
+                    with owner.begin_nested():
+                        remove_empty_candidate_schema(owner)
+                except RuntimeError as exc:
+                    if str(exc)!="Candidate core RLS downgrade refused: policy inventory changed": raise
+                else: raise RuntimeError("Candidate downgrade removed unrelated policy")
+                if schema_manifest(owner)!=prior_structure:
+                    raise RuntimeError("Candidate downgrade refusal changed unrelated policy")
+                raise SyntheticMigrationFault()
+        except SyntheticMigrationFault:
+            pass
         remove_empty_candidate_schema(owner)
         if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=security:
             raise RuntimeError("Empty candidate downgrade mismatch")
@@ -8848,6 +8885,9 @@ def rehearse_candidate_schema_migration(fixture,marker,ids,receipt):
         remove_empty_candidate_schema(owner)
         if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=security:
             raise RuntimeError("Candidate migration final cleanup mismatch")
+    receipt["crm_candidate_core_rls_preexisting_refusal_verified"]=True
+    receipt["crm_candidate_core_rls_changed_inventory_refusal_verified"]=True
+    receipt["crm_candidate_core_rls_table_count_verified"]=len(CORE_SCOPE_TABLES)
     receipt["crm_candidate_migration_tables_verified"]=len(TABLES)
     receipt["crm_candidate_migration_routines_verified"]=len(ROUTINES)
     receipt["crm_candidate_migration_transactional_rollback_verified"]=True
@@ -8868,13 +8908,13 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
     from sqlalchemy.exc import DBAPIError
     from app.services.crm_sequence_schema_migration_candidate import (
         TABLES,ROUTINES,LEAD_TABLE,DEAL_TABLE,DISPATCHER_SCOPE_TABLE,
-        SCHEDULER_SCOPE_TABLE,PRODUCER_POLICIES,install_candidate_schema,remove_empty_candidate_schema)
+        SCHEDULER_SCOPE_TABLE,PRODUCER_POLICIES,CORE_SCOPE_TABLES,install_candidate_schema,remove_empty_candidate_schema)
     from app.services.crm_sequence_processing_recovery_candidate import CLAIMS_TABLE
     from app.services.crm_sequence_admission_candidate import POLICY_TABLE
     from app.services.crm_sequence_lifecycle_candidate import LIFECYCLE_TABLE
     from app.services.crm_stage_outbox_candidate import dispatch_stage_intent_candidate
     from adapters.db.models.crm import (CrmProcessStage,CrmProcessDefinition,CrmSequence,
-        CrmSequenceEnrollment,Lead,Deal)
+        CrmSequenceEnrollment,CrmSequenceStep,Lead,Deal)
     from adapters.db.models.person import Person
     receipt["phase"]="crm_candidate_dispatcher_role"
     bid,uid,lid,_=ids["enabled"]
@@ -8977,7 +9017,27 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 reminder_key=f"seq_notify:{eid}:1")
             other_dedup=seed(CrmReminderDedup,business_id=other_bid,entity_type="lead",entity_id=other_lid,
                 reminder_key=f"seq_notify:{other_eid}:1")
+            own_step=seed(CrmSequenceStep,sequence_id=seq_id,step_order=1,delay_hours=0,
+                action_type="notify_assignee",action_config={"message":"CI"})
+            foreign_step=seed(CrmSequenceStep,sequence_id=other_seq,step_order=1,delay_hours=0,
+                action_type="notify_assignee",action_config={"message":"CI"})
+            # Temporary ACL for the read test; policies themselves grant nothing.
+            owner.exec_driver_sql("GRANT SELECT ON public.crm_sequences TO arc_clean_worker")
         committed=True
+        core_pairs=(("crm_sequence_enrollments",eid,other_eid),
+            ("crm_sequences",seq_id,other_seq),("crm_sequence_steps",own_step,foreign_step),
+            ("crm_reminder_dedup",dedup_id,other_dedup),("crm_leads",lid,other_lid))
+        def check_core(conn,allowed,denied):
+            for table,own,foreign in core_pairs:
+                rows=conn.execute(sa.text(f"SELECT id FROM public.{table} WHERE id IN (:own,:foreign) ORDER BY id"),
+                    dict(own=own,foreign=foreign)).scalars().all()
+                expected=sorted(([own] if allowed else [])+([foreign] if denied else []))
+                if rows!=expected:
+                    raise RuntimeError("Core RLS visibility mismatch: "+table)
+            if conn.scalar(sa.text("SELECT count(*) FROM public.crm_deals WHERE id=:id"),dict(id=did))!=int(allowed):
+                raise RuntimeError("Core deal RLS visibility mismatch")
+        with worker.begin() as conn:
+            check_core(conn,False,False)
         lead_insert=sa.text(f"""INSERT INTO {LEAD_TABLE}
             (business_id,enrollment_id,step_order,lead_id,old_stage_id,new_stage_id,created_at)
             VALUES (:bid,:eid,:ord,:lid,:old,:new,pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')""")
@@ -9007,6 +9067,35 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 f"DELETE FROM {SCHEDULER_SCOPE_TABLE} WHERE false",
                 "SELECT public.arc_sequence_candidate_lifecycle_running(0)"))
         scheduler_bind(bid)
+        with worker.begin() as conn:
+            check_core(conn,True,False)
+            if conn.execute(sa.text("UPDATE public.crm_sequence_enrollments SET status='completed' WHERE id=:id"),
+                    dict(id=other_eid)).rowcount!=0:
+                raise RuntimeError("Cross-tenant enrollment update escaped RLS")
+            with conn.begin_nested() as savepoint:
+                if conn.execute(sa.text("UPDATE public.crm_sequence_enrollments SET status='completed' WHERE id=:id"),
+                        dict(id=eid)).rowcount!=1:
+                    raise RuntimeError("Authorized enrollment update blocked")
+                savepoint.rollback()
+            try:
+                with conn.begin_nested():
+                    conn.execute(sa.text("""INSERT INTO public.crm_reminder_dedup
+                        (business_id,entity_type,entity_id,reminder_key,sent_at)
+                        VALUES (:bid,'lead',:lid,'ci_core_rls_foreign',now())"""),
+                        dict(bid=other_bid,lid=other_lid))
+            except DBAPIError as exc:
+                if getattr(exc.orig,"pgcode",None)!="42501": raise
+            else: raise RuntimeError("Foreign core dedup insert escaped RLS")
+            with conn.begin_nested() as savepoint:
+                inserted=conn.scalar(sa.text("""INSERT INTO public.crm_reminder_dedup
+                    (business_id,entity_type,entity_id,reminder_key,sent_at)
+                    VALUES (:bid,'lead',:lid,'ci_core_rls_own',now()) RETURNING id"""),
+                    dict(bid=bid,lid=lid))
+                if inserted is None: raise RuntimeError("Authorized dedup reservation blocked")
+                savepoint.rollback()
+            assert_denials(conn,("UPDATE public.crm_sequence_enrollments SET business_id=0 WHERE false",
+                "DELETE FROM public.crm_reminder_dedup WHERE false",
+                "UPDATE public.crm_leads SET stage_id=0 WHERE false"))
         if can_run(bid) is not True or can_run(other_bid) is not False:
             raise RuntimeError("Scheduler tenant binding lifecycle mismatch")
         if admit(bid)!={"status":"deal_unavailable_or_locked"} or admit(other_bid)!={"status":"admission_disabled_or_locked"}:
@@ -9036,6 +9125,7 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
             blocker.rollback()
         scheduler_bind(other_bid)
         with worker.begin() as conn:
+            check_core(conn,True,True)
             assert_denials(conn,(
                 "SELECT public.arc_lead_stage_claim_candidate(0,0,0)",
                 "SELECT public.arc_deal_stage_claim_candidate(0,0,0)",
@@ -9057,6 +9147,8 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 dict(bid=bid,eid=deal_eid,did=did,old=deal_old,new=deal_new))
         scheduler_bind(other_bid,False)
         scheduler_bind(bid,False)
+        with worker.begin() as conn:
+            check_core(conn,False,False)
         if can_run(bid) is not False or can_run(other_bid) is not False:
             raise RuntimeError("Revoked scheduler scope retained access")
         with worker.begin() as conn:
@@ -9187,7 +9279,9 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
         receipt["crm_candidate_scheduler_producer_insert_rls_verified"]=True
         receipt["crm_candidate_scheduler_mixed_parent_denials_verified"]=7
         receipt["crm_candidate_scheduler_scope_lock_and_revocation_verified"]=True
-        receipt["crm_candidate_scheduler_base_table_rls_verified"]=False
+        receipt["crm_candidate_scheduler_base_table_rls_verified"]=True
+        receipt["crm_candidate_core_rls_read_write_and_revocation_verified"]=True
+        receipt["crm_candidate_core_rls_full_scheduler_action_execution_verified"]=False
         receipt["crm_candidate_dispatcher_effective_acl_verified"]=True
         receipt["crm_candidate_dispatcher_real_login_verified"]=True
         receipt["crm_candidate_scheduler_dispatch_denials_verified"]=5
@@ -9216,6 +9310,7 @@ def rehearse_candidate_dispatcher_role(fixture,marker,worker,ids,receipt):
                 for table,ident in reversed(parents):
                     owner.execute(sa.delete(table).where(table.c.id==ident))
                 owner.execute(sa.delete(CrmProcessStage.__table__).where(CrmProcessStage.__table__.c.id==new_stage))
+                owner.exec_driver_sql("REVOKE SELECT ON public.crm_sequences FROM arc_clean_worker")
                 remove_empty_candidate_schema(owner)
                 if schema_manifest(owner)!=baseline or security_manifest(owner,marker)!=security:
                     raise RuntimeError("Separated dispatcher fixture cleanup mismatch")
