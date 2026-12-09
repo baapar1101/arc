@@ -8741,6 +8741,124 @@ def rehearse_processing_recovery_candidate(fixture,marker,worker,ids,receipt):
 
 
 
+
+def rehearse_candidate_schema_migration(fixture,marker,ids,receipt):
+    """Atomic installation, retained history and empty-only downgrade."""
+    import sqlalchemy as sa
+    from sqlalchemy.exc import DBAPIError
+    from app.services.crm_sequence_schema_migration_candidate import (
+        TABLES,ROUTINES,install_candidate_schema,remove_empty_candidate_schema)
+    from app.services.crm_sequence_lifecycle_candidate import LIFECYCLE_TABLE
+    from app.services.crm_sequence_processing_recovery_candidate import CLAIMS_TABLE
+    receipt["phase"]="crm_candidate_schema_migration"
+    bid,_,lid,_=ids["enabled"]
+    eid=ids["due_enrollment"]
+    class SyntheticMigrationFault(Exception):
+        pass
+    with fixture.begin() as owner:
+        check_fixture(owner,marker,require_empty=False)
+        structure=schema_manifest(owner)
+        security=security_manifest(owner,marker)
+        try:
+            with owner.begin_nested():
+                install_candidate_schema(owner)
+                raise SyntheticMigrationFault()
+        except SyntheticMigrationFault:
+            pass
+        if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=security:
+            raise RuntimeError("Candidate installation rollback mismatch")
+        install_candidate_schema(owner)
+        for sig,_,role in ROUTINES:
+            flags=owner.execute(sa.text("""SELECT
+                NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+                    WHERE a.grantee=0 AND a.privilege_type='EXECUTE'),
+                has_function_privilege('arc_clean_worker',p.oid,'EXECUTE'),
+                has_function_privilege('arc_clean_runtime',p.oid,'EXECUTE'),
+                p.proconfig
+                FROM pg_proc p WHERE p.oid=CAST(:sig AS regprocedure)"""),dict(sig=sig)).one()
+            if tuple(flags[:3])!=(True,role=="arc_clean_worker",role=="arc_clean_runtime") or flags[3]!=["search_path=pg_catalog, pg_temp"]:
+                raise RuntimeError("Candidate migration routine ACL mismatch")
+        if any(owner.exec_driver_sql(f"SELECT EXISTS (SELECT 1 FROM {name})").scalar_one()
+               for name,_ in TABLES):
+            raise RuntimeError("Candidate install unexpectedly seeded data")
+        retained=owner.execute(sa.text("""SELECT confdeltype FROM pg_constraint
+            WHERE conrelid=CAST(:table AS regclass) AND contype='f'
+              AND confrelid IN ('public.crm_sequence_enrollments'::regclass,
+                                'public.crm_reminder_dedup'::regclass)"""),
+            dict(table=CLAIMS_TABLE)).scalars().all()
+        if sorted(retained)!=["r","r"]:
+            raise RuntimeError("Candidate provenance foreign keys allow deletion")
+        remove_empty_candidate_schema(owner)
+        if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=security:
+            raise RuntimeError("Empty candidate downgrade mismatch")
+        install_candidate_schema(owner)
+        installed_structure=schema_manifest(owner)
+        installed_security=security_manifest(owner,marker)
+        def refuse_downgrade():
+            try:
+                with owner.begin_nested():
+                    remove_empty_candidate_schema(owner)
+            except RuntimeError as exc:
+                if str(exc)!="Candidate downgrade refused: retained data or policy":
+                    raise
+            else:
+                raise RuntimeError("Candidate downgrade removed retained history")
+        # Synthetic records are removed only by rolling back the savepoint.
+        try:
+            with owner.begin_nested():
+                seq_id=owner.scalar(sa.text("""SELECT sequence_id FROM public.crm_sequence_enrollments
+                    WHERE id=:eid AND business_id=:bid"""),dict(eid=eid,bid=bid))
+                dedup_id=owner.scalar(sa.text("""INSERT INTO public.crm_reminder_dedup
+                    (business_id,entity_type,entity_id,reminder_key,sent_at)
+                    VALUES (:bid,'lead',:lid,:key,pg_catalog.clock_timestamp() AT TIME ZONE 'UTC')
+                    RETURNING id"""),dict(bid=bid,lid=lid,key=f"seq_notify:{eid}:1"))
+                owner.execute(sa.text(f"""INSERT INTO {CLAIMS_TABLE}
+                    (business_id,enrollment_id,sequence_id,entity_id,prior_order,step_order,dedup_id,action_type)
+                    VALUES (:bid,:eid,:sid,:lid,0,1,:did,'notify_assignee')"""),
+                    dict(bid=bid,eid=eid,sid=seq_id,lid=lid,did=dedup_id))
+                for sql,params in (("DELETE FROM public.crm_reminder_dedup WHERE id=:id",dict(id=dedup_id)),
+                                   ("DELETE FROM public.crm_sequence_enrollments WHERE id=:id",dict(id=eid))):
+                    try:
+                        with owner.begin_nested():
+                            owner.execute(sa.text(sql),params)
+                    except DBAPIError as exc:
+                        if getattr(exc.orig,"pgcode",None)!="23503":
+                            raise
+                    else:
+                        raise RuntimeError("Candidate parent deletion removed provenance")
+                refuse_downgrade()
+                if owner.scalar(sa.text(f"SELECT count(*) FROM {CLAIMS_TABLE}"))!=1:
+                    raise RuntimeError("Refused downgrade lost provenance")
+                if schema_manifest(owner)!=installed_structure or security_manifest(owner,marker)!=installed_security:
+                    raise RuntimeError("Refused downgrade changed schema or ACL")
+                raise SyntheticMigrationFault()
+        except SyntheticMigrationFault:
+            pass
+        try:
+            with owner.begin_nested():
+                owner.execute(sa.text(f"INSERT INTO {LIFECYCLE_TABLE}(business_id) VALUES (:bid)"),dict(bid=bid))
+                if owner.scalar(sa.text(f"SELECT state FROM {LIFECYCLE_TABLE} WHERE business_id=:bid"),
+                        dict(bid=bid))!="disabled":
+                    raise RuntimeError("Candidate migration default not disabled")
+                refuse_downgrade()
+                raise SyntheticMigrationFault()
+        except SyntheticMigrationFault:
+            pass
+        remove_empty_candidate_schema(owner)
+        if schema_manifest(owner)!=structure or security_manifest(owner,marker)!=security:
+            raise RuntimeError("Candidate migration final cleanup mismatch")
+    receipt["crm_candidate_migration_tables_verified"]=len(TABLES)
+    receipt["crm_candidate_migration_routines_verified"]=len(ROUTINES)
+    receipt["crm_candidate_migration_transactional_rollback_verified"]=True
+    receipt["crm_candidate_migration_empty_downgrade_verified"]=True
+    receipt["crm_candidate_migration_retained_provenance_verified"]=True
+    receipt["crm_candidate_migration_nonempty_downgrade_refusal_verified"]=True
+    receipt["crm_candidate_migration_default_disabled_verified"]=True
+    receipt["crm_candidate_migration_production_applied"]=False
+    receipt["crm_candidate_migration_alembic_head_changed"]=False
+
+
+
 def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
     """Concurrent reminder claims and empty-sequence completion; no provider delivery."""
     import sqlalchemy as sa
@@ -8975,6 +9093,7 @@ def rehearse_crm_worker_contract(fixture,marker,tables,receipt):
                 owner.exec_driver_sql(f"DROP TABLE {LIFECYCLE_TABLE}")
                 if schema_manifest(owner)!=lifecycle_structure or security_manifest(owner,marker)!=lifecycle_security:
                     raise RuntimeError("Lifecycle gate cleanup mismatch")
+        rehearse_candidate_schema_migration(fixture,marker,ids,receipt)
         receipt["crm_worker_reminder_cases_verified"]=3
         receipt["crm_worker_disabled_and_future_exclusion_verified"]=True
         receipt["crm_worker_sequential_dedup_verified"]=True
