@@ -157,3 +157,35 @@ def quarantine_processing_enrollment(request: Request,body: ProcessingQuarantine
         "step_order":body.step_order,"status":"review_required",
         "delivery_confirmed":False,"replay_authorized":False,"quota_refunded":False},
         request=request)
+
+
+RecoverySource=Literal["all","notification","sms","lead_outbox","deal_outbox","unproven_processing"]
+RecoveryCursorSource=Literal["","notification","sms","lead_outbox","deal_outbox","unproven_processing"]
+
+
+@router.get("/businesses/{business_id}/automation/lifecycle/recovery")
+def get_recovery_inventory(request: Request,business_id: int=Path(...,gt=0,le=2147483647),
+                           status: Literal["all","unresolved","review_required"]=Query("all"),
+                           source: RecoverySource=Query("all"),
+                           after_source: RecoveryCursorSource=Query(""),
+                           after_enrollment_id: int=Query(0,ge=0,le=2147483647),
+                           after_step_order: int=Query(0,ge=0,le=2147483647),
+                           limit: int=Query(50,ge=1,le=100),
+                           db: Session=Depends(get_db),ctx: AuthContext=Depends(get_current_user)):
+    actor=_owner(db,ctx,business_id)
+    if ((not after_source and (after_enrollment_id or after_step_order))
+            or (after_source and not after_enrollment_id)
+            or (after_source=="unproven_processing" and after_step_order!=0)
+            or (after_source and after_source!="unproven_processing" and after_step_order==0)):
+        raise ApiError("CRM_RECOVERY_INVALID_CURSOR","Invalid recovery cursor",http_status=422)
+    try:
+        result=db.execute(text("""SELECT public.arc_sequence_candidate_recovery_inventory(
+            :bid,:actor,:status,:source,:after_source,:after_id,:after_step,:limit)"""),
+            dict(bid=business_id,actor=actor,status=status,source=source,after_source=after_source,
+                 after_id=after_enrollment_id,after_step=after_step_order,limit=limit)).scalar_one()
+    except DBAPIError as exc:
+        _db_error(db,exc)
+    if result.get("status")!="ok":
+        _refuse(result.get("status"))
+    return success_response(data={key:value for key,value in result.items() if key!="status"},
+        request=request)
