@@ -736,7 +736,12 @@ def tick_notification_sequence_candidate(db: Session, *, business_id: int, enrol
     if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
         raise ValueError("Explicit sequence business and enrollment identity required")
     now = datetime.utcnow()
+    from app.services.crm_sequence_lifecycle_candidate import candidate_can_run
+
     try:
+        if ready_status=="candidate_ready" and not candidate_can_run(db,business_id):
+            db.rollback()
+            return "scheduler_disabled_or_locked"
         enr = db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id == enrollment_id,
             CrmSequenceEnrollment.business_id == business_id,
@@ -872,7 +877,12 @@ def tick_task_sequence_candidate(db: Session, *, business_id: int, enrollment_id
     if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
         raise ValueError("Explicit sequence business and enrollment identity required")
     now = datetime.utcnow()
+    from app.services.crm_sequence_lifecycle_candidate import candidate_can_run
+
     try:
+        if ready_status=="candidate_ready" and not candidate_can_run(db,business_id):
+            db.rollback()
+            return "scheduler_disabled_or_locked"
         enr = db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id == enrollment_id,
             CrmSequenceEnrollment.business_id == business_id,
@@ -974,7 +984,12 @@ def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
     if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
         raise ValueError("Explicit sequence business and enrollment identity required")
     now = datetime.utcnow()
+    from app.services.crm_sequence_lifecycle_candidate import candidate_can_run
+
     try:
+        if ready_status=="candidate_ready" and not candidate_can_run(db,business_id):
+            db.rollback()
+            return "scheduler_disabled_or_locked"
         enr = db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id == enrollment_id,
             CrmSequenceEnrollment.business_id == business_id,
@@ -1134,7 +1149,12 @@ def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
     if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
         raise ValueError("Explicit sequence business and enrollment identity required")
     now = datetime.utcnow()
+    from app.services.crm_sequence_lifecycle_candidate import candidate_can_run
+
     try:
+        if ready_status=="candidate_ready" and not candidate_can_run(db,business_id):
+            db.rollback()
+            return "scheduler_disabled_or_locked"
         if db.execute(text("SHOW transaction_isolation")).scalar_one()!="read committed":
             raise RuntimeError("Deal closure candidate requires READ COMMITTED")
         enr = db.execute(select(CrmSequenceEnrollment).where(
@@ -1297,7 +1317,12 @@ def tick_sms_sequence_candidate(db: Session, *, business_id: int, enrollment_id:
         raise ValueError("Explicit positive SMS sequence identity required")
     if not callable(dispatch):
         raise TypeError("Explicit SMS dispatch adapter required")
+    from app.services.crm_sequence_lifecycle_candidate import candidate_can_run
+
     try:
+        if ready_status=="candidate_ready" and not candidate_can_run(db,business_id):
+            db.rollback()
+            return "scheduler_disabled_or_locked"
         if db.execute(text("SHOW transaction_isolation")).scalar_one()!="read committed":
             raise RuntimeError("SMS quota candidate requires READ COMMITTED")
         now=datetime.utcnow()
@@ -1458,7 +1483,10 @@ def tick_one_sequence_candidate(db: Session, *, business_id: int, enrollment_id:
         raise ValueError("Explicit positive sequence identity required")
     if not callable(notify_dispatch) or not callable(sms_dispatch):
         raise TypeError("Explicit isolated dispatch adapters required")
+    from app.services.crm_sequence_lifecycle_candidate import candidate_can_run
     try:
+        if not candidate_can_run(db,business_id):
+            return "scheduler_disabled_or_locked"
         row=db.execute(select(CrmSequenceEnrollment.sequence_id,
             CrmSequenceEnrollment.current_step_order).where(
             CrmSequenceEnrollment.id==enrollment_id,
@@ -1504,7 +1532,11 @@ def _schedule_sequence_refusal_candidate(db: Session, *, business_id: int,
             "invalid_close_reason":1800,"transition_denied":1800}
     if outcome not in delays and outcome not in ("quota_exhausted","already_claimed","error"):
         return "not_applicable"
+    from app.services.crm_sequence_lifecycle_candidate import candidate_can_run
     try:
+        if not candidate_can_run(db,business_id):
+            db.rollback()
+            return "scheduler_disabled_or_locked"
         enr=db.execute(select(CrmSequenceEnrollment).where(
             CrmSequenceEnrollment.id==snapshot.id,
             CrmSequenceEnrollment.business_id==business_id,
@@ -1563,7 +1595,10 @@ def tick_sequence_batch_candidate(session_factory, *, business_id: int, limit: i
     with session_factory() as db:
         if db.in_transaction() or db.new or db.dirty or db.deleted:
             raise RuntimeError("Unified sequence scheduler requires a fresh session")
+        from app.services.crm_sequence_lifecycle_candidate import candidate_can_run
         try:
+            if not candidate_can_run(db,business_id):
+                return dict(selected=0,outcomes={},scheduling={})
             rows=db.execute(select(CrmSequenceEnrollment.id,CrmSequenceEnrollment.sequence_id,
                 CrmSequenceEnrollment.entity_type,CrmSequenceEnrollment.entity_id,
                 CrmSequenceEnrollment.current_step_order,CrmSequenceEnrollment.next_run_at,
