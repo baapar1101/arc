@@ -261,3 +261,39 @@ The source inventory narrows the potential incremental test scope: explicit trut
 
 ### Environment / persistence
 Only `docs/CHATGPT_HANDOFF.md` updated, prior valid history retained. No application code, PR, workflow, schema, local tests, provider calls, live DB, merge, deployment, staging/production changes. Disposable PostgreSQL 17 fixture evidence only; live Neon/Redis/Vercel state unverified. No secrets recorded. Next turn read this exact file, confirm access and HEAD, reconcile outstanding CI by SHA and act only within approved scope; commit Handoff and verify readback. New checkpoint's own SHA and exact timestamp are available in GitHub history.
+
+---
+
+## Checkpoint 6 — stage outbox receipt corroboration and scope gate (2026-12-09 UTC; exact recording time in GitHub commit metadata)
+
+**Current handoff. Supersedes checkpoint 5's pending stage outbox receipt extraction and CI snapshot. Earlier notes retained.**
+
+- Scope: reconcile outstanding CI and actual stage dispatcher receipt values; write only this Handoff. Read exact file blob `06998c6ecae8091405875f85d1fd5115231f0ea1`; repository pull/push/admin true, not archived. Verified previous HEAD [606bde4eb188cc7ad7fa8b8daeb754498a6c04e5](https://github.com/baapar1101/arc/commit/606bde4eb188cc7ad7fa8b8daeb754498a6c04e5) at 2026-12-09T15:14:14Z; only this Markdown changed. PR #15 open, draft, unmerged, mergeable, head matched checkpoint 5; base `feature/vercel-backend`. No merge approval.
+- Last application-code baseline remains `a00e860c8f5b1ee5b8aaadc2abee9320ad74e843` per observed documentation-only checkpoints.
+- Checkpoint 4 `77e7daec6a02082849f278b139580788eb10452b`: all four pull_request runs successful (Clean Schema #191, Reconciliation #430, Recovery UI #25 and Flutter #421). No push runs returned for checkpoints 4 and 5.
+- Initial checkpoint 5 CI snapshot: Clean Schema #192, Reconciliation #431 and Recovery UI #26 succeeded; Flutter #422 in_progress. Latest recheck before this commit:
+| Workflow | Run | Status | Conclusion |
+|---|---|---|---|
+| Distribution Flutter regression | [#422](https://github.com/baapar1101/arc/actions/runs/48333758963) | in_progress | pending |
+| Distribution reconciliation | [#431](https://github.com/baapar1101/arc/actions/runs/48333758880) | completed | success |
+| ARC CRM recovery UI research | [#26](https://github.com/baapar1101/arc/actions/runs/48333758917) | completed | success |
+| ARC clean schema research rehearsal | [#192](https://github.com/baapar1101/arc/actions/runs/48333758979) | completed | success |
+No latest query error.
+CI for new checkpoint not yet observed; do not confuse documentation-only runs with new application changes.
+
+### Actual stage dispatcher receipt
+[Clean Schema #192, job 148409021289](https://github.com/baapar1101/arc/actions/runs/48333758979/job/148409021289) succeeded. Parsed actual JSON receipt from GitHub logs at 2026-12-09T15:16:34.4829726Z. All eight fields below were observed true:
+- crm_deal_stage_dispatch_candidate_ambiguous_and_interrupted_no_replay_verified
+- crm_deal_stage_dispatch_candidate_claim_token_redaction_verified
+- crm_deal_stage_dispatch_candidate_committed_before_callback_verified
+- crm_deal_stage_dispatch_candidate_final_write_failure_retained_verified
+- crm_lead_stage_dispatch_candidate_ambiguous_and_interrupted_no_replay_verified
+- crm_lead_stage_dispatch_candidate_claim_token_redaction_verified
+- crm_lead_stage_dispatch_candidate_committed_before_callback_verified
+- crm_lead_stage_dispatch_candidate_final_write_failure_retained_verified
+
+This closes checkpoint 5's receipt-evidence gap for these existing tests, not an implementation change. Same receipt again reports related RLS tables=5, denied activity inserts=8, denied mutations=5, scope revocation=true, five scheduler actions, two dispatcher intents, foreign batch refusal=true, no replay=true. Provider delivery, historical equivalence, migration history and live bootstrap authorization flags remain false.
+
+### Remaining action and approval gate
+Implementation remains BLOCKED_BY_SCOPE: current instruction explicitly limits write path to this Markdown. No separate permission to edit `hesabixAPI/arc_clean_schema_rehearsal.py` was provided. Next code step requires approval to edit that file on the same branch only, for isolated test coverage. After approval, verify exact existing callbacks and add only demonstrably missing truthy non-boolean refusal, integrated revoked-scope fresh-row/no-callback/no-mutation or simulated lost-acknowledgment tests; preserve cleanup, positive coverage, conservative no-replay behavior and live flags. Run existing CI and inspect actual receipt. Do not change service contracts, schemas, workflows, migrations or environments. Avoid repeating completed evidence review; without expanded write scope only reconcile new material CI results and record required checkpoint, not claim feature development.
+Historical equivalence, migration history, reference completeness and live bootstrap remain unresolved. No new local application tests, provider calls, live DB access, PR changes, merge, deployment or staging/production operations. Neon, Redis and Vercel live state unverified. Only this file changed; previous valid notes retained; no secrets recorded. Next turn read exact file, verify access/HEAD and this commit, act only within authorized scope, append and commit required handoff and verify readback.
