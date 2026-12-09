@@ -5595,9 +5595,15 @@ def rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt):
                 ("write_failure","notify_assignee",False,now-timedelta(minutes=1)),
                 ("unsupported","send_sms",False,now-timedelta(minutes=1)),
                 ("future","notify_assignee",False,now+timedelta(days=1)),
+                ("cancel_before","notify_assignee",True,now-timedelta(minutes=1)),
+                ("cancel_success","notify_assignee",True,now-timedelta(minutes=1)),
+                ("cancel_uncertain","notify_assignee",True,now-timedelta(minutes=1)),
+                ("cancel_crash","notify_assignee",True,now-timedelta(minutes=1)),
+                ("cancel_policy","notify_assignee",True,now-timedelta(minutes=1)),
+                ("cancel_later","notify_assignee",True,now+timedelta(days=1)),
             ):
                 sid=owner.execute(sa.insert(seq).values(business_id=bid,name="CI sequence "+label,
-                    is_active=True).returning(seq.c.id)).scalar_one()
+                    is_active=True,stop_on_reply=label!="cancel_policy").returning(seq.c.id)).scalar_one()
                 seq_ids.append(sid)
                 owner.execute(sa.insert(step).values(sequence_id=sid,step_order=1,delay_hours=0,
                     action_type=action,action_config={"title":"CI "+label,"message":"CI"}))
@@ -5614,11 +5620,15 @@ def rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt):
             with Session(worker,autoflush=False,expire_on_commit=False) as db:
                 return service.tick_notification_sequence_candidate(db,business_id=business,
                     enrollment_id=enrollments[label])
+        def cancel(label,when="manual",business=bid,entity=lead):
+            with Session(worker,autoflush=False,expire_on_commit=False) as db:
+                return service.cancel_sequence_candidate(db,business_id=business,
+                    enrollment_id=enrollments[label],entity_type="lead",entity_id=entity,when=when)
         def snapshot(label):
             with fixture.connect() as observer:
                 check_fixture(observer,marker,require_empty=False)
                 row=observer.execute(sa.select(enr.c.status,enr.c.current_step_order,enr.c.next_run_at,
-                    enr.c.last_error).where(enr.c.id==enrollments[label])).one()
+                    enr.c.last_error,enr.c.completed_at).where(enr.c.id==enrollments[label])).one()
                 claims=observer.scalar(sa.select(sa.func.count()).select_from(dedup).where(
                     dedup.c.business_id==bid,dedup.c.entity_type=="lead",dedup.c.entity_id==lead,
                     dedup.c.reminder_key==f"seq_notify:{enrollments[label]}:1"))
@@ -5710,6 +5720,99 @@ def rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt):
         row,claims=snapshot("write_failure")
         if row.status!="processing" or row.current_step_order!=0 or row.next_run_at is not None or claims!=1:
             raise RuntimeError("Sequence durable claim lost after outcome failure")
+        # Cancellation before dispatch commits must prevent all notification effects.
+        with patch.object(service,"_notify") as notify:
+            with fixture.connect() as blocker:
+                check_fixture(blocker,marker,require_empty=False)
+                blocker.execute(sa.select(enr.c.id).where(enr.c.id==enrollments["cancel_before"]).with_for_update()).one()
+                if cancel("cancel_before")!="not_cancellable_or_locked":
+                    raise RuntimeError("Cancellation waited on a locked enrollment")
+                blocker.rollback()
+            if (cancel("cancel_before",business=other_bid)!="not_cancellable_or_locked"
+                    or cancel("cancel_before",entity=lead+1000000)!="not_cancellable_or_locked"):
+                raise RuntimeError("Cancellation tenant or entity scope bypass")
+            if cancel("cancel_policy","reply")!="policy_disabled":
+                raise RuntimeError("Reply stop policy bypass")
+            row,claims=snapshot("cancel_policy")
+            if row.status!="active" or row.last_error is not None or claims:
+                raise RuntimeError("Disabled cancellation mutated enrollment")
+            if (cancel("cancel_before","reply")!="cancelled"
+                    or cancel("cancel_before")!="not_cancellable_or_locked"
+                    or tick("cancel_before")!="not_due_or_locked"
+                    or cancel("cancel_later")!="cancelled"
+                    or tick("cancel_later")!="not_due_or_locked"
+                    or cancel("cancel_policy")!="cancelled" or notify.called):
+                raise RuntimeError("Cancellation before claim failed")
+        row,claims=snapshot("cancel_before")
+        if (row.status!="cancelled" or row.current_step_order!=0 or row.next_run_at is not None
+                or row.last_error!="customer_reply" or row.completed_at is None or claims):
+            raise RuntimeError("Pre-claim cancellation state mismatch")
+        # A committed dispatch claim is irrevocable. Stop subsequent steps,
+        # but preserve the truth of the in-flight outcome.
+        for label,ok in (("cancel_success",True),("cancel_uncertain",False)):
+            entered=Event()
+            release=Event()
+            def cancel_sender(db,**kw):
+                entered.set()
+                if not release.wait(15):
+                    raise RuntimeError("Cancellation callback release timeout")
+                return ok
+            with patch.object(service,"_notify",side_effect=cancel_sender) as notify:
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    first=pool.submit(tick,label)
+                    try:
+                        if not entered.wait(15):
+                            raise RuntimeError("Cancellation callback not entered")
+                        if (pool.submit(cancel,label,"reply").result(timeout=15)!="cancel_requested"
+                                or cancel(label)!="already_requested"):
+                            raise RuntimeError("In-flight cancellation was not recorded once")
+                        row,claims=snapshot(label)
+                        if (row.status!="processing" or row.current_step_order!=0
+                                or row.last_error!="cancel_requested:customer_reply"
+                                or row.next_run_at is not None or claims!=1):
+                            raise RuntimeError("Cancellation lost processing claim")
+                        if tick(label)!="not_due_or_locked":
+                            raise RuntimeError("Cancelled in-flight claim replayed")
+                    finally:
+                        release.set()
+                    expected="cancelled_after_dispatch" if ok else "review_required"
+                    if first.result(timeout=15)!=expected:
+                        raise RuntimeError("Cancellation outcome mismatch")
+                if notify.call_count!=1 or tick(label)!="not_due_or_locked":
+                    raise RuntimeError("Cancelled enrollment dispatched twice")
+            row,claims=snapshot(label)
+            if (row.status!=("cancelled" if ok else "review_required")
+                    or row.current_step_order!=(1 if ok else 0)
+                    or row.next_run_at is not None or claims!=1
+                    or row.last_error!=("customer_reply" if ok else
+                        "notification_outcome_unconfirmed_after_cancel:customer_reply")
+                    or (row.completed_at is None)==ok):
+                raise RuntimeError("Cancellation final state mismatch")
+        class SimulatedCancellationCrash(BaseException):
+            pass
+        def crash_after_cancel(db,**kw):
+            if cancel("cancel_crash")!="cancel_requested":
+                raise RuntimeError("Crash cancellation marker not committed")
+            raise SimulatedCancellationCrash()
+        with patch.object(service,"_notify",side_effect=crash_after_cancel) as notify:
+            try:
+                tick("cancel_crash")
+            except SimulatedCancellationCrash:
+                pass
+            else:
+                raise RuntimeError("Cancellation crash not surfaced")
+            if tick("cancel_crash")!="not_due_or_locked" or notify.call_count!=1:
+                raise RuntimeError("Cancelled crash was redispatched")
+        row,claims=snapshot("cancel_crash")
+        if (row.status!="processing" or row.last_error!="cancel_requested:manual_stop"
+                or row.current_step_order!=0 or row.next_run_at is not None or claims!=1):
+            raise RuntimeError("Cancellation crash lost durable marker")
+        receipt["crm_sequence_cancellation_preclaim_verified"]=True
+        receipt["crm_sequence_cancellation_inflight_success_verified"]=True
+        receipt["crm_sequence_cancellation_inflight_uncertain_verified"]=True
+        receipt["crm_sequence_cancellation_interruption_verified"]=True
+        receipt["crm_sequence_cancellation_scope_policy_verified"]=True
+        receipt["crm_sequence_cancellation_fixtures_verified"]=6
         receipt["crm_sequence_candidate_concurrent_claim_verified"]=True
         receipt["crm_sequence_candidate_skip_locked_verified"]=True
         receipt["crm_sequence_candidate_next_step_verified"]=True
@@ -5717,7 +5820,7 @@ def rehearse_notification_sequence_candidate(fixture,marker,worker,ids,receipt):
         receipt["crm_sequence_candidate_outcome_failure_retained_verified"]=True
         receipt["crm_sequence_candidate_scope_and_unsupported_verified"]=True
         receipt["crm_sequence_candidate_sql_denials_verified"]=3
-        receipt["crm_sequence_candidate_simulated_dispatches"]=3
+        receipt["crm_sequence_candidate_simulated_dispatches"]=6
     finally:
         if committed:
             with fixture.begin() as owner:
@@ -5874,6 +5977,11 @@ def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
                     raise RuntimeError("Uncommitted task sequence state became visible")
                 if pool.submit(tick,"concurrent").result(timeout=15)!="not_due_or_locked":
                     raise RuntimeError("Second task worker acquired locked enrollment")
+                with Session(worker,autoflush=False,expire_on_commit=False) as db:
+                    if service.cancel_sequence_candidate(db,business_id=bid,
+                            enrollment_id=enrollments["concurrent"],entity_type="lead",
+                            entity_id=lead,when="manual")!="not_cancellable_or_locked":
+                        raise RuntimeError("Cancellation bypassed in-flight task lock")
             finally:
                 release.set()
             if first.result(timeout=15)!="task_created":
@@ -5889,6 +5997,16 @@ def rehearse_task_sequence_candidate(fixture,marker,worker,ids,receipt):
             raise RuntimeError("Task sequence scope or configuration mismatch")
         if tick("concurrent")!="not_due_or_locked":
             raise RuntimeError("Task sequence dispatched future step early")
+        with Session(worker,autoflush=False,expire_on_commit=False) as db:
+            if service.cancel_sequence_candidate(db,business_id=bid,
+                    enrollment_id=enrollments["concurrent"],entity_type="lead",
+                    entity_id=lead,when="manual")!="cancelled":
+                raise RuntimeError("Task cancellation retry failed")
+        row,claims,tasks=snapshot("concurrent")
+        if (row.status!="cancelled" or row.current_step_order!=1 or row.next_run_at is not None
+                or row.completed_at is None or claims!=1 or len(tasks)!=1):
+            raise RuntimeError("Cancellation undid a committed task")
+        receipt["crm_task_sequence_cancellation_lock_and_retry_verified"]=True
 
         try:
             tick("collision")
