@@ -8978,10 +8978,10 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
                 return ident
             lead_proc,lead_old=owner.execute(sa.select(Lead.process_definition_id,Lead.stage_id)
                 .where(Lead.id==base_lid)).one()
-            lid=seed(Lead,business_id=bid,process_definition_id=lead_proc,stage_id=lead_old,
-                code="CI-rls-five-actions",name="CI RLS",mobile="0000000000",created_by_user_id=uid)
             lead_target=seed(CrmProcessStage,process_definition_id=lead_proc,stage_code="ci_rls_next",
                 name="CI RLS next",order_index=1,is_win=False,is_lost=False)
+            lid=seed(Lead,business_id=bid,process_definition_id=lead_proc,stage_id=lead_old,
+                code="CI-rls-five-actions",name="CI RLS",mobile="0000000000",created_by_user_id=uid)
             proc=seed(CrmProcessDefinition,business_id=bid,process_type="sales_pipeline",
                 code="CI-rls-sales",name="CI RLS sales",created_by_user_id=uid,is_active=True)
             source=seed(CrmProcessStage,process_definition_id=proc,stage_code="ci_rls_open",
