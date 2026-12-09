@@ -355,6 +355,7 @@ def _validate_and_build_lines(
 	*,
 	allow_manual_unit_cost: bool,
 	user_can_change_unit_cost: bool,
+	allow_zero_cost: bool = False,
 ) -> Tuple[List[Dict[str, Any]], Decimal]:
 	if not lines_data:
 		raise ApiError("LINES_REQUIRED", "LINES_REQUIRED", http_status=400)
@@ -407,9 +408,12 @@ def _validate_and_build_lines(
 				unit_cost = requested
 
 		amount = _money(qty * unit_cost)
-		if amount <= 0:
-			raise ApiError("ZERO_COST", "ZERO_COST",
+		if amount <= 0 and not allow_zero_cost:
+			raise ApiError(
+				"ZERO_COST",
+				"ZERO_COST",
 				http_status=400,
+				details={"detail": i},
 			)
 
 		extra = dict(raw.get("extra_info")) if isinstance(raw.get("extra_info"), dict) else {}
@@ -532,6 +536,8 @@ def create_document(
 	if not currency:
 		raise ApiError("CURRENCY_NOT_FOUND", "CURRENCY_NOT_FOUND", http_status=404)
 
+	extra_payload = data.get("extra_info") if isinstance(data.get("extra_info"), dict) else {}
+	allow_zero_cost = str((extra_payload or {}).get("source") or "") == "stock_count"
 	built_lines, total_amount = _validate_and_build_lines(
 		db,
 		business_id,
@@ -539,6 +545,7 @@ def create_document(
 		list(data.get("lines") or []),
 		allow_manual_unit_cost=settings["allow_manual_unit_cost"],
 		user_can_change_unit_cost=user_can_change_unit_cost,
+		allow_zero_cost=allow_zero_cost,
 	)
 
 	ensure_document_policy_allows_creation(
@@ -702,6 +709,9 @@ def update_document(
 	)
 
 	if "lines" in data:
+		doc_extra = dict(doc.extra_info or {}) if isinstance(doc.extra_info, dict) else {}
+		payload_extra = data.get("extra_info") if isinstance(data.get("extra_info"), dict) else {}
+		source = str((payload_extra or {}).get("source") or doc_extra.get("source") or "")
 		built_lines, total_amount = _validate_and_build_lines(
 			db,
 			business_id,
@@ -709,6 +719,7 @@ def update_document(
 			list(data.get("lines") or []),
 			allow_manual_unit_cost=settings["allow_manual_unit_cost"],
 			user_can_change_unit_cost=user_can_change_unit_cost,
+			allow_zero_cost=source == "stock_count",
 		)
 		for old in list(doc.lines):
 			db.delete(old)

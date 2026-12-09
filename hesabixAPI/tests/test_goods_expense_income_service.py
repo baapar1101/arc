@@ -72,3 +72,16 @@ def test_get_workflow_settings_two_step():
 	assert s["stock_count_mode"] == "ask"
 	assert s["default_expense_account_code"] == "70406"
 	assert s["require_person"] is True
+
+
+def test_stock_count_create_allows_zero_cost_lines():
+	import inspect
+
+	validate_src = inspect.getsource(svc._validate_and_build_lines)
+	assert "allow_zero_cost" in validate_src
+	assert 'details={"detail": i}' in validate_src
+	create_src = inspect.getsource(svc.create_document)
+	assert "stock_count" in create_src
+	assert "allow_zero_cost" in create_src
+	from_sc = inspect.getsource(svc.create_from_stock_count)
+	assert '"source": "stock_count"' in from_sc

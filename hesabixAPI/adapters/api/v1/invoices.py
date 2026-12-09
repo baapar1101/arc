@@ -2766,7 +2766,18 @@ async def export_single_invoice_pdf(
     html_content = resolved_html or render_template(fallback_template, default_ctx)
 
     font_config = FontConfiguration()
-    pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
+    try:
+        pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
+    except Exception:
+        logger.exception(
+            "Invoice PDF write_pdf failed invoice_id=%s; retrying default template without adjustments",
+            invoice_id,
+        )
+        item["invoice_adjustments"] = []
+        retry_ctx = dict(default_ctx)
+        retry_ctx["invoice"] = item
+        retry_html = render_template(fallback_template, retry_ctx)
+        pdf_bytes = HTML(string=retry_html).write_pdf(font_config=font_config)
 
     # نام فایل
     def _slugify(text: str) -> str:

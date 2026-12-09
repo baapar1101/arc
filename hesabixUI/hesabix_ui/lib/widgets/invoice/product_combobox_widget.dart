@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
@@ -731,10 +732,9 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
             top: top,
             width: width,
             height: overlayHeight,
-            child: GestureDetector(
-              onTap: () {},
-              onTapDown: (_) {},
+            child: Listener(
               behavior: HitTestBehavior.opaque,
+              onPointerDown: (_) {},
               child: panel,
             ),
           );
@@ -753,11 +753,17 @@ class _ProductComboboxWidgetState extends State<ProductComboboxWidget> {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: GestureDetector(
+              child: Listener(
                 behavior: HitTestBehavior.opaque,
-                onTap: () {
+                onPointerDown: (_) {
                   _fieldFocus.unfocus();
                   _removeDesktopOverlay();
+                },
+                onPointerSignal: (event) {
+                  if (event is PointerScrollEvent) {
+                    _fieldFocus.unfocus();
+                    _removeDesktopOverlay();
+                  }
                 },
               ),
             ),

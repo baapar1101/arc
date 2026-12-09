@@ -722,7 +722,7 @@
                   <td>{{ loop.index }}</td>
                   <td>
                     <span class="adj-kind-tag {{ 'add' if r.kind == 'addition' else 'ded' }}">
-                      {{ '+' if r.kind == 'addition' else '−' }} {{ r.kind_label }}
+                      {{ '+' if r.kind == 'addition' else '-' }} {{ r.kind_label }}
                     </span>
                   </td>
                   <td>
@@ -731,8 +731,9 @@
                   <td style="text-align: start;">{{ r.description or '-' }}</td>
                   <td class="amount line-numeric-strong">{{ (r.amount or 0) | format_amount(0) | ltr | safe }}{{ money_suffix() }}</td>
                   <td class="line-numeric-strong">
-                    {% if (r.tax_rate or 0) > 0 %}
-                      <span style="font-weight: 700;">{{ (r.tax_rate or 0) | smart_number | ltr | safe }}%</span>
+                    {% set _tax_rate = r.tax_rate | default(0) %}
+                    {% if _tax_rate is number and _tax_rate > 0 %}
+                      <span style="font-weight: 700;">{{ _tax_rate | smart_number | ltr | safe }}%</span>
                     {% else %}
                       -
                     {% endif %}
@@ -740,7 +741,7 @@
                   <td class="amount line-numeric-strong">{{ (r.tax_amount or 0) | format_amount(0) | ltr | safe }}{{ money_suffix() }}</td>
                   <td class="amount line-numeric-strong">
                     <span class="{{ 'adj-tot-add' if r.kind == 'addition' else 'adj-tot-ded' }}">
-                      {{ '+' if r.kind == 'addition' else '−' }}{{ (r.total or 0) | format_amount(0) | ltr | safe }}{{ money_suffix() }}
+                      {{ '+' if r.kind == 'addition' else '-' }}{{ (r.total or 0) | format_amount(0) | ltr | safe }}{{ money_suffix() }}
                     </span>
                   </td>
                 </tr>
@@ -917,7 +918,7 @@
               {% if _adj_ded_total %}
                 <div class="adj-row" style="display:flex; justify-content: space-between;">
                   <span class="meta adj-tot-ded">{{ tr.t("UI_DEDUCTIONS_INCL_TAX", default="Deductions (incl. tax)") }}:</span>
-                  <span class="amount adj-tot-ded">−{{ _adj_ded_total | format_amount(0) | ltr | safe }}{{ money_suffix() }}</span>
+                  <span class="amount adj-tot-ded">-{{ _adj_ded_total | format_amount(0) | ltr | safe }}{{ money_suffix() }}</span>
                 </div>
               {% endif %}
               <hr class="summary-divider" />

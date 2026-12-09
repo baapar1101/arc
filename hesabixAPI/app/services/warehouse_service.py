@@ -150,6 +150,46 @@ def _restore_sold_unique_instances(
 	return restored
 
 
+def _unique_instance_serial_label(product: Product, product_id: Any) -> str:
+	name = str(getattr(product, "name", None) or "").strip()
+	if name:
+		return name
+	code = str(getattr(product, "code", None) or "").strip()
+	if code:
+		return code
+	return str(product_id)
+
+
+def _raise_serial_required(product: Product, product_id: Any) -> None:
+	raise ApiError(
+		"SERIAL_REQUIRED",
+		"SERIAL_REQUIRED",
+		http_status=400,
+		details={"detail": _unique_instance_serial_label(product, product_id)},
+	)
+
+
+def _resolve_unique_instance_serial(
+	*,
+	serial_number: Any,
+	product: Product,
+	wh_id: Any,
+	product_id: Any,
+	inst_idx: int,
+	auto_generate: bool = False,
+) -> str:
+	"""شماره سریال instance یونیک؛ در مسیر فاکتور اگر خالی باشد ساخته می‌شود."""
+	serial = str(serial_number).strip() if serial_number not in (None, "") else ""
+	if serial:
+		return serial
+	if auto_generate or not bool(getattr(product, "track_serial", False)):
+		import uuid
+
+		return f"SN-{wh_id}-{product_id}-{inst_idx}-{uuid.uuid4().hex[:8]}"
+	_raise_serial_required(product, product_id)
+	raise AssertionError("unreachable")
+
+
 def _unique_instance_dates_from_payload(
 	product: Product,
 	inst_data: Any,
@@ -1563,12 +1603,16 @@ def create_from_invoice(
 					if not isinstance(inst_data, dict):
 						raise ApiError("INVALID_INSTANCE_DATA", "INVALID_INSTANCE_DATA", http_status=400)
 					
-					serial_number = inst_data.get("serial_number")
+					serial_number = _resolve_unique_instance_serial(
+						serial_number=inst_data.get("serial_number"),
+						product=product,
+						wh_id=wh.id,
+						product_id=pid,
+						inst_idx=inst_idx,
+						auto_generate=True,
+					)
 					barcode = inst_data.get("barcode")
 					custom_attributes = inst_data.get("custom_attributes")
-					
-					if not serial_number and product.track_serial:
-						raise ApiError("SERIAL_REQUIRED", "SERIAL_REQUIRED", http_status=400)
 					
 					# بررسی یکتایی سریال نامبر
 					if serial_number:
@@ -1611,7 +1655,7 @@ def create_from_invoice(
 					instance = ProductInstance(
 						business_id=business_id,
 						product_id=int(pid),
-						serial_number=serial_number or f"SN-{wh.id}-{pid}-{inst_idx}",  # اگر track_serial false باشد
+						serial_number=serial_number,
 						barcode=barcode,
 						warehouse_id=int(instance_warehouse_id) if instance_warehouse_id else None,
 						status="available",
@@ -2119,12 +2163,16 @@ def create_manual_warehouse_document(
 					if not isinstance(inst_data, dict):
 						raise ApiError("INVALID_INSTANCE_DATA", "INVALID_INSTANCE_DATA", http_status=400)
 					
-					serial_number = inst_data.get("serial_number")
+					serial_number = _resolve_unique_instance_serial(
+						serial_number=inst_data.get("serial_number"),
+						product=product,
+						wh_id=wh.id,
+						product_id=pid,
+						inst_idx=inst_idx,
+						auto_generate=False,
+					)
 					barcode = inst_data.get("barcode")
 					custom_attributes = inst_data.get("custom_attributes")
-					
-					if not serial_number and product.track_serial:
-						raise ApiError("SERIAL_REQUIRED", "SERIAL_REQUIRED", http_status=400)
 					
 					# بررسی یکتایی سریال نامبر
 					if serial_number:
@@ -2167,7 +2215,7 @@ def create_manual_warehouse_document(
 					instance = ProductInstance(
 						business_id=business_id,
 						product_id=int(pid),
-						serial_number=serial_number or f"SN-{wh.id}-{i}-{inst_idx}",  # اگر track_serial false باشد
+						serial_number=serial_number,
 						barcode=barcode,
 						warehouse_id=int(instance_warehouse_id) if instance_warehouse_id else None,
 						status="available",
@@ -2750,8 +2798,8 @@ def update_warehouse_document(
 								custom_attributes = inst_data.get("custom_attributes")
 								instance_id = inst_data.get("id")  # ID instance موجود (اگر وجود داشته باشد)
 								
-								if not serial_number and product.track_serial:
-									raise ApiError("SERIAL_REQUIRED", "SERIAL_REQUIRED", http_status=400)
+								if not serial_number and product.track_serial and not instance_id:
+									_raise_serial_required(product, pid)
 								
 								instance = None
 								
@@ -3091,8 +3139,8 @@ def update_warehouse_document(
 								custom_attributes = inst_data.get("custom_attributes")
 								instance_id = inst_data.get("id")  # ID instance موجود (اگر وجود داشته باشد)
 								
-								if not serial_number and product.track_serial:
-									raise ApiError("SERIAL_REQUIRED", "SERIAL_REQUIRED", http_status=400)
+								if not serial_number and product.track_serial and not instance_id:
+									_raise_serial_required(product, pid)
 								
 								instance = None
 								
