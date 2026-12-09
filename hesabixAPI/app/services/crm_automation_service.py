@@ -963,6 +963,146 @@ def tick_lead_stage_sequence_candidate(db: Session, *, business_id: int, enrollm
     return "stage_changed" if changed else "no_change"
 
 
+
+def tick_deal_stage_sequence_candidate(db: Session, *, business_id: int, enrollment_id: int) -> str:
+    """Research-only deal transition/closure with durable workflow intent.
+
+    Closed, invoiced, or already-terminal deals are excluded. No invoice,
+    workflow execution, reason seeding, or cross-enrollment cancellation.
+    Terminal transitions complete this enrollment, irrespective of later steps.
+    """
+    from sqlalchemy import select, text
+    from sqlalchemy.dialects.postgresql import insert
+    from adapters.db.models.crm import CrmProcessDefinition, CrmCloseReason
+
+    if db.in_transaction() or db.new or db.dirty or db.deleted:
+        raise RuntimeError("Deal sequence requires a fresh dedicated worker session")
+    if type(business_id) is not int or business_id <= 0 or type(enrollment_id) is not int or enrollment_id <= 0:
+        raise ValueError("Explicit sequence business and enrollment identity required")
+    now = datetime.utcnow()
+    try:
+        enr = db.execute(select(CrmSequenceEnrollment).where(
+            CrmSequenceEnrollment.id == enrollment_id,
+            CrmSequenceEnrollment.business_id == business_id,
+            CrmSequenceEnrollment.status == "active",
+            CrmSequenceEnrollment.next_run_at <= now,
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
+        if enr is None:
+            db.rollback()
+            return "not_due_or_locked"
+        sequence = db.get(CrmSequence, enr.sequence_id)
+        business = db.get(Business, business_id)
+        if (sequence is None or sequence.business_id != business_id or not sequence.is_active
+                or business is None or business.deleted_at is not None or not business.owner_id
+                or enr.entity_type != "deal" or not _follow_up_enabled(db, business_id)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        deal = db.execute(select(Deal).where(
+            Deal.id == enr.entity_id, Deal.business_id == business_id,
+        ).with_for_update(skip_locked=True).execution_options(populate_existing=True)).scalar_one_or_none()
+        if (deal is None or deal.closed_at is not None or deal.document_id is not None
+                or deal.assigned_to_user_id not in (None, business.owner_id)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        if db.execute(select(Person.id).where(
+            Person.id == deal.person_id, Person.business_id == business_id,
+        )).scalar_one_or_none() is None:
+            db.rollback()
+            return "unsupported_or_ineligible"
+        process = db.execute(select(CrmProcessDefinition).where(
+            CrmProcessDefinition.id == deal.process_definition_id,
+            CrmProcessDefinition.business_id == business_id,
+            CrmProcessDefinition.process_type == "sales_pipeline",
+            CrmProcessDefinition.is_active.is_(True),
+        )).scalar_one_or_none()
+        steps = db.execute(select(CrmSequenceStep).where(
+            CrmSequenceStep.sequence_id == sequence.id,
+            CrmSequenceStep.step_order > enr.current_step_order,
+        ).order_by(CrmSequenceStep.step_order, CrmSequenceStep.id).limit(2)).scalars().all()
+        if (process is None or not steps or steps[0].action_type != "update_deal_stage"
+                or (len(steps) > 1 and steps[0].step_order == steps[1].step_order)):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        step = steps[0]
+        config = step.action_config
+        target_id = config.get("stage_id") if isinstance(config, dict) else None
+        if type(target_id) is not int or target_id <= 0:
+            db.rollback()
+            return "invalid_config"
+        stages = db.execute(select(CrmProcessStage).where(
+            CrmProcessStage.process_definition_id == process.id,
+            CrmProcessStage.id.in_([deal.stage_id, target_id]),
+        )).scalars().all()
+        by_id = {stage.id: stage for stage in stages}
+        old, target = by_id.get(deal.stage_id), by_id.get(target_id)
+        if old is None or target is None or old.is_win or old.is_lost or (target.is_win and target.is_lost):
+            db.rollback()
+            return "unsupported_or_ineligible"
+        allowed = old.allow_transition_to
+        if allowed is not None and (not isinstance(allowed, list)
+                or any(not isinstance(item, str) for item in allowed)):
+            db.rollback()
+            return "invalid_config"
+        changed = old.id != target.id
+        if changed and allowed and target.stage_code not in allowed:
+            db.rollback()
+            return "transition_denied"
+        closure = "won" if target.is_win else "lost" if target.is_lost else None
+        reason = config.get(f"{closure}_reason_code") if closure else None
+        if closure:
+            if (not isinstance(reason, str) or not reason.strip() or len(reason) > 50
+                    or config.get("lost_reason_code" if closure == "won" else "won_reason_code") is not None
+                    or db.execute(select(CrmCloseReason.id).where(
+                        CrmCloseReason.business_id == business_id,
+                        CrmCloseReason.reason_type == closure,
+                        CrmCloseReason.code == reason,
+                        CrmCloseReason.is_active.is_(True),
+                    )).scalar_one_or_none() is None):
+                db.rollback()
+                return "invalid_close_reason"
+        elif config.get("won_reason_code") is not None or config.get("lost_reason_code") is not None:
+            db.rollback()
+            return "invalid_config"
+        next_order = step.step_order
+        following_delay = (max(0, int(steps[1].delay_hours or 0))
+                           if len(steps) > 1 and closure is None else None)
+        claim = db.execute(insert(CrmReminderDedup).values(
+            business_id=business_id, entity_type="deal", entity_id=deal.id,
+            reminder_key=f"seq_deal_stage:{enrollment_id}:{next_order}",
+        ).on_conflict_do_nothing(index_elements=[
+            "business_id","entity_type","entity_id","reminder_key",
+        ]).returning(CrmReminderDedup.id)).scalar_one_or_none()
+        if claim is None:
+            db.rollback()
+            return "already_claimed"
+        if changed:
+            deal.stage_id = target.id
+            deal.stage_entered_at = now
+            if closure:
+                deal.closed_at = now
+                deal.won_reason_code = reason if closure == "won" else None
+                deal.lost_reason_code = reason if closure == "lost" else None
+            db.flush()
+            db.execute(text("""INSERT INTO public.crm_sequence_deal_stage_outbox
+                (business_id,enrollment_id,step_order,deal_id,old_stage_id,new_stage_id,
+                 closure_kind,reason_code,created_at)
+                VALUES (:business_id,:enrollment_id,:step_order,:deal_id,:old_stage_id,:new_stage_id,
+                        :closure_kind,:reason_code,:created_at)"""),
+                dict(business_id=business_id,enrollment_id=enrollment_id,step_order=next_order,
+                     deal_id=deal.id,old_stage_id=old.id,new_stage_id=target.id,
+                     closure_kind=closure,reason_code=reason,created_at=now))
+        enr.current_step_order = next_order
+        enr.last_error = None
+        enr.status = "completed" if following_delay is None else "active"
+        enr.completed_at = now if following_delay is None else None
+        enr.next_run_at = None if following_delay is None else now + timedelta(hours=following_delay)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return "deal_closed" if closure else "stage_changed" if changed else "no_change"
+
+
 def tick_sequences(db: Session) -> Dict[str, int]:
     """پردازش ثبت‌نام‌های سررسیده در توالی‌ها."""
     now = datetime.utcnow()
