@@ -23744,6 +23744,8 @@
   "openingBalRepeatLastRow": "تکرار آخرین سطر",
   "openingBalSaved": "خوندي شو",
   "openingBalSavedWithWarehouseDocs": "ساتل شو او لاسوندونه ګدام به‌ورځ شو",
+  "openingBalSavedWithWarehouseSkippedP0": "ساتل شو؛ {p0} توکي د پخواني ګدام تاریخ له امله له افتتاحیه ګدام لاسوند نه پاتې شول",
+  "@openingBalSavedWithWarehouseSkippedP0": {"placeholders": {"p0": {"type": "String"}}},
   "openingBalSearchAndSelectAnAccount": "لټون او ټاکل حساب",
   "openingBalSelectAnInventoryAccountToRecord": "لپاره ثبت موجودی ابتدای دوره، ټاکل «حساب موجودی» اړین دی.",
   "openingBalSelectAndAddABank": "ټاکل او زیاتول بانک",

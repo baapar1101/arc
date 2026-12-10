@@ -36666,6 +36666,11 @@ class AppLocalizationsPs extends AppLocalizations {
       'ساتل شو او لاسوندونه ګدام به‌ورځ شو';
 
   @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'ساتل شو؛ $p0 توکي د پخواني ګدام تاریخ له امله له افتتاحیه ګدام لاسوند نه پاتې شول';
+  }
+
+  @override
   String get openingBalSaved => 'خوندي شو';
 
   @override

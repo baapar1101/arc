@@ -473,7 +473,7 @@ def upsert_opening_balance(
     warehouse_sync: Optional[Dict[str, Any]] = None
     if sync_warehouse:
         from app.services.opening_balance_warehouse_sync_service import (
-            eligible_product_ids_for_opening_warehouse_sync,
+            classify_products_for_opening_warehouse_sync,
             sync_opening_balance_warehouse_documents,
         )
 
@@ -483,7 +483,11 @@ def upsert_opening_balance(
             if inv.get("product_id") is not None
         }
         affected = previous_product_ids | new_product_ids
-        eligible = eligible_product_ids_for_opening_warehouse_sync(db, business_id, affected)
+        classified = classify_products_for_opening_warehouse_sync(
+            db, business_id, affected, fiscal_year_id=int(fy_id)
+        )
+        eligible = classified["eligible"]
+        skipped_products = classified["skipped"]
         if eligible:
             warehouse_sync = sync_opening_balance_warehouse_documents(
                 db,
@@ -493,6 +497,17 @@ def upsert_opening_balance(
                 eligible,
                 post_documents=(warehouse_status == "posted"),
             )
+        else:
+            warehouse_sync = {
+                "receipts_created": 0,
+                "issues_created": 0,
+                "lines_created": 0,
+                "unchanged_lines": 0,
+                "posted": warehouse_status == "posted",
+                "document_ids": [],
+                "drafts_replaced": 0,
+            }
+        warehouse_sync["skipped_products"] = skipped_products
 
     if auto_commit:
         db.commit()

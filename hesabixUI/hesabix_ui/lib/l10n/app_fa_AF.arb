@@ -15919,6 +15919,8 @@
   "openingBalWarehouseDocsSkip": "نخیر",
   "openingBalWarehouseDocsConfirm": "بله، ثبت شود",
   "openingBalSavedWithWarehouseDocs": "ذخیره شد و اسناد گدام به‌روز شد",
+  "openingBalSavedWithWarehouseSkippedP0": "ذخیره شد؛ {p0} کالا به‌خاطر گردش گدام قبلی از سند گدام افتتاحیه کنار گذاشته شد",
+  "@openingBalSavedWithWarehouseSkippedP0": {"placeholders": {"p0": {"type": "String"}}},
   "openingBalSaved": "ذخیره شد",
   "openingBalCouldNotSaveP0": "خطا در ذخیره: {p0}",
   "@openingBalCouldNotSaveP0": {

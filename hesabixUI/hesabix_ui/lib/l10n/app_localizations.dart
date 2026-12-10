@@ -66093,6 +66093,12 @@ abstract class AppLocalizations {
   /// **'Saved and warehouse documents were updated'**
   String get openingBalSavedWithWarehouseDocs;
 
+  /// No description provided for @openingBalSavedWithWarehouseSkippedP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved; {p0} product(s) were skipped for opening warehouse docs because they already have warehouse history'**
+  String openingBalSavedWithWarehouseSkippedP0(String p0);
+
   /// No description provided for @openingBalSaved.
   ///
   /// In en, this message translates to:

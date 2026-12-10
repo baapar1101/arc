@@ -107,6 +107,49 @@ class Hesabix_V2_Validation
 	}
 
 	/**
+	 * ایمیل جعلی ووکامرس هویت مشتری نیست.
+	 *
+	 * @param string $email
+	 * @return bool
+	 */
+	public static function is_placeholder_email($email)
+	{
+		$e = mb_strtolower(trim((string) $email));
+		if ($e === '') {
+			return false;
+		}
+
+		return strpos($e, 'woocommerce-placeholder.local') !== false;
+	}
+
+	/**
+	 * ده رقم آخر موبایل برای تطبیق ۰۹۱۲… و ‎+98912…
+	 *
+	 * @param string $mobile
+	 * @return string
+	 */
+	public static function mobile_match_key($mobile)
+	{
+		$sanitized = self::sanitize_mobile($mobile);
+		if (is_string($sanitized) && $sanitized !== '') {
+			return substr($sanitized, -10);
+		}
+		$digits = preg_replace('/\D+/', '', (string) $mobile);
+		if (!is_string($digits) || strlen($digits) < 10) {
+			return '';
+		}
+		if (strpos($digits, '0098') === 0) {
+			$digits = substr($digits, 4);
+		} elseif (strpos($digits, '98') === 0 && strlen($digits) >= 12) {
+			$digits = substr($digits, 2);
+		} elseif (strpos($digits, '0') === 0) {
+			$digits = substr($digits, 1);
+		}
+
+		return strlen($digits) >= 10 ? substr($digits, -10) : '';
+	}
+
+	/**
 	 * Validate email
 	 *
 	 * @since    2.0.0

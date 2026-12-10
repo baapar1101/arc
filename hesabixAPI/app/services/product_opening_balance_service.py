@@ -765,8 +765,12 @@ def _maybe_sync_opening_warehouse(
         sync_opening_balance_warehouse_documents,
     )
 
+    fy_id = (ob_doc or {}).get("fiscal_year_id")
     if find_products_with_unrelated_posted_warehouse_history(
-        db, int(business_id), [int(product_id)]
+        db,
+        int(business_id),
+        [int(product_id)],
+        fiscal_year_id=int(fy_id) if fy_id is not None else None,
     ):
         return
     sync_opening_balance_warehouse_documents(

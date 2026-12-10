@@ -13049,6 +13049,8 @@
   "openingBalWarehouseDocsSkip": "No",
   "openingBalWarehouseDocsConfirm": "Yes, save documents",
   "openingBalSavedWithWarehouseDocs": "Saved and warehouse documents were updated",
+  "openingBalSavedWithWarehouseSkippedP0": "Saved; {p0} product(s) were skipped for opening warehouse docs because they already have warehouse history",
+  "@openingBalSavedWithWarehouseSkippedP0": {"placeholders": {"p0": {"type": "String"}}},
   "openingBalSaved": "Saved",
   "openingBalCouldNotSaveP0": "Could not save: {p0}",
   "@openingBalCouldNotSaveP0": {"placeholders": {"p0": {"type": "String"}}},

@@ -13044,6 +13044,8 @@
   "openingBalWarehouseDocsSkip": "خیر",
   "openingBalWarehouseDocsConfirm": "بله، ثبت شود",
   "openingBalSavedWithWarehouseDocs": "ذخیره شد و اسناد انبار به‌روز شد",
+  "openingBalSavedWithWarehouseSkippedP0": "ذخیره شد؛ {p0} کالا به‌خاطر گردش انبار قبلی از سند انبار افتتاحیه کنار گذاشته شد",
+  "@openingBalSavedWithWarehouseSkippedP0": {"placeholders": {"p0": {"type": "String"}}},
   "openingBalSaved": "ذخیره شد",
   "openingBalCouldNotSaveP0": "خطا در ذخیره: {p0}",
   "@openingBalCouldNotSaveP0": {"placeholders": {"p0": {"type": "String"}}},

@@ -36353,6 +36353,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم الحفظ وتحديث مستندات المستودع';
 
   @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'تم الحفظ؛ تم استبعاد $p0 صنف من مستندات المستودع الافتتاحية بسبب حركة مخزون سابقة';
+  }
+
+  @override
   String get openingBalSaved => 'تم الحفظ';
 
   @override

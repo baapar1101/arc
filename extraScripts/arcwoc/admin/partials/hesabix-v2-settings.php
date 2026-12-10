@@ -974,6 +974,10 @@ $hsx_post = ini_get('post_max_size') ?: '';
 						<input type="checkbox" name="stock_pull_skip_zero_overwrite" value="1" <?php checked(!empty($stock_pull_opts['skip_zero_overwrite'])); ?>>
 						<?php _e('اگر حسابیکس موجودی ۰ گزارش کند ولی فروشگاه عدد مثبت دارد، موجودی ووکامرس را صفر نکن (محافظ overwrite صفر).', 'hesabix-v2'); ?>
 					</label>
+					<label style="display:block;margin:10px 0;">
+						<input type="checkbox" name="stock_pull_skip_preorder_overwrite" value="1" <?php checked(!empty($stock_pull_opts['skip_preorder_overwrite'])); ?>>
+						<?php _e('کالای پیش‌خرید/بک‌اوردر ووکامرس را با موجودی ۰ یا منفی حسابیکس از پیش‌خرید نینداز (پوش و cron).', 'hesabix-v2'); ?>
+					</label>
 					<p class="description" style="margin-bottom:8px;">
 						<?php esc_html_e('دکمهٔ «اجرا هم‌اکنون» حتی وقتی Cron خاموش است کار می‌کند. برای همگام‌سازی خودکار پس از فاکتور خرید، منبع حقیقت را «حسابیکس» بگذارید و «پذیرش پوش از حسابیکس» را در تب موجودی فعال کنید.', 'hesabix-v2'); ?>
 					</p>

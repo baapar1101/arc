@@ -1726,6 +1726,7 @@ class Hesabix_V2_Bridge_Rest
 				'force_manage_stock' => array_key_exists('force_manage_stock', $sp) ? !empty($sp['force_manage_stock']) : !empty($cur['force_manage_stock']),
 				'disable_wc_stock_reduction' => array_key_exists('disable_wc_stock_reduction', $sp) ? !empty($sp['disable_wc_stock_reduction']) : !empty($cur['disable_wc_stock_reduction']),
 				'skip_zero_overwrite' => array_key_exists('skip_zero_overwrite', $sp) ? !empty($sp['skip_zero_overwrite']) : !empty($cur['skip_zero_overwrite']),
+				'skip_preorder_overwrite' => array_key_exists('skip_preorder_overwrite', $sp) ? !empty($sp['skip_preorder_overwrite']) : !empty($cur['skip_preorder_overwrite']),
 			);
 			update_option('hesabix_v2_stock_pull', $next, false);
 			Hesabix_V2_Stock_Pull_Service::reschedule_cron();

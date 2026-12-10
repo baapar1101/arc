@@ -89,6 +89,76 @@ def invalidate_persons_cache(business_id: int, fiscal_year_id: Optional[int] = N
 		logger.warning(f"Error invalidating persons cache for business_id {business_id}: {e}")
 
 
+def is_woocommerce_placeholder_email(email: str | None) -> bool:
+    text = str(email or "").strip().lower()
+    return "woocommerce-placeholder.local" in text
+
+
+def find_person_id_by_email_or_mobile(
+    db: Session,
+    business_id: int,
+    email: str | None,
+    mobile: str | None,
+) -> Optional[int]:
+    """اولین شخص کسب‌وکار با ایمیل واقعی یا موبایل هم‌ارز (E.164 / ده رقم آخر)."""
+    email_key = str(email or "").strip().lower()
+    if email_key and not is_woocommerce_placeholder_email(email_key):
+        row = (
+            db.query(Person.id)
+            .filter(
+                Person.business_id == int(business_id),
+                func.lower(func.trim(Person.email)) == email_key,
+            )
+            .order_by(Person.id.asc())
+            .first()
+        )
+        if row is not None:
+            return int(row.id)
+
+    from app.services.crm_duplicate_service import phone_match_key
+    from app.services.customer_quick_entry_service import (
+        get_business_default_phone_region,
+        load_quick_customer_mobile_matches,
+    )
+    from app.services.person_phone_normalization import normalize_phone_e164
+
+    phone_region = get_business_default_phone_region(db, int(business_id))
+    e164 = normalize_phone_e164(mobile, default_region=phone_region) if mobile else None
+    if e164:
+        matches = load_quick_customer_mobile_matches(
+            db, business_id=int(business_id), normalized_mobile=e164
+        )
+        if matches:
+            return int(matches[0].id)
+
+    variants: set[str] = set()
+    if e164:
+        variants.add(e164)
+    key = phone_match_key(mobile)
+    if key:
+        variants.update({key, "0" + key, "+98" + key, "98" + key})
+    if not variants:
+        return None
+    variant_list = list(variants)
+    row = (
+        db.query(Person.id)
+        .filter(
+            Person.business_id == int(business_id),
+            or_(
+                Person.mobile.in_(variant_list),
+                Person.mobile_normalized.in_(variant_list),
+                Person.mobile_2.in_(variant_list),
+                Person.mobile_2_normalized.in_(variant_list),
+                Person.mobile_3.in_(variant_list),
+                Person.mobile_3_normalized.in_(variant_list),
+            ),
+        )
+        .order_by(Person.id.asc())
+        .first()
+    )
+    return int(row.id) if row is not None else None
+
+
 def create_person(
     db: Session,
     business_id: int,
@@ -374,6 +444,9 @@ def get_persons_by_business(
                         Person.mobile.ilike(search_term),
                         Person.mobile_2.ilike(search_term),
                         Person.mobile_3.ilike(search_term),
+                        Person.mobile_normalized.ilike(search_term),
+                        Person.mobile_2_normalized.ilike(search_term),
+                        Person.mobile_3_normalized.ilike(search_term),
                     )
                 )
             elif field == 'email':

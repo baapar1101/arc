@@ -15913,6 +15913,14 @@
   "openingBalProductIdIsInvalid": "معرّف الصنف غير صالح",
   "openingBalAWarehouseIsRequiredToRecord": "يلزم مستودع لتسجيل المخزون",
   "openingBalSaved": "تم الحفظ",
+  "openingBalSavedWithWarehouseSkippedP0": "تم الحفظ؛ تم استبعاد {p0} صنف من مستندات المستودع الافتتاحية بسبب حركة مخزون سابقة",
+  "@openingBalSavedWithWarehouseSkippedP0": {
+    "placeholders": {
+      "p0": {
+        "type": "String"
+      }
+    }
+  },
   "openingBalCouldNotSaveP0": "تعذّر الحفظ: {p0}",
   "@openingBalCouldNotSaveP0": {
     "placeholders": {

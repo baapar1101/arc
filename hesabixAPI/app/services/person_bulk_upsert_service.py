@@ -21,6 +21,7 @@ from app.services.person_opening_balance_service import (
 from app.services.person_service import (
     create_person,
     delete_person,
+    find_person_id_by_email_or_mobile,
     invalidate_persons_cache,
     update_person,
 )
@@ -138,6 +139,16 @@ def bulk_upsert_persons_integration(
                 person_id = None
         if person_id is not None and person_id <= 0:
             person_id = None
+
+        if person_id is None:
+            matched = find_person_id_by_email_or_mobile(
+                db,
+                business_id,
+                payload.get("email"),
+                payload.get("mobile"),
+            )
+            if matched:
+                person_id = int(matched)
 
         resolved_to_create = person_id is None
 

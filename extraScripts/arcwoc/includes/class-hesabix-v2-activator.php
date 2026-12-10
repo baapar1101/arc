@@ -121,6 +121,7 @@ class Hesabix_V2_Activator
 				'force_manage_stock' => true,
 				'disable_wc_stock_reduction' => false,
 				'skip_zero_overwrite' => true,
+				'skip_preorder_overwrite' => true,
 			)
 		);
 

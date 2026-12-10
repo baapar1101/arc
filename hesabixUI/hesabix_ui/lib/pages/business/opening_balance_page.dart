@@ -1957,10 +1957,18 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       if (!mounted) return;
       setState(() => _document = saved);
       await _clearDraft();
-      final synced = saved['warehouse_sync'] is Map;
+      final warehouseSync = saved['warehouse_sync'];
+      String message = appL10n().openingBalSaved;
+      if (warehouseSync is Map) {
+        final skipped = warehouseSync['skipped_products'];
+        final skippedCount = skipped is List ? skipped.length : 0;
+        message = skippedCount > 0
+            ? appL10n().openingBalSavedWithWarehouseSkippedP0('$skippedCount')
+            : appL10n().openingBalSavedWithWarehouseDocs;
+      }
       SnackBarHelper.show(
         context,
-        message: synced ? appL10n().openingBalSavedWithWarehouseDocs : appL10n().openingBalSaved,
+        message: message,
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       );
     } catch (e) {

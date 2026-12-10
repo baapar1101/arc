@@ -36470,6 +36470,11 @@ class AppLocalizationsFa extends AppLocalizations {
       'ذخیره شد و اسناد انبار به‌روز شد';
 
   @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'ذخیره شد؛ $p0 کالا به‌خاطر گردش انبار قبلی از سند انبار افتتاحیه کنار گذاشته شد';
+  }
+
+  @override
   String get openingBalSaved => 'ذخیره شد';
 
   @override
@@ -92286,6 +92291,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get openingBalSavedWithWarehouseDocs =>
       'ذخیره شد و اسناد گدام به‌روز شد';
+
+  @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'ذخیره شد؛ $p0 کالا به‌خاطر گردش گدام قبلی از سند گدام افتتاحیه کنار گذاشته شد';
+  }
 
   @override
   String get openingBalSaved => 'ذخیره شد';

@@ -36666,6 +36666,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Saved and warehouse documents were updated';
 
   @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'Saved; $p0 product(s) were skipped for opening warehouse docs because they already have warehouse history';
+  }
+
+  @override
   String get openingBalSaved => 'Saved';
 
   @override

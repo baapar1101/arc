@@ -1069,6 +1069,7 @@ class Hesabix_V2_Admin
 				'force_manage_stock' => isset($_POST['stock_pull_force_manage_stock']),
 				'disable_wc_stock_reduction' => isset($_POST['stock_pull_disable_wc_reduce']),
 				'skip_zero_overwrite' => isset($_POST['stock_pull_skip_zero_overwrite']),
+				'skip_preorder_overwrite' => isset($_POST['stock_pull_skip_preorder_overwrite']),
 			)
 		);
 		Hesabix_V2_Stock_Pull_Service::reschedule_cron();
