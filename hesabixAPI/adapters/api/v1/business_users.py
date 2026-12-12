@@ -84,6 +84,40 @@ def _normalize_phone_for_search(phone: str) -> str | None:
     return cleaned or None
 
 
+PLATFORM_SUPPORT_EMAIL_ALIASES = frozenset({
+    "support@hesabix.ir",
+    "support@hesabix.com",
+})
+PLATFORM_SUPPORT_ACCOUNT_EMAILS = frozenset({
+    "noreply@hesabix.ir",
+    "support@hesabix.ir",
+    "support@hesabix.com",
+})
+
+
+def find_user_by_email_or_phone(db: Session, identifier: str):
+    """پیدا کردن کاربر با ایمیل/موبایل؛ ایمیل‌های پشتیبانی به حساب پلتفرم نگاشت می‌شوند."""
+    identifier = (identifier or "").strip()
+    if not identifier:
+        return None
+    if "@" in identifier:
+        normalized_email = identifier.lower()
+        user = db.query(User).filter(func.lower(User.email) == normalized_email).first()
+        if user is None and normalized_email in PLATFORM_SUPPORT_EMAIL_ALIASES:
+            user = (
+                db.query(User)
+                .filter(func.lower(User.email).in_(list(PLATFORM_SUPPORT_ACCOUNT_EMAILS)))
+                .order_by(User.id.asc())
+                .first()
+            )
+        return user
+    normalized_phone = _normalize_phone_for_search(identifier)
+    phone_queries = {identifier}
+    if normalized_phone:
+        phone_queries.add(normalized_phone)
+    return db.query(User).filter(User.mobile.in_(phone_queries)).first()
+
+
 @router.get("/{business_id}/users/telegram-connected",
     summary="لیست کاربران متصل به تلگرام",
     description="ابزار MCP: `list_telegram_connected_users`. شناسه چت در ابزار برنمی‌گردد.",
@@ -573,20 +607,7 @@ def add_user(
     # Find user by email or phone
     logger.info(f"Searching for user with email/phone: {add_request.email_or_phone}")
     
-    identifier = add_request.email_or_phone.strip()
-    if '@' in identifier:
-        # Registration stores emails lowercased; normalize the lookup the same way.
-        normalized_email = identifier.lower()
-        user = db.query(User).filter(
-            func.lower(User.email) == normalized_email
-        ).first()
-    else:
-        normalized_phone = _normalize_phone_for_search(identifier)
-        logger.info(f"Normalized phone: {normalized_phone}")
-        phone_queries = {identifier}
-        if normalized_phone:
-            phone_queries.add(normalized_phone)
-        user = db.query(User).filter(User.mobile.in_(phone_queries)).first()
+    user = find_user_by_email_or_phone(db, add_request.email_or_phone)
     
     if not user:
         logger.warning(f"User not found with email/phone: {add_request.email_or_phone}")

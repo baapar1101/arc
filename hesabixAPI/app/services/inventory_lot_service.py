@@ -41,12 +41,14 @@ def _d(value: Any) -> Decimal:
     return Decimal(str(value if value is not None else 0))
 
 
-def business_as_of(business_id: Optional[int] = None, explicit: date | None = None) -> date:
-    if explicit is not None:
-        return explicit
-    from app.core.business_calendar import business_today
+def business_as_of(
+    business_id: Optional[int] = None,
+    explicit: date | None = None,
+    db: Optional[Session] = None,
+) -> date:
+    from app.core.business_calendar import effective_stock_as_of
 
-    return business_today(business_id)
+    return effective_stock_as_of(db, business_id, explicit)
 
 
 def _as_date(value: Any) -> date | None:

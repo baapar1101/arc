@@ -224,7 +224,7 @@ class ProductRepository(BaseRepository[Product]):
                     explicit_as_of = date_type.fromisoformat(date_str)
                 except Exception:
                     pass
-            as_of_date_obj = business_as_of(business_id, explicit_as_of)
+            as_of_date_obj = business_as_of(business_id, explicit_as_of, db=self.db)
             
             # موجودی حسابداری و انبارداری برای همهٔ کالاهای با track_inventory
             all_tracked_product_ids = [p.id for p in rows if p.track_inventory]

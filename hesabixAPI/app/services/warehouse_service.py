@@ -5231,9 +5231,9 @@ def start_stock_count(
 ) -> Dict[str, Any]:
 	"""شروع انبار گردانی: دریافت لیست محصولات با موجودی سیستم (فقط حواله‌های posted)."""
 	if as_of_date is None:
-		from app.core.business_calendar import business_today
+		from app.core.business_calendar import effective_stock_as_of
 
-		as_of_date = business_today(business_id)
+		as_of_date = effective_stock_as_of(db, business_id)
 
 	products_query = db.query(Product).filter(
 		and_(
@@ -5380,9 +5380,9 @@ def calculate_stock_count_differences(
 ) -> Dict[str, Any]:
 	"""محاسبه تفاوت‌های انبار گردانی؛ موجودی سیستم از سرور (posted) خوانده می‌شود."""
 	if as_of_date is None:
-		from app.core.business_calendar import business_today
+		from app.core.business_calendar import effective_stock_as_of
 
-		as_of_date = business_today(business_id)
+		as_of_date = effective_stock_as_of(db, business_id)
 
 	result_items = []
 
@@ -5678,9 +5678,9 @@ def get_physical_stock_bulk(
 		return {}
 
 	if as_of_date is None:
-		from app.core.business_calendar import business_today
+		from app.core.business_calendar import effective_stock_as_of
 
-		as_of_date = business_today(business_id)
+		as_of_date = effective_stock_as_of(db, business_id)
 
 	lines_query = (
 		db.query(WarehouseDocumentLine, WarehouseDocument)

@@ -1068,6 +1068,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         ],
         footerTotals: { 'total_amount': appL10n().invLstThisPageTotal },
         expandBodyHeightToFitRows: true,
+        deferVerticalScrollToParent: true,
         onAllFiltersCleared: _onDataTableAllFiltersCleared,
       );
     }
@@ -1487,6 +1488,7 @@ class _InvoicesListPageState extends State<InvoicesListPage> {
         'remaining_amount': t.invoiceRemainingAmount,
       },
       expandBodyHeightToFitRows: true,
+      deferVerticalScrollToParent: true,
       onAllFiltersCleared: _onDataTableAllFiltersCleared,
     );
   }

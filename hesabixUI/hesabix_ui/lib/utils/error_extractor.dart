@@ -48,6 +48,8 @@ class ErrorExtractor {
         return t.apiErrorBusinessUsersInviteAccountMissing;
       case 'BUSINESS_USERS_ALREADY_MEMBER':
         return t.apiErrorBusinessUsersAlreadyMember;
+      case 'BUSINESS_USERS_CANNOT_ADD_OWNER_AS_MEMBER':
+        return t.ownerWarning;
       case 'BUSINESS_USERS_CANNOT_REMOVE_OWNER':
         return t.apiErrorBusinessUsersCannotRemoveOwner;
       case 'BUSINESS_USERS_REMOVE_MEMBER_NOT_FOUND':

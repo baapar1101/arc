@@ -1566,7 +1566,9 @@ def get_financial_stock_bulk(
         return {}
     
     if as_of_date is None:
-        as_of_date = business_today(business_id)
+        from app.core.business_calendar import effective_stock_as_of
+
+        as_of_date = effective_stock_as_of(db, business_id)
     
     # دریافت حرکات از اسناد مالی
     movements = _iter_product_movements(

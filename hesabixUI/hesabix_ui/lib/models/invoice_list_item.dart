@@ -91,7 +91,12 @@ class InvoiceListItem {
       taxStatus: json['tax_status']?.toString(),
       isInstallmentSale: json['is_installment_sale'] == true,
       counterparty: json['counterparty']?.toString(),
-      projectId: json['project_id'] as int?,
+      projectId: () {
+        final raw = json['project_id'];
+        if (raw is int) return raw;
+        if (raw is num) return raw.round();
+        return int.tryParse(raw?.toString() ?? '');
+      }(),
       projectName: json['project_name']?.toString(),
       tags: () {
         final raw = json['tags'];
