@@ -97737,6 +97737,12 @@ abstract class AppLocalizations {
   /// **'Show companion while I work'**
   String get aiPetVisible;
 
+  /// No description provided for @aiPetVisibleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The cat is hidden until you turn it on. It then sits in the corner of the screen, and you can hide it with the close button.'**
+  String get aiPetVisibleHint;
+
   /// No description provided for @aiPetNoActivity.
   ///
   /// In en, this message translates to:

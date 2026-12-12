@@ -14202,7 +14202,7 @@
   "aAiSettingsPageToolCalling": "استدعاء الأدوات",
   "aAiSettingsPageLeaveOnForOpenaiOrVllm": "اتركه مفعّلًا لـ OpenAI أو vLLM مع محلّل أدوات. عطّله إذا رفضت البوابة اختيار الأداة.",
   "aAiSettingsPagePetEnabled": "الرفيق الذكي في لوحة العمل",
-  "aAiSettingsPagePetEnabledHint": "عند التفعيل يظهر الرفيق افتراضيًا في مساحة كل الأعمال. يمكن للمستخدمين إخفاؤه بـ /pet.",
+  "aAiSettingsPagePetEnabledHint": "عند التفعيل يمكن للمستخدمين إظهار القطة من إعدادات المحادثة. تبقى مخفية حتى يفعّلوها.",
   "aAiSkillsAdminPageP0OfficialSkillsAdded": "تمت إضافة {p0} مهارة رسمية",
   "@aAiSkillsAdminPageP0OfficialSkillsAdded": {
     "placeholders": {
@@ -27104,6 +27104,7 @@
   "aiPetSize": "الحجم",
   "aiPetMiniMode": "وضع مصغّر (بدون حركة الشخصية)",
   "aiPetVisible": "إظهار الرفيق أثناء العمل",
+  "aiPetVisibleHint": "تبقى القطة مخفية حتى تفعّل هذا الخيار. بعد ذلك تظهر في زاوية الشاشة ويمكن إخفاؤها بزر الإغلاق.",
   "aiPetNoActivity": "لا توجد مهام ذكاء اصطناعي نشطة",
   "aiPetSendHint": "اسأل المساعد…",
   "aiPetSend": "إرسال",

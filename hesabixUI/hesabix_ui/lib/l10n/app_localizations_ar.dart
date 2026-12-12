@@ -32808,7 +32808,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aAiSettingsPagePetEnabledHint =>
-      'عند التفعيل يظهر الرفيق افتراضيًا في مساحة كل الأعمال. يمكن للمستخدمين إخفاؤه بـ /pet.';
+      'عند التفعيل يمكن للمستخدمين إظهار القطة من إعدادات المحادثة. تبقى مخفية حتى يفعّلوها.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -54831,6 +54831,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiPetVisible => 'إظهار الرفيق أثناء العمل';
+
+  @override
+  String get aiPetVisibleHint =>
+      'تبقى القطة مخفية حتى تفعّل هذا الخيار. بعد ذلك تظهر في زاوية الشاشة ويمكن إخفاؤها بزر الإغلاق.';
 
   @override
   String get aiPetNoActivity => 'لا توجد مهام ذكاء اصطناعي نشطة';

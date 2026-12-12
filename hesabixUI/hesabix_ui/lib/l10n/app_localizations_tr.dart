@@ -33100,7 +33100,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aAiSettingsPagePetEnabledHint =>
-      'Açıkken arkadaş tüm iş alanlarında varsayılan olarak görünür. Kullanıcılar /pet ile gizleyebilir.';
+      'Açıkken kullanıcılar kediyi sohbet ayarlarından gösterebilir. Varsayılan olarak gizlidir.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -55363,6 +55363,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiPetVisible => 'Çalışırken arkadaşı göster';
+
+  @override
+  String get aiPetVisibleHint =>
+      'Kedi siz açana kadar gizli kalır. Açınca ekranın köşesinde durur ve kapat düğmesiyle gizlenir.';
 
   @override
   String get aiPetNoActivity => 'Aktif YZ görevi yok';

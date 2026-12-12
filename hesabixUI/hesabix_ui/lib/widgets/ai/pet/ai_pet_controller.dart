@@ -58,7 +58,8 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
   /// `null` صندوق همه جلسات، `0` چت جدید، در غیر این صورت جلسهٔ باز.
   int? followSessionId;
 
-  bool get visible => systemEnabled && prefs.visible;
+  bool get optedIn => prefs.visible;
+  bool get visible => systemEnabled && optedIn;
   bool get mini => prefs.mini;
   double get size => prefs.size;
   bool get teaserDismissed => prefs.teaserDismissed;
@@ -248,15 +249,11 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> _persist() => AiPetStore.save(businessId, prefs);
 
   Future<void> toggleVisible() async {
-    if (!systemEnabled) return;
-    prefs = prefs.copyWith(visible: !prefs.visible);
-    _emit();
-    _syncPoll();
-    await _persist();
+    await setVisible(!prefs.visible);
   }
 
   Future<void> setVisible(bool value) async {
-    if (!systemEnabled || prefs.visible == value) return;
+    if (prefs.visible == value) return;
     prefs = prefs.copyWith(visible: value);
     _emit();
     _syncPoll();

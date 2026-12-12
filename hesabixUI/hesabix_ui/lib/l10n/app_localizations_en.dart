@@ -33098,7 +33098,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aAiSettingsPagePetEnabledHint =>
-      'When on, the companion is shown by default on every business workspace. Users can still hide it with /pet.';
+      'When on, users can show the AI cat from chat settings. It stays hidden until they turn it on.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -55362,6 +55362,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiPetVisible => 'Show companion while I work';
+
+  @override
+  String get aiPetVisibleHint =>
+      'The cat is hidden until you turn it on. It then sits in the corner of the screen, and you can hide it with the close button.';
 
   @override
   String get aiPetNoActivity => 'No active AI tasks';

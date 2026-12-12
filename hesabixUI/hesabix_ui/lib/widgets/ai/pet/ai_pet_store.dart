@@ -10,7 +10,7 @@ class AiPetPrefs {
   final bool teaserDismissed;
 
   const AiPetPrefs({
-    this.visible = true,
+    this.visible = false,
     this.mini = false,
     this.size = 96,
     this.dx = 0,
@@ -63,7 +63,7 @@ abstract final class AiPetStore {
     final dx = prefs.getDouble(_k(businessId, 'dx'));
     final dy = prefs.getDouble(_k(businessId, 'dy'));
     return AiPetPrefs(
-      visible: prefs.getBool(_k(businessId, 'visible')) ?? true,
+      visible: prefs.getBool(_k(businessId, 'opt_in')) ?? false,
       mini: prefs.getBool(_k(businessId, 'mini')) ?? false,
       size: (prefs.getDouble(_k(businessId, 'size')) ?? defaultSize)
           .clamp(minSize, maxSize)
@@ -77,7 +77,8 @@ abstract final class AiPetStore {
 
   static Future<void> save(int businessId, AiPetPrefs value) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_k(businessId, 'visible'), value.visible);
+    await prefs.setBool(_k(businessId, 'opt_in'), value.visible);
+    await prefs.remove(_k(businessId, 'visible'));
     await prefs.setBool(_k(businessId, 'mini'), value.mini);
     await prefs.setDouble(_k(businessId, 'size'), value.size);
     await prefs.setBool(

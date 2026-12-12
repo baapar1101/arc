@@ -4,8 +4,13 @@ import 'package:hesabix_ui/widgets/ai/pet/ai_pet_layout.dart';
 import 'package:hesabix_ui/widgets/ai/pet/ai_pet_models.dart';
 import 'package:hesabix_ui/widgets/ai/pet/ai_pet_sprites.dart';
 import 'package:hesabix_ui/widgets/ai/pet/ai_pet_status.dart';
+import 'package:hesabix_ui/widgets/ai/pet/ai_pet_store.dart';
 
 void main() {
+  test('pet stays hidden until the user opts in', () {
+    expect(const AiPetPrefs().visible, isFalse);
+  });
+
   test('pet poll backs off when the API is failing', () {
     expect(
       aiPetPollInterval(busy: false, failStreak: 0),

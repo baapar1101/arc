@@ -33098,7 +33098,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get aAiSettingsPagePetEnabledHint =>
-      'که چالان وي، ملګری په تلواله ډول په ټولو سوداګرۍ پاڼو کې ښکاري. کاروونکي کولی شي د /pet له لارې پټ کړي.';
+      'که چالان وي، کاروونکي کولی شي پیشو له خبرو ترتیباتو ښکاره کړي. په تلواله پټه وي.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -55362,6 +55362,10 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get aiPetVisible => 'په پینل کې کار کولو مهال ملګری وښایئ';
+
+  @override
+  String get aiPetVisibleHint =>
+      'پیشو تر هغه پټه پاتې کېږي چې دا گزینه ونه چالانئ. بیا د پردې په کونج کې ښکاري او د تړلو تڼۍ یې پټوي.';
 
   @override
   String get aiPetNoActivity => 'د مرستیال لپاره فعال کار نشته';

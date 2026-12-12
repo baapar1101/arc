@@ -186,7 +186,7 @@ AI_PET_ENABLED_FOR_ALL_KEY = "ai_pet_enabled_for_all_businesses"
 
 
 def is_ai_pet_enabled_for_all(db: Session) -> bool:
-	"""همراه شناور AI روی پنل همه کسب‌وکارها؛ پیش‌فرض روشن."""
+	"""اجازهٔ نمایش همراه شناور AI در پنل کسب‌وکار؛ پیش‌فرض روشن است ولی کاربر باید آن را از چت فعال کند."""
 	raw = _get_setting_bool(db, AI_PET_ENABLED_FOR_ALL_KEY)
 	return True if raw is None else raw
 

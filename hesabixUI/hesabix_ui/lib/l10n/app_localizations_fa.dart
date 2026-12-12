@@ -32906,7 +32906,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aAiSettingsPagePetEnabledHint =>
-      'با روشن بودن، همراه به‌صورت پیش‌فرض روی صفحهٔ همه کسب‌وکارها دیده می‌شود. کاربران می‌توانند با /pet آن را مخفی کنند.';
+      'اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -55021,6 +55021,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiPetVisible => 'نمایش همراه هنگام کار در پنل';
+
+  @override
+  String get aiPetVisibleHint =>
+      'گربه تا وقتی این گزینه را روشن نکنید دیده نمی‌شود. بعد از روشن‌کردن در گوشهٔ صفحه می‌ماند و با دکمه بستن مخفی می‌شود.';
 
   @override
   String get aiPetNoActivity => 'کار فعالی برای دستیار نیست';
@@ -88731,7 +88735,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aAiSettingsPagePetEnabledHint =>
-      'با روشن بودن، همراه به‌صورت پیش‌فرض روی صفحهٔ همه کسب‌وکارها دیده می‌شود. کاربران می‌توانند با /pet آن را مخفی کنند.';
+      'اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
@@ -110820,6 +110824,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiPetVisible => 'نمایش همراه هنگام کار در پنل';
+
+  @override
+  String get aiPetVisibleHint =>
+      'گربه تا وقتی این گزینه را روشن نکنید دیده نمی‌شود. بعد از روشن‌کردن در گوشهٔ صفحه می‌ماند و با دکمه بستن مخفی می‌شود.';
 
   @override
   String get aiPetNoActivity => 'کار فعالی برای دستیار نیست';

@@ -49,6 +49,8 @@ import 'package:hesabix_ui/widgets/ai/ai_chat_last_session_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_location.dart';
 import 'package:hesabix_ui/widgets/ai/desktop/ai_chat_host.dart';
 import 'package:hesabix_ui/widgets/ai/desktop/ai_desktop_session.dart';
+import 'package:hesabix_ui/widgets/ai/pet/ai_pet_controller.dart';
+import 'package:hesabix_ui/widgets/ai/pet/ai_pet_settings_sheet.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_l10n.dart';
@@ -2632,6 +2634,15 @@ class _AIChatDialogState extends State<AIChatDialog> {
     );
   }
 
+  Future<void> _openPetSettings() async {
+    final controller = AiPetController.active;
+    if (controller == null || !mounted) return;
+    await showAiPetSettingsSheet(
+      context: context,
+      controller: controller,
+    );
+  }
+
   Future<void> _openVoiceSettings() async {
     await showModalBottomSheet<void>(
       context: context,
@@ -3082,6 +3093,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
               onKnowledge: _openKnowledgeSheet,
               onSkills: _openSkillsSheet,
               onVoiceSettings: _openVoiceSettings,
+              onPetSettings: widget.businessId != null ? _openPetSettings : null,
               onToggleFocus: () =>
                   setState(() => _focusChatMode = !_focusChatMode),
             ),
@@ -3176,6 +3188,7 @@ class _AiMoreMenu extends StatelessWidget {
   final VoidCallback onKnowledge;
   final VoidCallback onSkills;
   final VoidCallback onVoiceSettings;
+  final VoidCallback? onPetSettings;
   final VoidCallback? onToggleFocus;
 
   const _AiMoreMenu({
@@ -3191,6 +3204,7 @@ class _AiMoreMenu extends StatelessWidget {
     required this.onKnowledge,
     required this.onSkills,
     required this.onVoiceSettings,
+    this.onPetSettings,
     this.onToggleFocus,
   });
 
@@ -3223,6 +3237,9 @@ class _AiMoreMenu extends StatelessWidget {
             break;
           case _AiMenuAction.voice:
             onVoiceSettings();
+            break;
+          case _AiMenuAction.pet:
+            onPetSettings?.call();
             break;
           case _AiMenuAction.focus:
             onToggleFocus?.call();
@@ -3287,6 +3304,14 @@ class _AiMoreMenu extends StatelessWidget {
           value: _AiMenuAction.voice,
           child: _AiMenuItem(icon: Icons.tune_rounded, label: appL10n().aiChatVoiceSettings),
         ),
+        if (onPetSettings != null)
+          PopupMenuItem(
+            value: _AiMenuAction.pet,
+            child: _AiMenuItem(
+              icon: Icons.pets_rounded,
+              label: appL10n().aiPetSettingsTitle,
+            ),
+          ),
       ],
     );
   }
@@ -3300,6 +3325,7 @@ enum _AiMenuAction {
   knowledge,
   skills,
   voice,
+  pet,
   focus,
 }
 
