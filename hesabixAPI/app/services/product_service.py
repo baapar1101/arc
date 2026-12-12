@@ -35,10 +35,6 @@ from app.services.product_catalog_profile_service import (
     normalize_catalog_specifications,
     validate_catalog_profile_for_publish,
 )
-from app.services.product_inventory_tracking_sync import (
-    product_has_stale_inventory_tracking_lines,
-    sync_product_inventory_tracking_change,
-)
 from app.services.product_supplier_service import (
     load_product_suppliers,
     upsert_product_suppliers,
@@ -876,18 +872,7 @@ def update_product(
     # اگر code در fields_set نیست یا None است، مقدار قبلی را نگه می‌داریم
     code_to_update = code_value if 'code' in fields_set else None
 
-    old_track_inventory = bool(obj.track_inventory)
     old_track_expiry = bool(getattr(obj, "track_expiry", False))
-    new_track_inventory = (
-        bool(payload.track_inventory)
-        if 'track_inventory' in fields_set and payload.track_inventory is not None
-        else old_track_inventory
-    )
-    track_inventory_changed = (
-        'track_inventory' in fields_set
-        and payload.track_inventory is not None
-        and old_track_inventory != new_track_inventory
-    )
 
     # بررسی تغییر inventory_mode از bulk به unique
     old_inventory_mode = obj.inventory_mode or "bulk"
@@ -1048,23 +1033,9 @@ def update_product(
     if "suppliers" in fields_set:
         upsert_product_suppliers(db, product_id, business_id, payload.suppliers, auto_commit=False)
 
-    if track_inventory_changed or (
-        new_track_inventory
-        and product_has_stale_inventory_tracking_lines(
-            db,
-            business_id=business_id,
-            product_id=product_id,
-            expected_tracked=True,
-        )
-    ):
-        sync_product_inventory_tracking_change(
-            db,
-            business_id=business_id,
-            product_id=product_id,
-            old_track_inventory=old_track_inventory,
-            new_track_inventory=new_track_inventory,
-            user_id=user_id,
-        )
+    # کارت کالا دادهٔ اصلی است. فاکتور/حوالهٔ قطعی را اینجا بازنویسی نمی‌کنیم؛
+    # وگرنه خطای انبار یا لات کالای دیگر همان فاکتور، ذخیره را متوقف می‌کند
+    # و موجودی سال‌های قبل جابه‌جا می‌شود.
 
     if auto_commit:
         try:

@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest.mock import MagicMock
 
 from app.services.product_inventory_tracking_sync import (
@@ -38,48 +39,8 @@ def test_product_has_stale_inventory_tracking_lines_detects_mismatch() -> None:
     )
 
 
-def test_sync_skips_warehouse_required_without_failing_product_save(monkeypatch) -> None:
-    from app.core.responses import ApiError
-    from app.services.product_inventory_tracking_sync import sync_product_inventory_tracking_change
-
-    line = MagicMock()
-    line.extra_info = {"inventory_tracked": False}
-    document = MagicMock()
-    document.id = 9
-    document.is_proforma = False
-    monkeypatch.setattr(
-        "app.services.product_inventory_tracking_sync._invoice_lines_for_product",
-        lambda *args, **kwargs: [(line, document)],
-    )
-    monkeypatch.setattr(
-        "app.services.product_inventory_tracking_sync._set_line_inventory_tracked",
-        lambda *args, **kwargs: True,
-    )
-    def _raise_warehouse(*args, **kwargs):
-        raise ApiError("WAREHOUSE_REQUIRED", "WAREHOUSE_REQUIRED", http_status=400)
-
-    monkeypatch.setattr(
-        "app.services.product_inventory_tracking_sync._sync_invoice_warehouse_documents",
-        _raise_warehouse,
-    )
+def test_sync_does_not_rewrite_posted_documents_when_tracking_unchanged() -> None:
     db = MagicMock()
-    result = sync_product_inventory_tracking_change(
-        db,
-        business_id=1,
-        product_id=10,
-        old_track_inventory=True,
-        new_track_inventory=True,
-    )
-    assert result["changed"] is True
-    assert result["documents_synced"] == 0
-
-
-def test_sync_noop_when_already_consistent(monkeypatch) -> None:
-    db = MagicMock()
-    monkeypatch.setattr(
-        "app.services.product_inventory_tracking_sync._invoice_lines_for_product",
-        lambda *args, **kwargs: [],
-    )
     result = sync_product_inventory_tracking_change(
         db,
         business_id=1,
@@ -89,3 +50,45 @@ def test_sync_noop_when_already_consistent(monkeypatch) -> None:
     )
     assert result["changed"] is False
     assert result["lines_updated"] == 0
+    assert result["documents_synced"] == 0
+    db.query.assert_not_called()
+
+
+def test_sync_does_not_rewrite_posted_documents_when_tracking_toggled() -> None:
+    db = MagicMock()
+    result = sync_product_inventory_tracking_change(
+        db,
+        business_id=1,
+        product_id=10,
+        old_track_inventory=False,
+        new_track_inventory=True,
+        user_id=7,
+    )
+    assert result["changed"] is False
+    assert result["lines_updated"] == 0
+    assert result["documents_synced"] == 0
+    assert result.get("rewrote_history") is False
+    db.query.assert_not_called()
+    db.add.assert_not_called()
+    db.delete.assert_not_called()
+
+
+def test_sync_module_has_no_warehouse_rebuild_helpers() -> None:
+    src = Path(__file__).resolve().parents[1] / "app" / "services" / "product_inventory_tracking_sync.py"
+    text = src.read_text(encoding="utf-8")
+    assert "_create_warehouse_documents_for_invoice" not in text
+    assert "_remove_old_invoice_warehouse_documents" not in text
+    assert "_stamp_missing_invoice_warehouses" not in text
+    assert "_sync_invoice_warehouse_documents" not in text
+
+
+def test_update_product_does_not_call_inventory_history_sync() -> None:
+    path = Path(__file__).resolve().parents[1] / "app" / "services" / "product_service.py"
+    text = path.read_text(encoding="utf-8")
+    start = text.find("def update_product(")
+    assert start >= 0
+    end = text.find("\ndef ", start + 1)
+    body = text[start:end] if end >= 0 else text[start:]
+    assert "sync_product_inventory_tracking_change" not in body
+    assert "product_has_stale_inventory_tracking_lines" not in body
+    assert "from app.services.product_inventory_tracking_sync import" not in text
