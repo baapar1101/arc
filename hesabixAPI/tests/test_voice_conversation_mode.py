@@ -68,6 +68,23 @@ def test_unknown_model_uses_harmony_default():
 	assert normalize_realtime_model("gpt-realtime-2.1-mini") == "gpt-realtime-2.1-mini"
 
 
+def test_idle_cancel_is_not_a_voice_error():
+	from app.services.voice.realtime_lane import benign_realtime_error
+
+	assert benign_realtime_error(
+		{
+			"type": "error",
+			"error": {
+				"code": "response_cancel_not_active",
+				"message": "Cancellation failed: no active response found",
+			},
+		}
+	)
+	assert benign_realtime_error(
+		{"type": "error", "error": {"code": "invalid_api_key", "message": "bad key"}}
+	) is False
+
+
 def test_codex_access_token_carries_account_id():
 	import base64
 	import json

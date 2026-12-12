@@ -24,6 +24,20 @@ from app.services.voice.realtime_plan import RealtimePlan
 
 logger = logging.getLogger(__name__)
 
+
+def benign_realtime_error(event: dict[str, Any]) -> bool:
+	"""قطع وقتی پاسخی در جریان نیست خطا نیست؛ کلاینت در شروع ضبط همیشه لغو می‌فرستد."""
+	err = event.get("error") if isinstance(event.get("error"), dict) else {}
+	code = str(err.get("code") or "")
+	message = str(err.get("message") or event.get("message") or "").lower()
+	if code == "response_cancel_not_active":
+		return True
+	if "no active response" in message:
+		return True
+	if "truncate" in message or "audio_end_ms" in message:
+		return True
+	return False
+
 ToolHandler = Callable[[str], Awaitable[dict[str, Any]]]
 EventSender = Callable[[dict[str, Any]], Awaitable[None]]
 
@@ -154,6 +168,13 @@ class RealtimeLane:
 			await self._finish_tool(event)
 			return
 		if kind == "error":
+			if benign_realtime_error(event):
+				err = event.get("error") if isinstance(event.get("error"), dict) else {}
+				logger.debug(
+					"voice_realtime_benign code=%s",
+					err.get("code") or "",
+				)
+				return
 			err = event.get("error") if isinstance(event.get("error"), dict) else {}
 			await self._send_event(
 				{
