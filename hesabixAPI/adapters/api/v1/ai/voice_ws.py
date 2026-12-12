@@ -231,6 +231,7 @@ async def ai_voice_ws(websocket: WebSocket):
 	request_model: Optional[str] = None
 	execution_mode: Optional[str] = None
 	realtime_lane = None
+	not_started_sent = False
 	stt = None
 	tts = None
 	resolved_stt_code = ""
@@ -777,36 +778,50 @@ async def ai_voice_ws(websocket: WebSocket):
 							if payload.get("execution_mode")
 							else None
 						)
-						try:
-							stack = resolve_voice_stack(
-								db2,
-								VoiceResolveRequest(
-									business_id=int(business_id),
-									stt_code=str(payload.get("stt_code")).strip() if payload.get("stt_code") else None,
-									tts_code=str(payload.get("tts_code")).strip() if payload.get("tts_code") else None,
+						from app.services.voice.realtime_plan import plan_realtime
+
+						plan = plan_realtime(db2, int(business_id))
+						stack = None
+						# گفت‌وگوی زنده از نشست ChatGPT است و به کلید STT/TTS ابری نیاز ندارد.
+						if not plan.choice.uses_realtime:
+							try:
+								stack = resolve_voice_stack(
+									db2,
+									VoiceResolveRequest(
+										business_id=int(business_id),
+										stt_code=str(payload.get("stt_code")).strip() if payload.get("stt_code") else None,
+										tts_code=str(payload.get("tts_code")).strip() if payload.get("tts_code") else None,
+									),
+								)
+							except ApiError as exc:
+								await send_event(
+									{"type": "error", "error": exc.error_code, "message": exc.message}
+								)
+								session_id = None
+								business_id = None
+								continue
+						if stack is not None:
+							stt = stack.stt
+							tts = StreamingTTS(
+								TTSConfig(
+									engine=stack.tts_provider,
+									language=stack.language,
+									output_sample_rate_hz=int(settings.voice_tts_output_sample_rate_hz),
+									frame_ms=int(settings.voice_tts_frame_ms),
 								),
+								stack.tts_engine,
 							)
-						except ApiError as exc:
-							await send_event(
-								{"type": "error", "error": exc.error_code, "message": exc.message}
-							)
-							session_id = None
-							business_id = None
-							continue
-						stt = stack.stt
-						tts = StreamingTTS(
-							TTSConfig(
-								engine=stack.tts_provider,
-								language=stack.language,
-								output_sample_rate_hz=int(settings.voice_tts_output_sample_rate_hz),
-								frame_ms=int(settings.voice_tts_frame_ms),
-							),
-							stack.tts_engine,
-						)
-						resolved_stt_code = stack.stt_code
-						resolved_tts_code = stack.tts_code
-						tts_engine = stack.tts_provider
-						dummy_tts = stack.dummy_tts
+							resolved_stt_code = stack.stt_code
+							resolved_tts_code = stack.tts_code
+							tts_engine = stack.tts_provider
+							dummy_tts = stack.dummy_tts
+						else:
+							stt = None
+							tts = None
+							resolved_stt_code = ""
+							resolved_tts_code = ""
+							tts_engine = "realtime"
+							dummy_tts = False
 
 					cancel_event.clear()
 					vad.reset()
@@ -820,10 +835,7 @@ async def ai_voice_ws(websocket: WebSocket):
 					try:
 						from app.services.voice.realtime_agent import speak_with_agent
 						from app.services.voice.realtime_lane import open_realtime_lane
-						from app.services.voice.realtime_plan import plan_realtime
 
-						with get_db_session() as db_plan:
-							plan = plan_realtime(db_plan, int(business_id))
 						if plan.choice.uses_realtime:
 							async def _on_tool(request_text: str) -> dict:
 								return await speak_with_agent(
@@ -857,6 +869,38 @@ async def ai_voice_ws(websocket: WebSocket):
 							await realtime_lane.close()
 							realtime_lane = None
 						voice_engine = "pipeline"
+					if voice_engine != "realtime" and stack is None:
+						try:
+							with get_db_session() as db_stack:
+								stack = resolve_voice_stack(
+									db_stack,
+									VoiceResolveRequest(
+										business_id=int(business_id),
+										stt_code=str(payload.get("stt_code")).strip() if payload.get("stt_code") else None,
+										tts_code=str(payload.get("tts_code")).strip() if payload.get("tts_code") else None,
+									),
+								)
+							stt = stack.stt
+							tts = StreamingTTS(
+								TTSConfig(
+									engine=stack.tts_provider,
+									language=stack.language,
+									output_sample_rate_hz=int(settings.voice_tts_output_sample_rate_hz),
+									frame_ms=int(settings.voice_tts_frame_ms),
+								),
+								stack.tts_engine,
+							)
+							resolved_stt_code = stack.stt_code
+							resolved_tts_code = stack.tts_code
+							tts_engine = stack.tts_provider
+							dummy_tts = stack.dummy_tts
+						except ApiError as exc:
+							await send_event(
+								{"type": "error", "error": exc.error_code, "message": exc.message}
+							)
+							session_id = None
+							business_id = None
+							continue
 					if voice_engine != "realtime" and deps_missing:
 						await send_event(
 							{
@@ -871,6 +915,7 @@ async def ai_voice_ws(websocket: WebSocket):
 						session_id = None
 						business_id = None
 						continue
+					not_started_sent = False
 					await send_event(
 						{
 							"type": "started",
@@ -919,8 +964,11 @@ async def ai_voice_ws(websocket: WebSocket):
 			# audio frames — حتی اگر کلاینت webm اعلام کرده، PCM باینری را هم بپذیر
 			if msg_type == "websocket.receive" and message.get("bytes") is not None:
 				if session_id is None or business_id is None:
-					await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
+					if not not_started_sent:
+						not_started_sent = True
+						await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
 					continue
+				not_started_sent = False
 
 				frame = message["bytes"]
 				last_activity_time = time.time()
