@@ -243,6 +243,7 @@ async def ai_voice_ws(websocket: WebSocket):
 	ACTIVITY_TIMEOUT_SECONDS = 300  # 5 minutes inactivity timeout
 	request_model: Optional[str] = None
 	execution_mode: Optional[str] = None
+	realtime_lane = None
 	stt = None
 	tts = None
 	resolved_stt_code = ""
@@ -285,6 +286,12 @@ async def ai_voice_ws(websocket: WebSocket):
 				len(vad_event.utterance_pcm),
 			)
 			_schedule_utterance(vad_event.utterance_pcm)
+
+	async def _ingest_audio(frame: bytes) -> None:
+		if realtime_lane is not None:
+			await realtime_lane.append_client_pcm(frame)
+			return
+		_process_audio_frame(frame)
 
 	async def _send_audio_frame(pcm_frame: bytes, capture: bytearray | None) -> None:
 		if capture is not None:
@@ -659,7 +666,7 @@ async def ai_voice_ws(websocket: WebSocket):
 					if session_id is None or business_id is None:
 						await send_event({"type": "error", "error": "NOT_STARTED", "message": tr.t("VOICE_SEND_START_FIRST", default="Send the start message first")})
 						continue
-					_process_audio_frame(frame)
+					await _ingest_audio(frame)
 					continue
 
 				if action == "audio_webm":
@@ -683,7 +690,7 @@ async def ai_voice_ws(websocket: WebSocket):
 						chunk = base64.b64decode(b64)
 						pcm = webm_decoder.feed(chunk)
 						if pcm:
-							_process_audio_frame(pcm)
+							await _ingest_audio(pcm)
 					except Exception as exc:
 						logger.warning("audio_webm decode failed: %s", exc)
 					continue
@@ -797,11 +804,62 @@ async def ai_voice_ws(websocket: WebSocket):
 
 					cancel_event.clear()
 					vad.reset()
+					voice_engine = "pipeline"
+					realtime_provider = None
+					realtime_model = None
+					realtime_fallback = None
+					if realtime_lane is not None:
+						await realtime_lane.close()
+						realtime_lane = None
+					try:
+						from app.services.voice.realtime_agent import speak_with_agent
+						from app.services.voice.realtime_lane import open_realtime_lane
+						from app.services.voice.realtime_plan import plan_realtime
+
+						with get_db_session() as db_plan:
+							plan = plan_realtime(db_plan, int(business_id))
+						if plan.choice.uses_realtime:
+							async def _on_tool(request_text: str) -> dict:
+								return await speak_with_agent(
+									user=user,
+									api_key_id=api_key_id or 0,
+									locale=locale,
+									business_id=int(business_id),
+									session_id=int(session_id),
+									request_text=request_text,
+									request_model=request_model,
+									execution_mode=execution_mode,
+									send_event=send_event,
+									tr=tr,
+								)
+
+							realtime_lane = await open_realtime_lane(
+								plan,
+								safety_id=f"user-{user.id}",
+								client_rate=audio_sample_rate,
+								on_tool=_on_tool,
+								send_event=send_event,
+								send_pcm=lambda pcm: _send_audio_frame(pcm, None),
+							)
+							voice_engine = "realtime"
+							realtime_provider = plan.choice.provider
+							realtime_model = plan.choice.model
+					except Exception as exc:
+						logger.warning("voice_realtime_fallback err=%s", exc)
+						realtime_fallback = str(exc)
+						if realtime_lane is not None:
+							await realtime_lane.close()
+							realtime_lane = None
+						voice_engine = "pipeline"
 					await send_event(
 						{
 							"type": "started",
 							"session_id": session_id,
 							"business_id": business_id,
+							"engine": voice_engine,
+							"realtime_provider": realtime_provider,
+							"realtime_model": realtime_model,
+							"realtime_fallback": realtime_fallback,
 							"audio_transport": audio_transport,
 							"data_collection": {
 								"enabled": bool(settings.voice_data_collection_enabled),
@@ -823,10 +881,15 @@ async def ai_voice_ws(websocket: WebSocket):
 
 				if action == "barge_in":
 					cancel_event.set()
+					if realtime_lane is not None:
+						await realtime_lane.barge_in()
 					await send_event({"type": "barge_in_ack"})
 					continue
 
 				if action == "stop":
+					if realtime_lane is not None:
+						await realtime_lane.close()
+						realtime_lane = None
 					await send_event({"type": "stopped"})
 					break
 
@@ -841,7 +904,7 @@ async def ai_voice_ws(websocket: WebSocket):
 
 				frame = message["bytes"]
 				last_activity_time = time.time()
-				_process_audio_frame(frame)
+				await _ingest_audio(frame)
 				continue
 
 			if msg_type == "websocket.disconnect":
@@ -850,6 +913,11 @@ async def ai_voice_ws(websocket: WebSocket):
 	except WebSocketDisconnect:
 		pass
 	finally:
+		try:
+			if realtime_lane is not None:
+				await realtime_lane.close()
+		except Exception:
+			pass
 		try:
 			await session_guard.release()
 		except Exception:

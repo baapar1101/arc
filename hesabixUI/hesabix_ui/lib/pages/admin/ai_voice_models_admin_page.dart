@@ -23,6 +23,16 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
   String? _error;
   List<AIVoiceModelItem> _models = [];
   bool _allowCloud = false;
+  String _conversationMode = 'pipeline';
+  String _realtimeUpstream = 'auto';
+  String _realtimeModel = 'gpt-realtime-2.1';
+  bool _chatgptConfigured = false;
+  String? _chatgptEmail;
+  bool _openaiReady = false;
+  final TextEditingController _cookieCtrl = TextEditingController();
+  final TextEditingController _proxyCtrl = TextEditingController();
+  final TextEditingController _rewriteCtrl = TextEditingController();
+  final TextEditingController _upstreamCtrl = TextEditingController();
 
   @override
   void initState() {
@@ -46,6 +56,18 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
         _models = results[0] as List<AIVoiceModelItem>;
         final policy = results[1] as Map<String, dynamic>;
         _allowCloud = policy['allow_cloud_audio'] == true;
+        _conversationMode = policy['conversation_mode'] as String? ?? 'pipeline';
+        _realtimeUpstream = policy['realtime_upstream'] as String? ?? 'auto';
+        _realtimeModel = policy['realtime_model_code'] as String? ?? 'gpt-realtime-2.1';
+        _openaiReady = policy['openai_api_ready'] == true;
+        _proxyCtrl.text = policy['voice_openai_proxy'] as String? ?? '';
+        _rewriteCtrl.text = policy['voice_openai_rewrite_host'] as String? ?? '';
+        _upstreamCtrl.text = policy['voice_openai_upstream_host'] as String? ?? '';
+        final chatgpt = policy['chatgpt'];
+        if (chatgpt is Map) {
+          _chatgptConfigured = chatgpt['configured'] == true;
+          _chatgptEmail = chatgpt['email'] as String?;
+        }
         _loading = false;
       });
     } catch (e) {
@@ -64,6 +86,69 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
       final created = result['created'] ?? 0;
       SnackBarHelper.show(context, message: '$created مدل ایجاد شد');
       await _load();
+    } catch (e) {
+      if (!mounted) return;
+      SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
+    }
+  }
+
+  @override
+  void dispose() {
+    _cookieCtrl.dispose();
+    _proxyCtrl.dispose();
+    _rewriteCtrl.dispose();
+    _upstreamCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveConversation(String mode) async {
+    try {
+      await _aiService.updateAdminVoicePolicy({'conversation_mode': mode});
+      if (!mounted) return;
+      setState(() => _conversationMode = mode);
+    } catch (e) {
+      if (!mounted) return;
+      SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
+    }
+  }
+
+  Future<void> _saveUpstream(String upstream) async {
+    try {
+      await _aiService.updateAdminVoicePolicy({'realtime_upstream': upstream});
+      if (!mounted) return;
+      setState(() => _realtimeUpstream = upstream);
+    } catch (e) {
+      if (!mounted) return;
+      SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
+    }
+  }
+
+  Future<void> _saveRealtimeModel(String model) async {
+    try {
+      await _aiService.updateAdminVoicePolicy({'realtime_model_code': model});
+      if (!mounted) return;
+      setState(() => _realtimeModel = model);
+    } catch (e) {
+      if (!mounted) return;
+      SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
+    }
+  }
+
+  Future<void> _saveCookie() async {
+    final cookie = _cookieCtrl.text.trim();
+    if (cookie.isEmpty) {
+      SnackBarHelper.showError(context, message: 'کوکی نشست را وارد کنید');
+      return;
+    }
+    try {
+      final status = await _aiService.saveAdminChatGptVoiceSession(cookie);
+      if (!mounted) return;
+      _cookieCtrl.clear();
+      setState(() {
+        _chatgptConfigured = status['configured'] == true;
+        _chatgptEmail = status['email'] as String?;
+      });
+      SnackBarHelper.show(context, message: 'نشست ChatGPT ذخیره شد');
     } catch (e) {
       if (!mounted) return;
       SnackBarHelper.showError(context, message: ErrorExtractor.forContext(e, context));
@@ -340,6 +425,138 @@ class _AIVoiceModelsAdminPageState extends State<AIVoiceModelsAdminPage> {
                       value: _allowCloud,
                       onChanged: _toggleCloud,
                     ),
+                    const SizedBox(height: 8),
+                    SwitchListTile(
+                      title: const Text('گفت‌وگوی زنده با ChatGPT / GPT'),
+                      subtitle: Text(
+                        _conversationMode == 'realtime'
+                            ? 'Realtime روشن است. اگر نشست یا کلید API نباشد، همان خط لولهٔ فعلی اجرا می‌شود.'
+                            : 'خط لولهٔ فعلی (STT و TTS) روشن است.',
+                      ),
+                      value: _conversationMode == 'realtime',
+                      onChanged: (value) => _saveConversation(value ? 'realtime' : 'pipeline'),
+                    ),
+                    if (_conversationMode == 'realtime') ...[
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        value: _realtimeUpstream,
+                        decoration: const InputDecoration(
+                          labelText: 'مسیر Realtime',
+                          helperText: 'خودکار: اول نشست ChatGPT، بعد کلید API مدل GPT',
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'auto', child: Text('خودکار (ChatGPT سپس GPT API)')),
+                          DropdownMenuItem(value: 'chatgpt', child: Text('فقط نشست ChatGPT')),
+                          DropdownMenuItem(value: 'api', child: Text('فقط کلید API')),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) _saveUpstream(value);
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        value: _realtimeModel,
+                        decoration: const InputDecoration(labelText: 'مدل GPT Realtime'),
+                        items: const [
+                          DropdownMenuItem(value: 'gpt-realtime-2.1', child: Text('gpt-realtime-2.1')),
+                          DropdownMenuItem(value: 'gpt-realtime-2.1-mini', child: Text('gpt-realtime-2.1-mini')),
+                          DropdownMenuItem(value: 'gpt-realtime', child: Text('gpt-realtime')),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) _saveRealtimeModel(value);
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'ChatGPT: ${_chatgptConfigured ? (_chatgptEmail ?? 'ذخیره شده') : 'نشست ندارد'}'
+                        ' · API: ${_openaiReady ? 'آماده' : 'کلید OpenAI نیست'}',
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _proxyCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'پروکسی خروج',
+                          helperText: 'مثل socks5h://127.0.0.1:1080 یا http://127.0.0.1:10809',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _rewriteCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'میزبان بازنویسی OpenAI',
+                          helperText: 'اگر درگاه خودتان است، مثل openai.example.com. درخواست مستقیم به openai.com نمی‌رود.',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _upstreamCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Host بالادست',
+                          helperText: 'فقط وقتی درگاه به هدر Host اصلی نیاز دارد.',
+                        ),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton(
+                          onPressed: () async {
+                            try {
+                              await _aiService.updateAdminVoicePolicy({
+                                'voice_openai_proxy': _proxyCtrl.text.trim(),
+                                'voice_openai_rewrite_host': _rewriteCtrl.text.trim(),
+                                'voice_openai_upstream_host': _upstreamCtrl.text.trim(),
+                              });
+                              if (!mounted) return;
+                              SnackBarHelper.show(context, message: 'پروکسی صوت ذخیره شد');
+                            } catch (e) {
+                              if (!mounted) return;
+                              SnackBarHelper.showError(
+                                context,
+                                message: ErrorExtractor.forContext(e, context),
+                              );
+                            }
+                          },
+                          child: const Text('ذخیرهٔ پروکسی'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _cookieCtrl,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'کوکی نشست ChatGPT',
+                          helperText: 'فقط وقتی می‌خواهید هزینه از اشتراک ChatGPT کم شود. کلید API مدل GPT جداگانه در تنظیمات هوش مصنوعی است.',
+                        ),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Wrap(
+                          spacing: 8,
+                          children: [
+                            TextButton(onPressed: _saveCookie, child: const Text('ذخیرهٔ نشست')),
+                            if (_chatgptConfigured)
+                              TextButton(
+                                onPressed: () async {
+                                  try {
+                                    final status = await _aiService.saveAdminChatGptVoiceSession('');
+                                    if (!mounted) return;
+                                    setState(() {
+                                      _chatgptConfigured = status['configured'] == true;
+                                      _chatgptEmail = status['email'] as String?;
+                                    });
+                                  } catch (e) {
+                                    if (!mounted) return;
+                                    SnackBarHelper.showError(
+                                      context,
+                                      message: ErrorExtractor.forContext(e, context),
+                                    );
+                                  }
+                                },
+                                child: const Text('پاک کردن نشست'),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     if (_models.isEmpty)
                       Padding(

@@ -203,6 +203,15 @@ class AIService {
     return Map<String, dynamic>.from(body['data'] as Map);
   }
 
+  Future<Map<String, dynamic>> saveAdminChatGptVoiceSession(String cookie) async {
+    final res = await _api.put<Map<String, dynamic>>(
+      '/api/v1/admin/ai/voice-models/chatgpt-session',
+      data: {'cookie': cookie},
+    );
+    final body = res.data as Map<String, dynamic>;
+    return Map<String, dynamic>.from(body['data'] as Map);
+  }
+
   Future<Map<String, dynamic>> updateAdminVoicePolicy(
     Map<String, dynamic> data,
   ) async {

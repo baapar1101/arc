@@ -45,6 +45,9 @@ class AIVoicePolicy(Base):
 	allow_cloud_audio: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 	default_stt_code: Mapped[str | None] = mapped_column(String(80), nullable=True)
 	default_tts_code: Mapped[str | None] = mapped_column(String(80), nullable=True)
+	conversation_mode: Mapped[str] = mapped_column(String(20), nullable=False, default="pipeline", server_default="pipeline")
+	realtime_upstream: Mapped[str] = mapped_column(String(20), nullable=False, default="auto", server_default="auto")
+	realtime_model_code: Mapped[str | None] = mapped_column(String(80), nullable=True)
 	updated_at: Mapped[datetime] = mapped_column(
 		DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
 	)

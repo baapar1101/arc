@@ -137,6 +137,9 @@ class Settings(BaseSettings):
 	redis_db: int = 0
 	redis_password: str | None = None
 
+	# Read-only source checkout for Grok Build ticket replies (not the live app tree).
+	hesabix_support_src_dir: str = "/opt/hesabix/support-src"
+
 	# Softphone Media Edge
 	# api = workerهای عمومی (بدون media_hub زنده)
 	# media_edge = نود واحد Softphone (uvicorn --workers 1)
@@ -194,6 +197,10 @@ class Settings(BaseSettings):
 	voice_data_collection_enabled: bool = False
 	voice_data_collection_dir: str = Field(default_factory=lambda: str(voice_data_dir()))
 	voice_max_concurrent_sessions_per_user: int = 2
+	# خروج Realtime. خالی یعنی از system_settings و بعد HTTPS_PROXY.
+	voice_openai_proxy: str = ""
+	voice_openai_rewrite_host: str = ""
+	voice_openai_upstream_host: str = ""
 	voice_stt_max_seconds: int = 30
 
 	@property
