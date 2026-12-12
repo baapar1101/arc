@@ -68,6 +68,25 @@ def test_unknown_model_uses_harmony_default():
 	assert normalize_realtime_model("gpt-realtime-2.1-mini") == "gpt-realtime-2.1-mini"
 
 
+def test_codex_access_token_carries_account_id():
+	import base64
+	import json
+
+	from app.services.voice.realtime_connect import bearer_web_session
+
+	payload = {
+		"https://api.openai.com/auth": {
+			"chatgpt_account_id": "acc-1",
+			"chatgpt_plan_type": "plus",
+		}
+	}
+	body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+	web = bearer_web_session(f"eyJhbGciOiJub25lIn0.{body}.sig")
+	assert web["account_id"] == "acc-1"
+	assert web["plan_type"] == "plus"
+	assert web["access_token"].startswith("eyJ")
+
+
 def test_realtime_url_pins_gpt_model():
 	url = realtime_ws_url("https://api.openai.com/v1", "gpt-realtime-2.1")
 	assert url.startswith("wss://api.openai.com/v1/realtime?")

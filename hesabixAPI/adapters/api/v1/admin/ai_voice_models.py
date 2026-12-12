@@ -134,30 +134,54 @@ async def save_chatgpt_voice_session(
 	from app.services.voice.chatgpt_voice_store import (
 		clear_chatgpt_session,
 		public_chatgpt_status,
+		save_chatgpt_access_token,
 		save_chatgpt_cookie,
 	)
-	from app.services.voice.realtime_connect import RealtimeConnectError, fetch_chatgpt_access_token
+	from app.services.voice.realtime_connect import (
+		RealtimeConnectError,
+		bearer_web_session,
+		fetch_chatgpt_access_token,
+	)
 
 	cookie = str(payload.get("cookie") or "").strip()
-	if not cookie:
+	access_token = str(payload.get("access_token") or "").strip()
+	if not cookie and not access_token:
 		clear_chatgpt_session(db)
 		db.commit()
 		return success_response(public_chatgpt_status(db), request, "CHATGPT_SESSION_CLEARED")
+	if access_token and not cookie:
+		web = bearer_web_session(access_token)
+		if not web.get("account_id"):
+			raise ApiError("CHATGPT_SESSION_INVALID", "CHATGPT_SESSION_INVALID", http_status=400)
+		save_chatgpt_access_token(
+			db,
+			access_token,
+			{
+				"ok": True,
+				"email": None,
+				"plan_type": web.get("plan_type"),
+				"account_id": web.get("account_id"),
+				"source": "access_token",
+				"error": None,
+			},
+		)
+		db.commit()
+		return success_response(public_chatgpt_status(db), request, "CHATGPT_SESSION_SAVED")
 	try:
 		web = await fetch_chatgpt_access_token(cookie)
 	except RealtimeConnectError as exc:
 		raise ApiError("CHATGPT_SESSION_INVALID", str(exc), http_status=400) from exc
-	save_chatgpt_cookie(
-		db,
-		cookie,
-		{
-			"ok": True,
-			"email": web.get("email"),
-			"plan_type": web.get("plan_type"),
-			"account_id": web.get("account_id"),
-			"error": None,
-		},
-	)
+	meta = {
+		"ok": True,
+		"email": web.get("email"),
+		"plan_type": web.get("plan_type"),
+		"account_id": web.get("account_id"),
+		"source": "cookie",
+		"error": None,
+	}
+	save_chatgpt_cookie(db, cookie, meta)
+	if web.get("access_token"):
+		save_chatgpt_access_token(db, str(web["access_token"]))
 	db.commit()
 	return success_response(public_chatgpt_status(db), request, "CHATGPT_SESSION_SAVED")
 

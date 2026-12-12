@@ -209,6 +209,7 @@ async def open_realtime_lane(
 		plan.choice,
 		safety_id=safety_id,
 		chatgpt_cookie=plan.chatgpt_cookie,
+		chatgpt_access_token=plan.chatgpt_access_token,
 		api_key=plan.api_key,
 		api_base=plan.api_base,
 		proxy=plan.proxy,

@@ -8,7 +8,11 @@ from sqlalchemy.orm import Session
 
 from app.core.responses import ApiError
 from app.services.ai.ai_provider_service import resolve_provider_connection
-from app.services.voice.chatgpt_voice_store import chatgpt_cookie_configured, load_chatgpt_cookie
+from app.services.voice.chatgpt_voice_store import (
+	chatgpt_cookie_configured,
+	load_chatgpt_access_token,
+	load_chatgpt_cookie,
+)
 from app.services.voice.conversation_mode import ConversationChoice, choose_conversation
 from app.services.voice.voice_catalog import cloud_audio_allowed
 from adapters.db.repositories.ai_voice_model_repository import AIVoicePolicyRepository
@@ -18,6 +22,7 @@ from adapters.db.repositories.ai_voice_model_repository import AIVoicePolicyRepo
 class RealtimePlan:
 	choice: ConversationChoice
 	chatgpt_cookie: str
+	chatgpt_access_token: str
 	api_key: str
 	api_base: str | None
 	proxy: object | None = None
@@ -44,20 +49,23 @@ def plan_realtime(db: Session, business_id: int) -> RealtimePlan:
 	mode, upstream, model = _policy_fields(db)
 	allow_cloud = cloud_audio_allowed(db, business_id)
 	cookie = load_chatgpt_cookie(db)
+	access_token = load_chatgpt_access_token(db)
 	api_ready, api_key, api_base = openai_api_ready(db)
 	choice = choose_conversation(
 		mode=mode,
 		upstream=upstream,
 		allow_cloud=allow_cloud,
-		chatgpt_ready=bool(cookie),
+		chatgpt_ready=bool(cookie or access_token),
 		api_ready=api_ready,
 		model=model,
 	)
 	from app.services.voice.voice_proxy import load_voice_proxy
 
+	use_chatgpt = choice.provider == "chatgpt"
 	return RealtimePlan(
 		choice=choice,
-		chatgpt_cookie=cookie if choice.provider == "chatgpt" else "",
+		chatgpt_cookie=cookie if use_chatgpt else "",
+		chatgpt_access_token=access_token if use_chatgpt else "",
 		api_key=api_key if choice.provider == "api" else "",
 		api_base=api_base if choice.provider == "api" else None,
 		proxy=load_voice_proxy(db),

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 from dataclasses import dataclass
@@ -282,11 +283,42 @@ async def create_client_secret(
 	return secret
 
 
+def account_from_access_token(token: str) -> dict[str, Any]:
+	"""شناسهٔ حساب را از خود توکن می‌خواند. امضا اینجا بررسی نمی‌شود."""
+	parts = (token or "").split(".")
+	if len(parts) < 2:
+		return {}
+	payload = parts[1]
+	payload += "=" * (-len(payload) % 4)
+	try:
+		claims = json.loads(base64.urlsafe_b64decode(payload.encode("ascii")))
+	except (ValueError, json.JSONDecodeError):
+		return {}
+	auth = claims.get("https://api.openai.com/auth")
+	if not isinstance(auth, dict):
+		auth = {}
+	return {
+		"account_id": str(auth.get("chatgpt_account_id") or claims.get("chatgpt_account_id") or "") or None,
+		"plan_type": str(auth.get("chatgpt_plan_type") or "") or None,
+	}
+
+
+def bearer_web_session(token: str, account_id: str | None = None) -> dict[str, Any]:
+	claims = account_from_access_token(token)
+	return {
+		"access_token": token.strip(),
+		"email": None,
+		"plan_type": claims.get("plan_type"),
+		"account_id": (account_id or "").strip() or claims.get("account_id"),
+	}
+
+
 async def connect_choice(
 	choice: ConversationChoice,
 	*,
 	safety_id: str,
 	chatgpt_cookie: str = "",
+	chatgpt_access_token: str = "",
 	api_key: str = "",
 	api_base: str | None = None,
 	proxy=None,
@@ -296,7 +328,19 @@ async def connect_choice(
 	cfg = _proxy_cfg(proxy)
 	url = realtime_ws_url(api_base, choice.model, rewrite_host=cfg.rewrite_host)
 	if choice.provider == UPSTREAM_CHATGPT:
-		web = await fetch_chatgpt_access_token(chatgpt_cookie, proxy=cfg)
+		web: dict[str, Any] | None = None
+		if (chatgpt_cookie or "").strip():
+			try:
+				web = await fetch_chatgpt_access_token(chatgpt_cookie, proxy=cfg)
+			except RealtimeConnectError:
+				if not (chatgpt_access_token or "").strip():
+					raise
+				logger.warning("chatgpt_cookie_failed_using_stored_token")
+		if web is None:
+			token = (chatgpt_access_token or "").strip()
+			if not token:
+				raise RealtimeConnectError("CHATGPT_SESSION_NOT_CONFIGURED")
+			web = bearer_web_session(token)
 		try:
 			secret = await create_client_secret(
 				access_token=web["access_token"],
