@@ -9924,7 +9924,7 @@ class AppLocalizationsPs extends AppLocalizations {
   String get workflowConfigInvalidJson => 'ناسم JSON';
 
   @override
-  String get workflowConfigJsonHint => '\'$"key": "value"\'';
+  String get workflowConfigJsonHint => '{\"key\": \"value\"}';
 
   @override
   String get workflowConfigCash => 'نقد';
@@ -16985,7 +16985,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get apiKeyScopeHint =>
-      'اختیاري - مثال: \'$'"read": true, "write": false'\'';
+      'اختیاري - مثال: {\"read\": true, \"write\": false}';
 
   @override
   String get apiKeyIPsLabel => 'لیست IP ونه مجاز';
