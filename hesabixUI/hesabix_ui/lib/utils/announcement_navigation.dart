@@ -121,6 +121,10 @@ class AnnouncementNavigation {
     final annId = parseAnnouncementId(normalized['id']);
     final route = resolveDeepLink(normalized, isSupportOperator: isSupportOperator);
     final isRead = normalized['is_read'] == true;
+    // Capture the router before any await or dialog pop. The bell menu passes
+    // the dialog context, which is unmounted once the dialog closes, and
+    // `context.go` would then be skipped.
+    final router = context.mounted ? GoRouter.maybeOf(context) : null;
 
     if (annId != null && !isRead) {
       try {
@@ -138,7 +142,9 @@ class AnnouncementNavigation {
 
     if (route != null && route.isNotEmpty) {
       onBeforeNavigate?.call();
-      if (context.mounted) {
+      if (router != null) {
+        router.go(route);
+      } else if (context.mounted) {
         context.go(route);
       }
       return true;

@@ -65,6 +65,9 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
   SupportTicket? _selectedTicket;
   bool _selectedTicketLoading = false;
   int? _selectedTicketId;
+  int _ticketLoadSeq = 0;
+  int? _appliedRouteTicketId;
+  GoRouter? _router;
 
   SupportRealtimeService? _realtime;
   Timer? _pollTimer;
@@ -86,20 +89,73 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
     _connectRealtime();
     final ticketId = widget.initialTicketId;
     if (ticketId != null && ticketId > 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final wide = MediaQuery.sizeOf(context).width >= kOperatorSplitBreakpoint;
-        if (wide) {
-          _openTicketInSplitView(ticketId);
-        } else {
-          context.push('/user/profile/operator/tickets/$ticketId');
-        }
-      });
+      _scheduleRouteTicket(ticketId);
     }
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final router = GoRouter.maybeOf(context);
+    if (identical(router, _router)) return;
+    _router?.routerDelegate.removeListener(_onRouterChanged);
+    _router = router;
+    _router?.routerDelegate.addListener(_onRouterChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant OperatorTicketsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final ticketId = widget.initialTicketId;
+    if (ticketId == null || ticketId <= 0) return;
+    if (ticketId == oldWidget.initialTicketId) return;
+    // go_router reuses this State when only ?ticket= changes (page key is the path).
+    _scheduleRouteTicket(ticketId);
+  }
+
+  void _onRouterChanged() {
+    final uri = _router?.routerDelegate.currentConfiguration.uri;
+    if (uri == null || uri.path != '/user/profile/operator') return;
+    final ticketId = int.tryParse(uri.queryParameters['ticket'] ?? '');
+    if (ticketId == null || ticketId <= 0) return;
+    _scheduleRouteTicket(ticketId);
+  }
+
+  void _scheduleRouteTicket(int ticketId) {
+    if (ticketId == _appliedRouteTicketId) return;
+    _appliedRouteTicketId = ticketId;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_appliedRouteTicketId != ticketId) return;
+      _openTicketFromRoute(ticketId);
+    });
+  }
+
+  void _openTicketFromRoute(int ticketId) {
+    if (MediaQuery.sizeOf(context).width >= kOperatorSplitBreakpoint) {
+      _openTicketInSplitView(ticketId, refreshIfOpen: true);
+      return;
+    }
+    final path = GoRouterState.of(context).uri.path;
+    final detailPath = '/user/profile/operator/tickets/$ticketId';
+    if (path == detailPath) return;
+    context.push(detailPath);
+  }
+
+  void _syncTicketQuery(int ticketId) {
+    if (!mounted) return;
+    final uri = GoRouterState.of(context).uri;
+    if (uri.path != '/user/profile/operator') return;
+    final current = int.tryParse(uri.queryParameters['ticket'] ?? '');
+    if (current == ticketId) return;
+    final params = Map<String, String>.from(uri.queryParameters);
+    params['ticket'] = '$ticketId';
+    context.go(uri.replace(queryParameters: params).toString());
+  }
+
+  @override
   void dispose() {
+    _router?.routerDelegate.removeListener(_onRouterChanged);
     _pollTimer?.cancel();
     _refreshThrottle?.cancel();
     _realtime?.disconnect();
@@ -254,13 +310,21 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
     if (ticketId is! int) return;
     if (_isWide) {
       _openTicketInSplitView(ticketId);
+      _syncTicketQuery(ticketId);
       return;
     }
     context.push('/user/profile/operator/tickets/$ticketId');
   }
 
-  Future<void> _openTicketInSplitView(int ticketId) async {
-    if (_selectedTicketId == ticketId && _selectedTicket != null) return;
+  Future<void> _openTicketInSplitView(int ticketId, {bool refreshIfOpen = false}) async {
+    if (_selectedTicketId == ticketId && _selectedTicketLoading) return;
+    if (_selectedTicketId == ticketId && _selectedTicket != null) {
+      if (refreshIfOpen) {
+        await _reloadSelectedTicket();
+      }
+      return;
+    }
+    final requestId = ++_ticketLoadSeq;
     final previousId = _selectedTicketId;
     _safeSetState(() {
       _selectedTicketId = ticketId;
@@ -273,18 +337,18 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
     _realtime?.subscribeTicket(ticketId);
     try {
       final ticket = await _supportService.getOperatorTicket(ticketId);
+      if (!mounted || requestId != _ticketLoadSeq) return;
       _safeSetState(() {
         _selectedTicket = ticket;
         _selectedTicketLoading = false;
       });
     } catch (e) {
+      if (!mounted || requestId != _ticketLoadSeq) return;
       _safeSetState(() => _selectedTicketLoading = false);
-      if (mounted) {
-        SnackBarHelper.showError(
-          context,
-          message: ErrorExtractor.forContext(e, context),
-        );
-      }
+      SnackBarHelper.showError(
+        context,
+        message: ErrorExtractor.forContext(e, context),
+      );
     }
   }
 
@@ -293,6 +357,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
     if (id == null) return;
     try {
       final ticket = await _supportService.getOperatorTicket(id);
+      if (!mounted || _selectedTicketId != id) return;
       _safeSetState(() => _selectedTicket = ticket);
     } catch (_) {}
   }
@@ -352,6 +417,7 @@ class _OperatorTicketsPageState extends State<OperatorTicketsPage> {
         onOpenTicket: (id) {
           if (_isWide) {
             _openTicketInSplitView(id);
+            _syncTicketQuery(id);
           } else {
             context.push('/user/profile/operator/tickets/$id');
           }
