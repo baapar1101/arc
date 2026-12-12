@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any, Awaitable, Callable
 
@@ -11,11 +12,11 @@ from adapters.db.session import get_db_session
 from app.core.auth_dependency import AuthContext
 from app.core.responses import ApiError
 from app.services.ai.ai_service import AIService
+from app.services.voice.voice_speak import voice_utterance
 
 logger = logging.getLogger(__name__)
 
 SendEvent = Callable[[dict[str, Any]], Awaitable[None]]
-_SPEAK_LIMIT = 700
 
 
 async def speak_with_agent(
@@ -66,6 +67,7 @@ async def speak_with_agent(
 	await send_event({"type": "voice_status", "phase": "thinking"})
 	parts: list[str] = []
 	awaiting = False
+	citations: list[dict[str, Any]] = []
 	try:
 		with get_db_session() as db:
 			ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db)
@@ -89,6 +91,10 @@ async def speak_with_agent(
 				delta = (chunk.get("delta") or {}).get("content") or ""
 				if delta:
 					parts.append(delta)
+				if chunk.get("done"):
+					raw_cites = chunk.get("citations")
+					if isinstance(raw_cites, list):
+						citations = [item for item in raw_cites if isinstance(item, dict)]
 	except ApiError as exc:
 		await send_event({"type": "error", "error": exc.error_code, "message": exc.message})
 		return {"ok": False, "speak": exc.message, "awaiting_approval": False}
@@ -99,17 +105,18 @@ async def speak_with_agent(
 		)
 		return {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم.", "awaiting_approval": False}
 
-	spoken = "".join(parts).strip()
+	uttered = voice_utterance("".join(parts))
+	display = uttered.display
+	spoken = uttered.speak
 	if awaiting:
-		spoken = (
-			"این کار منتظر تأیید روی صفحه است. به کاربر بگو روی صفحه تأیید کند "
-			"و نگو کار انجام شده."
-			+ (f" توضیح: {spoken}" if spoken else "")
-		)
+		spoken = "این کار منتظر تأیید روی صفحه است. لطفاً همان‌جا تأیید کنید."
+		display = spoken
 	if not spoken:
 		spoken = "پاسخی برای گفتن نبود."
-	if len(spoken) > _SPEAK_LIMIT:
-		spoken = spoken[:_SPEAK_LIMIT].rstrip() + "…"
+		display = spoken
+	results_json = None
+	if citations:
+		results_json = json.dumps({"_citations": citations}, ensure_ascii=False)
 
 	try:
 		with get_db_session() as db:
@@ -117,11 +124,18 @@ async def speak_with_agent(
 				AIChatMessage(
 					session_id=session_id,
 					role=MessageRole.ASSISTANT.value,
-					content=spoken,
+					content=display,
+					function_results=results_json,
 					tokens_used=0,
 				)
 			)
 			db.commit()
 	except Exception:
 		logger.exception("realtime_agent_persist_failed")
-	return {"ok": True, "speak": spoken, "awaiting_approval": awaiting}
+	return {
+		"ok": True,
+		"speak": spoken,
+		"display": display,
+		"citations": citations,
+		"awaiting_approval": awaiting,
+	}

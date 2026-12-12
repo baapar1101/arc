@@ -76,6 +76,12 @@ class RealtimeLane:
 		self._reader: asyncio.Task | None = None
 		self._handled: set[str] = set()
 		self._closed = False
+		self._mode = "hold"
+		self._play_next = False
+		self._audio_hold = bytearray()
+		self._transcript: list[str] = []
+		self._pending_display = ""
+		self._pending_citations: list[dict[str, Any]] = []
 
 	async def configure(self, model: str) -> None:
 		await self._socket.send_json(
@@ -134,21 +140,28 @@ class RealtimeLane:
 
 	async def _on_upstream(self, event: dict[str, Any]) -> None:
 		kind = str(event.get("type") or "")
+		if kind == "response.created":
+			await self._begin_response(play=self._play_next)
+			self._play_next = False
+			return
+		if "function_call" in kind:
+			self._drop_held_audio()
+			if kind == "response.function_call_arguments.done":
+				await self._finish_tool(event)
+			return
+		if kind == "response.done":
+			await self._finish_response()
+			return
 		if kind in {"response.output_audio.delta", "response.audio.delta"}:
-			delta = event.get("delta")
-			if isinstance(delta, str) and delta:
-				raw = base64.b64decode(delta)
-				pcm = self._down.push(raw)
-				if pcm:
-					await self._send_pcm(pcm)
+			await self._take_audio(event.get("delta"))
 			return
 		if kind in {
 			"response.output_audio_transcript.delta",
 			"response.audio_transcript.delta",
 		}:
-			text = event.get("delta") or ""
-			if text:
-				await self._send_event({"type": "assistant_text_delta", "text": text})
+			piece = event.get("delta") or ""
+			if self._mode != "drop" and isinstance(piece, str) and piece:
+				self._transcript.append(piece)
 			return
 		if kind in {
 			"conversation.item.input_audio_transcription.completed",
@@ -163,9 +176,6 @@ class RealtimeLane:
 			return
 		if kind == "input_audio_buffer.speech_stopped":
 			await self._send_event({"type": "speech_end"})
-			return
-		if kind == "response.function_call_arguments.done":
-			await self._finish_tool(event)
 			return
 		if kind == "error":
 			if benign_realtime_error(event):
@@ -198,10 +208,18 @@ class RealtimeLane:
 				request_text = str(parsed.get("request") or "").strip()
 		except json.JSONDecodeError:
 			request_text = ""
+		self._drop_held_audio()
 		if name != "ask_hesabix":
 			output = {"speak": "این کار از مسیر صوت انجام نمی‌شود.", "ok": False}
 		else:
 			output = await self._on_tool(request_text)
+		display = str(output.get("display") or output.get("speak") or "").strip()
+		cites = output.get("citations")
+		self._pending_display = display
+		self._pending_citations = (
+			[item for item in cites if isinstance(item, dict)] if isinstance(cites, list) else []
+		)
+		self._play_next = bool(display)
 		await self._socket.send_json(
 			{
 				"type": "conversation.item.create",
@@ -213,6 +231,63 @@ class RealtimeLane:
 			}
 		)
 		await self._socket.send_json({"type": "response.create"})
+
+	async def _begin_response(self, *, play: bool) -> None:
+		self._mode = "play" if play else "hold"
+		self._audio_hold.clear()
+		self._transcript.clear()
+		if not play or not self._pending_display:
+			return
+		await self._commit_turn(self._pending_display, self._pending_citations)
+		self._pending_display = ""
+		self._pending_citations = []
+		await self._send_event({"type": "voice_status", "phase": "speaking"})
+
+	def _drop_held_audio(self) -> None:
+		self._mode = "drop"
+		self._audio_hold.clear()
+		self._transcript.clear()
+
+	async def _take_audio(self, delta: Any) -> None:
+		if self._mode == "drop" or not isinstance(delta, str) or not delta:
+			return
+		raw = base64.b64decode(delta)
+		pcm = self._down.push(raw)
+		if not pcm:
+			return
+		if self._mode == "play":
+			await self._send_pcm(pcm)
+			return
+		self._audio_hold.extend(pcm)
+
+	async def _finish_response(self) -> None:
+		heard = "".join(self._transcript).strip()
+		if self._mode == "hold":
+			if self._audio_hold:
+				await self._flush_held_audio()
+			if heard:
+				await self._commit_turn(heard, [])
+		elif self._mode == "play":
+			await self._send_event({"type": "voice_status", "phase": "listening"})
+		self._mode = "hold"
+		self._audio_hold.clear()
+		self._transcript.clear()
+
+	async def _flush_held_audio(self) -> None:
+		pending = bytes(self._audio_hold)
+		self._audio_hold.clear()
+		step = 9600
+		for offset in range(0, len(pending), step):
+			await self._send_pcm(pending[offset : offset + step])
+
+	async def _commit_turn(self, text: str, citations: list[dict[str, Any]]) -> None:
+		body = text.strip()
+		if not body:
+			return
+		event: dict[str, Any] = {"type": "assistant_done", "text": body}
+		if citations:
+			event["function_results"] = {"_citations": citations}
+		await self._send_event(event)
 
 
 async def open_realtime_lane(

@@ -25,6 +25,7 @@ from app.core.responses import ApiError
 from app.core.settings import get_settings
 import time
 
+from app.services.voice.voice_speak import voice_utterance
 from app.services.voice.vad import VadEndpointing, VadConfig
 from app.services.voice.tts import TTSConfig, TextChunker, StreamingTTS
 from app.services.voice.webm_decode import WebmOpusStreamDecoder, webm_opus_available
@@ -111,7 +112,7 @@ async def _forward_agent_chunk(chunk: dict[str, Any], send_event) -> bool:
 		elif phase == "planning_tools":
 			await send_event({"type": "voice_status", "phase": "planning_tools"})
 		elif phase == "writing":
-			await send_event({"type": "voice_status", "phase": "writing"})
+			await send_event({"type": "voice_status", "phase": "thinking"})
 		elif phase == "awaiting_approval":
 			await send_event({"type": "voice_status", "phase": "awaiting_approval"})
 			await send_event({"type": "approval_required", "phase": "awaiting_approval"})
@@ -401,10 +402,10 @@ async def ai_voice_ws(websocket: WebSocket):
 		text_chunker.reset()
 
 		accumulated_text = ""
+		voice_citations: list[dict[str, Any]] = []
 		final_usage: dict[str, Any] | None = None
 		assistant_audio_capture: bytearray | None = bytearray() if collect_data_opt_in else None
 		assistant_message_id: int | None = None
-		speaking_status_sent = False
 		first_audio_logged = False
 		ttfa_origin = time.time()
 
@@ -433,38 +434,44 @@ async def ai_voice_ws(websocket: WebSocket):
 					delta = chunk.get("delta", {})
 					delta_text = delta.get("content", "") or ""
 					if delta_text:
-						if not speaking_status_sent:
-							await send_event({"type": "voice_status", "phase": "speaking"})
-							speaking_status_sent = True
 						accumulated_text += delta_text
-						await send_event({"type": "assistant_text_delta", "text": delta_text})
-
-						for speak_text in text_chunker.push(delta_text):
-							async for pcm_frame in tts.synthesize_stream_pcm16(text=speak_text, cancel_event=cancel_event):
-								if cancel_event.is_set():
-									break
-								if not first_audio_logged:
-									first_audio_logged = True
-									log_ai_event(
-										"voice_ttfa_ms",
-										business_id=business_id,
-										user_id=user.id if user else None,
-										session_id=session_id,
-										extra={"ms": int((time.time() - ttfa_origin) * 1000), "tts_code": resolved_tts_code},
-									)
-								await _send_audio_frame(pcm_frame, assistant_audio_capture)
 
 					if chunk.get("usage"):
 						final_usage = chunk["usage"]
 					if chunk.get("done", False):
+						raw_cites = chunk.get("citations")
+						if isinstance(raw_cites, list):
+							voice_citations = [
+								item for item in raw_cites if isinstance(item, dict)
+							]
 						break
 
-				if not cancel_event.is_set():
-					remaining = text_chunker.flush()
-					if remaining:
-						async for pcm_frame in tts.synthesize_stream_pcm16(text=remaining, cancel_event=cancel_event):
+				uttered = voice_utterance(accumulated_text)
+				accumulated_text = uttered.display or uttered.speak
+				if not cancel_event.is_set() and uttered.speak:
+					await send_event({"type": "voice_status", "phase": "speaking"})
+					pieces = text_chunker.push(uttered.speak)
+					tail = text_chunker.flush()
+					if tail:
+						pieces.append(tail)
+					for speak_text in pieces:
+						async for pcm_frame in tts.synthesize_stream_pcm16(
+							text=speak_text, cancel_event=cancel_event
+						):
 							if cancel_event.is_set():
 								break
+							if not first_audio_logged:
+								first_audio_logged = True
+								log_ai_event(
+									"voice_ttfa_ms",
+									business_id=business_id,
+									user_id=user.id if user else None,
+									session_id=session_id,
+									extra={
+										"ms": int((time.time() - ttfa_origin) * 1000),
+										"tts_code": resolved_tts_code,
+									},
+								)
 							await _send_audio_frame(pcm_frame, assistant_audio_capture)
 
 		except ApiError as exc:
@@ -497,11 +504,17 @@ async def ai_voice_ws(websocket: WebSocket):
 					from app.services.ai.ai_content_sanitize import sanitize_assistant_content
 
 					accumulated_text = sanitize_assistant_content(accumulated_text or "")
+					results_json = None
+					if voice_citations:
+						results_json = json.dumps(
+							{"_citations": voice_citations}, ensure_ascii=False
+						)
 
 					assistant_message = AIChatMessage(
 						session_id=session_id,
 						role=MessageRole.ASSISTANT.value,
 						content=accumulated_text,
+						function_results=results_json,
 						tokens_used=input_tokens + output_tokens,
 					)
 					db_commit.add(assistant_message)
@@ -595,15 +608,16 @@ async def ai_voice_ws(websocket: WebSocket):
 			logger.exception("voice interaction record failed")
 
 		await send_event({"type": "voice_status", "phase": "listening"})
-		await send_event(
-			{
-				"type": "assistant_done",
-				"text": accumulated_text,
-				"usage": final_usage,
-				"message_id": assistant_message_id,
-				"interaction_id": interaction_id,
-			}
-		)
+		done_event: dict[str, Any] = {
+			"type": "assistant_done",
+			"text": accumulated_text,
+			"usage": final_usage,
+			"message_id": assistant_message_id,
+			"interaction_id": interaction_id,
+		}
+		if voice_citations:
+			done_event["function_results"] = {"_citations": voice_citations}
+		await send_event(done_event)
 
 	await send_event(
 		{

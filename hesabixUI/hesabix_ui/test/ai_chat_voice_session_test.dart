@@ -77,6 +77,24 @@ void main() {
       expect(effect.phase, VoicePhase.listening);
     });
 
+    test('assistant_done keeps citation sources for the committed message', () {
+      final effect = interpretVoiceServerEvent(
+        {
+          'type': 'assistant_done',
+          'text': 'جمع ۵۰ ریال',
+          'function_results': {
+            '_citations': [
+              {'id': 1, 'name': 'بستانکار', 'entity': 'person'},
+            ],
+          },
+        },
+        gotReady: true,
+      );
+      final cites = effect.assistantCommit?.functionResults?['_citations'];
+      expect(cites, isA<List>());
+      expect((cites as List).first['name'], 'بستانکار');
+    });
+
     test('timeout error stops session and fails handshake', () {
       final effect = interpretVoiceServerEvent(
         const {

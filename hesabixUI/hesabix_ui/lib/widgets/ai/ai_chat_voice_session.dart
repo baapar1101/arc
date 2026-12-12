@@ -17,11 +17,13 @@ class AIChatVoiceAssistantCommit {
   final String text;
   final int tokensUsed;
   final int? interactionId;
+  final Map<String, dynamic>? functionResults;
 
   const AIChatVoiceAssistantCommit({
     required this.text,
     required this.tokensUsed,
     this.interactionId,
+    this.functionResults,
   });
 }
 
@@ -163,6 +165,10 @@ AIChatVoiceEventEffect interpretVoiceServerEvent(
     final usage = usageRaw is Map
         ? Map<String, dynamic>.from(usageRaw)
         : null;
+    final resultsRaw = event['function_results'];
+    final results = resultsRaw is Map
+        ? Map<String, dynamic>.from(resultsRaw)
+        : null;
     return AIChatVoiceEventEffect(
       phase: mapped,
       statusEventForPhase: statusEventForPhase,
@@ -170,6 +176,7 @@ AIChatVoiceEventEffect interpretVoiceServerEvent(
         text: text,
         tokensUsed: voiceUsageTotalTokens(usage),
         interactionId: event['interaction_id'] as int?,
+        functionResults: results,
       ),
       clearStream: true,
     );

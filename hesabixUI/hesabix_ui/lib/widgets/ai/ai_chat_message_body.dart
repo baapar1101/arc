@@ -27,6 +27,7 @@ class AIChatMessageBody extends StatelessWidget {
   final bool suppressApprovalToolChips;
   final void Function(AISessionTodoItem item, String status)? onTodoStatus;
   final void Function(String subagentId)? onCancelSubagent;
+  final bool showCitations;
 
   const AIChatMessageBody({
     super.key,
@@ -38,6 +39,7 @@ class AIChatMessageBody extends StatelessWidget {
     this.suppressApprovalToolChips = false,
     this.onTodoStatus,
     this.onCancelSubagent,
+    this.showCitations = true,
   });
 
   @override
@@ -105,7 +107,7 @@ class AIChatMessageBody extends StatelessWidget {
                     ),
                     for (final spec in extraTables)
                       AIChatTableWidget(spec: spec),
-                    if (!isUser)
+                    if (!isUser && showCitations)
                       AICitationChips(
                         businessId: businessId,
                         functionResults: functionResults,

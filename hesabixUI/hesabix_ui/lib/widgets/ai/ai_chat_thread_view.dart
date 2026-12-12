@@ -689,6 +689,7 @@ class _StreamingRow extends StatelessWidget {
                     content: content,
                     isUser: false,
                     businessId: businessId,
+                    showCitations: false,
                   )
                 else if (showStatusLine)
                   _StreamingStatusPulse(
@@ -697,7 +698,7 @@ class _StreamingRow extends StatelessWidget {
                     theme: theme,
                     scheme: scheme,
                   ),
-                if (content.isNotEmpty) ...[
+                if (content.isNotEmpty && statusPhase == 'writing') ...[
                   const SizedBox(height: 6),
                   Row(
                     children: [

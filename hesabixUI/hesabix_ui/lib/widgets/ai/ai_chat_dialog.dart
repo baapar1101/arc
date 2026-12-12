@@ -2391,7 +2391,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
                     ? appL10n().aiChatWaitingForYourConfirmation
                     : commit.text,
                 tokensUsed: commit.tokensUsed,
-                functionResults: results.isEmpty ? null : results,
+                functionResults: results.isEmpty
+                    ? commit.functionResults
+                    : results,
                 createdAt: _stream.timestamp ?? DateTime.now(),
               ),
             );
