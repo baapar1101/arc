@@ -16,7 +16,7 @@ from app.core.permissions import (
 )
 from app.core.responses import success_response, ApiError, format_datetime_fields
 from app.core.cache import get_cache
-from adapters.api.v1.schemas import QueryInfo
+from adapters.api.v1.schemas import QueryInfo, coerce_product_search_body
 from adapters.api.v1.schema_models.product import (
     ProductCreateRequest,
     ProductUpdateRequest,
@@ -149,22 +149,29 @@ async def _get_products_search_query_info(request: Request) -> QueryInfo:
 	"""
 	خواندن پارامترهای جستجوی محصولات از body (JSON) یا در صورت خالی بودن از query string.
 	برای سازگاری با پروکسی/کلاینت‌هایی که body را در query می‌فرستند.
+
+	بدنهٔ JSON معتبر نباید به‌خاطر take بالای سقف دور ریخته شود؛ وگرنه فیلتر دسته
+	هم حذف می‌شود و هر دسته همان فهرست بدون فیلتر را نشان می‌دهد.
 	"""
 	import json
+	from pydantic import ValidationError
+
 	body_bytes = await request.body()
 	if body_bytes and body_bytes.strip():
 		try:
 			data = json.loads(body_bytes)
-			if isinstance(data, dict) and data:
-				_allowed = (
-					"take", "skip", "sort_by", "sort_desc", "sort", "search",
-					"search_fields", "searchFields",
-					"category_ids", "categoryIds",
-					"filters", "include_inventory", "inventory_as_of_date",
-				)
-				return QueryInfo(**{k: v for k, v in data.items() if k in _allowed})
-		except (json.JSONDecodeError, TypeError, ValueError):
-			pass
+		except json.JSONDecodeError:
+			data = None
+		if isinstance(data, dict) and data:
+			try:
+				return coerce_product_search_body(data)
+			except ValidationError as exc:
+				raise ApiError(
+					"INVALID_QUERY",
+					"INVALID_QUERY",
+					http_status=422,
+					details={"errors": exc.errors()[:8]},
+				) from exc
 	q = request.query_params
 	def _int(name: str, default: int) -> int:
 		v = q.get(name)
