@@ -229,11 +229,13 @@ function hesabix2_scripts() {
             'hesabix2-front-page',
             'hesabix2FrontPage',
             array(
-                'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
-                'abNonce'  => wp_create_nonce( 'hesabix2_fp_ab' ),
-                'abAction' => 'hesabix2_fp_ab',
-                'abVariant'=> function_exists( 'hesabix2_fp_hero_ab_variant' ) ? hesabix2_fp_hero_ab_variant() : 'a',
-                'abEnabled'=> function_exists( 'hesabix2_fp_hero_ab_enabled' ) && hesabix2_fp_hero_ab_enabled(),
+                'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
+                'abNonce'    => wp_create_nonce( 'hesabix2_fp_ab' ),
+                'abAction'   => 'hesabix2_fp_ab',
+                'abVariant'  => 'a',
+                'abEnabled'  => function_exists( 'hesabix2_fp_hero_ab_enabled' ) && hesabix2_fp_hero_ab_enabled(),
+                'abCookie'   => function_exists( 'hesabix2_fp_hero_ab_cookie_name' ) ? hesabix2_fp_hero_ab_cookie_name() : 'hesabix_fp_h1_var',
+                'abVariants' => function_exists( 'hesabix2_fp_hero_ab_variants' ) ? hesabix2_fp_hero_ab_variants() : array(),
             )
         );
     }
@@ -351,6 +353,17 @@ function hesabix2_scripts() {
     }
 }
 add_action('wp_enqueue_scripts', 'hesabix2_scripts');
+
+/**
+ * ویجت چت را defer کن تا مسیر رندر صفحهٔ بازاریابی را نبندد.
+ */
+function hesabix2_defer_chat_script( $tag, $handle ) {
+    if ( 'hesabix-chat' !== $handle || false !== strpos( $tag, ' defer' ) ) {
+        return $tag;
+    }
+    return str_replace( ' src=', ' defer src=', $tag );
+}
+add_filter( 'script_loader_tag', 'hesabix2_defer_chat_script', 10, 2 );
 
 /**
  * صفحهٔ همدلی — استایل‌های سنگین قالب را حذف می‌کند تا طراحی immersive دست‌نخورده بماند.

@@ -39,6 +39,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
   int? _selectedCurrencyId;
   int? _selectedProjectId;
   bool _includeZeroBalance = false;
+  bool _excludeYearEndClosing = false;
   bool _includeBaseEquivalent = false;
   String? _compareMode;
 
@@ -111,6 +112,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
       'include_base_equivalent': true,
     if (_selectedProjectId != null) 'project_id': _selectedProjectId,
     'include_zero_balance': _includeZeroBalance,
+    'exclude_year_end_closing': _excludeYearEndClosing,
     if (_compareMode != null) 'compare_mode': _compareMode,
     'compare_prior_period': _compareMode != null,
   };
@@ -335,6 +337,7 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           businessId: widget.businessId,
                           calendarController: widget.calendarController,
                           includeZeroBalance: _includeZeroBalance,
+                          excludeYearEndClosing: _excludeYearEndClosing,
                           includeBaseEquivalent: _includeBaseEquivalent,
                           compareMode: _compareMode,
                           onFiscalYearChanged: (v) {
@@ -366,6 +369,10 @@ class _PnlPeriodReportPageState extends State<PnlPeriodReportPage> {
                           },
                           onIncludeZeroBalanceChanged: (v) {
                             setState(() => _includeZeroBalance = v);
+                            _fetchData();
+                          },
+                          onExcludeYearEndClosingChanged: (v) {
+                            setState(() => _excludeYearEndClosing = v);
                             _fetchData();
                           },
                           onCompareModeChanged: (v) {

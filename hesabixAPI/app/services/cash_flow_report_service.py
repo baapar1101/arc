@@ -15,6 +15,8 @@ from adapters.db.models.currency import Currency
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
 from adapters.db.models.fiscal_year import FiscalYear
+from app.services.account_balance_core import OPENING_BALANCE_DOCUMENT_TYPE
+from app.services.opening_balance_service import _find_existing_ob_document
 
 
 CASH_ACCOUNT_TYPES = frozenset({"bank", "cash_register", "petty_cash", "3", "1", "2"})
@@ -323,7 +325,13 @@ def get_cash_flow_report(
         _attach_quality(result["meta"])
         return result
 
-    def _cash_movement_query(date_lo: Optional[date], date_hi: date, *, before_period: bool = False):
+    def _cash_movement_query(
+        date_lo: Optional[date],
+        date_hi: date,
+        *,
+        before_period: bool = False,
+        exclude_opening_balance: bool = False,
+    ):
         q = (
             db.query(DocumentLine, Document)
             .join(Document, DocumentLine.document_id == Document.id)
@@ -344,12 +352,30 @@ def get_cash_flow_report(
             q = q.filter(Document.fiscal_year_id == fy.id)
         if currency_id:
             q = q.filter(Document.currency_id == currency_id)
+        if exclude_opening_balance:
+            q = q.filter(Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE)
         return q
 
     opening = Decimal(0)
-    for line, _doc in _cash_movement_query(date_from_obj, date_from_obj, before_period=True).all():
+    for line, _doc in _cash_movement_query(
+        date_from_obj, date_from_obj, before_period=True, exclude_opening_balance=True
+    ).all():
         opening += _line_amount(line, use_base=use_base, side="debit")
         opening -= _line_amount(line, use_base=use_base, side="credit")
+
+    if fy:
+        ob_doc = _find_existing_ob_document(db, business_id, int(fy.id))
+        if ob_doc and (currency_id is None or ob_doc.currency_id == currency_id):
+            for line in (
+                db.query(DocumentLine)
+                .filter(
+                    DocumentLine.document_id == ob_doc.id,
+                    DocumentLine.account_id.in_(cash_ids),
+                )
+                .all()
+            ):
+                opening += _line_amount(line, use_base=use_base, side="debit")
+                opening -= _line_amount(line, use_base=use_base, side="credit")
 
     sections = {
         "operating": {"inflows": Decimal(0), "outflows": Decimal(0)},
@@ -362,7 +388,9 @@ def get_cash_flow_report(
         lambda: {"inflows": Decimal(0), "outflows": Decimal(0), "count": Decimal(0)}
     )
 
-    period_rows = _cash_movement_query(date_from_obj, date_to_obj).all()
+    period_rows = _cash_movement_query(
+        date_from_obj, date_to_obj, exclude_opening_balance=True
+    ).all()
     period_net = Decimal(0)
 
     doc_ids = list({int(doc.id) for _line, doc in period_rows if doc and doc.id})

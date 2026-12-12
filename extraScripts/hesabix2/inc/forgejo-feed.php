@@ -143,6 +143,9 @@ function hesabix2_forgejo_flush_cache() {
     }
     delete_transient('hesabix2_forgejo_timeline');
     delete_transient('hesabix2_forgejo_feed_payload');
+    if (function_exists('hesabix_page_cache_purge_all')) {
+        hesabix_page_cache_purge_all();
+    }
 }
 
 function hesabix2_forgejo_save_backup($slug, array $bundle) {

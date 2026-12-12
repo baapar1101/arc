@@ -66093,6 +66093,12 @@ abstract class AppLocalizations {
   /// **'Saved and warehouse documents were updated'**
   String get openingBalSavedWithWarehouseDocs;
 
+  /// No description provided for @openingBalSavedWithWarehouseSkippedP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved; {p0} product(s) were skipped for opening warehouse docs because they already have warehouse history'**
+  String openingBalSavedWithWarehouseSkippedP0(String p0);
+
   /// No description provided for @openingBalSaved.
   ///
   /// In en, this message translates to:
@@ -75846,6 +75852,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start new'**
   String get stCntStartNew;
+
+  /// No description provided for @invDraftUnfinishedInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished invoice'**
+  String get invDraftUnfinishedInvoice;
+
+  /// No description provided for @invDraftYouCanContinueTheSameInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'You can continue the same invoice or start over.'**
+  String get invDraftYouCanContinueTheSameInvoice;
+
+  /// No description provided for @invDraftLastAutosaveP0YouCanContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Last autosave: {p0}\nYou can continue the same invoice or start over.'**
+  String invDraftLastAutosaveP0YouCanContinue(String p0);
+
+  /// No description provided for @invDraftStartNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new'**
+  String get invDraftStartNew;
 
   /// No description provided for @stCntPleaseSelectTheCountDate.
   ///
@@ -89127,6 +89157,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show accounts with no activity'**
   String get pnlShShowAccountsWithNoActivity;
+
+  /// No description provided for @rptExcludeYearEndClosingDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude year-end closing entries'**
+  String get rptExcludeYearEndClosingDocuments;
 
   /// No description provided for @pnlShPeriodComparison.
   ///

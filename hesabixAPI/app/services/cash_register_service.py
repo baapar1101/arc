@@ -13,6 +13,8 @@ from adapters.db.models.document_line import DocumentLine
 from adapters.db.models.fiscal_year import FiscalYear
 from adapters.db.repositories.cash_register_repository import CashRegisterRepository
 from app.core.responses import ApiError
+from app.services.account_balance_core import OPENING_BALANCE_DOCUMENT_TYPE
+from app.services.opening_balance_service import _find_existing_ob_document
 
 
 def create_cash_register(db: Session, business_id: int, data: Dict[str, Any]) -> Dict[str, Any]:
@@ -426,7 +428,8 @@ def get_cash_petty_turnover_report(
     ).filter(
         Document.business_id == business_id,
         Document.is_proforma == False,
-        DocumentLine.cash_register_id.isnot(None)
+        DocumentLine.cash_register_id.isnot(None),
+        Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE,
     )
     
     query_petty = db.query(
@@ -441,7 +444,8 @@ def get_cash_petty_turnover_report(
     ).filter(
         Document.business_id == business_id,
         Document.is_proforma == False,
-        DocumentLine.petty_cash_id.isnot(None)
+        DocumentLine.petty_cash_id.isnot(None),
+        Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE,
     )
     
     # فیلتر سال مالی
@@ -529,28 +533,6 @@ def get_cash_petty_turnover_report(
     # مرتب‌سازی ترکیبی بر اساس تاریخ
     all_results.sort(key=lambda x: (x[1].document_date, x[1].id, x[0].id))
     
-    if not all_results:
-        return {
-            'items': [],
-            'summary': {
-                'total_count': 0,
-                'total_deposit': 0.0,
-                'total_withdrawal': 0.0,
-            },
-            'pagination': {
-                'total': 0,
-                'page': 1,
-                'per_page': take,
-                'total_pages': 0,
-                'has_next': False,
-                'has_prev': False,
-            },
-            'meta': {
-                'currency_id': currency_id,
-                'amounts_in_base': amounts_in_base,
-            },
-        }
-    
     # تابع برای تبدیل document_type به نام فارسی
     def _get_document_type_name(doc_type: str | None) -> str:
         if not doc_type:
@@ -604,6 +586,7 @@ def get_cash_petty_turnover_report(
                 ).filter(
                     Document.business_id == business_id,
                     Document.is_proforma == False,
+                    Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE,
                     DocumentLine.cash_register_id == cash_id,
                     Document.document_date <= date_before_from
                 )
@@ -636,6 +619,7 @@ def get_cash_petty_turnover_report(
                 ).filter(
                     Document.business_id == business_id,
                     Document.is_proforma == False,
+                    Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE,
                     DocumentLine.petty_cash_id == petty_id,
                     Document.document_date <= date_before_from
                 )
@@ -654,6 +638,37 @@ def get_cash_petty_turnover_report(
                     balance_by_petty[petty_id] = Decimal(0)
         except Exception:
             pass
+
+    if fiscal_year_id:
+        ob_doc = _find_existing_ob_document(db, business_id, int(fiscal_year_id))
+        if ob_doc and (currency_id is None or ob_doc.currency_id == currency_id):
+            ob_lines_q = db.query(DocumentLine).filter(DocumentLine.document_id == ob_doc.id)
+            for ob_line in ob_lines_q.all():
+                deposit = Decimal(str(
+                    (ob_line.debit_base if ob_line.debit_base is not None else ob_line.debit)
+                    if amounts_in_base else ob_line.debit
+                ) or 0)
+                withdrawal = Decimal(str(
+                    (ob_line.credit_base if ob_line.credit_base is not None else ob_line.credit)
+                    if amounts_in_base else ob_line.credit
+                ) or 0)
+                net = deposit - withdrawal
+                if ob_line.cash_register_id is not None:
+                    if cash_register_ids and ob_line.cash_register_id not in cash_register_ids:
+                        continue
+                    balance_by_cash[ob_line.cash_register_id] = (
+                        balance_by_cash.get(ob_line.cash_register_id, Decimal(0)) + net
+                    )
+                elif ob_line.petty_cash_id is not None:
+                    if petty_cash_ids and ob_line.petty_cash_id not in petty_cash_ids:
+                        continue
+                    balance_by_petty[ob_line.petty_cash_id] = (
+                        balance_by_petty.get(ob_line.petty_cash_id, Decimal(0)) + net
+                    )
+
+    total_opening_balance = sum(balance_by_cash.values(), Decimal(0)) + sum(
+        balance_by_petty.values(), Decimal(0)
+    )
     
     total_deposit = Decimal(0)
     total_withdrawal = Decimal(0)
@@ -725,21 +740,9 @@ def get_cash_petty_turnover_report(
     total_pages = (total + take - 1) // take if take > 0 else 0
     current_page = (skip // take) + 1 if take > 0 else 1
     
-    # محاسبه موجودی فعلی (مجموع مانده آخرین تراکنش هر صندوق/تنخواه)
-    current_balance_by_source = {}
-    
-    for item in items:
-        source_type = item.get('source_type')
-        source_id = item.get('source_id')
-        balance = item.get('balance')
-        if source_type and source_id is not None and balance is not None:
-            key = f"{source_type}_{source_id}"
-            try:
-                current_balance_by_source[key] = float(balance)
-            except (ValueError, TypeError):
-                pass
-    
-    total_current_balance = sum(current_balance_by_source.values())
+    total_current_balance = float(
+        sum(balance_by_cash.values(), Decimal(0)) + sum(balance_by_petty.values(), Decimal(0))
+    )
     
     return {
         'items': paginated_items,
@@ -747,6 +750,7 @@ def get_cash_petty_turnover_report(
             'total_count': total,
             'total_deposit': float(total_deposit),
             'total_withdrawal': float(total_withdrawal),
+            'opening_balance': float(total_opening_balance),
             'current_balance': float(total_current_balance),
         },
         'pagination': {

@@ -36470,6 +36470,11 @@ class AppLocalizationsFa extends AppLocalizations {
       'ذخیره شد و اسناد انبار به‌روز شد';
 
   @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'ذخیره شد؛ $p0 کالا به‌خاطر گردش انبار قبلی از سند انبار افتتاحیه کنار گذاشته شد';
+  }
+
+  @override
   String get openingBalSaved => 'ذخیره شد';
 
   @override
@@ -42052,6 +42057,21 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get stCntStartNew => 'شروع جدید';
+
+  @override
+  String get invDraftUnfinishedInvoice => 'فاکتور ناتمام';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'می‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'آخرین ذخیرهٔ خودکار: $p0\nمی‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+  }
+
+  @override
+  String get invDraftStartNew => 'شروع جدید';
 
   @override
   String get stCntPleaseSelectTheCountDate =>
@@ -49907,6 +49927,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get pnlShShowAccountsWithNoActivity => 'نمایش حساب‌های بدون گردش';
+
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'نادیده گرفتن اسناد بستن حساب';
 
   @override
   String get pnlShPeriodComparison => 'مقایسه دوره‌ای';
@@ -92332,6 +92356,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
       'ذخیره شد و اسناد گدام به‌روز شد';
 
   @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'ذخیره شد؛ $p0 کالا به‌خاطر گردش گدام قبلی از سند گدام افتتاحیه کنار گذاشته شد';
+  }
+
+  @override
   String get openingBalSaved => 'ذخیره شد';
 
   @override
@@ -97913,6 +97942,21 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get stCntStartNew => 'شروع جدید';
+
+  @override
+  String get invDraftUnfinishedInvoice => 'فاکتور ناتمام';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'می‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'آخرین ذخیرهٔ خودکار: $p0\nمی‌توانید همان فاکتور را ادامه دهید یا از نو شروع کنید.';
+  }
+
+  @override
+  String get invDraftStartNew => 'شروع جدید';
 
   @override
   String get stCntPleaseSelectTheCountDate =>
@@ -105754,6 +105798,9 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get pnlShShowAccountsWithNoActivity => 'نمایش حساب‌های بدون گردش';
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'نادیده گرفتن اسناد بستن حساب';
 
   @override
   String get pnlShPeriodComparison => 'مقایسه دوره‌ای';

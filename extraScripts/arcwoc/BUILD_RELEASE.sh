@@ -3,7 +3,7 @@
 # Build Release Package for Hesabix V2 WooCommerce Plugin
 # Usage: ./BUILD_RELEASE.sh
 
-VERSION="4.12.7"
+VERSION="4.12.8"
 PLUGIN_NAME="arcwoc"
 RELEASE_DIR="releases"
 RELEASE_FILE="${PLUGIN_NAME}-${VERSION}.zip"

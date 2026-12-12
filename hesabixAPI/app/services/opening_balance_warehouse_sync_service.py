@@ -225,21 +225,26 @@ def find_products_with_unrelated_posted_warehouse_history(
     db: Session,
     business_id: int,
     product_ids: List[int],
+    *,
+    fiscal_year_id: Optional[int] = None,
 ) -> set[int]:
     if not product_ids:
         return set()
+    filters = [
+        WarehouseDocument.business_id == int(business_id),
+        WarehouseDocument.status == "posted",
+        func.lower(func.coalesce(WarehouseDocument.source_type, "")) != "opening_balance",
+        WarehouseDocumentLine.product_id.in_(product_ids),
+    ]
+    if fiscal_year_id is not None:
+        filters.append(WarehouseDocument.fiscal_year_id == int(fiscal_year_id))
     rows = (
         db.query(WarehouseDocumentLine.product_id)
         .join(
             WarehouseDocument,
             WarehouseDocument.id == WarehouseDocumentLine.warehouse_document_id,
         )
-        .filter(
-            WarehouseDocument.business_id == int(business_id),
-            WarehouseDocument.status == "posted",
-            func.lower(func.coalesce(WarehouseDocument.source_type, "")) != "opening_balance",
-            WarehouseDocumentLine.product_id.in_(product_ids),
-        )
+        .filter(*filters)
         .distinct()
         .all()
     )
@@ -250,9 +255,11 @@ def _assert_no_unrelated_posted_history(
     db: Session,
     business_id: int,
     product_ids: List[int],
+    *,
+    fiscal_year_id: Optional[int] = None,
 ) -> None:
     conflicts = find_products_with_unrelated_posted_warehouse_history(
-        db, business_id, product_ids
+        db, business_id, product_ids, fiscal_year_id=fiscal_year_id
     )
     if conflicts:
         raise ApiError(
@@ -293,17 +300,20 @@ def list_linked_opening_warehouse_documents(
     ]
 
 
-def eligible_product_ids_for_opening_warehouse_sync(
+def classify_products_for_opening_warehouse_sync(
     db: Session,
     business_id: int,
     product_ids: Iterable[int],
     *,
+    fiscal_year_id: Optional[int] = None,
     skip_unrelated_history: bool = True,
-) -> List[int]:
-    """کالاهای قابل همگام‌سازی انبار؛ یونیک و بدون ردیابی موجودی کنار گذاشته می‌شوند."""
+) -> Dict[str, Any]:
+    """کالاهای قابل همگام‌سازی و دلیل کنارگذاشتن بقیه را برمی‌گرداند."""
     ids = sorted({int(product_id) for product_id in product_ids if product_id})
+    skipped: List[Dict[str, Any]] = []
+    eligible: List[int] = []
     if not ids:
-        return []
+        return {"eligible": [], "skipped": []}
     products = db.query(
         Product.id,
         Product.track_inventory,
@@ -313,20 +323,46 @@ def eligible_product_ids_for_opening_warehouse_sync(
         Product.id.in_(ids),
     ).all()
     by_id = {int(row.id): row for row in products}
-    eligible: List[int] = []
     for product_id in ids:
         product = by_id.get(int(product_id))
         if product is None:
+            skipped.append({"product_id": product_id, "reason": "not_found"})
             continue
         if not bool(product.track_inventory):
+            skipped.append({"product_id": product_id, "reason": "no_track_inventory"})
             continue
         if str(product.inventory_mode or "bulk").strip().lower() == "unique":
+            skipped.append({"product_id": product_id, "reason": "unique_inventory"})
             continue
         eligible.append(int(product_id))
     if skip_unrelated_history and eligible:
-        conflicts = find_products_with_unrelated_posted_warehouse_history(db, business_id, eligible)
+        conflicts = find_products_with_unrelated_posted_warehouse_history(
+            db, business_id, eligible, fiscal_year_id=fiscal_year_id
+        )
         eligible = [product_id for product_id in eligible if product_id not in conflicts]
-    return eligible
+        skipped.extend(
+            {"product_id": product_id, "reason": "unrelated_posted_history"}
+            for product_id in sorted(conflicts)
+        )
+    return {"eligible": eligible, "skipped": skipped}
+
+
+def eligible_product_ids_for_opening_warehouse_sync(
+    db: Session,
+    business_id: int,
+    product_ids: Iterable[int],
+    *,
+    fiscal_year_id: Optional[int] = None,
+    skip_unrelated_history: bool = True,
+) -> List[int]:
+    """کالاهای قابل همگام‌سازی انبار؛ یونیک و بدون ردیابی موجودی کنار گذاشته می‌شوند."""
+    return classify_products_for_opening_warehouse_sync(
+        db,
+        business_id,
+        product_ids,
+        fiscal_year_id=fiscal_year_id,
+        skip_unrelated_history=skip_unrelated_history,
+    )["eligible"]
 
 
 def _drop_draft_opening_lines_for_products(
@@ -474,7 +510,12 @@ def sync_opening_balance_warehouse_documents(
         raise ApiError("OPENING_BALANCE_NOT_FOUND", "OPENING_BALANCE_NOT_FOUND", http_status=404)
 
     _assert_products_can_sync(db, business_id, product_ids)
-    _assert_no_unrelated_posted_history(db, business_id, product_ids)
+    _assert_no_unrelated_posted_history(
+        db,
+        business_id,
+        product_ids,
+        fiscal_year_id=opening_document.fiscal_year_id,
+    )
 
     drafts_replaced = _drop_draft_opening_lines_for_products(
         db, business_id, int(opening_document.id), product_ids

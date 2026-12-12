@@ -846,8 +846,8 @@ def update_product(
     _validate_item_type_inventory(payload, existing_item_type=item_type)
     # برای default_warehouse_id، بررسی می‌کنیم که آیا در fields_set است یا نه
     default_warehouse_id_updated = 'default_warehouse_id' in fields_set
-    # اگر default_warehouse_id در fields_set است، مقدار آن را استفاده می‌کنیم (حتی اگر null باشد)
-    # در غیر این صورت، مقدار قبلی را نگه می‌داریم
+    # JSON از تب اطلاعات کلی اغلب default_warehouse_id=null می‌فرستد؛
+    # برای کالای غیرخدمت انبار قبلی را نگه می‌داریم مگر مقدار مثبت ارسال شود.
     # Validate and clean unit strings
     main_unit_val = (_validate_unit_string(payload.main_unit) if 'main_unit' in fields_set else obj.main_unit)
     secondary_unit_val = (_validate_unit_string(payload.secondary_unit) if 'secondary_unit' in fields_set else obj.secondary_unit)
@@ -1014,7 +1014,8 @@ def update_product(
         default_warehouse_id=(
             None if item_type == ProductItemType.SERVICE.value
             else (
-                payload.default_warehouse_id if default_warehouse_id_updated
+                payload.default_warehouse_id
+                if default_warehouse_id_updated and payload.default_warehouse_id is not None
                 else obj.default_warehouse_id
             )
         ),
@@ -1777,6 +1778,12 @@ def get_item_movements_report(
             
             qty = Decimal(str(mv.get("quantity") or 0))
             movement = mv.get("movement")
+            if str(mv.get("document_type") or "") == "opening_balance":
+                if movement == "in":
+                    opening_balance += qty
+                elif movement == "out":
+                    opening_balance -= qty
+                continue
             
             if movement == "in":
                 total_in += qty

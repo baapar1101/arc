@@ -4427,6 +4427,9 @@ msgstr "فشل إنشاء مستند ميزان الافتتاح"
 msgid "OPENING_BALANCE_DATE_OUTSIDE_FISCAL_YEAR"
 msgstr "يجب أن يكون تاريخ مستند ميزان الافتتاح ضمن فترة السنة المالية (من تاريخ البداية إلى النهاية)"
 
+msgid "OPENING_BALANCE_TEMPORARY_ACCOUNT"
+msgstr "لا يُسمح بحسابات الأرباح والخسائر المؤقتة في رصيد الافتتاح"
+
 msgid "OPENING_BALANCE_NOT_FOR_SERVICE"
 msgstr "تسجيل الكمية الأولية مسموح للسلع فقط"
 

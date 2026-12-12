@@ -374,28 +374,28 @@ function hesabix2_seo_font_faces() {
         font-style: normal;
         font-weight: 100;
         font-display: swap;
-        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Thin.woff2') format('woff2');
+        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Regular.woff2') format('woff2');
     }
     @font-face {
         font-family: 'Yekan Bakh FaNum';
         font-style: normal;
         font-weight: 300;
         font-display: swap;
-        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Light.woff2') format('woff2');
+        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Regular.woff2') format('woff2');
     }
     @font-face {
         font-family: 'Yekan Bakh FaNum';
         font-style: normal;
         font-weight: 800;
         font-display: swap;
-        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-ExtraBold.woff2') format('woff2');
+        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Bold.woff2') format('woff2');
     }
     @font-face {
         font-family: 'Yekan Bakh FaNum';
         font-style: normal;
         font-weight: 900;
         font-display: swap;
-        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Black.woff2') format('woff2');
+        src: url('<?php echo esc_url($font_base); ?>/woff2/YekanBakhFaNum-Bold.woff2') format('woff2');
     }
     </style>
     <?php

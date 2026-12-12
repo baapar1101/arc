@@ -6,12 +6,14 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
+from adapters.db.models.account import Account
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
 from adapters.db.models.product import Product
 from adapters.db.repositories.document_repository import DocumentRepository
 from adapters.db.repositories.fiscal_year_repo import FiscalYearRepository
 from app.core.responses import ApiError
+from app.services.pnl_account_classification import is_pnl_temporary_gl_account
 
 
 def _ensure_fiscal_year(db: Session, business_id: int, fiscal_year_id: Optional[int]) -> Tuple[int, date, date]:
@@ -120,6 +122,39 @@ def _coerce_document_date(raw: Any, fallback: date) -> date:
         except (TypeError, ValueError):
             raise ApiError("INVALID_DOCUMENT_DATE", "INVALID_DOCUMENT_DATE", http_status=400)
     raise ApiError("INVALID_DOCUMENT_DATE", "INVALID_DOCUMENT_DATE", http_status=400)
+
+
+def _validate_opening_balance_permanent_accounts(db: Session, account_ids: List[Any]) -> None:
+    """حساب‌های موقت سود و زیان (گروه ۴ تا ۷) نباید در تراز افتتاحیه بیایند."""
+    ids: List[int] = []
+    for raw in account_ids:
+        try:
+            account_id = int(raw)
+        except (TypeError, ValueError):
+            continue
+        if account_id > 0:
+            ids.append(account_id)
+    if not ids:
+        return
+    accounts = db.query(Account).filter(Account.id.in_(sorted(set(ids)))).all()
+    for account in accounts:
+        if is_pnl_temporary_gl_account(account):
+            raise ApiError(
+                "OPENING_BALANCE_TEMPORARY_ACCOUNT",
+                "OPENING_BALANCE_TEMPORARY_ACCOUNT",
+                http_status=400,
+            )
+
+
+def _opening_balance_account_ids_from_payload(
+    account_lines: List[Dict[str, Any]],
+    inventory_account_id: Optional[Any],
+    equity_account_id: Optional[Any],
+) -> List[Any]:
+    ids: List[Any] = [ln.get("account_id") for ln in account_lines]
+    ids.append(inventory_account_id)
+    ids.append(equity_account_id)
+    return ids
 
 
 def _validate_ob_document_date_in_fiscal_year(document_date: date, fy_start: date, fy_end: date) -> None:
@@ -265,6 +300,12 @@ def upsert_opening_balance(
     equity_account_id: Optional[int] = data.get("equity_account_id")
 
     _validate_opening_balance_no_duplicate_refs(account_lines, inventory_lines)
+    _validate_opening_balance_permanent_accounts(
+        db,
+        _opening_balance_account_ids_from_payload(
+            account_lines, inventory_account_id, equity_account_id
+        ),
+    )
 
     # Build document lines
     lines: List[Dict[str, Any]] = []
@@ -432,7 +473,7 @@ def upsert_opening_balance(
     warehouse_sync: Optional[Dict[str, Any]] = None
     if sync_warehouse:
         from app.services.opening_balance_warehouse_sync_service import (
-            eligible_product_ids_for_opening_warehouse_sync,
+            classify_products_for_opening_warehouse_sync,
             sync_opening_balance_warehouse_documents,
         )
 
@@ -442,7 +483,11 @@ def upsert_opening_balance(
             if inv.get("product_id") is not None
         }
         affected = previous_product_ids | new_product_ids
-        eligible = eligible_product_ids_for_opening_warehouse_sync(db, business_id, affected)
+        classified = classify_products_for_opening_warehouse_sync(
+            db, business_id, affected, fiscal_year_id=int(fy_id)
+        )
+        eligible = classified["eligible"]
+        skipped_products = classified["skipped"]
         if eligible:
             warehouse_sync = sync_opening_balance_warehouse_documents(
                 db,
@@ -452,6 +497,17 @@ def upsert_opening_balance(
                 eligible,
                 post_documents=(warehouse_status == "posted"),
             )
+        else:
+            warehouse_sync = {
+                "receipts_created": 0,
+                "issues_created": 0,
+                "lines_created": 0,
+                "unchanged_lines": 0,
+                "posted": warehouse_status == "posted",
+                "document_ids": [],
+                "drafts_replaced": 0,
+            }
+        warehouse_sync["skipped_products"] = skipped_products
 
     if auto_commit:
         db.commit()
@@ -489,6 +545,12 @@ def preview_opening_balance(
     equity_account_id: Optional[int] = data.get("equity_account_id")
 
     _validate_opening_balance_no_duplicate_refs(account_lines, inventory_lines)
+    _validate_opening_balance_permanent_accounts(
+        db,
+        _opening_balance_account_ids_from_payload(
+            account_lines, inventory_account_id, equity_account_id
+        ),
+    )
 
     # Build document lines (بدون ذخیره)
     lines: List[Dict[str, Any]] = []

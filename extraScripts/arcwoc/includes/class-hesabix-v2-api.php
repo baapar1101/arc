@@ -1005,6 +1005,9 @@ class Hesabix_V2_Api
 	{
 		$email = mb_strtolower(trim((string) $email));
 		$mobile = trim((string) $mobile);
+		if (class_exists('Hesabix_V2_Validation') && Hesabix_V2_Validation::is_placeholder_email($email)) {
+			$email = '';
+		}
 
 		if ($email !== '') {
 			$res = $this->search_persons(
@@ -1021,16 +1024,28 @@ class Hesabix_V2_Api
 			}
 		}
 
+		$mobile_needles = array();
 		if ($mobile !== '') {
+			$mobile_needles[] = $mobile;
+			if (class_exists('Hesabix_V2_Validation')) {
+				$key = Hesabix_V2_Validation::mobile_match_key($mobile);
+				if ($key !== '') {
+					$mobile_needles[] = $key;
+					$mobile_needles[] = '0' . $key;
+				}
+			}
+		}
+		$mobile_needles = array_values(array_unique(array_filter($mobile_needles)));
+		foreach ($mobile_needles as $needle) {
 			$res = $this->search_persons(
 				array(
 					'take' => 15,
 					'skip' => 0,
-					'search' => $mobile,
+					'search' => $needle,
 					'search_fields' => array('mobile'),
 				)
 			);
-			$pid = self::pick_person_id_exact_match($res, 'mobile', $mobile);
+			$pid = self::pick_person_id_mobile_match($res, $mobile !== '' ? $mobile : $needle);
 			if ($pid) {
 				return $pid;
 			}
@@ -1061,6 +1076,46 @@ class Hesabix_V2_Api
 			$val = mb_strtolower(trim((string) $item[$field]));
 			if ($val !== '' && $val === $needle_normalized) {
 				return (int) $item['id'];
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * تطبیق موبایل با ده رقم آخر (۰۹۱۲… و ‎+98912…).
+	 *
+	 * @param array  $api_result
+	 * @param string $mobile
+	 * @return int|null
+	 */
+	private static function pick_person_id_mobile_match($api_result, $mobile)
+	{
+		if (empty($api_result['success']) || empty($api_result['data']['items']) || !is_array($api_result['data']['items'])) {
+			return null;
+		}
+		$needle_key = class_exists('Hesabix_V2_Validation')
+			? Hesabix_V2_Validation::mobile_match_key($mobile)
+			: '';
+		$needle_exact = mb_strtolower(trim((string) $mobile));
+		foreach ($api_result['data']['items'] as $item) {
+			if (!isset($item['id'])) {
+				continue;
+			}
+			foreach (array('mobile', 'mobile_2', 'mobile_3') as $field) {
+				if (!isset($item[$field])) {
+					continue;
+				}
+				$val = mb_strtolower(trim((string) $item[$field]));
+				if ($val !== '' && $needle_exact !== '' && $val === $needle_exact) {
+					return (int) $item['id'];
+				}
+				if ($needle_key !== '' && class_exists('Hesabix_V2_Validation')) {
+					$item_key = Hesabix_V2_Validation::mobile_match_key($val);
+					if ($item_key !== '' && $item_key === $needle_key) {
+						return (int) $item['id'];
+					}
+				}
 			}
 		}
 

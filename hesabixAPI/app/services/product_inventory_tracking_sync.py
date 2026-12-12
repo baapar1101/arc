@@ -8,6 +8,8 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from adapters.db.models.document import Document
 from adapters.db.models.invoice_item_line import InvoiceItemLine
+from adapters.db.models.product import Product
+from app.core.responses import ApiError
 from app.services.invoice_service import (
     INVOICE_PURCHASE,
     INVOICE_PURCHASE_RETURN,
@@ -77,6 +79,53 @@ def product_has_stale_inventory_tracking_lines(
     return False
 
 
+def _stamp_missing_invoice_warehouses(db: Session, document: Document) -> None:
+    """روی خطوط/سند فاکتور قدیمی بدون warehouse_id، انبار پیش‌فرض کالا را می‌گذارد."""
+    extra = dict(document.extra_info or {})
+    header_wh = extra.get("warehouse_id")
+    try:
+        header_wh_int = int(header_wh) if header_wh is not None else None
+    except (TypeError, ValueError):
+        header_wh_int = None
+
+    lines = (
+        db.query(InvoiceItemLine)
+        .filter(InvoiceItemLine.document_id == int(document.id))
+        .all()
+    )
+    stamped: List[int] = []
+    for line in lines:
+        info = dict(line.extra_info or {})
+        raw = info.get("warehouse_id")
+        try:
+            line_wh = int(raw) if raw is not None else None
+        except (TypeError, ValueError):
+            line_wh = None
+        if line_wh is not None:
+            stamped.append(line_wh)
+            continue
+        product = db.get(Product, int(line.product_id)) if line.product_id else None
+        fallback = header_wh_int
+        if fallback is None:
+            fallback = getattr(product, "default_warehouse_id", None) if product is not None else None
+        try:
+            fallback_int = int(fallback) if fallback is not None else None
+        except (TypeError, ValueError):
+            fallback_int = None
+        if fallback_int is None:
+            continue
+        info["warehouse_id"] = fallback_int
+        line.extra_info = info
+        flag_modified(line, "extra_info")
+        stamped.append(fallback_int)
+
+    if header_wh_int is None and stamped:
+        extra["warehouse_id"] = stamped[0]
+        document.extra_info = _normalize_document_extra_info_for_storage(extra)
+        flag_modified(document, "extra_info")
+    db.flush()
+
+
 def _sync_invoice_warehouse_documents(
     db: Session,
     *,
@@ -93,6 +142,9 @@ def _sync_invoice_warehouse_documents(
     links = dict(extra.get("links") or {})
     old_wh_ids = [int(x) for x in (links.get("warehouse_document_ids") or []) if x is not None]
     effective_user_id = int(user_id or document.created_by_user_id)
+    _stamp_missing_invoice_warehouses(db, document)
+    extra = dict(document.extra_info or {})
+    links = dict(extra.get("links") or {})
 
     if old_wh_ids:
         _remove_old_invoice_warehouse_documents(
@@ -238,7 +290,22 @@ def sync_product_inventory_tracking_change(
                 document=document,
             )
             documents_synced += 1
-        except Exception as ex:
+        except ApiError as ex:
+            if getattr(ex, "code", None) == "WAREHOUSE_REQUIRED":
+                logger.warning(
+                    "product inventory tracking sync skipped warehouse rebuild "
+                    "document_id=%s product_id=%s: WAREHOUSE_REQUIRED",
+                    document.id,
+                    product_id,
+                )
+                continue
+            logger.exception(
+                "product inventory tracking sync failed for document_id=%s product_id=%s",
+                document.id,
+                product_id,
+            )
+            raise
+        except Exception:
             logger.exception(
                 "product inventory tracking sync failed for document_id=%s product_id=%s",
                 document.id,

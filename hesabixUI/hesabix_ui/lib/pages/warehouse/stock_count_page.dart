@@ -821,6 +821,7 @@ class _StockCountPageState extends State<StockCountPage> {
         return diff > 0 ? SemanticColorResolver.positive(context).withValues(alpha: 0.05) : SemanticColorResolver.negative(context).withValues(alpha: 0.05);
       },
       expandBodyHeightToFitRows: true,
+      deferVerticalScrollToParent: true,
     );
   }
 

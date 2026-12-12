@@ -36353,6 +36353,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم الحفظ وتحديث مستندات المستودع';
 
   @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'تم الحفظ؛ تم استبعاد $p0 صنف من مستندات المستودع الافتتاحية بسبب حركة مخزون سابقة';
+  }
+
+  @override
   String get openingBalSaved => 'تم الحفظ';
 
   @override
@@ -41918,6 +41923,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stCntStartNew => 'بدء جديد';
+
+  @override
+  String get invDraftUnfinishedInvoice => 'Unfinished invoice';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'You can continue the same invoice or start over.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'Last autosave: $p0\nYou can continue the same invoice or start over.';
+  }
+
+  @override
+  String get invDraftStartNew => 'Start new';
 
   @override
   String get stCntPleaseSelectTheCountDate => 'يرجى اختيار تاريخ الجرد';
@@ -49737,6 +49757,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pnlShShowAccountsWithNoActivity => 'عرض الحسابات بلا حركة';
+
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'Exclude year-end closing entries';
 
   @override
   String get pnlShPeriodComparison => 'مقارنة الفترات';

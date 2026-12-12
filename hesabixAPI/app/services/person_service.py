@@ -12,6 +12,11 @@ from adapters.db.models.business import Business
 from adapters.db.models.fiscal_year import FiscalYear
 from adapters.db.models.document import Document
 from adapters.db.models.document_line import DocumentLine
+from app.services.account_balance_core import (
+    OPENING_BALANCE_DOCUMENT_TYPE,
+    is_opening_balance_document_type,
+)
+from app.services.opening_balance_service import _find_existing_ob_document
 from adapters.api.v1.schema_models.person import (
     PersonCreateRequest,
     PersonUpdateRequest,
@@ -82,6 +87,76 @@ def invalidate_persons_cache(business_id: int, fiscal_year_id: Optional[int] = N
 	except Exception as e:
 		# خطا در invalidate نباید مانع عملیات اصلی شود
 		logger.warning(f"Error invalidating persons cache for business_id {business_id}: {e}")
+
+
+def is_woocommerce_placeholder_email(email: str | None) -> bool:
+    text = str(email or "").strip().lower()
+    return "woocommerce-placeholder.local" in text
+
+
+def find_person_id_by_email_or_mobile(
+    db: Session,
+    business_id: int,
+    email: str | None,
+    mobile: str | None,
+) -> Optional[int]:
+    """اولین شخص کسب‌وکار با ایمیل واقعی یا موبایل هم‌ارز (E.164 / ده رقم آخر)."""
+    email_key = str(email or "").strip().lower()
+    if email_key and not is_woocommerce_placeholder_email(email_key):
+        row = (
+            db.query(Person.id)
+            .filter(
+                Person.business_id == int(business_id),
+                func.lower(func.trim(Person.email)) == email_key,
+            )
+            .order_by(Person.id.asc())
+            .first()
+        )
+        if row is not None:
+            return int(row.id)
+
+    from app.services.crm_duplicate_service import phone_match_key
+    from app.services.customer_quick_entry_service import (
+        get_business_default_phone_region,
+        load_quick_customer_mobile_matches,
+    )
+    from app.services.person_phone_normalization import normalize_phone_e164
+
+    phone_region = get_business_default_phone_region(db, int(business_id))
+    e164 = normalize_phone_e164(mobile, default_region=phone_region) if mobile else None
+    if e164:
+        matches = load_quick_customer_mobile_matches(
+            db, business_id=int(business_id), normalized_mobile=e164
+        )
+        if matches:
+            return int(matches[0].id)
+
+    variants: set[str] = set()
+    if e164:
+        variants.add(e164)
+    key = phone_match_key(mobile)
+    if key:
+        variants.update({key, "0" + key, "+98" + key, "98" + key})
+    if not variants:
+        return None
+    variant_list = list(variants)
+    row = (
+        db.query(Person.id)
+        .filter(
+            Person.business_id == int(business_id),
+            or_(
+                Person.mobile.in_(variant_list),
+                Person.mobile_normalized.in_(variant_list),
+                Person.mobile_2.in_(variant_list),
+                Person.mobile_2_normalized.in_(variant_list),
+                Person.mobile_3.in_(variant_list),
+                Person.mobile_3_normalized.in_(variant_list),
+            ),
+        )
+        .order_by(Person.id.asc())
+        .first()
+    )
+    return int(row.id) if row is not None else None
 
 
 def create_person(
@@ -369,6 +444,9 @@ def get_persons_by_business(
                         Person.mobile.ilike(search_term),
                         Person.mobile_2.ilike(search_term),
                         Person.mobile_3.ilike(search_term),
+                        Person.mobile_normalized.ilike(search_term),
+                        Person.mobile_2_normalized.ilike(search_term),
+                        Person.mobile_3_normalized.ilike(search_term),
                     )
                 )
             elif field == 'email':
@@ -2410,7 +2488,7 @@ def get_people_transactions_report(
     ).filter(
         Document.business_id == business_id,
         Document.is_proforma == False,  # فقط اسناد قطعی
-        DocumentLine.person_id.isnot(None)  # فقط خطوط با person_id
+        DocumentLine.person_id.isnot(None),  # فقط خطوط با person_id
     )
 
     # فیلتر سال مالی
@@ -2422,6 +2500,8 @@ def get_people_transactions_report(
         query = query.filter(Document.currency_id == currency_id)
 
     # فیلتر تاریخ
+    date_from_obj = None
+    date_to_obj = None
     if date_from:
         try:
             date_from_obj = datetime.strptime(date_from, '%Y-%m-%d').date()
@@ -2443,6 +2523,8 @@ def get_people_transactions_report(
     # فیلتر نوع سند - پشتیبانی از همه انواع اسناد
     if document_type:
         query = query.filter(Document.document_type == document_type)
+    else:
+        query = query.filter(Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE)
 
     # فیلتر جستجو
     if search and search.strip():
@@ -2463,29 +2545,6 @@ def get_people_transactions_report(
     )
 
     all_results = query.all()
-
-    if not all_results:
-        return {
-            'items': [],
-            'summary': {
-                'total_count': 0,
-                'total_debit': 0.0,
-                'total_credit': 0.0,
-                'detail_level': detail_level_norm,
-            },
-            'pagination': {
-                'total': 0,
-                'page': 1,
-                'per_page': take,
-                'total_pages': 0,
-                'has_next': False,
-                'has_prev': False,
-            },
-            'meta': {
-                'currency_id': currency_id,
-                'amounts_in_base': amounts_in_base,
-            },
-        }
 
     from adapters.db.models.currency import Currency
 
@@ -2594,7 +2653,104 @@ def get_people_transactions_report(
     else:
         items = base_items
 
-    running_balance = 0.0
+    opening_debit = 0.0
+    opening_credit = 0.0
+    if not is_opening_balance_document_type(document_type):
+        opening_q = (
+            db.query(DocumentLine, Document)
+            .join(Document, DocumentLine.document_id == Document.id)
+            .filter(
+                Document.business_id == business_id,
+                Document.is_proforma == False,  # noqa: E712
+                DocumentLine.person_id.isnot(None),
+            )
+        )
+        if fiscal_year_id:
+            opening_q = opening_q.filter(Document.fiscal_year_id == fiscal_year_id)
+        if currency_id:
+            opening_q = opening_q.filter(Document.currency_id == currency_id)
+        if person_ids:
+            opening_q = opening_q.filter(DocumentLine.person_id.in_(person_ids))
+        ob_id = None
+        if date_from_obj:
+            opening_q = opening_q.filter(Document.document_date < date_from_obj)
+            if fiscal_year_id:
+                opening_q = opening_q.filter(
+                    Document.document_type != OPENING_BALANCE_DOCUMENT_TYPE
+                )
+                ob_doc = _find_existing_ob_document(db, business_id, int(fiscal_year_id))
+                ob_id = ob_doc.id if ob_doc else None
+        else:
+            opening_q = opening_q.filter(Document.document_type == OPENING_BALANCE_DOCUMENT_TYPE)
+        for line, doc in opening_q.all():
+            opening_debit += float(
+                _person_line_amount_to_base(
+                    db,
+                    doc,
+                    line.debit,
+                    rate_cache=rate_cache,
+                    base_currency_by_business=base_currency_by_business,
+                    line=line,
+                    side="debit",
+                )
+                if amounts_in_base
+                else (line.debit or 0)
+            )
+            opening_credit += float(
+                _person_line_amount_to_base(
+                    db,
+                    doc,
+                    line.credit,
+                    rate_cache=rate_cache,
+                    base_currency_by_business=base_currency_by_business,
+                    line=line,
+                    side="credit",
+                )
+                if amounts_in_base
+                else (line.credit or 0)
+            )
+        if ob_id is not None:
+            for line, doc in (
+                db.query(DocumentLine, Document)
+                .join(Document, DocumentLine.document_id == Document.id)
+                .filter(
+                    Document.id == ob_id,
+                    DocumentLine.person_id.isnot(None),
+                )
+                .all()
+            ):
+                if person_ids and line.person_id not in person_ids:
+                    continue
+                if currency_id and doc.currency_id != currency_id:
+                    continue
+                opening_debit += float(
+                    _person_line_amount_to_base(
+                        db,
+                        doc,
+                        line.debit,
+                        rate_cache=rate_cache,
+                        base_currency_by_business=base_currency_by_business,
+                        line=line,
+                        side="debit",
+                    )
+                    if amounts_in_base
+                    else (line.debit or 0)
+                )
+                opening_credit += float(
+                    _person_line_amount_to_base(
+                        db,
+                        doc,
+                        line.credit,
+                        rate_cache=rate_cache,
+                        base_currency_by_business=base_currency_by_business,
+                        line=line,
+                        side="credit",
+                    )
+                    if amounts_in_base
+                    else (line.credit or 0)
+                )
+
+    running_balance = opening_credit - opening_debit
     for item in items:
         debit = float(item.get('debit') or 0)
         credit = float(item.get('credit') or 0)
@@ -2621,6 +2777,8 @@ def get_people_transactions_report(
             'total_count': total_count,
             'total_debit': total_debit,
             'total_credit': total_credit,
+            'opening_debit': opening_debit,
+            'opening_credit': opening_credit,
             'detail_level': detail_level_norm,
         },
         'pagination': {

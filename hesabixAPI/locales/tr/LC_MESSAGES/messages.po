@@ -4462,6 +4462,9 @@ msgstr "Opening Balance Creation Failed"
 msgid "OPENING_BALANCE_DATE_OUTSIDE_FISCAL_YEAR"
 msgstr "Opening Balance Date Outside Fiscal Year"
 
+msgid "OPENING_BALANCE_TEMPORARY_ACCOUNT"
+msgstr "Temporary profit and loss accounts are not allowed on the opening balance"
+
 msgid "OPENING_BALANCE_NOT_FOR_SERVICE"
 msgstr "Opening Balance Not For Service"
 

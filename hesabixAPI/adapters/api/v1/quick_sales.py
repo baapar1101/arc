@@ -27,6 +27,7 @@ from app.core.permissions import (
 from app.core.quick_sales_plugin_dependency import require_quick_sales_plugin_active
 from app.core.responses import ApiError, success_response
 from app.services.quick_sale_invoice_job_service import (
+    dismiss_quick_sale_invoice_job,
     enqueue_quick_sale_invoice,
     find_quick_sale_invoice,
     get_quick_sale_invoice_job,
@@ -275,6 +276,28 @@ def list_quick_sale_invoice_jobs_endpoint(
 		request,
 		message="QUICK_SALE_INVOICE_JOBS",
 	)
+
+
+@router.post(
+	"/invoices/jobs/{request_id}/dismiss",
+	summary="نادیده گرفتن فروش سریع ناموفق",
+	description="جاب ناموفق را از اعلان هنگام باز شدن صندوق حذف می‌کند. سبد در payload همان جاب قابل بازیابی است.",
+)
+def dismiss_quick_sale_invoice_job_endpoint(
+	request: Request,
+	business_id: int,
+	request_id: str,
+	_: None = Depends(require_business_permission_dep("invoices", "add")),
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+) -> dict:
+	job = dismiss_quick_sale_invoice_job(
+		db,
+		business_id=business_id,
+		user_id=ctx.get_user_id(),
+		request_id=request_id,
+	)
+	return success_response(serialize_quick_sale_job(job), request, message="QUICK_SALE_INVOICE_DISMISSED")
 
 
 @router.get(

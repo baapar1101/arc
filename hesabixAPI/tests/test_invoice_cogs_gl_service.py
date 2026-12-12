@@ -20,6 +20,8 @@ from app.services.invoice_cogs_gl_service import (
 from app.services.invoice_profit_ledger_service import (
     LEDGER_BASIS_SALES_INVOICE_DOCUMENT,
     LEDGER_BASIS_WAREHOUSE_DOCUMENT_POSTING,
+    _profit_snapshot_needs_write,
+    heal_invoice_cogs_from_live_profit,
 )
 
 
@@ -276,3 +278,90 @@ class TestRecognizedLedgerCogsTotal:
         ]
         db.query.return_value.filter.return_value.all.return_value = rows
         assert _recognized_ledger_cogs_total_from_document(db, 99) == Decimal("1250")
+
+
+class TestProfitSnapshotNeedsWrite:
+    def test_stale_cogs_needs_rewrite(self):
+        row = SimpleNamespace(
+            ledger_unit_cogs=Decimal("43750"),
+            ledger_line_cogs=Decimal("43750"),
+            ledger_line_gross_profit=Decimal("100000"),
+        )
+        line = {
+            "cost_per_unit": 218750,
+            "total_cost": 218750,
+            "gross_profit": 0,
+        }
+        assert _profit_snapshot_needs_write(row, line) is True
+
+    def test_matching_cogs_skips_rewrite(self):
+        row = SimpleNamespace(
+            ledger_unit_cogs=Decimal("218750"),
+            ledger_line_cogs=Decimal("218750"),
+            ledger_line_gross_profit=Decimal("0"),
+        )
+        line = {
+            "cost_per_unit": 218750,
+            "total_cost": 218750,
+            "gross_profit": 0,
+        }
+        assert _profit_snapshot_needs_write(row, line) is False
+
+
+class TestHealInvoiceCogsFromLiveProfit:
+    def test_skips_proforma_without_touching_gl(self):
+        db = MagicMock()
+        db.query.return_value.filter.return_value.first.return_value = SimpleNamespace(
+            id=1,
+            is_proforma=True,
+            document_type="invoice_sales",
+            business_id=1,
+        )
+        with patch("app.services.invoice_cogs_gl_service.resync_invoice_cogs_gl_lines") as mock_resync:
+            assert heal_invoice_cogs_from_live_profit(db, 1) is False
+            mock_resync.assert_not_called()
+
+    @patch("app.services.invoice_profit_ledger_service.sync_ledger_profit_from_analytical_for_document")
+    @patch("app.services.invoice_cogs_gl_service.resync_invoice_cogs_gl_lines")
+    @patch("app.services.invoice_cogs_gl_service._evaluate_should_have_cogs_gl")
+    def test_rewrites_ledger_and_gl_when_cogs_is_due(
+        self,
+        mock_should,
+        mock_resync,
+        mock_sync,
+    ):
+        db = MagicMock()
+        db.query.return_value.filter.return_value.first.return_value = SimpleNamespace(
+            id=260838,
+            is_proforma=False,
+            document_type="invoice_sales",
+            business_id=6970,
+        )
+        mock_should.return_value = True
+        mock_sync.return_value = True
+
+        assert heal_invoice_cogs_from_live_profit(db, 260838) is True
+        mock_sync.assert_called_once_with(db, 6970, 260838)
+        mock_resync.assert_called_once_with(db, 260838)
+
+    @patch("app.services.invoice_profit_ledger_service.sync_ledger_profit_from_analytical_for_document")
+    @patch("app.services.invoice_cogs_gl_service.resync_invoice_cogs_gl_lines")
+    @patch("app.services.invoice_cogs_gl_service._evaluate_should_have_cogs_gl")
+    def test_resyncs_gl_even_when_recognition_is_not_due(
+        self,
+        mock_should,
+        mock_resync,
+        mock_sync,
+    ):
+        db = MagicMock()
+        db.query.return_value.filter.return_value.first.return_value = SimpleNamespace(
+            id=10,
+            is_proforma=False,
+            document_type="invoice_sales",
+            business_id=1,
+        )
+        mock_should.return_value = False
+
+        assert heal_invoice_cogs_from_live_profit(db, 10) is False
+        mock_sync.assert_not_called()
+        mock_resync.assert_called_once_with(db, 10)

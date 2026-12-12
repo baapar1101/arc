@@ -829,10 +829,16 @@ class Hesabix_V2_Sync_Service
 						|| stripos($msg, 'یافت نشد') !== false);
 				if (isset($api_last_result['success']) && !$api_last_result['success'] && $is_not_found) {
 					$this->db->delete_mapping('customer', $customer_id);
-					$api_last_result = $this->api->create_person($customer_data);
+					$matched_id = $this->find_existing_person_id_for_customer_payload($customer_data);
+					$api_last_result = $matched_id
+						? $this->api->update_person($matched_id, $customer_data)
+						: $this->api->create_person($customer_data);
 				}
 			} else {
-				$api_last_result = $this->api->create_person($customer_data);
+				$matched_id = $this->find_existing_person_id_for_customer_payload($customer_data);
+				$api_last_result = $matched_id
+					? $this->api->update_person($matched_id, $customer_data)
+					: $this->api->create_person($customer_data);
 			}
 
 			if (isset($api_last_result['success']) && $api_last_result['success']) {
@@ -901,6 +907,29 @@ class Hesabix_V2_Sync_Service
 				'message' => $e->getMessage(),
 			);
 		}
+	}
+
+	/**
+	 * شخص موجود حسابیکس را با ایمیل واقعی یا موبایل پیدا می‌کند.
+	 *
+	 * @param array<string, mixed> $payload
+	 * @return int|null
+	 */
+	private function find_existing_person_id_for_customer_payload($payload)
+	{
+		if (!is_array($payload)) {
+			return null;
+		}
+		$email_raw = isset($payload['email']) ? (string) $payload['email'] : '';
+		$mobile_raw = isset($payload['mobile']) ? (string) $payload['mobile'] : '';
+		$email_cmp = '';
+		if ($email_raw !== '' && !Hesabix_V2_Validation::is_placeholder_email($email_raw)) {
+			$email_cmp = function_exists('mb_strtolower')
+				? mb_strtolower(trim($email_raw))
+				: strtolower(trim($email_raw));
+		}
+
+		return $this->api->find_person_id_by_contact($email_cmp, $mobile_raw);
 	}
 
 	/**
@@ -2666,6 +2695,12 @@ class Hesabix_V2_Sync_Service
 
 		if ($mapping && !empty($mapping['hesabix_id'])) {
 			$hid = absint($mapping['hesabix_id']);
+		}
+		if (!($hid && $hid > 0)) {
+			$matched_id = $this->find_existing_person_id_for_customer_payload($customer_data);
+			if ($matched_id) {
+				$hid = (int) $matched_id;
+			}
 		}
 
 		return array(

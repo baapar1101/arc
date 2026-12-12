@@ -25,6 +25,8 @@ class AccountTreeComboboxWidget extends StatefulWidget {
   /// اگر true باشد، حساب‌های کنترلی شخص‌محور (مثل جاری شرکا) حتی با فرزند هم قابل انتخاب‌اند
   /// تا بعد از آن تفصیل شخص جداگانه انتخاب شود.
   final bool allowPersonControlParents;
+  /// فقط حساب‌های دائمی (دارایی، بدهی، حقوق صاحبان سهام) — برای تراز افتتاحیه.
+  final bool permanentAccountsOnly;
 
   AccountTreeComboboxWidget({
     super.key,
@@ -38,6 +40,7 @@ class AccountTreeComboboxWidget extends StatefulWidget {
     this.dense = false,
     this.fixedHeight,
     this.allowPersonControlParents = false,
+    this.permanentAccountsOnly = false,
   });
 
   @override
@@ -150,6 +153,7 @@ class _AccountTreeComboboxWidgetState extends State<AccountTreeComboboxWidget> {
         selectedAccount: widget.selectedAccount,
         documentTypeFilter: widget.documentTypeFilter,
         allowPersonControlParents: widget.allowPersonControlParents,
+        permanentAccountsOnly: widget.permanentAccountsOnly,
         onAccountSelected: (account) {
           widget.onChanged(account);
           _searchController.text = account?.displayName ?? '';
@@ -167,6 +171,7 @@ class _AccountTreeDialog extends StatefulWidget {
   final ValueChanged<Account?> onAccountSelected;
   final String? documentTypeFilter;
   final bool allowPersonControlParents;
+  final bool permanentAccountsOnly;
 
   const _AccountTreeDialog({
     required this.accountTree,
@@ -174,6 +179,7 @@ class _AccountTreeDialog extends StatefulWidget {
     required this.onAccountSelected,
     this.documentTypeFilter,
     this.allowPersonControlParents = false,
+    this.permanentAccountsOnly = false,
   });
 
   @override
@@ -220,7 +226,10 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
   /// فیلتر کردن درخت بر اساس جستجو
   List<AccountTreeNode> _filterTree(List<AccountTreeNode> nodes) {
     // ابتدا بر اساس نوع سند (expense/income) هرس می‌کنیم
-    final prunedByType = _pruneByDocumentType(nodes, widget.documentTypeFilter);
+    final prunedByType = _pruneTemporaryPnlAccounts(
+      _pruneByDocumentType(nodes, widget.documentTypeFilter),
+      widget.permanentAccountsOnly,
+    );
     final q = _searchController.text.trim().toLowerCase();
     if (q.isEmpty) {
       return prunedByType;
@@ -258,6 +267,45 @@ class _AccountTreeDialogState extends State<_AccountTreeDialog> {
     }
 
     return filtered;
+  }
+
+  List<AccountTreeNode> _pruneTemporaryPnlAccounts(
+    List<AccountTreeNode> nodes,
+    bool permanentOnly,
+  ) {
+    if (!permanentOnly) return nodes;
+    final List<AccountTreeNode> result = [];
+    for (final node in nodes) {
+      final prunedChildren = _pruneTemporaryPnlAccounts(node.children, true);
+      final isTemp = _isTemporaryPnlAccountCode(node.code);
+      final isLeaf = node.children.isEmpty;
+      if ((isLeaf && !isTemp) || prunedChildren.isNotEmpty) {
+        result.add(AccountTreeNode(
+          id: node.id,
+          code: node.code,
+          name: node.name,
+          accountType: node.accountType,
+          parentId: node.parentId,
+          level: node.level,
+          children: isLeaf ? node.children : prunedChildren,
+        ));
+      }
+    }
+    return result;
+  }
+
+  bool _isTemporaryPnlAccountCode(String code) {
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    const latin = '0123456789';
+    var normalized = code.trim();
+    for (var i = 0; i < 10; i++) {
+      normalized = normalized.replaceAll(persian[i], latin[i]);
+    }
+    if (normalized.isEmpty) return false;
+    return normalized.startsWith('4') ||
+        normalized.startsWith('5') ||
+        normalized.startsWith('6') ||
+        normalized.startsWith('7');
   }
 
   List<AccountTreeNode> _pruneByDocumentType(List<AccountTreeNode> nodes, String? docType) {

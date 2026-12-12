@@ -36668,6 +36668,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Saved and warehouse documents were updated';
 
   @override
+  String openingBalSavedWithWarehouseSkippedP0(String p0) {
+    return 'Saved; $p0 product(s) were skipped for opening warehouse docs because they already have warehouse history';
+  }
+
+  @override
   String get openingBalSaved => 'Saved';
 
   @override
@@ -42279,6 +42284,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stCntStartNew => 'Start new';
+
+  @override
+  String get invDraftUnfinishedInvoice => 'Unfinished invoice';
+
+  @override
+  String get invDraftYouCanContinueTheSameInvoice =>
+      'You can continue the same invoice or start over.';
+
+  @override
+  String invDraftLastAutosaveP0YouCanContinue(String p0) {
+    return 'Last autosave: $p0\nYou can continue the same invoice or start over.';
+  }
+
+  @override
+  String get invDraftStartNew => 'Start new';
 
   @override
   String get stCntPleaseSelectTheCountDate => 'Please select the count date';
@@ -50197,6 +50217,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get pnlShShowAccountsWithNoActivity =>
       'Show accounts with no activity';
+
+  @override
+  String get rptExcludeYearEndClosingDocuments =>
+      'Exclude year-end closing entries';
 
   @override
   String get pnlShPeriodComparison => 'Period comparison';

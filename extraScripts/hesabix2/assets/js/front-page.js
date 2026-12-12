@@ -288,12 +288,49 @@
         }, 4200);
     }
 
+    function readCookie(name) {
+        var escaped = name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1');
+        var match = document.cookie.match(new RegExp('(?:^|; )' + escaped + '=([^;]*)'));
+        return match ? decodeURIComponent(match[1]) : '';
+    }
+
+    function writeCookie(name, value) {
+        document.cookie = name + '=' + encodeURIComponent(value)
+            + '; Max-Age=2592000; Path=/; SameSite=Lax'
+            + (window.location.protocol === 'https:' ? '; Secure' : '');
+    }
+
+    function applyHeroVariant(variant, variants) {
+        var data = variants && variants[variant];
+        if (!data) {
+            return;
+        }
+        var hero = document.querySelector('.fp-hero');
+        var title = document.querySelector('.fp-hero__title');
+        var lede = document.querySelector('.fp-hero__lede');
+        if (hero) {
+            hero.setAttribute('data-fp-ab-variant', variant);
+        }
+        if (title && data.title) {
+            title.textContent = data.title;
+        }
+        if (lede && data.subtitle) {
+            lede.textContent = data.subtitle;
+        }
+    }
+
     function initAbTest() {
         var cfg = window.hesabix2FrontPage;
         if (!cfg || !cfg.abEnabled || !cfg.ajaxUrl) {
             return;
         }
-        var variant = cfg.abVariant || 'a';
+        var cookieName = cfg.abCookie || 'hesabix_fp_h1_var';
+        var variant = readCookie(cookieName);
+        if (variant !== 'a' && variant !== 'b') {
+            variant = Math.random() < 0.5 ? 'a' : 'b';
+            writeCookie(cookieName, variant);
+        }
+        applyHeroVariant(variant, cfg.abVariants);
         function send(event) {
             var body = new URLSearchParams();
             body.set('action', cfg.abAction || 'hesabix2_fp_ab');

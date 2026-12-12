@@ -1358,6 +1358,7 @@ def _iter_product_movements(
                 "quantity": qty,
                 "cost_price": cost_price,
                 "invoice_item_line_id": int(line.id),
+                "document_type": doc.document_type or "",
             }
         )
 
@@ -1437,6 +1438,7 @@ def _iter_product_movements(
                 "quantity": qty,
                 "cost_price": cost_price,
                 "invoice_item_line_id": 0,
+                "document_type": doc.document_type or "",
             }
         )
 
@@ -2453,13 +2455,14 @@ def _apply_purchase_invoice_accounting(
         document_id=int(document_id),
         capital_net_by_class=split.capital_net_by_class,
     )
-    if split.purchase_discount_credit > 0:
+    purchase_disc = split.purchase_discount_gl_credit(header_extra)
+    if purchase_disc > 0:
         db.add(
             DocumentLine(
                 document_id=document_id,
                 account_id=accounts["purchase_discount"].id,
                 debit=Decimal(0),
-                credit=split.purchase_discount_credit,
+                credit=purchase_disc,
                 description="تخفیفات خرید",
             )
         )
@@ -5034,6 +5037,12 @@ def _calculate_average_purchase_cost(
     return Decimal(0)
 
 
+def warehouse_inbound_layer_unit_cost_raw(info: Dict[str, Any]) -> Any:
+    """بهای ورود انبار: خرید متفرقه ``unit_cost`` دارد، موجودی افتتاحیه ``cost_price``."""
+    extra = extra_info_dict(info)
+    return extra.get("unit_cost") or extra.get("cost_price") or 0
+
+
 def _iter_profit_movements_from_invoice_lines(
     db: Session,
     business_id: int,
@@ -5165,7 +5174,10 @@ def _iter_profit_movements_from_invoice_lines(
                 "movement": "in",
                 "quantity": qty_main,
                 "cost_price": inventory_price_to_main(
-                    info.get("unit_cost") or 0, movement_product, info, strict=False
+                    warehouse_inbound_layer_unit_cost_raw(info),
+                    movement_product,
+                    info,
+                    strict=False,
                 ),
                 "invoice_item_line_id": -int(line.id),
             }
