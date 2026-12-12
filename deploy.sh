@@ -1792,6 +1792,16 @@ clone_repo() {
   log_success "Repository ready at ${APP_ROOT}/app (branch: ${actual_branch})"
   # Standalone curl installs: switch script root from /tmp to the cloned tree.
   hesabix_bind_deploy_script_dir_to_repo
+  local sync_support="${APP_ROOT}/app/scripts/sync_support_src.sh"
+  if [[ -f "${sync_support}" ]]; then
+    log_info "Creating read-only support source clone for ticket replies..."
+    chmod +x "${sync_support}" 2>/dev/null || true
+    if APP_ROOT="${APP_ROOT}" bash "${sync_support}"; then
+      log_success "Support source clone is ready."
+    else
+      log_warning "Support source clone sync failed (non-fatal)."
+    fi
+  fi
 }
 
 setup_db() {

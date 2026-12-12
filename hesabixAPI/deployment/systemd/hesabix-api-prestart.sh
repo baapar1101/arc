@@ -43,6 +43,24 @@ if [[ -n "${ENSURE_PG_CLIENT}" ]]; then
   bash "${ENSURE_PG_CLIENT}" --nonfatal || log "ensure_postgresql_client skipped (non-fatal)"
 fi
 
+# Read-only source checkout for Grok Build ticket replies (same commit as this deploy).
+SYNC_SUPPORT_SRC=""
+for _support_src_script in \
+  "${API_DIR}/../scripts/sync_support_src.sh" \
+  "${APP_ROOT}/app/scripts/sync_support_src.sh"; do
+  if [[ -f "${_support_src_script}" ]]; then
+    SYNC_SUPPORT_SRC="${_support_src_script}"
+    break
+  fi
+done
+if [[ -n "${SYNC_SUPPORT_SRC}" ]]; then
+  chmod +x "${SYNC_SUPPORT_SRC}" 2>/dev/null || true
+  log "syncing support source clone for ticket replies"
+  if ! APP_ROOT="${APP_ROOT}" bash "${SYNC_SUPPORT_SRC}"; then
+    log "sync_support_src skipped (non-fatal)"
+  fi
+fi
+
 if ! command -v systemctl >/dev/null 2>&1; then
   log "systemctl not found; skipping daemon-reload"
 else

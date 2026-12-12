@@ -109,7 +109,7 @@ function hesabix2_scripts() {
     $theme_uri  = get_template_directory_uri();
     $theme_dir  = get_template_directory();
     $tailwind   = $theme_dir . '/assets/css/tailwind.css';
-    $style_ver  = '0.89';
+    $style_ver  = '0.90';
     $tailwind_ver = file_exists( $tailwind ) ? (string) filemtime( $tailwind ) : $style_ver;
 
     // Tailwind CSS (فایل بیلدشده)

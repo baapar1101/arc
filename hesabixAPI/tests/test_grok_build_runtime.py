@@ -267,7 +267,8 @@ async def test_stream_pauses_on_approval(monkeypatch, tmp_path):
     assert done["final_content"]
 
 
-def test_grok_build_provider_stays_text_only(monkeypatch):
+def test_grok_build_provider_stays_text_only(monkeypatch, tmp_path):
+    monkeypatch.setenv("HESABIX_SUPPORT_SRC_DIR", str(tmp_path / "missing-support-src"))
     captured = {}
 
     class Agent:

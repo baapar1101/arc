@@ -8,6 +8,8 @@
 # Requires: API_DOMAIN, UI_DOMAIN, BRANCH, REPO_URL in env or in ${APP_ROOT}/.deploy_env
 # Web build API URL: https if /etc/letsencrypt/live/<API_DOMAIN> exists; else http unless API_PUBLIC_SCHEME is set in env (custom TLS).
 # Telemetry: after success, optional POST to hesabix.ir (HESABIX_TELEMETRY=0 to disable); see scripts/hesabix_telemetry.sh.
+# Support source clone: after git pull, scripts/sync_support_src.sh refreshes /opt/hesabix/support-src
+# to this commit for Grok Build ticket replies (also from API prestart).
 set -euo pipefail
 
 APP_ROOT="${APP_ROOT:-/opt/hesabix}"
@@ -165,6 +167,19 @@ EOF
   log_info "Ensured systemd env: HESABIX_ALLOW_SUDO_JOURNALCTL=1 for hesabix-api."
 }
 
+ensure_support_src_api_env() {
+  local dropin_dir="/etc/systemd/system/hesabix-api.service.d"
+  local dropin_file="${dropin_dir}/45-support-src.conf"
+  local support_src="${HESABIX_SUPPORT_SRC_DIR:-${APP_ROOT}/support-src}"
+  mkdir -p "${dropin_dir}"
+  cat > "${dropin_file}" <<EOF
+[Service]
+Environment=HESABIX_SUPPORT_SRC_DIR=${support_src}
+EOF
+  systemctl daemon-reload
+  log_info "Ensured systemd env: HESABIX_SUPPORT_SRC_DIR=${support_src} for hesabix-api."
+}
+
 ensure_api_resilience() {
   local installer="${APP_ROOT}/app/hesabixAPI/deployment/systemd/install-api-resilience.sh"
   if [[ ! -f "${installer}" ]]; then
@@ -266,10 +281,25 @@ else
 fi
 log_ok "Source updated."
 
+# Keep the ticket-reply source checkout on the same commit as the live app.
+sync_support="${APP_ROOT}/app/scripts/sync_support_src.sh"
+if [[ -f "${sync_support}" ]]; then
+  log_info "Syncing read-only support source clone for ticket replies..."
+  chmod +x "${sync_support}" 2>/dev/null || true
+  if APP_ROOT="${APP_ROOT}" bash "${sync_support}"; then
+    log_ok "Support source clone matches the deployed commit."
+  else
+    log_info "Support source clone sync failed (non-fatal)."
+  fi
+else
+  log_info "scripts/sync_support_src.sh not found; skipped."
+fi
+
 # --- 2. Backend: pip, migrations, restart services ---
 log_info "Step 2: Backend – install deps, migrations, restart services..."
 configure_pip_hesabix_mirror
 ensure_api_journalctl_env
+ensure_support_src_api_env
 api_dir="${APP_ROOT}/app/hesabixAPI"
 if [[ ! -d "${api_dir}/.venv" ]]; then
   log_err "Backend venv not found. Run full deploy first."

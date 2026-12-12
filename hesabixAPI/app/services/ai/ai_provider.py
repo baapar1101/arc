@@ -972,7 +972,11 @@ class LocalProvider(AIProviderBase):
 
 
 class GrokBuildProvider(AIProviderBase):
-    """پاسخ متنی از طریق Grok Build (Cursor SDK). ابزار حسابیکس به این مسیر داده نمی‌شود."""
+    """پاسخ متنی از طریق Grok Build (Cursor SDK). ابزار حسابیکس به این مسیر داده نمی‌شود.
+
+    اگر کلون فقط‌خواندنی سورس (`HESABIX_SUPPORT_SRC_DIR`) موجود باشد، ایجنت
+    می‌تواند با read/grep مسیر منو و دکمه را از روی کد پیدا کند. شل و ویرایش فایل ممنوع است.
+    """
 
     def chat_completion(
         self,
@@ -984,10 +988,16 @@ class GrokBuildProvider(AIProviderBase):
         reasoning_effort: Optional[str] = None,
         provider_extra: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        import os
+        import shutil
         import tempfile
 
         from app.services.ai.grok_build_login import apply_grok_runtime_env
+        from app.services.ai.grok_build_support_src import (
+            SUPPORT_SRC_ALLOWED_TOOLS,
+            SUPPORT_SRC_DISALLOWED_TOOLS,
+            SUPPORT_SRC_INSTRUCTIONS,
+            resolve_support_src_dir,
+        )
 
         apply_grok_runtime_env()
         try:
@@ -1005,24 +1015,36 @@ class GrokBuildProvider(AIProviderBase):
                 lines.append(f"{role}:\n{content}")
         prompt = "\n\n".join(lines) or "Reply briefly."
         chosen = (model or "").strip() or "composer-2.5"
-        workspace = tempfile.mkdtemp(prefix="hesabix-grok-")
+        source_root = resolve_support_src_dir()
+        cleanup_workspace = False
+        if source_root is not None:
+            workspace = str(source_root)
+            agent_tools = list(SUPPORT_SRC_ALLOWED_TOOLS)
+            prompt = f"{SUPPORT_SRC_INSTRUCTIONS.strip()}\n\n{prompt}"
+            logger.info("Grok Build ticket reply using support source at %s", workspace)
+        else:
+            workspace = tempfile.mkdtemp(prefix="hesabix-grok-")
+            cleanup_workspace = True
+            agent_tools = []
+            logger.warning(
+                "Grok Build ticket reply has no support source checkout; "
+                "UI paths will be guessed. Run scripts/sync_support_src.sh."
+            )
         try:
             result = Agent.prompt(
                 prompt,
                 AgentOptions(
                     api_key=self.api_key,
                     model=chosen,
-                    tools=[],
+                    name="hesabix-ticket-reply",
+                    tools=agent_tools,
+                    disallowed_tools=list(SUPPORT_SRC_DISALLOWED_TOOLS),
                     local=LocalAgentOptions(cwd=workspace, setting_sources=[]),
                 ),
             )
         finally:
-            try:
-                import shutil
-
+            if cleanup_workspace:
                 shutil.rmtree(workspace, ignore_errors=True)
-            except Exception:
-                pass
         status = getattr(result, "status", None)
         text = (getattr(result, "result", None) or "").strip()
         if status not in (None, "finished") or not text:

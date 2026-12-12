@@ -31,6 +31,10 @@ $hesabix2_mpr = get_template_directory() . '/inc/module-page-rich.php';
 if (is_readable($hesabix2_mpr)) {
     require_once $hesabix2_mpr;
 }
+$hesabix2_mpt = get_template_directory() . '/inc/module-page-trade.php';
+if (is_readable($hesabix2_mpt)) {
+    require_once $hesabix2_mpt;
+}
 
 /**
  * @return array<string, array<string, mixed>>
@@ -649,6 +653,22 @@ function hesabix2_enterprise_support_url() {
 }
 
 /**
+ * اسلاگ قدیمی فوتر به صفحهٔ منتشرشده برود.
+ */
+function hesabix2_redirect_legacy_support_slug() {
+    if (!is_404()) {
+        return;
+    }
+    $path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($path !== 'pishibani-sazmani') {
+        return;
+    }
+    wp_safe_redirect(hesabix2_enterprise_support_url(), 301);
+    exit;
+}
+add_action('template_redirect', 'hesabix2_redirect_legacy_support_slug');
+
+/**
  * تماس
  *
  * @return string
@@ -867,6 +887,15 @@ function hesabix2_module_pages_assets() {
             (string) filemtime($rich_css)
         );
     }
+    $trade_css = $dir . '/assets/css/module-page-trade.css';
+    if (is_readable($trade_css)) {
+        wp_enqueue_style(
+            'hesabix2-module-page-trade',
+            $uri . '/assets/css/module-page-trade.css',
+            array('hesabix2-module-page'),
+            (string) filemtime($trade_css)
+        );
+    }
     $key = get_post_meta(get_queried_object_id(), '_hesabix_module_key', true);
     $def = $key ? hesabix2_module_page_def((string) $key) : null;
     if ($def && !empty($def['page_design']) && 'rich' === $def['page_design']) {
@@ -883,6 +912,7 @@ function hesabix2_module_pages_assets() {
     }
     $needs_faq_js = ('faq' === ($def['layout'] ?? ''))
         || ('story' === ($def['layout'] ?? ''))
+        || ('trade' === ($def['layout'] ?? ''))
         || (!empty($def['faq']) && is_array($def['faq']))
         || ('overview' === ($def['layout'] ?? '') && !empty($def['faq']));
     if ($needs_faq_js) {

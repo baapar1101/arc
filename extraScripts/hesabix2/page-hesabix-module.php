@@ -42,6 +42,11 @@ if ($skin) {
     $main_class .= ' hx-module--skin-' . $skin;
 }
 $main_class .= ' hx-module--layout-' . sanitize_html_class($layout);
+if ('trade' === $layout && function_exists('hesabix2_render_trade_page')) {
+    hesabix2_render_trade_page((string) $key, $def, $arc);
+    get_footer();
+    return;
+}
 $hero_points = array();
 if (!empty($def['features']) && is_array($def['features'])) {
     $hero_points = array_slice(array_values($def['features']), 0, 3);
