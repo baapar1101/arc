@@ -211,21 +211,8 @@ async def ai_voice_ws(websocket: WebSocket):
 		await close_ws_safe(websocket, 4429)
 		return
 
-	deps_error = _voice_deps_ready()
-	if deps_error:
-		await session_guard.release()
-		await websocket.send_text(
-			json.dumps(
-				{
-					"type": "error",
-					"error": deps_error,
-					"message": tr.t("VOICE_DEPS_NOT_INSTALLED", default="Voice server dependencies are not installed."),
-				},
-				ensure_ascii=False,
-			)
-		)
-		await close_ws_safe(websocket, 4503)
-		return
+	# Realtime به VAD محلی نیاز ندارد. اگر اینجا سوکت را ببندیم، کلاینت فقط «اتصال قطع شد» می‌بیند.
+	deps_missing = _voice_deps_ready()
 
 	# State
 	session_id = None  # type: Optional[int]
@@ -288,8 +275,27 @@ async def ai_voice_ws(websocket: WebSocket):
 			_schedule_utterance(vad_event.utterance_pcm)
 
 	async def _ingest_audio(frame: bytes) -> None:
+		nonlocal realtime_lane
 		if realtime_lane is not None:
-			await realtime_lane.append_client_pcm(frame)
+			try:
+				await realtime_lane.append_client_pcm(frame)
+			except Exception as exc:
+				logger.warning("voice_realtime_audio_failed err=%s", exc)
+				lane = realtime_lane
+				realtime_lane = None
+				await lane.close()
+				await send_event(
+					{
+						"type": "error",
+						"error": "REALTIME_CLOSED",
+						"message": tr.t(
+							"VOICE_REALTIME_CLOSED",
+							default="Live voice closed. The previous speech path will be used.",
+						),
+					}
+				)
+			return
+		if deps_missing:
 			return
 		_process_audio_frame(frame)
 
@@ -851,6 +857,20 @@ async def ai_voice_ws(websocket: WebSocket):
 							await realtime_lane.close()
 							realtime_lane = None
 						voice_engine = "pipeline"
+					if voice_engine != "realtime" and deps_missing:
+						await send_event(
+							{
+								"type": "error",
+								"error": deps_missing,
+								"message": tr.t(
+									"VOICE_DEPS_NOT_INSTALLED",
+									default="Voice server dependencies are not installed.",
+								),
+							}
+						)
+						session_id = None
+						business_id = None
+						continue
 					await send_event(
 						{
 							"type": "started",
