@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.services.ai.encryption import decrypt_api_key, encrypt_api_key
 from app.services.system_settings_service import _get_setting, _upsert_setting_string
+from adapters.db.models.system_setting import SystemSetting
 
 COOKIE_KEY = "voice_chatgpt_cookie"
 ACCESS_KEY = "voice_chatgpt_access_token"
@@ -21,11 +22,25 @@ def chatgpt_cookie_configured(db: Session) -> bool:
 
 def _load_secret(db: Session, key: str) -> str:
 	row = _get_setting(db, key)
-	raw = (row.value_string or "").strip() if row and row.value_string else ""
+	raw = ""
+	if row is not None:
+		raw = (row.value_json or row.value_string or "").strip()
 	if not raw:
 		return ""
 	plain = decrypt_api_key(raw)
 	return (plain or "").strip()
+
+
+def _save_secret(db: Session, key: str, plain: str) -> None:
+	"""توکن رمزشده از سقف ۲۵۵ نویسه‌ای value_string بلندتر است، پس در value_json می‌نشیند."""
+	stored = encrypt_api_key(plain) if plain else ""
+	row = _get_setting(db, key)
+	if row is None:
+		row = SystemSetting(key=key)
+		db.add(row)
+	row.value_string = None
+	row.value_json = stored or None
+	db.flush()
 
 
 def load_chatgpt_cookie(db: Session) -> str:
@@ -53,7 +68,7 @@ def save_chatgpt_cookie(db: Session, cookie: str, meta: dict[str, Any] | None = 
 	if not plain:
 		clear_chatgpt_session(db)
 		return
-	_upsert_setting_string(db, COOKIE_KEY, encrypt_api_key(plain))
+	_save_secret(db, COOKIE_KEY, plain)
 	if meta is not None:
 		_upsert_setting_string(db, META_KEY, json.dumps(meta, ensure_ascii=False))
 
@@ -61,9 +76,9 @@ def save_chatgpt_cookie(db: Session, cookie: str, meta: dict[str, Any] | None = 
 def save_chatgpt_access_token(db: Session, token: str, meta: dict[str, Any] | None = None) -> None:
 	plain = (token or "").strip()
 	if not plain:
-		_upsert_setting_string(db, ACCESS_KEY, "")
+		_save_secret(db, ACCESS_KEY, "")
 		return
-	_upsert_setting_string(db, ACCESS_KEY, encrypt_api_key(plain))
+	_save_secret(db, ACCESS_KEY, plain)
 	if meta is not None:
 		_upsert_setting_string(db, META_KEY, json.dumps(meta, ensure_ascii=False))
 
@@ -73,8 +88,8 @@ def save_chatgpt_meta(db: Session, meta: dict[str, Any]) -> None:
 
 
 def clear_chatgpt_session(db: Session) -> None:
-	_upsert_setting_string(db, COOKIE_KEY, "")
-	_upsert_setting_string(db, ACCESS_KEY, "")
+	_save_secret(db, COOKIE_KEY, "")
+	_save_secret(db, ACCESS_KEY, "")
 	_upsert_setting_string(db, META_KEY, "{}")
 
 
