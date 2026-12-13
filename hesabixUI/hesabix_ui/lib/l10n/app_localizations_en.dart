@@ -56323,4 +56323,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get studioDesignMoveLater => 'Move column later';
+
+  @override
+  String get docStudioPersistenceLimitations =>
+      'The studio uses sample data. Saved designs open in this business and document type. Live records, default printing, and multipage layout are unavailable in this version.';
+
+  @override
+  String get docStudioUntitled => 'Untitled design';
+
+  @override
+  String get docStudioNewDesign => 'New design';
+
+  @override
+  String get docStudioOpenSaved => 'Open saved design';
+
+  @override
+  String get docStudioSaveDesign => 'Save design';
+
+  @override
+  String get docStudioDesignName => 'Design name';
+
+  @override
+  String get docStudioNoSavedDesigns =>
+      'There are no saved designs for this document type.';
+
+  @override
+  String get docStudioUnsaved => 'Unsaved changes';
+
+  @override
+  String get docStudioDiscardQuestion =>
+      'This design has unsaved changes. Discard them?';
+
+  @override
+  String get docStudioDiscard => 'Discard changes';
+
+  @override
+  String get docStudioSaved => 'Design saved.';
+
+  @override
+  String get docStudioRetryNewerChanges =>
+      'The design was recovered. Save again to store your latest changes.';
+
+  @override
+  String get docStudioSaveConflict =>
+      'A newer version was saved. Your edits are still on the canvas. Open the design again to see the latest version.';
+
+  @override
+  String get docStudioSaveForbidden =>
+      'You need permission to edit report templates to access studio designs.';
+
+  @override
+  String get docStudioSaveFailed =>
+      'The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.';
+
+  @override
+  String get docStudioOpenFailed =>
+      'Saved designs could not be opened. The current design remains on the canvas.';
+
+  @override
+  String get docStudioUnsupportedDesign =>
+      'This design version is unsupported. The saved design has been preserved.';
+
+  @override
+  String get docStudioInvalidDesign =>
+      'The design has an invalid structure. The saved design has been preserved.';
 }

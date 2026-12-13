@@ -8,6 +8,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from adapters.db.session import Base
 
+DOCUMENT_STUDIO_ENGINE = "document_studio"
+
 
 class ReportTemplate(Base):
 	__tablename__ = "report_templates"

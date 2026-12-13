@@ -88,6 +88,7 @@ from adapters.api.v1.business_fx_global_rates import router as business_fx_globa
 from adapters.api.v1.business_fx_auto_sync import router as business_fx_auto_sync_router
 from adapters.api.v1.period_end_fx_revaluation import router as period_end_fx_revaluation_router
 from adapters.api.v1.report_templates import router as report_templates_router
+from adapters.api.v1.document_studio_designs import preserves_document_studio_text
 from adapters.api.v1.wallet import router as wallet_router
 from adapters.api.v1.zohal import router as zohal_router
 from adapters.api.v1.wallet_webhook import router as wallet_webhook_router
@@ -872,6 +873,8 @@ def create_app() -> FastAPI:
         # Streaming/SSE: BaseHTTPMiddleware اگر body را replay کند،
         # listen_for_disconnect پیام http.request می‌بیند و ExceptionGroup می‌سازد.
         path = request.url.path
+        if preserves_document_studio_text(path, settings.api_v1_prefix):
+            return await call_next(request)
         if path.startswith("/api/v1/ai/chat/") and (
             request.query_params.get("stream") == "true"
             or path.endswith("/events")

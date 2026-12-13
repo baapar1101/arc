@@ -3,6 +3,7 @@ import 'package:hesabix_ui/widgets/document_studio/studio_appearance.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_catalog.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_document.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_output.dart';
+import 'package:hesabix_ui/widgets/document_studio/studio_snapshot_codec.dart';
 import 'package:hesabix_ui/widgets/document_studio/studio_render_style.dart';
 
 StudioCatalog _catalog() => StudioCatalog.fromSchema({
@@ -25,6 +26,110 @@ StudioCatalog _catalog() => StudioCatalog.fromSchema({
 });
 
 void main() {
+  test(
+    'draft snapshot preserves the full editable graph and rejects damage',
+    () {
+      final document = StudioDocument();
+      int insert(int parent, int index, StudioNode node) =>
+          document.insert((parent: parent, index: index), node)!;
+      final row = insert(
+        0,
+        0,
+        StudioNode(0, StudioKind.row).withSetting(
+          StudioViewport.mobile,
+          StudioProperty.layout,
+          StudioKind.column,
+        ),
+      );
+      final col = insert(row, 0, StudioNode(0, StudioKind.column, width: 60));
+      const text = 'فاکتور {{invoice.code}} برای {{buyer.name}}';
+      const color = '#126f72';
+      final ink = const StudioPaint().set(StudioPaintKey.color, color);
+      final caption = insert(
+        col,
+        0,
+        StudioNode(
+          0,
+          StudioKind.text,
+          text: text,
+          paint: ink,
+          marks: [
+            (start: 0, end: 6, style: ink.set(StudioPaintKey.weight, 700)),
+          ],
+        ),
+      );
+      final table = insert(
+        col,
+        1,
+        StudioNode(
+          0,
+          StudioKind.table,
+          collection: 'lines',
+          columns: ['lines[].line_total'],
+          table: StudioTableDesign(
+            styles: {'header': ink},
+            footerField: 'invoice.payable_total',
+            cellPatterns: {'lines[].line_total': '{{lines[].line_total}}'},
+          ),
+          formats: const {
+            'lines[].line_total': StudioValueFormat(
+              decimals: 2,
+              currency: true,
+            ),
+          },
+        ),
+      );
+      document.select(caption);
+      final encoded = encodeStudioSnapshot(document.current);
+      final decoded = decodeStudioSnapshot(encoded);
+      expect(encodeStudioSnapshot(decoded), encoded);
+      expect(decoded.selection, isNull);
+      expect(
+        decoded.nodes[row]!.style(StudioViewport.mobile).layout,
+        StudioKind.column,
+      );
+      final opened = StudioDocument.fromSnapshot(decoded);
+      expect(opened.canUndo, isFalse);
+      expect(
+        opened.insert((parent: col, index: 2), StudioNode(0, StudioKind.image)),
+        greaterThan(table),
+      );
+
+      expect(
+        decodeStudioSnapshot({
+          'schema_version': 1,
+          'nodes': [
+            {'id': 0, 'kind': 'column'},
+          ],
+        }).root.width,
+        100,
+      );
+      expect(
+        () => decodeStudioSnapshot({...encoded, 'schema_version': 99}),
+        throwsA(
+          isA<StudioSnapshotException>().having(
+            (error) => error.unsupported,
+            'unsupported',
+            true,
+          ),
+        ),
+      );
+      expect(
+        () => decodeStudioSnapshot({
+          'schema_version': 1,
+          'nodes': [
+            {
+              'id': 0,
+              'kind': 'column',
+              'children': [0],
+            },
+          ],
+        }),
+        throwsA(isA<StudioSnapshotException>()),
+      );
+    },
+  );
+
   test(
     'clipboard trees are detached and paste styles preserve report bindings',
     () {

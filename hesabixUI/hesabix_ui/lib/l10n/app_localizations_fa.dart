@@ -55984,6 +55984,69 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get studioDesignMoveLater => 'انتقال ستون به بعد';
+
+  @override
+  String get docStudioPersistenceLimitations =>
+      'استودیو از دادهٔ نمونه استفاده می‌کند. طرح ذخیره‌شده فقط در همین کسب‌وکار و حوزه باز می‌شود. رکورد تجاری، انتخاب برای چاپ پیش‌فرض و صفحه‌بندی چندصفحه‌ای در این نسخه در دسترس نیستند.';
+
+  @override
+  String get docStudioUntitled => 'طرح بی‌نام';
+
+  @override
+  String get docStudioNewDesign => 'طرح جدید';
+
+  @override
+  String get docStudioOpenSaved => 'بازکردن طرح ذخیره‌شده';
+
+  @override
+  String get docStudioSaveDesign => 'ذخیرهٔ طرح';
+
+  @override
+  String get docStudioDesignName => 'نام طرح';
+
+  @override
+  String get docStudioNoSavedDesigns => 'در این حوزه هنوز طرحی ذخیره نشده است.';
+
+  @override
+  String get docStudioUnsaved => 'تغییرات ذخیره‌نشده';
+
+  @override
+  String get docStudioDiscardQuestion =>
+      'تغییرات این طرح هنوز ذخیره نشده است. تغییرات را کنار می‌گذارید؟';
+
+  @override
+  String get docStudioDiscard => 'کنار گذاشتن تغییرات';
+
+  @override
+  String get docStudioSaved => 'طرح ذخیره شد.';
+
+  @override
+  String get docStudioRetryNewerChanges =>
+      'طرح پیدا شد. برای ثبت تغییرات تازه، دوباره ذخیره کنید.';
+
+  @override
+  String get docStudioSaveConflict =>
+      'نسخهٔ جدیدتری از این طرح ذخیره شده است. تغییرات شما در بوم مانده‌اند. برای دیدن نسخهٔ جدید، طرح را دوباره باز کنید.';
+
+  @override
+  String get docStudioSaveForbidden =>
+      'برای دسترسی به طرح‌های استودیو مجوز ویرایش قالب لازم است.';
+
+  @override
+  String get docStudioSaveFailed =>
+      'طرح ذخیره نشد. تغییرات در بوم مانده‌اند. اتصال یا دسترسی را بررسی کنید و دوباره تلاش کنید.';
+
+  @override
+  String get docStudioOpenFailed =>
+      'طرح‌های ذخیره‌شده باز نشدند. طرح فعلی روی بوم باقی مانده است.';
+
+  @override
+  String get docStudioUnsupportedDesign =>
+      'نسخهٔ این طرح در استودیو پشتیبانی نمی‌شود. نسخهٔ ذخیره‌شده حفظ شده است.';
+
+  @override
+  String get docStudioInvalidDesign =>
+      'ساختار طرح معتبر نیست. نسخهٔ ذخیره‌شده حفظ شده است.';
 }
 
 /// The translations for Persian, as used in Afghanistan (`fa_AF`).
@@ -111821,4 +111884,68 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get studioDesignMoveLater => 'Move column later';
+
+  @override
+  String get docStudioPersistenceLimitations =>
+      'The studio uses sample data. Saved designs open in this business and document type. Live records, default printing, and multipage layout are unavailable in this version.';
+
+  @override
+  String get docStudioUntitled => 'Untitled design';
+
+  @override
+  String get docStudioNewDesign => 'New design';
+
+  @override
+  String get docStudioOpenSaved => 'Open saved design';
+
+  @override
+  String get docStudioSaveDesign => 'Save design';
+
+  @override
+  String get docStudioDesignName => 'Design name';
+
+  @override
+  String get docStudioNoSavedDesigns =>
+      'There are no saved designs for this document type.';
+
+  @override
+  String get docStudioUnsaved => 'Unsaved changes';
+
+  @override
+  String get docStudioDiscardQuestion =>
+      'This design has unsaved changes. Discard them?';
+
+  @override
+  String get docStudioDiscard => 'Discard changes';
+
+  @override
+  String get docStudioSaved => 'Design saved.';
+
+  @override
+  String get docStudioRetryNewerChanges =>
+      'The design was recovered. Save again to store your latest changes.';
+
+  @override
+  String get docStudioSaveConflict =>
+      'A newer version was saved. Your edits are still on the canvas. Open the design again to see the latest version.';
+
+  @override
+  String get docStudioSaveForbidden =>
+      'You need permission to edit report templates to access studio designs.';
+
+  @override
+  String get docStudioSaveFailed =>
+      'The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.';
+
+  @override
+  String get docStudioOpenFailed =>
+      'Saved designs could not be opened. The current design remains on the canvas.';
+
+  @override
+  String get docStudioUnsupportedDesign =>
+      'This design version is unsupported. The saved design has been preserved.';
+
+  @override
+  String get docStudioInvalidDesign =>
+      'The design has an invalid structure. The saved design has been preserved.';
 }

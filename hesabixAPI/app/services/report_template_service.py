@@ -12,7 +12,7 @@ from jinja2.sandbox import SandboxedEnvironment
 from jinja2 import StrictUndefined, BaseLoader, TemplateSyntaxError, UndefinedError
 from jinja2.runtime import Undefined
 
-from adapters.db.models.report_template import ReportTemplate
+from adapters.db.models.report_template import DOCUMENT_STUDIO_ENGINE, ReportTemplate
 from adapters.db.models.report_template_status_event import ReportTemplateStatusEvent
 from app.core.responses import ApiError
 from app.services.template_builder_compiler import compile_design_to_jinja_html
@@ -61,7 +61,10 @@ class ReportTemplateService:
 		status: Optional[str] = None,
 		only_published: bool = False,
 	) -> List[ReportTemplate]:
-		q = db.query(ReportTemplate).filter(ReportTemplate.business_id == int(business_id))
+		q = db.query(ReportTemplate).filter(
+			ReportTemplate.business_id == int(business_id),
+			ReportTemplate.engine != DOCUMENT_STUDIO_ENGINE,
+		)
 		if module_key:
 			q = q.filter(ReportTemplate.module_key == str(module_key))
 		if subtype:
@@ -111,7 +114,10 @@ class ReportTemplateService:
 	@staticmethod
 	def get_template(db: Session, template_id: int, business_id: Optional[int] = None) -> Optional[ReportTemplate]:
 		try:
-			q = db.query(ReportTemplate).filter(ReportTemplate.id == int(template_id))
+			q = db.query(ReportTemplate).filter(
+				ReportTemplate.id == int(template_id),
+				ReportTemplate.engine != DOCUMENT_STUDIO_ENGINE,
+			)
 			if business_id is not None:
 				q = q.filter(ReportTemplate.business_id == int(business_id))
 			return q.first()
@@ -539,6 +545,7 @@ class ReportTemplateService:
 					ReportTemplate.business_id == int(business_id),
 					ReportTemplate.module_key == str(module_key),
 					ReportTemplate.status == "published",
+					ReportTemplate.engine != DOCUMENT_STUDIO_ENGINE,
 					ReportTemplate.is_default.is_(True),
 				)
 			)

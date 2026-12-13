@@ -203,6 +203,16 @@ class StudioSnapshot {
 }
 
 class StudioDocument {
+  StudioDocument();
+
+  StudioDocument.fromSnapshot(StudioSnapshot snapshot) {
+    _current = snapshot;
+    _nextId = snapshot.nodes.keys.fold(
+      1,
+      (next, id) => id >= next ? id + 1 : next,
+    );
+  }
+
   static const rootId = 0;
   static const _historyLimit = 100;
 
