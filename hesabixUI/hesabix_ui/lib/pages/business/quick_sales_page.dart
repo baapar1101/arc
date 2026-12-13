@@ -733,17 +733,15 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     }
   }
 
-  void _watchOfflineSale(QuickSalesOfflineSale sale) {
-    unawaited(
-      _watchQuickSaleInvoiceJob(
-        requestId: sale.requestId,
-        personId: sale.personId,
-        totalAmount: sale.totalAmount,
-        shouldPrint: sale.shouldPrint,
-        shouldShare: sale.shouldShare,
-        shareSnapshot: _QuickSalesShareSnapshot.fromJson(
-          sale.postActions['share'],
-        ),
+  Future<void> _watchOfflineSale(QuickSalesOfflineSale sale) {
+    return _watchQuickSaleInvoiceJob(
+      requestId: sale.requestId,
+      personId: sale.personId,
+      totalAmount: sale.totalAmount,
+      shouldPrint: sale.shouldPrint,
+      shouldShare: sale.shouldShare,
+      shareSnapshot: _QuickSalesShareSnapshot.fromJson(
+        sale.postActions['share'],
       ),
     );
   }
@@ -842,7 +840,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           _completeQueuedSale(requestId);
         }
         if (sale.status == QuickSalesOfflineStatus.accepted) {
-          _watchOfflineSale(sale);
+          unawaited(_watchOfflineSale(sale));
           SnackBarHelper.show(
             context,
             message: appL10n().qsTheSaleWasSentForSaving,
