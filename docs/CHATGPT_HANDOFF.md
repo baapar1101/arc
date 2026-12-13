@@ -2020,3 +2020,67 @@ No push runs returned for these three SHAs. Clean Schema #260 job 150972553061 l
 - Next permitted action: read Handoff and verify access/HEAD; inspect exact code SHA #260 when completed, fetch decoded logs and extract actual new fields, existing five actions/two intents, extended RLS counters, no-replay, cleanup success and false live-provider qualification. On failure, record exact assertion/SQLSTATE and determine whether a test-only correction is authorized under current path restrictions. No new code work before results or separate approval where needed. Avoid treating ongoing CI as pass.
 - Environment remains isolated disposable PostgreSQL 17 research only; actual live provider delivery, historical equivalence, migration history, reference completeness and live bootstrap not qualified. Operational Neon/Redis/Vercel/staging/production unverified. No PR change, live DB/provider calls, schema/migration modification, merge, deployment or Production change. Only Handoff modified; no secrets recorded; previous content retained. New checkpoint SHA and exact time in GitHub commit history.
 
+
+
+---
+
+## Checkpoint 76 — integrated notification RLS qualification PASS (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoints 73–75's pending runtime qualification; all prior valid history retained.**
+
+- Objective: verify actual execution of the approved restricted-role notification cases and reconcile CI; write only this Handoff. Exact Handoff read at blob `2bc23a4e1bc345fede46dc58701e56c27d3a2006`; repository pull/push/admin=true, not archived, branch protection=false. HEAD `a8969a12b035465ab969ee752e03bb561cd2ad24` verified, commit inventory only this Markdown. PR #15 open, draft, unmerged, head matched HEAD, base feature/vercel-backend. No new code to backfill.
+- Qualified test code: [f19d7105bb06cca0ed97538a7ac6c106fed1cae3](https://github.com/baapar1101/arc/commit/f19d7105bb06cca0ed97538a7ac6c106fed1cae3). No new source changes or locally executed tests in this turn. Previous exact code readback and approval documented in checkpoint 73.
+- [Clean Schema #260](https://github.com/baapar1101/arc/actions/runs/49079982347) completed success, [job 150972553061](https://github.com/baapar1101/arc/actions/runs/49079982347/job/150972553061) completed success, including exact-source verification, disposable loopback PostgreSQL rehearsal and structural manifest upload. Independently fetched decoded job logs from GitHub and parsed actual JSON receipt at 2026-12-13T07:07:56.9141808Z. Actual executed terminal marker ARC_CLEAN_SCHEMA_REHEARSAL=PASS at 2026-12-13T07:07:58.7154343Z (not the earlier shell-script echo line).
+
+### Observed receipt values
+
+| Receipt field | Actual observed value |
+|---|---|
+| crm_full_rls_truthy_notification_refused_verified | true |
+| crm_full_rls_lost_ack_notification_no_replay_verified | true |
+| crm_full_rls_fresh_revoked_notification_no_effect_verified | true |
+| crm_full_rls_scheduler_actions_verified | 5 |
+| crm_full_rls_dispatcher_intents_verified | 2 |
+| crm_extended_rls_related_tables_verified | 5 |
+| crm_extended_rls_activity_insert_denials_verified | 8 |
+| crm_extended_rls_metadata_mutation_denials_verified | 5 |
+| crm_extended_rls_scope_revocation_verified | true |
+| crm_full_rls_foreign_batch_refused_verified | true |
+| crm_full_rls_no_replay_verified | true |
+| fixture_verified | true |
+| crm_worker_cleanup_verified | true |
+| committed_schema_cleanup_verified | true |
+| worker_grant_cleanup_verified | true |
+| schema_manifest_final_parity_verified | true |
+| security_manifest_final_parity_verified | true |
+| crm_full_rls_scheduler_provider_delivery_verified | false |
+| historical_schema_equivalence_verified | false |
+| migration_history_verified | false |
+| live_bootstrap_authorized | false |
+
+- All three new fields are observed true in the successful runtime receipt. The previous five scheduler actions, two intents and extended RLS counts remain intact. Cleanup and final schema/security parity were also reported true; no implication of live provider delivery, historical equivalence or external exactly-once semantics. Structural manifest artifact 16661554493, uploaded successfully at 2026-12-13T07:08:00.4104444Z, size 179348 bytes according to actual job log. New ZIP not independently downloaded or inspected; receipt evidence is from logs.
+- Latest observed pull_request workflow statuses (code SHA tracked independently of docs-only SHAs):
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| f19d710 | Distribution reconciliation | [#499](https://github.com/baapar1101/arc/actions/runs/49079982339) | completed | success |
+| f19d710 | Distribution Flutter regression | [#490](https://github.com/baapar1101/arc/actions/runs/49079982345) | in_progress | pending |
+| f19d710 | ARC clean schema research rehearsal | [#260](https://github.com/baapar1101/arc/actions/runs/49079982347) | completed | success |
+| f19d710 | ARC CRM recovery UI research | [#94](https://github.com/baapar1101/arc/actions/runs/49079982337) | completed | success |
+| 083637a | Distribution Flutter regression | [#491](https://github.com/baapar1101/arc/actions/runs/49080060037) | in_progress | pending |
+| 083637a | Distribution reconciliation | [#500](https://github.com/baapar1101/arc/actions/runs/49080060015) | completed | success |
+| 083637a | ARC clean schema research rehearsal | [#261](https://github.com/baapar1101/arc/actions/runs/49080060017) | completed | success |
+| 083637a | ARC CRM recovery UI research | [#95](https://github.com/baapar1101/arc/actions/runs/49080060016) | completed | success |
+| af4c9c3 | ARC clean schema research rehearsal | [#262](https://github.com/baapar1101/arc/actions/runs/49080133844) | in_progress | pending |
+| af4c9c3 | ARC CRM recovery UI research | [#96](https://github.com/baapar1101/arc/actions/runs/49080133834) | in_progress | pending |
+| af4c9c3 | Distribution Flutter regression | [#492](https://github.com/baapar1101/arc/actions/runs/49080133840) | in_progress | pending |
+| af4c9c3 | Distribution reconciliation | [#501](https://github.com/baapar1101/arc/actions/runs/49080133843) | completed | success |
+| a8969a1 | Distribution Flutter regression | [#493](https://github.com/baapar1101/arc/actions/runs/49080204187) | in_progress | pending |
+| a8969a1 | ARC CRM recovery UI research | [#97](https://github.com/baapar1101/arc/actions/runs/49080204195) | in_progress | pending |
+| a8969a1 | Distribution reconciliation | [#502](https://github.com/baapar1101/arc/actions/runs/49080204185) | in_progress | pending |
+| a8969a1 | ARC clean schema research rehearsal | [#263](https://github.com/baapar1101/arc/actions/runs/49080204203) | in_progress | pending |
+
+No push runs returned for these four SHAs at initial check. Latest query errors: none. CI for this new docs-only checkpoint is unverified at recording.
+- Next permitted step: verify remaining exact-code SHA workflows (particularly Flutter #490 if still pending); if any fail, inspect failing job and report actual error. The three new notification qualification cases are complete; do not reimplement or repeatedly re-audit them. Once all four code workflows pass, close this approved research increment and identify a distinct next research gap with explicit scope approval before further edits (e.g. analogous integrated SMS or outbox negative cases only after source coverage audit). No separate authorization for merge, deployment, schema, migration, staging or production changes. No automatic authorization to expand beyond the current path.
+- Environment: isolated disposable PostgreSQL research only. Actual live delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified. Operational Neon/Redis/Vercel/staging/production unverified. No PR modification, live DB/provider access, schema/migration edits, merge, deployment or Production changes. Only Handoff modified in this turn, prior content preserved, no secrets recorded. New checkpoint SHA and exact time in GitHub history.
+
