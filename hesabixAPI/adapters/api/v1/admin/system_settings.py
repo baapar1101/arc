@@ -43,7 +43,7 @@ from app.services.system_settings_service import (
 	get_notification_sms_pricing,
 	set_notification_sms_pricing,
 )
-from app.services.providers.telegram_provider import TelegramProvider
+from app.services.providers.telegram_provider import TelegramProvider, webhook_uses_intermediary
 from app.services.providers.bale_provider import BaleProvider
 
 logger = structlog.get_logger()
@@ -154,6 +154,8 @@ class NotificationsConfigPayload(BaseModel):
 	telegram_proxy_enabled: bool | None = None
 	telegram_proxy_base_url: str | None = None
 	telegram_proxy_api_key: str | None = None
+	telegram_outbound_mode: str | None = None
+	telegram_local_proxy_url: str | None = None
 	inapp_read_retention_enabled: bool | None = None
 	inapp_read_retention_days: int | None = None
 
@@ -336,6 +338,8 @@ def put_notifications_settings_endpoint(
 		telegram_proxy_enabled=fields.get("telegram_proxy_enabled"),
 		telegram_proxy_base_url=fields.get("telegram_proxy_base_url"),
 		telegram_proxy_api_key=fields.get("telegram_proxy_api_key"),
+		telegram_outbound_mode=fields.get("telegram_outbound_mode"),
+		telegram_local_proxy_url=fields.get("telegram_local_proxy_url"),
 		inapp_read_retention_enabled=fields.get("inapp_read_retention_enabled"),
 		inapp_read_retention_days=fields.get("inapp_read_retention_days"),
 	)
@@ -379,15 +383,16 @@ def register_telegram_webhook_endpoint(
 		raise ApiError("TELEGRAM_WEBHOOK_SECRET_MISSING", "TELEGRAM_WEBHOOK_SECRET_MISSING", http_status=400)
 
 	proxy_cfg = cfg.get("telegram_proxy") or {}
-	proxy_enabled = bool(proxy_cfg.get("enabled") and proxy_cfg.get("base_url"))
+	use_intermediary_webhook = webhook_uses_intermediary(proxy_cfg)
 	
 	logger.info("telegram_webhook_register_config", 
-		proxy_enabled=proxy_enabled,
+		outbound_mode=proxy_cfg.get("mode"),
+		intermediary_webhook=use_intermediary_webhook,
 		proxy_base_url=proxy_cfg.get("base_url"),
 		has_secret_header=bool(cfg.get("telegram_secret_header"))
 	)
 
-	if proxy_enabled:
+	if use_intermediary_webhook:
 		base_url = str(proxy_cfg.get("base_url")).rstrip("/")
 		webhook_url = f"{base_url}/telegram/webhook"
 		logger.info("telegram_webhook_url_proxy_mode", webhook_url=webhook_url, proxy_base_url=base_url)
@@ -414,9 +419,9 @@ def register_telegram_webhook_endpoint(
 			)
 		logger.info("telegram_webhook_url_direct_mode", webhook_url=webhook_url)
 
-	logger.info("telegram_webhook_register_calling", webhook_url=webhook_url, proxy_enabled=proxy_enabled)
+	logger.info("telegram_webhook_register_calling", webhook_url=webhook_url, outbound_mode=proxy_cfg.get("mode"))
 	
-	provider = TelegramProvider(bot_token=bot_token, proxy_config=proxy_cfg if proxy_enabled else None)
+	provider = TelegramProvider(bot_token=bot_token, proxy_config=proxy_cfg)
 	ok, description = provider.set_webhook(
 		url=webhook_url,
 		secret_token=cfg.get("telegram_secret_header"),
@@ -432,7 +437,7 @@ def register_telegram_webhook_endpoint(
 		logger.error("telegram_webhook_register_failed", 
 			webhook_url=webhook_url,
 			error=description,
-			proxy_enabled=proxy_enabled
+			intermediary_webhook=use_intermediary_webhook
 		)
 	
 	data = {

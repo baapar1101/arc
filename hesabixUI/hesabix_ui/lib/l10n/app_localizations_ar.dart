@@ -7306,7 +7306,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationsProxySectionSubtitle =>
-      'عند استضافة الخوادم داخل إيران، فعّل الوكيل لتوجيه حركة تلغرام عبر مرحّل خارجي.';
+      'اختر مسار طلبات البوت الصادرة: الخادم الوسيط، أو الوكيل المثبّت على هذا الخادم، أو اتصالاً مباشراً.';
 
   @override
   String get notificationsProxyEnableLabel => 'تفعيل وكيل تلغرام';
@@ -7317,6 +7317,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationsFieldTelegramProxyApiKey => 'مفتاح الوصول للوكيل';
+
+  @override
+  String get notificationsTelegramOutboundLabel => 'مسار الاتصال بتلغرام';
+
+  @override
+  String get notificationsTelegramOutboundIntermediary => 'الخادم الوسيط';
+
+  @override
+  String get notificationsTelegramOutboundIntermediaryHint =>
+      'تذهب طلبات البوت أولاً إلى الخادم الوسيط ثم يرسلها إلى تلغرام.';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxy => 'الوكيل على هذا الخادم';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxyHint =>
+      'تذهب طلبات البوت عبر الوكيل المحلي مباشرة إلى api.telegram.org.';
+
+  @override
+  String get notificationsTelegramOutboundDirect => 'اتصال مباشر';
+
+  @override
+  String get notificationsTelegramOutboundDirectHint =>
+      'يتصل التطبيق بـ api.telegram.org دون وكيل. يفشل هذا المسار حيث يكون تلغرام محظوراً.';
+
+  @override
+  String get notificationsFieldTelegramLocalProxyUrl => 'عنوان الوكيل المحلي';
+
+  @override
+  String get notificationsTelegramLocalProxyWebhookNote =>
+      'إذا كان عنوان الخادم الوسيط معبّأً، تبقى الرسائل الواردة قادمة منه. الوكيل المحلي يسرّع الردود الصادرة فقط.';
+
+  @override
+  String get notificationsTelegramDirectWebhookNote =>
+      'في الوضع المباشر يُسجَّل الويب هوك على العنوان العام لهذا الخادم، ويجب أن يتمكن تلغرام من الوصول إليه.';
 
   @override
   String get notificationsAdvancedRestartHint =>

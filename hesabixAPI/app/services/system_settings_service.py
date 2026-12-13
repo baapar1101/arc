@@ -13,6 +13,15 @@ from adapters.db.models.currency import Currency
 from app.core.responses import ApiError
 from app.core.settings import get_settings
 from app.core.cache import get_cache
+from app.services.providers.telegram_provider import (
+	DEFAULT_TELEGRAM_LOCAL_PROXY,
+	TELEGRAM_OUTBOUND_DIRECT,
+	TELEGRAM_OUTBOUND_INTERMEDIARY,
+	TELEGRAM_OUTBOUND_LOCAL_PROXY,
+	TELEGRAM_OUTBOUND_MODES,
+	normalize_local_proxy_url,
+	resolve_telegram_outbound_mode,
+)
 
 
 WALLET_BASE_CURRENCY_KEY = "wallet_base_currency_code"
@@ -30,6 +39,8 @@ NOTIFY_SMS_IS_FLASH = "sms_is_flash"
 NOTIFY_TG_PROXY_ENABLED = "telegram_proxy_enabled"
 NOTIFY_TG_PROXY_BASE_URL = "telegram_proxy_base_url"
 NOTIFY_TG_PROXY_API_KEY = "telegram_proxy_api_key"
+NOTIFY_TG_OUTBOUND_MODE = "telegram_outbound_mode"
+NOTIFY_TG_LOCAL_PROXY_URL = "telegram_local_proxy_url"
 NOTIFY_BALE_BOT_TOKEN = "bale_bot_token"
 NOTIFY_BALE_BOT_USERNAME = "bale_bot_username"
 NOTIFY_BALE_WEBHOOK_SECRET = "bale_webhook_secret"
@@ -364,6 +375,8 @@ def get_notifications_settings(db: Session) -> Dict[str, Any]:
 	tg_proxy_enabled = _get_setting_bool(db, NOTIFY_TG_PROXY_ENABLED)
 	tg_proxy_base = _get_setting(db, NOTIFY_TG_PROXY_BASE_URL)
 	tg_proxy_api_key = _get_setting(db, NOTIFY_TG_PROXY_API_KEY)
+	tg_outbound_mode = _get_setting(db, NOTIFY_TG_OUTBOUND_MODE)
+	tg_local_proxy = _get_setting(db, NOTIFY_TG_LOCAL_PROXY_URL)
 	bale_token = _get_setting(db, NOTIFY_BALE_BOT_TOKEN)
 	bale_username = _get_setting(db, NOTIFY_BALE_BOT_USERNAME)
 	bale_webhook = _get_setting(db, NOTIFY_BALE_WEBHOOK_SECRET)
@@ -383,6 +396,15 @@ def get_notifications_settings(db: Session) -> Dict[str, Any]:
 		"telegram_proxy_enabled": tg_proxy_enabled,
 		"telegram_proxy_base_url": (tg_proxy_base.value_string if tg_proxy_base and tg_proxy_base.value_string else None),
 		"telegram_proxy_api_key": (tg_proxy_api_key.value_string if tg_proxy_api_key and tg_proxy_api_key.value_string else None),
+		"telegram_outbound_mode": (
+			tg_outbound_mode.value_string.strip().lower()
+			if tg_outbound_mode and tg_outbound_mode.value_string
+			and tg_outbound_mode.value_string.strip().lower() in TELEGRAM_OUTBOUND_MODES
+			else None
+		),
+		"telegram_local_proxy_url": (
+			tg_local_proxy.value_string if tg_local_proxy and tg_local_proxy.value_string else None
+		),
 		"bale_bot_token": (bale_token.value_string if bale_token and bale_token.value_string else None),
 		"bale_bot_username": (bale_username.value_string if bale_username and bale_username.value_string else None),
 		"bale_webhook_secret": (bale_webhook.value_string if bale_webhook and bale_webhook.value_string else None),
@@ -408,19 +430,63 @@ def get_effective_notifications_settings(db: Session) -> Dict[str, Any]:
 		"sms_provider_username": db_values.get("sms_provider_username") or getattr(env, 'sms_provider_username', None),
 		"sms_provider_password": db_values.get("sms_provider_password") or getattr(env, 'sms_provider_password', None),
 		"sms_is_flash": db_values.get("sms_is_flash", False),
-		"telegram_proxy": {
-			"enabled": (
-				db_values.get("telegram_proxy_enabled")
-				if db_values.get("telegram_proxy_enabled") is not None
-				else env.telegram_proxy_enabled
-			),
-			"base_url": db_values.get("telegram_proxy_base_url") or env.telegram_proxy_base_url,
-			"api_key": db_values.get("telegram_proxy_api_key") or env.telegram_proxy_api_key,
-		},
+		"telegram_proxy": _effective_telegram_proxy(db_values, env),
 		"bale_bot_token": db_values.get("bale_bot_token") or getattr(env, "bale_bot_token", None),
 		"bale_bot_username": db_values.get("bale_bot_username") or getattr(env, "bale_bot_username", None),
 		"bale_webhook_secret": db_values.get("bale_webhook_secret") or getattr(env, "bale_webhook_secret", None),
 	}
+
+
+def _effective_telegram_proxy(db_values: Dict[str, Any], env: Any) -> Dict[str, Any]:
+	enabled = db_values.get("telegram_proxy_enabled")
+	if enabled is None:
+		enabled = env.telegram_proxy_enabled
+	base_url = db_values.get("telegram_proxy_base_url") or env.telegram_proxy_base_url
+	api_key = db_values.get("telegram_proxy_api_key") or env.telegram_proxy_api_key
+	raw_mode = db_values.get("telegram_outbound_mode") or getattr(env, "telegram_outbound_mode", None)
+	local_url = (
+		db_values.get("telegram_local_proxy_url")
+		or getattr(env, "telegram_local_proxy_url", None)
+		or DEFAULT_TELEGRAM_LOCAL_PROXY
+	)
+	try:
+		local_url = normalize_local_proxy_url(local_url)
+	except ValueError:
+		local_url = DEFAULT_TELEGRAM_LOCAL_PROXY
+	mode = resolve_telegram_outbound_mode({
+		"mode": raw_mode,
+		"enabled": enabled,
+		"base_url": base_url,
+	})
+	return {
+		"enabled": mode == TELEGRAM_OUTBOUND_INTERMEDIARY,
+		"base_url": base_url,
+		"api_key": api_key,
+		"mode": mode,
+		"local_proxy_url": local_url,
+	}
+
+
+def _coerce_telegram_outbound_mode(
+	*,
+	telegram_outbound_mode: str | None,
+	telegram_proxy_enabled: bool | None,
+	telegram_proxy_base_url: str | None,
+) -> str | None:
+	del telegram_proxy_base_url
+	if telegram_outbound_mode is not None:
+		mode = str(telegram_outbound_mode).strip().lower()
+		if mode not in TELEGRAM_OUTBOUND_MODES:
+			raise ApiError(
+				"TELEGRAM_OUTBOUND_MODE_INVALID",
+				"TELEGRAM_OUTBOUND_MODE_INVALID",
+				http_status=400,
+			)
+		return mode
+	if telegram_proxy_enabled is not None:
+		return TELEGRAM_OUTBOUND_INTERMEDIARY if telegram_proxy_enabled else TELEGRAM_OUTBOUND_DIRECT
+	return None
+
 
 def set_notifications_settings(
 	db: Session,
@@ -440,6 +506,8 @@ def set_notifications_settings(
 	telegram_proxy_enabled: bool | None = None,
 	telegram_proxy_base_url: str | None = None,
 	telegram_proxy_api_key: str | None = None,
+	telegram_outbound_mode: str | None = None,
+	telegram_local_proxy_url: str | None = None,
 	inapp_read_retention_enabled: bool | None = None,
 	inapp_read_retention_days: int | None = None,
 ) -> Dict[str, Any]:
@@ -469,12 +537,43 @@ def set_notifications_settings(
 		_upsert_setting_string(db, NOTIFY_SMS_PROVIDER_PASSWORD, sms_provider_password)
 	if sms_is_flash is not None:
 		_upsert_setting_bool(db, NOTIFY_SMS_IS_FLASH, sms_is_flash)
-	if telegram_proxy_enabled is not None:
-		_upsert_setting_bool(db, NOTIFY_TG_PROXY_ENABLED, telegram_proxy_enabled)
 	if telegram_proxy_base_url is not None:
 		_upsert_setting_string(db, NOTIFY_TG_PROXY_BASE_URL, telegram_proxy_base_url)
 	if telegram_proxy_api_key is not None:
 		_upsert_setting_string(db, NOTIFY_TG_PROXY_API_KEY, telegram_proxy_api_key)
+	mode = _coerce_telegram_outbound_mode(
+		telegram_outbound_mode=telegram_outbound_mode,
+		telegram_proxy_enabled=telegram_proxy_enabled,
+		telegram_proxy_base_url=telegram_proxy_base_url,
+	)
+	if mode is not None:
+		if mode == TELEGRAM_OUTBOUND_INTERMEDIARY:
+			base_url = telegram_proxy_base_url
+			if base_url is None:
+				stored = _get_setting(db, NOTIFY_TG_PROXY_BASE_URL)
+				base_url = stored.value_string if stored else None
+			if not str(base_url or "").strip():
+				raise ApiError(
+					"TELEGRAM_PROXY_BASE_URL_REQUIRED",
+					"TELEGRAM_PROXY_BASE_URL_REQUIRED",
+					http_status=400,
+				)
+		_upsert_setting_string(db, NOTIFY_TG_OUTBOUND_MODE, mode)
+		_upsert_setting_bool(db, NOTIFY_TG_PROXY_ENABLED, mode == TELEGRAM_OUTBOUND_INTERMEDIARY)
+	elif telegram_proxy_enabled is not None:
+		_upsert_setting_bool(db, NOTIFY_TG_PROXY_ENABLED, telegram_proxy_enabled)
+	if telegram_local_proxy_url is not None or mode == TELEGRAM_OUTBOUND_LOCAL_PROXY:
+		candidate = telegram_local_proxy_url
+		if mode == TELEGRAM_OUTBOUND_LOCAL_PROXY or str(candidate or "").strip():
+			try:
+				normalized = normalize_local_proxy_url(candidate)
+			except ValueError:
+				raise ApiError(
+					"TELEGRAM_LOCAL_PROXY_URL_INVALID",
+					"TELEGRAM_LOCAL_PROXY_URL_INVALID",
+					http_status=400,
+				) from None
+			_upsert_setting_string(db, NOTIFY_TG_LOCAL_PROXY_URL, normalized)
 	if inapp_read_retention_enabled is not None:
 		_upsert_setting_bool(db, NOTIFY_INAPP_READ_RETENTION_ENABLED, inapp_read_retention_enabled)
 	if inapp_read_retention_days is not None:

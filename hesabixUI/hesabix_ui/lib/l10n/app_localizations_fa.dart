@@ -7339,7 +7339,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get notificationsProxySectionSubtitle =>
-      'در صورت قرار داشتن سرورها در ایران، با فعال کردن پروکسی درخواست‌های تلگرام از مسیر امن بیرونی عبور می‌کند.';
+      'مسیر خروجی ربات را انتخاب کنید: سرور واسط، پروکسی نصب‌شده روی همین سرور، یا اتصال مستقیم.';
 
   @override
   String get notificationsProxyEnableLabel => 'فعال‌سازی پروکسی تلگرام';
@@ -7349,6 +7349,41 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get notificationsFieldTelegramProxyApiKey => 'کلید دسترسی پروکسی';
+
+  @override
+  String get notificationsTelegramOutboundLabel => 'مسیر ارتباط با تلگرام';
+
+  @override
+  String get notificationsTelegramOutboundIntermediary => 'سرور واسط';
+
+  @override
+  String get notificationsTelegramOutboundIntermediaryHint =>
+      'درخواست‌های ربات اول به سرور واسط می‌رود و از آنجا به تلگرام ارسال می‌شود.';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxy => 'پروکسی روی همین سرور';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxyHint =>
+      'درخواست‌های ربات از پروکسی محلی مستقیم به api.telegram.org می‌رود.';
+
+  @override
+  String get notificationsTelegramOutboundDirect => 'ارتباط مستقیم';
+
+  @override
+  String get notificationsTelegramOutboundDirectHint =>
+      'برنامه بدون پروکسی به api.telegram.org وصل می‌شود. جایی که تلگرام در دسترس نیست این مسیر کار نمی‌کند.';
+
+  @override
+  String get notificationsFieldTelegramLocalProxyUrl => 'آدرس پروکسی محلی';
+
+  @override
+  String get notificationsTelegramLocalProxyWebhookNote =>
+      'اگر آدرس سرور واسط پر باشد، پیام‌های ورودی همچنان از همان‌جا می‌رسند. پروکسی محلی فقط پاسخ‌های خروجی را سریع‌تر می‌کند.';
+
+  @override
+  String get notificationsTelegramDirectWebhookNote =>
+      'در حالت مستقیم، وب‌هوک روی آدرس عمومی همین سرور ثبت می‌شود و تلگرام باید به آن دسترسی داشته باشد.';
 
   @override
   String get notificationsAdvancedRestartHint =>
@@ -63199,7 +63234,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get notificationsProxySectionSubtitle =>
-      'در صورت قرار داشتن سرورها در ایران، با فعال کردن پروکسی درخواست‌های تلگرام از مسیر امن بیرونی عبور می‌کند.';
+      'مسیر خروجی ربات را انتخاب کنید: سرور واسط، پروکسی نصب‌شده روی همین سرور، یا اتصال مستقیم.';
 
   @override
   String get notificationsProxyEnableLabel => 'فعال‌سازی پروکسی تلگرام';
@@ -63209,6 +63244,41 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get notificationsFieldTelegramProxyApiKey => 'کلید دسترسی پروکسی';
+
+  @override
+  String get notificationsTelegramOutboundLabel => 'مسیر ارتباط با تلگرام';
+
+  @override
+  String get notificationsTelegramOutboundIntermediary => 'سرور واسط';
+
+  @override
+  String get notificationsTelegramOutboundIntermediaryHint =>
+      'درخواست‌های ربات اول به سرور واسط می‌رود و از آنجا به تلگرام ارسال می‌شود.';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxy => 'پروکسی روی همین سرور';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxyHint =>
+      'درخواست‌های ربات از پروکسی محلی مستقیم به api.telegram.org می‌رود.';
+
+  @override
+  String get notificationsTelegramOutboundDirect => 'ارتباط مستقیم';
+
+  @override
+  String get notificationsTelegramOutboundDirectHint =>
+      'برنامه بدون پروکسی به api.telegram.org وصل می‌شود. جایی که تلگرام در دسترس نیست این مسیر کار نمی‌کند.';
+
+  @override
+  String get notificationsFieldTelegramLocalProxyUrl => 'آدرس پروکسی محلی';
+
+  @override
+  String get notificationsTelegramLocalProxyWebhookNote =>
+      'اگر آدرس سرور واسط پر باشد، پیام‌های ورودی همچنان از همان‌جا می‌رسند. پروکسی محلی فقط پاسخ‌های خروجی را سریع‌تر می‌کند.';
+
+  @override
+  String get notificationsTelegramDirectWebhookNote =>
+      'در حالت مستقیم، وب‌هوک روی آدرس عمومی همین سرور ثبت می‌شود و تلگرام باید به آن دسترسی داشته باشد.';
 
   @override
   String get notificationsAdvancedRestartHint =>

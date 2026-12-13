@@ -7386,7 +7386,7 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get notificationsProxySectionSubtitle =>
-      'در صورت قرار داشتن سرورها په ایران، سره فعال کول پروکسی درخواستونه تلگرام له مسیر امن بیرونی عبور کوي.';
+      'د بوټ د وتلو لاره وټاکئ: منځنی سرور، پر همدې سرور پروکسي، یا مستقیمه اړیکه.';
 
   @override
   String get notificationsProxyEnableLabel => 'د ټیلیګرام پراکسي فعال کړئ';
@@ -7396,6 +7396,41 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get notificationsFieldTelegramProxyApiKey => 'کلید دسترسی پروکسی';
+
+  @override
+  String get notificationsTelegramOutboundLabel => 'د ټیلیګرام د اړیکې لاره';
+
+  @override
+  String get notificationsTelegramOutboundIntermediary => 'منځنی سرور';
+
+  @override
+  String get notificationsTelegramOutboundIntermediaryHint =>
+      'د بوټ غوښتنې لومړی منځني سرور ته ځي او له هغه ځایه ټیلیګرام ته لېږل کېږي.';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxy => 'پروکسي پر همدې سرور';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxyHint =>
+      'د بوټ غوښتنې له ځايي پروکسي څخه مستقیم api.telegram.org ته ځي.';
+
+  @override
+  String get notificationsTelegramOutboundDirect => 'مستقیمه اړیکه';
+
+  @override
+  String get notificationsTelegramOutboundDirectHint =>
+      'پروګرام بې له پروکسي api.telegram.org ته نښلي. چیرې چې ټیلیګرام بند وي دا لاره کار نه کوي.';
+
+  @override
+  String get notificationsFieldTelegramLocalProxyUrl => 'د ځايي پروکسي پته';
+
+  @override
+  String get notificationsTelegramLocalProxyWebhookNote =>
+      'که د منځني سرور پته ډکه وي، راتلونکي پیغامونه له هماغه ځایه راځي. ځايي پروکسي یوازې وتونکي ځوابونه ګړندي کوي.';
+
+  @override
+  String get notificationsTelegramDirectWebhookNote =>
+      'په مستقیم حالت کې ویب‌هوک د همدې سرور پر عامه پته ثبتېږي او ټیلیګرام باید ورته لاسرسی ولري.';
 
   @override
   String get notificationsAdvancedRestartHint =>

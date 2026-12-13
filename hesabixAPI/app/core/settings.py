@@ -93,6 +93,9 @@ class Settings(BaseSettings):
 	telegram_proxy_enabled: bool | None = None
 	telegram_proxy_base_url: str | None = None
 	telegram_proxy_api_key: str | None = None
+	# intermediary | local_proxy | direct — خالی یعنی از پرچم قدیمی proxy استنباط شود
+	telegram_outbound_mode: str | None = None
+	telegram_local_proxy_url: str | None = None
 	# Bale messenger (optional)
 	bale_bot_token: str | None = None
 	bale_bot_username: str | None = None  # for deep-link to bot

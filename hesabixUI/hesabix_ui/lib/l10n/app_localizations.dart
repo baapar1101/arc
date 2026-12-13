@@ -13740,7 +13740,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsProxySectionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'When servers are hosted inside Iran, enable the proxy to route Telegram traffic through an external relay.'**
+  /// **'Choose how outgoing bot calls leave this server: the external relay, the proxy installed here, or a direct connection.'**
   String get notificationsProxySectionSubtitle;
 
   /// No description provided for @notificationsProxyEnableLabel.
@@ -13760,6 +13760,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Proxy access key'**
   String get notificationsFieldTelegramProxyApiKey;
+
+  /// No description provided for @notificationsTelegramOutboundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How the server reaches Telegram'**
+  String get notificationsTelegramOutboundLabel;
+
+  /// No description provided for @notificationsTelegramOutboundIntermediary.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediary server'**
+  String get notificationsTelegramOutboundIntermediary;
+
+  /// No description provided for @notificationsTelegramOutboundIntermediaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot API calls go to the external relay, which then calls Telegram.'**
+  String get notificationsTelegramOutboundIntermediaryHint;
+
+  /// No description provided for @notificationsTelegramOutboundLocalProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy on this server'**
+  String get notificationsTelegramOutboundLocalProxy;
+
+  /// No description provided for @notificationsTelegramOutboundLocalProxyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot API calls go through the local proxy straight to api.telegram.org.'**
+  String get notificationsTelegramOutboundLocalProxyHint;
+
+  /// No description provided for @notificationsTelegramOutboundDirect.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct connection'**
+  String get notificationsTelegramOutboundDirect;
+
+  /// No description provided for @notificationsTelegramOutboundDirectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app calls api.telegram.org with no proxy. This fails where Telegram is blocked.'**
+  String get notificationsTelegramOutboundDirectHint;
+
+  /// No description provided for @notificationsFieldTelegramLocalProxyUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Local proxy URL'**
+  String get notificationsFieldTelegramLocalProxyUrl;
+
+  /// No description provided for @notificationsTelegramLocalProxyWebhookNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming messages still arrive through the intermediary server when its address is set. The local proxy only speeds up outgoing replies.'**
+  String get notificationsTelegramLocalProxyWebhookNote;
+
+  /// No description provided for @notificationsTelegramDirectWebhookNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct mode registers the webhook on the public address of this server. Telegram must be able to reach that address.'**
+  String get notificationsTelegramDirectWebhookNote;
 
   /// No description provided for @notificationsAdvancedRestartHint.
   ///

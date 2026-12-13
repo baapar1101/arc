@@ -49,6 +49,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   final _tgSecretHeaderCtrl = TextEditingController();
   final _tgProxyBaseUrlCtrl = TextEditingController();
   final _tgProxyApiKeyCtrl = TextEditingController();
+  final _tgLocalProxyCtrl = TextEditingController(text: 'http://127.0.0.1:10809');
   final _baleTokenCtrl = TextEditingController();
   final _baleUsernameCtrl = TextEditingController();
   final _baleWebhookSecretCtrl = TextEditingController();
@@ -86,7 +87,10 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   bool? _baleWebhookLastOk;
   String? _baleWebhookLastMessage;
   String? _baleWebhookLastUrl;
-  bool _tgProxyEnabled = false;
+  static const _outboundIntermediary = 'intermediary';
+  static const _outboundLocalProxy = 'local_proxy';
+  static const _outboundDirect = 'direct';
+  String _tgOutboundMode = _outboundIntermediary;
   bool _isAdmin = false;
   bool _inappRetentionEnabled = false;
   final _inappRetentionDaysCtrl = TextEditingController();
@@ -113,6 +117,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     _tgSecretHeaderCtrl.dispose();
     _tgProxyBaseUrlCtrl.dispose();
     _tgProxyApiKeyCtrl.dispose();
+    _tgLocalProxyCtrl.dispose();
     _baleTokenCtrl.dispose();
     _baleUsernameCtrl.dispose();
     _baleWebhookSecretCtrl.dispose();
@@ -132,7 +137,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         _error = null;
       });
       final s = await _svc.getSettings();
-      bool proxyEnabled = _tgProxyEnabled;
+      bool proxyEnabled = false;
       if (widget.scope == NotificationsSettingsScope.systemChannels && _isAdmin) {
       try {
         final admin = await _adminSvc.getNotificationsConfig();
@@ -143,6 +148,14 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         _tgProxyBaseUrlCtrl.text = '${admin['telegram_proxy_base_url'] ?? ''}';
         _tgProxyApiKeyCtrl.text = '${admin['telegram_proxy_api_key'] ?? ''}';
         proxyEnabled = (admin['telegram_proxy_enabled'] ?? false) == true;
+        final rawMode = '${admin['telegram_outbound_mode'] ?? ''}'.trim();
+        if (rawMode == _outboundLocalProxy || rawMode == _outboundDirect || rawMode == _outboundIntermediary) {
+          _tgOutboundMode = rawMode;
+        } else {
+          _tgOutboundMode = proxyEnabled ? _outboundIntermediary : _outboundDirect;
+        }
+        final localUrl = '${admin['telegram_local_proxy_url'] ?? ''}'.trim();
+        _tgLocalProxyCtrl.text = localUrl.isEmpty ? 'http://127.0.0.1:10809' : localUrl;
         _baleTokenCtrl.text = '${admin['bale_bot_token'] ?? ''}';
         _baleUsernameCtrl.text = '${admin['bale_bot_username'] ?? ''}';
         _baleWebhookSecretCtrl.text = '${admin['bale_webhook_secret'] ?? ''}';
@@ -184,7 +197,6 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         _inappAlertMode = inAppAlertModeFromApi(s['inapp_alert_mode']?.toString());
         _inappSoundEnabled = (s['inapp_sound_enabled'] ?? true) == true;
         _inappSoundAssetId = '${s['inapp_sound_asset_id'] ?? 'default'}';
-        _tgProxyEnabled = proxyEnabled;
         _loading = false;
         _adminLoading = false;
       });
@@ -350,9 +362,11 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
       'telegram_bot_username': _tgUsernameCtrl.text.trim(),
       'telegram_webhook_secret': _tgWebhookSecretCtrl.text.trim(),
       'telegram_secret_header': _tgSecretHeaderCtrl.text.trim(),
-      'telegram_proxy_enabled': _tgProxyEnabled,
+      'telegram_outbound_mode': _tgOutboundMode,
+      'telegram_proxy_enabled': _tgOutboundMode == _outboundIntermediary,
       'telegram_proxy_base_url': _tgProxyBaseUrlCtrl.text.trim(),
       'telegram_proxy_api_key': _tgProxyApiKeyCtrl.text.trim(),
+      'telegram_local_proxy_url': _tgLocalProxyCtrl.text.trim(),
       'bale_bot_token': _baleTokenCtrl.text.trim(),
       'bale_bot_username': _baleUsernameCtrl.text.trim(),
       'bale_webhook_secret': _baleWebhookSecretCtrl.text.trim(),
@@ -1204,8 +1218,34 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
     );
   }
 
+  Widget _buildOutboundChoice(
+    AppLocalizations t,
+    ThemeData theme,
+    ColorScheme colorScheme, {
+    required String value,
+    required String title,
+    required String hint,
+  }) {
+    final selected = _tgOutboundMode == value;
+    return RadioListTile<String>(
+      value: value,
+      groupValue: _tgOutboundMode,
+      onChanged: (next) {
+        if (next == null) return;
+        setState(() => _tgOutboundMode = next);
+      },
+      contentPadding: EdgeInsets.zero,
+      title: Text(title),
+      subtitle: Text(
+        hint,
+        style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+      ),
+      selected: selected,
+    );
+  }
+
   Widget _buildProxySection(AppLocalizations t, ThemeData theme, ColorScheme colorScheme) {
-    final showFields = _tgProxyEnabled || _tgProxyBaseUrlCtrl.text.isNotEmpty || _tgProxyApiKeyCtrl.text.isNotEmpty;
+    final showIntermediaryFields = _tgOutboundMode != _outboundDirect;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1219,15 +1259,51 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
           style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 8),
-        SwitchListTile.adaptive(
-          value: _tgProxyEnabled,
-          onChanged: (val) => setState(() {
-            _tgProxyEnabled = val;
-          }),
-          title: Text(t.notificationsProxyEnableLabel),
-          contentPadding: EdgeInsets.zero,
+        Text(
+          t.notificationsTelegramOutboundLabel,
+          style: theme.textTheme.labelLarge,
         ),
-        if (showFields) ...[
+        _buildOutboundChoice(
+          t,
+          theme,
+          colorScheme,
+          value: _outboundIntermediary,
+          title: t.notificationsTelegramOutboundIntermediary,
+          hint: t.notificationsTelegramOutboundIntermediaryHint,
+        ),
+        _buildOutboundChoice(
+          t,
+          theme,
+          colorScheme,
+          value: _outboundLocalProxy,
+          title: t.notificationsTelegramOutboundLocalProxy,
+          hint: t.notificationsTelegramOutboundLocalProxyHint,
+        ),
+        _buildOutboundChoice(
+          t,
+          theme,
+          colorScheme,
+          value: _outboundDirect,
+          title: t.notificationsTelegramOutboundDirect,
+          hint: t.notificationsTelegramOutboundDirectHint,
+        ),
+        if (_tgOutboundMode == _outboundLocalProxy) ...[
+          const SizedBox(height: 8),
+          _buildCredentialField(_tgLocalProxyCtrl, t.notificationsFieldTelegramLocalProxyUrl),
+          const SizedBox(height: 8),
+          Text(
+            t.notificationsTelegramLocalProxyWebhookNote,
+            style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          ),
+        ],
+        if (_tgOutboundMode == _outboundDirect) ...[
+          const SizedBox(height: 8),
+          Text(
+            t.notificationsTelegramDirectWebhookNote,
+            style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+          ),
+        ],
+        if (showIntermediaryFields) ...[
           const SizedBox(height: 12),
           _buildCredentialField(_tgProxyBaseUrlCtrl, t.notificationsFieldTelegramProxyBaseUrl),
           const SizedBox(height: 12),

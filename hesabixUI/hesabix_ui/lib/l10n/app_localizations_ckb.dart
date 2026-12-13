@@ -7386,7 +7386,7 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get notificationsProxySectionSubtitle =>
-      'When servers are hosted inside Iran, enable the proxy to route Telegram traffic through an external relay.';
+      'Choose how outgoing bot calls leave this server: the external relay, the proxy installed here, or a direct connection.';
 
   @override
   String get notificationsProxyEnableLabel => 'Enable Telegram proxy';
@@ -7396,6 +7396,41 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get notificationsFieldTelegramProxyApiKey => 'Proxy access key';
+
+  @override
+  String get notificationsTelegramOutboundLabel => 'How the server reaches Telegram';
+
+  @override
+  String get notificationsTelegramOutboundIntermediary => 'Intermediary server';
+
+  @override
+  String get notificationsTelegramOutboundIntermediaryHint =>
+      'Bot API calls go to the external relay, which then calls Telegram.';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxy => 'Proxy on this server';
+
+  @override
+  String get notificationsTelegramOutboundLocalProxyHint =>
+      'Bot API calls go through the local proxy straight to api.telegram.org.';
+
+  @override
+  String get notificationsTelegramOutboundDirect => 'Direct connection';
+
+  @override
+  String get notificationsTelegramOutboundDirectHint =>
+      'The app calls api.telegram.org with no proxy. This fails where Telegram is blocked.';
+
+  @override
+  String get notificationsFieldTelegramLocalProxyUrl => 'Local proxy URL';
+
+  @override
+  String get notificationsTelegramLocalProxyWebhookNote =>
+      'Incoming messages still arrive through the intermediary server when its address is set. The local proxy only speeds up outgoing replies.';
+
+  @override
+  String get notificationsTelegramDirectWebhookNote =>
+      'Direct mode registers the webhook on the public address of this server. Telegram must be able to reach that address.';
 
   @override
   String get notificationsAdvancedRestartHint =>

@@ -131,7 +131,7 @@ def telegram_webhook(
 	proxy_cfg = settings.get("telegram_proxy") or {}
 	provider = TelegramProvider(
 		bot_token=settings.get("telegram_bot_token"),
-		proxy_config=proxy_cfg if proxy_cfg.get("enabled") else None
+		proxy_config=proxy_cfg or None
 	)
 
 	message = payload.get("message") or {}
