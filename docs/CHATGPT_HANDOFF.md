@@ -2396,3 +2396,38 @@ Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet obs
 - Next permitted development action requires explicit approval to edit `hesabixAPI/tests/test_distribution_plan_tenant_read_isolation.py` plus Handoff in the same branch. Verify exact source and model timestamp constraints; correct the nondeterministic test at line 404 using deterministic fixture timestamps and/or type-aware exact identity checks while preserving explicit tenant masking and own-tenant identity assertions. Prefer deterministic fixture correction preserving existing assertions; validate actual targeted and full CI results, record receipts. Do not weaken security checks, change services or suppress errors. Then request separate scope approval for checkpoint 78 Integrated SMS Security cases and later Outbox. Without approval, limit work to mandatory Handoff updates and material CI observations; no implementation progress can be claimed.
 - Environment: isolated CI fixtures only; actual provider/SMS delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified. Operational Neon/Redis/Vercel/staging/production unverified. No live DB/provider calls, real SMS, PR modification, schema/migration/workflow edits, merge, deployment or Production changes. Only Handoff modified; previous content preserved; no secrets recorded. Commit SHA and exact timestamp in GitHub history.
 
+
+
+---
+
+## Checkpoint 85 — continuity reconciliation; deterministic test repair scope gate unchanged (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 84's CI snapshot only; all earlier valid evidence retained.**
+
+- Objective: reconcile GitHub state and CI, persist only this Handoff. Exact Handoff blob `ad1858a1850c6ea9eb65264b335df424737e32b7`; repository pull/push/admin=true, not archived, branch protection=false. Verified HEAD `7f6898561809c7ad6241405d2f5c33a12e171da9` changes only this Markdown. PR #15 open/draft/unmerged, base feature/vercel-backend, head matched HEAD at inspection. No new implementation to backfill.
+- Last approved code SHA f19d7105bb06cca0ed97538a7ac6c106fed1cae3 reconfirmed all four pull_request workflows successful (#260, #94, #499, #490). Checkpoint 76 runtime evidence and checkpoint 78 coverage audit remain valid. Distribution #508 remains failed due to the timestamp-sensitive assertion diagnosed in checkpoint 83; later #509 passed without a source correction. No new code changes, independent test execution, or manually triggered reruns.
+- **BLOCKED_BY_SCOPE:** the current request restricts work to Handoff and does not expressly authorize the distinct distribution test repair or SMS implementation. Technical write permission is not permission to expand user-approved scope. No further development performed.
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| ef1e075 | Distribution reconciliation | [#508](https://github.com/baapar1101/arc/actions/runs/49080753773) | completed | failure |
+| ef1e075 | ARC clean schema research rehearsal | [#269](https://github.com/baapar1101/arc/actions/runs/49080753804) | completed | success |
+| ef1e075 | ARC CRM recovery UI research | [#103](https://github.com/baapar1101/arc/actions/runs/49080753802) | completed | success |
+| ef1e075 | Distribution Flutter regression | [#499](https://github.com/baapar1101/arc/actions/runs/49080753764) | completed | success |
+| 133b340 | Distribution reconciliation | [#509](https://github.com/baapar1101/arc/actions/runs/49080837819) | completed | success |
+| 133b340 | Distribution Flutter regression | [#500](https://github.com/baapar1101/arc/actions/runs/49080837858) | in_progress | pending |
+| 133b340 | ARC clean schema research rehearsal | [#270](https://github.com/baapar1101/arc/actions/runs/49080837822) | completed | success |
+| 133b340 | ARC CRM recovery UI research | [#104](https://github.com/baapar1101/arc/actions/runs/49080837797) | completed | success |
+| f430911 | ARC clean schema research rehearsal | [#271](https://github.com/baapar1101/arc/actions/runs/49080961764) | in_progress | pending |
+| f430911 | ARC CRM recovery UI research | [#105](https://github.com/baapar1101/arc/actions/runs/49080961759) | in_progress | pending |
+| f430911 | Distribution Flutter regression | [#501](https://github.com/baapar1101/arc/actions/runs/49080961766) | in_progress | pending |
+| f430911 | Distribution reconciliation | [#510](https://github.com/baapar1101/arc/actions/runs/49080961756) | completed | success |
+| 7f68985 | Distribution Flutter regression | [#502](https://github.com/baapar1101/arc/actions/runs/49081036708) | in_progress | pending |
+| 7f68985 | ARC CRM recovery UI research | [#106](https://github.com/baapar1101/arc/actions/runs/49081036713) | in_progress | pending |
+| 7f68985 | Distribution reconciliation | [#511](https://github.com/baapar1101/arc/actions/runs/49081036640) | in_progress | pending |
+| 7f68985 | ARC clean schema research rehearsal | [#272](https://github.com/baapar1101/arc/actions/runs/49081036639) | in_progress | pending |
+
+- Documentation-only pull_request CI above is not new implementation coverage. Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet observed.
+- Next permitted development action: obtain express permission to edit `hesabixAPI/tests/test_distribution_plan_tenant_read_isolation.py` plus Handoff on the same branch. Reconfirm file/access/HEAD, inspect timestamp model constraints, make fixture deterministic and/or use type-aware exact identity assertions without weakening existing foreign-identity masking, own-identity and name assertions. Validate actual targeted and full Distribution CI evidence. Then obtain separate approval for the checkpoint 78 SMS test increment and later Outbox. Until approval, do not repeat the completed diagnosis or portray mandatory documentation commits as implementation.
+- Environment: isolated CI fixtures only. Actual provider/SMS delivery, historical equivalence, migration history, reference completeness and live bootstrap unqualified; operational Neon/Redis/Vercel/staging/production unverified. No real SMS, live DB/provider access, PR modification, schema/migration/workflow edits, merge, deployment or Production changes. Only this Markdown modified; all previous content retained; no secrets recorded. Commit SHA and exact timestamp in GitHub history.
+
