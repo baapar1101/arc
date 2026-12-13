@@ -2431,3 +2431,34 @@ Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet obs
 - Next permitted development action: obtain express permission to edit `hesabixAPI/tests/test_distribution_plan_tenant_read_isolation.py` plus Handoff on the same branch. Reconfirm file/access/HEAD, inspect timestamp model constraints, make fixture deterministic and/or use type-aware exact identity assertions without weakening existing foreign-identity masking, own-identity and name assertions. Validate actual targeted and full Distribution CI evidence. Then obtain separate approval for the checkpoint 78 SMS test increment and later Outbox. Until approval, do not repeat the completed diagnosis or portray mandatory documentation commits as implementation.
 - Environment: isolated CI fixtures only. Actual provider/SMS delivery, historical equivalence, migration history, reference completeness and live bootstrap unqualified; operational Neon/Redis/Vercel/staging/production unverified. No real SMS, live DB/provider access, PR modification, schema/migration/workflow edits, merge, deployment or Production changes. Only this Markdown modified; all previous content retained; no secrets recorded. Commit SHA and exact timestamp in GitHub history.
 
+
+
+---
+
+## Checkpoint 86 — continuity verified; test repair awaiting scope approval (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 85's CI snapshot only; prior valid history retained.**
+
+- Objective: reconcile GitHub state and recent CI, write only this Handoff. Exact Handoff blob `2c32f8dc756a664334c71abc44f3de1b93797e2d`; repository pull/push/admin=true, not archived, branch protection=false. Verified HEAD `5e86a989cda77723184350d60c89505fecc6abb9` changes only this Markdown. PR #15 open/draft/unmerged, base feature/vercel-backend, head matched HEAD. No newly confirmed implementation to backfill.
+- Last approved code SHA f19d7105bb06cca0ed97538a7ac6c106fed1cae3 reconfirmed 4/4 pull_request CI successful (#260, #94, #499, #490). Checkpoint 76 runtime evidence and checkpoint 78 coverage audit remain valid. Historical failure #508 diagnosed in checkpoint 83 remains unresolved at source level; #509 and #510 succeeded without a correction. No new code changes, independent tests or manually triggered reruns.
+- **BLOCKED_BY_SCOPE:** current continuation explicitly limits work to Handoff path; no new express approval to repair the distinct distribution test or implement SMS scenarios. GitHub technical write permission does not enlarge user-approved scope.
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| f430911 | ARC clean schema research rehearsal | [#271](https://github.com/baapar1101/arc/actions/runs/49080961764) | in_progress | pending |
+| f430911 | ARC CRM recovery UI research | [#105](https://github.com/baapar1101/arc/actions/runs/49080961759) | in_progress | pending |
+| f430911 | Distribution Flutter regression | [#501](https://github.com/baapar1101/arc/actions/runs/49080961766) | in_progress | pending |
+| f430911 | Distribution reconciliation | [#510](https://github.com/baapar1101/arc/actions/runs/49080961756) | completed | success |
+| 7f68985 | ARC CRM recovery UI research | [#106](https://github.com/baapar1101/arc/actions/runs/49081036713) | in_progress | pending |
+| 7f68985 | ARC clean schema research rehearsal | [#272](https://github.com/baapar1101/arc/actions/runs/49081036639) | in_progress | pending |
+| 7f68985 | Distribution Flutter regression | [#502](https://github.com/baapar1101/arc/actions/runs/49081036708) | in_progress | pending |
+| 7f68985 | Distribution reconciliation | [#511](https://github.com/baapar1101/arc/actions/runs/49081036640) | completed | success |
+| 5e86a98 | ARC clean schema research rehearsal | [#273](https://github.com/baapar1101/arc/actions/runs/49081109419) | in_progress | pending |
+| 5e86a98 | ARC CRM recovery UI research | [#107](https://github.com/baapar1101/arc/actions/runs/49081109402) | in_progress | pending |
+| 5e86a98 | Distribution reconciliation | [#512](https://github.com/baapar1101/arc/actions/runs/49081109373) | in_progress | pending |
+| 5e86a98 | Distribution Flutter regression | [#503](https://github.com/baapar1101/arc/actions/runs/49081109391) | in_progress | pending |
+
+- Documentation-only pull_request CI above is not new application coverage. Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet observed.
+- Next permitted development action: obtain express permission to edit `hesabixAPI/tests/test_distribution_plan_tenant_read_isolation.py` plus Handoff on the same branch. Reconfirm file/access/HEAD; inspect timestamp model constraints; make test fixture deterministic and/or use type-aware exact identity checks, preserving foreign masking, own identity and name assertions. Validate targeted and full Distribution CI evidence before proceeding. Then obtain separate authorization for checkpoint 78 SMS and later Outbox research. Until approval, stop implementation; do not repeat the completed diagnosis or portray required documentation updates as development.
+- Environment: isolated CI fixtures only; actual provider/SMS delivery, historical equivalence, migration history, reference completeness and live bootstrap unqualified; operational Neon/Redis/Vercel/staging/production unverified. No real SMS, live DB/provider access, PR modification, schema/migration/workflow edits, merge, deployment or Production changes. Only Handoff modified; prior content preserved; no secrets recorded. Commit SHA and exact timestamp in GitHub history.
+
