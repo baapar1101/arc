@@ -2084,3 +2084,67 @@ No push runs returned for these four SHAs at initial check. Latest query errors:
 - Next permitted step: verify remaining exact-code SHA workflows (particularly Flutter #490 if still pending); if any fail, inspect failing job and report actual error. The three new notification qualification cases are complete; do not reimplement or repeatedly re-audit them. Once all four code workflows pass, close this approved research increment and identify a distinct next research gap with explicit scope approval before further edits (e.g. analogous integrated SMS or outbox negative cases only after source coverage audit). No separate authorization for merge, deployment, schema, migration, staging or production changes. No automatic authorization to expand beyond the current path.
 - Environment: isolated disposable PostgreSQL research only. Actual live delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified. Operational Neon/Redis/Vercel/staging/production unverified. No PR modification, live DB/provider access, schema/migration edits, merge, deployment or Production changes. Only Handoff modified in this turn, prior content preserved, no secrets recorded. New checkpoint SHA and exact time in GitHub history.
 
+
+
+---
+
+## Checkpoint 77 — final Flutter regression reconciliation (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 76's workflow snapshot; verified notification runtime receipt and prior valid history retained.**
+
+- Objective: reconcile final regression of the approved notification RLS increment and observe remaining Flutter jobs, writing only this Handoff. Read exact Handoff blob `3817101703d69894bc73986d44d82d3fa1bfc733`; repository pull/push/admin=true, not archived, branch protection=false. HEAD `7e51a8eb295c9e354df4eaf8a9c3ed2874638d55` verified; commit inventory only this Markdown. PR #15 open, draft, unmerged, head matched HEAD, base feature/vercel-backend. No new code changes or local tests to backfill.
+- Last approved test code remains [f19d7105bb06cca0ed97538a7ac6c106fed1cae3](https://github.com/baapar1101/arc/commit/f19d7105bb06cca0ed97538a7ac6c106fed1cae3). Checkpoint 76's decoded #260 runtime receipt established all three new notification flags true, existing RLS counters and cleanup/parity success; no need to repeat completed receipt audit. Live provider delivery remains false.
+- Latest exact code SHA Flutter [#490](https://github.com/baapar1101/arc/actions/runs/49079982345) job status, directly retrieved from GitHub:
+
+- [distribution-ui](https://github.com/baapar1101/arc/actions/runs/49079982345/job/150972553050): completed / success
+  - Set up job: completed / success
+  - Run actions/checkout@v4: completed / success
+  - Verify exact release source SHA: completed / success
+  - Run subosito/flutter-action@v2: completed / success
+  - Run flutter pub get: completed / success
+  - Distribution widget regressions: completed / success
+  - Post Run subosito/flutter-action@v2: completed / success
+  - Post Run actions/checkout@v4: completed / success
+  - Complete job: completed / success
+- [Build web release candidate without deployment](https://github.com/baapar1101/arc/actions/runs/49079982345/job/150973030214): completed / success
+  - Set up job: completed / success
+  - Run actions/checkout@v4: completed / success
+  - Verify exact release source SHA: completed / success
+  - Run subosito/flutter-action@v2: completed / success
+  - Build release with non-production API endpoint: completed / success
+  - Verify generated files and source revision: completed / success
+  - Run actions/upload-artifact@v4: completed / success
+  - Post Run subosito/flutter-action@v2: completed / success
+  - Post Run actions/checkout@v4: completed / success
+  - Complete job: completed / success
+
+- Latest observed pull_request CI (exact code SHA distinguished from docs-only SHAs):
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| f19d710 | Distribution reconciliation | [#499](https://github.com/baapar1101/arc/actions/runs/49079982339) | completed | success |
+| f19d710 | ARC clean schema research rehearsal | [#260](https://github.com/baapar1101/arc/actions/runs/49079982347) | completed | success |
+| f19d710 | ARC CRM recovery UI research | [#94](https://github.com/baapar1101/arc/actions/runs/49079982337) | completed | success |
+| f19d710 | Distribution Flutter regression | [#490](https://github.com/baapar1101/arc/actions/runs/49079982345) | completed | success |
+| 083637a | Distribution Flutter regression | [#491](https://github.com/baapar1101/arc/actions/runs/49080060037) | in_progress | pending |
+| 083637a | Distribution reconciliation | [#500](https://github.com/baapar1101/arc/actions/runs/49080060015) | completed | success |
+| 083637a | ARC clean schema research rehearsal | [#261](https://github.com/baapar1101/arc/actions/runs/49080060017) | completed | success |
+| 083637a | ARC CRM recovery UI research | [#95](https://github.com/baapar1101/arc/actions/runs/49080060016) | completed | success |
+| af4c9c3 | Distribution Flutter regression | [#492](https://github.com/baapar1101/arc/actions/runs/49080133840) | in_progress | pending |
+| af4c9c3 | Distribution reconciliation | [#501](https://github.com/baapar1101/arc/actions/runs/49080133843) | completed | success |
+| af4c9c3 | ARC clean schema research rehearsal | [#262](https://github.com/baapar1101/arc/actions/runs/49080133844) | completed | success |
+| af4c9c3 | ARC CRM recovery UI research | [#96](https://github.com/baapar1101/arc/actions/runs/49080133834) | completed | success |
+| a8969a1 | ARC CRM recovery UI research | [#97](https://github.com/baapar1101/arc/actions/runs/49080204195) | in_progress | pending |
+| a8969a1 | ARC clean schema research rehearsal | [#263](https://github.com/baapar1101/arc/actions/runs/49080204203) | in_progress | pending |
+| a8969a1 | Distribution Flutter regression | [#493](https://github.com/baapar1101/arc/actions/runs/49080204187) | in_progress | pending |
+| a8969a1 | Distribution reconciliation | [#502](https://github.com/baapar1101/arc/actions/runs/49080204185) | completed | success |
+| 7e51a8e | ARC clean schema research rehearsal | [#264](https://github.com/baapar1101/arc/actions/runs/49080298025) | in_progress | pending |
+| 7e51a8e | ARC CRM recovery UI research | [#98](https://github.com/baapar1101/arc/actions/runs/49080298046) | in_progress | pending |
+| 7e51a8e | Distribution reconciliation | [#503](https://github.com/baapar1101/arc/actions/runs/49080298004) | in_progress | pending |
+| 7e51a8e | Distribution Flutter regression | [#494](https://github.com/baapar1101/arc/actions/runs/49080298013) | in_progress | pending |
+
+No push runs returned for these five SHAs at initial check. Latest query errors: none. New documentation commit CI unverified at recording.
+- Exact code qualification: 4/4 workflows successful. All four exact-code workflows passed; approved notification research increment is closed.
+- Next permitted step: Identify a distinct next research gap via source coverage audit of integrated SMS/outbox negative cases; obtain explicit scope approval before any further edits. No automatic approval to expand the specified path, change services/schema/migrations/workflows, merge or deploy. Repeated documentation CI is not additional application test coverage.
+- Environment: disposable PostgreSQL research only; Flutter build is non-production and without deployment. Actual provider delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified; operational Neon/Redis/Vercel/staging/production unverified. No live DB/provider access, PR modification, schema/migration edits, merge, deployment or Production changes performed. Only Handoff modified; all earlier content preserved; no secrets recorded. This checkpoint's SHA and exact timestamp in GitHub history.
+
