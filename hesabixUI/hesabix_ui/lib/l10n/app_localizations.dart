@@ -54520,6 +54520,53 @@ abstract class AppLocalizations {
   /// **'The sale was sent for saving; you can start the next sale.'**
   String get qsTheSaleWasSentForSaving;
 
+  String qsOfflineQueued(String receipt);
+
+  String get qsOfflineQueueTooltip;
+
+  String get qsOfflineQueueTitle;
+
+  String get qsOfflineQueueEmpty;
+
+  String get qsOfflinePending;
+
+  String get qsOfflineAccepted;
+
+  String get qsOfflineNeedsReview;
+
+  String qsOfflineSyncedLine(String receipt, String code);
+
+  String get qsOfflineReview;
+
+  String get qsOfflineSendNow;
+
+  String get qsOfflinePrintTemporary;
+
+  String qsOfflineBanner(String count);
+
+  String get qsOfflineUsingSavedData;
+
+  String get qsOfflineSettingsMissing;
+
+  String get qsOfflineReceiptTitle;
+
+  String get qsOfflineReceiptNote;
+
+  String get qsOfflineReceiptLocalNo;
+
+  String qsOfflineOfficialReady(String receipt, String code);
+
+  String qsOfflineSeveralSynced(String count);
+
+  String get qsOfflineCouldNotStore;
+
+  String get qsOfflineCustomer;
+
+  String get qsOfflineTotal;
+
+  String get qsOfflineDate;
+
+
   /// No description provided for @qsTheInvoiceWasSavedButThe.
   ///
   /// In en, this message translates to:

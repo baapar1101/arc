@@ -16,6 +16,8 @@ import '../../models/quick_sales_payment_button.dart';
 import '../../models/quick_sales_change_resolution.dart';
 import '../../services/marketplace_service.dart';
 import '../../services/person_service.dart';
+import '../../services/quick_sales_offline_catalog.dart';
+import '../../services/quick_sales_offline_failure.dart';
 import '../../services/quick_sales_service.dart';
 import '../marketplace/plugin_marketplace_utils.dart';
 import 'digipay_payment_dialog.dart';
@@ -261,7 +263,36 @@ class _QuickSalesPaymentDockState extends State<QuickSalesPaymentDock> {
         _digipayActive = digipayActive;
         _loadingButtons = false;
       });
+      if (!kIsWeb) {
+        final userId = widget.authStore.currentUserId ?? 0;
+        unawaited(
+          QuickSalesOfflineCatalog.savePaymentButtons(
+            businessId: widget.businessId,
+            userId: userId,
+            buttons: rows.map((row) => row.toJson()).toList(),
+          ),
+        );
+      }
     } catch (e) {
+      if (!kIsWeb && QuickSalesOfflineFailure.isRetryable(e)) {
+        final cached = await QuickSalesOfflineCatalog.paymentButtons(
+          businessId: widget.businessId,
+          userId: widget.authStore.currentUserId ?? 0,
+        );
+        final buttons = <QuickSalesPaymentButtonModel>[];
+        for (final row in cached) {
+          try {
+            buttons.add(QuickSalesPaymentButtonModel.fromJson(row));
+          } catch (_) {}
+        }
+        if (buttons.isNotEmpty && mounted) {
+          setState(() {
+            _replaceButtons(buttons);
+            _loadingButtons = false;
+          });
+          return;
+        }
+      }
       if (!mounted) return;
       setState(() => _loadingButtons = false);
       SnackBarHelper.show(

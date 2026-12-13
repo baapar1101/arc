@@ -17,6 +17,15 @@ class QuickSalesShortcutProfile {
     this.userShortcutDisabled = false,
   });
 
+  Map<String, dynamic> toJson() => {
+    'default_shortcut': defaultShortcut,
+    'user_shortcut': userShortcut,
+    'effective_shortcut': effectiveShortcut,
+    'shortcut_source': source,
+    'shortcut_conflict': conflict,
+    'user_shortcut_disabled': userShortcutDisabled,
+  };
+
   factory QuickSalesShortcutProfile.fromJson(Map<String, dynamic> json) =>
       QuickSalesShortcutProfile(
         defaultShortcut: json['default_shortcut']?.toString(),
@@ -130,4 +139,28 @@ class QuickSalesPaymentButtonModel {
         QuickSalesPaymentTargetType.bank => 'bank',
         QuickSalesPaymentTargetType.person => 'person',
       };
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'business_id': businessId,
+    'scope': scope,
+    'owner_user_id': ownerUserId,
+    'target_type': targetTypeValue(targetType),
+    'target_id': targetId,
+    'target_name': targetName,
+    'target_currency_id': targetCurrencyId,
+    'label': label,
+    'default_shortcut': defaultShortcut,
+    'user_shortcut': userShortcut,
+    'effective_shortcut': shortcut,
+    'shortcut': shortcut,
+    'shortcut_source': shortcutSource,
+    'shortcut_conflict': shortcutConflict,
+    'user_shortcut_disabled': userShortcutDisabled,
+    'shortcut_profiles': shortcutProfiles.map(
+      (platform, profile) => MapEntry(platform, profile.toJson()),
+    ),
+    'position': position,
+    'is_system': isSystem,
+  };
 }

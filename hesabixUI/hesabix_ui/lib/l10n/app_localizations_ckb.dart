@@ -29890,6 +29890,88 @@ class AppLocalizationsCkb extends AppLocalizations {
       'The sale was sent for saving; you can start the next sale.';
 
   @override
+  String qsOfflineQueued(String receipt) {
+    return 'Saved on this device as $receipt. It will be sent when the internet is back.';
+  }
+
+  @override
+  String get qsOfflineQueueTooltip => 'Sales waiting to sync';
+
+  @override
+  String get qsOfflineQueueTitle => 'Sales on this device';
+
+  @override
+  String get qsOfflineQueueEmpty => 'No sales are waiting on this device.';
+
+  @override
+  String get qsOfflinePending => 'Waiting for internet';
+
+  @override
+  String get qsOfflineAccepted => 'Received by the server';
+
+  @override
+  String get qsOfflineNeedsReview => 'Needs review';
+
+  @override
+  String qsOfflineSyncedLine(String receipt, String code) {
+    return '$receipt → $code';
+  }
+
+  @override
+  String get qsOfflineReview => 'Review';
+
+  @override
+  String get qsOfflineSendNow => 'Send now';
+
+  @override
+  String get qsOfflinePrintTemporary => 'Print temporary receipt';
+
+  @override
+  String qsOfflineBanner(String count) {
+    return '$count sales on this device are waiting to sync';
+  }
+
+  @override
+  String get qsOfflineUsingSavedData =>
+      'Internet is unavailable. Quick sales is using products, customers, and settings saved on this device.';
+
+  @override
+  String get qsOfflineSettingsMissing =>
+      'Quick sales settings are not saved on this device yet. Connect once, then selling can continue if the internet drops.';
+
+  @override
+  String get qsOfflineReceiptTitle => 'Temporary receipt';
+
+  @override
+  String get qsOfflineReceiptNote =>
+      'This number is only on this device. The official invoice number is issued after the sale reaches the server.';
+
+  @override
+  String get qsOfflineReceiptLocalNo => 'Device number';
+
+  @override
+  String qsOfflineOfficialReady(String receipt, String code) {
+    return '$receipt was saved as invoice $code.';
+  }
+
+  @override
+  String qsOfflineSeveralSynced(String count) {
+    return '$count sales were saved on the server.';
+  }
+
+  @override
+  String get qsOfflineCouldNotStore => 'The sale could not be stored on this device.';
+
+  @override
+  String get qsOfflineCustomer => 'Customer';
+
+  @override
+  String get qsOfflineTotal => 'Total';
+
+  @override
+  String get qsOfflineDate => 'Date';
+
+  @override
   String get qsTheInvoiceWasSavedButThe =>
       'The invoice was saved but the invoice id is not available for printing';
 

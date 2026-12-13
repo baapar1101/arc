@@ -1,15 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart' as dio;
 import 'package:flutter/material.dart';
 import 'package:hesabix_ui/l10n/app_localizations.dart';
 import 'package:hesabix_ui/l10n/app_l10n.dart';
 import 'package:flutter/services.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/quick_sales_service.dart';
+import '../../services/quick_sales_offline_catalog.dart';
+import '../../services/quick_sales_offline_failure.dart';
+import '../../services/quick_sales_offline_outbox.dart';
+import '../../services/quick_sales_offline_receipt.dart';
+import '../../services/quick_sales_offline_sync.dart';
 import '../../services/invoice_service.dart';
 import '../../services/pdf_output_service.dart';
 import '../../services/payment_gateway_service.dart';
@@ -139,6 +146,36 @@ class _QuickSalesShareSnapshot {
     required this.customerMobile,
     required this.customerEmail,
   });
+
+  Map<String, dynamic> toJson() => {
+    'online_payment_enabled': onlinePaymentEnabled,
+    'has_gateways': hasGateways,
+    'gateway_id': gatewayId,
+    'expiry_hours': expiryHours,
+    'send_sms': sendSms,
+    'send_email': sendEmail,
+    'use_native_share': useNativeShare,
+    'customer_name': customerName,
+    'customer_mobile': customerMobile,
+    'customer_email': customerEmail,
+  };
+
+  static _QuickSalesShareSnapshot fromJson(Object? raw) {
+    if (raw is! Map) return empty;
+    final json = Map<String, dynamic>.from(raw);
+    return _QuickSalesShareSnapshot(
+      onlinePaymentEnabled: json['online_payment_enabled'] == true,
+      hasGateways: json['has_gateways'] == true,
+      gatewayId: (json['gateway_id'] as num?)?.toInt(),
+      expiryHours: (json['expiry_hours'] as num?)?.toInt() ?? 168,
+      sendSms: json['send_sms'] == true,
+      sendEmail: json['send_email'] == true,
+      useNativeShare: json['use_native_share'] == true,
+      customerName: json['customer_name']?.toString() ?? '',
+      customerMobile: json['customer_mobile']?.toString(),
+      customerEmail: json['customer_email']?.toString(),
+    );
+  }
 }
 
 class QuickSalesPage extends StatefulWidget {
@@ -328,6 +365,17 @@ class _QuickSalesPageState extends State<QuickSalesPage>
   bool _parkedHydrated = false;
   Timer? _parkedPersistDebounce;
   bool _checkoutDiscountExpanded = false;
+  final QuickSalesOfflineOutbox _offlineOutbox = QuickSalesOfflineOutbox();
+  final QuickSalesOfflineSync _offlineSync = QuickSalesOfflineSync();
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+  bool _deviceOffline = false;
+  bool _offlineFlushing = false;
+  bool _settingsFromOfflineCache = false;
+  int _offlineQueueCount = 0;
+
+  int get _offlineUserId => widget.authStore.currentUserId ?? 0;
+
+  bool get _offlineEnabled => QuickSalesOfflineOutbox.isSupported;
 
   @override
   void setState(VoidCallback fn) {
@@ -370,8 +418,58 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         _restoreDesktopRailAfterQuit = () => scope.setRailVisible(true);
       }
       _barcodeFocus.requestFocus();
+      unawaited(_startOfflineSupport());
       unawaited(_resumePendingQuickSaleJobs());
     });
+  }
+
+  Future<void> _startOfflineSupport() async {
+    if (!_offlineEnabled) return;
+    try {
+      final results = await Connectivity().checkConnectivity();
+      _deviceOffline = _connectivityResultsOffline(results);
+    } catch (_) {}
+    _connectivitySub ??= Connectivity().onConnectivityChanged.listen((results) {
+      final offline = _connectivityResultsOffline(results);
+      final regained = _deviceOffline && !offline;
+      _deviceOffline = offline;
+      if (mounted) setState(() {});
+      if (!regained) return;
+      unawaited(_flushOfflineQueue(ignoreConnectivity: true));
+      if (_settingsFromOfflineCache && mounted && !_isSaving) {
+        unawaited(_refreshOfflineCatalogQuietly());
+      }
+    });
+    if (mounted) setState(() {});
+  }
+
+  bool _connectivityResultsOffline(List<ConnectivityResult> results) {
+    return results.isEmpty ||
+        results.every((result) => result == ConnectivityResult.none);
+  }
+
+  Future<void> _refreshOfflineCatalogQuietly() async {
+    if (!_offlineEnabled || _isSaving) return;
+    try {
+      final results = await Future.wait<dynamic>([
+        _quickSalesService.getSettings(businessId: widget.businessId),
+        _quickSalesService.getAnonymousCustomer(businessId: widget.businessId),
+      ]);
+      if (!mounted) return;
+      final settings = Map<String, dynamic>.from(results[0] as Map);
+      final customer = Map<String, dynamic>.from(results[1] as Map);
+      await QuickSalesOfflineCatalog.saveCore(
+        businessId: widget.businessId,
+        userId: _offlineUserId,
+        settings: settings,
+        anonymousCustomer: {
+          'id': customer['id'],
+          'name': customer['name'],
+        },
+      );
+      if (!mounted) return;
+      setState(() => _settingsFromOfflineCache = false);
+    } catch (_) {}
   }
 
   Future<void> _resumePendingQuickSaleJobs() async {
@@ -383,6 +481,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       );
       if (!mounted || _isSaving) return;
 
+      final localById = await _offlineSalesByRequestId();
       final pending = jobs
           .where(
             (job) => job['status'] == 'queued' || job['status'] == 'processing',
@@ -407,16 +506,22 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             _openBlankSaleAfterQueuedSave(requestId);
           }
           if (alreadyTracked) continue;
-          unawaited(
-            _watchQuickSaleInvoiceJob(
-              requestId: requestId,
-              personId: 0,
-              totalAmount: 0,
-              shouldPrint: false,
-              shouldShare: false,
-              shareSnapshot: _QuickSalesShareSnapshot.empty,
-            ),
-          );
+          final local = localById[requestId];
+          if (local != null && _offlineEnabled) {
+            final accepted = await _offlineOutbox.markAccepted(local);
+            unawaited(_watchOfflineSale(accepted));
+          } else {
+            unawaited(
+              _watchQuickSaleInvoiceJob(
+                requestId: requestId,
+                personId: 0,
+                totalAmount: 0,
+                shouldPrint: false,
+                shouldShare: false,
+                shareSnapshot: _QuickSalesShareSnapshot.empty,
+              ),
+            );
+          }
         }
       }
 
@@ -424,25 +529,57 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         for (final job in failed) {
           final requestId = job['request_id']?.toString();
           if (requestId == null || requestId.isEmpty) continue;
-          final restoredId = await _restoreFailedQuickSaleJob(job);
-          final saleId = restoredId ??
-              _markQueuedSaleFailed(
-                requestId,
-                notify: false,
-                keepRequestId: true,
-              );
+          final local = localById[requestId];
+          var restoredId = await _restoreFailedQuickSaleJob(job);
+          if (restoredId == null && local != null) {
+            restoredId = await _restoreFailedQuickSaleJob({
+              'request_id': local.requestId,
+              'payload': local.payload,
+              'error_code': job['error_code'],
+              'error_message': job['error_message'],
+              'error_details': job['error_details'],
+            });
+          }
           final shortages = quickSalesStockShortages(
             job['error_code'],
             job['error_details'],
           );
+          if (local != null &&
+              _offlineEnabled &&
+              shortages.isNotEmpty &&
+              local.status != QuickSalesOfflineStatus.synced) {
+            final details = job['error_details'];
+            await _offlineOutbox.markNeedsReview(
+              local,
+              errorCode: job['error_code']?.toString(),
+              errorMessage: job['error_message']?.toString(),
+              errorDetails: details is Map
+                  ? Map<String, dynamic>.from(details)
+                  : null,
+            );
+          }
+          final saleId = restoredId ??
+              _markQueuedSaleFailed(
+                requestId,
+                notify: false,
+                keepRequestId: shortages.isNotEmpty,
+              );
+          if (restoredId != null && shortages.isEmpty) {
+            _markQueuedSaleFailed(
+              restoredId,
+              notify: false,
+              keepRequestId: false,
+            );
+          }
           if (saleId != null && shortages.isNotEmpty) {
             await _handleQueuedStockShortage(
               saleId: saleId,
               job: job,
-              shouldPrint: false,
+              shouldPrint: local?.shouldPrint ?? false,
             );
+          } else if (shortages.isEmpty) {
+            unawaited(_dismissFailedQuickSaleJob(requestId));
           }
-          unawaited(_dismissFailedQuickSaleJob(requestId));
         }
         final message = failed.first['error_message']?.toString().trim();
         SnackBarHelper.show(
@@ -457,10 +594,38 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       for (final job in completed) {
         final requestId = job['request_id']?.toString();
         if (requestId == null || requestId.isEmpty) continue;
+        final offlineSale = localById[requestId];
+        final wasSynced = offlineSale != null &&
+            offlineSale.status == QuickSalesOfflineStatus.synced &&
+            offlineSale.invoiceId != null;
+        QuickSalesOfflineSale? tracked = offlineSale;
+        if (offlineSale != null && !wasSynced) {
+          tracked = await _offlineOutbox.markSynced(
+            offlineSale,
+            invoiceId: (job['invoice_id'] as num?)?.toInt(),
+            invoiceCode: job['invoice_code']?.toString(),
+          );
+        }
+        if (tracked != null) {
+          try {
+            await _deliverOfflineOfficialCopy(tracked);
+          } catch (_) {}
+        }
         final localSaleExists =
             _activeSaleId == requestId ||
             _sales.any((sale) => sale.id == requestId);
-        if (!localSaleExists) continue;
+        if (!localSaleExists) {
+          if (!wasSynced && tracked != null && mounted) {
+            final code = tracked.invoiceCode ?? job['invoice_code']?.toString();
+            SnackBarHelper.show(
+              context,
+              message: code == null || code.isEmpty
+                  ? appL10n().qsThePreviousSaleWasSaved
+                  : appL10n().qsOfflineOfficialReady(tracked.localReceiptNo, code),
+            );
+          }
+          continue;
+        }
         if (_activeSaleId == requestId) {
           _openBlankSaleAfterSuccessfulSave();
         } else {
@@ -474,9 +639,471 @@ class _QuickSalesPageState extends State<QuickSalesPage>
               : appL10n().qsThePreviousSaleWasSavedP0('${invoiceCode}'),
         );
       }
+      if (_offlineEnabled && mounted && !_isSaving) {
+        await _flushOfflineQueue(
+          ignoreConnectivity: true,
+          skipRequestIds: {
+            for (final job in jobs)
+              if ('${job['request_id'] ?? ''}'.isNotEmpty)
+                '${job['request_id']}',
+          },
+        );
+      }
     } catch (_) {
-      // Status recovery must not block opening the quick-sales screen.
+      if (_offlineEnabled) await _refreshOfflineQueueCount();
     }
+  }
+
+  Future<Map<String, QuickSalesOfflineSale>> _offlineSalesByRequestId() async {
+    if (!_offlineEnabled) return const {};
+    final sales = await _offlineOutbox.list(
+      businessId: widget.businessId,
+      userId: _offlineUserId,
+    );
+    return {for (final sale in sales) sale.requestId: sale};
+  }
+
+  Future<void> _refreshOfflineQueueCount() async {
+    if (!_offlineEnabled || !mounted) return;
+    final count = await _offlineOutbox.waitingCount(
+      businessId: widget.businessId,
+      userId: _offlineUserId,
+    );
+    if (!mounted) return;
+    setState(() => _offlineQueueCount = count);
+  }
+
+  Future<void> _flushOfflineQueue({
+    Set<String> skipRequestIds = const {},
+    bool ignoreConnectivity = false,
+  }) async {
+    if (!_offlineEnabled || _offlineFlushing) {
+      await _refreshOfflineQueueCount();
+      return;
+    }
+    if (_deviceOffline && !ignoreConnectivity) {
+      await _refreshOfflineQueueCount();
+      return;
+    }
+    _offlineFlushing = true;
+    try {
+      final events = await _offlineSync.flush(
+        outbox: _offlineOutbox,
+        businessId: widget.businessId,
+        userId: _offlineUserId,
+        skipRequestIds: skipRequestIds,
+        enqueue: (payload) => _invoiceService.enqueueQuickSaleInvoice(
+          businessId: widget.businessId,
+          payload: payload,
+        ),
+      );
+      if (!mounted) return;
+      final synced = <QuickSalesOfflineFlushEvent>[];
+      for (final event in events) {
+        if (event.kind == QuickSalesOfflineFlushKind.synced) {
+          synced.add(event);
+          _completeQueuedSale(event.sale.requestId);
+          await _deliverOfflineOfficialCopy(event.sale);
+        } else if (event.kind == QuickSalesOfflineFlushKind.accepted) {
+          _pendingQuickSaleRequestIds.add(event.sale.requestId);
+          unawaited(_watchOfflineSale(event.sale));
+        } else if (event.kind == QuickSalesOfflineFlushKind.needsReview) {
+          await _presentOfflineReview(event.sale, event.job);
+        }
+      }
+      if (synced.length == 1) {
+        final sale = synced.single.sale;
+        final code = sale.invoiceCode;
+        SnackBarHelper.show(
+          context,
+          message: code == null || code.isEmpty
+              ? appL10n().qsThePreviousSaleWasSaved
+              : appL10n().qsOfflineOfficialReady(sale.localReceiptNo, code),
+        );
+      } else if (synced.length > 1) {
+        SnackBarHelper.show(
+          context,
+          message: appL10n().qsOfflineSeveralSynced('${synced.length}'),
+        );
+      }
+    } catch (_) {
+    } finally {
+      _offlineFlushing = false;
+      await _refreshOfflineQueueCount();
+    }
+  }
+
+  void _watchOfflineSale(QuickSalesOfflineSale sale) {
+    unawaited(
+      _watchQuickSaleInvoiceJob(
+        requestId: sale.requestId,
+        personId: sale.personId,
+        totalAmount: sale.totalAmount,
+        shouldPrint: sale.shouldPrint,
+        shouldShare: sale.shouldShare,
+        shareSnapshot: _QuickSalesShareSnapshot.fromJson(
+          sale.postActions['share'],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deliverOfflineOfficialCopy(QuickSalesOfflineSale sale) async {
+    if (!sale.shouldPrint && !sale.shouldShare) return;
+    if (sale.postActions['official_print_done'] == true) return;
+    final invoiceId = sale.invoiceId;
+    if (invoiceId == null) return;
+    await _offlineOutbox.mergePostActions(sale, {'official_print_done': true});
+    unawaited(
+      _runPostSaveTasks(
+        invoiceId: invoiceId,
+        invoiceCode: sale.invoiceCode,
+        personId: sale.personId,
+        totalAmount: sale.totalAmount,
+        shouldPrint: sale.shouldPrint,
+        shouldShare: sale.shouldShare,
+        shareSnapshot: _QuickSalesShareSnapshot.fromJson(
+          sale.postActions['share'],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _presentOfflineReview(
+    QuickSalesOfflineSale sale,
+    Map<String, dynamic> job,
+  ) async {
+    if (!mounted) return;
+    final reviewJob = Map<String, dynamic>.from(job);
+    if (reviewJob['payload'] is! Map) reviewJob['payload'] = sale.payload;
+    if ((reviewJob['request_id']?.toString() ?? '').isEmpty) {
+      reviewJob['request_id'] = sale.requestId;
+    }
+    final shortages = quickSalesStockShortages(
+      sale.errorCode ?? reviewJob['error_code'],
+      sale.errorDetails ?? reviewJob['error_details'],
+    );
+    final restoredId = await _restoreFailedQuickSaleJob(reviewJob);
+    if (restoredId != null && shortages.isNotEmpty) {
+      await _handleQueuedStockShortage(
+        saleId: restoredId,
+        job: reviewJob,
+        shouldPrint: sale.shouldPrint,
+      );
+      return;
+    }
+    if (restoredId != null) {
+      _markQueuedSaleFailed(restoredId, notify: false, keepRequestId: false);
+      unawaited(_dismissFailedQuickSaleJob(sale.requestId));
+    }
+    final rawMessage =
+        sale.errorMessage ?? reviewJob['error_message']?.toString();
+    final message = rawMessage?.trim();
+    SnackBarHelper.show(
+      context,
+      message: message == null || message.isEmpty
+          ? appL10n().qsAPreviousSaleWasNotSaved
+          : appL10n().qsAPreviousSaleWasNotSaved2(message),
+      isError: true,
+    );
+  }
+
+  Future<bool> _queueOfflineSale({
+    required String requestId,
+    required Map<String, dynamic> payload,
+    required int personId,
+    required num totalAmount,
+    required bool shouldPrint,
+    required bool shouldShare,
+    required _QuickSalesShareSnapshot shareSnapshot,
+  }) async {
+    try {
+      final receipt = _offlineReceiptSnapshot();
+      final sale = await _offlineOutbox.enqueue(
+        businessId: widget.businessId,
+        userId: _offlineUserId,
+        requestId: requestId,
+        payload: payload,
+        postActions: {
+          'should_print': shouldPrint,
+          'should_share': shouldShare,
+          'person_id': personId,
+          'total_amount': totalAmount,
+          'share': shareSnapshot.toJson(),
+          'receipt': receipt,
+        },
+      );
+      if (!mounted) return true;
+      if (sale.status == QuickSalesOfflineStatus.synced ||
+          sale.status == QuickSalesOfflineStatus.accepted) {
+        if (_activeSaleId == requestId) {
+          _openBlankSaleAfterSuccessfulSave();
+        } else {
+          _completeQueuedSale(requestId);
+        }
+        if (sale.status == QuickSalesOfflineStatus.accepted) {
+          _watchOfflineSale(sale);
+          SnackBarHelper.show(
+            context,
+            message: appL10n().qsTheSaleWasSentForSaving,
+          );
+        } else {
+          final code = sale.invoiceCode;
+          SnackBarHelper.show(
+            context,
+            message: code == null || code.isEmpty
+                ? appL10n().qsThePreviousSaleWasSaved
+                : appL10n().qsOfflineOfficialReady(sale.localReceiptNo, code),
+          );
+        }
+        await _refreshOfflineQueueCount();
+        return true;
+      }
+      if (!sale.stockApplied) {
+        try {
+          for (final item in _cartItems) {
+            final productId = item.productId;
+            if (!item.trackInventory || productId == null) continue;
+            await QuickSalesOfflineCatalog.adjustStock(
+              businessId: widget.businessId,
+              userId: _offlineUserId,
+              productId: productId,
+              delta: -item.quantity,
+            );
+          }
+          await _offlineOutbox.markStockApplied(sale);
+        } catch (_) {}
+      }
+      if (shouldPrint) {
+        try {
+          await _printOfflineReceipt(sale.localReceiptNo, receipt);
+        } catch (_) {}
+      }
+      if (!mounted) return true;
+      if (_activeSaleId == requestId) {
+        _openBlankSaleAfterSuccessfulSave();
+      }
+      SnackBarHelper.show(
+        context,
+        message: appL10n().qsOfflineQueued(sale.localReceiptNo),
+      );
+      await _refreshOfflineQueueCount();
+      return true;
+    } catch (_) {
+      if (mounted) {
+        SnackBarHelper.show(
+          context,
+          message: appL10n().qsOfflineCouldNotStore,
+          isError: true,
+        );
+      }
+      return false;
+    }
+  }
+
+  Map<String, dynamic> _offlineReceiptSnapshot() {
+    final t = appL10n();
+    return {
+      'customer_name': _selectedCustomer?.name ?? '',
+      'document_date': _documentDate.toIso8601String().split('T').first,
+      'total': _totalAmount,
+      'lines': [
+        for (final item in _cartItems)
+          {
+            'name': item.productName ?? item.productCode ?? '${item.productId ?? ''}',
+            'quantity': item.quantity,
+            'unit_price': item.unitPrice,
+            'total': item.total,
+          },
+      ],
+      'payments': [
+        for (final payment in _payments)
+          {
+            'label': payment.cashRegisterName ??
+                payment.bankName ??
+                payment.personName ??
+                payment.type.localizedLabel(t),
+            'amount': payment.amount,
+          },
+      ],
+    };
+  }
+
+  Future<void> _printOfflineReceipt(
+    String localReceiptNo,
+    Map<String, dynamic> receipt,
+  ) async {
+    try {
+      final regular = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/Vazirmatn-Regular.ttf'),
+      );
+      final bold = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/Vazirmatn-Bold.ttf'),
+      );
+      final t = appL10n();
+      final rawLines = receipt['lines'];
+      final rawPayments = receipt['payments'];
+      final bytes = await buildQuickSalesOfflineReceipt(
+        regular: regular,
+        bold: bold,
+        title: t.qsOfflineReceiptTitle,
+        localNumberLabel: t.qsOfflineReceiptLocalNo,
+        localReceiptNo: localReceiptNo,
+        note: t.qsOfflineReceiptNote,
+        customerLabel: t.qsOfflineCustomer,
+        customerName: receipt['customer_name']?.toString() ?? '',
+        totalLabel: t.qsOfflineTotal,
+        dateLabel: t.qsOfflineDate,
+        documentDate: receipt['document_date']?.toString() ?? '',
+        totalText: _formatNumber(
+          receipt['total'] is num ? receipt['total'] as num : 0,
+        ),
+        lines: rawLines is List
+            ? [
+                for (final row in rawLines.whereType<Map>())
+                  QuickSalesOfflineReceiptLine(
+                    name: row['name']?.toString() ?? '',
+                    quantity: row['quantity'] is num ? row['quantity'] as num : 0,
+                    unitPrice: row['unit_price'] is num ? row['unit_price'] as num : 0,
+                    total: row['total'] is num ? row['total'] as num : 0,
+                  ),
+              ]
+            : const [],
+        payments: rawPayments is List
+            ? [
+                for (final row in rawPayments.whereType<Map>())
+                  QuickSalesOfflineReceiptPayment(
+                    label: row['label']?.toString() ?? '',
+                    amount: row['amount'] is num ? row['amount'] as num : 0,
+                  ),
+              ]
+            : const [],
+        formatAmount: _formatNumber,
+      );
+      if (!mounted) return;
+      await PdfOutputService.deliverPdf(
+        context: context,
+        bytes: bytes,
+        filename: localReceiptNo,
+        businessId: widget.businessId,
+        paperSize: _printPaperSize,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      SnackBarHelper.show(
+        context,
+        message: appL10n().qsErrorPrintingInvoiceP0(
+          '${ErrorExtractor.forContext(e, context)}',
+        ),
+        isError: true,
+      );
+    }
+  }
+
+  Future<void> _showOfflineQueueSheet() async {
+    if (!_offlineEnabled) return;
+    final sales = await _offlineOutbox.list(
+      businessId: widget.businessId,
+      userId: _offlineUserId,
+    );
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final t = appL10n();
+        final visible = sales.where((sale) {
+          if (sale.status != QuickSalesOfflineStatus.synced) return true;
+          return DateTime.now().difference(sale.updatedAt) < const Duration(hours: 36);
+        }).toList();
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(
+                title: Text(t.qsOfflineQueueTitle),
+                trailing: TextButton(
+                  onPressed: _offlineFlushing
+                      ? null
+                      : () {
+                          Navigator.pop(sheetContext);
+                          unawaited(_flushOfflineQueue(ignoreConnectivity: true));
+                        },
+                  child: Text(t.qsOfflineSendNow),
+                ),
+              ),
+              if (visible.isEmpty)
+                ListTile(title: Text(t.qsOfflineQueueEmpty))
+              else
+                for (final sale in visible.reversed)
+                  ListTile(
+                    title: Text(sale.localReceiptNo),
+                    subtitle: Text(_offlineSaleSubtitle(sale)),
+                    trailing: _offlineSaleActions(sheetContext, sale),
+                  ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _offlineSaleSubtitle(QuickSalesOfflineSale sale) {
+    final t = appL10n();
+    return switch (sale.status) {
+      QuickSalesOfflineStatus.pending || QuickSalesOfflineStatus.syncing =>
+        t.qsOfflinePending,
+      QuickSalesOfflineStatus.accepted => t.qsOfflineAccepted,
+      QuickSalesOfflineStatus.needsReview =>
+        sale.errorMessage?.trim().isNotEmpty == true
+            ? sale.errorMessage!.trim()
+            : t.qsOfflineNeedsReview,
+      QuickSalesOfflineStatus.synced => t.qsOfflineSyncedLine(
+        sale.localReceiptNo,
+        sale.invoiceCode ?? '',
+      ),
+      _ => sale.status,
+    };
+  }
+
+  Widget? _offlineSaleActions(
+    BuildContext sheetContext,
+    QuickSalesOfflineSale sale,
+  ) {
+    final t = appL10n();
+    if (sale.status == QuickSalesOfflineStatus.needsReview) {
+      return TextButton(
+        onPressed: () {
+          Navigator.pop(sheetContext);
+          unawaited(
+            _presentOfflineReview(sale, {
+              'request_id': sale.requestId,
+              'status': 'failed',
+              'error_code': sale.errorCode,
+              'error_message': sale.errorMessage,
+              'error_details': sale.errorDetails,
+              'payload': sale.payload,
+            }),
+          );
+        },
+        child: Text(t.qsOfflineReview),
+      );
+    }
+    final receipt = sale.postActions['receipt'];
+    if (receipt is! Map) return null;
+    return IconButton(
+      tooltip: t.qsOfflinePrintTemporary,
+      onPressed: () {
+        unawaited(
+          _printOfflineReceipt(
+            sale.localReceiptNo,
+            Map<String, dynamic>.from(receipt),
+          ),
+        );
+      },
+      icon: const Icon(Icons.receipt_long),
+    );
   }
 
   Future<void> _loadCategories() async {
@@ -532,8 +1159,24 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         _pinnedMaxCount =
             (data['max_count'] as num?)?.toInt() ?? kQuickSalesMaxPinnedProducts;
       });
+      if (_offlineEnabled) {
+        unawaited(
+          QuickSalesOfflineCatalog.rememberProducts(
+            businessId: widget.businessId,
+            userId: _offlineUserId,
+            products: items,
+            pinned: true,
+          ),
+        );
+      }
     } catch (_) {
-      // فهرست ثابت شخصی در دسترس نبود؛ فروش سریع بدون آن ادامه می‌یابد.
+      if (!_offlineEnabled) return;
+      final cached = await QuickSalesOfflineCatalog.pinnedProducts(
+        businessId: widget.businessId,
+        userId: _offlineUserId,
+      );
+      if (!mounted || cached.isEmpty) return;
+      setState(() => _pinnedProducts = cached);
     }
   }
 
@@ -749,6 +1392,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         ),
       );
     }
+    unawaited(_connectivitySub?.cancel());
     _searchDebounce?.cancel();
     _globalDiscountDebounce?.cancel();
     _stockBatchTimer?.cancel();
@@ -794,9 +1438,12 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     final wasAnonymous = _isAnonymousSelected;
     final savedCurrencyId = _defaultCurrencyId;
     final savedPriceListId = _defaultPriceListId;
-    setState(() {
-      _loading = true;
-    });
+    final blockUi = !preserveSale || _settings == null;
+    if (blockUi) {
+      setState(() {
+        _loading = true;
+      });
+    }
     try {
       final results = await Future.wait<dynamic>([
         _quickSalesService.getSettings(businessId: widget.businessId),
@@ -878,15 +1525,42 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       if (_showInventory && _cartItems.isNotEmpty) {
         _refreshAllStocks();
       }
+      _settingsFromOfflineCache = false;
+      if (_offlineEnabled) {
+        unawaited(
+          QuickSalesOfflineCatalog.saveCore(
+            businessId: widget.businessId,
+            userId: _offlineUserId,
+            settings: settings,
+            anonymousCustomer: {
+              'id': customer['id'],
+              'name': customer['name'],
+            },
+          ),
+        );
+      }
     } catch (e) {
+      if (_offlineEnabled && QuickSalesOfflineFailure.isRetryable(e)) {
+        final restored = await _restoreOfflineSettings(
+          preserveSale: preserveSale,
+          savedSale: savedSale,
+          wasAnonymous: wasAnonymous,
+          savedCurrencyId: savedCurrencyId,
+          savedPriceListId: savedPriceListId,
+        );
+        if (restored) return;
+      }
       if (!_parkedSalesHydratedCompleter.isCompleted) {
         _parkedSalesHydratedCompleter.complete();
       }
       if (mounted) {
         SnackBarHelper.show(
           context,
-          message:
-              appL10n().qsErrorLoadingSettingsP0('${ErrorExtractor.forContext(e, context)}'),
+          message: _offlineEnabled && QuickSalesOfflineFailure.isRetryable(e)
+              ? appL10n().qsOfflineSettingsMissing
+              : appL10n().qsErrorLoadingSettingsP0(
+                  '${ErrorExtractor.forContext(e, context)}',
+                ),
           isError: true,
         );
         setState(() {
@@ -894,6 +1568,91 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         });
       }
     }
+  }
+
+  Future<bool> _restoreOfflineSettings({
+    required bool preserveSale,
+    required QuickSalesParkedSale? savedSale,
+    required bool wasAnonymous,
+    required int? savedCurrencyId,
+    required int? savedPriceListId,
+  }) async {
+    final pack = await QuickSalesOfflineCatalog.load(
+      businessId: widget.businessId,
+      userId: _offlineUserId,
+    );
+    final settingsRaw = pack?['settings'];
+    final customerRaw = pack?['anonymous_customer'];
+    if (settingsRaw is! Map || customerRaw is! Map) return false;
+    final settings = Map<String, dynamic>.from(settingsRaw);
+    final customer = Map<String, dynamic>.from(customerRaw);
+    final customerId = (customer['id'] as num?)?.toInt();
+    final customerName = customer['name']?.toString().trim() ?? '';
+    if (customerId == null || customerName.isEmpty || !mounted) return false;
+    setState(() {
+      _settings = settings;
+      _anonymousCustomer = Customer(id: customerId, name: customerName);
+      _selectedCustomer = _anonymousCustomer;
+      _defaultWarehouseId = (settings['default_warehouse_id'] as num?)?.toInt();
+      _defaultCurrencyId =
+          (settings['default_currency_id'] as num?)?.toInt() ??
+          widget.authStore.currentBusiness?.defaultCurrency?.id;
+      _defaultPriceListId = (settings['default_price_list_id'] as num?)?.toInt();
+      _selectedCashRegisterId = settings['default_cash_register_id']?.toString();
+      _autoPrint = settings['auto_print'] == true;
+      _enableWarehouseDocument = settings['enable_warehouse_document'] != false;
+      _warehouseDocumentType =
+          settings['warehouse_document_type']?.toString() ?? 'posted';
+      _showInventory = settings['show_inventory'] != false;
+      _enableStockShortageOverride =
+          settings['enable_stock_shortage_override'] == true;
+      _showPurchasePrice =
+          settings['show_purchase_price'] == true &&
+          widget.authStore.canViewPurchasePrice();
+      _printTemplateId = (settings['print_template_id'] as num?)?.toInt();
+      _printPaperSize = (settings['print_paper_size'] ?? '80mm')?.toString();
+      _autoCreatePaymentDocument =
+          settings['auto_create_payment_document'] != false;
+      _settingsDefaultWarehouseId = _defaultWarehouseId;
+      _settingsDefaultCashRegisterId = _selectedCashRegisterId;
+      _settingsAutoCreatePaymentDocument = _autoCreatePaymentDocument;
+      _applyShareDefaultsFromSettings(settings);
+      _priceListCache.clear();
+      _settingsFromOfflineCache = true;
+    });
+    try {
+      if (preserveSale && savedSale != null) {
+        _applySaleState(savedSale);
+        if (wasAnonymous) _selectedCustomer = _anonymousCustomer;
+        _defaultWarehouseId = savedSale.warehouseId;
+        _selectedCashRegisterId = savedSale.cashRegisterId;
+        _defaultCurrencyId = savedCurrencyId;
+        _defaultPriceListId = savedPriceListId;
+      } else if (!preserveSale) {
+        await _hydrateParkedSalesIntoFields();
+      }
+    } catch (_) {
+      if (!preserveSale) {
+        _activeSaleId = QuickSalesParkedSale.newId();
+        _sales.clear();
+        _captureActiveSaleIntoList();
+      }
+    }
+    final pinned = await QuickSalesOfflineCatalog.pinnedProducts(
+      businessId: widget.businessId,
+      userId: _offlineUserId,
+    );
+    if (!mounted) return true;
+    setState(() {
+      if (pinned.isNotEmpty) _pinnedProducts = pinned;
+      _loading = false;
+      _parkedHydrated = true;
+    });
+    if (!_parkedSalesHydratedCompleter.isCompleted) {
+      _parkedSalesHydratedCompleter.complete();
+    }
+    SnackBarHelper.show(context, message: appL10n().qsOfflineUsingSavedData);
+    return true;
   }
 
   Future<void> _loadBusinessMetadata() async {
@@ -1343,6 +2102,16 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     final index = _sales.indexWhere((sale) => sale.id == requestId);
     if (index < 0) return null;
     if (keepRequestId) return requestId;
+    if (_offlineEnabled && requestId.isNotEmpty) {
+      unawaited(
+        _offlineOutbox.dismiss(
+          businessId: widget.businessId,
+          userId: _offlineUserId,
+          requestId: requestId,
+        ),
+      );
+      unawaited(_refreshOfflineQueueCount());
+    }
     final oldSale = _sales[index];
     final renewedSaleId = QuickSalesParkedSale.newId();
     final renewedSale = QuickSalesParkedSale.fromJson({
@@ -1676,6 +2445,18 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       _syncShareChannelDefaults();
     });
     unawaited(_refreshCustomerBalance());
+    final selected = _selectedCustomer;
+    if (_offlineEnabled &&
+        selected != null &&
+        selected.id != _anonymousCustomer?.id) {
+      unawaited(
+        QuickSalesOfflineCatalog.rememberCustomers(
+          businessId: widget.businessId,
+          userId: _offlineUserId,
+          customers: [selected],
+        ),
+      );
+    }
   }
 
   void _onDocumentDateChanged(DateTime value) {
@@ -2298,11 +3079,9 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
       // جستجو در محصولات عادی (از طریق کد، بارکد یا نام)
       final categoryIds = _getCategoryIdsForFilter(_selectedCategoryId);
-      final products = await _productService.searchProducts(
-        businessId: widget.businessId,
+      final products = await _searchProductsOnlineOrCatalog(
         searchQuery: code.trim(),
-        limit: 10, // افزایش limit برای بررسی چند نتیجه
-        searchFields: const ['code', 'barcode', 'name', 'general_barcodes'],
+        limit: 10,
         categoryIds: categoryIds.isNotEmpty ? categoryIds : null,
       );
       await _hydrateProductMapsBatched(products);
@@ -2945,8 +3724,30 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           _productStocks = stocksMap;
         });
       }
+      if (_offlineEnabled) {
+        unawaited(
+          QuickSalesOfflineCatalog.rememberStocks(
+            businessId: widget.businessId,
+            userId: _offlineUserId,
+            stocks: stocksMap,
+          ),
+        );
+      }
     } catch (e) {
-      // در صورت خطا، موجودی‌های قبلی باقی می‌مانند
+      if (_offlineEnabled && QuickSalesOfflineFailure.isRetryable(e)) {
+        final cached = await QuickSalesOfflineCatalog.stocks(
+          businessId: widget.businessId,
+          userId: _offlineUserId,
+        );
+        if (mounted && cached.isNotEmpty) {
+          setState(() {
+            for (final productId in trackInventoryProductIds) {
+              final stock = cached[productId];
+              if (stock != null) _productStocks[productId] = stock;
+            }
+          });
+        }
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -3422,6 +4223,8 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     Map<String, dynamic>? retryOverride;
     String? retryCorrectionToken;
     var parkAfterFailure = false;
+    Map<String, dynamic>? offlinePayload;
+    int? offlinePersonId;
 
     try {
       // ساخت payload
@@ -3548,6 +4351,20 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         if (desc.isNotEmpty) 'description': desc,
         if (stockOverride != null) 'stock_override': stockOverride,
       };
+      offlinePayload = payload;
+      offlinePersonId = personId;
+      if (_offlineEnabled && _deviceOffline) {
+        final stored = await _queueOfflineSale(
+          requestId: quickSaleRequestId,
+          payload: payload,
+          personId: personId,
+          totalAmount: savedShareAmount,
+          shouldPrint: shouldPrint,
+          shouldShare: shouldShare,
+          shareSnapshot: shareSnapshot,
+        );
+        if (stored) return;
+      }
 
       final queuedJob = await _invoiceService.enqueueQuickSaleInvoice(
         businessId: widget.businessId,
@@ -3624,6 +4441,22 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         );
       }
     } catch (e) {
+      if (mounted &&
+          offlinePayload != null &&
+          offlinePersonId != null &&
+          _stockShortagesFromError(e).isEmpty &&
+          QuickSalesOfflineFailure.isRetryable(e)) {
+        final stored = await _queueOfflineSale(
+          requestId: quickSaleRequestId,
+          payload: offlinePayload!,
+          personId: offlinePersonId!,
+          totalAmount: savedShareAmount,
+          shouldPrint: shouldPrint,
+          shouldShare: shouldShare,
+          shareSnapshot: shareSnapshot,
+        );
+        if (stored) return;
+      }
       if (mounted) {
         final shortages = _stockShortagesFromError(e);
         if (shortages.isNotEmpty && appliedStockCorrectionToken != null) {
@@ -3839,21 +4672,51 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           );
           return;
         }
-        _completeQueuedSale(requestId);
-        var message = appL10n().invoiceCreatedSuccess;
-        if (invoiceCode != null && invoiceCode.isNotEmpty) {
-          message += ' ($invoiceCode)';
+        QuickSalesOfflineSale? local;
+        if (_offlineEnabled) {
+          final found = await _offlineOutbox.find(
+            businessId: widget.businessId,
+            userId: _offlineUserId,
+            requestId: requestId,
+          );
+          if (found != null) {
+            local = await _offlineOutbox.markSynced(
+              found,
+              invoiceId: invoiceId,
+              invoiceCode: invoiceCode,
+            );
+            unawaited(_refreshOfflineQueueCount());
+          }
         }
+        _completeQueuedSale(requestId);
+        final localReceipt = local?.localReceiptNo;
+        final message = localReceipt != null &&
+                invoiceCode != null &&
+                invoiceCode.isNotEmpty
+            ? appL10n().qsOfflineOfficialReady(localReceipt, invoiceCode)
+            : (invoiceCode != null && invoiceCode.isNotEmpty
+                  ? '${appL10n().invoiceCreatedSuccess} ($invoiceCode)'
+                  : appL10n().invoiceCreatedSuccess);
         SnackBarHelper.show(context, message: message);
-        if (shouldPrint || shouldShare) {
+        var doPrint = shouldPrint;
+        var doShare = shouldShare;
+        if (local != null && local.postActions['official_print_done'] == true) {
+          doPrint = false;
+          doShare = false;
+        } else if (local != null && (doPrint || doShare)) {
+          await _offlineOutbox.mergePostActions(local, {
+            'official_print_done': true,
+          });
+        }
+        if (doPrint || doShare) {
           unawaited(
             _runPostSaveTasks(
               invoiceId: invoiceId,
               invoiceCode: invoiceCode,
               personId: personId,
               totalAmount: totalAmount,
-              shouldPrint: shouldPrint,
-              shouldShare: shouldShare,
+              shouldPrint: doPrint,
+              shouldShare: doShare,
               shareSnapshot: shareSnapshot,
             ),
           );
@@ -3863,17 +4726,53 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
       if (status == 'failed') {
         final errorCode = job['error_code']?.toString();
-        final shortages = quickSalesStockShortages(errorCode, job['error_details']);
+        final shortages = quickSalesStockShortages(
+          errorCode,
+          job['error_details'],
+        );
+        QuickSalesOfflineSale? local;
+        if (_offlineEnabled) {
+          local = await _offlineOutbox.find(
+            businessId: widget.businessId,
+            userId: _offlineUserId,
+            requestId: requestId,
+          );
+          final inCart = _activeSaleId == requestId ||
+              _sales.any((sale) => sale.id == requestId);
+          if (local != null &&
+              local.status != QuickSalesOfflineStatus.synced &&
+              (shortages.isNotEmpty || !inCart)) {
+            final details = job['error_details'];
+            local = await _offlineOutbox.markNeedsReview(
+              local,
+              errorCode: errorCode,
+              errorMessage: job['error_message']?.toString(),
+              errorDetails: details is Map
+                  ? Map<String, dynamic>.from(details)
+                  : null,
+            );
+            unawaited(_refreshOfflineQueueCount());
+          }
+        }
         final failedSaleId = _markQueuedSaleFailed(
-          requestId, notify: false, keepRequestId: shortages.isNotEmpty,
+          requestId,
+          notify: false,
+          keepRequestId: shortages.isNotEmpty,
         );
         if (failedSaleId != null && shortages.isNotEmpty) {
           await _handleQueuedStockShortage(
             saleId: failedSaleId,
             job: job,
-            shouldPrint: shouldPrint,
+            shouldPrint: local?.shouldPrint ?? shouldPrint,
           );
           return;
+        }
+        if (failedSaleId == null && local != null) {
+          await _presentOfflineReview(local, job);
+          return;
+        }
+        if (shortages.isEmpty) {
+          unawaited(_dismissFailedQuickSaleJob(requestId));
         }
         final message = quickSalesStockShortageCodes.contains(errorCode)
             ? appL10n().qsPageSaleWasNotPostedStockIs
@@ -3910,6 +4809,16 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
   void _markCurrentSaleRequestForRetry() {
     final oldId = _activeSaleId;
+    if (_offlineEnabled && oldId.isNotEmpty) {
+      unawaited(
+        _offlineOutbox.dismiss(
+          businessId: widget.businessId,
+          userId: _offlineUserId,
+          requestId: oldId,
+        ),
+      );
+      unawaited(_refreshOfflineQueueCount());
+    }
     _captureActiveSaleIntoList();
     final index = _sales.indexWhere((sale) => sale.id == oldId);
     if (index < 0) return;
@@ -4467,15 +5376,19 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     _barcodeOverlayEntry?.markNeedsBuild();
     try {
       final categoryIds = _getCategoryIdsForFilter(_selectedCategoryId);
-      final exact = await _lookupQuickSaleToken(query);
+      List<Map<String, dynamic>> exact = const [];
+      try {
+        exact = await _lookupQuickSaleToken(query);
+      } catch (error) {
+        if (!_offlineEnabled || !QuickSalesOfflineFailure.isRetryable(error)) {
+          rethrow;
+        }
+      }
       final products = exact.isNotEmpty
           ? exact
-          : await _productService.searchProducts(
-              businessId: widget.businessId,
+          : await _searchProductsOnlineOrCatalog(
               searchQuery: query,
               limit: 20,
-              skip: 0,
-              searchFields: const ['code', 'barcode', 'name', 'general_barcodes'],
               categoryIds: categoryIds.isNotEmpty ? categoryIds : null,
             );
       if (exact.isEmpty) await _hydrateProductMapsBatched(products);
@@ -4527,12 +5440,10 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     _barcodeOverlayEntry?.markNeedsBuild();
     try {
       final categoryIds = _getCategoryIdsForFilter(_selectedCategoryId);
-      final products = await _productService.searchProducts(
-        businessId: widget.businessId,
+      final products = await _searchProductsOnlineOrCatalog(
         searchQuery: query,
         limit: 20,
         skip: _barcodeSuggestionsSkip,
-        searchFields: const ['code', 'barcode', 'name', 'general_barcodes'],
         categoryIds: categoryIds.isNotEmpty ? categoryIds : null,
       );
       await _hydrateProductMapsBatched(products);
@@ -4612,6 +5523,46 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     await _runBarcodeSearch(() => _selectBarcodeSuggestion(match));
   }
 
+  Future<List<Map<String, dynamic>>> _searchProductsOnlineOrCatalog({
+    required String searchQuery,
+    required int limit,
+    int skip = 0,
+    List<int>? categoryIds,
+  }) async {
+    try {
+      final products = await _productService.searchProducts(
+        businessId: widget.businessId,
+        searchQuery: searchQuery,
+        limit: limit,
+        skip: skip,
+        searchFields: const ['code', 'barcode', 'name', 'general_barcodes'],
+        categoryIds: categoryIds,
+      );
+      if (_offlineEnabled && skip == 0 && products.isNotEmpty) {
+        unawaited(
+          QuickSalesOfflineCatalog.rememberProducts(
+            businessId: widget.businessId,
+            userId: _offlineUserId,
+            products: products,
+          ),
+        );
+      }
+      return products;
+    } catch (error) {
+      if (!_offlineEnabled ||
+          skip > 0 ||
+          !QuickSalesOfflineFailure.isRetryable(error)) {
+        rethrow;
+      }
+      return QuickSalesOfflineCatalog.searchProducts(
+        businessId: widget.businessId,
+        userId: _offlineUserId,
+        query: searchQuery,
+        limit: limit,
+      );
+    }
+  }
+
   Future<List<Map<String, dynamic>>> _lookupQuickSaleToken(
     String token, {
     bool includeProducts = false,
@@ -4631,10 +5582,17 @@ class _QuickSalesPageState extends State<QuickSalesPage>
     if (match['_quick_sale_exact'] == true) {
       final id = _productIntId(match);
       if (id == null) return;
-      product = await _productService.getProduct(
-        businessId: widget.businessId,
-        productId: id,
-      );
+      try {
+        product = await _productService.getProduct(
+          businessId: widget.businessId,
+          productId: id,
+        );
+      } catch (error) {
+        if (!_offlineEnabled || !QuickSalesOfflineFailure.isRetryable(error)) {
+          rethrow;
+        }
+        product = match;
+      }
     }
     if (!mounted) return;
     await _addToCart(
@@ -4782,6 +5740,24 @@ class _QuickSalesPageState extends State<QuickSalesPage>
           dense: dense,
           label: appL10n().qsCustomer,
           hintText: appL10n().qsAnonymousCustomer,
+          offlineCustomerSearch: _offlineEnabled
+              ? (query) => QuickSalesOfflineCatalog.searchCustomers(
+                  businessId: widget.businessId,
+                  userId: _offlineUserId,
+                  query: query,
+                )
+              : null,
+          onCustomersDiscovered: _offlineEnabled
+              ? (customers) {
+                  unawaited(
+                    QuickSalesOfflineCatalog.rememberCustomers(
+                      businessId: widget.businessId,
+                      userId: _offlineUserId,
+                      customers: customers,
+                    ),
+                  );
+                }
+              : null,
         ),
         if (!_isAnonymousSelected) ...[
           const SizedBox(height: 6),
@@ -5235,6 +6211,15 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
         actions: [
+          if (_offlineEnabled && _offlineQueueCount > 0)
+            IconButton(
+              tooltip: appL10n().qsOfflineQueueTooltip,
+              onPressed: _showOfflineQueueSheet,
+              icon: Badge(
+                label: Text('$_offlineQueueCount'),
+                child: const Icon(Icons.cloud_off),
+              ),
+            ),
           IconButton(
             icon: const Icon(Icons.add),
             tooltip: AppLocalizations.of(
@@ -5271,7 +6256,31 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         ],
       ),
       bottomNavigationBar: null,
-      body: LayoutBuilder(
+      body: Column(
+        children: [
+          if (_offlineEnabled && (_deviceOffline || _offlineQueueCount > 0))
+            Material(
+              color: cs.tertiaryContainer,
+              child: ListTile(
+                dense: true,
+                leading: Icon(Icons.cloud_off, color: cs.onTertiaryContainer),
+                title: Text(
+                  _offlineQueueCount > 0
+                      ? appL10n().qsOfflineBanner('$_offlineQueueCount')
+                      : appL10n().qsOfflineUsingSavedData,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: cs.onTertiaryContainer),
+                ),
+                trailing: IconButton(
+                  tooltip: appL10n().qsOfflineQueueTooltip,
+                  onPressed: _showOfflineQueueSheet,
+                  icon: Icon(Icons.playlist_add_check, color: cs.onTertiaryContainer),
+                ),
+              ),
+            ),
+          Expanded(
+            child: LayoutBuilder(
         builder: (context, constraints) {
           final isCompact = constraints.maxWidth < _compactBreakpoint;
           if (isMobile) {
@@ -5691,6 +6700,9 @@ class _QuickSalesPageState extends State<QuickSalesPage>
             compact: isCompact,
           );
         },
+            ),
+          ),
+        ],
       ),
     );
 

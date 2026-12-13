@@ -29712,6 +29712,89 @@ class AppLocalizationsFa extends AppLocalizations {
       'درخواست فروش برای ثبت ارسال شد؛ می‌توانید فروش بعدی را شروع کنید.';
 
   @override
+  String qsOfflineQueued(String receipt) {
+    return 'روی این دستگاه با شماره $receipt ماند. با برگشتن اینترنت به سرور فرستاده می‌شود.';
+  }
+
+  @override
+  String get qsOfflineQueueTooltip => 'فروش‌های در انتظار ارسال';
+
+  @override
+  String get qsOfflineQueueTitle => 'فروش‌های روی این دستگاه';
+
+  @override
+  String get qsOfflineQueueEmpty => 'فروشی روی این دستگاه در انتظار نیست.';
+
+  @override
+  String get qsOfflinePending => 'در انتظار اینترنت';
+
+  @override
+  String get qsOfflineAccepted => 'سرور فروش را گرفته است';
+
+  @override
+  String get qsOfflineNeedsReview => 'نیازمند بررسی';
+
+  @override
+  String qsOfflineSyncedLine(String receipt, String code) {
+    return '$receipt ← $code';
+  }
+
+  @override
+  String get qsOfflineReview => 'بررسی';
+
+  @override
+  String get qsOfflineSendNow => 'ارسال';
+
+  @override
+  String get qsOfflinePrintTemporary => 'چاپ رسید موقت';
+
+  @override
+  String qsOfflineBanner(String count) {
+    return '$count فروش روی این دستگاه منتظر ارسال است';
+  }
+
+  @override
+  String get qsOfflineUsingSavedData =>
+      'اینترنت قطع است. فروش سریع از کالا، مشتری و تنظیماتی که روی این دستگاه ذخیره شده استفاده می‌کند.';
+
+  @override
+  String get qsOfflineSettingsMissing =>
+      'تنظیمات فروش سریع هنوز روی این دستگاه ذخیره نشده. یک‌بار وصل شوید تا اگر اینترنت قطع شد فروش ادامه پیدا کند.';
+
+  @override
+  String get qsOfflineReceiptTitle => 'رسید موقت';
+
+  @override
+  String get qsOfflineReceiptNote =>
+      'این شماره فقط روی همین دستگاه است. شماره رسمی فاکتور بعد از رسیدن فروش به سرور صادر می‌شود.';
+
+  @override
+  String get qsOfflineReceiptLocalNo => 'شماره دستگاه';
+
+  @override
+  String qsOfflineOfficialReady(String receipt, String code) {
+    return '$receipt با شماره فاکتور $code ثبت شد.';
+  }
+
+  @override
+  String qsOfflineSeveralSynced(String count) {
+    return '$count فروش روی سرور ثبت شد.';
+  }
+
+  @override
+  String get qsOfflineCouldNotStore => 'فروش روی این دستگاه ذخیره نشد.';
+
+  @override
+  String get qsOfflineCustomer => 'مشتری';
+
+  @override
+  String get qsOfflineTotal => 'جمع';
+
+  @override
+  String get qsOfflineDate => 'تاریخ';
+
+
+  @override
   String get qsTheInvoiceWasSavedButThe =>
       'فاکتور ثبت شد اما شناسه فاکتور برای چاپ در دسترس نیست';
 
