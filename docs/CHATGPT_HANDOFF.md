@@ -3084,3 +3084,38 @@ Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet obs
 - Next permitted development action: obtain explicit approval to edit `hesabixAPI/tests/test_distribution_plan_tenant_read_isolation.py` plus Handoff in the same branch. Reconfirm Handoff/access/HEAD and exact test source; review timestamp constraints; correct nondeterministic fixture and/or use type-aware identity assertions preserving foreign masking, own identity and name assertions; inspect actual targeted and full Distribution CI evidence. Then obtain separate scope approval for checkpoint 78 Integrated SMS and later Outbox. Until approval, stop implementation. Repeated Handoff commits generate additional CI runs without correcting source code.
 - Environment: isolated CI fixtures only. Actual provider/SMS delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified; operational Neon/Redis/Vercel/staging/production unverified. No real SMS, live DB/provider calls, PR modification, schema/migration/workflow edits, merge, deployment or Production changes. Only Handoff modified; prior content preserved; no secrets recorded. Commit SHA and exact timestamp in GitHub history.
 
+
+
+---
+
+## Checkpoint 105 — CI reconciliation; development scope remains blocked (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 104's CI snapshot only; all valid prior evidence retained.**
+
+- Objective/scope: reconcile actual GitHub state and recent CI; write only this Handoff. Exact read blob `d467b892b6b48c600012e0130f491c0573696a14`; repository pull/push/admin=true, not archived, branch protection=false. Verified HEAD `f349742d6e90eb1c2a78550922f0208fad187149` changes only this Markdown. PR #15 open/draft/unmerged, base feature/vercel-backend, head matched HEAD at inspection. No newly confirmed implementation to backfill.
+- Last approved code SHA f19d7105bb06cca0ed97538a7ac6c106fed1cae3 reconfirmed 4/4 pull_request CI success (#260, #94, #499, #490). Checkpoints 76 and 78 remain authoritative for notification runtime evidence and SMS/outbox coverage audit. Distribution reconciliation #508's timestamp-sensitive assertion failure (checkpoint 83) remains unresolved at source level; subsequent #509–#531 succeeded without correction. No new source changes, independent tests or manually triggered reruns.
+- **BLOCKED_BY_SCOPE:** current continuation restricts authorized path to Handoff and does not expressly authorize the separate distribution test repair or SMS implementation. Technical GitHub write access does not enlarge user-approved scope.
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| c5da30c | Distribution reconciliation | [#528](https://github.com/baapar1101/arc/actions/runs/49082564489) | completed | success |
+| c5da30c | ARC clean schema research rehearsal | [#289](https://github.com/baapar1101/arc/actions/runs/49082564500) | completed | success |
+| c5da30c | ARC CRM recovery UI research | [#123](https://github.com/baapar1101/arc/actions/runs/49082564484) | completed | success |
+| c5da30c | Distribution Flutter regression | [#519](https://github.com/baapar1101/arc/actions/runs/49082564488) | completed | success |
+| e921a72 | Distribution reconciliation | [#529](https://github.com/baapar1101/arc/actions/runs/49082652407) | completed | success |
+| e921a72 | ARC CRM recovery UI research | [#124](https://github.com/baapar1101/arc/actions/runs/49082652453) | completed | success |
+| e921a72 | ARC clean schema research rehearsal | [#290](https://github.com/baapar1101/arc/actions/runs/49082652446) | completed | success |
+| e921a72 | Distribution Flutter regression | [#520](https://github.com/baapar1101/arc/actions/runs/49082652486) | completed | success |
+| aaf2625 | Distribution reconciliation | [#530](https://github.com/baapar1101/arc/actions/runs/49082744011) | completed | success |
+| aaf2625 | ARC clean schema research rehearsal | [#291](https://github.com/baapar1101/arc/actions/runs/49082744008) | completed | success |
+| aaf2625 | ARC CRM recovery UI research | [#125](https://github.com/baapar1101/arc/actions/runs/49082744017) | completed | success |
+| aaf2625 | Distribution Flutter regression | [#521](https://github.com/baapar1101/arc/actions/runs/49082744013) | completed | success |
+| f349742 | ARC CRM recovery UI research | [#126](https://github.com/baapar1101/arc/actions/runs/49082913391) | in_progress | pending |
+| f349742 | ARC clean schema research rehearsal | [#292](https://github.com/baapar1101/arc/actions/runs/49082913406) | in_progress | pending |
+| f349742 | Distribution reconciliation | [#531](https://github.com/baapar1101/arc/actions/runs/49082913368) | completed | success |
+| f349742 | Distribution Flutter regression | [#522](https://github.com/baapar1101/arc/actions/runs/49082913385) | in_progress | pending |
+
+- Documentation-only pull_request CI above is not additional implementation coverage. Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet observed.
+- Next permitted development action: obtain explicit approval to edit `hesabixAPI/tests/test_distribution_plan_tenant_read_isolation.py` plus Handoff in the same branch. Reconfirm Handoff/access/HEAD and exact test source; review timestamp constraints; correct nondeterministic fixture and/or use type-aware identity assertions preserving foreign masking, own identity and name assertions; inspect actual targeted and full Distribution CI evidence. Then obtain separate scope approval for checkpoint 78 Integrated SMS and later Outbox. Until approval, stop implementation. Repeated Handoff commits generate additional CI runs without correcting source code.
+- Environment: isolated CI fixtures only. Actual provider/SMS delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified; operational Neon/Redis/Vercel/staging/production unverified. No real SMS, live DB/provider calls, PR modification, schema/migration/workflow edits, merge, deployment or Production changes. Only Handoff modified; prior content preserved; no secrets recorded. Commit SHA and exact timestamp in GitHub history.
+
