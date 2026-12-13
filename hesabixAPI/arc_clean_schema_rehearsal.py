@@ -9274,7 +9274,9 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
                     if scenario=="truthy":
                         return "truthy, not a boolean"
                     raise TimeoutError("CI synthetic SMS acknowledgment lost")
+                batch_started_at=datetime.utcnow()
                 result=sms_batch(negative_sms)
+                batch_finished_at=datetime.utcnow()
                 if unexpected_callbacks or not observed or observed[0][0]!=label:
                     raise RuntimeError("Integrated SMS callback inventory mismatch")
                 with fixture.connect() as owner:
@@ -9290,12 +9292,17 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
                     peer_row=enrollment_snapshot(owner,(peer,))[0]
                     if result=={"selected":2,"outcomes":{"review_required":1,"quota_exhausted":1},
                             "scheduling":{"rescheduled":1}}:
+                        # The scheduler derives the next day from selection time,
+                        # which may differ from the database reservation day.
+                        def backoff_bound(at):
+                            return max(at.replace(hour=0,minute=0,second=0,microsecond=0)
+                                +timedelta(days=1),at+timedelta(seconds=30))
                         if (len(observed)!=1 or peer_row.status!="candidate_ready"
                                 or peer_row.current_step_order!=0 or peer_row.completed_at is not None
                                 or peer_row.last_error!="scheduler_quota_exhausted"
                                 or peer_row.next_run_at is None
-                                or peer_row.next_run_at<claim.sent_at.replace(hour=0,minute=0,
-                                    second=0,microsecond=0)+timedelta(days=1)):
+                                or not backoff_bound(batch_started_at)<=peer_row.next_run_at
+                                    <=backoff_bound(batch_finished_at)):
                             raise RuntimeError("Integrated SMS quota backoff mismatch")
                         peer_claims=owner.scalar(sa.text(f"""SELECT count(*) FROM {CLAIMS_TABLE}
                             WHERE enrollment_id=:eid"""),dict(eid=cases[peer]))
@@ -9326,7 +9333,7 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
                         raise RuntimeError("Integrated direct SMS replay was not refused")
                 # A deferred peer may become due at midnight after the quota
                 # assertion. Keep the batch replay focused on the uncertain
-                # row by parking only that synthetic peer when necessary.
+                # row by parking only that synthetic peer after verifying backoff.
                 with fixture.begin() as owner:
                     check_fixture(owner,marker,require_empty=False)
                     if (enrollment_snapshot(owner,(label,peer)),reservation_snapshot(owner))!=sms_snapshot:
