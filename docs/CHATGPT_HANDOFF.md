@@ -1979,3 +1979,44 @@ No push runs returned for either SHA in initial check. Clean Schema #260 job 150
 - Next permitted step: once #260 completes, inspect actual decoded job logs, locate JSON receipt and final PASS marker (or exact failing assertion/SQLSTATE), verify three new fields plus existing five scheduler actions/two dispatcher intents, related RLS counters, no-replay, cleanup and false live-provider flag. If failed, diagnose before changing anything; only test-file corrections within the prior express approval may be considered, and respect current explicit path restrictions. No unrelated development or repeated claim of implementation progress while CI is running. Track the exact code SHA, not a moving docs-only head.
 - Environment remains disposable PostgreSQL 17 research fixture only. Live provider delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified. Neon/Redis/Vercel/staging/production unverified. No live database/provider access, PR modification, schema/migration edits, merge, deployment or production changes. Only this Markdown updated; no secrets recorded; prior history preserved. Commit and read back exact content; its SHA/time are in GitHub history.
 
+
+
+---
+
+## Checkpoint 75 — ongoing exact-code qualification (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 74's CI observation; prior history retained.**
+
+- Objective: reconcile existing code qualification and actual workflow status, no new development while research CI is pending. Read exact file blob `ab1e7dc54ee144a29f53cec347bab06fc339e7c4`; repository pull/push/admin=true, not archived, branch protection=false; HEAD `af4c9c3f45b2d26c167a53aa56b8e31377be417e` verified, commit inventory only this Markdown. PR #15 open, draft, unmerged, head matched HEAD, base feature/vercel-backend.
+- Last test code remains `f19d7105bb06cca0ed97538a7ac6c106fed1cae3` (approved changes and exact readback documented in checkpoint 73). No new code changes or local tests to backfill. Latest pull_request runs for code SHA and two subsequent docs-only SHAs:
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| f19d710 | ARC clean schema research rehearsal | [#260](https://github.com/baapar1101/arc/actions/runs/49079982347) | in_progress | pending |
+| f19d710 | ARC CRM recovery UI research | [#94](https://github.com/baapar1101/arc/actions/runs/49079982337) | in_progress | pending |
+| f19d710 | Distribution reconciliation | [#499](https://github.com/baapar1101/arc/actions/runs/49079982339) | completed | success |
+| f19d710 | Distribution Flutter regression | [#490](https://github.com/baapar1101/arc/actions/runs/49079982345) | in_progress | pending |
+| 083637a | ARC CRM recovery UI research | [#95](https://github.com/baapar1101/arc/actions/runs/49080060016) | in_progress | pending |
+| 083637a | Distribution Flutter regression | [#491](https://github.com/baapar1101/arc/actions/runs/49080060037) | in_progress | pending |
+| 083637a | ARC clean schema research rehearsal | [#261](https://github.com/baapar1101/arc/actions/runs/49080060017) | in_progress | pending |
+| 083637a | Distribution reconciliation | [#500](https://github.com/baapar1101/arc/actions/runs/49080060015) | completed | success |
+| af4c9c3 | ARC clean schema research rehearsal | [#262](https://github.com/baapar1101/arc/actions/runs/49080133844) | in_progress | pending |
+| af4c9c3 | Distribution Flutter regression | [#492](https://github.com/baapar1101/arc/actions/runs/49080133840) | in_progress | pending |
+| af4c9c3 | ARC CRM recovery UI research | [#96](https://github.com/baapar1101/arc/actions/runs/49080133834) | in_progress | pending |
+| af4c9c3 | Distribution reconciliation | [#501](https://github.com/baapar1101/arc/actions/runs/49080133843) | in_progress | pending |
+
+No push runs returned for these three SHAs. Clean Schema #260 job 150972553061 latest observed status: in_progress / pending. Steps:
+
+- Set up job: completed / success
+- Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262: completed / success
+- Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065: completed / success
+- Verify exact source, exclude archive and install dependencies: completed / success
+- Rehearse model schema on disposable loopback PostgreSQL: in_progress / pending
+- Upload qualified structural manifest: pending / pending
+- Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065: pending / pending
+- Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262: pending / pending
+
+- No final receipt or PASS marker available from completed test execution. Three new receipt fields remain unverified: crm_full_rls_truthy_notification_refused_verified, crm_full_rls_lost_ack_notification_no_replay_verified, crm_full_rls_fresh_revoked_notification_no_effect_verified. No new independent coverage asserted. CI of this docs-only checkpoint is not yet observed. Repeated documentation commits trigger additional CI, not additional application development.
+- Next permitted action: read Handoff and verify access/HEAD; inspect exact code SHA #260 when completed, fetch decoded logs and extract actual new fields, existing five actions/two intents, extended RLS counters, no-replay, cleanup success and false live-provider qualification. On failure, record exact assertion/SQLSTATE and determine whether a test-only correction is authorized under current path restrictions. No new code work before results or separate approval where needed. Avoid treating ongoing CI as pass.
+- Environment remains isolated disposable PostgreSQL 17 research only; actual live provider delivery, historical equivalence, migration history, reference completeness and live bootstrap not qualified. Operational Neon/Redis/Vercel/staging/production unverified. No PR change, live DB/provider calls, schema/migration modification, merge, deployment or Production change. Only Handoff modified; no secrets recorded; previous content retained. New checkpoint SHA and exact time in GitHub commit history.
+
