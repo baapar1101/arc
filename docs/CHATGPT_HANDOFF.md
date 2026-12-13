@@ -2317,3 +2317,46 @@ No push runs returned for the three documentation SHAs in initial check. Query e
 - Next permitted implementation requires explicit approval to edit `hesabixAPI/arc_clean_schema_rehearsal.py` in addition to Handoff for Integrated SMS Security. Then verify Handoff/access/HEAD and exact source and implement checkpoint 78's four synthetic restricted-role cases: truthy non-boolean refusal, lost acknowledgment/no replay, retained UTC-day quota, revoked scope/no effect; preserve prior assertions, cleanup and false live-delivery flags; inspect actual CI and receipt. Outbox remains a distinct later increment requiring approval. Without approval, stop development and limit work to mandatory Handoff persistence and material CI observations; documentation churn cannot resolve the scope gate.
 - Environment: disposable loopback PostgreSQL research only. Actual provider/SMS delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified. Operational Neon/Redis/Vercel/staging/production unverified. No live DB/provider access, real SMS, PR modification, schema/migration/workflow edits, merge, deployment or production changes. Only this Markdown modified, prior content retained, no secrets recorded. Commit SHA and exact time in GitHub history.
 
+
+
+---
+
+## Checkpoint 83 — new CI failure diagnosed; test scope approval required (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 82's CI snapshot. New distribution regression test failure is a distinct issue; prior notification qualification and SMS coverage audit retained.**
+
+- Objective: verify continuity, reconcile real CI and diagnose newly observed failure without changing code outside the authorized Handoff path. Exact Handoff blob `cd07abfeb435bdd3ec1fa3a094e85230a2b623b1`; repository pull/push/admin=true, not archived, branch protection=false. Verified HEAD `133b3405fb3286bdc8a14daa09b77584b8d51399` changes only this Markdown. PR #15 open/draft/unmerged, base feature/vercel-backend, head matched HEAD. No new implementation to backfill.
+- Last approved code SHA f19d7105bb06cca0ed97538a7ac6c106fed1cae3 remains 4/4 successful (#260, #94, #499, #490), as confirmed this turn. Checkpoint 76 runtime evidence remains valid. Checkpoint 77 docs-only SHA cc859bdf completed 4/4 per checkpoint 82.
+- New actual failure: [Distribution reconciliation #508](https://github.com/baapar1101/arc/actions/runs/49080753773) on docs-only SHA ef1e075fababb1b53426c7b338b719e001e8b16b. Job [tenant-isolation 150975002058](https://github.com/baapar1101/arc/actions/runs/49080753773/job/150975002058) failed at Tenant isolation regressions; setup, dependencies and compile passed. Decoded job logs: 2026-12-13T07:15:37.7952447Z, 1 failed, 289 passed, 1 skipped, 10289 warnings in 22.43s, exit code 1. Other job [150975002358](https://github.com/baapar1101/arc/actions/runs/49080753773/job/150975002358) completed success, including PostgreSQL/SQL Server fixture inventory locks, operational publication and distribution migration chain. These are CI fixture results, not live production access.
+- Failing test: `hesabixAPI/tests/test_distribution_plan_tenant_read_isolation.py::test_return_request_list_masks_corrupt_foreign_customer_name_and_id`, line 404, `assert "808" not in repr(rows)`. Read-only source inspection on exact branch, blob 302601cd81c6277b5db950cfd42b9aeb5afb88f2, lines 377–404, matches traceback. Log explicitly highlights substring 808 inside synthetic row's created_at timestamp 2026-12-13T07:15:18.846808, not person_id. Earlier explicit assertions succeeded: foreign row person_id and person_name are None, own row retains expected ID and name, synthetic foreign name absent from repr. Diagnosis: observed false-positive assertion due to nondeterministic timestamp; not evidence of tenant data disclosure in this run. No claim of overall security proof. No correction or new execution performed. Subsequent successful reruns, if any, do not remove this flaky assertion.
+- Proposed priority next step, awaiting explicit scope approval: edit only `hesabixAPI/tests/test_distribution_plan_tenant_read_isolation.py` plus Handoff on same branch. Make the fixture timestamps deterministic (explicit distinct valid timestamps without the sentinel substring) and/or replace the unscoped numeric substring check with type-aware exact identity checks, preserving explicit foreign mask, own identity and foreign name assertions. Prefer minimal deterministic fixture correction preserving all existing assertions; add deterministic regression for timestamp collision if appropriate without weakening security contract. Review model timestamp constraints before editing. Run targeted test via available authorized CI and verify full Distribution reconciliation result; record actual evidence. No service changes or suppression of failure. Current #508 failure remains a real failed workflow even if its cause is test-only.
+- **BLOCKED_BY_SCOPE:** user currently specifies only Handoff path. Neither the above distinct distribution test repair nor the Integrated SMS implementation is expressly authorized. Previous notification test approval does not extend to these increments. Recommend resolving the newly discovered flaky distribution assertion first with narrow permission, then obtain separate permission for checkpoint 78 SMS cases. No outbox implementation. Technical push permission is not permission to expand scope.
+
+### Latest documentation CI observations
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| a60bf40 | Distribution Flutter regression | [#496](https://github.com/baapar1101/arc/actions/runs/49080508294) | completed | success |
+| a60bf40 | Distribution reconciliation | [#505](https://github.com/baapar1101/arc/actions/runs/49080508216) | completed | success |
+| a60bf40 | ARC clean schema research rehearsal | [#266](https://github.com/baapar1101/arc/actions/runs/49080508253) | completed | success |
+| a60bf40 | ARC CRM recovery UI research | [#100](https://github.com/baapar1101/arc/actions/runs/49080508217) | completed | success |
+| 505a980 | Distribution reconciliation | [#506](https://github.com/baapar1101/arc/actions/runs/49080591947) | completed | success |
+| 505a980 | ARC CRM recovery UI research | [#101](https://github.com/baapar1101/arc/actions/runs/49080591997) | completed | success |
+| 505a980 | ARC clean schema research rehearsal | [#267](https://github.com/baapar1101/arc/actions/runs/49080591986) | completed | success |
+| 505a980 | Distribution Flutter regression | [#497](https://github.com/baapar1101/arc/actions/runs/49080591996) | completed | success |
+| 322d12f | Distribution Flutter regression | [#498](https://github.com/baapar1101/arc/actions/runs/49080680622) | in_progress | pending |
+| 322d12f | Distribution reconciliation | [#507](https://github.com/baapar1101/arc/actions/runs/49080680640) | completed | success |
+| 322d12f | ARC CRM recovery UI research | [#102](https://github.com/baapar1101/arc/actions/runs/49080680633) | completed | success |
+| 322d12f | ARC clean schema research rehearsal | [#268](https://github.com/baapar1101/arc/actions/runs/49080680641) | completed | success |
+| ef1e075 | ARC clean schema research rehearsal | [#269](https://github.com/baapar1101/arc/actions/runs/49080753804) | in_progress | pending |
+| ef1e075 | ARC CRM recovery UI research | [#103](https://github.com/baapar1101/arc/actions/runs/49080753802) | in_progress | pending |
+| ef1e075 | Distribution Flutter regression | [#499](https://github.com/baapar1101/arc/actions/runs/49080753764) | in_progress | pending |
+| ef1e075 | Distribution reconciliation | [#508](https://github.com/baapar1101/arc/actions/runs/49080753773) | completed | failure |
+| 133b340 | Distribution reconciliation | [#509](https://github.com/baapar1101/arc/actions/runs/49080837819) | in_progress | pending |
+| 133b340 | ARC CRM recovery UI research | [#104](https://github.com/baapar1101/arc/actions/runs/49080837797) | in_progress | pending |
+| 133b340 | Distribution Flutter regression | [#500](https://github.com/baapar1101/arc/actions/runs/49080837858) | in_progress | pending |
+| 133b340 | ARC clean schema research rehearsal | [#270](https://github.com/baapar1101/arc/actions/runs/49080837822) | in_progress | pending |
+
+Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet observed. Docs-only runs are not new implementation coverage.
+- Environment: isolated CI fixtures, no live DB/provider calls, no real SMS, no PR modification, schema/migration/workflow edits, merge, deployment or production changes. Actual provider delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified; operational Neon/Redis/Vercel/staging/production unverified. Only Handoff modified; prior content preserved; no secrets recorded. Commit SHA and exact timestamp in GitHub history.
+
