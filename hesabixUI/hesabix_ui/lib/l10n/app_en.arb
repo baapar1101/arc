@@ -2864,7 +2864,7 @@
   "notificationsTelegramOutboundDirectHint": "The app calls api.telegram.org with no proxy. This fails where Telegram is blocked.",
   "notificationsFieldTelegramLocalProxyUrl": "Local proxy URL",
   "notificationsTelegramLocalProxyWebhookNote": "Incoming messages still arrive through the intermediary server when its address is set. The local proxy only speeds up outgoing replies.",
-  "notificationsTelegramDirectWebhookNote": "Direct mode registers the webhook on this server's public address. Telegram must be able to reach that address.",
+  "notificationsTelegramDirectWebhookNote": "Direct mode registers the webhook on this server''s public address. Telegram must be able to reach that address.",
   "notificationsAdvancedRestartHint": "After changes, restart the notification service during low traffic if needed.",
   "notificationsAdvancedSave": "Save advanced settings",
   "notificationsAdvancedSaveSuccess": "Advanced notification settings saved.",
