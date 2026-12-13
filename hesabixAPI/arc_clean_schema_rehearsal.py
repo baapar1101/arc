@@ -9133,9 +9133,112 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
                 WHERE business_id=:bid AND lead_id=:lid AND code=:code"""),
                 dict(bid=bid,lid=lid,code=f"SEQ-TASK-{cases['task']}-1"))!=1:
                 raise RuntimeError("Authorized task not visible under RLS")
+        # Exercise negative notification outcomes through the same restricted
+        # worker, real reservation/provenance, and unified batch as above.
+        def seed_notification_case(label):
+            sid=seed(CrmSequence,business_id=bid,name="CI RLS "+label,is_active=True,
+                stop_on_close=True,sms_daily_cap=1)
+            seed(CrmSequenceStep,sequence_id=sid,step_order=1,delay_hours=0,
+                action_type="notify_assignee",action_config={"title":"CI RLS "+label,"message":"CI"})
+            cases[label]=seed(CrmSequenceEnrollment,business_id=bid,sequence_id=sid,
+                entity_type="lead",entity_id=lid,status="candidate_ready",
+                current_step_order=0,next_run_at=now-timedelta(minutes=1))
+        def enrollment_snapshot(conn,labels):
+            return conn.execute(sa.select(CrmSequenceEnrollment.__table__)
+                .where(CrmSequenceEnrollment.id.in_([cases[label] for label in labels]))
+                .order_by(CrmSequenceEnrollment.id)).all()
+        def reservation_snapshot(conn):
+            dedup=conn.execute(sa.select(CrmReminderDedup.__table__).where(
+                CrmReminderDedup.business_id==bid,CrmReminderDedup.entity_type=="lead",
+                CrmReminderDedup.entity_id==lid).order_by(CrmReminderDedup.id)).all()
+            claims=conn.execute(sa.text(f"""SELECT * FROM {CLAIMS_TABLE}
+                WHERE business_id=:bid AND entity_id=:lid ORDER BY enrollment_id,prior_order"""),
+                dict(bid=bid,lid=lid)).all()
+            return dedup,claims
+        negative_labels=("truthy","lost_ack")
         with fixture.begin() as owner:
             check_fixture(owner,marker,require_empty=False)
+            for label in negative_labels:
+                seed_notification_case(label)
+        synthetic_effects=[]
+        unexpected_callbacks=[]
+        def forbidden(*args):
+            unexpected_callbacks.append(True)
+            return False
+        def negative_notify(payload):
+            # Record the synthetic effect before the result is returned/lost.
+            synthetic_effects.append((payload["title"],payload["business_id"],
+                payload["user_id"],payload["entity_id"],payload["entity_type"]))
+            if payload["title"]=="CI RLS truthy":
+                return "truthy, not a boolean"
+            if payload["title"]=="CI RLS lost_ack":
+                raise TimeoutError("CI synthetic acknowledgment lost")
+            raise RuntimeError("Unexpected integrated negative callback")
+        result=service.tick_sequence_batch_candidate(session_factory,business_id=bid,
+            limit=10,notify_dispatch=negative_notify,sms_dispatch=forbidden)
+        if result!={"selected":2,"outcomes":{"review_required":2},"scheduling":{}}:
+            raise RuntimeError("Integrated negative notification outcome mismatch")
+        if (sorted(synthetic_effects)!=sorted([("CI RLS "+label,bid,uid,lid,"lead")
+                for label in negative_labels]) or unexpected_callbacks):
+            raise RuntimeError("Integrated negative callback inventory mismatch")
+        with fixture.connect() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            for label in negative_labels:
+                eid=cases[label]
+                row=owner.execute(sa.select(CrmSequenceEnrollment.status,
+                    CrmSequenceEnrollment.current_step_order,CrmSequenceEnrollment.completed_at,
+                    CrmSequenceEnrollment.next_run_at,CrmSequenceEnrollment.last_error)
+                    .where(CrmSequenceEnrollment.id==eid)).one()
+                if tuple(row)!=("review_required",0,None,None,"notification_outcome_unconfirmed"):
+                    raise RuntimeError("Integrated negative enrollment state mismatch")
+                claim=owner.execute(sa.text(f"""SELECT c.prior_order,c.step_order,c.action_type,d.reminder_key
+                    FROM {CLAIMS_TABLE} c JOIN public.crm_reminder_dedup d ON d.id=c.dedup_id
+                    WHERE c.enrollment_id=:eid AND c.business_id=:bid AND c.entity_id=:lid
+                        AND d.business_id=:bid AND d.entity_id=:lid AND d.entity_type='lead'"""),
+                    dict(eid=eid,bid=bid,lid=lid)).one()
+                if tuple(claim)!=(0,1,"notify_assignee",f"seq_notify:{eid}:1"):
+                    raise RuntimeError("Integrated negative reservation/provenance mismatch")
+            negative_snapshot=(enrollment_snapshot(owner,negative_labels),reservation_snapshot(owner))
+        if service.tick_sequence_batch_candidate(session_factory,business_id=bid,
+                limit=10,notify_dispatch=forbidden,sms_dispatch=forbidden)!={
+                    "selected":0,"outcomes":{},"scheduling":{}} or unexpected_callbacks:
+            raise RuntimeError("Integrated negative notification replayed")
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            if (enrollment_snapshot(owner,negative_labels),reservation_snapshot(owner))!=negative_snapshot:
+                raise RuntimeError("Integrated negative replay mutated durable state")
+            seed_notification_case("revoked")
+        # A fresh eligible row must be visible before scope revocation; an
+        # already completed batch alone cannot establish refusal of new work.
+        with worker.begin() as conn:
+            if conn.scalar(sa.select(CrmSequenceEnrollment.id).where(
+                    CrmSequenceEnrollment.id==cases["revoked"],
+                    CrmSequenceEnrollment.business_id==bid,
+                    CrmSequenceEnrollment.status=="candidate_ready",
+                    CrmSequenceEnrollment.next_run_at<=now))!=cases["revoked"]:
+                raise RuntimeError("Fresh revocation case not eligible before scope removal")
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            snapshot=(enrollment_snapshot(owner,(*negative_labels,"revoked")),reservation_snapshot(owner))
             owner.execute(sa.text(f"DELETE FROM {SCHEDULER_SCOPE_TABLE} WHERE business_id=:bid"),dict(bid=bid))
+        if service.tick_sequence_batch_candidate(session_factory,business_id=bid,
+                limit=10,notify_dispatch=forbidden,sms_dispatch=forbidden)!={
+                    "selected":0,"outcomes":{},"scheduling":{}}:
+            raise RuntimeError("Revoked integrated scheduler selected fresh work")
+        with session_factory() as db:
+            if service.tick_notification_sequence_candidate(db,business_id=bid,
+                    enrollment_id=cases["revoked"],ready_status="candidate_ready",
+                    dispatch=forbidden)!="scheduler_disabled_or_locked":
+                raise RuntimeError("Revoked direct notification did not refuse")
+        if unexpected_callbacks:
+            raise RuntimeError("Revoked integrated notification invoked a callback")
+        with fixture.connect() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            if (enrollment_snapshot(owner,(*negative_labels,"revoked")),reservation_snapshot(owner))!=snapshot:
+                raise RuntimeError("Revoked integrated scheduler mutated durable state")
+        receipt["crm_full_rls_truthy_notification_refused_verified"]=True
+        receipt["crm_full_rls_lost_ack_notification_no_replay_verified"]=True
+        receipt["crm_full_rls_fresh_revoked_notification_no_effect_verified"]=True
         with worker.begin() as conn:
             check_related(conn,False)
             if conn.scalar(sa.text("SELECT count(*) FROM public.crm_activities WHERE business_id=:bid AND lead_id=:lid"),
@@ -9157,8 +9260,10 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
                 for table,label in ((LEAD_TABLE,"lead_stage"),(DEAL_TABLE,"deal_stage")):
                     owner.execute(sa.text(f"DELETE FROM {table} WHERE business_id=:bid AND enrollment_id=:eid"),
                         dict(bid=bid,eid=cases[label]))
-                owner.execute(sa.text(f"DELETE FROM {CLAIMS_TABLE} WHERE enrollment_id IN (:notify,:sms)"),
-                    dict(notify=cases["notify"],sms=cases["sms"]))
+                for label in ("notify","sms","truthy","lost_ack","revoked"):
+                    if label in cases:
+                        owner.execute(sa.text(f"DELETE FROM {CLAIMS_TABLE} WHERE enrollment_id=:eid"),
+                            dict(eid=cases[label]))
                 owner.execute(sa.delete(CrmActivity.__table__).where(
                     CrmActivity.business_id==bid,CrmActivity.lead_id==lid))
                 owner.execute(sa.delete(CrmReminderDedup.__table__).where(
