@@ -408,6 +408,7 @@ async def ai_voice_ws(websocket: WebSocket):
 				return
 
 		messages: list[dict[str, Any]]
+		first_turn = False
 		with get_db_session() as db_utterance:
 			ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db_utterance)
 			ai_service = AIService(db_utterance, ctx, business_id)
@@ -439,6 +440,17 @@ async def ai_voice_ws(websocket: WebSocket):
 			)
 			db_utterance.add(user_message)
 			db_utterance.commit()
+			first_turn = len(prev) == 0
+
+		if first_turn:
+			from adapters.api.v1.ai.chat import schedule_opening_chat_title
+
+			schedule_opening_chat_title(
+				int(session_id),
+				text,
+				AuthContext(user=user, api_key_id=api_key_id or 0, language=locale),
+				business_id,
+			)
 
 		await send_event({"type": "voice_status", "phase": "thinking"})
 

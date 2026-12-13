@@ -2149,6 +2149,15 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             if reasoning_effort:
                 reasoning_effort = "low"
 
+        from app.services.ai.ai_background_goal import (
+            apply_background_goal_budget,
+            open_background_goal_title,
+        )
+
+        if session_id and open_background_goal_title(self.db, int(session_id)):
+            apply_background_goal_budget(budget)
+            self._goal_budget_active = True
+
         observation_store: Optional[ObservationStore] = (
             ObservationStore() if exploration_enabled else None
         )
@@ -2584,6 +2593,21 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     break
                 iteration += 1
                 agent_run.iteration = iteration
+                tracked_run_id = getattr(self, "_tracked_run_id", None)
+                if tracked_run_id:
+                    from app.services.ai.ai_background_goal import (
+                        agent_run_still_going,
+                        touch_agent_run,
+                    )
+
+                    if not agent_run_still_going(tracked_run_id):
+                        budget_stop_reason = "cancel"
+                        budget_stop_message = "تولید پاسخ متوقف شد."
+                        break
+                    if getattr(self, "_background_goal_title", None) or getattr(
+                        self, "_goal_budget_active", False
+                    ):
+                        touch_agent_run(tracked_run_id, iteration)
                 max_iterations = budget.max_iterations
                 function_calls = None
                 tool_call_id_map: Dict[str, str] = {}
@@ -3877,6 +3901,20 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                         usage_out["schema_k"] = len(load.names())
                     except Exception:
                         pass
+            goal_title = getattr(self, "_background_goal_title", None)
+            if goal_title and budget_stop_reason != "cancel":
+                try:
+                    from app.services.ai.ai_background_goal import schedule_goal_notice
+
+                    schedule_goal_notice(
+                        user_id=int(self.ctx.get_user_id()),
+                        title=str(goal_title),
+                        body=accumulated_content or "",
+                        awaiting_approval=bool(awaiting_approval),
+                        stop_reason=budget_stop_reason,
+                    )
+                except Exception:
+                    logger.warning("goal_notice_skipped", exc_info=True)
             yield {
                 "delta": {"content": ""},
                 "usage": usage_out,
@@ -4028,6 +4066,8 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             "session_business_id": session_business_id,
             "session_id": session_id,
             "calendar_type": self.ctx.get_calendar_type(),
+            "agent_budget": self._active_agent_budget,
+            "ai_service": self,
         }
 
         async def call_single_function(

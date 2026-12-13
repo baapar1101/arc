@@ -27,7 +27,7 @@ MAX_TODO_DESCRIPTION_CHARS = 2000
 
 _SESSION_PLAN_KEYWORDS = re.compile(
     r"(مرحله|گام|قدم|سناریو|چند\s*مرحله|چندمرحله|گزارش\s*جامع|تحلیل\s*کامل|"
-    r"مقایسه|ترکیب|پشت\s*سر\s*هم|یکی\s*یکی|گام\s*به\s*گام|"
+    r"مقایسه|ترکیب|پشت\s*سر\s*هم|یکی\s*یکی|گام\s*به\s*گام|حسابرسی|ممیزی|"
     r"step\s*by\s*step|multi[\s-]?step|workflow|checklist|todo|plan)",
     re.IGNORECASE,
 )
@@ -36,6 +36,7 @@ SESSION_TODO_TOOL_NAMES = frozenset({
     "create_session_plan",
     "list_session_todos",
     "update_session_todo",
+    "start_background_goal",
 })
 
 
@@ -435,6 +436,8 @@ def session_plan_tools_prompt_block(*, require_first: bool = False) -> str:
             "این سوال چندمرحله‌ای است. اگر برنامهٔ باز در بالا نیست، "
             "اولین فراخوانی ابزار باید create_session_plan باشد "
             "(۳ تا ۸ آیتم کوتاه و عملیاتی با linked_tool در صورت امکان). "
+            "اگر کار ممکن است طولانی شود یا کاربر صفحه را ببندد، "
+            "start_background_goal را هم صدا بزن تا کار روی سرور بماند.\n"
             "سپس ابزارهای داده را طبق همان برنامه صدا بزن.\n"
             "قبل از شروع هر آیتم وضعیت را in_progress و پس از اتمام done کن.\n"
             "حداکثر ۲۰ آیتم."
@@ -443,6 +446,9 @@ def session_plan_tools_prompt_block(*, require_first: bool = False) -> str:
         "\n\n[ابزار برنامهٔ کاری جلسه]\n"
         "برای سناریوهای چندمرحله‌ای (بیش از ۲ ابزار، گزارش ترکیبی، تحلیل زنجیره‌ای) "
         "می‌توانی از create_session_plan استفاده کنی.\n"
+        "اگر خودت دیدی کار ساعت‌ها طول می‌کشد، حسابرسی یا گزارش کامل است، "
+        "یا کاربر ممکن است صفحه را ببندد، start_background_goal را صدا بزن. "
+        "بعد از آن کار روی سرور می‌ماند و قطع اتصال آن را لغو نمی‌کند.\n"
         "قبل از شروع هر آیتم وضعیت را in_progress و پس از اتمام done کن.\n"
         "برای سوالات ساده یک‌مرحله‌ای نیازی به ساخت برنامه نیست.\n"
         "حداکثر ۲۰ آیتم؛ عنوان‌ها کوتاه و عملیاتی باشند."

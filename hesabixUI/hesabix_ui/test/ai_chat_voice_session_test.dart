@@ -60,6 +60,19 @@ void main() {
       expect(effect.phase, VoicePhase.speaking);
     });
 
+    test('background_run keeps the server run id and title', () {
+      final effect = interpretVoiceServerEvent(
+        const {
+          'type': 'background_run',
+          'run_id': 'run12345678',
+          'title': 'حسابرسی صندوق',
+        },
+        gotReady: true,
+      );
+      expect(effect.backgroundRunId, 'run12345678');
+      expect(effect.backgroundRunTitle, 'حسابرسی صندوق');
+    });
+
     test('assistant_done commits tokens and interaction id', () {
       final effect = interpretVoiceServerEvent(
         {

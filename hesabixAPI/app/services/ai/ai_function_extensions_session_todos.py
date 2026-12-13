@@ -5,6 +5,12 @@ from __future__ import annotations
 
 from typing import Any, Dict, TYPE_CHECKING
 
+from app.services.ai.ai_background_goal import (
+    GOAL_TOOL_NAME,
+    apply_background_goal_budget,
+    mark_plan_as_background_goal,
+    touch_agent_run,
+)
 from app.services.ai.ai_session_todo_service import (
     SESSION_TODO_TOOL_NAMES,
     create_session_plan,
@@ -51,6 +57,48 @@ def register_session_todo_functions(registry: "AIFunctionRegistry") -> None:
             "plan_title": plan_title,
             "items": todos_dicts_from_rows(rows),
             "summary": summary,
+        }
+
+    def start_background_goal_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
+        from sqlalchemy.orm import Session
+
+        db: Session = context["db"]
+        session_id = _require_session(context)
+        title = str(args.get("title") or "").strip()
+        if not title:
+            raise ValueError("AI_VE_2bf627562437")
+        raw_items = args.get("items")
+        if isinstance(raw_items, list) and raw_items:
+            items = parse_plan_items_arg(raw_items)
+        else:
+            items = [{"title": title, "description": str(args.get("reason") or "").strip()}]
+        rows = create_session_plan(
+            db,
+            session_id,
+            items,
+            origin_message_id=context.get("origin_message_id"),
+            plan_title=title,
+            replace_existing=bool(args.get("replace_existing", True)),
+        )
+        mark_plan_as_background_goal(rows, title)
+        db.flush()
+        budget = context.get("agent_budget")
+        if budget is not None:
+            apply_background_goal_budget(budget)
+        service = context.get("ai_service")
+        if service is not None:
+            service._background_goal_title = title
+        touch_agent_run(getattr(service, "_tracked_run_id", None), 0)
+        summary = todos_summary(rows)
+        return {
+            "success": True,
+            "background": True,
+            "title": title,
+            "summary": summary,
+            "message": (
+                "هدف روی سرور فعال شد. کاربر می‌تواند صفحه یا تماس را ببندد. "
+                "مراحل را تا پایان ادامه بده. نتیجه در همین گفتگو می‌ماند."
+            ),
         }
 
     def list_session_todos_handler(args: Dict[str, Any], context: Dict[str, Any]) -> Any:
@@ -140,6 +188,53 @@ def register_session_todo_functions(registry: "AIFunctionRegistry") -> None:
                 "required": ["items"],
             },
             handler=create_handler(create_session_plan_handler),
+            allowed_roles={AIRole.USER, AIRole.BUSINESS_OWNER, AIRole.OPERATOR, AIRole.ADMIN},
+            required_permissions=[],
+            category="agent",
+            is_readonly=False,
+            requires_approval=False,
+            risk_level="safe",
+            is_agent_internal=True,
+        )
+    )
+
+    registry.register(
+        AIFunction(
+            name=GOAL_TOOL_NAME,
+            description=(
+                "فعال کردن هدف پس‌زمینه، مثل /goal. "
+                "خودت وقتی صدا بزن که کار طولانی است (حسابرسی، گزارش کامل، چند ساعت) "
+                "یا کاربر ممکن است صفحه را ببندد. "
+                "بعد از این فراخوانی کار روی سرور می‌ماند و قطع اتصال آن را لغو نمی‌کند. "
+                "برای سؤال کوتاه استفاده نکن."
+            ),
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "description": "عنوان هدف، کوتاه و مشخص",
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "چرا این کار باید در پس‌زمینه بماند",
+                    },
+                    "items": {
+                        "type": "array",
+                        "description": "مراحل هدف؛ اگر خالی باشد خود عنوان یک مرحله می‌شود",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {"type": "string"},
+                                "description": {"type": "string"},
+                            },
+                            "required": ["title"],
+                        },
+                    },
+                },
+                "required": ["title"],
+            },
+            handler=create_handler(start_background_goal_handler),
             allowed_roles={AIRole.USER, AIRole.BUSINESS_OWNER, AIRole.OPERATOR, AIRole.ADMIN},
             required_permissions=[],
             category="agent",

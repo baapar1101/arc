@@ -685,6 +685,12 @@ class _AiPetOverlayState extends State<AiPetOverlay> {
                     : _controller.continueFocused,
               ),
             IconButton(
+              tooltip: t.aiVoiceStartMic,
+              style: _dockButtonStyle,
+              icon: const Icon(Icons.mic_rounded, size: 18),
+              onPressed: _controller.openVoiceChat,
+            ),
+            IconButton(
               tooltip: t.aiPetOpenChat,
               style: _dockButtonStyle,
               icon: const Icon(Icons.chat_bubble_outline, size: 18),

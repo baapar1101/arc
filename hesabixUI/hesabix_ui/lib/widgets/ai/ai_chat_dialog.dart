@@ -194,6 +194,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
   final AISseCursor _sseCursor = AISseCursor();
   String? _continueRunId;
   String? _continueStopMessage;
+  String? _backgroundRunId;
+  String? _backgroundRunTitle;
   List<AIModelCatalogItem> _availableModels = [];
   String? _selectedModelCode;
   String? _lastResolvedModelLabel;
@@ -333,6 +335,11 @@ class _AIChatDialogState extends State<AIChatDialog> {
       if (mounted && _isHomeMode && _isChatSurfaceInteractive) {
         _focusNode.requestFocus();
       }
+      if (widget.hostedInShell &&
+          AiChatHostController.instance.takeOpenVoice() &&
+          mounted) {
+        unawaited(_toggleVoice());
+      }
       unawaited(_maybeBootstrapInitialPrompt());
     });
   }
@@ -375,6 +382,15 @@ class _AIChatDialogState extends State<AIChatDialog> {
       if (session != null && mounted) {
         await _selectSession(session, resumeActiveRun: true);
       }
+    }
+    final startVoice = host.takeOpenVoice();
+    if (startVoice &&
+        mounted &&
+        _voice == null &&
+        !_voiceStarting &&
+        !_sending &&
+        !_isGenerating) {
+      unawaited(_toggleVoice());
     }
     final prompt = host.openPrompt?.trim();
     if (prompt == null || prompt.isEmpty || !mounted) return;
@@ -922,7 +938,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       token.cancel('user_cancel');
     }
     _streamCancelToken = null;
-    final runId = _stream.runId ?? _sseCursor.runId;
+    final runId = _stream.runId ?? _sseCursor.runId ?? _backgroundRunId;
     final sessionId = _currentSession?.id;
     if (cancelServerRun &&
         runId != null &&
@@ -1172,6 +1188,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
     if (active != null && active.isGenerating) {
       final runId = active.runId;
+      _backgroundRunId = runId;
       _sseCursor.runId = runId;
       _sseCursor.lastEventId = sseReplayCursor(
         uiHasAssistantPartial: !awaitsAssistant(),
@@ -1577,6 +1594,56 @@ class _AIChatDialogState extends State<AIChatDialog> {
     });
   }
 
+  void _refreshOpenSessionTitleSoon() {
+    final sessionId = _currentSession?.id;
+    if (sessionId == null) return;
+    for (final delay in const [2, 8]) {
+      Future<void>.delayed(Duration(seconds: delay), () async {
+        if (!mounted || _currentSession?.id != sessionId) return;
+        await _loadSessions();
+        if (!mounted || _currentSession?.id != sessionId) return;
+        final updated = _thread.sessionById(sessionId);
+        if (updated != null) {
+          setState(() => _thread.adoptCreatedSession(updated));
+        }
+      });
+    }
+  }
+
+  void _noteBackgroundRun(String runId, String? title) {
+    if (runId.isEmpty) return;
+    setState(() {
+      _backgroundRunId = runId;
+      final next = (title ?? '').trim();
+      if (next.isNotEmpty) _backgroundRunTitle = next;
+    });
+    if (_sending && (_stream.runId == runId || _sseCursor.runId == runId)) {
+      return;
+    }
+    unawaited(_watchBackgroundRun(runId));
+  }
+
+  Future<void> _watchBackgroundRun(String runId) async {
+    final sessionId = _currentSession?.id;
+    if (sessionId == null || runId.isEmpty) return;
+    if (_sending && _sseCursor.runId == runId) return;
+    _sseCursor.runId = runId;
+    if (!mounted) return;
+    setState(() {
+      _stream.begin(phase: 'connecting');
+      _sending = true;
+    });
+    await _runAssistantStream(
+      (cancelToken) => _aiService.subscribeAgentRunStream(
+        sessionId: sessionId,
+        runId: runId,
+        sseCursor: _sseCursor,
+        cancelToken: cancelToken,
+      ),
+      errorLabel: appL10n().aiContinueAnalysis,
+    );
+  }
+
   Future<void> _syncAfterAssistantResponse() async {
     final sessionId = _currentSession?.id;
     if (sessionId == null) return;
@@ -1880,8 +1947,11 @@ class _AIChatDialogState extends State<AIChatDialog> {
     if (outcome.errorCode == 'RUN_CANCELLED') {
       setState(() {
         _sending = false;
+        _backgroundRunId = null;
+        _backgroundRunTitle = null;
         _stream.clear();
       });
+      unawaited(_syncAfterAssistantResponse());
       return;
     }
     if (outcome.status == AIChatStreamTurnStatus.chunkError) {
@@ -1947,6 +2017,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
       }
       _stream.clear();
       _sending = false;
+      _backgroundRunId = null;
+      _backgroundRunTitle = null;
       _syncMessageKeys();
     });
     _scrollToBottom(force: true);
@@ -2280,6 +2352,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     });
 
     Map<String, dynamic>? finalUsage;
+    _refreshOpenSessionTitleSoon();
     await _runAssistantStream(
       (cancelToken) => _aiService.sendMessageStream(
         sessionId: _currentSession!.id!,
@@ -2330,6 +2403,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
 
   void _applyVoiceEventEffect(AIChatVoiceEventEffect effect) {
     if (!mounted) return;
+    if (effect.backgroundRunId != null) {
+      _noteBackgroundRun(effect.backgroundRunId!, effect.backgroundRunTitle);
+    }
     if (effect.phase != null) {
       _setVoicePhase(effect.phase!, statusEvent: effect.statusEventForPhase);
     }
@@ -2359,6 +2435,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         _syncMessageKeys();
       });
       _scrollToBottom();
+      _refreshOpenSessionTitleSoon();
     }
     if (effect.assistantDelta != null) {
       setState(() {
@@ -2407,6 +2484,10 @@ class _AIChatDialogState extends State<AIChatDialog> {
           _stream.clear(keepWriteApproval: approvalOps.isNotEmpty);
         }
       });
+      if (effect.clearStream && _backgroundRunId != null) {
+        _sending = false;
+        unawaited(_watchBackgroundRun(_backgroundRunId!));
+      }
       _scrollToBottom();
       final interactionId = commit?.interactionId;
       if (interactionId != null) {
@@ -2981,7 +3062,8 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final l10n = appL10n();
     final showHistoryBtn =
         !AIChatDesign.showPersistentSidebar(context) || _focusChatMode;
-    final showSubtitle = _isGenerating;
+    final showSubtitle = _isGenerating || _backgroundRunId != null;
+    final backgroundLabel = (_backgroundRunTitle ?? '').trim();
     final title = _isHomeMode
         ? l10n.aiChatAssistantTitle
         : (_currentSession?.title ?? l10n.aiChatConversationFallbackTitle);
@@ -3033,19 +3115,38 @@ class _AIChatDialogState extends State<AIChatDialog> {
               ),
             ),
             if (showSubtitle)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Semantics(
-                  liveRegion: true,
-                  label: l10n.aiChatResponding,
-                  child: Text(
-                    l10n.aiChatResponding,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    label: backgroundLabel.isEmpty
+                        ? l10n.aiChatResponding
+                        : backgroundLabel,
+                    child: Text(
+                      backgroundLabel.isEmpty
+                          ? l10n.aiChatResponding
+                          : backgroundLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
               ),
+            if (_backgroundRunId != null && !_isGenerating) ...[
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: l10n.aiChatStop,
+                onPressed: _stopGenerating,
+                icon: Icon(
+                  Icons.stop_circle_outlined,
+                  color: scheme.error,
+                ),
+              ),
+            ],
             if (_isGenerating) ...[
               const SizedBox(width: 4),
               compact

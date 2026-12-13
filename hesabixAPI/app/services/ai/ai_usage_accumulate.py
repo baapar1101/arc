@@ -76,3 +76,17 @@ def heuristic_chat_title(user_message: str, *, max_len: int = 60) -> Optional[st
     if not text:
         return None
     return text[:max_len]
+
+
+def opening_title_should_replace(
+    current: Optional[str],
+    user_message: str,
+    *,
+    default_title: str,
+) -> bool:
+    """عنوان پیش‌فرض یا همان برش اول پیام هنوز باید با عنوان مدل عوض شود."""
+    title = (current or "").strip()
+    if not title or title == default_title:
+        return True
+    hint = (heuristic_chat_title(user_message) or "").strip()[:80]
+    return bool(hint) and title == hint

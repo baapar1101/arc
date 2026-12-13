@@ -43,6 +43,8 @@ class AIChatVoiceEventEffect {
   final AIChatVoiceErrorFollowUp errorFollowUp;
   final AIChatVoiceErrorMessageKind? errorKind;
   final String? errorServerMessage;
+  final String? backgroundRunId;
+  final String? backgroundRunTitle;
 
   const AIChatVoiceEventEffect({
     this.phase,
@@ -59,6 +61,8 @@ class AIChatVoiceEventEffect {
     this.errorFollowUp = AIChatVoiceErrorFollowUp.none,
     this.errorKind,
     this.errorServerMessage,
+    this.backgroundRunId,
+    this.backgroundRunTitle,
   });
 }
 
@@ -156,6 +160,17 @@ AIChatVoiceEventEffect interpretVoiceServerEvent(
       phase: mapped,
       statusEventForPhase: statusEventForPhase,
       assistantDelta: delta.isEmpty ? null : delta,
+    );
+  }
+
+  if (type == 'background_run') {
+    final runId = (event['run_id'] as String?)?.trim() ?? '';
+    final title = (event['title'] as String?)?.trim() ?? '';
+    return AIChatVoiceEventEffect(
+      phase: mapped,
+      statusEventForPhase: statusEventForPhase,
+      backgroundRunId: runId.isEmpty ? null : runId,
+      backgroundRunTitle: title.isEmpty ? null : title,
     );
   }
 

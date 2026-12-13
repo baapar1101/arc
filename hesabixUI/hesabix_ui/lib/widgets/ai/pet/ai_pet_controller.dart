@@ -316,7 +316,15 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  void openVoiceChat() {
+    _openChat(voice: true);
+  }
+
   void openFocusedChat([int? sessionId]) {
+    _openChat(sessionId: sessionId);
+  }
+
+  void _openChat({int? sessionId, bool voice = false}) {
     if (needsPlan) {
       openSubscription();
       return;
@@ -330,7 +338,7 @@ class AiPetController extends ChangeNotifier with WidgetsBindingObserver {
       if (id != null && id > 0) {
         unawaited(AIChatLastSessionStore.save(businessId, id));
       }
-      host.open(sessionId: id);
+      host.open(sessionId: id, voice: voice);
       return;
     }
     final ctx = navigatorKey.currentContext;

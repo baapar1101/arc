@@ -19,6 +19,7 @@ class AiChatHostController extends ChangeNotifier {
   int? mutatedSessionId;
   String? openPrompt;
   bool autoSendPrompt = true;
+  bool openVoice = false;
   String? openModelCode;
   double sidebarExtent = 0;
   bool shellAttached = false;
@@ -43,11 +44,13 @@ class AiChatHostController extends ChangeNotifier {
     bool autoSend = true,
     String? modelCode,
     bool fullscreen = false,
+    bool voice = false,
   }) {
     openGeneration++;
     openSessionId = sessionId;
     openPrompt = prompt?.trim().isEmpty == true ? null : prompt?.trim();
     autoSendPrompt = autoSend;
+    openVoice = voice;
     openModelCode = modelCode;
     mountedChat = true;
     if (busyKeepAlive) {
@@ -59,6 +62,12 @@ class AiChatHostController extends ChangeNotifier {
           : AiChatHostPresentation.page;
     }
     notifyListeners();
+  }
+
+  bool takeOpenVoice() {
+    final value = openVoice;
+    openVoice = false;
+    return value;
   }
 
   void expandPage() {
@@ -82,6 +91,7 @@ class AiChatHostController extends ChangeNotifier {
     }
     openPrompt = text;
     autoSendPrompt = autoSend;
+    openVoice = false;
     notifyListeners();
     return true;
   }

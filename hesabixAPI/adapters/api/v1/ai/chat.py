@@ -282,7 +282,13 @@ def _schedule_session_title_generation(
                 updated_session = session_repo.get_by_id(session_id)
                 if not updated_session:
                     return
-                if updated_session.title and updated_session.title != DEFAULT_CHAT_TITLE:
+                from app.services.ai.ai_usage_accumulate import opening_title_should_replace
+
+                if not opening_title_should_replace(
+                    updated_session.title,
+                    message_content,
+                    default_title=DEFAULT_CHAT_TITLE,
+                ):
                     return
                 ai_service = AIService(db, ctx, business_id)
                 generated_title = await ai_service.generate_chat_title(message_content)
@@ -301,6 +307,44 @@ def _schedule_session_title_generation(
             )
 
     asyncio.create_task(_task())
+
+
+def schedule_opening_chat_title(
+    session_id: int,
+    message_content: str,
+    ctx: AuthContext,
+    business_id: Optional[int],
+) -> None:
+    """همان لحظهٔ اولین پیام عنوان موقت بگذار و عنوان مدل را در پس‌زمینه عوض کن."""
+    content = (message_content or "").strip()
+    if not content or not session_id:
+        return
+    from app.services.ai.ai_usage_accumulate import heuristic_chat_title
+
+    try:
+        from adapters.db.session import get_db_session
+
+        with get_db_session() as db:
+            session = AIChatSessionRepository(db).get_by_id(session_id)
+            if session is None or not _session_needs_title(session):
+                return
+            hint = heuristic_chat_title(content)
+            if hint:
+                session.title = hint[:80]
+                db.commit()
+    except Exception as exc:
+        logger.warning(
+            "Opening chat title failed for session %s: %s",
+            session_id,
+            exc,
+        )
+        return
+    _schedule_session_title_generation(
+        session_id,
+        content,
+        ctx,
+        int(business_id or 0),
+    )
 
 
 def _approval_from_result_entry(entry: Any) -> Optional[Dict[str, Any]]:
@@ -1524,6 +1568,14 @@ async def send_message(
         # بستن session اصلی برای جلوگیری از connection leak
         # session برای streaming استفاده نمی‌شود (در _stream_message_response از session جدید استفاده می‌شود)
         db.close()
+
+        if persist_user_message and len(previous_messages) == 0:
+            schedule_opening_chat_title(
+                session_id,
+                effective_user_query or message_data.content,
+                ctx,
+                business_id,
+            )
         
         return StreamingResponse(
             _stream_message_response(
@@ -1557,6 +1609,14 @@ async def send_message(
     
     # بستن session اصلی برای جلوگیری از connection leak در طول async operation
     db.close()
+
+    if persist_user_message and is_first_message:
+        schedule_opening_chat_title(
+            session_id,
+            effective_user_query or message_data.content,
+            ctx,
+            business_id,
+        )
     
     # حالت non-streaming (کد قبلی)
     # ارسال به AI به صورت async (بدون session)
@@ -2514,6 +2574,7 @@ async def _produce_agent_stream(
 
         with get_db_session() as stream_db:
             stream_ai_service = AIService(stream_db, ctx, business_id)
+            stream_ai_service._tracked_run_id = live.run_id
             _prepare_ai_service_model(stream_ai_service, request_model)
 
             async def _stream_factory():
@@ -2597,39 +2658,50 @@ async def _produce_agent_stream(
         )
 
         can_continue = bool((final_agent_run or {}).get("can_continue"))
-        live.publish(
-            build_chat_done_sse_data(
-                message_id=message_id,
-                usage=final_usage,
-                function_calls=final_function_calls,
-                function_results=final_function_results,
-                extra={
-                    "agent_trace": final_agent_trace,
-                    "agent_budget": final_agent_budget,
-                    "agent_run": final_agent_run,
-                    "awaiting_approval": final_awaiting_approval,
-                    "citations_context": final_citations_context,
-                    "citations": final_citations,
-                    "activated_skills": final_activated_skills,
-                    "requested_model": final_requested_model,
-                    "resolved_model": final_resolved_model,
-                    "execution_mode": final_execution_mode,
-                    "can_continue": can_continue,
-                    "run_id": (final_agent_run or {}).get("run_id") or live.run_id,
-                    "final_content": persisted_content,
-                    "stop_reason": (
-                        (final_agent_budget or {}).get("stop_reason")
-                        if isinstance(final_agent_budget, dict)
-                        else None
-                    ),
-                    "stop_message_fa": (
-                        (final_agent_budget or {}).get("stop_message_fa")
-                        if isinstance(final_agent_budget, dict)
-                        else None
-                    ),
-                },
-            )
+        stop_reason = (
+            (final_agent_budget or {}).get("stop_reason")
+            if isinstance(final_agent_budget, dict)
+            else None
         )
+        if stop_reason == "cancel":
+            from app.services.ai.ai_stream_errors import stream_error_payload
+
+            live.publish(
+                stream_error_payload(
+                    code="RUN_CANCELLED",
+                    run_id=(final_agent_run or {}).get("run_id") or live.run_id,
+                )
+            )
+        else:
+            live.publish(
+                build_chat_done_sse_data(
+                    message_id=message_id,
+                    usage=final_usage,
+                    function_calls=final_function_calls,
+                    function_results=final_function_results,
+                    extra={
+                        "agent_trace": final_agent_trace,
+                        "agent_budget": final_agent_budget,
+                        "agent_run": final_agent_run,
+                        "awaiting_approval": final_awaiting_approval,
+                        "citations_context": final_citations_context,
+                        "citations": final_citations,
+                        "activated_skills": final_activated_skills,
+                        "requested_model": final_requested_model,
+                        "resolved_model": final_resolved_model,
+                        "execution_mode": final_execution_mode,
+                        "can_continue": can_continue,
+                        "run_id": (final_agent_run or {}).get("run_id") or live.run_id,
+                        "final_content": persisted_content,
+                        "stop_reason": stop_reason,
+                        "stop_message_fa": (
+                            (final_agent_budget or {}).get("stop_message_fa")
+                            if isinstance(final_agent_budget, dict)
+                            else None
+                        ),
+                    },
+                )
+            )
 
     except asyncio.CancelledError:
         user_stop = bool(getattr(live, "cancel_requested", False))

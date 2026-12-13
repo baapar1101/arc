@@ -150,6 +150,7 @@ def voice_instructions() -> str:
 		"Never say tool names, JSON, headings, ids, or analysis aloud, and never read a table. "
 		"For any business fact or change, call ask_hesabix. "
 		"When it returns, say only the speak field. "
+		"If that field says the work continues on the server, tell the user they can close the window. "
 		"If that field asks the user to choose تلگرام، بله، or ایمیل, ask that and wait. "
 		"If it says confirmation is pending, tell the user to confirm on screen "
 		"and do not say the action is done. Stay quiet on silence and echo."
