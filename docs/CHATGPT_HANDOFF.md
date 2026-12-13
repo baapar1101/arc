@@ -3148,3 +3148,35 @@ Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet obs
 - Next: inspect exact repair SHA `8b43e67b8617cb0da96ea50399a8a96dbea44f41` Distribution reconciliation job/step logs for both parameterized regression cases and full suite counts; confirm all four pull_request workflows on that SHA. If failures, diagnose within approved test-only scope; do not modify services/schema/migrations. Then record qualification evidence and request separate approval for integrated SMS regression (checkpoint 78); Outbox remains a later independently authorized step. Other numeric repr assertions were observed in daily-plan/visit tests but not modified; no evidence of their failure in this repair. No extra code scope inferred.
 - Environment: isolated SQLite test fixture and existing CI only; no live SMS/provider/DB access, schema/migration/workflow changes, merge, deployment or Production actions. Historical equivalence, migration history, reference completeness, live bootstrap and operational Neon/Redis/Vercel/staging/production remain unverified. Only approved test and this Handoff changed; historical content retained; no secrets added. Exact timestamp in GitHub history.
 
+
+
+---
+
+## Checkpoint 107 — timestamp repair reconciliation PASS; remaining CI qualification pending (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 106's CI snapshot, retaining all prior evidence and explicit approval boundaries.**
+
+- Objective/scope: verify actual test/CI evidence for authorized repair SHA `8b43e67b8617cb0da96ea50399a8a96dbea44f41`. Only Handoff changed this turn. Exact prior Handoff blob `6deabc25b31e85080dfd7c1a8a0c606201452fc5`; HEAD `afd87f16b959753c4be403b2154c23068b54f82d` verified to change only Handoff; repository pull/push/admin=true, not archived, branch protection=false. PR #15 open/draft/unmerged, base feature/vercel-backend, matched HEAD at inspection. Read-only verified current test blob `1ea7ce441ef7d0009354a8ca0814267af49e1c5c` unchanged from checkpoint 106, including both ordinary and foreign-id-in-timestamp parameters. No new code edits or manual reruns; no unrecorded implementation.
+- **Distribution reconciliation #533: PASS on exact repair SHA.** Both jobs completed successfully: tenant-isolation (150982525133) and Live PostgreSQL and SQL Server inventory locks (150982525353). All recorded steps successful, including compile changed services, tenant isolation regressions, transaction-owned inventory locks, operational publication on PostgreSQL and SQL Server, and real distribution migration chain in disposable CI containers.
+- Actual job log: 2026-12-13T07:42:40.4303674Z runs python -m pytest -q on 17 named test modules including tests/test_distribution_plan_tenant_read_isolation.py; terminal pytest summary at 2026-12-13T07:43:06.4848190Z: `291 passed, 1 skipped, 10303 warnings in 24.41s`. Compared with failed #508 (289 passed, 1 failed, 1 skipped), suite now has one additional parameterized case and no failures. Both scenarios are present in verified source; quiet pytest output does not print separate named pass receipts, so individual case status is supported by full suite success and source, not independently enumerated case output. No independent targeted rerun or skip-reason verification. Warnings remain; no remediation in this scope. No claim of global tenant isolation proof.
+- Exact repair SHA CI: 1/4 completed successfully at this snapshot. Full qualification remains pending; do not treat the remaining runs as passed. Historical #508 remains recorded as a false-positive failure; the repaired regression now passes its existing CI suite.
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| 8b43e67 | ARC clean schema research rehearsal | [#294](https://github.com/baapar1101/arc/actions/runs/49083163379) | in_progress | pending |
+| 8b43e67 | ARC CRM recovery UI research | [#128](https://github.com/baapar1101/arc/actions/runs/49083163355) | in_progress | pending |
+| 8b43e67 | Distribution Flutter regression | [#524](https://github.com/baapar1101/arc/actions/runs/49083163345) | in_progress | pending |
+| 8b43e67 | Distribution reconciliation | [#533](https://github.com/baapar1101/arc/actions/runs/49083163452) | completed | success |
+| afd87f1 | ARC clean schema research rehearsal | [#295](https://github.com/baapar1101/arc/actions/runs/49083211615) | in_progress | pending |
+| afd87f1 | Distribution reconciliation | [#534](https://github.com/baapar1101/arc/actions/runs/49083211566) | in_progress | pending |
+| afd87f1 | ARC CRM recovery UI research | [#129](https://github.com/baapar1101/arc/actions/runs/49083211569) | in_progress | pending |
+| afd87f1 | Distribution Flutter regression | [#525](https://github.com/baapar1101/arc/actions/runs/49083211601) | in_progress | pending |
+| 7011ba5 | Distribution reconciliation | [#532](https://github.com/baapar1101/arc/actions/runs/49083100106) | completed | success |
+| 7011ba5 | Distribution Flutter regression | [#523](https://github.com/baapar1101/arc/actions/runs/49083100124) | in_progress | pending |
+| 7011ba5 | ARC clean schema research rehearsal | [#293](https://github.com/baapar1101/arc/actions/runs/49083100103) | completed | success |
+| 7011ba5 | ARC CRM recovery UI research | [#127](https://github.com/baapar1101/arc/actions/runs/49083100120) | completed | success |
+
+- Query errors: none. Push-event status not rechecked (checkpoint 106 found no runs). New Handoff commit's CI not yet observed.
+- Next: Recheck exact repair SHA's remaining workflows; inspect job evidence for any failure, within the authorized test-only scope. After full qualification, obtain separate express approval for checkpoint 78 Integrated SMS regression in hesabixAPI/arc_clean_schema_rehearsal.py plus Handoff. SMS plan: isolated RLS fixture, truthy non-bool and lost-ack callbacks, retained quota/provenance, review_required, no replay and fresh revoked scope refusal; no provider delivery. Outbox separate approval. Current approval does not permit SMS or service changes.
+- Environment: existing isolated SQLite and PostgreSQL/SQL Server CI fixtures; no live operational DB/provider/SMS access, no schema/migration/workflow edits, merge, deployment or Production actions. Historical equivalence, migration history beyond the CI distribution chain, reference completeness, live bootstrap and operational Neon/Redis/Vercel/staging/production remain unqualified. Only Handoff modified; historical content preserved; no secrets added. Exact timestamp in GitHub history.
+
