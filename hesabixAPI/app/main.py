@@ -1295,6 +1295,9 @@ def create_app() -> FastAPI:
         # process restarts and ensures only one worker claims a queued sale.
         from app.services.quick_sale_invoice_job_service import quick_sale_invoice_outbox_loop
         asyncio.create_task(quick_sale_invoice_outbox_loop(0.5))
+        if settings.marketplace_revenue_accounting_worker_enabled:
+            from app.services.marketplace_revenue_posting_service import marketplace_revenue_posting_loop
+            asyncio.create_task(marketplace_revenue_posting_loop())
         # Storage cleanup: هر 24 ساعت یکبار
         asyncio.create_task(storage_cleanup_loop(24))
         # Subscription check: هر 6 ساعت یکبار

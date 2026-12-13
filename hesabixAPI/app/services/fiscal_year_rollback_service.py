@@ -695,6 +695,12 @@ def execute_current_fiscal_year_rollback(
     tr: Translator,
     request: Any = None,
 ) -> Dict[str, Any]:
+    from app.services.marketplace_revenue_posting_service import (
+        lock_marketplace_revenue_fiscal_transition,
+        requeue_marketplace_revenue_for_reopened_year,
+    )
+
+    lock_marketplace_revenue_fiscal_transition(db, business_id)
     preview = preview_current_fiscal_year_rollback(db, business_id, user_id, tr)
     if not preview["can_execute"]:
         raise ApiError(
@@ -749,6 +755,7 @@ def execute_current_fiscal_year_rollback(
         for fy in all_remaining:
             fy.is_last = fy.id == previous.id
         db.flush()
+        requeue_marketplace_revenue_for_reopened_year(db, previous)
 
         try:
             from app.services.activity_log_service import log_activity

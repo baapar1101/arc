@@ -119,6 +119,7 @@ from .goods_expense_income import GoodsExpenseIncomeDocument, GoodsExpenseIncome
 from .inventory_discrepancy import InventoryDiscrepancyCase, InventoryDiscrepancyLine  # noqa: F401
 from .quick_sales_payment_button import QuickSalesPaymentButton  # noqa: F401
 from .quick_sale_invoice_job import QuickSaleInvoiceJob  # noqa: F401
+from .marketplace_revenue_posting import MarketplaceRevenuePosting  # noqa: F401
 from .hscript_report import HScriptReport, HScriptReportVersion, HScriptReportRun, HScriptReportSchedule  # noqa: F401
 from .product_bom import ProductBOM, ProductBOMItem, ProductBOMOutput, ProductBOMOperation  # noqa: F401
 from .production_order import (  # noqa: F401

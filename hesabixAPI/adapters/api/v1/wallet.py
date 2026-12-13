@@ -8,8 +8,17 @@ from sqlalchemy.orm import Session
 
 from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
-from app.core.permissions import require_business_access_dep
+from app.core.i18n import get_request_translator
+from app.core.permissions import (
+	has_business_permission_for_business,
+	require_business_access_dep,
+	require_business_permission_dep,
+)
 from app.core.responses import success_response, ApiError
+from app.services.marketplace_revenue_posting_service import (
+	list_open_marketplace_revenue,
+	retry_marketplace_revenue,
+)
 from app.services.wallet_service import (
 	get_wallet_overview,
 	list_wallet_transactions,
@@ -28,6 +37,50 @@ from fastapi import Query
 
 
 router = APIRouter(prefix="/businesses/{business_id}/wallet", tags=["کیف پول"])
+
+
+def _posting_access(db: Session, ctx: AuthContext, business_id: int, request: Request) -> dict:
+	if not has_business_permission_for_business(ctx, db, business_id, "accounting_documents", "view"):
+		return {}
+	return {
+		"posting_locale": get_request_translator(request).locale,
+		"may_retry_posting": has_business_permission_for_business(ctx, db, business_id, "accounting_documents", "add"),
+	}
+
+
+@router.get("/marketplace-revenue/postings")
+def list_open_marketplace_revenue_endpoint(
+	request: Request,
+	business_id: int,
+	offset: int = Query(0, ge=0),
+	limit: int = Query(50, ge=1, le=200),
+	db: Session = Depends(get_db),
+	ctx: AuthContext = Depends(get_current_user),
+	_: None = Depends(require_business_permission_dep("accounting_documents", "view")),
+) -> dict:
+	data = list_open_marketplace_revenue(
+		db, business_id, offset, limit, get_request_translator(request).locale,
+		may_retry=has_business_permission_for_business(ctx, db, business_id, "accounting_documents", "add"),
+	)
+	return success_response(data, request)
+
+
+@router.post("/marketplace-revenue/postings/{transaction_id}/retry")
+def retry_marketplace_revenue_endpoint(
+	request: Request,
+	business_id: int,
+	transaction_id: int,
+	db: Session = Depends(get_db),
+	_view: None = Depends(require_business_permission_dep("accounting_documents", "view")),
+	_: None = Depends(require_business_permission_dep("accounting_documents", "add")),
+) -> dict:
+	if not retry_marketplace_revenue(db, business_id, transaction_id):
+		raise ApiError(
+			"MARKETPLACE_POSTING_RETRY_UNAVAILABLE",
+			get_request_translator(request).t("MARKETPLACE_POSTING_RETRY_UNAVAILABLE", "The posting cannot be retried."),
+			http_status=404,
+		)
+	return success_response({"queued": True}, request)
 
 
 @router.get(
@@ -88,7 +141,10 @@ def list_wallet_transactions_endpoint(
 	except Exception:
 		from_dt = None
 		to_dt = None
-	data = list_wallet_transactions(db, business_id, limit=limit, skip=skip, from_date=from_dt, to_date=to_dt)
+	data = list_wallet_transactions(
+		db, business_id, limit=limit, skip=skip, from_date=from_dt, to_date=to_dt,
+		**_posting_access(db, ctx, business_id, request),
+	)
 	return success_response(data, request)
 
 
@@ -126,7 +182,10 @@ def list_wallet_transactions_table_endpoint(
 	except Exception:
 		from_dt = None
 		to_dt = None
-	items = list_wallet_transactions(db, business_id, limit=take, skip=skip, from_date=from_dt, to_date=to_dt)
+	items = list_wallet_transactions(
+		db, business_id, limit=take, skip=skip, from_date=from_dt, to_date=to_dt,
+		**_posting_access(db, ctx, business_id, request),
+	)
 	# Compute total (simple count for business)
 	try:
 		from adapters.db.models.wallet import WalletTransaction

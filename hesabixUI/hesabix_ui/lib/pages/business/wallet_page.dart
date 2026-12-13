@@ -43,6 +43,7 @@ class _WalletPageState extends State<WalletPage> {
   DateTime? _toDate;
   CalendarController? _calendarCtrl;
   List<Map<String, dynamic>> _openPayouts = const [];
+  int _transactionsVersion = 0;
 
   String _typeLabel(String? t) {
     final l = appL10n();
@@ -97,6 +98,146 @@ class _WalletPageState extends State<WalletPage> {
         return l.statusCanceled;
       default:
         return l.unknown;
+    }
+  }
+
+  Future<void> _showMarketplacePosting(int transactionId, Map posting) async {
+    final t = AppLocalizations.of(context);
+    final retry = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(posting['status_label'] as String),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${t.order} ${posting['order_id']}'),
+            if (posting['reason'] case final String reason) Text(reason),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(t.close),
+          ),
+          if (posting['can_retry'] == true)
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(t.retry),
+            ),
+        ],
+      ),
+    );
+    if (retry != true || !mounted) return;
+    try {
+      await _service.retryMarketplaceRevenuePosting(
+        businessId: widget.businessId,
+        transactionId: transactionId,
+      );
+      if (mounted) setState(() => _transactionsVersion++);
+    } catch (error) {
+      if (!mounted) return;
+      SnackBarHelper.showError(
+        context,
+        message: ErrorExtractor.forContext(error, context),
+      );
+    }
+  }
+
+  Future<void> _showOpenMarketplacePostings() async {
+    final t = AppLocalizations.of(context);
+    const pageSize = 25;
+    var offset = 0;
+    Future<Map<String, dynamic>> getPage() =>
+        _service.listOpenMarketplaceRevenuePostings(
+          businessId: widget.businessId,
+          offset: offset,
+          limit: pageSize,
+        );
+    var page = getPage();
+    final posting = await showDialog<Map>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, updatePage) => AlertDialog(
+          title: Text('${t.documents} · ${t.pending}'),
+          content: SizedBox(
+            width: 460,
+            height: 360,
+            child: FutureBuilder(
+              future: page,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Text(ErrorExtractor.forContext(snapshot.error!, context));
+                }
+                final data = snapshot.data!;
+                final items = (data['items'] as List).cast<Map>();
+                final totals = (data['summary'] as List).cast<Map>();
+                final totalCount = totals.fold<int>(
+                  0, (total, currency) => total + (currency['count'] as int),
+                );
+                if (totalCount == 0) return Text(t.noDataFound);
+                return Column(
+                  children: [
+                    for (final total in totals)
+                      Text('${total['amount']} ${total['currency_code']} · ${total['count']}'),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: items.length,
+                        itemBuilder: (context, index) {
+                          final item = items[index];
+                          return ListTile(
+                            title: Text(item['plugin_name'] as String),
+                            subtitle: Text(
+                              '${t.order} ${item['order_id']} · ${item['status_label']}',
+                            ),
+                            onTap: () => Navigator.pop(context, item),
+                          );
+                        },
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                          onPressed: offset == 0 ? null : () => updatePage(() {
+                            offset -= pageSize;
+                            page = getPage();
+                          }),
+                          child: Text(t.previousPage),
+                        ),
+                        TextButton(
+                          onPressed: offset + pageSize >= totalCount
+                              ? null
+                              : () => updatePage(() {
+                                  offset += pageSize;
+                                  page = getPage();
+                                }),
+                          child: Text(t.nextPage),
+                        ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(t.close),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (posting != null && mounted) {
+      await _showMarketplacePosting(
+        posting['wallet_transaction_id'] as int,
+        posting,
+      );
     }
   }
 
@@ -413,7 +554,17 @@ class _WalletPageState extends State<WalletPage> {
     final currency = currencySymbol ?? currencyCode;
 
     return Scaffold(
-      appBar: AppBar(title: Text(t.wallet)),
+      appBar: AppBar(
+        title: Text(t.wallet),
+        actions: [
+          if (widget.authStore.canReadSection('accounting_documents'))
+            IconButton(
+              tooltip: '${t.documents} · ${t.pending}',
+              onPressed: _showOpenMarketplacePostings,
+              icon: const Icon(Icons.pending_actions),
+            ),
+        ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -533,6 +684,7 @@ class _WalletPageState extends State<WalletPage> {
                           Text(t.walletRecentTransactions, style: theme.textTheme.titleMedium),
                           const SizedBox(height: 8),
                           DataTableWidget<Map<String, dynamic>>(
+                            key: ValueKey(_transactionsVersion),
                               config: DataTableConfig<Map<String, dynamic>>(
                                 endpoint: '/businesses/${widget.businessId}/wallet/transactions/table',
                                 businessId: widget.businessId,
@@ -598,12 +750,25 @@ class _WalletPageState extends State<WalletPage> {
                                   }),
                                   TextColumn('document_id', t.document, formatter: (it) {
                                     final d = it['document_id'];
-                                    return (d == null || '$d' == 'null') ? '-' : '$d';
+                                    if (d != null) return '$d';
+                                    final posting = it['accounting_posting'];
+                                    return posting is Map
+                                        ? (posting['status_label'] as String? ?? '-')
+                                        : '-';
                                   }),
                                 ],
                                 onRowTap: (row) async {
                                   final docId = row['document_id'];
-                                  if (docId == null) return;
+                                  if (docId == null) {
+                                    final posting = row['accounting_posting'];
+                                    if (posting is Map) {
+                                      await _showMarketplacePosting(
+                                        row['id'] as int,
+                                        posting,
+                                      );
+                                    }
+                                    return;
+                                  }
                                   if (!mounted) return;
                                   await BusinessNamedRoutes.pushNamed(
                                     context,
