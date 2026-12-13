@@ -18,6 +18,7 @@ from app.services.providers.bale_provider import BaleProvider
 from app.services.system_settings_service import get_effective_notifications_settings
 from app.core.i18n import get_translator
 from app.services.messenger_ai_webhook import route_messenger_inbound
+from app.services.messenger_bot_ux import ensure_global_command_menu
 from app.services.messenger_operator.dispatch import dispatch_operator_messenger_message
 from app.services.telegram_ai_chat_handler import handle_bale_callback_query, handle_bale_message
 from app.services.telegram_ai_chat_service import MessengerAIChatService
@@ -122,6 +123,7 @@ def bale_webhook(
 		raise HTTPException(status_code=403, detail="Forbidden")
 
 	provider = BaleProvider(bot_token=settings.get("bale_bot_token"))
+	ensure_global_command_menu(provider)
 
 	message = payload.get("message") or {}
 	text: str = (message.get("text") or "").strip()

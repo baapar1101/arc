@@ -14,7 +14,65 @@ logger = structlog.get_logger()
 BALE_API_BASE = "https://tapi.bale.ai"
 
 
+def bale_reply_markup(reply_markup: Dict[str, Any] | None) -> Dict[str, Any] | None:
+	"""کیبورد را به فیلدهایی که API بله واقعاً می‌پذیرد محدود می‌کند.
+
+	ReplyKeyboardMarkup بله فقط ``keyboard`` دارد؛ ``resize_keyboard`` و
+	``is_persistent`` (مخصوص تلگرام) باعث می‌شود نوار دکمه‌ها اصلاً نیاید.
+	دکمهٔ متنی ساده را رشته می‌فرستیم، همان شکلی که مستند بله اجازه داده.
+	"""
+	if not reply_markup:
+		return None
+	if "keyboard" in reply_markup:
+		rows: list[list[str]] = []
+		for row in reply_markup.get("keyboard") or []:
+			if not isinstance(row, list):
+				continue
+			labels: list[str] = []
+			for button in row:
+				if isinstance(button, str):
+					label = button.strip()
+				elif isinstance(button, dict):
+					label = str(button.get("text") or "").strip()
+				else:
+					continue
+				if label:
+					labels.append(label)
+			if labels:
+				rows.append(labels)
+		return {"keyboard": rows} if rows else None
+	if "inline_keyboard" in reply_markup:
+		rows = []
+		for row in reply_markup.get("inline_keyboard") or []:
+			if not isinstance(row, list):
+				continue
+			cleaned = []
+			for button in row:
+				if not isinstance(button, dict):
+					continue
+				text = str(button.get("text") or "").strip()
+				if not text:
+					continue
+				item: Dict[str, Any] = {"text": text}
+				callback = button.get("callback_data")
+				url = button.get("url")
+				if callback:
+					item["callback_data"] = str(callback)
+				elif url:
+					item["url"] = str(url)
+				cleaned.append(item)
+			if cleaned:
+				rows.append(cleaned)
+		return {"inline_keyboard": rows} if rows else None
+	if reply_markup.get("remove_keyboard"):
+		return {"remove_keyboard": True}
+	return None
+
+
 class BaleProvider:
+	# بله یک فهرست فرمان برای همهٔ کاربران دارد؛ language_code را نمی‌پذیرد.
+	command_menu_is_global = True
+
 	def __init__(self, *, bot_token: str | None = None) -> None:
 		self._env_settings = get_settings()
 		self.bot_token = bot_token or getattr(self._env_settings, "bale_bot_token", None)
@@ -41,8 +99,9 @@ class BaleProvider:
 		}
 		if parse_mode:
 			data["parse_mode"] = parse_mode
-		if reply_markup:
-			data["reply_markup"] = reply_markup
+		markup = bale_reply_markup(reply_markup)
+		if markup:
+			data["reply_markup"] = markup
 		body = json.dumps(data, ensure_ascii=False).encode("utf-8")
 		req = request.Request(url, data=body, method="POST")
 		req.add_header("Content-Type", "application/json")
@@ -216,17 +275,14 @@ class BaleProvider:
 		language_code: str | None = None,
 		scope: dict[str, Any] | None = None,
 	) -> bool:
-		"""ثبت دستورات منوی / در بله (API مشابه تلگرام)."""
+		"""ثبت دستورات منوی /. بله scope و language_code تلگرام را ندارد."""
+		del language_code, scope
 		if not self.is_configured():
 			return False
 		token = self.bot_token
 		assert token
 		url = f"{BALE_API_BASE}/bot{token}/setMyCommands"
 		payload: Dict[str, Any] = {"commands": commands}
-		if language_code:
-			payload["language_code"] = language_code
-		if scope:
-			payload["scope"] = scope
 		body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
 		req = request.Request(url, data=body, method="POST")
 		req.add_header("Content-Type", "application/json")

@@ -238,11 +238,24 @@ def bot_commands_for_locale(locale: str) -> List[Dict[str, str]]:
 	return out
 
 
+_global_command_menu_ready = False
+
+
+def reset_global_command_menu_state() -> None:
+	global _global_command_menu_ready
+	_global_command_menu_ready = False
+
+
 def register_messenger_bot_commands(provider: Any) -> bool:
-	"""ثبت منوی دستور / برای کاربران همهٔ زبان‌ها (تلگرام و بله)."""
+	"""ثبت منوی دستور / . تلگرام به ازای هر زبان؛ بله فقط یک فهرست سراسری."""
 	fn = getattr(provider, "set_my_commands", None)
 	if not callable(fn):
 		return False
+	if getattr(provider, "command_menu_is_global", False):
+		try:
+			return bool(fn(bot_commands_for_locale(MESSENGER_DEFAULT_LOCALE)))
+		except Exception:
+			return False
 	ok = True
 	# پیش‌فرض بدون language_code = همه؛ سپس زبان‌های رایج
 	targets: Sequence[Optional[str]] = (None, "fa", "en", "ar", "tr")
@@ -260,3 +273,16 @@ def register_messenger_bot_commands(provider: Any) -> bool:
 		except Exception:
 			ok = False
 	return ok
+
+
+def ensure_global_command_menu(provider: Any) -> bool:
+	"""یک‌بار فهرست فرمان بله را ثبت می‌کند تا /chat و بقیه در منو بیایند."""
+	global _global_command_menu_ready
+	if not getattr(provider, "command_menu_is_global", False):
+		return False
+	if _global_command_menu_ready:
+		return True
+	if register_messenger_bot_commands(provider):
+		_global_command_menu_ready = True
+		return True
+	return False

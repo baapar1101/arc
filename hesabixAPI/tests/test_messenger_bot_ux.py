@@ -8,12 +8,16 @@ from app.services.messenger_bot_ux import (
 	MESSENGER_DEFAULT_LOCALE,
 	action_from_command,
 	bot_commands_for_locale,
+	ensure_global_command_menu,
 	help_text,
 	home_action_from_text,
+	button_label,
 	home_reply_keyboard,
 	persist_messenger_locale,
 	register_messenger_bot_commands,
+	reset_global_command_menu_state,
 )
+from app.services.providers.bale_provider import bale_reply_markup
 from app.services.telegram_ai_chat_text import telegram_locale_from
 
 
@@ -68,6 +72,52 @@ def test_home_keyboard_hides_crm_without_access():
 def test_bot_commands_include_ai_and_crm():
 	cmds = {c["command"] for c in bot_commands_for_locale("fa")}
 	assert {"start", "menu", "help", "chat", "reports", "plans", "crm", "settings"} <= cmds
+
+
+def test_bale_reply_keyboard_drops_telegram_only_fields():
+	bar = home_reply_keyboard("fa", has_crm=False, has_tickets=False, has_admin=False)
+	sent = bale_reply_markup(bar)
+	assert sent is not None
+	assert "resize_keyboard" not in sent
+	assert "is_persistent" not in sent
+	labels = [label for row in sent["keyboard"] for label in row]
+	for action in ("chat", "reports", "plans", "sessions"):
+		assert button_label("fa", action) in labels
+	assert all(isinstance(label, str) for label in labels)
+
+
+def test_bale_inline_menu_keeps_ai_callbacks():
+	markup = bale_reply_markup({
+		"inline_keyboard": [
+			[{"text": "💬 گفت‌وگو با AI", "callback_data": "menu:chat"}],
+			[{"text": "📊 گزارش‌های سریع", "callback_data": "menu:reports"}],
+			[{"text": "💳 پلن‌های هوش مصنوعی", "callback_data": "menu:plans"}],
+			[{"text": "📋 جلسات من", "callback_data": "menu:sessions"}],
+		]
+	})
+	data = [b["callback_data"] for row in markup["inline_keyboard"] for b in row]
+	assert data == ["menu:chat", "menu:reports", "menu:plans", "menu:sessions"]
+
+
+def test_bale_command_menu_registers_once_with_ai_commands():
+	reset_global_command_menu_state()
+	calls = []
+
+	class P:
+		command_menu_is_global = True
+
+		def set_my_commands(self, commands, language_code=None, scope=None):
+			calls.append((language_code, [c["command"] for c in commands]))
+			return True
+
+	assert register_messenger_bot_commands(P()) is True
+	assert len(calls) == 1
+	assert calls[0][0] is None
+	assert {"chat", "reports", "plans", "sessions", "menu"} <= set(calls[0][1])
+	assert ensure_global_command_menu(P()) is True
+	assert ensure_global_command_menu(P()) is True
+	assert len(calls) == 2
+	reset_global_command_menu_state()
 
 
 def test_register_commands_calls_provider_per_language():
