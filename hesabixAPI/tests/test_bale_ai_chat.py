@@ -212,3 +212,12 @@ def test_crm_callback_goes_to_shared_handler(monkeypatch):
 	)
 	assert captured["callback"][0]["data"] == "crm:start"
 	assert captured["message"] == []
+
+
+def test_bale_download_url_accepts_cdn_and_relative_paths():
+	from app.services.providers.bale_provider import BALE_API_BASE, BaleProvider
+
+	provider = BaleProvider(bot_token="tok")
+	assert provider._download_url("file_1.oga") == f"{BALE_API_BASE}/file/bottok/file_1.oga"
+	assert provider._download_url("https://cdn.bale.ai/x.oga") == "https://cdn.bale.ai/x.oga"
+	assert provider._download_url("../secret") is None

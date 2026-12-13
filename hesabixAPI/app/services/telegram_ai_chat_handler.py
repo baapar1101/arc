@@ -520,6 +520,13 @@ async def handle_voice_message(
 		return True
 	try:
 		data, _path = download_bot_file(service.telegram_provider, media.file_id)
+	except Exception as e:
+		logger.error("messenger voice download failed: %s", e, exc_info=True)
+		return service.telegram_provider.send_text(
+			chat_id=service.chat_id,
+			text=tr.t("TG_MEDIA_FAILED", default="❌ Could not download the file. Please try again."),
+		)
+	try:
 		result = await transcribe_messenger_audio(
 			service.db,
 			int(active.business_id),
@@ -527,7 +534,7 @@ async def handle_voice_message(
 			language=service.locale,
 		)
 	except Exception as e:
-		logger.error("messenger voice failed: %s", e, exc_info=True)
+		logger.error("messenger voice stt failed: %s", e, exc_info=True)
 		return service.telegram_provider.send_text(
 			chat_id=service.chat_id,
 			text=tr.t("TG_VOICE_FAILED", default="❌ Could not transcribe the voice message. Please type instead."),

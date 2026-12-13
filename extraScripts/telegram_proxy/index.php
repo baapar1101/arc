@@ -9,6 +9,7 @@ declare(strict_types=1);
  *   - این فایل را روی هاست PHP خود (با mod_php یا FPM) قرار دهید.
  *   - درخواست‌ها:
  *       POST /telegram/send   → بدنه JSON شامل { "method": "sendMessage", "payload": {...} }
+ *       POST /telegram/file   → بدنه JSON شامل { "file_path": "..." } از خروجی getFile
  *       POST /telegram/webhook → همان payload دریافتی از تلگرام را ارسال کنید.
  *   - هدر X-Proxy-Key در صورت تنظیم، برای احراز استفاده می‌شود.
  */

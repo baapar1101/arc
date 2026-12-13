@@ -319,18 +319,27 @@ class BaleProvider:
 			logger.error("bale_get_file_exception", error=str(exc))
 			return {}
 
-	def download_file(self, file_path: str) -> bytes:
-		path = str(file_path or "").lstrip("/")
-		if not self.is_configured() or not path or ".." in path:
-			return b""
+	def _download_url(self, file_path: str) -> str | None:
+		raw = str(file_path or "").strip()
+		if not raw or ".." in raw:
+			return None
+		if raw.startswith("https://") or raw.startswith("http://"):
+			return raw
 		token = self.bot_token
 		assert token
-		url = f"{BALE_API_BASE}/file/bot{token}/{path}"
+		return f"{BALE_API_BASE}/file/bot{token}/{raw.lstrip('/')}"
+
+	def download_file(self, file_path: str) -> bytes:
+		if not self.is_configured():
+			return b""
+		url = self._download_url(file_path)
+		if not url:
+			return b""
 		try:
-			with httpx.Client(timeout=30.0) as client:
+			with httpx.Client(timeout=30.0, follow_redirects=True) as client:
 				resp = client.get(url)
 			if resp.status_code != 200:
-				logger.warning("bale_download_file_http", status=resp.status_code)
+				logger.warning("bale_download_file_http", status=resp.status_code, host=str(resp.url.host if resp.url else ""))
 				return b""
 			return resp.content or b""
 		except Exception as exc:

@@ -175,6 +175,52 @@ def test_intermediary_bypasses_env_proxy(monkeypatch):
 	assert captured["key"] == "secret"
 
 
+def test_intermediary_file_download_falls_back_to_local_proxy(monkeypatch):
+	provider = TelegramProvider(
+		bot_token="123:abc",
+		proxy_config={
+			"mode": TELEGRAM_OUTBOUND_INTERMEDIARY,
+			"base_url": "https://eucdn.example",
+			"api_key": "secret",
+			"local_proxy_url": "http://127.0.0.1:10809",
+		},
+	)
+	calls = []
+
+	def fake_open(self, req, timeout=10, *, proxies=None):
+		calls.append({"url": req.full_url, "proxies": dict(proxies or {}), "timeout": timeout})
+
+		class _Resp:
+			status = 200
+
+			def read(self):
+				return b"OGGDATA"
+
+			def getcode(self):
+				return 200
+
+			def __enter__(self):
+				return self
+
+			def __exit__(self, *args):
+				return False
+
+		if "/telegram/file" in req.full_url:
+			from urllib.error import HTTPError
+			from io import BytesIO
+
+			raise HTTPError(req.full_url, 404, "Not Found", hdrs=None, fp=BytesIO(b"missing"))
+		return _Resp()
+
+	monkeypatch.setattr(TelegramProvider, "_open_url", fake_open)
+	data = provider.download_file("voice/file_1.oga")
+	assert data == b"OGGDATA"
+	assert calls[0]["url"] == "https://eucdn.example/telegram/file"
+	assert calls[0]["proxies"] == {}
+	assert calls[1]["url"] == "https://api.telegram.org/file/bot123:abc/voice/file_1.oga"
+	assert calls[1]["proxies"] == {"http": "http://127.0.0.1:10809", "https": "http://127.0.0.1:10809"}
+
+
 def test_direct_uses_telegram_without_proxy(monkeypatch):
 	monkeypatch.setenv("https_proxy", "http://env-proxy.example:9")
 	provider = TelegramProvider(bot_token="123:abc", proxy_config={"mode": TELEGRAM_OUTBOUND_DIRECT})
