@@ -1941,3 +1941,41 @@ No latest query errors.
 - Next authorized step: verify Handoff commit and readback, then inspect exact code SHA CI and Clean Schema #260 job logs/receipt; if failure, diagnose exact failing assertion/SQLSTATE and only correct the approved test file if warranted without weakening invariants or changing services/schema/migration/workflow. If successful, extract actual three new receipt fields, verify original five actions/two intents, related RLS counters, no-replay and false live provider delivery flag and cleanup PASS marker. Record actual outcomes in Handoff. Additional files or operational actions require separate authorization.
 - Environment: existing CI disposable PostgreSQL 17 research fixture only; no provider network calls, real DB operations, schema/migration edits, PR state changes, merge, deployment, staging or Production changes. Historical equivalence, migration history, reference completeness, live bootstrap and actual provider delivery remain unqualified; operational Neon/Redis/Vercel unverified. No secrets recorded. This checkpoint changes only the Markdown; previous content retained; new documentation commit SHA and exact timestamp are in GitHub history.
 
+
+
+---
+
+## Checkpoint 74 — exact code CI still in progress (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 73's CI snapshot only; approved implementation and earlier history retained.**
+
+- Objective: verify continuity and actual qualification status of the three new integrated restricted-role notification cases. Read exact Handoff blob `4969d66764f04c14facf1322e0f93c3163c1b439`; repository pull/push/admin=true, not archived, branch protection=false. HEAD `083637a5d0d470849afa65a0293fd643928b87ae` verified; commit inventory contains only this Markdown. PR #15 open, draft, unmerged, head matched verified HEAD, base feature/vercel-backend. No new code work to backfill.
+- Last test code commit remains [f19d7105bb06cca0ed97538a7ac6c106fed1cae3](https://github.com/baapar1101/arc/commit/f19d7105bb06cca0ed97538a7ac6c106fed1cae3); no additional edits, independent local tests or syntax compilation in this turn. Previous exact code readback and scope approval remain documented in checkpoint 73. No new approvals needed to inspect existing CI; no expansion of scope or operational authorization inferred.
+- Actual pull_request CI recheck, tracked separately for code and documentation SHA:
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| f19d710 | Distribution Flutter regression | [#490](https://github.com/baapar1101/arc/actions/runs/49079982345) | in_progress | pending |
+| f19d710 | ARC clean schema research rehearsal | [#260](https://github.com/baapar1101/arc/actions/runs/49079982347) | in_progress | pending |
+| f19d710 | ARC CRM recovery UI research | [#94](https://github.com/baapar1101/arc/actions/runs/49079982337) | in_progress | pending |
+| f19d710 | Distribution reconciliation | [#499](https://github.com/baapar1101/arc/actions/runs/49079982339) | completed | success |
+| 083637a | ARC CRM recovery UI research | [#95](https://github.com/baapar1101/arc/actions/runs/49080060016) | in_progress | pending |
+| 083637a | Distribution reconciliation | [#500](https://github.com/baapar1101/arc/actions/runs/49080060015) | in_progress | pending |
+| 083637a | Distribution Flutter regression | [#491](https://github.com/baapar1101/arc/actions/runs/49080060037) | in_progress | pending |
+| 083637a | ARC clean schema research rehearsal | [#261](https://github.com/baapar1101/arc/actions/runs/49080060017) | in_progress | pending |
+
+No push runs returned for either SHA in initial check. Clean Schema #260 job 150972553061 latest observed status: in_progress / pending. Steps:
+
+- Set up job: completed / success
+- Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262: completed / success
+- Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065: completed / success
+- Verify exact source, exclude archive and install dependencies: completed / success
+- Rehearse model schema on disposable loopback PostgreSQL: in_progress / pending
+- Upload qualified structural manifest: pending / pending
+- Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065: pending / pending
+- Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262: pending / pending
+
+- No final test receipt or completed PASS marker observed. New fields crm_full_rls_truthy_notification_refused_verified, crm_full_rls_lost_ack_notification_no_replay_verified, crm_full_rls_fresh_revoked_notification_no_effect_verified remain unqualified at runtime. Do not interpret a source assertion or successful setup as executed test evidence. CI for the new documentation commit is unverified at recording.
+- Next permitted step: once #260 completes, inspect actual decoded job logs, locate JSON receipt and final PASS marker (or exact failing assertion/SQLSTATE), verify three new fields plus existing five scheduler actions/two dispatcher intents, related RLS counters, no-replay, cleanup and false live-provider flag. If failed, diagnose before changing anything; only test-file corrections within the prior express approval may be considered, and respect current explicit path restrictions. No unrelated development or repeated claim of implementation progress while CI is running. Track the exact code SHA, not a moving docs-only head.
+- Environment remains disposable PostgreSQL 17 research fixture only. Live provider delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified. Neon/Redis/Vercel/staging/production unverified. No live database/provider access, PR modification, schema/migration edits, merge, deployment or production changes. Only this Markdown updated; no secrets recorded; prior history preserved. Commit and read back exact content; its SHA/time are in GitHub history.
+
