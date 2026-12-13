@@ -25,6 +25,7 @@ from app.core.responses import ApiError
 from app.core.settings import get_settings
 import time
 
+from app.services.voice.voice_handoff import offer_sentence, save_handoff
 from app.services.voice.voice_speak import voice_utterance
 from app.services.voice.vad import VadEndpointing, VadConfig
 from app.services.voice.tts import TTSConfig, TextChunker, StreamingTTS
@@ -309,6 +310,43 @@ async def ai_voice_ws(websocket: WebSocket):
 		else:
 			await websocket.send_bytes(pcm_frame)
 
+	async def _speak_pipeline_text(spoken: str) -> None:
+		"""پاسخ کوتاه مسیر جایگزین، بدون یک دور تازهٔ عامل."""
+		body = (spoken or "").strip()
+		if not body or tts is None:
+			return
+		text_chunker.reset()
+		cancel_event.clear()
+		await send_event({"type": "voice_status", "phase": "speaking"})
+		pieces = text_chunker.push(body)
+		tail = text_chunker.flush()
+		if tail:
+			pieces.append(tail)
+		try:
+			for piece in pieces:
+				async for pcm_frame in tts.synthesize_stream_pcm16(
+					text=piece, cancel_event=cancel_event
+				):
+					await _send_audio_frame(pcm_frame, None)
+		except Exception:
+			logger.exception("voice_short_reply_failed")
+		if session_id is not None:
+			try:
+				with get_db_session() as db_short:
+					db_short.add(
+						AIChatMessage(
+							session_id=int(session_id),
+							role=MessageRole.ASSISTANT.value,
+							content=body,
+							tokens_used=0,
+						)
+					)
+					db_short.commit()
+			except Exception:
+				logger.exception("voice_short_reply_persist_failed")
+		await send_event({"type": "voice_status", "phase": "listening"})
+		await send_event({"type": "assistant_done", "text": body})
+
 	async def _handle_utterance(utterance_pcm: bytes) -> None:
 		nonlocal currently_speaking, last_activity_time
 		last_activity_time = time.time()
@@ -361,6 +399,14 @@ async def ai_voice_ws(websocket: WebSocket):
 			await send_event({"type": "error", "error": "EMPTY_TRANSCRIPT", "message": tr.t("VOICE_EMPTY_TRANSCRIPT", default="No speech could be recognized")})
 			return
 
+		from app.services.voice.realtime_agent import _linked_for, _pending_reply
+
+		if session_id is not None:
+			pending_voice = _pending_reply(user=user, session_id=int(session_id), text=text)
+			if pending_voice is not None:
+				await _speak_pipeline_text(pending_voice["speak"])
+				return
+
 		messages: list[dict[str, Any]]
 		with get_db_session() as db_utterance:
 			ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db_utterance)
@@ -402,6 +448,7 @@ async def ai_voice_ws(websocket: WebSocket):
 		text_chunker.reset()
 
 		accumulated_text = ""
+		voice_stop_reason = ""
 		voice_citations: list[dict[str, Any]] = []
 		final_usage: dict[str, Any] | None = None
 		assistant_audio_capture: bytearray | None = bytearray() if collect_data_opt_in else None
@@ -423,6 +470,9 @@ async def ai_voice_ws(websocket: WebSocket):
 					execution_mode=execution_mode,
 					user_query=text,
 					approve_writes=False,
+					channel="voice",
+					exploration_mode="off",
+					iteration_cap=2,
 				):
 					if cancel_event.is_set():
 						await send_event({"type": "cancelled"})
@@ -444,13 +494,45 @@ async def ai_voice_ws(websocket: WebSocket):
 							voice_citations = [
 								item for item in raw_cites if isinstance(item, dict)
 							]
+						budget = chunk.get("agent_budget")
+						if isinstance(budget, dict) and budget.get("stop_reason"):
+							voice_stop_reason = str(budget.get("stop_reason") or "")
 						break
 
 				uttered = voice_utterance(accumulated_text)
-				accumulated_text = uttered.display or uttered.speak
-				if not cancel_event.is_set() and uttered.speak:
+				speak_text = uttered.speak
+				display_text = uttered.display or speak_text
+				incomplete = voice_stop_reason in {
+					"wall_clock",
+					"max_iterations",
+					"diminishing_returns",
+					"token_budget",
+				}
+				if session_id is not None and (uttered.offer_delivery or incomplete):
+					sentence = offer_sentence(_linked_for(user))
+					if sentence:
+						save_handoff(
+							int(session_id),
+							{
+								"user_id": int(user.id),
+								"business_id": int(business_id),
+								"session_id": int(session_id),
+								"request_text": text,
+								"full_text": display_text,
+								"summary": speak_text,
+								"incomplete": incomplete,
+								"locale": locale,
+								"execution_mode": execution_mode,
+								"request_model": request_model,
+								"api_key_id": int(api_key_id or 0),
+							},
+						)
+						speak_text = f"{speak_text} {sentence}".strip()
+						display_text = f"{display_text}\n\n{sentence}".strip()
+				accumulated_text = display_text
+				if not cancel_event.is_set() and speak_text:
 					await send_event({"type": "voice_status", "phase": "speaking"})
-					pieces = text_chunker.push(uttered.speak)
+					pieces = text_chunker.push(speak_text)
 					tail = text_chunker.flush()
 					if tail:
 						pieces.append(tail)

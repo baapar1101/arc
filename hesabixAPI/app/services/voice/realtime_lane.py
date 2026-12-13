@@ -82,9 +82,13 @@ class RealtimeLane:
 		self._transcript: list[str] = []
 		self._pending_display = ""
 		self._pending_citations: list[dict[str, Any]] = []
+		self._io_lock = asyncio.Lock()
+		self._response_open = False
+		self._ready_call: tuple[str, dict[str, Any]] | None = None
+		self._tool_tasks: set[asyncio.Task] = set()
 
 	async def configure(self, model: str) -> None:
-		await self._socket.send_json(
+		await self._send_upstream(
 			session_update_payload(instructions=voice_instructions(), model=model)
 		)
 
@@ -97,7 +101,7 @@ class RealtimeLane:
 		upstream = self._up.push(pcm16)
 		if not upstream:
 			return
-		await self._socket.send_json(
+		await self._send_upstream(
 			{
 				"type": "input_audio_buffer.append",
 				"audio": base64.b64encode(upstream).decode("ascii"),
@@ -108,8 +112,8 @@ class RealtimeLane:
 		if self._closed:
 			return
 		try:
-			await self._socket.send_json({"type": "response.cancel"})
-			await self._socket.send_json({"type": "input_audio_buffer.clear"})
+			await self._send_upstream({"type": "response.cancel"})
+			await self._send_upstream({"type": "input_audio_buffer.clear"})
 		except Exception:
 			logger.debug("realtime_barge_failed", exc_info=True)
 
@@ -141,16 +145,22 @@ class RealtimeLane:
 	async def _on_upstream(self, event: dict[str, Any]) -> None:
 		kind = str(event.get("type") or "")
 		if kind == "response.created":
-			await self._begin_response(play=self._play_next)
-			self._play_next = False
+			async with self._io_lock:
+				self._response_open = True
+				play = self._play_next
+				self._play_next = False
+			await self._begin_response(play=play)
 			return
 		if "function_call" in kind:
-			self._drop_held_audio()
 			if kind == "response.function_call_arguments.done":
-				await self._finish_tool(event)
+				self._spawn_tool(event)
 			return
 		if kind == "response.done":
+			async with self._io_lock:
+				self._response_open = False
 			await self._finish_response()
+			async with self._io_lock:
+				await self._submit_ready()
 			return
 		if kind in {"response.output_audio.delta", "response.audio.delta"}:
 			await self._take_audio(event.get("delta"))
@@ -194,6 +204,11 @@ class RealtimeLane:
 				}
 			)
 
+	def _spawn_tool(self, event: dict[str, Any]) -> None:
+		task = asyncio.create_task(self._finish_tool(event))
+		self._tool_tasks.add(task)
+		task.add_done_callback(self._tool_tasks.discard)
+
 	async def _finish_tool(self, event: dict[str, Any]) -> None:
 		call_id = str(event.get("call_id") or "")
 		name = str(event.get("name") or "")
@@ -208,29 +223,26 @@ class RealtimeLane:
 				request_text = str(parsed.get("request") or "").strip()
 		except json.JSONDecodeError:
 			request_text = ""
-		self._drop_held_audio()
 		if name != "ask_hesabix":
 			output = {"speak": "این کار از مسیر صوت انجام نمی‌شود.", "ok": False}
 		else:
-			output = await self._on_tool(request_text)
-		display = str(output.get("display") or output.get("speak") or "").strip()
-		cites = output.get("citations")
-		self._pending_display = display
-		self._pending_citations = (
-			[item for item in cites if isinstance(item, dict)] if isinstance(cites, list) else []
-		)
-		self._play_next = bool(display)
-		await self._socket.send_json(
-			{
-				"type": "conversation.item.create",
-				"item": {
-					"type": "function_call_output",
-					"call_id": call_id,
-					"output": json.dumps(output, ensure_ascii=False),
-				},
-			}
-		)
-		await self._socket.send_json({"type": "response.create"})
+			try:
+				output = await self._on_tool(request_text)
+			except Exception:
+				logger.exception("realtime_tool_failed")
+				output = {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم."}
+		if not isinstance(output, dict):
+			output = {"ok": False, "speak": "الان نتوانستم کار را انجام بدهم."}
+		async with self._io_lock:
+			display = str(output.get("display") or output.get("speak") or "").strip()
+			cites = output.get("citations")
+			self._pending_display = display
+			self._pending_citations = (
+				[item for item in cites if isinstance(item, dict)] if isinstance(cites, list) else []
+			)
+			self._ready_call = (call_id, output)
+			if not self._response_open:
+				await self._submit_ready()
 
 	async def _begin_response(self, *, play: bool) -> None:
 		self._mode = "play" if play else "hold"
@@ -243,22 +255,48 @@ class RealtimeLane:
 		self._pending_citations = []
 		await self._send_event({"type": "voice_status", "phase": "speaking"})
 
-	def _drop_held_audio(self) -> None:
-		self._mode = "drop"
-		self._audio_hold.clear()
-		self._transcript.clear()
+	async def _submit_ready(self) -> None:
+		"""خروجی ابزار را فقط وقتی پاسخ فعلی تمام شده بفرست. قفل باید گرفته باشد."""
+		if self._closed or not self._ready_call:
+			return
+		call_id, output = self._ready_call
+		self._ready_call = None
+		self._play_next = bool(self._pending_display)
+		spoken = {
+			"ok": bool(output.get("ok", True)),
+			"speak": str(output.get("speak") or ""),
+			"awaiting_approval": bool(output.get("awaiting_approval")),
+		}
+		try:
+			await self._socket.send_json(
+				{
+					"type": "conversation.item.create",
+					"item": {
+						"type": "function_call_output",
+						"call_id": call_id,
+						"output": json.dumps(spoken, ensure_ascii=False),
+					},
+				}
+			)
+			await self._socket.send_json({"type": "response.create"})
+		except Exception:
+			logger.info("voice_tool_output_not_sent")
+
+	async def _send_upstream(self, payload: dict[str, Any]) -> None:
+		if self._closed:
+			return
+		async with self._io_lock:
+			if self._closed:
+				return
+			await self._socket.send_json(payload)
 
 	async def _take_audio(self, delta: Any) -> None:
-		if self._mode == "drop" or not isinstance(delta, str) or not delta:
+		if not isinstance(delta, str) or not delta:
 			return
 		raw = base64.b64decode(delta)
 		pcm = self._down.push(raw)
-		if not pcm:
-			return
-		if self._mode == "play":
+		if pcm:
 			await self._send_pcm(pcm)
-			return
-		self._audio_hold.extend(pcm)
 
 	async def _finish_response(self) -> None:
 		heard = "".join(self._transcript).strip()

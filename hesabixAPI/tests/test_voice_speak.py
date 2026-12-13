@@ -26,3 +26,20 @@ def test_voice_drops_leading_progress_when_there_is_no_heading():
 	uttered = voice_utterance(raw)
 	assert uttered.speak.startswith("مانده صندوق")
 	assert "می‌گیرم" not in uttered.speak
+	assert uttered.offer_delivery is False
+
+
+def test_voice_keeps_a_table_on_screen_and_speaks_the_summary():
+	raw = (
+		"## خلاصه\n"
+		"دو ردیف بدهی.\n\n"
+		"| نام | مبلغ |\n"
+		"| --- | --- |\n"
+		"| الف | ۱۰۰۰ |\n"
+	)
+	uttered = voice_utterance(raw)
+	assert "دو ردیف" in uttered.speak
+	assert "الف" not in uttered.speak
+	assert "|" not in uttered.speak
+	assert "| نام |" in uttered.display
+	assert uttered.offer_delivery is True

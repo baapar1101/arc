@@ -2138,6 +2138,16 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 use_function_calling, effective_user_query, messages
             ),
         )
+        # تماس زنده نباید چند دقیقه در حلقهٔ اکتشاف بماند. سقف را پایین می‌آوریم
+        # و کار طولانی را به صف پس‌زمینه می‌سپاریم.
+        if (channel or "") == "voice":
+            budget.wall_clock_sec = min(float(budget.wall_clock_sec or 45.0), 45.0)
+            budget.max_iterations = min(int(budget.max_iterations or 2), 2)
+            budget.base_max_iterations = budget.max_iterations
+            budget.max_extensions = 0
+            budget.absolute_max_iterations = budget.max_iterations
+            if reasoning_effort:
+                reasoning_effort = "low"
 
         observation_store: Optional[ObservationStore] = (
             ObservationStore() if exploration_enabled else None
