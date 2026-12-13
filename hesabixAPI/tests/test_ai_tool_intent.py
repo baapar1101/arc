@@ -124,6 +124,19 @@ def test_query_expects_tool_use_short_followup_with_history():
     assert query_expects_tool_use("انجامش بده", history) is True
 
 
+def test_query_expects_tool_use_multimodal_history_does_not_crash():
+    history = [
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "بررسی مالی از ۳ ماه گذشته انجام بده"},
+                {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,abc"}},
+            ],
+        },
+    ]
+    assert query_expects_tool_use("انجامش بده", history) is True
+
+
 def test_plan_tools_union_survives_intent_without_plan_keywords():
     from app.services.ai.ai_session_todo_service import SESSION_TODO_TOOL_NAMES
 

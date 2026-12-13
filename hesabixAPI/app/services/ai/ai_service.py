@@ -854,11 +854,13 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
     
     @staticmethod
     def _last_user_query(messages: List[Dict[str, Any]]) -> Optional[str]:
+        from app.services.ai.ai_tool_intent import message_content_text
+
         for m in reversed(messages):
             if m.get("role") == "user":
-                content = m.get("content")
-                if isinstance(content, str) and content.strip():
-                    return content.strip()
+                text = message_content_text(m.get("content"))
+                if text:
+                    return text
         return None
 
     def _resolve_chat_language(

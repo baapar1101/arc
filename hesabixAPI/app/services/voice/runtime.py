@@ -86,7 +86,7 @@ def _pick_model(
 def _credential(db: Session, provider: str) -> tuple[str, Optional[str]]:
 	legacy = AIConfigRepository(db).get_active_config()
 	_ptype, api_key, api_base, _fce = resolve_provider_connection(
-		db, provider, legacy_config=legacy
+		db, provider, legacy_config=legacy, require_active=False
 	)
 	return api_key, api_base
 

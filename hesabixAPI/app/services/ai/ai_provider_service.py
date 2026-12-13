@@ -72,12 +72,18 @@ def resolve_provider_connection(
     provider_type: str,
     *,
     legacy_config: Optional[AIConfig] = None,
+    require_active: bool = True,
 ) -> Tuple[str, str, Optional[str], bool]:
     """
     برگرداندن: (provider_type, api_key_plain, api_base_url, function_calling_enabled)
+
+    ``require_active=False`` برای STT/TTS است: کلید ذخیرهٔ Custom/OpenAI حتی اگر
+    مدل چت فعال Grok باشد باید برای Whisper پارس‌پک قابل استفاده بماند.
     """
     repo = AIProviderCredentialRepository(db)
     cred = repo.get_active_by_provider(provider_type)
+    if (not cred or not cred.api_key) and not require_active:
+        cred = repo.get_by_provider(provider_type)
     if cred and cred.api_key:
         api_key = decrypt_api_key(cred.api_key)
         if api_key:
