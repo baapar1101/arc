@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, AsyncGenerator, Dict, List, Optional, Sequence
 
-from app.core.json_safe import json_safe_value
+from app.core.json_safe import json_dumps_safe, json_safe_value
 from app.core.responses import ApiError
 from app.services.ai.ai_agent_run import (
     AGENT_RUN_PHASE_AGENT_LOOP,
@@ -424,6 +424,29 @@ def _format_history(messages: Sequence[Dict[str, Any]]) -> str:
     return "\n\n".join(lines)
 
 
+def _format_approved_write_calls(
+    approved_write_calls: Optional[Sequence[Dict[str, Any]]],
+) -> str:
+    lines: List[str] = []
+    for op in approved_write_calls or []:
+        if not isinstance(op, dict):
+            continue
+        fn = str(op.get("function") or "").strip()
+        if not fn:
+            continue
+        args = op.get("arguments") if isinstance(op.get("arguments"), dict) else {}
+        lines.append(f"- {fn} {json_dumps_safe(args)}")
+    if not lines:
+        return (
+            "Call run_hesabix_tool again with the approved function name and arguments. "
+            "Do not invent a different write."
+        )
+    return (
+        "Approved writes to execute now (use these exact names and JSON arguments):\n"
+        + "\n".join(lines)
+    )
+
+
 def build_grok_prompt(
     *,
     system_text: str,
@@ -431,6 +454,7 @@ def build_grok_prompt(
     user_query: str,
     resume: bool,
     approve_writes: bool,
+    approved_write_calls: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> str:
     parts = [_CATALOG_INSTRUCTIONS.strip()]
     system_text = (system_text or "").strip()
@@ -438,10 +462,7 @@ def build_grok_prompt(
         parts.append(system_text)
     if approve_writes:
         parts.append(SILENT_WRITE_APPROVAL_LLM_TURN)
-        parts.append(
-            "Call run_hesabix_tool again with the approved function name and arguments. "
-            "Do not invent a different write."
-        )
+        parts.append(_format_approved_write_calls(approved_write_calls))
         return "\n\n".join(parts)
     if resume:
         parts.append("Continue this conversation. The latest user message is:")
@@ -592,6 +613,7 @@ async def stream_grok_build_chat(
         user_query=effective_user_query or user_query or "",
         resume=bool(resume_id),
         approve_writes=bool(approve_writes),
+        approved_write_calls=approved_write_calls,
     )
     if attached_files:
         prompt += (

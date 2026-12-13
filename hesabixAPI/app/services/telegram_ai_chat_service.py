@@ -34,7 +34,13 @@ from app.services.telegram_ai_chat_text import (
 	telegram_approval_inline_rows,
 	tg_t,
 )
-from app.services.ai.ai_write_guard import extract_pending_approval_ops
+from app.services.ai.ai_execution_policy import resolve_execution_mode
+from app.services.ai.ai_write_guard import (
+	extract_pending_approval_ops,
+	pending_approvals_from_history,
+	write_function_label,
+	APPROVAL_LOOKUP_STATUS_OK,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -329,6 +335,14 @@ class MessengerAIChatService:
 			business_id=int(business_id),
 		)
 
+	def _execution_mode_for_session(self, session_id: int | None) -> str:
+		if not session_id:
+			return resolve_execution_mode(None)
+		ai_session = self.ai_chat_repo.get_by_id(int(session_id))
+		return resolve_execution_mode(
+			getattr(ai_session, "execution_mode", None) if ai_session else None
+		)
+
 	def _require_active_session(self, user_context: AuthContext):
 		active_session = self.session_repo.get_active_session(self.user_id, self.chat_id)
 		if not active_session or not active_session.session_id or not active_session.business_id:
@@ -425,7 +439,7 @@ class MessengerAIChatService:
 				use_function_calling=True,
 				session_business_id=active_session.business_id,
 				session_id=active_session.session_id,
-				execution_mode="supervised",
+				execution_mode=self._execution_mode_for_session(active_session.session_id),
 				approve_writes=False,
 				channel=self.ai_channel,
 			)
@@ -602,29 +616,21 @@ class MessengerAIChatService:
 			)
 
 		from adapters.db.models.ai_chat_message import AIChatMessage, MessageRole
-		import json
+		from app.services.ai.ai_db_helpers import run_ai_registry_function
 
-		last_assistant = (
-			self.db.query(AIChatMessage)
-			.filter(
-				AIChatMessage.session_id == active_session.session_id,
-				AIChatMessage.role == MessageRole.ASSISTANT.value,
-			)
-			.order_by(AIChatMessage.created_at.desc())
-			.first()
+		previous_messages = self.ai_message_repo.get_session_messages(
+			active_session.session_id,
+			limit=50,
 		)
-		if not last_assistant or not last_assistant.function_results:
+		pending_ops, lookup = pending_approvals_from_history(previous_messages)
+		if lookup != APPROVAL_LOOKUP_STATUS_OK:
 			return self.telegram_provider.send_text(
 				chat_id=self.chat_id,
 				text=self._t("TG_APPROVAL_EXPIRED", "❌ This approval card has expired. Send the request again."),
 			)
-		try:
-			stored = json.loads(last_assistant.function_results)
-		except (TypeError, ValueError, json.JSONDecodeError):
-			stored = {}
 		matched = [
 			op
-			for op in extract_pending_approval_ops(stored)
+			for op in pending_ops
 			if str(op.get("approval_id") or "") == aid
 		]
 		if not matched:
@@ -634,19 +640,7 @@ class MessengerAIChatService:
 			)
 
 		send_messenger_typing(self.telegram_provider, self.chat_id)
-		confirm_text = "The user approved the operation from Telegram. Execute the approved operation."
-		previous_messages = self.ai_message_repo.get_session_messages(
-			active_session.session_id,
-			limit=50,
-		)
-		messages = []
-		for msg in previous_messages:
-			messages.append({
-				"role": msg.role if isinstance(msg.role, str) else getattr(msg.role, "value", msg.role),
-				"content": msg.content,
-			})
-		messages.append({"role": "user", "content": confirm_text})
-
+		confirm_text = self._t("TG_OPERATION_APPROVED", "Approved from Telegram.")
 		user_message = AIChatMessage(
 			session_id=active_session.session_id,
 			role=MessageRole.USER.value,
@@ -656,54 +650,54 @@ class MessengerAIChatService:
 		self.db.add(user_message)
 		self.db.commit()
 
-		ai_service = AIService(self.db, user_context, active_session.business_id)
-		availability = ai_service.check_availability(estimated_tokens=400)
-		if not availability["can_use"]:
-			return self._send_availability_error(availability)
-
 		try:
-			response = await ai_service.chat_completion(
-				messages=messages,
-				use_function_calling=True,
-				session_business_id=active_session.business_id,
-				session_id=active_session.session_id,
-				execution_mode="supervised",
-				approve_writes=True,
-				approved_write_calls=matched,
-				channel=self.ai_channel,
+			biz_ctx = self._auth_for_business(
+				user_context, int(active_session.business_id)
 			)
-			usage = response.get("usage") or {}
-			input_tokens = usage.get("input_tokens", 0)
-			output_tokens = usage.get("output_tokens", 0)
-			charge_result = ai_service.check_quota_and_charge(
-				input_tokens, output_tokens, usage=usage
-			)
-			assistant_content = sanitize_assistant_content(
-				response["message"]["content"] or ""
-			)
+			tool_context = {
+				"user_context": biz_ctx,
+				"business_id": int(active_session.business_id),
+				"session_business_id": int(active_session.business_id),
+				"session_id": int(active_session.session_id),
+				"calendar_type": (
+					biz_ctx.get_calendar_type()
+					if hasattr(biz_ctx, "get_calendar_type")
+					else "gregorian"
+				),
+			}
+			lines: List[str] = []
+			function_calls: List[Dict[str, Any]] = []
+			function_results: Dict[str, Any] = {}
+			for index, op in enumerate(matched, start=1):
+				fn = str(op.get("function") or "").strip()
+				args = op.get("arguments") if isinstance(op.get("arguments"), dict) else {}
+				call_id = f"tg_approve_{index}"
+				function_calls.append({"id": call_id, "name": fn, "arguments": args})
+				try:
+					result = run_ai_registry_function(fn, args, tool_context)
+				except Exception as exc:
+					logger.error("messenger approved write %s failed: %s", fn, exc, exc_info=True)
+					result = {"error": str(exc)}
+				function_results[call_id] = {"name": fn, "result": result}
+				label = str(op.get("label") or write_function_label(fn))
+				if isinstance(result, dict) and result.get("error"):
+					lines.append(
+						f"❌ {label}: {result.get('message') or result.get('error')}"
+					)
+				else:
+					lines.append(
+						self._t("TG_OPERATION_DONE", "✅ {label} completed.", label=label)
+					)
+			assistant_content = sanitize_assistant_content("\n".join(lines) or "✅")
 			assistant_message = AIChatMessage(
 				session_id=active_session.session_id,
 				role=MessageRole.ASSISTANT.value,
 				content=assistant_content,
-				tokens_used=input_tokens + output_tokens,
-				function_calls=json_dumps_safe(response.get("_function_calls"))
-				if response.get("_function_calls")
-				else None,
-				function_results=json_dumps_safe(response.get("_function_results"))
-				if response.get("_function_results")
-				else None,
+				tokens_used=0,
+				function_calls=json_dumps_safe(function_calls),
+				function_results=json_dumps_safe(function_results),
 			)
 			self.db.add(assistant_message)
-			ai_service.log_usage(
-				provider=ai_service.config.provider if ai_service.config else "openai",
-				model=ai_service.config.model_name if ai_service.config else "gpt-4",
-				input_tokens=input_tokens,
-				output_tokens=output_tokens,
-				cost=charge_result.get("cost", 0),
-				payment_method=charge_result.get("payment_method", "free"),
-				wallet_transaction_id=charge_result.get("wallet_transaction_id"),
-				document_id=charge_result.get("document_id"),
-			)
 			self.db.commit()
 			from app.services.ai.ai_memory_hooks import schedule_memory_update_after_chat
 

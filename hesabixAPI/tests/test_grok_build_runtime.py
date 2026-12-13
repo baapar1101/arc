@@ -116,9 +116,17 @@ def test_prompt_resume_and_approval_paths():
         user_query="ok",
         resume=True,
         approve_writes=True,
+        approved_write_calls=[
+            {
+                "function": "create_person",
+                "arguments": {"name": "علی", "mobile": "0912"},
+            }
+        ],
     )
     assert SILENT_WRITE_APPROVAL_LLM_TURN in approved
-    assert "run_hesabix_tool" in approved
+    assert "create_person" in approved
+    assert "علی" in approved
+    assert "0912" in approved
 
 
 def test_prompt_skips_base64_image_payload():

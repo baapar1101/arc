@@ -580,8 +580,8 @@ async def handle_invoice_photo(
 		"Caption: {caption}\n"
 		"Filename: {filename}\n\n"
 		"Read the attachment and extract counterparty, date, line items (name, qty, unit price), "
-		"totals, and sales vs purchase. Then use invoice tools to create a draft. "
-		"Do not finalize without approval buttons.",
+		"totals, and sales vs purchase. Then use invoice tools. "
+		"Follow the session execution policy for writes; do not invent extra confirmation steps.",
 		caption=caption,
 		filename=filename,
 	)
