@@ -3245,3 +3245,16 @@ Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet obs
 - User explicitly approved Checkpoints 78/109 SMS-only test increment, with writes restricted to `hesabixAPI/arc_clean_schema_rehearsal.py` and `docs/CHATGPT_HANDOFF.md` on this branch. No real SMS, service/schema/migration/workflow changes, merge, deployment or Production changes. Outbox requires separate approval.
 - Read prior Handoff blob `b02f29048c8c6e0de59c4c27892b58a8172e5349`; HEAD `0caa2957276d2852b72214476a2690a3eae59425` only Handoff; pull/push/admin=true, not archived. Timestamp repair 4/4 qualification remains as checkpoint 109. No new source changes or tests yet. Approval recorded before development.
 - Next: inspect exact integrated RLS fixture and SMS contract; extend synthetic callback regression only, including quota/provenance, no replay and fresh revoked scope refusal; commit approved Python file, verify readback and actual CI, record final checkpoint. Environment restricted to disposable research fixture. No secrets added.
+
+---
+
+## Checkpoint 111 — Integrated SMS regression initial implementation (2026-12-13 UTC; exact timestamp in GitHub commit metadata)
+
+- Authorized by checkpoint 110; source-only commit `6fe26c6438af5b33955835efc04088c6f0040700` changed `hesabixAPI/arc_clean_schema_rehearsal.py` only; old blob `e912fe247d32d1a321952bc0599126e5fe525c60`, new blob `419611578533afbc6e99d018fa2c5a659df29986`, exact readback verified. Repository pull/push/admin=true, archived=false; Handoff pre-write blob `93469ba93ba6de61d46fba9e648e6b4567e982e9`. Commit inventory: ["hesabixAPI/arc_clean_schema_rehearsal.py"].
+- Integrated restricted worker tests synthetic truthy non-bool and lost acknowledgment, committed claim/dedup linkage in callback, exact review_required status and sanitized error, cap=1 due peer quota exhaustion/backoff, no direct/batch replay with snapshots, fresh SMS and notification scope revocation, cleanup of all fixture claims. Seven SMS receipt fields added; not yet runtime-verified. Rollover branch retries fresh sequence after a verified next-day synthetic peer success. Source review identified an additional boundary: scheduler selected_at may precede midnight while first reservation is after midnight; refine backoff lower bound using batch start and service's selected_at contract before final qualification. Only synthetic peer is parked after backoff verification to isolate replay.
+- CI snapshot of initial implementation (pull_request):
+- ARC clean schema research rehearsal #300 (49085497698): in_progress/pending
+- Distribution reconciliation #539 (49085497795): in_progress/pending
+- Distribution Flutter regression #530 (49085497641): in_progress/pending
+- ARC CRM recovery UI research #134 (49085497651): in_progress/pending
+- No local tests, no real SMS/provider access, no service/schema/migration/workflow modifications, merge, deployment or Production changes. Environment isolated research only; other environments unverified. Next: address additional boundary in approved file, recheck exact readback and actual CI, then record final status. No secrets added.
