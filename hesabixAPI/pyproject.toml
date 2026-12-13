@@ -47,6 +47,7 @@ dependencies = [
     "qrcode>=7.4.2",
     "basalam-sdk>=0.1.0",
     "audioop-lts>=0.2.1; python_version>='3.13'",
+    "av>=12.0.0",
 ]
 
 [project.optional-dependencies]
