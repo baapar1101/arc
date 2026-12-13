@@ -6,6 +6,26 @@ from typing import Any, Optional
 
 IMAGE_MIME_PREFIXES = ("image/",)
 IMAGE_NAME_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")
+DOCUMENT_MIME_PREFIXES = (
+	"application/pdf",
+	"application/msword",
+	"application/vnd.ms-excel",
+	"application/vnd.ms-powerpoint",
+	"application/vnd.openxmlformats-officedocument",
+	"text/csv",
+	"text/plain",
+)
+DOCUMENT_NAME_SUFFIXES = (
+	".pdf",
+	".doc",
+	".docx",
+	".xls",
+	".xlsx",
+	".csv",
+	".txt",
+	".ods",
+	".odt",
+)
 MAX_DOWNLOAD_BYTES = 8 * 1024 * 1024
 PREFERRED_PHOTO_BYTES = 1_500_000
 
@@ -32,6 +52,16 @@ def _is_image_document(doc: dict[str, Any] | None) -> bool:
 		return True
 	name = str(doc.get("file_name") or "").lower()
 	return any(name.endswith(suf) for suf in IMAGE_NAME_SUFFIXES)
+
+
+def _is_office_document(doc: dict[str, Any] | None) -> bool:
+	if not isinstance(doc, dict) or not doc.get("file_id"):
+		return False
+	mime = str(doc.get("mime_type") or "").lower()
+	if any(mime.startswith(prefix) for prefix in DOCUMENT_MIME_PREFIXES):
+		return True
+	name = str(doc.get("file_name") or "").lower()
+	return any(name.endswith(suf) for suf in DOCUMENT_NAME_SUFFIXES)
 
 
 def _pick_photo(photos: Any) -> dict[str, Any] | None:
@@ -94,6 +124,17 @@ def extract_messenger_media(message: dict[str, Any] | None) -> MessengerMedia | 
 			kind="document_image",
 			file_id=str(doc["file_id"]),
 			mime=str(doc.get("mime_type") or "image/jpeg"),
+			filename=name,
+			file_size=doc.get("file_size"),
+			caption=caption,
+		)
+	if _is_office_document(doc if isinstance(doc, dict) else None):
+		assert isinstance(doc, dict)
+		name = str(doc.get("file_name") or "document.pdf")
+		return MessengerMedia(
+			kind="document",
+			file_id=str(doc["file_id"]),
+			mime=str(doc.get("mime_type") or "application/octet-stream"),
 			filename=name,
 			file_size=doc.get("file_size"),
 			caption=caption,

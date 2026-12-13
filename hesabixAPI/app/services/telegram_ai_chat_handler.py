@@ -94,7 +94,7 @@ async def handle_telegram_message(
 	
 	if media is not None and media.kind in ("voice", "audio"):
 		return await handle_voice_message(service, user_context, media, tr)
-	if media is not None and media.kind in ("photo", "document_image"):
+	if media is not None and media.kind in ("photo", "document_image", "document"):
 		return await handle_invoice_photo(service, user_context, media, tr)
 
 	# پردازش پیام متنی به عنوان سوال از AI
@@ -572,22 +572,32 @@ async def handle_invoice_photo(
 			text=tr.t("TG_MEDIA_FAILED", default="❌ Could not download the file. Please try again."),
 		)
 	caption = (media.caption or "").strip() or "—"
+	filename = (getattr(media, "filename", None) or "").strip() or "attachment"
 	prompt = tg_t(
 		tr,
 		"TG_PHOTO_HINT",
-		"The user sent a photo of an invoice or receipt.\n"
-		"Caption: {caption}\n\n"
-		"Read the image and extract counterparty, date, line items (name, qty, unit price), "
+		"The user sent a photo or file of an invoice or receipt.\n"
+		"Caption: {caption}\n"
+		"Filename: {filename}\n\n"
+		"Read the attachment and extract counterparty, date, line items (name, qty, unit price), "
 		"totals, and sales vs purchase. Then use invoice tools to create a draft. "
 		"Do not finalize without approval buttons.",
 		caption=caption,
+		filename=filename,
 	)
-	mime = guess_image_mime(media)
 	b64 = base64.b64encode(data).decode("ascii")
-	llm_content = [
-		{"type": "text", "text": prompt},
-		{"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
-	]
+	if media.kind == "document":
+		mime = str(media.mime or "application/octet-stream")
+		llm_content = [
+			{"type": "text", "text": prompt},
+			{"type": "file", "file": {"filename": filename, "mime": mime, "data": b64}},
+		]
+	else:
+		mime = guess_image_mime(media)
+		llm_content = [
+			{"type": "text", "text": prompt},
+			{"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+		]
 	return await service.process_message(
 		prompt,
 		user_context,

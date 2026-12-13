@@ -42,7 +42,12 @@ def test_extract_voice_and_photo():
 	assert image_doc.kind == "document_image"
 
 	assert extract_messenger_media({"text": "سلام"}) is None
-	assert extract_messenger_media({"document": {"file_id": "pdf", "mime_type": "application/pdf"}}) is None
+	pdf = extract_messenger_media({
+		"document": {"file_id": "pdf", "mime_type": "application/pdf", "file_name": "inv.pdf"},
+	})
+	assert pdf is not None
+	assert pdf.kind == "document"
+	assert pdf.filename == "inv.pdf"
 
 
 def test_should_route_voice_and_photo_not_pdf():
@@ -50,7 +55,7 @@ def test_should_route_voice_and_photo_not_pdf():
 	assert route_media({"photo": [{"file_id": "p1"}]}) is True
 	assert should_route_message_to_ai({"text": "فروش؟"}) is True
 	assert should_route_message_to_ai({"text": "/crmchat"}) is False
-	assert should_route_message_to_ai({"document": {"file_id": "x", "mime_type": "application/pdf"}}) is False
+	assert should_route_message_to_ai({"document": {"file_id": "x", "mime_type": "application/pdf"}}) is True
 
 
 def test_period_token_and_plan_line():

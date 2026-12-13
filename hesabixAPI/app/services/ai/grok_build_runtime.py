@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import logging
+import re
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, AsyncGenerator, Dict, List, Optional, Sequence
 
@@ -53,6 +55,8 @@ GROK_PROVIDER = "grok_build"
 GROK_AGENT_ID_KEY = "_grok_build_agent_id"
 GROK_ALLOWED_TOOLS: tuple[str, ...] = ("mcp", "read", "grep", "glob", "ls")
 GROK_DISALLOWED_TOOLS: tuple[str, ...] = ("shell", "edit", "task")
+_SAFE_FILENAME = re.compile(r"[^A-Za-z0-9._-]+")
+_DATA_URL_RE = re.compile(r"^data:([^;]+);base64,(.+)$", re.DOTALL | re.IGNORECASE)
 
 _CATALOG_INSTRUCTIONS = (
     "You are the Hesabix business assistant. Composer drives this conversation.\n"
@@ -67,6 +71,112 @@ _CATALOG_INSTRUCTIONS = (
     "If a write returns APPROVAL_REQUIRED, stop and wait for the user to confirm "
     "in the Hesabix UI.\n"
 )
+
+
+def _message_text(content: Any) -> str:
+    from app.services.ai.ai_tool_intent import message_content_text
+
+    return message_content_text(content)
+
+
+def _last_user_content(messages: Sequence[Dict[str, Any]]) -> Any:
+    for msg in reversed(list(messages or [])):
+        if str(msg.get("role") or "").lower() == "user":
+            return msg.get("content")
+    return None
+
+
+def extract_message_images(messages: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """تصویرهای data-URI پیام آخر را برای SDKImage آماده می‌کند."""
+    content = _last_user_content(messages)
+    if not isinstance(content, list):
+        return []
+    images: List[Dict[str, Any]] = []
+    for item in content:
+        if not isinstance(item, dict) or item.get("type") != "image_url":
+            continue
+        raw = item.get("image_url")
+        url = ""
+        if isinstance(raw, dict):
+            url = str(raw.get("url") or "")
+        elif isinstance(raw, str):
+            url = raw
+        match = _DATA_URL_RE.match(url.strip())
+        if not match:
+            continue
+        mime = (match.group(1) or "image/jpeg").strip() or "image/jpeg"
+        data = (match.group(2) or "").strip()
+        if data:
+            images.append({"data": data, "mime_type": mime})
+    return images
+
+
+def _safe_filename(name: str, fallback: str) -> str:
+    base = Path(str(name or "").strip() or fallback).name
+    cleaned = _SAFE_FILENAME.sub("_", base).strip("._") or fallback
+    return cleaned[:80]
+
+
+def write_message_files(workspace: Path, messages: Sequence[Dict[str, Any]]) -> List[str]:
+    """فایل‌های پیوست پیام آخر را داخل workspace می‌نویسد."""
+    content = _last_user_content(messages)
+    if not isinstance(content, list):
+        return []
+    out_dir = workspace / "uploads"
+    rels: List[str] = []
+    for index, item in enumerate(content):
+        if not isinstance(item, dict) or item.get("type") != "file":
+            continue
+        info = item.get("file") if isinstance(item.get("file"), dict) else {}
+        raw = str(info.get("data") or "")
+        if not raw:
+            continue
+        try:
+            data = base64.b64decode(raw, validate=False)
+        except Exception:
+            continue
+        if not data:
+            continue
+        filename = _safe_filename(str(info.get("filename") or ""), f"file-{index + 1}.bin")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        path = out_dir / filename
+        path.write_bytes(data)
+        rels.append(f"uploads/{filename}")
+    return rels
+
+
+def grok_user_message(prompt: str, images: Optional[Sequence[Dict[str, Any]]] = None) -> Any:
+    if images:
+        return {"text": prompt, "images": list(images)}
+    return prompt
+
+
+def _is_stale_agent_error(exc: BaseException) -> bool:
+    text = str(exc or "").lower()
+    return any(
+        token in text
+        for token in (
+            "already has active run",
+            "unknown agent",
+            "failed_precondition",
+            "not_found",
+        )
+    )
+
+
+class _QuietAgentClose:
+    def __init__(self, ctx: Any) -> None:
+        self._ctx = ctx
+
+    def __enter__(self) -> Any:
+        return self._ctx.__enter__()
+
+    def __exit__(self, *exc: Any) -> bool:
+        try:
+            return bool(self._ctx.__exit__(*exc))
+        except Exception:
+            logger.debug("Grok agent close failed", exc_info=True)
+            return False
 
 
 @dataclass
@@ -87,6 +197,7 @@ class GrokDriverRequest:
     session: GrokToolSession
     resume_agent_id: Optional[str] = None
     custom_tools: Optional[Dict[str, Any]] = None
+    images: List[Dict[str, Any]] = field(default_factory=list)
 
 
 class CursorSdkDriver:
@@ -115,25 +226,15 @@ class CursorSdkDriver:
                 custom_tools=request.custom_tools or tools,
             ),
         )
-        ctx = None
-        if request.resume_agent_id:
-            try:
-                ctx = Agent.resume(request.resume_agent_id, options)
-            except Exception as exc:
-                logger.warning(
-                    "Grok agent resume failed (%s); creating a new agent",
-                    exc,
-                )
-                ctx = None
-        if ctx is None:
-            ctx = Agent.create(options)
+        message = grok_user_message(request.prompt, request.images)
+        send_options = {"local": {"force": True}}
 
-        with ctx as agent:
+        def stream_agent(agent: Any):
             agent_id = getattr(agent, "agent_id", None) or getattr(agent, "agentId", None)
-            run = agent.send(request.prompt)
+            run = agent.send(message, send_options)
             stream = run.stream() if hasattr(run, "stream") else run.messages()
-            for message in stream:
-                yield message
+            for item in stream:
+                yield item
                 if request.session.stop_for_approval:
                     try:
                         if hasattr(run, "supports") and run.supports("cancel"):
@@ -156,14 +257,47 @@ class CursorSdkDriver:
             error_message = getattr(waited, "error_message", None) or getattr(
                 run, "error_message", None
             )
-            result = GrokDriverResult(
-                agent_id=str(agent_id) if agent_id else None,
-                status=str(status or "finished"),
-                text=str(text or ""),
-                usage=usage_payload(usage) if usage else None,
-                error_message=str(error_message) if error_message else None,
+            yield (
+                "__grok_result__",
+                GrokDriverResult(
+                    agent_id=str(agent_id) if agent_id else None,
+                    status=str(status or "finished"),
+                    text=str(text or ""),
+                    usage=usage_payload(usage) if usage else None,
+                    error_message=str(error_message) if error_message else None,
+                ),
             )
-            yield ("__grok_result__", result)
+
+        ctx = None
+        resumed = False
+        if request.resume_agent_id:
+            try:
+                ctx = Agent.resume(request.resume_agent_id, options)
+                resumed = True
+            except Exception as exc:
+                logger.warning(
+                    "Grok agent resume failed (%s); creating a new agent",
+                    exc,
+                )
+                ctx = None
+        if ctx is None:
+            ctx = Agent.create(options)
+            resumed = False
+
+        try:
+            with _QuietAgentClose(ctx) as agent:
+                yield from stream_agent(agent)
+                return
+        except Exception as exc:
+            if not resumed or not _is_stale_agent_error(exc):
+                raise
+            logger.warning(
+                "Grok resumed agent is stale (%s); creating a new agent",
+                exc,
+            )
+
+        with _QuietAgentClose(Agent.create(options)) as agent:
+            yield from stream_agent(agent)
 
 
 def should_run_grok_build_chat(service: Any, *, use_function_calling: bool) -> bool:
@@ -270,7 +404,7 @@ def _latest_user_text(messages: Sequence[Dict[str, Any]], fallback: str) -> str:
     for msg in reversed(list(messages or [])):
         if str(msg.get("role") or "").lower() != "user":
             continue
-        text = str(msg.get("content") or "").strip()
+        text = _message_text(msg.get("content"))
         if not text or is_legacy_approval_user_text(text):
             continue
         return text
@@ -283,7 +417,7 @@ def _format_history(messages: Sequence[Dict[str, Any]]) -> str:
         role = str(msg.get("role") or "user").strip().lower()
         if role in ("tool", "function"):
             continue
-        content = str(msg.get("content") or "").strip()
+        content = _message_text(msg.get("content"))
         if not content:
             continue
         lines.append(f"{role}:\n{content}")
@@ -441,6 +575,8 @@ async def stream_grok_build_chat(
     items = authorized_catalog_items(context)
     workspace = catalog_workspace_root(session_id)
     write_catalog_workspace(workspace, items)
+    attached_files = write_message_files(workspace, messages)
+    attached_images = extract_message_images(messages)
     tool_session = GrokToolSession(
         items=items,
         context=context,
@@ -457,6 +593,17 @@ async def stream_grok_build_chat(
         resume=bool(resume_id),
         approve_writes=bool(approve_writes),
     )
+    if attached_files:
+        prompt += (
+            "\n\nThe user attached files in this workspace:\n"
+            + "\n".join(f"- {path}" for path in attached_files)
+            + "\nUse the read tool to inspect them."
+        )
+    if attached_images:
+        prompt += (
+            "\n\nThe user attached image(s) with this message. "
+            "Read them and extract invoice or receipt data."
+        )
     try:
         api_key = _resolve_api_key(service)
     except Exception as exc:
@@ -479,6 +626,7 @@ async def stream_grok_build_chat(
         workspace=workspace,
         session=tool_session,
         resume_agent_id=resume_id,
+        images=attached_images,
     )
 
     billed_usage = empty_usage()

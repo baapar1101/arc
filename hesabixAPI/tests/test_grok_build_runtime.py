@@ -15,8 +15,11 @@ from app.services.ai.grok_build_runtime import (
     attach_grok_agent_id,
     build_grok_prompt,
     extract_grok_agent_id,
+    extract_message_images,
+    grok_user_message,
     should_run_grok_build_chat,
     stream_grok_build_chat,
+    write_message_files,
 )
 from app.services.ai.ai_provider import GrokBuildProvider
 from app.services.ai.ai_write_approval_turn import SILENT_WRITE_APPROVAL_LLM_TURN
@@ -118,6 +121,56 @@ def test_prompt_resume_and_approval_paths():
     assert "run_hesabix_tool" in approved
 
 
+def test_prompt_skips_base64_image_payload():
+    huge = "A" * 4000
+    full = build_grok_prompt(
+        system_text="sys",
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "این فاکتور را ثبت کن"},
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:image/jpeg;base64,{huge}"},
+                    },
+                ],
+            }
+        ],
+        user_query="این فاکتور را ثبت کن",
+        resume=False,
+        approve_writes=False,
+    )
+    assert "این فاکتور را ثبت کن" in full
+    assert huge not in full
+    assert "data:image/jpeg;base64" not in full
+
+
+def test_extract_images_and_write_files(tmp_path):
+    import base64
+
+    jpeg = base64.b64encode(b"fake-jpeg").decode("ascii")
+    pdf = base64.b64encode(b"%PDF-1.4 fake").decode("ascii")
+    messages = [
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "فاکتور"},
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{jpeg}"}},
+                {"type": "file", "file": {"filename": "inv.pdf", "mime": "application/pdf", "data": pdf}},
+            ],
+        }
+    ]
+    images = extract_message_images(messages)
+    assert images == [{"data": jpeg, "mime_type": "image/jpeg"}]
+    rels = write_message_files(tmp_path, messages)
+    assert rels == ["uploads/inv.pdf"]
+    assert (tmp_path / "uploads" / "inv.pdf").read_bytes().startswith(b"%PDF")
+    payload = grok_user_message("hello", images)
+    assert payload["text"] == "hello"
+    assert payload["images"][0]["mime_type"] == "image/jpeg"
+
+
 def test_agent_id_roundtrip():
     packed = attach_grok_agent_id({"search_invoices": {"ok": True}}, "agent-9")
     assert packed[GROK_AGENT_ID_KEY] == "agent-9"
@@ -209,6 +262,53 @@ async def test_stream_maps_sdk_events_and_stores_agent_id(monkeypatch, tmp_path)
     assert driver.requests[0].model == "composer-2.5"
     assert "search_hesabix_tools" in driver.requests[0].prompt
     assert "Do not use shell" in driver.requests[0].prompt
+
+
+def test_stream_attaches_images_and_files(monkeypatch, tmp_path):
+    import asyncio
+    import base64
+
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_runtime.authorized_catalog_items",
+        lambda context, registry=None: [_item()],
+    )
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_runtime.catalog_workspace_root",
+        lambda session_id: tmp_path,
+    )
+    jpeg = base64.b64encode(b"img").decode("ascii")
+    pdf = base64.b64encode(b"%PDF").decode("ascii")
+    driver = _FakeDriver([{"type": "assistant", "text": "خواندم."}])
+
+    async def _run():
+        chunks = []
+        async for chunk in stream_grok_build_chat(
+            _Service(),
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": "این فاکتور"},
+                        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{jpeg}"}},
+                        {"type": "file", "file": {"filename": "a.pdf", "data": pdf}},
+                    ],
+                }
+            ],
+            prebuilt_system_prompt="sys",
+            driver=driver,
+            session_id=44,
+            chat_language="fa",
+        ):
+            chunks.append(chunk)
+        return chunks
+
+    chunks = asyncio.run(_run())
+    req = driver.requests[0]
+    assert req.images and req.images[0]["mime_type"] == "image/jpeg"
+    assert jpeg not in req.prompt
+    assert "uploads/a.pdf" in req.prompt
+    assert (tmp_path / "uploads" / "a.pdf").exists()
+    assert chunks[-1]["done"] is True
 
 
 @pytest.mark.asyncio
