@@ -9207,35 +9207,193 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
             check_fixture(owner,marker,require_empty=False)
             if (enrollment_snapshot(owner,negative_labels),reservation_snapshot(owner))!=negative_snapshot:
                 raise RuntimeError("Integrated negative replay mutated durable state")
-            seed_notification_case("revoked")
-        # A fresh eligible row must be visible before scope revocation; an
-        # already completed batch alone cannot establish refusal of new work.
-        with worker.begin() as conn:
-            if conn.scalar(sa.select(CrmSequenceEnrollment.id).where(
-                    CrmSequenceEnrollment.id==cases["revoked"],
-                    CrmSequenceEnrollment.business_id==bid,
-                    CrmSequenceEnrollment.status=="candidate_ready",
-                    CrmSequenceEnrollment.next_run_at<=now))!=cases["revoked"]:
-                raise RuntimeError("Fresh revocation case not eligible before scope removal")
+        # Integrated SMS ambiguity must retain the actual reservation and
+        # processing provenance under the same restricted scheduler login.
+        sms_sequences={}
+        def seed_sms_case(label,sid=None,offset=1):
+            if sid is None:
+                sid=seed(CrmSequence,business_id=bid,name="CI RLS "+label,is_active=True,
+                    stop_on_close=True,sms_daily_cap=1)
+                seed(CrmSequenceStep,sequence_id=sid,step_order=1,delay_hours=0,
+                    action_type="send_sms",action_config={"message":"CI RLS SMS "+label})
+            sms_sequences[label]=sid
+            cases[label]=seed(CrmSequenceEnrollment,business_id=bid,sequence_id=sid,
+                entity_type="lead",entity_id=lid,status="candidate_ready",
+                current_step_order=0,next_run_at=datetime.utcnow()-timedelta(minutes=offset))
+            return sid
+        def sms_provenance(conn,label):
+            eid=cases[label]
+            sid=sms_sequences[label]
+            row=conn.execute(sa.text(f"""SELECT c.prior_order,c.step_order,c.action_type,
+                    c.sequence_id,c.dedup_id,d.reminder_key,d.sent_at,c.claimed_at
+                FROM {CLAIMS_TABLE} c JOIN public.crm_reminder_dedup d ON d.id=c.dedup_id
+                WHERE c.enrollment_id=:eid AND c.business_id=:bid AND c.entity_id=:lid
+                    AND d.business_id=:bid AND d.entity_id=:lid AND d.entity_type='lead'"""),
+                dict(eid=eid,bid=bid,lid=lid)).one()
+            if (tuple(row[:4])!=(0,1,"send_sms",sid)
+                    or row.reminder_key!=f"seq_sms_candidate:{sid}:{eid}:1"
+                    or row.sent_at is None or row.claimed_at is None):
+                raise RuntimeError("Integrated SMS reservation/provenance mismatch")
+            return row
+        def sms_batch(callback):
+            return service.tick_sequence_batch_candidate(session_factory,business_id=bid,
+                limit=10,notify_dispatch=forbidden,sms_dispatch=callback)
+        sms_negative_count=0
+        sms_quota_count=0
+        sms_midnight_crossings=0
+        for scenario in ("truthy","lost_ack"):
+            # The database, not the fixture's initial Python timestamp,
+            # defines the reservation day. If midnight falls between the
+            # two reservations, allow only a verified next-day synthetic
+            # success and repeat with a fresh sequence (never reset a claim).
+            for attempt in range(2):
+                label=f"sms_{scenario}_{attempt}"
+                peer=label+"_peer"
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    sid=seed_sms_case(label,offset=2)
+                    seed_sms_case(peer,sid=sid)
+                observed=[]
+                def negative_sms(mobile,message):
+                    callback_label=label if not observed else peer
+                    if (len(observed)>=2 or mobile!="0000000000"
+                            or message!="CI RLS SMS "+label):
+                        unexpected_callbacks.append(True)
+                        return False
+                    with fixture.connect() as observer:
+                        check_fixture(observer,marker,require_empty=False)
+                        row=enrollment_snapshot(observer,(callback_label,))[0]
+                        claim=sms_provenance(observer,callback_label)
+                        if (row.status,row.current_step_order,row.next_run_at,
+                                row.completed_at,row.last_error)!=("processing",0,None,None,None):
+                            raise RuntimeError("Integrated SMS claim not committed before callback")
+                    observed.append((callback_label,claim))
+                    if callback_label==peer:
+                        # Legitimate only if the DB reservation crossed UTC midnight.
+                        return True
+                    if scenario=="truthy":
+                        return "truthy, not a boolean"
+                    raise TimeoutError("CI synthetic SMS acknowledgment lost")
+                result=sms_batch(negative_sms)
+                if unexpected_callbacks or not observed or observed[0][0]!=label:
+                    raise RuntimeError("Integrated SMS callback inventory mismatch")
+                with fixture.connect() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    row=enrollment_snapshot(owner,(label,))[0]
+                    if (row.status,row.current_step_order,row.next_run_at,
+                            row.completed_at,row.last_error)!=(
+                                "review_required",0,None,None,"sms_outcome_unconfirmed"):
+                        raise RuntimeError("Integrated SMS uncertain enrollment state mismatch")
+                    claim=sms_provenance(owner,label)
+                    if claim!=observed[0][1]:
+                        raise RuntimeError("Integrated SMS lost committed provenance")
+                    peer_row=enrollment_snapshot(owner,(peer,))[0]
+                    if result=={"selected":2,"outcomes":{"review_required":1,"quota_exhausted":1},
+                            "scheduling":{"rescheduled":1}}:
+                        if (len(observed)!=1 or peer_row.status!="candidate_ready"
+                                or peer_row.current_step_order!=0 or peer_row.completed_at is not None
+                                or peer_row.last_error!="scheduler_quota_exhausted"
+                                or peer_row.next_run_at is None
+                                or peer_row.next_run_at<claim.sent_at.replace(hour=0,minute=0,
+                                    second=0,microsecond=0)+timedelta(days=1)):
+                            raise RuntimeError("Integrated SMS quota backoff mismatch")
+                        peer_claims=owner.scalar(sa.text(f"""SELECT count(*) FROM {CLAIMS_TABLE}
+                            WHERE enrollment_id=:eid"""),dict(eid=cases[peer]))
+                        prefix=f"seq_sms_candidate:{sid}:"
+                        reservations=owner.execute(sa.select(CrmReminderDedup.reminder_key,
+                            CrmReminderDedup.sent_at).where(CrmReminderDedup.business_id==bid,
+                            CrmReminderDedup.reminder_key.startswith(prefix,autoescape=True))).all()
+                        if peer_claims!=0 or reservations!=[(claim.reminder_key,claim.sent_at)]:
+                            raise RuntimeError("Integrated SMS quota reservation inventory mismatch")
+                        quota_verified=True
+                    elif result=={"selected":2,"outcomes":{"review_required":1,"reported_success":1},
+                            "scheduling":{}}:
+                        peer_claim=sms_provenance(owner,peer)
+                        if (len(observed)!=2 or observed[1]!=(peer,peer_claim)
+                                or peer_claim.sent_at.date()!=claim.sent_at.date()+timedelta(days=1)
+                                or peer_row.status!="completed" or peer_row.current_step_order!=1
+                                or peer_row.completed_at is None or peer_row.next_run_at is not None
+                                or peer_row.last_error is not None):
+                            raise RuntimeError("Integrated SMS quota cap exceeded on the same UTC day")
+                        quota_verified=False
+                    else:
+                        raise RuntimeError("Integrated SMS batch outcome mismatch: "+str(result))
+                    sms_snapshot=(enrollment_snapshot(owner,(label,peer)),reservation_snapshot(owner))
+                with session_factory() as db:
+                    if service.tick_sms_sequence_candidate(db,business_id=bid,
+                            enrollment_id=cases[label],ready_status="candidate_ready",
+                            dispatch=forbidden)!="not_due_or_locked":
+                        raise RuntimeError("Integrated direct SMS replay was not refused")
+                # A deferred peer may become due at midnight after the quota
+                # assertion. Keep the batch replay focused on the uncertain
+                # row by parking only that synthetic peer when necessary.
+                with fixture.begin() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    if (enrollment_snapshot(owner,(label,peer)),reservation_snapshot(owner))!=sms_snapshot:
+                        raise RuntimeError("Integrated direct SMS replay mutated durable state")
+                    if quota_verified:
+                        owner.execute(sa.update(CrmSequenceEnrollment.__table__).where(
+                            CrmSequenceEnrollment.id==cases[peer]).values(
+                            next_run_at=datetime.utcnow()+timedelta(days=2)))
+                    sms_snapshot=(enrollment_snapshot(owner,(label,peer)),reservation_snapshot(owner))
+                if sms_batch(forbidden)!={"selected":0,"outcomes":{},"scheduling":{}} or unexpected_callbacks:
+                    raise RuntimeError("Integrated uncertain SMS replayed")
+                with fixture.connect() as owner:
+                    check_fixture(owner,marker,require_empty=False)
+                    if (enrollment_snapshot(owner,(label,peer)),reservation_snapshot(owner))!=sms_snapshot:
+                        raise RuntimeError("Integrated SMS batch replay mutated durable state")
+                if quota_verified:
+                    sms_negative_count+=1
+                    sms_quota_count+=1
+                    break
+                sms_midnight_crossings+=1
+            else:
+                raise RuntimeError("Integrated SMS could not qualify same-day quota after UTC rollover")
         with fixture.begin() as owner:
             check_fixture(owner,marker,require_empty=False)
-            snapshot=(enrollment_snapshot(owner,(*negative_labels,"revoked")),reservation_snapshot(owner))
+            seed_notification_case("revoked")
+            seed_sms_case("sms_revoked")
+        # Both fresh due rows must be visible before revocation; completed
+        # or quota-deferred rows cannot establish refusal of new work.
+        revoked_labels=("revoked","sms_revoked")
+        with worker.begin() as conn:
+            for label in revoked_labels:
+                if conn.scalar(sa.select(CrmSequenceEnrollment.id).where(
+                        CrmSequenceEnrollment.id==cases[label],
+                        CrmSequenceEnrollment.business_id==bid,
+                        CrmSequenceEnrollment.status=="candidate_ready",
+                        CrmSequenceEnrollment.next_run_at<=datetime.utcnow()))!=cases[label]:
+                    raise RuntimeError("Fresh revocation case not eligible before scope removal")
+        with fixture.begin() as owner:
+            check_fixture(owner,marker,require_empty=False)
+            snapshot_labels=(*negative_labels,*sms_sequences,"revoked")
+            snapshot=(enrollment_snapshot(owner,snapshot_labels),reservation_snapshot(owner))
             owner.execute(sa.text(f"DELETE FROM {SCHEDULER_SCOPE_TABLE} WHERE business_id=:bid"),dict(bid=bid))
-        if service.tick_sequence_batch_candidate(session_factory,business_id=bid,
-                limit=10,notify_dispatch=forbidden,sms_dispatch=forbidden)!={
-                    "selected":0,"outcomes":{},"scheduling":{}}:
+        if sms_batch(forbidden)!={"selected":0,"outcomes":{},"scheduling":{}}:
             raise RuntimeError("Revoked integrated scheduler selected fresh work")
         with session_factory() as db:
             if service.tick_notification_sequence_candidate(db,business_id=bid,
                     enrollment_id=cases["revoked"],ready_status="candidate_ready",
                     dispatch=forbidden)!="scheduler_disabled_or_locked":
                 raise RuntimeError("Revoked direct notification did not refuse")
+        with session_factory() as db:
+            if service.tick_sms_sequence_candidate(db,business_id=bid,
+                    enrollment_id=cases["sms_revoked"],ready_status="candidate_ready",
+                    dispatch=forbidden)!="scheduler_disabled_or_locked":
+                raise RuntimeError("Revoked direct SMS did not refuse")
         if unexpected_callbacks:
-            raise RuntimeError("Revoked integrated notification invoked a callback")
+            raise RuntimeError("Revoked integrated scheduler invoked a callback")
         with fixture.connect() as owner:
             check_fixture(owner,marker,require_empty=False)
-            if (enrollment_snapshot(owner,(*negative_labels,"revoked")),reservation_snapshot(owner))!=snapshot:
+            if (enrollment_snapshot(owner,snapshot_labels),reservation_snapshot(owner))!=snapshot:
                 raise RuntimeError("Revoked integrated scheduler mutated durable state")
+        receipt["crm_full_rls_truthy_sms_refused_verified"]=True
+        receipt["crm_full_rls_lost_ack_sms_no_replay_verified"]=True
+        receipt["crm_full_rls_sms_uncertain_cases_verified"]=sms_negative_count
+        receipt["crm_full_rls_sms_quota_retained_cases_verified"]=sms_quota_count
+        receipt["crm_full_rls_sms_utc_rollover_retries"]=sms_midnight_crossings
+        receipt["crm_full_rls_fresh_revoked_sms_no_effect_verified"]=True
+        receipt["crm_full_rls_sms_unauthorized_callbacks"]=len(unexpected_callbacks)
         receipt["crm_full_rls_truthy_notification_refused_verified"]=True
         receipt["crm_full_rls_lost_ack_notification_no_replay_verified"]=True
         receipt["crm_full_rls_fresh_revoked_notification_no_effect_verified"]=True
@@ -9260,7 +9418,7 @@ def rehearse_full_scheduler_under_rls(fixture,marker,worker,dispatcher,ids,recei
                 for table,label in ((LEAD_TABLE,"lead_stage"),(DEAL_TABLE,"deal_stage")):
                     owner.execute(sa.text(f"DELETE FROM {table} WHERE business_id=:bid AND enrollment_id=:eid"),
                         dict(bid=bid,eid=cases[label]))
-                for label in ("notify","sms","truthy","lost_ack","revoked"):
+                for label in cases:
                     if label in cases:
                         owner.execute(sa.text(f"DELETE FROM {CLAIMS_TABLE} WHERE enrollment_id=:eid"),
                             dict(eid=cases[label]))
