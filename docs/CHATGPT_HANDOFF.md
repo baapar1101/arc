@@ -3212,3 +3212,28 @@ Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet obs
 - Next: Inspect remaining exact repair SHA workflows and any failure logs. After 4/4 qualification, obtain separate express approval for Integrated SMS regression (checkpoint 78) in hesabixAPI/arc_clean_schema_rehearsal.py plus Handoff. SMS fixture: restricted-role synthetic truthy non-bool and lost-ack callbacks, review_required, retained quota/claim/dedup provenance, no replay, fresh revoked-scope refusal and zero callbacks. Outbox later separate approval. Existing authorization covers timestamp test and Handoff, not SMS code.
 - Environment: isolated CI SQLite/PostgreSQL/SQL Server fixtures. No live operational DB/provider/SMS calls, schema/migration/workflow changes, merge, deployment or Production actions. Historical equivalence, migration history beyond CI distribution chain, reference completeness, live bootstrap and operational Neon/Redis/Vercel/staging/production remain unqualified. Prior content preserved; no secrets added. Exact recording time in GitHub commit metadata.
 
+
+---
+
+## Checkpoint 109 — timestamp repair fully CI-qualified; Integrated SMS scope approval pending (2026-12-13 UTC; exact recording timestamp in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 108's pending repair qualification; prior checkpoints retained.**
+
+- Objective/scope: continuation and exact repair SHA CI reconciliation only. Read exact Handoff blob `c23eaaf7054b20ba3ec1104343c0ece60a4d7378`; repository pull/push/admin=true, archived=false. Verified branch HEAD `2b02f74b77c52319d328f9f9dd2c78896a756eec` changed only this Markdown. PR #15 open, draft=true, merged=false, head matches HEAD, base=feature/vercel-backend. Read-only test file verification: blob `1ea7ce441ef7d0009354a8ca0814267af49e1c5c` unchanged. No new implementation or local test execution; no manual reruns. Branch-specific write success to be confirmed by commit/readback.
+- **Exact timestamp repair SHA `8b43e67b8617cb0da96ea50399a8a96dbea44f41`: 4/4 pull_request workflows completed success.** This is qualification for the existing approved test-only repair, not release/production authorization. Prior #508 false-positive failure is retained. Checkpoint 107's actual 291 passed, 1 skipped, 10303 warnings in 24.41s and checkpoint 108's terminal clean-schema PASS marker remain historical evidence; those logs were not independently refetched this turn. Skip reason and warning remediation remain outside scope.
+- Newly inspected Flutter #524 jobs: distribution-ui (150982524646), all steps success including exact source SHA verification and Distribution widget regressions; Build web release candidate without deployment (150982785435), all steps success including non-production API endpoint build, generated files/source revision verification and artifact upload. Job/step evidence only; individual Flutter test count and artifact bytes not inspected.
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| 8b43e67 | Distribution reconciliation | [#533](https://github.com/baapar1101/arc/actions/runs/49083163452) | completed | success |
+| 8b43e67 | ARC clean schema research rehearsal | [#294](https://github.com/baapar1101/arc/actions/runs/49083163379) | completed | success |
+| 8b43e67 | ARC CRM recovery UI research | [#128](https://github.com/baapar1101/arc/actions/runs/49083163355) | completed | success |
+| 8b43e67 | Distribution Flutter regression | [#524](https://github.com/baapar1101/arc/actions/runs/49083163345) | completed | success |
+| 2b02f74 | ARC clean schema research rehearsal | [#297](https://github.com/baapar1101/arc/actions/runs/49083474942) | in_progress | pending |
+| 2b02f74 | ARC CRM recovery UI research | [#131](https://github.com/baapar1101/arc/actions/runs/49083474994) | in_progress | pending |
+| 2b02f74 | Distribution reconciliation | [#536](https://github.com/baapar1101/arc/actions/runs/49083474991) | in_progress | pending |
+| 2b02f74 | Distribution Flutter regression | [#527](https://github.com/baapar1101/arc/actions/runs/49083474964) | in_progress | pending |
+
+- No push-event runs returned for exact repair or initial HEAD. Query errors: none. Intermediate older documentation SHA runs not rechecked; new checkpoint CI not observed at recording. Documentation-only CI is not additional implementation coverage.
+- **BLOCKED_BY_SCOPE for further development.** Timestamp repair qualification complete. Current user continuation specifies only the Handoff path; prior explicit authorization covered timestamp test repair, not SMS/outbox implementation. Next permitted development requires separate express approval to edit `hesabixAPI/arc_clean_schema_rehearsal.py` plus Handoff, same branch, for checkpoint 78 Integrated SMS regression only. After approval, recheck access/file/HEAD and source, use disposable PostgreSQL 17 RLS synthetic fixture and callbacks only: test truthy non-bool response, lost acknowledgment, review_required, retained quota/claim/dedup provenance, no replay, fresh revoked-scope refusal and zero callbacks; record actual receipt and CI. No live SMS/provider calls; Outbox remains separately authorized later. Do not repeatedly create documentation commits as a substitute for scope approval.
+- Environment: isolated CI fixtures only. Historical equivalence, migration history beyond the CI distribution chain, reference completeness, live bootstrap and operational Neon/Redis/Vercel/staging/production remain unqualified. No service/schema/migration/workflow changes, provider/operational database access, PR changes, merge, deployment or Production changes. Only Handoff changed; preserve all prior content; no secrets added.
