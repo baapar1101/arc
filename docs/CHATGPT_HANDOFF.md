@@ -2181,3 +2181,31 @@ No push runs returned for these five SHAs at initial check. Latest query errors:
 Query errors: none. Push runs returned: 0. Prior docs-only run statuses are historical snapshots; not needed to requalify unchanged code. New checkpoint CI not yet observed.
 - Environment: disposable loopback PostgreSQL research only. Actual provider delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified; operational Neon/Redis/Vercel/staging/production unverified. No new test execution, PR modification, live DB/provider access, schema/migration edits, merge, deployment or production changes. Only this Handoff updated; prior content preserved; no secrets recorded. Next turn verify Handoff/access/HEAD and obtain narrow SMS scope approval; then implement only the approved test increment. New checkpoint SHA and exact time are in GitHub history.
 
+
+
+---
+
+## Checkpoint 79 — SMS scope approval remains outstanding (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 78's documentation CI snapshot; prior valid evidence and the completed notification increment remain unchanged.**
+
+- Objective: verify continuity, reconcile actual CI, and enforce the pending next-increment scope gate. Exact Handoff read at blob `844046d4f47d938f5c29fe59794487677d8002bc`; repository pull/push/admin=true, not archived, branch protection=false. Verified HEAD `a60bf404acb04cb994fbebf9219f4f10ce0bf967` changes only this Markdown; PR #15 remains open/draft/unmerged, base feature/vercel-backend, head matched HEAD.
+- Last qualified test commit f19d7105bb06cca0ed97538a7ac6c106fed1cae3: all four pull_request workflows reconfirmed completed success (Clean Schema #260, Recovery UI #94, Reconciliation #499, Flutter #490). No push runs returned. Checkpoint 76's actual runtime receipt and checkpoint 78's source-grounded coverage audit remain valid. No new source changes, local tests, or other work to backfill.
+- **BLOCKED_BY_SCOPE:** latest user message repeats the specified Handoff path and allows only the next authorized step; it does not explicitly approve editing the rehearsal Python file for the new SMS increment. The previous approval and qualification concerned the completed notification increment. Do not infer new SMS code-write authorization from repository push permissions or generic continuation. The coverage audit is already complete; no repetitive source audit or test implementation is performed.
+- Latest documentation CI (separate from qualified code SHA):
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| cc859bd | ARC CRM recovery UI research | [#99](https://github.com/baapar1101/arc/actions/runs/49080390771) | in_progress | pending |
+| cc859bd | Distribution Flutter regression | [#495](https://github.com/baapar1101/arc/actions/runs/49080390762) | in_progress | pending |
+| cc859bd | Distribution reconciliation | [#504](https://github.com/baapar1101/arc/actions/runs/49080390764) | completed | success |
+| cc859bd | ARC clean schema research rehearsal | [#265](https://github.com/baapar1101/arc/actions/runs/49080390751) | completed | success |
+| a60bf40 | Distribution Flutter regression | [#496](https://github.com/baapar1101/arc/actions/runs/49080508294) | in_progress | pending |
+| a60bf40 | ARC CRM recovery UI research | [#100](https://github.com/baapar1101/arc/actions/runs/49080508217) | in_progress | pending |
+| a60bf40 | ARC clean schema research rehearsal | [#266](https://github.com/baapar1101/arc/actions/runs/49080508253) | in_progress | pending |
+| a60bf40 | Distribution reconciliation | [#505](https://github.com/baapar1101/arc/actions/runs/49080508216) | in_progress | pending |
+
+No push runs returned for either documentation SHA at initial check. Query errors: none. CI of this new Handoff commit is not yet observed; docs-only CI does not constitute new application coverage.
+- Next permitted step: obtain explicit approval to edit `hesabixAPI/arc_clean_schema_rehearsal.py` in addition to this Handoff for the Integrated SMS Security increment only. After approval, recheck Handoff/access/HEAD and exact source; implement checkpoint 78's four synthetic restricted-role scenarios (truthy non-boolean, lost acknowledgment/no replay, retained UTC-day quota, revoked scope/no effects), preserve prior assertions and cleanup, inspect actual CI and receipt. Outbox remains a distinct later increment requiring scope approval. Without new authorization, restrict activity to required documentation and material CI observations; do not portray checkpoint churn as implementation.
+- Environment: isolated disposable loopback PostgreSQL research only. Actual SMS/provider delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified. Operational Neon/Redis/Vercel/staging/production unverified. No PR modification, live database/provider access, real SMS, schema/migration/workflow edits, merge, deployment or production changes. Only this Handoff updated; all previous content preserved; no secrets recorded. Commit SHA and exact time in GitHub history.
+
