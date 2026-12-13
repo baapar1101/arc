@@ -2360,3 +2360,39 @@ No push runs returned for the three documentation SHAs in initial check. Query e
 Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet observed. Docs-only runs are not new implementation coverage.
 - Environment: isolated CI fixtures, no live DB/provider calls, no real SMS, no PR modification, schema/migration/workflow edits, merge, deployment or production changes. Actual provider delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified; operational Neon/Redis/Vercel/staging/production unverified. Only Handoff modified; prior content preserved; no secrets recorded. Commit SHA and exact timestamp in GitHub history.
 
+
+
+---
+
+## Checkpoint 84 — subsequent CI pass; deterministic test repair still unauthorized (2026-12-13 UTC; exact recording time in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 83's CI snapshot only; prior failure diagnosis, notification qualification and SMS coverage audit retained.**
+
+- Objective: verify continuity and actual CI results without editing outside Handoff. Exact Handoff blob `9a4636679d1dc64211f63d49e15c95fb64b962ae`; repository pull/push/admin=true, not archived, branch protection=false. HEAD `f4309115d739999f1bacc99a0e72cc1bcec8bd1c` verified, commit inventory only this Markdown. PR #15 open/draft/unmerged, base feature/vercel-backend, head matched HEAD. No new confirmed work to backfill.
+- Last qualified code SHA f19d7105bb06cca0ed97538a7ac6c106fed1cae3 reconfirmed 4/4 pull_request workflows success (#260, #94, #499, #490). Prior runtime receipt remains valid.
+- Distribution reconciliation #509 on documentation SHA 133b340 completed success. This is a subsequent independent run on unchanged code, not a correction of the #508 failure. #508 remains failed and checkpoint 83's timestamp-sensitive assertion diagnosis remains unresolved. No rerun was manually triggered, no new source edits or independent tests executed. Successful later CI does not eliminate the flaky assertion.
+- **BLOCKED_BY_SCOPE:** current user instruction repeats Handoff-only path; no explicit authorization for the distinct test repair or SMS implementation. Repository technical write permission does not enlarge approved scope.
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| 322d12f | Distribution reconciliation | [#507](https://github.com/baapar1101/arc/actions/runs/49080680640) | completed | success |
+| 322d12f | ARC CRM recovery UI research | [#102](https://github.com/baapar1101/arc/actions/runs/49080680633) | completed | success |
+| 322d12f | ARC clean schema research rehearsal | [#268](https://github.com/baapar1101/arc/actions/runs/49080680641) | completed | success |
+| 322d12f | Distribution Flutter regression | [#498](https://github.com/baapar1101/arc/actions/runs/49080680622) | completed | success |
+| ef1e075 | Distribution Flutter regression | [#499](https://github.com/baapar1101/arc/actions/runs/49080753764) | in_progress | pending |
+| ef1e075 | Distribution reconciliation | [#508](https://github.com/baapar1101/arc/actions/runs/49080753773) | completed | failure |
+| ef1e075 | ARC clean schema research rehearsal | [#269](https://github.com/baapar1101/arc/actions/runs/49080753804) | completed | success |
+| ef1e075 | ARC CRM recovery UI research | [#103](https://github.com/baapar1101/arc/actions/runs/49080753802) | completed | success |
+| 133b340 | ARC CRM recovery UI research | [#104](https://github.com/baapar1101/arc/actions/runs/49080837797) | in_progress | pending |
+| 133b340 | Distribution reconciliation | [#509](https://github.com/baapar1101/arc/actions/runs/49080837819) | completed | success |
+| 133b340 | Distribution Flutter regression | [#500](https://github.com/baapar1101/arc/actions/runs/49080837858) | in_progress | pending |
+| 133b340 | ARC clean schema research rehearsal | [#270](https://github.com/baapar1101/arc/actions/runs/49080837822) | completed | success |
+| f430911 | Distribution Flutter regression | [#501](https://github.com/baapar1101/arc/actions/runs/49080961766) | in_progress | pending |
+| f430911 | ARC clean schema research rehearsal | [#271](https://github.com/baapar1101/arc/actions/runs/49080961764) | in_progress | pending |
+| f430911 | ARC CRM recovery UI research | [#105](https://github.com/baapar1101/arc/actions/runs/49080961759) | in_progress | pending |
+| f430911 | Distribution reconciliation | [#510](https://github.com/baapar1101/arc/actions/runs/49080961756) | in_progress | pending |
+
+- Documentation-only pull_request CI above is not new implementation coverage. Query errors: none. Push-event runs not rechecked. New checkpoint CI not yet observed.
+- Next permitted development action requires explicit approval to edit `hesabixAPI/tests/test_distribution_plan_tenant_read_isolation.py` plus Handoff in the same branch. Verify exact source and model timestamp constraints; correct the nondeterministic test at line 404 using deterministic fixture timestamps and/or type-aware exact identity checks while preserving explicit tenant masking and own-tenant identity assertions. Prefer deterministic fixture correction preserving existing assertions; validate actual targeted and full CI results, record receipts. Do not weaken security checks, change services or suppress errors. Then request separate scope approval for checkpoint 78 Integrated SMS Security cases and later Outbox. Without approval, limit work to mandatory Handoff updates and material CI observations; no implementation progress can be claimed.
+- Environment: isolated CI fixtures only; actual provider/SMS delivery, historical equivalence, migration history, reference completeness and live bootstrap remain unqualified. Operational Neon/Redis/Vercel/staging/production unverified. No live DB/provider calls, real SMS, PR modification, schema/migration/workflow edits, merge, deployment or Production changes. Only Handoff modified; previous content preserved; no secrets recorded. Commit SHA and exact timestamp in GitHub history.
+
