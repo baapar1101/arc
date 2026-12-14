@@ -2421,6 +2421,93 @@ def _extract_totals_from_lines(lines: List[Dict[str, Any]]) -> Dict[str, Decimal
     }
 
 
+def _split_sales_gross_by_item_type(
+    lines: List[Dict[str, Any]],
+    total_gross: Decimal,
+) -> Tuple[Decimal, Decimal]:
+    """تفکیک مبلغ ناخالص فروش به کالا و خدمت بر اساس نوع محصول.
+
+    کالای بدون کنترل موجودی همچنان فروش کالا است؛ فقط ``item_type=خدمت``.
+    ``goods_gross + service_gross`` همیشه برابر ``total_gross`` می‌ماند.
+    """
+    from app.services.invoice_inventory_policy import invoice_line_is_service
+
+    service_gross = Decimal(0)
+    for line in lines:
+        info = line.get("extra_info") or {}
+        qty = Decimal(str(line.get("quantity", 0) or 0))
+        unit_price = Decimal(str(info.get("unit_price", 0) or 0))
+        if invoice_line_is_service(info):
+            service_gross += qty * unit_price
+    if service_gross < 0:
+        service_gross = Decimal(0)
+    if service_gross > total_gross:
+        service_gross = total_gross
+    return total_gross - service_gross, service_gross
+
+
+def _add_sales_revenue_document_lines(
+    db: Session,
+    *,
+    document_id: int,
+    accounts: Dict[str, Account],
+    lines_input: List[Dict[str, Any]],
+    gross: Decimal,
+) -> None:
+    goods_gross, service_gross = _split_sales_gross_by_item_type(lines_input, gross)
+    if goods_gross > 0:
+        db.add(
+            DocumentLine(
+                document_id=document_id,
+                account_id=accounts["revenue"].id,
+                debit=Decimal(0),
+                credit=goods_gross,
+                description="فروش کالا (قبل از تخفیف)",
+            )
+        )
+    if service_gross > 0:
+        db.add(
+            DocumentLine(
+                document_id=document_id,
+                account_id=accounts["sales_service"].id,
+                debit=Decimal(0),
+                credit=service_gross,
+                description="فروش خدمات (قبل از تخفیف)",
+            )
+        )
+
+
+def _add_sales_return_revenue_document_lines(
+    db: Session,
+    *,
+    document_id: int,
+    accounts: Dict[str, Account],
+    lines_input: List[Dict[str, Any]],
+    gross: Decimal,
+) -> None:
+    goods_gross, service_gross = _split_sales_gross_by_item_type(lines_input, gross)
+    if goods_gross > 0:
+        db.add(
+            DocumentLine(
+                document_id=document_id,
+                account_id=accounts["sales_return"].id,
+                debit=goods_gross,
+                credit=Decimal(0),
+                description="برگشت از فروش (قبل از تخفیف)",
+            )
+        )
+    if service_gross > 0:
+        db.add(
+            DocumentLine(
+                document_id=document_id,
+                account_id=accounts["sales_service_return"].id,
+                debit=service_gross,
+                credit=Decimal(0),
+                description="برگشت از فروش خدمات (قبل از تخفیف)",
+            )
+        )
+
+
 def _apply_purchase_invoice_accounting(
     db: Session,
     *,
@@ -2770,7 +2857,9 @@ def _resolve_accounts_for_invoice(db: Session, data: Dict[str, Any]) -> Dict[str
     return {
         # درآمد و برگشت فروش مطابق چارت سید:
         "revenue": _get_fixed_account_by_code(db, code("revenue", "50001")),
+        "sales_service": _get_fixed_account_by_code(db, code("sales_service", "60101")),
         "sales_return": _get_fixed_account_by_code(db, code("sales_return", "50002")),
+        "sales_service_return": _get_fixed_account_by_code(db, code("sales_service_return", "70402")),
         # تخفیفات فروش و خرید (به‌صورت مجزا)
         "sales_discount": _get_fixed_account_by_code(db, code("sales_discount", "50003")),
         "purchase_discount": _get_fixed_account_by_code(db, code("purchase_discount", "40003")),
@@ -7402,15 +7491,13 @@ def create_invoice(
                     description=data.get("description"),
                     extra_info={"side": "person", "person_id": person_id},
                 ))
-            # فروش قبل از تخفیف
-            if gross > 0:
-                db.add(DocumentLine(
-                    document_id=document.id,
-                    account_id=accounts["revenue"].id,
-                    debit=Decimal(0),
-                    credit=gross,
-                    description="فروش کالا (قبل از تخفیف)",
-                ))
+            _add_sales_revenue_document_lines(
+                db,
+                document_id=int(document.id),
+                accounts=accounts,
+                lines_input=lines_input,
+                gross=gross,
+            )
             # تخفیفات فروش به‌صورت مستقل
             if discount > 0:
                 db.add(DocumentLine(
@@ -7479,15 +7566,13 @@ def create_invoice(
                     description=data.get("description"),
                     extra_info={"side": "person", "person_id": person_id},
                 ))
-            # برگشت از فروش قبل از تخفیف
-            if gross > 0:
-                db.add(DocumentLine(
-                    document_id=document.id,
-                    account_id=accounts["sales_return"].id,
-                    debit=gross,
-                    credit=Decimal(0),
-                    description="برگشت از فروش (قبل از تخفیف)",
-                ))
+            _add_sales_return_revenue_document_lines(
+                db,
+                document_id=int(document.id),
+                accounts=accounts,
+                lines_input=lines_input,
+                gross=gross,
+            )
             # برگشت تخفیفات فروش
             if discount > 0:
                 db.add(DocumentLine(
@@ -9451,15 +9536,13 @@ def update_invoice(
                     credit=Decimal(0),
                     description=document.description,
                 ))
-            # فروش قبل از تخفیف
-            if gross > 0:
-                db.add(DocumentLine(
-                    document_id=document.id,
-                    account_id=accounts["revenue"].id,
-                    debit=Decimal(0),
-                    credit=gross,
-                    description="فروش کالا (قبل از تخفیف)",
-                ))
+            _add_sales_revenue_document_lines(
+                db,
+                document_id=int(document.id),
+                accounts=accounts,
+                lines_input=lines_input,
+                gross=gross,
+            )
             # تخفیفات فروش
             if discount > 0:
                 db.add(DocumentLine(
@@ -9517,15 +9600,13 @@ def update_invoice(
                     credit=total_with_tax,
                     description=document.description,
                 ))
-            # برگشت از فروش قبل از تخفیف
-            if gross > 0:
-                db.add(DocumentLine(
-                    document_id=document.id,
-                    account_id=accounts["sales_return"].id,
-                    debit=gross,
-                    credit=Decimal(0),
-                    description="برگشت از فروش (قبل از تخفیف)",
-                ))
+            _add_sales_return_revenue_document_lines(
+                db,
+                document_id=int(document.id),
+                accounts=accounts,
+                lines_input=lines_input,
+                gross=gross,
+            )
             # برگشت تخفیفات فروش
             if discount > 0:
                 db.add(DocumentLine(
