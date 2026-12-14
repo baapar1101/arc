@@ -111,7 +111,8 @@ class BehinSmsProvider:
 				recipient_number_repr=repr(params.get('to'))
 			)
 			
-			with httpx.Client(timeout=30.0) as client:
+			# trust_env=False: پنل فقط از IP ایران در دسترس است؛ HTTPS_PROXY/Xray را دور بزن.
+			with httpx.Client(timeout=30.0, trust_env=False) as client:
 				response = client.get(self.BASE_URL, params=params)
 				response.raise_for_status()
 				response_text = response.text.strip()
@@ -122,16 +123,16 @@ class BehinSmsProvider:
 					service=service,
 					status_code=response.status_code,
 					response_text=response_text,
-					request_url=str(response.request.url)
+					url=self.BASE_URL,
 				)
 				
 				# Parse response
 				return self._parse_response(response_text)
 		except httpx.HTTPError as e:
-			logger.error("behinsms_http_error", error=str(e), service=service, params=params)
+			logger.error("behinsms_http_error", error=str(e), service=service)
 			return False, "", f"خطا در ارتباط با سرور بهین اس ام اس: {str(e)}"
 		except Exception as e:
-			logger.error("behinsms_unexpected_error", error=str(e), service=service, params=params)
+			logger.error("behinsms_unexpected_error", error=str(e), service=service)
 			return False, "", f"خطای غیرمنتظره: {str(e)}"
 	
 	def _parse_response(self, response_text: str) -> tuple[bool, str, Optional[str]]:
