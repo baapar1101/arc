@@ -26,10 +26,10 @@ from app.services.messenger_ai_channel import (
 	send_messenger_typing,
 	session_repo_for_platform,
 )
+from app.services.messenger_ai_format import send_formatted_ai_text
 from app.services.telegram_ai_chat_text import (
 	TELEGRAM_LEGACY_CHAT_TITLE_TOKEN,
 	TELEGRAM_NEW_CHAT_TITLE_TOKEN,
-	split_messenger_text,
 	telegram_approval_hint,
 	telegram_approval_inline_rows,
 	tg_t,
@@ -507,8 +507,7 @@ class MessengerAIChatService:
 					user_context,
 				)
 
-			# ارسال پاسخ (صفحه‌بندی به‌جای برش ۴۰۰۰ کاراکتر)
-			chunks = split_messenger_text(assistant_content)
+			# ارسال پاسخ: جدول/مارک‌داون پنل به HTML پیام‌رسان تبدیل می‌شود
 			pending_ops = extract_pending_approval_ops(
 				response.get("_function_results")
 			)
@@ -520,16 +519,12 @@ class MessengerAIChatService:
 				]
 			)
 			keyboard = self._build_inline_keyboard(buttons)
-			sent_ok = True
-			for index, chunk in enumerate(chunks):
-				ok = self.telegram_provider.send_text(
-					chat_id=self.chat_id,
-					text=chunk,
-					parse_mode=None,
-					reply_markup=keyboard if index == len(chunks) - 1 else None,
-				)
-				sent_ok = sent_ok and bool(ok)
-			return sent_ok
+			return send_formatted_ai_text(
+				self.telegram_provider,
+				self.chat_id,
+				assistant_content,
+				reply_markup=keyboard,
+			)
 			
 		except Exception as e:
 			logger.error(f"Error processing AI message: {e}", exc_info=True)
@@ -707,21 +702,16 @@ class MessengerAIChatService:
 					int(active_session.business_id),
 					user_context,
 				)
-			chunks = split_messenger_text(assistant_content)
 			keyboard = self._build_inline_keyboard([
 				[{"text": self._t("TG_ANOTHER_QUESTION", "💬 Another question"), "callback_data": "chat:ask"}],
 				[{"text": self._t("TG_BACK", "⬅️ Back"), "callback_data": "back:chat"}],
 			])
-			sent_ok = True
-			for index, chunk in enumerate(chunks):
-				ok = self.telegram_provider.send_text(
-					chat_id=self.chat_id,
-					text=chunk,
-					parse_mode=None,
-					reply_markup=keyboard if index == len(chunks) - 1 else None,
-				)
-				sent_ok = sent_ok and bool(ok)
-			return sent_ok
+			return send_formatted_ai_text(
+				self.telegram_provider,
+				self.chat_id,
+				assistant_content,
+				reply_markup=keyboard,
+			)
 		except Exception as e:
 			logger.error(f"Error confirming telegram write: {e}", exc_info=True)
 			return self.telegram_provider.send_text(

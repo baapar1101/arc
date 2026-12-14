@@ -134,6 +134,11 @@ def _send(channel: str, user_id: int, text: str) -> None:
 	from app.services.providers.telegram_provider import TelegramProvider
 	from app.services.system_settings_service import get_effective_notifications_settings
 
+	from app.services.messenger_ai_format import (
+		messenger_plain_text,
+		send_formatted_ai_text,
+	)
+
 	body = text.strip()
 	with get_db_session() as db:
 		user = db.get(User, user_id)
@@ -150,9 +155,8 @@ def _send(channel: str, user_id: int, text: str) -> None:
 			if not chat_id or not provider.is_configured():
 				logger.warning("voice_delivery_telegram_unavailable")
 				return
-			for index, piece in enumerate(_chunks(body), start=1):
-				if not provider.send_text(int(chat_id), piece, parse_mode=None):
-					raise RuntimeError(f"telegram chunk {index} failed")
+			if not send_formatted_ai_text(provider, int(chat_id), body):
+				raise RuntimeError("telegram send failed")
 			return
 		if channel == "bale":
 			chat_id = getattr(user, "bale_chat_id", None)
@@ -160,9 +164,8 @@ def _send(channel: str, user_id: int, text: str) -> None:
 			if not chat_id or not provider.is_configured():
 				logger.warning("voice_delivery_bale_unavailable")
 				return
-			for index, piece in enumerate(_chunks(body), start=1):
-				if not provider.send_text(int(chat_id), piece, parse_mode=None):
-					raise RuntimeError(f"bale chunk {index} failed")
+			if not send_formatted_ai_text(provider, int(chat_id), body):
+				raise RuntimeError("bale send failed")
 			return
 		email = str(getattr(user, "email", None) or "").strip()
 		if "@" not in email:
@@ -171,7 +174,7 @@ def _send(channel: str, user_id: int, text: str) -> None:
 		sent = EmailService(db).send_email(
 			to=email,
 			subject="نتیجه گفت‌وگوی حسابیکس",
-			body=body,
+			body=messenger_plain_text(body) or body,
 		)
 		if not sent:
 			raise RuntimeError("email send failed")
