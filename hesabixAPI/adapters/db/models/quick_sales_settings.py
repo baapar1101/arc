@@ -75,6 +75,13 @@ class QuickSalesSetting(Base):
         nullable=True,
         comment="لیست قیمت پیش‌فرض برای فروش سریع"
     )
+    default_project_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("projects.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+        comment="پروژه پیش‌فرض فاکتور فروش سریع (شعبه/کانال فروش)",
+    )
 
     # تنظیمات چاپ
     auto_print: Mapped[bool] = mapped_column(
@@ -197,3 +204,4 @@ class QuickSalesSetting(Base):
     default_cash_register = relationship("CashRegister", foreign_keys=[default_cash_register_id])
     default_currency = relationship("Currency", foreign_keys=[default_currency_id])
     default_price_list = relationship("PriceList", foreign_keys=[default_price_list_id])
+    default_project = relationship("Project", foreign_keys=[default_project_id])

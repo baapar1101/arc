@@ -19307,6 +19307,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتطلب جسرًا نشطًا و«قبول الدفع عن بُعد» في الإضافة. يجب أن يكون مصدر حقيقة المتجر حسابيكس.';
 
   @override
+  String get woocommerceSettingsDefaultProjectHelp =>
+      'WooCommerce invoices are tagged with this project (web sales branch).';
+
+  @override
   String woocommerceControlQueueProcessDone(String delta) {
     return 'عُولجت دفعة طابور واحدة؛ نحو $delta صف معلّق أقل.';
   }
@@ -43871,6 +43875,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get qsSetSelectTheWarehouseForQuickSales =>
       'اختر المستودع للبيع السريع';
+
+  @override
+  String get qsSetSelectTheProjectForQuickSales =>
+      'Invoices from this POS are tagged with this project (sales branch).';
 
   @override
   String get qsSetDefaultCashBox => 'الصندوق الافتراضي';

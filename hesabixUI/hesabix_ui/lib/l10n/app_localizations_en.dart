@@ -19471,6 +19471,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Requires an active bridge and “accept remote push” in the plugin. Store source of truth should be Hesabix.';
 
   @override
+  String get woocommerceSettingsDefaultProjectHelp =>
+      'WooCommerce invoices are tagged with this project (web sales branch).';
+
+  @override
   String woocommerceControlQueueProcessDone(String delta) {
     return 'Processed one queue batch; about $delta fewer pending row(s).';
   }
@@ -44259,6 +44263,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get qsSetSelectTheWarehouseForQuickSales =>
       'Select the warehouse for quick sales';
+
+  @override
+  String get qsSetSelectTheProjectForQuickSales =>
+      'Invoices from this POS are tagged with this project (sales branch).';
 
   @override
   String get qsSetDefaultCashBox => 'Default cash box';

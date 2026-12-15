@@ -7266,16 +7266,8 @@ def create_invoice(
     document: Optional[Document] = None
     max_code_attempts = 5
 
-    # دریافت project_id (اختیاری)
-    project_id = data.get("project_id")
-    if project_id:
-        # اعتبارسنجی پروژه
-        from adapters.db.models.project import Project
-        project = db.query(Project).filter(
-            and_(Project.id == project_id, Project.business_id == business_id, Project.is_active == True)
-        ).first()
-        if not project:
-            raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
+    # دریافت project_id (اختیاری)؛ فروش سریع و ووکامرس از تنظیم کانال پر می‌شوند
+    project_id = resolve_invoice_project_id(db, business_id, data, header_extra)
 
     requested_code = str(data.get("code") or "").strip()
     code_reservation_id = str(data.get("code_reservation_id") or "").strip() or None
@@ -8257,6 +8249,61 @@ _LINE_BODY_OPTIONAL_EXTRA_KEYS = frozenset(
         "inventory_tracked",
     }
 )
+
+
+def _require_active_business_project(db: Session, business_id: int, project_id: int) -> int:
+    from adapters.db.models.project import Project
+
+    project = db.query(Project).filter(
+        and_(
+            Project.id == int(project_id),
+            Project.business_id == int(business_id),
+            Project.is_active == True,
+        )
+    ).first()
+    if not project:
+        raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
+    return int(project.id)
+
+
+def resolve_invoice_project_id(
+    db: Session,
+    business_id: int,
+    data: Dict[str, Any],
+    header_extra: Optional[Dict[str, Any]] = None,
+) -> Optional[int]:
+    """Explicit project_id wins; otherwise POS/Woo channel defaults."""
+    extra = extra_info_dict(header_extra if header_extra is not None else data.get("extra_info"))
+    explicit = _canonical_optional_int(data.get("project_id"))
+    if explicit is not None:
+        return _require_active_business_project(db, business_id, explicit)
+
+    channel_id: Optional[int] = None
+    if extra.get("quick_sale") is True:
+        from adapters.db.models.quick_sales_settings import QuickSalesSetting
+
+        settings = (
+            db.query(QuickSalesSetting)
+            .filter(QuickSalesSetting.business_id == int(business_id))
+            .first()
+        )
+        channel_id = _canonical_optional_int(getattr(settings, "default_project_id", None) if settings else None)
+    elif str(extra.get("source") or "") == "woocommerce":
+        from app.services.woocommerce_integration_service import get_saved_default_project_id
+
+        channel_id = get_saved_default_project_id(db, int(business_id))
+    if channel_id is None:
+        return None
+    from adapters.db.models.project import Project
+
+    project = db.query(Project).filter(
+        and_(
+            Project.id == int(channel_id),
+            Project.business_id == int(business_id),
+            Project.is_active == True,
+        )
+    ).first()
+    return int(project.id) if project else None
 
 
 def _canonical_optional_int(value: Any) -> Optional[int]:

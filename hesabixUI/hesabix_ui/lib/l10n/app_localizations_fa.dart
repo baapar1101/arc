@@ -19362,6 +19362,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'نیاز به پل فعال و تنظیم «پذیرش پوش» در افزونه دارد. منبع حقیقت فروشگاه باید حسابیکس باشد.';
 
   @override
+  String get woocommerceSettingsDefaultProjectHelp =>
+      'فاکتورهای ووکامرس با این پروژه (شعبه فروش سایت) ثبت می‌شوند.';
+
+  @override
   String woocommerceControlQueueProcessDone(String delta) {
     return 'یک مرحله از صف اجرا شد؛ حدود $delta ردیف کمتر در وضعیت «در انتظار».';
   }
@@ -44016,6 +44020,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get qsSetSelectTheWarehouseForQuickSales =>
       'انتخاب انبار برای فروش سریع';
+
+  @override
+  String get qsSetSelectTheProjectForQuickSales =>
+      'فاکتورهای این فروش سریع با این پروژه (شعبه فروش) ثبت می‌شوند.';
 
   @override
   String get qsSetDefaultCashBox => 'صندوق پیش‌فرض';
@@ -75408,6 +75416,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
       'نیاز به پل فعال و تنظیم «پذیرش پوش» در افزونه دارد. منبع حقیقت فروشگاه باید حسابیکس باشد.';
 
   @override
+  String get woocommerceSettingsDefaultProjectHelp =>
+      'فاکتورهای ووکامرس با این پروژه (شعبه فروش سایت) ثبت می‌شوند.';
+
+  @override
   String woocommerceControlQueueProcessDone(String delta) {
     return 'یک مرحله از صف اجرا شد؛ حدود $delta ردیف کمتر در وضعیت «در انتظار».';
   }
@@ -99959,6 +99971,10 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get qsSetSelectTheWarehouseForQuickSales =>
       'انتخاب گدام برای فروش سریع';
+
+  @override
+  String get qsSetSelectTheProjectForQuickSales =>
+      'فاکتورهای این فروش سریع با این پروژه (شعبه فروش) ثبت می‌شوند.';
 
   @override
   String get qsSetDefaultCashBox => 'صندوق پیش‌فرض';

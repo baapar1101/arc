@@ -19471,6 +19471,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'نیله ته پل فعال او تنظیم «پذیرش پوش» په افزونه دارد. منبع حقیقت پلورگاه باید حسابیکس باشد.';
 
   @override
+  String get woocommerceSettingsDefaultProjectHelp =>
+      'WooCommerce invoices are tagged with this project (web sales branch).';
+
+  @override
   String woocommerceControlQueueProcessDone(String delta) {
     return 'د قطار یوې ډلې پروسس شو؛ شاوخوا $delta لږ انتظار کې لیکونه.';
   }
@@ -44260,6 +44264,10 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get qsSetSelectTheWarehouseForQuickSales =>
       'ټاکل ګدام لپاره پلور سریع';
+
+  @override
+  String get qsSetSelectTheProjectForQuickSales =>
+      'Invoices from this POS are tagged with this project (sales branch).';
 
   @override
   String get qsSetDefaultCashBox => 'صندوق تلواله';

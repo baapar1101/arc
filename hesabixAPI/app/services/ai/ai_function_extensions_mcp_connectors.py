@@ -8,6 +8,7 @@ WOO_UPDATE = mcp_schema(
     {
         "store_base_url": {"type": "string", "maxLength": 400},
         "push_stock_to_wc_on_warehouse_post": {"type": "boolean"},
+        "default_project_id": {"type": ["integer", "null"], "minimum": 1},
     }
 )
 IDS = mcp_schema({"ids": {"type": "array", "maxItems": 100, "items": {"type": "integer", "minimum": 1}}})
@@ -72,7 +73,11 @@ def get_woocommerce_settings_handler(args, context):
 def update_woocommerce_settings_handler(args, context):
     from app.services.woocommerce_integration_service import update_settings
 
-    payload = {k: args[k] for k in ("store_base_url", "push_stock_to_wc_on_warehouse_post") if k in args}
+    payload = {
+        k: args[k]
+        for k in ("store_base_url", "push_stock_to_wc_on_warehouse_post", "default_project_id")
+        if k in args
+    }
     return mcp_jsonable(_mask(mcp_run(update_settings, mcp_db(context), mcp_bid(context), payload)))
 
 
@@ -230,7 +235,7 @@ def register_mcp_connector_functions(registry) -> None:
     ))
     registry.register(AIFunction(
         name="update_woocommerce_settings",
-        description="ذخیره آدرس فروشگاه و پوش موجودی به ووکامرس. توکن پل از MCP پذیرفته نمی‌شود. نیازمند تأیید.",
+        description="ذخیره آدرس فروشگاه، پوش موجودی و پروژهٔ پیش‌فرض فاکتور ووکامرس. توکن پل از MCP پذیرفته نمی‌شود. نیازمند تأیید.",
         parameters_schema=WOO_UPDATE,
         handler=update_woocommerce_settings_handler,
         allowed_roles=roles,

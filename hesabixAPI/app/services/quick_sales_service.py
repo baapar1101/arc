@@ -19,6 +19,7 @@ from adapters.db.models.product import Product
 from adapters.db.models.product_general_barcode_alias import ProductGeneralBarcodeAlias
 from adapters.db.models.product_variant import ProductVariant
 from adapters.db.models.quick_sales_payment_button import QuickSalesPaymentButton
+from adapters.db.models.project import Project
 from adapters.db.models.quick_sales_settings import QuickSalesSetting
 from app.core.responses import ApiError
 from app.core.transaction_lock import acquire_transaction_lock
@@ -1185,6 +1186,7 @@ def get_quick_sales_settings(db: Session, business_id: int) -> Dict[str, Any]:
             "anonymous_customer_name": "مشتری ناشناس",
             "quick_customer_group_id": None,
             "default_warehouse_id": None,
+            "default_project_id": None,
             "default_cash_register_id": None,
             "default_currency_id": business_default_currency_id,
             "default_price_list_id": None,
@@ -1211,6 +1213,7 @@ def get_quick_sales_settings(db: Session, business_id: int) -> Dict[str, Any]:
         "anonymous_customer_name": obj.anonymous_customer_name if obj.anonymous_customer_name else "مشتری ناشناس",
         "quick_customer_group_id": int(obj.quick_customer_group_id) if obj.quick_customer_group_id else None,
         "default_warehouse_id": int(obj.default_warehouse_id) if obj.default_warehouse_id else None,
+        "default_project_id": int(obj.default_project_id) if getattr(obj, "default_project_id", None) else None,
         "default_cash_register_id": int(obj.default_cash_register_id) if obj.default_cash_register_id else None,
         "default_currency_id": currency_id,
         "default_price_list_id": int(obj.default_price_list_id) if obj.default_price_list_id else None,
@@ -1287,6 +1290,20 @@ def update_quick_sales_settings(db: Session, business_id: int, payload: Dict[str
             if not warehouse:
                 raise ApiError("WAREHOUSE_NOT_FOUND", "WAREHOUSE_NOT_FOUND", http_status=404)
         obj.default_warehouse_id = int(warehouse_id) if warehouse_id is not None else None
+
+    if "default_project_id" in payload:
+        project_id = payload.get("default_project_id")
+        if project_id is not None:
+            project = db.query(Project).filter(
+                and_(
+                    Project.id == int(project_id),
+                    Project.business_id == int(business_id),
+                    Project.is_active == True,
+                )
+            ).first()
+            if not project:
+                raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
+        obj.default_project_id = int(project_id) if project_id is not None else None
     
     if "default_cash_register_id" in payload:
         cash_register_id = payload.get("default_cash_register_id")

@@ -287,6 +287,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
 
   // تنظیمات
   int? _defaultWarehouseId;
+  int? _defaultProjectId;
   int? _defaultCurrencyId;
   List<Map<String, dynamic>>? _businessCurrenciesCache;
   int _invoiceCurrencyDecimalPlaces = 2;
@@ -1459,6 +1460,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         );
         _selectedCustomer = _anonymousCustomer;
         _defaultWarehouseId = settings['default_warehouse_id'];
+        _defaultProjectId = (settings['default_project_id'] as num?)?.toInt();
         _defaultCurrencyId =
             settings['default_currency_id'] ??
             widget.authStore.currentBusiness?.defaultCurrency?.id;
@@ -1592,6 +1594,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
       _anonymousCustomer = Customer(id: customerId, name: customerName);
       _selectedCustomer = _anonymousCustomer;
       _defaultWarehouseId = (settings['default_warehouse_id'] as num?)?.toInt();
+      _defaultProjectId = (settings['default_project_id'] as num?)?.toInt();
       _defaultCurrencyId =
           (settings['default_currency_id'] as num?)?.toInt() ??
           widget.authStore.currentBusiness?.defaultCurrency?.id;
@@ -4348,6 +4351,7 @@ class _QuickSalesPageState extends State<QuickSalesPage>
         if (payments.isNotEmpty) 'payments': payments,
         if (desc.isNotEmpty) 'description': desc,
         if (stockOverride != null) 'stock_override': stockOverride,
+        if (_defaultProjectId != null) 'project_id': _defaultProjectId,
       };
       offlinePayload = payload;
       offlinePersonId = personId;

@@ -35889,6 +35889,12 @@ abstract class AppLocalizations {
   /// **'Requires an active bridge and “accept remote push” in the plugin. Store source of truth should be Hesabix.'**
   String get woocommerceSettingsPushStockOnWarehousePostHelp;
 
+  /// No description provided for @woocommerceSettingsDefaultProjectHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'WooCommerce invoices are tagged with this project (web sales branch).'**
+  String get woocommerceSettingsDefaultProjectHelp;
+
   /// No description provided for @woocommerceControlQueueProcessDone.
   ///
   /// In en, this message translates to:
@@ -79017,6 +79023,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select the warehouse for quick sales'**
   String get qsSetSelectTheWarehouseForQuickSales;
+
+  /// No description provided for @qsSetSelectTheProjectForQuickSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices from this POS are tagged with this project (sales branch).'**
+  String get qsSetSelectTheProjectForQuickSales;
 
   /// No description provided for @qsSetDefaultCashBox.
   ///

@@ -173,6 +173,32 @@ def _find_business_plugin(db: Session, business_id: int, *, create_if_global: bo
 	)
 
 
+def _optional_positive_int(value: Any) -> Optional[int]:
+	if value is None or value == "":
+		return None
+	try:
+		n = int(value)
+	except (TypeError, ValueError):
+		return None
+	return n if n > 0 else None
+
+
+def get_saved_default_project_id(db: Session, business_id: int) -> Optional[int]:
+	"""Project id for Woo invoices; None if unset or plugin row missing."""
+	try:
+		plugin = _find_plugin_row(db)
+	except ApiError:
+		return None
+	row = get_business_plugin_row(db, int(business_id), int(plugin.id))
+	if row is None:
+		return None
+	extra = _json_loads_safe(row.extra_info)
+	saved = extra.get(EXTRA_INFO_KEY)
+	if not isinstance(saved, dict):
+		return None
+	return _optional_positive_int(saved.get("default_project_id"))
+
+
 def _default_settings() -> Dict[str, Any]:
 	return {
 		"store_base_url": "",
@@ -180,6 +206,7 @@ def _default_settings() -> Dict[str, Any]:
 		"updated_at": None,
 		# پس از قطعی حواله انبار، موجودی به ووکامرس پوش شود (از طریق پل ArcWOC).
 		"push_stock_to_wc_on_warehouse_post": True,
+		"default_project_id": None,
 	}
 
 
@@ -220,6 +247,11 @@ def _normalize_settings(payload: Dict[str, Any], previous: Optional[Dict[str, An
 	else:
 		base["push_stock_to_wc_on_warehouse_post"] = bool(base.get("push_stock_to_wc_on_warehouse_post"))
 
+	if "default_project_id" in payload:
+		base["default_project_id"] = _optional_positive_int(payload.get("default_project_id"))
+	else:
+		base["default_project_id"] = _optional_positive_int(base.get("default_project_id"))
+
 	base["updated_at"] = datetime.utcnow().isoformat()
 	return base
 
@@ -259,6 +291,20 @@ def update_settings(db: Session, business_id: int, payload: Dict[str, Any]) -> D
 	extra = _json_loads_safe(row.extra_info)
 	prev = extra.get(EXTRA_INFO_KEY) if isinstance(extra.get(EXTRA_INFO_KEY), dict) else _default_settings()
 	settings = _normalize_settings(payload or {}, prev)
+	project_id = settings.get("default_project_id")
+	if project_id is not None:
+		from adapters.db.models.project import Project
+		from sqlalchemy import and_
+
+		project = db.query(Project).filter(
+			and_(
+				Project.id == int(project_id),
+				Project.business_id == int(business_id),
+				Project.is_active == True,
+			)
+		).first()
+		if not project:
+			raise ApiError("PROJECT_NOT_FOUND", "PROJECT_NOT_FOUND", http_status=404)
 	# رمزنگاری توکن تازهٔ ارسالی از کلاینت (نه *** و نه خالی)
 	if isinstance(payload, dict) and "bridge_token" in payload:
 		raw_bt = payload.get("bridge_token")
