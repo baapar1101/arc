@@ -1491,7 +1491,8 @@ def _to_dict(obj: Product, db: Optional[Session] = None) -> Dict[str, Any]:
     if db is not None:
         links = db.query(ProductAttributeLink).filter(ProductAttributeLink.product_id == obj.id).all()
         attribute_ids = [link.attribute_id for link in links]
-    
+    variant_dimensions = _variant_dimensions_payload(db, obj) if db is not None else []
+
     return {
         "id": obj.id,
         "business_id": obj.business_id,
@@ -1522,7 +1523,8 @@ def _to_dict(obj: Product, db: Optional[Session] = None) -> Dict[str, Any]:
         "lead_time_days": obj.lead_time_days,
         "inventory_mode": obj.inventory_mode or "bulk",
         "variant_mode": getattr(obj, "variant_mode", None) or "none",
-        "variant_dimensions": _variant_dimensions_payload(db, obj) if db is not None else [],
+        "variant_dimensions": variant_dimensions,
+        "has_variant_dimensions": bool(variant_dimensions),
         "track_serial": obj.track_serial,
         "track_barcode": obj.track_barcode,
         "track_expiry": bool(getattr(obj, "track_expiry", False)),

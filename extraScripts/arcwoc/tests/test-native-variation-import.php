@@ -97,4 +97,59 @@ $none = Hesabix_V2_Native_Variation_Sync::build_wc_import_plan(array(), $variant
 check($none['ok'], false, 'no dimensions rejected');
 check($none['reason'], 'no_dimensions', 'no dimensions reason');
 
+check(
+	Hesabix_V2_Native_Variation_Sync::classify_hesabix_catalog_import(array('variant_mode' => 'none')),
+	'simple',
+	'plain product is simple'
+);
+check(
+	Hesabix_V2_Native_Variation_Sync::classify_hesabix_catalog_import(array('variant_mode' => 'inventory')),
+	'variable',
+	'inventory mode is variable'
+);
+check(
+	Hesabix_V2_Native_Variation_Sync::classify_hesabix_catalog_import(array(
+		'variant_mode' => 'none',
+		'has_variant_dimensions' => true,
+	)),
+	'block',
+	'dimensions without inventory are blocked'
+);
+check(
+	Hesabix_V2_Native_Variation_Sync::classify_hesabix_catalog_import(array(
+		'variant_mode' => 'none',
+		'has_variant_dimensions' => false,
+	)),
+	'simple',
+	'explicit no dimensions is simple'
+);
+check(
+	Hesabix_V2_Native_Variation_Sync::classify_hesabix_catalog_import(array(
+		'variant_mode' => 'none',
+		'variant_dimensions' => array(array('attribute_id' => 1)),
+	)),
+	'block',
+	'variant_dimensions array is blocked'
+);
+check(
+	Hesabix_V2_Native_Variation_Sync::payload_has_variant_structure(array('has_variant_dimensions' => '1')),
+	true,
+	'string 1 is true'
+);
+check(
+	Hesabix_V2_Native_Variation_Sync::leftover_variation_ids(array(10, 11, 12), array(11, 12)),
+	array(10),
+	'one leftover id'
+);
+check(
+	Hesabix_V2_Native_Variation_Sync::leftover_variation_ids(array(11, 12), array(11, 12, 13)),
+	array(),
+	'no leftover when all kept'
+);
+check(
+	Hesabix_V2_Native_Variation_Sync::leftover_variation_ids(array(0, '11', 12), array('11')),
+	array(12),
+	'zero skipped and types coerced'
+);
+
 echo "ok\n";

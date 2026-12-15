@@ -278,6 +278,7 @@ class ProductRepository(BaseRepository[Product]):
 
         # Bulk-load attribute links (avoid N+1 for large list/export)
         attr_ids_by_product: dict[int, list[int]] = {}
+        products_with_variant_dims: set[int] = set()
         if rows:
             row_ids = [p.id for p in rows]
             try:
@@ -290,6 +291,12 @@ class ProductRepository(BaseRepository[Product]):
                     attr_ids_by_product.setdefault(int(product_id), []).append(int(attribute_id))
             except Exception:
                 attr_ids_by_product = {}
+            try:
+                from app.services.product_variant_service import product_ids_having_variant_dimensions
+
+                products_with_variant_dims = product_ids_having_variant_dimensions(self.db, row_ids)
+            except Exception:
+                products_with_variant_dims = set()
 
         def _to_dict(p: Product) -> dict[str, Any]:
             attribute_ids = attr_ids_by_product.get(p.id, [])
@@ -328,6 +335,7 @@ class ProductRepository(BaseRepository[Product]):
                 "lead_time_days": p.lead_time_days,
                 "inventory_mode": getattr(p, 'inventory_mode', None) or "bulk",
                 "variant_mode": getattr(p, "variant_mode", None) or "none",
+                "has_variant_dimensions": int(p.id) in products_with_variant_dims,
                 "track_serial": p.track_serial,
                 "track_barcode": p.track_barcode,
                 "track_expiry": bool(getattr(p, "track_expiry", False)),

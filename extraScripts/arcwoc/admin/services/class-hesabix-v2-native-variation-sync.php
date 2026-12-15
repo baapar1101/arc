@@ -1119,8 +1119,117 @@ class Hesabix_V2_Native_Variation_Sync
 	}
 
 	/**
+	 * آیا ردیف جستجوی حسابیکس ابعاد تنوع دارد (حتی اگر variant_mode هنوز none باشد)؟
+	 *
+	 * @param array $p
+	 * @return bool
+	 */
+	public static function payload_has_variant_structure(array $p)
+	{
+		if (array_key_exists('has_variant_dimensions', $p)) {
+			$v = $p['has_variant_dimensions'];
+			return $v === true || $v === 1 || $v === '1' || $v === 'true';
+		}
+		if (!empty($p['variant_dimensions']) && is_array($p['variant_dimensions'])) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * مسیر واردات کاتالوگ: variable (تنوع انباری)، simple (کالای ساده)، block (تنوع بدون inventory — ساده نشود).
+	 *
+	 * @param array $p
+	 * @return 'variable'|'simple'|'block'
+	 */
+	public static function classify_hesabix_catalog_import(array $p)
+	{
+		$mode = isset($p['variant_mode']) ? (string) $p['variant_mode'] : 'none';
+		if ($mode === 'inventory') {
+			return 'variable';
+		}
+		if (self::payload_has_variant_structure($p)) {
+			return 'block';
+		}
+		return 'simple';
+	}
+
+	/**
+	 * variationهای موجود که در طرح واردات نیستند.
+	 *
+	 * @param int[] $existing_ids
+	 * @param int[] $keep_ids
+	 * @return int[]
+	 */
+	public static function leftover_variation_ids(array $existing_ids, array $keep_ids)
+	{
+		$keep = array();
+		foreach ($keep_ids as $id) {
+			$id = (int) $id;
+			if ($id > 0) {
+				$keep[ $id ] = true;
+			}
+		}
+		$out = array();
+		foreach ($existing_ids as $id) {
+			$id = (int) $id;
+			if ($id > 0 && empty($keep[ $id ])) {
+				$out[] = $id;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * ترکیب حذف‌شده از حسابیکس را از فروشگاه برمی‌دارد بدون حذف رکورد سفارش.
+	 * وضعیت private + موجودی صفر؛ نگاشت حفظ می‌شود تا ایمپورت بعدی همان variation را پیدا کند.
+	 *
+	 * @param array<int, WC_Product> $existing_children
+	 * @param array<int, true>       $keep
+	 * @param int                    $hesabix_id
+	 * @return void
+	 */
+	private static function retire_unmapped_imported_variations(array $existing_children, array $keep, $hesabix_id)
+	{
+		$keep_ids = array_map('intval', array_keys($keep));
+		$leftover = self::leftover_variation_ids(array_keys($existing_children), $keep_ids);
+		foreach ($leftover as $vid) {
+			$child = isset($existing_children[ $vid ]) ? $existing_children[ $vid ] : null;
+			if (!$child || !is_object($child) || !method_exists($child, 'set_status')) {
+				continue;
+			}
+			if (method_exists($child, 'set_status')) {
+				$child->set_status('private');
+			}
+			if (method_exists($child, 'set_manage_stock')) {
+				$child->set_manage_stock(true);
+			}
+			if (method_exists($child, 'set_stock_quantity')) {
+				$child->set_stock_quantity(0);
+			}
+			if (method_exists($child, 'set_stock_status')) {
+				$child->set_stock_status('outofstock');
+			}
+			if (method_exists($child, 'save')) {
+				$child->save();
+			}
+			if (class_exists('Hesabix_V2_Log_Service')) {
+				Hesabix_V2_Log_Service::info(
+					'Retired Woo variation missing from Hesabix import plan',
+					array(
+						'entity_type' => 'product_import',
+						'hesabix_id' => (int) $hesabix_id,
+						'wc_variation_id' => (int) $vid,
+					)
+				);
+			}
+		}
+	}
+
+	/**
 	 * واردات حسابیکس → ووکامرس برای کالای Native (رنگ/سایز و موجودی ترکیب).
-	 * اگر کالا variant_mode=inventory نباشد null برمی‌گردد تا مسیر کالای ساده اجرا شود.
+	 * کالای ساده فقط وقتی برمی‌گردد که ساختار تنوع نداشته باشد.
+	 * تنوع بدون variant_mode=inventory مسدود می‌شود تا محصول ساده ساخته نشود.
 	 *
 	 * @param Hesabix_V2_Sync_Service $sync
 	 * @param array                   $p
@@ -1129,9 +1238,59 @@ class Hesabix_V2_Native_Variation_Sync
 	 */
 	public static function try_import_from_hesabix($sync, array $p, $create_missing)
 	{
-		$mode = isset($p['variant_mode']) ? (string) $p['variant_mode'] : 'none';
-		if ($mode !== 'inventory') {
+		$gate = self::classify_hesabix_catalog_import($p);
+		if ($gate === 'simple') {
+			if (
+				!array_key_exists('has_variant_dimensions', $p)
+				&& !empty($p['attribute_ids'])
+				&& is_array($p['attribute_ids'])
+			) {
+				$probe_id = isset($p['id']) ? (int) $p['id'] : 0;
+				if ($probe_id > 0) {
+					$probe = $sync->api_client()->get_variant_dimensions($probe_id);
+					if (!is_array($probe) || empty($probe['success'])) {
+						if (class_exists('Hesabix_V2_Log_Service')) {
+							Hesabix_V2_Log_Service::warning(
+								'Could not verify variant dimensions before simple import',
+								array(
+									'entity_type' => 'product_import',
+									'hesabix_id' => $probe_id,
+								)
+							);
+						}
+						return array('status' => 'failed');
+					}
+					$dims = self::unwrap_api_list($probe);
+					if (!empty($dims)) {
+						if (class_exists('Hesabix_V2_Log_Service')) {
+							Hesabix_V2_Log_Service::warning(
+								'Hesabix product has variant dimensions but inventory mode is off; refusing simple import',
+								array(
+									'entity_type' => 'product_import',
+									'hesabix_id' => $probe_id,
+									'variant_mode' => isset($p['variant_mode']) ? (string) $p['variant_mode'] : 'none',
+									'source' => 'attribute_ids_probe',
+								)
+							);
+						}
+						return array('status' => 'failed');
+					}
+				}
+			}
 			return null;
+		}
+		if ($gate === 'block') {
+			if (class_exists('Hesabix_V2_Log_Service')) {
+				Hesabix_V2_Log_Service::warning(
+					'Hesabix product has variant dimensions but inventory mode is off; refusing simple import',
+					array(
+						'entity_type' => 'product_import',
+						'hesabix_id' => isset($p['id']) ? (int) $p['id'] : 0,
+						'variant_mode' => isset($p['variant_mode']) ? (string) $p['variant_mode'] : 'none',
+					)
+				);
+			}
+			return array('status' => 'failed');
 		}
 		if (!class_exists('WC_Product_Variable') || !class_exists('WC_Product_Variation')) {
 			return array('status' => 'failed');
@@ -1147,8 +1306,15 @@ class Hesabix_V2_Native_Variation_Sync
 		$fetched = self::fetch_hesabix_import_payload($api, $hid);
 		if (empty($fetched['ok'])) {
 			$reason = isset($fetched['reason']) ? (string) $fetched['reason'] : '';
-			if ($reason === 'no_dimensions' || $reason === 'no_variants') {
-				return null;
+			if (class_exists('Hesabix_V2_Log_Service')) {
+				Hesabix_V2_Log_Service::warning(
+					'Native import payload rejected',
+					array(
+						'entity_type' => 'product_import',
+						'hesabix_id' => $hid,
+						'reason' => $reason,
+					)
+				);
 			}
 			return array('status' => 'failed');
 		}
@@ -1160,9 +1326,6 @@ class Hesabix_V2_Native_Variation_Sync
 		);
 		if (empty($plan['ok'])) {
 			$reason = isset($plan['reason']) ? (string) $plan['reason'] : '';
-			if ($reason === 'no_variants' || $reason === 'no_dimensions') {
-				return null;
-			}
 			if (class_exists('Hesabix_V2_Log_Service')) {
 				Hesabix_V2_Log_Service::warning(
 					'Native import plan rejected',
@@ -1309,6 +1472,8 @@ class Hesabix_V2_Native_Variation_Sync
 				)
 			);
 		}
+
+		self::retire_unmapped_imported_variations($existing_children, $keep, $hid);
 
 		if (class_exists('WC_Product_Variable') && method_exists('WC_Product_Variable', 'sync')) {
 			WC_Product_Variable::sync($parent_id);
