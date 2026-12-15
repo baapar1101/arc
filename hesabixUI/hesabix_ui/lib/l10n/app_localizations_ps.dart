@@ -20968,6 +20968,25 @@ class AppLocalizationsPs extends AppLocalizations {
   String get frequentDescriptionsUseInField => 'درج په فیلد شرح';
 
   @override
+  String get productWoocommerceSyncTitle => 'Sync with WooCommerce store';
+
+  @override
+  String get productWoocommerceSyncSubtitle =>
+      'When off, this product is not created or updated in WooCommerce and its stock is not pushed to the store. Import from Hesabix also skips it.';
+
+  @override
+  String get woocommerceColumnExcludeCatalog => 'Catalog sync';
+
+  @override
+  String get woocommerceColumnExcludeInvoice => 'Invoice sync';
+
+  @override
+  String get woocommerceExcludedYes => 'Excluded';
+
+  @override
+  String get woocommerceExcludedNo => 'Included';
+
+  @override
   String get productPublicCatalogTitle => 'د رسونې شبکې کتلاګ';
 
   @override

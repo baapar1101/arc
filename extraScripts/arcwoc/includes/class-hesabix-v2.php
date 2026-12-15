@@ -91,6 +91,7 @@ class Hesabix_V2
 		require_once HESABIX_V2_PLUGIN_DIR . 'includes/class-hesabix-v2-mapper.php';
 
 		require_once HESABIX_V2_PLUGIN_DIR . 'includes/class-hesabix-v2-product-sync-payload.php';
+		require_once HESABIX_V2_PLUGIN_DIR . 'includes/class-hesabix-v2-product-sync-policy.php';
 
 		/**
 		 * Invoice / tag helpers for sync.
@@ -170,6 +171,9 @@ class Hesabix_V2
 	{
 		Hesabix_V2_Stock_Pull_Service::register_hooks();
 		Hesabix_V2_Stock_Push_Service::register_hooks();
+		if (class_exists('Hesabix_V2_Product_Sync_Policy')) {
+			Hesabix_V2_Product_Sync_Policy::register_hooks();
+		}
 
 		$this->loader->add_action('woocommerce_init', 'Hesabix_V2_Order_Stock_Control', 'boot');
 
@@ -226,6 +230,8 @@ class Hesabix_V2
 		$this->loader->add_action('wp_ajax_hesabix_v2_orders_sync_batch', $plugin_admin, 'ajax_orders_sync_batch');
 		$this->loader->add_action('wp_ajax_hesabix_v2_customers_sync_batch', $plugin_admin, 'ajax_customers_sync_batch');
 		$this->loader->add_action('wp_ajax_hesabix_v2_products_sync_batch', $plugin_admin, 'ajax_products_sync_batch');
+		$this->loader->add_action('wp_ajax_hesabix_v2_products_set_exclusion', $plugin_admin, 'ajax_products_set_exclusion');
+		$this->loader->add_action('wp_ajax_hesabix_v2_import_products_from_hesabix', $plugin_admin, 'ajax_import_products_from_hesabix');
 		$this->loader->add_action('wp_ajax_hesabix_v2_orphans_scan', $plugin_admin, 'ajax_orphans_scan');
 		$this->loader->add_action('wp_ajax_hesabix_v2_orphans_cleanup_batch', $plugin_admin, 'ajax_orphans_cleanup_batch');
 		$this->loader->add_action('wp_ajax_hesabix_v2_orders_unsync_batch', $plugin_admin, 'ajax_orders_unsync_batch');

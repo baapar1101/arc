@@ -38493,6 +38493,42 @@ abstract class AppLocalizations {
   /// **'Insert into field'**
   String get frequentDescriptionsUseInField;
 
+  /// No description provided for @productWoocommerceSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with WooCommerce store'**
+  String get productWoocommerceSyncTitle;
+
+  /// No description provided for @productWoocommerceSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, this product is not created or updated in WooCommerce and its stock is not pushed to the store. Import from Hesabix also skips it.'**
+  String get productWoocommerceSyncSubtitle;
+
+  /// No description provided for @woocommerceColumnExcludeCatalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog sync'**
+  String get woocommerceColumnExcludeCatalog;
+
+  /// No description provided for @woocommerceColumnExcludeInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice sync'**
+  String get woocommerceColumnExcludeInvoice;
+
+  /// No description provided for @woocommerceExcludedYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded'**
+  String get woocommerceExcludedYes;
+
+  /// No description provided for @woocommerceExcludedNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Included'**
+  String get woocommerceExcludedNo;
+
   /// No description provided for @productPublicCatalogTitle.
   ///
   /// In en, this message translates to:

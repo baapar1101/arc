@@ -358,6 +358,7 @@ class ProductRepository(BaseRepository[Product]):
                 "default_warehouse_code": (p.default_warehouse.code if hasattr(p.default_warehouse, 'code') else None) if p.default_warehouse else None,
                 "is_active": getattr(p, 'is_active', True),  # اضافه کردن فیلد is_active
                 "is_public_catalog": bool(getattr(p, "is_public_catalog", False)),
+                "woocommerce_sync_enabled": bool(getattr(p, "woocommerce_sync_enabled", True)),
                 "catalog_public_uuid": getattr(p, "catalog_public_uuid", None),
                 **catalog_profile_from_product(p),
                 "created_at": p.created_at,
@@ -444,7 +445,7 @@ class ProductRepository(BaseRepository[Product]):
             "catalog_gallery_file_ids",
         }
         # فیلدهای بولی NOT NULL: فقط با مقدار bool واقعی به‌روزرسانی شوند (None = بدون تغییر)
-        boolean_fields = {"is_public_catalog", "is_active", "track_inventory", "track_serial", "track_barcode", "is_sales_taxable", "is_purchase_taxable"}
+        boolean_fields = {"is_public_catalog", "woocommerce_sync_enabled", "is_active", "track_inventory", "track_serial", "track_barcode", "is_sales_taxable", "is_purchase_taxable"}
         for k, v in data.items():
             if hasattr(obj, k):
                 if k in boolean_fields:

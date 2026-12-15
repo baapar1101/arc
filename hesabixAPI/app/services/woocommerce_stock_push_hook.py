@@ -137,6 +137,20 @@ def _execute_stock_push(payload: Dict[str, Any]) -> None:
 		if not store or not token:
 			return
 
+		from adapters.db.models.product import Product
+
+		allowed_ids: List[int] = []
+		if product_ids:
+			rows = (
+				db.query(Product.id, Product.woocommerce_sync_enabled)
+				.filter(Product.business_id == business_id, Product.id.in_(product_ids))
+				.all()
+			)
+			allowed_ids = filter_product_ids_for_woocommerce_sync(rows)
+		product_ids = allowed_ids
+		if not product_ids:
+			return
+
 		settings = wc_svc.get_settings(db, business_id)
 		# پیش‌فرض: پوش فعال است مگر صریحاً خاموش شده باشد.
 		if settings.get("push_stock_to_wc_on_warehouse_post") is False:
@@ -164,6 +178,31 @@ def _execute_stock_push(payload: Dict[str, Any]) -> None:
 		)
 	finally:
 		db.close()
+
+
+def woocommerce_sync_enabled_value(enabled: Any) -> bool:
+	"""None/True/1 remain enabled so legacy rows keep previous behaviour."""
+	if enabled is False or enabled == 0 or enabled == "0":
+		return False
+	return True
+
+
+def filter_product_ids_for_woocommerce_sync(rows: Any) -> List[int]:
+	allowed: List[int] = []
+	for row in rows or []:
+		try:
+			pid, enabled = row[0], row[1]
+		except (TypeError, IndexError, ValueError):
+			continue
+		if not woocommerce_sync_enabled_value(enabled):
+			continue
+		try:
+			i = int(pid)
+		except (TypeError, ValueError):
+			continue
+		if i > 0:
+			allowed.append(i)
+	return allowed
 
 
 def collect_product_ids_from_warehouse_lines(lines: Any) -> List[int]:

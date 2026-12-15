@@ -159,6 +159,7 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 			'sku_col' => __('SKU', 'hesabix-v2'),
 			'type_col' => __('نوع', 'hesabix-v2'),
 			'hesabix' => __('حسابیکس', 'hesabix-v2'),
+			'scope_col' => __('انتخاب همگام', 'hesabix-v2'),
 			'actions' => __('عملیات', 'hesabix-v2'),
 		);
 	}
@@ -238,6 +239,30 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 	 * @param WC_Product $item
 	 * @return string
 	 */
+	protected function column_scope_col($item)
+	{
+		if (!class_exists('Hesabix_V2_Product_Sync_Policy') || !$item instanceof WC_Product) {
+			return '—';
+		}
+		$sum = Hesabix_V2_Product_Sync_Policy::summarize($item);
+		$bits = array();
+		if (!empty($sum['exclude_catalog'])) {
+			$bits[] = '<span class="hesabix-v2-badge hesabix-v2-badge-muted">' . esc_html__('کاتالوگ خیر', 'hesabix-v2') . '</span>';
+		} else {
+			$bits[] = '<span class="hesabix-v2-badge hesabix-v2-badge-ok">' . esc_html__('کاتالوگ', 'hesabix-v2') . '</span>';
+		}
+		if (!empty($sum['exclude_invoice'])) {
+			$bits[] = '<span class="hesabix-v2-badge hesabix-v2-badge-muted">' . esc_html__('فاکتور خیر', 'hesabix-v2') . '</span>';
+		} else {
+			$bits[] = '<span class="hesabix-v2-badge hesabix-v2-badge-ok">' . esc_html__('فاکتور', 'hesabix-v2') . '</span>';
+		}
+		return implode('<br />', $bits);
+	}
+
+	/**
+	 * @param WC_Product $item
+	 * @return string
+	 */
 	protected function column_actions($item)
 	{
 		$label = __('همگام‌سازی با حسابیکس', 'hesabix-v2');
@@ -281,6 +306,7 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 			'not_synced' => __('بدون ردیف نگاشت', 'hesabix-v2'),
 			'error' => __('خطای همگام‌سازی', 'hesabix-v2'),
 			'pending' => __('در انتظار (نگاشت)', 'hesabix-v2'),
+			'excluded' => __('مستثنی از کاتالوگ حسابیکس', 'hesabix-v2'),
 		);
 
 		echo '<div class="alignleft actions hesabix-v2-product-filters">';
@@ -319,7 +345,7 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 		if ($filter === '') {
 			$filter = 'all';
 		}
-		$allowed_filters = array('all', 'synced', 'not_synced', 'error', 'pending');
+		$allowed_filters = array('all', 'synced', 'not_synced', 'error', 'pending', 'excluded');
 		if (!in_array($filter, $allowed_filters, true)) {
 			$filter = 'all';
 		}
@@ -396,6 +422,52 @@ class Hesabix_V2_Products_List_Table extends WP_List_Table
 				$total_items = 0;
 			}
 
+			$this->set_pagination_args(
+				array(
+					'total_items' => $total_items,
+					'per_page' => $per_page,
+					'total_pages' => max(1, (int) ceil(max(1, $total_items) / $per_page)),
+				)
+			);
+			return;
+		}
+
+		if ($filter === 'excluded') {
+			$wc_orderby = 'title';
+			if ($orderby_raw === 'date') {
+				$wc_orderby = 'date';
+			} elseif ($orderby_raw === 'type') {
+				$wc_orderby = 'menu_order';
+			}
+			$args = array(
+				'status' => 'publish',
+				'limit' => $per_page,
+				'page' => $current_page,
+				'paginate' => true,
+				'parent' => 0,
+				'orderby' => $wc_orderby,
+				'order' => $order_raw === 'desc' ? 'DESC' : 'ASC',
+				'meta_key' => Hesabix_V2_Product_Sync_Policy::META_EXCLUDE_CATALOG,
+				'meta_value' => '1',
+			);
+			if ($search_raw !== '') {
+				$args['s'] = $search_raw;
+			}
+			$query = wc_get_products($args);
+			if (is_object($query) && isset($query->products)) {
+				$this->items = array_values(
+					array_filter(
+						$query->products,
+						static function ($p) {
+							return $p instanceof WC_Product;
+						}
+					)
+				);
+				$total_items = (int) $query->total;
+			} else {
+				$this->items = array();
+				$total_items = 0;
+			}
 			$this->set_pagination_args(
 				array(
 					'total_items' => $total_items,

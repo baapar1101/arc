@@ -570,6 +570,7 @@ def create_product(
                 is_active=payload.is_active if payload.is_active is not None else True,  # پیش‌فرض True
                 general_barcodes=stored_gb_create,
                 is_public_catalog=bool(payload.is_public_catalog),
+                woocommerce_sync_enabled=bool(getattr(payload, "woocommerce_sync_enabled", True)),
                 catalog_public_uuid=str(uuid_module.uuid4()) if payload.is_public_catalog else None,
                 **_catalog_profile_create_kwargs(payload),
             )
@@ -996,6 +997,9 @@ def update_product(
         is_public_catalog=(
             payload.is_public_catalog if payload.is_public_catalog is not None else False
         ) if 'is_public_catalog' in fields_set else None,
+        woocommerce_sync_enabled=(
+            payload.woocommerce_sync_enabled if payload.woocommerce_sync_enabled is not None else True
+        ) if 'woocommerce_sync_enabled' in fields_set else None,
         default_warehouse_id=(
             None if item_type == ProductItemType.SERVICE.value
             else (
@@ -1547,6 +1551,7 @@ def _to_dict(obj: Product, db: Optional[Session] = None) -> Dict[str, Any]:
         "barcode": _legacy_barcode_field_from_general_csv(getattr(obj, "general_barcodes", None)),
         "is_active": obj.is_active if hasattr(obj, 'is_active') else True,  # مقدار پیش‌فرض True در صورت عدم وجود فیلد
         "is_public_catalog": bool(getattr(obj, "is_public_catalog", False)),
+        "woocommerce_sync_enabled": bool(getattr(obj, "woocommerce_sync_enabled", True)),
         "catalog_public_uuid": getattr(obj, "catalog_public_uuid", None),
         **catalog_profile_from_product(obj),
         "suppliers": load_product_suppliers(db, obj.id) if db is not None else [],

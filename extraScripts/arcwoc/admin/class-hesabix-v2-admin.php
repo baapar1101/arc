@@ -393,6 +393,9 @@ class Hesabix_V2_Admin
 							'requestFailed' => __('خطا در ارتباط با سرور.', 'hesabix-v2'),
 							'confirmSync' => __('این محصول (و در صورت متغیر بودن، واریانت‌ها) با حسابیکس همگام شود؟', 'hesabix-v2'),
 							'confirmBulkSync' => __('برای تمام محصولات انتخاب‌شده همگام‌سازی با حسابیکس انجام شود؟', 'hesabix-v2'),
+							'confirmExclude' => __('کالاهای انتخاب‌شده از کاتالوگ و فاکتور حسابیکس مستثنی شوند؟', 'hesabix-v2'),
+							'confirmInclude' => __('کالاهای انتخاب‌شده دوباره مشمول همگام‌سازی حسابیکس شوند؟', 'hesabix-v2'),
+							'noSelection' => __('ابتدا محصولات را انتخاب کنید.', 'hesabix-v2'),
 							'orphanScanning' => __('در حال اسکن…', 'hesabix-v2'),
 							'orphanNoSelection' => __('حداقل یک کاندیدا را انتخاب کنید.', 'hesabix-v2'),
 							'orphanConfirmDryRun' => __('پیش‌نمایش پاک‌سازی برای موارد انتخاب‌شده انجام شود؟ (حذف واقعی انجام نمی‌شود)', 'hesabix-v2'),
@@ -939,6 +942,9 @@ class Hesabix_V2_Admin
 			'product_variation_mode' => isset($_POST['product_variation_mode'])
 				? sanitize_key(wp_unslash($_POST['product_variation_mode']))
 				: (isset($prev_sync['product_variation_mode']) ? (string) $prev_sync['product_variation_mode'] : 'legacy'),
+			'excluded_invoice_line_policy' => isset($_POST['excluded_invoice_line_policy'])
+				? sanitize_key(wp_unslash($_POST['excluded_invoice_line_policy']))
+				: (isset($prev_sync['excluded_invoice_line_policy']) ? (string) $prev_sync['excluded_invoice_line_policy'] : 'omit_reduce_totals'),
 		);
 
 		$fiscal_policy_allowed = array('keep', 'clamp', 'skip');
@@ -955,6 +961,9 @@ class Hesabix_V2_Admin
 		}
 		if (!in_array($sync_settings['product_variation_mode'], array('legacy', 'native'), true)) {
 			$sync_settings['product_variation_mode'] = 'legacy';
+		}
+		if (!in_array($sync_settings['excluded_invoice_line_policy'], array('omit_reduce_totals', 'skip_order'), true)) {
+			$sync_settings['excluded_invoice_line_policy'] = 'omit_reduce_totals';
 		}
 
 		if (class_exists('Hesabix_V2_Gateway_Fee_Service')) {
@@ -3120,6 +3129,64 @@ class Hesabix_V2_Admin
 
 		$sync_service = new Hesabix_V2_Sync_Service();
 		$res = $sync_service->import_customers_from_hesabix_chunk($skip, $create_missing, $take, $pages);
+
+		wp_send_json($res);
+	}
+
+	/**
+	 * AJAX: پرچم انتخاب کالا برای همگام‌سازی حسابیکس.
+	 */
+	public function ajax_products_set_exclusion()
+	{
+		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		$this->ajax_require_manage_wc();
+
+		$raw = isset($_POST['product_ids']) ? (array) wp_unslash($_POST['product_ids']) : array();
+		$ids = array_values(array_unique(array_filter(array_map('absint', $raw))));
+		$exclude = !empty($_POST['exclude']);
+		$updated = 0;
+		foreach ($ids as $pid) {
+			if ($pid < 1) {
+				continue;
+			}
+			Hesabix_V2_Product_Sync_Policy::set_product_flags($pid, $exclude, $exclude);
+			$updated++;
+		}
+
+		wp_send_json_success(
+			array(
+				'updated' => $updated,
+				'message' => $exclude
+					? __('کالاهای انتخاب‌شده از همگام‌سازی حسابیکس مستثنی شدند.', 'hesabix-v2')
+					: __('کالاهای انتخاب‌شده مشمول همگام‌سازی حسابیکس شدند.', 'hesabix-v2'),
+			)
+		);
+	}
+
+	/**
+	 * AJAX: واردات کالاهای حسابیکس (با پرچم همگام ووکامرس) به فروشگاه.
+	 */
+	public function ajax_import_products_from_hesabix()
+	{
+		check_ajax_referer('hesabix_v2_nonce', 'nonce');
+		$this->ajax_require_manage_wc();
+
+		if (!get_option('hesabix_v2_enabled')) {
+			wp_send_json(array(
+				'success' => false,
+				'message' => __('ابتدا اتصال را از تنظیمات یا ویزارد کامل کنید.', 'hesabix-v2'),
+			));
+		}
+
+		$create_missing = !empty($_POST['create_missing']);
+		$o = Hesabix_V2_Sync_Service::get_bulk_sync_options();
+		$skip = isset($_POST['skip']) ? absint($_POST['skip']) : 0;
+		$take = isset($o['hesabix_person_take']) ? (int) $o['hesabix_person_take'] : 50;
+		$take = max(10, min(200, $take));
+		$pages = isset($o['hesabix_import_pages_per_ajax']) ? (int) $o['hesabix_import_pages_per_ajax'] : 3;
+
+		$sync_service = new Hesabix_V2_Sync_Service();
+		$res = $sync_service->import_products_from_hesabix_chunk($skip, $create_missing, $take, $pages);
 
 		wp_send_json($res);
 	}

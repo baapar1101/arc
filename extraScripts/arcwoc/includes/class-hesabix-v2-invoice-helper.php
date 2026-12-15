@@ -145,6 +145,10 @@ class Hesabix_V2_Invoice_Helper
 			$sync['product_variation_mode'] = 'legacy';
 		}
 
+		if (class_exists('Hesabix_V2_Product_Sync_Policy')) {
+			$sync = Hesabix_V2_Product_Sync_Policy::normalize_sync_settings($sync);
+		}
+
 		return $sync;
 	}
 

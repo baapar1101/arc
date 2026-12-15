@@ -260,13 +260,20 @@ class Hesabix_V2_Native_Variation_Sync
 			$status_ok = Hesabix_V2_Product_Service::is_syncable_product($parent, null);
 			$should_sync = (bool) apply_filters('hesabix_v2_should_sync_product', $status_ok, $parent);
 			if (!$should_sync) {
-				$message = $status_ok
-					? __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'hesabix-v2')
-					: __('همگام‌سازی رد شد — فقط محصولات منتشرشده به حسابیکس ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'hesabix-v2');
+				$policy_blocked = class_exists('Hesabix_V2_Product_Sync_Policy')
+					&& !Hesabix_V2_Product_Sync_Policy::allows_catalog_sync($parent);
+				if ($policy_blocked) {
+					$message = __('همگام‌سازی رد شد — این کالا برای ارسال به حسابیکس انتخاب نشده است (پرچم محصول یا دسته).', 'hesabix-v2');
+				} elseif (!$status_ok) {
+					$message = __('همگام‌سازی رد شد — فقط محصولات منتشرشده به حسابیکس ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'hesabix-v2');
+				} else {
+					$message = __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'hesabix-v2');
+				}
 				return array(
 					'success' => true,
-					'skipped_status' => !$status_ok,
-					'skipped_filter' => $status_ok,
+					'skipped_status' => !$status_ok && !$policy_blocked,
+					'skipped_filter' => $status_ok && !$policy_blocked,
+					'skipped_policy' => $policy_blocked,
 					'message' => $message,
 					'execution_time' => microtime(true) - $start_time,
 					'native' => true,

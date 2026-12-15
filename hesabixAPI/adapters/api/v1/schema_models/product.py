@@ -430,6 +430,10 @@ class ProductCreateRequest(ProductCatalogProfileMixin, ProductMeasurementsMixin)
         default=False,
         description="انتشار عمومی در شبکهٔ کاتالوگ (API عمومی بدون احراز هویت)",
     )
+    woocommerce_sync_enabled: bool = Field(
+        default=True,
+        description="اگر خاموش باشد این کالا به فروشگاه ووکامرس ارسال/به‌روز نمی‌شود و موجودی‌اش پوش نمی‌گردد",
+    )
 
     opening_balance: Optional[ProductOpeningBalanceInput] = Field(
         default=None,
@@ -516,6 +520,7 @@ class ProductUpdateRequest(ProductCatalogProfileMixin, ProductMeasurementsMixin)
     general_barcodes: Optional[str] = Field(None, max_length=8192)
     is_active: Optional[bool] = None
     is_public_catalog: Optional[bool] = None
+    woocommerce_sync_enabled: Optional[bool] = None
 
     opening_balance: Optional[ProductOpeningBalanceInput] = Field(
         default=None,
@@ -658,6 +663,7 @@ class ProductResponse(BaseModel):
     is_active: bool
     
     is_public_catalog: bool = False
+    woocommerce_sync_enabled: bool = True
     catalog_public_uuid: Optional[str] = Field(
         None,
         description="شناسهٔ عمومی برای لینک کاتالوگ (پس از فعال‌سازی انتشار)",

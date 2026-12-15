@@ -270,7 +270,18 @@ class Hesabix_V2_Sync_Service
 			if (!$should_sync) {
 				$execution_time = microtime(true) - $start_time;
 				$wc_status = method_exists($product, 'get_status') ? (string) $product->get_status() : '';
-				$skip_reason = $status_ok ? 'filter' : 'status';
+				$policy_blocked = class_exists('Hesabix_V2_Product_Sync_Policy')
+					&& !Hesabix_V2_Product_Sync_Policy::allows_catalog_sync($product);
+				if ($policy_blocked) {
+					$skip_reason = 'policy';
+					$message = __('همگام‌سازی رد شد — این کالا برای ارسال به حسابیکس انتخاب نشده است (پرچم محصول یا دسته).', 'hesabix-v2');
+				} elseif (!$status_ok) {
+					$skip_reason = 'status';
+					$message = __('همگام‌سازی رد شد — فقط محصولات منتشرشده به حسابیکس ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'hesabix-v2');
+				} else {
+					$skip_reason = 'filter';
+					$message = __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'hesabix-v2');
+				}
 
 				Hesabix_V2_Log_Service::info('Product sync skipped', array(
 					'entity_type' => 'product',
@@ -280,14 +291,11 @@ class Hesabix_V2_Sync_Service
 					'execution_time' => $execution_time,
 				));
 
-				$message = $status_ok
-					? __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'hesabix-v2')
-					: __('همگام‌سازی رد شد — فقط محصولات منتشرشده به حسابیکس ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'hesabix-v2');
-
 				return $this->remember_variation_sync_result($product_id, $variation_id, array(
 					'success' => true,
-					'skipped_status' => !$status_ok,
-					'skipped_filter' => $status_ok,
+					'skipped_status' => !$status_ok && !$policy_blocked,
+					'skipped_filter' => $status_ok && !$policy_blocked,
+					'skipped_policy' => $policy_blocked,
 					'message' => $message,
 					'execution_time' => $execution_time,
 				));
@@ -348,12 +356,14 @@ class Hesabix_V2_Sync_Service
 			if (self::is_duplicate_barcode_api_result($api_last_result) && isset($product_data['barcode']) && $product_data['barcode'] !== null && $product_data['barcode'] !== '') {
 				if (!$existing_mapping) {
 					$linked_id = $this->find_hesabix_product_id_by_barcode((string) $product_data['barcode']);
-					if ($linked_id > 0) {
+					if ($linked_id > 0 && $this->hesabix_product_allows_woocommerce_link($linked_id)) {
 						$api_last_result = array(
 							'success' => true,
 							'data' => array('id' => $linked_id),
 							'_linked_by_barcode' => true,
 						);
+					} elseif ($linked_id > 0) {
+						$linked_id = 0;
 					}
 				}
 				if (empty($api_last_result['success'])) {
@@ -521,6 +531,32 @@ class Hesabix_V2_Sync_Service
 	}
 
 	/**
+	 * کالای حسابیکس با پرچم خاموش «همگام با ووکامرس» به محصول فروشگاه لینک نمی‌شود.
+	 *
+	 * @param int $hesabix_product_id
+	 * @return bool
+	 */
+	private function hesabix_product_allows_woocommerce_link($hesabix_product_id)
+	{
+		$hid = absint($hesabix_product_id);
+		if ($hid < 1) {
+			return false;
+		}
+		$res = $this->api->get_product($hid);
+		if (empty($res['success']) || empty($res['data']) || !is_array($res['data'])) {
+			return true;
+		}
+		$row = $res['data'];
+		if (isset($row['item']) && is_array($row['item'])) {
+			$row = $row['item'];
+		}
+		if (!array_key_exists('woocommerce_sync_enabled', $row)) {
+			return true;
+		}
+		return $row['woocommerce_sync_enabled'] !== false && $row['woocommerce_sync_enabled'] !== 0 && $row['woocommerce_sync_enabled'] !== '0';
+	}
+
+	/**
 	 * خطای یکتایی بارکد از API حسابیکس — retry بدون بارکد، بدون صف‌کردن تکراری.
 	 *
 	 * @param string $message
@@ -629,7 +665,18 @@ class Hesabix_V2_Sync_Service
 		if (!$should_sync) {
 			$execution_time = microtime(true) - $start_time;
 			$wc_status = method_exists($parent, 'get_status') ? (string) $parent->get_status() : '';
-			$skip_reason = $status_ok ? 'filter' : 'status';
+			$policy_blocked = class_exists('Hesabix_V2_Product_Sync_Policy')
+				&& !Hesabix_V2_Product_Sync_Policy::allows_catalog_sync($parent);
+			if ($policy_blocked) {
+				$skip_reason = 'policy';
+				$message = __('همگام‌سازی رد شد — این کالا برای ارسال به حسابیکس انتخاب نشده است (پرچم محصول یا دسته).', 'hesabix-v2');
+			} elseif (!$status_ok) {
+				$skip_reason = 'status';
+				$message = __('همگام‌سازی رد شد — فقط محصولات منتشرشده به حسابیکس ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'hesabix-v2');
+			} else {
+				$skip_reason = 'filter';
+				$message = __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'hesabix-v2');
+			}
 
 			Hesabix_V2_Log_Service::info('Variable product sync skipped', array(
 				'entity_type' => 'product',
@@ -639,14 +686,11 @@ class Hesabix_V2_Sync_Service
 				'execution_time' => $execution_time,
 			));
 
-			$message = $status_ok
-				? __('همگام‌سازی رد شد — فیلتر سفارشی همگام‌سازی را مسدود کرد.', 'hesabix-v2')
-				: __('همگام‌سازی رد شد — فقط محصولات منتشرشده به حسابیکس ارسال می‌شوند (پیش‌نویس همگام نمی‌شود).', 'hesabix-v2');
-
 			return array(
 				'success' => true,
-				'skipped_status' => !$status_ok,
-				'skipped_filter' => $status_ok,
+				'skipped_status' => !$status_ok && !$policy_blocked,
+				'skipped_filter' => $status_ok && !$policy_blocked,
+				'skipped_policy' => $policy_blocked,
 				'message' => $message,
 				'execution_time' => $execution_time,
 				'variable_parent_id' => $parent_id,
@@ -718,7 +762,7 @@ class Hesabix_V2_Sync_Service
 				continue;
 			}
 
-			if (!empty($res['skipped_status']) || !empty($res['skipped_filter'])) {
+			if (!empty($res['skipped_status']) || !empty($res['skipped_filter']) || !empty($res['skipped_policy'])) {
 				$skipped++;
 				continue;
 			}
@@ -1207,6 +1251,22 @@ class Hesabix_V2_Sync_Service
 				$order
 			);
 
+			if (!empty($invoice_data['_hesabix_skip_invoice'])) {
+				$skip_msg = isset($invoice_data['_hesabix_skip_message'])
+					? (string) $invoice_data['_hesabix_skip_message']
+					: __('همگام‌سازی فاکتور به‌خاطر کالاهای مستثنی انجام نشد.', 'hesabix-v2');
+				if (class_exists('Hesabix_V2_Order_Sync_Meta')) {
+					Hesabix_V2_Order_Sync_Meta::set_or_update_order_system_note($order, $skip_msg);
+				}
+
+				return array(
+					'success' => true,
+					'skipped_excluded_products' => true,
+					'order_id' => (int) $order_id,
+					'message' => $skip_msg,
+				);
+			}
+
 			self::assert_invoice_lines_have_warehouse_when_required($order, $invoice_data);
 
 			return array(
@@ -1269,6 +1329,16 @@ class Hesabix_V2_Sync_Service
 					'message' => isset($p['message']) ? (string) $p['message'] : '',
 				);
 
+				continue;
+			}
+
+			if (!empty($p['skipped_excluded_products'])) {
+				$res['success']++;
+				$res['per_order'][ (int) $oid ] = array(
+					'success' => true,
+					'skipped_excluded_products' => true,
+					'message' => isset($p['message']) ? (string) $p['message'] : '',
+				);
 				continue;
 			}
 
@@ -1623,6 +1693,28 @@ class Hesabix_V2_Sync_Service
 					),
 					$order
 				);
+				if (!empty($invoice_data['_hesabix_skip_invoice'])) {
+					$skip_msg = isset($invoice_data['_hesabix_skip_message'])
+						? (string) $invoice_data['_hesabix_skip_message']
+						: __('همگام‌سازی فاکتور به‌خاطر کالاهای مستثنی انجام نشد.', 'hesabix-v2');
+					Hesabix_V2_Log_Service::info(
+						'Order sync skipped — excluded products',
+						array(
+							'entity_type' => 'order',
+							'entity_id' => $order_id,
+							'detail' => $skip_msg,
+							'code' => isset($invoice_data['_hesabix_skip_code']) ? (string) $invoice_data['_hesabix_skip_code'] : '',
+						)
+					);
+					if (class_exists('Hesabix_V2_Order_Sync_Meta')) {
+						Hesabix_V2_Order_Sync_Meta::set_or_update_order_system_note($order, $skip_msg);
+					}
+					return array(
+						'success' => true,
+						'skipped_excluded_products' => true,
+						'message' => $skip_msg,
+					);
+				}
 				$wc_payload_for_log = $invoice_data;
 				self::assert_invoice_lines_have_warehouse_when_required($order, $invoice_data);
 			}
@@ -2038,6 +2130,15 @@ class Hesabix_V2_Sync_Service
 				);
 			}
 
+			if (class_exists('Hesabix_V2_Product_Sync_Policy') && !Hesabix_V2_Product_Sync_Policy::allows_catalog_sync($product)) {
+				return array(
+					'ok' => true,
+					'skipped_policy' => true,
+					'wc_id' => $vid,
+					'wc_parent_id' => $pid,
+				);
+			}
+
 			$product_data = Hesabix_V2_Mapper::wc_variation_to_api($parent_product, $product, $pid, $gate['factor']);
 			$wc_id = $vid;
 			$wc_parent_id = $pid;
@@ -2055,6 +2156,15 @@ class Hesabix_V2_Sync_Service
 			}
 
 			// محصول متغیر نباید به‌عنوان یک سطر ساده در bulk ارسال شود
+			if (class_exists('Hesabix_V2_Product_Sync_Policy') && !Hesabix_V2_Product_Sync_Policy::allows_catalog_sync($product)) {
+				return array(
+					'ok' => true,
+					'skipped_policy' => true,
+					'wc_id' => $pid,
+					'wc_parent_id' => null,
+				);
+			}
+
 			if ($product->is_type('variable')) {
 				return array(
 					'ok' => false,
@@ -2291,7 +2401,7 @@ class Hesabix_V2_Sync_Service
 					continue;
 				}
 
-				if (!empty($collected['skipped_noop'])) {
+				if (!empty($collected['skipped_noop']) || !empty($collected['skipped_policy'])) {
 					$results['success']++;
 					continue;
 				}
@@ -2947,6 +3057,220 @@ class Hesabix_V2_Sync_Service
 		}
 
 		return 0;
+	}
+
+	/**
+	 * واردات کالاهای حسابیکس → ووکامرس؛ فقط کالاهایی که همگام با فروشگاه مجازند.
+	 *
+	 * @param int  $skip
+	 * @param bool $create_missing
+	 * @param int  $take
+	 * @param int  $pages_to_process
+	 * @return array{success:bool, message?:string, chunk_stats?:array, next_skip?:int, done?:bool, pages_fetched?:int}
+	 */
+	public function import_products_from_hesabix_chunk($skip, $create_missing, $take, $pages_to_process)
+	{
+		$stats = array(
+			'matched_updated' => 0,
+			'created' => 0,
+			'skipped' => 0,
+			'failed' => 0,
+			'total_processed' => 0,
+		);
+
+		$take = max(10, min(200, absint($take)));
+		$pages_to_process = max(1, min(50, absint($pages_to_process)));
+		$new_skip = max(0, absint($skip));
+		$pages_fetched = 0;
+		$done = false;
+
+		for ($step = 0; $step < $pages_to_process && ! $done; $step++) {
+			$res = $this->api->search_products(
+				array(
+					'take' => $take,
+					'skip' => $new_skip,
+					'sort_by' => 'id',
+					'sort_desc' => false,
+				)
+			);
+			if (empty($res['success'])) {
+				return array(
+					'success' => false,
+					'message' => isset($res['message']) ? $res['message'] : __('خطا در دریافت لیست کالاها', 'hesabix-v2'),
+					'chunk_stats' => $stats,
+					'next_skip' => $new_skip,
+					'done' => false,
+					'pages_fetched' => $pages_fetched,
+				);
+			}
+
+			$items = array();
+			if (isset($res['data']['items']) && is_array($res['data']['items'])) {
+				$items = $res['data']['items'];
+			}
+			$pages_fetched++;
+			if (empty($items)) {
+				$done = true;
+				break;
+			}
+
+			foreach ($items as $row) {
+				$stats['total_processed']++;
+				$r = $this->import_single_product_row(is_array($row) ? $row : array(), (bool) $create_missing);
+				if (isset($stats[ $r['status'] ])) {
+					$stats[ $r['status'] ]++;
+				}
+			}
+
+			$new_skip += count($items);
+			if (count($items) < $take) {
+				$done = true;
+			}
+		}
+
+		return array(
+			'success' => true,
+			'message' => __('مرحله واردات کالا انجام شد.', 'hesabix-v2'),
+			'chunk_stats' => $stats,
+			'next_skip' => $new_skip,
+			'done' => $done,
+			'pages_fetched' => $pages_fetched,
+		);
+	}
+
+	/**
+	 * @param array $p
+	 * @param bool  $create_missing
+	 * @return array{status:string}
+	 */
+	private function import_single_product_row(array $p, $create_missing)
+	{
+		if (!apply_filters('hesabix_v2_should_import_product_row', true, $p)) {
+			return array('status' => 'skipped');
+		}
+
+		$hid = isset($p['id']) ? (int) $p['id'] : 0;
+		if ($hid < 1) {
+			return array('status' => 'skipped');
+		}
+		if (isset($p['is_active']) && $p['is_active'] === false) {
+			return array('status' => 'skipped');
+		}
+		if (array_key_exists('woocommerce_sync_enabled', $p) && ($p['woocommerce_sync_enabled'] === false || $p['woocommerce_sync_enabled'] === 0 || $p['woocommerce_sync_enabled'] === '0')) {
+			return array('status' => 'skipped');
+		}
+
+		$mapped = $this->db->get_wc_id('product', $hid);
+		$wc_id = 0;
+		if (is_array($mapped) && !empty($mapped['wc_id'])) {
+			$wc_id = (int) $mapped['wc_id'];
+		}
+
+		if ($wc_id < 1) {
+			$sku = '';
+			if (!empty($p['code'])) {
+				$sku = sanitize_text_field((string) $p['code']);
+			} elseif (!empty($p['barcode'])) {
+				$sku = sanitize_text_field((string) $p['barcode']);
+			}
+			if ($sku !== '' && function_exists('wc_get_product_id_by_sku')) {
+				$by_sku = (int) wc_get_product_id_by_sku($sku);
+				if ($by_sku > 0) {
+					$wc_id = $by_sku;
+				}
+			}
+		}
+
+		if ($wc_id > 0) {
+			$product = wc_get_product($wc_id);
+			if (!$product) {
+				return array('status' => 'failed');
+			}
+			$this->apply_hesabix_product_to_wc($product, $p);
+			$parent = $product->is_type('variation') ? (int) $product->get_parent_id() : null;
+			$this->db->save_mapping('product', $wc_id, $parent > 0 ? $parent : null, $hid, 'product');
+			return array('status' => 'matched_updated');
+		}
+
+		if (!$create_missing) {
+			return array('status' => 'skipped');
+		}
+
+		if (!class_exists('WC_Product_Simple')) {
+			return array('status' => 'failed');
+		}
+
+		try {
+			$product = new WC_Product_Simple();
+			$this->apply_hesabix_product_to_wc($product, $p);
+			$new_id = (int) $product->save();
+			if ($new_id < 1) {
+				return array('status' => 'failed');
+			}
+			$this->db->save_mapping('product', $new_id, null, $hid, 'product');
+			Hesabix_V2_Log_Service::info(
+				'Product imported from Hesabix',
+				array(
+					'entity_type' => 'product_import',
+					'wc_id' => $new_id,
+					'hesabix_id' => $hid,
+				)
+			);
+			return array('status' => 'created');
+		} catch (Exception $e) {
+			Hesabix_V2_Log_Service::warning(
+				'Import product create failed',
+				array(
+					'entity_type' => 'product_import',
+					'hesabix_id' => $hid,
+					'error' => $e->getMessage(),
+				)
+			);
+			return array('status' => 'failed');
+		}
+	}
+
+	/**
+	 * @param WC_Product $product
+	 * @param array      $p
+	 * @return void
+	 */
+	private function apply_hesabix_product_to_wc($product, array $p)
+	{
+		$name = isset($p['name']) ? sanitize_text_field((string) $p['name']) : '';
+		if ($name !== '') {
+			$product->set_name($name);
+		}
+		if (!empty($p['description'])) {
+			$product->set_description(wp_kses_post((string) $p['description']));
+		}
+		$sku = '';
+		if (!empty($p['code'])) {
+			$sku = sanitize_text_field((string) $p['code']);
+		}
+		if ($sku !== '') {
+			$existing_sku_id = function_exists('wc_get_product_id_by_sku') ? (int) wc_get_product_id_by_sku($sku) : 0;
+			$own_id = (int) $product->get_id();
+			if ($existing_sku_id < 1 || $existing_sku_id === $own_id) {
+				try {
+					$product->set_sku($sku);
+				} catch (Exception $e) {
+					// SKU تکراری — بدون SKU ذخیره می‌شود.
+				}
+			}
+		}
+		if (isset($p['base_sales_price']) && $p['base_sales_price'] !== null && $p['base_sales_price'] !== '') {
+			$product->set_regular_price((string) $p['base_sales_price']);
+		}
+		$item_type = isset($p['item_type']) ? (string) $p['item_type'] : '';
+		if ($item_type === 'خدمت' || $item_type === 'service') {
+			$product->set_virtual(true);
+			$product->set_manage_stock(false);
+		}
+		if ($product->get_status() === 'auto-draft' || $product->get_status() === '') {
+			$product->set_status('publish');
+		}
+		$product->save();
 	}
 }
 

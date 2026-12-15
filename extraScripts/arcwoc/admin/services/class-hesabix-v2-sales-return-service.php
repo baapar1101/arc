@@ -485,6 +485,16 @@ class Hesabix_V2_Sales_Return_Service
 			);
 		}
 
+		if (!empty($payload['_hesabix_skip_invoice'])) {
+			return array(
+				'success' => true,
+				'skipped' => true,
+				'message' => isset($payload['_hesabix_skip_message'])
+					? (string) $payload['_hesabix_skip_message']
+					: __('برگشت از فروش ثبت نشد — کالاهای این سفارش از حسابداری حسابیکس مستثنی شده‌اند.', 'hesabix-v2'),
+			);
+		}
+
 		$payload = self::transform_sale_payload_to_return(
 			$payload,
 			$source_id,

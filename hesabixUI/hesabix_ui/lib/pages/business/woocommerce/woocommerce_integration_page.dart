@@ -1406,6 +1406,28 @@ class _WoocommerceIntegrationPageState extends State<WoocommerceIntegrationPage>
         searchable: true,
         builder: (item, index) => wooReportSyncStatusCell(t, item),
       ),
+      TextColumn(
+        'exclude_catalog',
+        t.woocommerceColumnExcludeCatalog,
+        sortable: false,
+        formatter: (item) {
+          if (item is! Map<String, dynamic>) return null;
+          return item['exclude_catalog'] == true
+              ? t.woocommerceExcludedYes
+              : t.woocommerceExcludedNo;
+        },
+      ),
+      TextColumn(
+        'exclude_invoice',
+        t.woocommerceColumnExcludeInvoice,
+        sortable: false,
+        formatter: (item) {
+          if (item is! Map<String, dynamic>) return null;
+          return item['exclude_invoice'] == true
+              ? t.woocommerceExcludedYes
+              : t.woocommerceExcludedNo;
+        },
+      ),
     ];
     if (_canWooCommerceManage()) {
       cols.add(
@@ -1443,6 +1465,8 @@ class _WoocommerceIntegrationPageState extends State<WoocommerceIntegrationPage>
               'price',
               'hesabix_id',
               'sync_status',
+              'exclude_catalog',
+              'exclude_invoice',
               '_sync',
             ]
           : const [
@@ -1453,6 +1477,8 @@ class _WoocommerceIntegrationPageState extends State<WoocommerceIntegrationPage>
               'price',
               'hesabix_id',
               'sync_status',
+              'exclude_catalog',
+              'exclude_invoice',
             ],
       showFilters: false,
       showPagination: true,

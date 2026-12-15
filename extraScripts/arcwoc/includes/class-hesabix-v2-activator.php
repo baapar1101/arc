@@ -185,6 +185,7 @@ class Hesabix_V2_Activator
 			'order_fiscal_year_date_policy' => 'keep',
 			'queue_items_per_cron_run' => 15,
 			'product_variation_mode' => 'legacy',
+			'excluded_invoice_line_policy' => 'omit_reduce_totals',
 		);
 
 		if (!get_option('hesabix_v2_sync_settings')) {

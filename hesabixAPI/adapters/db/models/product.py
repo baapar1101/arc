@@ -168,6 +168,13 @@ class Product(Base):
         nullable=False,
         comment="انتشار در API عمومی کاتالوگ",
     )
+    woocommerce_sync_enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False,
+        server_default="1",
+        comment="اجازهٔ همگام‌سازی این کالا با فروشگاه ووکامرس (کاتالوگ و موجودی)",
+    )
     catalog_public_uuid: Mapped[str | None] = mapped_column(
         String(36),
         nullable=True,

@@ -20798,6 +20798,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get frequentDescriptionsUseInField => 'إدراج في الحقل';
 
   @override
+  String get productWoocommerceSyncTitle => 'المزامنة مع متجر ووكومرس';
+
+  @override
+  String get productWoocommerceSyncSubtitle =>
+      'عند الإيقاف لا يُنشأ هذا المنتج في ووكومرس ولا يُحدَّث ولا تُدفع كميته إلى المتجر. الاستيراد من حسابيكس يتخطاه أيضاً.';
+
+  @override
+  String get woocommerceColumnExcludeCatalog => 'مزامنة الكتالوج';
+
+  @override
+  String get woocommerceColumnExcludeInvoice => 'مزامنة الفاتورة';
+
+  @override
+  String get woocommerceExcludedYes => 'مستثنى';
+
+  @override
+  String get woocommerceExcludedNo => 'مشمول';
+
+  @override
   String get productPublicCatalogTitle => 'كتالوج شبكة التوريد';
 
   @override

@@ -20851,6 +20851,25 @@ class AppLocalizationsFa extends AppLocalizations {
   String get frequentDescriptionsUseInField => 'درج در فیلد شرح';
 
   @override
+  String get productWoocommerceSyncTitle => 'همگام‌سازی با فروشگاه ووکامرس';
+
+  @override
+  String get productWoocommerceSyncSubtitle =>
+      'اگر خاموش باشد این کالا در ووکامرس ساخته یا به‌روز نمی‌شود و موجودی‌اش به سایت پوش نمی‌گردد. واردات از حسابیکس هم آن را رد می‌کند.';
+
+  @override
+  String get woocommerceColumnExcludeCatalog => 'همگام کاتالوگ';
+
+  @override
+  String get woocommerceColumnExcludeInvoice => 'همگام فاکتور';
+
+  @override
+  String get woocommerceExcludedYes => 'مستثنی';
+
+  @override
+  String get woocommerceExcludedNo => 'مشمول';
+
+  @override
   String get productPublicCatalogTitle => 'شبکهٔ تأمین کالا';
 
   @override
@@ -76875,6 +76894,25 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get frequentDescriptionsUseInField => 'درج در فیلد شرح';
+
+  @override
+  String get productWoocommerceSyncTitle => 'همگام‌سازی با فروشگاه ووکامرس';
+
+  @override
+  String get productWoocommerceSyncSubtitle =>
+      'اگر خاموش باشد این کالا در ووکامرس ساخته یا به‌روز نمی‌شود و موجودی‌اش به سایت پوش نمی‌گردد. واردات از حسابیکس هم آن را رد می‌کند.';
+
+  @override
+  String get woocommerceColumnExcludeCatalog => 'همگام کاتالوگ';
+
+  @override
+  String get woocommerceColumnExcludeInvoice => 'همگام فاکتور';
+
+  @override
+  String get woocommerceExcludedYes => 'مستثنی';
+
+  @override
+  String get woocommerceExcludedNo => 'مشمول';
 
   @override
   String get productPublicCatalogTitle => 'شبکهٔ تأمین جنس';

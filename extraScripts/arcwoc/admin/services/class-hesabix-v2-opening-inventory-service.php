@@ -445,6 +445,9 @@ class Hesabix_V2_Opening_Inventory_Service
 			if (!$p || $p->is_virtual()) {
 				continue;
 			}
+			if (class_exists('Hesabix_V2_Product_Sync_Policy') && !Hesabix_V2_Product_Sync_Policy::allows_catalog_sync($p)) {
+				continue;
+			}
 
 			if ($p->is_type('variable')) {
 				foreach ($p->get_children() as $vid) {
@@ -454,6 +457,9 @@ class Hesabix_V2_Opening_Inventory_Service
 					}
 					$v = wc_get_product($vid);
 					if (!$v || $v->is_virtual() || !Hesabix_V2_Mapper::wc_product_qualifies_for_opening_stock_qty($v, $inv_policy)) {
+						continue;
+					}
+					if (class_exists('Hesabix_V2_Product_Sync_Policy') && !Hesabix_V2_Product_Sync_Policy::allows_catalog_sync($v)) {
 						continue;
 					}
 					$q = (float) $v->get_stock_quantity();

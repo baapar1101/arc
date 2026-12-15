@@ -25,6 +25,7 @@ if (!defined('WPINC')) {
 			<li><?php esc_html_e('فیلتر «دارای همگام‌سازی موفق» هر محصولی را نشان می‌دهد که حداقل یک ردیف نگاشت با وضعیت «همگام شده» دارد.', 'hesabix-v2'); ?></li>
 			<li><?php esc_html_e('فیلتر «بدون ردیف نگاشت» محصولاتی است که هنوز هیچ ردیفی در جدول نگاشت افزونه برای آن‌ها ثبت نشده است.', 'hesabix-v2'); ?></li>
 			<li><?php esc_html_e('در صورت ناهم‌خوانی واحد پول فروشگاه با ارز فاکتور حسابیکس، همگام‌سازی متوقف می‌شود؛ پیام خطا در خروجی عملیات نمایش داده می‌شود.', 'hesabix-v2'); ?></li>
+			<li><?php esc_html_e('برای انتخاب کالا: زبانهٔ حسابیکس در ویرایش محصول، پرچم روی دسته، یا دکمه‌های مستثنی/مشمول در همین صفحه. کالای مستثنی از کاتالوگ هنگام فاکتور هم ساخته نمی‌شود.', 'hesabix-v2'); ?></li>
 		</ul>
 	</div>
 
@@ -77,6 +78,12 @@ if (!defined('WPINC')) {
 	<div class="hesabix-v2-products-toolbar hesabix-v2-card" style="margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
 		<button type="button" class="button button-primary" id="hesabix-v2-products-bulk-sync" <?php disabled(!get_option('hesabix_v2_enabled')); ?>>
 			<?php esc_html_e('همگام‌سازی انتخاب‌شده‌ها با حسابیکس', 'hesabix-v2'); ?>
+		</button>
+		<button type="button" class="button" id="hesabix-v2-products-bulk-exclude">
+			<?php esc_html_e('مستثنی از حسابیکس (کاتالوگ و فاکتور)', 'hesabix-v2'); ?>
+		</button>
+		<button type="button" class="button" id="hesabix-v2-products-bulk-include">
+			<?php esc_html_e('مشمول همگام‌سازی حسابیکس', 'hesabix-v2'); ?>
 		</button>
 		<span class="description" id="hesabix-v2-products-selection-hint"><?php esc_html_e('ابتدا محصولات را با چک‌باکس انتخاب کنید.', 'hesabix-v2'); ?></span>
 	</div>

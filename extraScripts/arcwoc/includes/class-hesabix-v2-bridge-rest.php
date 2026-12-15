@@ -924,6 +924,9 @@ class Hesabix_V2_Bridge_Rest
 	{
 		$type = $p->get_type();
 		$map  = self::hesabix_mapping_summary('product', (int) $p->get_id(), null);
+		$scope = class_exists('Hesabix_V2_Product_Sync_Policy')
+			? Hesabix_V2_Product_Sync_Policy::summarize($p)
+			: array('exclude_catalog' => false, 'exclude_invoice' => false);
 		$row = array(
 			'id'         => $p->get_id(),
 			'name'       => $p->get_name(),
@@ -938,6 +941,8 @@ class Hesabix_V2_Bridge_Rest
 			'sync_status' => $map['sync_status'],
 			'hesabix_last_sync_at' => $map['last_sync_at'],
 			'hesabix_error_message' => $map['error_message'],
+			'exclude_catalog' => $scope['exclude_catalog'],
+			'exclude_invoice' => $scope['exclude_invoice'],
 		);
 		if ($type === 'variable') {
 			/** @var WC_Product_Variable $p */
