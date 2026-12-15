@@ -183,7 +183,7 @@ $bulk_api_max_product = (int) Hesabix_V2_Sync_Service::BULK_API_ITEMS_MAX_PRODUC
 				<?php esc_html_e('ایجاد محصول ووکامرس برای کالاهایی که هنوز در فروشگاه نیستند', 'hesabix-v2'); ?>
 			</label>
 		</p>
-		<p class="description"><?php esc_html_e('اگر محصول با همان SKU/کد وجود داشته باشد به همان ردیف لینک می‌شود. فقط کالای ساده ساخته می‌شود.', 'hesabix-v2'); ?></p>
+		<p class="description"><?php esc_html_e('اگر محصول با همان SKU/کد وجود داشته باشد به همان ردیف لینک می‌شود. کالای ساده به‌صورت محصول ساده ساخته می‌شود. اگر در حسابیکس تنوع انباری (مثل رنگ و سایز) با موجودی هر ترکیب تعریف شده باشد، در ووکامرس محصول متغیر با همان ویژگی‌ها و موجودی هر تنوع ساخته می‌شود.', 'hesabix-v2'); ?></p>
 		<p>
 			<button type="button" id="import-products-from-hesabix" class="button button-primary"><?php esc_html_e('واردات کالا از حسابیکس', 'hesabix-v2'); ?></button>
 			<button id="abort-import-products" type="button" class="button" style="display:none;"><?php esc_html_e('توقف پس از پایان مرحلهٔ جاری', 'hesabix-v2'); ?></button>

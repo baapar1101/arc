@@ -1117,4 +1117,616 @@ class Hesabix_V2_Native_Variation_Sync
 		$s = preg_replace('/\s+/u', ' ', $s);
 		return is_string($s) ? $s : '';
 	}
+
+	/**
+	 * واردات حسابیکس → ووکامرس برای کالای Native (رنگ/سایز و موجودی ترکیب).
+	 * اگر کالا variant_mode=inventory نباشد null برمی‌گردد تا مسیر کالای ساده اجرا شود.
+	 *
+	 * @param Hesabix_V2_Sync_Service $sync
+	 * @param array                   $p
+	 * @param bool                    $create_missing
+	 * @return array{status:string}|null
+	 */
+	public static function try_import_from_hesabix($sync, array $p, $create_missing)
+	{
+		$mode = isset($p['variant_mode']) ? (string) $p['variant_mode'] : 'none';
+		if ($mode !== 'inventory') {
+			return null;
+		}
+		if (!class_exists('WC_Product_Variable') || !class_exists('WC_Product_Variation')) {
+			return array('status' => 'failed');
+		}
+
+		$hid = isset($p['id']) ? (int) $p['id'] : 0;
+		if ($hid < 1) {
+			return array('status' => 'skipped');
+		}
+
+		$api = $sync->api_client();
+		$db = $sync->db_client();
+		$fetched = self::fetch_hesabix_import_payload($api, $hid);
+		if (empty($fetched['ok'])) {
+			$reason = isset($fetched['reason']) ? (string) $fetched['reason'] : '';
+			if ($reason === 'no_dimensions' || $reason === 'no_variants') {
+				return null;
+			}
+			return array('status' => 'failed');
+		}
+
+		$plan = self::build_wc_import_plan(
+			$fetched['attributes_by_id'],
+			$fetched['variants'],
+			$fetched['balances']
+		);
+		if (empty($plan['ok'])) {
+			$reason = isset($plan['reason']) ? (string) $plan['reason'] : '';
+			if ($reason === 'no_variants' || $reason === 'no_dimensions') {
+				return null;
+			}
+			if (class_exists('Hesabix_V2_Log_Service')) {
+				Hesabix_V2_Log_Service::warning(
+					'Native import plan rejected',
+					array(
+						'entity_type' => 'product_import',
+						'hesabix_id' => $hid,
+						'reason' => $reason,
+					)
+				);
+			}
+			return array('status' => 'failed');
+		}
+
+		$mapped = $db->get_wc_id('product', $hid);
+		$wc_id = 0;
+		if (is_array($mapped) && !empty($mapped['wc_id'])) {
+			$wc_id = (int) $mapped['wc_id'];
+		}
+		if ($wc_id < 1) {
+			$sku = '';
+			if (!empty($p['code'])) {
+				$sku = sanitize_text_field((string) $p['code']);
+			} elseif (!empty($p['barcode'])) {
+				$sku = sanitize_text_field((string) $p['barcode']);
+			}
+			if ($sku !== '' && function_exists('wc_get_product_id_by_sku')) {
+				$by_sku = (int) wc_get_product_id_by_sku($sku);
+				if ($by_sku > 0) {
+					$wc_id = $by_sku;
+				}
+			}
+		}
+
+		$created = false;
+		if ($wc_id > 0) {
+			$product = wc_get_product($wc_id);
+			if (!$product) {
+				return array('status' => 'failed');
+			}
+			if ($product->is_type('variation')) {
+				return array('status' => 'failed');
+			}
+			if (!$product->is_type('variable')) {
+				if ($product->get_type() !== 'simple') {
+					return array('status' => 'failed');
+				}
+				wp_set_object_terms($wc_id, 'variable', 'product_type');
+				$product = new WC_Product_Variable($wc_id);
+			}
+		} else {
+			if (!$create_missing) {
+				return array('status' => 'skipped');
+			}
+			$product = new WC_Product_Variable();
+			$created = true;
+		}
+
+		self::apply_parent_catalog_fields($product, $p);
+		$attr_result = self::ensure_wc_attributes_from_plan($plan['attributes']);
+		if (empty($attr_result['ok'])) {
+			return array('status' => 'failed');
+		}
+		$product->set_attributes($attr_result['wc_attributes']);
+		$product->set_manage_stock(false);
+		if ($product->get_status() === 'auto-draft' || $product->get_status() === '') {
+			$product->set_status('publish');
+		}
+		$parent_id = (int) $product->save();
+		if ($parent_id < 1) {
+			return array('status' => 'failed');
+		}
+
+		$db->save_mapping(
+			'product',
+			$parent_id,
+			null,
+			$hid,
+			'product',
+			array(
+				'synced_at' => current_time('mysql'),
+				'native_variation' => true,
+				'imported_from_hesabix' => true,
+			)
+		);
+
+		$existing_children = array();
+		foreach (self::list_child_variation_ids($parent_id) as $vid) {
+			$child = wc_get_product($vid);
+			if ($child && $child->is_type('variation')) {
+				$existing_children[ $vid ] = $child;
+			}
+		}
+
+		$keep = array();
+		foreach ($plan['variations'] as $row) {
+			$variation = self::match_or_create_variation($db, $parent_id, $row, $existing_children);
+			if (!$variation) {
+				return array('status' => 'failed');
+			}
+			$vid = (int) $variation->get_id();
+			$keep[ $vid ] = true;
+			$attrs = array();
+			foreach ($row['attributes'] as $slug => $term_slug) {
+				$attrs[ 'pa_' . $slug ] = $term_slug;
+			}
+			$variation->set_parent_id($parent_id);
+			$variation->set_attributes($attrs);
+			$variation->set_status('publish');
+			$variation->set_manage_stock(true);
+			$variation->set_stock_quantity($row['qty']);
+			$variation->set_stock_status(((float) $row['qty']) > 0.00001 ? 'instock' : 'outofstock');
+			if ($row['price'] !== '') {
+				$variation->set_regular_price($row['price']);
+			} elseif (isset($p['base_sales_price']) && $p['base_sales_price'] !== null && $p['base_sales_price'] !== '') {
+				$variation->set_regular_price((string) $p['base_sales_price']);
+			}
+			if ($row['sku'] !== '') {
+				try {
+					$existing_sku_id = function_exists('wc_get_product_id_by_sku') ? (int) wc_get_product_id_by_sku($row['sku']) : 0;
+					if ($existing_sku_id < 1 || $existing_sku_id === $vid) {
+						$variation->set_sku($row['sku']);
+					}
+				} catch (Exception $e) {
+					// SKU تکراری — بدون SKU ذخیره می‌شود.
+				}
+			}
+			$saved = (int) $variation->save();
+			if ($saved < 1) {
+				return array('status' => 'failed');
+			}
+			$keep[ $saved ] = true;
+			$db->save_mapping(
+				'variation',
+				$saved,
+				$parent_id,
+				(int) $row['variant_id'],
+				'product_variant',
+				array(
+					'native_variation' => true,
+					'hesabix_product_id' => $hid,
+					'combination_key' => $row['combination_key'],
+					'synced_at' => current_time('mysql'),
+					'imported_from_hesabix' => true,
+				)
+			);
+		}
+
+		if (class_exists('WC_Product_Variable') && method_exists('WC_Product_Variable', 'sync')) {
+			WC_Product_Variable::sync($parent_id);
+		}
+		if (function_exists('wc_delete_product_transients')) {
+			wc_delete_product_transients($parent_id);
+		}
+
+		if (class_exists('Hesabix_V2_Log_Service')) {
+			Hesabix_V2_Log_Service::info(
+				'Native product imported from Hesabix',
+				array(
+					'entity_type' => 'product_import',
+					'wc_id' => $parent_id,
+					'hesabix_id' => $hid,
+					'created' => $created,
+					'variations' => count($plan['variations']),
+				)
+			);
+		}
+
+		return array('status' => $created ? 'created' : 'matched_updated');
+	}
+
+	/**
+	 * طرح واردات تنوع بدون وابستگی به ووکامرس — برای تست و ساخت محصول متغیر.
+	 *
+	 * @param array<int, array{title:string, options:array<int, string>}> $attributes_by_id
+	 * @param array                                                       $variants
+	 * @param array                                                       $balance_rows
+	 * @return array{ok:bool, reason?:string, attributes?:array, variations?:array}
+	 */
+	public static function build_wc_import_plan(array $attributes_by_id, array $variants, array $balance_rows)
+	{
+		if (count($attributes_by_id) < 1) {
+			return array('ok' => false, 'reason' => 'no_dimensions');
+		}
+		if (count($attributes_by_id) > self::MAX_DIMENSIONS) {
+			return array('ok' => false, 'reason' => 'too_many_dimensions');
+		}
+
+		$qty = array();
+		foreach ($balance_rows as $row) {
+			if (!is_array($row) || empty($row['variant_id'])) {
+				continue;
+			}
+			$vid = (int) $row['variant_id'];
+			$q = isset($row['sellable_quantity'])
+				? (float) $row['sellable_quantity']
+				: (isset($row['quantity']) ? (float) $row['quantity'] : 0.0);
+			if (!isset($qty[ $vid ])) {
+				$qty[ $vid ] = 0.0;
+			}
+			$qty[ $vid ] += $q;
+		}
+
+		$attr_list = array();
+		foreach ($attributes_by_id as $aid => $info) {
+			$aid = (int) $aid;
+			if ($aid < 1 || !is_array($info)) {
+				continue;
+			}
+			$title = isset($info['title']) ? trim((string) $info['title']) : '';
+			if ($title === '') {
+				$title = 'attr-' . $aid;
+			}
+			$options = array();
+			$raw_opts = isset($info['options']) && is_array($info['options']) ? $info['options'] : array();
+			foreach ($raw_opts as $oid => $label) {
+				$oid = (int) $oid;
+				$label = trim((string) $label);
+				if ($oid < 1 || $label === '') {
+					continue;
+				}
+				$options[ $oid ] = array(
+					'option_id' => $oid,
+					'label' => $label,
+					'term_slug' => 'hxopt' . $oid,
+				);
+			}
+			if (empty($options)) {
+				return array('ok' => false, 'reason' => 'empty_attribute_options');
+			}
+			$attr_list[] = array(
+				'attribute_id' => $aid,
+				'title' => $title,
+				'slug' => 'hxattr' . $aid,
+				'options' => $options,
+			);
+		}
+		if (empty($attr_list)) {
+			return array('ok' => false, 'reason' => 'no_dimensions');
+		}
+
+		$variations = array();
+		foreach ($variants as $row) {
+			if (!is_array($row) || empty($row['id'])) {
+				continue;
+			}
+			if (array_key_exists('is_active', $row) && ($row['is_active'] === false || $row['is_active'] === 0 || $row['is_active'] === '0')) {
+				continue;
+			}
+			$values = isset($row['attribute_values']) && is_array($row['attribute_values']) ? $row['attribute_values'] : array();
+			$combo = self::combination_key_from_values($values);
+			if ($combo === '') {
+				continue;
+			}
+			$attrs = array();
+			$ok_combo = true;
+			foreach ($attr_list as $attr) {
+				$oid = 0;
+				foreach ($values as $pair) {
+					if (!is_array($pair)) {
+						continue;
+					}
+					if ((int) ($pair['attribute_id'] ?? 0) === (int) $attr['attribute_id']) {
+						$oid = (int) ($pair['option_id'] ?? 0);
+						break;
+					}
+				}
+				if ($oid < 1 || empty($attr['options'][ $oid ])) {
+					$ok_combo = false;
+					break;
+				}
+				$attrs[ $attr['slug'] ] = $attr['options'][ $oid ]['term_slug'];
+			}
+			if (!$ok_combo) {
+				continue;
+			}
+			$sku = '';
+			if (!empty($row['code'])) {
+				$sku = (string) $row['code'];
+			} elseif (!empty($row['barcode'])) {
+				$sku = (string) $row['barcode'];
+			}
+			$price = '';
+			if (isset($row['sales_price']) && $row['sales_price'] !== null && $row['sales_price'] !== '') {
+				$price = (string) $row['sales_price'];
+			}
+			$variations[] = array(
+				'variant_id' => (int) $row['id'],
+				'combination_key' => $combo,
+				'attributes' => $attrs,
+				'price' => $price,
+				'sku' => $sku,
+				'qty' => isset($qty[ (int) $row['id'] ]) ? (float) $qty[ (int) $row['id'] ] : 0.0,
+				'title' => isset($row['display_title']) ? (string) $row['display_title'] : '',
+			);
+		}
+
+		if (count($variations) > self::MAX_VARIANTS) {
+			return array('ok' => false, 'reason' => 'too_many_variants');
+		}
+		if (empty($variations)) {
+			return array('ok' => false, 'reason' => 'no_variants');
+		}
+
+		return array(
+			'ok' => true,
+			'attributes' => $attr_list,
+			'variations' => $variations,
+		);
+	}
+
+	/**
+	 * @param Hesabix_V2_Api $api
+	 * @param int            $product_id
+	 * @return array{ok:bool, reason?:string, attributes_by_id?:array, variants?:array, balances?:array}
+	 */
+	private static function fetch_hesabix_import_payload($api, $product_id)
+	{
+		$dim_res = $api->get_variant_dimensions($product_id);
+		$dims = self::unwrap_api_list($dim_res);
+		if (empty($dims)) {
+			return array('ok' => false, 'reason' => 'no_dimensions');
+		}
+		usort(
+			$dims,
+			function ($a, $b) {
+				$sa = is_array($a) ? (int) ($a['sort_order'] ?? 0) : 0;
+				$sb = is_array($b) ? (int) ($b['sort_order'] ?? 0) : 0;
+				if ($sa === $sb) {
+					return 0;
+				}
+				return ($sa < $sb) ? -1 : 1;
+			}
+		);
+
+		$attributes_by_id = array();
+		foreach ($dims as $dim) {
+			if (!is_array($dim)) {
+				continue;
+			}
+			$aid = isset($dim['attribute_id']) ? (int) $dim['attribute_id'] : 0;
+			if ($aid < 1) {
+				continue;
+			}
+			$attr = self::unwrap_attribute($api->get_product_attribute($aid));
+			$title = isset($attr['title']) ? trim((string) $attr['title']) : '';
+			if ($title === '' && isset($attr['name'])) {
+				$title = trim((string) $attr['name']);
+			}
+			$options = array();
+			foreach (isset($attr['option_items']) && is_array($attr['option_items']) ? $attr['option_items'] : array() as $opt) {
+				if (!is_array($opt) || empty($opt['id'])) {
+					continue;
+				}
+				if (array_key_exists('is_active', $opt) && ($opt['is_active'] === false || $opt['is_active'] === 0 || $opt['is_active'] === '0')) {
+					continue;
+				}
+				$label = isset($opt['label']) ? trim((string) $opt['label']) : '';
+				if ($label === '') {
+					continue;
+				}
+				$options[ (int) $opt['id'] ] = $label;
+			}
+			$attributes_by_id[ $aid ] = array(
+				'title' => $title,
+				'options' => $options,
+			);
+		}
+
+		$variants = self::unwrap_api_list($api->list_product_variants($product_id));
+		if (empty($variants)) {
+			return array('ok' => false, 'reason' => 'no_variants');
+		}
+
+		$bal_res = $api->list_variant_balances($product_id, null);
+		$balances = array();
+		if (!empty($bal_res['success']) && isset($bal_res['data']) && is_array($bal_res['data'])) {
+			$data = $bal_res['data'];
+			if (isset($data['items']) && is_array($data['items'])) {
+				$balances = $data['items'];
+			} elseif (array_keys($data) === range(0, count($data) - 1)) {
+				$balances = $data;
+			}
+		}
+
+		return array(
+			'ok' => true,
+			'attributes_by_id' => $attributes_by_id,
+			'variants' => $variants,
+			'balances' => $balances,
+		);
+	}
+
+	/**
+	 * @param WC_Product $product
+	 * @param array      $p
+	 * @return void
+	 */
+	private static function apply_parent_catalog_fields($product, array $p)
+	{
+		$name = isset($p['name']) ? sanitize_text_field((string) $p['name']) : '';
+		if ($name !== '') {
+			$product->set_name($name);
+		}
+		if (!empty($p['description'])) {
+			$product->set_description(wp_kses_post((string) $p['description']));
+		}
+		$sku = '';
+		if (!empty($p['code'])) {
+			$sku = sanitize_text_field((string) $p['code']);
+		}
+		if ($sku !== '') {
+			$existing_sku_id = function_exists('wc_get_product_id_by_sku') ? (int) wc_get_product_id_by_sku($sku) : 0;
+			$own_id = (int) $product->get_id();
+			if ($existing_sku_id < 1 || $existing_sku_id === $own_id) {
+				try {
+					$product->set_sku($sku);
+				} catch (Exception $e) {
+					// SKU تکراری — بدون SKU ذخیره می‌شود.
+				}
+			}
+		}
+	}
+
+	/**
+	 * @param array $attr_list
+	 * @return array{ok:bool, wc_attributes?:array}
+	 */
+	private static function ensure_wc_attributes_from_plan(array $attr_list)
+	{
+		if (!function_exists('wc_create_attribute') || !class_exists('WC_Product_Attribute')) {
+			return array('ok' => false);
+		}
+		$wc_attributes = array();
+		$position = 0;
+		foreach ($attr_list as $attr) {
+			$slug = isset($attr['slug']) ? sanitize_title((string) $attr['slug']) : '';
+			$title = isset($attr['title']) ? (string) $attr['title'] : '';
+			if ($slug === '' || $title === '') {
+				return array('ok' => false);
+			}
+			$taxonomy = function_exists('wc_attribute_taxonomy_name')
+				? wc_attribute_taxonomy_name($slug)
+				: ('pa_' . $slug);
+			$attr_id = 0;
+			if (function_exists('wc_attribute_taxonomy_id_by_name')) {
+				$attr_id = (int) wc_attribute_taxonomy_id_by_name($slug);
+				if ($attr_id < 1) {
+					$attr_id = (int) wc_attribute_taxonomy_id_by_name($taxonomy);
+				}
+			}
+			if ($attr_id < 1) {
+				$created = wc_create_attribute(
+					array(
+						'name' => $title,
+						'slug' => $slug,
+						'type' => 'select',
+						'order_by' => 'menu_order',
+						'has_archives' => false,
+					)
+				);
+				if (is_wp_error($created)) {
+					return array('ok' => false);
+				}
+				$attr_id = (int) $created;
+			}
+			if (!taxonomy_exists($taxonomy)) {
+				register_taxonomy(
+					$taxonomy,
+					array('product'),
+					array(
+						'hierarchical' => false,
+						'show_ui' => false,
+						'query_var' => true,
+						'rewrite' => false,
+						'labels' => array('name' => $title),
+					)
+				);
+			}
+			$term_ids = array();
+			foreach ($attr['options'] as $opt) {
+				$term_slug = isset($opt['term_slug']) ? sanitize_title((string) $opt['term_slug']) : '';
+				$label = isset($opt['label']) ? (string) $opt['label'] : '';
+				if ($term_slug === '' || $label === '') {
+					continue;
+				}
+				$existing = get_term_by('slug', $term_slug, $taxonomy);
+				if ($existing && !is_wp_error($existing)) {
+					$term_ids[] = (int) $existing->term_id;
+					if ($existing->name !== $label) {
+						wp_update_term((int) $existing->term_id, $taxonomy, array('name' => $label));
+					}
+				} else {
+					$ins = wp_insert_term($label, $taxonomy, array('slug' => $term_slug));
+					if (is_wp_error($ins)) {
+						if (!empty($ins->error_data['term_exists'])) {
+							$term_ids[] = (int) $ins->error_data['term_exists'];
+						}
+						continue;
+					}
+					$term_ids[] = (int) $ins['term_id'];
+				}
+			}
+			$wc_attr = new WC_Product_Attribute();
+			$wc_attr->set_id($attr_id);
+			$wc_attr->set_name($taxonomy);
+			$wc_attr->set_options($term_ids);
+			$wc_attr->set_position($position);
+			$wc_attr->set_visible(true);
+			$wc_attr->set_variation(true);
+			$wc_attributes[] = $wc_attr;
+			$position++;
+		}
+
+		return array('ok' => true, 'wc_attributes' => $wc_attributes);
+	}
+
+	/**
+	 * @param Hesabix_V2_DB_Service $db
+	 * @param int                   $parent_id
+	 * @param array                 $row
+	 * @param array<int, WC_Product> $existing_children
+	 * @return WC_Product_Variation|null
+	 */
+	private static function match_or_create_variation($db, $parent_id, array $row, array $existing_children)
+	{
+		$mapped = $db->get_wc_id('variation', (int) $row['variant_id']);
+		if (is_array($mapped) && !empty($mapped['wc_id'])) {
+			$vid = (int) $mapped['wc_id'];
+			$product = wc_get_product($vid);
+			if ($product && $product->is_type('variation') && (int) $product->get_parent_id() === (int) $parent_id) {
+				return $product;
+			}
+		}
+
+		$wanted = array();
+		foreach ($row['attributes'] as $slug => $term_slug) {
+			$wanted[ 'pa_' . $slug ] = (string) $term_slug;
+			$wanted[ $slug ] = (string) $term_slug;
+		}
+		foreach ($existing_children as $child) {
+			$child_attrs = $child->get_attributes();
+			if (!is_array($child_attrs) || empty($child_attrs)) {
+				continue;
+			}
+			$match = true;
+			foreach ($row['attributes'] as $slug => $term_slug) {
+				$got = '';
+				if (isset($child_attrs[ 'pa_' . $slug ])) {
+					$got = (string) $child_attrs[ 'pa_' . $slug ];
+				} elseif (isset($child_attrs[ $slug ])) {
+					$got = (string) $child_attrs[ $slug ];
+				}
+				if ($got !== (string) $term_slug) {
+					$match = false;
+					break;
+				}
+			}
+			if ($match) {
+				return $child;
+			}
+		}
+
+		$variation = new WC_Product_Variation();
+		$variation->set_parent_id($parent_id);
+		return $variation;
+	}
 }

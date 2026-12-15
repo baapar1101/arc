@@ -3160,6 +3160,13 @@ class Hesabix_V2_Sync_Service
 			return array('status' => 'skipped');
 		}
 
+		if (class_exists('Hesabix_V2_Native_Variation_Sync')) {
+			$native = Hesabix_V2_Native_Variation_Sync::try_import_from_hesabix($this, $p, (bool) $create_missing);
+			if (is_array($native) && isset($native['status'])) {
+				return $native;
+			}
+		}
+
 		$mapped = $this->db->get_wc_id('product', $hid);
 		$wc_id = 0;
 		if (is_array($mapped) && !empty($mapped['wc_id'])) {
