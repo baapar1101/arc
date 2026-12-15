@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from adapters.api.v1.schemas import SuccessResponse
 from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
+from app.core.http_headers import content_disposition
 from app.core.permissions import require_app_permission
 from app.core.responses import success_response, format_datetime_fields, ApiError
 from app.services.support.support_attachment_service import SupportAttachmentService
@@ -61,7 +62,7 @@ async def download_operator_ticket_attachment(
     return Response(
         content=file_data["content"],
         media_type=file_data["mime_type"],
-        headers={"Content-Disposition": f'attachment; filename="{attachment.original_name}"'},
+        headers={"Content-Disposition": content_disposition(attachment.original_name)},
     )
 
 

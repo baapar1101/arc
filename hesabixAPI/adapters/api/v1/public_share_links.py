@@ -3,7 +3,8 @@ import io
 import re
 from datetime import datetime
 from typing import Optional
-from urllib.parse import quote
+
+from app.core.http_headers import content_disposition
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Body
@@ -43,9 +44,7 @@ router = APIRouter(tags=["public-share-links"])
 
 def _inline_content_disposition(filename: str) -> str:
 	"""Build an inline filename header that supports Persian/Unicode filenames."""
-	name = (filename or "logo").replace("\r", "").replace("\n", "")
-	ascii_fallback = re.sub(r"[^\x20-\x7e]", "_", name).replace('"', "'") or "logo"
-	return f"inline; filename=\"{ascii_fallback}\"; filename*=UTF-8''{quote(name, safe='')}"
+	return content_disposition(filename or "logo", disposition="inline")
 
 
 def _strip_trailing_public_segment(url: str) -> str:
