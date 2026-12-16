@@ -23,6 +23,7 @@ import 'package:hesabix_ui/services/support_tickets_public_config.dart';
 import 'package:hesabix_ui/widgets/support/sla_indicator.dart';
 import 'package:hesabix_ui/widgets/support/ticket_composer.dart';
 import 'package:hesabix_ui/widgets/support/ticket_pinned_request.dart';
+import 'package:hesabix_ui/widgets/support/ticket_business_access_card.dart';
 import 'package:hesabix_ui/widgets/support/ticket_meta_sidebar.dart';
 import 'package:hesabix_ui/widgets/support/ticket_status_chip.dart';
 import 'package:hesabix_ui/utils/error_extractor.dart';
@@ -789,7 +790,7 @@ class _TicketDetailViewState extends State<TicketDetailView> {
     required bool compactUser,
     required bool showMetaInThread,
   }) {
-    var count = 1 + _messages.length;
+    var count = 2 + _messages.length;
     if (!showSidePanel && !compactUser) count += 1;
     if (showMetaInThread) count += 1;
     if (_messages.isEmpty) count += 1;
@@ -823,6 +824,15 @@ class _TicketDetailViewState extends State<TicketDetailView> {
         ticket: _ticket,
         isOperator: widget.isOperator,
         initiallyExpanded: false,
+      );
+    }
+    cursor++;
+
+    if (index == cursor) {
+      return TicketBusinessAccessCard(
+        ticket: _ticket,
+        isOperator: widget.isOperator,
+        onChanged: () => unawaited(_reloadTicket()),
       );
     }
     cursor++;

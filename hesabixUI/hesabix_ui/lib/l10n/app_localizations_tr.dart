@@ -53566,6 +53566,104 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tktEvReopened => 'Reopened';
 
   @override
+  String get tktEvBusinessGrantRequested => 'Business access requested';
+
+  @override
+  String get tktEvBusinessGrantApproved => 'Business access approved';
+
+  @override
+  String get tktEvBusinessGrantDenied => 'Business access denied';
+
+  @override
+  String get tktEvBusinessGrantRevoked => 'Business access revoked';
+
+  @override
+  String get supportBusinessAccessTitle => 'Business data for AI support';
+
+  @override
+  String get supportBusinessAccessHint =>
+      'If you allow it, support AI can read invoices and documents of the selected business to give more accurate help. You can revoke this later.';
+
+  @override
+  String get supportBusinessAccessEnable => 'Allow AI to read this business';
+
+  @override
+  String get supportBusinessAccessSelect => 'Business';
+
+  @override
+  String get supportBusinessAccessRequired => 'Select a business to allow access';
+
+  @override
+  String get supportBusinessAccessNone => 'No business access';
+
+  @override
+  String supportBusinessAccessPending(String business) {
+    return 'Waiting for your approval to let AI read $business';
+  }
+
+  @override
+  String supportBusinessAccessActive(String business) {
+    return 'AI can read $business';
+  }
+
+  @override
+  String get supportBusinessAccessApprove => 'Allow';
+
+  @override
+  String get supportBusinessAccessDeny => 'Deny';
+
+  @override
+  String get supportBusinessAccessRevoke => 'Revoke access';
+
+  @override
+  String get supportBusinessAccessRequest => 'Request business access';
+
+  @override
+  String get supportBusinessAccessRequestHint => 'Ask the customer to let AI read a business for this ticket.';
+
+  @override
+  String get supportBusinessAccessNoBusiness => 'This user has no business to share.';
+
+  @override
+  String get supportBusinessAccessRequested => 'Access requested. Waiting for the customer.';
+
+  @override
+  String get aiToolGetTicketBusinessAccess => 'Ticket business access';
+
+  @override
+  String get aiToolRequestTicketBusinessAccess => 'Request ticket business access';
+
+  @override
+  String get aiToolGetTicketBusinessInfo => 'Ticket business info';
+
+  @override
+  String get aiToolSearchTicketInvoices => 'Search ticket invoices';
+
+  @override
+  String get aiToolGetTicketInvoiceDetails => 'Ticket invoice details';
+
+  @override
+  String get aiToolGetTicketInvoicesCount => 'Count ticket invoices';
+
+  @override
+  String get aiToolSearchTicketPersons => 'Search ticket persons';
+
+  @override
+  String get aiToolGetTicketCustomerInfo => 'Ticket customer info';
+
+  @override
+  String get aiToolGetTicketPersonBalance => 'Ticket person balance';
+
+  @override
+  String get aiToolGetTicketFinancialSummary => 'Ticket financial summary';
+
+  @override
+  String get aiToolSearchTicketDocuments => 'Search ticket documents';
+
+  @override
+  String get aiToolGetTicketDocumentDetails => 'Ticket document details';
+
+  @override
   String tktEvEventHistoryP0(String p0) {
     return 'Event history ($p0)';
   }

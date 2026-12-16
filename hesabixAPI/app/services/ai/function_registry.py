@@ -416,6 +416,11 @@ class AIFunctionRegistry:
         register_hscript_ai_functions(self)
         # External HTTP connectors
         self._register_connector_functions()
+        from app.services.ai.ai_function_extensions_mcp_support_business import (
+            register_mcp_support_business_functions,
+        )
+
+        register_mcp_support_business_functions(self)
     
     def _register_business_functions(self):
         """ثبت function های مربوط به کسب‌وکار"""

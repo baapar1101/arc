@@ -94671,6 +94671,193 @@ abstract class AppLocalizations {
   /// **'Reopened'**
   String get tktEvReopened;
 
+
+  /// No description provided for @tktEvBusinessGrantRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Business access requested'**
+  String get tktEvBusinessGrantRequested;
+
+  /// No description provided for @tktEvBusinessGrantApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business access approved'**
+  String get tktEvBusinessGrantApproved;
+
+  /// No description provided for @tktEvBusinessGrantDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Business access denied'**
+  String get tktEvBusinessGrantDenied;
+
+  /// No description provided for @tktEvBusinessGrantRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Business access revoked'**
+  String get tktEvBusinessGrantRevoked;
+
+  /// No description provided for @supportBusinessAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business data for AI support'**
+  String get supportBusinessAccessTitle;
+
+  /// No description provided for @supportBusinessAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you allow it, support AI can read invoices and documents of the selected business to give more accurate help. You can revoke this later.'**
+  String get supportBusinessAccessHint;
+
+  /// No description provided for @supportBusinessAccessEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow AI to read this business'**
+  String get supportBusinessAccessEnable;
+
+  /// No description provided for @supportBusinessAccessSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get supportBusinessAccessSelect;
+
+  /// No description provided for @supportBusinessAccessRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a business to allow access'**
+  String get supportBusinessAccessRequired;
+
+  /// No description provided for @supportBusinessAccessNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No business access'**
+  String get supportBusinessAccessNone;
+
+  /// No description provided for @supportBusinessAccessPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your approval to let AI read {business}'**
+  String supportBusinessAccessPending(String business);
+
+  /// No description provided for @supportBusinessAccessActive.
+  ///
+  /// In en, this message translates to:
+  /// **'AI can read {business}'**
+  String supportBusinessAccessActive(String business);
+
+  /// No description provided for @supportBusinessAccessApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get supportBusinessAccessApprove;
+
+  /// No description provided for @supportBusinessAccessDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get supportBusinessAccessDeny;
+
+  /// No description provided for @supportBusinessAccessRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke access'**
+  String get supportBusinessAccessRevoke;
+
+  /// No description provided for @supportBusinessAccessRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request business access'**
+  String get supportBusinessAccessRequest;
+
+  /// No description provided for @supportBusinessAccessRequestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the customer to let AI read a business for this ticket.'**
+  String get supportBusinessAccessRequestHint;
+
+  /// No description provided for @supportBusinessAccessNoBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'This user has no business to share.'**
+  String get supportBusinessAccessNoBusiness;
+
+  /// No description provided for @supportBusinessAccessRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Access requested. Waiting for the customer.'**
+  String get supportBusinessAccessRequested;
+
+  /// No description provided for @aiToolGetTicketBusinessAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket business access'**
+  String get aiToolGetTicketBusinessAccess;
+
+  /// No description provided for @aiToolRequestTicketBusinessAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Request ticket business access'**
+  String get aiToolRequestTicketBusinessAccess;
+
+  /// No description provided for @aiToolGetTicketBusinessInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket business info'**
+  String get aiToolGetTicketBusinessInfo;
+
+  /// No description provided for @aiToolSearchTicketInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ticket invoices'**
+  String get aiToolSearchTicketInvoices;
+
+  /// No description provided for @aiToolGetTicketInvoiceDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket invoice details'**
+  String get aiToolGetTicketInvoiceDetails;
+
+  /// No description provided for @aiToolGetTicketInvoicesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count ticket invoices'**
+  String get aiToolGetTicketInvoicesCount;
+
+  /// No description provided for @aiToolSearchTicketPersons.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ticket persons'**
+  String get aiToolSearchTicketPersons;
+
+  /// No description provided for @aiToolGetTicketCustomerInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket customer info'**
+  String get aiToolGetTicketCustomerInfo;
+
+  /// No description provided for @aiToolGetTicketPersonBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket person balance'**
+  String get aiToolGetTicketPersonBalance;
+
+  /// No description provided for @aiToolGetTicketFinancialSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket financial summary'**
+  String get aiToolGetTicketFinancialSummary;
+
+  /// No description provided for @aiToolSearchTicketDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ticket documents'**
+  String get aiToolSearchTicketDocuments;
+
+  /// No description provided for @aiToolGetTicketDocumentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket document details'**
+  String get aiToolGetTicketDocumentDetails;
+
   /// No description provided for @tktEvEventHistoryP0.
   ///
   /// In en, this message translates to:

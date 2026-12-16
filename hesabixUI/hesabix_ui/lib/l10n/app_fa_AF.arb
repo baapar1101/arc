@@ -25945,6 +25945,18 @@
   "supportBusinessAccessRequestHint": "از مشتری بخواهید اجازه دهد هوش مصنوعی برای این تیکت کسب‌وکار را بخواند.",
   "supportBusinessAccessNoBusiness": "این کاربر کسب‌وکاری برای اشتراک ندارد.",
   "supportBusinessAccessRequested": "درخواست ارسال شد. در انتظار تأیید مشتری.",
+  "aiToolGetTicketBusinessAccess": "وضعیت دسترسی کسب‌وکار تیکت",
+  "aiToolRequestTicketBusinessAccess": "درخواست دسترسی کسب‌وکار تیکت",
+  "aiToolGetTicketBusinessInfo": "اطلاعات کسب‌وکار تیکت",
+  "aiToolSearchTicketInvoices": "جستجوی بل تیکت",
+  "aiToolGetTicketInvoiceDetails": "جزئیات بل تیکت",
+  "aiToolGetTicketInvoicesCount": "شمارش بل تیکت",
+  "aiToolSearchTicketPersons": "جستجوی اشخاص تیکت",
+  "aiToolGetTicketCustomerInfo": "اطلاعات شخص تیکت",
+  "aiToolGetTicketPersonBalance": "مانده شخص تیکت",
+  "aiToolGetTicketFinancialSummary": "خلاصه مالی تیکت",
+  "aiToolSearchTicketDocuments": "جستجوی اسناد تیکت",
+  "aiToolGetTicketDocumentDetails": "جزئیات سند تیکت",
   "tktEvEventHistoryP0": "تاریخچه رویدادها ({p0})",
   "@tktEvEventHistoryP0": {
     "placeholders": {

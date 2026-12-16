@@ -438,6 +438,7 @@ class SupportTicket {
   final DateTime? csatSubmittedAt;
   final TicketSupportSubscription? supportSubscription;
   final bool isPrioritySubscriber;
+  final SupportTicketBusinessAccess? businessAccess;
   
   // Related objects
   final SupportUser? user;
@@ -477,6 +478,7 @@ class SupportTicket {
     this.csatSubmittedAt,
     this.supportSubscription,
     this.isPrioritySubscriber = false,
+    this.businessAccess,
     this.user,
     this.assignedOperator,
     this.category,
@@ -540,6 +542,11 @@ class SupportTicket {
             )
           : null,
       isPrioritySubscriber: json['is_priority_subscriber'] == true,
+      businessAccess: json['business_access'] is Map
+          ? SupportTicketBusinessAccess.fromJson(
+              Map<String, dynamic>.from(json['business_access'] as Map),
+            )
+          : null,
       user: json['user'] != null ? SupportUser.fromJson(json['user']) : null,
       assignedOperator: json['assigned_operator'] != null ? SupportUser.fromJson(json['assigned_operator']) : null,
       category: json['category'] != null ? SupportCategory.fromJson(json['category']) : null,
@@ -731,17 +738,80 @@ class SupportOperatorInfo {
 }
 
 // Request models
+class SupportTicketBusinessCandidate {
+  final int id;
+  final String name;
+
+  SupportTicketBusinessCandidate({required this.id, required this.name});
+
+  factory SupportTicketBusinessCandidate.fromJson(Map<String, dynamic> json) {
+    return SupportTicketBusinessCandidate(
+      id: json['id'] is int ? json['id'] as int : int.tryParse('${json['id']}') ?? 0,
+      name: (json['name'] ?? '').toString(),
+    );
+  }
+}
+
+class SupportTicketBusinessAccess {
+  final int? grantId;
+  final String? status;
+  final int? businessId;
+  final String? businessName;
+  final bool canRead;
+  final List<SupportTicketBusinessCandidate> candidates;
+
+  SupportTicketBusinessAccess({
+    this.grantId,
+    this.status,
+    this.businessId,
+    this.businessName,
+    this.canRead = false,
+    this.candidates = const [],
+  });
+
+  factory SupportTicketBusinessAccess.fromJson(Map<String, dynamic> json) {
+    final grant = json['grant'] is Map
+        ? Map<String, dynamic>.from(json['grant'] as Map)
+        : const <String, dynamic>{};
+    final candidatesRaw = json['candidate_businesses'];
+    return SupportTicketBusinessAccess(
+      grantId: grant['id'] is int ? grant['id'] as int : int.tryParse('${grant['id'] ?? ''}'),
+      status: (json['status'] ?? grant['status'])?.toString(),
+      businessId: json['business_id'] is int
+          ? json['business_id'] as int
+          : int.tryParse('${json['business_id'] ?? grant['business_id'] ?? ''}'),
+      businessName: (json['business_name'] ?? grant['business_name'])?.toString(),
+      canRead: json['can_read'] == true,
+      candidates: candidatesRaw is List
+          ? candidatesRaw
+              .whereType<Map>()
+              .map(
+                (item) => SupportTicketBusinessCandidate.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
+              .toList()
+          : const [],
+    );
+  }
+
+  bool get isPending => status == 'pending';
+  bool get isActive => status == 'active' || canRead;
+}
+
 class CreateTicketRequest {
   final String title;
   final String description;
   final int categoryId;
   final int priorityId;
+  final int? grantBusinessId;
 
   CreateTicketRequest({
     required this.title,
     required this.description,
     required this.categoryId,
     required this.priorityId,
+    this.grantBusinessId,
   });
 
   Map<String, dynamic> toJson() {
@@ -750,6 +820,7 @@ class CreateTicketRequest {
       'description': description,
       'category_id': categoryId,
       'priority_id': priorityId,
+      if (grantBusinessId != null) 'grant_business_id': grantBusinessId,
     };
   }
 }

@@ -170,7 +170,15 @@ class TicketResponse(TicketBase):
 
 # Request schemas
 class CreateTicketRequest(TicketBase):
-    pass
+    grant_business_id: Optional[int] = None
+
+
+class TicketBusinessGrantDecideRequest(BaseModel):
+    grant_id: Optional[int] = None
+
+
+class TicketBusinessGrantRequestBody(BaseModel):
+    business_id: Optional[int] = None
 
 
 class CreateMessageRequest(BaseModel):

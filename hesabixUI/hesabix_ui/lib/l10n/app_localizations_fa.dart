@@ -53253,6 +53253,104 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tktEvReopened => 'بازگشایی شد';
 
   @override
+  String get tktEvBusinessGrantRequested => 'درخواست دسترسی به کسب‌وکار';
+
+  @override
+  String get tktEvBusinessGrantApproved => 'دسترسی به کسب‌وکار تأیید شد';
+
+  @override
+  String get tktEvBusinessGrantDenied => 'دسترسی به کسب‌وکار رد شد';
+
+  @override
+  String get tktEvBusinessGrantRevoked => 'دسترسی به کسب‌وکار لغو شد';
+
+  @override
+  String get supportBusinessAccessTitle => 'داده کسب‌وکار برای هوش مصنوعی پشتیبانی';
+
+  @override
+  String get supportBusinessAccessHint =>
+      'در صورت موافقت، هوش مصنوعی پشتیبانی می‌تواند فاکتور و اسناد کسب‌وکار انتخاب‌شده را بخواند تا راهنمایی دقیق‌تری بدهد. بعداً می‌توانید لغو کنید.';
+
+  @override
+  String get supportBusinessAccessEnable => 'اجازه خواندن این کسب‌وکار توسط هوش مصنوعی';
+
+  @override
+  String get supportBusinessAccessSelect => 'کسب‌وکار';
+
+  @override
+  String get supportBusinessAccessRequired => 'برای اجازه دسترسی یک کسب‌وکار انتخاب کنید';
+
+  @override
+  String get supportBusinessAccessNone => 'دسترسی به کسب‌وکار فعال نیست';
+
+  @override
+  String supportBusinessAccessPending(String business) {
+    return 'در انتظار تأیید شما برای خواندن $business';
+  }
+
+  @override
+  String supportBusinessAccessActive(String business) {
+    return 'هوش مصنوعی می‌تواند $business را بخواند';
+  }
+
+  @override
+  String get supportBusinessAccessApprove => 'اجازه می‌دهم';
+
+  @override
+  String get supportBusinessAccessDeny => 'رد می‌کنم';
+
+  @override
+  String get supportBusinessAccessRevoke => 'لغو دسترسی';
+
+  @override
+  String get supportBusinessAccessRequest => 'درخواست دسترسی به کسب‌وکار';
+
+  @override
+  String get supportBusinessAccessRequestHint => 'از مشتری بخواهید اجازه دهد هوش مصنوعی برای این تیکت کسب‌وکار را بخواند.';
+
+  @override
+  String get supportBusinessAccessNoBusiness => 'این کاربر کسب‌وکاری برای اشتراک ندارد.';
+
+  @override
+  String get supportBusinessAccessRequested => 'درخواست ارسال شد. در انتظار تأیید مشتری.';
+
+  @override
+  String get aiToolGetTicketBusinessAccess => 'وضعیت دسترسی کسب‌وکار تیکت';
+
+  @override
+  String get aiToolRequestTicketBusinessAccess => 'درخواست دسترسی کسب‌وکار تیکت';
+
+  @override
+  String get aiToolGetTicketBusinessInfo => 'اطلاعات کسب‌وکار تیکت';
+
+  @override
+  String get aiToolSearchTicketInvoices => 'جستجوی فاکتور تیکت';
+
+  @override
+  String get aiToolGetTicketInvoiceDetails => 'جزئیات فاکتور تیکت';
+
+  @override
+  String get aiToolGetTicketInvoicesCount => 'شمارش فاکتور تیکت';
+
+  @override
+  String get aiToolSearchTicketPersons => 'جستجوی اشخاص تیکت';
+
+  @override
+  String get aiToolGetTicketCustomerInfo => 'اطلاعات شخص تیکت';
+
+  @override
+  String get aiToolGetTicketPersonBalance => 'مانده شخص تیکت';
+
+  @override
+  String get aiToolGetTicketFinancialSummary => 'خلاصه مالی تیکت';
+
+  @override
+  String get aiToolSearchTicketDocuments => 'جستجوی اسناد تیکت';
+
+  @override
+  String get aiToolGetTicketDocumentDetails => 'جزئیات سند تیکت';
+
+  @override
   String tktEvEventHistoryP0(String p0) {
     return 'تاریخچه رویدادها ($p0)';
   }
@@ -109185,6 +109283,104 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get tktEvReopened => 'بازگشایی شد';
+
+  @override
+  String get tktEvBusinessGrantRequested => 'درخواست دسترسی به کسب‌وکار';
+
+  @override
+  String get tktEvBusinessGrantApproved => 'دسترسی به کسب‌وکار تأیید شد';
+
+  @override
+  String get tktEvBusinessGrantDenied => 'دسترسی به کسب‌وکار رد شد';
+
+  @override
+  String get tktEvBusinessGrantRevoked => 'دسترسی به کسب‌وکار لغو شد';
+
+  @override
+  String get supportBusinessAccessTitle => 'داده کسب‌وکار برای هوش مصنوعی پشتیبانی';
+
+  @override
+  String get supportBusinessAccessHint =>
+      'در صورت موافقت، هوش مصنوعی پشتیبانی می‌تواند فاکتور و اسناد کسب‌وکار انتخاب‌شده را بخواند تا راهنمایی دقیق‌تری بدهد. بعداً می‌توانید لغو کنید.';
+
+  @override
+  String get supportBusinessAccessEnable => 'اجازه خواندن این کسب‌وکار توسط هوش مصنوعی';
+
+  @override
+  String get supportBusinessAccessSelect => 'کسب‌وکار';
+
+  @override
+  String get supportBusinessAccessRequired => 'برای اجازه دسترسی یک کسب‌وکار انتخاب کنید';
+
+  @override
+  String get supportBusinessAccessNone => 'دسترسی به کسب‌وکار فعال نیست';
+
+  @override
+  String supportBusinessAccessPending(String business) {
+    return 'در انتظار تأیید شما برای خواندن $business';
+  }
+
+  @override
+  String supportBusinessAccessActive(String business) {
+    return 'هوش مصنوعی می‌تواند $business را بخواند';
+  }
+
+  @override
+  String get supportBusinessAccessApprove => 'اجازه می‌دهم';
+
+  @override
+  String get supportBusinessAccessDeny => 'رد می‌کنم';
+
+  @override
+  String get supportBusinessAccessRevoke => 'لغو دسترسی';
+
+  @override
+  String get supportBusinessAccessRequest => 'درخواست دسترسی به کسب‌وکار';
+
+  @override
+  String get supportBusinessAccessRequestHint => 'از مشتری بخواهید اجازه دهد هوش مصنوعی برای این تیکت کسب‌وکار را بخواند.';
+
+  @override
+  String get supportBusinessAccessNoBusiness => 'این کاربر کسب‌وکاری برای اشتراک ندارد.';
+
+  @override
+  String get supportBusinessAccessRequested => 'درخواست ارسال شد. در انتظار تأیید مشتری.';
+
+  @override
+  String get aiToolGetTicketBusinessAccess => 'وضعیت دسترسی کسب‌وکار تیکت';
+
+  @override
+  String get aiToolRequestTicketBusinessAccess => 'درخواست دسترسی کسب‌وکار تیکت';
+
+  @override
+  String get aiToolGetTicketBusinessInfo => 'اطلاعات کسب‌وکار تیکت';
+
+  @override
+  String get aiToolSearchTicketInvoices => 'جستجوی بل تیکت';
+
+  @override
+  String get aiToolGetTicketInvoiceDetails => 'جزئیات بل تیکت';
+
+  @override
+  String get aiToolGetTicketInvoicesCount => 'شمارش بل تیکت';
+
+  @override
+  String get aiToolSearchTicketPersons => 'جستجوی اشخاص تیکت';
+
+  @override
+  String get aiToolGetTicketCustomerInfo => 'اطلاعات شخص تیکت';
+
+  @override
+  String get aiToolGetTicketPersonBalance => 'مانده شخص تیکت';
+
+  @override
+  String get aiToolGetTicketFinancialSummary => 'خلاصه مالی تیکت';
+
+  @override
+  String get aiToolSearchTicketDocuments => 'جستجوی اسناد تیکت';
+
+  @override
+  String get aiToolGetTicketDocumentDetails => 'جزئیات سند تیکت';
 
   @override
   String tktEvEventHistoryP0(String p0) {

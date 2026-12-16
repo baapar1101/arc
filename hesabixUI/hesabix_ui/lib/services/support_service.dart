@@ -505,6 +505,78 @@ class SupportService {
     );
   }
 
+  Future<SupportTicketBusinessAccess> getTicketBusinessAccess(int ticketId, {required bool isOperator}) async {
+    try {
+      final path = isOperator
+          ? '/api/v1/support/operator/tickets/$ticketId/business-access'
+          : '/api/v1/support/$ticketId/business-access';
+      final response = await _apiClient.get<Map<String, dynamic>>(path);
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<SupportTicketBusinessAccess> approveTicketBusinessAccess(int ticketId, {int? grantId}) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/$ticketId/business-access/approve',
+        data: {if (grantId != null) 'grant_id': grantId},
+      );
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<SupportTicketBusinessAccess> denyTicketBusinessAccess(int ticketId, {int? grantId}) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/$ticketId/business-access/deny',
+        data: {if (grantId != null) 'grant_id': grantId},
+      );
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<SupportTicketBusinessAccess> revokeTicketBusinessAccess(int ticketId) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/$ticketId/business-access/revoke',
+      );
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<SupportTicketBusinessAccess> requestTicketBusinessAccess(
+    int ticketId, {
+    int? businessId,
+  }) async {
+    try {
+      final response = await _apiClient.post<Map<String, dynamic>>(
+        '/api/v1/support/operator/tickets/$ticketId/business-access/request',
+        data: {if (businessId != null) 'business_id': businessId},
+      );
+      return SupportTicketBusinessAccess.fromJson(
+        Map<String, dynamic>.from(response.data!['data'] as Map),
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
   Future<SupportTicket> submitTicketCsat(int ticketId, {required int rating, String? comment}) async {
     final response = await _apiClient.post<Map<String, dynamic>>(
       '/api/v1/support/$ticketId/csat',

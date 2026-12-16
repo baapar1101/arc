@@ -11,16 +11,13 @@ from app.services.ai.ai_service import AIService
 from app.services.ai.prompt_service import get_prompt_by_key
 from app.services.ai.ai_channel_policy import (
     CHANNEL_TICKET,
-    CHANNEL_TICKET_READ_TOOLS,
     CHANNEL_ITERATION_CAP,
-    filter_tools_by_allowlist,
 )
 from app.services.ai.ai_untrusted import wrap_untrusted_block
 from app.services.ai.ai_channel_stream import iter_channel_assist_sse
 from app.services.ai.ai_stream_helpers import sse_response_headers
 from adapters.db.repositories.support.ticket_repository import TicketRepository
 from adapters.db.repositories.support.message_repository import MessageRepository
-from adapters.api.v1.schemas import QueryInfo
 from app.services.notification_service import NotificationService
 from app.services.support.notification_helpers import support_notification_context
 from pydantic import BaseModel
@@ -78,13 +75,7 @@ async def suggest_ai_reply(
                 "content": wrapped,
             })
     
-    # دریافت اطلاعات کسب‌وکار کاربر (اگر نیاز باشد)
-    business_info = None
-    if options.use_business_info and ticket.user:
-        # TODO: دریافت اطلاعات کسب‌وکار کاربر
-        pass
-    
-    # ایجاد AI Service
+    # ایجاد AI Service (سهمیه روی اپراتور می‌ماند؛ ابزارها با هویت صاحب تیکت)
     ai_service = AIService(db, ctx)
     
     # چک اعتبار قبل از ارسال
@@ -107,6 +98,16 @@ async def suggest_ai_reply(
         logger.warning(f"Error checking AI availability: {e}")
         # در صورت خطا، اجازه ادامه بده
     
+    from app.services.ai.ticket_business_ai_access import resolve_ticket_suggest_business_tools
+
+    tools, owner_ctx, grant_business_id, grant_prompt = resolve_ticket_suggest_business_tools(
+        db,
+        ticket,
+        ctx,
+        use_business_info=options.use_business_info,
+        ai_service=ai_service,
+    )
+
     user_name = f"{ticket.user.first_name or ''} {ticket.user.last_name or ''}".strip()
     system_prompt = get_prompt_by_key(
         db,
@@ -118,6 +119,7 @@ async def suggest_ai_reply(
             "priority": ticket.priority.name if ticket.priority else "نامشخص",
         },
     )
+    system_prompt = f"{system_prompt}{grant_prompt}"
     
     ticket_user_prompt = get_prompt_by_key(
         db,
@@ -136,13 +138,9 @@ async def suggest_ai_reply(
         {"role": "user", "content": ticket_user_prompt},
     ]
 
-    catalog = ai_service.get_available_functions(
-        session_business_id=ai_service.business_id,
-        user_query=ticket.title or ticket.description or "",
-        execution_mode="analyzer",
-        channel="ticket",
-    )
-    tools = filter_tools_by_allowlist(catalog, CHANNEL_TICKET_READ_TOOLS)
+    extra = {"ticket_id": ticket_id}
+    if grant_business_id:
+        extra["grant_business_id"] = grant_business_id
     if stream:
         return StreamingResponse(
             iter_channel_assist_sse(
@@ -153,7 +151,10 @@ async def suggest_ai_reply(
                 iteration_cap=CHANNEL_ITERATION_CAP[CHANNEL_TICKET],
                 result_field="suggested_reply",
                 feature="ticket_suggest_reply",
-                extra={"ticket_id": ticket_id},
+                extra=extra,
+                session_business_id=grant_business_id,
+                tool_user_context=owner_ctx,
+                channel="ticket",
             ),
             media_type="text/event-stream",
             headers=sse_response_headers(),
@@ -161,12 +162,14 @@ async def suggest_ai_reply(
     response = await ai_service.chat_completion(
         ai_messages,
         tools=tools,
-        use_function_calling=True,
+        use_function_calling=bool(tools),
         execution_mode="analyzer",
         approve_writes=False,
         user_query=ticket.title or "",
-        session_business_id=ai_service.business_id,
+        session_business_id=grant_business_id,
         iteration_cap=CHANNEL_ITERATION_CAP[CHANNEL_TICKET],
+        channel="ticket",
+        tool_user_context=owner_ctx,
     )
     
     # بررسی سهمیه و شارژ

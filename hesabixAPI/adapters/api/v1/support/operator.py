@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Request, Body
 from sqlalchemy.orm import Session
 
@@ -15,7 +15,8 @@ from adapters.api.v1.support.schemas import (
     BulkAssignRequest,
     BulkUpdateStatusRequest,
     TicketResponse,
-    MessageResponse
+    MessageResponse,
+    TicketBusinessGrantRequestBody,
 )
 from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.i18n import apply_format, get_request_translator
@@ -122,6 +123,45 @@ async def get_operator_ticket_events(
     ]
     formatted_data = format_datetime_fields(items, request)
     return success_response(formatted_data, request)
+
+
+@router.get("/tickets/{ticket_id}/business-access", response_model=SuccessResponse)
+@require_app_permission("support_operator")
+async def get_operator_ticket_business_access(
+    request: Request,
+    ticket_id: int,
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services.support.ticket_business_grant_service import TicketBusinessGrantService
+
+    access = TicketAccessService(db)
+    ticket = access.get_operator_ticket(ticket_id)
+    data = TicketBusinessGrantService(db).describe(ticket, include_candidates=True)
+    return success_response(format_datetime_fields(data, request), request)
+
+
+@router.post("/tickets/{ticket_id}/business-access/request", response_model=SuccessResponse)
+@require_app_permission("support_operator")
+async def request_operator_ticket_business_access(
+    request: Request,
+    ticket_id: int,
+    body: Optional[TicketBusinessGrantRequestBody] = Body(default=None),
+    current_user: AuthContext = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services.support.ticket_business_grant_service import TicketBusinessGrantService
+
+    service = TicketBusinessGrantService(db)
+    grant = service.request_access(
+        ticket_id,
+        current_user.get_user_id(),
+        body.business_id if body else None,
+    )
+    ticket = service.access.get_operator_ticket(ticket_id)
+    data = service.describe(ticket, include_candidates=True)
+    data["grant_id"] = grant.id
+    return success_response(format_datetime_fields(data, request), request)
 
 
 @router.get("/tickets/{ticket_id}", response_model=SuccessResponse)

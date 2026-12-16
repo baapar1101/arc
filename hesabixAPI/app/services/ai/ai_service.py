@@ -227,6 +227,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         self._last_schema_load = None
         self._last_discovery_offer = None
         self._offered_tool_names: Optional[Set[str]] = None
+        self._tool_user_context: Optional[AuthContext] = None
         self._tool_context_fingerprint = ""
         self._tool_cache_breakpoint_index = None
         self._tool_prefix_names: List[str] = []
@@ -999,14 +1000,16 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     safe_db_rollback(self.db)
                     return ""
 
-            loaders: List[tuple[str, Any]] = [
-                ("insights", _load_insights),
-                ("memory", _load_memory),
-                ("connectors", _load_connectors),
-                ("skills", _load_skills),
-            ]
-            if session_id:
-                loaders.append(("attachments", _load_attachments))
+            loaders: List[tuple[str, Any]] = []
+            if getattr(self, "_request_channel", "chat") != "ticket":
+                loaders = [
+                    ("insights", _load_insights),
+                    ("memory", _load_memory),
+                    ("connectors", _load_connectors),
+                    ("skills", _load_skills),
+                ]
+                if session_id:
+                    loaders.append(("attachments", _load_attachments))
 
             todos_text, plan_block = self._session_todo_prompt_extras(session_id, user_query)
 
@@ -1257,15 +1260,17 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     safe_db_rollback(loader_db)
                     return ""
 
-        parallel_loaders: List[tuple[str, Any]] = [
-            ("loading_insights", _load_insights),
-            ("loading_memory", _load_memory),
-            ("loading_connectors", _load_connectors),
-            ("loading_skills", _load_skills),
-        ]
-        if session_id:
-            parallel_loaders.append(("loading_attachments", _load_attachments))
-            parallel_loaders.append(("loading_session_todos", _load_session_todos))
+        parallel_loaders: List[tuple[str, Any]] = []
+        if getattr(self, "_request_channel", "chat") != "ticket":
+            parallel_loaders = [
+                ("loading_insights", _load_insights),
+                ("loading_memory", _load_memory),
+                ("loading_connectors", _load_connectors),
+                ("loading_skills", _load_skills),
+            ]
+            if session_id:
+                parallel_loaders.append(("loading_attachments", _load_attachments))
+                parallel_loaders.append(("loading_session_todos", _load_session_todos))
 
         async def _run_loader(step_key: str, loader_fn) -> tuple[str, str]:
             try:
@@ -1428,6 +1433,15 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             safe_db_rollback(self.db)
             return None
 
+    def _function_user_context(
+        self,
+        tool_user_context: Optional[AuthContext] = None,
+    ) -> AuthContext:
+        if tool_user_context is not None:
+            return tool_user_context
+        override = getattr(self, "_tool_user_context", None)
+        return override if override is not None else self.ctx
+
     def get_available_functions(
         self,
         category: Optional[str] = None,
@@ -1439,6 +1453,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         history_messages: Optional[List[Dict[str, Any]]] = None,
         channel: str = "chat",
         schema_max_total: Optional[int] = None,
+        tool_user_context: Optional[AuthContext] = None,
     ) -> List[Dict[str, Any]]:
         """دریافت Schema ابزارها برای LLM.
 
@@ -1449,9 +1464,10 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         intent متن کاربر آن‌ها را انتخاب نکند (تأیید نوشتن در جریان).
         """
         effective_business_id = session_business_id or self.business_id
+        user_context = self._function_user_context(tool_user_context)
         context = {
             "db": self.db,
-            "user_context": self.ctx,
+            "user_context": user_context,
             "business_id": effective_business_id,
             "session_business_id": session_business_id,
         }
@@ -1479,6 +1495,11 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             is_subagent=getattr(self, "_subagent_depth", 0) > 0,
         )
         all_names = set(registry.get_authorized_function_names(context, category))
+        from app.services.ai.ai_channel_policy import allowlist_for_channel
+
+        channel_allowlist = allowlist_for_channel(channel or "chat")
+        if channel_allowlist:
+            all_names &= set(channel_allowlist)
         forced = set(force_tool_names or ()) & all_names
         rd = getattr(self, "_rediscovery", None)
         if rd and rd.force_names:
@@ -1743,6 +1764,8 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
 
         if not use_tools:
             return tools, False
+        if getattr(self, "_request_channel", "chat") == "ticket":
+            return tools, True
         state = getattr(self, "_tool_schema_state", None)
         rd = getattr(self, "_rediscovery", None)
         reload_schemas = bool(rd and rd.pending and rd.force_names)
@@ -1955,6 +1978,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         execution_mode: Optional[str] = None,
         iteration_cap: Optional[int] = None,
         channel: str = "chat",
+        tool_user_context: Optional[AuthContext] = None,
     ) -> Dict[str, Any]:
         """پاسخ غیر استریم — همان حلقهٔ chat_completion_stream، فقط تجمیع‌شده.
 
@@ -1980,6 +2004,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 execution_mode=execution_mode,
                 iteration_cap=iteration_cap,
                 channel=channel,
+                tool_user_context=tool_user_context,
             )
         )
 
@@ -2043,6 +2068,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         resume_from_run: Optional[Dict[str, Any]] = None,
         iteration_cap: Optional[int] = None,
         channel: str = "chat",
+        tool_user_context: Optional[AuthContext] = None,
     ) -> AsyncGenerator[Dict[str, Any], None]:
         """ارسال streaming با چند نوبت tool calling (مثل chat_completion).
 
@@ -2054,6 +2080,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         """
         self._validate_messages(messages)
         self._request_channel = channel or "chat"
+        self._tool_user_context = tool_user_context
         self._turn_started = time.perf_counter()
         if request_model:
             self.set_request_model(request_model)
@@ -2548,7 +2575,11 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             agent_run.needs_tools = bool((eff_tools and tools) or needs_tools_intent)
             yield {"event": "agent_run", **agent_run.snapshot()}
 
-            skills_extra = self._anthropic_skills_extra(session_business_id, effective_user_query)
+            skills_extra = (
+                None
+                if getattr(self, "_request_channel", "chat") == "ticket"
+                else self._anthropic_skills_extra(session_business_id, effective_user_query)
+            )
             stream_provider_extras = self._provider_call_extras(
                 provider, skills_extra, structured_prompt
             )
@@ -3955,6 +3986,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             self.clear_routing_context()
             self._turn_usage = None
             self._active_agent_budget = None
+            self._tool_user_context = None
     def handle_function_calls(
         self,
         function_calls: List[Dict[str, Any]],
@@ -3967,11 +3999,12 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         results = {}
         effective_business_id = session_business_id or self.business_id
         effective_execution_mode = resolve_execution_mode(execution_mode)
+        user_context = self._function_user_context()
         context = {
-            "user_context": self.ctx,
+            "user_context": user_context,
             "business_id": effective_business_id,
             "session_business_id": session_business_id,
-            "calendar_type": self.ctx.get_calendar_type(),
+            "calendar_type": user_context.get_calendar_type(),
         }
 
         for call in function_calls:
@@ -4062,12 +4095,13 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         """
         effective_business_id = session_business_id or self.business_id
         effective_execution_mode = resolve_execution_mode(execution_mode)
+        user_context = self._function_user_context()
         context = {
-            "user_context": self.ctx,
+            "user_context": user_context,
             "business_id": effective_business_id,
             "session_business_id": session_business_id,
             "session_id": session_id,
-            "calendar_type": self.ctx.get_calendar_type(),
+            "calendar_type": user_context.get_calendar_type(),
             "agent_budget": self._active_agent_budget,
             "ai_service": self,
         }
