@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,6 +9,7 @@ import '../../core/calendar_controller.dart';
 import '../../models/account_model.dart';
 import '../../models/person_model.dart';
 import '../../services/goods_expense_income_service.dart';
+import '../../services/product_service.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/number_formatters.dart' show formatWithThousands;
 import '../../utils/snackbar_helper.dart';
@@ -16,6 +19,7 @@ import '../../widgets/invoice/person_combobox_widget.dart';
 import '../../widgets/invoice/product_combobox_widget.dart';
 import '../../widgets/invoice/warehouse_combobox_widget.dart';
 import '../../widgets/invoice/invoice_line_lot_picker_dialog.dart';
+import '../../widgets/invoice/invoice_line_variant_picker_dialog.dart';
 import '../../widgets/invoice/unique_product_instance_selector_dialog.dart';
 import 'goods_expense_income_list_page.dart' show docKindLabel, geiStatusLabel;
 import 'package:hesabix_ui/l10n/app_localizations.dart';
@@ -28,6 +32,7 @@ class _LineVm {
   Map<String, dynamic>? product;
   int? warehouseId;
   List<Map<String, dynamic>> lotAllocations;
+  List<Map<String, dynamic>> variantAllocations;
   List<int> selectedInstanceIds;
   DateTime? manufacturingDate;
   DateTime? expiryDate;
@@ -39,6 +44,7 @@ class _LineVm {
     this.product,
     this.warehouseId,
     List<Map<String, dynamic>>? lotAllocations,
+    List<Map<String, dynamic>>? variantAllocations,
     List<int>? selectedInstanceIds,
     this.manufacturingDate,
     this.expiryDate,
@@ -46,6 +52,7 @@ class _LineVm {
     String unitCost = '0',
     String desc = '',
   })  : lotAllocations = lotAllocations ?? <Map<String, dynamic>>[],
+        variantAllocations = variantAllocations ?? <Map<String, dynamic>>[],
         selectedInstanceIds = selectedInstanceIds ?? <int>[],
         qtyCtrl = TextEditingController(text: qty),
         unitCostCtrl = TextEditingController(text: unitCost),
@@ -92,6 +99,7 @@ class GoodsExpenseIncomeFormDialog extends StatefulWidget {
 
 class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDialog> {
   final _svc = GoodsExpenseIncomeService();
+  final _productService = ProductService();
   final _descCtrl = TextEditingController();
   AuthStore? get _auth => ApiClient.getAuthStore();
 
@@ -247,6 +255,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
           'track_inventory': true,
           'track_expiry': m['track_expiry'] == true,
           'inventory_mode': m['inventory_mode'] ?? 'bulk',
+          'variant_mode': m['variant_mode'] ?? 'none',
         };
         final extra = m['extra_info'] is Map ? Map<String, dynamic>.from(m['extra_info'] as Map) : <String, dynamic>{};
         final lots = extra['lot_allocations'] is List
@@ -255,6 +264,15 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                 .map((e) => Map<String, dynamic>.from(e))
                 .toList()
             : <Map<String, dynamic>>[];
+        var variants = allocationsFromExtra(extra);
+        if (variants.isEmpty && extra['variant_id'] != null) {
+          variants = [
+            {
+              'variant_id': extra['variant_id'],
+              'quantity': m['quantity'],
+            },
+          ];
+        }
         final rawIds = extra['selected_instance_ids'] ?? extra['instance_ids'];
         final instanceIds = rawIds is List
             ? rawIds.map((e) => (e as num?)?.toInt()).whereType<int>().toList()
@@ -264,6 +282,7 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
             product: product,
             warehouseId: (m['warehouse_id'] as num?)?.toInt(),
             lotAllocations: lots,
+            variantAllocations: variants,
             selectedInstanceIds: instanceIds,
             manufacturingDate: DateTime.tryParse(
               extra['manufacturing_date']?.toString() ?? '',
@@ -295,6 +314,14 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
         row['unit_cost'] = ln.unitCost;
       }
       final extra = <String, dynamic>{};
+      if (ln.variantAllocations.isNotEmpty) {
+        extra['allocations'] = ln.variantAllocations;
+        row['allocations'] = ln.variantAllocations;
+        if (ln.variantAllocations.length == 1) {
+          extra['variant_id'] = ln.variantAllocations.first['variant_id'];
+          row['variant_id'] = extra['variant_id'];
+        }
+      }
       if (ln.lotAllocations.isNotEmpty) {
         extra['lot_allocations'] = ln.lotAllocations;
         row['lot_allocations'] = ln.lotAllocations;
@@ -342,6 +369,23 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
       if (ln.quantity <= 0) return appL10n().geiFmRowP0QuantityMustBePositive('${i + 1}');
       final tracked = ln.product?['track_inventory'];
       if (tracked == false) return appL10n().geiFmRowP0TheItemIsNot('${i + 1}');
+      if (_isInventoryVariantProduct(ln.product)) {
+        if (ln.variantAllocations.isEmpty) {
+          return '${appL10n().geiFmRowP0('${i + 1}')}: ${appL10n().productVariantRequired}';
+        }
+        num allocated = 0;
+        for (final alloc in ln.variantAllocations) {
+          final qty = alloc['quantity'];
+          if (qty is num) {
+            allocated += qty;
+          } else {
+            allocated += num.tryParse(qty?.toString() ?? '') ?? 0;
+          }
+        }
+        if ((allocated - ln.quantity).abs() > 0.000001) {
+          return '${appL10n().geiFmRowP0('${i + 1}')}: ${appL10n().productVariantAllocationMismatch}';
+        }
+      }
     }
     if ((_can('allocate') || !_isTwoStep) &&
         _effectAccount == null &&
@@ -417,14 +461,74 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
     }
   }
 
-  void _onProductSelected(_LineVm line, Map<String, dynamic>? product) {
+  bool _isInventoryVariantProduct(Map<String, dynamic>? product) {
+    if (product == null) return false;
+    if ((product['inventory_mode']?.toString() ?? 'bulk') == 'unique') return false;
+    return (product['variant_mode']?.toString() ?? 'none') == 'inventory';
+  }
+
+  bool _shouldShowVariantPicker(_LineVm line) {
+    return _isInventoryVariantProduct(line.product) || line.variantAllocations.isNotEmpty;
+  }
+
+  int? _lineVariantId(_LineVm line) {
+    if (line.variantAllocations.length == 1) {
+      return (line.variantAllocations.first['variant_id'] as num?)?.toInt();
+    }
+    return (line.product?['variant_id'] as num?)?.toInt();
+  }
+
+  String _variantAllocationsSummary(_LineVm line) {
+    if (line.variantAllocations.isEmpty) return appL10n().productVariantRequired;
+    return line.variantAllocations
+        .map((e) => '${e['variant_id']}: ${e['quantity']}')
+        .join('، ');
+  }
+
+  Future<void> _selectVariantAllocations(_LineVm line) async {
+    final pid = (line.product?['id'] as num?)?.toInt();
+    if (pid == null) return;
+    final result = await showDialog<List<Map<String, dynamic>>>(
+      context: context,
+      builder: (context) => InvoiceLineVariantPickerDialog(
+        businessId: widget.businessId,
+        productId: pid,
+        productName: line.product?['name']?.toString() ?? '',
+        lineQuantity: line.quantity,
+        warehouseId: line.warehouseId,
+        initialAllocations: line.variantAllocations,
+      ),
+    );
+    if (result != null && mounted) {
+      setState(() => line.variantAllocations = result);
+    }
+  }
+
+  Future<void> _onProductSelected(_LineVm line, Map<String, dynamic>? product) async {
+    var next = product;
+    final pid = (next?['id'] as num?)?.toInt();
+    if (next != null && pid != null && !next.containsKey('variant_mode')) {
+      try {
+        next = await _productService.getProduct(
+          businessId: widget.businessId,
+          productId: pid,
+        );
+      } catch (_) {}
+    }
+    if (!mounted) return;
     setState(() {
-      line.product = product;
-      final cost = product?['base_purchase_price'];
+      line.product = next;
+      line.variantAllocations = [];
+      line.lotAllocations = [];
+      line.selectedInstanceIds = [];
+      final cost = next?['base_purchase_price'];
       if (cost != null) {
         line.unitCostCtrl.text = formatWithThousands(cost, decimalPlaces: 2);
       }
     });
+    if (_opsEditable && _isInventoryVariantProduct(next)) {
+      await _selectVariantAllocations(line);
+    }
   }
 
   double get _totalAmount => _lines.fold<double>(0, (s, l) => s + l.amount);
@@ -704,7 +808,9 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
               selectedProduct: line.product,
               authStore: _auth,
               label: appL10n().product,
-              onChanged: _opsEditable ? (p) => _onProductSelected(line, p) : (_) {},
+              onChanged: _opsEditable
+                  ? (p) => unawaited(_onProductSelected(line, p))
+                  : (_) {},
             ),
             const SizedBox(height: 8),
             WarehouseComboboxWidget(
@@ -770,6 +876,21 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                 border: OutlineInputBorder(),
               ),
             ),
+            if (_shouldShowVariantPicker(line)) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: !_opsEditable ? null : () => _selectVariantAllocations(line),
+                  icon: const Icon(Icons.tune),
+                  label: Text(
+                    line.variantAllocations.isEmpty
+                        ? appL10n().productVariantSelectCombination
+                        : _variantAllocationsSummary(line),
+                  ),
+                ),
+              ),
+            ],
             if (line.product?['track_expiry'] == true &&
                 (line.product?['inventory_mode']?.toString() ?? 'bulk') != 'unique') ...[
               const SizedBox(height: 8),
@@ -781,9 +902,10 @@ class _GoodsExpenseIncomeFormDialogState extends State<GoodsExpenseIncomeFormDia
                       : () async {
                           final pid = (line.product?['id'] as num?)?.toInt();
                           if (pid == null) return;
-                          final variantId = line.lotAllocations.isNotEmpty
-                              ? (line.lotAllocations.first['variant_id'] as num?)?.toInt()
-                              : (line.product?['variant_id'] as num?)?.toInt();
+                          final variantId = _lineVariantId(line) ??
+                              (line.lotAllocations.isNotEmpty
+                                  ? (line.lotAllocations.first['variant_id'] as num?)?.toInt()
+                                  : null);
                           final result = await showDialog<List<Map<String, dynamic>>>(
                             context: context,
                             builder: (context) => InvoiceLineLotPickerDialog(

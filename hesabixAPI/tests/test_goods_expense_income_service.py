@@ -74,6 +74,78 @@ def test_get_workflow_settings_two_step():
 	assert s["require_person"] is True
 
 
+def test_line_extra_from_payload_copies_variant_fields():
+	raw = {
+		"variant_id": 11,
+		"allocations": [{"variant_id": 11, "quantity": 2}],
+		"lot_allocations": [{"lot_id": 1, "quantity": 2}],
+	}
+	extra = svc._line_extra_from_payload(raw)
+	assert extra["variant_id"] == 11
+	assert extra["allocations"] == [{"variant_id": 11, "quantity": 2}]
+	assert extra["lot_allocations"] == [{"lot_id": 1, "quantity": 2}]
+
+
+def test_line_extra_promotes_single_allocation_variant_id():
+	extra = svc._line_extra_from_payload({"allocations": [{"variant_id": 4, "quantity": 1}]})
+	assert extra["variant_id"] == 4
+
+
+def test_line_extra_promotes_variant_from_single_lot():
+	extra = svc._line_extra_from_payload(
+		{"lot_allocations": [{"lot_id": 3, "variant_id": 6, "quantity": 1}]}
+	)
+	assert extra["variant_id"] == 6
+
+
+def test_line_extra_keeps_existing_extra_info_variant():
+	extra = svc._line_extra_from_payload({"extra_info": {"variant_id": 8, "unit": "main"}})
+	assert extra["variant_id"] == 8
+	assert extra["unit"] == "main"
+
+
+def test_validate_variant_line_skips_unique_and_plain_products():
+	db = object()
+	unique = SimpleNamespace(inventory_mode="unique", variant_mode="inventory")
+	svc._validate_variant_line(db, 1, unique, {}, {}, Decimal("1"))
+	plain = SimpleNamespace(inventory_mode="bulk", variant_mode="none")
+	svc._validate_variant_line(db, 1, plain, {}, {}, Decimal("1"))
+
+
+def test_validate_variant_line_requires_allocation_for_inventory_variant(monkeypatch):
+	from app.services import variant_allocation_service
+
+	def boom(*_args, **_kwargs):
+		raise ApiError("VARIANT_REQUIRED", "VARIANT_REQUIRED", http_status=422)
+
+	monkeypatch.setattr(variant_allocation_service, "validate_payload_for_product", boom)
+	product = SimpleNamespace(inventory_mode="bulk", variant_mode="inventory")
+	with pytest.raises(ApiError) as ei:
+		svc._validate_variant_line(object(), 1, product, {}, {}, Decimal("1"))
+	detail = ei.value.detail
+	assert isinstance(detail, dict)
+	assert detail.get("error", {}).get("code") == "VARIANT_REQUIRED"
+
+
+def test_mcp_gei_line_schema_includes_variants():
+	from app.services.ai.ai_function_extensions_mcp_gei import CREATE_GOODS_EXPENSE_INCOME_SCHEMA
+
+	props = CREATE_GOODS_EXPENSE_INCOME_SCHEMA["properties"]["lines"]["items"]["properties"]
+	assert "variant_id" in props
+	assert "allocations" in props
+
+
+def test_gei_post_attaches_variants_for_manual_documents():
+	import inspect
+
+	src = inspect.getsource(svc._create_warehouse_and_post)
+	assert "attach_warehouse_line_from_payload" in src
+	assert 'or attach_correction_variants)' not in src
+	assert src.rfind("attach_warehouse_line_from_payload(") < src.rfind(
+		"attach_warehouse_line_lots_from_payload("
+	)
+
+
 def test_stock_count_create_allows_zero_cost_lines():
 	import inspect
 

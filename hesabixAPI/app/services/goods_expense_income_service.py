@@ -264,6 +264,7 @@ def _document_to_dict(doc: GoodsExpenseIncomeDocument, db: Optional[Session] = N
 		product_code = None
 		warehouse_name = None
 		inventory_mode = "bulk"
+		variant_mode = "none"
 		track_expiry = False
 		if db is not None:
 			p = db.query(Product).filter(Product.id == ln.product_id).first()
@@ -272,6 +273,7 @@ def _document_to_dict(doc: GoodsExpenseIncomeDocument, db: Optional[Session] = N
 				product_code = getattr(p, "code", None)
 				inventory_mode = str(getattr(p, "inventory_mode", None) or "bulk")
 				track_expiry = bool(getattr(p, "track_expiry", False))
+				variant_mode = str(getattr(p, "variant_mode", None) or "none")
 			w = db.query(Warehouse).filter(Warehouse.id == ln.warehouse_id).first()
 			if w:
 				warehouse_name = w.name
@@ -283,6 +285,7 @@ def _document_to_dict(doc: GoodsExpenseIncomeDocument, db: Optional[Session] = N
 				"product_name": product_name,
 				"product_code": product_code,
 				"inventory_mode": inventory_mode,
+				"variant_mode": variant_mode,
 				"track_expiry": track_expiry,
 				"warehouse_id": ln.warehouse_id,
 				"warehouse_name": warehouse_name,
@@ -345,6 +348,70 @@ def _document_to_dict(doc: GoodsExpenseIncomeDocument, db: Optional[Session] = N
 		"updated_at": doc.updated_at.isoformat() if doc.updated_at else None,
 		"lines": lines_out,
 	}
+
+
+def _line_extra_from_payload(raw: Dict[str, Any]) -> Dict[str, Any]:
+	"""extra_info سطر را از payload می‌سازد؛ تخصیص متغیر و لات را هم نگه می‌دارد."""
+	extra = dict(raw.get("extra_info")) if isinstance(raw.get("extra_info"), dict) else {}
+	if raw.get("lot_allocations"):
+		extra["lot_allocations"] = raw.get("lot_allocations")
+	if raw.get("allocations"):
+		extra["allocations"] = raw.get("allocations")
+	if raw.get("variant_id") is not None:
+		extra["variant_id"] = raw.get("variant_id")
+	elif extra.get("variant_id") is None:
+		for key in ("allocations", "lot_allocations"):
+			rows = extra.get(key)
+			if (
+				isinstance(rows, list)
+				and len(rows) == 1
+				and isinstance(rows[0], dict)
+				and rows[0].get("variant_id") is not None
+			):
+				extra["variant_id"] = rows[0].get("variant_id")
+				break
+	for key in ("manufacturing_date", "expiry_date", "lot_code"):
+		if raw.get(key) not in (None, ""):
+			extra[key] = raw.get(key)
+	ids = (
+		raw.get("selected_instance_ids")
+		or raw.get("instance_ids")
+		or extra.get("selected_instance_ids")
+		or extra.get("instance_ids")
+	)
+	if ids:
+		extra["selected_instance_ids"] = ids
+		extra["instance_ids"] = ids
+	return extra
+
+
+def _validate_variant_line(
+	db: Session,
+	business_id: int,
+	product: Product,
+	raw: Dict[str, Any],
+	extra: Dict[str, Any],
+	qty: Decimal,
+) -> None:
+	from app.services.product_variant_service import is_variant_inventory_product
+	from app.services.variant_allocation_service import validate_payload_for_product
+
+	if str(getattr(product, "inventory_mode", None) or "bulk") == "unique":
+		return
+	if not is_variant_inventory_product(product) and not extra.get("allocations") and extra.get("variant_id") is None:
+		return
+	validate_payload_for_product(
+		db,
+		business_id,
+		product,
+		{
+			"quantity": qty,
+			"extra_info": extra,
+			"allocations": extra.get("allocations") or raw.get("allocations"),
+			"variant_id": extra.get("variant_id") if extra.get("variant_id") is not None else raw.get("variant_id"),
+		},
+		qty,
+	)
 
 
 def _validate_and_build_lines(
@@ -416,21 +483,8 @@ def _validate_and_build_lines(
 				details={"detail": i},
 			)
 
-		extra = dict(raw.get("extra_info")) if isinstance(raw.get("extra_info"), dict) else {}
-		if raw.get("lot_allocations"):
-			extra["lot_allocations"] = raw.get("lot_allocations")
-		for key in ("manufacturing_date", "expiry_date", "lot_code"):
-			if raw.get(key) not in (None, ""):
-				extra[key] = raw.get(key)
-		ids = (
-			raw.get("selected_instance_ids")
-			or raw.get("instance_ids")
-			or extra.get("selected_instance_ids")
-			or extra.get("instance_ids")
-		)
-		if ids:
-			extra["selected_instance_ids"] = ids
-			extra["instance_ids"] = ids
+		extra = _line_extra_from_payload(raw)
+		_validate_variant_line(db, business_id, product, raw, extra, qty)
 		built.append(
 			{
 				"line_no": i,
@@ -843,6 +897,8 @@ def _create_warehouse_and_post(
 		post_warehouse_document,
 	)
 
+	# پارامتر برای سازگاری با فراخوان‌های قبلی نگه داشته شده؛ متغیر برای همه اسناد الصاق می‌شود.
+	_ = attach_correction_variants
 	is_expense = doc.doc_kind == DOC_KIND_EXPENSE
 	wh_doc_type = "issue" if is_expense else "receipt"
 	movement = "out" if is_expense else "in"
@@ -986,6 +1042,7 @@ def _create_warehouse_and_post(
 				flag_modified(wline, "extra_info")
 		elif product is not None:
 			from app.services.inventory_lot_allocation_service import attach_warehouse_line_lots_from_payload
+			from app.services.variant_allocation_service import attach_warehouse_line_from_payload
 
 			if is_expense:
 				extra["allow_expired_lot_sale"] = True
@@ -993,18 +1050,17 @@ def _create_warehouse_and_post(
 				"quantity": ln.quantity,
 				"extra_info": extra,
 				"lot_allocations": line_extra.get("lot_allocations") or extra.get("lot_allocations"),
+				"allocations": line_extra.get("allocations") or extra.get("allocations"),
+				"variant_id": (
+					line_extra.get("variant_id")
+					if line_extra.get("variant_id") is not None
+					else extra.get("variant_id")
+				),
 			}
-			if (
-				((doc.extra_info or {}).get("source") == "stock_count" or attach_correction_variants)
-				and line_extra.get("variant_id") is not None
-				and not payload["lot_allocations"]
-			):
-				from app.services.variant_allocation_service import attach_warehouse_line_from_payload
-
-				attach_warehouse_line_from_payload(
-					db, business_id, wline, product, payload,
-					document=wh, source_line_unit=line_extra.get("unit"),
-				)
+			attach_warehouse_line_from_payload(
+				db, business_id, wline, product, payload,
+				document=wh, source_line_unit=line_extra.get("unit"),
+			)
 			attach_warehouse_line_lots_from_payload(
 				db,
 				business_id,

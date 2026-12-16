@@ -18,6 +18,24 @@ _LINE = {
         "quantity": {"type": "number", "exclusiveMinimum": 0},
         "unit_cost": {"type": ["number", "null"], "minimum": 0},
         "description": {"type": ["string", "null"], "maxLength": 2000},
+        "variant_id": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "description": "شناسه ترکیب ویژگی کالا وقتی کالا متغیر موجودی دارد",
+        },
+        "allocations": {
+            "type": ["array", "null"],
+            "items": {
+                "type": "object",
+                "properties": {
+                    "variant_id": {"type": "integer", "minimum": 1},
+                    "quantity": {"type": "number", "exclusiveMinimum": 0},
+                },
+                "required": ["variant_id", "quantity"],
+                "additionalProperties": False,
+            },
+            "description": "تخصیص مقدار به ترکیب‌های ویژگی کالا",
+        },
         "lot_allocations": {
             "type": ["array", "null"],
             "items": {
@@ -25,6 +43,7 @@ _LINE = {
                 "properties": {
                     "lot_id": {"type": "integer"},
                     "lot_code": {"type": "string"},
+                    "variant_id": {"type": "integer"},
                     "manufacturing_date": {"type": "string"},
                     "expiry_date": {"type": "string"},
                     "quantity": {"type": "number"},
