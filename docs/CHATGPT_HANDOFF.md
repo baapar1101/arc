@@ -3282,3 +3282,61 @@ Final implementation SHA `65e9528245a48bb857c579bd27976316863417df`:
 1. Read exact Handoff/access/HEAD, then query final implementation SHA pull_request CI. Inspect Clean Schema job/step and actual terminal JSON receipt for all seven SMS fields, prior notification coverage, terminal PASS and cleanup; confirm other three workflows. If any fail, inspect actual logs and correct only the approved research test file, recording checkpoints. Do not report PASS from source assertions or superseded SHA.
 2. After verified 4/4 and actual receipt, close SMS increment and obtain separate explicit approval for checkpoint 78 integrated outbox proposal. No outbox changes now.
 - Environment: disposable PostgreSQL 17 RLS fixture only; no live provider/SMS calls, operational database access, service/schema/migration/workflow changes, PR state modification, merge, deployment or Production change. Historical equivalence, migration history beyond existing qualified research, reference completeness, live bootstrap and operational Neon/Redis/Vercel/staging/production unqualified. Only approved files changed; prior content retained; no secrets added.
+
+
+---
+
+## Checkpoint 113 — Integrated SMS regression fully qualified; Outbox authorization pending (2026-12-16 UTC; exact recording timestamp in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 112's pending runtime qualification; prior valid evidence and approval boundaries retained.**
+
+- Objective: reconcile and close authorized Integrated SMS research increment against exact final code SHA and actual CI receipts. Only this Handoff changed. Read prior blob `3d955f7df68d420ee25eaba807b9b191f8cc2458`; repository pull/push/admin=true, archived=false; branch HEAD `82f75407129cb1b3a82feb2285ec8d0627addac7` verified to change only Handoff. PR #15 open, draft=true, merged=false, base feature/vercel-backend, head matched initial HEAD. Exact Python source blob `9276455f0c3390e8bc2720f474fab3b86e5f603b`, 10354 lines and all seven SMS receipt assignments unchanged from checkpoint 112. No unrecorded source changes or manual reruns observed/performed.
+- **Integrated SMS increment: 4/4 pull_request workflows completed success on exact final implementation SHA `65e9528245a48bb857c579bd27976316863417df`.** Documentation SHA `82f7540` also 4/4 success. Documentation-only results are corroborating evidence, not an additional implementation increment.
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| 65e9528 | ARC clean schema research rehearsal | [#302](https://github.com/baapar1101/arc/actions/runs/49085551641) | completed | success |
+| 65e9528 | Distribution reconciliation | [#541](https://github.com/baapar1101/arc/actions/runs/49085551573) | completed | success |
+| 65e9528 | ARC CRM recovery UI research | [#136](https://github.com/baapar1101/arc/actions/runs/49085551585) | completed | success |
+| 65e9528 | Distribution Flutter regression | [#532](https://github.com/baapar1101/arc/actions/runs/49085551683) | completed | success |
+| 82f7540 | ARC clean schema research rehearsal | [#303](https://github.com/baapar1101/arc/actions/runs/49085612252) | completed | success |
+| 82f7540 | Distribution reconciliation | [#542](https://github.com/baapar1101/arc/actions/runs/49085612203) | completed | success |
+| 82f7540 | ARC CRM recovery UI research | [#137](https://github.com/baapar1101/arc/actions/runs/49085612188) | completed | success |
+| 82f7540 | Distribution Flutter regression | [#533](https://github.com/baapar1101/arc/actions/runs/49085612220) | completed | success |
+
+### Actual runtime receipt — exact implementation SHA
+Clean Schema #302 job [150990055529](https://github.com/baapar1101/arc/actions/runs/49085551641/job/150990055529) completed success; all steps successful including exact source/archive exclusion, disposable loopback PostgreSQL rehearsal and manifest upload. Decoded job logs retrieved directly from GitHub; JSON receipt at 2026-12-13T08:12:05.4873374Z parsed successfully; receipt source_sha exactly matches final implementation SHA. Actual terminal PASS marker at 2026-12-13T08:12:07.0558879Z (not command echo).
+
+| Receipt field | Observed value |
+|---|---|
+| crm_full_rls_truthy_sms_refused_verified | true |
+| crm_full_rls_lost_ack_sms_no_replay_verified | true |
+| crm_full_rls_sms_uncertain_cases_verified | 2 |
+| crm_full_rls_sms_quota_retained_cases_verified | 2 |
+| crm_full_rls_sms_utc_rollover_retries | 0 |
+| crm_full_rls_fresh_revoked_sms_no_effect_verified | true |
+| crm_full_rls_sms_unauthorized_callbacks | 0 |
+| crm_full_rls_truthy_notification_refused_verified | true |
+| crm_full_rls_lost_ack_notification_no_replay_verified | true |
+| crm_full_rls_fresh_revoked_notification_no_effect_verified | true |
+| crm_extended_rls_scope_revocation_verified | true |
+| crm_full_rls_scheduler_actions_verified | 5 |
+| crm_full_rls_dispatcher_intents_verified | 2 |
+| crm_full_rls_no_replay_verified | true |
+| fixture_verified | true |
+| schema_manifest_final_parity_verified | true |
+| crm_worker_cleanup_verified | true |
+| worker_grant_cleanup_verified | true |
+| crm_full_rls_scheduler_provider_delivery_verified | false |
+| crm_sms_candidate_real_provider_verified | false |
+| historical_schema_equivalence_verified | false |
+| migration_history_verified | false |
+| live_bootstrap_authorized | false |
+
+- All seven new SMS fields match expected outcomes. UTC rollover retry count 0 means normal same-day path executed; actual midnight rollover/retry branch was not exercised. Do not claim deterministic midnight boundary qualification. Prior notification coverage preserved. Integrated cleanup assertion is supported by completed fixture execution and terminal PASS, not a separately named SMS cleanup receipt. No new local test run; other workflows verified at workflow level only.
+- Manifest upload log at 2026-12-13T08:12:08.4235219Z; GitHub artifact metadata ID 16664670542, arc-clean-schema-manifest, 179353 bytes, expired=false, reported SHA-256 58eda10b978e3361c37afb44711935a2ea6a09e75f983e6171a907644f08081a. Archive bytes/digest not independently downloaded or checked in this turn. Receipt evidence is from logs. Query errors: none; push events not rechecked this turn. New Handoff commit CI not yet observed.
+
+### Next permitted action — BLOCKED_BY_SCOPE for new development
+- Close Integrated SMS research increment; timestamp repair remains 4/4 qualified per checkpoint 109. No live provider delivery, release or operational readiness implied.
+- Obtain separate explicit approval for checkpoint 78 Integrated Outbox regression, limited to `hesabixAPI/arc_clean_schema_rehearsal.py` and Handoff in this exact branch. Recheck Handoff/access/HEAD and actual seed/lifecycle/dispatcher contract before implementation. Use fresh scheduler-produced lead/deal intents and restricted dispatcher login; test truthy non-bool and lost acknowledgment via synthetic callbacks, exact payload and claim token redaction, review_required and retained claim/finish provenance, no replay, fresh pending intent binding revocation and zero callback/state mutation. Preserve prior successful paths and revoked-FINISH tests, cleanup invariants, actual CI receipts. No reset of already-settled intents. No outbox source changes without independent approval.
+- Environment remains disposable PostgreSQL 17 loopback research; historical equivalence, migration history, reference completeness, live bootstrap and operational Neon/Redis/Vercel/staging/production remain unqualified. No actual SMS/provider/operational database access, service/schema/migration/workflow edits, PR state changes, merge, deployment or Production actions. Only Handoff modified; prior content preserved; no secrets added.
