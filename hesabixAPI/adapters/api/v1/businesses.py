@@ -413,7 +413,9 @@ async def import_business_from_backup(
                         )
 
                         jm.update(job_id, 90, "Resetting financial state")
-                        finalize_financial_state_after_restore(db, new_business_id)
+                        finalize_financial_state_after_restore(
+                            db, new_business_id, import_mode="new_business"
+                        )
                         register_backup_import(
                             db,
                             user_id=ctx.get_user_id(),

@@ -177,7 +177,9 @@ class LegacyBusinessImporter:
             self._import_files(business_id, archive)
 
         self.progress(92, "نهایی‌سازی وضعیت مالی")
-        finalize_financial_state_after_restore(self.db, business_id)
+        finalize_financial_state_after_restore(
+            self.db, business_id, import_mode="legacy_api"
+        )
 
         register_backup_import(
             self.db,

@@ -163,6 +163,7 @@ def _dump_business_data(db: Session, business_id: int) -> Dict[str, Any]:
     from adapters.db.models.business import Business
     from app.services.business_backup_financial_policy import (
         build_backup_metadata,
+        fetch_scoped_table_rows_for_backup,
         is_backup_excluded_table,
     )
 
@@ -176,16 +177,9 @@ def _dump_business_data(db: Session, business_id: int) -> Dict[str, Any]:
     for table_name, meta in tables.items():
         if is_backup_excluded_table(table_name):
             continue
-        if table_name == "businesses":
-            stmt = text(f"SELECT * FROM {table_name} WHERE id = :bid")
-            rows = [dict(r._mapping) for r in db.execute(stmt, {"bid": business_id}).all()]
-        else:
-            stmt = text(f"SELECT * FROM {table_name} WHERE business_id = :bid")
-            try:
-                rows = [dict(r._mapping) for r in db.execute(stmt, {"bid": business_id}).all()]
-            except Exception:
-                rows = []
-        data_out[table_name] = rows
+        data_out[table_name] = fetch_scoped_table_rows_for_backup(
+            db, table_name, business_id
+        )
 
     metadata = build_backup_metadata(
         business_id=int(business_id),
