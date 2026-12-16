@@ -36832,7 +36832,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openingBalAllowedOnlyIfNoOtherAccounting =>
-      'Allowed only if no other accounting document was posted in this fiscal year besides the opening document. ';
+      'Allowed only if no invoice, receipt, payment, or manual document was posted in this fiscal year. Wallet top-ups and plugin purchases do not block this. ';
 
   @override
   String get openingBalOtherwiseTheSystemShowsAnError =>

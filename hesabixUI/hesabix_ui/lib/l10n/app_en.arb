@@ -13103,7 +13103,7 @@
   "openingBalCouldNotFinalizeP0": "Could not finalize: {p0}",
   "@openingBalCouldNotFinalizeP0": {"placeholders": {"p0": {"type": "String"}}},
   "openingBalUndoOpeningBalanceFinalize": "Undo opening-balance finalize",
-  "openingBalAllowedOnlyIfNoOtherAccounting": "Allowed only if no other accounting document was posted in this fiscal year besides the opening document. ",
+  "openingBalAllowedOnlyIfNoOtherAccounting": "Allowed only if no invoice, receipt, payment, or manual document was posted in this fiscal year. Wallet top-ups and plugin purchases do not block this. ",
   "openingBalOtherwiseTheSystemShowsAnError": "Otherwise the system shows an error.\nContinue?",
   "openingBalNo": "No",
   "openingBalYes": "Yes",

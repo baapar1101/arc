@@ -15950,7 +15950,7 @@
     }
   },
   "openingBalUndoOpeningBalanceFinalize": "لغو نهایی‌سازی تراز افتتاحیه",
-  "openingBalAllowedOnlyIfNoOtherAccounting": "فقط در صورتی مجاز است که در همین سال مالی به‌جز سند افتتاحیه، سند حسابداری دیگری ثبت نشده باشد. ",
+  "openingBalAllowedOnlyIfNoOtherAccounting": "فقط در صورتی مجاز است که در همین سال مالی فاکتور، دریافت، پرداخت یا سند دستی ثبت نشده باشد. شارژ کیف‌پول و خرید افزونه مانع نیست. ",
   "openingBalOtherwiseTheSystemShowsAnError": "در غیر این صورت پیام خطا از سامانه نشان داده می‌شود.\nآیا ادامه می‌دهید؟",
   "openingBalNo": "خیر",
   "openingBalYes": "بله",

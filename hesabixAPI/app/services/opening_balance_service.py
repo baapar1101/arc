@@ -188,6 +188,35 @@ def _find_existing_ob_document(
     return query.first()
 
 
+# شارژ کیف‌پول / خرید افزونه سند دریافت سیستمی در سال جاری می‌سازد.
+# آن سند قابل حذف نیست و نباید لغو نهایی‌سازی تراز افتتاحیه را قفل کند.
+PLATFORM_WALLET_DOCUMENT_SOURCE = "wallet"
+
+
+def _is_platform_wallet_document(extra_info: Any) -> bool:
+    if not isinstance(extra_info, dict):
+        return False
+    return extra_info.get("source") == PLATFORM_WALLET_DOCUMENT_SOURCE
+
+
+def count_operational_documents_blocking_opening_unpost(
+    db: Session,
+    business_id: int,
+    fiscal_year_id: int,
+) -> int:
+    """تعداد اسناد عملیاتی همان سال، بدون افتتاحیه و بدون سند سیستمی کیف‌پول."""
+    rows = (
+        db.query(Document.extra_info)
+        .filter(
+            Document.business_id == int(business_id),
+            Document.fiscal_year_id == int(fiscal_year_id),
+            Document.document_type != "opening_balance",
+        )
+        .all()
+    )
+    return sum(1 for (extra,) in rows if not _is_platform_wallet_document(extra))
+
+
 def _parse_warehouse_sync_request(data: Dict[str, Any]) -> Tuple[bool, str]:
     raw = data.get("sync_warehouse_documents")
     if raw is True:
@@ -714,7 +743,11 @@ def unpost_opening_balance(
     fiscal_year_id: Optional[int],
     request: Any = None,
 ) -> Dict[str, Any]:
-    """لغو نهایی‌سازی بدون commit؛ فقط وقتی در همان سال سند دیگری جز افتتاحیه نباشد."""
+    """لغو نهایی‌سازی بدون commit؛ فقط وقتی در همان سال سند عملیاتی نباشد.
+
+    سند سیستمی شارژ کیف‌پول (source=wallet) مانع نیست، چون با خرید افزونه ساخته
+    می‌شود و کاربر نمی‌تواند آن را حذف کند.
+    """
     fy_id, _, _ = _ensure_fiscal_year(db, business_id, fiscal_year_id)
     existing = _find_existing_ob_document(db, business_id, fy_id)
     if not existing:
@@ -724,18 +757,8 @@ def unpost_opening_balance(
     if extra.get("posted") is not True:
         return DocumentRepository(db).to_dict_with_lines(existing)
 
-    from sqlalchemy import and_
-
-    other_count = (
-        db.query(Document)
-        .filter(
-            and_(
-                Document.business_id == int(business_id),
-                Document.fiscal_year_id == int(fy_id),
-                Document.document_type != "opening_balance",
-            )
-        )
-        .count()
+    other_count = count_operational_documents_blocking_opening_unpost(
+        db, int(business_id), int(fy_id)
     )
     if other_count > 0:
         raise ApiError("OPENING_BALANCE_UNPOST_BLOCKED", "OPENING_BALANCE_UNPOST_BLOCKED",

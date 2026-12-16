@@ -604,7 +604,7 @@ def register_mcp_treasury_functions(registry) -> None:
     ))
     registry.register(AIFunction(
         name="unpost_opening_balance",
-        description="لغو نهایی‌سازی تراز افتتاحیه فقط اگر در همان سال مالی سند دیگری ثبت نشده باشد. نیازمند تأیید.",
+        description="لغو نهایی‌سازی تراز افتتاحیه فقط اگر در همان سال مالی سند عملیاتی ثبت نشده باشد. شارژ کیف‌پول و خرید افزونه مانع نیست. نیازمند تأیید.",
         parameters_schema=OPENING_BALANCE_FY_SCHEMA, handler=unpost_opening_balance_handler, allowed_roles=roles,
         required_permissions=["opening_balance.edit"], category="accounting",
         requires_approval=True, risk_level="high", is_readonly=False,

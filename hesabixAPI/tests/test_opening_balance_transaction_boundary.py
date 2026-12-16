@@ -103,3 +103,46 @@ def test_same_year_financial_guard_still_rejects_unpost_without_changes(opening_
     with Session(db.bind) as fresh:
         assert fresh.get(models.Document, 1).extra_info["posted"] is True
         assert lines(fresh) == before
+
+
+def test_platform_wallet_receipt_does_not_block_opening_unpost(opening_db):
+    db = opening_db
+    db.get(models.Document, 1).extra_info = {"posted": True}
+    db.add(models.Document(
+        id=2, business_id=1, fiscal_year_id=1, currency_id=1, created_by_user_id=1,
+        code="RC-WALLET", document_type="receipt", document_date=DAY, is_proforma=False,
+        extra_info={"source": "wallet"},
+    ))
+    db.add_all([
+        models.DocumentLine(document_id=2, account_id=1, debit=2450000, credit=0),
+        models.DocumentLine(document_id=2, account_id=2, debit=0, credit=2450000),
+    ])
+    db.commit()
+    unpost_opening_balance(db, 1, 1, 1)
+    db.commit()
+    with Session(db.bind) as fresh:
+        assert fresh.get(models.Document, 1).extra_info["posted"] is False
+        assert fresh.get(models.Document, 2).document_type == "receipt"
+
+
+def test_wallet_receipt_plus_invoice_still_blocks_opening_unpost(opening_db):
+    db = opening_db
+    db.get(models.Document, 1).extra_info = {"posted": True}
+    db.add_all([
+        models.Document(
+            id=2, business_id=1, fiscal_year_id=1, currency_id=1, created_by_user_id=1,
+            code="RC-WALLET", document_type="receipt", document_date=DAY, is_proforma=False,
+            extra_info={"source": "wallet"},
+        ),
+        models.Document(
+            id=3, business_id=1, fiscal_year_id=1, currency_id=1, created_by_user_id=1,
+            code="INV-1", document_type="invoice_sales", document_date=DAY, is_proforma=False,
+        ),
+    ])
+    db.commit()
+    with pytest.raises(ApiError) as error:
+        unpost_opening_balance(db, 1, 1, 1)
+    assert (error.value.code, error.value.status_code) == ("OPENING_BALANCE_UNPOST_BLOCKED", 409)
+    db.rollback()
+    with Session(db.bind) as fresh:
+        assert fresh.get(models.Document, 1).extra_info["posted"] is True

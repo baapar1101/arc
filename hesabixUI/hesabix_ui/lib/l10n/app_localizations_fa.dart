@@ -36637,7 +36637,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get openingBalAllowedOnlyIfNoOtherAccounting =>
-      'فقط در صورتی مجاز است که در همین سال مالی به‌جز سند افتتاحیه، سند حسابداری دیگری ثبت نشده باشد. ';
+      'فقط در صورتی مجاز است که در همین سال مالی فاکتور، دریافت، پرداخت یا سند دستی ثبت نشده باشد. شارژ کیف‌پول و خرید افزونه مانع نیست. ';
 
   @override
   String get openingBalOtherwiseTheSystemShowsAnError =>
@@ -92589,7 +92589,7 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get openingBalAllowedOnlyIfNoOtherAccounting =>
-      'فقط در صورتی مجاز است که در همین سال مالی به‌جز سند افتتاحیه، سند حسابداری دیگری ثبت نشده باشد. ';
+      'فقط در صورتی مجاز است که در همین سال مالی فاکتور، دریافت، پرداخت یا سند دستی ثبت نشده باشد. شارژ کیف‌پول و خرید افزونه مانع نیست. ';
 
   @override
   String get openingBalOtherwiseTheSystemShowsAnError =>

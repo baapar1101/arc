@@ -155,7 +155,7 @@ async def post_opening_balance_endpoint(
 @router.post(
     "/businesses/{business_id}/opening-balance/unpost",
     summary="لغو نهایی‌سازی تراز افتتاحیه",
-    description="فقط اگر در همان سال مالی سندی جز افتتاحیه نباشد. ابزار MCP: `unpost_opening_balance` (نیازمند تأیید).",
+    description="فقط اگر در همان سال مالی سند عملیاتی (فاکتور، دریافت، پرداخت، سند دستی و مشابه) نباشد. شارژ کیف‌پول و خرید افزونه مانع نیست. ابزار MCP: `unpost_opening_balance` (نیازمند تأیید).",
 )
 async def unpost_opening_balance_endpoint(
     request: Request,
