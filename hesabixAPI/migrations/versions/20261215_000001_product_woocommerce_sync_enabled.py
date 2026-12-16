@@ -21,7 +21,7 @@ def upgrade() -> None:
             "woocommerce_sync_enabled",
             sa.Boolean(),
             nullable=False,
-            server_default=sa.text("1"),
+            server_default=sa.true(),
             comment="اجازهٔ همگام‌سازی این کالا با فروشگاه ووکامرس (کاتالوگ و موجودی)",
         ),
     )
