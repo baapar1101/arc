@@ -3418,3 +3418,37 @@ Clean Schema #302 job [150990055529](https://github.com/baapar1101/arc/actions/r
 - Query errors: none. No push-event runs returned for initial HEAD. New checkpoint CI not yet observed. Documentation-only CI is not new feature qualification.
 - **BLOCKED_BY_SCOPE:** Integrated Outbox development still requires separate express approval for the plan in checkpoints 78/113, limited to `hesabixAPI/arc_clean_schema_rehearsal.py` and Handoff on this exact branch. After approval, verify Handoff/access/HEAD, inspect scheduler and dispatcher contracts, test fresh scheduler-produced lead/deal intents with synthetic truthy non-bool and lost-ack callbacks, token redaction, review_required, retained claim/finish provenance, replay refusal, fresh revoked dispatcher binding and zero side effects. Preserve positive and revoked-FINISH coverage and cleanup; qualify exact source SHA and actual receipts. No settled intent resets. Generic continuation does not extend the prior SMS-specific approval. Repeated Handoff commits trigger CI without advancing implementation; obtain explicit Outbox approval rather than treating documentation checks as development progress.
 - Environment: disposable PostgreSQL 17 research only. Historical equivalence, migration history, reference completeness, live bootstrap, real provider delivery and operational Neon/Redis/Vercel/staging/production remain unqualified. No live provider/SMS or operational DB access, service/schema/migration/workflow changes, PR modifications, merge, deployment or Production changes. Only Handoff changed; prior content preserved; no secrets added.
+
+
+---
+
+## Checkpoint 117 — documentation CI reconciliation; Integrated Outbox scope gate unchanged (2026-12-16 UTC; exact recording timestamp in GitHub commit metadata)
+
+**Current Handoff. Supersedes checkpoint 116's CI snapshot only; all prior qualification evidence and scope boundaries retained.**
+
+- Objective/scope: reconcile current branch and documentation CI, update Handoff only. Prior Handoff blob `6ca4c23eb2e5531f8336932c9d91d9ff2ab4eac7` read successfully; repository pull/push/admin=true, archived=false. Initial HEAD `1b436f881170cbafaef81a6c96a4830650a169b7` verified to change only Handoff. PR #15 open/draft/unmerged, base feature/vercel-backend, head matched initial HEAD. Research Python blob `9276455f0c3390e8bc2720f474fab3b86e5f603b` unchanged (10354 lines). No unrecorded source changes or new express approval found in current request.
+- Exact SMS implementation SHA `65e9528245a48bb857c579bd27976316863417df` independently reconfirmed 4/4 successful pull_request workflows (#302, #541, #136, #532). Actual receipt evidence and limitations in checkpoint 113 remain authoritative, not refetched or newly executed this turn. UTC rollover not exercised; real-provider qualification false. No local tests or manual reruns.
+- Documentation-only CI observed this turn (new successes: Recovery UI #138 and Distribution reconciliation #544):
+
+| SHA | Workflow | Run | Status | Conclusion |
+|---|---|---|---|---|
+| a797ac3 | Distribution Flutter regression | [#534](https://github.com/baapar1101/arc/actions/runs/49854782245) | in_progress | pending |
+| a797ac3 | Distribution reconciliation | [#543](https://github.com/baapar1101/arc/actions/runs/49854782447) | completed | success |
+| a797ac3 | ARC clean schema research rehearsal | [#304](https://github.com/baapar1101/arc/actions/runs/49854782326) | completed | success |
+| a797ac3 | ARC CRM recovery UI research | [#138](https://github.com/baapar1101/arc/actions/runs/49854782381) | completed | success |
+| 8fc50c7 | ARC clean schema research rehearsal | [#305](https://github.com/baapar1101/arc/actions/runs/49855086896) | in_progress | pending |
+| 8fc50c7 | ARC CRM recovery UI research | [#139](https://github.com/baapar1101/arc/actions/runs/49855087000) | in_progress | pending |
+| 8fc50c7 | Distribution Flutter regression | [#535](https://github.com/baapar1101/arc/actions/runs/49855086899) | in_progress | pending |
+| 8fc50c7 | Distribution reconciliation | [#544](https://github.com/baapar1101/arc/actions/runs/49855086912) | completed | success |
+| 6477d57 | ARC CRM recovery UI research | [#140](https://github.com/baapar1101/arc/actions/runs/49855280198) | in_progress | pending |
+| 6477d57 | ARC clean schema research rehearsal | [#306](https://github.com/baapar1101/arc/actions/runs/49855280151) | in_progress | pending |
+| 6477d57 | Distribution Flutter regression | [#536](https://github.com/baapar1101/arc/actions/runs/49855280164) | queued | pending |
+| 6477d57 | Distribution reconciliation | [#545](https://github.com/baapar1101/arc/actions/runs/49855280103) | in_progress | pending |
+| 1b436f8 | Distribution Flutter regression | [#537](https://github.com/baapar1101/arc/actions/runs/49855465656) | in_progress | pending |
+| 1b436f8 | Distribution reconciliation | [#546](https://github.com/baapar1101/arc/actions/runs/49855465976) | in_progress | pending |
+| 1b436f8 | ARC CRM recovery UI research | [#141](https://github.com/baapar1101/arc/actions/runs/49855465740) | in_progress | pending |
+| 1b436f8 | ARC clean schema research rehearsal | [#307](https://github.com/baapar1101/arc/actions/runs/49855465673) | in_progress | pending |
+
+- Totals: 4 successful, 11 in progress, 1 queued, 0 failed across 16 documentation-associated runs. Query errors: none. No push-event runs returned for initial HEAD. New checkpoint CI not yet observed. Docs-only CI is not additional feature qualification.
+- **BLOCKED_BY_SCOPE:** Integrated Outbox requires separate express approval per checkpoints 78/113, limited to `hesabixAPI/arc_clean_schema_rehearsal.py` and Handoff in this branch. After approval, verify Handoff/access/HEAD; inspect scheduler/dispatcher and binding lifecycle; test fresh scheduler-produced lead/deal intents with synthetic truthy non-bool and lost-ack callbacks, exact payload and claim-token redaction, review_required, retained claim/finish provenance, replay refusal and fresh revoked binding with zero callbacks/state mutation; preserve positive and revoked-FINISH paths and cleanup, qualify exact source SHA and actual receipt. No settled intent resets. Current generic continuation does not extend prior SMS-only approval. Repeated documentation commits generate CI without implementation progress; obtain explicit approval before any Outbox source change.
+- Environment: disposable PostgreSQL 17 research only. Historical equivalence, migration history, reference completeness, live bootstrap, actual provider delivery and operational Neon/Redis/Vercel/staging/production remain unqualified. No live provider/SMS or operational DB access, service/schema/migration/workflow changes, PR modifications, merge, deployment or Production changes. Only Handoff changed; prior content preserved; no secrets added.
