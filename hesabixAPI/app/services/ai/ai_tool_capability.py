@@ -81,6 +81,7 @@ TOOL_CAPABILITIES: frozenset[str] = frozenset({
 # نام دقیق → capability (منبع حقیقت)
 _EXACT: Dict[str, str] = {
     "adjust_customer_club_points": "customer_club.loyalty",
+    "apply_missing_opening_warehouse_receipts": "inventory.warehouse",
     "await_subagent": "agent.subagent",
     "batch_query_business_data": "query.entity",
     "bulk_delete_bank_accounts": "financial.account",
@@ -236,6 +237,7 @@ _EXACT: Dict[str, str] = {
     "list_workflows": "automation.workflow",
     "poll_workflow_execution": "automation.workflow",
     "post_opening_balance": "financial.account",
+    "preview_missing_opening_warehouse_receipts": "inventory.warehouse",
     "preview_opening_balance": "financial.account",
     "publish_report_template": "reports.templates",
     "query_business_data": "query.entity",

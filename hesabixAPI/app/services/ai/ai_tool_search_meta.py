@@ -215,6 +215,14 @@ TOOL_SEARCH_META: Dict[str, SearchMeta] = {
         "aliases": ("نهایی‌سازی تراز افتتاحیه",),
         "examples": ("تراز افتتاحیه را نهایی کن",),
     },
+    "preview_missing_opening_warehouse_receipts": {
+        "aliases": ("رسید جامانده انبار افتتاحیه", "کمبود رسید انبار افتتاحیه"),
+        "examples": ("کدام کالاهای افتتاحیه رسید انبار ندارند؟",),
+    },
+    "apply_missing_opening_warehouse_receipts": {
+        "aliases": ("ثبت رسید جامانده انبار افتتاحیه", "تعمیر موجودی انبار افتتاحیه"),
+        "examples": ("رسیدهای جامانده انبار افتتاحیه را ثبت کن",),
+    },
     "create_fixed_asset": {
         "aliases": ("ثبت دارایی ثابت", "اموال جدید"),
         "examples": ("یک دارایی ثابت ثبت کن",),

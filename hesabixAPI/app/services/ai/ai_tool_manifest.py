@@ -484,7 +484,13 @@ TOOL_MANIFEST: Dict[str, Dict[str, Any]] = {
     },
     'get_opening_balance': {
         'domains': ('financial',),
-        'companion_tools': ('preview_opening_balance', 'upsert_opening_balance', 'post_opening_balance', 'get_current_fiscal_year'),
+        'companion_tools': (
+            'preview_opening_balance',
+            'upsert_opening_balance',
+            'post_opening_balance',
+            'preview_missing_opening_warehouse_receipts',
+            'get_current_fiscal_year',
+        ),
     },
     'get_bank_account': {
         'domains': ('financial',),
@@ -595,6 +601,18 @@ TOOL_MANIFEST: Dict[str, Dict[str, Any]] = {
         'domains': ('financial',),
         'aliases': ('لغو نهایی‌سازی افتتاحیه',),
         'companion_tools': ('get_opening_balance', 'post_opening_balance'),
+        'intent_write': True,
+        'always_confirm': True,
+    },
+    'preview_missing_opening_warehouse_receipts': {
+        'domains': ('financial', 'warehouse'),
+        'aliases': ('رسید جامانده انبار افتتاحیه', 'پیش‌نمایش رسید افتتاحیه انبار'),
+        'companion_tools': ('get_opening_balance', 'apply_missing_opening_warehouse_receipts'),
+    },
+    'apply_missing_opening_warehouse_receipts': {
+        'domains': ('financial', 'warehouse'),
+        'aliases': ('ثبت رسید جامانده انبار افتتاحیه', 'تعمیر موجودی انبار افتتاحیه'),
+        'companion_tools': ('preview_missing_opening_warehouse_receipts', 'get_opening_balance'),
         'intent_write': True,
         'always_confirm': True,
     },

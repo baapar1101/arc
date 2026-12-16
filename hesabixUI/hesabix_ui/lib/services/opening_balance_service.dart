@@ -85,6 +85,40 @@ class OpeningBalanceService {
     throw Exception(_svcL10n().obalSvcErrorCheckingOpeningBalanceEligibilityP0('${resp.statusMessage}'));
   }
 
+  Future<Map<String, dynamic>> previewMissingWarehouseReceipts({
+    required int businessId,
+    int? fiscalYearId,
+  }) async {
+    final resp = await _apiClient.get(
+      '/businesses/$businessId/opening-balance/missing-warehouse-receipts',
+      query: {
+        if (fiscalYearId != null) 'fiscal_year_id': fiscalYearId,
+      },
+    );
+    if (resp.statusCode == 200) {
+      return Map<String, dynamic>.from((resp.data?['data'] as Map?) ?? {});
+    }
+    throw Exception(_svcL10n().openingBalRepairWarehouseFailedP0('${resp.statusMessage}'));
+  }
+
+  Future<Map<String, dynamic>> applyMissingWarehouseReceipts({
+    required int businessId,
+    int? fiscalYearId,
+    required List<int> productIds,
+  }) async {
+    final resp = await _apiClient.post(
+      '/businesses/$businessId/opening-balance/missing-warehouse-receipts',
+      data: {
+        if (fiscalYearId != null) 'fiscal_year_id': fiscalYearId,
+        'product_ids': productIds,
+      },
+    );
+    if (resp.statusCode == 200) {
+      return Map<String, dynamic>.from((resp.data?['data'] as Map?) ?? {});
+    }
+    throw Exception(_svcL10n().openingBalRepairWarehouseFailedP0('${resp.statusMessage}'));
+  }
+
   Future<Map<String, dynamic>> fetchProductLineEligibility({
     required int businessId,
     int? fiscalYearId,

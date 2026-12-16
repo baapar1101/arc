@@ -66236,6 +66236,181 @@ abstract class AppLocalizations {
   /// **'Yes, save documents'**
   String get openingBalWarehouseDocsConfirm;
 
+  /// No description provided for @openingBalRepairWarehouseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Post missing opening receipts'**
+
+  String get openingBalRepairWarehouseButton;
+
+  /// No description provided for @openingBalRepairWarehouseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.'**
+
+  String get openingBalRepairWarehouseTooltip;
+
+  /// No description provided for @openingBalRepairWarehouseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post missing opening warehouse receipts'**
+
+  String get openingBalRepairWarehouseTitle;
+
+  /// No description provided for @openingBalRepairWarehouseIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.'**
+
+  String get openingBalRepairWarehouseIntro;
+
+  /// No description provided for @openingBalRepairWarehouseDoes.
+  ///
+  /// In en, this message translates to:
+  /// **'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.'**
+
+  String get openingBalRepairWarehouseDoes;
+
+  /// No description provided for @openingBalRepairWarehouseDoesNot.
+  ///
+  /// In en, this message translates to:
+  /// **'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.'**
+
+  String get openingBalRepairWarehouseDoesNot;
+
+  /// No description provided for @openingBalRepairWarehouseWillCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts to post ({p0})'**
+
+  String openingBalRepairWarehouseWillCreate(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseManualOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual or adjustment receipts already exist ({p0}) — left unchecked to avoid doubling stock'**
+
+  String openingBalRepairWarehouseManualOverlap(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseAlreadySynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an opening receipt ({p0})'**
+
+  String openingBalRepairWarehouseAlreadySynced(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped ({p0})'**
+
+  String openingBalRepairWarehouseSkipped(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseQtyP0P1.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {p0} · missing warehouse receipt {p1}'**
+
+  String openingBalRepairWarehouseQtyP0P1(String p0, String p1);
+
+  /// No description provided for @openingBalRepairWarehouseHasSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.'**
+
+  String get openingBalRepairWarehouseHasSales;
+
+  /// No description provided for @openingBalRepairWarehouseNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.'**
+
+  String get openingBalRepairWarehouseNothing;
+
+  /// No description provided for @openingBalRepairWarehouseConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Post selected receipts'**
+
+  String get openingBalRepairWarehouseConfirm;
+
+  /// No description provided for @openingBalRepairWarehouseCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+
+  String get openingBalRepairWarehouseCancel;
+
+  /// No description provided for @openingBalRepairWarehouseSelectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one product to post receipts.'**
+
+  String get openingBalRepairWarehouseSelectNone;
+
+  /// No description provided for @openingBalRepairWarehouseSuccessP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted opening warehouse receipts for {p0} product(s). Warehouse stock for those products is updated; accounting stock is unchanged.'**
+
+  String openingBalRepairWarehouseSuccessP0(String p0);
+
+  /// No description provided for @openingBalRepairWarehouseSuccessNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No receipts were posted. Selected products already had opening warehouse receipts.'**
+
+  String get openingBalRepairWarehouseSuccessNone;
+
+  /// No description provided for @openingBalRepairWarehouseFailedP0.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not post missing opening receipts: {p0}'**
+
+  String openingBalRepairWarehouseFailedP0(String p0);
+
+  /// No description provided for @openingBalRepairWarehousePostedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.'**
+
+  String get openingBalRepairWarehousePostedHint;
+
+  /// No description provided for @openingBalRepairWarehouseOverlapConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.'**
+
+  String get openingBalRepairWarehouseOverlapConfirm;
+
+  /// No description provided for @openingBalRepairWarehouseSkipReasonNoTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory tracking is off'**
+
+  String get openingBalRepairWarehouseSkipReasonNoTrack;
+
+  /// No description provided for @openingBalRepairWarehouseSkipReasonUnique.
+  ///
+  /// In en, this message translates to:
+  /// **'Unique-item inventory is not filled from this repair'**
+
+  String get openingBalRepairWarehouseSkipReasonUnique;
+
+  /// No description provided for @openingBalRepairWarehouseSkipReasonExceeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked opening receipts already exceed the voucher quantity'**
+
+  String get openingBalRepairWarehouseSkipReasonExceeds;
+
+  /// No description provided for @openingBalRepairWarehouseSkipReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot create an opening receipt for this product'**
+
+  String get openingBalRepairWarehouseSkipReasonOther;
+
   /// No description provided for @openingBalSavedWithWarehouseDocs.
   ///
   /// In en, this message translates to:

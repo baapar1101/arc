@@ -14,7 +14,10 @@ from app.services.ai.ai_function_extensions_mcp_treasury import (
     CREATE_BANK_ACCOUNT_SCHEMA,
     CREATE_CASH_REGISTER_SCHEMA,
     CREATE_PETTY_CASH_SCHEMA,
+    OPENING_BALANCE_REPAIR_SCHEMA,
     OPENING_BALANCE_WRITE_SCHEMA,
+    apply_missing_opening_warehouse_receipts_handler,
+    preview_missing_opening_warehouse_receipts_handler,
     _opening_payload,
     bulk_delete_bank_accounts_handler,
     bulk_delete_cash_registers_handler,
@@ -55,6 +58,8 @@ TREASURY_TOOLS = (
     "preview_opening_balance",
     "post_opening_balance",
     "unpost_opening_balance",
+    "preview_missing_opening_warehouse_receipts",
+    "apply_missing_opening_warehouse_receipts",
 )
 
 
@@ -126,6 +131,15 @@ def test_treasury_tools_are_registered_with_strict_schemas():
     assert upsert["requires_approval"] is True
     assert parsed["post_opening_balance"]["requires_approval"] is True
     assert parsed["unpost_opening_balance"]["risk_level"] == "high"
+    missing_preview = parsed["preview_missing_opening_warehouse_receipts"]
+    assert missing_preview["is_readonly"] is True
+    assert missing_preview["required_permissions"] == ["opening_balance.view"]
+    missing_apply = parsed["apply_missing_opening_warehouse_receipts"]
+    assert missing_apply["requires_approval"] is True
+    assert missing_apply["risk_level"] == "high"
+    assert missing_apply["required_permissions"] == ["opening_balance.edit"]
+    assert OPENING_BALANCE_REPAIR_SCHEMA["additionalProperties"] is False
+    assert "extra_info" not in OPENING_BALANCE_REPAIR_SCHEMA["properties"]
     assert OPENING_BALANCE_WRITE_SCHEMA["additionalProperties"] is False
     assert "extra_info" not in OPENING_BALANCE_WRITE_SCHEMA["properties"]
     assert OPENING_BALANCE_WRITE_SCHEMA["properties"]["sync_warehouse_documents"]["type"] == "boolean"
@@ -149,6 +163,8 @@ def test_manifest_marks_treasury_writes_and_delete_confirm():
     upsert = get_manifest_entry("upsert_opening_balance")
     post = get_manifest_entry("post_opening_balance")
     unpost = get_manifest_entry("unpost_opening_balance")
+    missing_preview = get_manifest_entry("preview_missing_opening_warehouse_receipts")
+    missing_apply = get_manifest_entry("apply_missing_opening_warehouse_receipts")
     list_bank = get_manifest_entry("list_bank_accounts")
     list_petty = get_manifest_entry("list_petty_cash")
     assert create is not None and create.intent_write is True and create.always_confirm is False
@@ -158,6 +174,8 @@ def test_manifest_marks_treasury_writes_and_delete_confirm():
     assert upsert is not None and upsert.intent_write is True and upsert.always_confirm is False
     assert post is not None and post.always_confirm is True and post.intent_write is True
     assert unpost is not None and unpost.always_confirm is True
+    assert missing_preview is not None and missing_preview.intent_write is False
+    assert missing_apply is not None and missing_apply.intent_write is True and missing_apply.always_confirm is True
     assert "create_bank_account" in (list_bank.companion_tools if list_bank else ())
     assert list_petty is not None and list_petty.domains == ("financial",)
     assert is_write_function("create_bank_account") is True
@@ -165,6 +183,8 @@ def test_manifest_marks_treasury_writes_and_delete_confirm():
     assert is_write_function("upsert_opening_balance") is True
     assert is_write_function("post_opening_balance") is True
     assert is_write_function("preview_opening_balance") is False
+    assert is_write_function("preview_missing_opening_warehouse_receipts") is False
+    assert is_write_function("apply_missing_opening_warehouse_receipts") is True
     assert is_write_function("get_bank_account") is False
 
 
@@ -397,3 +417,24 @@ def test_post_and_unpost_opening_balance_pin_tenant():
     ):
         with pytest.raises(ValueError, match="اسناد دیگر"):
             unpost_opening_balance_handler({}, _ctx(db=db))
+
+
+def test_missing_opening_warehouse_receipt_tools_pin_tenant():
+    db = MagicMock()
+    with patch(
+        "app.services.opening_balance_service.preview_missing_opening_warehouse_receipts",
+        return_value={"counts": {"will_create": 1}},
+    ) as preview:
+        preview_missing_opening_warehouse_receipts_handler({"fiscal_year_id": 4}, _ctx(db=db))
+    assert preview.call_args.args[1:3] == (7, 4)
+
+    with patch(
+        "app.services.opening_balance_service.apply_missing_opening_warehouse_receipts",
+        return_value={"warehouse_sync": {"receipts_created": 1}},
+    ) as apply:
+        apply_missing_opening_warehouse_receipts_handler(
+            {"fiscal_year_id": 4, "product_ids": [11, 12]},
+            _ctx(db=db),
+        )
+    assert apply.call_args.args[1:5] == (7, 9, 4, [11, 12])
+

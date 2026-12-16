@@ -61,7 +61,7 @@ TOOL_ROUTING_PROMPT_BLOCK = """
 - انتقال وجه → `list_bank_accounts`/`list_cash_registers`/`list_petty_cash` سپس `create_transfer`.
 - حساب بانکی/صندوق/تنخواه → `list_currencies` سپس `create_bank_account` / `create_cash_register` / `create_petty_cash`.
   - ویرایش → `list_*` سپس `update_*`. حذف فقط اگر سند مرتبط نداشته باشد → `delete_*`؛ گروهی حداکثر ۱۰۰ شناسه و رد کامل اگر شناسه خارج از کسب‌وکار باشد.
-- تراز افتتاحیه → `get_opening_balance` سپس در صورت نیاز `preview_opening_balance` و `upsert_opening_balance`. نهایی‌سازی `post_opening_balance`؛ لغو فقط اگر سند عملیاتی دیگری در همان سال نباشد (شارژ کیف‌پول مانع نیست) → `unpost_opening_balance`.
+- تراز افتتاحیه → `get_opening_balance` سپس در صورت نیاز `preview_opening_balance` و `upsert_opening_balance`. نهایی‌سازی `post_opening_balance`؛ لغو فقط اگر سند عملیاتی دیگری در همان سال نباشد (شارژ کیف‌پول مانع نیست) → `unpost_opening_balance`. اگر تراز نهایی است ولی رسید انبار افتتاحیه نیست، اول `preview_missing_opening_warehouse_receipts` سپس با تأیید `apply_missing_opening_warehouse_receipts`؛ این کار تراز و فاکتور را عوض نمی‌کند و رسید دستی را پیش‌فرض دوبل نمی‌کند.
 - حواله انبار دستی → `list_warehouses` + `search_products` سپس `create_warehouse_document`.
   - ورود: `doc_type=receipt` + `warehouse_id` مقصد. خروج: `doc_type=issue` + `warehouse_id` مبدأ.
 - سند حسابداری دستی → `list_accounts` + `list_currencies` سپس `create_manual_document`.

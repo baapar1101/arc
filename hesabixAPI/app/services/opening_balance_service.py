@@ -793,3 +793,87 @@ def unpost_opening_balance(
         pass
 
     return repo.get_document_details(updated.id) or {}
+
+
+def _require_posted_opening_balance(existing: Document) -> None:
+    if (existing.extra_info or {}).get("posted") is not True:
+        raise ApiError(
+            "OPENING_BALANCE_NOT_POSTED",
+            "ثبت رسیدهای جامانده انبار فقط برای تراز افتتاحیهٔ نهایی‌شده ممکن است",
+            http_status=409,
+        )
+
+
+def preview_missing_opening_warehouse_receipts(
+    db: Session,
+    business_id: int,
+    fiscal_year_id: Optional[int],
+) -> Dict[str, Any]:
+    fy_id, _, _ = _ensure_fiscal_year(db, business_id, fiscal_year_id)
+    existing = _find_existing_ob_document(db, business_id, fy_id)
+    if not existing:
+        raise ApiError("OPENING_BALANCE_NOT_FOUND", "OPENING_BALANCE_NOT_FOUND", http_status=404)
+    from app.services.opening_balance_warehouse_sync_service import (
+        preview_missing_opening_warehouse_receipts as preview_rows,
+    )
+
+    return preview_rows(db, business_id, int(existing.id))
+
+
+def apply_missing_opening_warehouse_receipts(
+    db: Session,
+    business_id: int,
+    user_id: int,
+    fiscal_year_id: Optional[int],
+    product_ids: Optional[List[int]] = None,
+    *,
+    auto_commit: bool = True,
+    request: Any = None,
+) -> Dict[str, Any]:
+    fy_id, _, _ = _ensure_fiscal_year(db, business_id, fiscal_year_id)
+    existing = _find_existing_ob_document(db, business_id, fy_id, for_update=True)
+    if not existing:
+        raise ApiError("OPENING_BALANCE_NOT_FOUND", "OPENING_BALANCE_NOT_FOUND", http_status=404)
+    _require_posted_opening_balance(existing)
+
+    from app.services.opening_balance_warehouse_sync_service import (
+        apply_missing_opening_warehouse_receipts as apply_rows,
+    )
+
+    warehouse_sync = apply_rows(
+        db,
+        business_id,
+        user_id,
+        int(existing.id),
+        product_ids,
+    )
+    try:
+        from app.services.activity_log_service import log_activity
+
+        log_activity(
+            db,
+            user_id=int(user_id),
+            category="warehouse",
+            action="opening_balance_missing_warehouse_receipts",
+            description="ثبت رسیدهای جامانده انبار تراز افتتاحیه",
+            business_id=int(business_id),
+            entity_type="document",
+            entity_id=int(existing.id),
+            after_data={
+                "applied_product_ids": warehouse_sync.get("applied_product_ids") or [],
+                "document_ids": warehouse_sync.get("document_ids") or [],
+            },
+            request=request,
+        )
+    except Exception:
+        pass
+
+    if auto_commit:
+        db.commit()
+        db.refresh(existing)
+
+    repo = DocumentRepository(db)
+    return _attach_opening_warehouse_documents(
+        db, business_id, repo.get_document_details(existing.id) or {}, warehouse_sync
+    )
+

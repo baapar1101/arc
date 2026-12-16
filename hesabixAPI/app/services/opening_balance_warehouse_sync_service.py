@@ -475,6 +475,226 @@ def _group_delta_lines(
     return dict(receipts), dict(issues)
 
 
+def _aggregate_product_warehouse(mapping: Mapping[InventoryKey, Decimal]) -> Dict[tuple[int, int], Decimal]:
+    totals: Dict[tuple[int, int], Decimal] = defaultdict(Decimal)
+    for key, qty in mapping.items():
+        totals[(int(key[0]), int(key[1]))] += _decimal(qty)
+    return dict(totals)
+
+
+def _opening_document_product_ids(db: Session, document_id: int) -> List[int]:
+    rows = (
+        db.query(DocumentLine.product_id)
+        .filter(
+            DocumentLine.document_id == int(document_id),
+            DocumentLine.product_id.isnot(None),
+        )
+        .distinct()
+        .all()
+    )
+    return sorted({int(row.product_id) for row in rows if row.product_id is not None})
+
+
+def find_products_with_posted_manual_inbound(
+    db: Session,
+    business_id: int,
+    product_ids: List[int],
+) -> set[int]:
+    """ورود پست‌شدهٔ دستی یا تعدیل؛ ممکن است قبلاً جایگزین رسید افتتاحیه شده باشد."""
+    if not product_ids:
+        return set()
+    source_type = func.lower(func.coalesce(WarehouseDocument.source_type, ""))
+    doc_type = func.lower(func.coalesce(WarehouseDocument.doc_type, ""))
+    rows = (
+        db.query(WarehouseDocumentLine.product_id)
+        .join(
+            WarehouseDocument,
+            WarehouseDocument.id == WarehouseDocumentLine.warehouse_document_id,
+        )
+        .filter(
+            WarehouseDocument.business_id == int(business_id),
+            WarehouseDocument.status == "posted",
+            func.lower(func.coalesce(WarehouseDocumentLine.movement, "")) == "in",
+            WarehouseDocumentLine.product_id.in_(product_ids),
+            (source_type == "manual") | (doc_type == "adjustment"),
+        )
+        .distinct()
+        .all()
+    )
+    return {int(row.product_id) for row in rows}
+
+
+def preview_missing_opening_warehouse_receipts(
+    db: Session,
+    business_id: int,
+    opening_balance_document_id: int,
+) -> Dict[str, Any]:
+    """اختلاف تعداد تراز با رسید انبار متصل به همان تراز؛ فروش را کنار نمی‌گذارد."""
+    opening_document = db.query(Document).filter(
+        Document.id == int(opening_balance_document_id),
+        Document.business_id == int(business_id),
+        Document.document_type == "opening_balance",
+    ).first()
+    if opening_document is None:
+        raise ApiError("OPENING_BALANCE_NOT_FOUND", "OPENING_BALANCE_NOT_FOUND", http_status=404)
+
+    product_ids = _opening_document_product_ids(db, int(opening_document.id))
+    classified = classify_products_for_opening_warehouse_sync(
+        db,
+        business_id,
+        product_ids,
+        fiscal_year_id=opening_document.fiscal_year_id,
+        skip_unrelated_history=False,
+    )
+    skipped_by_id = {int(item["product_id"]): str(item.get("reason") or "") for item in classified["skipped"]}
+    eligible = list(classified["eligible"])
+    desired, _costs, _lots = _desired_opening_inventory(db, business_id, int(opening_document.id), product_ids)
+    linked, _linked_costs = _linked_opening_inventory(db, business_id, int(opening_document.id), product_ids)
+    desired_pw = _aggregate_product_warehouse(desired)
+    linked_pw = _aggregate_product_warehouse(linked)
+    keys = set(desired_pw) | set(linked_pw)
+
+    history_conflicts = find_products_with_unrelated_posted_warehouse_history(
+        db, business_id, eligible, fiscal_year_id=opening_document.fiscal_year_id
+    ) if eligible else set()
+    manual_inbound = find_products_with_posted_manual_inbound(db, business_id, product_ids)
+
+    from adapters.db.models.warehouse import Warehouse
+
+    products = {
+        int(row.id): row
+        for row in db.query(Product).filter(Product.business_id == int(business_id), Product.id.in_(product_ids)).all()
+    } if product_ids else {}
+    warehouse_ids = {wid for _pid, wid in keys}
+    warehouses = {
+        int(row.id): row
+        for row in db.query(Warehouse).filter(Warehouse.business_id == int(business_id), Warehouse.id.in_(warehouse_ids)).all()
+    } if warehouse_ids else {}
+
+    items: List[Dict[str, Any]] = []
+    for product_id in product_ids:
+        reason = skipped_by_id.get(int(product_id))
+        product = products.get(int(product_id))
+        product_keys = [(pid, wid) for pid, wid in keys if pid == int(product_id)] or []
+        if not product_keys and reason:
+            items.append({
+                "product_id": int(product_id),
+                "product_code": getattr(product, "code", None),
+                "product_name": getattr(product, "name", None),
+                "warehouse_id": None,
+                "warehouse_name": None,
+                "opening_quantity": 0.0,
+                "linked_opening_quantity": 0.0,
+                "missing_quantity": 0.0,
+                "status": "skipped",
+                "reason": reason,
+                "has_unrelated_posted_history": False,
+                "has_manual_inbound": int(product_id) in manual_inbound,
+                "selected_by_default": False,
+            })
+            continue
+        for pid, warehouse_id in sorted(product_keys or [(int(product_id), 0)]):
+            if warehouse_id == 0 and not product_keys:
+                continue
+            opening_qty = _decimal(desired_pw.get((pid, warehouse_id)))
+            linked_qty = _decimal(linked_pw.get((pid, warehouse_id)))
+            missing = opening_qty - linked_qty
+            warehouse = warehouses.get(int(warehouse_id))
+            if reason:
+                status, item_reason, selected = "skipped", reason, False
+            elif missing > 0 and pid in manual_inbound:
+                status, item_reason, selected = "manual_overlap", "manual_or_adjustment_inbound", False
+            elif missing > 0:
+                status, item_reason, selected = "will_create", None, True
+            elif missing < 0:
+                status, item_reason, selected = "skipped", "opening_warehouse_exceeds_balance", False
+            else:
+                status, item_reason, selected = "already_synced", None, False
+            items.append({
+                "product_id": int(pid),
+                "product_code": getattr(product, "code", None),
+                "product_name": getattr(product, "name", None),
+                "warehouse_id": int(warehouse_id),
+                "warehouse_name": getattr(warehouse, "name", None),
+                "opening_quantity": float(opening_qty),
+                "linked_opening_quantity": float(linked_qty),
+                "missing_quantity": float(missing if missing > 0 else 0),
+                "status": status,
+                "reason": item_reason,
+                "has_unrelated_posted_history": pid in history_conflicts,
+                "has_manual_inbound": pid in manual_inbound,
+                "selected_by_default": selected,
+            })
+
+    def _count(status: str) -> int:
+        return sum(1 for item in items if item["status"] == status)
+
+    return {
+        "opening_balance_document_id": int(opening_document.id),
+        "document_date": opening_document.document_date.isoformat() if opening_document.document_date else None,
+        "posted": bool((opening_document.extra_info or {}).get("posted") is True),
+        "items": items,
+        "counts": {
+            "will_create": _count("will_create"),
+            "manual_overlap": _count("manual_overlap"),
+            "already_synced": _count("already_synced"),
+            "skipped": _count("skipped"),
+            "total": len(items),
+        },
+        "default_product_ids": sorted({
+            int(item["product_id"]) for item in items if item.get("selected_by_default")
+        }),
+    }
+
+
+def apply_missing_opening_warehouse_receipts(
+    db: Session,
+    business_id: int,
+    user_id: int,
+    opening_balance_document_id: int,
+    product_ids: Optional[Iterable[int]] = None,
+) -> Dict[str, Any]:
+    """رسید ورود قطعی برای تعداد جاماندهٔ تراز می‌سازد؛ حواله خروج نمی‌سازد."""
+    preview = preview_missing_opening_warehouse_receipts(
+        db, business_id, opening_balance_document_id
+    )
+    missing_by_product: Dict[int, Decimal] = defaultdict(Decimal)
+    for item in preview["items"]:
+        if _decimal(item.get("missing_quantity")) > 0 and item.get("status") in {"will_create", "manual_overlap"}:
+            missing_by_product[int(item["product_id"])] += _decimal(item.get("missing_quantity"))
+
+    if product_ids is None:
+        selected = [int(pid) for pid in preview.get("default_product_ids") or []]
+    else:
+        selected = sorted({int(pid) for pid in product_ids if int(pid) in missing_by_product})
+
+    if not selected:
+        return {
+            "receipts_created": 0,
+            "issues_created": 0,
+            "lines_created": 0,
+            "unchanged_lines": 0,
+            "posted": True,
+            "document_ids": [],
+            "drafts_replaced": 0,
+            "applied_product_ids": [],
+            "preview_counts": preview["counts"],
+        }
+
+    summary = sync_opening_balance_warehouse_documents(
+        db,
+        business_id,
+        user_id,
+        opening_balance_document_id,
+        selected,
+        post_documents=True,
+        require_no_unrelated_history=False,
+    )
+    summary["applied_product_ids"] = selected
+    summary["preview_counts"] = preview["counts"]
+    return summary
+
+
 def sync_opening_balance_warehouse_documents(
     db: Session,
     business_id: int,
@@ -483,6 +703,7 @@ def sync_opening_balance_warehouse_documents(
     affected_product_ids: Iterable[int],
     *,
     post_documents: bool = True,
+    require_no_unrelated_history: bool = True,
 ) -> Dict[str, Any]:
     """رسید/حواله اختلافی ایجاد می‌کند؛ پیش‌نویس‌های قبلی همان کالاها جایگزین می‌شوند.
 
@@ -510,12 +731,13 @@ def sync_opening_balance_warehouse_documents(
         raise ApiError("OPENING_BALANCE_NOT_FOUND", "OPENING_BALANCE_NOT_FOUND", http_status=404)
 
     _assert_products_can_sync(db, business_id, product_ids)
-    _assert_no_unrelated_posted_history(
-        db,
-        business_id,
-        product_ids,
-        fiscal_year_id=opening_document.fiscal_year_id,
-    )
+    if require_no_unrelated_history:
+        _assert_no_unrelated_posted_history(
+            db,
+            business_id,
+            product_ids,
+            fiscal_year_id=opening_document.fiscal_year_id,
+        )
 
     drafts_replaced = _drop_draft_opening_lines_for_products(
         db, business_id, int(opening_document.id), product_ids

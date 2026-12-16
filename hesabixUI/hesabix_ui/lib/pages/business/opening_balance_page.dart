@@ -29,9 +29,11 @@ import 'package:hesabix_ui/utils/opening_balance_totals.dart';
 import '../../utils/error_extractor.dart';
 import '../../utils/snackbar_helper.dart';
 import '../../widgets/business_subpage_back_leading.dart';
+import '../../theme/semantic_color_resolver.dart';
+import '../../widgets/opening_balance_warehouse_repair_dialog.dart';
 
 /// اقدامات سروری که تا پایان درخواست دکمه‌ها را در حالت بارگذاری نگه می‌دارند.
-enum _OpeningBalanceSubmitting { save, finalize, unpost }
+enum _OpeningBalanceSubmitting { save, finalize, unpost, repair }
 
 class _OpeningWarehouseSyncChoice {
   final bool sync;
@@ -109,6 +111,29 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       return _smallActionProgress(color: Theme.of(context).colorScheme.primary);
     }
     return const Icon(Icons.undo_outlined);
+  }
+
+  Widget _toolbarRepairIcon({required bool emphasize}) {
+    if (_submitting == _OpeningBalanceSubmitting.repair) {
+      return _smallActionProgress(
+        color: emphasize ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.primary,
+      );
+    }
+    return const Icon(Icons.warehouse_outlined);
+  }
+
+  bool get _needsOpeningWarehouseRepair {
+    final isPosted = (_document?['extra_info']?['posted'] ?? false) == true;
+    if (!isPosted) return false;
+    if (_inventoryLines.isEmpty) return false;
+    return !_hasLinkedWarehouseDocuments();
+  }
+
+  int? get _documentFiscalYearId {
+    final fyIdRaw = _document?['fiscal_year_id'];
+    if (fyIdRaw is int) return fyIdRaw;
+    if (fyIdRaw is num) return fyIdRaw.toInt();
+    return int.tryParse('$fyIdRaw');
   }
 
   @override
@@ -742,6 +767,7 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
     final canFinalize =
         !(_loading || serverBusy || !canEdit || (validation['finalize_disabled'] == true) || isPosted);
     final canUnpost = !(_loading || serverBusy || !canEdit || !isPosted);
+    final canRepair = !(_loading || serverBusy || !canEdit || !isPosted);
     final isCompactAppBar = MediaQuery.sizeOf(context).width < 760;
     return Scaffold(
       appBar: AppBar(
@@ -757,9 +783,24 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                     if (value == 'save' && canSave) _save();
                     if (value == 'finalize' && canFinalize) _post();
                     if (value == 'unpost' && canUnpost) _confirmUnpost();
+                    if (value == 'repair' && canRepair) _openWarehouseRepair();
                   },
                   itemBuilder: (context) => isPosted
                       ? [
+                          PopupMenuItem<String>(
+                            value: 'repair',
+                            enabled: canRepair,
+                            child: Tooltip(
+                              message: appL10n().openingBalRepairWarehouseTooltip,
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.warehouse_outlined, size: 18),
+                                  const SizedBox(width: 8),
+                                  Flexible(child: Text(appL10n().openingBalRepairWarehouseButton)),
+                                ],
+                              ),
+                            ),
+                          ),
                           PopupMenuItem<String>(
                             value: 'unpost',
                             enabled: canUnpost,
@@ -801,6 +842,21 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
               ]
             : isPosted
                 ? [
+                    Tooltip(
+                      message: appL10n().openingBalRepairWarehouseTooltip,
+                      child: _needsOpeningWarehouseRepair
+                          ? FilledButton.icon(
+                              onPressed: canRepair ? _openWarehouseRepair : null,
+                              icon: _toolbarRepairIcon(emphasize: true),
+                              label: Text(appL10n().openingBalRepairWarehouseButton),
+                            )
+                          : OutlinedButton.icon(
+                              onPressed: canRepair ? _openWarehouseRepair : null,
+                              icon: _toolbarRepairIcon(emphasize: false),
+                              label: Text(appL10n().openingBalRepairWarehouseButton),
+                            ),
+                    ),
+                    const SizedBox(width: 8),
                     OutlinedButton.icon(
                       onPressed: canUnpost ? _confirmUnpost : null,
                       icon: _toolbarUnpostIcon(),
@@ -857,7 +913,44 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
                       labelStyle: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer),
                     ),
                   ),
-                if (isPosted) const SizedBox(height: 12),
+                if (isPosted) ...[
+                  const SizedBox(height: 8),
+                  Builder(
+                    builder: (context) {
+                      final needsRepair = _needsOpeningWarehouseRepair;
+                      final color = needsRepair
+                          ? SemanticColorResolver.warning(context)
+                          : SemanticColorResolver.info(context);
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: color.withValues(alpha: 0.35)),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              needsRepair ? Icons.warning_amber_rounded : Icons.info_outline,
+                              color: color,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                appL10n().openingBalRepairWarehousePostedHint,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 _buildValidationWarnings(),
                 const SizedBox(height: 8),
                 Card(
@@ -2032,6 +2125,63 @@ class _OpeningBalancePageState extends State<OpeningBalancePage> {
       }
     } finally {
       if (mounted) setState(() => _submitting = null);
+    }
+  }
+
+  Future<void> _openWarehouseRepair() async {
+    if (_submitting != null) return;
+    setState(() => _submitting = _OpeningBalanceSubmitting.repair);
+    try {
+      final preview = await _service.previewMissingWarehouseReceipts(
+        businessId: widget.businessId,
+        fiscalYearId: _documentFiscalYearId,
+      );
+      if (!mounted) return;
+      setState(() => _submitting = null);
+      final selected = await OpeningBalanceWarehouseRepairDialog.show(
+        context,
+        preview: preview,
+      );
+      if (selected == null || !mounted) return;
+      if (selected.isEmpty) {
+        SnackBarHelper.show(
+          context,
+          message: appL10n().openingBalRepairWarehouseSelectNone,
+          isError: true,
+        );
+        return;
+      }
+      setState(() => _submitting = _OpeningBalanceSubmitting.repair);
+      final applied = await _service.applyMissingWarehouseReceipts(
+        businessId: widget.businessId,
+        fiscalYearId: _documentFiscalYearId,
+        productIds: selected,
+      );
+      if (!mounted) return;
+      setState(() => _document = applied);
+      final sync = applied['warehouse_sync'];
+      final appliedIds = sync is Map ? sync['applied_product_ids'] : null;
+      final appliedCount = appliedIds is List ? appliedIds.length : 0;
+      SnackBarHelper.show(
+        context,
+        message: appliedCount > 0
+            ? appL10n().openingBalRepairWarehouseSuccessP0('$appliedCount')
+            : appL10n().openingBalRepairWarehouseSuccessNone,
+        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+      );
+    } catch (e) {
+      if (mounted) {
+        SnackBarHelper.show(
+          context,
+          message: appL10n().openingBalRepairWarehouseFailedP0('${ErrorExtractor.forContext(e, context)}'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+          isError: true,
+        );
+      }
+    } finally {
+      if (mounted && _submitting == _OpeningBalanceSubmitting.repair) {
+        setState(() => _submitting = null);
+      }
     }
   }
 

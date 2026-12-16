@@ -36607,6 +36607,95 @@ class AppLocalizationsFa extends AppLocalizations {
   String get openingBalWarehouseDocsConfirm => 'بله، ثبت شود';
 
   @override
+  String get openingBalRepairWarehouseButton => 'ثبت رسیدهای جامانده انبار';
+
+  @override
+  String get openingBalRepairWarehouseTooltip => 'برای کالاهایی که در تراز تعداد دارند ولی رسید انبار افتتاحیه ندارند، رسید ورود قطعی می‌سازد. خود تراز و فاکتورها تغییر نمی‌کنند.';
+
+  @override
+  String get openingBalRepairWarehouseTitle => 'ثبت رسیدهای جامانده انبار افتتاحیه';
+
+  @override
+  String get openingBalRepairWarehouseIntro => 'تراز افتتاحیه ماندهٔ حسابداری کالا را ثبت می‌کند. موجودی انبار فقط وقتی عوض می‌شود که رسید انبار پست شود. اگر هنگام ذخیره تراز گزینهٔ اسناد انبار انتخاب نشده باشد، یا تراز قبل از این قابلیت نهایی شده باشد، حسابداری عدد دارد و انبار صفر یا منفی می‌ماند.';
+
+  @override
+  String get openingBalRepairWarehouseDoes => 'این اقدام تراز را لغو نهایی نمی‌کند و فاکتور فروش یا حوالهٔ خروج موجود را عوض نمی‌کند. فقط رسید ورود قطعی به همان تعداد و انبار ردیف تراز می‌سازد و به همین سند وصل می‌کند.';
+
+  @override
+  String get openingBalRepairWarehouseDoesNot => 'خرید، انبارگردانی یا موجودی واقعی قفسه را ثبت نمی‌کند. یک‌بار اجرا کنید؛ اگر رسید افتتاحیه از قبل باشد، بار دوم چیزی ساخته نمی‌شود.';
+
+  @override
+  String openingBalRepairWarehouseWillCreate(String p0) {
+    return 'رسیدهایی که ثبت می‌شوند ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseManualOverlap(String p0) {
+    return 'از قبل رسید دستی یا تعدیل دارند ($p0) — برای جلوگیری از دوبل‌شدن موجودی پیش‌فرض انتخاب نشده‌اند';
+  }
+
+  @override
+  String openingBalRepairWarehouseAlreadySynced(String p0) {
+    return 'رسید افتتاحیه از قبل دارند ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseSkipped(String p0) {
+    return 'کنار گذاشته‌شده ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseQtyP0P1(String p0, String p1) {
+    return 'تراز $p0 · کمبود رسید انبار $p1';
+  }
+
+  @override
+  String get openingBalRepairWarehouseHasSales => 'حوالهٔ فروش یا سند انبار دیگری دارد؛ این مانع ثبت رسید افتتاحیه نیست.';
+
+  @override
+  String get openingBalRepairWarehouseNothing => 'برای همهٔ کالاهای این تراز، رسید انبار افتتاحیه از قبل وجود دارد. کاری لازم نیست.';
+
+  @override
+  String get openingBalRepairWarehouseConfirm => 'ثبت رسیدهای انتخاب‌شده';
+
+  @override
+  String get openingBalRepairWarehouseCancel => 'انصراف';
+
+  @override
+  String get openingBalRepairWarehouseSelectNone => 'دست‌کم یک کالا را برای ثبت رسید انتخاب کنید.';
+
+  @override
+  String openingBalRepairWarehouseSuccessP0(String p0) {
+    return 'رسید افتتاحیه انبار برای $p0 کالا ثبت و قطعی شد. موجودی انبارداری این کالاها به‌روز شد؛ موجودی حسابداری تغییر نکرد.';
+  }
+
+  @override
+  String get openingBalRepairWarehouseSuccessNone => 'رسیدی ثبت نشد. کالاهای انتخاب‌شده از قبل رسید افتتاحیه داشتند.';
+
+  @override
+  String openingBalRepairWarehouseFailedP0(String p0) {
+    return 'ثبت رسیدهای جامانده انبار انجام نشد: $p0';
+  }
+
+  @override
+  String get openingBalRepairWarehousePostedHint => 'موجودی حسابداری از این تراز می‌آید؛ موجودی انبار فقط از حواله‌های پست‌شده. اگر این دو یکی نیستند، از «ثبت رسیدهای جامانده انبار» استفاده کنید.';
+
+  @override
+  String get openingBalRepairWarehouseOverlapConfirm => 'کالاهای انتخاب‌شده از قبل رسید دستی یا تعدیل قطعی دارند. ثبت رسید افتتاحیه موجودی انبار را دوباره اضافه می‌کند. فقط اگر آن رسیدها برای جبران همین کمبود ساخته نشده باشند ادامه دهید.';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonNoTrack => 'کنترل موجودی برای این کالا خاموش است';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonUnique => 'کالای یونیک با این تعمیر پر نمی‌شود';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonExceeds => 'رسید افتتاحیهٔ موجود بیشتر از تعداد تراز است';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonOther => 'برای این کالا نمی‌توان رسید افتتاحیه ساخت';
+
+  @override
   String get openingBalSavedWithWarehouseDocs =>
       'ذخیره شد و اسناد انبار به‌روز شد';
 

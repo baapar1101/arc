@@ -36804,6 +36804,95 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get openingBalWarehouseDocsConfirm => 'Yes, save documents';
 
   @override
+  String get openingBalRepairWarehouseButton => 'Post missing opening receipts';
+
+  @override
+  String get openingBalRepairWarehouseTooltip => 'Creates posted warehouse receipts for opening quantities that never got a warehouse document. The opening-balance voucher and invoices are not changed.';
+
+  @override
+  String get openingBalRepairWarehouseTitle => 'Post missing opening warehouse receipts';
+
+  @override
+  String get openingBalRepairWarehouseIntro => 'The opening-balance voucher records accounting stock. Warehouse stock changes only when a warehouse receipt is posted. If warehouse documents were skipped when saving, or the voucher was finalized before this feature existed, accounting can show a quantity while warehouse stock is zero or negative.';
+
+  @override
+  String get openingBalRepairWarehouseDoes => 'This action does not unfinalize the voucher and does not change sales invoices or existing issues. It only posts inbound receipts for the same quantity and warehouse as each opening-balance line, linked to this voucher.';
+
+  @override
+  String get openingBalRepairWarehouseDoesNot => 'It does not record purchases, stock counts, or what is physically on the shelf. Run it once; a second run creates nothing if the opening receipts already exist.';
+
+  @override
+  String openingBalRepairWarehouseWillCreate(String p0) {
+    return 'Receipts to post ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseManualOverlap(String p0) {
+    return 'Manual or adjustment receipts already exist ($p0) — left unchecked to avoid doubling stock';
+  }
+
+  @override
+  String openingBalRepairWarehouseAlreadySynced(String p0) {
+    return 'Already have an opening receipt ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseSkipped(String p0) {
+    return 'Skipped ($p0)';
+  }
+
+  @override
+  String openingBalRepairWarehouseQtyP0P1(String p0, String p1) {
+    return 'Opening $p0 · missing warehouse receipt $p1';
+  }
+
+  @override
+  String get openingBalRepairWarehouseHasSales => 'Has a posted sales/other warehouse document; that is expected and is not a reason to skip.';
+
+  @override
+  String get openingBalRepairWarehouseNothing => 'Every product on this opening balance already has a linked warehouse receipt. Nothing to post.';
+
+  @override
+  String get openingBalRepairWarehouseConfirm => 'Post selected receipts';
+
+  @override
+  String get openingBalRepairWarehouseCancel => 'Cancel';
+
+  @override
+  String get openingBalRepairWarehouseSelectNone => 'Select at least one product to post receipts.';
+
+  @override
+  String openingBalRepairWarehouseSuccessP0(String p0) {
+    return 'Posted opening warehouse receipts for $p0 product(s). Warehouse stock for those products is updated; accounting stock is unchanged.';
+  }
+
+  @override
+  String get openingBalRepairWarehouseSuccessNone => 'No receipts were posted. Selected products already had opening warehouse receipts.';
+
+  @override
+  String openingBalRepairWarehouseFailedP0(String p0) {
+    return 'Could not post missing opening receipts: $p0';
+  }
+
+  @override
+  String get openingBalRepairWarehousePostedHint => 'Accounting stock comes from this voucher. Warehouse stock comes only from posted warehouse documents. If they do not match, use “Post missing opening receipts”.';
+
+  @override
+  String get openingBalRepairWarehouseOverlapConfirm => 'Selected products already have a posted manual or adjustment inbound. Posting an opening receipt will add warehouse stock again. Continue only if those receipts were not meant to replace this missing opening receipt.';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonNoTrack => 'Inventory tracking is off';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonUnique => 'Unique-item inventory is not filled from this repair';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonExceeds => 'Linked opening receipts already exceed the voucher quantity';
+
+  @override
+  String get openingBalRepairWarehouseSkipReasonOther => 'Cannot create an opening receipt for this product';
+
+  @override
   String get openingBalSavedWithWarehouseDocs =>
       'Saved and warehouse documents were updated';
 
