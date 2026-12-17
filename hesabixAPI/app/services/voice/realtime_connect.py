@@ -85,7 +85,28 @@ def realtime_ws_url(api_base: str | None, model: str, *, rewrite_host: str = "")
 	return apply_rewrite(url, rewrite_host)
 
 
-def session_update_payload(*, instructions: str, model: str) -> dict[str, Any]:
+def _speech_language(language: str | None) -> str:
+	from app.core.i18n import canonical_locale
+
+	code = canonical_locale(language) or "fa"
+	return "en" if code == "en" else "fa"
+
+
+def _transcription(language: str | None) -> dict[str, str]:
+	if _speech_language(language) == "en":
+		return {
+			"model": "gpt-4o-transcribe",
+			"language": "en",
+			"prompt": "Transcribe spoken English.",
+		}
+	return {
+		"model": "gpt-4o-transcribe",
+		"language": "fa",
+		"prompt": "Transcribe spoken Persian in Arabic script. Never use Latin Finglish.",
+	}
+
+
+def session_update_payload(*, instructions: str, model: str, language: str | None = None) -> dict[str, Any]:
 	audio_format = {"type": "audio/pcm", "rate": REALTIME_SAMPLE_RATE_HZ}
 	return {
 		"type": "session.update",
@@ -104,14 +125,7 @@ def session_update_payload(*, instructions: str, model: str) -> dict[str, Any]:
 						"create_response": True,
 						"interrupt_response": True,
 					},
-					"transcription": {
-						"model": "gpt-4o-transcribe",
-						"language": "fa",
-						"prompt": (
-							"Transcribe spoken Persian in Arabic script. "
-							"Never use Latin Finglish."
-						),
-					},
+					"transcription": _transcription(language),
 				},
 				"output": {"format": audio_format, "voice": REALTIME_VOICE},
 			},
@@ -143,7 +157,19 @@ def session_update_payload(*, instructions: str, model: str) -> dict[str, Any]:
 	}
 
 
-def voice_instructions() -> str:
+def voice_instructions(language: str | None = None) -> str:
+	if _speech_language(language) == "en":
+		return (
+			"You are the live voice of Hesabix. Speak English, "
+			"in short sentences. Keep the conversation going while a tool runs. "
+			"Never say tool names, JSON, headings, ids, or analysis aloud, and never read a table. "
+			"For any business fact or change, call ask_hesabix. "
+			"When it returns, say only the speak field, in English. "
+			"If that field says the work continues on the server, tell the user they can close the window. "
+			"If that field asks the user to choose Telegram, Bale, or email, ask that and wait. "
+			"If it says confirmation is pending, tell the user to confirm on screen "
+			"and do not say the action is done. Stay quiet on silence and echo."
+		)
 	return (
 		"You are the live voice of Hesabix. Speak Persian in Arabic script, "
 		"in short sentences. Keep the conversation going while a tool runs. "

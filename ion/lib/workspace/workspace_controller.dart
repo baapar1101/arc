@@ -1,21 +1,40 @@
 import 'dart:async';
 
 import 'package:ion/shell/package_url.dart';
+import 'package:ion/voice/voice_host.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _businessPreferenceKey = 'ion_business_id';
+const String _executionModeKey = 'ion_execution_mode';
 const String _genericServerTitle = 'گفتگوی جدید';
 
 enum VoiceMode { dictate, live }
 
+String normalizeExecutionMode(String? value) {
+  switch (value) {
+    case 'analyzer':
+    case 'supervised':
+    case 'autonomous':
+      return value!;
+    default:
+      return 'autonomous';
+  }
+}
+
 class WorkspaceController extends ChangeNotifier {
-  WorkspaceController({required this.api, required this.apiKey});
+  WorkspaceController({
+    required this.api,
+    required this.apiKey,
+    VoiceHost? voiceHost,
+  }) : voiceHost = voiceHost ?? DeviceVoiceHost();
 
   final WorkspaceApi api;
+  final VoiceHost voiceHost;
   String apiKey;
   String languageCode = 'fa';
+  String executionMode = 'autonomous';
 
   List<IonBusiness> businesses = const [];
   IonBusiness? business;
@@ -41,10 +60,17 @@ class WorkspaceController extends ChangeNotifier {
   bool purchasing = false;
   String paymentUrl = '';
   VoiceMode? voice;
+  String voiceStatus = '';
+  String voiceTranscript = '';
+  String voiceReply = '';
+  String? voiceError;
+  String dictatedText = '';
+  bool voiceBusy = false;
   Future<void> Function(Uri uri)? openUrl;
 
   bool _disposed = false;
   Object _ticket = Object();
+  int _voiceTicket = 0;
   StreamSubscription<IonChatEvent>? _subscription;
   Timer? _searchTimer;
 
@@ -63,6 +89,7 @@ class WorkspaceController extends ChangeNotifier {
   }
 
   Future<void> load() async {
+    await _readExecutionMode();
     loading = true;
     errorCode = null;
     errorMessage = null;
@@ -169,15 +196,147 @@ class WorkspaceController extends ChangeNotifier {
     });
   }
 
-  void showVoice(VoiceMode mode) {
+  Future<void> showVoice(VoiceMode mode) async {
     if (!hasBusiness || sending || !packageActive) return;
+    final ticket = ++_voiceTicket;
     voice = mode;
+    voiceStatus = mode == VoiceMode.live ? 'connecting' : 'idle';
+    voiceTranscript = '';
+    voiceReply = '';
+    voiceError = null;
+    voiceBusy = mode == VoiceMode.live;
     _notify();
+    if (mode != VoiceMode.live) return;
+    final current = business;
+    if (current == null) return;
+    try {
+      var active = conversation;
+      if (active == null) {
+        active = await api.createConversation(
+          apiKey: apiKey,
+          languageCode: languageCode,
+          businessId: current.id,
+        );
+        if (_disposed || ticket != _voiceTicket) return;
+        conversation = active;
+        conversations = [active, ...conversations.where((item) => item.id != active!.id)];
+      }
+      await voiceHost.startLive(
+        apiKey: apiKey,
+        sessionId: active.id,
+        languageCode: languageCode,
+        executionMode: executionMode,
+        onEvent: (event) => _onVoiceEvent(ticket, event),
+        onError: (message) => _onVoiceFailure(ticket, message),
+      );
+      if (_disposed || ticket != _voiceTicket) return;
+      if (voiceError == null && voiceStatus == 'connecting') voiceStatus = 'listening';
+    } catch (error) {
+      if (_disposed || ticket != _voiceTicket) return;
+      voiceError = error is VoiceFailure
+          ? error.message
+          : (error is WorkspaceException && error.message.trim().isNotEmpty
+              ? error.message
+              : 'میکروفون باز نشد.');
+      voiceStatus = 'failed';
+    } finally {
+      if (!_disposed && ticket == _voiceTicket) {
+        voiceBusy = false;
+        _notify();
+      }
+    }
   }
 
   void hideVoice() {
-    if (voice == null) return;
+    _voiceTicket++;
     voice = null;
+    voiceBusy = false;
+    unawaited(voiceHost.stopLive());
+    final current = business;
+    final active = conversation;
+    _notify();
+    if (current == null || active == null) return;
+    unawaited(_reloadMessages(current.id, active.id));
+  }
+
+  Future<void> startDictation() async {
+    if (voice != VoiceMode.dictate || voiceBusy) return;
+    voiceError = null;
+    voiceBusy = true;
+    voiceStatus = 'listening';
+    _notify();
+    try {
+      await voiceHost.startCapture();
+      voiceBusy = false;
+    } catch (_) {
+      voiceBusy = false;
+      voiceStatus = 'idle';
+      voiceError = 'میکروفون باز نشد.';
+      _notify();
+    }
+  }
+
+  Future<void> finishDictation() async {
+    if (voice != VoiceMode.dictate) return;
+    final current = business;
+    voiceBusy = true;
+    voiceStatus = 'transcribing';
+    _notify();
+    try {
+      final pcm = await voiceHost.stopCapture();
+      if (current == null || pcm.isEmpty) {
+        voiceError = 'صدایی شنیده نشد.';
+        voiceStatus = 'idle';
+        return;
+      }
+      final text = await api.transcribe(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        pcm: pcm,
+      );
+      if (_disposed) return;
+      if (text.trim().isEmpty) {
+        voiceError = 'صدایی شنیده نشد.';
+        voiceStatus = 'idle';
+        return;
+      }
+      dictatedText = text.trim();
+      voice = null;
+      voiceStatus = '';
+    } catch (error) {
+      voiceError = error is WorkspaceException && error.message.trim().isNotEmpty
+          ? error.message
+          : 'تبدیل صدا به متن انجام نشد.';
+      voiceStatus = 'idle';
+    } finally {
+      voiceBusy = false;
+      _notify();
+    }
+  }
+
+  Future<void> setExecutionMode(String mode) async {
+    final next = normalizeExecutionMode(mode);
+    if (next == executionMode) return;
+    executionMode = next;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_executionModeKey, next);
+    _notify();
+  }
+
+  Future<void> _readExecutionMode() async {
+    final preferences = await SharedPreferences.getInstance();
+    executionMode = normalizeExecutionMode(preferences.getString(_executionModeKey));
+  }
+
+  void consumeDictation() {
+    dictatedText = '';
+  }
+
+  void dismissError() {
+    errorCode = null;
+    errorMessage = null;
+    voiceError = null;
     _notify();
   }
 
@@ -189,6 +348,7 @@ class WorkspaceController extends ChangeNotifier {
     final ticket = Object();
     _ticket = ticket;
     errorCode = null;
+    errorMessage = null;
     needsApproval = false;
     voice = null;
     sending = true;
@@ -203,7 +363,7 @@ class WorkspaceController extends ChangeNotifier {
           businessId: current.id,
         );
         if (_disposed || !identical(ticket, _ticket)) return;
-        final line = text.split('\n').first.trim();
+        final line = plainChatTitle(text.split('\n').first);
         final titled = line.isEmpty
             ? active
             : active.copyWith(title: line.length > 42 ? '${line.substring(0, 42)}…' : line);
@@ -222,6 +382,7 @@ class WorkspaceController extends ChangeNotifier {
         conversationId: active.id,
         content: text,
         approveWrites: approveWrites,
+        executionMode: executionMode,
       );
       _subscription = stream.listen(
         (event) => _onEvent(ticket, event),
@@ -286,6 +447,48 @@ class WorkspaceController extends ChangeNotifier {
     _searchTimer?.cancel();
     _subscription?.cancel();
     super.dispose();
+  }
+
+  void _onVoiceEvent(int ticket, Map<String, dynamic> event) {
+    if (_disposed || ticket != _voiceTicket) return;
+    final type = event['type']?.toString();
+    if (type == 'transcript_final') {
+      voiceTranscript = event['text']?.toString().trim() ?? voiceTranscript;
+      voiceStatus = 'thinking';
+    } else if (type == 'assistant_text_delta') {
+      voiceReply += event['text']?.toString() ?? '';
+      voiceStatus = 'speaking';
+    } else if (type == 'assistant_done') {
+      final text = event['text']?.toString().trim() ?? '';
+      if (text.isNotEmpty) voiceReply = text;
+      voiceStatus = 'listening';
+    } else if (type == 'voice_status') {
+      voiceStatus = event['phase']?.toString() ?? voiceStatus;
+    } else if (type == 'started' || type == 'ready') {
+      voiceStatus = 'listening';
+    }
+    _notify();
+  }
+
+  void _onVoiceFailure(int ticket, String message) {
+    if (_disposed || ticket != _voiceTicket) return;
+    final text = message.trim();
+    voiceError = text.isEmpty ? 'گفتگوی صوتی قطع شد.' : text;
+    _notify();
+  }
+
+  Future<void> _reloadMessages(int businessId, int conversationId) async {
+    try {
+      final loaded = await api.messages(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: businessId,
+        conversationId: conversationId,
+      );
+      if (_disposed || business?.id != businessId || conversation?.id != conversationId) return;
+      messages = loaded;
+      _notify();
+    } catch (_) {}
   }
 
   Future<void> _loadBusiness(int businessId) async {
@@ -398,7 +601,6 @@ class WorkspaceController extends ChangeNotifier {
           if (item.id == active.id) conversation = item;
         }
       }
-      errorCode = null;
     } catch (error) {
       _capture(error);
     }
@@ -440,8 +642,8 @@ class WorkspaceController extends ChangeNotifier {
       case IonChatEventKind.error:
         sending = false;
         status = null;
-        errorCode = event.text.isEmpty ? 'HTTP_ERROR' : event.text;
-        errorMessage = '';
+        errorCode = event.code.isEmpty ? 'CHAT_ERROR' : event.code;
+        errorMessage = event.text;
         if (errorCode == 'NO_ACTIVE_SUBSCRIPTION') {
           packageActive = false;
           final current = business;
@@ -451,6 +653,10 @@ class WorkspaceController extends ChangeNotifier {
         sending = false;
         status = null;
         needsApproval = event.needsApproval || needsApproval;
+        if (event.text.trim().isNotEmpty) {
+          errorCode = 'CHAT_NOTICE';
+          errorMessage = event.text.trim();
+        }
         messages = [
           for (final message in messages) message.copyWith(pending: false),
         ];

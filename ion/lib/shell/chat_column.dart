@@ -1,14 +1,12 @@
 import 'package:ion/chat/rich_content.dart';
 import 'package:ion/l10n/generated/app_localizations.dart';
 import 'package:ion/settings/chat_preferences.dart';
-import 'package:ion/shell/business_picker.dart';
+import 'package:ion/shell/mode_picker.dart';
 import 'package:ion/shell/package_offer.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:ion/workspace/workspace_controller.dart';
 import 'package:material_ui/material_ui.dart';
-
-const double _columnWidth = 720;
 
 class ChatColumn extends StatefulWidget {
   const ChatColumn({
@@ -47,6 +45,15 @@ class _ChatColumnState extends State<ChatColumn> {
     super.didUpdateWidget(oldWidget);
     final messages = widget.workspace.messages;
     final tail = messages.isEmpty ? '' : messages.last.content;
+    final dictated = widget.workspace.dictatedText;
+    if (dictated.isNotEmpty) {
+      final next = _input.text.trim().isEmpty ? dictated : '${_input.text.trim()} $dictated';
+      _input.value = TextEditingValue(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+      );
+      widget.workspace.consumeDictation();
+    }
     if (tail != _tail || oldWidget.workspace.status != widget.workspace.status) {
       _tail = tail;
       _stickToBottom();
@@ -92,11 +99,22 @@ class _ChatColumnState extends State<ChatColumn> {
           if (workspace.needsApproval) _ApprovalBar(workspace: workspace, l10n: l10n),
           if (workspace.hasBusiness && _notice(l10n, workspace) != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(
-                _notice(l10n, workspace)!,
-                textAlign: TextAlign.center,
-                style: ionText(size: 13, color: scheme.error),
+              padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _notice(l10n, workspace)!,
+                      textAlign: TextAlign.center,
+                      style: ionText(size: 13, height: 1.6, color: scheme.error),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.dismissError,
+                    onPressed: workspace.dismissError,
+                    icon: Icon(Icons.close_rounded, size: 18, color: scheme.error),
+                  ),
+                ],
               ),
             ),
           if (workspace.hasBusiness &&
@@ -139,10 +157,7 @@ class _ChatColumnState extends State<ChatColumn> {
       );
     }
     if (workspace.voice != null) {
-      return _VoiceStage(
-        mode: workspace.voice!,
-        onClose: workspace.hideVoice,
-      );
+      return _VoiceStage(workspace: workspace);
     }
     if (workspace.loadingMessages) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
@@ -250,12 +265,9 @@ class _Home extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight - 36),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _columnWidth),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
                     Text(
                       l10n.startTitle,
                       textAlign: TextAlign.center,
@@ -279,9 +291,7 @@ class _Home extends StatelessWidget {
                       onDictate: () => workspace.showVoice(VoiceMode.dictate),
                       onLive: () => workspace.showVoice(VoiceMode.live),
                     ),
-                  ],
-                ),
-              ),
+              ],
             ),
           ),
         );
@@ -379,32 +389,32 @@ class _Bubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final body = message.fromUser
+        ? SelectionArea(
+            child: Text(
+              message.content,
+              textAlign: TextAlign.justify,
+              style: ionText(size: 16, height: 1.75),
+            ),
+          )
+        : RichMessageView(text: message.content);
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Align(
-        alignment: message.fromUser ? Alignment.centerRight : AlignmentDirectional.centerStart,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: message.fromUser ? 560 : _columnWidth,
-          ),
-          child: DecoratedBox(
-            decoration: message.fromUser
-                ? BoxDecoration(
-                    color: dark ? const Color(0xFF243044) : const Color(0xFFE7F0FE),
-                    borderRadius: BorderRadius.circular(18),
-                  )
-                : const BoxDecoration(),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: message.fromUser ? 16 : 4,
-                vertical: message.fromUser ? 12 : 4,
-              ),
-              child: message.fromUser
-                  ? SelectionArea(
-                      child: Text(message.content, style: ionText(size: 16, height: 1.75)),
-                    )
-                  : RichMessageView(text: message.content),
+      child: SizedBox(
+        width: double.infinity,
+        child: DecoratedBox(
+          decoration: message.fromUser
+              ? BoxDecoration(
+                  color: dark ? const Color(0xFF243044) : const Color(0xFFE7F0FE),
+                  borderRadius: BorderRadius.circular(18),
+                )
+              : const BoxDecoration(),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: message.fromUser ? 16 : 4,
+              vertical: message.fromUser ? 12 : 4,
             ),
+            child: body,
           ),
         ),
       ),
@@ -456,10 +466,7 @@ class _ApprovalBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _columnWidth),
-          child: DecoratedBox(
+      child: DecoratedBox(
             decoration: BoxDecoration(
               color: scheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(16),
@@ -482,8 +489,6 @@ class _ApprovalBar extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
     );
   }
 }
@@ -522,10 +527,7 @@ class _Composer extends StatelessWidget {
         final hasText = controller.text.trim().isNotEmpty;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _columnWidth),
-              child: DecoratedBox(
+          child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: dark ? scheme.surfaceContainerHighest : scheme.surface,
                   borderRadius: BorderRadius.circular(26),
@@ -539,7 +541,7 @@ class _Composer extends StatelessWidget {
                       if (workspace.businesses.isNotEmpty)
                         Padding(
                           padding: const EdgeInsetsDirectional.only(start: 4, top: 2),
-                          child: BusinessPicker(workspace: workspace),
+                          child: ChatContextBar(workspace: workspace),
                         ),
                       Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -580,11 +582,13 @@ class _Composer extends StatelessWidget {
                         )
                       else ...[
                         _RoundButton(
+                          key: const Key('voice-dictate'),
                           tooltip: l10n.voiceDictate,
                           icon: Icons.mic_none_rounded,
                           onTap: onDictate,
                         ),
                         _RoundButton(
+                          key: const Key('voice-live'),
                           tooltip: l10n.voiceLive,
                           icon: Icons.graphic_eq_rounded,
                           filled: true,
@@ -597,8 +601,6 @@ class _Composer extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ),
         );
       },
     );
@@ -647,18 +649,19 @@ class _RoundButton extends StatelessWidget {
 }
 
 class _VoiceStage extends StatelessWidget {
-  const _VoiceStage({required this.mode, required this.onClose});
+  const _VoiceStage({required this.workspace});
 
-  final VoiceMode mode;
-  final VoidCallback onClose;
+  final WorkspaceController workspace;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final title = mode == VoiceMode.live ? l10n.voiceLive : l10n.voiceDictate;
+    final live = workspace.voice == VoiceMode.live;
+    final title = live ? l10n.voiceLive : l10n.voiceDictate;
+    final status = _voiceStatus(l10n, workspace);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -674,23 +677,69 @@ class _VoiceStage extends StatelessWidget {
                 width: 148,
                 height: 148,
                 child: Icon(
-                  mode == VoiceMode.live ? Icons.graphic_eq_rounded : Icons.mic_none_rounded,
+                  live ? Icons.graphic_eq_rounded : Icons.mic_none_rounded,
                   size: 48,
                   color: scheme.onSurface,
                 ),
               ),
             ),
             const SizedBox(height: 22),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320),
-              child: Text(
-                l10n.voiceUnavailable,
-                textAlign: TextAlign.center,
-                style: ionText(size: 15, color: scheme.onSurfaceVariant),
+            Text(
+              _voiceLine(workspace, status),
+              textAlign: TextAlign.center,
+              style: ionText(
+                size: 15,
+                height: 1.6,
+                color: _voiceFailed(workspace) ? scheme.error : null,
               ),
             ),
+            if (!live && workspace.voiceStatus != 'listening' && workspace.voiceStatus != 'transcribing') ...[
+              const SizedBox(height: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: Text(
+                  l10n.voiceDictateHint,
+                  textAlign: TextAlign.center,
+                  style: ionText(size: 13, height: 1.6, color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ],
+            if (workspace.voiceTranscript.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Text(
+                  workspace.voiceTranscript,
+                  textAlign: TextAlign.center,
+                  style: ionText(size: 16, height: 1.7),
+                ),
+              ),
+            ],
+            if (workspace.voiceReply.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Text(
+                  workspace.voiceReply,
+                  textAlign: TextAlign.center,
+                  style: ionText(size: 16, height: 1.7, color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ],
             const SizedBox(height: 18),
-            TextButton(onPressed: onClose, child: Text(l10n.voiceClose)),
+            if (!live && workspace.voiceStatus != 'listening')
+              FilledButton(
+                key: const Key('voice-capture'),
+                onPressed: workspace.voiceBusy ? null : workspace.startDictation,
+                child: Text(workspace.voiceBusy ? l10n.voiceTranscribing : l10n.voiceCapture),
+              )
+            else if (!live)
+              FilledButton(
+                key: const Key('voice-finish'),
+                onPressed: workspace.finishDictation,
+                child: Text(l10n.voiceFinish),
+              ),
+            TextButton(onPressed: workspace.hideVoice, child: Text(l10n.voiceClose)),
           ],
         ),
       ),
@@ -698,10 +747,48 @@ class _VoiceStage extends StatelessWidget {
   }
 }
 
+bool _voiceFailed(WorkspaceController workspace) {
+  final error = workspace.voiceError?.trim() ?? '';
+  return error.isNotEmpty;
+}
+
+String _voiceLine(WorkspaceController workspace, String status) {
+  final error = workspace.voiceError?.trim() ?? '';
+  if (error.isNotEmpty) return error;
+  return status;
+}
+
+String _voiceStatus(AppLocalizations l10n, WorkspaceController workspace) {
+  switch (workspace.voiceStatus) {
+    case 'connecting':
+      return l10n.voiceConnecting;
+    case 'listening':
+      return l10n.voiceListening;
+    case 'thinking':
+    case 'processing':
+    case 'tool_running':
+    case 'planning_tools':
+      return l10n.voiceThinking;
+    case 'speaking':
+      return l10n.voiceSpeaking;
+    case 'transcribing':
+      return l10n.voiceTranscribing;
+    case 'failed':
+      return '';
+    default:
+      return workspace.voice == VoiceMode.live ? l10n.voiceConnecting : l10n.voiceCapture;
+  }
+}
+
 String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
   final code = workspace.errorCode;
   if (code == null || code.isEmpty) return null;
   if (code == 'NETWORK') return l10n.errorNetwork;
+  if (code == 'MODEL_NOT_ALLOWED') {
+    final message = workspace.errorMessage?.trim() ?? '';
+    if (message.isNotEmpty && message != code) return message;
+    return l10n.modelNotAllowed;
+  }
   final message = workspace.errorMessage?.trim() ?? '';
   if (message.isNotEmpty && message != code) return message;
   return l10n.errorGeneric;

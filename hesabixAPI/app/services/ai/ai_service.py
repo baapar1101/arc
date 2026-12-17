@@ -866,6 +866,20 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     return text
         return None
 
+    def _business_anchor(self, business_id: int) -> str:
+        from app.services.ai.ai_language_prompt import build_business_anchor
+
+        name = ""
+        try:
+            from adapters.db.models.business import Business
+
+            row = self.db.get(Business, int(business_id))
+            name = str(getattr(row, "name", "") or "").strip()
+        except Exception as exc:
+            logger.warning("Failed to load business name for prompt: %s", exc)
+            safe_db_rollback(self.db)
+        return build_business_anchor(name)
+
     def _resolve_chat_language(
         self,
         business_id: Optional[int] = None,
@@ -873,6 +887,11 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
     ) -> str:
         from app.services.ai.ai_language_prompt import resolve_effective_chat_language
 
+        forced = getattr(self, "_force_reply_language", None)
+        if forced:
+            from app.services.ai.ai_language_prompt import normalize_language_code
+
+            return normalize_language_code(str(forced))
         return resolve_effective_chat_language(
             ctx_language=self.ctx.language,
             preferred_language=None,
@@ -885,7 +904,10 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         business_id: Optional[int] = None,
         user_query: Optional[str] = None,
     ) -> str:
-        from app.services.ai.ai_language_prompt import build_language_context_prompt_block
+        from app.services.ai.ai_language_prompt import (
+            USER_VISIBLE_SPEECH_BLOCK,
+            build_language_context_prompt_block,
+        )
 
         language_block = build_language_context_prompt_block(
             self._resolve_chat_language(business_id, user_query=user_query)
@@ -898,7 +920,17 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             user_query,
             is_subagent=getattr(self, "_subagent_depth", 0) > 0,
         )
-        parts = [p for p in (language_block, mode_block, sub_block, IDENTITY_TOOL_POLICY) if p]
+        parts = [
+            p
+            for p in (
+                language_block,
+                mode_block,
+                sub_block,
+                IDENTITY_TOOL_POLICY,
+                USER_VISIBLE_SPEECH_BLOCK,
+            )
+            if p
+        ]
         return "\n\n".join(parts)
 
     def get_system_prompt(
@@ -923,9 +955,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         # اضافه کردن business_id به prompt (اگر موجود باشد)
         business_id = session_business_id or self.business_id
         if business_id:
-            business_info = f"\n\nکسب‌وکار فعلی: شناسه {business_id}"
-            business_info += "\nنکته مهم: شما در حال کار با این کسب‌وکار هستید و نیازی به پرسیدن شناسه کسب‌وکار ندارید."
-            business_info += " تمام function calls به صورت خودکار با شناسه کسب‌وکار فعلی انجام می‌شوند."
+            business_info = self._business_anchor(int(business_id))
 
             bid = int(business_id)
 
@@ -1149,11 +1179,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             }
             return
 
-        business_info = (
-            f"\n\nکسب‌وکار فعلی: شناسه {business_id}"
-            "\nنکته مهم: شما در حال کار با این کسب‌وکار هستید و نیازی به پرسیدن شناسه کسب‌وکار ندارید."
-            " تمام function calls به صورت خودکار با شناسه کسب‌وکار فعلی انجام می‌شوند."
-        )
+        business_info = self._business_anchor(int(business_id))
 
         bid = int(business_id)
 
@@ -4314,16 +4340,18 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
     def _extract_chat_title_from_response(response: Dict[str, Any]) -> str:
         """استخراج عنوان از پاسخ مدل؛ برخی مدل‌های reasoning متن را در reasoning_content می‌گذارند."""
         message = response.get("message") or {}
-        title = (message.get("content") or "").strip()
+        from app.services.ai.ai_usage_accumulate import plain_chat_title
+
+        title = plain_chat_title(message.get("content") or "")
         if title:
-            return title[:80]
+            return title
 
         reasoning = (message.get("reasoning_content") or "").strip()
         if not reasoning:
             return ""
 
-        first_line = reasoning.split("\n", 1)[0].strip().strip("\"'«»")
-        return first_line[:80] if first_line else ""
+        first_line = reasoning.split("\n", 1)[0]
+        return plain_chat_title(first_line)
 
     async def generate_chat_title(self, user_message: str) -> Optional[str]:
         """

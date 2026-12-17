@@ -572,8 +572,110 @@ abstract class AppLocalizations {
   /// No description provided for @voiceUnavailable.
   ///
   /// In fa, this message translates to:
-  /// **'میکروفون هنوز به این نسخه وصل نشده.'**
+  /// **'میکروفون باز نشد.'**
   String get voiceUnavailable;
+
+  /// No description provided for @voiceConnecting.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال وصل شدن'**
+  String get voiceConnecting;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال شنیدن'**
+  String get voiceListening;
+
+  /// No description provided for @voiceThinking.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال فکر کردن'**
+  String get voiceThinking;
+
+  /// No description provided for @voiceSpeaking.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال گفتن'**
+  String get voiceSpeaking;
+
+  /// No description provided for @voiceDictateHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'دکمه را بزنید و حرف بزنید. با تمام، متن داخل پیام می‌نشیند.'**
+  String get voiceDictateHint;
+
+  /// No description provided for @voiceCapture.
+  ///
+  /// In fa, this message translates to:
+  /// **'شروع ضبط'**
+  String get voiceCapture;
+
+  /// No description provided for @voiceFinish.
+  ///
+  /// In fa, this message translates to:
+  /// **'تمام'**
+  String get voiceFinish;
+
+  /// No description provided for @voiceTranscribing.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال تبدیل صدا به متن'**
+  String get voiceTranscribing;
+
+  /// No description provided for @modelNotAllowed.
+  ///
+  /// In fa, this message translates to:
+  /// **'این مدل در پلن این کسب‌وکار پشتیبانی نمی‌شود.'**
+  String get modelNotAllowed;
+
+  /// No description provided for @dismissError.
+  ///
+  /// In fa, this message translates to:
+  /// **'بستن خطا'**
+  String get dismissError;
+
+  /// No description provided for @modeLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'مود کاری'**
+  String get modeLabel;
+
+  /// No description provided for @modeAnalyze.
+  ///
+  /// In fa, this message translates to:
+  /// **'تحلیل'**
+  String get modeAnalyze;
+
+  /// No description provided for @modeAnalyzeHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'فقط خواندن و تحلیل، بدون تغییر در سیستم'**
+  String get modeAnalyzeHint;
+
+  /// No description provided for @modeConfirm.
+  ///
+  /// In fa, this message translates to:
+  /// **'اجرا با تأیید'**
+  String get modeConfirm;
+
+  /// No description provided for @modeConfirmHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'هر تغییر پیش از اجرا تأیید شما را می‌خواهد'**
+  String get modeConfirmHint;
+
+  /// No description provided for @modeAutomatic.
+  ///
+  /// In fa, this message translates to:
+  /// **'خودکار'**
+  String get modeAutomatic;
+
+  /// No description provided for @modeAutomaticHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'تغییرها مستقیم انجام می‌شوند و تأییدی نمی‌خواهند'**
+  String get modeAutomaticHint;
 
   /// No description provided for @voiceClose.
   ///

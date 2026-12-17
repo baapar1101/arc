@@ -87,9 +87,13 @@ class RealtimeLane:
 		self._ready_call: tuple[str, dict[str, Any]] | None = None
 		self._tool_tasks: set[asyncio.Task] = set()
 
-	async def configure(self, model: str) -> None:
+	async def configure(self, model: str, language: str = "fa") -> None:
 		await self._send_upstream(
-			session_update_payload(instructions=voice_instructions(), model=model)
+			session_update_payload(
+				instructions=voice_instructions(language),
+				model=model,
+				language=language,
+			)
 		)
 
 	def start_reader(self) -> None:
@@ -336,6 +340,7 @@ async def open_realtime_lane(
 	on_tool: ToolHandler,
 	send_event: EventSender,
 	send_pcm: Callable[[bytes], Awaitable[None]],
+	language: str = "fa",
 ) -> RealtimeLane:
 	if not plan.choice.uses_realtime:
 		raise RealtimeConnectError(plan.choice.reason)
@@ -355,6 +360,6 @@ async def open_realtime_lane(
 		send_event=send_event,
 		send_pcm=send_pcm,
 	)
-	await lane.configure(plan.choice.model)
+	await lane.configure(plan.choice.model, language=language)
 	lane.start_reader()
 	return lane

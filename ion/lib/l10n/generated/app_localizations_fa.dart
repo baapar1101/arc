@@ -253,7 +253,60 @@ class AppLocalizationsFa extends AppLocalizations {
   String get voiceDictate => 'دیکته';
 
   @override
-  String get voiceUnavailable => 'میکروفون هنوز به این نسخه وصل نشده.';
+  String get voiceUnavailable => 'میکروفون باز نشد.';
+
+  @override
+  String get voiceConnecting => 'در حال وصل شدن';
+
+  @override
+  String get voiceListening => 'در حال شنیدن';
+
+  @override
+  String get voiceThinking => 'در حال فکر کردن';
+
+  @override
+  String get voiceSpeaking => 'در حال گفتن';
+
+  @override
+  String get voiceDictateHint =>
+      'دکمه را بزنید و حرف بزنید. با تمام، متن داخل پیام می‌نشیند.';
+
+  @override
+  String get voiceCapture => 'شروع ضبط';
+
+  @override
+  String get voiceFinish => 'تمام';
+
+  @override
+  String get voiceTranscribing => 'در حال تبدیل صدا به متن';
+
+  @override
+  String get modelNotAllowed => 'این مدل در پلن این کسب‌وکار پشتیبانی نمی‌شود.';
+
+  @override
+  String get dismissError => 'بستن خطا';
+
+  @override
+  String get modeLabel => 'مود کاری';
+
+  @override
+  String get modeAnalyze => 'تحلیل';
+
+  @override
+  String get modeAnalyzeHint => 'فقط خواندن و تحلیل، بدون تغییر در سیستم';
+
+  @override
+  String get modeConfirm => 'اجرا با تأیید';
+
+  @override
+  String get modeConfirmHint => 'هر تغییر پیش از اجرا تأیید شما را می‌خواهد';
+
+  @override
+  String get modeAutomatic => 'خودکار';
+
+  @override
+  String get modeAutomaticHint =>
+      'تغییرها مستقیم انجام می‌شوند و تأییدی نمی‌خواهند';
 
   @override
   String get voiceClose => 'بستن';

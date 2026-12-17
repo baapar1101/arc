@@ -136,6 +136,7 @@ async def speak_with_agent(
 				ctx = AuthContext(user=user, api_key_id=api_key_id or 0, language=locale, db=db)
 				ai_service = AIService(db, ctx, business_id)
 				ai_service._tracked_run_id = live.run_id
+				ai_service._force_reply_language = locale
 				async for chunk in ai_service.chat_completion_stream(
 					messages=messages,
 					use_function_calling=True,

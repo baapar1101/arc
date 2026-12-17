@@ -28,6 +28,25 @@ void main() {
     expect(chart.series.single.values, [3, 5]);
   });
 
+  testWidgets('table cells render markdown instead of raw asterisks', (tester) async {
+    const raw = '''
+| مورد | مقدار |
+| --- | --- |
+| **نام** | حسابیکس |
+| *نوع* | شرکت |
+''';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: RichMessageView(text: raw)),
+      ),
+    );
+    expect(find.text('**نام**'), findsNothing);
+    expect(find.text('*نوع*'), findsNothing);
+    expect(find.text('نام'), findsOneWidget);
+    expect(find.text('نوع'), findsOneWidget);
+    expect(find.text('حسابیکس'), findsOneWidget);
+  });
+
   testWidgets('a reply can be selected and shows the table and chart', (tester) async {
     const raw = '''
 وضعیت **امروز**
@@ -47,6 +66,7 @@ void main() {
     );
     expect(find.byType(SelectionArea), findsOneWidget);
     expect(find.text('الف'), findsWidgets);
+    expect(find.text('**امروز**'), findsNothing);
     expect(find.text('روند'), findsOneWidget);
     expect(find.textContaining('امروز'), findsOneWidget);
   });

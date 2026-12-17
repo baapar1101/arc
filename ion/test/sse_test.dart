@@ -2,6 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ion/workspace/workspace_api.dart';
 
 void main() {
+  test('chat titles stay plain text', () {
+    expect(plainChatTitle('** عنوان گفتگو **'), 'عنوان گفتگو');
+    expect(plainChatTitle('*مانده اشخاص*'), 'مانده اشخاص');
+    final parsed = IonConversation.fromJson({
+      'id': 4,
+      'title': '**لیست اشخاص**',
+      'business_id': 1,
+    });
+    expect(parsed.title, 'لیست اشخاص');
+    expect(parsed.title.contains('*'), isFalse);
+  });
+
   test('sse buffer keeps a split data line together', () {
     final buffer = SseBuffer();
     expect(buffer.add('data: {"content":"س'), isEmpty);
@@ -25,5 +37,15 @@ void main() {
       IonChatEventKind.approval,
     ]);
     expect(events.first.text, 'در حال بررسی');
+  });
+
+  test('a model error keeps its code and the sentence', () {
+    final events = SseBuffer().add(
+      'data: {"type":"error","error_code":"MODEL_NOT_ALLOWED","error":"این مدل در پلن این کسب‌وکار پشتیبانی نمی‌شود.","done":true}\n\n',
+    );
+    expect(events, hasLength(1));
+    expect(events.single.kind, IonChatEventKind.error);
+    expect(events.single.code, 'MODEL_NOT_ALLOWED');
+    expect(events.single.text, 'این مدل در پلن این کسب‌وکار پشتیبانی نمی‌شود.');
   });
 }

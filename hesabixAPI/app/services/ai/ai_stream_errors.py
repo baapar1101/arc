@@ -16,6 +16,7 @@ STREAM_ERROR_CREDIT = "CREDIT"
 STREAM_ERROR_CANCELLED = "RUN_CANCELLED"
 STREAM_ERROR_IDLE = "RUN_IDLE"
 STREAM_ERROR_INTERNAL = "INTERNAL"
+STREAM_ERROR_MODEL = "MODEL_NOT_ALLOWED"
 
 _FA: dict[str, str] = {
     STREAM_ERROR_STALL: "ارتباط لحظه‌ای قطع شد. پاسخ تا اینجا ذخیره شده است.",
@@ -28,6 +29,7 @@ _FA: dict[str, str] = {
     STREAM_ERROR_CANCELLED: "تولید پاسخ متوقف شد.",
     STREAM_ERROR_IDLE: "تحلیل ناتمام ماند. می‌توانید از همان نقطه ادامه دهید.",
     STREAM_ERROR_INTERNAL: "خطای داخلی در تولید پاسخ. می‌توانید دوباره تلاش کنید.",
+    STREAM_ERROR_MODEL: "این مدل در پلن این کسب‌وکار پشتیبانی نمی‌شود.",
 }
 
 _CREDIT_CODES = frozenset({
@@ -54,6 +56,8 @@ def classify_stream_exception(exc: BaseException) -> str:
             return STREAM_ERROR_RATE_LIMIT
         if code in {"AI_PROVIDER_ERROR"}:
             return STREAM_ERROR_PROVIDER_OVERLOADED
+        if code == STREAM_ERROR_MODEL:
+            return STREAM_ERROR_MODEL
         status = getattr(exc, "http_status", None)
         if status in (429,):
             return STREAM_ERROR_RATE_LIMIT
@@ -80,9 +84,7 @@ def asyncio_cancelled() -> type[BaseException]:
 
 
 def suggested_action_for(code: str, *, can_continue: bool) -> str:
-    if code == STREAM_ERROR_CANCELLED:
-        return "dismiss"
-    if code == STREAM_ERROR_CREDIT:
+    if code in {STREAM_ERROR_CANCELLED, STREAM_ERROR_CREDIT, STREAM_ERROR_MODEL}:
         return "dismiss"
     if can_continue or code in {
         STREAM_ERROR_IDLE,
@@ -105,7 +107,7 @@ def stream_error_payload(
     extra: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     resolved = code or (classify_stream_exception(exc) if exc is not None else STREAM_ERROR_INTERNAL)
-    recoverable = resolved not in {STREAM_ERROR_CANCELLED, STREAM_ERROR_CREDIT}
+    recoverable = resolved not in {STREAM_ERROR_CANCELLED, STREAM_ERROR_CREDIT, STREAM_ERROR_MODEL}
     payload: dict[str, Any] = {
         "type": "error",
         "error_code": resolved,

@@ -139,3 +139,6 @@ def test_direct_openai_without_proxy_is_refused():
 	tools = payload["session"]["tools"]
 	assert tools[0]["name"] == "ask_hesabix"
 	assert payload["session"]["model"] == "gpt-realtime-2.1"
+	assert payload["session"]["audio"]["input"]["transcription"]["language"] == "fa"
+	english = session_update_payload(instructions="speak", model="gpt-realtime-2.1", language="en")
+	assert english["session"]["audio"]["input"]["transcription"]["language"] == "en"

@@ -13,28 +13,25 @@ class BusinessPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final name = workspace.business?.name ?? AppLocalizations.of(context).businessesLabel;
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: InkWell(
-        key: const Key('business-picker'),
-        borderRadius: BorderRadius.circular(10),
-        onTap: workspace.businesses.isEmpty ? null : () => _open(context),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ionText(size: 13, weight: FontWeight.w600, color: scheme.onSurface),
-                ),
+    return InkWell(
+      key: const Key('business-picker'),
+      borderRadius: BorderRadius.circular(10),
+      onTap: workspace.businesses.isEmpty ? null : () => _open(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ionText(size: 13, weight: FontWeight.w600, color: scheme.onSurface),
               ),
-              Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: scheme.onSurfaceVariant),
-            ],
-          ),
+            ),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: scheme.onSurfaceVariant),
+          ],
         ),
       ),
     );

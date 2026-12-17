@@ -70,12 +70,23 @@ def estimate_chat_tokens(user_text: str, *, minimum: int = 2000) -> int:
     return max(minimum, text_est)
 
 
+def plain_chat_title(raw: str, *, max_len: int = 80) -> str:
+    """عنوان گفت‌وگو فقط متن ساده است؛ نشانهٔ مارک‌داون در نوار عنوان دیده می‌شود."""
+    import re
+
+    text = (raw or "").replace("\n", " ").strip().strip("\"'«»“”")
+    text = re.sub(r"^#+\s*", "", text)
+    text = text.replace("**", "").replace("__", "").replace("`", "")
+    text = re.sub(r"\*([^*]+)\*", r"\1", text)
+    text = text.replace("*", "")
+    text = re.sub(r"\s+", " ", text).strip(" *_`")
+    return text[:max_len]
+
+
 def heuristic_chat_title(user_message: str, *, max_len: int = 60) -> Optional[str]:
     """عنوان بدون LLM؛ برای جلوگیری از مصرف provider وقتی سهمیه نیست."""
-    text = (user_message or "").strip().replace("\n", " ")
-    if not text:
-        return None
-    return text[:max_len]
+    text = plain_chat_title(user_message or "", max_len=max_len)
+    return text or None
 
 
 def opening_title_should_replace(

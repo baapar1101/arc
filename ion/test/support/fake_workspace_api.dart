@@ -26,7 +26,10 @@ class FakeWorkspaceApi implements WorkspaceApi {
   String currency;
   List<IonGateway> gateways;
   IonCheckout checkoutResult;
+  String transcript = 'سلام از صدا';
   final sent = <String>[];
+  String lastExecutionMode = '';
+  bool lastApproveWrites = false;
   final purchased = <int>[];
 
   @override
@@ -132,6 +135,16 @@ class FakeWorkspaceApi implements WorkspaceApi {
   }
 
   @override
+  Future<String> transcribe({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required List<int> pcm,
+  }) async {
+    return transcript;
+  }
+
+  @override
   Stream<IonChatEvent> send({
     required String apiKey,
     required String languageCode,
@@ -139,7 +152,10 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required int conversationId,
     required String content,
     bool approveWrites = false,
+    String executionMode = 'autonomous',
   }) async* {
+    lastExecutionMode = executionMode;
+    lastApproveWrites = approveWrites;
     sent.add(content);
     for (final event in events) {
       yield event;

@@ -25,6 +25,18 @@ class IonBusiness {
   }
 }
 
+/// عنوان گفت‌وگو متن ساده است. مدل گاهی **عنوان** برمی‌گرداند و نوار کناری
+/// آن را خام نشان می‌دهد.
+String plainChatTitle(String raw) {
+  var text = raw.replaceAll('\n', ' ').trim();
+  text = text.replaceAll(RegExp(r'''^["'«»“”]+|["'«»“”]+$'''), '');
+  text = text.replaceAll(RegExp(r'^#+\s*'), '');
+  text = text.replaceAll('**', '').replaceAll('__', '').replaceAll('`', '');
+  text = text.replaceAllMapped(RegExp(r'\*([^*]+)\*'), (match) => match.group(1) ?? '');
+  text = text.replaceAll('*', '');
+  return text.replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
 class IonConversation {
   const IonConversation({
     required this.id,
@@ -50,7 +62,7 @@ class IonConversation {
   factory IonConversation.fromJson(Map<String, dynamic> json) {
     return IonConversation(
       id: (json['id'] as num?)?.toInt() ?? 0,
-      title: json['title']?.toString().trim() ?? '',
+      title: plainChatTitle(json['title']?.toString() ?? ''),
       businessId: (json['business_id'] as num?)?.toInt() ?? 0,
       updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? '')?.toLocal(),
     );
@@ -209,7 +221,12 @@ class IonSuggestion {
 enum IonChatEventKind { delta, status, approval, error, done }
 
 class IonChatEvent {
-  const IonChatEvent._(this.kind, {this.text = '', this.needsApproval = false});
+  const IonChatEvent._(
+    this.kind, {
+    this.text = '',
+    this.code = '',
+    this.needsApproval = false,
+  });
 
   const IonChatEvent.delta(String text) : this._(IonChatEventKind.delta, text: text);
 
@@ -217,13 +234,15 @@ class IonChatEvent {
 
   const IonChatEvent.approval() : this._(IonChatEventKind.approval, needsApproval: true);
 
-  const IonChatEvent.error(String text) : this._(IonChatEventKind.error, text: text);
+  const IonChatEvent.error(String text, {String code = ''})
+    : this._(IonChatEventKind.error, text: text, code: code);
 
-  const IonChatEvent.done({bool needsApproval = false})
-    : this._(IonChatEventKind.done, needsApproval: needsApproval);
+  const IonChatEvent.done({bool needsApproval = false, String text = ''})
+    : this._(IonChatEventKind.done, needsApproval: needsApproval, text: text);
 
   final IonChatEventKind kind;
   final String text;
+  final String code;
   final bool needsApproval;
 }
 
@@ -269,7 +288,16 @@ IonChatEvent? eventFromSseData(Map<String, dynamic> data) {
   final type = data['type']?.toString();
   if (type == 'heartbeat') return null;
   if (type == 'error') {
-    return IonChatEvent.error(data['error']?.toString() ?? '');
+    final coded = data['error_code']?.toString().trim() ?? '';
+    final message = data['message']?.toString().trim() ?? '';
+    final errorField = data['error']?.toString().trim() ?? '';
+    final code = coded.isNotEmpty
+        ? coded
+        : (_looksLikeCode(errorField) ? errorField : 'CHAT_ERROR');
+    final text = message.isNotEmpty
+        ? message
+        : (errorField.isNotEmpty && errorField != code ? errorField : '');
+    return IonChatEvent.error(text, code: code);
   }
   if (type == 'tool_end' && data['approval_required'] == true) {
     return const IonChatEvent.approval();
@@ -281,11 +309,19 @@ IonChatEvent? eventFromSseData(Map<String, dynamic> data) {
     return IonChatEvent.status(data['phase']?.toString() ?? '');
   }
   if (data['done'] == true) {
-    return IonChatEvent.done(needsApproval: data['awaiting_approval'] == true);
+    return IonChatEvent.done(
+      needsApproval: data['awaiting_approval'] == true,
+      text: data['stop_message_fa']?.toString().trim() ?? '',
+    );
   }
   final content = data['content']?.toString() ?? '';
   if (content.isNotEmpty) return IonChatEvent.delta(content);
   return null;
+}
+
+bool _looksLikeCode(String value) {
+  if (value.isEmpty || value.contains(' ')) return false;
+  return RegExp(r'^[A-Z0-9_]+$').hasMatch(value);
 }
 
 abstract class WorkspaceApi {
@@ -348,6 +384,13 @@ abstract class WorkspaceApi {
     int? gatewayId,
   });
 
+  Future<String> transcribe({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required List<int> pcm,
+  });
+
   Stream<IonChatEvent> send({
     required String apiKey,
     required String languageCode,
@@ -355,6 +398,7 @@ abstract class WorkspaceApi {
     required int conversationId,
     required String content,
     bool approveWrites = false,
+    String executionMode = 'autonomous',
   });
 }
 
@@ -597,6 +641,50 @@ class ArcWorkspaceApi implements WorkspaceApi {
   }
 
   @override
+  Future<String> transcribe({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required List<int> pcm,
+  }) async {
+    final request = http.MultipartRequest(
+      'POST',
+      _uri('/api/v1/ai/voice/stt', {
+        'business_id': '$businessId',
+      }),
+    );
+    request.headers.addAll(
+      _headers(apiKey: apiKey, languageCode: languageCode, businessId: businessId)
+        ..remove('Content-Type'),
+    );
+    request.fields['sample_rate'] = '16000';
+    request.files.add(
+      http.MultipartFile.fromBytes('file', pcm, filename: 'speech.pcm'),
+    );
+    final http.StreamedResponse streamed;
+    try {
+      streamed = await _client.send(request).timeout(const Duration(seconds: 40));
+    } catch (_) {
+      throw WorkspaceException('NETWORK', '');
+    }
+    final response = await http.Response.fromStream(streamed);
+    Object? decoded;
+    try {
+      decoded = response.body.isEmpty ? const {} : jsonDecode(response.body);
+    } catch (_) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    if (decoded is! Map) throw WorkspaceException('HTTP_ERROR', '');
+    final payload = Map<String, dynamic>.from(decoded);
+    if (response.statusCode >= 400 || payload['success'] == false) {
+      throw _errorFromPayload(response.statusCode, payload);
+    }
+    final data = payload['data'];
+    if (data is! Map) return '';
+    return data['text']?.toString().trim() ?? '';
+  }
+
+  @override
   Stream<IonChatEvent> send({
     required String apiKey,
     required String languageCode,
@@ -604,6 +692,7 @@ class ArcWorkspaceApi implements WorkspaceApi {
     required int conversationId,
     required String content,
     bool approveWrites = false,
+    String executionMode = 'autonomous',
   }) async* {
     final request = http.Request(
       'POST',
@@ -622,6 +711,7 @@ class ArcWorkspaceApi implements WorkspaceApi {
     request.body = jsonEncode({
       'content': content,
       'approve_writes': approveWrites,
+      'execution_mode': executionMode,
     });
     final http.StreamedResponse response;
     try {

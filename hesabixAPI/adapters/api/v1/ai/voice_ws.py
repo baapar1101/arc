@@ -886,6 +886,10 @@ async def ai_voice_ws(websocket: WebSocket):
 							if payload.get("execution_mode")
 							else None
 						)
+						requested_language = str(payload.get("language") or "").strip()
+						if requested_language:
+							locale = negotiate_locale(requested_language)
+							tr = get_translator(locale)
 						from app.services.voice.realtime_plan import plan_realtime
 
 						plan = plan_realtime(db2, int(business_id))
@@ -899,6 +903,7 @@ async def ai_voice_ws(websocket: WebSocket):
 										business_id=int(business_id),
 										stt_code=str(payload.get("stt_code")).strip() if payload.get("stt_code") else None,
 										tts_code=str(payload.get("tts_code")).strip() if payload.get("tts_code") else None,
+										language=locale,
 									),
 								)
 							except ApiError as exc:
@@ -966,6 +971,7 @@ async def ai_voice_ws(websocket: WebSocket):
 								on_tool=_on_tool,
 								send_event=send_event,
 								send_pcm=lambda pcm: _send_audio_frame(pcm, None),
+								language=locale,
 							)
 							voice_engine = "realtime"
 							realtime_provider = plan.choice.provider
@@ -986,6 +992,7 @@ async def ai_voice_ws(websocket: WebSocket):
 										business_id=int(business_id),
 										stt_code=str(payload.get("stt_code")).strip() if payload.get("stt_code") else None,
 										tts_code=str(payload.get("tts_code")).strip() if payload.get("tts_code") else None,
+										language=locale,
 									),
 								)
 							stt = stack.stt

@@ -330,7 +330,10 @@ class _MarkdownView extends StatelessWidget {
       children.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Text.rich(_inline(value, ionText(size: 16, height: 1.75))),
+          child: Text.rich(
+            _inline(value, ionText(size: 16, height: 1.75)),
+            textAlign: TextAlign.justify,
+          ),
         ),
       );
     }
@@ -359,6 +362,7 @@ class _MarkdownView extends StatelessWidget {
                   height: 1.5,
                 ),
               ),
+              textAlign: TextAlign.justify,
             ),
           ),
         );
@@ -375,7 +379,12 @@ class _MarkdownView extends StatelessWidget {
                   width: 28,
                   child: Text(marker, style: ionText(size: 16, height: 1.75)),
                 ),
-                Expanded(child: Text.rich(_inline(body, ionText(size: 16, height: 1.75)))),
+                Expanded(
+                  child: Text.rich(
+                    _inline(body, ionText(size: 16, height: 1.75)),
+                    textAlign: TextAlign.justify,
+                  ),
+                ),
               ],
             ),
           ),
@@ -393,6 +402,7 @@ class _MarkdownView extends StatelessWidget {
                 quote.group(1) ?? '',
                 ionText(size: 16, height: 1.75, color: scheme.onSurfaceVariant),
               ),
+              textAlign: TextAlign.justify,
             ),
           ),
         );
@@ -478,7 +488,9 @@ class _TableView extends StatelessWidget {
           if (table.title != null && table.title!.trim().isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(table.title!, style: ionText(size: 15, weight: FontWeight.w700)),
+              child: Text.rich(
+                _inline(table.title!.trim(), ionText(size: 15, weight: FontWeight.w700)),
+              ),
             ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -509,7 +521,7 @@ class _TableView extends StatelessWidget {
   Widget _cell(String value, TextStyle style) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Text(value, style: style),
+      child: Text.rich(_inline(value, style)),
     );
   }
 }

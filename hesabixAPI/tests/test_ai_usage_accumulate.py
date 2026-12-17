@@ -45,6 +45,15 @@ def test_heuristic_chat_title():
     assert len(heuristic_chat_title(long) or "") == 60
 
 
+def test_plain_chat_title_drops_markdown():
+    from app.services.ai.ai_usage_accumulate import plain_chat_title
+
+    assert plain_chat_title("** عنوان گفتگو **") == "عنوان گفتگو"
+    assert plain_chat_title("*مانده اشخاص*") == "مانده اشخاص"
+    assert plain_chat_title("`فاکتور` فروش") == "فاکتور فروش"
+    assert "*" not in plain_chat_title("**لیست اشخاص**")
+
+
 def test_availability_raise_contract():
     """قرارداد ensure_availability_or_raise بدون بارگذاری AIService."""
 

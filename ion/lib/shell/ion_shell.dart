@@ -5,6 +5,7 @@ import 'package:ion/settings/settings_page.dart';
 import 'package:ion/shell/chat_column.dart';
 import 'package:ion/shell/ion_sidebar.dart';
 import 'package:ion/theme/theme_controller.dart';
+import 'package:ion/voice/voice_host.dart';
 import 'package:ion/workspace/workspace_api.dart';
 import 'package:ion/workspace/workspace_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,7 @@ class IonShell extends StatefulWidget {
     required this.chat,
     required this.session,
     required this.api,
+    this.voiceHost,
     super.key,
   });
 
@@ -26,6 +28,7 @@ class IonShell extends StatefulWidget {
   final ChatPreferences chat;
   final AuthSession session;
   final WorkspaceApi api;
+  final VoiceHost? voiceHost;
 
   @override
   State<IonShell> createState() => _IonShellState();
@@ -36,6 +39,7 @@ class _IonShellState extends State<IonShell> {
   late final WorkspaceController _workspace = WorkspaceController(
     api: widget.api,
     apiKey: widget.session.apiKey ?? '',
+    voiceHost: widget.voiceHost,
   );
 
   @override

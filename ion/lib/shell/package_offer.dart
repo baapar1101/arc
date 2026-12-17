@@ -1,5 +1,5 @@
 import 'package:ion/l10n/generated/app_localizations.dart';
-import 'package:ion/shell/business_picker.dart';
+import 'package:ion/shell/mode_picker.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/widgets/ion_segmented.dart';
 import 'package:ion/workspace/workspace_api.dart';
@@ -43,7 +43,7 @@ class _PackageOfferState extends State<PackageOffer> {
                 children: [
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: BusinessPicker(workspace: workspace),
+                    child: ChatContextBar(workspace: workspace),
                   ),
                   const SizedBox(height: 20),
                   Text(

@@ -253,8 +253,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceDictate => 'Dictate';
 
   @override
-  String get voiceUnavailable =>
-      'The microphone is not connected in this version.';
+  String get voiceUnavailable => 'The microphone could not be opened.';
+
+  @override
+  String get voiceConnecting => 'Connecting';
+
+  @override
+  String get voiceListening => 'Listening';
+
+  @override
+  String get voiceThinking => 'Thinking';
+
+  @override
+  String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceDictateHint =>
+      'Tap the button and speak. Finish places the text in the message.';
+
+  @override
+  String get voiceCapture => 'Start recording';
+
+  @override
+  String get voiceFinish => 'Finish';
+
+  @override
+  String get voiceTranscribing => 'Turning speech into text';
+
+  @override
+  String get modelNotAllowed =>
+      'This model is not included in this business plan.';
+
+  @override
+  String get dismissError => 'Dismiss error';
+
+  @override
+  String get modeLabel => 'Work mode';
+
+  @override
+  String get modeAnalyze => 'Analyze';
+
+  @override
+  String get modeAnalyzeHint => 'Read and analyze only, with no changes';
+
+  @override
+  String get modeConfirm => 'Confirm first';
+
+  @override
+  String get modeConfirmHint => 'Each change waits for your confirmation';
+
+  @override
+  String get modeAutomatic => 'Automatic';
+
+  @override
+  String get modeAutomaticHint =>
+      'Changes run directly and do not ask for confirmation';
 
   @override
   String get voiceClose => 'Close';

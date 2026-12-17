@@ -170,7 +170,7 @@ async def transcribe_audio(
 		raise ApiError("AUDIO_TOO_LONG", "AUDIO_TOO_LONG", http_status=400)
 	stack = resolve_voice_stack(
 		db,
-		VoiceResolveRequest(business_id=bid, stt_code=stt_code),
+		VoiceResolveRequest(business_id=bid, stt_code=stt_code, language=ctx.language),
 	)
 	try:
 		result = await stack.stt.transcribe_pcm16(pcm, rate, language=stack.language)
