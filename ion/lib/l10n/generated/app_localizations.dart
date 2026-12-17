@@ -1,0 +1,821 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_fa.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('fa'),
+    Locale('en'),
+  ];
+
+  /// نام برنامه
+  ///
+  /// In fa, this message translates to:
+  /// **'آیون'**
+  String get appTitle;
+
+  /// متن صفحهٔ اول
+  ///
+  /// In fa, this message translates to:
+  /// **'آیون روی آرک ساخته می‌شود. زبان برنامه را از همین‌جا عوض کنید.'**
+  String get homeMessage;
+
+  /// نام همین زبان، به خود آن زبان
+  ///
+  /// In fa, this message translates to:
+  /// **'فارسی'**
+  String get languageName;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'خوش آمدید'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'با حساب حسابیکس آرک وارد شوید.'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'ساخت حساب'**
+  String get registerTitle;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'یک حساب آرک برای آیون بسازید.'**
+  String get registerSubtitle;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازیابی رمز'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotSubtitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایمیل یا شماره موبایل را بنویسید.'**
+  String get forgotSubtitle;
+
+  /// No description provided for @otpTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد ورود'**
+  String get otpTitle;
+
+  /// No description provided for @otpSubtitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد شش‌رقمی را وارد کنید.'**
+  String get otpSubtitle;
+
+  /// No description provided for @newPasswordTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'رمز تازه'**
+  String get newPasswordTitle;
+
+  /// No description provided for @newPasswordSubtitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'رمزی بگذارید که یادتان بماند.'**
+  String get newPasswordSubtitle;
+
+  /// No description provided for @identifierLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایمیل یا موبایل'**
+  String get identifierLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'رمز عبور'**
+  String get passwordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'رمز تازه'**
+  String get newPasswordLabel;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'تکرار رمز'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @firstNameLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'نام'**
+  String get firstNameLabel;
+
+  /// No description provided for @lastNameLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'نام خانوادگی'**
+  String get lastNameLabel;
+
+  /// No description provided for @captchaLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد تصویر'**
+  String get captchaLabel;
+
+  /// No description provided for @usePassword.
+  ///
+  /// In fa, this message translates to:
+  /// **'رمز عبور'**
+  String get usePassword;
+
+  /// No description provided for @useOtp.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد یک‌بارمصرف'**
+  String get useOtp;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'ادامه'**
+  String get continueLabel;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In fa, this message translates to:
+  /// **'عضویت'**
+  String get createAccount;
+
+  /// No description provided for @signIn.
+  ///
+  /// In fa, this message translates to:
+  /// **'ورود'**
+  String get signIn;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In fa, this message translates to:
+  /// **'رمز را فراموش کرده‌اید؟'**
+  String get forgotPassword;
+
+  /// No description provided for @noAccountPrompt.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب ندارید؟'**
+  String get noAccountPrompt;
+
+  /// No description provided for @hasAccountPrompt.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب دارید؟'**
+  String get hasAccountPrompt;
+
+  /// No description provided for @signOut.
+  ///
+  /// In fa, this message translates to:
+  /// **'خروج'**
+  String get signOut;
+
+  /// No description provided for @signedInGreeting.
+  ///
+  /// In fa, this message translates to:
+  /// **'سلام، {name}'**
+  String signedInGreeting(String name);
+
+  /// No description provided for @channelEmailHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد به ایمیل می‌آید.'**
+  String get channelEmailHint;
+
+  /// No description provided for @channelSmsHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد با پیامک می‌آید.'**
+  String get channelSmsHint;
+
+  /// No description provided for @otpUnavailable.
+  ///
+  /// In fa, this message translates to:
+  /// **'ورود با کد الان فعال نیست.'**
+  String get otpUnavailable;
+
+  /// No description provided for @resetMailSent.
+  ///
+  /// In fa, this message translates to:
+  /// **'اگر این شناسه در آرک باشد، پیام بازیابی فرستاده می‌شود.'**
+  String get resetMailSent;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In fa, this message translates to:
+  /// **'رمز عوض شد. حالا با رمز تازه وارد شوید.'**
+  String get passwordChanged;
+
+  /// No description provided for @backLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازگشت'**
+  String get backLabel;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال دوباره'**
+  String get resendCode;
+
+  /// No description provided for @refreshCaptcha.
+  ///
+  /// In fa, this message translates to:
+  /// **'تصویر تازه'**
+  String get refreshCaptcha;
+
+  /// No description provided for @errorRequired.
+  ///
+  /// In fa, this message translates to:
+  /// **'این را پر کنید.'**
+  String get errorRequired;
+
+  /// No description provided for @errorPasswordShort.
+  ///
+  /// In fa, this message translates to:
+  /// **'رمز باید حداقل ۸ کاراکتر باشد.'**
+  String get errorPasswordShort;
+
+  /// No description provided for @errorPasswordMismatch.
+  ///
+  /// In fa, this message translates to:
+  /// **'تکرار رمز یکسان نیست.'**
+  String get errorPasswordMismatch;
+
+  /// No description provided for @errorCodeLength.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد باید ۶ رقم باشد.'**
+  String get errorCodeLength;
+
+  /// No description provided for @errorCaptcha.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد تصویر درست نیست.'**
+  String get errorCaptcha;
+
+  /// No description provided for @errorCredentials.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایمیل، موبایل یا رمز درست نیست.'**
+  String get errorCredentials;
+
+  /// No description provided for @errorIdentifier.
+  ///
+  /// In fa, this message translates to:
+  /// **'ایمیل یا موبایل درست نیست.'**
+  String get errorIdentifier;
+
+  /// No description provided for @errorDisabled.
+  ///
+  /// In fa, this message translates to:
+  /// **'این حساب غیرفعال است.'**
+  String get errorDisabled;
+
+  /// No description provided for @errorRegistrationClosed.
+  ///
+  /// In fa, this message translates to:
+  /// **'عضویت الان بسته است.'**
+  String get errorRegistrationClosed;
+
+  /// No description provided for @errorEmailInUse.
+  ///
+  /// In fa, this message translates to:
+  /// **'این ایمیل قبلاً ثبت شده.'**
+  String get errorEmailInUse;
+
+  /// No description provided for @errorMobileInUse.
+  ///
+  /// In fa, this message translates to:
+  /// **'این شماره قبلاً ثبت شده.'**
+  String get errorMobileInUse;
+
+  /// No description provided for @errorOtp.
+  ///
+  /// In fa, this message translates to:
+  /// **'کد درست نیست یا منقضی شده.'**
+  String get errorOtp;
+
+  /// No description provided for @errorToken.
+  ///
+  /// In fa, this message translates to:
+  /// **'این کد دیگر معتبر نیست.'**
+  String get errorToken;
+
+  /// No description provided for @errorChannel.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال کد از این راه ممکن نیست.'**
+  String get errorChannel;
+
+  /// No description provided for @errorRateLimit.
+  ///
+  /// In fa, this message translates to:
+  /// **'درخواست‌ها زیاد شده. کمی بعد دوباره امتحان کنید.'**
+  String get errorRateLimit;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In fa, this message translates to:
+  /// **'اتصال به آرک برقرار نشد.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In fa, this message translates to:
+  /// **'انجام نشد. دوباره امتحان کنید.'**
+  String get errorGeneric;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'تنظیمات'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsGeneral.
+  ///
+  /// In fa, this message translates to:
+  /// **'عمومی'**
+  String get settingsGeneral;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In fa, this message translates to:
+  /// **'حساب'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsConversation.
+  ///
+  /// In fa, this message translates to:
+  /// **'گفتگو'**
+  String get settingsConversation;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'زبان'**
+  String get languageLabel;
+
+  /// No description provided for @appearanceLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'ظاهر'**
+  String get appearanceLabel;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In fa, this message translates to:
+  /// **'سیستم'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In fa, this message translates to:
+  /// **'روشن'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In fa, this message translates to:
+  /// **'تاریک'**
+  String get themeDark;
+
+  /// No description provided for @newChat.
+  ///
+  /// In fa, this message translates to:
+  /// **'گفتگوی تازه'**
+  String get newChat;
+
+  /// No description provided for @businessesLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'کسب‌وکار'**
+  String get businessesLabel;
+
+  /// No description provided for @recentsLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'اخیر'**
+  String get recentsLabel;
+
+  /// No description provided for @searchChats.
+  ///
+  /// In fa, this message translates to:
+  /// **'جستجو'**
+  String get searchChats;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'نام گفتگو'**
+  String get searchHint;
+
+  /// No description provided for @emptyChats.
+  ///
+  /// In fa, this message translates to:
+  /// **'هنوز گفتگویی نیست'**
+  String get emptyChats;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In fa, this message translates to:
+  /// **'چیزی پیدا نشد'**
+  String get nothingFound;
+
+  /// No description provided for @noBusinessTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'هنوز کسب‌وکاری ندارید'**
+  String get noBusinessTitle;
+
+  /// No description provided for @noBusinessBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'آیون روی یک کسب‌وکار آرک کار می‌کند. وقتی کسب‌وکاری به این حساب وصل باشد، گفتگو از همین‌جا شروع می‌شود.'**
+  String get noBusinessBody;
+
+  /// No description provided for @startTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'از کجا شروع کنیم؟'**
+  String get startTitle;
+
+  /// No description provided for @composerHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'بنویسید'**
+  String get composerHint;
+
+  /// No description provided for @sendLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارسال'**
+  String get sendLabel;
+
+  /// No description provided for @stopLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'توقف'**
+  String get stopLabel;
+
+  /// No description provided for @voiceLive.
+  ///
+  /// In fa, this message translates to:
+  /// **'گفتگوی صوتی'**
+  String get voiceLive;
+
+  /// No description provided for @voiceDictate.
+  ///
+  /// In fa, this message translates to:
+  /// **'دیکته'**
+  String get voiceDictate;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In fa, this message translates to:
+  /// **'میکروفون هنوز به این نسخه وصل نشده.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @voiceClose.
+  ///
+  /// In fa, this message translates to:
+  /// **'بستن'**
+  String get voiceClose;
+
+  /// No description provided for @groupToday.
+  ///
+  /// In fa, this message translates to:
+  /// **'امروز'**
+  String get groupToday;
+
+  /// No description provided for @groupYesterday.
+  ///
+  /// In fa, this message translates to:
+  /// **'دیروز'**
+  String get groupYesterday;
+
+  /// No description provided for @groupWeek.
+  ///
+  /// In fa, this message translates to:
+  /// **'این هفته'**
+  String get groupWeek;
+
+  /// No description provided for @groupOlder.
+  ///
+  /// In fa, this message translates to:
+  /// **'قدیمی‌تر'**
+  String get groupOlder;
+
+  /// No description provided for @deleteChat.
+  ///
+  /// In fa, this message translates to:
+  /// **'حذف گفتگو'**
+  String get deleteChat;
+
+  /// No description provided for @deleteChatConfirm.
+  ///
+  /// In fa, this message translates to:
+  /// **'این گفتگو حذف شود؟'**
+  String get deleteChatConfirm;
+
+  /// No description provided for @approvalTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای ادامه باید این کار تأیید شود.'**
+  String get approvalTitle;
+
+  /// No description provided for @approvalConfirm.
+  ///
+  /// In fa, this message translates to:
+  /// **'تأیید'**
+  String get approvalConfirm;
+
+  /// No description provided for @workingLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال انجام'**
+  String get workingLabel;
+
+  /// No description provided for @enterToSend.
+  ///
+  /// In fa, this message translates to:
+  /// **'Enter پیام را بفرستد'**
+  String get enterToSend;
+
+  /// No description provided for @enterToSendHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'اگر خاموش باشد، Enter خط تازه می‌سازد.'**
+  String get enterToSendHint;
+
+  /// No description provided for @suggestToday.
+  ///
+  /// In fa, this message translates to:
+  /// **'وضعیت امروز'**
+  String get suggestToday;
+
+  /// No description provided for @suggestTodayPrompt.
+  ///
+  /// In fa, this message translates to:
+  /// **'وضعیت امروز این کسب‌وکار را کوتاه بگو.'**
+  String get suggestTodayPrompt;
+
+  /// No description provided for @suggestBalances.
+  ///
+  /// In fa, this message translates to:
+  /// **'مانده‌ها'**
+  String get suggestBalances;
+
+  /// No description provided for @suggestBalancesPrompt.
+  ///
+  /// In fa, this message translates to:
+  /// **'چه کسانی ماندهٔ باز دارند؟'**
+  String get suggestBalancesPrompt;
+
+  /// No description provided for @suggestNext.
+  ///
+  /// In fa, this message translates to:
+  /// **'کار بعدی'**
+  String get suggestNext;
+
+  /// No description provided for @suggestNextPrompt.
+  ///
+  /// In fa, this message translates to:
+  /// **'مهم‌ترین کار امروز چیست؟'**
+  String get suggestNextPrompt;
+
+  /// No description provided for @retryLabel.
+  ///
+  /// In fa, this message translates to:
+  /// **'دوباره'**
+  String get retryLabel;
+
+  /// No description provided for @openMenu.
+  ///
+  /// In fa, this message translates to:
+  /// **'منو'**
+  String get openMenu;
+
+  /// No description provided for @packageTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'این کسب‌وکار پکیج ندارد'**
+  String get packageTitle;
+
+  /// No description provided for @packageBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'گفتگو با هوش مصنوعی برای این کسب‌وکار بسته است. با خرید، اگر کیف پول کم باشد فقط همان مبلغ کم از درگاه گرفته می‌شود و پکیج همان لحظه فعال می‌شود.'**
+  String get packageBody;
+
+  /// No description provided for @packageWallet.
+  ///
+  /// In fa, this message translates to:
+  /// **'موجودی کیف پول'**
+  String get packageWallet;
+
+  /// No description provided for @packageMonthly.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماهانه'**
+  String get packageMonthly;
+
+  /// No description provided for @packageYearly.
+  ///
+  /// In fa, this message translates to:
+  /// **'سالانه'**
+  String get packageYearly;
+
+  /// No description provided for @packagePerMonth.
+  ///
+  /// In fa, this message translates to:
+  /// **'در ماه'**
+  String get packagePerMonth;
+
+  /// No description provided for @packagePerYear.
+  ///
+  /// In fa, this message translates to:
+  /// **'در سال'**
+  String get packagePerYear;
+
+  /// No description provided for @packageFree.
+  ///
+  /// In fa, this message translates to:
+  /// **'رایگان'**
+  String get packageFree;
+
+  /// No description provided for @packageBuy.
+  ///
+  /// In fa, this message translates to:
+  /// **'خرید و فعال‌سازی'**
+  String get packageBuy;
+
+  /// No description provided for @packageBuying.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال خرید'**
+  String get packageBuying;
+
+  /// No description provided for @packagePaymentPending.
+  ///
+  /// In fa, this message translates to:
+  /// **'پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.'**
+  String get packagePaymentPending;
+
+  /// No description provided for @packageOpenPayment.
+  ///
+  /// In fa, this message translates to:
+  /// **'رفتن به درگاه'**
+  String get packageOpenPayment;
+
+  /// No description provided for @packagePaid.
+  ///
+  /// In fa, this message translates to:
+  /// **'پرداخت را انجام دادم'**
+  String get packagePaid;
+
+  /// No description provided for @packageNoGateway.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای این کسب‌وکار درگاه پرداختی فعال نیست.'**
+  String get packageNoGateway;
+
+  /// No description provided for @packageEmpty.
+  ///
+  /// In fa, this message translates to:
+  /// **'الان پلنی برای خرید نیست.'**
+  String get packageEmpty;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fa'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fa':
+      return AppLocalizationsFa();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,741 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:ion/auth/arc_config.dart';
+
+class WorkspaceException implements Exception {
+  WorkspaceException(this.code, this.message);
+
+  final String code;
+  final String message;
+}
+
+class IonBusiness {
+  const IonBusiness({required this.id, required this.name});
+
+  final int id;
+  final String name;
+
+  factory IonBusiness.fromJson(Map<String, dynamic> json) {
+    return IonBusiness(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: json['name']?.toString().trim() ?? '',
+    );
+  }
+}
+
+class IonConversation {
+  const IonConversation({
+    required this.id,
+    required this.title,
+    required this.businessId,
+    required this.updatedAt,
+  });
+
+  final int id;
+  final String title;
+  final int businessId;
+  final DateTime? updatedAt;
+
+  IonConversation copyWith({String? title, DateTime? updatedAt}) {
+    return IonConversation(
+      id: id,
+      title: title ?? this.title,
+      businessId: businessId,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  factory IonConversation.fromJson(Map<String, dynamic> json) {
+    return IonConversation(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      title: json['title']?.toString().trim() ?? '',
+      businessId: (json['business_id'] as num?)?.toInt() ?? 0,
+      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? '')?.toLocal(),
+    );
+  }
+}
+
+class IonMessage {
+  const IonMessage({
+    required this.role,
+    required this.content,
+    this.id,
+    this.pending = false,
+  });
+
+  final int? id;
+  final String role;
+  final String content;
+  final bool pending;
+
+  bool get fromUser => role == 'user';
+
+  IonMessage copyWith({String? content, bool? pending, int? id}) {
+    return IonMessage(
+      id: id ?? this.id,
+      role: role,
+      content: content ?? this.content,
+      pending: pending ?? this.pending,
+    );
+  }
+
+  factory IonMessage.fromJson(Map<String, dynamic> json) {
+    return IonMessage(
+      id: (json['id'] as num?)?.toInt(),
+      role: json['role']?.toString() ?? '',
+      content: json['content']?.toString() ?? '',
+    );
+  }
+}
+
+class IonAccess {
+  const IonAccess({required this.active, this.planName = ''});
+
+  final bool active;
+  final String planName;
+}
+
+class IonPlan {
+  const IonPlan({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.monthlyPrice,
+    required this.yearlyPrice,
+  });
+
+  final int id;
+  final String name;
+  final String description;
+  final double monthlyPrice;
+  final double yearlyPrice;
+
+  factory IonPlan.fromJson(Map<String, dynamic> json) {
+    final pricing = json['pricing_config'];
+    final subscription = pricing is Map ? pricing['subscription'] : null;
+    final prices = subscription is Map ? subscription : const {};
+    return IonPlan(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: json['name']?.toString().trim() ?? '',
+      description: json['description']?.toString().trim() ?? '',
+      monthlyPrice: _amount(prices['monthly_price']),
+      yearlyPrice: _amount(prices['yearly_price']),
+    );
+  }
+}
+
+class IonGateway {
+  const IonGateway({required this.id, required this.name});
+
+  final int id;
+  final String name;
+
+  factory IonGateway.fromJson(Map<String, dynamic> json) {
+    final name = json['display_name']?.toString().trim() ?? '';
+    return IonGateway(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      name: name.isEmpty ? (json['provider']?.toString() ?? '') : name,
+    );
+  }
+}
+
+class IonOffer {
+  const IonOffer({
+    required this.plans,
+    required this.balance,
+    required this.currency,
+    required this.gateways,
+  });
+
+  final List<IonPlan> plans;
+  final double balance;
+  final String currency;
+  final List<IonGateway> gateways;
+}
+
+class IonCheckout {
+  const IonCheckout({
+    required this.active,
+    this.paymentUrl = '',
+    this.amount = 0,
+    this.shortfall = 0,
+    this.currency = '',
+  });
+
+  final bool active;
+  final String paymentUrl;
+  final double amount;
+  final double shortfall;
+  final String currency;
+
+  factory IonCheckout.fromJson(Map<String, dynamic> json) {
+    return IonCheckout(
+      active: json['status']?.toString() == 'active',
+      paymentUrl: json['payment_url']?.toString() ?? '',
+      amount: _amount(json['amount']),
+      shortfall: _amount(json['shortfall']),
+      currency: json['currency']?.toString() ?? '',
+    );
+  }
+}
+
+double _amount(Object? value) {
+  if (value is num) return value.toDouble();
+  return double.tryParse(value?.toString() ?? '') ?? 0;
+}
+
+class IonSuggestion {
+  const IonSuggestion({
+    required this.label,
+    required this.prompt,
+    this.icon = '',
+  });
+
+  final String label;
+  final String prompt;
+  final String icon;
+
+  factory IonSuggestion.fromJson(Map<String, dynamic> json) {
+    return IonSuggestion(
+      label: json['label']?.toString().trim() ?? '',
+      prompt: json['prompt']?.toString().trim() ?? '',
+      icon: json['icon']?.toString() ?? '',
+    );
+  }
+}
+
+enum IonChatEventKind { delta, status, approval, error, done }
+
+class IonChatEvent {
+  const IonChatEvent._(this.kind, {this.text = '', this.needsApproval = false});
+
+  const IonChatEvent.delta(String text) : this._(IonChatEventKind.delta, text: text);
+
+  const IonChatEvent.status(String text) : this._(IonChatEventKind.status, text: text);
+
+  const IonChatEvent.approval() : this._(IonChatEventKind.approval, needsApproval: true);
+
+  const IonChatEvent.error(String text) : this._(IonChatEventKind.error, text: text);
+
+  const IonChatEvent.done({bool needsApproval = false})
+    : this._(IonChatEventKind.done, needsApproval: needsApproval);
+
+  final IonChatEventKind kind;
+  final String text;
+  final bool needsApproval;
+}
+
+/// بافر SSE. خطوطی که با `:` شروع می‌شوند پد پروکسی‌اند و دور ریخته می‌شوند.
+class SseBuffer {
+  String _pending = '';
+
+  List<IonChatEvent> add(String chunk) {
+    _pending += chunk.replaceAll('\r\n', '\n');
+    final events = <IonChatEvent>[];
+    while (true) {
+      final split = _pending.indexOf('\n\n');
+      if (split < 0) break;
+      final block = _pending.substring(0, split);
+      _pending = _pending.substring(split + 2);
+      final event = eventFromSseBlock(block);
+      if (event != null) events.add(event);
+    }
+    return events;
+  }
+}
+
+IonChatEvent? eventFromSseBlock(String block) {
+  final data = StringBuffer();
+  for (final line in block.split('\n')) {
+    if (line.startsWith('data:')) {
+      if (data.isNotEmpty) data.write('\n');
+      data.write(line.substring(5).trimLeft());
+    }
+  }
+  if (data.isEmpty) return null;
+  final Object? decoded;
+  try {
+    decoded = jsonDecode(data.toString());
+  } catch (_) {
+    return null;
+  }
+  if (decoded is! Map) return null;
+  return eventFromSseData(Map<String, dynamic>.from(decoded));
+}
+
+IonChatEvent? eventFromSseData(Map<String, dynamic> data) {
+  final type = data['type']?.toString();
+  if (type == 'heartbeat') return null;
+  if (type == 'error') {
+    return IonChatEvent.error(data['error']?.toString() ?? '');
+  }
+  if (type == 'tool_end' && data['approval_required'] == true) {
+    return const IonChatEvent.approval();
+  }
+  if (type == 'tool_start') {
+    return IonChatEvent.status(data['label']?.toString() ?? '');
+  }
+  if (type == 'status') {
+    return IonChatEvent.status(data['phase']?.toString() ?? '');
+  }
+  if (data['done'] == true) {
+    return IonChatEvent.done(needsApproval: data['awaiting_approval'] == true);
+  }
+  final content = data['content']?.toString() ?? '';
+  if (content.isNotEmpty) return IonChatEvent.delta(content);
+  return null;
+}
+
+abstract class WorkspaceApi {
+  Future<List<IonBusiness>> businesses({
+    required String apiKey,
+    required String languageCode,
+  });
+
+  Future<List<IonConversation>> conversations({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    String search = '',
+  });
+
+  Future<IonConversation> createConversation({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  });
+
+  Future<void> deleteConversation({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  });
+
+  Future<List<IonMessage>> messages({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  });
+
+  Future<List<IonSuggestion>> suggestions({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  });
+
+  Future<IonAccess> access({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  });
+
+  Future<IonOffer> offer({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  });
+
+  Future<IonCheckout> checkout({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int planId,
+    required String period,
+    int? gatewayId,
+  });
+
+  Stream<IonChatEvent> send({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String content,
+    bool approveWrites = false,
+  });
+}
+
+class ArcWorkspaceApi implements WorkspaceApi {
+  ArcWorkspaceApi({
+    http.Client? client,
+    this.baseUrl = arcApiBaseUrl,
+  }) : _client = client ?? http.Client();
+
+  final http.Client _client;
+  final String baseUrl;
+
+  @override
+  Future<List<IonBusiness>> businesses({
+    required String apiKey,
+    required String languageCode,
+  }) async {
+    final data = await _send(
+      method: 'POST',
+      path: '/api/v1/businesses/list',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      query: {
+        'take': '100',
+        'skip': '0',
+        'sort_by': 'created_at',
+        'sort_desc': 'true',
+      },
+    );
+    return _maps(data, 'items')
+        .map(IonBusiness.fromJson)
+        .where((business) => business.id > 0 && business.name.isNotEmpty)
+        .toList();
+  }
+
+  @override
+  Future<List<IonConversation>> conversations({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    String search = '',
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/chat/sessions',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {
+        'business_id': '$businessId',
+        'limit': '50',
+        'skip': '0',
+        if (search.trim().isNotEmpty) 'search': search.trim(),
+      },
+    );
+    return _maps(data)
+        .map(IonConversation.fromJson)
+        .where((conversation) => conversation.id > 0)
+        .toList();
+  }
+
+  @override
+  Future<IonConversation> createConversation({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    final data = await _send(
+      method: 'POST',
+      path: '/api/v1/ai/chat/sessions',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      body: {'business_id': businessId},
+    );
+    if (data is! Map) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    final conversation = IonConversation.fromJson(Map<String, dynamic>.from(data));
+    if (conversation.id <= 0) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    return conversation;
+  }
+
+  @override
+  Future<void> deleteConversation({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) {
+    return _send(
+      method: 'DELETE',
+      path: '/api/v1/ai/chat/sessions/$conversationId',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+    ).then((_) {});
+  }
+
+  @override
+  Future<List<IonMessage>> messages({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/chat/sessions/$conversationId/messages',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {'limit': '100', 'skip': '0'},
+    );
+    return _maps(data)
+        .map(IonMessage.fromJson)
+        .where(
+          (message) =>
+              (message.role == 'user' || message.role == 'assistant') &&
+              message.content.trim().isNotEmpty,
+        )
+        .toList();
+  }
+
+  @override
+  Future<List<IonSuggestion>> suggestions({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/chat/suggestions',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {'business_id': '$businessId'},
+    );
+    return _maps(data)
+        .map(IonSuggestion.fromJson)
+        .where((item) => item.label.isNotEmpty && item.prompt.isNotEmpty)
+        .take(3)
+        .toList();
+  }
+
+  @override
+  Future<IonAccess> access({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/subscription/current',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {'business_id': '$businessId'},
+    );
+    if (data is! Map) return const IonAccess(active: false);
+    final plan = data['plan'];
+    final name = plan is Map ? plan['name']?.toString().trim() ?? '' : '';
+    return IonAccess(active: data['is_active'] != false, planName: name);
+  }
+
+  @override
+  Future<IonOffer> offer({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    final plansData = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/subscription/plans',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {'business_id': '$businessId'},
+    );
+    final wallet = await _send(
+      method: 'GET',
+      path: '/api/v1/businesses/$businessId/wallet',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+    );
+    final gateways = await _send(
+      method: 'GET',
+      path: '/api/v1/businesses/$businessId/wallet/gateways',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+    );
+    final walletMap = wallet is Map ? Map<String, dynamic>.from(wallet) : const <String, dynamic>{};
+    final currency = walletMap['base_currency_symbol']?.toString().trim() ?? '';
+    return IonOffer(
+      plans: _maps(plansData, 'plans')
+          .map(IonPlan.fromJson)
+          .where((plan) => plan.id > 0 && plan.name.isNotEmpty)
+          .toList(),
+      balance: _amount(walletMap['available_balance']),
+      currency: currency.isEmpty
+          ? (walletMap['base_currency_code']?.toString() ?? '')
+          : currency,
+      gateways: _maps(gateways)
+          .map(IonGateway.fromJson)
+          .where((gateway) => gateway.id > 0 && gateway.name.isNotEmpty)
+          .toList(),
+    );
+  }
+
+  @override
+  Future<IonCheckout> checkout({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int planId,
+    required String period,
+    int? gatewayId,
+  }) async {
+    final data = await _send(
+      method: 'POST',
+      path: '/api/v1/ai/subscription/checkout',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      body: {
+        'plan_id': planId,
+        'business_id': businessId,
+        'period': period,
+        'gateway_id': gatewayId,
+      },
+    );
+    if (data is! Map) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    return IonCheckout.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  @override
+  Stream<IonChatEvent> send({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String content,
+    bool approveWrites = false,
+  }) async* {
+    final request = http.Request(
+      'POST',
+      _uri('/api/v1/ai/chat/sessions/$conversationId/messages', {
+        'stream': 'true',
+      }),
+    );
+    request.headers.addAll(
+      _headers(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: businessId,
+        accept: 'text/event-stream',
+      ),
+    );
+    request.body = jsonEncode({
+      'content': content,
+      'approve_writes': approveWrites,
+    });
+    final http.StreamedResponse response;
+    try {
+      response = await _client.send(request);
+    } catch (_) {
+      throw WorkspaceException('NETWORK', '');
+    }
+    if (response.statusCode >= 400) {
+      final body = await response.stream.bytesToString();
+      throw _errorFromBody(response.statusCode, body);
+    }
+    final buffer = SseBuffer();
+    try {
+      await for (final chunk in response.stream.transform(utf8.decoder)) {
+        for (final event in buffer.add(chunk)) {
+          yield event;
+        }
+      }
+    } catch (_) {
+      throw WorkspaceException('NETWORK', '');
+    }
+  }
+
+  Future<Object?> _send({
+    required String method,
+    required String path,
+    required String apiKey,
+    required String languageCode,
+    int? businessId,
+    Map<String, String>? query,
+    Map<String, Object?>? body,
+  }) async {
+    final request = http.Request(method, _uri(path, query));
+    request.headers.addAll(
+      _headers(apiKey: apiKey, languageCode: languageCode, businessId: businessId),
+    );
+    if (body != null) request.body = jsonEncode(body);
+    final http.StreamedResponse streamed;
+    try {
+      streamed = await _client.send(request).timeout(const Duration(seconds: 25));
+    } catch (_) {
+      throw WorkspaceException('NETWORK', '');
+    }
+    final response = await http.Response.fromStream(streamed);
+    Object? decoded;
+    try {
+      decoded = response.body.isEmpty ? const {} : jsonDecode(response.body);
+    } catch (_) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    if (decoded is! Map) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    final payload = Map<String, dynamic>.from(decoded);
+    if (response.statusCode >= 400 || payload['success'] == false) {
+      throw _errorFromPayload(response.statusCode, payload);
+    }
+    return payload['data'];
+  }
+
+  Uri _uri(String path, Map<String, String>? query) {
+    return Uri.parse('$baseUrl$path').replace(
+      queryParameters: query == null || query.isEmpty ? null : query,
+    );
+  }
+
+  Map<String, String> _headers({
+    required String apiKey,
+    required String languageCode,
+    int? businessId,
+    String accept = 'application/json',
+  }) {
+    return {
+      'Accept': accept,
+      'Content-Type': 'application/json',
+      'Accept-Language': languageCode,
+      'Authorization': 'ApiKey $apiKey',
+      'User-Agent': 'Ion/0.1.0',
+      if (businessId != null) 'X-Business-ID': '$businessId',
+    };
+  }
+
+  WorkspaceException _errorFromBody(int status, String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map) {
+        return _errorFromPayload(status, Map<String, dynamic>.from(decoded));
+      }
+    } catch (_) {}
+    return WorkspaceException(status == 401 ? 'UNAUTHORIZED' : 'HTTP_ERROR', '');
+  }
+
+  WorkspaceException _errorFromPayload(int status, Map<String, dynamic> payload) {
+    final error = payload['error'];
+    var code = status == 401 ? 'UNAUTHORIZED' : 'HTTP_ERROR';
+    var message = '';
+    if (error is Map) {
+      code = error['code']?.toString() ?? code;
+      message = error['message']?.toString() ?? '';
+    }
+    return WorkspaceException(code, message);
+  }
+}
+
+List<Map<String, dynamic>> _maps(Object? data, [String? key]) {
+  final Object? source;
+  if (key != null && data is Map && data[key] is List) {
+    source = data[key];
+  } else {
+    source = data;
+  }
+  if (source is! List) return const [];
+  return [
+    for (final item in source)
+      if (item is Map) Map<String, dynamic>.from(item),
+  ];
+}

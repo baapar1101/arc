@@ -770,6 +770,15 @@ def create_top_up_request(db: Session, business_id: int, user_id: int, payload: 
 	
 	# ذخیره user_id و اطلاعات کاربر در extra_info برای استفاده بعدی
 	extra_info_dict = {"created_by_user_id": user_id, "source": source}
+	checkout = payload.get("ai_checkout")
+	if isinstance(checkout, dict) and checkout.get("plan_id"):
+		period = "yearly" if str(checkout.get("period") or "") == "yearly" else "monthly"
+		extra_info_dict["ai_checkout"] = {
+			"plan_id": int(checkout["plan_id"]),
+			"period": period,
+			"user_id": int(checkout.get("user_id") or user_id),
+			"business_id": int(checkout.get("business_id") or business_id),
+		}
 	
 	if user:
 		# نام کامل کاربر (ترکیب first_name و last_name یا mobile)
@@ -879,6 +888,8 @@ def confirm_top_up(db: Session, tx_id: int, success: bool, external_ref: str | N
 		logger.info("confirm_top_up_already_finalized", tx_id=tx_id, status=tx.status)
 		tx.external_ref = external_ref or tx.external_ref
 		db.flush()
+		if (tx.status or "").lower() == "succeeded":
+			_finish_ai_checkout(db, tx)
 		return {"transaction_id": tx.id, "status": tx.status}
 	
 	account = _get_wallet_account_for_update(db, tx.business_id)
@@ -935,7 +946,29 @@ def confirm_top_up(db: Session, tx_id: int, success: bool, external_ref: str | N
 	tx.external_ref = external_ref
 	db.flush()
 	logger.info("confirm_top_up_completed", tx_id=tx_id, status=tx.status)
+	if success:
+		_finish_ai_checkout(db, tx)
 	return {"transaction_id": tx.id, "status": tx.status}
+
+
+def _finish_ai_checkout(db: Session, tx: WalletTransaction) -> None:
+	"""بعد از نشسته‌شدن شارژ، پکیجِ ثبت‌شده روی همان تراکنش را می‌خرد."""
+	try:
+		extra = json.loads(tx.extra_info or "{}") if tx.extra_info else {}
+	except Exception:
+		return
+	checkout = extra.get("ai_checkout")
+	if not isinstance(checkout, dict) or extra.get("ai_checkout_done"):
+		return
+	if (tx.status or "").lower() != "succeeded":
+		return
+	db.commit()
+	try:
+		from app.services.ai_plan_service import complete_ai_checkout
+
+		complete_ai_checkout(db, int(tx.id))
+	except Exception as ex:
+		logger.exception("ai_checkout_after_topup_failed", tx_id=tx.id, error=str(ex))
 
 
 def refund_transaction(db: Session, tx_id: int, amount: Decimal | None = None, reason: str | None = None) -> Dict[str, Any]:

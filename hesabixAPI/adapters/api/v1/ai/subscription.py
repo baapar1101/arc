@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from adapters.db.session import get_db
 from app.core.auth_dependency import get_current_user, AuthContext
 from app.core.responses import success_response, ApiError
-from app.services.ai_plan_service import subscribe_to_plan
+from app.services.ai_plan_service import checkout_ai_plan, subscribe_to_plan
 from app.services.ai.ai_model_service import (
     list_models_for_user,
     serialize_plan_for_user,
@@ -256,6 +256,36 @@ async def subscribe_to_plan_endpoint(
         response_data["payment"] = payment
 
     return success_response(response_data, request, "SUBSCRIPTION_CREATED")
+
+
+@router.post(
+    "/checkout",
+    summary="خرید پکیج همراه با شارژ کسری کیف پول",
+    description="اگر موجودی کافی باشد پکیج همان لحظه فعال می‌شود. وگرنه فقط مابه‌التفاوت از درگاه گرفته می‌شود و پس از تأیید پرداخت، پکیج خریده می‌شود.",
+)
+async def checkout_subscription(
+    request: Request,
+    plan_id: int = Body(..., embed=True),
+    business_id: Optional[int] = Body(None, embed=True),
+    period: str = Body("monthly", embed=True),
+    gateway_id: Optional[int] = Body(None, embed=True),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    effective_business_id = business_id or ctx.business_id
+    if not effective_business_id:
+        raise ApiError("BUSINESS_ID_REQUIRED", "BUSINESS_ID_REQUIRED", http_status=400)
+    if not ctx.can_access_business(int(effective_business_id)):
+        raise ApiError("FORBIDDEN", "FORBIDDEN", http_status=403)
+    result = checkout_ai_plan(
+        db=db,
+        user_id=ctx.get_user_id(),
+        business_id=int(effective_business_id),
+        plan_id=plan_id,
+        period=period,
+        gateway_id=gateway_id,
+    )
+    return success_response(result, request)
 
 
 @router.post(

@@ -283,6 +283,9 @@ function hesabix2_header_nav_tree() {
     $chatgpt = function_exists('hesabix2_fp_chatgpt_url')
         ? hesabix2_fp_chatgpt_url()
         : home_url('/chatgpt-hesabix/');
+    $ion = function_exists('hesabix2_ion_page_url')
+        ? hesabix2_ion_page_url()
+        : home_url('/ion/');
 
     $market_items = array();
     if (function_exists('hesabix2_is_woocommerce_active') && hesabix2_is_woocommerce_active() && function_exists('hesabix2_wc_shop_url')) {
@@ -295,6 +298,13 @@ function hesabix2_header_nav_tree() {
     }
 
     $tree = array(
+        array(
+            'id'    => 'ion',
+            'label' => __('آیون', 'hesabix2'),
+            'type'  => 'link',
+            'url'   => $ion,
+            'class' => 'hesabix-nav-link--ion',
+        ),
         array(
             'id'      => 'product',
             'label'   => __('محصول', 'hesabix2'),

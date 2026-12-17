@@ -1,0 +1,730 @@
+import 'package:ion/chat/rich_content.dart';
+import 'package:ion/l10n/generated/app_localizations.dart';
+import 'package:ion/settings/chat_preferences.dart';
+import 'package:ion/shell/business_picker.dart';
+import 'package:ion/shell/package_offer.dart';
+import 'package:ion/theme/ion_theme.dart';
+import 'package:ion/workspace/workspace_api.dart';
+import 'package:ion/workspace/workspace_controller.dart';
+import 'package:material_ui/material_ui.dart';
+
+const double _columnWidth = 720;
+
+class ChatColumn extends StatefulWidget {
+  const ChatColumn({
+    required this.workspace,
+    required this.chat,
+    required this.showMenu,
+    required this.onMenu,
+    super.key,
+  });
+
+  final WorkspaceController workspace;
+  final ChatPreferences chat;
+  final bool showMenu;
+  final VoidCallback onMenu;
+
+  @override
+  State<ChatColumn> createState() => _ChatColumnState();
+}
+
+class _ChatColumnState extends State<ChatColumn> {
+  final TextEditingController _input = TextEditingController();
+  final FocusNode _focus = FocusNode();
+  final ScrollController _scroll = ScrollController();
+  String _tail = '';
+
+  @override
+  void dispose() {
+    _input.dispose();
+    _focus.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(ChatColumn oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final messages = widget.workspace.messages;
+    final tail = messages.isEmpty ? '' : messages.last.content;
+    if (tail != _tail || oldWidget.workspace.status != widget.workspace.status) {
+      _tail = tail;
+      _stickToBottom();
+    }
+  }
+
+  void _stickToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _submit(String text) {
+    final value = text.trim();
+    if (value.isEmpty || widget.workspace.sending) return;
+    _input.clear();
+    widget.workspace.send(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final workspace = widget.workspace;
+    final scheme = Theme.of(context).colorScheme;
+    final heading = workspace.heading();
+
+    return ColoredBox(
+      color: scheme.surface,
+      child: Column(
+        children: [
+          if (widget.showMenu || heading.isNotEmpty)
+            _TopBar(
+              showMenu: widget.showMenu,
+              title: heading,
+              onMenu: widget.onMenu,
+            ),
+          Expanded(child: _body(l10n, workspace)),
+          if (workspace.needsApproval) _ApprovalBar(workspace: workspace, l10n: l10n),
+          if (workspace.hasBusiness && _notice(l10n, workspace) != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                _notice(l10n, workspace)!,
+                textAlign: TextAlign.center,
+                style: ionText(size: 13, color: scheme.error),
+              ),
+            ),
+          if (workspace.hasBusiness &&
+              workspace.packageActive &&
+              workspace.messages.isNotEmpty &&
+              workspace.voice == null)
+            _Composer(
+              workspace: workspace,
+              controller: _input,
+              focusNode: _focus,
+              chat: widget.chat,
+              sending: workspace.sending,
+              onSubmit: _submit,
+              onStop: workspace.stop,
+              onDictate: () => workspace.showVoice(VoiceMode.dictate),
+              onLive: () => workspace.showVoice(VoiceMode.live),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(AppLocalizations l10n, WorkspaceController workspace) {
+    if (workspace.loading && workspace.businesses.isEmpty) {
+      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    }
+    if (workspace.hasBusiness && workspace.packageResolved && !workspace.packageActive) {
+      return PackageOffer(workspace: workspace);
+    }
+    if (workspace.hasBusiness && !workspace.packageResolved && !workspace.loading) {
+      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    }
+    if (!workspace.hasBusiness) {
+      final failed = workspace.errorCode != null;
+      return _EmptyMessage(
+        title: failed ? l10n.errorGeneric : l10n.noBusinessTitle,
+        body: failed ? (_notice(l10n, workspace) ?? l10n.errorGeneric) : l10n.noBusinessBody,
+        actionLabel: failed ? l10n.retryLabel : null,
+        onAction: failed ? workspace.load : null,
+      );
+    }
+    if (workspace.voice != null) {
+      return _VoiceStage(
+        mode: workspace.voice!,
+        onClose: workspace.hideVoice,
+      );
+    }
+    if (workspace.loadingMessages) {
+      return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    }
+    if (workspace.messages.isEmpty) {
+      return _Home(
+        l10n: l10n,
+        workspace: workspace,
+        input: _input,
+        focusNode: _focus,
+        chat: widget.chat,
+        onSubmit: _submit,
+      );
+    }
+    return ListView.builder(
+      controller: _scroll,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      itemCount: workspace.messages.length + (workspace.sending ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index >= workspace.messages.length) {
+          return _StatusLine(label: _statusText(l10n, workspace.status));
+        }
+        return _Bubble(message: workspace.messages[index]);
+      },
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.showMenu,
+    required this.title,
+    required this.onMenu,
+  });
+
+  final bool showMenu;
+  final String title;
+  final VoidCallback onMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 56,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          children: [
+            if (showMenu)
+              IconButton(
+                key: const Key('open-sidebar'),
+                tooltip: AppLocalizations.of(context).openMenu,
+                onPressed: onMenu,
+                icon: Icon(Icons.menu_rounded, color: scheme.onSurface),
+              )
+            else
+              const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: ionText(size: 15, weight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(width: 48),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Home extends StatelessWidget {
+  const _Home({
+    required this.l10n,
+    required this.workspace,
+    required this.input,
+    required this.focusNode,
+    required this.chat,
+    required this.onSubmit,
+  });
+
+  final AppLocalizations l10n;
+  final WorkspaceController workspace;
+  final TextEditingController input;
+  final FocusNode focusNode;
+  final ChatPreferences chat;
+  final ValueChanged<String> onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final suggestions = workspace.suggestions.isEmpty
+        ? [
+            IonSuggestion(label: l10n.suggestToday, prompt: l10n.suggestTodayPrompt),
+            IonSuggestion(label: l10n.suggestBalances, prompt: l10n.suggestBalancesPrompt),
+            IonSuggestion(label: l10n.suggestNext, prompt: l10n.suggestNextPrompt),
+          ]
+        : workspace.suggestions;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 36),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _columnWidth),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      l10n.startTitle,
+                      textAlign: TextAlign.center,
+                      style: ionText(size: 28, weight: FontWeight.w600, height: 1.45),
+                    ),
+                    const SizedBox(height: 28),
+                    for (final suggestion in suggestions)
+                      _SuggestionRow(
+                        suggestion: suggestion,
+                        onTap: () => workspace.send(suggestion.prompt),
+                      ),
+                    const SizedBox(height: 20),
+                    _Composer(
+                      workspace: workspace,
+                      controller: input,
+                      focusNode: focusNode,
+                      chat: chat,
+                      sending: workspace.sending,
+                      onSubmit: onSubmit,
+                      onStop: workspace.stop,
+                      onDictate: () => workspace.showVoice(VoiceMode.dictate),
+                      onLive: () => workspace.showVoice(VoiceMode.live),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _EmptyMessage extends StatelessWidget {
+  const _EmptyMessage({
+    required this.title,
+    required this.body,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String body;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: ionText(size: 26, weight: FontWeight.w600, height: 1.45),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                body,
+                textAlign: TextAlign.center,
+                style: ionText(size: 15, color: scheme.onSurfaceVariant),
+              ),
+              if (actionLabel != null) ...[
+                const SizedBox(height: 16),
+                TextButton(onPressed: onAction, child: Text(actionLabel!)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SuggestionRow extends StatelessWidget {
+  const _SuggestionRow({required this.suggestion, required this.onTap});
+
+  final IonSuggestion suggestion;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Row(
+            children: [
+              Icon(_suggestionIcon(suggestion.icon), size: 20, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  suggestion.label,
+                  style: ionText(size: 16, color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Bubble extends StatelessWidget {
+  const _Bubble({required this.message});
+
+  final IonMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Align(
+        alignment: message.fromUser ? Alignment.centerRight : AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: message.fromUser ? 560 : _columnWidth,
+          ),
+          child: DecoratedBox(
+            decoration: message.fromUser
+                ? BoxDecoration(
+                    color: dark ? const Color(0xFF243044) : const Color(0xFFE7F0FE),
+                    borderRadius: BorderRadius.circular(18),
+                  )
+                : const BoxDecoration(),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: message.fromUser ? 16 : 4,
+                vertical: message.fromUser ? 12 : 4,
+              ),
+              child: message.fromUser
+                  ? SelectionArea(
+                      child: Text(message.content, style: ionText(size: 16, height: 1.75)),
+                    )
+                  : RichMessageView(text: message.content),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              style: ionText(size: 14, color: scheme.onSurfaceVariant),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ApprovalBar extends StatelessWidget {
+  const _ApprovalBar({required this.workspace, required this.l10n});
+
+  final WorkspaceController workspace;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _columnWidth),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.approvalTitle, style: ionText(size: 14)),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: workspace.sending
+                        ? null
+                        : () => workspace.send(l10n.approvalConfirm, approveWrites: true),
+                    child: Text(l10n.approvalConfirm),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Composer extends StatelessWidget {
+  const _Composer({
+    required this.workspace,
+    required this.controller,
+    required this.focusNode,
+    required this.chat,
+    required this.sending,
+    required this.onSubmit,
+    required this.onStop,
+    required this.onDictate,
+    required this.onLive,
+  });
+
+  final WorkspaceController workspace;
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final ChatPreferences chat;
+  final bool sending;
+  final ValueChanged<String> onSubmit;
+  final VoidCallback onStop;
+  final VoidCallback onDictate;
+  final VoidCallback onLive;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ListenableBuilder(
+      listenable: Listenable.merge([controller, chat]),
+      builder: (context, _) {
+        final hasText = controller.text.trim().isNotEmpty;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _columnWidth),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: dark ? scheme.surfaceContainerHighest : scheme.surface,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: scheme.outline),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 8, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (workspace.businesses.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 4, top: 2),
+                          child: BusinessPicker(workspace: workspace),
+                        ),
+                      Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          key: const Key('chat-input'),
+                          controller: controller,
+                          focusNode: focusNode,
+                          minLines: 1,
+                          maxLines: 6,
+                          textInputAction: chat.enterToSend
+                              ? TextInputAction.send
+                              : TextInputAction.newline,
+                          style: ionText(size: 16),
+                          onSubmitted: chat.enterToSend ? onSubmit : null,
+                          decoration: ionBareField(
+                            hint: l10n.composerHint,
+                            hintStyle: ionText(size: 16, color: scheme.onSurfaceVariant),
+                          ),
+                        ),
+                      ),
+                      if (sending)
+                        _RoundButton(
+                          key: const Key('chat-stop'),
+                          tooltip: l10n.stopLabel,
+                          icon: Icons.stop_rounded,
+                          filled: true,
+                          onTap: onStop,
+                        )
+                      else if (hasText)
+                        _RoundButton(
+                          key: const Key('chat-send'),
+                          tooltip: l10n.sendLabel,
+                          icon: Icons.arrow_upward_rounded,
+                          filled: true,
+                          onTap: () => onSubmit(controller.text),
+                        )
+                      else ...[
+                        _RoundButton(
+                          tooltip: l10n.voiceDictate,
+                          icon: Icons.mic_none_rounded,
+                          onTap: onDictate,
+                        ),
+                        _RoundButton(
+                          tooltip: l10n.voiceLive,
+                          icon: Icons.graphic_eq_rounded,
+                          filled: true,
+                          onTap: onLive,
+                        ),
+                      ],
+                    ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onTap,
+    this.filled = false,
+    super.key,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final background = filled ? scheme.primary : const Color(0x00000000);
+    final foreground = filled ? scheme.onPrimary : scheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4, left: 2, right: 2),
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: background,
+          shape: const CircleBorder(),
+            child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(icon, size: 20, color: foreground),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VoiceStage extends StatelessWidget {
+  const _VoiceStage({required this.mode, required this.onClose});
+
+  final VoiceMode mode;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final title = mode == VoiceMode.live ? l10n.voiceLive : l10n.voiceDictate;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title, style: ionText(size: 22, weight: FontWeight.w600, height: 1.45)),
+            const SizedBox(height: 28),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox(
+                width: 148,
+                height: 148,
+                child: Icon(
+                  mode == VoiceMode.live ? Icons.graphic_eq_rounded : Icons.mic_none_rounded,
+                  size: 48,
+                  color: scheme.onSurface,
+                ),
+              ),
+            ),
+            const SizedBox(height: 22),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Text(
+                l10n.voiceUnavailable,
+                textAlign: TextAlign.center,
+                style: ionText(size: 15, color: scheme.onSurfaceVariant),
+              ),
+            ),
+            const SizedBox(height: 18),
+            TextButton(onPressed: onClose, child: Text(l10n.voiceClose)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
+  final code = workspace.errorCode;
+  if (code == null || code.isEmpty) return null;
+  if (code == 'NETWORK') return l10n.errorNetwork;
+  final message = workspace.errorMessage?.trim() ?? '';
+  if (message.isNotEmpty && message != code) return message;
+  return l10n.errorGeneric;
+}
+
+String _statusText(AppLocalizations l10n, String? raw) {
+  final value = raw?.trim() ?? '';
+  if (value.isEmpty) return l10n.workingLabel;
+  if (RegExp(r'[\u0600-\u06FF]').hasMatch(value) || value.contains(' ')) return value;
+  return l10n.workingLabel;
+}
+
+IconData _suggestionIcon(String name) {
+  switch (name) {
+    case 'dashboard':
+      return Icons.dashboard_outlined;
+    case 'receipt':
+      return Icons.receipt_long_outlined;
+    case 'menu_book':
+      return Icons.menu_book_outlined;
+    case 'trending_up':
+      return Icons.trending_up_rounded;
+    default:
+      return Icons.chat_bubble_outline_rounded;
+  }
+}

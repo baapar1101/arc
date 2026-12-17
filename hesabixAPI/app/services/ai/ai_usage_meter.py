@@ -101,8 +101,9 @@ class AIUsageMeterMixin:
             cached_included_in_input=cached_included_in_input(provider_type),
         )
         
-        # دسترسی‌های سیستمی (اپراتور/سوپرادمین) بدون نیاز به اشتراک
-        if self.ctx.can_access_support_operator() or self.ctx.is_superadmin():
+        # بدون اشتراکِ همین کسب‌وکار، نقش سیستمی هم مصرف را رایگان نمی‌کند.
+        system_access = self.ctx.can_access_support_operator() or self.ctx.is_superadmin()
+        if system_access and (not getattr(self, "business_id", None) or self.subscription):
             return {
                 "payment_method": "free",
                 "cost": 0,

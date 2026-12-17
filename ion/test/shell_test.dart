@@ -1,0 +1,137 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ion/auth/auth_session.dart';
+import 'package:ion/locale/locale_controller.dart';
+import 'package:ion/main.dart';
+import 'package:ion/workspace/workspace_api.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fake_workspace_api.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  Future<FakeWorkspaceApi> show(WidgetTester tester, Size size) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final locales = LocaleController();
+    final session = AuthSession();
+    await Future.wait([locales.load(), session.load()]);
+    await session.signIn(apiKey: 'session-key', displayName: 'کاویان مرادی');
+    final workspace = FakeWorkspaceApi(
+      businessesResult: const [
+        IonBusiness(id: 3, name: 'فروشگاه نمونه'),
+      ],
+      conversationsResult: [
+        IonConversation(
+          id: 4,
+          title: 'اطلاعیه رونمایی',
+          businessId: 3,
+          updatedAt: DateTime.now(),
+        ),
+      ],
+      messagesResult: const [
+        IonMessage(role: 'user', content: 'لیست تیکت‌ها را بده'),
+        IonMessage(role: 'assistant', content: 'سه تیکت باز است.'),
+      ],
+      events: const [
+        IonChatEvent.status('در حال بررسی'),
+        IonChatEvent.delta('حاضر است'),
+        IonChatEvent.done(),
+      ],
+    );
+    await tester.pumpWidget(
+      IonApp(locales: locales, session: session, workspaceApi: workspace),
+    );
+    await tester.pumpAndSettle();
+    return workspace;
+  }
+
+  testWidgets('wide screen keeps the sidebar beside the chat', (tester) async {
+    final workspace = await show(tester, const Size(1280, 800));
+    expect(find.byKey(const Key('open-sidebar')), findsNothing);
+    expect(find.byKey(const Key('ion-sidebar')), findsOneWidget);
+    expect(find.text('فروشگاه نمونه'), findsOneWidget);
+    expect(find.text('اطلاعیه رونمایی'), findsOneWidget);
+    expect(find.text('از کجا شروع کنیم؟'), findsOneWidget);
+
+    await tester.tap(find.text('اطلاعیه رونمایی'));
+    await tester.pumpAndSettle();
+    expect(find.text('سه تیکت باز است.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('new-chat')));
+    await tester.pumpAndSettle();
+    expect(find.text('از کجا شروع کنیم؟'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('chat-input')), 'سلام');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('chat-send')));
+    await tester.pumpAndSettle();
+    expect(workspace.sent, ['سلام']);
+    expect(find.text('حاضر است'), findsOneWidget);
+  });
+
+  testWidgets('phone hides the sidebar behind the menu', (tester) async {
+    await show(tester, const Size(390, 844));
+    expect(find.byKey(const Key('open-sidebar')), findsOneWidget);
+    expect(find.text('از کجا شروع کنیم؟'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('open-sidebar')));
+    await tester.pumpAndSettle();
+    expect(find.text('فروشگاه نمونه'), findsOneWidget);
+    expect(find.text('اطلاعیه رونمایی'), findsOneWidget);
+  });
+
+  testWidgets('a business without a package offers purchase instead of chat', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final locales = LocaleController();
+    final session = AuthSession();
+    await Future.wait([locales.load(), session.load()]);
+    await session.signIn(apiKey: 'session-key', displayName: 'کاویان مرادی');
+    final workspace = FakeWorkspaceApi(
+      packageActive: false,
+      businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
+      plans: const [
+        IonPlan(
+          id: 7,
+          name: 'پلن پایه',
+          description: 'گفتگوی ماهانه',
+          monthlyPrice: 50000,
+          yearlyPrice: 0,
+        ),
+      ],
+      balance: 10000,
+      currency: 'ریال',
+      gateways: const [IonGateway(id: 2, name: 'زرین‌پال')],
+      checkoutResult: const IonCheckout(
+        active: false,
+        paymentUrl: 'https://pay.example/checkout',
+        amount: 50000,
+        shortfall: 40000,
+      ),
+    );
+    await tester.pumpWidget(
+      IonApp(locales: locales, session: session, workspaceApi: workspace),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('این کسب‌وکار پکیج ندارد'), findsOneWidget);
+    expect(find.byKey(const Key('chat-input')), findsNothing);
+    expect(find.text('پلن پایه'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('package-buy')));
+    await tester.pumpAndSettle();
+    expect(workspace.purchased, [7]);
+    expect(workspace.sent, isEmpty);
+    expect(find.text('پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.'), findsOneWidget);
+  });
+}

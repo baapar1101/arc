@@ -460,8 +460,10 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
             }
         self._validate_request_model_if_set()
 
-        # دسترسی‌های سیستمی (اپراتور/سوپرادمین) بدون نیاز به اشتراک
-        if self.ctx.can_access_support_operator() or self.ctx.is_superadmin():
+        # دسترسی سیستمی فقط وقتی کسب‌وکار انتخاب نشده، یا همان کسب‌وکار اشتراک فعال دارد.
+        # انتخاب یک کسب‌وکار بدون پکیج، حتی برای سوپرادمین، استفاده را باز نمی‌کند.
+        system_access = self.ctx.can_access_support_operator() or self.ctx.is_superadmin()
+        if system_access and (not self.business_id or self.subscription):
             fce = bool(getattr(self.config, "function_calling_enabled", True)) if self.config else True
             return {
                 "can_use": True,

@@ -1,0 +1,364 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Persian (`fa`).
+class AppLocalizationsFa extends AppLocalizations {
+  AppLocalizationsFa([String locale = 'fa']) : super(locale);
+
+  @override
+  String get appTitle => 'آیون';
+
+  @override
+  String get homeMessage =>
+      'آیون روی آرک ساخته می‌شود. زبان برنامه را از همین‌جا عوض کنید.';
+
+  @override
+  String get languageName => 'فارسی';
+
+  @override
+  String get welcomeTitle => 'خوش آمدید';
+
+  @override
+  String get welcomeSubtitle => 'با حساب حسابیکس آرک وارد شوید.';
+
+  @override
+  String get registerTitle => 'ساخت حساب';
+
+  @override
+  String get registerSubtitle => 'یک حساب آرک برای آیون بسازید.';
+
+  @override
+  String get forgotTitle => 'بازیابی رمز';
+
+  @override
+  String get forgotSubtitle => 'ایمیل یا شماره موبایل را بنویسید.';
+
+  @override
+  String get otpTitle => 'کد ورود';
+
+  @override
+  String get otpSubtitle => 'کد شش‌رقمی را وارد کنید.';
+
+  @override
+  String get newPasswordTitle => 'رمز تازه';
+
+  @override
+  String get newPasswordSubtitle => 'رمزی بگذارید که یادتان بماند.';
+
+  @override
+  String get identifierLabel => 'ایمیل یا موبایل';
+
+  @override
+  String get passwordLabel => 'رمز عبور';
+
+  @override
+  String get newPasswordLabel => 'رمز تازه';
+
+  @override
+  String get confirmPasswordLabel => 'تکرار رمز';
+
+  @override
+  String get firstNameLabel => 'نام';
+
+  @override
+  String get lastNameLabel => 'نام خانوادگی';
+
+  @override
+  String get captchaLabel => 'کد تصویر';
+
+  @override
+  String get usePassword => 'رمز عبور';
+
+  @override
+  String get useOtp => 'کد یک‌بارمصرف';
+
+  @override
+  String get continueLabel => 'ادامه';
+
+  @override
+  String get createAccount => 'عضویت';
+
+  @override
+  String get signIn => 'ورود';
+
+  @override
+  String get forgotPassword => 'رمز را فراموش کرده‌اید؟';
+
+  @override
+  String get noAccountPrompt => 'حساب ندارید؟';
+
+  @override
+  String get hasAccountPrompt => 'حساب دارید؟';
+
+  @override
+  String get signOut => 'خروج';
+
+  @override
+  String signedInGreeting(String name) {
+    return 'سلام، $name';
+  }
+
+  @override
+  String get channelEmailHint => 'کد به ایمیل می‌آید.';
+
+  @override
+  String get channelSmsHint => 'کد با پیامک می‌آید.';
+
+  @override
+  String get otpUnavailable => 'ورود با کد الان فعال نیست.';
+
+  @override
+  String get resetMailSent =>
+      'اگر این شناسه در آرک باشد، پیام بازیابی فرستاده می‌شود.';
+
+  @override
+  String get passwordChanged => 'رمز عوض شد. حالا با رمز تازه وارد شوید.';
+
+  @override
+  String get backLabel => 'بازگشت';
+
+  @override
+  String get resendCode => 'ارسال دوباره';
+
+  @override
+  String get refreshCaptcha => 'تصویر تازه';
+
+  @override
+  String get errorRequired => 'این را پر کنید.';
+
+  @override
+  String get errorPasswordShort => 'رمز باید حداقل ۸ کاراکتر باشد.';
+
+  @override
+  String get errorPasswordMismatch => 'تکرار رمز یکسان نیست.';
+
+  @override
+  String get errorCodeLength => 'کد باید ۶ رقم باشد.';
+
+  @override
+  String get errorCaptcha => 'کد تصویر درست نیست.';
+
+  @override
+  String get errorCredentials => 'ایمیل، موبایل یا رمز درست نیست.';
+
+  @override
+  String get errorIdentifier => 'ایمیل یا موبایل درست نیست.';
+
+  @override
+  String get errorDisabled => 'این حساب غیرفعال است.';
+
+  @override
+  String get errorRegistrationClosed => 'عضویت الان بسته است.';
+
+  @override
+  String get errorEmailInUse => 'این ایمیل قبلاً ثبت شده.';
+
+  @override
+  String get errorMobileInUse => 'این شماره قبلاً ثبت شده.';
+
+  @override
+  String get errorOtp => 'کد درست نیست یا منقضی شده.';
+
+  @override
+  String get errorToken => 'این کد دیگر معتبر نیست.';
+
+  @override
+  String get errorChannel => 'ارسال کد از این راه ممکن نیست.';
+
+  @override
+  String get errorRateLimit =>
+      'درخواست‌ها زیاد شده. کمی بعد دوباره امتحان کنید.';
+
+  @override
+  String get errorNetwork => 'اتصال به آرک برقرار نشد.';
+
+  @override
+  String get errorGeneric => 'انجام نشد. دوباره امتحان کنید.';
+
+  @override
+  String get settingsTitle => 'تنظیمات';
+
+  @override
+  String get settingsGeneral => 'عمومی';
+
+  @override
+  String get settingsAccount => 'حساب';
+
+  @override
+  String get settingsConversation => 'گفتگو';
+
+  @override
+  String get languageLabel => 'زبان';
+
+  @override
+  String get appearanceLabel => 'ظاهر';
+
+  @override
+  String get themeSystem => 'سیستم';
+
+  @override
+  String get themeLight => 'روشن';
+
+  @override
+  String get themeDark => 'تاریک';
+
+  @override
+  String get newChat => 'گفتگوی تازه';
+
+  @override
+  String get businessesLabel => 'کسب‌وکار';
+
+  @override
+  String get recentsLabel => 'اخیر';
+
+  @override
+  String get searchChats => 'جستجو';
+
+  @override
+  String get searchHint => 'نام گفتگو';
+
+  @override
+  String get emptyChats => 'هنوز گفتگویی نیست';
+
+  @override
+  String get nothingFound => 'چیزی پیدا نشد';
+
+  @override
+  String get noBusinessTitle => 'هنوز کسب‌وکاری ندارید';
+
+  @override
+  String get noBusinessBody =>
+      'آیون روی یک کسب‌وکار آرک کار می‌کند. وقتی کسب‌وکاری به این حساب وصل باشد، گفتگو از همین‌جا شروع می‌شود.';
+
+  @override
+  String get startTitle => 'از کجا شروع کنیم؟';
+
+  @override
+  String get composerHint => 'بنویسید';
+
+  @override
+  String get sendLabel => 'ارسال';
+
+  @override
+  String get stopLabel => 'توقف';
+
+  @override
+  String get voiceLive => 'گفتگوی صوتی';
+
+  @override
+  String get voiceDictate => 'دیکته';
+
+  @override
+  String get voiceUnavailable => 'میکروفون هنوز به این نسخه وصل نشده.';
+
+  @override
+  String get voiceClose => 'بستن';
+
+  @override
+  String get groupToday => 'امروز';
+
+  @override
+  String get groupYesterday => 'دیروز';
+
+  @override
+  String get groupWeek => 'این هفته';
+
+  @override
+  String get groupOlder => 'قدیمی‌تر';
+
+  @override
+  String get deleteChat => 'حذف گفتگو';
+
+  @override
+  String get deleteChatConfirm => 'این گفتگو حذف شود؟';
+
+  @override
+  String get approvalTitle => 'برای ادامه باید این کار تأیید شود.';
+
+  @override
+  String get approvalConfirm => 'تأیید';
+
+  @override
+  String get workingLabel => 'در حال انجام';
+
+  @override
+  String get enterToSend => 'Enter پیام را بفرستد';
+
+  @override
+  String get enterToSendHint => 'اگر خاموش باشد، Enter خط تازه می‌سازد.';
+
+  @override
+  String get suggestToday => 'وضعیت امروز';
+
+  @override
+  String get suggestTodayPrompt => 'وضعیت امروز این کسب‌وکار را کوتاه بگو.';
+
+  @override
+  String get suggestBalances => 'مانده‌ها';
+
+  @override
+  String get suggestBalancesPrompt => 'چه کسانی ماندهٔ باز دارند؟';
+
+  @override
+  String get suggestNext => 'کار بعدی';
+
+  @override
+  String get suggestNextPrompt => 'مهم‌ترین کار امروز چیست؟';
+
+  @override
+  String get retryLabel => 'دوباره';
+
+  @override
+  String get openMenu => 'منو';
+
+  @override
+  String get packageTitle => 'این کسب‌وکار پکیج ندارد';
+
+  @override
+  String get packageBody =>
+      'گفتگو با هوش مصنوعی برای این کسب‌وکار بسته است. با خرید، اگر کیف پول کم باشد فقط همان مبلغ کم از درگاه گرفته می‌شود و پکیج همان لحظه فعال می‌شود.';
+
+  @override
+  String get packageWallet => 'موجودی کیف پول';
+
+  @override
+  String get packageMonthly => 'ماهانه';
+
+  @override
+  String get packageYearly => 'سالانه';
+
+  @override
+  String get packagePerMonth => 'در ماه';
+
+  @override
+  String get packagePerYear => 'در سال';
+
+  @override
+  String get packageFree => 'رایگان';
+
+  @override
+  String get packageBuy => 'خرید و فعال‌سازی';
+
+  @override
+  String get packageBuying => 'در حال خرید';
+
+  @override
+  String get packagePaymentPending =>
+      'پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.';
+
+  @override
+  String get packageOpenPayment => 'رفتن به درگاه';
+
+  @override
+  String get packagePaid => 'پرداخت را انجام دادم';
+
+  @override
+  String get packageNoGateway => 'برای این کسب‌وکار درگاه پرداختی فعال نیست.';
+
+  @override
+  String get packageEmpty => 'الان پلنی برای خرید نیست.';
+}

@@ -396,6 +396,7 @@ function hesabix2_page_templates( $templates ) {
     $templates['page-windows.php']         = __( 'اپلیکیشن ویندوز', 'hesabix2' );
     $templates['page-helo-hesabix.php']    = __( 'مهاجرت از هلو به حسابیکس', 'hesabix2' );
     $templates['page-brand.php']           = __( 'دستورالعمل برند', 'hesabix2' );
+    $templates['page-ion.php']             = __( 'آیون — نسل جدید حسابیکس', 'hesabix2' );
     return $templates;
 }
 add_filter( 'theme_page_templates', 'hesabix2_page_templates' );
@@ -439,6 +440,8 @@ function hesabix2_auth_body_class( $classes ) {
             $classes[] = 'hesabix2-helo-page';
         } elseif ( $slug === 'page-brand.php' ) {
             $classes[] = 'hesabix2-brand-page';
+        } elseif ( $slug === 'page-ion.php' ) {
+            $classes[] = 'hesabix2-ion-page';
         }
     }
     return $classes;
@@ -801,6 +804,12 @@ if ( is_readable( $hesabix2_portal ) ) {
 $hesabix2_contact = get_template_directory() . '/inc/contact-messages.php';
 if ( is_readable( $hesabix2_contact ) ) {
 	require_once $hesabix2_contact;
+}
+
+/** آیون — معرفی و رزرو نسخهٔ اولیه */
+$hesabix2_ion = get_template_directory() . '/inc/ion.php';
+if ( is_readable( $hesabix2_ion ) ) {
+	require_once $hesabix2_ion;
 }
 
 /** دانشنامه MediaWiki */

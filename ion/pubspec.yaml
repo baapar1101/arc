@@ -1,0 +1,44 @@
+name: ion
+description: "Ion, the next Hesabix app on Arc."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.6.0
+  material_ui: ^1.1.0
+  shared_preferences: ^2.5.3
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/brand/ion.png
+  fonts:
+    - family: YekanBakhFaNum
+      fonts:
+        - asset: assets/fonts/YekanBakhFaNum-Thin.ttf
+          weight: 100
+        - asset: assets/fonts/YekanBakhFaNum-Light.ttf
+          weight: 300
+        - asset: assets/fonts/YekanBakhFaNum-Regular.ttf
+        - asset: assets/fonts/YekanBakhFaNum-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/YekanBakhFaNum-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/YekanBakhFaNum-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/YekanBakhFaNum-Black.ttf
+          weight: 900

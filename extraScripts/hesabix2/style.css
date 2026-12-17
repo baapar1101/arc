@@ -716,6 +716,26 @@ a:focus {
     color: #dc2626 !important;
     background: rgba(239, 68, 68, 0.1);
 }
+.hesabix-header-nav__link.hesabix-nav-link--ion,
+.hesabix-mobile-link.hesabix-nav-link--ion,
+body.home .hesabix-header-nav__link.hesabix-nav-link--ion,
+body.front-page .hesabix-header-nav__link.hesabix-nav-link--ion {
+    color: #042033 !important;
+    background: linear-gradient(100deg, #67e8f9, #ddd6fe) !important;
+    font-weight: 800;
+}
+.hesabix-header-nav__link.hesabix-nav-link--ion:hover,
+.hesabix-mobile-link.hesabix-nav-link--ion:hover,
+body.home .hesabix-header-nav__link.hesabix-nav-link--ion:hover,
+body.front-page .hesabix-header-nav__link.hesabix-nav-link--ion:hover {
+    color: #042033 !important;
+    background: linear-gradient(100deg, #a5f3fc, #e9d5ff) !important;
+}
+.hesabix-mobile-link.hesabix-nav-link--ion {
+    margin: 0.35rem 0.75rem;
+    justify-content: center;
+    border-radius: 999px;
+}
 
 /* دراپ‌داون و مگامنو */
 .hesabix-header-dropdown {

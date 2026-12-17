@@ -23,6 +23,10 @@ function hesabix2_footer_quick_links() {
 
     $links = array(
         array(
+            'label' => 'آیون — نسخهٔ اولیه',
+            'url'   => function_exists('hesabix2_ion_page_url') ? hesabix2_ion_page_url() : home_url('/ion/'),
+        ),
+        array(
             'label' => 'امکانات پلتفرم',
             'url'   => $mod ? $mod('platform') : $home . '#features',
         ),
