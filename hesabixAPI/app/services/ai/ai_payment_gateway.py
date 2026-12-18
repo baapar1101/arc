@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from adapters.db.models.payment_gateway import PaymentGateway
 from adapters.db.models.ai_user_billing import AIUserPaymentSession
+from app.core.payment_http import payment_verify_http_client
 from app.core.responses import ApiError
 from app.core.settings import get_settings
 from app.services.parsian_gateway import (
@@ -28,6 +29,7 @@ from app.services.parsian_gateway import (
 	sale_payment_request,
 )
 from app.services.payment_service import (
+	_BITPAY_ERROR_MESSAGES,
 	_BITPAY_WIRE_MAX,
 	_BITPAY_WIRE_MIN,
 	_bitpay_amount_unit,
@@ -41,6 +43,14 @@ logger = logging.getLogger(__name__)
 class InitiateResult:
 	payment_url: str
 	external_ref: str
+
+
+def _gateway_http_client(timeout: float = 15.0) -> httpx.Client:
+	return httpx.Client(timeout=timeout)
+
+
+def _gateway_verify_http_client(timeout: float = 15.0) -> httpx.Client:
+	return payment_verify_http_client(timeout=timeout)
 
 
 def _load_config(gw: PaymentGateway) -> Dict[str, Any]:
@@ -228,7 +238,7 @@ def verify_ai_gateway_payment(
 	if not session:
 		raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
 
-	# Idempotent
+	# Idempotent after a successful verify. Failed sessions can be retried.
 	if session.status == "paid":
 		return {
 			"session_id": session.id,
@@ -304,7 +314,7 @@ def _initiate_zarinpal(
 	}
 	authority: Optional[str] = None
 	try:
-		with httpx.Client(timeout=15.0) as client:
+		with _gateway_http_client() as client:
 			resp = client.post(
 				api_v4_url,
 				json=payload,
@@ -346,7 +356,7 @@ def _verify_zarinpal(
 		v4_domain = "https://sandbox.zarinpal.com" if gw.is_sandbox else "https://payment.zarinpal.com"
 		verify_url = f"{v4_domain}/pg/v4/payment/verify.json"
 		try:
-			with httpx.Client(timeout=15.0) as client:
+			with _gateway_verify_http_client() as client:
 				resp = client.post(
 					verify_url,
 					json={
@@ -484,11 +494,12 @@ def _initiate_bitpay(
 		data["email"] = str(user_email)
 
 	id_get: Optional[str] = None
+	response_text = ""
 	try:
-		with httpx.Client(timeout=15.0) as client:
+		with _gateway_http_client() as client:
 			resp = client.post(gateway_send_url, data=data)
-			text = resp.text.strip()
-			id_get_int = int(text)
+			response_text = resp.text.strip()
+			id_get_int = int(response_text)
 			if id_get_int > 0:
 				id_get = str(id_get_int)
 	except Exception as ex:
@@ -499,7 +510,14 @@ def _initiate_bitpay(
 		id_get = f"TEST-BITPAY-{session.id}"
 
 	if not id_get:
-		raise ApiError("GATEWAY_INIT_FAILED", "GATEWAY_INIT_FAILED", http_status=502)
+		error_msg = "امکان ایجاد تراکنش در بیت‌پی نیست"
+		try:
+			err_code = int(response_text)
+			if err_code < 0:
+				error_msg = _BITPAY_ERROR_MESSAGES.get(err_code, f"خطای بیت‌پی (کد {err_code})")
+		except ValueError:
+			pass
+		raise ApiError("GATEWAY_INIT_FAILED", error_msg, http_status=502)
 
 	payment_url = f"{base_url}/gateway-{id_get}-get"
 	return InitiateResult(payment_url=payment_url, external_ref=id_get)
@@ -511,8 +529,10 @@ def _verify_bitpay(
 	cfg: Dict[str, Any],
 	params: Dict[str, Any],
 ) -> Tuple[bool, Optional[str], Optional[Any], Dict[str, Any]]:
-	trans_id = str(params.get("trans_id") or params.get("id_get") or session.external_ref or "").strip()
-	id_get = str(params.get("id_get") or session.external_ref or "").strip()
+	trans_id = str(params.get("trans_id") or params.get("id_trans") or "").strip()
+	id_get = str(params.get("id_get") or params.get("get_id") or session.external_ref or "").strip()
+	if not trans_id:
+		trans_id = id_get
 	payload: Dict[str, Any] = {"trans_id": trans_id, "id_get": id_get, "raw": dict(params)}
 	success = False
 	ref_id = trans_id or None
@@ -523,7 +543,7 @@ def _verify_bitpay(
 		base_url = "https://bitpay.ir/payment-test" if gw.is_sandbox else "https://bitpay.ir/payment"
 		verify_url = f"{base_url}/gateway-result-second"
 		try:
-			with httpx.Client(timeout=15.0) as client:
+			with _gateway_verify_http_client() as client:
 				resp = client.post(
 					verify_url,
 					data={
@@ -533,11 +553,14 @@ def _verify_bitpay(
 						"json": 1,
 					},
 				)
-				data = resp.json() if resp.content else {}
+				try:
+					data = resp.json() if resp.content else {}
+				except Exception:
+					data = {}
 				payload["verify"] = data
-				# status 1 = success typical for bitpay
 				st = data.get("status") if isinstance(data, dict) else None
-				success = str(st) in ("1", "OK", "ok")
+				# 1 = paid, 11 = already verified
+				success = str(st) in ("1", "11", "OK", "ok")
 		except Exception as ex:
 			logger.warning("ai_bitpay_verify_failed session=%s err=%s", session.id, ex)
 			success = False

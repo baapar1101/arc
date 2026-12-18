@@ -3234,7 +3234,7 @@ msgid "GATEWAY_DISABLED"
 msgstr "بوابة الدفع معطّلة"
 
 msgid "GATEWAY_INIT_FAILED"
-msgstr "تعذّر إنشاء معاملة في زارين بال"
+msgstr "تعذّر إنشاء معاملة في بوابة الدفع"
 
 msgid "GATEWAY_NOT_CONFIGURED"
 msgstr "يلزم اختيار بوابة لتفعيل الخدمة"

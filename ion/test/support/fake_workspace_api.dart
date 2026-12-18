@@ -16,6 +16,7 @@ class FakeWorkspaceApi implements WorkspaceApi {
     this.currency = '',
     this.gateways = const [],
     this.checkoutResult = const IonCheckout(active: true),
+    this.checkoutDelay = Duration.zero,
   });
 
   List<IonBusiness> businessesResult;
@@ -31,6 +32,7 @@ class FakeWorkspaceApi implements WorkspaceApi {
   String currency;
   List<IonGateway> gateways;
   IonCheckout checkoutResult;
+  Duration checkoutDelay;
   String transcript = 'سلام از صدا';
   final sent = <String>[];
   String lastExecutionMode = '';
@@ -141,6 +143,9 @@ class FakeWorkspaceApi implements WorkspaceApi {
     int? gatewayId,
   }) async {
     purchased.add(planId);
+    if (checkoutDelay > Duration.zero) {
+      await Future<void>.delayed(checkoutDelay);
+    }
     if (checkoutResult.active) packageActive = true;
     return checkoutResult;
   }

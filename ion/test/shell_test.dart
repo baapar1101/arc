@@ -124,6 +124,67 @@ void main() {
     expect(workspace.sent, isEmpty);
   });
 
+  testWidgets('upgrade checkout shows loading and then the payment step', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final locales = LocaleController();
+    final session = AuthSession();
+    await Future.wait([locales.load(), session.load()]);
+    await session.signIn(apiKey: 'session-key', displayName: 'کاویان مرادی');
+    final workspace = FakeWorkspaceApi(
+      businessesResult: const [IonBusiness(id: 3, name: 'فروشگاه نمونه')],
+      plans: const [
+        IonPlan(
+          id: 4,
+          name: 'Go',
+          description: 'پلن Go',
+          monthlyPrice: 2500000,
+          yearlyPrice: 25000000,
+        ),
+      ],
+      gateways: const [IonGateway(id: 3, name: 'بیت پی')],
+      checkoutDelay: const Duration(milliseconds: 40),
+      checkoutResult: const IonCheckout(
+        active: false,
+        paymentUrl: 'https://pay.example/checkout',
+        amount: 2500000,
+      ),
+    );
+    await tester.pumpWidget(
+      IonApp(
+        locales: locales,
+        session: session,
+        workspaceApi: workspace,
+        messengerApi: FakeMessengerApi(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('upgrade-banner-action')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('package-buy')));
+    await tester.pump();
+    expect(find.text('در حال خرید'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    await tester.pumpAndSettle();
+    expect(workspace.purchased, [4]);
+    expect(find.text('پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.'), findsOneWidget);
+    expect(find.byKey(const Key('package-open-payment')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('package-paid')));
+    await tester.pumpAndSettle();
+    expect(workspace.purchased, [4]);
+    expect(find.text('هنوز پرداخت تأیید نشده است. اگر مبلغ کم شده، کمی بعد دوباره بررسی کنید.'), findsOneWidget);
+
+    workspace.packageActive = true;
+    workspace.packageSource = 'paid';
+    await tester.tap(find.byKey(const Key('package-paid')));
+    await tester.pumpAndSettle();
+    expect(workspace.purchased, [4]);
+    expect(find.byKey(const Key('package-buy')), findsNothing);
+  });
+
   testWidgets('phone hides the sidebar behind the menu', (tester) async {
     await show(tester, const Size(390, 844));
     expect(find.byKey(const Key('open-sidebar')), findsOneWidget);

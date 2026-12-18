@@ -15,6 +15,7 @@ from xml.sax.saxutils import escape as xml_escape
 import httpx
 
 from app.core.i18n import DEFAULT_LOCALE, apply_format, get_translator
+from app.core.payment_http import payment_verify_http_client
 
 logger = logging.getLogger(__name__)
 
@@ -288,13 +289,18 @@ def parse_confirm_response(raw: str) -> ParsianConfirmResult:
 	)
 
 
-def _soap_post(url: str, envelope: str, soap_action: str) -> str:
+def _soap_post(url: str, envelope: str, soap_action: str, *, bypass_proxy: bool = False) -> str:
 	headers = {
 		"Content-Type": "text/xml; charset=utf-8",
 		"Accept": "text/xml",
 		"SOAPAction": soap_action,
 	}
-	with httpx.Client(timeout=_SOAP_TIMEOUT) as client:
+	client_cm = (
+		payment_verify_http_client(timeout=_SOAP_TIMEOUT)
+		if bypass_proxy
+		else httpx.Client(timeout=_SOAP_TIMEOUT)
+	)
+	with client_cm as client:
 		resp = client.post(url, content=envelope.encode("utf-8"), headers=headers)
 		return resp.text or ""
 
@@ -352,7 +358,7 @@ def confirm_payment(
 		token=token,
 	)
 	try:
-		raw = _soap_post(url, envelope, CONFIRM_SOAP_ACTION)
+		raw = _soap_post(url, envelope, CONFIRM_SOAP_ACTION, bypass_proxy=True)
 	except Exception as ex:
 		logger.warning("parsian_confirm_http_failed url=%s err=%s", url, ex)
 		return ParsianConfirmResult(

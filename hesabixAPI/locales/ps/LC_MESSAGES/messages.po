@@ -3340,7 +3340,7 @@ msgid "GATEWAY_DISABLED"
 msgstr "درگاه تادیه غیرفعال دی"
 
 msgid "GATEWAY_INIT_FAILED"
-msgstr "امکان جوړول تراکنش په زرین‌پال نه دی"
+msgstr "امکان جوړول تراکنش په درگاه تادیه نه دی"
 
 msgid "GATEWAY_NOT_CONFIGURED"
 msgstr "لپاره فعال‌سازی، ټاکل درگاه اړین دی"

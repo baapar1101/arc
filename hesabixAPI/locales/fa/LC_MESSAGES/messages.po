@@ -3207,7 +3207,7 @@ msgid "GATEWAY_DISABLED"
 msgstr "درگاه پرداخت غیرفعال است"
 
 msgid "GATEWAY_INIT_FAILED"
-msgstr "امکان ایجاد تراکنش در زرین‌پال نیست"
+msgstr "امکان ایجاد تراکنش در درگاه پرداخت نیست"
 
 msgid "GATEWAY_NOT_CONFIGURED"
 msgstr "برای فعال‌سازی، انتخاب درگاه الزامی است"
@@ -8380,6 +8380,31 @@ msgid "PAY_REDIRECTING_GATEWAY"
 msgstr "در حال انتقال به درگاه…"
 msgid "PAY_GENERIC_ERROR"
 msgstr "خطایی در پردازش تراکنش رخ داده است."
+
+msgid "AI_PAY_RESULT_TITLE"
+msgstr "نتیجه پرداخت پلن هوش مصنوعی"
+
+msgid "AI_PAY_SUCCESS_HEADING"
+msgstr "پرداخت موفق"
+
+msgid "AI_PAY_SUCCESS_MESSAGE"
+msgstr "پرداخت پلن هوش مصنوعی تأیید شد. این صفحه را ببندید و به آیون برگردید. نیازی به ورود در این مرورگر نیست."
+
+msgid "AI_PAY_FAILED_HEADING"
+msgstr "پرداخت تأیید نشد"
+
+msgid "AI_PAY_FAILED_MESSAGE"
+msgstr "این پرداخت تأیید نشد. این صفحه را ببندید و در آیون وضعیت پلن را بررسی کنید. نیازی به ورود در این مرورگر نیست."
+
+msgid "AI_PAY_AMOUNT"
+msgstr "مبلغ:"
+
+msgid "AI_PAY_CURRENCY_TOMAN"
+msgstr "تومان"
+
+msgid "AI_PAY_RETURN_TO_ION"
+msgstr "می‌توانید این زبانه مرورگر را ببندید و در آیون ادامه دهید."
+
 msgid "PAY_ERROR_FALLBACK"
 msgstr "خطا در پرداخت"
 msgid "PAY_PAGE_TITLE"

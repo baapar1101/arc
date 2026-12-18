@@ -7766,6 +7766,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'للمتابعة، افتح الرابط أدناه:';
 
   @override
+  String get aiPaymentResultTitle => 'AI plan payment result';
+
+  @override
+  String get aiPaymentReturnToIon =>
+      'You can return to Ion. The purchased plan belongs to your user account.';
+
+  @override
+  String get aiPaymentBackToDashboard => 'Back to dashboard';
+
+  @override
   String get walletPaymentResultTitle => 'نتيجة دفع المحفظة';
 
   @override

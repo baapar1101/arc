@@ -255,7 +255,7 @@ def checkout_ai_user_plan(
         gateway_id=gateway.id,
         amount=amount,
         status="created",
-        client_return_path=client_return_path or "/user/profile/ai-subscription",
+        client_return_path=client_return_path,
         expires_at=now + timedelta(minutes=SESSION_TTL_MINUTES),
     )
     db.add(session)

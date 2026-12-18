@@ -77,6 +77,7 @@ import 'pages/admin/storage_plans_admin_page.dart';
 import 'pages/admin/support_plans_admin_page.dart';
 import 'pages/admin/support_billing_stats_admin_page.dart';
 import 'pages/profile/support_billing_page.dart';
+import 'pages/profile/ai_subscription_payment_result_page.dart';
 import 'pages/admin/document_monetization_page.dart';
 import 'pages/admin/share_link_settings_page.dart';
 import 'pages/admin/pay_page_system_settings_page.dart';
@@ -1444,6 +1445,13 @@ class _MyAppState extends State<MyApp> {
               path: '/user/profile/support/billing',
               name: 'profile_support_billing',
               builder: (context, state) => const SupportBillingPage(),
+            ),
+            GoRoute(
+              path: '/user/profile/ai-subscription',
+              name: 'profile_ai_subscription',
+              builder: (context, state) => AISubscriptionPaymentResultPage(
+                authStore: _authStore!,
+              ),
             ),
             GoRoute(
               path: '/user/profile/support/new',

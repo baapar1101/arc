@@ -140,6 +140,7 @@
   "packagePaymentPending": "Finish the payment in the bank page. Coming back completes the package purchase.",
   "packageOpenPayment": "Open payment",
   "packagePaid": "I have paid",
+  "packagePaymentNotConfirmed": "Payment is not confirmed yet. If the amount was deducted, check again in a moment.",
   "packageNoGateway": "There is no active payment gateway for plan purchase.",
   "planUsageTitle": "Plan and usage",
   "planUsageDaily": "Daily",

@@ -654,6 +654,47 @@ ensure_ai_chat_sse_location /etc/nginx/sites-available/hesabix-ui.conf
 log_info "Ensured AI chat SSE nginx location (no proxy buffering)."
 ensure_public_pay_u_location /etc/nginx/sites-available/hesabix-api.conf
 ensure_public_pay_u_location /etc/nginx/sites-available/hesabix-ui.conf
+ensure_ai_payment_result_location() {
+  local conf="$1"
+  [[ -f "$conf" ]] || return 0
+  if grep -q 'location = /user/profile/ai-subscription' "$conf"; then
+    return 0
+  fi
+  python3 - "$conf" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text()
+if "location = /user/profile/ai-subscription" in text:
+    raise SystemExit(0)
+needle = "  location /u/ {"
+if needle not in text:
+    needle = "  location /i/ {"
+if needle not in text:
+    raise SystemExit(0)
+block = """
+  # Public AI plan payment result: bank/ION return, no Flutter login
+  location = /user/profile/ai-subscription {
+    proxy_pass http://127.0.0.1:8000/user/profile/ai-subscription;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Port $server_port;
+    proxy_read_timeout 30;
+    proxy_connect_timeout 10;
+    proxy_send_timeout 30;
+  }
+
+"""
+path.write_text(text.replace(needle, block + needle, 1))
+PY
+}
+ensure_ai_payment_result_location /etc/nginx/sites-available/hesabix-api.conf
+ensure_ai_payment_result_location /etc/nginx/sites-available/hesabix-ui.conf
 log_info "Ensured public pay-page nginx location (/u/ -> backend HTML)."
 ensure_api_prefix_wins_static /etc/nginx/sites-available/hesabix-api.conf
 ensure_api_prefix_wins_static /etc/nginx/sites-available/hesabix-ui.conf

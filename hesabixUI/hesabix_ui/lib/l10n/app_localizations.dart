@@ -14568,6 +14568,24 @@ abstract class AppLocalizations {
   /// **'To continue, open the link below:'**
   String get walletOpenGatewayDialogInstructions;
 
+  /// No description provided for @aiPaymentResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI plan payment result'**
+  String get aiPaymentResultTitle;
+
+  /// No description provided for @aiPaymentReturnToIon.
+  ///
+  /// In en, this message translates to:
+  /// **'You can return to Ion. The purchased plan belongs to your user account.'**
+  String get aiPaymentReturnToIon;
+
+  /// No description provided for @aiPaymentBackToDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to dashboard'**
+  String get aiPaymentBackToDashboard;
+
   /// No description provided for @walletPaymentResultTitle.
   ///
   /// In en, this message translates to:

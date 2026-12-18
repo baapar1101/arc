@@ -156,6 +156,7 @@
   "packagePaymentPending": "پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.",
   "packageOpenPayment": "رفتن به درگاه",
   "packagePaid": "پرداخت را انجام دادم",
+  "packagePaymentNotConfirmed": "هنوز پرداخت تأیید نشده است. اگر مبلغ کم شده، کمی بعد دوباره بررسی کنید.",
   "packageNoGateway": "درگاه پرداخت فعالی برای خرید پلن نیست.",
   "planUsageTitle": "پلن و مصرف",
   "planUsageDaily": "روزانه",

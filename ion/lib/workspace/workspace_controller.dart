@@ -903,6 +903,30 @@ class WorkspaceController extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Future<void> confirmPayment() async {
+    final current = business;
+    if (current == null || purchasing) return;
+    purchasing = true;
+    errorCode = null;
+    errorMessage = null;
+    _notify();
+    try {
+      await _loadPackage(current.id);
+      if (_disposed || business?.id != current.id) return;
+      if (packageSource == 'paid' || packageSource == 'byok') {
+        paymentUrl = '';
+      } else {
+        errorCode = 'PAYMENT_PENDING';
+        errorMessage = '';
+      }
+    } catch (error) {
+      _capture(error);
+    } finally {
+      purchasing = false;
+      _notify();
+    }
+  }
+
   Future<void> openPayment() async {
     final url = paymentUrl.trim();
     if (url.isEmpty) return;

@@ -1260,8 +1260,12 @@ def create_app() -> FastAPI:
     application.include_router(ai_skills_router, prefix=settings.api_v1_prefix)
     application.include_router(ai_crm_router, prefix=settings.api_v1_prefix)
     application.include_router(ai_subscription_router, prefix=settings.api_v1_prefix)
-    from adapters.api.v1.ai.payment_callbacks import router as ai_payment_callbacks_router
+    from adapters.api.v1.ai.payment_callbacks import (
+        result_router as ai_payment_result_router,
+        router as ai_payment_callbacks_router,
+    )
     application.include_router(ai_payment_callbacks_router, prefix=settings.api_v1_prefix)
+    application.include_router(ai_payment_result_router)
     application.include_router(ai_prompts_router, prefix=settings.api_v1_prefix)
     application.include_router(ai_usage_router, prefix=settings.api_v1_prefix)
     application.include_router(ai_voice_feedback_router, prefix=settings.api_v1_prefix)

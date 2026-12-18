@@ -7799,6 +7799,16 @@ class AppLocalizationsFa extends AppLocalizations {
       'برای ادامه پرداخت، لینک زیر را باز کنید:';
 
   @override
+  String get aiPaymentResultTitle => 'نتیجه پرداخت پلن هوش مصنوعی';
+
+  @override
+  String get aiPaymentReturnToIon =>
+      'می‌توانید به آیون برگردید. پلن خریداری‌شده به حساب کاربری شما تعلق دارد.';
+
+  @override
+  String get aiPaymentBackToDashboard => 'بازگشت به داشبورد';
+
+  @override
   String get walletPaymentResultTitle => 'نتیجه پرداخت کیف‌پول';
 
   @override

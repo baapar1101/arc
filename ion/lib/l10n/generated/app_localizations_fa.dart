@@ -443,6 +443,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get packagePaid => 'پرداخت را انجام دادم';
 
   @override
+  String get packagePaymentNotConfirmed =>
+      'هنوز پرداخت تأیید نشده است. اگر مبلغ کم شده، کمی بعد دوباره بررسی کنید.';
+
+  @override
   String get packageNoGateway => 'درگاه پرداخت فعالی برای خرید پلن نیست.';
 
   @override

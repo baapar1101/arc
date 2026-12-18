@@ -447,6 +447,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packagePaid => 'I have paid';
 
   @override
+  String get packagePaymentNotConfirmed =>
+      'Payment is not confirmed yet. If the amount was deducted, check again in a moment.';
+
+  @override
   String get packageNoGateway =>
       'There is no active payment gateway for plan purchase.';
 

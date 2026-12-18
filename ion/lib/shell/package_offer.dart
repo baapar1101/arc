@@ -38,6 +38,13 @@ class _PackageOfferState extends State<PackageOffer> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.workspace,
+      builder: (context, _) => _buildOffer(context),
+    );
+  }
+
+  Widget _buildOffer(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final workspace = widget.workspace;
     final scheme = Theme.of(context).colorScheme;
@@ -46,6 +53,7 @@ class _PackageOfferState extends State<PackageOffer> {
     final yearlyAvailable = plans.any((plan) => plan.yearlyPrice > 0);
     final gateways = workspace.gateways;
     final gatewayId = _gatewayId ?? (gateways.isEmpty ? null : gateways.first.id);
+    final errorText = _offerError(l10n, workspace);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -122,6 +130,14 @@ class _PackageOfferState extends State<PackageOffer> {
                       ],
                     ),
                   ],
+                  if (errorText != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      errorText,
+                      textAlign: TextAlign.center,
+                      style: ionText(size: 13, height: 1.6, color: scheme.error),
+                    ),
+                  ],
                   if (workspace.paymentUrl.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -138,14 +154,20 @@ class _PackageOfferState extends State<PackageOffer> {
                     const SizedBox(height: 8),
                     OutlinedButton(
                       key: const Key('package-paid'),
-                      onPressed: workspace.purchasing || selected == null
+                      onPressed: workspace.purchasing
                           ? null
-                          : () => workspace.purchase(
-                                planId: selected.id,
-                                period: _yearly && yearlyAvailable ? 'yearly' : 'monthly',
-                                gatewayId: gatewayId,
-                              ),
-                      child: Text(workspace.purchasing ? l10n.packageBuying : l10n.packagePaid),
+                          : () async {
+                              await workspace.confirmPayment();
+                              if (context.mounted &&
+                                  (workspace.packageSource == 'paid' ||
+                                      workspace.packageSource == 'byok')) {
+                                Navigator.of(context).maybePop();
+                              }
+                            },
+                      child: _buyLabel(
+                        workspace.purchasing ? l10n.packageBuying : l10n.packagePaid,
+                        workspace.purchasing,
+                      ),
                     ),
                   ] else ...[
                     const SizedBox(height: 8),
@@ -167,7 +189,10 @@ class _PackageOfferState extends State<PackageOffer> {
                                 period: _yearly && yearlyAvailable ? 'yearly' : 'monthly',
                                 gatewayId: gatewayId,
                               ),
-                      child: Text(workspace.purchasing ? l10n.packageBuying : l10n.packageBuy),
+                      child: _buyLabel(
+                        workspace.purchasing ? l10n.packageBuying : l10n.packageBuy,
+                        workspace.purchasing,
+                      ),
                     ),
                   ],
                 ],
@@ -192,6 +217,33 @@ class _PackageOfferState extends State<PackageOffer> {
     final price = _yearly && yearlyAvailable ? plan.yearlyPrice : plan.monthlyPrice;
     return price > 0;
   }
+}
+
+Widget _buyLabel(String label, bool purchasing) {
+  if (!purchasing) return Text(label);
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+      const SizedBox(width: 8),
+      Text(label),
+    ],
+  );
+}
+
+String? _offerError(AppLocalizations l10n, WorkspaceController workspace) {
+  final code = workspace.errorCode;
+  if (code == null || code.isEmpty) return null;
+  if (code == 'NETWORK') return l10n.errorNetwork;
+  if (code == 'PAYMENT_PENDING') return l10n.packagePaymentNotConfirmed;
+  final message = workspace.errorMessage?.trim() ?? '';
+  if (message.isNotEmpty && message != code) return message;
+  return l10n.errorGeneric;
 }
 
 class _PlanCard extends StatelessWidget {

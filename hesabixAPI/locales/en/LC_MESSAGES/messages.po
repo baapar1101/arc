@@ -8360,6 +8360,31 @@ msgid "PAY_REDIRECTING_GATEWAY"
 msgstr "Redirecting to the payment gateway…"
 msgid "PAY_GENERIC_ERROR"
 msgstr "An error occurred while processing the transaction."
+
+msgid "AI_PAY_RESULT_TITLE"
+msgstr "AI plan payment result"
+
+msgid "AI_PAY_SUCCESS_HEADING"
+msgstr "Payment successful"
+
+msgid "AI_PAY_SUCCESS_MESSAGE"
+msgstr "Your AI plan payment was confirmed. Close this page and return to Ion. Login is not required."
+
+msgid "AI_PAY_FAILED_HEADING"
+msgstr "Payment was not confirmed"
+
+msgid "AI_PAY_FAILED_MESSAGE"
+msgstr "This payment could not be confirmed. Close this page and return to Ion to check the plan status. Login is not required."
+
+msgid "AI_PAY_AMOUNT"
+msgstr "Amount:"
+
+msgid "AI_PAY_CURRENCY_TOMAN"
+msgstr "Toman"
+
+msgid "AI_PAY_RETURN_TO_ION"
+msgstr "You can close this browser tab and continue in Ion."
+
 msgid "PAY_ERROR_FALLBACK"
 msgstr "Payment error"
 msgid "PAY_PAGE_TITLE"

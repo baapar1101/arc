@@ -935,6 +935,12 @@ abstract class AppLocalizations {
   /// **'پرداخت را انجام دادم'**
   String get packagePaid;
 
+  /// No description provided for @packagePaymentNotConfirmed.
+  ///
+  /// In fa, this message translates to:
+  /// **'هنوز پرداخت تأیید نشده است. اگر مبلغ کم شده، کمی بعد دوباره بررسی کنید.'**
+  String get packagePaymentNotConfirmed;
+
   /// No description provided for @packageNoGateway.
   ///
   /// In fa, this message translates to:

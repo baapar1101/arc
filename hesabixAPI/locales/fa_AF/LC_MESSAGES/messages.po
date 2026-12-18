@@ -3207,7 +3207,7 @@ msgid "GATEWAY_DISABLED"
 msgstr "درگاه پرداخت غیرفعال است"
 
 msgid "GATEWAY_INIT_FAILED"
-msgstr "امکان ایجاد تراکنش در زرین‌پال نیست"
+msgstr "امکان ایجاد تراکنش در درگاه پرداخت نیست"
 
 msgid "GATEWAY_NOT_CONFIGURED"
 msgstr "برای فعال‌سازی، انتخاب درگاه ضروری است"
