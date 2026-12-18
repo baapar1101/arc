@@ -354,6 +354,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterToSendHint => 'When this is off, Enter starts a new line.';
 
   @override
+  String get webSearchEnabled => 'Internet search';
+
+  @override
+  String get webSearchEnabledHint =>
+      'The assistant can search the web for current information. This is on by default.';
+
+  @override
   String get busySendLabel => 'Sending while the assistant works';
 
   @override

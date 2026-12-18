@@ -37,6 +37,7 @@ class FakeWorkspaceApi implements WorkspaceApi {
   final sent = <String>[];
   String lastExecutionMode = '';
   bool lastApproveWrites = false;
+  bool lastWebSearchEnabled = true;
   final purchased = <int>[];
 
   @override
@@ -235,9 +236,11 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required String content,
     bool approveWrites = false,
     String executionMode = 'sovereign',
+    bool webSearchEnabled = true,
   }) async* {
     lastExecutionMode = executionMode;
     lastApproveWrites = approveWrites;
+    lastWebSearchEnabled = webSearchEnabled;
     final hold = holdSend;
     if (hold != null) await hold.future;
     sent.add(content);

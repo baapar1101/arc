@@ -684,6 +684,7 @@ abstract class WorkspaceApi {
     required String content,
     bool approveWrites = false,
     String executionMode = 'sovereign',
+    bool webSearchEnabled = true,
   });
 
   Future<bool> steer({
@@ -1156,6 +1157,7 @@ class ArcWorkspaceApi implements WorkspaceApi {
     required String content,
     bool approveWrites = false,
     String executionMode = 'sovereign',
+    bool webSearchEnabled = true,
   }) async* {
     final request = http.Request(
       'POST',
@@ -1175,6 +1177,7 @@ class ArcWorkspaceApi implements WorkspaceApi {
       'content': content,
       'approve_writes': approveWrites,
       'execution_mode': executionMode,
+      'web_search_enabled': webSearchEnabled,
     });
     final http.StreamedResponse response;
     try {

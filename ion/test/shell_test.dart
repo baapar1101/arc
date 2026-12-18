@@ -248,4 +248,31 @@ void main() {
     expect(workspace.sent, isEmpty);
     expect(find.text('پرداخت را در صفحهٔ بانک تمام کنید. با برگشت به آیون، خرید پکیج کامل می‌شود.'), findsOneWidget);
   });
+
+  testWidgets('web search stays on until the user turns it off', (tester) async {
+    final workspace = await show(tester, const Size(1280, 800));
+    await tester.tap(find.byKey(const Key('open-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('گفتگو'));
+    await tester.pumpAndSettle();
+
+    final toggle = tester.widget<Switch>(find.byKey(const Key('web-search-enabled')));
+    expect(toggle.value, isTrue);
+
+    await tester.tap(find.byKey(const Key('web-search-enabled')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('web-search-enabled'))).value,
+      isFalse,
+    );
+
+    await tester.tap(find.byTooltip('بازگشت'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('chat-input')), 'قیمت دلار؟');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('chat-send')));
+    await tester.pumpAndSettle();
+    expect(workspace.sent, ['قیمت دلار؟']);
+    expect(workspace.lastWebSearchEnabled, isFalse);
+  });
 }

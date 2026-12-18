@@ -17,6 +17,7 @@ abstract class VoiceHost {
     required int sessionId,
     required String languageCode,
     required String executionMode,
+    bool webSearchEnabled = true,
     required void Function(Map<String, dynamic> event) onEvent,
     required void Function(String message) onError,
   });
@@ -42,6 +43,7 @@ class DeviceVoiceHost implements VoiceHost {
     required int sessionId,
     required String languageCode,
     required String executionMode,
+    bool webSearchEnabled = true,
     required void Function(Map<String, dynamic> event) onEvent,
     required void Function(String message) onError,
   }) async {
@@ -107,6 +109,7 @@ class DeviceVoiceHost implements VoiceHost {
         'input_codec': 'pcm',
         'language': languageCode,
         'execution_mode': executionMode,
+        'web_search_enabled': webSearchEnabled,
       }),
     );
     try {

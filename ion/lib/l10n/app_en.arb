@@ -118,6 +118,8 @@
   "queuedLabel": "Queued",
   "enterToSend": "Enter sends the message",
   "enterToSendHint": "When this is off, Enter starts a new line.",
+  "webSearchEnabled": "Internet search",
+  "webSearchEnabledHint": "The assistant can search the web for current information. This is on by default.",
   "suggestToday": "Today",
   "suggestTodayPrompt": "Give a short picture of this business today.",
   "suggestBalances": "Balances",

@@ -352,6 +352,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get enterToSendHint => 'اگر خاموش باشد، Enter خط تازه می‌سازد.';
 
   @override
+  String get webSearchEnabled => 'جستجوی اینترنت';
+
+  @override
+  String get webSearchEnabledHint =>
+      'دستیار می‌تواند برای اطلاعات تازه در وب جستجو کند. پیش‌فرض روشن است.';
+
+  @override
   String get busySendLabel => 'ارسال هنگام کار دستیار';
 
   @override

@@ -45,6 +45,7 @@ import 'package:hesabix_ui/widgets/ai/ai_chat_message_sheet.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_enter_to_send.dart';
 import 'package:hesabix_ui/widgets/ai/ai_execution_mode.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_execution_mode_store.dart';
+import 'package:hesabix_ui/widgets/ai/ai_chat_web_search_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_busy_send_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_last_session_store.dart';
 import 'package:hesabix_ui/widgets/ai/ai_chat_location.dart';
@@ -206,6 +207,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
   bool _modelsLoading = false;
   bool _focusChatMode = false;
   String _executionMode = AIExecutionMode.defaultMode;
+  bool _webSearchEnabled = true;
   String _busySendMode = AIChatBusySendStore.queue;
   final List<String> _queuedSends = [];
   bool _drainingQueue = false;
@@ -320,6 +322,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     _scrollController.addListener(_onScrollChanged);
     _loadSuggestions();
     unawaited(_loadExecutionModePreference());
+    unawaited(_loadWebSearchPreference());
     unawaited(_loadBusySendMode());
     unawaited(_bootstrapSessions());
     if (widget.businessId != null) {
@@ -452,6 +455,18 @@ class _AIChatDialogState extends State<AIChatDialog> {
     final stored = await AIChatExecutionModeStore.load(widget.businessId);
     if (!mounted) return;
     setState(() => _executionMode = stored);
+  }
+
+  Future<void> _loadWebSearchPreference() async {
+    final stored = await AIChatWebSearchStore.load();
+    if (!mounted) return;
+    setState(() => _webSearchEnabled = stored);
+  }
+
+  Future<void> _onWebSearchEnabledChanged(bool enabled) async {
+    if (enabled == _webSearchEnabled) return;
+    setState(() => _webSearchEnabled = enabled);
+    await AIChatWebSearchStore.save(enabled);
   }
 
   Future<void> _onExecutionModeChanged(String mode) async {
@@ -1876,6 +1891,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         messageId: msg.id!,
         content: newText,
         regenerateAfter: true,
+        webSearchEnabled: _webSearchEnabled,
         cancelToken: token,
         onComplete: (_, __) {},
       ),
@@ -2277,6 +2293,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
               runId: runId,
               executionMode: _executionMode,
               model: _selectedModelCode,
+              webSearchEnabled: _webSearchEnabled,
               sseCursor: _sseCursor,
               cancelToken: cancelToken,
             )
@@ -2309,6 +2326,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         runId: runId,
         executionMode: _executionMode,
         model: _selectedModelCode,
+        webSearchEnabled: _webSearchEnabled,
         sseCursor: _sseCursor,
         cancelToken: cancelToken,
       ),
@@ -2335,6 +2353,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
     await _runAssistantStream(
       (token) => _aiService.regenerateLastResponseStream(
         sessionId: _currentSession!.id!,
+        webSearchEnabled: _webSearchEnabled,
         cancelToken: token,
         onComplete: (_, __) {},
       ),
@@ -2527,6 +2546,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         silent: silent || approveWrites,
         executionMode: _executionMode,
         model: _selectedModelCode,
+        webSearchEnabled: _webSearchEnabled,
         sseCursor: _sseCursor,
         onComplete: (usage, messageId) {
           finalUsage = usage;
@@ -2690,6 +2710,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
       collectDataOptIn: _voiceCollectData,
       modelCode: _selectedModelCode,
       executionMode: _executionMode,
+      webSearchEnabled: _webSearchEnabled,
       sttCode: _selectedSttCode,
       ttsCode: _selectedTtsCode,
       onEvent: (event) {
@@ -3058,6 +3079,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 executionMode: _executionMode,
                                 onExecutionModeChanged:
                                     _sending ? null : _onExecutionModeChanged,
+                                webSearchEnabled: _webSearchEnabled,
+                                onWebSearchEnabledChanged:
+                                    _sending ? null : _onWebSearchEnabledChanged,
                                 sttModels: _voiceCatalog?.stt ?? const [],
                                 ttsModels: _voiceCatalog?.tts ?? const [],
                                 selectedSttCode: _selectedSttCode,
@@ -3210,6 +3234,9 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                 executionMode: _executionMode,
                                 onExecutionModeChanged:
                                     _sending ? null : _onExecutionModeChanged,
+                                webSearchEnabled: _webSearchEnabled,
+                                onWebSearchEnabledChanged:
+                                    _sending ? null : _onWebSearchEnabledChanged,
                                 busySendMode: _busySendMode,
                                 onBusySendModeChanged: _setBusySendMode,
                                 onSpeakMessage: widget.businessId != null

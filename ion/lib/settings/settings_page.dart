@@ -828,6 +828,26 @@ class _ConversationSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
+            _Block(
+              title: l10n.webSearchEnabled,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.webSearchEnabledHint,
+                      style: ionText(size: 13, color: scheme.onSurfaceVariant),
+                    ),
+                  ),
+                  Switch(
+                    key: const Key('web-search-enabled'),
+                    value: chat.webSearchEnabled,
+                    onChanged: chat.setWebSearchEnabled,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
             _BusySendChoice(chat: chat),
           ],
         );

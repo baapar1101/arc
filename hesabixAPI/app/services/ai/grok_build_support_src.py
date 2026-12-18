@@ -8,7 +8,14 @@ from typing import Optional
 DEFAULT_SUPPORT_SRC_DIR = "/opt/hesabix/support-src"
 
 SUPPORT_SRC_ALLOWED_TOOLS: tuple[str, ...] = ("read", "grep", "glob", "ls")
-SUPPORT_SRC_DISALLOWED_TOOLS: tuple[str, ...] = ("shell", "edit", "task", "mcp")
+SUPPORT_SRC_DISALLOWED_TOOLS: tuple[str, ...] = (
+    "shell",
+    "edit",
+    "task",
+    "mcp",
+    "webSearch",
+    "webFetch",
+)
 
 SUPPORT_SRC_INSTRUCTIONS = (
     "You are answering a Hesabix support ticket. This workspace is a read-only "

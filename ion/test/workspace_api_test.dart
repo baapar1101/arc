@@ -56,6 +56,35 @@ void main() {
     expect(captured.headers['x-business-id'], '3');
   });
 
+  test('chat send includes the web search flag', () async {
+    late http.Request captured;
+    final api = ArcWorkspaceApi(
+      client: MockClient((request) async {
+        captured = request;
+        return http.Response(
+          'data: {"done": true}\n\n',
+          200,
+          headers: {'content-type': 'text/event-stream'},
+        );
+      }),
+    );
+
+    await api
+        .send(
+          apiKey: 'session-key',
+          languageCode: 'fa',
+          businessId: 3,
+          conversationId: 4,
+          content: 'قیمت دلار؟',
+          webSearchEnabled: false,
+        )
+        .drain();
+
+    final body = jsonDecode(captured.body) as Map<String, dynamic>;
+    expect(body['web_search_enabled'], isFalse);
+    expect(body['content'], 'قیمت دلار؟');
+  });
+
   test('generated attachments keep source and message id', () {
     final file = IonAttachment.fromJson({
       'id': 21,

@@ -179,6 +179,10 @@ String aiToolLabel(AppLocalizations l10n, String toolName, {String? toolKey}) {
       return l10n.aiToolAwaitSubagent;
     case 'aiToolCancelSubagent':
       return l10n.aiToolCancelSubagent;
+    case 'aiToolWebSearch':
+      return l10n.aiToolWebSearch;
+    case 'aiToolWebFetch':
+      return l10n.aiToolWebFetch;
     default:
       return _extraToolLabel(l10n, toolName) ?? l10n.aiToolGeneric;
   }
@@ -316,6 +320,12 @@ String _toolNameToKey(String name) {
     'send_chat_file': 'aiToolSendChatFile',
     'await_subagent': 'aiToolAwaitSubagent',
     'cancel_subagent': 'aiToolCancelSubagent',
+    'webSearch': 'aiToolWebSearch',
+    'webFetch': 'aiToolWebFetch',
+    'web_search': 'aiToolWebSearch',
+    'web_fetch': 'aiToolWebFetch',
+    'web_search_tool_call': 'aiToolWebSearch',
+    'web_fetch_tool_call': 'aiToolWebFetch',
     'get_user_memory': 'aiToolGeneric',
     'update_user_memory': 'aiToolGeneric',
     'list_memory_items': 'aiToolGeneric',

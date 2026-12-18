@@ -110,6 +110,8 @@ class AIChatComposer extends StatefulWidget {
   final ValueChanged<String>? onExecutionModeChanged;
   final String busySendMode;
   final ValueChanged<String>? onBusySendModeChanged;
+  final bool webSearchEnabled;
+  final ValueChanged<bool>? onWebSearchEnabledChanged;
   final List<AIVoiceModelItem> sttModels;
   final List<AIVoiceModelItem> ttsModels;
   final String? selectedSttCode;
@@ -146,6 +148,8 @@ class AIChatComposer extends StatefulWidget {
     this.onExecutionModeChanged,
     this.busySendMode = 'queue',
     this.onBusySendModeChanged,
+    this.webSearchEnabled = true,
+    this.onWebSearchEnabledChanged,
     this.sttModels = const [],
     this.ttsModels = const [],
     this.selectedSttCode,
@@ -526,6 +530,27 @@ class _AIChatComposerState extends State<AIChatComposer> {
                           icon: Icon(
                             Icons.call_end_rounded,
                             color: scheme.error,
+                          ),
+                        ),
+                      if (widget.onWebSearchEnabledChanged != null)
+                        IconButton(
+                          tooltip: widget.webSearchEnabled
+                              ? l10n.aiChatWebSearchOn
+                              : l10n.aiChatWebSearchOff,
+                          visualDensity: VisualDensity.compact,
+                          onPressed: widget.disabled || widget.sending
+                              ? null
+                              : () => widget.onWebSearchEnabledChanged!(
+                                    !widget.webSearchEnabled,
+                                  ),
+                          icon: Icon(
+                            widget.webSearchEnabled
+                                ? Icons.public
+                                : Icons.public_off,
+                            size: 18,
+                            color: widget.webSearchEnabled
+                                ? scheme.primary
+                                : scheme.onSurfaceVariant,
                           ),
                         ),
                       if (widget.onBusySendModeChanged != null)

@@ -18,6 +18,7 @@ class VoiceChatController {
     required this.onError,
     this.modelCode,
     this.executionMode,
+    this.webSearchEnabled,
     this.sttCode,
     this.ttsCode,
   });
@@ -28,6 +29,7 @@ class VoiceChatController {
   final void Function(String message) onError;
   final String? modelCode;
   final String? executionMode;
+  final bool? webSearchEnabled;
   final String? sttCode;
   final String? ttsCode;
 

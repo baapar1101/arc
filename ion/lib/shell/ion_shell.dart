@@ -44,6 +44,7 @@ class _IonShellState extends State<IonShell> {
     api: widget.api,
     apiKey: widget.session.apiKey ?? '',
     voiceHost: widget.voiceHost,
+    chat: widget.chat,
   );
 
   bool _promptShown = false;

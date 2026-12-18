@@ -898,6 +898,7 @@ class AIService {
     String? explorationMode,
     String? executionMode,
     String? model,
+    bool? webSearchEnabled,
     void Function(Map<String, dynamic>? usage, int? messageId)? onComplete,
     void Function(String error)? onError,
     CancelToken? cancelToken,
@@ -917,6 +918,7 @@ class AIService {
         if (executionMode != null && executionMode.isNotEmpty)
           'execution_mode': executionMode,
         if (model != null && model.isNotEmpty) 'model': model,
+        if (webSearchEnabled != null) 'web_search_enabled': webSearchEnabled,
       };
       final endpoint = '/api/v1/ai/chat/sessions/$sessionId/messages';
       if (kIsWeb) {
@@ -1214,6 +1216,7 @@ class AIService {
     bool approveWrites = false,
     String? executionMode,
     String? model,
+    bool? webSearchEnabled,
     AISseCursor? sseCursor,
     void Function(Map<String, dynamic>? usage, int? messageId)? onComplete,
     void Function(String error)? onError,
@@ -1230,6 +1233,7 @@ class AIService {
         if (executionMode != null && executionMode.isNotEmpty)
           'execution_mode': executionMode,
         if (model != null && model.isNotEmpty) 'model': model,
+        if (webSearchEnabled != null) 'web_search_enabled': webSearchEnabled,
         if (sseCursor?.lastEventId != null) 'last_event_id': sseCursor!.lastEventId,
       },
       onComplete: onComplete,
@@ -1266,6 +1270,7 @@ class AIService {
   Stream<AIStreamChunk> regenerateLastResponseStream({
     required int sessionId,
     bool approveWrites = false,
+    bool? webSearchEnabled,
     void Function(Map<String, dynamic>? usage, int? messageId)? onComplete,
     void Function(String error)? onError,
     CancelToken? cancelToken,
@@ -1273,7 +1278,10 @@ class AIService {
     return _postSseStream(
       '/api/v1/ai/chat/sessions/$sessionId/regenerate?stream=true',
       data: {},
-      query: {'approve_writes': approveWrites},
+      query: {
+        'approve_writes': approveWrites,
+        if (webSearchEnabled != null) 'web_search_enabled': webSearchEnabled,
+      },
       onComplete: onComplete,
       onError: onError,
       cancelToken: cancelToken,
@@ -1485,6 +1493,7 @@ class AIService {
     required String content,
     bool regenerateAfter = true,
     bool approveWrites = false,
+    bool? webSearchEnabled,
     void Function(Map<String, dynamic>? usage, int? messageId)? onComplete,
     void Function(String error)? onError,
     CancelToken? cancelToken,
@@ -1495,6 +1504,7 @@ class AIService {
         'content': content,
         'approve_writes': approveWrites,
         'regenerate_after': regenerateAfter,
+        if (webSearchEnabled != null) 'web_search_enabled': webSearchEnabled,
       },
       query: null,
       onComplete: onComplete,

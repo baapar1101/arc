@@ -42,6 +42,8 @@ class AIChatHomeView extends StatelessWidget {
   final VoidCallback? onCreditUpgrade;
   final String executionMode;
   final ValueChanged<String>? onExecutionModeChanged;
+  final bool webSearchEnabled;
+  final ValueChanged<bool>? onWebSearchEnabledChanged;
   final List<AIVoiceModelItem> sttModels;
   final List<AIVoiceModelItem> ttsModels;
   final String? selectedSttCode;
@@ -84,6 +86,8 @@ class AIChatHomeView extends StatelessWidget {
     this.onCreditUpgrade,
     this.executionMode = AIExecutionMode.analyzer,
     this.onExecutionModeChanged,
+    this.webSearchEnabled = true,
+    this.onWebSearchEnabledChanged,
     this.sttModels = const [],
     this.ttsModels = const [],
     this.selectedSttCode,
@@ -166,6 +170,8 @@ class AIChatHomeView extends StatelessWidget {
                               modelPricingHint: modelPricingHint,
                               executionMode: executionMode,
                               onExecutionModeChanged: onExecutionModeChanged,
+                              webSearchEnabled: webSearchEnabled,
+                              onWebSearchEnabledChanged: onWebSearchEnabledChanged,
                               sttModels: sttModels,
                               ttsModels: ttsModels,
                               selectedSttCode: selectedSttCode,

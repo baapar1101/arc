@@ -38,6 +38,8 @@ def test_task_stays_disabled_until_inherit_is_ready(monkeypatch):
     assert "task" not in allowed
     assert "task" in disallowed
     assert "shell" in disallowed
+    assert "webSearch" in allowed
+    assert "webFetch" in allowed
 
 
 def test_inherit_patch_lets_python_and_bridge_carry_subagent_inherit():
@@ -51,6 +53,23 @@ def test_inherit_patch_lets_python_and_bridge_carry_subagent_inherit():
     assert "shell" in disallowed
     assert "shell" not in allowed
     assert "task" not in disallowed
+    assert "webSearch" in allowed
+    assert "webFetch" in allowed
+    assert "webSearch" not in disallowed
+
+
+def test_web_search_can_be_turned_off(monkeypatch):
+    monkeypatch.setattr(
+        "app.services.ai.grok_build_inherit.ensure_subagent_inherit_support",
+        lambda: True,
+    )
+    allowed, disallowed = grok_chat_tool_policy(web_enabled=False)
+    assert "webSearch" not in allowed
+    assert "webFetch" not in allowed
+    assert "webSearch" in disallowed
+    assert "webFetch" in disallowed
+    assert "shell" in disallowed
+    assert "read" in allowed
 
 
 def test_bridge_converter_forwards_parent_tools_with_inherit():
@@ -90,6 +109,8 @@ console.log(JSON.stringify({
 def test_support_path_keeps_task_disabled():
     assert "task" in SUPPORT_SRC_DISALLOWED_TOOLS
     assert "shell" in SUPPORT_SRC_DISALLOWED_TOOLS
+    assert "webSearch" in SUPPORT_SRC_DISALLOWED_TOOLS
+    assert "webFetch" in SUPPORT_SRC_DISALLOWED_TOOLS
 
 
 def test_sdk_forwards_parent_tool_headers_when_inherit_is_set():

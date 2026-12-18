@@ -12117,6 +12117,12 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiToolCancelSubagent => 'پرېښودل subagent';
 
   @override
+  String get aiToolWebSearch => 'د وېب لټون';
+
+  @override
+  String get aiToolWebFetch => 'د وېب پاڼه لوستل';
+
+  @override
   String get aiSubagentLabel => 'زیر-ایجنت';
 
   @override
@@ -56424,6 +56430,12 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get aiThrdSovereignModeIsOn =>
       'خپلواک حالت فعال دی — ټول اجازه شوي بدلونونه له تایید پرته پلي کېږي.';
+
+  @override
+  String get aiChatWebSearchOn => 'د انټرنېټ لټون فعال دی';
+
+  @override
+  String get aiChatWebSearchOff => 'د انټرنېټ لټون بند دی';
 
   @override
   String get aiChatBusySendLabel => 'د مرستیال د کار پر مهال لېږل';

@@ -100,6 +100,8 @@ class AIChatThreadView extends StatelessWidget {
   final ValueChanged<String>? onExecutionModeChanged;
   final String busySendMode;
   final ValueChanged<String>? onBusySendModeChanged;
+  final bool webSearchEnabled;
+  final ValueChanged<bool>? onWebSearchEnabledChanged;
   final void Function(AISessionTodoItem item, String status)? onTodoStatus;
   final void Function(String subagentId)? onCancelSubagent;
   final void Function(AIChatMessage message)? onSpeakMessage;
@@ -189,6 +191,8 @@ class AIChatThreadView extends StatelessWidget {
     this.onExecutionModeChanged,
     this.busySendMode = 'queue',
     this.onBusySendModeChanged,
+    this.webSearchEnabled = true,
+    this.onWebSearchEnabledChanged,
     this.onTodoStatus,
     this.onCancelSubagent,
     this.onSpeakMessage,
@@ -405,6 +409,8 @@ class AIChatThreadView extends StatelessWidget {
           onExecutionModeChanged: onExecutionModeChanged,
           busySendMode: busySendMode,
           onBusySendModeChanged: onBusySendModeChanged,
+          webSearchEnabled: webSearchEnabled,
+          onWebSearchEnabledChanged: onWebSearchEnabledChanged,
           sttModels: sttModels,
           ttsModels: ttsModels,
           selectedSttCode: selectedSttCode,

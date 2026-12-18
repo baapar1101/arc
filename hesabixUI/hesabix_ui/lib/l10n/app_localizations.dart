@@ -22410,6 +22410,18 @@ abstract class AppLocalizations {
   /// **'Cancel subagent'**
   String get aiToolCancelSubagent;
 
+  /// No description provided for @aiToolWebSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search'**
+  String get aiToolWebSearch;
+
+  /// No description provided for @aiToolWebFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Read web page'**
+  String get aiToolWebFetch;
+
   /// No description provided for @aiSubagentLabel.
   ///
   /// In en, this message translates to:
@@ -100199,6 +100211,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unattended mode is on — every allowed change runs without approval.'**
   String get aiThrdSovereignModeIsOn;
+
+  /// No description provided for @aiChatWebSearchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet search is on'**
+  String get aiChatWebSearchOn;
+
+  /// No description provided for @aiChatWebSearchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet search is off'**
+  String get aiChatWebSearchOff;
 
   /// No description provided for @aiChatBusySendLabel.
   ///

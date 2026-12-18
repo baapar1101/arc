@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:ion/settings/chat_preferences.dart';
 import 'package:ion/shell/package_url.dart';
 import 'package:ion/voice/voice_host.dart';
 import 'package:ion/workspace/workspace_api.dart';
@@ -31,10 +32,14 @@ class WorkspaceController extends ChangeNotifier {
     required this.api,
     required this.apiKey,
     VoiceHost? voiceHost,
+    this.chat,
   }) : voiceHost = voiceHost ?? DeviceVoiceHost();
 
   final WorkspaceApi api;
   final VoiceHost voiceHost;
+  final ChatPreferences? chat;
+
+  bool get webSearchEnabled => chat?.webSearchEnabled ?? true;
   String apiKey;
   String languageCode = 'fa';
   String executionMode = 'sovereign';
@@ -261,6 +266,7 @@ class WorkspaceController extends ChangeNotifier {
         sessionId: active.id,
         languageCode: languageCode,
         executionMode: executionMode,
+        webSearchEnabled: webSearchEnabled,
         onEvent: (event) => _onVoiceEvent(ticket, event),
         onError: (message) => _onVoiceFailure(ticket, message),
       );
@@ -537,6 +543,7 @@ class WorkspaceController extends ChangeNotifier {
         content: text.isEmpty ? 'پیوست‌های این پیام را بررسی کن.' : text,
         approveWrites: approveWrites,
         executionMode: executionMode,
+        webSearchEnabled: webSearchEnabled,
       );
       _subscription = stream.listen(
         (event) => _onEvent(ticket, event),

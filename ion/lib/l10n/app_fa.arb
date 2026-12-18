@@ -127,6 +127,8 @@
   "workingLabel": "در حال انجام",
   "enterToSend": "Enter پیام را بفرستد",
   "enterToSendHint": "اگر خاموش باشد، Enter خط تازه می‌سازد.",
+  "webSearchEnabled": "جستجوی اینترنت",
+  "webSearchEnabledHint": "دستیار می‌تواند برای اطلاعات تازه در وب جستجو کند. پیش‌فرض روشن است.",
   "busySendLabel": "ارسال هنگام کار دستیار",
   "busySendHint": "وقتی پاسخ هنوز تمام نشده، پیام تازه چه شود.",
   "busySendQueue": "صف",

@@ -167,9 +167,21 @@ def ensure_subagent_inherit_support() -> bool:
     return ready
 
 
-def grok_chat_tool_policy() -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+GROK_WEB_TOOLS: Tuple[str, ...] = ("webSearch", "webFetch")
+
+
+def grok_chat_tool_policy(
+    web_enabled: bool = True,
+) -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
     """Chat tools. task is allowed only after children inherit the parent sandbox."""
-    allowed = ("mcp", "read", "grep", "glob", "ls", "edit", "delete")
+    allowed = ["mcp", "read", "grep", "glob", "ls", "edit", "delete"]
+    if web_enabled:
+        allowed.extend(GROK_WEB_TOOLS)
     if ensure_subagent_inherit_support():
-        return allowed + ("task",), ("shell",)
-    return allowed, ("shell", "task")
+        allowed.append("task")
+        disallowed = ["shell"]
+    else:
+        disallowed = ["shell", "task"]
+    if not web_enabled:
+        disallowed.extend(GROK_WEB_TOOLS)
+    return tuple(allowed), tuple(disallowed)

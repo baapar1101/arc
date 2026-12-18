@@ -188,3 +188,5 @@ def test_custom_tool_specs_and_display_name():
     }
     assert display_tool_name("run_hesabix_tool", {"name": "create_invoice"}) == "create_invoice"
     assert display_tool_name("search_hesabix_tools", {}) == "search_hesabix_tools"
+    assert display_tool_name("web_search_tool_call", {}) == "webSearch"
+    assert display_tool_name("webFetch", {}) == "webFetch"

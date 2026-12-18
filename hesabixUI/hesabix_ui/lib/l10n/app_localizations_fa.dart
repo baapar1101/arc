@@ -12085,6 +12085,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiToolCancelSubagent => 'قطع زیر-ایجنت';
 
   @override
+  String get aiToolWebSearch => 'جستجوی وب';
+
+  @override
+  String get aiToolWebFetch => 'خواندن صفحه وب';
+
+  @override
   String get aiSubagentLabel => 'زیر-ایجنت';
 
   @override
@@ -56356,6 +56362,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'حالت خودمختار فعال است — همهٔ تغییرهای مجاز بدون تأیید اجرا می‌شوند.';
 
   @override
+  String get aiChatWebSearchOn => 'جستجوی اینترنت روشن است';
+
+  @override
+  String get aiChatWebSearchOff => 'جستجوی اینترنت خاموش است';
+
+  @override
   String get aiChatBusySendLabel => 'ارسال هنگام کار دستیار';
 
   @override
@@ -68470,6 +68482,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiToolCancelSubagent => 'قطع زیر-ایجنت';
+
+  @override
+  String get aiToolWebSearch => 'جستجوی وب';
+
+  @override
+  String get aiToolWebFetch => 'خواندن صفحه وب';
 
   @override
   String get aiSubagentLabel => 'زیر-ایجنت';
@@ -112579,6 +112597,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get aiThrdSovereignModeIsOn =>
       'حالت خودمختار فعال است — همهٔ تغییرهای مجاز بدون تأیید اجرا می‌شوند.';
+
+  @override
+  String get aiChatWebSearchOn => 'جستجوی اینترنت روشن است';
+
+  @override
+  String get aiChatWebSearchOff => 'جستجوی اینترنت خاموش است';
 
   @override
   String get aiChatBusySendLabel => 'ارسال هنگام کار دستیار';

@@ -499,6 +499,12 @@ TOOL_L10N_KEYS: Dict[str, str] = {
     "mark_support_ticket_read": "aiToolMarkSupportTicketRead",
     "bulk_assign_support_tickets": "aiToolBulkAssignSupportTickets",
     "bulk_update_support_ticket_status": "aiToolBulkUpdateSupportTicketStatus",
+    "webSearch": "aiToolWebSearch",
+    "webFetch": "aiToolWebFetch",
+    "web_search": "aiToolWebSearch",
+    "web_fetch": "aiToolWebFetch",
+    "web_search_tool_call": "aiToolWebSearch",
+    "web_fetch_tool_call": "aiToolWebFetch",
 }
 
 # برچسب فارسی fallback برای پیام‌های سیستمی (تأیید نوشتن و غیره)
@@ -1125,6 +1131,12 @@ TOOL_LABELS_FA: Dict[str, str] = {
     "mark_support_ticket_read": "خوانده‌شدن تیکت پشتیبانی",
     "bulk_assign_support_tickets": "تخصیص گروهی تیکت پشتیبانی",
     "bulk_update_support_ticket_status": "تغییر وضعیت گروهی تیکت پشتیبانی",
+    "webSearch": "جستجوی وب",
+    "webFetch": "خواندن صفحه وب",
+    "web_search": "جستجوی وب",
+    "web_fetch": "خواندن صفحه وب",
+    "web_search_tool_call": "جستجوی وب",
+    "web_fetch_tool_call": "خواندن صفحه وب",
 }
 
 

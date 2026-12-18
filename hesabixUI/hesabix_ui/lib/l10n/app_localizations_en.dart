@@ -12157,6 +12157,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiToolCancelSubagent => 'Cancel subagent';
 
   @override
+  String get aiToolWebSearch => 'Web search';
+
+  @override
+  String get aiToolWebFetch => 'Read web page';
+
+  @override
   String get aiSubagentLabel => 'Subagent';
 
   @override
@@ -56694,6 +56700,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiThrdSovereignModeIsOn =>
       'Unattended mode is on — every allowed change runs without approval.';
+
+  @override
+  String get aiChatWebSearchOn => 'Internet search is on';
+
+  @override
+  String get aiChatWebSearchOff => 'Internet search is off';
 
   @override
   String get aiChatBusySendLabel => 'Sending while the assistant works';

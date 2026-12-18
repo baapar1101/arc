@@ -413,6 +413,22 @@ def _session_execution_mode(session: AIChatSession) -> str:
     return resolve_execution_mode(getattr(session, "execution_mode", None))
 
 
+def _session_web_search_enabled(session: AIChatSession) -> bool:
+    value = getattr(session, "web_search_enabled", None)
+    return True if value is None else bool(value)
+
+
+def _resolve_request_web_search(
+    session: AIChatSession,
+    request_value: Optional[bool],
+) -> bool:
+    if request_value is None:
+        return _session_web_search_enabled(session)
+    enabled = bool(request_value)
+    session.web_search_enabled = enabled
+    return enabled
+
+
 def _resolve_request_execution_mode(
     session: AIChatSession,
     request_mode: Optional[str],
@@ -440,6 +456,7 @@ def _session_response_dict(session: AIChatSession) -> Dict[str, Any]:
         "title": session.title,
         "business_id": session.business_id,
         "execution_mode": _session_execution_mode(session),
+        "web_search_enabled": _session_web_search_enabled(session),
         "created_at": session.created_at.isoformat() if session.created_at else None,
         "updated_at": session.updated_at.isoformat() if session.updated_at else None,
     }
@@ -453,6 +470,7 @@ class ChatMessageRequest(BaseModel):
     mode: Optional[str] = None  # explore | auto | off
     execution_mode: Optional[str] = None  # analyzer | supervised | autonomous | sovereign
     model: Optional[str] = None
+    web_search_enabled: Optional[bool] = None
 
 
 class CheckAvailabilityRequest(BaseModel):
@@ -494,6 +512,7 @@ class ChatContinueRunRequest(BaseModel):
     execution_mode: Optional[str] = None
     model: Optional[str] = None
     last_event_id: Optional[int] = None
+    web_search_enabled: Optional[bool] = None
 
 
 class ChatEditMessageRequest(BaseModel):
@@ -503,11 +522,13 @@ class ChatEditMessageRequest(BaseModel):
     mode: Optional[str] = None
     execution_mode: Optional[str] = None
     model: Optional[str] = None
+    web_search_enabled: Optional[bool] = None
 
 
 class ChatSessionUpdateRequest(BaseModel):
     execution_mode: Optional[str] = None
     title: Optional[str] = None
+    web_search_enabled: Optional[bool] = None
 
 
 class AIConnectorCreateRequest(BaseModel):
@@ -1376,6 +1397,8 @@ async def update_chat_session(
         session.title = params.title.strip()[:255]
     if params.execution_mode is not None:
         session.execution_mode = resolve_execution_mode(params.execution_mode)
+    if params.web_search_enabled is not None:
+        session.web_search_enabled = bool(params.web_search_enabled)
     from datetime import datetime
     session.updated_at = datetime.utcnow()
     db.commit()
@@ -1499,6 +1522,9 @@ async def send_message(
         mode, message_data.mode, execution_mode
     )
     session.execution_mode = execution_mode
+    web_search_enabled = _resolve_request_web_search(
+        session, message_data.web_search_enabled
+    )
 
     from app.services.ai.ai_write_approval_turn import (
         SILENT_WRITE_APPROVAL_LLM_TURN,
@@ -1650,6 +1676,7 @@ async def send_message(
                 exploration_mode=exploration_mode,
                 execution_mode=execution_mode,
                 request_model=message_data.model,
+                web_search_enabled=web_search_enabled,
             ),
             media_type="text/event-stream",
             headers={
@@ -1694,6 +1721,7 @@ async def send_message(
             user_query=effective_user_query,
             request_model=message_data.model,
             execution_mode=execution_mode,
+            web_search_enabled=web_search_enabled,
         )
     
     response_content_preview = (response.get("message", {}).get("content") or "")[:500]
@@ -2366,6 +2394,7 @@ async def _stream_message_response(
     request_model: Optional[str] = None,
     resume_from_run: Optional[Dict[str, Any]] = None,
     last_event_id: Optional[int] = None,
+    web_search_enabled: bool = True,
 ):
     """مشترک SSE به یک run که روی سرور مستقل از اتصال کلاینت اجرا می‌شود."""
     import asyncio
@@ -2661,6 +2690,7 @@ async def _produce_agent_stream(
                     execution_mode=execution_mode,
                     user_query=message_content,
                     request_model=request_model,
+                    web_search_enabled=web_search_enabled,
                     prebuilt_system_prompt=(
                         prebuilt_structured
                         if prebuilt_structured is not None
@@ -2931,6 +2961,9 @@ async def continue_agent_run(
         execution_mode = _resolve_request_execution_mode(session, body.execution_mode)
         exploration_mode = exploration_mode_for_execution(execution_mode)
         session.execution_mode = execution_mode
+        web_search_enabled = _resolve_request_web_search(
+            session, body.web_search_enabled
+        )
         messages = build_llm_messages_from_history(previous_messages)
         messages.append({"role": "user", "content": SILENT_WRITE_APPROVAL_LLM_TURN})
         from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
@@ -2970,6 +3003,7 @@ async def continue_agent_run(
                 request_model=body.model,
                 resume_from_run=checkpoint,
                 last_event_id=last_event_id,
+                web_search_enabled=web_search_enabled,
             ),
             media_type="text/event-stream",
             headers=_sse_stream_headers(),
@@ -3000,6 +3034,7 @@ async def continue_agent_run(
     execution_mode = _resolve_request_execution_mode(session, body.execution_mode)
     exploration_mode = exploration_mode_for_execution(execution_mode)
     session.execution_mode = execution_mode
+    web_search_enabled = _resolve_request_web_search(session, body.web_search_enabled)
     approved_write_calls = (
         _extract_pending_write_approvals(previous_messages) if approve_writes else []
     )
@@ -3036,6 +3071,7 @@ async def continue_agent_run(
             request_model=body.model,
             resume_from_run=checkpoint,
             last_event_id=last_event_id,
+            web_search_enabled=web_search_enabled,
         ),
         media_type="text/event-stream",
         headers=_sse_stream_headers(),
@@ -3221,6 +3257,7 @@ async def regenerate_last_response(
     stream: bool = Query(True, description="استفاده از streaming"),
     approve_writes: bool = Query(False),
     model: Optional[str] = Query(None, description="مدل AI"),
+    web_search_enabled: Optional[bool] = Query(None),
     db: Session = Depends(get_db),
     ctx: AuthContext = Depends(get_current_user),
 ):
@@ -3262,6 +3299,9 @@ async def regenerate_last_response(
     approved_write_calls = _extract_pending_write_approvals(remaining) if approve_writes else []
     execution_mode = _session_execution_mode(session)
     exploration_mode = exploration_mode_for_execution(execution_mode)
+    resolved_web_search = _resolve_request_web_search(session, web_search_enabled)
+    if web_search_enabled is not None:
+        db.commit()
 
     _ensure_chat_availability(
         db,
@@ -3287,6 +3327,7 @@ async def regenerate_last_response(
                 exploration_mode=exploration_mode,
                 execution_mode=execution_mode,
                 request_model=model,
+                web_search_enabled=resolved_web_search,
             ),
             media_type="text/event-stream",
             headers={
@@ -3312,6 +3353,7 @@ async def regenerate_last_response(
             user_query=last_user.content,
             request_model=model,
             execution_mode=execution_mode,
+            web_search_enabled=resolved_web_search,
         )
 
     usage = response.get("usage", {})
@@ -3500,6 +3542,9 @@ async def edit_user_message(
     execution_mode = _resolve_request_execution_mode(session, params.execution_mode)
     exploration_mode = _resolve_exploration_mode(None, params.mode, execution_mode)
     session.execution_mode = execution_mode
+    resolved_web_search = _resolve_request_web_search(
+        session, params.web_search_enabled
+    )
     db.commit()
 
     if not should_stream:
@@ -3539,6 +3584,7 @@ async def edit_user_message(
                 exploration_mode=exploration_mode,
                 execution_mode=execution_mode,
                 request_model=params.model,
+                web_search_enabled=resolved_web_search,
             ),
             media_type="text/event-stream",
             headers={
@@ -3564,6 +3610,7 @@ async def edit_user_message(
             user_query=user_text,
             request_model=params.model,
             execution_mode=execution_mode,
+            web_search_enabled=resolved_web_search,
         )
 
     usage = response.get("usage", {})

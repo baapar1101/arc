@@ -260,10 +260,23 @@ def custom_tool_specs(session: GrokToolSession) -> Dict[str, Dict[str, Any]]:
     }
 
 
+_WEB_SEARCH_NAMES = frozenset(
+    {"websearch", "web_search", "web_search_tool_call"}
+)
+_WEB_FETCH_NAMES = frozenset(
+    {"webfetch", "web_fetch", "web_fetch_tool_call"}
+)
+
+
 def display_tool_name(sdk_tool_name: str, args: Any) -> str:
     name = (sdk_tool_name or "").strip()
     if name == RUN_TOOL_NAME and isinstance(args, dict):
         inner = str(args.get("name") or "").strip()
         if inner:
             return inner
+    lowered = name.lower()
+    if lowered in _WEB_SEARCH_NAMES or lowered.endswith("web_search_tool_call"):
+        return "webSearch"
+    if lowered in _WEB_FETCH_NAMES or lowered.endswith("web_fetch_tool_call"):
+        return "webFetch"
     return name or "unknown"

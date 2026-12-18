@@ -2041,6 +2041,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         iteration_cap: Optional[int] = None,
         channel: str = "chat",
         tool_user_context: Optional[AuthContext] = None,
+        web_search_enabled: bool = True,
     ) -> Dict[str, Any]:
         """پاسخ غیر استریم — همان حلقهٔ chat_completion_stream، فقط تجمیع‌شده.
 
@@ -2067,6 +2068,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                 iteration_cap=iteration_cap,
                 channel=channel,
                 tool_user_context=tool_user_context,
+                web_search_enabled=web_search_enabled,
             )
         )
 
@@ -2131,6 +2133,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
         iteration_cap: Optional[int] = None,
         channel: str = "chat",
         tool_user_context: Optional[AuthContext] = None,
+        web_search_enabled: bool = True,
     ) -> AsyncGenerator[Dict[str, Any], None]:
         """ارسال streaming با چند نوبت tool calling (مثل chat_completion).
 
@@ -2296,6 +2299,7 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
                     agent_run=agent_run,
                     effective_user_query=effective_user_query,
                     chat_language=chat_language,
+                    web_search_enabled=web_search_enabled,
                 ):
                     yield grok_chunk
                 return

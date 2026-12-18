@@ -12157,6 +12157,12 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get aiToolCancelSubagent => 'Cancel subagent';
 
   @override
+  String get aiToolWebSearch => 'گەڕانی وێب';
+
+  @override
+  String get aiToolWebFetch => 'خوێندنەوەی پەڕەی وێب';
+
+  @override
   String get aiSubagentLabel => 'Subagent';
 
   @override
@@ -56694,6 +56700,12 @@ class AppLocalizationsCkb extends AppLocalizations {
   @override
   String get aiThrdSovereignModeIsOn =>
       'دۆخی خۆسەر چالاکە — هەموو گۆڕانکارییە ڕێگەپێدراوەکان بەبێ پەسەند جێبەجێ دەبن.';
+
+  @override
+  String get aiChatWebSearchOn => 'گەڕانی ئینتەرنێت کراوەیە';
+
+  @override
+  String get aiChatWebSearchOff => 'گەڕانی ئینتەرنێت داخراوە';
 
   @override
   String get aiChatBusySendLabel => 'ناردن لە کاتی کاری یاریدەدەر';

@@ -761,6 +761,18 @@ abstract class AppLocalizations {
   /// **'اگر خاموش باشد، Enter خط تازه می‌سازد.'**
   String get enterToSendHint;
 
+  /// No description provided for @webSearchEnabled.
+  ///
+  /// In fa, this message translates to:
+  /// **'جستجوی اینترنت'**
+  String get webSearchEnabled;
+
+  /// No description provided for @webSearchEnabledHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'دستیار می‌تواند برای اطلاعات تازه در وب جستجو کند. پیش‌فرض روشن است.'**
+  String get webSearchEnabledHint;
+
   /// No description provided for @busySendLabel.
   ///
   /// In fa, this message translates to:

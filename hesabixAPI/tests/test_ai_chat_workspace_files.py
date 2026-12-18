@@ -48,6 +48,8 @@ def test_grok_can_edit_text_but_not_run_shell():
     assert "task" in GROK_ALLOWED_TOOLS
     assert "task" not in GROK_DISALLOWED_TOOLS
     assert "edit" not in GROK_DISALLOWED_TOOLS
+    assert "webSearch" in GROK_ALLOWED_TOOLS
+    assert "webFetch" in GROK_ALLOWED_TOOLS
 
 
 def test_safe_output_filename_keeps_persian_and_drops_paths():

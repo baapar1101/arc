@@ -65,9 +65,12 @@ GROK_ALLOWED_TOOLS: tuple[str, ...] = (
     "ls",
     "edit",
     "delete",
+    "webSearch",
+    "webFetch",
     "task",
 )
 GROK_DISALLOWED_TOOLS: tuple[str, ...] = ("shell",)
+GROK_WEB_TOOLS: tuple[str, ...] = ("webSearch", "webFetch")
 _SAFE_FILENAME = re.compile(r"[^A-Za-z0-9._-]+")
 _DATA_URL_RE = re.compile(r"^data:([^;]+);base64,(.+)$", re.DOTALL | re.IGNORECASE)
 
@@ -94,15 +97,38 @@ _CATALOG_INSTRUCTIONS = (
     "After writing a file, tell the user it is ready to download in this chat.\n"
 )
 
+_WEB_ENABLED_INSTRUCTIONS = (
+    "You can use webSearch and webFetch for public information that may be current, "
+    "such as news, prices, laws, rates, or product facts.\n"
+    "Business invoices, balances, inventory, and people still come only from Hesabix tools. "
+    "Do not search the web for data that Hesabix tools can answer.\n"
+    "When you use a web result, say that it came from the web.\n"
+    "Children cannot search or fetch the web. Do that work yourself, then give a child "
+    "only the Hesabix piece.\n"
+)
 
-def _catalog_instructions(execution_mode: Optional[str]) -> str:
+_WEB_DISABLED_INSTRUCTIONS = (
+    "Web search and web fetch are turned off for this conversation. "
+    "Do not try to browse the internet. Use Hesabix tools and this conversation.\n"
+)
+
+
+def _catalog_instructions(
+    execution_mode: Optional[str],
+    web_search_enabled: bool = True,
+) -> str:
+    web_block = (
+        _WEB_ENABLED_INSTRUCTIONS if web_search_enabled else _WEB_DISABLED_INSTRUCTIONS
+    )
     if resolve_execution_mode(execution_mode) == EXECUTION_MODE_SOVEREIGN:
         return (
             _CATALOG_INSTRUCTIONS
+            + web_block
             + "Execute every allowed write directly. Do not ask the user to confirm a write.\n"
         )
     return (
         _CATALOG_INSTRUCTIONS
+        + web_block
         + "If a write returns APPROVAL_REQUIRED, stop and wait for the user to confirm "
         "in the Hesabix UI.\n"
     )
@@ -235,6 +261,7 @@ class GrokDriverRequest:
     images: List[Dict[str, Any]] = field(default_factory=list)
     session_id: Optional[int] = None
     hesabix_run_id: Optional[str] = None
+    web_search_enabled: bool = True
 
 
 class CursorSdkDriver:
@@ -246,7 +273,9 @@ class CursorSdkDriver:
         apply_grok_runtime_env()
         from app.services.ai.grok_build_inherit import grok_chat_tool_policy
 
-        allowed_tools, disallowed_tools = grok_chat_tool_policy()
+        allowed_tools, disallowed_tools = grok_chat_tool_policy(
+            web_enabled=bool(request.web_search_enabled)
+        )
         try:
             from cursor_sdk import Agent, AgentOptions, LocalAgentOptions
         except ImportError as exc:
@@ -502,8 +531,9 @@ def build_grok_prompt(
     approve_writes: bool,
     approved_write_calls: Optional[Sequence[Dict[str, Any]]] = None,
     execution_mode: Optional[str] = None,
+    web_search_enabled: bool = True,
 ) -> str:
-    parts = [_catalog_instructions(execution_mode).strip()]
+    parts = [_catalog_instructions(execution_mode, web_search_enabled).strip()]
     system_text = (system_text or "").strip()
     if system_text:
         parts.append(system_text)
@@ -574,6 +604,7 @@ async def stream_grok_build_chat(
     effective_user_query: Optional[str] = None,
     chat_language: str = "fa",
     driver: Any = None,
+    web_search_enabled: bool = True,
 ) -> AsyncGenerator[Dict[str, Any], None]:
     if not getattr(service, "config", None) or not service.config.is_active:
         raise ApiError("AI_NOT_CONFIGURED", "AI_NOT_CONFIGURED", http_status=400)
@@ -682,6 +713,7 @@ async def stream_grok_build_chat(
         approve_writes=bool(approve_writes),
         approved_write_calls=approved_write_calls,
         execution_mode=execution_mode,
+        web_search_enabled=bool(web_search_enabled),
     )
     if attached_files:
         prompt += (
@@ -729,6 +761,7 @@ async def stream_grok_build_chat(
         images=attached_images,
         session_id=session_id,
         hesabix_run_id=getattr(agent_run, "run_id", None),
+        web_search_enabled=bool(web_search_enabled),
     )
 
     billed_usage = empty_usage()

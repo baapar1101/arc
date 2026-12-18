@@ -12049,6 +12049,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiToolCancelSubagent => 'إلغاء الوكيل الفرعي';
 
   @override
+  String get aiToolWebSearch => 'بحث الويب';
+
+  @override
+  String get aiToolWebFetch => 'قراءة صفحة ويب';
+
+  @override
   String get aiSubagentLabel => 'وكيل فرعي';
 
   @override
@@ -56162,6 +56168,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiThrdSovereignModeIsOn =>
       'الوضع المستقل مفعّل — كل التغييرات المسموحة تُنفَّذ دون موافقة.';
+
+  @override
+  String get aiChatWebSearchOn => 'بحث الإنترنت مفعّل';
+
+  @override
+  String get aiChatWebSearchOff => 'بحث الإنترنت متوقف';
 
   @override
   String get aiChatBusySendLabel => 'الإرسال أثناء عمل المساعد';
