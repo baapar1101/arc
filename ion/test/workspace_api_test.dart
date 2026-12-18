@@ -83,6 +83,8 @@ void main() {
     final body = jsonDecode(captured.body) as Map<String, dynamic>;
     expect(body['web_search_enabled'], isFalse);
     expect(body['content'], 'قیمت دلار؟');
+    expect(body['watch_presence'], isTrue);
+    expect(body['page_visible'], isTrue);
   });
 
   test('generated attachments keep source and message id', () {

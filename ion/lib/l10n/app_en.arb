@@ -207,5 +207,12 @@
   "messengerDisconnect": "Disconnect",
   "messengerNotConfigured": "The Telegram or Bale bot is not configured on the server.",
   "messengerConnectFailed": "The connection could not be started.",
-  "messengerDisconnectFailed": "The connection could not be removed."
+  "messengerDisconnectFailed": "The connection could not be removed.",
+  "completionNotifyTitle": "Notify when work finishes",
+  "completionNotifyHint": "If you are away from Ion when a reply finishes, we can tell you on the channels you leave on.",
+  "completionNotifyTelegram": "Notify on Telegram",
+  "completionNotifyBale": "Notify on Bale",
+  "completionNotifyEmail": "Notify by email",
+  "completionNotifyNeedLink": "Connect this messenger first.",
+  "completionNotifyNeedEmail": "A verified email address is required."
 }

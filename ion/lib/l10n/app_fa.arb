@@ -223,5 +223,12 @@
   "messengerDisconnect": "قطع اتصال",
   "messengerNotConfigured": "ربات تلگرام یا بله روی سرور پیکربندی نشده است.",
   "messengerConnectFailed": "اتصال انجام نشد.",
-  "messengerDisconnectFailed": "قطع اتصال انجام نشد."
+  "messengerDisconnectFailed": "قطع اتصال انجام نشد.",
+  "completionNotifyTitle": "اطلاع پایان کار",
+  "completionNotifyHint": "اگر هنگام تمام شدن پاسخ روی آیون نباشید، از کانال‌های روشن خبر می‌دهیم.",
+  "completionNotifyTelegram": "اطلاع در تلگرام",
+  "completionNotifyBale": "اطلاع در بله",
+  "completionNotifyEmail": "اطلاع در ایمیل",
+  "completionNotifyNeedLink": "اول این پیام‌رسان را وصل کنید.",
+  "completionNotifyNeedEmail": "برای ایمیل باید نشانی تأییدشده داشته باشید."
 }

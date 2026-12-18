@@ -275,4 +275,27 @@ void main() {
     expect(workspace.sent, ['قیمت دلار؟']);
     expect(workspace.lastWebSearchEnabled, isFalse);
   });
+
+  testWidgets('completion notify channels can be turned off', (tester) async {
+    final workspace = await show(tester, const Size(1280, 800));
+    await tester.tap(find.byKey(const Key('open-settings')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حساب'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('completion-notify-telegram')));
+    await tester.pumpAndSettle();
+
+    final telegram = tester.widget<Switch>(
+      find.byKey(const Key('completion-notify-telegram')),
+    );
+    expect(telegram.value, isTrue);
+
+    await tester.tap(find.byKey(const Key('completion-notify-telegram')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Switch>(find.byKey(const Key('completion-notify-telegram'))).value,
+      isFalse,
+    );
+    expect(workspace.notifySettings.telegramEnabled, isFalse);
+  });
 }

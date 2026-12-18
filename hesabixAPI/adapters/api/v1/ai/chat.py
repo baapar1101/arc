@@ -471,6 +471,18 @@ class ChatMessageRequest(BaseModel):
     execution_mode: Optional[str] = None  # analyzer | supervised | autonomous | sovereign
     model: Optional[str] = None
     web_search_enabled: Optional[bool] = None
+    watch_presence: Optional[bool] = None
+    page_visible: Optional[bool] = None
+
+
+class ChatPresenceRequest(BaseModel):
+    visible: bool = True
+
+
+class ChatCompletionNotifyRequest(BaseModel):
+    telegram_enabled: Optional[bool] = None
+    bale_enabled: Optional[bool] = None
+    email_enabled: Optional[bool] = None
 
 
 class CheckAvailabilityRequest(BaseModel):
@@ -590,6 +602,36 @@ async def get_business_insights(
     from app.services.ai.ai_insight_service import get_business_insights as load_insights
 
     data = load_insights(db, int(effective_business_id), ctx)
+    return success_response(data, request)
+
+
+@router.get("/completion-notify", summary="تنظیم اطلاع پایان کار چت", description="محصول چت است و ابزار جداگانه MCP نیست.")
+def get_chat_completion_notify(
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    from app.services.ai.ai_chat_completion_notify import completion_notify_settings
+
+    return success_response(completion_notify_settings(db, ctx.user), request)
+
+
+@router.put("/completion-notify", summary="ذخیره تنظیم اطلاع پایان کار چت", description="محصول چت است و ابزار جداگانه MCP نیست.")
+def put_chat_completion_notify(
+    payload: ChatCompletionNotifyRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    from app.services.ai.ai_chat_completion_notify import update_completion_notify_settings
+
+    data = update_completion_notify_settings(
+        db,
+        ctx.user,
+        telegram_enabled=payload.telegram_enabled,
+        bale_enabled=payload.bale_enabled,
+        email_enabled=payload.email_enabled,
+    )
     return success_response(data, request)
 
 
@@ -1330,6 +1372,41 @@ async def get_chat_session(
     return success_response(_session_response_dict(session), request)
 
 
+@router.post("/sessions/{session_id}/presence", summary="گزارش دیده‌شدن صفحهٔ گفت‌وگو", description="محصول چت است و ابزار جداگانه MCP نیست.")
+async def report_chat_presence(
+    session_id: int = Path(...),
+    payload: ChatPresenceRequest = Body(default_factory=ChatPresenceRequest),
+    request: Request = None,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    from app.services.ai.ai_chat_presence import update_presence
+    from app.services.ai.ai_run_hub import agent_run_hub
+
+    session_repo = AIChatSessionRepository(db)
+    session = session_repo.get_by_id(session_id)
+    if not session or session.user_id != ctx.get_user_id():
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+
+    live = agent_run_hub.live_for_session(session_id)
+    state = update_presence(
+        session_id=session_id,
+        user_id=ctx.get_user_id(),
+        visible=bool(payload.visible),
+        run_id=live.run_id if live is not None else "",
+    )
+    if live is not None:
+        live.watch_presence = True
+    return success_response(
+        {
+            "session_id": session_id,
+            "visible": bool(payload.visible),
+            "watching": bool(state and state.get("watch")),
+        },
+        request,
+    )
+
+
 @router.get("/sessions/{session_id}/active-run", summary="اجرای ناتمام یا زندهٔ جلسه", description="محصول چت است و ابزار جداگانه MCP نیست.")
 async def get_active_agent_run(
     session_id: int = Path(...),
@@ -1525,6 +1602,14 @@ async def send_message(
     web_search_enabled = _resolve_request_web_search(
         session, message_data.web_search_enabled
     )
+    if message_data.watch_presence:
+        from app.services.ai.ai_chat_presence import begin_watch
+
+        begin_watch(
+            session_id=session_id,
+            user_id=ctx.get_user_id(),
+            visible=True if message_data.page_visible is None else bool(message_data.page_visible),
+        )
 
     from app.services.ai.ai_write_approval_turn import (
         SILENT_WRITE_APPROVAL_LLM_TURN,
@@ -1677,6 +1762,7 @@ async def send_message(
                 execution_mode=execution_mode,
                 request_model=message_data.model,
                 web_search_enabled=web_search_enabled,
+                watch_presence=bool(message_data.watch_presence),
             ),
             media_type="text/event-stream",
             headers={
@@ -2395,6 +2481,7 @@ async def _stream_message_response(
     resume_from_run: Optional[Dict[str, Any]] = None,
     last_event_id: Optional[int] = None,
     web_search_enabled: bool = True,
+    watch_presence: bool = False,
 ):
     """مشترک SSE به یک run که روی سرور مستقل از اتصال کلاینت اجرا می‌شود."""
     import asyncio
@@ -2412,7 +2499,17 @@ async def _stream_message_response(
     run_id = str(resume_run_id) if resume_run_id else new_agent_run_id()
     user_id = ctx.get_user_id()
 
+    if watch_presence:
+        from app.services.ai.ai_chat_presence import begin_watch, session_watch_state
+
+        watched = session_watch_state(session_id, user_id)
+        if watched is None:
+            begin_watch(session_id=session_id, user_id=user_id, visible=True, run_id=run_id)
+
     if agent_run_hub.is_live(run_id):
+        live = agent_run_hub.get(run_id)
+        if live is not None and watch_presence:
+            live.watch_presence = True
         async for sse in agent_run_hub.iter_formatted(run_id, int(last_event_id or 0)):
             yield sse
         return
@@ -2449,13 +2546,15 @@ async def _stream_message_response(
         )
 
     start_id = int(last_event_id or 0) if resume_run_id else 0
-    await agent_run_hub.attach_or_start(
+    live = await agent_run_hub.attach_or_start(
         run_id=run_id,
         session_id=session_id,
         user_id=user_id,
         producer=producer,
         start_id=start_id,
     )
+    if watch_presence:
+        live.watch_presence = True
     try:
         async for sse in agent_run_hub.iter_formatted(run_id, int(last_event_id or 0)):
             yield sse
@@ -2768,6 +2867,7 @@ async def _produce_agent_stream(
         if stop_reason == "cancel":
             from app.services.ai.ai_stream_errors import stream_error_payload
 
+            live.notify_kind = "cancelled"
             live.publish(
                 stream_error_payload(
                     code="RUN_CANCELLED",
@@ -2775,6 +2875,7 @@ async def _produce_agent_stream(
                 )
             )
         else:
+            live.notify_kind = "approval" if final_awaiting_approval else "ready"
             live.publish(
                 build_chat_done_sse_data(
                     message_id=message_id,
@@ -2807,6 +2908,7 @@ async def _produce_agent_stream(
 
     except asyncio.CancelledError:
         user_stop = bool(getattr(live, "cancel_requested", False))
+        live.notify_kind = "cancelled" if user_stop else "error"
         if final_agent_run or live.run_id:
             _persist_live_run(
                 dict(final_agent_run or {"run_id": live.run_id, "status": "interrupted"}),
@@ -2823,6 +2925,7 @@ async def _produce_agent_stream(
             )
         raise
     except Exception as e:
+        live.notify_kind = "error"
         if final_agent_run or live.run_id:
             _persist_live_run(
                 dict(final_agent_run or {"run_id": live.run_id, "status": "interrupted"}),

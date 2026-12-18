@@ -27,7 +27,7 @@ String normalizeExecutionMode(String? value) {
   }
 }
 
-class WorkspaceController extends ChangeNotifier {
+class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   WorkspaceController({
     required this.api,
     required this.apiKey,
@@ -106,8 +106,62 @@ class WorkspaceController extends ChangeNotifier {
   int _voiceTicket = 0;
   StreamSubscription<IonChatEvent>? _subscription;
   Timer? _searchTimer;
+  Timer? _presenceTimer;
+  bool _pageVisible = true;
+  bool _observingLifecycle = false;
+
+  bool get pageVisible => _pageVisible;
 
   bool get hasBusiness => business != null;
+
+  void attachLifecycle() {
+    if (_observingLifecycle) return;
+    WidgetsBinding.instance.addObserver(this);
+    _observingLifecycle = true;
+    _pageVisible = _lifecycleVisible(WidgetsBinding.instance.lifecycleState);
+  }
+
+  bool _lifecycleVisible(AppLifecycleState? state) {
+    return state == null || state == AppLifecycleState.resumed;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final visible = _lifecycleVisible(state);
+    if (_pageVisible == visible) return;
+    _pageVisible = visible;
+    if (sending) unawaited(_reportPresence());
+  }
+
+  void _startPresenceWatch() {
+    _presenceTimer?.cancel();
+    unawaited(_reportPresence());
+    _presenceTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      unawaited(_reportPresence());
+    });
+  }
+
+  void _stopPresenceWatch() {
+    _presenceTimer?.cancel();
+    _presenceTimer = null;
+  }
+
+  Future<void> _reportPresence() async {
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null || apiKey.isEmpty) return;
+    try {
+      await api.reportPresence(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+        visible: _pageVisible,
+      );
+    } catch (_) {
+      // Presence is best-effort; the run itself continues.
+    }
+  }
 
   String heading() {
     final title = conversation?.title.trim() ?? '';
@@ -544,18 +598,22 @@ class WorkspaceController extends ChangeNotifier {
         approveWrites: approveWrites,
         executionMode: executionMode,
         webSearchEnabled: webSearchEnabled,
+        pageVisible: _pageVisible,
       );
+      _startPresenceWatch();
       _subscription = stream.listen(
         (event) => _onEvent(ticket, event),
         onError: (Object error) {
           if (!identical(ticket, _ticket) || _disposed) return;
           sending = false;
           status = null;
+          _stopPresenceWatch();
           _capture(error);
           _notify();
         },
         onDone: () {
           if (!identical(ticket, _ticket) || _disposed) return;
+          _stopPresenceWatch();
           if (sending) {
             sending = false;
             status = null;
@@ -570,6 +628,7 @@ class WorkspaceController extends ChangeNotifier {
     } catch (error) {
       sending = false;
       status = null;
+      _stopPresenceWatch();
       _capture(error);
       _notify();
     }
@@ -579,6 +638,7 @@ class WorkspaceController extends ChangeNotifier {
     _ticket = Object();
     _subscription?.cancel();
     _subscription = null;
+    _stopPresenceWatch();
     final current = business;
     final active = conversation;
     if (current != null && active != null) {
@@ -680,6 +740,15 @@ class WorkspaceController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (sending) {
+      _pageVisible = false;
+      unawaited(_reportPresence());
+    }
+    _stopPresenceWatch();
+    if (_observingLifecycle) {
+      WidgetsBinding.instance.removeObserver(this);
+      _observingLifecycle = false;
+    }
     _searchTimer?.cancel();
     _creditsTimer?.cancel();
     _subscription?.cancel();
@@ -1015,6 +1084,7 @@ class WorkspaceController extends ChangeNotifier {
       case IonChatEventKind.error:
         sending = false;
         status = null;
+        _stopPresenceWatch();
         errorCode = event.code.isEmpty ? 'CHAT_ERROR' : event.code;
         errorMessage = event.text;
         if (errorCode == 'NO_ACTIVE_SUBSCRIPTION') {

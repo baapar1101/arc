@@ -369,11 +369,70 @@ class _AccountSectionState extends State<_AccountSection> {
   MessengerLinkPromptStatus _status = const MessengerLinkPromptStatus();
   String? _busyChannel;
   String? _messengerError;
+  IonCompletionNotify _notify = const IonCompletionNotify();
+  bool _loadingNotify = true;
+  String? _notifyBusy;
+  String? _notifyError;
 
   @override
   void initState() {
     super.initState();
     _loadPrompt();
+    _loadNotify();
+  }
+
+  Future<void> _loadNotify() async {
+    final workspace = widget.workspace;
+    final apiKey = widget.session.apiKey ?? '';
+    if (workspace == null || apiKey.isEmpty) {
+      _loadingNotify = false;
+      return;
+    }
+    try {
+      final settings = await workspace.api.completionNotify(
+        apiKey: apiKey,
+        languageCode: widget.locales.locale.languageCode,
+      );
+      if (!mounted) return;
+      setState(() {
+        _notify = settings;
+        _loadingNotify = false;
+        _notifyError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingNotify = false);
+    }
+  }
+
+  Future<void> _setNotifyChannel(String channel, bool enabled) async {
+    final workspace = widget.workspace;
+    final apiKey = widget.session.apiKey ?? '';
+    if (workspace == null || apiKey.isEmpty) return;
+    setState(() {
+      _notifyBusy = channel;
+      _notifyError = null;
+    });
+    try {
+      final settings = await workspace.api.updateCompletionNotify(
+        apiKey: apiKey,
+        languageCode: widget.locales.locale.languageCode,
+        telegramEnabled: channel == 'telegram' ? enabled : null,
+        baleEnabled: channel == 'bale' ? enabled : null,
+        emailEnabled: channel == 'email' ? enabled : null,
+      );
+      if (!mounted) return;
+      setState(() {
+        _notify = settings;
+        _notifyBusy = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _notifyBusy = null;
+        _notifyError = AppLocalizations.of(context).messengerConnectFailed;
+      });
+    }
   }
 
   Future<void> _loadPrompt() async {
@@ -566,6 +625,63 @@ class _AccountSectionState extends State<_AccountSection> {
                   ),
           ),
           const SizedBox(height: 18),
+        ],
+        if (widget.workspace != null) ...[
+          _Block(
+            title: l10n.completionNotifyTitle,
+            child: _loadingNotify
+                ? const Center(child: CircularProgressIndicator())
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.completionNotifyHint,
+                        style: ionText(size: 13, color: scheme.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 12),
+                      _NotifyChannelSwitch(
+                        switchKey: const Key('completion-notify-telegram'),
+                        title: l10n.completionNotifyTelegram,
+                        hint: _notify.telegramLinked
+                            ? null
+                            : l10n.completionNotifyNeedLink,
+                        value: _notify.telegramEnabled && _notify.telegramLinked,
+                        enabled: _notify.telegramLinked && _notifyBusy == null,
+                        onChanged: (value) => _setNotifyChannel('telegram', value),
+                      ),
+                      const SizedBox(height: 8),
+                      _NotifyChannelSwitch(
+                        switchKey: const Key('completion-notify-bale'),
+                        title: l10n.completionNotifyBale,
+                        hint: _notify.baleLinked ? null : l10n.completionNotifyNeedLink,
+                        value: _notify.baleEnabled && _notify.baleLinked,
+                        enabled: _notify.baleLinked && _notifyBusy == null,
+                        onChanged: (value) => _setNotifyChannel('bale', value),
+                      ),
+                      const SizedBox(height: 8),
+                      _NotifyChannelSwitch(
+                        switchKey: const Key('completion-notify-email'),
+                        title: l10n.completionNotifyEmail,
+                        hint: _notify.emailVerified
+                            ? null
+                            : l10n.completionNotifyNeedEmail,
+                        value: _notify.emailEnabled && _notify.emailVerified,
+                        enabled: _notify.emailVerified && _notifyBusy == null,
+                        onChanged: (value) => _setNotifyChannel('email', value),
+                      ),
+                      if (_notifyError != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          _notifyError!,
+                          style: ionText(size: 13, color: scheme.error),
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 18),
+        ],
+        if (widget.messengerApi != null) ...[
           _Block(
             title: l10n.messengerPromptSettingTitle,
             child: Row(
@@ -715,6 +831,54 @@ class _CreditBar extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         LinearProgressIndicator(value: capped ? percent : 0),
+      ],
+    );
+  }
+}
+
+class _NotifyChannelSwitch extends StatelessWidget {
+  const _NotifyChannelSwitch({
+    required this.switchKey,
+    required this.title,
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+    this.hint,
+  });
+
+  final Key switchKey;
+  final String title;
+  final String? hint;
+  final bool value;
+  final bool enabled;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: ionText(size: 15, weight: FontWeight.w600)),
+              if (hint != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  hint!,
+                  style: ionText(size: 13, color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ],
+          ),
+        ),
+        Switch(
+          key: switchKey,
+          value: value,
+          onChanged: enabled ? onChanged : null,
+        ),
       ],
     );
   }

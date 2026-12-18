@@ -1252,6 +1252,48 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'قطع اتصال انجام نشد.'**
   String get messengerDisconnectFailed;
+
+  /// No description provided for @completionNotifyTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاع پایان کار'**
+  String get completionNotifyTitle;
+
+  /// No description provided for @completionNotifyHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'اگر هنگام تمام شدن پاسخ روی آیون نباشید، از کانال‌های روشن خبر می‌دهیم.'**
+  String get completionNotifyHint;
+
+  /// No description provided for @completionNotifyTelegram.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاع در تلگرام'**
+  String get completionNotifyTelegram;
+
+  /// No description provided for @completionNotifyBale.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاع در بله'**
+  String get completionNotifyBale;
+
+  /// No description provided for @completionNotifyEmail.
+  ///
+  /// In fa, this message translates to:
+  /// **'اطلاع در ایمیل'**
+  String get completionNotifyEmail;
+
+  /// No description provided for @completionNotifyNeedLink.
+  ///
+  /// In fa, this message translates to:
+  /// **'اول این پیام‌رسان را وصل کنید.'**
+  String get completionNotifyNeedLink;
+
+  /// No description provided for @completionNotifyNeedEmail.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای ایمیل باید نشانی تأییدشده داشته باشید.'**
+  String get completionNotifyNeedEmail;
 }
 
 class _AppLocalizationsDelegate

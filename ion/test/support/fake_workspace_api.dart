@@ -38,6 +38,15 @@ class FakeWorkspaceApi implements WorkspaceApi {
   String lastExecutionMode = '';
   bool lastApproveWrites = false;
   bool lastWebSearchEnabled = true;
+  bool lastPageVisible = true;
+  final presenceReports = <bool>[];
+  IonCompletionNotify notifySettings = const IonCompletionNotify(
+    telegramLinked: true,
+    baleLinked: true,
+    emailVerified: true,
+    email: 'user@example.com',
+    emailEnabled: true,
+  );
   final purchased = <int>[];
 
   @override
@@ -237,10 +246,12 @@ class FakeWorkspaceApi implements WorkspaceApi {
     bool approveWrites = false,
     String executionMode = 'sovereign',
     bool webSearchEnabled = true,
+    bool pageVisible = true,
   }) async* {
     lastExecutionMode = executionMode;
     lastApproveWrites = approveWrites;
     lastWebSearchEnabled = webSearchEnabled;
+    lastPageVisible = pageVisible;
     final hold = holdSend;
     if (hold != null) await hold.future;
     sent.add(content);
@@ -307,5 +318,44 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required int conversationId,
   }) async {
     cancelCount += 1;
+  }
+
+  @override
+  Future<void> reportPresence({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required bool visible,
+  }) async {
+    presenceReports.add(visible);
+  }
+
+  @override
+  Future<IonCompletionNotify> completionNotify({
+    required String apiKey,
+    required String languageCode,
+  }) async {
+    return notifySettings;
+  }
+
+  @override
+  Future<IonCompletionNotify> updateCompletionNotify({
+    required String apiKey,
+    required String languageCode,
+    bool? telegramEnabled,
+    bool? baleEnabled,
+    bool? emailEnabled,
+  }) async {
+    notifySettings = IonCompletionNotify(
+      telegramEnabled: telegramEnabled ?? notifySettings.telegramEnabled,
+      baleEnabled: baleEnabled ?? notifySettings.baleEnabled,
+      emailEnabled: emailEnabled ?? notifySettings.emailEnabled,
+      telegramLinked: notifySettings.telegramLinked,
+      baleLinked: notifySettings.baleLinked,
+      emailVerified: notifySettings.emailVerified,
+      email: notifySettings.email,
+    );
+    return notifySettings;
   }
 }

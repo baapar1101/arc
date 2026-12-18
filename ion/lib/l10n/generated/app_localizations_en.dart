@@ -622,4 +622,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get messengerDisconnectFailed =>
       'The connection could not be removed.';
+
+  @override
+  String get completionNotifyTitle => 'Notify when work finishes';
+
+  @override
+  String get completionNotifyHint =>
+      'If you are away from Ion when a reply finishes, we can tell you on the channels you leave on.';
+
+  @override
+  String get completionNotifyTelegram => 'Notify on Telegram';
+
+  @override
+  String get completionNotifyBale => 'Notify on Bale';
+
+  @override
+  String get completionNotifyEmail => 'Notify by email';
+
+  @override
+  String get completionNotifyNeedLink => 'Connect this messenger first.';
+
+  @override
+  String get completionNotifyNeedEmail =>
+      'A verified email address is required.';
 }

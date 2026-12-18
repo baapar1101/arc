@@ -53,6 +53,7 @@ class _IonShellState extends State<IonShell> {
   void initState() {
     super.initState();
     _workspace.languageCode = widget.locales.locale.languageCode;
+    _workspace.attachLifecycle();
     _workspace.load();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _maybeShowMessengerPrompt(),

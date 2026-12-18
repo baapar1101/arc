@@ -357,6 +357,38 @@ class IonPlan {
   }
 }
 
+class IonCompletionNotify {
+  const IonCompletionNotify({
+    this.telegramEnabled = true,
+    this.baleEnabled = true,
+    this.emailEnabled = false,
+    this.telegramLinked = false,
+    this.baleLinked = false,
+    this.emailVerified = false,
+    this.email = '',
+  });
+
+  final bool telegramEnabled;
+  final bool baleEnabled;
+  final bool emailEnabled;
+  final bool telegramLinked;
+  final bool baleLinked;
+  final bool emailVerified;
+  final String email;
+
+  factory IonCompletionNotify.fromJson(Map<String, dynamic> json) {
+    return IonCompletionNotify(
+      telegramEnabled: json['telegram_enabled'] != false,
+      baleEnabled: json['bale_enabled'] != false,
+      emailEnabled: json['email_enabled'] == true,
+      telegramLinked: json['telegram_linked'] == true,
+      baleLinked: json['bale_linked'] == true,
+      emailVerified: json['email_verified'] == true,
+      email: json['email']?.toString().trim() ?? '',
+    );
+  }
+}
+
 class IonGateway {
   const IonGateway({required this.id, required this.name});
 
@@ -685,6 +717,28 @@ abstract class WorkspaceApi {
     bool approveWrites = false,
     String executionMode = 'sovereign',
     bool webSearchEnabled = true,
+    bool pageVisible = true,
+  });
+
+  Future<void> reportPresence({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required bool visible,
+  });
+
+  Future<IonCompletionNotify> completionNotify({
+    required String apiKey,
+    required String languageCode,
+  });
+
+  Future<IonCompletionNotify> updateCompletionNotify({
+    required String apiKey,
+    required String languageCode,
+    bool? telegramEnabled,
+    bool? baleEnabled,
+    bool? emailEnabled,
   });
 
   Future<bool> steer({
@@ -1158,6 +1212,7 @@ class ArcWorkspaceApi implements WorkspaceApi {
     bool approveWrites = false,
     String executionMode = 'sovereign',
     bool webSearchEnabled = true,
+    bool pageVisible = true,
   }) async* {
     final request = http.Request(
       'POST',
@@ -1178,6 +1233,8 @@ class ArcWorkspaceApi implements WorkspaceApi {
       'approve_writes': approveWrites,
       'execution_mode': executionMode,
       'web_search_enabled': webSearchEnabled,
+      'watch_presence': true,
+      'page_visible': pageVisible,
     });
     final http.StreamedResponse response;
     try {
@@ -1218,6 +1275,62 @@ class ArcWorkspaceApi implements WorkspaceApi {
       body: {'content': content},
     );
     return data is Map && data['delivered'] == true;
+  }
+
+  @override
+  Future<void> reportPresence({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required bool visible,
+  }) async {
+    await _send(
+      method: 'POST',
+      path: '/api/v1/ai/chat/sessions/$conversationId/presence',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      body: {'visible': visible},
+    );
+  }
+
+  @override
+  Future<IonCompletionNotify> completionNotify({
+    required String apiKey,
+    required String languageCode,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/chat/completion-notify',
+      apiKey: apiKey,
+      languageCode: languageCode,
+    );
+    if (data is! Map) return const IonCompletionNotify();
+    return IonCompletionNotify.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  @override
+  Future<IonCompletionNotify> updateCompletionNotify({
+    required String apiKey,
+    required String languageCode,
+    bool? telegramEnabled,
+    bool? baleEnabled,
+    bool? emailEnabled,
+  }) async {
+    final data = await _send(
+      method: 'PUT',
+      path: '/api/v1/ai/chat/completion-notify',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      body: {
+        'telegram_enabled': ?telegramEnabled,
+        'bale_enabled': ?baleEnabled,
+        'email_enabled': ?emailEnabled,
+      },
+    );
+    if (data is! Map) return const IonCompletionNotify();
+    return IonCompletionNotify.fromJson(Map<String, dynamic>.from(data));
   }
 
   @override

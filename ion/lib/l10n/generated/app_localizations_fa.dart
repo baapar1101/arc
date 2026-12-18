@@ -614,4 +614,27 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get messengerDisconnectFailed => 'قطع اتصال انجام نشد.';
+
+  @override
+  String get completionNotifyTitle => 'اطلاع پایان کار';
+
+  @override
+  String get completionNotifyHint =>
+      'اگر هنگام تمام شدن پاسخ روی آیون نباشید، از کانال‌های روشن خبر می‌دهیم.';
+
+  @override
+  String get completionNotifyTelegram => 'اطلاع در تلگرام';
+
+  @override
+  String get completionNotifyBale => 'اطلاع در بله';
+
+  @override
+  String get completionNotifyEmail => 'اطلاع در ایمیل';
+
+  @override
+  String get completionNotifyNeedLink => 'اول این پیام‌رسان را وصل کنید.';
+
+  @override
+  String get completionNotifyNeedEmail =>
+      'برای ایمیل باید نشانی تأییدشده داشته باشید.';
 }
