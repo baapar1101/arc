@@ -28,6 +28,19 @@ def _is_period_valid(sub: UserAISubscription, now: Optional[datetime] = None) ->
     return True
 
 
+def has_ai_system_unlimited_access(ctx: Any, db: Session) -> bool:
+    """مدیر سیستم و اپراتور پشتیبانی فقط وقتی تنظیم معافیت روشن باشد از سقف کردیت معاف‌اند."""
+    try:
+        is_admin = bool(ctx.can_access_support_operator() or ctx.is_superadmin())
+    except Exception:
+        is_admin = False
+    if not is_admin:
+        return False
+    from app.services.system_settings_service import is_ai_admin_unlimited_access
+
+    return is_ai_admin_unlimited_access(db)
+
+
 def get_system_free_plan(db: Session) -> Optional[AIPlan]:
     return (
         db.query(AIPlan)

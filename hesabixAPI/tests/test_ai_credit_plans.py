@@ -99,3 +99,113 @@ def test_parsian_ai_order_namespace():
     oid = make_order_id("ai", 42)
     assert oid == AI_ORDER_BASE + 42
     assert decode_order_id(oid) == ("ai", 42)
+
+
+def test_admin_unlimited_access_defaults_off_and_requires_setting():
+    from app.services.ai.ai_entitlement import has_ai_system_unlimited_access
+
+    admin = SimpleNamespace(
+        can_access_support_operator=lambda: False,
+        is_superadmin=lambda: True,
+    )
+    user = SimpleNamespace(
+        can_access_support_operator=lambda: False,
+        is_superadmin=lambda: False,
+    )
+    db = MagicMock()
+    with patch("app.services.system_settings_service.is_ai_admin_unlimited_access", return_value=False):
+        assert has_ai_system_unlimited_access(admin, db) is False
+        assert has_ai_system_unlimited_access(user, db) is False
+    with patch("app.services.system_settings_service.is_ai_admin_unlimited_access", return_value=True):
+        assert has_ai_system_unlimited_access(admin, db) is True
+        assert has_ai_system_unlimited_access(user, db) is False
+
+
+def test_superadmin_usage_is_metered_when_unlimited_setting_is_off():
+    from app.services.ai.ai_service import AIService
+
+    db = MagicMock()
+    ctx = MagicMock()
+    ctx.can_access_support_operator.return_value = False
+    ctx.is_superadmin.return_value = True
+    ctx.get_user_id.return_value = 1
+
+    plan = MagicMock()
+    plan.plan_type = "free"
+    plan.is_system_free = True
+    plan.daily_credits = 200
+    plan.weekly_credits = 500
+    plan.monthly_credits = 1000
+
+    subscription = MagicMock()
+    subscription.id = 701
+    subscription.is_active = True
+    subscription.tokens_used = 0
+    subscription.tokens_limit = None
+    subscription.plan = plan
+
+    repo = MagicMock()
+    repo.get_by_id_for_update.return_value = subscription
+
+    with patch(
+        "app.services.ai.ai_entitlement.resolve_ai_subscription",
+        return_value=subscription,
+    ), patch(
+        "app.services.ai.ai_entitlement.has_ai_system_unlimited_access",
+        return_value=False,
+    ), patch(
+        "adapters.db.repositories.ai_subscription_repository.AISubscriptionRepository",
+        return_value=repo,
+    ), patch(
+        "adapters.db.repositories.ai_config_repository.AIConfigRepository"
+    ) as config_repo_cls, patch(
+        "app.services.ai.ai_credit_meter.model_credit_rates",
+        return_value=(Decimal("1"), Decimal("1")),
+    ), patch(
+        "app.services.ai.ai_credit_meter.assert_credit_available",
+        return_value={},
+    ):
+        config_repo_cls.return_value.get_active_config.return_value = MagicMock(is_active=True)
+        service = AIService(db, ctx, business_id=6262)
+        service.get_effective_model_code = MagicMock(return_value="composer-2.5")
+        result = service.check_quota_and_charge(1500, 500)
+
+    assert result["credits"] == 2.0
+    assert result["payment_method"] == "free"
+    assert service._pending_usage_credits["credits"] == 2.0
+
+
+def test_superadmin_usage_stays_unmetered_when_unlimited_setting_is_on():
+    from app.services.ai.ai_service import AIService
+
+    db = MagicMock()
+    ctx = MagicMock()
+    ctx.can_access_support_operator.return_value = False
+    ctx.is_superadmin.return_value = True
+    ctx.get_user_id.return_value = 1
+
+    subscription = MagicMock()
+    subscription.id = 701
+    subscription.is_active = True
+    subscription.plan = MagicMock(plan_type="free", is_system_free=True)
+
+    with patch(
+        "app.services.ai.ai_entitlement.resolve_ai_subscription",
+        return_value=subscription,
+    ), patch(
+        "app.services.ai.ai_entitlement.has_ai_system_unlimited_access",
+        return_value=True,
+    ), patch(
+        "adapters.db.repositories.ai_config_repository.AIConfigRepository"
+    ) as config_repo_cls:
+        config_repo_cls.return_value.get_active_config.return_value = MagicMock(is_active=True)
+        service = AIService(db, ctx, business_id=6262)
+        result = service.check_quota_and_charge(1500, 500)
+
+    assert result == {
+        "payment_method": "free",
+        "cost": 0,
+        "wallet_transaction_id": None,
+        "document_id": None,
+    }
+    assert getattr(service, "_pending_usage_credits", None) in (None, {})

@@ -102,7 +102,10 @@ class AIUsageMeterMixin:
         )
         
         # بدون اشتراکِ همین کسب‌وکار، نقش سیستمی هم مصرف را رایگان نمی‌کند.
-        system_access = self.ctx.can_access_support_operator() or self.ctx.is_superadmin()
+        # معافیت سقف ادمین فقط وقتی تنظیم مدیر سیستم روشن باشد اعمال می‌شود.
+        from app.services.ai.ai_entitlement import has_ai_system_unlimited_access
+
+        system_access = has_ai_system_unlimited_access(self.ctx, self.db)
         if system_access and (not getattr(self, "business_id", None) or self.subscription):
             return {
                 "payment_method": "free",

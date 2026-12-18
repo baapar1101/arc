@@ -12004,6 +12004,8 @@
   "aAiSettingsPageLeaveOnForOpenaiOrVllm": "برای OpenAI یا vLLM با tool parser روشن بماند. اگر درگاه خطای tool choice می‌دهد، خاموش کنید.",
   "aAiSettingsPagePetEnabled": "نمایش همراه هوشمند در پنل کسب‌وکار",
   "aAiSettingsPagePetEnabledHint": "اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.",
+  "aAiSettingsPageAdminUnlimitedAccess": "معافیت سقف کردیت برای مدیر سیستم",
+  "aAiSettingsPageAdminUnlimitedAccessHint": "اگر خاموش باشد، مدیر سیستم و اپراتور پشتیبانی مثل بقیه کاربران از سقف روزانه، هفتگی و ماهانه کم می‌شوند. اگر روشن باشد، مصرف آن‌ها نامحدود و بدون کسر کردیت است.",
   "aAiSkillsAdminPageP0OfficialSkillsAdded": "{p0} مهارت رسمی اضافه شد",
   "@aAiSkillsAdminPageP0OfficialSkillsAdded": {"placeholders": {"p0": {"type": "String"}}},
   "aAiSkillsAdminPageSkillApprovedAndPublished": "مهارت تأیید و منتشر شد",

@@ -60270,6 +60270,18 @@ abstract class AppLocalizations {
   /// **'When on, users can show the AI cat from chat settings. It stays hidden until they turn it on.'**
   String get aAiSettingsPagePetEnabledHint;
 
+  /// No description provided for @aAiSettingsPageAdminUnlimitedAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited AI credits for system admins'**
+  String get aAiSettingsPageAdminUnlimitedAccess;
+
+  /// No description provided for @aAiSettingsPageAdminUnlimitedAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, system admins and support operators use the same daily, weekly, and monthly credit caps as other users. When on, their usage is unlimited and does not consume credits.'**
+  String get aAiSettingsPageAdminUnlimitedAccessHint;
+
   /// No description provided for @aAiSkillsAdminPageP0OfficialSkillsAdded.
   ///
   /// In en, this message translates to:

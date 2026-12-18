@@ -14223,6 +14223,8 @@
   "aAiSettingsPageLeaveOnForOpenaiOrVllm": "اتركه مفعّلًا لـ OpenAI أو vLLM مع محلّل أدوات. عطّله إذا رفضت البوابة اختيار الأداة.",
   "aAiSettingsPagePetEnabled": "الرفيق الذكي في لوحة العمل",
   "aAiSettingsPagePetEnabledHint": "عند التفعيل يمكن للمستخدمين إظهار القطة من إعدادات المحادثة. تبقى مخفية حتى يفعّلوها.",
+  "aAiSettingsPageAdminUnlimitedAccess": "رصيد غير محدود لمسؤولي النظام",
+  "aAiSettingsPageAdminUnlimitedAccessHint": "عند الإيقاف يُخصم من مسؤولي النظام ومشغّلي الدعم نفس سقف الرصيد اليومي والأسبوعي والشهري مثل بقية المستخدمين. عند التفعيل يكون استخدامهم غير محدود ودون خصم رصيد.",
   "aAiSkillsAdminPageP0OfficialSkillsAdded": "تمت إضافة {p0} مهارة رسمية",
   "@aAiSkillsAdminPageP0OfficialSkillsAdded": {
     "placeholders": {

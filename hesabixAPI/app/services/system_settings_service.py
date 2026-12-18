@@ -195,6 +195,7 @@ def support_tickets_public_config_dict(db: Session) -> Dict[str, Any]:
 
 
 AI_PET_ENABLED_FOR_ALL_KEY = "ai_pet_enabled_for_all_businesses"
+AI_ADMIN_UNLIMITED_ACCESS_KEY = "ai_admin_unlimited_access"
 
 
 def is_ai_pet_enabled_for_all(db: Session) -> bool:
@@ -205,6 +206,17 @@ def is_ai_pet_enabled_for_all(db: Session) -> bool:
 
 def set_ai_pet_enabled_for_all(db: Session, enabled: bool) -> bool:
 	_upsert_setting_bool(db, AI_PET_ENABLED_FOR_ALL_KEY, bool(enabled))
+	return bool(enabled)
+
+
+def is_ai_admin_unlimited_access(db: Session) -> bool:
+	"""معافیت سقف کردیت برای مدیر سیستم و اپراتور پشتیبانی؛ پیش‌فرض خاموش است."""
+	raw = _get_setting_bool(db, AI_ADMIN_UNLIMITED_ACCESS_KEY)
+	return bool(raw)
+
+
+def set_ai_admin_unlimited_access(db: Session, enabled: bool) -> bool:
+	_upsert_setting_bool(db, AI_ADMIN_UNLIMITED_ACCESS_KEY, bool(enabled))
 	return bool(enabled)
 
 

@@ -33262,6 +33262,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Açıkken kullanıcılar kediyi sohbet ayarlarından gösterebilir. Varsayılan olarak gizlidir.';
 
   @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'Sistem yöneticileri için sınırsız YZ kredisi';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'Kapalıyken sistem yöneticileri ve destek operatörleri diğer kullanıcılarla aynı günlük, haftalık ve aylık kredi tavanını kullanır. Açıkken kullanımları sınırsızdır ve kredi düşülmez.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return '$p0 official skills added';
   }

@@ -168,6 +168,8 @@
   "aiPetSendFailed": "İleti gönderilemedi.",
   "aAiSettingsPagePetEnabled": "İş panelinde YZ arkadaşı",
   "aAiSettingsPagePetEnabledHint": "Açıkken kullanıcılar kediyi sohbet ayarlarından gösterebilir. Varsayılan olarak gizlidir.",
+  "aAiSettingsPageAdminUnlimitedAccess": "Sistem yöneticileri için sınırsız YZ kredisi",
+  "aAiSettingsPageAdminUnlimitedAccessHint": "Kapalıyken sistem yöneticileri ve destek operatörleri diğer kullanıcılarla aynı günlük, haftalık ve aylık kredi tavanını kullanır. Açıkken kullanımları sınırsızdır ve kredi düşülmez.",
   "aiPetTeaserBubble": "Bir YZ planı aç, defterinde yardımcı olayım!",
   "aiPetTeaserCta": "Dene",
   "aiPetTeaserTooltip": "YZ arkadaşın seni bekliyor",

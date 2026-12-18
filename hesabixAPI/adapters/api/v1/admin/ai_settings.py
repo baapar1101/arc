@@ -11,7 +11,9 @@ from app.core.responses import success_response, ApiError
 from adapters.db.repositories.ai_config_repository import AIConfigRepository
 from adapters.db.models.ai_config import AIConfig, AIProvider
 from app.services.system_settings_service import (
+    is_ai_admin_unlimited_access,
     is_ai_pet_enabled_for_all,
+    set_ai_admin_unlimited_access,
     set_ai_pet_enabled_for_all,
 )
 from pydantic import BaseModel
@@ -32,10 +34,12 @@ class AIConfigRequest(BaseModel):
     # اگر null باشد (کلاینت قدیمی) هنگام به‌روز رکورد موجود، مقدار DB عوض نمی‌شود
     function_calling_enabled: Optional[bool] = None
     pet_enabled: Optional[bool] = None
+    admin_unlimited_access: Optional[bool] = None
 
 
 def _ai_config_payload(config: AIConfig | None, db: Session) -> Dict[str, Any]:
     pet_enabled = is_ai_pet_enabled_for_all(db)
+    admin_unlimited_access = is_ai_admin_unlimited_access(db)
     if not config:
         return {
             "provider": "openai",
@@ -47,6 +51,7 @@ def _ai_config_payload(config: AIConfig | None, db: Session) -> Dict[str, Any]:
             "is_active": False,
             "function_calling_enabled": True,
             "pet_enabled": pet_enabled,
+            "admin_unlimited_access": admin_unlimited_access,
         }
     return {
         "id": config.id,
@@ -59,6 +64,7 @@ def _ai_config_payload(config: AIConfig | None, db: Session) -> Dict[str, Any]:
         "is_active": config.is_active,
         "function_calling_enabled": bool(getattr(config, "function_calling_enabled", True)),
         "pet_enabled": pet_enabled,
+        "admin_unlimited_access": admin_unlimited_access,
     }
 
 
@@ -118,6 +124,8 @@ async def update_ai_config(
 
     if config_data.pet_enabled is not None:
         set_ai_pet_enabled_for_all(db, config_data.pet_enabled)
+    if config_data.admin_unlimited_access is not None:
+        set_ai_admin_unlimited_access(db, config_data.admin_unlimited_access)
 
     db.commit()
     db.refresh(config)

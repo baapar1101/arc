@@ -465,7 +465,10 @@ class AIService(AIModelRouterMixin, AIUsageMeterMixin):
 
         # دسترسی سیستمی فقط وقتی کسب‌وکار انتخاب نشده، یا همان کسب‌وکار اشتراک فعال دارد.
         # انتخاب یک کسب‌وکار بدون پکیج، حتی برای سوپرادمین، استفاده را باز نمی‌کند.
-        system_access = self.ctx.can_access_support_operator() or self.ctx.is_superadmin()
+        # معافیت سقف فقط با تنظیم مدیر سیستم فعال می‌شود؛ پیش‌فرض مثل بقیه کاربران سهمیه دارد.
+        from app.services.ai.ai_entitlement import has_ai_system_unlimited_access
+
+        system_access = has_ai_system_unlimited_access(self.ctx, self.db)
         if system_access and (not self.business_id or self.subscription):
             fce = bool(getattr(self.config, "function_calling_enabled", True)) if self.config else True
             return {

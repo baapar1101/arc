@@ -32969,6 +32969,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'عند التفعيل يمكن للمستخدمين إظهار القطة من إعدادات المحادثة. تبقى مخفية حتى يفعّلوها.';
 
   @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'رصيد غير محدود لمسؤولي النظام';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'عند الإيقاف يُخصم من مسؤولي النظام ومشغّلي الدعم نفس سقف الرصيد اليومي والأسبوعي والشهري مثل بقية المستخدمين. عند التفعيل يكون استخدامهم غير محدود ودون خصم رصيد.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return 'تمت إضافة $p0 مهارة رسمية';
   }

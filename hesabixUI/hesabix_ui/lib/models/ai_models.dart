@@ -12,6 +12,8 @@ class AIConfig {
   final bool functionCallingEnabled;
   /// مدیر سیستم: نمایش پیش‌فرض همراه روی پنل همه کسب‌وکارها
   final bool petEnabled;
+  /// مدیر سیستم: معافیت سقف کردیت برای ادمین و اپراتور پشتیبانی
+  final bool adminUnlimitedAccess;
   final int maxTokens;
   final double temperature;
   final DateTime? createdAt;
@@ -25,6 +27,7 @@ class AIConfig {
     this.isActive = false,
     this.functionCallingEnabled = true,
     this.petEnabled = true,
+    this.adminUnlimitedAccess = false,
     this.maxTokens = 2000,
     this.temperature = 0.7,
     this.createdAt,
@@ -40,6 +43,7 @@ class AIConfig {
       isActive: json['is_active'] as bool? ?? false,
       functionCallingEnabled: json['function_calling_enabled'] as bool? ?? true,
       petEnabled: json['pet_enabled'] as bool? ?? true,
+      adminUnlimitedAccess: json['admin_unlimited_access'] as bool? ?? false,
       maxTokens: json['max_tokens'] as int? ?? 2000,
       temperature: (json['temperature'] as num?)?.toDouble() ?? 0.7,
       createdAt: json['created_at'] != null
@@ -60,6 +64,7 @@ class AIConfig {
       'is_active': isActive,
       'function_calling_enabled': functionCallingEnabled,
       'pet_enabled': petEnabled,
+      'admin_unlimited_access': adminUnlimitedAccess,
       'max_tokens': maxTokens,
       'temperature': temperature,
     };

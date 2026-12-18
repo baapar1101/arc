@@ -33109,6 +33109,14 @@ class AppLocalizationsPs extends AppLocalizations {
       'که چالان وي، کاروونکي کولی شي پیشو له خبرو ترتیباتو ښکاره کړي. په تلواله پټه وي.';
 
   @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'د سیسټم مدیر لپاره نامحدود کریډیټ';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'که بند وي، د سیسټم مدیر او د ملاتړ چلوونکی د نورو کاروونکو په څیر ورځنی، اوونیز او میاشتنی سقف لري. که چالان وي، کارونه یې نامحدود وي او کریډیټ نه کمیږي.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return '$p0 رسمي مهارتونه اضافه شول';
   }

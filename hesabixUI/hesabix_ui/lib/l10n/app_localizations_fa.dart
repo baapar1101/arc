@@ -33066,6 +33066,14 @@ class AppLocalizationsFa extends AppLocalizations {
       'اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.';
 
   @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'معافیت سقف کردیت برای مدیر سیستم';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'اگر خاموش باشد، مدیر سیستم و اپراتور پشتیبانی مثل بقیه کاربران از سقف روزانه، هفتگی و ماهانه کم می‌شوند. اگر روشن باشد، مصرف آن‌ها نامحدود و بدون کسر کردیت است.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return '$p0 مهارت رسمی اضافه شد';
   }
@@ -89310,6 +89318,14 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   @override
   String get aAiSettingsPagePetEnabledHint =>
       'اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'معافیت سقف کردیت برای مدیر سیستم';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'اگر خاموش باشد، مدیر سیستم و اپراتور پشتیبانی مثل بقیه کاربران از سقف روزانه، هفتگی و ماهانه کم می‌شوند. اگر روشن باشد، مصرف آن‌ها نامحدود و بدون کسر کردیت است.';
 
   @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {

@@ -33262,6 +33262,14 @@ class AppLocalizationsCkb extends AppLocalizations {
       'اگر روشن باشد، کاربران می‌توانند گربه هوشمند را از تنظیمات گفتگوی هوش مصنوعی نمایش دهند. به‌صورت پیش‌فرض مخفی است.';
 
   @override
+  String get aAiSettingsPageAdminUnlimitedAccess =>
+      'سنووری بێسنووری کرێدت بۆ بەڕێوەبەری سیستەم';
+
+  @override
+  String get aAiSettingsPageAdminUnlimitedAccessHint =>
+      'ئەگەر کوژابێتەوە، بەڕێوەبەری سیستەم و کارگێڕی پشتگیری وەک بەکارهێنەرانی تر سنووری ڕۆژانە، هەفتانە و مانگانەیان لێ دەبڕدرێت. ئەگەر کرابێتەوە، بەکارهێنانیان بێسنوورە و کرێدت کەم ناکرێتەوە.';
+
+  @override
   String aAiSkillsAdminPageP0OfficialSkillsAdded(String p0) {
     return '$p0 official skills added';
   }

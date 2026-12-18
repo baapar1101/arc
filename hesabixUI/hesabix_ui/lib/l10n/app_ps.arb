@@ -171,6 +171,8 @@
   "aiPetSendFailed": "پیغام ونه لېږل شو.",
   "aAiSettingsPagePetEnabled": "په سوداګرۍ پینل کې هوښیار ملګری وښایئ",
   "aAiSettingsPagePetEnabledHint": "که چالان وي، کاروونکي کولی شي پیشو له خبرو ترتیباتو ښکاره کړي. په تلواله پټه وي.",
+  "aAiSettingsPageAdminUnlimitedAccess": "د سیسټم مدیر لپاره نامحدود کریډیټ",
+  "aAiSettingsPageAdminUnlimitedAccessHint": "که بند وي، د سیسټم مدیر او د ملاتړ چلوونکی د نورو کاروونکو په څیر ورځنی، اوونیز او میاشتنی سقف لري. که چالان وي، کارونه یې نامحدود وي او کریډیټ نه کمیږي.",
   "aiPetTeaserBubble": "د مصنوعي ذهانت پلان فعال کړئ چې په حسابونو کې درسره مرسته وکړم.",
   "aiPetTeaserCta": "و ازموئ",
   "aiPetTeaserTooltip": "هوښیار ملګری ستاسو په تمه دی",
