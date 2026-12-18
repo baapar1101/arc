@@ -4599,6 +4599,12 @@
   },
   "aiChatEmptyFile": "فایل خالی است یا قابل خواندن نیست",
   "aiChatAttachmentAdded": "پیوست اضافه شد",
+  "aiChatUploadingAttachment": "در حال آپلود {name}",
+  "@aiChatUploadingAttachment": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "aiChatAttachmentUploadFailed": "آپلود پیوست ناموفق: {error}",
   "@aiChatAttachmentUploadFailed": {
     "placeholders": {
@@ -4875,6 +4881,8 @@
   },
   "aiToolGeneric": "اجرای ابزار",
   "aiToolSpawnSubagent": "ساخت زیر-ایجنت",
+  "aiToolListChatAttachments": "پیوست‌های گفت‌وگو",
+  "aiToolSendChatFile": "ارسال فایل گفت‌وگو",
   "aiToolAwaitSubagent": "انتظار زیر-ایجنت",
   "aiToolCancelSubagent": "قطع زیر-ایجنت",
   "aiSubagentLabel": "زیر-ایجنت",

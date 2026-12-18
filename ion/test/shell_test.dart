@@ -60,6 +60,7 @@ void main() {
     expect(find.text('فروشگاه نمونه'), findsOneWidget);
     expect(find.text('اطلاعیه رونمایی'), findsOneWidget);
     expect(find.text('از کجا شروع کنیم؟'), findsOneWidget);
+    expect(find.byKey(const Key('chat-attach')), findsOneWidget);
 
     await tester.tap(find.text('اطلاعیه رونمایی'));
     await tester.pumpAndSettle();

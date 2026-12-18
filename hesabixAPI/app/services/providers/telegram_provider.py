@@ -269,6 +269,79 @@ class TelegramProvider:
 		except Exception:
 			return False
 
+	def send_document(
+		self,
+		chat_id: int,
+		file_bytes: bytes,
+		filename: str,
+		caption: str | None = None,
+		*,
+		as_photo: bool = False,
+	) -> bool:
+		"""ارسال فایل یا تصویر به چت تلگرام."""
+		if not self.is_configured() or not file_bytes:
+			return False
+		method = "sendPhoto" if as_photo else "sendDocument"
+		field = "photo" if as_photo else "document"
+		caption_text = str(caption).strip()[:1024] if caption and str(caption).strip() else None
+		safe_name = (filename or "file.bin").replace('"', "")
+		if self._proxy_enabled():
+			import base64
+
+			payload: Dict[str, Any] = {
+				"chat_id": int(chat_id),
+				"filename": safe_name,
+				"document_base64": base64.b64encode(file_bytes).decode("ascii"),
+			}
+			if caption_text:
+				payload["caption"] = caption_text
+			ok, _ = self._proxy_request(method, payload)
+			if ok:
+				return True
+			logger.warning("telegram_send_document_proxy_fallback", method=method)
+		return self._send_multipart_file(
+			chat_id=int(chat_id),
+			method=method,
+			field=field,
+			file_bytes=file_bytes,
+			filename=safe_name,
+			caption=caption_text,
+		)
+
+	def _send_multipart_file(
+		self,
+		*,
+		chat_id: int,
+		method: str,
+		field: str,
+		file_bytes: bytes,
+		filename: str,
+		caption: str | None,
+	) -> bool:
+		token = self.bot_token
+		assert token
+		url = f"https://api.telegram.org/bot{token}/{method}"
+		try:
+			import httpx
+
+			data: Dict[str, Any] = {"chat_id": str(chat_id)}
+			if caption:
+				data["caption"] = caption
+			files = {field: (filename, file_bytes, "application/octet-stream")}
+			proxies = None
+			if self.outbound_mode() == TELEGRAM_OUTBOUND_LOCAL_PROXY or self._proxy_enabled():
+				proxy_url = self._local_proxy_url()
+				proxies = {"http://": proxy_url, "https://": proxy_url}
+			with httpx.Client(timeout=120.0, proxy=None if not proxies else proxies.get("https://")) as client:
+				resp = client.post(url, data=data, files=files)
+			if resp.status_code != 200:
+				logger.warning("telegram_send_document_http", status=resp.status_code, body=resp.text[:400])
+				return False
+			return bool(resp.json().get("ok"))
+		except Exception as exc:
+			logger.error("telegram_send_document_exception", error=str(exc))
+			return False
+
 	def send_chat_action(self, chat_id: int, action: str = "typing") -> bool:
 		"""وضعیت «در حال نوشتن» در تلگرام (CHN-01)."""
 		if not self.is_configured():

@@ -11591,6 +11591,11 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get aiChatAttachmentAdded => 'Attachment added';
 
   @override
+  String aiChatUploadingAttachment(String name) {
+    return 'Uploading $name';
+  }
+
+  @override
   String aiChatAttachmentUploadFailed(String error) {
     return 'Could not upload the attachment: $error';
   }
@@ -12121,6 +12126,12 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get aiToolSpawnSubagent => 'Spawn subagent';
+
+  @override
+  String get aiToolListChatAttachments => 'Chat attachments';
+
+  @override
+  String get aiToolSendChatFile => 'Send chat file';
 
   @override
   String get aiToolAwaitSubagent => 'Await subagent';

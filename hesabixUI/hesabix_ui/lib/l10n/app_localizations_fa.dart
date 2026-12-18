@@ -11521,6 +11521,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiChatAttachmentAdded => 'پیوست اضافه شد';
 
   @override
+  String aiChatUploadingAttachment(String name) {
+    return 'در حال آپلود $name';
+  }
+
+  @override
   String aiChatAttachmentUploadFailed(String error) {
     return 'آپلود پیوست ناموفق: $error';
   }
@@ -12050,6 +12055,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiToolSpawnSubagent => 'ساخت زیر-ایجنت';
+
+  @override
+  String get aiToolListChatAttachments => 'پیوست‌های گفت‌وگو';
+
+  @override
+  String get aiToolSendChatFile => 'ارسال فایل گفت‌وگو';
 
   @override
   String get aiToolAwaitSubagent => 'انتظار زیر-ایجنت';
@@ -67773,6 +67784,11 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiChatAttachmentAdded => 'پیوست اضافه شد';
 
   @override
+  String aiChatUploadingAttachment(String name) {
+    return 'در حال آپلود $name';
+  }
+
+  @override
   String aiChatAttachmentUploadFailed(String error) {
     return 'آپلود پیوست ناکام: $error';
   }
@@ -68302,6 +68318,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiToolSpawnSubagent => 'ساخت زیر-ایجنت';
+
+  @override
+  String get aiToolListChatAttachments => 'پیوست‌های گفت‌وگو';
+
+  @override
+  String get aiToolSendChatFile => 'ارسال فایل گفت‌وگو';
 
   @override
   String get aiToolAwaitSubagent => 'انتظار زیر-ایجنت';

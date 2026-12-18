@@ -4558,6 +4558,12 @@
   },
   "aiChatEmptyFile": "The file is empty or could not be read",
   "aiChatAttachmentAdded": "Attachment added",
+  "aiChatUploadingAttachment": "Uploading {name}",
+  "@aiChatUploadingAttachment": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "aiChatAttachmentUploadFailed": "Could not upload the attachment: {error}",
   "@aiChatAttachmentUploadFailed": {
     "placeholders": {
@@ -4834,6 +4840,8 @@
   },
   "aiToolGeneric": "Running tool",
   "aiToolSpawnSubagent": "Spawn subagent",
+  "aiToolListChatAttachments": "Chat attachments",
+  "aiToolSendChatFile": "Send chat file",
   "aiToolAwaitSubagent": "Await subagent",
   "aiToolCancelSubagent": "Cancel subagent",
   "aiSubagentLabel": "Subagent",

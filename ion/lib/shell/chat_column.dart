@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:ion/chat/rich_content.dart';
 import 'package:ion/l10n/generated/app_localizations.dart';
 import 'package:ion/settings/chat_preferences.dart';
@@ -73,9 +76,45 @@ class _ChatColumnState extends State<ChatColumn> {
 
   void _submit(String text) {
     final value = text.trim();
-    if (value.isEmpty || widget.workspace.sending) return;
+    if (widget.workspace.sending) return;
+    if (value.isEmpty && widget.workspace.attachments.isEmpty) return;
     _input.clear();
     widget.workspace.send(value);
+  }
+
+  Future<void> _attach() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const [
+        'txt',
+        'md',
+        'csv',
+        'json',
+        'pdf',
+        'log',
+        'xml',
+        'html',
+        'htm',
+        'jpg',
+        'jpeg',
+        'png',
+        'webp',
+        'gif',
+        'bmp',
+        'docx',
+        'xlsx',
+        'xlsm',
+      ],
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return;
+    final file = result.files.first;
+    final bytes = file.bytes;
+    if (bytes == null || bytes.isEmpty) {
+      widget.workspace.reportAttachmentError('EMPTY_FILE');
+      return;
+    }
+    await widget.workspace.attachFile(filename: file.name, bytes: bytes);
   }
 
   @override
@@ -131,6 +170,7 @@ class _ChatColumnState extends State<ChatColumn> {
               onStop: workspace.stop,
               onDictate: () => workspace.showVoice(VoiceMode.dictate),
               onLive: () => workspace.showVoice(VoiceMode.live),
+              onAttach: _attach,
             ),
         ],
       ),
@@ -170,6 +210,7 @@ class _ChatColumnState extends State<ChatColumn> {
         focusNode: _focus,
         chat: widget.chat,
         onSubmit: _submit,
+        onAttach: _attach,
       );
     }
     return ListView.builder(
@@ -241,6 +282,7 @@ class _Home extends StatelessWidget {
     required this.focusNode,
     required this.chat,
     required this.onSubmit,
+    required this.onAttach,
   });
 
   final AppLocalizations l10n;
@@ -249,6 +291,7 @@ class _Home extends StatelessWidget {
   final FocusNode focusNode;
   final ChatPreferences chat;
   final ValueChanged<String> onSubmit;
+  final VoidCallback onAttach;
 
   @override
   Widget build(BuildContext context) {
@@ -290,6 +333,7 @@ class _Home extends StatelessWidget {
                       onStop: workspace.stop,
                       onDictate: () => workspace.showVoice(VoiceMode.dictate),
                       onLive: () => workspace.showVoice(VoiceMode.live),
+                      onAttach: onAttach,
                     ),
               ],
             ),
@@ -504,6 +548,7 @@ class _Composer extends StatelessWidget {
     required this.onStop,
     required this.onDictate,
     required this.onLive,
+    required this.onAttach,
   });
 
   final WorkspaceController workspace;
@@ -515,6 +560,7 @@ class _Composer extends StatelessWidget {
   final VoidCallback onStop;
   final VoidCallback onDictate;
   final VoidCallback onLive;
+  final VoidCallback onAttach;
 
   @override
   Widget build(BuildContext context) {
@@ -525,6 +571,7 @@ class _Composer extends StatelessWidget {
       listenable: Listenable.merge([controller, chat]),
       builder: (context, _) {
         final hasText = controller.text.trim().isNotEmpty;
+        final canSend = hasText || workspace.attachments.isNotEmpty;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: DecoratedBox(
@@ -543,6 +590,8 @@ class _Composer extends StatelessWidget {
                           padding: const EdgeInsetsDirectional.only(start: 4, top: 2),
                           child: ChatContextBar(workspace: workspace),
                         ),
+                      if (workspace.uploadingAttachment || workspace.attachments.isNotEmpty)
+                        _AttachmentStrip(workspace: workspace),
                       Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -564,6 +613,13 @@ class _Composer extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (!sending)
+                        _RoundButton(
+                          key: const Key('chat-attach'),
+                          tooltip: l10n.attachFile,
+                          icon: Icons.attach_file_rounded,
+                          onTap: onAttach,
+                        ),
                       if (sending)
                         _RoundButton(
                           key: const Key('chat-stop'),
@@ -572,7 +628,7 @@ class _Composer extends StatelessWidget {
                           filled: true,
                           onTap: onStop,
                         )
-                      else if (hasText)
+                      else if (canSend)
                         _RoundButton(
                           key: const Key('chat-send'),
                           tooltip: l10n.sendLabel,
@@ -603,6 +659,67 @@ class _Composer extends StatelessWidget {
               ),
         );
       },
+    );
+  }
+}
+
+class _AttachmentStrip extends StatelessWidget {
+  const _AttachmentStrip({required this.workspace});
+
+  final WorkspaceController workspace;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (workspace.uploadingAttachment) ...[
+            Text(
+              l10n.uploadingFile(workspace.uploadName),
+              style: ionText(size: 12, color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: workspace.uploadProgress > 0 ? workspace.uploadProgress : null,
+            ),
+            if (workspace.attachments.isNotEmpty) const SizedBox(height: 8),
+          ],
+          if (workspace.attachments.isNotEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final item in workspace.attachments)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 6),
+                      child: InputChip(
+                        avatar: item.isImage &&
+                                item.previewBytes != null &&
+                                item.previewBytes!.isNotEmpty
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: Image.memory(
+                                  Uint8List.fromList(item.previewBytes!),
+                                  width: 28,
+                                  height: 28,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : const Icon(Icons.insert_drive_file_outlined, size: 18),
+                        label: Text(item.filename, style: ionText(size: 12)),
+                        onDeleted: () => workspace.removeAttachment(item),
+                        deleteButtonTooltipMessage: l10n.removeAttachment,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -784,6 +901,14 @@ String? _notice(AppLocalizations l10n, WorkspaceController workspace) {
   final code = workspace.errorCode;
   if (code == null || code.isEmpty) return null;
   if (code == 'NETWORK') return l10n.errorNetwork;
+  if (code == 'EMPTY_FILE') return l10n.emptyFile;
+  if (code == 'UNSUPPORTED_FILE_TYPE' ||
+      code == 'FILE_TOO_LARGE' ||
+      code == 'TOO_MANY_ATTACHMENTS') {
+    final message = workspace.errorMessage?.trim() ?? '';
+    if (message.isNotEmpty && message != code) return message;
+    return l10n.attachmentFailed;
+  }
   if (code == 'MODEL_NOT_ALLOWED') {
     final message = workspace.errorMessage?.trim() ?? '';
     if (message.isNotEmpty && message != code) return message;

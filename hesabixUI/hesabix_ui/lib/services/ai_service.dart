@@ -646,6 +646,7 @@ class AIService {
     required int sessionId,
     required String filename,
     required List<int> bytes,
+    void Function(int sent, int total)? onProgress,
   }) async {
     final formData = FormData.fromMap({
       'file': MultipartFile.fromBytes(bytes, filename: filename),
@@ -657,9 +658,21 @@ class AIService {
         sendTimeout: const Duration(seconds: 120),
         receiveTimeout: const Duration(seconds: 120),
       ),
+      onSendProgress: onProgress,
     );
     final body = res.data as Map<String, dynamic>;
     return body['data'] as Map<String, dynamic>;
+  }
+
+  Future<List<int>> downloadSessionAttachment({
+    required int sessionId,
+    required int attachmentId,
+  }) async {
+    final res = await _api.get<List<int>>(
+      '/api/v1/ai/chat/sessions/$sessionId/attachments/$attachmentId/content',
+      responseType: ResponseType.bytes,
+    );
+    return res.data ?? const [];
   }
 
   Future<void> deleteSessionAttachment({

@@ -147,5 +147,16 @@
   "packageOpenPayment": "رفتن به درگاه",
   "packagePaid": "پرداخت را انجام دادم",
   "packageNoGateway": "برای این کسب‌وکار درگاه پرداختی فعال نیست.",
-  "packageEmpty": "الان پلنی برای خرید نیست."
+  "packageEmpty": "الان پلنی برای خرید نیست.",
+  "attachFile": "پیوست فایل",
+  "uploadingFile": "در حال آپلود {name}",
+  "@uploadingFile": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "removeAttachment": "حذف پیوست",
+  "attachmentFailed": "آپلود فایل انجام نشد.",
+  "emptyFile": "فایل خالی است یا قابل خواندن نیست.",
+  "reviewAttachments": "پیوست‌های این پیام را بررسی کن."
 }

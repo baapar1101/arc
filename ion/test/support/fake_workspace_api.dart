@@ -19,6 +19,7 @@ class FakeWorkspaceApi implements WorkspaceApi {
   List<IonConversation> conversationsResult;
   List<IonMessage> messagesResult;
   List<IonSuggestion> suggestionsResult;
+  List<IonAttachment> attachmentsResult = [];
   List<IonChatEvent> events;
   bool packageActive;
   List<IonPlan> plans;
@@ -142,6 +143,60 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required List<int> pcm,
   }) async {
     return transcript;
+  }
+
+  @override
+  Future<List<IonAttachment>> attachments({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    return attachmentsResult;
+  }
+
+  @override
+  Future<IonAttachment> uploadAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String filename,
+    required List<int> bytes,
+    void Function(double progress)? onProgress,
+  }) async {
+    onProgress?.call(1);
+    final uploaded = IonAttachment(
+      id: attachmentsResult.length + 1,
+      filename: filename,
+      kind: filename.toLowerCase().endsWith('.png') ? 'image' : 'text',
+      previewBytes: bytes,
+    );
+    attachmentsResult = [...attachmentsResult, uploaded];
+    return uploaded;
+  }
+
+  @override
+  Future<List<int>> downloadAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required int attachmentId,
+  }) async {
+    return const [];
+  }
+
+  @override
+  Future<void> deleteAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required int attachmentId,
+  }) async {
+    attachmentsResult =
+        attachmentsResult.where((item) => item.id != attachmentId).toList();
   }
 
   @override

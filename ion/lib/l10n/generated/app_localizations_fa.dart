@@ -414,4 +414,24 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get packageEmpty => 'الان پلنی برای خرید نیست.';
+
+  @override
+  String get attachFile => 'پیوست فایل';
+
+  @override
+  String uploadingFile(String name) {
+    return 'در حال آپلود $name';
+  }
+
+  @override
+  String get removeAttachment => 'حذف پیوست';
+
+  @override
+  String get attachmentFailed => 'آپلود فایل انجام نشد.';
+
+  @override
+  String get emptyFile => 'فایل خالی است یا قابل خواندن نیست.';
+
+  @override
+  String get reviewAttachments => 'پیوست‌های این پیام را بررسی کن.';
 }

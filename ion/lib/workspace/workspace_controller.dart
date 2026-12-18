@@ -41,6 +41,10 @@ class WorkspaceController extends ChangeNotifier {
   List<IonConversation> conversations = const [];
   IonConversation? conversation;
   List<IonMessage> messages = const [];
+  List<IonAttachment> attachments = const [];
+  bool uploadingAttachment = false;
+  double uploadProgress = 0;
+  String uploadName = '';
   List<IonSuggestion> suggestions = const [];
   String search = '';
   String? status;
@@ -148,6 +152,7 @@ class WorkspaceController extends ChangeNotifier {
     if (sending) stop();
     conversation = next;
     messages = const [];
+    attachments = const [];
     needsApproval = false;
     voice = null;
     loadingMessages = true;
@@ -168,6 +173,7 @@ class WorkspaceController extends ChangeNotifier {
       );
       if (_disposed || conversation?.id != next.id) return;
       messages = loaded;
+      await _loadAttachments(current.id, next.id);
     } catch (error) {
       _capture(error);
     } finally {
@@ -180,6 +186,7 @@ class WorkspaceController extends ChangeNotifier {
     stop();
     conversation = null;
     messages = const [];
+    attachments = const [];
     needsApproval = false;
     voice = null;
     errorCode = null;
@@ -340,11 +347,95 @@ class WorkspaceController extends ChangeNotifier {
     _notify();
   }
 
+  void reportAttachmentError(String code) {
+    errorCode = code;
+    errorMessage = '';
+    _notify();
+  }
+
+  Future<void> attachFile({
+    required String filename,
+    required List<int> bytes,
+  }) async {
+    final current = business;
+    if (current == null || sending || uploadingAttachment || !packageActive) return;
+    if (bytes.isEmpty) {
+      errorCode = 'EMPTY_FILE';
+      errorMessage = '';
+      _notify();
+      return;
+    }
+    uploadingAttachment = true;
+    uploadProgress = 0;
+    uploadName = filename;
+    errorCode = null;
+    errorMessage = null;
+    _notify();
+    try {
+      var active = conversation;
+      if (active == null) {
+        active = await api.createConversation(
+          apiKey: apiKey,
+          languageCode: languageCode,
+          businessId: current.id,
+        );
+        if (_disposed) return;
+        conversation = active;
+        conversations = [active, ...conversations.where((item) => item.id != active!.id)];
+      }
+      final uploaded = await api.uploadAttachment(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+        filename: filename,
+        bytes: bytes,
+        onProgress: (value) {
+          uploadProgress = value;
+          _notify();
+        },
+      );
+      if (_disposed) return;
+      attachments = [
+        ...attachments.where((item) => item.id != uploaded.id),
+        uploaded.isImage ? uploaded.copyWith(previewBytes: bytes) : uploaded,
+      ];
+    } catch (error) {
+      _capture(error);
+    } finally {
+      uploadingAttachment = false;
+      uploadProgress = 0;
+      uploadName = '';
+      _notify();
+    }
+  }
+
+  Future<void> removeAttachment(IonAttachment attachment) async {
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null) return;
+    attachments = attachments.where((item) => item.id != attachment.id).toList();
+    _notify();
+    try {
+      await api.deleteAttachment(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+        attachmentId: attachment.id,
+      );
+    } catch (error) {
+      _capture(error);
+      await _loadAttachments(current.id, active.id);
+      _notify();
+    }
+  }
+
   Future<void> send(String content, {bool approveWrites = false}) async {
     final text = content.trim();
     final current = business;
     if (current == null || sending || !packageActive) return;
-    if (text.isEmpty && !approveWrites) return;
+    if (text.isEmpty && !approveWrites && attachments.isEmpty) return;
     final ticket = Object();
     _ticket = ticket;
     errorCode = null;
@@ -372,7 +463,12 @@ class WorkspaceController extends ChangeNotifier {
       }
       messages = [
         ...messages,
-        IonMessage(role: 'user', content: text.isEmpty ? content : text),
+        IonMessage(
+          role: 'user',
+          content: text.isEmpty
+              ? attachments.map((item) => item.filename).join('، ')
+              : text,
+        ),
       ];
       _notify();
       final stream = api.send(
@@ -380,7 +476,7 @@ class WorkspaceController extends ChangeNotifier {
         languageCode: languageCode,
         businessId: current.id,
         conversationId: active.id,
-        content: text,
+        content: text.isEmpty ? 'پیوست‌های این پیام را بررسی کن.' : text,
         approveWrites: approveWrites,
         executionMode: executionMode,
       );
@@ -487,7 +583,42 @@ class WorkspaceController extends ChangeNotifier {
       );
       if (_disposed || business?.id != businessId || conversation?.id != conversationId) return;
       messages = loaded;
+      await _loadAttachments(businessId, conversationId);
       _notify();
+    } catch (_) {}
+  }
+
+  Future<void> _loadAttachments(int businessId, int conversationId) async {
+    try {
+      final loaded = await api.attachments(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: businessId,
+        conversationId: conversationId,
+      );
+      final withPreview = <IonAttachment>[];
+      for (final item in loaded) {
+        if (!item.isImage) {
+          withPreview.add(item);
+          continue;
+        }
+        try {
+          final bytes = await api.downloadAttachment(
+            apiKey: apiKey,
+            languageCode: languageCode,
+            businessId: businessId,
+            conversationId: conversationId,
+            attachmentId: item.id,
+          );
+          withPreview.add(item.copyWith(previewBytes: bytes));
+        } catch (_) {
+          withPreview.add(item);
+        }
+      }
+      if (_disposed || business?.id != businessId || conversation?.id != conversationId) {
+        return;
+      }
+      attachments = withPreview;
     } catch (_) {}
   }
 

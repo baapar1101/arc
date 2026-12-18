@@ -1113,7 +1113,40 @@ async def list_session_attachments(
     return success_response([attachment_to_dict(r) for r in rows], request)
 
 
-@router.post("/sessions/{session_id}/attachments", summary="آپلود پیوست متنی", description="محصول چت است و ابزار جداگانه MCP نیست.")
+@router.get("/sessions/{session_id}/attachments/{attachment_id}/content", summary="دریافت فایل پیوست", description="محصول چت است و ابزار جداگانه MCP نیست.")
+async def download_session_attachment(
+    session_id: int = Path(...),
+    attachment_id: int = Path(...),
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+):
+    session_repo = AIChatSessionRepository(db)
+    session = session_repo.get_by_id(session_id)
+    if not session or session.user_id != ctx.get_user_id():
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+
+    from app.services.ai.ai_attachment_service import get_session_attachment
+
+    row = get_session_attachment(db, session_id, attachment_id, ctx.get_user_id())
+    if not row or not row.file_bytes:
+        raise ApiError("ATTACHMENT_NOT_FOUND", "ATTACHMENT_NOT_FOUND", http_status=404)
+    from urllib.parse import quote
+
+    filename = (row.filename or "file").replace('"', "")
+    ascii_name = filename.encode("ascii", "ignore").decode("ascii") or "file"
+    media = row.mime_type or "application/octet-stream"
+    return Response(
+        content=bytes(row.file_bytes),
+        media_type=media,
+        headers={
+            "Content-Disposition": (
+                f'inline; filename="{ascii_name}"; filename*=UTF-8\'\'{quote(filename)}'
+            )
+        },
+    )
+
+
+@router.post("/sessions/{session_id}/attachments", summary="آپلود پیوست گفت‌وگو", description="محصول چت است و ابزار جداگانه MCP نیست.")
 async def upload_session_attachment(
     session_id: int = Path(...),
     request: Request = None,
@@ -1466,7 +1499,11 @@ async def send_message(
         content=message_data.content,
     )
     if not silent_approval and not (message_data.content or "").strip():
-        raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
+        from app.services.ai.ai_attachment_service import list_session_attachments
+
+        if not list_session_attachments(db, session_id):
+            raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
+        message_data.content = "پیوست‌های این پیام را بررسی کن."
 
     # دریافت پیام‌های قبلی
     message_repo = AIChatMessageRepository(db)
@@ -1541,6 +1578,10 @@ async def send_message(
             SILENT_WRITE_APPROVAL_LLM_TURN if silent_approval else message_data.content
         ),
     })
+    if not silent_approval:
+        from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+        apply_session_attachments_to_messages(db, session_id, messages)
 
     persist_user_message = not silent_approval
     if persist_user_message:
@@ -2861,6 +2902,9 @@ async def continue_agent_run(
         session.execution_mode = execution_mode
         messages = build_llm_messages_from_history(previous_messages)
         messages.append({"role": "user", "content": SILENT_WRITE_APPROVAL_LLM_TURN})
+        from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+        apply_session_attachments_to_messages(db, session.id, messages)
         message_content = last_real_user_query(previous_messages) or "تأیید عملیات"
         checkpoint = run_to_checkpoint(row)
         _ensure_chat_availability(
@@ -2910,6 +2954,9 @@ async def continue_agent_run(
     messages.append(
         {"role": "user", "content": build_resume_continue_prompt(checkpoint)}
     )
+    from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+    apply_session_attachments_to_messages(db, session.id, messages)
 
     last_user_text = ""
     for msg in reversed(previous_messages):
@@ -3100,6 +3147,9 @@ async def regenerate_last_response(
     remaining = all_messages[: last_user_idx + 1]
     last_user = remaining[-1]
     messages = build_llm_messages_from_history(remaining)
+    from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+    apply_session_attachments_to_messages(db, session_id, messages)
 
     business_id = session.business_id
     approved_write_calls = _extract_pending_write_approvals(remaining) if approve_writes else []
@@ -3302,6 +3352,9 @@ def _prepare_edit_or_regenerate_context(
         user_text = remaining[-1].content
 
     llm_messages = build_llm_messages_from_history(remaining)
+    from app.services.ai.ai_attachment_service import apply_session_attachments_to_messages
+
+    apply_session_attachments_to_messages(db, session.id, llm_messages)
     return session, remaining, llm_messages, user_text, True
 
 

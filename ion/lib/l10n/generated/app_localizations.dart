@@ -886,6 +886,42 @@ abstract class AppLocalizations {
   /// In fa, this message translates to:
   /// **'الان پلنی برای خرید نیست.'**
   String get packageEmpty;
+
+  /// No description provided for @attachFile.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیوست فایل'**
+  String get attachFile;
+
+  /// No description provided for @uploadingFile.
+  ///
+  /// In fa, this message translates to:
+  /// **'در حال آپلود {name}'**
+  String uploadingFile(String name);
+
+  /// No description provided for @removeAttachment.
+  ///
+  /// In fa, this message translates to:
+  /// **'حذف پیوست'**
+  String get removeAttachment;
+
+  /// No description provided for @attachmentFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'آپلود فایل انجام نشد.'**
+  String get attachmentFailed;
+
+  /// No description provided for @emptyFile.
+  ///
+  /// In fa, this message translates to:
+  /// **'فایل خالی است یا قابل خواندن نیست.'**
+  String get emptyFile;
+
+  /// No description provided for @reviewAttachments.
+  ///
+  /// In fa, this message translates to:
+  /// **'پیوست‌های این پیام را بررسی کن.'**
+  String get reviewAttachments;
 }
 
 class _AppLocalizationsDelegate

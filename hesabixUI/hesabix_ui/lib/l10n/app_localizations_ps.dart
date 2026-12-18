@@ -11591,6 +11591,11 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiChatAttachmentAdded => 'ضمیمه اضافه شوه';
 
   @override
+  String aiChatUploadingAttachment(String name) {
+    return 'د $name اپلوډ روان دی';
+  }
+
+  @override
   String aiChatAttachmentUploadFailed(String error) {
     return 'آپلود پیوست ناکام: $error';
   }
@@ -12121,6 +12126,12 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get aiToolSpawnSubagent => 'ساخت زیر-ایجنت';
+
+  @override
+  String get aiToolListChatAttachments => 'د خبرو ضمیمې';
+
+  @override
+  String get aiToolSendChatFile => 'د خبرو فایل لېږل';
 
   @override
   String get aiToolAwaitSubagent => 'انتظار زیر-ایجنت';

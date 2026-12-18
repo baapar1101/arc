@@ -417,4 +417,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get packageEmpty => 'There is no plan to buy right now.';
+
+  @override
+  String get attachFile => 'Attach file';
+
+  @override
+  String uploadingFile(String name) {
+    return 'Uploading $name';
+  }
+
+  @override
+  String get removeAttachment => 'Remove attachment';
+
+  @override
+  String get attachmentFailed => 'The file could not be uploaded.';
+
+  @override
+  String get emptyFile => 'The file is empty or could not be read.';
+
+  @override
+  String get reviewAttachments => 'Please review the attached files.';
 }

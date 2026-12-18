@@ -131,5 +131,16 @@
   "packageOpenPayment": "Open payment",
   "packagePaid": "I have paid",
   "packageNoGateway": "This business has no active payment gateway.",
-  "packageEmpty": "There is no plan to buy right now."
+  "packageEmpty": "There is no plan to buy right now.",
+  "attachFile": "Attach file",
+  "uploadingFile": "Uploading {name}",
+  "@uploadingFile": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "removeAttachment": "Remove attachment",
+  "attachmentFailed": "The file could not be uploaded.",
+  "emptyFile": "The file is empty or could not be read.",
+  "reviewAttachments": "Please review the attached files."
 }

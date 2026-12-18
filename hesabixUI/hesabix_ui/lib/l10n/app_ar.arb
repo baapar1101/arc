@@ -4720,6 +4720,12 @@
   },
   "aiChatEmptyFile": "الملف فارغ أو تعذّرت قراءته",
   "aiChatAttachmentAdded": "تمت إضافة المرفق",
+  "aiChatUploadingAttachment": "جارٍ رفع {name}",
+  "@aiChatUploadingAttachment": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "aiChatAttachmentUploadFailed": "تعذّر رفع المرفق: {error}",
   "@aiChatAttachmentUploadFailed": {
     "placeholders": {
@@ -5050,6 +5056,8 @@
   },
   "aiToolGeneric": "تشغيل أداة",
   "aiToolSpawnSubagent": "إنشاء وكيل فرعي",
+  "aiToolListChatAttachments": "مرفقات المحادثة",
+  "aiToolSendChatFile": "إرسال ملف المحادثة",
   "aiToolAwaitSubagent": "انتظار الوكيل الفرعي",
   "aiToolCancelSubagent": "إلغاء الوكيل الفرعي",
   "aiSubagentLabel": "وكيل فرعي",

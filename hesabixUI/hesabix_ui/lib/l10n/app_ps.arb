@@ -13004,6 +13004,12 @@
   "aiChatAssistantTools": "ابزارونه دستیار",
   "aiChatAttachFile": "فایل ضمیمه کړئ",
   "aiChatAttachmentAdded": "ضمیمه اضافه شوه",
+  "aiChatUploadingAttachment": "د {name} اپلوډ روان دی",
+  "@aiChatUploadingAttachment": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "aiChatAttachmentUploadFailed": "آپلود پیوست ناکام: {error}",
   "@aiChatAttachmentUploadFailed": {
     "placeholders": {
@@ -20784,6 +20790,8 @@
   "aiToolSetDefaultReportTemplate": "بڼه تلواله",
   "aiToolSetOaFollowUp": "تعیین پیگیری نامه",
   "aiToolSpawnSubagent": "ساخت زیر-ایجنت",
+  "aiToolListChatAttachments": "د خبرو ضمیمې",
+  "aiToolSendChatFile": "د خبرو فایل لېږل",
   "aiToolTestWorkflow": "تست اتوماسیون",
   "aiToolUpdateCustomerClubSettings": "تنظیمات باشگاه مشتری",
   "aiToolUpdateInvoice": "Update فاکتور",

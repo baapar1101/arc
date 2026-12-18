@@ -69,6 +69,47 @@ class IonConversation {
   }
 }
 
+class IonAttachment {
+  const IonAttachment({
+    required this.id,
+    required this.filename,
+    required this.kind,
+    this.mimeType = '',
+    this.sizeBytes = 0,
+    this.previewBytes,
+  });
+
+  final int id;
+  final String filename;
+  final String kind;
+  final String mimeType;
+  final int sizeBytes;
+  final List<int>? previewBytes;
+
+  bool get isImage => kind == 'image';
+
+  IonAttachment copyWith({List<int>? previewBytes}) {
+    return IonAttachment(
+      id: id,
+      filename: filename,
+      kind: kind,
+      mimeType: mimeType,
+      sizeBytes: sizeBytes,
+      previewBytes: previewBytes ?? this.previewBytes,
+    );
+  }
+
+  factory IonAttachment.fromJson(Map<String, dynamic> json) {
+    return IonAttachment(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      filename: json['filename']?.toString() ?? '',
+      kind: json['kind']?.toString() ?? 'text',
+      mimeType: json['mime_type']?.toString() ?? '',
+      sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
 class IonMessage {
   const IonMessage({
     required this.role,
@@ -391,6 +432,39 @@ abstract class WorkspaceApi {
     required List<int> pcm,
   });
 
+  Future<List<IonAttachment>> attachments({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  });
+
+  Future<IonAttachment> uploadAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String filename,
+    required List<int> bytes,
+    void Function(double progress)? onProgress,
+  });
+
+  Future<List<int>> downloadAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required int attachmentId,
+  });
+
+  Future<void> deleteAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required int attachmentId,
+  });
+
   Stream<IonChatEvent> send({
     required String apiKey,
     required String languageCode,
@@ -682,6 +756,152 @@ class ArcWorkspaceApi implements WorkspaceApi {
     final data = payload['data'];
     if (data is! Map) return '';
     return data['text']?.toString().trim() ?? '';
+  }
+
+  @override
+  Future<List<IonAttachment>> attachments({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/chat/sessions/$conversationId/attachments',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+    );
+    return _maps(data)
+        .map(IonAttachment.fromJson)
+        .where((item) => item.id > 0)
+        .toList();
+  }
+
+  @override
+  Future<IonAttachment> uploadAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required String filename,
+    required List<int> bytes,
+    void Function(double progress)? onProgress,
+  }) async {
+    final request = http.MultipartRequest(
+      'POST',
+      _uri('/api/v1/ai/chat/sessions/$conversationId/attachments', null),
+    );
+    request.headers.addAll(
+      _headers(apiKey: apiKey, languageCode: languageCode, businessId: businessId)
+        ..remove('Content-Type'),
+    );
+    request.files.add(
+      http.MultipartFile.fromBytes('file', bytes, filename: filename),
+    );
+    final streamed = await _sendWithProgress(request, onProgress);
+    final response = await http.Response.fromStream(streamed);
+    Object? decoded;
+    try {
+      decoded = response.body.isEmpty ? const {} : jsonDecode(response.body);
+    } catch (_) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    if (decoded is! Map) throw WorkspaceException('HTTP_ERROR', '');
+    final payload = Map<String, dynamic>.from(decoded);
+    if (response.statusCode >= 400 || payload['success'] == false) {
+      throw _errorFromPayload(response.statusCode, payload);
+    }
+    final data = payload['data'];
+    if (data is! Map) throw WorkspaceException('HTTP_ERROR', '');
+    return IonAttachment.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  @override
+  Future<List<int>> downloadAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required int attachmentId,
+  }) async {
+    final request = http.Request(
+      'GET',
+      _uri(
+        '/api/v1/ai/chat/sessions/$conversationId/attachments/$attachmentId/content',
+        null,
+      ),
+    );
+    request.headers.addAll(
+      _headers(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: businessId,
+        accept: '*/*',
+      ),
+    );
+    final http.StreamedResponse streamed;
+    try {
+      streamed = await _client.send(request).timeout(const Duration(seconds: 40));
+    } catch (_) {
+      throw WorkspaceException('NETWORK', '');
+    }
+    if (streamed.statusCode >= 400) {
+      throw WorkspaceException('HTTP_ERROR', '');
+    }
+    return streamed.stream.toBytes();
+  }
+
+  @override
+  Future<void> deleteAttachment({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+    required int attachmentId,
+  }) {
+    return _send(
+      method: 'DELETE',
+      path: '/api/v1/ai/chat/sessions/$conversationId/attachments/$attachmentId',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+    ).then((_) {});
+  }
+
+  Future<http.StreamedResponse> _sendWithProgress(
+    http.BaseRequest request,
+    void Function(double progress)? onProgress,
+  ) async {
+    if (onProgress == null) {
+      try {
+        return await _client.send(request).timeout(const Duration(seconds: 120));
+      } catch (_) {
+        throw WorkspaceException('NETWORK', '');
+      }
+    }
+    final total = request.contentLength;
+    var sent = 0;
+    final streamed = http.StreamedRequest(request.method, request.url);
+    streamed.headers.addAll(request.headers);
+    if (total != null && total > 0) streamed.contentLength = total;
+    request.finalize().listen(
+      (chunk) {
+        sent += chunk.length;
+        streamed.sink.add(chunk);
+        if (total != null && total > 0) {
+          onProgress((sent / total).clamp(0, 1).toDouble());
+        }
+      },
+      onDone: streamed.sink.close,
+      onError: streamed.sink.addError,
+      cancelOnError: true,
+    );
+    try {
+      return await _client.send(streamed).timeout(const Duration(seconds: 120));
+    } catch (_) {
+      throw WorkspaceException('NETWORK', '');
+    }
   }
 
   @override

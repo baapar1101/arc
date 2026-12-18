@@ -21435,6 +21435,12 @@ abstract class AppLocalizations {
   /// **'Attachment added'**
   String get aiChatAttachmentAdded;
 
+  /// No description provided for @aiChatUploadingAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading {name}'**
+  String aiChatUploadingAttachment(String name);
+
   /// No description provided for @aiChatAttachmentUploadFailed.
   ///
   /// In en, this message translates to:
@@ -22352,6 +22358,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spawn subagent'**
   String get aiToolSpawnSubagent;
+
+  /// No description provided for @aiToolListChatAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat attachments'**
+  String get aiToolListChatAttachments;
+
+  /// No description provided for @aiToolSendChatFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Send chat file'**
+  String get aiToolSendChatFile;
 
   /// No description provided for @aiToolAwaitSubagent.
   ///

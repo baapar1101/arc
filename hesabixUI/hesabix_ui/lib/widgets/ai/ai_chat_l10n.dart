@@ -171,6 +171,10 @@ String aiToolLabel(AppLocalizations l10n, String toolName, {String? toolKey}) {
       return l10n.aiToolListBasalamProductConflicts;
     case 'aiToolSpawnSubagent':
       return l10n.aiToolSpawnSubagent;
+    case 'aiToolListChatAttachments':
+      return l10n.aiToolListChatAttachments;
+    case 'aiToolSendChatFile':
+      return l10n.aiToolSendChatFile;
     case 'aiToolAwaitSubagent':
       return l10n.aiToolAwaitSubagent;
     case 'aiToolCancelSubagent':
@@ -308,6 +312,8 @@ String _toolNameToKey(String name) {
     'recalculate_customer_club_rfm': 'aiToolRecalculateCustomerClubRfm',
     'update_customer_club_settings': 'aiToolUpdateCustomerClubSettings',
     'spawn_subagent': 'aiToolSpawnSubagent',
+    'list_chat_attachments': 'aiToolListChatAttachments',
+    'send_chat_file': 'aiToolSendChatFile',
     'await_subagent': 'aiToolAwaitSubagent',
     'cancel_subagent': 'aiToolCancelSubagent',
     'get_user_memory': 'aiToolGeneric',

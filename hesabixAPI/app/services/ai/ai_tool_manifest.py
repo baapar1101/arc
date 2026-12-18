@@ -1892,6 +1892,8 @@ TOOL_MANIFEST: Dict[str, Dict[str, Any]] = {
     'remove_business_user': {'domains': ('misc',), 'intent_write': True, 'always_confirm': True},
     'list_telegram_connected_users': {'domains': ('misc',)},
     'list_bale_connected_users': {'domains': ('misc',)},
+    'list_chat_attachments': {'domains': ('misc',), 'aliases': ('پیوست گفتگو', 'فایل‌های چت')},
+    'send_chat_file': {'domains': ('misc',), 'intent_write': True, 'always_confirm': True, 'aliases': ('ارسال فایل تلگرام', 'ارسال فایل بله', 'ارسال فایل ایمیل')},
     'get_background_job': {'domains': ('misc',)},
     'preview_product_lot_dates': {'domains': ('warehouse',)},
     'reserve_document_code': {'domains': ('invoices',), 'intent_write': True, 'aliases': ('رزرو شماره فاکتور',)},

@@ -11487,6 +11487,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiChatAttachmentAdded => 'تمت إضافة المرفق';
 
   @override
+  String aiChatUploadingAttachment(String name) {
+    return 'جارٍ رفع $name';
+  }
+
+  @override
   String aiChatAttachmentUploadFailed(String error) {
     return 'تعذّر رفع المرفق: $error';
   }
@@ -12014,6 +12019,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiToolSpawnSubagent => 'إنشاء وكيل فرعي';
+
+  @override
+  String get aiToolListChatAttachments => 'مرفقات المحادثة';
+
+  @override
+  String get aiToolSendChatFile => 'إرسال ملف المحادثة';
 
   @override
   String get aiToolAwaitSubagent => 'انتظار الوكيل الفرعي';

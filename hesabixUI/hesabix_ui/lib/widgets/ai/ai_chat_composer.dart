@@ -100,6 +100,7 @@ class AIChatComposer extends StatefulWidget {
   final VoidCallback? onStopVoice;
   final VoidCallback? onStopGenerating;
   final VoidCallback? onAttach;
+  final bool hasAttachments;
   final List<AIModelCatalogItem> availableModels;
   final String? selectedModelCode;
   final bool modelsLoading;
@@ -133,6 +134,7 @@ class AIChatComposer extends StatefulWidget {
     this.onStopVoice,
     this.onStopGenerating,
     this.onAttach,
+    this.hasAttachments = false,
     this.availableModels = const [],
     this.selectedModelCode,
     this.modelsLoading = false,
@@ -276,7 +278,7 @@ class _AIChatComposerState extends State<AIChatComposer> {
   bool get _canSend =>
       !widget.disabled &&
       !widget.sending &&
-      _hasText;
+      (_hasText || widget.hasAttachments);
 
   @override
   Widget build(BuildContext context) {
