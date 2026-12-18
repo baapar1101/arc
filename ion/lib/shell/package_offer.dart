@@ -6,6 +6,22 @@ import 'package:ion/workspace/workspace_api.dart';
 import 'package:ion/workspace/workspace_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
+Future<void> openPackageOffer(
+  BuildContext context,
+  WorkspaceController workspace,
+) {
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => Scaffold(
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context).packageTitle),
+        ),
+        body: SafeArea(child: PackageOffer(workspace: workspace)),
+      ),
+    ),
+  );
+}
+
 class PackageOffer extends StatefulWidget {
   const PackageOffer({required this.workspace, super.key});
 
@@ -58,7 +74,6 @@ class _PackageOfferState extends State<PackageOffer> {
                     style: ionText(size: 15, height: 1.7, color: scheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 22),
-                  _Balance(workspace: workspace, l10n: l10n),
                   if (yearlyAvailable) ...[
                     const SizedBox(height: 16),
                     IonSegmented(
@@ -176,39 +191,7 @@ class _PackageOfferState extends State<PackageOffer> {
   bool _needsGateway(IonPlan? plan, bool yearlyAvailable) {
     if (plan == null) return false;
     final price = _yearly && yearlyAvailable ? plan.yearlyPrice : plan.monthlyPrice;
-    return price > widget.workspace.walletBalance;
-  }
-}
-
-class _Balance extends StatelessWidget {
-  const _Balance({required this.workspace, required this.l10n});
-
-  final WorkspaceController workspace;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final amount = _money(workspace.walletBalance);
-    final currency = workspace.walletCurrency;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Expanded(child: Text(l10n.packageWallet, style: ionText(size: 14))),
-            Text(
-              currency.isEmpty ? amount : '$amount $currency',
-              style: ionText(size: 15, weight: FontWeight.w600),
-            ),
-          ],
-        ),
-      ),
-    );
+    return price > 0;
   }
 }
 

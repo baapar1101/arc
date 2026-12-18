@@ -100,6 +100,8 @@ async def create_ai_model(
         reasoning_effort=_normalize_reasoning_effort(payload.get("reasoning_effort")),
         reference_input_cost_per_1k=payload.get("reference_input_cost_per_1k"),
         reference_output_cost_per_1k=payload.get("reference_output_cost_per_1k"),
+        input_credit_per_1k=payload.get("input_credit_per_1k") or 1,
+        output_credit_per_1k=payload.get("output_credit_per_1k") or 1,
         is_active=bool(payload.get("is_active", True)),
         sort_order=int(payload.get("sort_order") or 0),
     )
@@ -135,6 +137,8 @@ async def update_ai_model(
         "reasoning_effort",
         "reference_input_cost_per_1k",
         "reference_output_cost_per_1k",
+        "input_credit_per_1k",
+        "output_credit_per_1k",
         "is_active",
         "sort_order",
     )

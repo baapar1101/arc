@@ -42790,6 +42790,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiSubUpgrade => 'ارتقا';
 
   @override
+  String get aiSubUpgradeForHigherUsage => 'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.';
+
+  @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
     return '$p0$p1 کارمزد / ماه';
   }
@@ -46702,6 +46709,18 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aiChatUpgradePlan => 'ارتقا پلن';
+
+  @override
+  String get aiChatUpgradeForHigherUsage =>
+      'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'موجودی کیف پول ناکافی';
@@ -99013,6 +99032,13 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
   String get aiSubUpgrade => 'ارتقا';
 
   @override
+  String get aiSubUpgradeForHigherUsage => 'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.';
+
+  @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
     return '$p0$p1 کارمزد / ماه';
   }
@@ -102916,6 +102942,18 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiChatUpgradePlan => 'ارتقا پلن';
+
+  @override
+  String get aiChatUpgradeForHigherUsage =>
+      'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'موجودی کیف پول ناکافی';

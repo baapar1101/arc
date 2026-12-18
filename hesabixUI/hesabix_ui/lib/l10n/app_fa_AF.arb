@@ -19516,6 +19516,8 @@
   },
   "aiSubThisPlanIsActiveForYou": "این پلن برای شما فعال است؛ برای تغییر، پلن دیگری را انتخاب کنید.",
   "aiSubUpgrade": "ارتقا",
+  "aiSubUpgradeForHigherUsage": "برای مصرف بیشتر، پلن را ارتقا دهید",
+  "aiSubUpgradeForHigherUsageBody": "الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.",
   "aiSubP0P1FeeMonth": "{p0}{p1} کارمزد / ماه",
   "@aiSubP0P1FeeMonth": {
     "placeholders": {
@@ -21910,6 +21912,9 @@
     }
   },
   "aiChatUpgradePlan": "ارتقا پلن",
+  "aiChatUpgradeForHigherUsage": "برای مصرف بیشتر، پلن را ارتقا دهید",
+  "aiChatUpgradeNearLimit": "به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.",
+  "aiChatUpgradeQuotaReached": "سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.",
   "aiChatInsufficientWalletBalance": "موجودی کیف پول ناکافی",
   "aiChatBalanceP0Rial": "موجودی: {p0} افغانی\n",
   "@aiChatBalanceP0Rial": {

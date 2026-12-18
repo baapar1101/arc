@@ -403,11 +403,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openMenu => 'Menu';
 
   @override
-  String get packageTitle => 'This business has no package';
+  String get packageTitle => 'Upgrade the AI plan';
 
   @override
   String get packageBody =>
-      'AI chat is closed for this business. If the wallet is short, the purchase charges only the difference and activates the package when payment succeeds.';
+      'The free plan works without activation. A purchased plan belongs to your user account and covers every business. Payment is independent of the business wallet.';
 
   @override
   String get packageWallet => 'Wallet balance';
@@ -444,7 +444,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packagePaid => 'I have paid';
 
   @override
-  String get packageNoGateway => 'This business has no active payment gateway.';
+  String get packageNoGateway =>
+      'There is no active payment gateway for plan purchase.';
+
+  @override
+  String get planUsageTitle => 'Plan and usage';
+
+  @override
+  String get planUsageDaily => 'Daily';
+
+  @override
+  String get planUsageWeekly => 'Weekly';
+
+  @override
+  String get planUsageMonthly => 'Monthly';
+
+  @override
+  String get planUsageCredits => 'credits';
+
+  @override
+  String get planUsageReset => 'Resets';
+
+  @override
+  String get planUsageUpgrade => 'Buy or upgrade plan';
+
+  @override
+  String get upgradeForHigherUsage => 'Upgrade for higher usage';
+
+  @override
+  String get upgradeForHigherUsageBody =>
+      'You are on the free plan. Upgrade to raise the daily, weekly, and monthly limits.';
+
+  @override
+  String get upgradeNow => 'Upgrade';
+
+  @override
+  String get upgradeNearLimit =>
+      'You are close to the free plan limit. Upgrade for higher usage.';
+
+  @override
+  String get upgradeQuotaReached =>
+      'The free plan limit is used up. Upgrade to continue.';
 
   @override
   String get packageEmpty => 'There is no plan to buy right now.';

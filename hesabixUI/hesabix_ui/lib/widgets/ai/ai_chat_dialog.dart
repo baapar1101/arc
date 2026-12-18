@@ -3458,8 +3458,31 @@ class _AIChatDialogState extends State<AIChatDialog> {
     );
   }
 
+  bool get _onFreePlan {
+    final details = _availabilityInfo?['details'] as Map<String, dynamic>?;
+    final subscription = details?['subscription'] as Map<String, dynamic>?;
+    final source = subscription?['source'] as String?;
+    final planType = subscription?['plan_type'] as String?;
+    return source == 'free' || planType == 'free';
+  }
+
   String? _creditWarningText() {
-    if (!_showCreditWarning || _availabilityInfo == null) {
+    if (_availabilityInfo == null || !_canUseAi) {
+      return null;
+    }
+    if (_onFreePlan) {
+      final details = _availabilityInfo!['details'] as Map<String, dynamic>?;
+      final subscription = details?['subscription'] as Map<String, dynamic>?;
+      final creditPercent = (subscription?['credit_percent'] as num?)?.toDouble() ?? 0;
+      if (creditPercent >= 100) {
+        return appL10n().aiChatUpgradeQuotaReached;
+      }
+      if (creditPercent >= 80) {
+        return appL10n().aiChatUpgradeNearLimit;
+      }
+      return appL10n().aiChatUpgradeForHigherUsage;
+    }
+    if (!_showCreditWarning) {
       return null;
     }
 

@@ -77056,6 +77056,18 @@ abstract class AppLocalizations {
   /// **'Upgrade'**
   String get aiSubUpgrade;
 
+  /// No description provided for @aiSubUpgradeForHigherUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade for higher usage'**
+  String get aiSubUpgradeForHigherUsage;
+
+  /// No description provided for @aiSubUpgradeForHigherUsageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on the free plan. Upgrade to raise the daily, weekly, and monthly limits.'**
+  String get aiSubUpgradeForHigherUsageBody;
+
   /// No description provided for @aiSubP0P1FeeMonth.
   ///
   /// In en, this message translates to:
@@ -83652,6 +83664,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade plan'**
   String get aiChatUpgradePlan;
+
+  /// No description provided for @aiChatUpgradeForHigherUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade for higher usage'**
+  String get aiChatUpgradeForHigherUsage;
+
+  /// No description provided for @aiChatUpgradeNearLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You are close to the free plan limit. Upgrade for higher usage.'**
+  String get aiChatUpgradeNearLimit;
+
+  /// No description provided for @aiChatUpgradeQuotaReached.
+  ///
+  /// In en, this message translates to:
+  /// **'The free plan limit is used up. Upgrade to continue.'**
+  String get aiChatUpgradeQuotaReached;
 
   /// No description provided for @aiChatInsufficientWalletBalance.
   ///

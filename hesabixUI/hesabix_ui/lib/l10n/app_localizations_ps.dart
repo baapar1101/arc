@@ -42827,6 +42827,13 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiSubUpgrade => 'ارتقا';
 
   @override
+  String get aiSubUpgradeForHigherUsage => 'د ډېر استعمال لپاره پلان لوړ کړئ';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'اوس پر وړیا پلان یاست. په لوړولو سره ورځنی، اوونیز او میاشتنی حد زیاتېږي.';
+
+  @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
     return '$p0$p1 کارمزد / ماه';
   }
@@ -46747,6 +46754,17 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get aiChatUpgradePlan => 'ارتقا پلن';
+
+  @override
+  String get aiChatUpgradeForHigherUsage => 'د ډېر استعمال لپاره پلان لوړ کړئ';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'د وړیا پلان حد ته نږدې شوي یاست. د ډېر استعمال لپاره پلان لوړ کړئ.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'د وړیا پلان حد ډک شوی. د دوام لپاره پلان لوړ کړئ.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'د بټوې بیلانس ناکافي دی';

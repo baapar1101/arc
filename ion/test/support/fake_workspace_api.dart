@@ -10,6 +10,7 @@ class FakeWorkspaceApi implements WorkspaceApi {
     this.suggestionsResult = const [],
     this.events = const [],
     this.packageActive = true,
+    this.packageSource = 'free',
     this.plans = const [],
     this.balance = 0,
     this.currency = '',
@@ -24,6 +25,7 @@ class FakeWorkspaceApi implements WorkspaceApi {
   List<IonAttachment> attachmentsResult = [];
   List<IonChatEvent> events;
   bool packageActive;
+  String packageSource;
   List<IonPlan> plans;
   double balance;
   String currency;
@@ -106,7 +108,13 @@ class FakeWorkspaceApi implements WorkspaceApi {
     required String languageCode,
     required int businessId,
   }) async {
-    return IonAccess(active: packageActive, planName: packageActive ? 'پلن رایگان' : '');
+    return IonAccess(
+      active: packageActive,
+      planName: packageActive
+          ? (packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان')
+          : '',
+      source: packageActive ? packageSource : '',
+    );
   }
 
   @override
@@ -135,6 +143,18 @@ class FakeWorkspaceApi implements WorkspaceApi {
     purchased.add(planId);
     if (checkoutResult.active) packageActive = true;
     return checkoutResult;
+  }
+
+  @override
+  Future<IonCredits> credits({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    return IonCredits(
+      planName: packageSource == 'paid' ? 'پلن حرفه‌ای' : 'پلن رایگان',
+      source: packageActive ? packageSource : '',
+    );
   }
 
   @override

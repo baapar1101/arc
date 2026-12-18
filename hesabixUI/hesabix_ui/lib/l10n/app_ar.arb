@@ -19483,6 +19483,8 @@
   },
   "aiSubThisPlanIsActiveForYou": "هذه الخطة نشطة لك؛ اختر خطة أخرى لتغييرها.",
   "aiSubUpgrade": "ترقية",
+  "aiSubUpgradeForHigherUsage": "رقِّ الخطة لاستخدام أعلى",
+  "aiSubUpgradeForHigherUsageBody": "أنت على الخطة المجانية. الترقية ترفع الحدود اليومية والأسبوعية والشهرية.",
   "aiSubP0P1FeeMonth": "{p0}{p1} رسوم / شهر",
   "@aiSubP0P1FeeMonth": {
     "placeholders": {
@@ -21877,6 +21879,9 @@
     }
   },
   "aiChatUpgradePlan": "ترقية الخطة",
+  "aiChatUpgradeForHigherUsage": "رقِّ الخطة لاستخدام أعلى",
+  "aiChatUpgradeNearLimit": "اقتربت من حد الخطة المجانية. رقِّ الخطة لاستخدام أعلى.",
+  "aiChatUpgradeQuotaReached": "انتهى حد الخطة المجانية. رقِّ الخطة للمتابعة.",
   "aiChatInsufficientWalletBalance": "رصيد المحفظة غير كافٍ",
   "aiChatBalanceP0Rial": "الرصيد: {p0} ريال\n",
   "@aiChatBalanceP0Rial": {

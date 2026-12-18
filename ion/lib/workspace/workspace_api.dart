@@ -241,11 +241,89 @@ class IonMessage {
   }
 }
 
+class IonCreditWindow {
+  const IonCreditWindow({
+    required this.used,
+    this.limit,
+    this.remaining,
+    this.percent = 0,
+    this.resetAt = '',
+    this.capped = false,
+  });
+
+  final double used;
+  final int? limit;
+  final double? remaining;
+  final double percent;
+  final String resetAt;
+  final bool capped;
+
+  factory IonCreditWindow.fromJson(Map<String, dynamic> json) {
+    return IonCreditWindow(
+      used: _amount(json['used']),
+      limit: (json['limit'] as num?)?.toInt(),
+      remaining: json['remaining'] == null ? null : _amount(json['remaining']),
+      percent: _amount(json['percent']),
+      resetAt: json['reset_at']?.toString() ?? '',
+      capped: json['capped'] == true,
+    );
+  }
+}
+
+class IonCredits {
+  const IonCredits({
+    this.daily,
+    this.weekly,
+    this.monthly,
+    this.blockedWindow,
+    this.planName = '',
+    this.source = '',
+  });
+
+  final IonCreditWindow? daily;
+  final IonCreditWindow? weekly;
+  final IonCreditWindow? monthly;
+  final String? blockedWindow;
+  final String planName;
+  final String source;
+
+  factory IonCredits.fromJson(Map<String, dynamic> json) {
+    final credits = json['credits'] is Map
+        ? Map<String, dynamic>.from(json['credits'] as Map)
+        : json;
+    final windows = credits['windows'] is Map
+        ? Map<String, dynamic>.from(credits['windows'] as Map)
+        : const <String, dynamic>{};
+    IonCreditWindow? window(String name) {
+      final raw = windows[name];
+      if (raw is! Map) return null;
+      return IonCreditWindow.fromJson(Map<String, dynamic>.from(raw));
+    }
+
+    final plan = json['plan'];
+    return IonCredits(
+      daily: window('daily'),
+      weekly: window('weekly'),
+      monthly: window('monthly'),
+      blockedWindow: credits['blocked_window']?.toString(),
+      planName: plan is Map ? plan['name']?.toString() ?? '' : '',
+      source: json['source']?.toString() ?? '',
+    );
+  }
+}
+
 class IonAccess {
-  const IonAccess({required this.active, this.planName = ''});
+  const IonAccess({
+    required this.active,
+    this.planName = '',
+    this.credits,
+    this.source = '',
+  });
 
   final bool active;
   final String planName;
+  final IonCredits? credits;
+  final String source;
 }
 
 class IonPlan {
@@ -271,7 +349,9 @@ class IonPlan {
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name']?.toString().trim() ?? '',
       description: json['description']?.toString().trim() ?? '',
-      monthlyPrice: _amount(prices['monthly_price']),
+      monthlyPrice: json['price'] != null
+          ? _amount(json['price'])
+          : _amount(prices['monthly_price']),
       yearlyPrice: _amount(prices['yearly_price']),
     );
   }
@@ -550,6 +630,12 @@ abstract class WorkspaceApi {
     int? gatewayId,
   });
 
+  Future<IonCredits> credits({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  });
+
   Future<String> transcribe({
     required String apiKey,
     required String languageCode,
@@ -777,7 +863,15 @@ class ArcWorkspaceApi implements WorkspaceApi {
     if (data is! Map) return const IonAccess(active: false);
     final plan = data['plan'];
     final name = plan is Map ? plan['name']?.toString().trim() ?? '' : '';
-    return IonAccess(active: data['is_active'] != false, planName: name);
+    final credits = data['credits'] is Map
+        ? IonCredits.fromJson(Map<String, dynamic>.from(data))
+        : null;
+    return IonAccess(
+      active: data['is_active'] != false,
+      planName: name,
+      credits: credits,
+      source: data['source']?.toString() ?? '',
+    );
   }
 
   @override
@@ -794,32 +888,21 @@ class ArcWorkspaceApi implements WorkspaceApi {
       businessId: businessId,
       query: {'business_id': '$businessId'},
     );
-    final wallet = await _send(
-      method: 'GET',
-      path: '/api/v1/businesses/$businessId/wallet',
-      apiKey: apiKey,
-      languageCode: languageCode,
-      businessId: businessId,
-    );
     final gateways = await _send(
       method: 'GET',
-      path: '/api/v1/businesses/$businessId/wallet/gateways',
+      path: '/api/v1/ai/subscription/gateways',
       apiKey: apiKey,
       languageCode: languageCode,
       businessId: businessId,
     );
-    final walletMap = wallet is Map ? Map<String, dynamic>.from(wallet) : const <String, dynamic>{};
-    final currency = walletMap['base_currency_symbol']?.toString().trim() ?? '';
     return IonOffer(
       plans: _maps(plansData, 'plans')
           .map(IonPlan.fromJson)
           .where((plan) => plan.id > 0 && plan.name.isNotEmpty)
           .toList(),
-      balance: _amount(walletMap['available_balance']),
-      currency: currency.isEmpty
-          ? (walletMap['base_currency_code']?.toString() ?? '')
-          : currency,
-      gateways: _maps(gateways)
+      balance: 0,
+      currency: '',
+      gateways: _maps(gateways, 'items')
           .map(IonGateway.fromJson)
           .where((gateway) => gateway.id > 0 && gateway.name.isNotEmpty)
           .toList(),
@@ -852,6 +935,24 @@ class ArcWorkspaceApi implements WorkspaceApi {
       throw WorkspaceException('HTTP_ERROR', '');
     }
     return IonCheckout.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  @override
+  Future<IonCredits> credits({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/subscription/credits',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {'business_id': '$businessId'},
+    );
+    if (data is! Map) return const IonCredits();
+    return IonCredits.fromJson(Map<String, dynamic>.from(data));
   }
 
   @override

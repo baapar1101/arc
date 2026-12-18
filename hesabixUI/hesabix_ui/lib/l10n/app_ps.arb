@@ -13199,6 +13199,9 @@
   "aiChatToConfirmOpenTheConversationFrom": "لپاره تایید، همدغه گفت‌وگویی له نېټهچه باز کړئ که دستیار په هغه درخواست تایید کرده دی.",
   "aiChatUnknownError": "ناپېژندلې تېروتنه",
   "aiChatUpgradePlan": "ارتقا پلن",
+  "aiChatUpgradeForHigherUsage": "د ډېر استعمال لپاره پلان لوړ کړئ",
+  "aiChatUpgradeNearLimit": "د وړیا پلان حد ته نږدې شوي یاست. د ډېر استعمال لپاره پلان لوړ کړئ.",
+  "aiChatUpgradeQuotaReached": "د وړیا پلان حد ډک شوی. د دوام لپاره پلان لوړ کړئ.",
   "aiChatVoiceEmptyTranscript": "متن قابل تشخیص نه دی. مهرباني وکړئ بیا تلاش کړئ.",
   "aiChatVoiceError": "تېروتنه: {error}",
   "@aiChatVoiceError": {
@@ -20561,6 +20564,8 @@
     }
   },
   "aiSubUpgrade": "ارتقا",
+  "aiSubUpgradeForHigherUsage": "د ډېر استعمال لپاره پلان لوړ کړئ",
+  "aiSubUpgradeForHigherUsageBody": "اوس پر وړیا پلان یاست. په لوړولو سره ورځنی، اوونیز او میاشتنی حد زیاتېږي.",
   "aiSubUpgradeTo": "ارتقا به",
   "aiSubUsageStatus": "حالت دیفاده",
   "aiSubUsedQuota": "مصرف شوی (سهمیه)",

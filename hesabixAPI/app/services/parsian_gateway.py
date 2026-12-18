@@ -36,6 +36,7 @@ REVERSE_SOAP_ACTION = f"{REVERSE_NS}/ReversalRequest"
 
 WALLET_ORDER_BASE = 1_000_000_000
 SUPPORT_ORDER_BASE = 2_000_000_000
+AI_ORDER_BASE = 3_000_000_000
 
 _SOAP_TIMEOUT = 15.0
 
@@ -76,6 +77,8 @@ def resolve_login_account(cfg: Dict[str, Any]) -> str:
 def make_order_id(scope: str, internal_id: int) -> int:
 	"""OrderId یکتا برای پارسیان؛ کیف‌پول و پشتیبانی را جدا می‌کند."""
 	internal_id = int(internal_id)
+	if scope == "ai":
+		return AI_ORDER_BASE + internal_id
 	if scope == "support":
 		return SUPPORT_ORDER_BASE + internal_id
 	return WALLET_ORDER_BASE + internal_id
@@ -83,6 +86,8 @@ def make_order_id(scope: str, internal_id: int) -> int:
 
 def decode_order_id(order_id: int) -> Tuple[str, int]:
 	oid = int(order_id or 0)
+	if oid >= AI_ORDER_BASE:
+		return "ai", oid - AI_ORDER_BASE
 	if oid >= SUPPORT_ORDER_BASE:
 		return "support", oid - SUPPORT_ORDER_BASE
 	if oid >= WALLET_ORDER_BASE:

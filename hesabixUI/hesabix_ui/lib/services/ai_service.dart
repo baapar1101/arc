@@ -1989,6 +1989,51 @@ class AIService {
     }
   }
 
+  Future<Map<String, dynamic>> checkoutAIPlan({
+    required int planId,
+    String period = 'monthly',
+    int? gatewayId,
+  }) async {
+    final res = await _api.post<Map<String, dynamic>>(
+      '/api/v1/ai/subscription/checkout',
+      data: {
+        'plan_id': planId,
+        'period': period,
+        if (gatewayId != null) 'gateway_id': gatewayId,
+      },
+    );
+    final body = res.data as Map<String, dynamic>;
+    final data = body['data'];
+    if (data is Map<String, dynamic>) return data;
+    return {};
+  }
+
+  Future<List<Map<String, dynamic>>> listAIGateways() async {
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/ai/subscription/gateways',
+    );
+    final body = res.data as Map<String, dynamic>;
+    final data = body['data'];
+    final items = data is Map ? data['items'] as List? ?? [] : data as List? ?? [];
+    return items
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> getAICredits({int? businessId}) async {
+    final query = <String, dynamic>{};
+    if (businessId != null) query['business_id'] = businessId.toString();
+    final res = await _api.get<Map<String, dynamic>>(
+      '/api/v1/ai/subscription/credits',
+      query: query,
+    );
+    final body = res.data as Map<String, dynamic>;
+    final data = body['data'];
+    if (data is Map<String, dynamic>) return data;
+    return {};
+  }
+
   Future<UserAISubscription> subscribeToPlan({
     required int planId,
     int? businessId,

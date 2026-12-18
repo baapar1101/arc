@@ -28,6 +28,14 @@ def _serialize_plan(plan: AIPlan) -> Dict[str, Any]:
         "features": json.loads(plan.features or "{}"),
         "tokens_limit": plan.tokens_limit,
         "monthly_tokens_limit": plan.monthly_tokens_limit,
+        "daily_credits": plan.daily_credits,
+        "weekly_credits": plan.weekly_credits,
+        "monthly_credits": plan.monthly_credits,
+        "scope": plan.scope,
+        "is_system_free": plan.is_system_free,
+        "purchasable": plan.purchasable,
+        "price": float(plan.price) if plan.price is not None else None,
+        "period_months": plan.period_months,
         "is_active": plan.is_active,
         "auto_renew": plan.auto_renew,
         "created_at": plan.created_at.isoformat() if plan.created_at else None,
@@ -59,6 +67,14 @@ async def create_ai_plan(
         monthly_tokens_limit=payload.get("monthly_tokens_limit"),
         auto_renew=bool(payload.get("auto_renew", False)),
         is_active=bool(payload.get("is_active", True)),
+        daily_credits=payload.get("daily_credits"),
+        weekly_credits=payload.get("weekly_credits"),
+        monthly_credits=payload.get("monthly_credits"),
+        price=payload.get("price"),
+        purchasable=payload.get("purchasable"),
+        is_system_free=payload.get("is_system_free"),
+        scope=payload.get("scope"),
+        period_months=payload.get("period_months"),
     )
 
     return success_response(_serialize_plan(plan), request, "PLAN_CREATED")
@@ -128,6 +144,14 @@ async def update_ai_plan(
         "tokens_limit",
         "monthly_tokens_limit",
         "auto_renew",
+        "daily_credits",
+        "weekly_credits",
+        "monthly_credits",
+        "price",
+        "purchasable",
+        "is_system_free",
+        "scope",
+        "period_months",
     )
     updates = {k: payload[k] for k in allowed_keys if k in payload}
     plan = update_plan(db, plan_id, **updates)

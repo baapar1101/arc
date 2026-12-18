@@ -61,6 +61,26 @@ class WorkspaceController extends ChangeNotifier {
   bool packageResolved = false;
   bool packageActive = false;
   String packageName = '';
+  String packageSource = '';
+  IonCredits? credits;
+  Timer? _creditsTimer;
+
+  bool get onBasePlan =>
+      packageResolved &&
+      packageActive &&
+      packageSource != 'paid' &&
+      packageSource != 'byok';
+
+  bool get quotaBlocked => (credits?.blockedWindow ?? '').trim().isNotEmpty;
+
+  double get creditPressure {
+    var max = 0.0;
+    for (final window in [credits?.daily, credits?.weekly, credits?.monthly]) {
+      if (window == null || !window.capped || (window.limit ?? 0) <= 0) continue;
+      if (window.percent > max) max = window.percent;
+    }
+    return max;
+  }
   List<IonPlan> plans = const [];
   double walletBalance = 0;
   String walletCurrency = '';
@@ -143,6 +163,8 @@ class WorkspaceController extends ChangeNotifier {
     packageResolved = false;
     packageActive = false;
     packageName = '';
+    packageSource = '';
+    credits = null;
     plans = const [];
     paymentUrl = '';
     final preferences = await SharedPreferences.getInstance();
@@ -652,6 +674,7 @@ class WorkspaceController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _searchTimer?.cancel();
+    _creditsTimer?.cancel();
     _subscription?.cancel();
     super.dispose();
   }
@@ -798,18 +821,22 @@ class WorkspaceController extends ChangeNotifier {
       if (_disposed || business?.id != businessId) return;
       packageActive = access.active;
       packageName = access.planName;
-      if (!access.active) {
-        final offer = await api.offer(
-          apiKey: apiKey,
-          languageCode: languageCode,
-          businessId: businessId,
-        );
-        if (_disposed || business?.id != businessId) return;
-        plans = offer.plans;
-        walletBalance = offer.balance;
-        walletCurrency = offer.currency;
-        gateways = offer.gateways;
-      }
+      packageSource = access.source;
+      credits = access.credits;
+      final offer = await api.offer(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: businessId,
+      );
+      if (_disposed || business?.id != businessId) return;
+      plans = offer.plans;
+      walletBalance = offer.balance;
+      walletCurrency = offer.currency;
+      gateways = offer.gateways;
+      _creditsTimer?.cancel();
+      _creditsTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+        unawaited(refreshCredits());
+      });
     } catch (error) {
       if (_disposed || business?.id != businessId) return;
       packageActive = false;
@@ -857,6 +884,23 @@ class WorkspaceController extends ChangeNotifier {
       purchasing = false;
       _notify();
     }
+  }
+
+  Future<void> refreshCredits() async {
+    final current = business;
+    if (current == null || _disposed) return;
+    try {
+      final next = await api.credits(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+      );
+      if (_disposed || business?.id != current.id) return;
+      credits = next;
+      if (next.planName.isNotEmpty) packageName = next.planName;
+      if (next.source.isNotEmpty) packageSource = next.source;
+      _notify();
+    } catch (_) {}
   }
 
   Future<void> openPayment() async {
@@ -946,6 +990,9 @@ class WorkspaceController extends ChangeNotifier {
           packageActive = false;
           final current = business;
           if (current != null) unawaited(_loadPackage(current.id));
+        }
+        if (errorCode == 'QUOTA_EXCEEDED') {
+          unawaited(refreshCredits());
         }
       case IonChatEventKind.steer:
         final text = event.text.trim();

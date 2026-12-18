@@ -178,6 +178,8 @@ from .ai_plan import AIPlan, AIPlanType  # noqa: F401
 from .ai_subscription import UserAISubscription, SubscriptionType  # noqa: F401
 from .ai_invoice import AIInvoice, AIInvoiceType, AIInvoiceStatus  # noqa: F401
 from .ai_usage_log import AIUsageLog, PaymentMethod  # noqa: F401
+from .ai_credit import AICreditReservation  # noqa: F401
+from .ai_user_billing import AIUserInvoice, AIUserPaymentSession  # noqa: F401
 from .ai_chat_session import AIChatSession  # noqa: F401
 from .ai_chat_message import AIChatMessage, MessageRole  # noqa: F401
 from .ai_session_todo import AISessionTodo  # noqa: F401

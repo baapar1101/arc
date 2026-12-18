@@ -399,11 +399,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get openMenu => 'منو';
 
   @override
-  String get packageTitle => 'این کسب‌وکار پکیج ندارد';
+  String get packageTitle => 'ارتقا پلن هوش مصنوعی';
 
   @override
   String get packageBody =>
-      'گفتگو با هوش مصنوعی برای این کسب‌وکار بسته است. با خرید، اگر کیف پول کم باشد فقط همان مبلغ کم از درگاه گرفته می‌شود و پکیج همان لحظه فعال می‌شود.';
+      'پلن رایگان بدون فعال‌سازی در دسترس است. خرید پلن برای حساب کاربری شماست و روی همه کسب‌وکارها اعمال می‌شود. پرداخت مستقل از کیف پول کسب‌وکار است.';
 
   @override
   String get packageWallet => 'موجودی کیف پول';
@@ -440,7 +440,46 @@ class AppLocalizationsFa extends AppLocalizations {
   String get packagePaid => 'پرداخت را انجام دادم';
 
   @override
-  String get packageNoGateway => 'برای این کسب‌وکار درگاه پرداختی فعال نیست.';
+  String get packageNoGateway => 'درگاه پرداخت فعالی برای خرید پلن نیست.';
+
+  @override
+  String get planUsageTitle => 'پلن و مصرف';
+
+  @override
+  String get planUsageDaily => 'روزانه';
+
+  @override
+  String get planUsageWeekly => 'هفتگی';
+
+  @override
+  String get planUsageMonthly => 'ماهانه';
+
+  @override
+  String get planUsageCredits => 'کردیت';
+
+  @override
+  String get planUsageReset => 'بازنشانی';
+
+  @override
+  String get planUsageUpgrade => 'خرید یا ارتقا پلن';
+
+  @override
+  String get upgradeForHigherUsage => 'برای مصرف بیشتر، پلن را ارتقا دهید';
+
+  @override
+  String get upgradeForHigherUsageBody =>
+      'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.';
+
+  @override
+  String get upgradeNow => 'ارتقا پلن';
+
+  @override
+  String get upgradeNearLimit =>
+      'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.';
+
+  @override
+  String get upgradeQuotaReached =>
+      'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.';
 
   @override
   String get packageEmpty => 'الان پلنی برای خرید نیست.';

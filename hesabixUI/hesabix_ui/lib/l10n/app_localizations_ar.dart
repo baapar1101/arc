@@ -42651,6 +42651,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiSubUpgrade => 'ترقية';
 
   @override
+  String get aiSubUpgradeForHigherUsage => 'رقِّ الخطة لاستخدام أعلى';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'أنت على الخطة المجانية. الترقية ترفع الحدود اليومية والأسبوعية والشهرية.';
+
+  @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
     return '$p0$p1 رسوم / شهر';
   }
@@ -46547,6 +46554,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiChatUpgradePlan => 'ترقية الخطة';
+
+  @override
+  String get aiChatUpgradeForHigherUsage => 'رقِّ الخطة لاستخدام أعلى';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'اقتربت من حد الخطة المجانية. رقِّ الخطة لاستخدام أعلى.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'انتهى حد الخطة المجانية. رقِّ الخطة للمتابعة.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'رصيد المحفظة غير كافٍ';

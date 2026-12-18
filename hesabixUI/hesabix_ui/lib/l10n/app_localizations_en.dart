@@ -43025,6 +43025,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSubUpgrade => 'Upgrade';
 
   @override
+  String get aiSubUpgradeForHigherUsage => 'Upgrade for higher usage';
+
+  @override
+  String get aiSubUpgradeForHigherUsageBody =>
+      'You are on the free plan. Upgrade to raise the daily, weekly, and monthly limits.';
+
+  @override
   String aiSubP0P1FeeMonth(String p0, String p1) {
     return '$p0$p1 fee / month';
   }
@@ -46967,6 +46974,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiChatUpgradePlan => 'Upgrade plan';
+
+  @override
+  String get aiChatUpgradeForHigherUsage => 'Upgrade for higher usage';
+
+  @override
+  String get aiChatUpgradeNearLimit =>
+      'You are close to the free plan limit. Upgrade for higher usage.';
+
+  @override
+  String get aiChatUpgradeQuotaReached =>
+      'The free plan limit is used up. Upgrade to continue.';
 
   @override
   String get aiChatInsufficientWalletBalance => 'Insufficient wallet balance';

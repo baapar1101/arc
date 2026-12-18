@@ -854,13 +854,13 @@ abstract class AppLocalizations {
   /// No description provided for @packageTitle.
   ///
   /// In fa, this message translates to:
-  /// **'این کسب‌وکار پکیج ندارد'**
+  /// **'ارتقا پلن هوش مصنوعی'**
   String get packageTitle;
 
   /// No description provided for @packageBody.
   ///
   /// In fa, this message translates to:
-  /// **'گفتگو با هوش مصنوعی برای این کسب‌وکار بسته است. با خرید، اگر کیف پول کم باشد فقط همان مبلغ کم از درگاه گرفته می‌شود و پکیج همان لحظه فعال می‌شود.'**
+  /// **'پلن رایگان بدون فعال‌سازی در دسترس است. خرید پلن برای حساب کاربری شماست و روی همه کسب‌وکارها اعمال می‌شود. پرداخت مستقل از کیف پول کسب‌وکار است.'**
   String get packageBody;
 
   /// No description provided for @packageWallet.
@@ -932,8 +932,80 @@ abstract class AppLocalizations {
   /// No description provided for @packageNoGateway.
   ///
   /// In fa, this message translates to:
-  /// **'برای این کسب‌وکار درگاه پرداختی فعال نیست.'**
+  /// **'درگاه پرداخت فعالی برای خرید پلن نیست.'**
   String get packageNoGateway;
+
+  /// No description provided for @planUsageTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'پلن و مصرف'**
+  String get planUsageTitle;
+
+  /// No description provided for @planUsageDaily.
+  ///
+  /// In fa, this message translates to:
+  /// **'روزانه'**
+  String get planUsageDaily;
+
+  /// No description provided for @planUsageWeekly.
+  ///
+  /// In fa, this message translates to:
+  /// **'هفتگی'**
+  String get planUsageWeekly;
+
+  /// No description provided for @planUsageMonthly.
+  ///
+  /// In fa, this message translates to:
+  /// **'ماهانه'**
+  String get planUsageMonthly;
+
+  /// No description provided for @planUsageCredits.
+  ///
+  /// In fa, this message translates to:
+  /// **'کردیت'**
+  String get planUsageCredits;
+
+  /// No description provided for @planUsageReset.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازنشانی'**
+  String get planUsageReset;
+
+  /// No description provided for @planUsageUpgrade.
+  ///
+  /// In fa, this message translates to:
+  /// **'خرید یا ارتقا پلن'**
+  String get planUsageUpgrade;
+
+  /// No description provided for @upgradeForHigherUsage.
+  ///
+  /// In fa, this message translates to:
+  /// **'برای مصرف بیشتر، پلن را ارتقا دهید'**
+  String get upgradeForHigherUsage;
+
+  /// No description provided for @upgradeForHigherUsageBody.
+  ///
+  /// In fa, this message translates to:
+  /// **'الان روی پلن پایه هستید. با ارتقا، سقف روزانه، هفتگی و ماهانه بیشتر می‌شود.'**
+  String get upgradeForHigherUsageBody;
+
+  /// No description provided for @upgradeNow.
+  ///
+  /// In fa, this message translates to:
+  /// **'ارتقا پلن'**
+  String get upgradeNow;
+
+  /// No description provided for @upgradeNearLimit.
+  ///
+  /// In fa, this message translates to:
+  /// **'به سقف مصرف پلن پایه نزدیک شده‌اید. برای مصرف بیشتر ارتقا دهید.'**
+  String get upgradeNearLimit;
+
+  /// No description provided for @upgradeQuotaReached.
+  ///
+  /// In fa, this message translates to:
+  /// **'سقف مصرف پلن پایه پر شده است. برای ادامه، پلن را ارتقا دهید.'**
+  String get upgradeQuotaReached;
 
   /// No description provided for @packageEmpty.
   ///

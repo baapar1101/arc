@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from sqlalchemy import String, Integer, DateTime, Text, Boolean, Enum as SQLEnum, ForeignKey, UniqueConstraint
+from sqlalchemy import String, Integer, DateTime, Text, Boolean, Enum as SQLEnum, ForeignKey, UniqueConstraint, Numeric
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from adapters.db.session import Base
 import enum
@@ -46,6 +46,15 @@ class AIPlan(Base):
     # محدودیت‌های توکن
     tokens_limit: Mapped[int | None] = mapped_column(Integer, nullable=True)
     monthly_tokens_limit: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    daily_credits: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    weekly_credits: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    monthly_credits: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    scope: Mapped[str] = mapped_column(String(20), nullable=False, default="user")
+    is_system_free: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    purchasable: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    price: Mapped[float | None] = mapped_column(Numeric(18, 2), nullable=True)
+    period_months: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     
     # وضعیت
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)

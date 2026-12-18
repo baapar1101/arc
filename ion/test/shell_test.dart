@@ -82,6 +82,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(workspace.sent, ['سلام']);
     expect(find.text('حاضر است'), findsOneWidget);
+    expect(find.byKey(const Key('upgrade-banner')), findsOneWidget);
+    expect(find.text('برای مصرف بیشتر، پلن را ارتقا دهید'), findsWidgets);
+  });
+
+  testWidgets('paid plan hides the upgrade prompt', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final locales = LocaleController();
+    final session = AuthSession();
+    await Future.wait([locales.load(), session.load()]);
+    await session.signIn(apiKey: 'session-key', displayName: 'کاویان مرادی');
+    await tester.pumpWidget(
+      IonApp(
+        locales: locales,
+        session: session,
+        workspaceApi: FakeWorkspaceApi(
+          packageSource: 'paid',
+          businessesResult: const [
+            IonBusiness(id: 3, name: 'فروشگاه نمونه'),
+          ],
+        ),
+        messengerApi: FakeMessengerApi(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('upgrade-banner')), findsNothing);
+    expect(find.byKey(const Key('upgrade-sidebar')), findsNothing);
+    expect(find.text('برای مصرف بیشتر، پلن را ارتقا دهید'), findsNothing);
+  });
+
+  testWidgets('free plan upgrade prompt opens the plan offer', (tester) async {
+    final workspace = await show(tester, const Size(1280, 800));
+    expect(find.byKey(const Key('upgrade-sidebar')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('upgrade-banner-action')));
+    await tester.pumpAndSettle();
+    expect(find.text('ارتقا پلن هوش مصنوعی'), findsWidgets);
+    expect(find.byKey(const Key('package-buy')), findsOneWidget);
+    expect(workspace.sent, isEmpty);
   });
 
   testWidgets('phone hides the sidebar behind the menu', (tester) async {
@@ -136,7 +176,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('این کسب‌وکار پکیج ندارد'), findsOneWidget);
+    expect(find.text('ارتقا پلن هوش مصنوعی'), findsOneWidget);
     expect(find.byKey(const Key('chat-input')), findsNothing);
     expect(find.text('پلن پایه'), findsOneWidget);
 

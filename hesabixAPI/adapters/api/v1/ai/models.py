@@ -31,15 +31,17 @@ async def list_available_models(
 
     plan = None
     preferred_model_code = None
-    if effective_business_id:
-        sub_repo = AISubscriptionRepository(db)
-        subscription = sub_repo.get_active_subscription(
-            user_id=ctx.get_user_id(),
-            business_id=effective_business_id,
-        )
-        if subscription:
-            plan = subscription.plan
-            preferred_model_code = getattr(subscription, "preferred_model_code", None)
+    from app.services.ai.ai_entitlement import resolve_ai_subscription
+
+    subscription = resolve_ai_subscription(
+        db,
+        user_id=ctx.get_user_id(),
+        business_id=effective_business_id,
+        create_free=True,
+    )
+    if subscription:
+        plan = subscription.plan
+        preferred_model_code = getattr(subscription, "preferred_model_code", None)
 
     models = list_models_for_user(
         db,

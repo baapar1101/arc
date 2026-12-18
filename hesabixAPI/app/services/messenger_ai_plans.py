@@ -28,8 +28,10 @@ def can_subscribe_ai_plan(user_context: AuthContext, business_id: int) -> bool:
 
 
 def list_plans_for_user(db: Session, user_id: int, business_id: int) -> dict[str, Any]:
-	plans = [serialize_plan_for_user(p) for p in AIPlanRepository(db).get_active_plans()]
-	sub = AISubscriptionRepository(db).get_active_subscription(user_id, business_id)
+	plans = [serialize_plan_for_user(p) for p in AIPlanRepository(db).get_purchasable_plans()]
+	from app.services.ai.ai_entitlement import resolve_ai_subscription
+
+	sub = resolve_ai_subscription(db, user_id, business_id, create_free=True)
 	return {
 		"plans": plans,
 		"current_plan_id": sub.plan_id if sub else None,
@@ -95,9 +97,27 @@ def subscribe_plan_for_messenger(
 ) -> dict[str, Any]:
 	if period not in PLAN_PERIODS:
 		raise ApiError("INVALID_PERIOD", "INVALID_PERIOD", http_status=400)
-	result = subscribe_to_plan(db, user_id, business_id, int(plan_id), period)
 	plan_repo = AIPlanRepository(db)
 	plan = plan_repo.get_by_id(int(plan_id))
+	if plan and plan.plan_type != "byok":
+		from app.services.ai.ai_user_billing import checkout_ai_user_plan
+
+		result = checkout_ai_user_plan(
+			db,
+			user_id=user_id,
+			plan_id=int(plan_id),
+			period=period,
+		)
+		return {
+			"ok": result.get("status") == "active",
+			"plan_id": int(plan_id),
+			"plan_name": plan.name if plan else str(plan_id),
+			"period": period,
+			"subscription_id": result.get("subscription_id"),
+			"payment_url": result.get("payment_url"),
+			"status": result.get("status"),
+		}
+	result = subscribe_to_plan(db, user_id, business_id, int(plan_id), period)
 	return {
 		"ok": True,
 		"plan_id": int(plan_id),
