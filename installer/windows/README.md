@@ -94,6 +94,17 @@ Get-AuthenticodeSignature installer\windows\dist\hesabix-windows.*.msi | Format-
 
 `Status` must be **Valid** with a CA-issued publisher name for end users to install without warnings.
 
+## Ion
+
+Same Advanced Installer flow, for the `ion/` Flutter app:
+
+```powershell
+.\build_ion_release.ps1
+.\release_ion_forgejo.ps1
+```
+
+Output: `installer\windows\dist\ion-windows.<version>.msi` (project file: `ion.aip`).
+
 ## Publish
 
 ```powershell
