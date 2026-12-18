@@ -2595,6 +2595,7 @@ async def _stream_message_response(
             execution_mode=execution_mode,
             request_model=request_model,
             resume_from_run=resume_from_run,
+            web_search_enabled=web_search_enabled,
         )
 
     start_id = int(last_event_id or 0) if resume_run_id else 0
@@ -2629,6 +2630,7 @@ async def _produce_agent_stream(
     execution_mode: str = "analyzer",
     request_model: Optional[str] = None,
     resume_from_run: Optional[Dict[str, Any]] = None,
+    web_search_enabled: bool = True,
 ) -> None:
     """حلقهٔ ایجنت؛ قطع SSE این تابع را کنسل نمی‌کند — فقط cancel صریح."""
     import asyncio
