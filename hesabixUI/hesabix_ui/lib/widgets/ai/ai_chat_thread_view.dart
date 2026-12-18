@@ -11,6 +11,7 @@ import 'ai_chat_design.dart';
 import 'ai_reasoning_panel.dart';
 import 'ai_chat_l10n.dart';
 import 'ai_chat_message_body.dart';
+import 'ai_chat_file_chips.dart';
 import 'ai_chat_message_actions.dart';
 import 'ai_chat_context_bar.dart';
 import 'ai_error_recovery_banner.dart';
@@ -71,6 +72,7 @@ class AIChatThreadView extends StatelessWidget {
   final double? cacheHitRatio;
   final List<GlobalKey>? messageKeys;
   final int? businessId;
+  final ChatFileDownload? onDownloadChatFile;
   final bool suppressApprovalToolChips;
   final List<AIModelCatalogItem> availableModels;
   final String? selectedModelCode;
@@ -110,6 +112,7 @@ class AIChatThreadView extends StatelessWidget {
   const AIChatThreadView({
     super.key,
     this.businessId,
+    this.onDownloadChatFile,
     this.suppressApprovalToolChips = false,
     required this.messages,
     required this.streamingContent,
@@ -231,6 +234,7 @@ class AIChatThreadView extends StatelessWidget {
                 key: rowKey,
                 child: _MessageRow(
                   businessId: businessId,
+                  onDownloadChatFile: onDownloadChatFile,
                   suppressApprovalToolChips: suppressApprovalToolChips,
                   message: message,
                   showAvatar: showAvatar,
@@ -450,6 +454,7 @@ class _AutonomousModeBanner extends StatelessWidget {
 
 class _MessageRow extends StatelessWidget {
   final int? businessId;
+  final ChatFileDownload? onDownloadChatFile;
   final bool suppressApprovalToolChips;
   final AIChatMessage message;
   final bool showAvatar;
@@ -466,6 +471,7 @@ class _MessageRow extends StatelessWidget {
 
   const _MessageRow({
     this.businessId,
+    this.onDownloadChatFile,
     this.suppressApprovalToolChips = false,
     required this.message,
     this.showAvatar = true,
@@ -562,6 +568,7 @@ class _MessageRow extends StatelessWidget {
                     suppressApprovalToolChips: suppressApprovalToolChips,
                     onTodoStatus: onTodoStatus,
                     onCancelSubagent: onCancelSubagent,
+                    onDownloadChatFile: onDownloadChatFile,
                   ),
                   Row(
                     children: [

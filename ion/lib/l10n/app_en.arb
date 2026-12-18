@@ -141,6 +141,7 @@
   },
   "removeAttachment": "Remove attachment",
   "attachmentFailed": "The file could not be uploaded.",
+  "downloadFile": "Download file",
   "emptyFile": "The file is empty or could not be read.",
   "reviewAttachments": "Please review the attached files."
 }

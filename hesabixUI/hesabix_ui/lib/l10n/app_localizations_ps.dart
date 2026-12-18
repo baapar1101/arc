@@ -11591,6 +11591,12 @@ class AppLocalizationsPs extends AppLocalizations {
   String get aiChatAttachmentAdded => 'ضمیمه اضافه شوه';
 
   @override
+  String get aiChatDownloadFile => 'فایل ډاونلوډ کړئ';
+
+  @override
+  String get aiChatDownloadFileFailed => 'د فایل ډاونلوډ ونه شو';
+
+  @override
   String aiChatUploadingAttachment(String name) {
     return 'د $name اپلوډ روان دی';
   }

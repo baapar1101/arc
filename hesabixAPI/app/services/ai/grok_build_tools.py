@@ -53,6 +53,7 @@ class GrokToolSession:
     function_calls: List[Dict[str, Any]] = field(default_factory=list)
     function_results: Dict[str, Any] = field(default_factory=dict)
     call_counter: int = 0
+    workspace: Any = None
 
     def __post_init__(self) -> None:
         self.execution_mode = resolve_execution_mode(self.execution_mode)
@@ -181,7 +182,15 @@ def run_hesabix_tool(args: Dict[str, Any], session: GrokToolSession) -> Any:
             session.stop_for_approval = True
     else:
         result = {"result": result, "_elapsed_ms": elapsed_ms}
-    return _record_call(session, function_name, arguments, _truncate_result(result))
+    packed = _record_call(session, function_name, arguments, _truncate_result(result))
+    try:
+        from app.services.ai.ai_chat_workspace_files import write_tool_result
+
+        call_id = f"grok_{session.call_counter}"
+        write_tool_result(getattr(session, "workspace", None), call_id, function_name, result)
+    except Exception:
+        logger.debug("Could not write Grok tool result file", exc_info=True)
+    return packed
 
 
 def _bind(session: GrokToolSession, handler):

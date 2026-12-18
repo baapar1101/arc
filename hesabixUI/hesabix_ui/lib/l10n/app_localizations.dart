@@ -21435,6 +21435,18 @@ abstract class AppLocalizations {
   /// **'Attachment added'**
   String get aiChatAttachmentAdded;
 
+  /// No description provided for @aiChatDownloadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Download file'**
+  String get aiChatDownloadFile;
+
+  /// No description provided for @aiChatDownloadFileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download the file'**
+  String get aiChatDownloadFileFailed;
+
   /// No description provided for @aiChatUploadingAttachment.
   ///
   /// In en, this message translates to:

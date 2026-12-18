@@ -11591,6 +11591,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aiChatAttachmentAdded => 'Attachment added';
 
   @override
+  String get aiChatDownloadFile => 'Dosyayı indir';
+
+  @override
+  String get aiChatDownloadFileFailed => 'Dosya indirilemedi';
+
+  @override
   String aiChatUploadingAttachment(String name) {
     return 'Uploading $name';
   }

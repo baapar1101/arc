@@ -212,7 +212,26 @@ class FakeWorkspaceApi implements WorkspaceApi {
     lastExecutionMode = executionMode;
     lastApproveWrites = approveWrites;
     sent.add(content);
+    messagesResult = [
+      ...messagesResult,
+      IonMessage(role: 'user', content: content),
+    ];
+    var assistant = '';
     for (final event in events) {
+      if (event.kind == IonChatEventKind.delta) {
+        assistant += event.text;
+      }
+      if (event.kind == IonChatEventKind.done && assistant.isNotEmpty) {
+        messagesResult = [
+          ...messagesResult,
+          IonMessage(
+            id: 100 + sent.length,
+            role: 'assistant',
+            content: assistant,
+          ),
+        ];
+        assistant = '';
+      }
       yield event;
     }
   }

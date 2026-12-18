@@ -270,6 +270,7 @@ async def test_stream_maps_sdk_events_and_stores_agent_id(monkeypatch, tmp_path)
     assert driver.requests[0].model == "composer-2.5"
     assert "search_hesabix_tools" in driver.requests[0].prompt
     assert "Do not use shell" in driver.requests[0].prompt
+    assert "out/" in driver.requests[0].prompt
 
 
 def test_stream_attaches_images_and_files(monkeypatch, tmp_path):
@@ -423,5 +424,7 @@ def test_grok_build_provider_stays_text_only(monkeypatch, tmp_path):
     assert captured["tools"] == []
     assert "shell" not in GROK_ALLOWED_TOOLS
     assert "shell" in GROK_DISALLOWED_TOOLS
+    assert "edit" in GROK_ALLOWED_TOOLS
+    assert "edit" not in GROK_DISALLOWED_TOOLS
     assert result["message"]["content"] == "ticket reply"
     assert result["message"]["function_calls"] is None

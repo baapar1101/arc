@@ -55,4 +55,19 @@ void main() {
     expect(captured.headers['authorization'], 'ApiKey session-key');
     expect(captured.headers['x-business-id'], '3');
   });
+
+  test('generated attachments keep source and message id', () {
+    final file = IonAttachment.fromJson({
+      'id': 21,
+      'filename': 'customers.csv',
+      'kind': 'text',
+      'mime_type': 'text/csv',
+      'size_bytes': 12,
+      'source': 'assistant',
+      'message_id': 88,
+    });
+    expect(file.isGenerated, isTrue);
+    expect(file.messageId, 88);
+    expect(file.isImage, isFalse);
+  });
 }

@@ -157,6 +157,7 @@
   },
   "removeAttachment": "حذف پیوست",
   "attachmentFailed": "آپلود فایل انجام نشد.",
+  "downloadFile": "دانلود فایل",
   "emptyFile": "فایل خالی است یا قابل خواندن نیست.",
   "reviewAttachments": "پیوست‌های این پیام را بررسی کن."
 }

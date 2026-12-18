@@ -30,6 +30,13 @@ class AIChatAttachment(Base):
     file_bytes: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     kind: Mapped[str] = mapped_column(String(16), nullable=False, default="text")
+    source: Mapped[str] = mapped_column(String(16), nullable=False, default="user")
+    message_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("ai_chat_messages.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 
     session = relationship("AIChatSession", back_populates="attachments")

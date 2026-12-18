@@ -11591,6 +11591,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChatAttachmentAdded => 'Attachment added';
 
   @override
+  String get aiChatDownloadFile => 'Download file';
+
+  @override
+  String get aiChatDownloadFileFailed => 'Could not download the file';
+
+  @override
   String aiChatUploadingAttachment(String name) {
     return 'Uploading $name';
   }

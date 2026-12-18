@@ -11487,6 +11487,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get aiChatAttachmentAdded => 'تمت إضافة المرفق';
 
   @override
+  String get aiChatDownloadFile => 'تنزيل الملف';
+
+  @override
+  String get aiChatDownloadFileFailed => 'تعذر تنزيل الملف';
+
+  @override
   String aiChatUploadingAttachment(String name) {
     return 'جارٍ رفع $name';
   }

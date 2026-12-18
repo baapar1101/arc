@@ -222,7 +222,11 @@ class _ChatColumnState extends State<ChatColumn> {
         if (index >= workspace.messages.length) {
           return _StatusLine(label: _statusText(l10n, workspace.status));
         }
-        return _Bubble(message: workspace.messages[index]);
+        return _Bubble(
+          message: workspace.messages[index],
+          files: workspace.generatedFilesFor(workspace.messages[index]),
+          onDownload: workspace.downloadGeneratedFile,
+        );
       },
     );
   }
@@ -426,13 +430,20 @@ class _SuggestionRow extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message});
+  const _Bubble({
+    required this.message,
+    required this.files,
+    required this.onDownload,
+  });
 
   final IonMessage message;
+  final List<IonAttachment> files;
+  final Future<void> Function(IonAttachment file) onDownload;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context);
     final body = message.fromUser
         ? SelectionArea(
             child: Text(
@@ -458,7 +469,24 @@ class _Bubble extends StatelessWidget {
               horizontal: message.fromUser ? 16 : 4,
               vertical: message.fromUser ? 12 : 4,
             ),
-            child: body,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                body,
+                if (files.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  for (final file in files)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: OutlinedButton.icon(
+                        onPressed: () => onDownload(file),
+                        icon: const Icon(Icons.download_outlined, size: 18),
+                        label: Text('${l10n.downloadFile}: ${file.filename}'),
+                      ),
+                    ),
+                ],
+              ],
+            ),
           ),
         ),
       ),

@@ -1501,7 +1501,12 @@ async def send_message(
     if not silent_approval and not (message_data.content or "").strip():
         from app.services.ai.ai_attachment_service import list_session_attachments
 
-        if not list_session_attachments(db, session_id):
+        user_files = [
+            row
+            for row in list_session_attachments(db, session_id)
+            if (row.source or "user") != "assistant"
+        ]
+        if not user_files:
             raise ApiError("EMPTY_MESSAGE", "EMPTY_MESSAGE", http_status=400)
         message_data.content = "پیوست‌های این پیام را بررسی کن."
 
@@ -1767,6 +1772,12 @@ async def send_message(
         commit_db.commit()
         commit_db.refresh(assistant_message)
         message_id = assistant_message.id
+        try:
+            from app.services.ai.ai_chat_workspace_files import bind_generated_attachments
+
+            bind_generated_attachments(commit_db, session_id, int(message_id))
+        except Exception:
+            logger.debug("Could not bind generated chat files", exc_info=True)
 
         if needs_title and _session_needs_title(commit_session):
             _schedule_session_title_generation(
@@ -2100,6 +2111,12 @@ async def _persist_stream_assistant_message(
         new_db.commit()
         new_db.refresh(assistant_message)
         message_id = assistant_message.id
+        try:
+            from app.services.ai.ai_chat_workspace_files import bind_generated_attachments
+
+            bind_generated_attachments(new_db, session_id, int(message_id))
+        except Exception:
+            logger.debug("Could not bind generated chat files", exc_info=True)
 
         if needs_title and _session_needs_title(updated_session):
             _schedule_session_title_generation(
@@ -3262,6 +3279,12 @@ async def regenerate_last_response(
         commit_session.updated_at = datetime.utcnow()
         commit_db.commit()
         commit_db.refresh(assistant_message)
+        try:
+            from app.services.ai.ai_chat_workspace_files import bind_generated_attachments
+
+            bind_generated_attachments(commit_db, session_id, int(assistant_message.id))
+        except Exception:
+            logger.debug("Could not bind generated chat files", exc_info=True)
 
     return success_response(
         {
@@ -3507,6 +3530,12 @@ async def edit_user_message(
         commit_session.updated_at = datetime.utcnow()
         commit_db.commit()
         commit_db.refresh(assistant_message)
+        try:
+            from app.services.ai.ai_chat_workspace_files import bind_generated_attachments
+
+            bind_generated_attachments(commit_db, session_id, int(assistant_message.id))
+        except Exception:
+            logger.debug("Could not bind generated chat files", exc_info=True)
 
     return success_response(
         {

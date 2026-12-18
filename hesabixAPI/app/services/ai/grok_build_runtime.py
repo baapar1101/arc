@@ -53,8 +53,8 @@ logger = logging.getLogger(__name__)
 
 GROK_PROVIDER = "grok_build"
 GROK_AGENT_ID_KEY = "_grok_build_agent_id"
-GROK_ALLOWED_TOOLS: tuple[str, ...] = ("mcp", "read", "grep", "glob", "ls")
-GROK_DISALLOWED_TOOLS: tuple[str, ...] = ("shell", "edit", "task")
+GROK_ALLOWED_TOOLS: tuple[str, ...] = ("mcp", "read", "grep", "glob", "ls", "edit", "delete")
+GROK_DISALLOWED_TOOLS: tuple[str, ...] = ("shell", "task")
 _SAFE_FILENAME = re.compile(r"[^A-Za-z0-9._-]+")
 _DATA_URL_RE = re.compile(r"^data:([^;]+);base64,(.+)$", re.DOTALL | re.IGNORECASE)
 
@@ -67,7 +67,13 @@ _CATALOG_INSTRUCTIONS = (
     "1. Call search_hesabix_tools (or read INDEX.md / domains/) to find a tool.\n"
     "2. Call get_hesabix_tool_schema before the first run of that tool.\n"
     "3. Call run_hesabix_tool with the exact name and arguments.\n"
-    "Do not use shell. Do not edit or write files. Read catalog files if useful.\n"
+    "Do not use shell. Read catalog files if useful.\n"
+    "You may create and edit text files only inside out/.\n"
+    "Allowed output types: .csv .xml .md .txt .json .html.\n"
+    "For a spreadsheet with more than one sheet, write SpreadsheetML XML that Excel can open.\n"
+    "Read tool results from data/ before you write a file. Do not invent rows.\n"
+    "Do not modify catalog files, data/, or uploads/.\n"
+    "After writing a file, tell the user it is ready to download in this chat.\n"
     "If a write returns APPROVAL_REQUIRED, stop and wait for the user to confirm "
     "in the Hesabix UI.\n"
 )
@@ -595,8 +601,24 @@ async def stream_grok_build_chat(
     }
     items = authorized_catalog_items(context)
     workspace = catalog_workspace_root(session_id)
+    from app.services.ai.ai_chat_workspace_files import (
+        lock_workspace_except_out,
+        prepare_workspace_dirs,
+        restore_generated_files,
+        unlock_workspace,
+    )
+
+    unlock_workspace(workspace)
     write_catalog_workspace(workspace, items)
+    prepare_workspace_dirs(workspace)
+    restored_outputs: List[str] = []
+    if session_id and getattr(service, "db", None) is not None:
+        try:
+            restored_outputs = restore_generated_files(service.db, int(session_id), workspace)
+        except Exception:
+            logger.debug("Could not restore generated chat files", exc_info=True)
     attached_files = write_message_files(workspace, messages)
+    lock_workspace_except_out(workspace)
     attached_images = extract_message_images(messages)
     tool_session = GrokToolSession(
         items=items,
@@ -604,6 +626,7 @@ async def stream_grok_build_chat(
         execution_mode=resolve_execution_mode(execution_mode),
         approve_writes=bool(approve_writes),
         approved_write_calls=approved_write_calls,
+        workspace=workspace,
     )
 
     resume_id = load_stored_grok_agent_id(service, session_id, messages)
@@ -621,6 +644,16 @@ async def stream_grok_build_chat(
             + "\n".join(f"- {path}" for path in attached_files)
             + "\nUse the read tool to inspect them."
         )
+    if restored_outputs:
+        prompt += (
+            "\n\nFiles already created in this conversation:\n"
+            + "\n".join(f"- {path}" for path in restored_outputs)
+            + "\nEdit those files in out/ when the user asks for a change."
+        )
+    prompt += (
+        "\n\nWrite every downloadable file under out/. "
+        "The chat will offer those files to the user after this turn."
+    )
     if attached_images:
         prompt += (
             "\n\nThe user attached image(s) with this message. "
@@ -667,9 +700,11 @@ async def stream_grok_build_chat(
             if tool_session.stop_for_approval:
                 break
     except ApiError:
+        unlock_workspace(workspace)
         run.set_phase(AGENT_RUN_PHASE_ERROR)
         raise
     except Exception as exc:
+        unlock_workspace(workspace)
         run.set_phase(AGENT_RUN_PHASE_ERROR)
         logger.error("Grok Build chat failed: %s", exc, exc_info=True)
         raise ApiError("AI_SERVICE_ERROR", "AI_SERVICE_ERROR", http_status=500) from exc
@@ -680,9 +715,26 @@ async def stream_grok_build_chat(
     content = sanitize_assistant_content(
         mapper.assistant_text or coerce_stream_text(driver_result.text) or ""
     )
+    unlock_workspace(workspace)
+    write_catalog_workspace(workspace, items)
     function_results = attach_grok_agent_id(
         tool_session.function_results, driver_result.agent_id or resume_id
     )
+    if session_id and getattr(service, "db", None) is not None:
+        try:
+            from app.services.ai.ai_chat_workspace_files import harvest_output_files
+
+            user_id = int(service.ctx.get_user_id())
+            published = harvest_output_files(
+                service.db,
+                session_id=int(session_id),
+                user_id=user_id,
+                workspace=workspace,
+            )
+            if published:
+                function_results["_chat_files"] = published
+        except Exception:
+            logger.exception("Could not publish generated chat files")
     citation_sources: List[Dict[str, Any]] = []
     citations_context = None
     try:

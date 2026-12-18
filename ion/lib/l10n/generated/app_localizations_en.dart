@@ -433,6 +433,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachmentFailed => 'The file could not be uploaded.';
 
   @override
+  String get downloadFile => 'Download file';
+
+  @override
   String get emptyFile => 'The file is empty or could not be read.';
 
   @override

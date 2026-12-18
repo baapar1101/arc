@@ -911,6 +911,12 @@ abstract class AppLocalizations {
   /// **'آپلود فایل انجام نشد.'**
   String get attachmentFailed;
 
+  /// No description provided for @downloadFile.
+  ///
+  /// In fa, this message translates to:
+  /// **'دانلود فایل'**
+  String get downloadFile;
+
   /// No description provided for @emptyFile.
   ///
   /// In fa, this message translates to:

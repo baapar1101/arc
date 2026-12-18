@@ -4720,6 +4720,8 @@
   },
   "aiChatEmptyFile": "الملف فارغ أو تعذّرت قراءته",
   "aiChatAttachmentAdded": "تمت إضافة المرفق",
+  "aiChatDownloadFile": "تنزيل الملف",
+  "aiChatDownloadFileFailed": "تعذر تنزيل الملف",
   "aiChatUploadingAttachment": "جارٍ رفع {name}",
   "@aiChatUploadingAttachment": {
     "placeholders": {

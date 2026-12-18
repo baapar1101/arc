@@ -13004,6 +13004,8 @@
   "aiChatAssistantTools": "ابزارونه دستیار",
   "aiChatAttachFile": "فایل ضمیمه کړئ",
   "aiChatAttachmentAdded": "ضمیمه اضافه شوه",
+  "aiChatDownloadFile": "فایل ډاونلوډ کړئ",
+  "aiChatDownloadFileFailed": "د فایل ډاونلوډ ونه شو",
   "aiChatUploadingAttachment": "د {name} اپلوډ روان دی",
   "@aiChatUploadingAttachment": {
     "placeholders": {

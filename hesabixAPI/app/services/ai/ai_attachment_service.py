@@ -196,7 +196,10 @@ def create_attachment(
 
     count = (
         db.query(AIChatAttachment)
-        .filter(AIChatAttachment.session_id == session_id)
+        .filter(
+            AIChatAttachment.session_id == session_id,
+            AIChatAttachment.source != "assistant",
+        )
         .count()
     )
     if count >= MAX_ATTACHMENTS_PER_SESSION:
@@ -217,6 +220,7 @@ def create_attachment(
         file_bytes=file_bytes,
         size_bytes=len(file_bytes),
         kind=kind,
+        source="user",
     )
     db.add(row)
     db.commit()
@@ -270,6 +274,8 @@ def attachment_to_dict(row: AIChatAttachment, include_text: bool = False) -> Dic
         "kind": kind,
         "is_image": kind == "image",
         "has_file": bool(row.file_bytes),
+        "source": row.source or "user",
+        "message_id": row.message_id,
         "created_at": row.created_at.isoformat() if row.created_at else None,
     }
     if include_text:
@@ -278,7 +284,11 @@ def attachment_to_dict(row: AIChatAttachment, include_text: bool = False) -> Dic
 
 
 def format_attachments_for_prompt(db: Session, session_id: int, max_chars: int = 12_000) -> str:
-    rows = list_session_attachments(db, session_id)
+    rows = [
+        row
+        for row in list_session_attachments(db, session_id)
+        if (row.source or "user") != "assistant"
+    ]
     if not rows:
         return ""
 
@@ -332,7 +342,11 @@ def apply_session_attachments_to_messages(
 ) -> List[Dict[str, Any]]:
     if not session_id or not messages:
         return messages
-    rows = [row for row in list_session_attachments(db, int(session_id)) if row.file_bytes]
+    rows = [
+        row
+        for row in list_session_attachments(db, int(session_id))
+        if row.file_bytes and (row.source or "user") != "assistant"
+    ]
     if not rows:
         return messages
 

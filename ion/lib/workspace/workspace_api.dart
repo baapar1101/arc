@@ -77,6 +77,8 @@ class IonAttachment {
     this.mimeType = '',
     this.sizeBytes = 0,
     this.previewBytes,
+    this.source = 'user',
+    this.messageId,
   });
 
   final int id;
@@ -85,8 +87,11 @@ class IonAttachment {
   final String mimeType;
   final int sizeBytes;
   final List<int>? previewBytes;
+  final String source;
+  final int? messageId;
 
   bool get isImage => kind == 'image';
+  bool get isGenerated => source == 'assistant';
 
   IonAttachment copyWith({List<int>? previewBytes}) {
     return IonAttachment(
@@ -96,6 +101,8 @@ class IonAttachment {
       mimeType: mimeType,
       sizeBytes: sizeBytes,
       previewBytes: previewBytes ?? this.previewBytes,
+      source: source,
+      messageId: messageId,
     );
   }
 
@@ -106,6 +113,8 @@ class IonAttachment {
       kind: json['kind']?.toString() ?? 'text',
       mimeType: json['mime_type']?.toString() ?? '',
       sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,
+      source: json['source']?.toString() ?? 'user',
+      messageId: (json['message_id'] as num?)?.toInt(),
     );
   }
 }

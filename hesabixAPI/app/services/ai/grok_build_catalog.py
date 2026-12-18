@@ -178,8 +178,10 @@ def write_catalog_workspace(root: Path, items: Sequence[GrokCatalogItem]) -> Gro
 
     (root / "INDEX.md").write_text("\n".join(index_lines).rstrip() + "\n", encoding="utf-8")
     (root / "README.md").write_text(
-        "This workspace is a tool catalog only. Do not use shell. "
-        "Call search_hesabix_tools / get_hesabix_tool_schema / run_hesabix_tool.\n",
+        "This workspace holds the tool catalog, tool result files in data/, "
+        "and downloadable text outputs in out/. Do not use shell. "
+        "Call search_hesabix_tools / get_hesabix_tool_schema / run_hesabix_tool. "
+        "Create or edit text files only under out/.\n",
         encoding="utf-8",
     )
     return GrokCatalogWorkspace(root=root, items=list(items))

@@ -1376,7 +1376,12 @@ class _AIChatDialogState extends State<AIChatDialog> {
         }
       }
       if (!mounted) return;
-      setState(() => _attachments = list);
+      setState(() {
+        _attachments = [
+          for (final item in list)
+            if (item['source']?.toString() != 'assistant') item,
+        ];
+      });
     } catch (e) {
       debugPrint('[AIChatDialog] attachments load failed: $e');
     }
@@ -1699,6 +1704,7 @@ class _AIChatDialogState extends State<AIChatDialog> {
         _syncPendingWriteApprovalFromMessages();
       });
       await _loadSessions();
+      await _loadAttachments();
       if (!mounted) return;
       final updated = _thread.sessionById(sessionId);
       if (updated != null) {
@@ -2958,6 +2964,16 @@ class _AIChatDialogState extends State<AIChatDialog> {
                                   'thread-${_currentSession?.id}',
                                 ),
                                 businessId: widget.businessId,
+                                onDownloadChatFile: (attachmentId) {
+                                  final sessionId = _currentSession?.id;
+                                  if (sessionId == null) {
+                                    return Future.value(const <int>[]);
+                                  }
+                                  return _aiService.downloadSessionAttachment(
+                                    sessionId: sessionId,
+                                    attachmentId: attachmentId,
+                                  );
+                                },
                                 suppressApprovalToolChips:
                                     _showWriteApprovalBanner,
                                 messages: _messages,

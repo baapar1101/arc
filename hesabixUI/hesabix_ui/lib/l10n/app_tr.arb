@@ -450,5 +450,7 @@
   "docStudioSaveFailed": "The design could not be saved. Your edits are still on the canvas. Check your connection or permissions and try again.",
   "docStudioOpenFailed": "Saved designs could not be opened. The current design remains on the canvas.",
   "docStudioUnsupportedDesign": "This design version is unsupported. The saved design has been preserved.",
-  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved."
+  "docStudioInvalidDesign": "The design has an invalid structure. The saved design has been preserved.",
+  "aiChatDownloadFile": "Dosyayı indir",
+  "aiChatDownloadFileFailed": "Dosya indirilemedi"
 }

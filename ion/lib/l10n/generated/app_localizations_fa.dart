@@ -430,6 +430,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get attachmentFailed => 'آپلود فایل انجام نشد.';
 
   @override
+  String get downloadFile => 'دانلود فایل';
+
+  @override
   String get emptyFile => 'فایل خالی است یا قابل خواندن نیست.';
 
   @override

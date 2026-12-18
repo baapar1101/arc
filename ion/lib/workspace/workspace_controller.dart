@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:ion/shell/package_url.dart';
 import 'package:ion/voice/voice_host.dart';
 import 'package:ion/workspace/workspace_api.dart';
@@ -42,6 +44,7 @@ class WorkspaceController extends ChangeNotifier {
   IonConversation? conversation;
   List<IonMessage> messages = const [];
   List<IonAttachment> attachments = const [];
+  List<IonAttachment> generatedFiles = const [];
   bool uploadingAttachment = false;
   double uploadProgress = 0;
   String uploadName = '';
@@ -153,6 +156,7 @@ class WorkspaceController extends ChangeNotifier {
     conversation = next;
     messages = const [];
     attachments = const [];
+    generatedFiles = const [];
     needsApproval = false;
     voice = null;
     loadingMessages = true;
@@ -187,6 +191,7 @@ class WorkspaceController extends ChangeNotifier {
     conversation = null;
     messages = const [];
     attachments = const [];
+    generatedFiles = const [];
     needsApproval = false;
     voice = null;
     errorCode = null;
@@ -618,8 +623,55 @@ class WorkspaceController extends ChangeNotifier {
       if (_disposed || business?.id != businessId || conversation?.id != conversationId) {
         return;
       }
-      attachments = withPreview;
+      attachments = [
+        for (final item in withPreview)
+          if (!item.isGenerated) item,
+      ];
+      generatedFiles = [
+        for (final item in withPreview)
+          if (item.isGenerated) item,
+      ];
     } catch (_) {}
+  }
+
+  List<IonAttachment> generatedFilesFor(IonMessage message) {
+    if (message.fromUser) return const [];
+    final matched = [
+      for (final item in generatedFiles)
+        if (message.id != null && item.messageId == message.id) item,
+    ];
+    if (matched.isNotEmpty) return matched;
+    IonMessage? lastAssistant;
+    for (final item in messages) {
+      if (!item.fromUser) lastAssistant = item;
+    }
+    if (lastAssistant == null || lastAssistant != message) return const [];
+    return [
+      for (final item in generatedFiles)
+        if (item.messageId == null || item.messageId == message.id) item,
+    ];
+  }
+
+  Future<void> downloadGeneratedFile(IonAttachment file) async {
+    final current = business;
+    final active = conversation;
+    if (current == null || active == null) return;
+    try {
+      final bytes = await api.downloadAttachment(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: current.id,
+        conversationId: active.id,
+        attachmentId: file.id,
+      );
+      await FilePicker.platform.saveFile(
+        fileName: file.filename,
+        bytes: Uint8List.fromList(bytes),
+      );
+    } catch (error) {
+      _capture(error);
+      _notify();
+    }
   }
 
   Future<void> _loadBusiness(int businessId) async {
@@ -791,6 +843,11 @@ class WorkspaceController extends ChangeNotifier {
         messages = [
           for (final message in messages) message.copyWith(pending: false),
         ];
+        final current = business;
+        final active = conversation;
+        if (current != null && active != null) {
+          unawaited(_reloadMessages(current.id, active.id));
+        }
     }
     _notify();
   }

@@ -4558,6 +4558,8 @@
   },
   "aiChatEmptyFile": "The file is empty or could not be read",
   "aiChatAttachmentAdded": "Attachment added",
+  "aiChatDownloadFile": "Download file",
+  "aiChatDownloadFileFailed": "Could not download the file",
   "aiChatUploadingAttachment": "Uploading {name}",
   "@aiChatUploadingAttachment": {
     "placeholders": {

@@ -11521,6 +11521,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aiChatAttachmentAdded => 'پیوست اضافه شد';
 
   @override
+  String get aiChatDownloadFile => 'دانلود فایل';
+
+  @override
+  String get aiChatDownloadFileFailed => 'دانلود فایل انجام نشد';
+
+  @override
   String aiChatUploadingAttachment(String name) {
     return 'در حال آپلود $name';
   }
@@ -67782,6 +67788,12 @@ class AppLocalizationsFaAf extends AppLocalizationsFa {
 
   @override
   String get aiChatAttachmentAdded => 'پیوست اضافه شد';
+
+  @override
+  String get aiChatDownloadFile => 'دانلود فایل';
+
+  @override
+  String get aiChatDownloadFileFailed => 'دانلود فایل انجام نشد';
 
   @override
   String aiChatUploadingAttachment(String name) {

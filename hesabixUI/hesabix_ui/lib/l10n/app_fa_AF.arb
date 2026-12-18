@@ -4720,6 +4720,8 @@
   },
   "aiChatEmptyFile": "فایل خالی است یا قابل خواندن نیست",
   "aiChatAttachmentAdded": "پیوست اضافه شد",
+  "aiChatDownloadFile": "دانلود فایل",
+  "aiChatDownloadFileFailed": "دانلود فایل انجام نشد",
   "aiChatUploadingAttachment": "در حال آپلود {name}",
   "@aiChatUploadingAttachment": {
     "placeholders": {

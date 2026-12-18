@@ -29,6 +29,8 @@ def list_chat_attachments_for_tool(db: Session, session_id: Optional[int], user_
             "mime_type": row.mime_type,
             "size_bytes": row.size_bytes or 0,
             "has_file": bool(row.file_bytes),
+            "source": row.source or "user",
+            "message_id": row.message_id,
         }
         for row in rows
     ]
