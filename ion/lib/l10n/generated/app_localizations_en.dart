@@ -238,7 +238,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startTitle => 'Where should we begin?';
 
   @override
-  String get composerHint => 'Write';
+  String get composerHint => 'Write, or start with /goal';
+
+  @override
+  String get todosTitle => 'Plan';
+
+  @override
+  String get questionTitle => 'Assistant question';
+
+  @override
+  String get questionAnswerHint => 'Write your answer';
+
+  @override
+  String get skillsTitle => 'Skills';
+
+  @override
+  String get skillsHint => 'Enabled skills are used in the assistant reply.';
+
+  @override
+  String get skillsInstalled => 'Installed';
+
+  @override
+  String get skillsMarketplace => 'Marketplace';
+
+  @override
+  String get skillsEmpty => 'No skills are installed yet.';
+
+  @override
+  String get skillsInstall => 'Install';
+
+  @override
+  String get skillsInstalledBadge => 'Installed';
+
+  @override
+  String get skillsLoadFailed => 'Skills could not be loaded.';
+
+  @override
+  String get skillsOpen => 'Manage skills';
+
+  @override
+  String get memoryTitle => 'Assistant memory';
+
+  @override
+  String get memoryHint =>
+      'Standing instructions and facts the assistant has learned.';
+
+  @override
+  String get memoryInstructionsHint =>
+      'For example, always speak amounts in Toman.';
+
+  @override
+  String get memorySave => 'Save';
+
+  @override
+  String get memoryClear => 'Clear memory';
+
+  @override
+  String get memoryLearned => 'Learned';
+
+  @override
+  String get memoryEmpty => 'Nothing learned yet.';
+
+  @override
+  String get memoryDeleteItem => 'Delete';
+
+  @override
+  String get memoryLoadFailed => 'Memory could not be loaded.';
+
+  @override
+  String get memoryOpen => 'View memory';
 
   @override
   String get sendLabel => 'Send';

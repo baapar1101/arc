@@ -5,6 +5,7 @@ import 'package:ion/locale/locale_controller.dart';
 import 'package:ion/messenger/messenger_api.dart';
 import 'package:ion/messenger/messenger_link_dialog.dart';
 import 'package:ion/settings/chat_preferences.dart';
+import 'package:ion/shell/assistant_sheets.dart';
 import 'package:ion/shell/package_offer.dart';
 import 'package:ion/theme/ion_theme.dart';
 import 'package:ion/theme/theme_controller.dart';
@@ -188,7 +189,7 @@ class _SettingsPageState extends State<SettingsPage> {
           workspace: widget.workspace,
         );
       case SettingsSection.conversation:
-        return _ConversationSection(chat: widget.chat);
+        return _ConversationSection(chat: widget.chat, workspace: widget.workspace);
     }
   }
 
@@ -959,9 +960,10 @@ class _MessengerChannelRow extends StatelessWidget {
 }
 
 class _ConversationSection extends StatelessWidget {
-  const _ConversationSection({required this.chat});
+  const _ConversationSection({required this.chat, this.workspace});
 
   final ChatPreferences chat;
+  final WorkspaceController? workspace;
 
   @override
   Widget build(BuildContext context) {
@@ -1013,6 +1015,32 @@ class _ConversationSection extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             _BusySendChoice(chat: chat),
+            if (workspace != null) ...[
+              const SizedBox(height: 18),
+              _Block(
+                title: l10n.skillsTitle,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: const Key('settings-skills'),
+                    onPressed: () => showSkillsSheet(context, workspace!),
+                    child: Text(l10n.skillsOpen),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              _Block(
+                title: l10n.memoryTitle,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: const Key('settings-memory'),
+                    onPressed: () => showMemorySheet(context, workspace!),
+                    child: Text(l10n.memoryOpen),
+                  ),
+                ),
+              ),
+            ],
           ],
         );
       },

@@ -469,7 +469,210 @@ class IonSuggestion {
   }
 }
 
-enum IonChatEventKind { delta, status, approval, error, done, steer, subagent }
+class IonTodoItem {
+  const IonTodoItem({
+    required this.id,
+    required this.title,
+    required this.status,
+  });
+
+  final String id;
+  final String title;
+  final String status;
+
+  bool get done => status == 'done' || status == 'skipped';
+
+  factory IonTodoItem.fromJson(Map<String, dynamic> json) {
+    return IonTodoItem(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString().trim() ?? '',
+      status: json['status']?.toString().trim() ?? 'pending',
+    );
+  }
+}
+
+class IonTodoSnapshot {
+  const IonTodoSnapshot({
+    this.items = const [],
+    this.planTitle = '',
+    this.completed = 0,
+    this.total = 0,
+  });
+
+  final List<IonTodoItem> items;
+  final String planTitle;
+  final int completed;
+  final int total;
+
+  bool get isEmpty => items.isEmpty;
+
+  factory IonTodoSnapshot.fromJson(Map<String, dynamic> json) {
+    final summary = json['summary'] is Map
+        ? Map<String, dynamic>.from(json['summary'] as Map)
+        : const <String, dynamic>{};
+    final items = [
+      for (final item in (json['items'] as List? ?? const []))
+        if (item is Map) IonTodoItem.fromJson(Map<String, dynamic>.from(item)),
+    ].where((item) => item.title.isNotEmpty).toList();
+    return IonTodoSnapshot(
+      items: items,
+      planTitle: json['plan_title']?.toString().trim() ?? '',
+      completed: (summary['completed'] as num?)?.toInt() ?? 0,
+      total: (summary['total'] as num?)?.toInt() ?? items.length,
+    );
+  }
+}
+
+class IonQuestionOption {
+  const IonQuestionOption({required this.id, required this.label});
+
+  final String id;
+  final String label;
+
+  factory IonQuestionOption.fromJson(Map<String, dynamic> json) {
+    return IonQuestionOption(
+      id: json['id']?.toString() ?? '',
+      label: json['label']?.toString().trim() ?? '',
+    );
+  }
+}
+
+class IonQuestionItem {
+  const IonQuestionItem({
+    required this.id,
+    required this.prompt,
+    this.options = const [],
+    this.allowMultiple = false,
+  });
+
+  final String id;
+  final String prompt;
+  final List<IonQuestionOption> options;
+  final bool allowMultiple;
+
+  factory IonQuestionItem.fromJson(Map<String, dynamic> json) {
+    return IonQuestionItem(
+      id: json['id']?.toString() ?? '',
+      prompt: json['prompt']?.toString().trim() ?? '',
+      allowMultiple: json['allow_multiple'] == true,
+      options: [
+        for (final item in (json['options'] as List? ?? const []))
+          if (item is Map)
+            IonQuestionOption.fromJson(Map<String, dynamic>.from(item)),
+      ].where((item) => item.label.isNotEmpty).toList(),
+    );
+  }
+}
+
+class IonQuestion {
+  const IonQuestion({this.title = '', this.questions = const []});
+
+  final String title;
+  final List<IonQuestionItem> questions;
+
+  bool get isEmpty => questions.isEmpty && title.trim().isEmpty;
+
+  factory IonQuestion.fromJson(Map<String, dynamic> json) {
+    final questions = [
+      for (final item in (json['questions'] as List? ?? const []))
+        if (item is Map) IonQuestionItem.fromJson(Map<String, dynamic>.from(item)),
+    ].where((item) => item.prompt.isNotEmpty).toList();
+    return IonQuestion(
+      title: json['title']?.toString().trim() ?? '',
+      questions: questions,
+    );
+  }
+}
+
+class IonSkill {
+  const IonSkill({
+    required this.installId,
+    required this.packageId,
+    required this.title,
+    required this.description,
+    required this.enabled,
+  });
+
+  final int installId;
+  final int packageId;
+  final String title;
+  final String description;
+  final bool enabled;
+
+  factory IonSkill.fromInstalled(Map<String, dynamic> json) {
+    final package = json['package'] is Map
+        ? Map<String, dynamic>.from(json['package'] as Map)
+        : const <String, dynamic>{};
+    return IonSkill(
+      installId: (json['id'] as num?)?.toInt() ?? 0,
+      packageId: (json['package_id'] as num?)?.toInt() ??
+          (package['id'] as num?)?.toInt() ??
+          0,
+      title: (json['custom_title'] ?? package['title'] ?? package['skill_slug'] ?? '')
+          .toString()
+          .trim(),
+      description: (package['description'] ?? package['short_description'] ?? '')
+          .toString()
+          .trim(),
+      enabled: json['is_enabled'] != false,
+    );
+  }
+
+  factory IonSkill.fromMarketplace(Map<String, dynamic> json) {
+    return IonSkill(
+      installId: 0,
+      packageId: (json['id'] as num?)?.toInt() ?? 0,
+      title: (json['title'] ?? json['skill_slug'] ?? '').toString().trim(),
+      description: (json['description'] ?? json['short_description'] ?? '')
+          .toString()
+          .trim(),
+      enabled: false,
+    );
+  }
+}
+
+class IonMemoryItem {
+  const IonMemoryItem({required this.id, required this.content});
+
+  final int id;
+  final String content;
+
+  factory IonMemoryItem.fromJson(Map<String, dynamic> json) {
+    return IonMemoryItem(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      content: json['content']?.toString().trim() ?? '',
+    );
+  }
+}
+
+class IonMemory {
+  const IonMemory({this.instructions = '', this.items = const []});
+
+  final String instructions;
+  final List<IonMemoryItem> items;
+
+  factory IonMemory.fromJson(Map<String, dynamic> json) {
+    return IonMemory(
+      instructions: (json['instructions'] ?? json['content'] ?? '').toString(),
+      items: [
+        for (final item in (json['items'] as List? ?? const []))
+          if (item is Map) IonMemoryItem.fromJson(Map<String, dynamic>.from(item)),
+      ].where((item) => item.id > 0 && item.content.isNotEmpty).toList(),
+    );
+  }
+}
+
+enum IonChatEventKind {
+  delta,
+  status,
+  approval,
+  error,
+  done,
+  steer,
+  subagent,
+  todos,
+  question,
+}
 
 class IonChatEvent {
   const IonChatEvent._(
@@ -480,6 +683,9 @@ class IonChatEvent {
     this.subagentId = '',
     this.subagentGoal = '',
     this.subagentState = '',
+    this.todos,
+    this.question,
+    this.activatedSkills = const [],
   });
 
   const IonChatEvent.delta(String text) : this._(IonChatEventKind.delta, text: text);
@@ -491,8 +697,24 @@ class IonChatEvent {
   const IonChatEvent.error(String text, {String code = ''})
     : this._(IonChatEventKind.error, text: text, code: code);
 
-  const IonChatEvent.done({bool needsApproval = false, String text = ''})
-    : this._(IonChatEventKind.done, needsApproval: needsApproval, text: text);
+  const IonChatEvent.done({
+    bool needsApproval = false,
+    String text = '',
+    IonQuestion? question,
+    List<String> activatedSkills = const [],
+  }) : this._(
+         IonChatEventKind.done,
+         needsApproval: needsApproval,
+         text: text,
+         question: question,
+         activatedSkills: activatedSkills,
+       );
+
+  const IonChatEvent.todos(IonTodoSnapshot snapshot)
+    : this._(IonChatEventKind.todos, todos: snapshot);
+
+  const IonChatEvent.question(IonQuestion question)
+    : this._(IonChatEventKind.question, question: question);
 
   const IonChatEvent.steer(String text) : this._(IonChatEventKind.steer, text: text);
 
@@ -514,6 +736,9 @@ class IonChatEvent {
   final String subagentId;
   final String subagentGoal;
   final String subagentState;
+  final IonTodoSnapshot? todos;
+  final IonQuestion? question;
+  final List<String> activatedSkills;
 }
 
 /// بافر SSE. خطوطی که با `:` شروع می‌شوند پد پروکسی‌اند و دور ریخته می‌شوند.
@@ -586,10 +811,34 @@ IonChatEvent? eventFromSseData(Map<String, dynamic> data) {
     if (card.id.isEmpty) return null;
     return IonChatEvent.subagent(id: card.id, goal: card.goal, state: card.state);
   }
+  if (type == 'session_todo_snapshot') {
+    return IonChatEvent.todos(IonTodoSnapshot.fromJson(data));
+  }
+  if (type == 'ask_user') {
+    final raw = data['question'];
+    if (raw is Map) {
+      final question = IonQuestion.fromJson(Map<String, dynamic>.from(raw));
+      if (!question.isEmpty) return IonChatEvent.question(question);
+    }
+  }
   if (data['done'] == true) {
+    IonQuestion? question;
+    final rawQuestion = data['question'];
+    if (data['awaiting_question'] == true && rawQuestion is Map) {
+      question = IonQuestion.fromJson(Map<String, dynamic>.from(rawQuestion));
+    }
+    final skills = <String>[
+      for (final item in (data['activated_skills'] as List? ?? const []))
+        if (item is Map && (item['slug']?.toString().trim().isNotEmpty ?? false))
+          item['slug'].toString().trim()
+        else if (item is String && item.trim().isNotEmpty)
+          item.trim(),
+    ];
     return IonChatEvent.done(
       needsApproval: data['awaiting_approval'] == true,
       text: data['stop_message_fa']?.toString().trim() ?? '',
+      question: question,
+      activatedSkills: skills,
     );
   }
   final content = data['content']?.toString() ?? '';
@@ -754,6 +1003,66 @@ abstract class WorkspaceApi {
     required String languageCode,
     required int businessId,
     required int conversationId,
+  });
+
+  Future<IonTodoSnapshot> sessionTodos({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  });
+
+  Future<List<IonSkill>> installedSkills({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  });
+
+  Future<List<IonSkill>> marketplaceSkills({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  });
+
+  Future<void> setSkillEnabled({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int installId,
+    required bool enabled,
+  });
+
+  Future<void> installSkill({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int packageId,
+  });
+
+  Future<IonMemory> memory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  });
+
+  Future<IonMemory> saveMemory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required String instructions,
+  });
+
+  Future<void> clearMemory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  });
+
+  Future<void> deleteMemoryItem({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int itemId,
   });
 }
 
@@ -1357,6 +1666,164 @@ class ArcWorkspaceApi implements WorkspaceApi {
       languageCode: languageCode,
       businessId: businessId,
       body: const {},
+    );
+  }
+
+  @override
+  Future<IonTodoSnapshot> sessionTodos({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/chat/sessions/$conversationId/todos',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+    );
+    if (data is! Map) return const IonTodoSnapshot();
+    return IonTodoSnapshot.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  @override
+  Future<List<IonSkill>> installedSkills({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/businesses/$businessId/ai/skills/installed',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+    );
+    return _maps(data, 'items').map(IonSkill.fromInstalled).toList();
+  }
+
+  @override
+  Future<List<IonSkill>> marketplaceSkills({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/skills/marketplace/packages',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {'business_id': '$businessId', 'take': '20', 'skip': '0'},
+    );
+    return _maps(data, 'items').map(IonSkill.fromMarketplace).toList();
+  }
+
+  @override
+  Future<void> setSkillEnabled({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int installId,
+    required bool enabled,
+  }) async {
+    await _send(
+      method: 'PUT',
+      path: '/api/v1/businesses/$businessId/ai/skills/enabled',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      body: {
+        if (enabled) 'enable_ids': [installId] else 'disable_ids': [installId],
+      },
+    );
+  }
+
+  @override
+  Future<void> installSkill({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int packageId,
+  }) async {
+    await _send(
+      method: 'POST',
+      path: '/api/v1/businesses/$businessId/ai/skills/install',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      body: {'package_id': packageId},
+    );
+  }
+
+  @override
+  Future<IonMemory> memory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    final data = await _send(
+      method: 'GET',
+      path: '/api/v1/ai/chat/memory',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {'business_id': '$businessId'},
+    );
+    if (data is! Map) return const IonMemory();
+    return IonMemory.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  @override
+  Future<IonMemory> saveMemory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required String instructions,
+  }) async {
+    final data = await _send(
+      method: 'PUT',
+      path: '/api/v1/ai/chat/memory',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      body: {'business_id': businessId, 'instructions': instructions},
+    );
+    if (data is! Map) return IonMemory(instructions: instructions);
+    return IonMemory.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  @override
+  Future<void> clearMemory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    await _send(
+      method: 'DELETE',
+      path: '/api/v1/ai/chat/memory',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {'business_id': '$businessId'},
+    );
+  }
+
+  @override
+  Future<void> deleteMemoryItem({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int itemId,
+  }) async {
+    await _send(
+      method: 'DELETE',
+      path: '/api/v1/ai/chat/memory/items/$itemId',
+      apiKey: apiKey,
+      languageCode: languageCode,
+      businessId: businessId,
+      query: {'business_id': '$businessId'},
     );
   }
 

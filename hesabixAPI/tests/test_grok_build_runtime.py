@@ -106,6 +106,8 @@ def test_prompt_resume_and_approval_paths():
     assert "APPROVAL_REQUIRED" in full
     assert "webSearch" in full
     assert "webFetch" in full
+    assert "updateTodos" in full
+    assert "ask_user" in full
     assert "فروش این ماه؟" in full
     offline = build_grok_prompt(
         system_text="sys",
@@ -490,5 +492,7 @@ def test_grok_build_provider_stays_text_only(monkeypatch, tmp_path):
     assert "edit" not in GROK_DISALLOWED_TOOLS
     assert "webSearch" in GROK_ALLOWED_TOOLS
     assert "webFetch" in GROK_ALLOWED_TOOLS
+    assert "updateTodos" in GROK_ALLOWED_TOOLS
+    assert "readTodos" in GROK_ALLOWED_TOOLS
     assert result["message"]["content"] == "ticket reply"
     assert result["message"]["function_calls"] is None

@@ -238,7 +238,73 @@ class AppLocalizationsFa extends AppLocalizations {
   String get startTitle => 'از کجا شروع کنیم؟';
 
   @override
-  String get composerHint => 'بنویسید';
+  String get composerHint => 'بنویسید یا ‎/goal هدف را بنویسید';
+
+  @override
+  String get todosTitle => 'برنامه کار';
+
+  @override
+  String get questionTitle => 'پرسش دستیار';
+
+  @override
+  String get questionAnswerHint => 'پاسخ را بنویسید';
+
+  @override
+  String get skillsTitle => 'مهارت‌ها';
+
+  @override
+  String get skillsHint => 'مهارت‌های روشن در پاسخ دستیار استفاده می‌شوند.';
+
+  @override
+  String get skillsInstalled => 'نصب‌شده';
+
+  @override
+  String get skillsMarketplace => 'بازار مهارت';
+
+  @override
+  String get skillsEmpty => 'هنوز مهارتی نصب نشده است.';
+
+  @override
+  String get skillsInstall => 'نصب';
+
+  @override
+  String get skillsInstalledBadge => 'نصب شده';
+
+  @override
+  String get skillsLoadFailed => 'مهارت‌ها بارگذاری نشد.';
+
+  @override
+  String get skillsOpen => 'مدیریت مهارت‌ها';
+
+  @override
+  String get memoryTitle => 'حافظه دستیار';
+
+  @override
+  String get memoryHint => 'دستورهای همیشگی و چیزهایی که دستیار یاد گرفته است.';
+
+  @override
+  String get memoryInstructionsHint => 'مثلاً همیشه مبالغ را به تومان بگو.';
+
+  @override
+  String get memorySave => 'ذخیره';
+
+  @override
+  String get memoryClear => 'پاک کردن حافظه';
+
+  @override
+  String get memoryLearned => 'یادگرفته‌ها';
+
+  @override
+  String get memoryEmpty => 'مورد یادگرفته‌ای نیست.';
+
+  @override
+  String get memoryDeleteItem => 'حذف';
+
+  @override
+  String get memoryLoadFailed => 'حافظه بارگذاری نشد.';
+
+  @override
+  String get memoryOpen => 'مشاهده حافظه';
 
   @override
   String get sendLabel => 'ارسال';

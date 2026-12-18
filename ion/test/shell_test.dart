@@ -68,9 +68,19 @@ void main() {
     expect(find.text('از کجا شروع کنیم؟'), findsOneWidget);
     expect(find.byKey(const Key('chat-attach')), findsOneWidget);
 
+    workspace.todosResult = const IonTodoSnapshot(
+      planTitle: 'بستن حساب',
+      items: [IonTodoItem(id: 'a1', title: 'خواندن فاکتور', status: 'in_progress')],
+      completed: 0,
+      total: 1,
+    );
     await tester.tap(find.text('اطلاعیه رونمایی'));
     await tester.pumpAndSettle();
     expect(find.text('سه تیکت باز است.'), findsOneWidget);
+    expect(find.byKey(const Key('todo-strip')), findsOneWidget);
+    expect(find.textContaining('خواندن فاکتور'), findsOneWidget);
+    expect(find.byKey(const Key('open-skills')), findsOneWidget);
+    expect(find.byKey(const Key('open-memory')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('new-chat')));
     await tester.pumpAndSettle();

@@ -542,8 +542,140 @@ abstract class AppLocalizations {
   /// No description provided for @composerHint.
   ///
   /// In fa, this message translates to:
-  /// **'بنویسید'**
+  /// **'بنویسید یا ‎/goal هدف را بنویسید'**
   String get composerHint;
+
+  /// No description provided for @todosTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'برنامه کار'**
+  String get todosTitle;
+
+  /// No description provided for @questionTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'پرسش دستیار'**
+  String get questionTitle;
+
+  /// No description provided for @questionAnswerHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاسخ را بنویسید'**
+  String get questionAnswerHint;
+
+  /// No description provided for @skillsTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'مهارت‌ها'**
+  String get skillsTitle;
+
+  /// No description provided for @skillsHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'مهارت‌های روشن در پاسخ دستیار استفاده می‌شوند.'**
+  String get skillsHint;
+
+  /// No description provided for @skillsInstalled.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب‌شده'**
+  String get skillsInstalled;
+
+  /// No description provided for @skillsMarketplace.
+  ///
+  /// In fa, this message translates to:
+  /// **'بازار مهارت'**
+  String get skillsMarketplace;
+
+  /// No description provided for @skillsEmpty.
+  ///
+  /// In fa, this message translates to:
+  /// **'هنوز مهارتی نصب نشده است.'**
+  String get skillsEmpty;
+
+  /// No description provided for @skillsInstall.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب'**
+  String get skillsInstall;
+
+  /// No description provided for @skillsInstalledBadge.
+  ///
+  /// In fa, this message translates to:
+  /// **'نصب شده'**
+  String get skillsInstalledBadge;
+
+  /// No description provided for @skillsLoadFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'مهارت‌ها بارگذاری نشد.'**
+  String get skillsLoadFailed;
+
+  /// No description provided for @skillsOpen.
+  ///
+  /// In fa, this message translates to:
+  /// **'مدیریت مهارت‌ها'**
+  String get skillsOpen;
+
+  /// No description provided for @memoryTitle.
+  ///
+  /// In fa, this message translates to:
+  /// **'حافظه دستیار'**
+  String get memoryTitle;
+
+  /// No description provided for @memoryHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'دستورهای همیشگی و چیزهایی که دستیار یاد گرفته است.'**
+  String get memoryHint;
+
+  /// No description provided for @memoryInstructionsHint.
+  ///
+  /// In fa, this message translates to:
+  /// **'مثلاً همیشه مبالغ را به تومان بگو.'**
+  String get memoryInstructionsHint;
+
+  /// No description provided for @memorySave.
+  ///
+  /// In fa, this message translates to:
+  /// **'ذخیره'**
+  String get memorySave;
+
+  /// No description provided for @memoryClear.
+  ///
+  /// In fa, this message translates to:
+  /// **'پاک کردن حافظه'**
+  String get memoryClear;
+
+  /// No description provided for @memoryLearned.
+  ///
+  /// In fa, this message translates to:
+  /// **'یادگرفته‌ها'**
+  String get memoryLearned;
+
+  /// No description provided for @memoryEmpty.
+  ///
+  /// In fa, this message translates to:
+  /// **'مورد یادگرفته‌ای نیست.'**
+  String get memoryEmpty;
+
+  /// No description provided for @memoryDeleteItem.
+  ///
+  /// In fa, this message translates to:
+  /// **'حذف'**
+  String get memoryDeleteItem;
+
+  /// No description provided for @memoryLoadFailed.
+  ///
+  /// In fa, this message translates to:
+  /// **'حافظه بارگذاری نشد.'**
+  String get memoryLoadFailed;
+
+  /// No description provided for @memoryOpen.
+  ///
+  /// In fa, this message translates to:
+  /// **'مشاهده حافظه'**
+  String get memoryOpen;
 
   /// No description provided for @sendLabel.
   ///

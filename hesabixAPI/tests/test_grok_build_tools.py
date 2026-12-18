@@ -185,6 +185,7 @@ def test_custom_tool_specs_and_display_name():
         "search_hesabix_tools",
         "get_hesabix_tool_schema",
         "run_hesabix_tool",
+        "ask_user",
     }
     assert display_tool_name("run_hesabix_tool", {"name": "create_invoice"}) == "create_invoice"
     assert display_tool_name("search_hesabix_tools", {}) == "search_hesabix_tools"

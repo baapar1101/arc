@@ -310,6 +310,104 @@ class FakeWorkspaceApi implements WorkspaceApi {
     return steerDelivered;
   }
 
+  IonTodoSnapshot todosResult = const IonTodoSnapshot();
+  List<IonSkill> installedSkillsResult = const [];
+  List<IonSkill> marketplaceSkillsResult = const [];
+  IonMemory memoryResult = const IonMemory();
+  final enabledSkills = <int, bool>{};
+  final installedPackages = <int>[];
+
+  @override
+  Future<IonTodoSnapshot> sessionTodos({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int conversationId,
+  }) async {
+    return todosResult;
+  }
+
+  @override
+  Future<List<IonSkill>> installedSkills({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    return installedSkillsResult;
+  }
+
+  @override
+  Future<List<IonSkill>> marketplaceSkills({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    return marketplaceSkillsResult;
+  }
+
+  @override
+  Future<void> setSkillEnabled({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int installId,
+    required bool enabled,
+  }) async {
+    enabledSkills[installId] = enabled;
+  }
+
+  @override
+  Future<void> installSkill({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int packageId,
+  }) async {
+    installedPackages.add(packageId);
+  }
+
+  @override
+  Future<IonMemory> memory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    return memoryResult;
+  }
+
+  @override
+  Future<IonMemory> saveMemory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required String instructions,
+  }) async {
+    memoryResult = IonMemory(instructions: instructions, items: memoryResult.items);
+    return memoryResult;
+  }
+
+  @override
+  Future<void> clearMemory({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+  }) async {
+    memoryResult = const IonMemory();
+  }
+
+  @override
+  Future<void> deleteMemoryItem({
+    required String apiKey,
+    required String languageCode,
+    required int businessId,
+    required int itemId,
+  }) async {
+    memoryResult = IonMemory(
+      instructions: memoryResult.instructions,
+      items: memoryResult.items.where((item) => item.id != itemId).toList(),
+    );
+  }
+
   @override
   Future<void> cancelActiveRun({
     required String apiKey,

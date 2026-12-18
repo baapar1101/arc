@@ -37,7 +37,10 @@ logger = logging.getLogger(__name__)
 SEARCH_TOOL_NAME = "search_hesabix_tools"
 SCHEMA_TOOL_NAME = "get_hesabix_tool_schema"
 RUN_TOOL_NAME = "run_hesabix_tool"
-META_TOOL_NAMES = frozenset({SEARCH_TOOL_NAME, SCHEMA_TOOL_NAME, RUN_TOOL_NAME})
+ASK_USER_TOOL_NAME = "ask_user"
+META_TOOL_NAMES = frozenset(
+    {SEARCH_TOOL_NAME, SCHEMA_TOOL_NAME, RUN_TOOL_NAME, ASK_USER_TOOL_NAME}
+)
 
 GROK_RESULT_MAX_CHARS = 24_000
 
@@ -51,6 +54,8 @@ class GrokToolSession:
     approved_write_calls: Optional[List[Dict[str, Any]]] = None
     registry: Any = None
     stop_for_approval: bool = False
+    stop_for_question: bool = False
+    pending_question: Optional[Dict[str, Any]] = None
     function_calls: List[Dict[str, Any]] = field(default_factory=list)
     function_results: Dict[str, Any] = field(default_factory=dict)
     call_counter: int = 0
@@ -257,7 +262,66 @@ def custom_tool_specs(session: GrokToolSession) -> Dict[str, Dict[str, Any]]:
             },
             "execute": _bind(session, run_hesabix_tool),
         },
+        ASK_USER_TOOL_NAME: {
+            "description": (
+                "Ask the user one clarifying question and wait. "
+                "Use this when a decision, missing fact, or choice would change the work. "
+                "After calling this tool, stop. The chat UI will collect the answer."
+            ),
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string", "description": "Short title for the question card"},
+                    "questions": {
+                        "type": "array",
+                        "description": "One to four questions",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {"type": "string"},
+                                "prompt": {"type": "string"},
+                                "allow_multiple": {"type": "boolean"},
+                                "options": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {"type": "string"},
+                                            "label": {"type": "string"},
+                                        },
+                                    },
+                                },
+                            },
+                            "required": ["prompt"],
+                        },
+                    },
+                },
+            },
+            "execute": _bind(session, ask_user),
+        },
     }
+
+
+def ask_user(args: Dict[str, Any], session: GrokToolSession) -> Dict[str, Any]:
+    from app.services.ai.ai_ask_user import (
+        normalize_ask_user_args,
+        question_required_result,
+    )
+
+    try:
+        question = normalize_ask_user_args(args or {})
+    except ValueError:
+        payload = {
+            "error": "QUESTION_INVALID",
+            "message": "Provide at least one question prompt.",
+        }
+        _record_call(session, ASK_USER_TOOL_NAME, args or {}, payload)
+        return payload
+    session.pending_question = question
+    session.stop_for_question = True
+    payload = question_required_result(question)
+    _record_call(session, ASK_USER_TOOL_NAME, args or {}, payload)
+    return payload
 
 
 _WEB_SEARCH_NAMES = frozenset(

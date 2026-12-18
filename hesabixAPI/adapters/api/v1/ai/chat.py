@@ -1483,6 +1483,31 @@ async def update_chat_session(
     return success_response(_session_response_dict(session), request, "گفت‌وگو به‌روزرسانی شد")
 
 
+@router.get(
+    "/sessions/{session_id}/todos",
+    summary="برنامهٔ کاری جلسه",
+    description="محصول چت است و ابزار جداگانه MCP نیست.",
+)
+async def list_session_todo_items(
+    session_id: int = Path(...),
+    request: Request = None,
+    db: Session = Depends(get_db),
+    ctx: AuthContext = Depends(get_current_user),
+) -> Dict[str, Any]:
+    session_repo = AIChatSessionRepository(db)
+    session = session_repo.get_by_id(session_id)
+    if not session or session.user_id != ctx.get_user_id():
+        raise ApiError("SESSION_NOT_FOUND", "SESSION_NOT_FOUND", http_status=404)
+    from app.services.ai.ai_grok_todos import snapshot_session_todos
+
+    payload = snapshot_session_todos(db, session_id) or {
+        "event": "session_todo_snapshot",
+        "items": [],
+        "summary": {"total": 0, "completed": 0, "in_progress": 0, "pending": 0},
+    }
+    return success_response(payload, request)
+
+
 @router.patch(
     "/sessions/{session_id}/todos/{todo_id}",
     summary="رد یا تأیید آیتم برنامهٔ کاری جلسه",
@@ -1691,6 +1716,27 @@ async def send_message(
     if silent_approval:
         effective_user_query = last_real_user_query(previous_messages) or effective_user_query
 
+    goal_note = ""
+    if not silent_approval:
+        from app.services.ai.ai_chat_goal import (
+            GOAL_USAGE,
+            goal_prompt_note,
+            parse_goal_command,
+            start_user_goal,
+        )
+
+        goal_cmd = parse_goal_command(effective_user_query)
+        if goal_cmd.usage_only:
+            raise ApiError("GOAL_USAGE", GOAL_USAGE, http_status=400)
+        if goal_cmd.matched:
+            start_user_goal(db, session_id, goal_cmd.objective)
+            db.commit()
+            effective_user_query = goal_cmd.objective
+            goal_note = goal_prompt_note(
+                goal_cmd.objective,
+                dropped_time_limit=goal_cmd.dropped_time_limit,
+            )
+
     # پیش‌چک اجباری قبل از ذخیره پیام / فراخوانی provider
     _ensure_chat_availability(
         db,
@@ -1705,7 +1751,13 @@ async def send_message(
     messages.append({
         "role": "user",
         "content": (
-            SILENT_WRITE_APPROVAL_LLM_TURN if silent_approval else message_data.content
+            SILENT_WRITE_APPROVAL_LLM_TURN
+            if silent_approval
+            else (
+                f"{goal_note}\n\n{effective_user_query}"
+                if goal_note
+                else message_data.content
+            )
         ),
     })
     if not silent_approval:

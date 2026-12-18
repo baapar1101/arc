@@ -63,6 +63,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
   bool loadingMessages = false;
   bool sending = false;
   bool needsApproval = false;
+  IonTodoSnapshot todos = const IonTodoSnapshot();
+  IonQuestion? pendingQuestion;
+  List<String> activatedSkills = const [];
   bool packageResolved = false;
   bool packageActive = false;
   String packageName = '';
@@ -240,6 +243,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     attachments = const [];
     generatedFiles = const [];
     needsApproval = false;
+    todos = const IonTodoSnapshot();
+    pendingQuestion = null;
+    activatedSkills = const [];
     voice = null;
     loadingMessages = true;
     errorCode = null;
@@ -260,6 +266,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       if (_disposed || conversation?.id != next.id) return;
       messages = loaded;
       await _loadAttachments(current.id, next.id);
+      await _loadTodos(current.id, next.id);
     } catch (error) {
       _capture(error);
     } finally {
@@ -275,6 +282,9 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     attachments = const [];
     generatedFiles = const [];
     needsApproval = false;
+    todos = const IonTodoSnapshot();
+    pendingQuestion = null;
+    activatedSkills = const [];
     voice = null;
     errorCode = null;
     _notify();
@@ -557,6 +567,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
     errorCode = null;
     errorMessage = null;
     needsApproval = false;
+    pendingQuestion = null;
     voice = null;
     sending = true;
     status = '';
@@ -794,7 +805,23 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
       if (_disposed || business?.id != businessId || conversation?.id != conversationId) return;
       messages = loaded;
       await _loadAttachments(businessId, conversationId);
+      await _loadTodos(businessId, conversationId);
       _notify();
+    } catch (_) {}
+  }
+
+  Future<void> _loadTodos(int businessId, int conversationId) async {
+    try {
+      final loaded = await api.sessionTodos(
+        apiKey: apiKey,
+        languageCode: languageCode,
+        businessId: businessId,
+        conversationId: conversationId,
+      );
+      if (_disposed || business?.id != businessId || conversation?.id != conversationId) {
+        return;
+      }
+      todos = loaded;
     } catch (_) {}
   }
 
@@ -1081,6 +1108,10 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         if (event.text.isNotEmpty) status = event.text;
       case IonChatEventKind.approval:
         needsApproval = true;
+      case IonChatEventKind.todos:
+        if (event.todos != null) todos = event.todos!;
+      case IonChatEventKind.question:
+        pendingQuestion = event.question;
       case IonChatEventKind.error:
         sending = false;
         status = null;
@@ -1108,6 +1139,12 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
         sending = false;
         status = null;
         needsApproval = event.needsApproval || needsApproval;
+        if (event.question != null && !event.question!.isEmpty) {
+          pendingQuestion = event.question;
+        }
+        if (event.activatedSkills.isNotEmpty) {
+          activatedSkills = event.activatedSkills;
+        }
         if (event.text.trim().isNotEmpty) {
           errorCode = 'CHAT_NOTICE';
           errorMessage = event.text.trim();
@@ -1121,6 +1158,7 @@ class WorkspaceController extends ChangeNotifier with WidgetsBindingObserver {
           unawaited(_drainQueuedSend());
         } else if (current != null && active != null) {
           unawaited(_reloadMessages(current.id, active.id));
+          unawaited(_loadTodos(current.id, active.id));
         }
     }
     _notify();

@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:ion/chat/rich_content.dart';
 import 'package:ion/l10n/generated/app_localizations.dart';
 import 'package:ion/settings/chat_preferences.dart';
+import 'package:ion/shell/assistant_sheets.dart';
 import 'package:ion/shell/mode_picker.dart';
 import 'package:ion/shell/package_offer.dart';
 import 'package:ion/shell/upgrade_banner.dart';
@@ -138,8 +139,20 @@ class _ChatColumnState extends State<ChatColumn> {
               onMenu: widget.onMenu,
               showUpgrade: workspace.onBasePlan,
               onUpgrade: () => openPackageOffer(context, workspace),
+              onSkills: workspace.hasBusiness
+                  ? () => showSkillsSheet(context, workspace)
+                  : null,
+              onMemory: workspace.hasBusiness
+                  ? () => showMemorySheet(context, workspace)
+                  : null,
             ),
+          if (!workspace.todos.isEmpty) _TodoStrip(todos: workspace.todos, l10n: l10n),
+          if (workspace.activatedSkills.isNotEmpty)
+            _SkillChips(skills: workspace.activatedSkills),
           Expanded(child: _body(l10n, workspace)),
+          if (workspace.pendingQuestion != null &&
+              !workspace.pendingQuestion!.isEmpty)
+            _QuestionBar(workspace: workspace, l10n: l10n),
           if (workspace.needsApproval)
             _ApprovalBar(workspace: workspace, l10n: l10n),
           if (workspace.hasBusiness && _notice(l10n, workspace) != null)
@@ -265,6 +278,8 @@ class _TopBar extends StatelessWidget {
     required this.onMenu,
     this.showUpgrade = false,
     this.onUpgrade,
+    this.onSkills,
+    this.onMemory,
   });
 
   final bool showMenu;
@@ -272,6 +287,8 @@ class _TopBar extends StatelessWidget {
   final VoidCallback onMenu;
   final bool showUpgrade;
   final VoidCallback? onUpgrade;
+  final VoidCallback? onSkills;
+  final VoidCallback? onMemory;
 
   @override
   Widget build(BuildContext context) {
@@ -301,13 +318,27 @@ class _TopBar extends StatelessWidget {
                 style: ionText(size: 15, weight: FontWeight.w600),
               ),
             ),
+            if (onSkills != null)
+              IconButton(
+                key: const Key('open-skills'),
+                tooltip: l10n.skillsTitle,
+                onPressed: onSkills,
+                icon: Icon(Icons.auto_awesome_outlined, color: scheme.onSurface),
+              ),
+            if (onMemory != null)
+              IconButton(
+                key: const Key('open-memory'),
+                tooltip: l10n.memoryTitle,
+                onPressed: onMemory,
+                icon: Icon(Icons.psychology_outlined, color: scheme.onSurface),
+              ),
             if (showUpgrade)
               TextButton(
                 key: const Key('upgrade-topbar'),
                 onPressed: onUpgrade,
                 child: Text(l10n.upgradeNow),
               )
-            else
+            else if (onSkills == null && onMemory == null)
               const SizedBox(width: 48),
           ],
         ),
@@ -668,6 +699,131 @@ class _StatusLine extends StatelessWidget {
   }
 }
 
+class _TodoStrip extends StatelessWidget {
+  const _TodoStrip({required this.todos, required this.l10n});
+
+  final IonTodoSnapshot todos;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final title = todos.planTitle.isEmpty ? l10n.todosTitle : todos.planTitle;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '$title  ${todos.completed}/${todos.total}',
+                key: const Key('todo-strip'),
+                style: ionText(size: 13, weight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              for (final item in todos.items.take(6))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(
+                    '${item.done ? '✓' : item.status == 'in_progress' ? '◉' : '○'}  ${item.title}',
+                    style: ionText(size: 13, color: scheme.onSurfaceVariant),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SkillChips extends StatelessWidget {
+  const _SkillChips({required this.skills});
+
+  final List<String> skills;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (final skill in skills)
+            Chip(
+              key: Key('activated-skill-$skill'),
+              label: Text(skill, style: ionText(size: 12)),
+              visualDensity: VisualDensity.compact,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuestionBar extends StatelessWidget {
+  const _QuestionBar({required this.workspace, required this.l10n});
+
+  final WorkspaceController workspace;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final question = workspace.pendingQuestion!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                question.title.isEmpty ? l10n.questionTitle : question.title,
+                key: const Key('question-bar'),
+                style: ionText(size: 14, weight: FontWeight.w600),
+              ),
+              for (final item in question.questions) ...[
+                const SizedBox(height: 8),
+                Text(item.prompt, style: ionText(size: 13)),
+                if (item.options.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final option in item.options)
+                        ActionChip(
+                          key: Key('question-option-${option.id}'),
+                          label: Text(option.label),
+                          onPressed: workspace.sending
+                              ? null
+                              : () => workspace.send(option.label),
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ApprovalBar extends StatelessWidget {
   const _ApprovalBar({required this.workspace, required this.l10n});
 
@@ -783,7 +939,9 @@ class _Composer extends StatelessWidget {
                           style: ionText(size: 16),
                           onSubmitted: chat.enterToSend ? onSubmit : null,
                           decoration: ionBareField(
-                            hint: l10n.composerHint,
+                            hint: workspace.pendingQuestion == null
+                                ? l10n.composerHint
+                                : l10n.questionAnswerHint,
                             hintStyle: ionText(
                               size: 16,
                               color: scheme.onSurfaceVariant,
