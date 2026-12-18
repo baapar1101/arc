@@ -880,12 +880,14 @@ class ArcWorkspaceApi implements WorkspaceApi {
         throw WorkspaceException('NETWORK', '');
       }
     }
+    // MultipartRequest writes Content-Type and the boundary during finalize().
+    final body = request.finalize();
     final total = request.contentLength;
     var sent = 0;
     final streamed = http.StreamedRequest(request.method, request.url);
     streamed.headers.addAll(request.headers);
     if (total != null && total > 0) streamed.contentLength = total;
-    request.finalize().listen(
+    body.listen(
       (chunk) {
         sent += chunk.length;
         streamed.sink.add(chunk);

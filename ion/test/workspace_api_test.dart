@@ -1,0 +1,58 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:ion/workspace/workspace_api.dart';
+
+void main() {
+  test('attachment upload sends multipart file with a boundary', () async {
+    late http.Request captured;
+    final api = ArcWorkspaceApi(
+      client: MockClient((request) async {
+        captured = request;
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': {
+              'id': 11,
+              'filename': 'note.txt',
+              'kind': 'text',
+              'mime_type': 'text/plain',
+              'size_bytes': 5,
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }),
+    );
+
+    final progress = <double>[];
+    final uploaded = await api.uploadAttachment(
+      apiKey: 'session-key',
+      languageCode: 'fa',
+      businessId: 3,
+      conversationId: 1241,
+      filename: 'note.txt',
+      bytes: utf8.encode('hello'),
+      onProgress: progress.add,
+    );
+
+    expect(uploaded.id, 11);
+    expect(uploaded.filename, 'note.txt');
+    expect(progress, isNotEmpty);
+    expect(progress.last, 1);
+
+    final contentType = captured.headers['content-type'] ?? '';
+    expect(contentType, startsWith('multipart/form-data; boundary='));
+    final boundary = contentType.split('boundary=').last;
+    expect(boundary, isNotEmpty);
+    expect(captured.body, contains('name="file"'));
+    expect(captured.body, contains('filename="note.txt"'));
+    expect(captured.body, contains('hello'));
+    expect(captured.body, contains('--$boundary'));
+    expect(captured.headers['authorization'], 'ApiKey session-key');
+    expect(captured.headers['x-business-id'], '3');
+  });
+}
