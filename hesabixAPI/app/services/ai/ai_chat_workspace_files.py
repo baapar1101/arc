@@ -18,7 +18,19 @@ from app.services.ai.ai_attachment_service import (
 
 logger = logging.getLogger(__name__)
 
-GENERATED_EXTENSIONS = {".txt", ".md", ".csv", ".json", ".xml", ".html", ".htm"}
+GENERATED_EXTENSIONS = {
+    ".txt",
+    ".md",
+    ".csv",
+    ".json",
+    ".xml",
+    ".html",
+    ".htm",
+    ".xlsx",
+    ".docx",
+    ".pdf",
+}
+BINARY_GENERATED_EXTENSIONS = {".xlsx", ".docx", ".pdf"}
 MAX_GENERATED_FILES_PER_SESSION = 40
 GENERATED_SOURCE = "assistant"
 USER_SOURCE = "user"
@@ -31,6 +43,9 @@ MIME_BY_EXT = {
     ".xml": "application/xml",
     ".html": "text/html",
     ".htm": "text/html",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".pdf": "application/pdf",
 }
 
 
@@ -43,9 +58,9 @@ def prepare_workspace_dirs(workspace: Path) -> None:
         encoding="utf-8",
     )
     (root / "out" / "README.md").write_text(
-        "Write downloadable text files only in this folder. "
-        "Allowed: .csv .xml .md .txt .json .html. "
-        "For a workbook with more than one sheet, write SpreadsheetML XML.\n",
+        "Write downloadable text files in this folder: .csv .xml .md .txt .json .html.\n"
+        "For Excel, Word, or PDF, call create_chat_file. Do not rename another format to .xlsx.\n"
+        "Do not convert a file the user asked for into a different format.\n",
         encoding="utf-8",
     )
 
@@ -194,13 +209,18 @@ def harvest_output_files(
         ext = Path(filename).suffix.lower()
         if not filename or ext not in GENERATED_EXTENSIONS:
             continue
-        present.add(filename)
         try:
             data = path.read_bytes()
         except OSError:
             continue
         if not data or len(data) > MAX_FILE_BYTES:
             continue
+        if ext in BINARY_GENERATED_EXTENSIONS:
+            from app.services.ai.ai_chat_file_builder import generated_binary_is_valid
+
+            if not generated_binary_is_valid(filename, data):
+                continue
+        present.add(filename)
         try:
             text = extract_text_from_bytes(filename, data, MIME_BY_EXT.get(ext))
         except Exception:

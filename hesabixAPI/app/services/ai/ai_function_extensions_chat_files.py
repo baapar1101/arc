@@ -1,11 +1,44 @@
 """ابزارهای پیوست گفت‌وگو و ارسال فایل به کانال‌های کاربر."""
 from __future__ import annotations
 
-from typing import Any, Dict
+import json
 
 from app.services.ai.ai_mcp_tool_util import mcp_schema
 
 LIST_SCHEMA = mcp_schema({})
+CREATE_SCHEMA = mcp_schema(
+    {
+        "filename": {"type": "string", "minLength": 1, "maxLength": 180},
+        "format": {
+            "type": "string",
+            "enum": ["xlsx", "docx", "pdf", "csv", "txt", "md", "json", "html", "xml"],
+        },
+        "title": {"type": ["string", "null"], "maxLength": 200},
+        "content": {"type": ["string", "null"], "maxLength": 200000},
+        "sheets": {
+            "type": ["array", "null"],
+            "maxItems": 8,
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "maxLength": 31},
+                    "rows": {
+                        "type": "array",
+                        "maxItems": 5000,
+                        "items": {
+                            "type": "array",
+                            "maxItems": 40,
+                            "items": {"type": ["string", "number", "boolean", "null"]},
+                        },
+                    },
+                },
+                "required": ["name", "rows"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    ["filename", "format"],
+)
 SEND_SCHEMA = mcp_schema(
     {
         "channel": {"type": "string", "enum": ["telegram", "bale", "email"]},
@@ -28,6 +61,51 @@ def list_chat_attachments_handler(args, context):
 
     user_id = context["user_context"].get_user_id()
     return list_chat_attachments_for_tool(context["db"], context.get("session_id"), int(user_id))
+
+
+def create_chat_file_handler(args, context):
+    from app.services.ai.ai_chat_file_builder import (
+        MIME_BY_FORMAT,
+        build_chat_file,
+        filename_for_format,
+        normalize_chat_file_format,
+    )
+    from app.services.ai.ai_chat_workspace_files import safe_output_filename
+    from app.services.ai.grok_build_runtime import catalog_workspace_root
+
+    session_id = context.get("session_id")
+    if not session_id:
+        return {"ok": False, "error": "SESSION_REQUIRED"}
+    try:
+        fmt = normalize_chat_file_format(args.get("format"))
+        filename = safe_output_filename(filename_for_format(str(args.get("filename") or ""), fmt))
+        if not filename:
+            return {"ok": False, "error": "INVALID_FILENAME"}
+        data = build_chat_file(
+            fmt=fmt,
+            sheets=args.get("sheets"),
+            content=args.get("content"),
+            title=args.get("title"),
+        )
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
+    except json.JSONDecodeError:
+        return {"ok": False, "error": "INVALID_JSON"}
+
+    workspace = catalog_workspace_root(int(session_id))
+    out_dir = workspace / "out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / filename
+    path.write_bytes(data)
+    return {
+        "ok": True,
+        "filename": filename,
+        "format": fmt,
+        "mime_type": MIME_BY_FORMAT[fmt],
+        "size_bytes": len(data),
+        "path": f"out/{filename}",
+        "message": "فایل ساخته شد و بعد از این پاسخ در گفت‌وگو قابل دانلود است.",
+    }
 
 
 def send_chat_file_handler(args, context):
@@ -66,6 +144,26 @@ def register_chat_file_functions(registry) -> None:
             required_permissions=[],
             category="business",
             is_readonly=True,
+        )
+    )
+    registry.register(
+        AIFunction(
+            name="create_chat_file",
+            description=(
+                "ساخت فایل قابل دانلود در همین گفت‌وگو با فرمت درخواستی کاربر. "
+                "برای اکسل format=xlsx و sheets را بده؛ هر شیت name و rows دارد. "
+                "برای ورد format=docx و برای PDF format=pdf مقدار content را بده. "
+                "csv، txt، md، json، html و xml هم با content ساخته می‌شوند. "
+                "فرمت فایل‌های دیگر را عوض نکن و به‌جای اکسل فایل xml نساز."
+            ),
+            parameters_schema=CREATE_SCHEMA,
+            handler=create_chat_file_handler,
+            allowed_roles=roles,
+            required_permissions=[],
+            category="business",
+            is_readonly=True,
+            keywords=("excel", "xlsx", "word", "docx", "pdf", "csv", "فایل", "اکسل"),
+            examples=("یک فایل اکسل با دو شیت بساز",),
         )
     )
     registry.register(

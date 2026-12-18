@@ -69,8 +69,9 @@ _CATALOG_INSTRUCTIONS = (
     "3. Call run_hesabix_tool with the exact name and arguments.\n"
     "Do not use shell. Read catalog files if useful.\n"
     "You may create and edit text files only inside out/.\n"
-    "Allowed output types: .csv .xml .md .txt .json .html.\n"
-    "For a spreadsheet with more than one sheet, write SpreadsheetML XML that Excel can open.\n"
+    "Allowed text output types: .csv .xml .md .txt .json .html.\n"
+    "When the user asks for Excel, Word, or PDF, call create_chat_file with that format.\n"
+    "Do not write .xml as a substitute for .xlsx, and do not change the format of a file the user asked for.\n"
     "Read tool results from data/ before you write a file. Do not invent rows.\n"
     "Do not modify catalog files, data/, or uploads/.\n"
     "After writing a file, tell the user it is ready to download in this chat.\n"
@@ -651,7 +652,7 @@ async def stream_grok_build_chat(
             + "\nEdit those files in out/ when the user asks for a change."
         )
     prompt += (
-        "\n\nWrite every downloadable file under out/. "
+        "\n\nWrite text files under out/. For Excel, Word, or PDF call create_chat_file. "
         "The chat will offer those files to the user after this turn."
     )
     if attached_images:
