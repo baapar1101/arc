@@ -103,7 +103,6 @@ class _PackageOfferState extends State<PackageOffer> {
                       _PlanCard(
                         plan: plan,
                         yearly: _yearly && yearlyAvailable,
-                        currency: workspace.walletCurrency,
                         selected: selected?.id == plan.id,
                         l10n: l10n,
                         onTap: () => setState(() => _planId = plan.id),
@@ -199,7 +198,6 @@ class _PlanCard extends StatelessWidget {
   const _PlanCard({
     required this.plan,
     required this.yearly,
-    required this.currency,
     required this.selected,
     required this.l10n,
     required this.onTap,
@@ -207,7 +205,6 @@ class _PlanCard extends StatelessWidget {
 
   final IonPlan plan;
   final bool yearly;
-  final String currency;
   final bool selected;
   final AppLocalizations l10n;
   final VoidCallback onTap;
@@ -218,7 +215,7 @@ class _PlanCard extends StatelessWidget {
     final price = yearly ? plan.yearlyPrice : plan.monthlyPrice;
     final label = price <= 0
         ? l10n.packageFree
-        : '${_money(price)}${currency.isEmpty ? '' : ' $currency'} ${yearly ? l10n.packagePerYear : l10n.packagePerMonth}';
+        : '${_money(_tomanFromRial(price))} ${l10n.packageToman} ${yearly ? l10n.packagePerYear : l10n.packagePerMonth}';
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -262,6 +259,8 @@ class _PlanCard extends StatelessWidget {
     );
   }
 }
+
+double _tomanFromRial(double rial) => rial / 10;
 
 String _money(double value) {
   final rounded = value.round().abs().toString();

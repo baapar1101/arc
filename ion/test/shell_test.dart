@@ -179,6 +179,7 @@ void main() {
     expect(find.text('ارتقا پلن هوش مصنوعی'), findsOneWidget);
     expect(find.byKey(const Key('chat-input')), findsNothing);
     expect(find.text('پلن پایه'), findsOneWidget);
+    expect(find.text('5,000 تومان در ماه'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('package-buy')));
     await tester.pumpAndSettle();

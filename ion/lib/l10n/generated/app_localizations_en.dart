@@ -425,6 +425,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packagePerYear => 'per year';
 
   @override
+  String get packageToman => 'Toman';
+
+  @override
   String get packageFree => 'Free';
 
   @override

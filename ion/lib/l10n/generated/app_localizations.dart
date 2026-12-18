@@ -893,6 +893,12 @@ abstract class AppLocalizations {
   /// **'در سال'**
   String get packagePerYear;
 
+  /// No description provided for @packageToman.
+  ///
+  /// In fa, this message translates to:
+  /// **'تومان'**
+  String get packageToman;
+
   /// No description provided for @packageFree.
   ///
   /// In fa, this message translates to:

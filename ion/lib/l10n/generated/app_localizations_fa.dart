@@ -421,6 +421,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get packagePerYear => 'در سال';
 
   @override
+  String get packageToman => 'تومان';
+
+  @override
   String get packageFree => 'رایگان';
 
   @override
